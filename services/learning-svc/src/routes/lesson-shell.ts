@@ -207,6 +207,7 @@ import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreB
 import { BANKED_REPAIR_FEEDBACK, bankedResponseReceiptFor, type BankedResponseReceipt } from "../services/banked-domain-response.js";
 import { RELEASE_VERSION, isCompiledHomeworkProgram, releaseHomeworkProgram } from "../services/homework-program-release.js";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
+import { handlePracticeRun } from "../services/practice-run.js";
 import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
 import {
   assistanceForAttempt,
@@ -9299,6 +9300,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!receipt) return reply.code(404).send({ error: "not_a_lesson_shell_session" });
     return receipt;
   });
+
+  // ---- CR-B: scoped practice run (PIXEL-CODE, never assessed) --------------
+  // POST /api/learning/lesson-shell/:sessionId/practice-run
+  //   {stepId, binding, code, runToken, revision?, language?}
+  // Runs the learner's program once in the assessed runner, with no test
+  // case, and returns what it printed. Writes no attempt, verdict, item
+  // statistic, mastery or stars. The handler is services/practice-run.ts.
+  app.post("/api/learning/lesson-shell/:sessionId/practice-run", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "runLessonShellPracticeCode",
+      summary: "Run the program on the current coding step (never assessed)",
+      body: LOOSE,
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 413: LOOSE, 429: LOOSE, 503: LOOSE },
+    },
+  }, (request, reply) => handlePracticeRun(db, request, reply));
 }
 
 /**

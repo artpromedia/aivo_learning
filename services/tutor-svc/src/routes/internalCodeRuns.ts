@@ -29,12 +29,32 @@
  * audit_events): the receipt id, digest, binding and pass counts — never the
  * learner's source or the program output — so a score learning-svc derives
  * from a receipt traces back to the run that produced it.
+ *
+ * CR-B — unassessed practice runs:
+ *
+ *   POST /api/tutor/internal/code-practice-runs
+ *
+ * The same executor, the same fail-closed gate and the same limits, for the
+ * lesson shell's "run my program" loop. The body carries NO test cases and
+ * NO expectation, and the response is NOT a receipt: there is no `passed`,
+ * no `expected`, no receipt id and no receipt digest, so nothing it returns
+ * can be scored or presented to the assessed path as evidence. One run, on
+ * the input the caller says the learner was shown (empty when none):
+ *
+ *   { practiceRunVersion, runnerVersion, language, sourceDigest, scope,
+ *     stdout, stderr, stdoutTruncated, stderrTruncated, timedOut, exitCode,
+ *     durationMs }
+ *
+ * It issues no receipt, so it writes no TUTOR_CODE_RECEIPT_ISSUED event; the
+ * log line carries ids, sizes, the exit state and the duration only.
  */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import {
   CODE_RUN_MAX_SOURCE_CHARS,
+  CODE_RUN_MAX_STDIN_CHARS,
   buildCodeRunReceipt,
+  codeRunSourceDigest,
   expectationOf,
   isCodeRunLanguage,
   normalizeDeclaredCases,
@@ -54,12 +74,42 @@ const DEFAULT_CASE_TIME_LIMIT_MS = 2_000;
 const MAX_CASE_TIME_LIMIT_MS = 4_000;
 const STDERR_EXCERPT_CHARS = 512;
 
+/** Stamped on every practice-run result; bump when its shape changes. */
+export const CODE_PRACTICE_RUN_VERSION = "code-practice-run@v1";
+
 interface RunnerResult {
   error?: string;
   exit_code?: number | null;
   stdout?: string;
   stderr?: string;
+  stdout_truncated?: boolean;
+  stderr_truncated?: boolean;
   timed_out?: boolean;
+  duration_ms?: number;
+}
+
+interface PracticeScope {
+  tenantId: string;
+  learnerId: string;
+  sessionId: string;
+  stepId: string;
+}
+
+/** Who a practice run is for. Echoed back so the caller can bind the result. */
+function parsePracticeScope(raw: unknown): PracticeScope | null {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
+  const { tenantId, learnerId, sessionId, stepId } = raw as Record<string, unknown>;
+  const ok = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
+  if (!ok(tenantId) || !ok(learnerId) || !ok(sessionId) || !ok(stepId)) return null;
+  return { tenantId, learnerId, sessionId, stepId };
+}
+
+/**
+ * A JavaScript stack trace names the run's throwaway directory. The learner
+ * sees stderr, so the server path is dropped and only the file name stays.
+ */
+function withoutScratchPath(stderr: string): string {
+  return stderr.replace(/(?:file:\/\/)?[^\s"'()]*aivo-run-[A-Za-z0-9_-]+[\\/]/g, "");
 }
 
 export type CodeRunsRouteDeps = {
@@ -213,6 +263,112 @@ export function registerInternalCodeRunRoutes(app: FastifyInstance, db: unknown,
         },
       });
       return reply.code(200).send(receipt);
+    },
+  );
+
+  app.post(
+    "/api/tutor/internal/code-practice-runs",
+    {
+      schema: {
+        tags: ["internal"],
+        operationId: "runPracticeCode",
+        summary: "Run a program once in the sandboxed runner with no test cases; never a receipt (internal)",
+        body: LOOSE,
+        response: { 200: LOOSE, 403: LOOSE, 422: LOOSE, 503: LOOSE },
+      },
+    },
+    async (request, reply) => {
+      const auth = (request as { auth?: { role?: string } }).auth;
+      if (auth?.role !== "service") {
+        return reply.code(403).send({ error: "practice code runs are an internal service surface", code: "internal_only" });
+      }
+      const body = (request.body ?? {}) as Record<string, unknown>;
+
+      const language = body.language;
+      if (!isCodeRunLanguage(language)) {
+        return reply.code(422).send({ error: "language must be python or javascript", code: "validation", field: "language" });
+      }
+      const source = body.source;
+      if (typeof source !== "string" || source.trim() === "") {
+        return reply.code(422).send({ error: "source is required", code: "validation", field: "source" });
+      }
+      if (source.length > CODE_RUN_MAX_SOURCE_CHARS) {
+        return reply.code(422).send({ error: `source too long (max ${CODE_RUN_MAX_SOURCE_CHARS})`, code: "validation", field: "source" });
+      }
+      const stdin = body.stdin === undefined || body.stdin === null ? "" : body.stdin;
+      if (typeof stdin !== "string" || stdin.length > CODE_RUN_MAX_STDIN_CHARS) {
+        return reply.code(422).send({ error: `stdin must be a string (max ${CODE_RUN_MAX_STDIN_CHARS})`, code: "validation", field: "stdin" });
+      }
+      const scope = parsePracticeScope(body.scope);
+      if (!scope) {
+        return reply.code(422).send({ error: "scope { tenantId, learnerId, sessionId, stepId } is required", code: "validation", field: "scope" });
+      }
+      // A practice run never carries cases or an expectation: refusing them
+      // keeps a caller from turning this route into an unaudited test run.
+      if (body.cases !== undefined || body.binding !== undefined) {
+        return reply.code(422).send({ error: "a practice run takes no cases and no item binding", code: "validation", field: "cases" });
+      }
+      const limitRaw = body.timeLimitMs;
+      const timeLimitMs =
+        typeof limitRaw === "number" && Number.isFinite(limitRaw) && limitRaw > 0
+          ? Math.min(limitRaw, MAX_CASE_TIME_LIMIT_MS)
+          : DEFAULT_CASE_TIME_LIMIT_MS;
+
+      const availability = codeRunnerAvailability();
+      if (!availability.available) {
+        return reply.code(503).send({
+          error: `code execution unavailable: ${availability.reason}`,
+          code: "code_runner_unavailable",
+          retryable: false,
+        });
+      }
+
+      const ctx = { learnerId: scope.learnerId, tenantId: scope.tenantId } as unknown as DomainToolContext;
+      const out = (await run({ language, source, stdin, time_limit_ms: timeLimitMs }, ctx)) as RunnerResult;
+      if (typeof out.error === "string") {
+        return reply.code(503).send({
+          error: out.error,
+          code: "code_runner_unavailable",
+          retryable: /interpreter|scratch|could not start/i.test(out.error),
+        });
+      }
+      const stdout = typeof out.stdout === "string" ? out.stdout : "";
+      const stderr = withoutScratchPath(typeof out.stderr === "string" ? out.stderr : "");
+      const timedOut = out.timed_out === true;
+      const exitCode = typeof out.exit_code === "number" ? out.exit_code : null;
+      const durationMs = typeof out.duration_ms === "number" && Number.isFinite(out.duration_ms) ? Math.max(0, Math.round(out.duration_ms)) : null;
+      tutorRouteLog.logger.info(
+        {
+          event: "practice_code.run",
+          language,
+          sourceChars: source.length,
+          stdinChars: stdin.length,
+          stdoutChars: stdout.length,
+          stderrChars: stderr.length,
+          stdoutTruncated: out.stdout_truncated === true,
+          stderrTruncated: out.stderr_truncated === true,
+          timedOut,
+          exitCode,
+          durationMs,
+          sessionId: scope.sessionId,
+          stepId: scope.stepId,
+        },
+        "practice code run finished (no source or output logged, no receipt issued)",
+      );
+      return reply.code(200).send({
+        practiceRunVersion: CODE_PRACTICE_RUN_VERSION,
+        runnerVersion: CODE_RUNNER_VERSION,
+        language,
+        sourceDigest: codeRunSourceDigest(source),
+        scope,
+        stdout,
+        stderr,
+        stdoutTruncated: out.stdout_truncated === true,
+        stderrTruncated: out.stderr_truncated === true,
+        timedOut,
+        exitCode,
+        durationMs,
+      });
     },
   );
 }

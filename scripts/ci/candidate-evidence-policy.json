@@ -384,6 +384,7 @@
                 "tests/k-summative-reviews.test.ts": 5,
                 "tests/math-surface-api.test.ts": 11,
                 "tests/pixel-code-receipt-scoring.test.ts": 7,
+                "tests/practice-run-routes.test.ts": 13,
                 "tests/d1-project-capabilities-auth.test.ts": 4,
                 "tests/ws5-mobile-read-states.test.ts": 5,
                 "tests/whole-learner-not-yet-route.test.ts": 2,

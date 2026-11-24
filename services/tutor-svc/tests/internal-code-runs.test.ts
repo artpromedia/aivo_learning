@@ -321,3 +321,142 @@ test("B10: a human principal's refused call is not audited", async () => {
     await app.close();
   }
 });
+
+/* ---- CR-B: POST /api/tutor/internal/code-practice-runs (unassessed) ---- */
+
+const SCOPE = { tenantId: BINDING.tenantId, learnerId: BINDING.learnerId, sessionId: BINDING.sessionId, stepId: BINDING.stepId };
+const practice = (app: any, payload: unknown) =>
+  app.inject({ method: "POST", url: "/api/tutor/internal/code-practice-runs", payload }).then((r: any) => ({ status: r.statusCode, body: r.json(), raw: r.body as string }));
+/** Keys a receipt carries and a practice result must never carry. */
+const RECEIPT_ONLY_KEYS = ["receiptId", "receiptVersion", "digest", "cases", "binding", "passed", "expected"];
+
+test("CR-B practice: service-only, fail-closed, and it takes no cases and no item binding", async () => {
+  const human = await appFor({ sub: "u1", role: "LEARNER", tenantId: SCOPE.tenantId });
+  try {
+    const res = await withMode("subprocess", () => practice(human, { language: "javascript", source: "console.log(1)", scope: SCOPE }));
+    assert.equal(res.status, 403);
+    assert.equal(res.body.code, "internal_only");
+  } finally {
+    await human.close();
+  }
+
+  let runs = 0;
+  const audits: unknown[] = [];
+  const app = Fastify({ logger: false });
+  app.addHook("onRequest", async (req) => {
+    (req as any).auth = { role: "service", sub: "service", tenantId: SCOPE.tenantId };
+  });
+  registerInternalCodeRunRoutes(app, null, {
+    audit: async (input) => {
+      audits.push(input);
+    },
+    run: async () => {
+      runs++;
+      return { stdout: "1\n", stderr: "", exit_code: 0, timed_out: false, duration_ms: 3 };
+    },
+  });
+  await app.ready();
+  try {
+    for (const mode of [undefined, "disabled", "docker"]) {
+      const res = await withMode(mode, () => practice(app, { language: "javascript", source: "console.log(1)", scope: SCOPE }));
+      assert.equal(res.status, 503, `mode=${mode}`);
+      assert.equal(res.body.code, "code_runner_unavailable");
+    }
+    assert.equal(runs, 0, "nothing runs without the isolation backend");
+
+    await withMode("subprocess", async () => {
+      const base = { language: "javascript", source: "console.log(1)", scope: SCOPE };
+      assert.equal((await practice(app, { ...base, language: "ruby" })).body.field, "language");
+      assert.equal((await practice(app, { ...base, source: " " })).body.field, "source");
+      assert.equal((await practice(app, { ...base, source: "x".repeat(8193) })).body.field, "source");
+      assert.equal((await practice(app, { ...base, stdin: "y".repeat(2049) })).body.field, "stdin");
+      assert.equal((await practice(app, { ...base, scope: { ...SCOPE, stepId: "" } })).body.field, "scope");
+      // A caller cannot smuggle test cases or an item binding into a practice run.
+      assert.equal((await practice(app, { ...base, cases: [{ caseId: "a", expectedStdout: "1" }] })).status, 422);
+      assert.equal((await practice(app, { ...base, binding: BINDING })).status, 422);
+      assert.equal(runs, 0, "a refused request never runs");
+
+      const ok = await practice(app, base);
+      assert.equal(ok.status, 200, ok.raw);
+      assert.equal(runs, 1, "exactly one run, no per-case loop");
+    });
+    assert.equal(audits.length, 0, "a practice run issues no receipt, so no receipt event is written");
+  } finally {
+    await app.close();
+  }
+});
+
+test("CR-B practice: real javascript runs — output, exit state and truncation flags; never a receipt", async () => {
+  const audits: unknown[] = [];
+  const app = await appFor({ role: "service", sub: "service" }, audits);
+  try {
+    await withMode("subprocess", async () => {
+      const source = "console.log('practice-out-' + (40 + 2))";
+      const res = await practice(app, { language: "javascript", source, scope: SCOPE });
+      assert.equal(res.status, 200, res.raw);
+      assert.equal(res.body.practiceRunVersion, "code-practice-run@v1");
+      assert.equal(res.body.runnerVersion, CODE_RUNNER_VERSION);
+      assert.equal(res.body.language, "javascript");
+      assert.deepEqual(res.body.scope, SCOPE);
+      assert.match(res.body.sourceDigest, /^[0-9a-f]{64}$/);
+      assert.equal(res.body.stdout.trim(), "practice-out-42");
+      assert.equal(res.body.exitCode, 0);
+      assert.equal(res.body.timedOut, false);
+      assert.equal(res.body.stdoutTruncated, false);
+      assert.equal(res.body.stderrTruncated, false);
+      assert.equal(typeof res.body.durationMs, "number");
+      for (const key of RECEIPT_ONLY_KEYS) assert.equal(key in res.body, false, `a practice result carries no ${key}`);
+      assert.equal(parseCodeRunReceipt(res.body), null, "a practice result can never be read as an assessed receipt");
+
+      // The input the caller names is the only input the program gets.
+      const echo = await practice(app, {
+        language: "javascript",
+        source: "let d='';process.stdin.on('data',(c)=>(d+=c));process.stdin.on('end',()=>console.log('got:' + d.trim()));",
+        stdin: "7 8\n",
+        scope: SCOPE,
+      });
+      assert.equal(echo.body.stdout.trim(), "got:7 8");
+
+      // A crash: non-zero exit, stderr for the learner, no server scratch path in it.
+      const crash = await practice(app, { language: "javascript", source: "throw new Error('boom-in-practice')", scope: SCOPE });
+      assert.equal(crash.status, 200);
+      assert.notEqual(crash.body.exitCode, 0);
+      assert.equal(crash.body.timedOut, false);
+      assert.match(crash.body.stderr, /boom-in-practice/);
+      assert.match(crash.body.stderr, /main\.js/);
+      assert.equal(/aivo-run-/.test(crash.body.stderr), false, "the run's scratch directory is not shown to the learner");
+
+      // A runaway program is stopped and says so.
+      const loop = await practice(app, { language: "javascript", source: "while (true) {}", scope: SCOPE, timeLimitMs: 600 });
+      assert.equal(loop.status, 200);
+      assert.equal(loop.body.timedOut, true);
+
+      // Output past the runner's 8 KB stream cap is clipped and flagged.
+      const big = await practice(app, { language: "javascript", source: "process.stdout.write('x'.repeat(20000))", scope: SCOPE });
+      assert.equal(big.status, 200);
+      assert.equal(big.body.stdoutTruncated, true);
+      assert.equal(big.body.stdout.length, 8192);
+    });
+    assert.equal(audits.length, 0);
+  } finally {
+    await app.close();
+  }
+});
+
+test("CR-B practice: real python run with no input reads EOF as an ordinary error", { skip: !hasPython }, async () => {
+  const app = await appFor({ role: "service", sub: "service" });
+  try {
+    await withMode("subprocess", async () => {
+      const ok = await practice(app, { language: "python", source: "print(6 * 7)\n", scope: SCOPE });
+      assert.equal(ok.status, 200, ok.raw);
+      assert.equal(ok.body.stdout.trim(), "42");
+      assert.equal(ok.body.exitCode, 0);
+      const eof = await practice(app, { language: "python", source: "n = int(input())\nprint(n)\n", scope: SCOPE });
+      assert.equal(eof.status, 200);
+      assert.notEqual(eof.body.exitCode, 0);
+      assert.match(eof.body.stderr, /EOFError/);
+    });
+  } finally {
+    await app.close();
+  }
+});

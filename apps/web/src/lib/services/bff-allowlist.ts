@@ -734,6 +734,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/explainer/media/:param" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/pause" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/pause" },
+    // CR-B (learning-svc services/practice-run.ts): run the program on the current coding step.
+    // Never assessed; learner-owned, like the draft route.
+    { method: "POST", pattern: "/api/learning/lesson-shell/:param/practice-run" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/reconcile" },
     // RT D01 (PROPOSED representation.v1, learning-svc): fail-closed until the backend ships.
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/representations" }, // MANUAL_REVIEW

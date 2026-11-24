@@ -2688,6 +2688,9 @@ importers:
       '@aivo/pedagogy':
         specifier: workspace:*
         version: link:../../packages/pedagogy
+      '@aivo/rate-limit':
+        specifier: workspace:*
+        version: link:../../packages/rate-limit
       '@aivo/scheduling':
         specifier: workspace:*
         version: link:../../packages/scheduling
