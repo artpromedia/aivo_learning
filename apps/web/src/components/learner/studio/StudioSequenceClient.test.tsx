@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { StudioSequenceClient } from "./StudioSequenceClient";
+
+const { prepare } = vi.hoisted(() => ({ prepare: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@aivo/studio-slices/web", () => ({
+  LessonSequenceScreen: ({ sequence }: { sequence: { title: string } }) => <div data-testid="served-sequence">{sequence.title}</div>,
+}));
+vi.mock("@aivo/studio-slices/core", () => ({
+  createServedPorts: () => ({ host: {}, ports: {}, journey: {} }),
+}));
+vi.mock("@/lib/studio-slices/api", () => ({
+  createLessonStudioApi: () => ({ prepare, dispose: vi.fn() }),
+}));
+
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+describe("web served Studio launch", () => {
+  it("prepares the explicit Today occurrence using the authenticated learner input", async () => {
+    prepare.mockResolvedValue({ sequence: { title: "Served sequence", steps: [{}] } });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    await waitFor(() => expect(prepare).toHaveBeenCalledWith(
+      { learnerId: "authenticated-learner", taskOccurrenceId: "today-occurrence" },
+      expect.any(AbortSignal),
+    ));
+    expect((await screen.findByTestId("served-sequence")).textContent).toBe("Served sequence");
+  });
+
+  it("includes the assignment launch pins when present", async () => {
+    prepare.mockResolvedValue({ sequence: { title: "Assigned sequence", steps: [{}] } });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="assignment-occurrence" assignmentId="assignment-id" expectedGenerationId="generation-held" />);
+    await waitFor(() => expect(prepare).toHaveBeenCalledWith(
+      { learnerId: "authenticated-learner", assignmentId: "assignment-id", occurrenceId: "assignment-occurrence", expectedGenerationId: "generation-held" },
+      expect.any(AbortSignal),
+    ));
+  });
+
+  it("shows the exact recovery copy and offers retry only for retryable typed errors", async () => {
+    prepare.mockRejectedValueOnce({ state: { retryable: true } }).mockResolvedValueOnce({ sequence: { title: "Retry succeeded", steps: [{}] } });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    expect(await screen.findByRole("heading", { name: "Let's get this ready" })).toBeTruthy();
+    expect(screen.getByText("Your work is saved. Try again, or go back to Today.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect((await screen.findByTestId("served-sequence")).textContent).toBe("Retry succeeded");
+  });
+
+  it("does not offer retry for a non-retryable contract error", async () => {
+    prepare.mockRejectedValue({ state: { retryable: false } });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    expect(await screen.findByRole("heading", { name: "Let's get this ready" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+});

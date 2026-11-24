@@ -203,6 +203,14 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params?.sessionId", "useLearnerApiId("],
   },
   {
+    component: "StudioSequence",
+    consumes: ["occurrenceId"],
+    optionalQuery: ["assignmentId", "expectedGenerationId"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "intent?.params.occurrenceId", "intent?.query.assignmentId"],
+  },
+  {
     // FX02 path map: a tutor link opens THAT tutor's band trail (BX04 levels).
     component: "Path",
     consumes: ["tutorId"],

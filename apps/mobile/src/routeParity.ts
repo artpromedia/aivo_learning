@@ -81,6 +81,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // session-SPECIFIC runner consumes the sessionId; the server owns every
     // status transition, the screen only renders ✓/– progress.
     "entry-check/[sessionId]": { mobileScreen: "entry-check", component: "EntryCheck" },
+    "studio/[occurrenceId]": { mobileScreen: "studio", component: "StudioSequence", queryKeys: ["assignmentId", "expectedGenerationId"] },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.

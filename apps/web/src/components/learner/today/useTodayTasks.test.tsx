@@ -9,6 +9,7 @@ import { getBaselineReadiness } from "@/lib/api";
 import { TodayTasks } from "../stage/TodayTasks";
 import { todayFixture } from "../stage/today.fixture";
 import { FIXTURE_TWO_SAME_TUTOR_TASKS } from "@aivo/tutor-surface-protocol";
+import { studioTodayHref } from "@/lib/studio-slices/todayLaunch";
 
 vi.mock("@/lib/api/adaptive-plan", () => ({ fetchTodayPlan: vi.fn(), startPlanItem: vi.fn(), choosePlanOption: vi.fn() }));
 vi.mock("@/lib/api/learner-home", () => ({ getLearnerMission: vi.fn() }));
@@ -48,6 +49,31 @@ it("starts only the selected V2 occurrence for two tasks with the same tutor", a
   expect(url.searchParams.get("taskOccurrenceId")).toBe(selected.occurrenceId);
   expect(url.searchParams.get("objectiveId")).toBe(selected.objectiveId);
   expect(url.searchParams.get("commandId")).toBe(vi.mocked(startPlanItem).mock.calls[0]![2]);
+});
+
+it("launches only a fixture carrying the requested Studio marker", async () => {
+  const source = FIXTURE_TWO_SAME_TUTOR_TASKS;
+  const task = source.primary!;
+  const marked = { ...source, primary: { ...task, target: { ...task.target, lessonStudio: { taskOccurrenceId: "studio-occurrence-fixture" } } } };
+  vi.setSystemTime(new Date(marked.asOf));
+  vi.mocked(fetchTodayPlan).mockResolvedValue({ ...plan, data: { ...plan.data!, planId: marked.planId!, todayTasksV2: marked } });
+  const receipt = { id: "op", kind: "plan.item.start" as const, actor: "learner" as const, at: marked.asOf, occurrenceId: task.occurrenceId };
+  vi.mocked(startPlanItem).mockResolvedValue({ ok: true, receipt, data: { receipt } });
+  const navigate = vi.fn();
+  const { result } = renderHook(() => useTodayTasks(scope, labels, (href, target) => navigate(studioTodayHref(href, target))));
+  await waitFor(() => expect(result.current.vm?.primary?.id).toBe(task.id));
+  act(() => { result.current.activate(result.current.vm!.primary!); });
+  await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
+  expect(navigate.mock.calls[0]![0]).toBe("/learner/studio/studio-occurrence-fixture");
+
+  const unmarkedNavigate = vi.fn();
+  const unmarked = { ...marked, primary: task };
+  vi.mocked(fetchTodayPlan).mockResolvedValue({ ...plan, data: { ...plan.data!, planId: unmarked.planId!, todayTasksV2: unmarked } });
+  const second = renderHook(() => useTodayTasks(scope, labels, (href, target) => unmarkedNavigate(studioTodayHref(href, target))));
+  await waitFor(() => expect(second.result.current.vm?.primary?.id).toBe(task.id));
+  act(() => { second.result.current.activate(second.result.current.vm!.primary!); });
+  await waitFor(() => expect(unmarkedNavigate).toHaveBeenCalledTimes(1));
+  expect(unmarkedNavigate.mock.calls[0]![0]).toMatch(/^\/learner\/stage\//);
 });
 
 describe("mounted autonomous Today", () => {

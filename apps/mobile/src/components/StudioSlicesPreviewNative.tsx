@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { catalog } from '../../../../packages/studio-slices/src/reference/catalog';
 import { createDraftPorts } from '../../../../packages/studio-slices/src/core/storage';
 import { StudioAtlasNative } from '../../../../packages/studio-slices/src/native/StudioAtlasNative';
-import { useStudioAudio } from './useStudioAudio';
+import { useStudioAudio } from '../screens/useStudioAudio';
 
 /** Use on a local QA device with synthetic work; device storage is not a production evidence service. */
 export default function StudioSlicesPreview({ learnerKey }: { learnerKey: string }) {
