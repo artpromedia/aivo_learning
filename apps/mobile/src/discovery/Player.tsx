@@ -706,6 +706,7 @@ export function GeneratedPlayer({
         <Button label={tp("access.returnToMyWorkspace")} act={() => setScreen("home")} />
       </Surface>
     );
+  const pathIsReady = state.status === "ready";
   const title =
     state.status === "ready"
       ? t("player.pathReady")
@@ -744,10 +745,10 @@ export function GeneratedPlayer({
           act={() => openReview(learnerId, state.sessionId)}
         />
       )}
-      {state.status === "ready" && role === "learner" && (
+      {pathIsReady && role === "learner" && (
         <Button primary label={t("player.openToday")} act={() => setScreen("home")} />
       )}
-      {state.status !== "ready" && (
+      {!pathIsReady && (
         <Button label={t("player.checkStatus")} act={() => void read()} />
       )}
       <Button
