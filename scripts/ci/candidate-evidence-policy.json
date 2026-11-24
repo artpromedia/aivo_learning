@@ -424,6 +424,7 @@
                 "tests/lesson-explainer.test.ts": 11,
                 "tests/lesson-mission-routes.test.ts": 6,
                 "tests/lesson-shell-answer-keys.test.ts": 10,
+                "tests/teaching-reading-demand-copy.integration.test.ts": 5,
                 "tests/learner-work-routes.test.ts": 10,
                 "tests/lesson-shell-answer-receipts.test.ts": 8,
                 "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts": 1,

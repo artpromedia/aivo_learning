@@ -97,4 +97,13 @@ export interface TeachingAttachmentOutcome {
   /** The skill the mounted model was resolved from; null when authored. */
   modelSkillId: string | null;
   modelSource: TeachingModelSource | null;
+  /**
+   * Set when the generated studio is served with a lower-reading-load copy
+   * variant in place of the generator's own words (see
+   * teaching-reading-variants.ts): which variant, by identifier and digest.
+   * The model is otherwise the generator's, so every field above is
+   * unchanged. Absent on a studio served with the generator's copy, and
+   * meaningful only while `status` is `attached`.
+   */
+  copyVariant?: { variantId: string; version: number; digest: string } | null;
 }

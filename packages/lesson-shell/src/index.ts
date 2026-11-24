@@ -11,6 +11,10 @@ export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching-generators.js";
 export { teachingAnswerTokens, teachingMaterialOf, teachingShowsAnswer, lateScoredAnswers, scoredAnswersOfSteps, type TeachingMaterialOptions } from "./teaching-isolation.js";
 export * from "./teaching-reading-demand.js";
+export {
+  STUDIO_COPY_VARIANTS, studioCopyVariantFor, studioCopyVariantRef,
+  type StudioCopyRejectionReason, type StudioCopyVariant, type StudioCopyVariantRef,
+} from "./teaching-reading-variants.js";
 export * from "./served-content-pin.js";
 export * from "./studio-practice.js";
 export * from "./templates/studio-practice-manifest.js";

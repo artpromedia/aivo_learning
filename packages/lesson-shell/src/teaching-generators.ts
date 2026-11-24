@@ -35,6 +35,7 @@ import { resolveMathTopic, topicTeachingSpec } from "./math-topic-map.js";
 export { scoredAnswerValues } from "./scored-answers.js";
 import { generateTopicMathScene, topicModelAnswer } from "./teaching-topic-generators.js";
 import { TEACHING_DOMAIN_REGISTRY } from "./teaching/domains/index.js";
+import { applyStudioCopyVariant, checkStudioCopy, studioCopyVariantByRef } from "./teaching-reading-variants.js";
 import { registerNovaTeachingAttach } from "./teaching/domains/nova.js";
 import type {
   TeachingAttachContext,
@@ -1428,6 +1429,30 @@ export function revalidateTeachingAttachment(input: TeachingRevalidationInput): 
     return {
       lesson: bare,
       outcome: { ...rerun.outcome, status: "not_attached", reason: "generator_refused", path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null },
+      changed: true,
+    };
+  }
+  if (prior.copyVariant) {
+    // The composed studio carries a lower-reading-load copy variant: the
+    // generator's model with plainer words, kept because the lesson with the
+    // generator's own words read above this learner's reading demand. The
+    // re-run produces the generator's words again, so the same variant is
+    // laid over it before the two are compared. Only an exact reproduction
+    // is served. If the final scored work moved the generator to another
+    // example, the variant no longer restates it, and the other example's
+    // own words were never measured for this learner: the studio is
+    // withheld for its reading demand, not served unmeasured.
+    const variant = studioCopyVariantByRef(prior.copyVariant);
+    const applied = variant ? applyStudioCopyVariant(wire.data, variant) : null;
+    const served = variant && applied?.ok && checkStudioCopy(wire.data, applied.segment, variant.requiredTerms).ok
+      ? teachingSegmentSchema.safeParse(applied.segment)
+      : null;
+    if (served?.success && composedWire.success && JSON.stringify(served.data) === JSON.stringify(composedWire.data)) {
+      return { lesson, outcome: prior, changed: false };
+    }
+    return {
+      lesson: bare,
+      outcome: { ...rerun.outcome, status: "not_attached", reason: "reading_demand_exceeded", path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null, copyVariant: null },
       changed: true,
     };
   }

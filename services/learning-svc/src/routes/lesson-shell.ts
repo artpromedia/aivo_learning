@@ -74,7 +74,7 @@ import {
   composeLesson,
   type ComposedLesson,
   revalidateTeachingAttachment,
-  withholdStudioAboveReadingDemand,
+  resolveStudioReadingDemand,
   teachingAttachContextFor,
   teachingShowsAnswer,
   lateScoredAnswers,
@@ -4559,6 +4559,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // variant carries its own measured readability; a studio practice
       // lesson IS its studio; a lesson over the line either way is refused
       // as it was.
+      //
+      // BEFORE THE STUDIO IS DROPPED, ITS PLAINER WORDS ARE TRIED. Dropping
+      // it costs the learner the interactive model, the part of the lesson
+      // that does not depend on reading. Where the studio has a
+      // lower-reading-load copy variant, the variant is laid over the
+      // generated model (same diagram, controls, evidence and ids; only the
+      // captions, cues and feedback are reworded), checked against the
+      // generator's words, and the whole composed lesson is measured again
+      // on the same line. If it fits, the studio stays with that copy and
+      // the outcome names the variant; if there is none, or it changes the
+      // content, or the lesson is still over, the studio is dropped as above
+      // and the stored record says which. The tolerance is the contract
+      // check's own, and a read-aloud control is not counted: hearing the
+      // words is not reading them.
       if (
         servingQualification.refuse &&
         contractConformance.checks.some((c) => c.check === "reading_demand" && c.verdict === "fail") &&
@@ -4567,14 +4581,54 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         !selection.template.studioPractice
       ) {
         try {
-          const decision = withholdStudioAboveReadingDemand({
+          const decision = resolveStudioReadingDemand({
             lesson: composed.lesson,
             attachment: composed.teachingAttachment,
             demandGrade: gradeNumberOf(adaptivePlan?.accessPlan.readingDemand ?? null),
             toleranceGrades: READING_DEMAND_TOLERANCE_GRADES,
             measure: (lesson) => fleschKincaidGrade(extractProseFromLesson(lesson)),
+            // What a copy variant also has to pass: the same grade formula
+            // over the lesson's prose plus the studio feedback the prose
+            // walk does not read.
+            measureWithCopy: (lesson, extraCopy) => fleschKincaidGrade([extractProseFromLesson(lesson), ...extraCopy].join(" ")),
           });
-          if (decision.withheld) {
+          if (decision.resolution === "alternate_copy") {
+            // Identifiers and measurements only: never the copy itself.
+            learningRouteLog.logger.info(
+              {
+                event: "lesson_shell.teaching_reading_demand_alternate_copy",
+                learnerId,
+                tutorSlug,
+                templateId: composed.teachingAttachment.templateId,
+                kind: composed.teachingAttachment.kind,
+                readingDemand: adaptivePlan?.accessPlan.readingDemand ?? null,
+                variantId: decision.alternateCopy.variantId,
+                variantVersion: decision.alternateCopy.version,
+                measuredWithStudio: decision.measuredWithStudio,
+                measuredWithoutStudio: decision.measuredWithoutStudio,
+                measuredWithVariant: decision.alternateCopy.measuredWithVariant,
+                measuredWithVariantFullCopy: decision.alternateCopy.measuredWithVariantFullCopy,
+              },
+              "the attached studio reads above this learner's reading demand with its own words and inside it with its lower-reading-load copy; the studio is kept with that copy",
+            );
+            composed = { ...composed, lesson: decision.lesson, teachingAttachment: decision.outcome };
+            persistedReadability = decision.alternateCopy.measuredWithVariant;
+            provenance = {
+              ...provenance,
+              qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+                teachingAttachment: decision.outcome,
+                teachingReadingDemand: {
+                  withheld: false,
+                  resolution: decision.resolution,
+                  measuredWithStudio: decision.measuredWithStudio,
+                  measuredWithoutStudio: decision.measuredWithoutStudio,
+                  alternateCopy: decision.alternateCopy,
+                },
+              }),
+            };
+            contractConformance = conformanceOf(persistedReadability);
+            servingQualification = qualificationOf(contractConformance);
+          } else if (decision.withheld) {
             learningRouteLog.logger.info(
               {
                 event: "lesson_shell.teaching_reading_demand_withheld",
@@ -4585,6 +4639,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 readingDemand: adaptivePlan?.accessPlan.readingDemand ?? null,
                 measuredWithStudio: decision.measuredWithStudio,
                 measuredWithoutStudio: decision.measuredWithoutStudio,
+                alternateCopy: decision.alternateCopy.status,
+                alternateCopyReason: decision.alternateCopy.reason,
+                alternateCopyCheck: decision.alternateCopy.check,
+                variantId: decision.alternateCopy.variantId,
+                measuredWithVariant: decision.alternateCopy.measuredWithVariant,
+                measuredWithVariantFullCopy: decision.alternateCopy.measuredWithVariantFullCopy,
               },
               "the attached studio reads above this learner's reading demand; the lesson is served without it instead of being refused",
             );
@@ -4594,7 +4654,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ...provenance,
               qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
                 teachingAttachment: decision.outcome,
-                teachingReadingDemand: { withheld: true, measuredWithStudio: decision.measuredWithStudio, measuredWithoutStudio: decision.measuredWithoutStudio },
+                teachingReadingDemand: {
+                  withheld: true,
+                  resolution: decision.resolution,
+                  measuredWithStudio: decision.measuredWithStudio,
+                  measuredWithoutStudio: decision.measuredWithoutStudio,
+                  // Why the plainer copy was not used (none exists, or the code of the guard that refused it).
+                  alternateCopy: decision.alternateCopy,
+                },
               }),
             };
             contractConformance = conformanceOf(persistedReadability);

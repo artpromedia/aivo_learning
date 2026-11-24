@@ -1296,6 +1296,10 @@
           "minCases": 10
         },
         {
+          "file": "tests/teaching-reading-demand-copy.integration.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "tests/learner-work-routes.test.ts",
           "minCases": 10
         },
