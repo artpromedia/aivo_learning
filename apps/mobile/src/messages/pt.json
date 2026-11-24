@@ -3166,7 +3166,20 @@
       "compareLabel": "Em que as fontes concordam ou diferem?"
     },
     "atlas": {
-      "textAlt": "Passos em texto (sem mapa)"
+      "textAlt": "Passos em texto (sem mapa)",
+      "emptyItinerary": "Ainda não há paradas. Adicione-as na ordem da viagem.",
+      "availableStops": "Paradas disponíveis",
+      "itinerary": "Itinerário",
+      "add": "Adicionar",
+      "addStop": "Adicionar {label}",
+      "remove": "Remover",
+      "removeStop": "Remover {label}",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "moveStopUp": "Mover {label} para cima",
+      "moveStopDown": "Mover {label} para baixo",
+      "clear": "Limpar",
+      "undo": "Desfazer"
     },
     "cadence": {
       "beatPrompt": "Toque {count} vezes no ritmo",

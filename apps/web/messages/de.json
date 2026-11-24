@@ -31926,7 +31926,20 @@
       "compareLabel": "Worin stimmen die Quellen überein, worin nicht?"
     },
     "atlas": {
-      "textAlt": "Textschritte (ohne Karte)"
+      "textAlt": "Textschritte (ohne Karte)",
+      "emptyItinerary": "Noch keine Stationen. Füge sie in der Reihenfolge deiner Reise hinzu.",
+      "availableStops": "Verfügbare Orte",
+      "itinerary": "Route",
+      "add": "Hinzufügen",
+      "addStop": "{label} hinzufügen",
+      "remove": "Entfernen",
+      "removeStop": "{label} entfernen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "moveStopUp": "{label} nach oben",
+      "moveStopDown": "{label} nach unten",
+      "clear": "Leeren",
+      "undo": "Rückgängig"
     },
     "cadence": {
       "beatPrompt": "Tippe {count}-mal im Takt",

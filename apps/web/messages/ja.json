@@ -31926,7 +31926,20 @@
       "compareLabel": "2つのしりょうはどこでいっちし、どこでちがう？"
     },
     "atlas": {
-      "textAlt": "テキストのてじゅん（ちずなし）"
+      "textAlt": "テキストのてじゅん（ちずなし）",
+      "emptyItinerary": "立ち寄り先はまだありません。旅の順に追加します。",
+      "availableStops": "利用できる場所",
+      "itinerary": "ルート",
+      "add": "追加",
+      "addStop": "{label}を追加",
+      "remove": "削除",
+      "removeStop": "{label}を削除",
+      "moveUp": "上へ",
+      "moveDown": "下へ",
+      "moveStopUp": "{label}を上へ",
+      "moveStopDown": "{label}を下へ",
+      "clear": "クリア",
+      "undo": "元に戻す"
     },
     "cadence": {
       "beatPrompt": "リズムにあわせて{count}かいタップ",

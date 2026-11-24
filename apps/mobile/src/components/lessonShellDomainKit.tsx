@@ -220,7 +220,7 @@ export function ScanControls({
   const active = labels.length ? index % labels.length : 0;
   const size = NATIVE_TOKENS.register[register];
   return (
-    <View accessible accessibilityLabel={t("singleSwitch")} style={{ flexDirection: "row", flexWrap: "wrap", gap: size.gap }}>
+    <View accessibilityRole="toolbar" accessibilityLabel={t("singleSwitch")} style={{ flexDirection: "row", flexWrap: "wrap", gap: size.gap }}>
       <Pressable testID={`${testID}-next`} accessibilityRole="button" disabled={!labels.length} onPress={() => setIndex((current) => (current + 1) % Math.max(labels.length, 1))} style={{ minHeight: size.target, minWidth: size.target, justifyContent: "center", paddingHorizontal: size.pad }}>
         <DomainText>{t("nextChoice")}</DomainText>
       </Pressable>

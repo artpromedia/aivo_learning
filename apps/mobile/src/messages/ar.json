@@ -3166,7 +3166,20 @@
       "compareLabel": "على ماذا يتفق المصدران أو يختلفان؟"
     },
     "atlas": {
-      "textAlt": "خطوات نصية (دون خريطة)"
+      "textAlt": "خطوات نصية (دون خريطة)",
+      "emptyItinerary": "لا توجد محطات بعد. أضف المحطات بالترتيب الذي ستسافر به.",
+      "availableStops": "المحطات المتاحة",
+      "itinerary": "المسار",
+      "add": "إضافة",
+      "addStop": "إضافة {label}",
+      "remove": "إزالة",
+      "removeStop": "إزالة {label}",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "moveStopUp": "تحريك {label} لأعلى",
+      "moveStopDown": "تحريك {label} لأسفل",
+      "clear": "مسح",
+      "undo": "تراجع"
     },
     "cadence": {
       "beatPrompt": "انقر {count} مرات على الإيقاع",

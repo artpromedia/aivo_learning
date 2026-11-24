@@ -31926,7 +31926,20 @@
       "compareLabel": "दोनों स्रोत किस बात पर मिलते या अलग होते हैं?"
     },
     "atlas": {
-      "textAlt": "टेक्स्ट चरण (बिना नक्शा)"
+      "textAlt": "टेक्स्ट चरण (बिना नक्शा)",
+      "emptyItinerary": "अभी कोई पड़ाव नहीं है। यात्रा के क्रम में पड़ाव जोड़ें।",
+      "availableStops": "उपलब्ध स्थान",
+      "itinerary": "यात्रा-क्रम",
+      "add": "जोड़ें",
+      "addStop": "{label} जोड़ें",
+      "remove": "हटाएँ",
+      "removeStop": "{label} हटाएँ",
+      "moveUp": "ऊपर करें",
+      "moveDown": "नीचे करें",
+      "moveStopUp": "{label} ऊपर करें",
+      "moveStopDown": "{label} नीचे करें",
+      "clear": "साफ़ करें",
+      "undo": "पूर्ववत करें"
     },
     "cadence": {
       "beatPrompt": "ताल पर {count} बार टैप करो",
