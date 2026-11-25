@@ -252,27 +252,34 @@ export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
       if (!validatePrivacyManifest(manifest))
         return reply.code(400).send({ error: "invalid_privacy_manifest" });
       const hash = privacyManifestDigest(manifest);
+      // The 201 is sent only once the transaction has COMMITTED. Sending it
+      // from inside the callback answered before the COMMIT reached
+      // Postgres: a client acting on the returned id at once (approve) could
+      // read no such policy (404 policy_not_found), and a COMMIT that then
+      // failed would leave a 201 for a proposal that never existed.
+      let row: any;
       try {
-        return await db.transaction(async (tx: any) => {
-          const row = rows(
+        row = await db.transaction(async (tx: any) => {
+          const inserted = rows(
             await tx.execute(
               sql`INSERT INTO privacy_execution_policies(version,manifest_json,manifest_hash,proposed_by) VALUES(${manifest.version},${JSON.stringify(manifest)}::jsonb,${hash},${actor.actorId}::uuid) ON CONFLICT(version) DO NOTHING RETURNING id,version,manifest_hash`,
             ),
           )[0];
-          if (!row)
-            return reply.code(409).send({ error: "policy_version_exists" });
+          if (!inserted) return null;
           await appendAudit(tx, "audit_events", auditEvents, {
             userId: actor.actorId,
             eventType: "privacy.policy.proposed",
             resourceType: "privacy_policy",
-            resourceId: row.id,
+            resourceId: inserted.id,
             details: { manifestHash: hash },
           });
-          return reply.code(201).send({ ...row, status: "draft" });
+          return inserted;
         });
       } catch (error) {
         return failure(reply, error);
       }
+      if (!row) return reply.code(409).send({ error: "policy_version_exists" });
+      return reply.code(201).send({ ...row, status: "draft" });
     },
   );
   app.post<{ Params: { id: string } }>(

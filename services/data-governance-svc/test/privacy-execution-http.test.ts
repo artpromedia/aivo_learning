@@ -48,9 +48,25 @@ test(
     });
     const ha = await header(a),
       hb = await header(b);
+    // Every transaction's COMMIT is held back, as it is on a loaded database
+    // (the launch-backend job runs six DB files at once): a route answering
+    // from inside its transaction callback answers before its write is
+    // visible, and the next request acting on that answer misses the row
+    // (propose's 201 once did this, so approve read 404 policy_not_found).
+    const slowCommitDb = new Proxy(db!, {
+      get(target: any, prop, receiver) {
+        if (prop !== "transaction") return Reflect.get(target, prop, receiver);
+        return (cb: (tx: any) => Promise<unknown>, config?: unknown) =>
+          target.transaction(async (tx: any) => {
+            const out = await cb(tx);
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            return out;
+          }, config);
+      },
+    });
     const app = Fastify();
     registerEnterpriseAuthHook(app, { sourceService: "data-governance-svc" });
-    registerPrivacyExecutionRoutes(app, db);
+    registerPrivacyExecutionRoutes(app, slowCommitDb);
     const original = globalThis.fetch;
     let skipped = false;
     let last: any;
