@@ -58,6 +58,7 @@ import {
   homeworkAssignments,
   homeworkIntakes,
   homeworkSessions,
+  homeworkWorkInks,
   learners,
   scratchPadActivityLinks,
   scratchPadArtifacts,
@@ -605,6 +606,28 @@ function questionIsStale(item: HomeworkItemRecognition, claimed: { questionId?: 
   return typeof claimed.questionId === "string" && claimed.questionId !== item.questionId;
 }
 
+/**
+ * May a piece of work be bound to this item, as the caller names it? Only to
+ * the question as it reads NOW and only once it is confirmed: an unknown
+ * item is 422 `invalid_problem_number`, another revision or id is 409
+ * `stale_question_revision`, and an item that is not `confirmed` (an
+ * unconfirmed reading, or a legacy reading nobody agreed with) is 409
+ * `unconfirmed_question`. Used by the homework ink route.
+ */
+export function confirmedHomeworkQuestion(
+  state: HomeworkRecognitionState,
+  itemNumber: unknown,
+  claimed: { questionRevision: number; questionId?: unknown },
+): { ok: true; item: HomeworkItemRecognition } | { ok: false; refusal: HomeworkWorkRefusal } {
+  const item = recognitionItem(state, itemNumber);
+  if (!item || itemNumber === undefined || itemNumber === null) {
+    return { ok: false, refusal: { status: 422, body: { error: "Selected problem number does not exist on this assignment", code: "invalid_problem_number" } } };
+  }
+  if (questionIsStale(item, claimed)) return { ok: false, refusal: staleQuestion(state, item) };
+  if (item.status !== "confirmed") return { ok: false, refusal: unconfirmedQuestion(state, item) };
+  return { ok: true, item };
+}
+
 /** May a NEW session start on this item? Not while its recognition is unconfirmed. */
 export function homeworkStartGate(state: HomeworkRecognitionState, questionIndex: unknown): HomeworkWorkRefusal | null {
   const item = state.items[typeof questionIndex === "number" ? questionIndex : 0] ?? null;
@@ -966,6 +989,41 @@ const mismatch = (code: string, where: string): HomeworkWorkRefusal => ({
   body: { error: "That piece of work does not belong to this question.", code, retryable: false, where },
 });
 
+/** The id prefix of a homework ink artifact (`homework_work_inks.id`); every other ink reference is a scratch pad's. */
+export const HOMEWORK_INK_ID_PREFIX = "hwink_" as const;
+
+/**
+ * A homework ink reference: the ink row exists, belongs to this learner and
+ * tenant, was drawn in THIS session for THIS item, and the reference names
+ * its current revision. Homework ink has no recognition record, so a
+ * reference that names one is not authorized.
+ */
+async function verifyHomeworkInkRef(
+  tx: any,
+  scope: ArtifactScope,
+  where: string,
+  ref: Extract<LearnerWorkArtifactRef, { kind: "ink" }>,
+): Promise<HomeworkWorkRefusal | null> {
+  if (ref.artifactId !== ref.scratchPadSessionId || ref.recognitionId) return notAuthorized(where);
+  const [ink] = await tx
+    .select({
+      id: homeworkWorkInks.id,
+      tenantId: homeworkWorkInks.tenantId,
+      learnerId: homeworkWorkInks.learnerId,
+      sessionId: homeworkWorkInks.sessionId,
+      itemNumber: homeworkWorkInks.itemNumber,
+      revision: homeworkWorkInks.revision,
+    })
+    .from(homeworkWorkInks)
+    .where(eq(homeworkWorkInks.id, ref.scratchPadSessionId))
+    .limit(1);
+  if (!ink || ink.learnerId !== scope.learnerId || (scope.tenantId && ink.tenantId !== scope.tenantId)) return notAuthorized(where);
+  if (ink.sessionId !== scope.sessionId) return mismatch("work_artifact_session_mismatch", where);
+  if (`hw-item:${ink.itemNumber}` !== scope.stepId) return mismatch("work_artifact_step_mismatch", where);
+  if (ink.revision !== ref.artifactRevision) return mismatch("work_artifact_revision_mismatch", where);
+  return null;
+}
+
 async function verifyInkRef(
   tx: any,
   scope: ArtifactScope,
@@ -973,6 +1031,7 @@ async function verifyInkRef(
   ref: Extract<LearnerWorkArtifactRef, { kind: "ink" }>,
   confirmed: boolean,
 ): Promise<HomeworkWorkRefusal | null> {
+  if (ref.scratchPadSessionId.startsWith(HOMEWORK_INK_ID_PREFIX)) return verifyHomeworkInkRef(tx, scope, where, ref);
   const [pad] = await tx
     .select({
       id: scratchPadSessions.id,

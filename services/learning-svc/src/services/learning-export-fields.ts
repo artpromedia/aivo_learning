@@ -1050,6 +1050,8 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
     "createdAt",
   ],
   speech_probe_reviews: ["id", "probeId", "tenantId", "reviewerRole", "decision", "note", "provenance", "createdAt"],
+  // The storage key is not exported; the strokes stay in the private store.
+  homework_work_inks: ["id", "tenantId", "learnerId", "sessionId", "assignmentId", "itemNumber", "questionId", "questionRevision", "revision", "contentType", "byteSize", "contentDigest", "strokeCount", "pointCount", "width", "height", "savedByRole", "createdAt", "updatedAt"],
   tutor_sessions: [
     "id",
     "tenantId",

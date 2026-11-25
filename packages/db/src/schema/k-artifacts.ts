@@ -39,8 +39,8 @@ export const K_PHOTO_CAPTURE_CONSENT_TYPE = "k_photo_capture" as const;
 export const TUTOR_K_PHOTO_DELETE_REASONS = ["guardian_deleted", "retention"] as const;
 export type TutorKPhotoDeleteReason = (typeof TUTOR_K_PHOTO_DELETE_REASONS)[number];
 
-/** Why a photo object is queued for deletion. */
-export const TUTOR_K_PHOTO_OBJECT_DELETE_REASONS = ["guardian_deleted", "retention", "erasure"] as const;
+/** Why a stored object is queued for deletion: a kindergarten photo (guardian delete, retention, erasure) or a replaced homework ink revision (`superseded`, 0454). */
+export const TUTOR_K_PHOTO_OBJECT_DELETE_REASONS = ["guardian_deleted", "retention", "erasure", "superseded"] as const;
 
 /** The artifact kinds an adult can review. */
 export const TUTOR_K_REVIEW_ARTIFACT_KINDS = ["ink", "voice", "photo"] as const;
@@ -137,7 +137,7 @@ export const tutorKPhotoObjectDeletions = pgTable(
   (t) => [
     uniqueIndex("uq_tutor_k_photo_object_deletions_key").on(t.storageKey),
     index("idx_tutor_k_photo_object_deletions_due").on(t.nextAttemptAt),
-    check("chk_tutor_k_photo_object_deletions_reason", sql`${t.reason} IN ('guardian_deleted', 'retention', 'erasure')`),
+    check("chk_tutor_k_photo_object_deletions_reason", sql`${t.reason} IN ('guardian_deleted', 'retention', 'erasure', 'superseded')`),
   ],
 );
 export type TutorKPhotoObjectDeletionRow = typeof tutorKPhotoObjectDeletions.$inferSelect;

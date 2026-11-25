@@ -7,13 +7,16 @@
  *
  *   scratch-pad/<tenantId>/<learnerId>/<container>/<name>
  *
- * A kindergarten photo's container is `k-photo-<photoId>`; a drawing's
- * preview key is written by the scratch pad itself and only READ here.
+ * A kindergarten photo's container is `k-photo-<photoId>`; homework ink's
+ * is `hw-ink-<inkId>` (one object per revision, `ink-r<n>.json`); a
+ * drawing's preview key is written by the scratch pad itself and only READ
+ * here.
  *
  *  - NO public URLs and no listing: bytes leave the service only through
  *    tutor-svc's signed, short-lived, authenticated read route.
- *  - Writes are photos only (image/jpeg, image/png) and are size-capped by
- *    the caller; keys are validated against traversal on every operation.
+ *  - Writes are photos (image/jpeg, image/png) and homework ink strokes
+ *    (application/json), size-capped by the caller; keys are validated
+ *    against traversal on every operation.
  *  - Nothing here sends bytes anywhere but the store.
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -22,7 +25,8 @@ import { dirname, join, normalize, resolve } from "node:path";
 type Env = Record<string, string | undefined>;
 
 const KEY_RE = /^scratch-pad\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+$/;
-const WRITABLE_CONTENT_TYPES = new Set(["image/jpeg", "image/png"]);
+// Photos (kindergarten), and homework ink strokes (homework-ink/1 JSON).
+const WRITABLE_CONTENT_TYPES = new Set(["image/jpeg", "image/png", "application/json"]);
 
 const safeSegment = (v: string) => v.replace(/[^A-Za-z0-9_-]/g, "_");
 

@@ -990,6 +990,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/tutors/homework/session/:param/work" },
     { method: "PUT", pattern: "/api/tutors/homework/session/:param/work" },
     { method: "POST", pattern: "/api/tutors/homework/session/:param/work/rebind" },
+    // Homework ink (tutor-svc routes/homework-work.ts): the learner's ink on a confirmed
+    // question (homework-ink/1), stored privately and read back on resume. Learner-owned.
+    { method: "GET", pattern: "/api/tutors/homework/session/:param/ink" },
+    { method: "PUT", pattern: "/api/tutors/homework/session/:param/ink" },
     // CR-F (tutor-svc routes/homework-solution.ts): the authorized worked solution for one
     // question, once the learner's own attempt and every hint are on record. Learner-owned.
     { method: "POST", pattern: "/api/tutors/homework/session/:param/solution-reveal" },

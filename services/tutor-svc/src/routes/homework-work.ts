@@ -17,6 +17,13 @@
  *   POST /api/tutors/homework/session/:sessionId/work/rebind
  *     Bind work that was kept through a material correction to the
  *     corrected, confirmed question.
+ *   PUT  /api/tutors/homework/session/:sessionId/ink
+ *     Save the learner's ink (homework-ink/1 strokes) on one confirmed
+ *     question, with optimistic `baseRevision`. Returns the learner-work/v1
+ *     `ink` artifactRef the work envelope names it by. Never scored, never
+ *     sent to a model (../lib/homework-ink.ts).
+ *   GET  /api/tutors/homework/session/:sessionId/ink
+ *     The attempt's saved ink, by item, with its strokes, for resume.
  *
  * Registered by registerHomeworkRoutes (./homework.ts), which passes its own
  * authentication and learner-access helpers so every route here decides
@@ -29,6 +36,7 @@ import type { JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { LEARNER_WORK_MAX_BYTES, learnerWorkSchema } from "@aivo/lesson-shell/client";
 import { emitTutorAudit } from "../lib/audit.js";
+import { homeworkInkLogFields, homeworkInkStore, homeworkInkView, parseHomeworkInk, readHomeworkInks, saveHomeworkInk } from "../lib/homework-ink.js";
 import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 import {
   authorizeHomeworkWorkArtifacts,
@@ -44,7 +52,9 @@ import {
   type HomeworkWorkDecision,
 } from "../lib/homework-work.js";
 import {
+  getTutorsHomeworkSessionBySessionIdInkSchema,
   getTutorsHomeworkSessionBySessionIdWorkSchema,
+  putTutorsHomeworkSessionBySessionIdInkSchema,
   putTutorsHomeworkSessionBySessionIdWorkSchema,
   tutorsHomeworkConfirmationSchema,
   tutorsHomeworkSessionBySessionIdWorkRebindSchema,
@@ -257,6 +267,63 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
         return refusal ? { kind: "refused", ...refusal } : decided;
       });
       return sendDecision(reply as FastifyReply, sessionId, decision, "homework work saved (ids, revisions and shape only)");
+    },
+  );
+
+  app.put(
+    "/api/tutors/homework/session/:sessionId/ink",
+    // A body over a MiB is refused by the parser (413) before it is read; the stored strokes are capped lower.
+    { schema: putTutorsHomeworkSessionBySessionIdInkSchema, bodyLimit: 1024 * 1024 },
+    async (request, reply) => {
+      const ctx = await writableSession(request, reply as FastifyReply);
+      if ("done" in ctx) return ctx.done;
+      const { authUser, sessionId, session, assignment } = ctx;
+      const body = (request.body ?? {}) as { itemNumber?: string | number; questionRevision?: number; questionId?: string; baseRevision?: number; ink?: unknown };
+      if (body.itemNumber === undefined || body.itemNumber === null || !isInt(body.questionRevision, 1) || !isInt(body.baseRevision, 0)) {
+        return reply.code(400).send({ error: "itemNumber, questionRevision and baseRevision are required", code: "invalid_ink_request" });
+      }
+      const parsed = parseHomeworkInk(body.ink);
+      if (!parsed.ok) return reply.code(parsed.refusal.status).send(parsed.refusal.body);
+      const [tenantRow] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, session.learnerId));
+      if (!tenantRow?.tenantId) return reply.code(404).send({ error: "Learner not found" });
+      const recognition = await loadHomeworkRecognition(db, assignment);
+      const outcome = await saveHomeworkInk(db, homeworkInkStore(), {
+        sessionId,
+        assignmentId: assignment.id as string,
+        tenantId: tenantRow.tenantId,
+        learnerId: session.learnerId,
+        itemNumber: String(body.itemNumber),
+        questionRevision: body.questionRevision!,
+        ...(typeof body.questionId === "string" ? { questionId: body.questionId } : {}),
+        baseRevision: body.baseRevision!,
+        ink: parsed.ink,
+        by: homeworkActor(authUser, session.learnerId),
+        recognition,
+        now: new Date(),
+      });
+      if (outcome.kind === "refused") return reply.code(outcome.refusal.status).send(outcome.refusal.body);
+      logger.info("homework ink saved (ids, revisions and counts only)", homeworkInkLogFields(sessionId, outcome.row, outcome.kind));
+      return reply.code(200).send({ saved: true, replayed: outcome.kind === "replay", sessionId, ink: homeworkInkView(outcome.row, recognition) });
+    },
+  );
+
+  app.get(
+    "/api/tutors/homework/session/:sessionId/ink",
+    { schema: getTutorsHomeworkSessionBySessionIdInkSchema },
+    async (request, reply) => {
+      const authUser = await deps.extractAuth(request);
+      if (!authUser) return reply.code(401).send({ error: "Authentication required" });
+      const { sessionId } = request.params as { sessionId: string };
+      const { itemNumber } = (request.query ?? {}) as { itemNumber?: string };
+      const [session] = await db.select().from(homeworkSessions).where(eq(homeworkSessions.id, sessionId));
+      if (!session) return reply.code(404).send({ error: "Session not found" });
+      const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      if (!access.allow) return deps.sendHomeworkReadDenied(reply as FastifyReply, access, "You do not have access to this session");
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
+      const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+      const recognition = assignment ? await loadHomeworkRecognition(db, assignment) : null;
+      const items = await readHomeworkInks(db, homeworkInkStore(), { sessionId, ...(itemNumber !== undefined ? { itemNumber: String(itemNumber) } : {}), recognition });
+      return { sessionId, assignmentId: session.homeworkAssignmentId, items };
     },
   );
 

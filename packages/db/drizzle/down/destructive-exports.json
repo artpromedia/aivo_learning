@@ -1,4 +1,7 @@
 {
+  "0454_homework_work_inks": [
+    { "table": "homework_work_inks" }
+  ],
   "0453_lesson_reserve_items": [
     { "table": "lesson_reserve_items" }
   ],

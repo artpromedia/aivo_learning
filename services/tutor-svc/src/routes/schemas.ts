@@ -684,6 +684,54 @@ export const putTutorsHomeworkSessionBySessionIdWorkSchema = {
   },
 } as const;
 
+export const putTutorsHomeworkSessionBySessionIdInkSchema = {
+  tags: ["Tutor"],
+  operationId: "putTutorsHomeworkSessionBySessionIdInk",
+  summary: "PUT /api/tutors/homework/session/:sessionId/ink",
+  params: homeworkSessionParams,
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["itemNumber", "questionRevision", "baseRevision", "ink"],
+    properties: {
+      itemNumber: homeworkItemNumber,
+      // The confirmed question the ink was drawn for (its forward-only revision, and optionally its id).
+      questionRevision: { type: "integer", minimum: 1, maximum: 10000 },
+      questionId: { type: "string", maxLength: 300 },
+      // Optimistic concurrency: the ink revision the client last saw (0 = none).
+      baseRevision: { type: "integer", minimum: 0, maximum: 1000000 },
+      // homework-ink/1: { contract, width, height, strokes[{ points[[x, y(, t)]], tool?, color?, size? }] }, validated by the handler.
+      ink: passthroughObject,
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    413: errorResponse,
+    415: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const getTutorsHomeworkSessionBySessionIdInkSchema = {
+  tags: ["Tutor"],
+  operationId: "getTutorsHomeworkSessionBySessionIdInk",
+  summary: "GET /api/tutors/homework/session/:sessionId/ink",
+  params: homeworkSessionParams,
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { itemNumber: { type: "string", maxLength: 64 } },
+  },
+  // 409: the discovery release hold (discovery_review_required).
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
+} as const;
+
 export const tutorsHomeworkSessionBySessionIdWorkRebindSchema = {
   tags: ["Tutor"],
   operationId: "tutorsHomeworkSessionBySessionIdWorkRebind",

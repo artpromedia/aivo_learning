@@ -69,6 +69,9 @@ export const LEARNING_DATA = [
   ["baseline_skill_evidence", s.baselineSkillEvidence],
   ["prek_observation_evidence", s.prekObservationEvidence],
   ["speech_educational_probes", s.speechEducationalProbes],
+  // 0454: homework ink (tutor-svc's table). Ink objects are queued in
+  // tutor_k_photo_object_deletions in the erase transaction below.
+  ["homework_work_inks", s.homeworkWorkInks],
   // LS-3 (0428): the aivo.lesson.v1 studio format. The learner's saved step
   // work, the review records and the accepted generations go before the
   // assignment record they belong to; all go before lesson_sessions. The
@@ -370,6 +373,14 @@ export async function learningData(
           .values(kPhotoKeys.map((storageKey) => ({ tenantId, storageKey, reason: "erasure" })))
           .onConflictDoNothing();
       counts.k_photo_object_deletion_queued = kPhotoKeys.length;
+      // 0454: every stored homework ink object, the same way (keys only).
+      const inkKeys = ((await tx.select({ storageKey: s.homeworkWorkInks.storageKey }).from(s.homeworkWorkInks).where(scope(s.homeworkWorkInks))) as Array<{ storageKey: string }>).map((r) => r.storageKey).filter((k) => typeof k === "string" && k.length > 0);
+      if (inkKeys.length)
+        await tx
+          .insert(s.tutorKPhotoObjectDeletions)
+          .values(inkKeys.map((storageKey) => ({ tenantId, storageKey, reason: "erasure" })))
+          .onConflictDoNothing();
+      counts.homework_ink_object_deletion_queued = inkKeys.length;
     }
     // E4: offline copies on disconnected devices cannot be erased remotely.
     // Report how many live grants existed; the device purges on its next

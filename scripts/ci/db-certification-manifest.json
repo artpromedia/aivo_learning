@@ -1122,7 +1122,8 @@
           "tests/governance-erase-adaptive.test.ts",
           "tests/governance-erase-tutor-agent.test.ts",
           "tests/r15-k-photo-erasure.test.ts",
-          "tests/governance-erase-learner-evidence.test.ts"
+          "tests/governance-erase-learner-evidence.test.ts",
+          "tests/homework-ink-erasure.test.ts"
         ],
         "strict-gate-self-test": [
           "tests/db-certification-gate.test.ts"
@@ -1308,6 +1309,10 @@
         {
           "file": "tests/governance-erase-learner-evidence.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "tests/homework-ink-erasure.test.ts",
+          "minCases": 1
         },
         {
           "file": "tests/hw01-homework-intake-task-text.test.ts",
@@ -1688,6 +1693,14 @@
         {
           "file": "tests/c17-studio-response.integration.test.ts",
           "minCases": 14
+        },
+        {
+          "file": "tests/b16-grouped-board-studio.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/b18-studio-model-constraints.integration.test.ts",
+          "minCases": 3
         },
         {
           "file": "tests/c22-c23-constructed-response.integration.test.ts",
@@ -2638,6 +2651,10 @@
         {
           "file": "tests/c18-homework-work.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "tests/c18-homework-ink.test.ts",
+          "minCases": 6
         },
         {
           "file": "tests/discovery-release-homework.test.ts",

@@ -520,6 +520,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ],
   ["homeworkSessions", "homework_sessions", ["learner_id"], "review_required"],
   [
+    "homeworkWorkInks",
+    "homework_work_inks",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
     "householdDiscountAllocations",
     "household_discount_allocations",
     ["learner_id"],
