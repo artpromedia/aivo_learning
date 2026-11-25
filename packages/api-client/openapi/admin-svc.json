@@ -51,6 +51,15 @@
         }
       }
     },
+    "/api/staff/v1/operations/config/changes": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "adminHealthRoot",
