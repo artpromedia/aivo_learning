@@ -36,7 +36,7 @@ production or a device.
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
 | Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
 | Homework solution reveal (owner decision) | Merged | CR-F | `solutionReveal` on reply, start, resume and state; `POST …/session/:sessionId/solution-reveal` |
-| Discovery release hold (owner decision) | Merged | discovery gate | `409 { error: "discovery_review_required", state: "missing_brain" }` on the homework helper, K lessons, tutor chat, agent lessons and the lesson studio; see "Discovery release hold" |
+| Discovery release hold (owner decision) | Merged | discovery gate | `409 { error: "discovery_review_required", state: "missing_brain" }` on every learner learning surface (homework helper, K lessons, tutor chat, agent lessons, lesson studio, math surface, item serve, holiday items, projects, offline downloads, scratch pad, classroom join, entry checks, enrichment, learning path, lesson-shell supports/explainers/representations/engagement events, co-learning, Speech Buddy, executive-function breakdowns, surface beats/submit, tutor plans); the mission names the hold in `discoveryHold`; see "Discovery release hold" |
 
 ## Merged contracts
 
@@ -75,6 +75,26 @@ not an `aivo.lesson-error.v1` document.
 | tutor-svc, tutor chat and agent lessons | `POST /api/tutor/session/start`, `POST …/session/:sessionId/message`, `POST …/session/:sessionId/complete`; `POST /api/tutor/agent/session/open`, `POST …/agent/session/:sessionId/turn`, `POST …/agent/session/:sessionId/close` |
 | learning-svc, lesson studio | `POST /api/learning/lesson-studio/prepare`, `POST …/delivery`, `POST` and `PUT …/work`, `POST …/check`, `POST …/journey`, `POST …/journey/advance` (see `lesson-studio-contract.md`) |
 | learning-svc, lesson shell (already) | `GET /api/learning/lesson-shell/tutors`, `POST …/prepare-request`, `POST …/homework/intake`, `POST …/intake`, `POST …/homework/intake/:intakeId/confirm` and `…/reject`; `POST …/prepare` answers its typed `state: "missing_brain"` with `stateContext.reason: "pending_parent_approval"`; a session made under another release answers `409 discovery_release_changed` |
+| learning-svc, math surface | `GET /api/learning/surfaces/math/task`, `POST …/surfaces/math/launch`, `POST …/surfaces/math/attempts/:attemptId/answer` (its idempotent replay included), `PUT …/surfaces/artifacts/:attemptId`, the legacy `GET` and `POST /api/learning/surfaces/:learnerId` |
+| learning-svc, item bank and holiday items | `GET /api/learning/domain-items/serve` when a learner calls it or the request names `learnerId` (answering is through the lesson shell's answer route, already held); `GET /api/learning/learners/:learnerId/holiday-today`; `POST /api/learning/holiday-plans/:planId/items/:itemId/start`, `…/complete` and `…/skip` |
+| learning-svc, projects | `POST /api/learning/learners/:learnerId/projects`; `PATCH /api/learning/projects/:projectId` (except a move to `paused` or `archived` with no other change); `POST …/projects/:projectId/milestones`; `PATCH /api/learning/milestones/:milestoneId`; `POST …/projects/:projectId/artifacts`; `POST /api/learning/artifacts/:artifactId/revisions` and `…/reconcile`; `POST …/projects/:projectId/media/intents`; `PUT /api/learning/media/:mediaId/content`; `POST /api/learning/suggestions/:suggestionId/decision`; `GET …/projects/:projectId/tutor-context` |
+| learning-svc, offline downloads | `GET /api/learning/offline/catalog`; `POST /api/learning/offline/grants` (the replay of an earlier grant included); `GET …/offline/grants/:grantId/assets/:assetId`; `POST …/grants/:grantId/ready`; `POST …/grants/:grantId/reconcile` |
+| learning-svc, scratch pad | `POST /api/learning/scratch-pad/sessions`; `PATCH …/sessions/:sessionId` (except `status: "abandoned"` or `"reviewed"` with no prompt change); `POST …/sessions/:sessionId/strokes` and `…/autosave`, `…/submit` (its duplicate replay included), `…/recognize`, `…/confirm` |
+| learning-svc, classroom, entry check, enrichment, path | `POST /api/learning/classroom-sessions/:sessionId/join`; `POST /api/learning/learners/:learnerId/entry-check`, `GET …/entry-check/:sessionId`, `PATCH …/:sessionId/access-check`, `POST …/:sessionId/attempts`, `…/resume`, `…/complete`; `GET /api/learning/learners/:learnerId/enrichment`, `POST …/enrichment/:contentId/progress`; `POST /api/learning/path/:learnerId/:subject/init`, `…/refresh-topics`, `…/advance` |
+| learning-svc, lesson-shell satellites and co-learning | `POST /api/learning/lesson-shell/:sessionId/support-delivery` and `…/reconcile`; `POST` and `GET …/:sessionId/explainer/expanded`, `GET …/explainer/media/:renditionId`; `GET` and `POST …/:sessionId/representations`, `GET …/representations/:requestId`, `POST …/representations/:requestId/apply`; `POST …/:sessionId/engagement-events`; `POST /api/learning/co-learning/sessions` (start, learner or adult) and `POST …/co-learning/sessions/:id/accept` |
+| tutor-svc, Speech Buddy | `POST /speech-buddy/sessions`, `POST /speech-buddy/sessions/:id/turn`; the stream `GET /speech-buddy/sessions/:id/stream` sends `{ type: "error", error: "discovery_review_required", state: "missing_brain" }` and closes with code 4409 |
+| tutor-svc, executive function, surfaces and plans | `POST /api/ef/breakdown`, `GET /api/ef/breakdown/:learnerId/:taskId`, `POST /api/ef/breakdown/:id/step/:stepId/complete`, `POST /api/ef/session-outcome`; `POST /api/tutor/:tutorKey/surface-beats`; `POST /api/tutor/surface-submit` (the replay of an earlier operation included); `POST /api/tutors/:tutorKey/plan`; `POST /api/tutor/agent/session/:sessionId/plan` and `…/replan` |
+
+**The mission is not refused.** `GET /api/learning/learners/:learnerId/mission`
+is the one read that carries the discovery projection (`discovery`) the
+learner home uses to launch or resume discovery itself, so it still answers
+200. For a held learner it offers no learning (no resume, no due work, no
+recommendation, no tutor to start: the same mission a learner whose discovery
+is not yet permitted gets) and carries
+`discoveryHold: { error: "discovery_review_required", state: "missing_brain" }`.
+When the gate cannot be read, `discoveryHold` is the 503 body below and the
+mission still offers no learning. `discoveryHold` is `null` for a learner who
+may learn.
 
 **Not held** (they deliver no learning): `GET /api/tutors/homework/capabilities`,
 the history reads `GET /api/tutors/homework/learner/:learnerId`,
@@ -83,20 +103,47 @@ the history reads `GET /api/tutors/homework/learner/:learnerId`,
 `GET /api/tutors/homework/parent/:parentId`, `GET /api/tutor/k-lessons/eligibility`,
 `GET …/k-lessons/:sessionId/receipt`, the adult-only try-at-home routes,
 `GET /api/tutor/sessions/:learnerId`, `GET /api/tutor/session/:sessionId` and
-`GET /api/learning/lesson-studio/today-source`.
+`GET /api/learning/lesson-studio/today-source`. Also left open, for the same
+reason: the math artifact read `GET /api/learning/surfaces/artifacts/:attemptId`
+and `GET /api/learning/surfaces/:learnerId/recent`; an item-bank serve that
+names no learner (an authoring preview); the project reads (list, one project,
+work items, goal report, revisions, compare, media read), a project stop
+(`paused`/`archived`), media deletion and the adult routes on work already made
+(feedback, suggestions, rubric reviews); the offline grant list, one grant's
+standing, `…/contact`, `…/revoke` and `…/remove`; the scratch-pad reads
+(session, preview, exports, history, lesson list), adult feedback, export, a
+stop (`abandoned`) and the adult review mark; the classroom teacher side, the
+learner's list of live sessions and the presence, break, access-issue and help
+routes (asking for help is never held); entry-check `…/pause` and `…/skip`;
+enrichment `…/done` (finishing or declining always succeeds); the concept
+resolver (a lookup that serves nothing); co-learning decline, adult join by
+code, reads, end and export; `GET /api/ef/best-window/:learnerId` (the parent
+dashboard); `POST /speech-buddy/sessions/:id/end`;
+`GET /api/tutor/surface-submissions/:operationId`; the agent plan read and the
+adult-only session outcome; the adult receipt confirmation; and the tutor
+session co-learn join by an adult. The legacy `POST /api/learning/sessions`
+needs no route gate: the `discovery_session_release` trigger on
+`lesson_sessions` (migration 0433) refuses any non-assessment session row for a
+managed learner whose release does not match. The discovery player and
+baseline (assessment-svc) are discovery itself and stay open.
 
-**When the gate cannot be read.** Nothing is served. tutor-svc answers
-`503 { error, code: "discovery_release_unavailable", retryable: true }`; the
-lesson studio answers its own `503 lesson_generation_unavailable` with
+**When the gate cannot be read.** Nothing is served. tutor-svc and every
+learning-svc route listed above except the lesson shell and the studio answer
+`503 { error, code: "discovery_release_unavailable", retryable: true }` (the
+Speech Buddy stream sends that body as its error event and closes with 4503);
+the lesson studio answers its own `503 lesson_generation_unavailable` with
 `reason: "discovery_release_unavailable"`. Retry later.
 
 **What the front end needs to do.** On `409` with
 `error === "discovery_review_required"` from any of these routes, show the
 "discovery is not complete yet" state (the same state lesson-shell prepare's
 `missing_brain` shows: the parent has to finish and approve discovery), with
-no retry loop, and do not show the homework, K, chat or studio surface. Check
-for this body before handing a studio reply to `readLessonError`, which
-returns `null` for it.
+no retry loop, and do not show the surface that answered it. On the learner
+home, read `discoveryHold` from the mission: when it is set, show the
+discovery state (or the retry state for the 503 body) instead of a lesson,
+homework, project, holiday or download entry point. Check for this body
+before handing a studio reply to `readLessonError`, which returns `null` for
+it.
 
 ### R2. Rhythm calibration (CAD-BEAT)
 
