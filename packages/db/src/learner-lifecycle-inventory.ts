@@ -76,6 +76,17 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   ["adminClassrooms", "admin_classrooms", ["learner_ids"], "review_required"],
+  // Adult-journey authority (0430): parent memberships, adult invitations,
+  // district guardian contacts, onboarding requests, ownership cases and their
+  // audit trail. family-svc writes them and has no governance subscriber; they
+  // hold other adults' contact details and token hashes, and the audit rows are
+  // a retention decision, like the access_invitations / learner_access_grants
+  // relationship tables and the other audit tables here. Erasure ownership is
+  // not implemented yet.
+  ["adultGuardianContactRequests", "adult_guardian_contact_requests", ["learner_id"], "review_required"],
+  ["adultJourneyAudit", "adult_journey_audit", ["learner_id"], "review_required"],
+  ["adultJourneyInvitations", "adult_journey_invitations", ["learner_id"], "review_required"],
+  ["adultJourneyMemberships", "adult_journey_memberships", ["learner_id"], "review_required"],
   ["aiUsageLog", "ai_usage_log", ["learner_id"], "review_required"],
   [
     "appleTransactions",
@@ -151,6 +162,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0387: per-skill baseline evidence. assessment-svc writes it, learning-svc's
+  // planner reads it; the shared-DB learning lifecycle exports/erases it.
+  ["baselineSkillEvidence", "baseline_skill_evidence", ["learner_id"], "learning-svc/export+erase"],
   [
     "billingDiscountReservations",
     "billing_discount_reservations",
@@ -343,6 +357,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
+  ["districtGuardianRosterContacts", "district_guardian_roster_contacts", ["learner_id"], "review_required"],
   [
     "domainItemResponses",
     "domain_item_responses",
@@ -404,6 +420,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
+  ["familyOnboardingRequests", "family_onboarding_requests", ["learner_id"], "review_required"],
   [
     "familyPlanTrials",
     "family_plan_trials",
@@ -507,6 +525,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
+  ["householdOwnershipCases", "household_ownership_cases", ["learner_ids"], "review_required"],
   ["iepAmendments", "iep_amendments", ["learner_id"], "review_required"],
   ["iepDocuments", "iep_documents", ["learner_id"], "review_required"],
   ["iepDrafts", "iep_drafts", ["learner_id"], "review_required"],
@@ -621,6 +641,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Completion recognition (0416): engagement-svc rewards, classified with the
+  // rest of the engagement family (xp_events, learner_badges, avatar_inventory).
+  ["learnerKnowledgeCards", "learner_knowledge_cards", ["learner_id"], "review_required"],
   [
     "learnerLanguageChangeRequests",
     "learner_language_change_requests",
@@ -701,6 +724,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["learnerProjects", "learner_projects", ["learner_id"], "learning-svc/export+erase"],
   // Sorted by table name: "learner_projects" < "learner_provision_operations".
   ["learnerProvisionOperations", "learner_provision_operations", ["learner_id"], "identity-svc/export+erase"],
+  // 0416 completion recognition (engagement-svc): see learner_knowledge_cards.
+  ["learnerRecognitionGrants", "learner_recognition_grants", ["learner_id"], "review_required"],
+  ["learnerRecognitionStamps", "learner_recognition_stamps", ["learner_id"], "review_required"],
   [
     "learnerRecordLinks",
     "learner_record_links",
@@ -949,6 +975,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0398: learning-svc's math surface attempts and their ink artifacts.
+  ["mathSurfaceArtifacts", "math_surface_artifacts", ["learner_id"], "learning-svc/export+erase"],
+  ["mathSurfaceAttempts", "math_surface_attempts", ["learner_id"], "learning-svc/export+erase"],
   [
     "measurementParticipants",
     "measurement_participants",
@@ -1020,6 +1049,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0396 / 0400: PreK and K observation evidence (assessment-svc writes it);
+  // the shared-DB learning lifecycle exports/erases it.
+  ["prekObservationEvidence", "prek_observation_evidence", ["learner_id"], "learning-svc/export+erase"],
   [
     "problemSessionEvents",
     "problem_session_events",
@@ -1056,6 +1088,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["schoolCalendars", "school_calendars", ["learner_id"], "review_required"],
+  // School support team (0429): family-svc's staff memberships, their notes
+  // (scoped to the membership) and the membership audit trail. No family-svc
+  // governance subscriber exists; one decision covers the three.
+  ["schoolSupportAudit", "school_support_audit", ["learner_id"], "review_required"],
+  ["schoolSupportMemberships", "school_support_memberships", ["learner_id"], "review_required"],
+  ["schoolSupportNotes", "school_support_notes", ["learner_id"], "review_required"],
   [
     "scratchPadReviewEvents",
     "scratch_pad_review_events",
@@ -1268,6 +1306,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0397: educational speech probes (assessment-svc writes them); exported and
+  // erased with their speech_probe_reviews children by the learning lifecycle.
+  ["speechEducationalProbes", "speech_educational_probes", ["learner_id"], "learning-svc/export+erase"],
   [
     "speechEvalAttempts",
     "speech_eval_attempts",
@@ -1364,6 +1405,11 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
+  // 0401: kindergarten step answers and try-at-home acknowledgements
+  // (tutor-svc's tables in the shared DB), erased after the artifact reviews
+  // that point at an answer and before tutor_sessions.
+  ["tutorKStepAnswers", "tutor_k_step_answers", ["learner_id"], "learning-svc/export+erase"],
+  ["tutorKTryAtHomeAcks", "tutor_k_try_at_home_acks", ["learner_id"], "learning-svc/export+erase"],
   [
     "tutorLearningPlans",
     "tutor_learning_plans",
@@ -1425,6 +1471,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
+  ["verifiedParentMemberships", "verified_parent_memberships", ["learner_id"], "review_required"],
   ["virtualCurrency", "virtual_currency", ["learner_id"], "review_required"],
   [
     "webAgeGateRecords",

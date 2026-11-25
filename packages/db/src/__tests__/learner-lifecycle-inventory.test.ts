@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
-import * as schema from "./schema/index.js";
+import * as schema from "../schema/index.js";
 import { getTableConfig } from "drizzle-orm/pg-core";
-import { LEARNER_LIFECYCLE_INVENTORY } from "./learner-lifecycle-inventory.js";
+import { LEARNER_LIFECYCLE_INVENTORY } from "../learner-lifecycle-inventory.js";
 test("N5 every learner key has a classification or an explicit blocking review disposition", () => {
   const discovered: Array<[string, string, string[]]> = [];
   for (const [key, table] of Object.entries(schema)) {
