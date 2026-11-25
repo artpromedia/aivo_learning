@@ -9,6 +9,7 @@ import {
   DEFINITIVE_ANSWER_REFUSALS,
   UNSCORED_HERE_REFUSALS,
   answerFailureCode,
+  answerFailureCurrent,
   answerFailureRetryable,
   attemptSyncDiagnostic,
   attemptSyncFromFailure,
@@ -69,6 +70,15 @@ describe("attemptSyncFromFailure", () => {
     expect(answerFailureRetryable({ code: "SVC_404", message: "x" })).toBe(false);
     expect(answerFailureRetryable({ code: "SVC_503", message: "x" })).toBe(true);
     expect(answerFailureRetryable({ code: "SVC_429", message: "x" })).toBe(true);
+  });
+
+  it("reads the current saved work reference from a stale-revision refusal", () => {
+    expect(answerFailureCurrent({
+      code: "SVC_409",
+      message: "stale_work_revision",
+      details: { error: "stale_work_revision", current: { workStepId: "hw-attempt", revision: 4 } },
+    })).toEqual({ workStepId: "hw-attempt", revision: 4 });
+    expect(answerFailureCurrent({ code: "SVC_409", message: "stale_work_revision", details: { error: "stale_work_revision" } })).toBeNull();
   });
 
   it("F1: the web-local envelope (no status prefix) is classified from the runtime's own reason codes and its top-level retryable", () => {

@@ -604,6 +604,7 @@ export function HomeworkScratchpadSheet({
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.scratchTitle}>{t("title")}</Text>
               <Text style={s.scratchHint}>{t("hint")}</Text>
+              <Text style={s.scratchNote} testID="homework-ink-device-only">{t("deviceOnly")}</Text>
             </View>
             <Pressable
               onPress={() => {

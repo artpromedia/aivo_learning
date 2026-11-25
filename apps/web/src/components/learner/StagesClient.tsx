@@ -142,7 +142,8 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
 
   const notice = availabilityNotice(availability.result);
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
-  const shellRegistry = useResult(() => listLessonShellTutors(), []);
+  const shellRegistry = useResult(() => listLessonShellTutors(learnerId), [learnerId]);
+  const lessonServingPaused = shellRegistry.data?.lessonServing?.state === "paused";
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const levels = useResult(() => api.getLearnerLevels(learnerId), [learnerId]);
   // Readiness is learner-scoped and refreshed when the app becomes visible.
@@ -322,8 +323,8 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
   // asked for no recommendation cards gets none, and the row disappears rather
   // than being padded to look occupied.
   const madeForYou = React.useMemo(
-    () => lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount),
-    [lessonRuns, inProgress, p.recCount],
+    () => lessonServingPaused ? [] : lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount),
+    [lessonRuns, inProgress, p.recCount, lessonServingPaused],
   );
 
   /* Report the reason the learner is actually shown, once per distinct row. */
@@ -407,7 +408,13 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
           </button>
         </div>
         {/* FX04: bring your own topic (hidden until BX03 intake is live). */}
-        <TopicIntake learnerId={learnerId} compact />
+        {!lessonServingPaused && <TopicIntake learnerId={learnerId} compact />}
+        {lessonServingPaused && (
+          <section role="status" data-testid="lesson-serving-paused" className="rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3">
+            <h2 className="font-bold text-teal-950">Lessons are paused for now</h2>
+            <p className="text-sm font-semibold text-teal-900">Your saved work is safe.</p>
+          </section>
+        )}
 
         {/* Weekly usage limit: a real entitlement read, only when limited. */}
         {usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null && (
@@ -598,7 +605,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
             )}
 
             {/* 3 · Recently visited (W1 §7.3 body §3). */}
-            {p.showRecentlyVisited && recents.length > 0 && (
+            {!lessonServingPaused && p.showRecentlyVisited && recents.length > 0 && (
               <section aria-label={t("recent")}>
                 <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
                   {t("recent")}
@@ -626,7 +633,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
             )}
 
             {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
-            {p.showIntentChips && (
+            {!lessonServingPaused && p.showIntentChips && (
               <section aria-label={t("intentsAria")}>
                 <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
                   {t("intentsTitle")}
@@ -659,7 +666,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
             {/* 5 · The whole team (board 1f). Every entitled tutor stays
                 first-class here: nothing is hidden by subject or by tier, and
                 the count line names how many there really are. */}
-            <section aria-label={td("catalogTitle")} data-testid="tutor-catalog">
+            {!lessonServingPaused && <section aria-label={td("catalogTitle")} data-testid="tutor-catalog">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
                 <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
                   {td("catalogTitle")}
@@ -701,7 +708,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                   ))}
                 </div>
               )}
-            </section>
+            </section>}
 
             {/* Homework mode entry: never entitlement-gated (a mode, not a tutor). */}
             <Link

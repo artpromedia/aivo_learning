@@ -23,6 +23,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
+import { ParentHomeworkSolutionHistory } from "@/components/parent/ParentHomeworkSolutionHistory";
 
 export default function HomeworkTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -161,6 +162,7 @@ export default function HomeworkTab() {
                         <div className="text-xs text-muted">
                           {a.problemCount} {a.problemCount === 1 ? "question" : "questions"} · Guided tutor practice
                         </div>
+                        <ParentHomeworkSolutionHistory reveals={a.solutionReveals} />
                       </div>
                       <span
                         className={cn(

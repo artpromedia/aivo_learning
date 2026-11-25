@@ -1,6 +1,7 @@
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
 import * as React from "react";
+import { LessonPausedScreenNative } from "@mobile/components/LessonPausedScreenNative";
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
@@ -88,6 +89,7 @@ import {
   SystemStateCard,
   type AacKind,
 } from "@mobile/components/lessonShell";
+import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import {
   deriveSessionChipState,
   LessonShellHeader,
@@ -728,7 +730,25 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // the shared learner.lesson.session.error.* catalog, web parity.
     // D05: a 409 entry resolution gets its own banner — restart lands on the
     // server's currentVersion, never a guess.
-    if (session.resumeUnavailable) {
+    if (session.errorCode === "discovery_hold" || session.errorCode === "discovery_unavailable") {
+      body = (
+        <DiscoveryHoldScreen
+          learnerId={learnerId ?? ""}
+          temporary={session.errorCode === "discovery_unavailable"}
+          onRetry={session.errorCode === "discovery_unavailable" ? () => session.start() : undefined}
+        />
+      );
+    } else if (session.errorCode === "lesson_generation_paused") {
+      const pausedResume = session.lessonGenerationPausedResume;
+      body = (
+        <LessonPausedScreenNative
+          resume={pausedResume}
+          onResume={(sessionId) => session.start({ resumeSessionId: sessionId })}
+          onRetry={() => session.start()}
+          onBack={() => setScreen("home")}
+        />
+      );
+    } else if (session.resumeUnavailable) {
       body = (
         <View style={s.gate} testID="resume-unavailable">
           <Text style={s.gateTitle}>{tTeachingRuntime("resumeUnavailable.title")}</Text>
@@ -850,6 +870,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </View>
       </View>
     );
+  } else if (session.status === "systemState" && session.systemState === "missing_brain") {
+    body = <DiscoveryHoldScreen learnerId={learnerId ?? ""} />;
   } else if (session.status === "systemState" && session.systemState) {
     body = (
       <SystemStateCard
@@ -1152,9 +1174,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {session.stagePresentation?.eligible ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
+      {session.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
-        key={step.id}
+        key={`${session.sessionId}:${step.id}`}
         learnerStageV1={stageEnabled}
         step={step}
         learnerAgeBand={resolution.ageBand}
@@ -1169,6 +1191,32 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         // lesson carries no key, and nothing here fabricates one.
         reveal={session.reveal}
         onAnswer={session.answer}
+        homeworkTask={step.homework ? {
+          planVersion: session.planVersion ?? 0,
+          work: session.taskSupport?.drafts[step.id]?.work,
+          revision: session.taskSupport?.drafts[step.id]?.revision,
+          attemptWork: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+          attemptRevision: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+          attemptSubmitted: !!session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+          errorCode: session.attemptSync?.phase === "failed" ? session.attemptSync.code : null,
+          current: session.attemptSync?.phase === "failed" && session.attemptSync.code === "stale_work_revision" ? session.homeworkRefusalCurrent : null,
+        } : undefined}
+        evidenceFormTask={step.evidenceForm ? {
+          planVersion: session.planVersion ?? 0,
+          work: session.taskSupport?.drafts[step.id]?.work,
+          revision: session.taskSupport?.drafts[step.id]?.revision,
+          readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
+          saveDraft: session.saveTaskDraft,
+        } : undefined}
+        generatedTask={step.studioTask || step.activity ? {
+          planVersion: session.planVersion ?? 0,
+          work: session.taskSupport?.drafts[step.id]?.work,
+          revision: session.taskSupport?.drafts[step.id]?.revision ?? 0,
+          savedStudio: (session.taskSupport as unknown as { studio?: Record<string, { taskId: string; version: number; revision: number; response: import("@aivo/lesson-shell/client").StudioResponse }> } | null)?.studio?.[step.id],
+          conflict: session.taskSupport?.work?.[step.id]?.status === "conflict",
+          workReceipt: session.taskSupport?.work?.[step.id],
+          saveDraft: session.saveTaskDraft,
+        } : undefined}
         responseMethod={session.responseMethod}
         onNext={session.next}
         onExit={exitAndSave}
@@ -1227,7 +1275,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
             </Text>
           </View>
         ) : null}
-        <FeedbackBanner
+        {!step.evidenceForm ? <FeedbackBanner
           phase={session.phase}
           feedback={session.feedback}
           workedTogether={session.workedTogether}
@@ -1239,7 +1287,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
           // W2 §4.6 retry card: "Try a hint" advances the REAL server ladder.
           onTryHint={() => void session.stuck()}
-        />
+        /> : null}
         {session.awaitingNext && !stageEnabled ? (
           // P04: the layout-neutral wrapper carries an answer-free marker
           // that THIS Next finishes the lesson (the server's verdict said
@@ -1279,6 +1327,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         stepPrompt={stepPrompt || null}
         onClose={() => session.openChat(false)}
         onLog={session.logChat}
+        onDiscoveryFailure={session.reportDiscoveryFailure}
       />
     ) : null;
     // Agent `say` surface (spec §2): the accepted utterance in FULL under the

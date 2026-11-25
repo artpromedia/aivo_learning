@@ -366,7 +366,46 @@ export function SubLockCard({
 /* Reading check & OCR preview / correction (W3 §5.7 + HWI-03/05)      */
 /* ------------------------------------------------------------------ */
 
-export function ReviewCheck({
+type ReviewCheckProps = {
+  assignment: HomeworkAssignment;
+  showTypedPath: boolean;
+  detecting: boolean;
+  errorText?: string | null;
+  correctionUnavailable?: boolean;
+  confirming?: boolean;
+  supportedSubjects?: string[] | null;
+  recognizedQuestions?: HomeworkRecognizedQuestion[];
+  selectedItemNumbers?: string[];
+  focusQuestionIndex?: number | null;
+  artifactPreview?: {
+    status: "loading" | "ready" | "unavailable";
+    mimeType?: string;
+    imageSrc?: string;
+    openHref?: string;
+    fileName?: string;
+  };
+  onConfirm: () => void;
+  onRetryConfirmation?: () => void;
+  onBackToHomework?: () => void;
+  onRetake: () => void;
+  onTypeInstead: (questionIndex?: number) => void;
+  onPickSubject: (subject: string) => void;
+  onToggleConfirmationItem?: (itemNumber: string, checked: boolean) => void;
+  onSaveQuestionCorrection?: (
+    questionIndex: number,
+    patch: { promptText: string; choices?: string[]; visualSupports?: string[] },
+  ) => void | boolean | Promise<void | boolean>;
+  vars: HomeworkCapturePresentation["vars"];
+};
+
+export function ReviewCheck(props: ReviewCheckProps) {
+  if (props.assignment.confirmation?.contract === "homework-confirmation/1") {
+    return <ConfirmationReviewCheck {...props} />;
+  }
+  return <LegacyReviewCheck {...props} />;
+}
+
+function LegacyReviewCheck({
   assignment,
   showTypedPath,
   detecting,
@@ -381,22 +420,7 @@ export function ReviewCheck({
   onPickSubject,
   onSaveQuestionCorrection,
   vars,
-}: {
-  assignment: HomeworkAssignment;
-  showTypedPath: boolean;
-  detecting: boolean;
-  errorText?: string | null;
-  correctionUnavailable?: boolean;
-  confirming?: boolean;
-  supportedSubjects?: string[] | null;
-  recognizedQuestions?: HomeworkRecognizedQuestion[];
-  onConfirm: () => void;
-  onRetake: () => void;
-  onTypeInstead: () => void;
-  onPickSubject: (subject: string) => void;
-  onSaveQuestionCorrection?: (questionIndex: number, patch: { promptText: string; choices?: string[] }) => void;
-  vars: HomeworkCapturePresentation["vars"];
-}) {
+}: ReviewCheckProps) {
   const { msg } = useHomeworkCopy();
   const [notRightOpen, setNotRightOpen] = React.useState(false);
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
@@ -423,7 +447,6 @@ export function ReviewCheck({
           icon: matched?.icon ?? ("book" as LearnerUiIconName),
         };
       });
-
   const normalizedDetected = rawDetected ? rawDetected.trim().toUpperCase().replace(/[\s\-/]+/g, "_") : "";
   const tutorKey = normalizedDetected ? DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] : undefined;
   const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
@@ -458,6 +481,12 @@ export function ReviewCheck({
         <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
           {msg("reviewTitle", "{subject} homework", { subject: subjectLabel })}
         </h2>
+        {tutorKey && tutorName && (
+          <span className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-sm font-extrabold" style={{ background: "#EDE9FE", color: "#5B21B6" }}>
+            <img src={`/images/tutors/${tutorKey}.png`} alt="" aria-hidden className="size-[26px] rounded-sm object-cover" />
+            {msg("reviewTutorChip", "{subject} → {tutor}", { subject: subjectLabel, tutor: tutorName })}
+          </span>
+        )}
         {tutorName && (
           <span
             className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-sm font-extrabold"
@@ -626,7 +655,7 @@ export function ReviewCheck({
           {showTypedPath && (
             <button
               type="button"
-              onClick={onTypeInstead}
+              onClick={() => onTypeInstead()}
               className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-subtle bg-white px-4 text-sm font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
             >
               <LearnerUiIcon name="keyboard" className="size-4" /> {msg("reviewTypeInstead", "Type it instead")}
@@ -649,7 +678,7 @@ export function ReviewCheck({
               {msg("reviewRetake", "Retake or upload again")}
             </button>
             {showTypedPath && (
-              <button type="button" onClick={onTypeInstead} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-sm font-extrabold text-amber-950 ${FOCUS_RING}`}>
+            <button type="button" onClick={() => onTypeInstead()} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-sm font-extrabold text-amber-950 ${FOCUS_RING}`}>
                 {msg("reviewTypeNewTask", "Type it as a new task")}
               </button>
             )}
@@ -675,6 +704,398 @@ export function ReviewCheck({
             ))}
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+function ConfirmationReviewCheck({
+  assignment,
+  detecting,
+  errorText,
+  confirming = false,
+  correctionUnavailable = false,
+  supportedSubjects = null,
+  recognizedQuestions = [],
+  selectedItemNumbers = [],
+  focusQuestionIndex = null,
+  artifactPreview,
+  onConfirm,
+  onRetryConfirmation,
+  onBackToHomework,
+  onRetake,
+  onPickSubject,
+  onToggleConfirmationItem,
+  onSaveQuestionCorrection,
+  vars,
+}: ReviewCheckProps) {
+  const { msg } = useHomeworkCopy();
+  const [notRightOpen, setNotRightOpen] = React.useState(false);
+  const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
+  const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
+  const [draftPrompt, setDraftPrompt] = React.useState("");
+  const [draftChoices, setDraftChoices] = React.useState<string[]>([]);
+  const [draftVisualSupports, setDraftVisualSupports] = React.useState<string[]>([]);
+  const questionRefs = React.useRef<Record<number, HTMLTextAreaElement | null>>({});
+  const confirmation = assignment.confirmation;
+  const items = confirmation?.items ?? [];
+  const pendingItems = items.filter((item) => item.status === "unconfirmed");
+  const selectedPendingItems = pendingItems.filter((item) => selectedItemNumbers.includes(item.itemNumber));
+  const unresolvedRequired = pendingItems.some(
+    (item) =>
+      (item.needsConfirmation || item.reason === "recognition_uncertain") &&
+      !selectedItemNumbers.includes(item.itemNumber),
+  );
+  const allChecked = items.every(
+    (item) => item.status !== "unconfirmed" || selectedItemNumbers.includes(item.itemNumber),
+  );
+  const startBlocked =
+    detecting ||
+    confirming ||
+    unresolvedRequired ||
+    (pendingItems.length > 0 && selectedPendingItems.length === 0);
+
+  React.useEffect(() => {
+    if (focusQuestionIndex === null) return;
+    const question = recognizedQuestions.find((item) => item.index === focusQuestionIndex);
+    if (!question) return;
+    setEditingIndex(question.index);
+    setDraftPrompt(question.promptText);
+    setDraftChoices([...question.choices]);
+    setDraftVisualSupports([...question.visualSupports]);
+    requestAnimationFrame(() => questionRefs.current[question.index]?.focus());
+  }, [focusQuestionIndex, recognizedQuestions]);
+
+  const beginEditQuestion = (question: HomeworkRecognizedQuestion) => {
+    setEditingIndex(question.index);
+    setDraftPrompt(question.promptText);
+    setDraftChoices([...question.choices]);
+    setDraftVisualSupports([...question.visualSupports]);
+  };
+
+  const commitQuestionEdit = async (question: HomeworkRecognizedQuestion) => {
+    if (!onSaveQuestionCorrection) return;
+    const saved = await onSaveQuestionCorrection(question.index, {
+      promptText: draftPrompt,
+      choices: draftChoices,
+      visualSupports: draftVisualSupports,
+    });
+    if (saved !== false) setEditingIndex(null);
+  };
+
+  const subjectOptions = supportedSubjects === null
+    ? SUBJECT_CHIPS.map((chip) => ({ key: chip.key, label: msg(chip.labelKey, chip.fallback), icon: chip.icon }))
+    : supportedSubjects.map((subject) => {
+        const matched = SUBJECT_CHIPS.find(
+          (chip) => chip.key.toUpperCase() === subject.trim().toUpperCase().replace(/[\s\-/]+/g, "_"),
+        );
+        return { key: subject, label: detectedSubjectLabel(msg, subject), icon: matched?.icon ?? ("book" as LearnerUiIconName) };
+      });
+  const normalizedSubject = (assignment.detectedSubject ?? assignment.subject ?? "").trim().toUpperCase().replace(/[\s\-/]+/g, "_");
+  const tutorKey = DETECTED_SUBJECT_TO_TUTOR[normalizedSubject];
+  const tutorName = tutorKey ? getTutorShell(tutorKey)?.name : null;
+  const subjectLabel = detectedSubjectLabel(msg, assignment.detectedSubject ?? assignment.subject);
+  const makeStatus = (question: HomeworkRecognizedQuestion) => {
+    if (question.status === "confirmed") return msg("confirmationConfirmed", "Confirmed");
+    if (question.reason === "recognition_uncertain") {
+      return msg("confirmationUncertain", "We weren't sure we read this right — check the whole question");
+    }
+    if (question.reason === "corrected_since_confirmation") {
+      return msg("confirmationChanged", "Changed — check it again");
+    }
+    if (question.status === "unconfirmed") return msg("confirmationNeverConfirmed", "Not confirmed yet — check this question");
+    return null;
+  };
+
+  const recognizedPanel = (
+    <section className="rounded-lg border border-subtle bg-[#FBF9F6] p-3.5" data-testid="homework-recognition-preview">
+      <h3 className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+        {msg("reviewPreviewHeading", "Questions read from your page")}
+      </h3>
+      <ul className="mt-2 flex flex-col gap-2.5">
+        {recognizedQuestions.map((question) => {
+          const item = items.find((candidate) => candidate.itemNumber === question.itemNumber);
+          const isEditing = editingIndex === question.index;
+          const checked = item?.status === "confirmed" || selectedItemNumbers.includes(question.itemNumber ?? "");
+          const optionName = (index: number) => String.fromCharCode(65 + index);
+          return (
+            <li
+              key={question.itemNumber ?? question.questionId ?? question.index}
+              className="rounded-md border border-subtle bg-white p-3"
+              data-testid={`homework-recognized-question-${question.index}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-extrabold text-teal-800">
+                    {msg("reviewQuestionNum", "Question {n}", { n: question.number })}
+                  </p>
+                  {makeStatus(question) && (
+                    <p className="mt-1 text-xs font-bold text-amber-800" role="status">
+                      {makeStatus(question)}
+                    </p>
+                  )}
+                </div>
+                {!isEditing && (
+                  <button
+                    type="button"
+                    disabled={detecting}
+                    onClick={() => beginEditQuestion(question)}
+                    data-testid={`homework-edit-question-${question.index}`}
+                    className={`shrink-0 rounded-pill border border-teal-300 bg-teal-50/60 px-3 py-1.5 text-xs font-extrabold text-teal-900 disabled:opacity-50 ${FOCUS_RING}`}
+                  >
+                    {msg("reviewEditWording", "Edit this question")}
+                  </button>
+                )}
+              </div>
+              {isEditing ? (
+                <div className="mt-2 flex flex-col gap-2">
+                  <label htmlFor={`hw-question-text-${question.index}`} className="text-xs font-extrabold text-teal-900">
+                    {msg("questionTextLabel", "Question {n} text", { n: question.number })}
+                  </label>
+                  <textarea
+                    id={`hw-question-text-${question.index}`}
+                    ref={(node) => { questionRefs.current[question.index] = node; }}
+                    rows={3}
+                    value={draftPrompt}
+                    onChange={(event) => setDraftPrompt(event.target.value)}
+                    aria-label={msg("questionTextLabel", "Question {n} text", { n: question.number })}
+                    className="w-full rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
+                  />
+                  {draftChoices.map((choice, choiceIndex) => (
+                    <label key={choiceIndex} className="flex flex-col gap-1 text-xs font-extrabold text-teal-900">
+                      {msg("questionChoiceLabel", "Question {n} choice {choice}", { n: question.number, choice: optionName(choiceIndex) })}
+                      <input
+                        type="text"
+                        value={choice}
+                        onChange={(event) =>
+                          setDraftChoices((current) => current.map((value, index) => index === choiceIndex ? event.target.value : value))
+                        }
+                        aria-label={msg("questionChoiceLabel", "Question {n} choice {choice}", { n: question.number, choice: optionName(choiceIndex) })}
+                        className="rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
+                      />
+                    </label>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setDraftChoices((current) => [...current, ""])}
+                    className={`self-start rounded-pill border border-subtle bg-white px-3 py-1.5 text-xs font-extrabold text-ink ${FOCUS_RING}`}
+                  >
+                    {msg("addChoice", "Add a choice")}
+                  </button>
+                  <label htmlFor={`hw-question-picture-${question.index}`} className="text-xs font-extrabold text-teal-900">
+                    {msg("questionPictureLabel", "Question {n} picture description", { n: question.number })}
+                  </label>
+                  <textarea
+                    id={`hw-question-picture-${question.index}`}
+                    rows={2}
+                    value={draftVisualSupports.join("\n")}
+                    onChange={(event) => setDraftVisualSupports(event.target.value.split("\n"))}
+                    aria-label={msg("questionPictureLabel", "Question {n} picture description", { n: question.number })}
+                    className="w-full rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={detecting}
+                      onClick={() => void commitQuestionEdit(question)}
+                      data-testid={`homework-save-question-${question.index}`}
+                      className={`rounded-pill bg-teal-700 px-3.5 py-2 text-xs font-extrabold text-white disabled:opacity-50 ${FOCUS_RING}`}
+                    >
+                      {msg("reviewSaveWording", "Save changes")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingIndex(null)}
+                      className={`rounded-pill border border-subtle bg-white px-3.5 py-2 text-xs font-extrabold text-ink ${FOCUS_RING}`}
+                    >
+                      {msg("reviewCancelEdit", "Cancel")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2">
+                  <p className="whitespace-pre-wrap break-words text-sm font-semibold text-ink">{question.promptText}</p>
+                  {question.choices.length > 0 && (
+                    <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                      {question.choices.map((choice, choiceIndex) => (
+                        <li key={choiceIndex} className="rounded-pill border border-subtle bg-surface px-2.5 py-0.5 text-xs font-bold text-ink">
+                          {choice}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {question.visualSupports.map((support, supportIndex) => (
+                    <p key={supportIndex} className="mt-1 text-xs font-semibold text-muted">
+                      {support}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {item?.status === "unconfirmed" && (
+                <label className="mt-3 flex min-h-12 items-center gap-2 rounded-md border border-teal-200 bg-teal-50/40 px-3 text-sm font-bold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={detecting || confirming}
+                    onChange={(event) => onToggleConfirmationItem?.(item.itemNumber, event.target.checked)}
+                    aria-label={msg("confirmationCheckboxLabel", "Question {n}: This matches my page", { n: question.number })}
+                    data-testid={`homework-confirm-item-${item.itemNumber}`}
+                    className="size-5 accent-teal-700"
+                  />
+                  {msg("confirmationCheckbox", "This matches my page")}
+                </label>
+              )}
+              {item?.status === "unconfirmed" && (
+                <button
+                  type="button"
+                  onClick={() => beginEditQuestion(question)}
+                  className={`mt-2 min-h-11 rounded-pill px-3 text-xs font-extrabold text-teal-900 underline ${FOCUS_RING}`}
+                  data-testid={`homework-type-instead-${question.index}`}
+                >
+                  {msg("confirmationTypeInstead", "Type it instead")}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+
+  const originalPanel = (
+    <section className="rounded-lg border border-subtle bg-white p-3.5" data-testid="homework-original-page">
+      <h3 className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+        {msg("originalPageHeading", "Your original page")}
+      </h3>
+      {artifactPreview?.status === "loading" && (
+        <p role="status" className="mt-3 text-sm font-semibold text-muted">{msg("originalPageLoading", "Opening your page…")}</p>
+      )}
+      {artifactPreview?.status === "ready" && artifactPreview.mimeType?.startsWith("image/") && artifactPreview.imageSrc && (
+        <img src={artifactPreview.imageSrc} alt={msg("originalPageAlt", "Original homework page")} className="mt-3 max-h-[32rem] w-full rounded-md border border-subtle object-contain" />
+      )}
+      {artifactPreview?.status === "ready" && artifactPreview.mimeType === "application/pdf" && (
+        <div className="mt-3 flex flex-col gap-2">
+          <p className="break-words text-sm font-semibold text-ink">
+            {artifactPreview.fileName || msg("originalPageName", "Uploaded page")}
+          </p>
+          {artifactPreview.openHref && (
+            <a
+              href={artifactPreview.openHref}
+              target="_blank"
+              rel="noreferrer"
+              className={`inline-flex min-h-11 items-center rounded-pill border border-teal-300 bg-teal-50 px-4 text-sm font-extrabold text-teal-900 ${FOCUS_RING}`}
+            >
+              {msg("openOriginalPdf", "Open original PDF")}
+            </a>
+          )}
+        </div>
+      )}
+      {(!artifactPreview || artifactPreview.status === "unavailable") && (
+        <p role={artifactPreview ? "status" : undefined} className="mt-3 text-sm font-semibold text-muted">
+          {msg("originalPageUnavailable", "Your original page preview isn't available right now.")}
+        </p>
+      )}
+    </section>
+  );
+
+  return (
+    <div className="mt-5 border bg-white p-5" style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}>
+      <p className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+        {msg("reviewEyebrow", "Check what I read")}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
+          {msg("reviewTitle", "{subject} homework", { subject: subjectLabel })}
+        </h2>
+      </div>
+      <p className="mt-2 text-sm font-bold text-muted">
+        {msg("reviewProblems", "Problems I found on your page: {count}", { count: assignment.problemCount })}
+      </p>
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+        {originalPanel}
+        {recognizedPanel}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={startBlocked}
+          aria-busy={confirming || undefined}
+          data-testid="homework-review-start"
+          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white disabled:opacity-60 ${FOCUS_RING}`}
+          style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
+        >
+          {confirming
+            ? msg("confirmationSaving", "Saving your check…")
+            : pendingItems.length === 0
+              ? msg("confirmationContinue", "Continue")
+              : allChecked
+                ? msg("confirmationConfirmAll", "Confirm these questions")
+                : msg("confirmationConfirmSelected", "Confirm checked questions")}
+        </button>
+        <button
+          type="button"
+          aria-expanded={notRightOpen}
+          onClick={() => setNotRightOpen((open) => !open)}
+          className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-sm font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
+        >
+          {msg("reviewNotRight", "This doesn't look right")}
+        </button>
+        <button
+          type="button"
+          aria-expanded={wrongSubjectOpen}
+          onClick={() => setWrongSubjectOpen((open) => !open)}
+          className={`inline-flex min-h-11 items-center px-2 text-xs font-extrabold underline ${FOCUS_RING}`}
+          style={{ color: "var(--brand-700)" }}
+        >
+          {msg("reviewWrongSubject", "This isn't the right subject")}
+        </button>
+      </div>
+      {errorText && (
+        <div role="status" aria-live="polite" className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800">
+          <p>{errorText}</p>
+          {onRetryConfirmation && (
+            <button type="button" onClick={onRetryConfirmation} className={`mt-2 min-h-11 rounded-pill border border-amber-300 bg-white px-4 ${FOCUS_RING}`}>
+              {msg("confirmationRetry", "Try again")}
+            </button>
+          )}
+          {onBackToHomework && errorText === msg("confirmationCancelled", "This homework was cancelled.") && (
+            <button type="button" onClick={onBackToHomework} className={`mt-2 min-h-11 rounded-pill border border-amber-300 bg-white px-4 ${FOCUS_RING}`}>
+              {msg("confirmationBack", "Back to Homework")}
+            </button>
+          )}
+        </div>
+      )}
+      {notRightOpen && (
+        <div className="mt-3 flex flex-wrap gap-2.5">
+          <button type="button" onClick={onRetake} className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-teal-50/50 px-4 text-sm font-extrabold text-teal-900 ${FOCUS_RING}`}>
+            <LearnerUiIcon name="camera" className="size-4" /> {msg("reviewRetake", "Retake the photo")}
+          </button>
+        </div>
+      )}
+      {wrongSubjectOpen && (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-muted">{msg("reviewPickSubject", "Pick the right one and we'll start from there:")}</p>
+          <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="group" aria-label={msg("reviewPickSubject", "Pick the right one and we'll start from there:")}>
+            {subjectOptions.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                disabled={detecting}
+                onClick={() => onPickSubject(option.key)}
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-subtle bg-white px-3 py-2 text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
+              >
+                <LearnerUiIcon name={option.icon as LearnerUiIconName} className="size-5" />
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {correctionUnavailable && (
+        <p role="status" className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-900">
+          {msg("reviewCorrectionUnavailable", "Your page is still here. Try again or type it instead.")}
+        </p>
       )}
     </div>
   );

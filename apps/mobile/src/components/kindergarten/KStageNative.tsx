@@ -12,6 +12,8 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { Text } from "../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { speak } from "@mobile/speak";
+import { discoveryFailure } from "@/lib/discovery-hold";
+import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { getBaselineAccessModes } from "@/lib/api/baseline-access-modes";
 import {
   answerKStep,
@@ -57,6 +59,7 @@ export interface KStageNativeProps {
 
 type Phase =
   | { kind: "loading" }
+  | { kind: "discovery"; variant: "hold" | "unavailable" }
   | { kind: "failed"; error: string }
   | { kind: "lesson"; session: KLessonSession; stepId: string }
   | { kind: "completing"; session: KLessonSession }
@@ -110,7 +113,8 @@ export function KStageNative({
       if (res.status === "success" && res.data && res.data.firstStepId) {
         setPhase({ kind: "lesson", session: res.data, stepId: res.data.firstStepId });
       } else {
-        setPhase({ kind: "failed", error: res.error?.code ?? "open_failed" });
+        const discovery = discoveryFailure(res.error);
+        setPhase(discovery ? { kind: "discovery", variant: discovery } : { kind: "failed", error: res.error?.code ?? "open_failed" });
       }
     });
     return () => {
@@ -138,7 +142,9 @@ export function KStageNative({
       const stillThere = fresh.steps.some((x) => x.stepId === keepStepId);
       setPhase({ kind: "lesson", session: fresh, stepId: stillThere ? keepStepId : fresh.firstStepId ?? keepStepId });
     } else {
-      setNotice(t("submitFailed"));
+      const discovery = discoveryFailure(res.error);
+      if (discovery) setPhase({ kind: "discovery", variant: discovery });
+      else setNotice(t("submitFailed"));
     }
   }, [t]);
 
@@ -149,7 +155,8 @@ export function KStageNative({
     if (res.status === "success" && res.data) {
       setPhase({ kind: "complete", session, outcomes: res.data.outcomes, delivery: res.data.delivery.state });
     } else {
-      setPhase({ kind: "failed", error: res.error?.code ?? "complete_failed" });
+      const discovery = discoveryFailure(res.error);
+      setPhase(discovery ? { kind: "discovery", variant: discovery } : { kind: "failed", error: res.error?.code ?? "complete_failed" });
     }
   }, []);
 
@@ -190,6 +197,10 @@ export function KStageNative({
     );
   }
 
+  if (phase.kind === "discovery") {
+    return <DiscoveryHoldScreen learnerId={learnerId} temporary={phase.variant === "unavailable"} onRetry={phase.variant === "unavailable" ? () => setAttempt((n) => n + 1) : undefined} />;
+  }
+
   if (phase.kind === "failed") {
     return (
       <View style={s.page} testID="k-stage-error">
@@ -219,7 +230,11 @@ export function KStageNative({
     return <View accessibilityState={{ busy: true }} testID="k-stage-loading" />;
   }
 
-  const onSubmit = (body: ReturnType<typeof submissionFor>) => answerKStep(session.sessionId, body);
+  const onSubmit = async (body: ReturnType<typeof submissionFor>) => {
+    const result = await answerKStep(session.sessionId, body);
+    if (!result.ok && result.discovery) setPhase({ kind: "discovery", variant: result.discovery });
+    return result;
+  };
   const onTaskChanged = () => void reloadSteps(session, stepId);
   const onContinue = async (nextStepId: string | null) => {
     setNotice(null);
@@ -227,6 +242,7 @@ export function KStageNative({
       const r = await answerKStep(session.sessionId, submissionFor(step, EMPTY_WORK));
       if (!alive.current) return;
       if (r.ok) return advance(session, r.data.nextStepId);
+      if (r.discovery) return setPhase({ kind: "discovery", variant: r.discovery });
       if (isTaskChanged(r)) return void reloadSteps(session, stepId);
       setNotice(t("submitFailed"));
       return;
@@ -238,6 +254,7 @@ export function KStageNative({
     const r = await skipKStep(session.sessionId, skipStepId);
     if (!alive.current) return;
     if (r.ok) return advance(session, r.data.nextStepId);
+    if (r.discovery) return setPhase({ kind: "discovery", variant: r.discovery });
     if (isTaskChanged(r)) return void reloadSteps(session, stepId);
     setNotice(t("submitFailed"));
   };

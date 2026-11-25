@@ -113,11 +113,13 @@ describe("Batch 4 evidence boundaries", () => {
     const write = request.mock.calls.find(([, init]) => init?.method === "PATCH");
     expect(JSON.parse(write![1].body as string).status).toBe("verified");
   });
-  it("renders the CMS list without unsupported search/tabs or an invented freshness date", async () => {
+  it("renders the CMS list with review navigation and without invented search/freshness controls", async () => {
     const rows = adaptContentPacks({ packs: [{ id: detail.id, title: detail.title, version: "1", status: "published" }] });
     const page = await mount(<ContentClient canManage={false} source={{ source: CONTENT_SOURCE_IDS.packs, state: "ok", data: rows, readAt: at }} />);
     expect(page.textContent).toContain("Published (CMS only)");
-    expect(page.querySelector('[role="tablist"]')).toBeNull();
+    expect(page.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(page.textContent).toContain("In review");
+    expect(page.querySelector('a[href="/platform/content?tab=In%20review"]')).not.toBeNull();
     expect(page.querySelector('input[type="search"]')).toBeNull();
     expect(page.textContent).not.toContain("1970");
     expect(page.textContent).toContain("Unknown");

@@ -80,7 +80,8 @@ describe("content lifecycle rendering", () => {
       />,
     );
     expect(refused).toContain("Permission-limited");
-    expect(refused).not.toContain('role="tab"');
+    expect(refused).toContain("In review");
+    expect(refused).toContain('role="tablist"');
     expect(refused).not.toContain("Import pack…");
   });
   it("exposes only real navigation in the action loop and explains unavailable stages", () => {

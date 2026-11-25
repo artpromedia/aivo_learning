@@ -5,6 +5,7 @@ type RenderOptions = {
   translations?: Record<string, string>;
   useData?: (fetcher: unknown, deps: unknown, empty: unknown) => unknown;
   routeParams?: Record<string, unknown>;
+  navigate?: (...args: unknown[]) => unknown;
 };
 
 let activeOptions: RenderOptions = {};
@@ -20,11 +21,14 @@ const protectedSession = {
 export function renderMobileScreen(modulePath: string, exportName: string, props: Record<string, unknown> = {}, options: RenderOptions = {}) {
   activeOptions = options;
   jest.doMock("@mobile/AppContext", () => {
+    const fallbackNavigate = jest.fn();
     const actions = {
       setScreen: jest.fn(),
-      navigate: jest.fn(),
+      navigate: (...args: unknown[]) =>
+        activeOptions.navigate ? activeOptions.navigate(...args) : fallbackNavigate(...args),
       goBack: jest.fn(() => true),
       setToast: jest.fn(),
+      registerNavGuard: jest.fn(() => jest.fn()),
     };
     return {
       useApp: () => ({

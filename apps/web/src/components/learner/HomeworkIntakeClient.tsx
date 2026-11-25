@@ -26,8 +26,14 @@ import {
 } from "@/lib/api/lesson-shell";
 import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/homework-correction";
 import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
-import type { HomeworkAssignment, HomeworkRecognizedQuestion } from "@/lib/contracts/types";
+import type {
+  HomeworkAssignment,
+  HomeworkConfirmationRequest,
+  HomeworkRecognizedQuestion,
+} from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { discoveryFailure } from "@/lib/discovery-hold";
+import { DiscoveryHoldScreen } from "./DiscoveryHoldScreen";
 import { useResult } from "@/lib/api/useResult";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { Loading } from "@/components/states/Loading";
@@ -91,6 +97,7 @@ type ReviewAssignment = HomeworkAssignment & {
   intakeId?: string;
   correction?: HomeworkCorrection;
   subjectCorrected?: boolean;
+  sourceFileName?: string;
 };
 
 type Screen =
@@ -100,7 +107,8 @@ type Screen =
   | { kind: "ocrError" }
   | { kind: "unavailable"; cause: string }
   | { kind: "subLock"; detectedSubject: string | null }
-  | { kind: "offlineHeld" };
+  | { kind: "offlineHeld" }
+  | { kind: "cancelled" };
 
 /** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
@@ -109,9 +117,13 @@ const SERVICE_UNCONFIGURED_ONLY = new Set(["SERVICE_UNCONFIGURED", "TUTOR_SERVIC
 export function HomeworkIntakeClient({
   learnerId,
   speechCaptureEnabled,
+  initialAssignmentId,
+  highlightItemIndex,
 }: {
   learnerId: string;
   speechCaptureEnabled: boolean;
+  initialAssignmentId?: string;
+  highlightItemIndex?: number;
 }) {
   const { t, msg } = useHomeworkCopy();
   const router = useRouter();
@@ -130,6 +142,20 @@ export function HomeworkIntakeClient({
   const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
   const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
   const [recognizedQuestions, setRecognizedQuestions] = React.useState<HomeworkRecognizedQuestion[]>([]);
+  const [selectedItemNumbers, setSelectedItemNumbers] = React.useState<string[]>([]);
+  const [focusQuestionIndex, setFocusQuestionIndex] = React.useState<number | null>(highlightItemIndex ?? null);
+  const [artifactPreview, setArtifactPreview] = React.useState<{
+    status: "loading" | "ready" | "unavailable";
+    mimeType?: string;
+    imageSrc?: string;
+    openHref?: string;
+    fileName?: string;
+  } | null>(null);
+  const [recognitionReloadToken, setRecognitionReloadToken] = React.useState(0);
+  const [artifactReloadToken, setArtifactReloadToken] = React.useState(0);
+  const [retryConfirmation, setRetryConfirmation] = React.useState(false);
+  const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
+  const discoveryRetryRef = React.useRef<() => void>(() => {});
 
   const cameraRef = React.useRef<HTMLInputElement>(null);
   const galleryRef = React.useRef<HTMLInputElement>(null);
@@ -149,12 +175,16 @@ export function HomeworkIntakeClient({
   const correctionBusyRef = React.useRef(false);
   const confirmUploadBusyRef = React.useRef(false);
   const correctionKeyRef = React.useRef<{ assignmentId: string; signature: string; version: number; key: string } | null>(null);
+  const retryConfirmationRef = React.useRef<() => void>(() => {});
+  const initialAssignmentReadRef = React.useRef<string | null>(null);
 
   /* ---------------- unmetered recognition preview (HWI-03) ---------------- */
 
   React.useEffect(() => {
     if (screen.kind !== "review") {
       setRecognizedQuestions([]);
+      setSelectedItemNumbers([]);
+      setArtifactPreview(null);
       return;
     }
     const inlineQuestions = normalizeRecognitionQuestions(screen.assignment);
@@ -163,29 +193,139 @@ export function HomeworkIntakeClient({
     }
     if (!("getHomeworkRecognition" in api) || typeof api.getHomeworkRecognition !== "function") return;
     let cancelled = false;
-    void (async () => {
+    const read = async () => {
       try {
         const res = await api.getHomeworkRecognition(screen.assignment.id);
-        if (cancelled || res.status !== "success" || !res.data) return;
+        if (cancelled) return;
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void read();
+          setDiscoveryGate(discovery);
+          return;
+        }
+        if (res.status !== "success" || !res.data) return;
         const qs = normalizeRecognitionQuestions(res.data);
         if (qs.length > 0) {
           setRecognizedQuestions(qs);
         }
-        if (typeof res.data.version === "number") {
-          setScreen((cur) =>
-            cur.kind === "review" && cur.assignment.id === screen.assignment.id && cur.assignment.version === undefined
-              ? { kind: "review", assignment: { ...cur.assignment, version: res.data!.version } }
-              : cur,
-          );
-        }
+        setScreen((cur) =>
+          cur.kind === "review" && cur.assignment.id === screen.assignment.id
+            ? {
+                kind: "review",
+                assignment: {
+                  ...cur.assignment,
+                  version: res.data!.currentVersion ?? res.data!.version ?? cur.assignment.version,
+                  confirmation: res.data!.confirmation,
+                  artifactId: res.data!.artifactId ?? cur.assignment.artifactId,
+                },
+              }
+            : cur,
+        );
       } catch {
         // Optional unmetered preview read; workspace still shows every problem.
       }
-    })();
+    };
+    void read();
     return () => {
       cancelled = true;
     };
-  }, [screen.kind, screen.kind === "review" ? screen.assignment.id : null]);
+  }, [screen.kind, screen.kind === "review" ? screen.assignment.id : null, recognitionReloadToken]);
+
+  React.useEffect(() => {
+    if (!initialAssignmentId || initialAssignmentReadRef.current === initialAssignmentId) return;
+    initialAssignmentReadRef.current = initialAssignmentId;
+    let cancelled = false;
+    const loadAssignment = async () => {
+      const result = await api.listHomework(learnerId);
+      if (cancelled) return;
+      const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void loadAssignment();
+        setDiscoveryGate(discovery);
+        return;
+      }
+      const assignment = result.status === "success"
+        ? result.data?.find((item) => item.id === initialAssignmentId)
+        : undefined;
+      if (!assignment) {
+        setInlineError(msg("reviewAssignmentMissing", "This homework is no longer available. Go back to Homework."));
+        return;
+      }
+      setScreen({ kind: "review", assignment });
+      if (typeof highlightItemIndex === "number") setFocusQuestionIndex(highlightItemIndex);
+    };
+    void loadAssignment();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialAssignmentId, highlightItemIndex, learnerId, msg]);
+
+  React.useEffect(() => {
+    if (
+      screen.kind !== "review" ||
+      screen.assignment.confirmation?.contract !== "homework-confirmation/1" ||
+      !screen.assignment.confirmation.source.artifactId
+    ) {
+      setArtifactPreview(null);
+      return;
+    }
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    setArtifactPreview({ status: "loading" });
+    const readArtifact = async () => {
+      try {
+        const result = await api.getHomeworkArtifact(screen.assignment.id);
+        if (cancelled) return;
+        const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void readArtifact();
+          setDiscoveryGate(discovery);
+          return;
+        }
+        const artifact = result.status === "success" ? result.data : undefined;
+        if (!artifact?.contentBase64) {
+          setArtifactPreview({ status: "unavailable" });
+          return;
+        }
+        const mimeType = artifact.mimeType || "image/jpeg";
+        if (mimeType.startsWith("image/")) {
+          setArtifactPreview({
+            status: "ready",
+            mimeType,
+            imageSrc: `data:${mimeType};base64,${artifact.contentBase64}`,
+          });
+          return;
+        }
+        if (mimeType === "application/pdf") {
+          const binary = atob(artifact.contentBase64);
+          const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+          objectUrl = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+          setArtifactPreview({
+            status: "ready",
+            mimeType,
+            openHref: objectUrl,
+            fileName: screen.assignment.sourceFileName,
+          });
+          return;
+        }
+        setArtifactPreview({ status: "unavailable" });
+      } catch {
+        if (!cancelled) setArtifactPreview({ status: "unavailable" });
+      }
+    };
+    void readArtifact();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [
+    screen.kind,
+    screen.kind === "review" ? screen.assignment.id : null,
+    screen.kind === "review" ? screen.assignment.confirmation?.source.artifactId : null,
+    screen.kind === "review" ? screen.assignment.confirmation?.contract : null,
+    screen.kind === "review" ? screen.assignment.sourceFileName : null,
+    artifactReloadToken,
+  ]);
 
   /* ---------------- photo / gallery / PDF → tutor-svc OCR ---------------- */
 
@@ -199,9 +339,15 @@ export function HomeworkIntakeClient({
         const { base64, mimeType } = await readAsBase64(file);
         const res = await api.uploadHomework(
           learnerId,
-          { imageBase64: base64, mimeType },
+          { imageBase64: base64, mimeType, confirmationContract: "homework-confirmation/1" },
           { idempotencyKey },
         );
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void sendFile(file);
+          setDiscoveryGate(discovery);
+          return { kind: "capture" };
+        }
         if (res.status === "success") {
           const assignment = res.data;
           if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
@@ -209,7 +355,7 @@ export function HomeworkIntakeClient({
           }
           heldFileRef.current = null;
           uploadIdempotencyRef.current = null;
-          return { kind: "review", assignment };
+          return { kind: "review", assignment: { ...assignment, sourceFileName: file.name } };
         }
         const code = res.error?.code ?? "";
         const details = (res.error?.details ?? {}) as { locked?: boolean; detectedSubject?: string };
@@ -292,6 +438,12 @@ export function HomeworkIntakeClient({
       ...(text.trim() ? { text: text.trim() } : {}),
     });
     setDetecting(false);
+    const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void detect(subject);
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (result.status === "success" && result.data) {
       setDetected(result.data);
       setScreen({ kind: "capture" });
@@ -305,12 +457,12 @@ export function HomeworkIntakeClient({
   const applyUploadCorrection = async (
     payload: {
       subject?: string;
-      questionCorrections?: Array<{ questionIndex: number; promptText: string; choices?: string[] }>;
+      questionEdits?: Array<{ questionIndex: number; text: string; choices?: string[]; visualSupports?: string[] }>;
     },
     signature: string,
     isSubjectChange: boolean,
-  ) => {
-    if (screen.kind !== "review" || correctionBusyRef.current) return;
+  ): Promise<boolean> => {
+    if (screen.kind !== "review" || correctionBusyRef.current) return false;
     const assignment = screen.assignment;
     const version = typeof assignment.version === "number" ? assignment.version : 0;
     correctionBusyRef.current = true;
@@ -341,24 +493,36 @@ export function HomeworkIntakeClient({
         {
           learnerId,
           expectedVersion: version,
+          ...(assignment.confirmation?.contract === "homework-confirmation/1"
+            ? { confirmationContract: "homework-confirmation/1" as const }
+            : {}),
           ...(payload.subject !== undefined ? { subject: payload.subject } : {}),
-          ...(payload.questionCorrections !== undefined ? { questionCorrections: payload.questionCorrections } : {}),
+          ...(payload.questionEdits !== undefined ? { questionEdits: payload.questionEdits } : {}),
         },
         request.key,
       );
+      const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void applyUploadCorrection(payload, signature, isSubjectChange);
+        setDiscoveryGate(discovery);
+        return false;
+      }
       if (result.status === "success") {
         const corrected = result.data;
         if (!corrected || corrected.assignmentId !== assignment.id) {
           setInlineError(
             msg("reviewCorrectionFailure", "Couldn't change the subject of this page. Your uploaded work is still here."),
           );
-          return;
+          return false;
         }
         correctionKeyRef.current = null;
         const updatedQuestions = normalizeRecognitionQuestions(corrected);
         if (updatedQuestions.length > 0) {
           setRecognizedQuestions(updatedQuestions);
         }
+        setSelectedItemNumbers((current) =>
+          current.filter((itemNumber) => !corrected.questionsChanged?.includes(itemNumber)),
+        );
         setScreen((current) =>
           current.kind === "review" && current.assignment.id === assignment.id
             ? {
@@ -371,12 +535,13 @@ export function HomeworkIntakeClient({
                   tutorSlug: corrected.tutorSlug,
                   intakeId: corrected.intakeId,
                   correction: corrected,
+                  confirmation: corrected.confirmation ?? null,
                   subjectCorrected: current.assignment.subjectCorrected || isSubjectChange,
                 },
               }
             : current,
         );
-        return;
+        return true;
       }
       const details = (result.error?.details ?? {}) as {
         currentVersion?: number;
@@ -400,7 +565,7 @@ export function HomeworkIntakeClient({
           setInlineError(
             msg("reviewCorrectionFailure", "Couldn't change the subject of this page. Your uploaded work is still here."),
           );
-          return;
+          return false;
         }
         setScreen((current) =>
           current.kind === "review" && current.assignment.id === assignment.id
@@ -420,6 +585,7 @@ export function HomeworkIntakeClient({
         setInlineError(
           msg("reviewCorrectionStale", "This page changed while you were choosing. We refreshed it; choose a subject again."),
         );
+        setRecognitionReloadToken((value) => value + 1);
       } else if (result.error?.code === "subject_not_supported_for_upload") {
         setSupportedSubjects(
           Array.isArray(details.supportedSubjects)
@@ -437,8 +603,10 @@ export function HomeworkIntakeClient({
           msg("reviewCorrectionFailure", "Couldn't change the subject of this page. Your uploaded work is still here."),
         );
       }
+      return false;
     } catch {
       setCorrectionUnavailable(true);
+      return false;
     } finally {
       correctionBusyRef.current = false;
       setCorrecting(false);
@@ -450,19 +618,20 @@ export function HomeworkIntakeClient({
 
   const saveQuestionCorrection = (
     questionIndex: number,
-    patch: { promptText: string; choices?: string[] },
-  ) =>
+    patch: { promptText: string; choices?: string[]; visualSupports?: string[] },
+  ): Promise<boolean> =>
     applyUploadCorrection(
       {
-        questionCorrections: [
+        questionEdits: [
           {
             questionIndex,
-            promptText: patch.promptText,
-            ...(patch.choices ? { choices: patch.choices } : {}),
+            text: patch.promptText,
+            choices: patch.choices ?? [],
+            visualSupports: patch.visualSupports ?? [],
           },
         ],
       },
-      `q:${questionIndex}:${patch.promptText}:${(patch.choices ?? []).join("|")}`,
+      `q:${questionIndex}:${JSON.stringify(patch)}`,
       false,
     );
 
@@ -472,15 +641,196 @@ export function HomeworkIntakeClient({
     setConfirmingUpload(true);
     let navigated = false;
     try {
-      const correction = screen.assignment.correction;
-      if (!correction || !screen.assignment.subjectCorrected || !correction.intakeId) {
-        router.push(`/learner/homework/${encodeURIComponent(screen.assignment.id)}`);
+      const assignment = screen.assignment;
+      const continueToTutor = async (
+        confirmedItems: Array<{ itemNumber: string; questionIndex: number; questionId: string; questionRevision: number }>,
+      ): Promise<boolean> => {
+        const correction = assignment.correction;
+        if (!correction || !assignment.subjectCorrected || !correction.intakeId) {
+          const query = new URLSearchParams();
+          if (confirmedItems.length > 0) query.set("confirmedItems", JSON.stringify(confirmedItems));
+          router.push(
+            `/learner/homework/${encodeURIComponent(assignment.id)}${query.size ? `?${query.toString()}` : ""}`,
+          );
+          return true;
+        }
+        const intake = await confirmHomeworkIntake(correction.intakeId);
+        const discovery = intake.status === "error" ? discoveryFailure(intake.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void confirmUploadReview();
+          setDiscoveryGate(discovery);
+          return false;
+        }
+        if (intake.status !== "success" || intake.data?.status !== "confirmed") {
+          setInlineError(intake.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
+          return false;
+        }
+        const query = new URLSearchParams({
+          mode: "homework",
+          assignmentId: correction.assignmentId,
+          assignmentVersion: String(correction.version),
+          intakeId: correction.intakeId,
+        });
+        if (confirmedItems.length > 0) query.set("confirmedItems", JSON.stringify(confirmedItems));
+        router.push(`/learner/stage/${encodeURIComponent(correction.tutorSlug)}?${query.toString()}`);
+        return true;
+      };
+
+      const confirmation = assignment.confirmation;
+      if (confirmation?.contract === "homework-confirmation/1") {
+        const pending = confirmation.items.filter((item) => item.status === "unconfirmed");
+        const selected = pending.filter((item) => selectedItemNumbers.includes(item.itemNumber));
+        const requiredUnselected = pending.some(
+          (item) =>
+            (item.needsConfirmation || item.reason === "recognition_uncertain") &&
+            !selectedItemNumbers.includes(item.itemNumber),
+        );
+        if (requiredUnselected || (pending.length > 0 && selected.length === 0)) {
+          setInlineError(msg("confirmationCheckRequired", "Check every question we weren't sure about before continuing."));
+          return;
+        }
+        const previouslyConfirmed = confirmation.items
+          .filter((item) => item.status === "confirmed")
+          .map((item) => ({
+            itemNumber: item.itemNumber,
+            questionIndex: item.questionIndex,
+            questionId: item.questionId,
+            questionRevision: item.questionRevision,
+          }));
+        if (selected.length === 0) {
+          navigated = await continueToTutor(previouslyConfirmed);
+          return;
+        }
+
+        const requestBody: HomeworkConfirmationRequest = {
+          learnerId,
+          expectedVersion: confirmation.assignmentVersion,
+          ...(confirmation.source.artifactId ? { artifactId: confirmation.source.artifactId } : {}),
+          ...(selected.length === pending.length
+            ? { all: true }
+            : { items: selected.map((item) => ({ itemIndex: item.questionIndex })) }),
+        };
+        const sendConfirmation = async (): Promise<boolean> => {
+          const result = await api.confirmHomeworkQuestions(assignment.id, requestBody);
+          const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+          if (discovery) {
+            discoveryRetryRef.current = () => void sendConfirmation();
+            setDiscoveryGate(discovery);
+            return false;
+          }
+          if (result.status === "success" && result.data) {
+            setRetryConfirmation(false);
+            const currentState = result.data.confirmation ?? confirmation;
+            setScreen((current) =>
+              current.kind === "review" && current.assignment.id === assignment.id
+                ? {
+                    kind: "review",
+                    assignment: {
+                      ...current.assignment,
+                      version: result.data!.assignmentVersion,
+                      confirmation: currentState,
+                    },
+                  }
+                : current,
+            );
+            setRecognizedQuestions(normalizeRecognitionQuestions({ confirmation: currentState }));
+            const combined = new Map(
+              [
+                ...previouslyConfirmed,
+                ...result.data.confirmed.map((item) => ({
+                  itemNumber: item.itemNumber,
+                  questionIndex: item.questionIndex,
+                  questionId: item.questionId,
+                  questionRevision: item.questionRevision,
+                })),
+              ].map((item) => [item.itemNumber, item]),
+            );
+            return continueToTutor(
+              [...combined.values()].sort((left, right) => left.questionIndex - right.questionIndex),
+            );
+          }
+
+          const details = (result.error?.details ?? {}) as Record<string, unknown>;
+          const nested = details.error && typeof details.error === "object"
+            ? details.error as Record<string, unknown>
+            : null;
+          const code = typeof details.code === "string"
+            ? details.code
+            : typeof nested?.code === "string"
+              ? nested.code
+              : result.error?.code ?? "";
+          setRetryConfirmation(false);
+          if (code === "assignment_cancelled") {
+            setInlineError(null);
+            setScreen({ kind: "cancelled" });
+            return false;
+          }
+          if (code === "nothing_to_confirm") {
+            return continueToTutor(
+              confirmation.items.map((item) => ({
+                itemNumber: item.itemNumber,
+                questionIndex: item.questionIndex,
+                questionId: item.questionId,
+                questionRevision: item.questionRevision,
+              })),
+            );
+          }
+          if (code === "stale_version") {
+            setRecognitionReloadToken((value) => value + 1);
+            setInlineError(msg("confirmationStale", "This page changed. We refreshed the questions; check them again."));
+            return false;
+          }
+          if (code === "artifact_mismatch") {
+            setRecognitionReloadToken((value) => value + 1);
+            setArtifactReloadToken((value) => value + 1);
+            setInlineError(msg("confirmationArtifactChanged", "The page changed. We reloaded it; check the questions again."));
+            return false;
+          }
+          if (code === "invalid_question_index") {
+            setRecognitionReloadToken((value) => value + 1);
+            setInlineError(msg("confirmationQuestionsReloaded", "We reloaded the questions. Check them again before continuing."));
+            return false;
+          }
+          if (code === "question_empty") {
+            const itemNumber = typeof details.itemNumber === "string" ? details.itemNumber : "";
+            const emptyItem = confirmation.items.find((item) => item.itemNumber === itemNumber);
+            setFocusQuestionIndex(emptyItem?.questionIndex ?? null);
+            setInlineError(msg("confirmationAddQuestionText", "Add the question text"));
+            return false;
+          }
+          if (code === "SVC_403" || code === "learner_access_denied" || code === "forbidden") {
+            setInlineError(msg("confirmationAccessDenied", "You do not have access to this information."));
+            return false;
+          }
+          if (["NETWORK", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503", "SVC_504"].includes(code)) {
+            setRetryConfirmation(true);
+            retryConfirmationRef.current = () => void sendConfirmation();
+            setInlineError(msg("confirmationNetwork", "Your edits are still here. Try again when you have a connection."));
+            return false;
+          }
+          setInlineError(result.error?.message ?? msg("confirmationFailure", "We couldn't save your check. Try again."));
+          return false;
+        };
+        retryConfirmationRef.current = () => void sendConfirmation();
+        navigated = await sendConfirmation();
+        return;
+      }
+
+      const correction = assignment.correction;
+      if (!correction || !assignment.subjectCorrected || !correction.intakeId) {
+        router.push(`/learner/homework/${encodeURIComponent(assignment.id)}`);
         navigated = true;
         return;
       }
-      const confirmed = await confirmHomeworkIntake(correction.intakeId);
-      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
-        setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
+      const intake = await confirmHomeworkIntake(correction.intakeId);
+      const discovery = intake.status === "error" ? discoveryFailure(intake.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void confirmUploadReview();
+        setDiscoveryGate(discovery);
+        return;
+      }
+      if (intake.status !== "success" || intake.data?.status !== "confirmed") {
+        setInlineError(intake.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
         return;
       }
       const query = new URLSearchParams({
@@ -525,6 +875,12 @@ export function HomeworkIntakeClient({
       return;
     }
     const confirmed = await confirmHomeworkIntake(detected.intakeId);
+    const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void startShell();
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
       setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
       return;
@@ -583,6 +939,16 @@ export function HomeworkIntakeClient({
 
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
 
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? () => { setDiscoveryGate(null); discoveryRetryRef.current(); } : undefined}
+      />
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6">
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} data-testid="hw-camera-input" />
@@ -631,13 +997,43 @@ export function HomeworkIntakeClient({
             confirming={confirmingUpload}
             supportedSubjects={supportedSubjects}
             recognizedQuestions={recognizedQuestions}
+            selectedItemNumbers={selectedItemNumbers}
+            focusQuestionIndex={focusQuestionIndex}
+            artifactPreview={artifactPreview ?? undefined}
             vars={pres.vars}
             onConfirm={() => void confirmUploadReview()}
+            onRetryConfirmation={retryConfirmation ? () => retryConfirmationRef.current() : undefined}
+            onBackToHomework={goCapture}
             onRetake={openCamera}
             onTypeInstead={goTyped}
             onPickSubject={(subject) => void correctSubject(subject)}
-            onSaveQuestionCorrection={(questionIndex, patch) => void saveQuestionCorrection(questionIndex, patch)}
+            onToggleConfirmationItem={(itemNumber, checked) =>
+              setSelectedItemNumbers((current) =>
+                checked
+                  ? current.includes(itemNumber) ? current : [...current, itemNumber]
+                  : current.filter((existing) => existing !== itemNumber),
+              )
+            }
+            onSaveQuestionCorrection={(questionIndex, patch) => saveQuestionCorrection(questionIndex, patch)}
           />
+        )}
+
+        {screen.kind === "cancelled" && (
+          <div role="status" className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-5" data-testid="homework-assignment-cancelled">
+            <h2 className="font-heading text-xl font-semibold text-amber-950">
+              {msg("confirmationCancelledTitle", "This homework was cancelled")}
+            </h2>
+            <p className="mt-2 text-sm font-semibold text-amber-900">
+              {msg("confirmationCancelledBody", "You can't start this homework now.")}
+            </p>
+            <button
+              type="button"
+              onClick={goCapture}
+              className={`mt-4 inline-flex min-h-12 items-center rounded-pill border-2 border-amber-300 bg-white px-5 text-sm font-extrabold text-amber-950 ${FOCUS_RING}`}
+            >
+              {msg("confirmationBack", "Back to Homework")}
+            </button>
+          </div>
         )}
 
         {screen.kind === "ocrError" && (

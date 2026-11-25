@@ -11,6 +11,13 @@ import type {
   PurchaseOrigin,
   SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
+import type {
+  HomeworkSolutionRevealBlockPayload,
+  HomeworkSolutionRevealItemPayload,
+  HomeworkSolutionRevealReplyPayload,
+  HomeworkSolutionRevealResponsePayload,
+  HomeworkExampleCardReleasePayload,
+} from "@aivo/ui-state-contracts";
 import type { PadDepositState, PadRefundReceipt } from "@aivo/admin-contracts/pad-deposit";
 export type { PadDepositState, PadRefundReceipt };
 
@@ -1542,6 +1549,73 @@ export interface HomeworkAssignment {
   artifactId?: string | null;
   homeworkMode?: string;
   createdAt: ISODate;
+  confirmation?: HomeworkConfirmationState | null;
+  solutionReveals?: Array<{
+    sessionId: string;
+    itemNumber: string;
+    questionId: string;
+    questionRevision: number;
+    revealedAt: string | null;
+    revealedBy: string;
+    verification: string;
+  }>;
+}
+export type HomeworkRecognitionStatus = "confirmed" | "unconfirmed" | "legacy_unrecorded";
+export type HomeworkRecognitionReason = "never_confirmed" | "recognition_uncertain" | "corrected_since_confirmation";
+export interface HomeworkRecognitionItem {
+  itemNumber: string;
+  questionIndex: number;
+  questionId: string;
+  questionRevision: number;
+  revisedAt: string | null;
+  status: HomeworkRecognitionStatus;
+  basis: "explicit" | "typed_source" | "stage_intake" | null;
+  reason: HomeworkRecognitionReason | null;
+  confirmedBy: "learner" | "adult" | null;
+  confirmedAt: string | null;
+  coachingBlocked: boolean;
+  question: { text: string; choices: string[]; visualSupports: string[] };
+  needsConfirmation: boolean;
+  confidence: number | null;
+  confidenceSource: string | null;
+  uncertainSpans: unknown[];
+  uncertainSpansAvailable: false;
+}
+export interface HomeworkConfirmationState {
+  contract: "homework-confirmation/1" | null;
+  required: boolean;
+  assignmentId: ID;
+  assignmentVersion: number;
+  source: { kind: "photo" | "typed"; artifactId: string | null };
+  unconfirmedCount: number;
+  items: HomeworkRecognitionItem[];
+}
+export interface HomeworkConfirmedItem {
+  itemNumber: string;
+  questionIndex: number;
+  questionId: string;
+  questionRevision: number;
+  status: HomeworkRecognitionStatus;
+  reason: HomeworkRecognitionReason | null;
+  replayed?: boolean;
+  confirmedBy?: "learner" | "adult" | null;
+  confirmedAt?: string | null;
+}
+export interface HomeworkConfirmationRequest {
+  learnerId: string;
+  expectedVersion: number;
+  artifactId?: string;
+  all?: boolean;
+  items?: Array<{ itemIndex?: number; itemNumber?: string | number }>;
+}
+export interface HomeworkConfirmationResponse {
+  assignmentId: ID;
+  assignmentVersion: number;
+  artifactId: string | null;
+  questionId?: string;
+  questionRevision?: number;
+  confirmed: HomeworkConfirmedItem[];
+  confirmation: HomeworkConfirmationState;
 }
 /**
  * One problem stored on a tutor-svc homework assignment. Adapted problems come
@@ -1553,6 +1627,8 @@ export interface HomeworkAssignment {
 export interface HomeworkProblem {
   problem_number?: number;
   number?: number;
+  questionId?: string;
+  questionRevision?: number;
   adapted?: string;
   original?: string;
   problem_text?: string;
@@ -1568,6 +1644,10 @@ export interface HomeworkProblem {
   corrected?: boolean;
   parent_guide?: string;
 }
+export type HomeworkSolutionRevealItem = HomeworkSolutionRevealItemPayload;
+export type HomeworkSolutionRevealBlock = HomeworkSolutionRevealBlockPayload;
+export type HomeworkSolutionRevealReply = HomeworkSolutionRevealReplyPayload;
+export type HomeworkSolutionRevealResponse = HomeworkSolutionRevealResponsePayload;
 export type HomeworkStudioPhase = "model" | "guided" | "attempt";
 export interface HomeworkQuestionDraft {
   answerText?: string;
@@ -1588,6 +1668,50 @@ export interface HomeworkSessionRuntimeState {
   lastSavedAt?: string;
   lastClientEventId?: string;
 }
+export interface HomeworkWorkEnvelope {
+  contractVersion: "learner-work/v1";
+  disposition?: "response" | "skipped" | "capture_denied";
+  responseMode?: "tap" | "type" | "pen" | "voice" | "aac" | "switch" | "partner" | "look" | "draw" | "ink";
+  parts: Array<Record<string, unknown>>;
+  stimulus?: Record<string, unknown> | null;
+}
+export interface HomeworkWorkRecord {
+  workId: string;
+  workRevision: number;
+  itemNumber: string;
+  attemptId: string;
+  savedAt: string;
+  questionId: string;
+  questionRevision: number;
+  current: boolean;
+  rebindRequired: boolean;
+  value: HomeworkWorkEnvelope;
+  receipt: { status: "draft" | "conflict"; reasonCode: string | null; revision: number };
+  steps: Array<{ stepId: string; kind: string; workRef: string }>;
+  rebinds: unknown[];
+}
+export interface HomeworkWorkView {
+  adapter: string;
+  contract: "learner-work/v1";
+  attemptId: string;
+  items: Record<string, HomeworkWorkRecord>;
+}
+export interface HomeworkWorkSaveRequest {
+  itemNumber: string | number;
+  questionRevision: number;
+  questionId?: string;
+  baseRevision: number;
+  value: HomeworkWorkEnvelope;
+}
+export interface HomeworkWorkSaveResponse {
+  saved: boolean;
+  replayed: boolean;
+  workId: string;
+  workRevision: number;
+  savedAt: string;
+  work: HomeworkWorkRecord;
+  receipt: HomeworkWorkRecord["receipt"];
+}
 export interface HomeworkNormalizedQuestion {
   index: number;
   number: number;
@@ -1602,7 +1726,9 @@ export interface HomeworkRecognizedQuestion {
   index: number;
   number: number;
   questionNumber: number;
+  itemNumber?: string;
   questionId?: string;
+  questionRevision?: number;
   text: string;
   promptText: string;
   choices: string[];
@@ -1610,6 +1736,10 @@ export interface HomeworkRecognizedQuestion {
   confidence: number | null;
   needsConfirmation: boolean;
   corrected: boolean;
+  status?: HomeworkRecognitionStatus;
+  reason?: HomeworkRecognitionReason | null;
+  coachingBlocked?: boolean;
+  uncertainSpansAvailable?: false;
   editedByLearner?: boolean;
 }
 export interface HomeworkRecognitionResponse {
@@ -1621,6 +1751,7 @@ export interface HomeworkRecognitionResponse {
   questions?: HomeworkProblem[];
   normalizedQuestions?: HomeworkNormalizedQuestion[];
   recognition?: { pages?: unknown[]; questions?: unknown[] };
+  confirmation?: HomeworkConfirmationState | null;
   selectedProblem?: { questionIndex?: number; problemNumber?: number; text?: string } | null;
   subject: string;
   tutorSlug?: string | null;
@@ -1649,6 +1780,9 @@ export interface HomeworkSessionStart {
   adaptedProblems: HomeworkProblem[];
   messages?: HomeworkChatMessage[];
   runtimeState?: HomeworkSessionRuntimeState;
+  work?: HomeworkWorkView | null;
+  solutionReveal?: HomeworkSolutionRevealBlock;
+  exampleCards?: HomeworkExampleCardReleasePayload;
 }
 export interface HomeworkChatMessage {
   role: "user" | "assistant";
@@ -1657,6 +1791,7 @@ export interface HomeworkChatMessage {
   /** HW-06: tutor-svc replaced a policy-denied reply with its deterministic fallback. */
   integrityGated?: boolean;
   policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+  solutionReveal?: HomeworkSolutionRevealReply;
   /** 1-based question position this assistant reply answers in the workspace. */
   problemNumber?: number;
   questionNumber?: number;

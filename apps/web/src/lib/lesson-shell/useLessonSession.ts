@@ -35,6 +35,7 @@ import {
   answerRequestSchema,
   applySwitchModality,
   canonicalAnswerInput,
+  stableStringify,
   isClientShellEventType,
   applyTeachingEvent,
   teachingLedgerOf,
@@ -75,6 +76,7 @@ import {
   type PendingAttemptStore,
 } from "./pendingAttemptStore";
 import { normalizeStageBeats } from "@/lib/tutor-stage/beatAdapter";
+import { discoveryFailure } from "@/lib/discovery-hold";
 import {
   answerLessonShellStep,
   closeAgentSession,
@@ -124,6 +126,8 @@ import {
   type TaskSupportOutcome,
 } from "@/lib/comprehension-language/taskSupport";
 import {
+  answerFailureCode,
+  answerFailureCurrent,
   answerFailureRetryable,
   attemptSyncFromFailure,
   attemptSyncFromVerdict,
@@ -192,7 +196,7 @@ export type PrepareResolverErrorCode =
   | "no_iep_version_in_force"
   | "profile_temporarily_unavailable";
 
-export type LessonSessionErrorCode = "prepare" | "save" | "answer" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
+export type LessonSessionErrorCode = "prepare" | "save" | "answer" | "discovery_hold" | "discovery_unavailable" | "lesson_generation_paused" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
 const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "assignment_not_found",
@@ -437,7 +441,10 @@ export interface LessonSessionView {
   planVersion: number | null;
   /** task-support@v1 resume state: server drafts + served supports per step. */
   taskSupport: TaskSupportResumeState | null;
+  /** C19 stale-work refusal returned the current saved step revision. */
+  homeworkRefusalCurrent: { workStepId: string; revision: number | null } | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  lessonGenerationPausedResume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt?: string } | null;
   summary: SessionSummary | null;
   /** BX04 rewards echoed by the complete response; null when the echo failed. */
   rewards: LessonRewards | null;
@@ -600,7 +607,7 @@ export function clientTimingForStep(
 }
 
 export interface LessonSessionActions {
-  pendingAttemptCommandId: (response: Record<string, unknown>) => Promise<string | null>;
+  pendingAttemptCommandId: (response: Record<string, unknown>, fields?: Pick<AnswerRequest, "work" | "studio">) => Promise<string | null>;
   requestRepresentation: (kind: RepresentationKind) => Promise<void>;
   retryRepresentation: () => Promise<void>;
   dismissRepresentation: () => void;
@@ -614,7 +621,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string } },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Request a response method; it becomes current only after acknowledgement.
@@ -661,6 +668,7 @@ export interface LessonSessionActions {
    *  step (still the same step, untouched) is back on stage. */
   dismissAgentSurface: () => void;
   openChat: (open: boolean) => void;
+  reportDiscoveryFailure: (error: { code?: string; details?: unknown } | null | undefined) => boolean;
   logChat: (message: string) => void;
   voiceFallback: () => void;
   stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
@@ -821,7 +829,7 @@ function isAttemptKeyReused(error: { code?: string; message?: string; details?: 
  */
 function pendingAttemptAnswerArgs(
   record: PendingAttempt,
-): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number; speech?: { attemptId: string; digest: string } } } | null {
+): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> } } | null {
   if (typeof record.inputMode !== "string") return null;
   const mode = answerRequestSchema.shape.inputMode.safeParse(record.inputMode);
   if (!mode.success) return null;
@@ -831,13 +839,38 @@ function pendingAttemptAnswerArgs(
   } catch {
     return null;
   }
-  const response = parsed && typeof parsed === "object" ? (parsed as { response?: unknown }).response : undefined;
+  const parsedInput = parsed && typeof parsed === "object" ? parsed as { response?: unknown; work?: unknown; studio?: unknown } : {};
+  const response = parsedInput.response;
   if (!response || typeof response !== "object" || Array.isArray(response)) return null;
+  const parsedWork = answerRequestSchema.shape.work.safeParse(record.work ?? parsedInput.work);
+  const parsedStudio = answerRequestSchema.shape.studio.safeParse(record.studio ?? parsedInput.studio);
+  const work = parsedWork.success ? parsedWork.data : undefined;
+  const studio = parsedStudio.success ? parsedStudio.data : undefined;
   return {
     response: response as Record<string, unknown>,
     inputMode: mode.data,
-    ...(record.hintsUsed !== undefined || record.speech ? { opts: { ...(record.hintsUsed !== undefined ? { hintsUsed: record.hintsUsed } : {}), ...(record.speech ? { speech: record.speech } : {}) } } : {}),
+    ...(record.hintsUsed !== undefined || record.speech || work || studio ? { opts: {
+      ...(record.hintsUsed !== undefined ? { hintsUsed: record.hintsUsed } : {}),
+      ...(record.speech ? { speech: record.speech } : {}),
+      ...(work ? { work } : {}),
+      ...(studio ? { studio } : {}),
+    } } : {}),
   };
+}
+
+function canonicalAttemptInput(input: {
+  stepId: string;
+  response: Record<string, unknown>;
+  work?: NonNullable<AnswerRequest["work"]>;
+  studio?: NonNullable<AnswerRequest["studio"]>;
+}): string {
+  if (!input.work && !input.studio) return canonicalAnswerInput(input);
+  return stableStringify({
+    stepId: input.stepId,
+    response: input.response ?? null,
+    ...(input.work ? { work: input.work } : {}),
+    ...(input.studio ? { studio: input.studio } : {}),
+  });
 }
 
 function eid(): string {
@@ -1305,6 +1338,7 @@ export function useLessonSession(options: {
    */
   resumeSessionId?: string;
   todayTarget?: TodayStageTarget | null;
+  clientCapabilities?: Partial<ReturnType<typeof detectClientCapabilities>>;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
@@ -1467,6 +1501,7 @@ export function useLessonSession(options: {
   const presentationOwned = React.useRef(false);
   const stageBinding = React.useRef<LessonRef | null>(null);
   const [taskSupport, setTaskSupport] = React.useState<TaskSupportResumeState | null>(null);
+  const [homeworkRefusalCurrent, setHomeworkRefusalCurrent] = React.useState<{ workStepId: string; revision: number | null } | null>(null);
   const [teaching, setTeaching] = React.useState<TeachingWire | null>(null);
   // task-support@v1 §16: after a stale binding / draft conflict, re-read the
   // session and re-bind; the stale body is never resent.
@@ -1477,6 +1512,7 @@ export function useLessonSession(options: {
     if (r.data.taskSupport !== undefined) setTaskSupport(r.data.taskSupport ?? null);
   }, []);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
+  const [lessonGenerationPausedResume, setLessonGenerationPausedResume] = React.useState<LessonSessionView["lessonGenerationPausedResume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [rewards, setRewards] = React.useState<LessonRewards | null>(null);
   const [completionResult, setCompletionResult] = React.useState<{ accountId: string; learnerId: string; result: CompleteLessonShellResult } | null>(null);
@@ -1515,7 +1551,16 @@ export function useLessonSession(options: {
   const lastAnswerArgsRef = React.useRef<{
     response: Record<string, unknown>;
     inputMode: AnswerRequest["inputMode"];
-    opts?: { hintsUsed?: number };
+    opts?: {
+      hintsUsed?: number;
+      domainResponse?: { schema: string; value: unknown };
+      taskBinding?: TaskBinding;
+      commandId?: string;
+      commandPins?: AnswerRequest["pins"];
+      speech?: { attemptId: string; digest: string };
+      work?: NonNullable<AnswerRequest["work"]>;
+      studio?: NonNullable<AnswerRequest["studio"]>;
+    };
   } | null>(null);
   /** D01 §1 (fix 4): the attempt key the learner walked away from WHILE its
    *  resend was still on the wire ("Change my answer" during the reconnect
@@ -1659,12 +1704,23 @@ export function useLessonSession(options: {
   } | null>(null);
 
   /** Best-effort close; idempotent (the ref is nulled before the wire call). */
-  const closeAgentIfOpen = React.useCallback((reason: string) => {
+  const closeAgentIfOpen = React.useCallback(async (reason: string): Promise<boolean> => {
     const agent = agentRef.current;
-    if (!agent) return;
+    if (!agent) return true;
     agentRef.current = null;
     clearTeachingPlanSourceForAgent(agent.agentSessionId);
-    void closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason }).catch(() => {});
+    try {
+      const result = await closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason });
+      const discoveryGate = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discoveryGate) {
+        setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+        setStatus("error");
+        return false;
+      }
+    } catch {
+      // A best-effort close does not block the lesson unless Discovery requires review.
+    }
+    return true;
   }, []);
 
   React.useEffect(() => () => {
@@ -1791,6 +1847,13 @@ export function useLessonSession(options: {
         return;
       }
       if (result.status !== "success" || !result.data) {
+        const discoveryGate = discoveryFailure(result.error);
+        if (discoveryGate) {
+          deferred.delete(key);
+          setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+          setStatus("error");
+          return;
+        }
         const refusal = classifyAgentRefusal(result.error, "observation");
         if (refusal) setAgentRefusal(refusal);
         // C04 fix 1: every TRANSIENT failure (dead socket, unreachable
@@ -2001,6 +2064,7 @@ export function useLessonSession(options: {
     setResumeOutcome(null);
     setSummary(null);
     setResume(null);
+    setLessonGenerationPausedResume(null);
     setPhase("idle");
     setFeedback(null);
     setReveal(null);
@@ -2067,7 +2131,7 @@ export function useLessonSession(options: {
       ...(requestedLessonId ? { todayLessonId: requestedLessonId } : {}),
       ...(requestedObjectiveId ? { todayObjectiveId: requestedObjectiveId } : {}),
       ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
-      clientCapabilities: detectClientCapabilities(),
+      clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities },
       // This client starts a `placement_deferred` serve like `ready` (below),
       // so it opts into the status; an older build never sees it.
       acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
@@ -2077,12 +2141,19 @@ export function useLessonSession(options: {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
+        const discoveryGate = discoveryFailure(result.error);
+        if (discoveryGate) {
+          setStatus("error");
+          setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+          return;
+        }
         const d = result.error?.details as {
           code?: string;
           reason?: string;
           error?: string | { code?: string; reason?: string; currentVersion?: number; resumeUnavailable?: unknown };
           currentVersion?: number;
           resumeUnavailable?: unknown;
+          resume?: { sessionId?: unknown; stepIndex?: unknown; lessonTitle?: unknown; savedAt?: unknown };
         } | undefined;
         const nestedErr = d?.error && typeof d.error === "object" ? d.error : undefined;
         const codeCandidates = [
@@ -2098,6 +2169,24 @@ export function useLessonSession(options: {
           d?.code ??
           nestedErr?.code ??
           (typeof d?.error === "string" ? d.error : undefined);
+        if (code === "lesson_generation_paused") {
+          const pausedResume = d?.resume;
+          setLessonGenerationPausedResume(
+            typeof pausedResume?.sessionId === "string" &&
+              typeof pausedResume.stepIndex === "number" &&
+              typeof pausedResume.lessonTitle === "string"
+              ? {
+                  sessionId: pausedResume.sessionId,
+                  stepIndex: pausedResume.stepIndex,
+                  lessonTitle: pausedResume.lessonTitle,
+                  ...(typeof pausedResume.savedAt === "string" ? { savedAt: pausedResume.savedAt } : {}),
+                }
+              : null,
+          );
+          setErrorCode("lesson_generation_paused");
+          setStatus("error");
+          return;
+        }
         if (code === RESUME_UNAVAILABLE_CODE) {
           const refusal = readResumeUnavailable(d?.resumeUnavailable ?? nestedErr?.resumeUnavailable);
           if (refusal) {
@@ -2296,6 +2385,12 @@ export function useLessonSession(options: {
           .then((opened) => {
             if (cancelled) return;
             if (opened.status !== "success" || !opened.data?.sessionId) {
+              const discoveryGate = opened.status === "error" ? discoveryFailure(opened.error) : null;
+              if (discoveryGate) {
+                setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+                setStatus("error");
+                return;
+              }
               const refusal = classifyAgentRefusal(opened.status === "error" ? opened.error : undefined, "open");
               if (refusal) setAgentRefusal(refusal);
               return;
@@ -2399,7 +2494,7 @@ export function useLessonSession(options: {
     const run = (async () => {
       // Phase 9: the lesson complete path closes the agent session too
       // (best-effort + idempotent, so a completeError retry cannot double-close).
-      closeAgentIfOpen("player_done");
+      if (!await closeAgentIfOpen("player_done")) return;
       let track = completionTrackRef.current;
       if (!track || track.sessionId !== sid) {
         track = { sessionId: sid, attempts: 0, savedOnDevice: false };
@@ -2416,6 +2511,13 @@ export function useLessonSession(options: {
       else setCompletionSync(null);
       const done = await completeLessonShellSession(sid).catch(() => null);
       if (scope !== authorityScope.current) return;
+      const discoveryGate = done?.status === "error" ? discoveryFailure(done.error) : null;
+      if (discoveryGate) {
+        setCompletionSync(null);
+        setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+        setStatus("error");
+        return;
+      }
       if (done && done.status === "success" && done.data) {
         // The server's summary IS the confirmation: only now the celebration.
         setSummary(done.data.summary);
@@ -2601,16 +2703,16 @@ export function useLessonSession(options: {
     setStepIndex(nextIndex);
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
-  const pendingAttemptCommandId = React.useCallback(async (response: Record<string, unknown>) => {
+  const pendingAttemptCommandId = React.useCallback(async (response: Record<string, unknown>, fields?: Pick<AnswerRequest, "work" | "studio">) => {
     const scope = authorityScope.current;
     if (!sessionId || !step) return null;
     const pending = pendingAttemptRef.current ?? await pendingStoreRef.current.read(sessionId);
     if (scope !== authorityScope.current) return null;
-    return pending?.stepId === step.id && pending.input === canonicalAnswerInput({ stepId: step.id, response }) ? pending.clientEventId : null;
+    return pending?.stepId === step.id && pending.input === canonicalAttemptInput({ stepId: step.id, response, ...fields }) ? pending.clientEventId : null;
   }, [sessionId, step]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string } }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> }) => {
       const scope = authorityScope.current;
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
@@ -2638,7 +2740,12 @@ export function useLessonSession(options: {
         // server then replays the committed verdict + receipt and never
         // scores a second attempt. A different response is a new attempt
         // and mints a new key.
-        const input = canonicalAnswerInput({ stepId: step.id, response });
+        const input = canonicalAttemptInput({
+          stepId: step.id,
+          response,
+          ...(opts?.work ? { work: opts.work } : {}),
+          ...(opts?.studio ? { studio: opts.studio } : {}),
+        });
         // C04 fix 1: a fresh hook instance (app restart / remount after a
         // lost response) rebinds to the attempt this session remembered on
         // the device, so the resubmission of the same work is still the
@@ -2657,6 +2764,8 @@ export function useLessonSession(options: {
           clientEventId,
           inputMode,
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
+          ...(opts?.work ? { work: opts.work } : {}),
+          ...(opts?.studio ? { studio: opts.studio } : {}),
         };
         // B10: only the receipt reference rides on the record; raw speech/transcript never do.
         if (opts?.speech) pendingAttemptRef.current.speech = { attemptId: opts.speech.attemptId, digest: opts.speech.digest };
@@ -2711,9 +2820,23 @@ export function useLessonSession(options: {
           ...(opts?.commandPins ? { pins: opts.commandPins } : supportsRef.current ? { pins: { supportsRevision: supportsRef.current.revision } } : {}),
           ...(opts?.taskBinding ? { taskBinding: opts.taskBinding } : {}),
           ...(opts?.speech ? { speech: { attemptId: opts.speech.attemptId, digest: opts.speech.digest } } : {}),
+          ...(opts?.work ? { work: opts.work } : {}),
+          ...(opts?.studio ? { studio: opts.studio } : {}),
         });
         if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {
+          const answerCode = answerFailureCode(result.error);
+          setHomeworkRefusalCurrent(answerCode === "stale_work_revision" ? answerFailureCurrent(result.error) : null);
+          if (answerCode === "stale_work_revision" || answerCode === "unknown_work_step" || answerCode === "step_check_action_not_offered" || answerCode === "invalid_step_check") {
+            void refreshTaskSupportState(sessionId);
+          }
+          const discoveryGate = discoveryFailure(result.error);
+          if (discoveryGate) {
+            setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+            setStatus("error");
+            setAttemptSync(null);
+            return null;
+          }
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was
           // on the wire ("Change my answer" during the reconnect resend) and
           // the send did not land: there is nothing to resend and no failure
@@ -2773,6 +2896,7 @@ export function useLessonSession(options: {
           // the work as awaiting verification, never as a win.
           return null;
         }
+        setHomeworkRefusalCurrent(null);
         const verdict: AnswerResponse = result.data;
         if (opts?.commandId) stageAttemptReceipt({ commandId: opts.commandId, ref: { sessionId, problemId: step.id, revision: opts.commandPins?.planVersion ?? 0 } }, verdict);
         pendingAttemptRef.current = null;
@@ -3371,9 +3495,16 @@ export function useLessonSession(options: {
     },
     [sessionId, lesson, stepIndex],
   );
+  const reportDiscoveryFailure = React.useCallback<LessonSessionActions["reportDiscoveryFailure"]>((error) => {
+    const gate = discoveryFailure(error);
+    if (!gate) return false;
+    setErrorCode(gate === "hold" ? "discovery_hold" : "discovery_unavailable");
+    setStatus("error");
+    return true;
+  }, []);
   const reconcileSupports = React.useCallback(async () => {
     if (!sessionId) return;
-    const res = await reconcileLessonSupports(sessionId, { clientCapabilities: detectClientCapabilities() });
+    const res = await reconcileLessonSupports(sessionId, { clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities } });
     const notice = reconcileNotice(res);
     setSupportsNotice(notice);
     if (!notice && res.status === "success" && res.data?.supports) setSupports(res.data.supports);
@@ -3457,6 +3588,7 @@ export function useLessonSession(options: {
     stateContext,
     supports,
     reportSupport,
+    reportDiscoveryFailure,
     teaching,
     teachingEvent,
     reconcileSupports,
@@ -3496,7 +3628,9 @@ export function useLessonSession(options: {
     contentStatus,
     planVersion,
     taskSupport,
+    homeworkRefusalCurrent,
     resume,
+    lessonGenerationPausedResume,
     summary,
     rewards,
     completionResult: completionResult?.accountId === (engagementAccountId ?? learnerId) && completionResult.learnerId === learnerId ? completionResult.result : null,

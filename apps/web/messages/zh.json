@@ -3271,6 +3271,42 @@
         "typedFallbackLine": "这道题今天用打字来完成。"
       },
       "homework": {
+        "confirmationOriginalPage": "Your original page",
+        "confirmationOriginalPageUnavailable": "We could not show this page. Your questions are still here.",
+        "confirmationOriginalLoading": "Opening your page…",
+        "confirmationOriginalPageName": "Uploaded page",
+        "chooseFile": "Choose a file",
+        "addChoice": "Add a choice",
+        "removeChoice": "Remove choice {choice}",
+        "addPictureDescription": "Add a picture description",
+        "removePictureDescription": "Remove picture description",
+        "confirmationOpenPdf": "Open the original PDF",
+        "confirmationReviewInstructions": "Check the whole question against your page. Do not guess at a word.",
+        "confirmationNeverConfirmed": "Not confirmed yet — check this question",
+        "confirmationUncertain": "We weren't sure we read this right — check the whole question",
+        "confirmationChanged": "Changed — check it again.",
+        "confirmationConfirmed": "Confirmed from your page",
+        "confirmationMatchesPage": "Question {number}: This matches my page",
+        "confirmationQuestionText": "Question {number} text",
+        "confirmationChoice": "Question {number} choice {choice}",
+        "confirmationPictureDescription": "Question {number} picture description",
+        "confirmationEdit": "Edit this question",
+        "confirmationSave": "Save changes",
+        "confirmationSaved": "Saved. Check the question again before continuing.",
+        "confirmationTypeInstead": "Type it instead",
+        "confirmationConfirm": "These questions match my page",
+        "confirmationCheckRequired": "Check every question we weren't sure about before continuing.",
+        "confirmationStale": "This page changed. We refreshed the questions; check them again.",
+        "confirmationArtifactChanged": "The page changed. We reloaded it; check the questions again.",
+        "confirmationQuestionsReloaded": "We reloaded the questions. Check them again before continuing.",
+        "confirmationAddQuestionText": "Add the question text",
+        "confirmationAccessDenied": "You do not have access to this information.",
+        "confirmationNetwork": "Your edits are still here. Try again when you have a connection.",
+        "confirmationFailure": "We could not save your check. Try again.",
+        "confirmationCancelledTitle": "This homework was cancelled",
+        "confirmationCancelledBody": "You cannot start this homework now.",
+        "confirmationBack": "Back to Homework",
+        "reviewAssignmentMissing": "This homework is no longer available. Go back to Homework.",
         "title": "作业帮助",
         "promise": "我们一起思考。学会的是你。",
         "journeyAria": "作业之旅",
@@ -5080,6 +5116,40 @@
           "linearFunctionEquation": "线性函数：{equation}",
           "arrayEquation": "阵列：{equation}"
         }
+      },
+      "homeworkStage": {
+        "workLabel": "Show your work",
+        "submitWork": "Submit work",
+        "actionLabel": "Choose how to check",
+        "test": "Test a step",
+        "annotate": "Add a note",
+        "revise": "Revise a step",
+        "savedPart": "Choose a saved step",
+        "choosePart": "Choose one step",
+        "paperAttempt": "Write the step you want to check.",
+        "revisionLabel": "Write your revised step",
+        "checkTextLabel": "What did you notice?",
+        "checkWork": "Check this step",
+        "staleWork": "Your saved work changed. The current version has been loaded.",
+        "unknownWork": "That saved step is no longer available. Choose a current step.",
+        "actionUnavailable": "That check is not available for this step.",
+        "invalidCheck": "Choose an available check and try again.",
+        "independent": "The server recorded independent work.",
+        "status": {
+          "keyed_checked": "Your choice was recorded.",
+          "work_recorded": "Your work was recorded.",
+          "finished_on_paper": "You chose to finish on paper.",
+          "deferred": "You passed for now.",
+          "no_work_recorded": "No work was recorded.",
+          "step_checked": "Your step check was recorded.",
+          "check_self_reported": "Your check-in was recorded.",
+          "no_step_checked": "No step was checked.",
+          "answer_requested": "Let's work through the question together.",
+          "step_needed": "Add a step before checking your work.",
+          "practice_recorded": "Your practice was recorded.",
+          "participation": "Your participation was recorded.",
+          "plan_recorded": "Your plan was recorded."
+        }
       }
     },
     "scratchPad": {
@@ -6453,7 +6523,9 @@
         "dobCta": "添加出生日期",
         "gradeCta": "核对年级",
         "later": "暂不"
-      }
+      },
+      "discoveryResultsReady": "Discovery results are ready",
+      "reviewDiscovery": "Review results"
     },
     "learnerProfile": {
       "activeLearning": "正在学习",
@@ -6674,7 +6746,8 @@
         "empty": "目前没有作业",
         "note": "作业轻松且可选——是基于 {name} 课堂内容的简短、平和的练习。没有压力。",
         "start": "开始",
-        "view": "查看"
+        "view": "查看",
+        "solutionViewed": "Solution viewed for question {n}"
       },
       "iep": {
         "accommodations": "生效中的支持措施",
@@ -24307,7 +24380,8 @@
         "leaveGuard": "你的作业对话仍在进行——现在离开会关闭它。",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "我们无法读取这份作业",
-        "ingestFailedBody": "上传没有处理成功。老师可以再发一次。"
+        "ingestFailedBody": "上传没有处理成功。老师可以再发一次。",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "每位学习者每月 {price}——由您的应用商店收费",
@@ -24978,10 +25052,31 @@
         "seen": "◐ 看过",
         "tried": "◐ 试过",
         "got_help": "◐ 得到过帮助",
-        "done": "✓ 完成",
+        "done": "Marked done",
         "saved_for_later": "📌 以后再做",
         "now": "现在"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -25036,10 +25131,11 @@
       "helpUsed": "用了帮助第 {n} 步",
       "close": "回到我的作业",
       "placeholder": "问问第 {n} 题……",
-      "checkMessage": "我第 {n} 题的答案是：“{answer}”。可以一起看看我的思路吗？",
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "问我这道题吧——我会帮你想明白，而不是直接给答案。",
       "integrityGated": "我换成了更稳妥的回复，让思考由你自己完成。",
-      "policyUnavailable": "平常的安全检查暂时不可用，所以由备用检查审核了这条回复。"
+      "policyUnavailable": "平常的安全检查暂时不可用，所以由备用检查审核了这条回复。",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "休息一下",
@@ -25072,7 +25168,7 @@
         "seen": "看过",
         "tried": "尝试过",
         "got_help": "在帮助下尝试过",
-        "done": "已完成",
+        "done": "Marked done",
         "saved_for_later": "留到以后"
       },
       "more": "帮我做更多作业",
@@ -25083,7 +25179,8 @@
       "hint": "用鼠标、手指或触控笔画",
       "note": "只保存在这台设备上 · 不打分",
       "done": "画好了——回到题目",
-      "clear": "重新开始"
+      "clear": "重新开始",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 照护者陪伴模式：由您把题目读出来，孩子用大图片按钮来回答。",
@@ -36485,5 +36582,104 @@
         "learnerBelongs": "这位学习者属于你的家庭。"
       }
     }
+  },
+  "evidenceForm": {
+    "title": "展示你的思路",
+    "optional": "可选",
+    "unitHint": "单位：{unit}",
+    "lower": "{field}下限",
+    "upper": "{field}上限",
+    "row": "第{number}行",
+    "column": "第{number}列",
+    "cell": "{row}，{column}",
+    "moveUp": "将{label}上移",
+    "moveDown": "将{label}下移",
+    "moveUpShort": "上移",
+    "moveDownShort": "下移",
+    "saving": "正在保存你的作业…",
+    "submitting": "正在提交你的作业…",
+    "savedKeepGoing": "已保存。继续吧。",
+    "addMore": "再补充一些{field}",
+    "nothingScored": "没有任何内容被评分。",
+    "savedComeBack": "已保存。我们之后再回来看看。",
+    "formRequired": "请使用表格展示你的思路。",
+    "workSavedUnmarked": "你的作业已保存，不会被标记为错误。",
+    "independentRecorded": "已记录独立完成的作业。",
+    "workRecorded": "已记录你的作业。",
+    "yourWork": "你的作业",
+    "revise": "修改",
+    "submit": "提交作业",
+    "next": "下一步"
+  },
+  "discoveryHold": {
+    "loadingTitle": "Checking your learning setup…",
+    "loadingBody": "One moment while we check what is ready for you.",
+    "inProgressTitle": "Let's finish getting to know you",
+    "inProgressBody": "A few more questions will help us choose learning activities that fit you.",
+    "waitingTitle": "Almost ready",
+    "waitingBody": "A grown-up is finishing your learning setup. Ask them to check their Aivo app.",
+    "temporaryTitle": "Let's try again in a little while",
+    "temporaryBody": "Nothing was lost.",
+    "keepGoing": "Keep going",
+    "tryAgain": "Try again",
+    "backToToday": "Back to Today"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "Show the full solution",
+    "confirmTitle": "Before you look",
+    "confirmBody": "You'll see the full solution for question {n}. It won't count toward your progress, and your grown-up can see that you looked.",
+    "showSolution": "Show solution",
+    "keepWorking": "Keep working",
+    "resumeCollapsed": "You looked at the solution for this question",
+    "collapse": "Hide solution",
+    "answer": "Answer",
+    "checkedAgainstAnswerKey": "Checked against an answer key",
+    "checkedByCalculator": "Checked by a calculator",
+    "crossChecked": "Two separate checks agreed",
+    "notChecked": "Not checked — compare it with your own work",
+    "exampleApproach": "One way to approach it — there's more than one good answer",
+    "staleRevision": "This question changed. Try the new version first.",
+    "inProgress": "Getting the solution ready…",
+    "retry": "Try again",
+    "unavailable": "We couldn't get the solution right now. Try again in a moment.",
+    "verificationRequired": "A checked solution isn't ready yet. Try again later.",
+    "readAloud": "Read aloud"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "This activity needs another way. Your work is saved.",
+    "savedWork": "Saved in your work",
+    "exit": "Exit",
+    "hints": "Hints",
+    "modelRange": "Use values in the served range.",
+    "draftConflict": "This draft changed. Choose which work to keep.",
+    "useSaved": "Use saved",
+    "useMyLatest": "Use my latest",
+    "saveFailed": "Your work could not be saved. Try again.",
+    "saving": "Saving…",
+    "send": "Send",
+    "revise": "Change my answer",
+    "changedStep": "This step changed — start it fresh.",
+    "startFresh": "Start fresh",
+    "independent": "Completed independently",
+    "responseModes": "Response method",
+    "completeFrame": "Complete the frame",
+    "yourWork": "Your work",
+    "starterUnsupported": "This starter needs another way to edit.",
+    "skip": "Skip",
+    "mode": {
+      "tap": "Tap",
+      "type": "Type",
+      "pen": "Pen",
+      "voice": "Voice",
+      "aac": "Symbols",
+      "switch": "Switch",
+      "partner": "Partner",
+      "look": "Look",
+      "draw": "Draw",
+      "ink": "Ink"
+    },
+    "getHint": "Get a hint",
+    "noScore": "This step does not change your score",
+    "supported": "Completed with support"
   }
 }

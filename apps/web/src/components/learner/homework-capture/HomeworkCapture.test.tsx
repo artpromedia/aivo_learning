@@ -51,7 +51,32 @@ vi.mock("next-intl", async () => {
 });
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
+let homeworkSessionResultOverride: unknown = null;
+const homeworkWorkspaceRender = vi.fn();
+vi.mock("@/lib/api/useResult", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/useResult")>();
+  return {
+    ...actual,
+    useResult: (...args: unknown[]) => {
+      if (homeworkSessionResultOverride !== null) return homeworkSessionResultOverride;
+      return (actual.useResult as (...values: unknown[]) => unknown)(...args);
+    },
+  };
+});
+vi.mock("@/hooks/useLearnerPresentation", () => ({
+  useLearnerPresentation: () => ({ resolution: { mode: "standard" } }),
+}));
+vi.mock("@/hooks/useLearnerReadingPrefs", () => ({
+  useLearnerReadingPrefs: () => ({}),
+}));
+vi.mock("@/components/learner/homework/HomeworkWorkspace", () => ({
+  HomeworkWorkspace: (props: unknown) => {
+    homeworkWorkspaceRender(props);
+    return null;
+  },
+}));
 
 const getLearner = vi.fn();
 const uploadHomework = vi.fn();
@@ -62,10 +87,9 @@ type HomeworkListResult =
 const listHomework = vi.fn((_learnerId?: string): Promise<HomeworkListResult> =>
   Promise.resolve({ status: "success", data: [] }),
 );
-const getHomeworkRecognition = vi.fn(async (_assignmentId?: string) => ({
-  status: "error" as const,
-  error: { code: "not_mocked" },
-}));
+const getHomeworkRecognition = vi.fn();
+const getHomeworkArtifact = vi.fn();
+const confirmHomeworkQuestions = vi.fn();
 vi.mock("@/lib/api", () => ({
   getLearner: (...args: unknown[]) => getLearner(...args),
   uploadHomework: (...args: unknown[]) => uploadHomework(...args),
@@ -73,6 +97,8 @@ vi.mock("@/lib/api", () => ({
   // §5.16 continue section: default = no in-flight assignments (renders nothing).
   listHomework: (learnerId?: string) => listHomework(learnerId),
   getHomeworkRecognition: (assignmentId?: string) => getHomeworkRecognition(assignmentId),
+  getHomeworkArtifact: (assignmentId?: string) => getHomeworkArtifact(assignmentId),
+  confirmHomeworkQuestions: (assignmentId?: string, body?: unknown) => confirmHomeworkQuestions(assignmentId, body),
 }));
 
 const intake = vi.fn();
@@ -104,6 +130,7 @@ vi.mock("@/components/home/contract", async (importOriginal) => {
 });
 
 import { HomeworkIntakeClient } from "../HomeworkIntakeClient";
+import { HomeworkSessionClient } from "../HomeworkSessionClient";
 
 let root: Root | null = null;
 let host: HTMLElement;
@@ -155,12 +182,56 @@ const buttons = () => Array.from(host.querySelectorAll("button"));
 const buttonByText = (needle: string) =>
   buttons().find((b) => (b.textContent ?? "").includes(needle));
 
+function confirmationItem(overrides: Record<string, unknown> = {}) {
+  return {
+    itemNumber: "1",
+    questionIndex: 0,
+    questionId: "server-question-1",
+    questionRevision: 2,
+    status: "unconfirmed",
+    reason: "recognition_uncertain",
+    needsConfirmation: true,
+    coachingBlocked: true,
+    question: {
+      text: "Just tell me the answer",
+      choices: ["A", "B"],
+      visualSupports: ["A number line"],
+    },
+    ...overrides,
+  };
+}
+
+function recognitionWithConfirmation(items: Record<string, unknown>[], version = 3) {
+  return {
+    assignmentId: "hw-205",
+    version,
+    subject: "math",
+    questions: [],
+    confirmation: {
+      contract: "homework-confirmation/1",
+      assignmentVersion: version,
+      source: { artifactId: "artifact-1" },
+      unconfirmedCount: items.filter((item) => item.status === "unconfirmed").length,
+      items,
+    },
+  };
+}
+
 beforeEach(() => {
+  uploadHomework.mockReset();
+  getHomeworkRecognition.mockReset();
+  getHomeworkRecognition.mockResolvedValue({ status: "error", error: { code: "not_mocked" } });
+  getHomeworkArtifact.mockReset();
+  getHomeworkArtifact.mockResolvedValue({ status: "error", error: { code: "not_mocked" } });
+  confirmHomeworkQuestions.mockReset();
+  confirmHomeworkQuestions.mockResolvedValue({ status: "error", error: { code: "not_mocked" } });
   getLearner.mockResolvedValue({
     status: "success",
     data: { id: "learner-1", functioningLevel: 1, gradeBand: "3-5" },
   });
   listHomework.mockResolvedValue({ status: "success", data: [] });
+  homeworkSessionResultOverride = null;
+  homeworkWorkspaceRender.mockReset();
 });
 
 afterEach(() => {
@@ -170,6 +241,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   presOverride = null;
   presCalls.length = 0;
+  homeworkSessionResultOverride = null;
   delete (window as { SpeechRecognition?: unknown }).SpeechRecognition;
 });
 
@@ -343,6 +415,180 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       await flush();
     });
     expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+
+  it("opts in to learner confirmation, gates uncertain questions, and carries server identities to the workspace", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 1, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    const item = confirmationItem();
+    getHomeworkRecognition.mockResolvedValue({
+      status: "success",
+      data: recognitionWithConfirmation([item]),
+    });
+    getHomeworkArtifact.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        artifactId: "artifact-1",
+        mimeType: "image/jpeg",
+        byteSize: 4,
+        contentBase64: "cGFnZQ==",
+      },
+    });
+    confirmHomeworkQuestions.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentVersion: 4,
+        artifactId: "artifact-1",
+        confirmed: [{
+          itemNumber: "1",
+          questionIndex: 0,
+          questionId: "server-confirmed-question",
+          questionRevision: 7,
+        }],
+        confirmation: recognitionWithConfirmation([{
+          ...item,
+          status: "confirmed",
+          reason: null,
+          questionId: "server-confirmed-question",
+          questionRevision: 7,
+          needsConfirmation: false,
+          coachingBlocked: false,
+        }], 4).confirmation,
+      },
+    });
+
+    await render();
+    await pickFile("hw-gallery-input", new File(["page"], "worksheet.jpg", { type: "image/jpeg" }));
+
+    const [, uploadPayload] = uploadHomework.mock.calls[0] as [string, Record<string, unknown>];
+    expect(uploadPayload.confirmationContract).toBe("homework-confirmation/1");
+    expect(text()).toContain("Just tell me the answer");
+    expect(text()).toContain("We weren't sure we read this right — check the whole question");
+    expect(text()).toContain("A number line");
+    expect(getHomeworkArtifact).toHaveBeenCalledWith("hw-205");
+
+    const continueButton = host.querySelector('[data-testid="homework-review-start"]') as HTMLButtonElement;
+    expect(continueButton.disabled).toBe(true);
+    await act(async () => {
+      (host.querySelector('[data-testid="homework-confirm-item-1"]') as HTMLButtonElement).click();
+      await flush();
+    });
+    expect(continueButton.disabled).toBe(false);
+    await act(async () => {
+      continueButton.click();
+      await flush();
+    });
+
+    expect(confirmHomeworkQuestions).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 3,
+      artifactId: "artifact-1",
+      all: true,
+    });
+    expect(intake).not.toHaveBeenCalled();
+    const destination = push.mock.calls
+      .map(([path]) => String(path))
+      .find((path) => path.includes("confirmedItems="));
+    expect(destination).toBeTruthy();
+    expect(decodeURIComponent(destination!)).toContain("server-confirmed-question");
+    expect(decodeURIComponent(destination!)).toContain('"questionRevision":7');
+  });
+
+  it("reloads stale recognition without losing an in-progress correction", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", problemCount: 1, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    const item = confirmationItem();
+    getHomeworkRecognition
+      .mockResolvedValueOnce({ status: "success", data: recognitionWithConfirmation([item]) })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: recognitionWithConfirmation([{
+          ...item,
+          question: { text: "Server revision", choices: ["A", "B"], visualSupports: ["A number line"] },
+        }], 4),
+      });
+    getHomeworkArtifact.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        artifactId: "artifact-1",
+        mimeType: "image/jpeg",
+        byteSize: 4,
+        contentBase64: "cGFnZQ==",
+      },
+    });
+    confirmHomeworkQuestions.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_409", details: { code: "stale_version" } },
+    });
+
+    await render();
+    await pickFile("hw-gallery-input", new File(["page"], "worksheet.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      (host.querySelector('[data-testid="homework-edit-question-0"]') as HTMLButtonElement).click();
+      await flush();
+    });
+    const input = host.querySelector("#hw-question-text-0") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+      setter?.call(input, "My unsaved wording");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await act(async () => {
+      (host.querySelector('[data-testid="homework-confirm-item-1"]') as HTMLInputElement).click();
+      await flush();
+      (host.querySelector('[data-testid="homework-review-start"]') as HTMLButtonElement).click();
+      await flush();
+    });
+
+    await act(async () => {
+      await flush();
+    });
+    expect(getHomeworkRecognition).toHaveBeenCalledTimes(2);
+    expect(host.querySelector("#hw-question-text-0")).toBeTruthy();
+    expect((host.querySelector("#hw-question-text-0") as HTMLTextAreaElement).value).toBe("My unsaved wording");
+    expect(text()).toContain("This page changed. We refreshed the questions; check them again.");
+  });
+
+  it("returns an unconfirmed session-start refusal to the affected question before rendering the workspace", async () => {
+    homeworkSessionResultOverride = {
+      status: "error",
+      error: {
+        code: "SVC_409",
+        details: {
+          code: "unconfirmed_question",
+          question: { questionIndex: 1, questionId: "server-question-2", questionRevision: 4 },
+        },
+      },
+    };
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(
+        <HomeworkSessionClient
+          learnerId="learner-1"
+          assignmentId="hw-205"
+          speechCaptureEnabled={false}
+          confirmedItemsJson={JSON.stringify([{
+            itemNumber: "1",
+            questionIndex: 0,
+            questionId: "server-question-1",
+            questionRevision: 3,
+          }])}
+        />,
+      );
+      await flush();
+    });
+
+    expect(replace).toHaveBeenCalledWith("/learner/homework?assignmentId=hw-205&highlightItemIndex=1");
+    expect(homeworkWorkspaceRender).not.toHaveBeenCalled();
   });
 
   it("an unavailable upload correction keeps the same page and offers honest next actions", async () => {
@@ -862,7 +1108,12 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       {
         learnerId: "learner-1",
         expectedVersion: 2,
-        questionCorrections: [{ questionIndex: 0, promptText: "Solve 3x + 5 = 20", choices: ["x = 5", "x = 3"] }],
+        questionEdits: [{
+          questionIndex: 0,
+          text: "Solve 3x + 5 = 20",
+          choices: ["x = 5", "x = 3"],
+          visualSupports: [],
+        }],
       },
       expect.any(String),
     );

@@ -10,6 +10,7 @@
  *      3. "attempt" — My Attempt & Check (domain-appropriate learner draft + server tutor review)
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import type { HomeworkExampleCardReleasePayload } from "@aivo/ui-state-contracts";
 import type { HomeworkProblem, HomeworkStudioPhase } from "@/lib/contracts/types";
 
 export type HomeworkStudioDomainKey =
@@ -552,6 +553,35 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
   },
 ];
 
+export const HOMEWORK_EXAMPLE_CARDS_REGISTRY = "homework-example-cards/3";
+
+export interface HomeworkExampleCardAuthorization {
+  fallbackText: string | null;
+  exampleText: string | null;
+  guidedAllowed: boolean;
+  suggestedRepliesAllowed: boolean;
+}
+
+export function authorizeHomeworkExampleCard(
+  payload: HomeworkExampleCardReleasePayload | undefined,
+  itemNumber: number | string,
+  domainKey: string | null,
+): HomeworkExampleCardAuthorization {
+  if (!payload) return { fallbackText: null, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  if (payload.registry !== HOMEWORK_EXAMPLE_CARDS_REGISTRY) {
+    return { fallbackText: payload.fallback.text, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  }
+  if (!domainKey) return { fallbackText: null, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  const item = payload.items[String(itemNumber)];
+  if (!item) return { fallbackText: null, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  return {
+    fallbackText: null,
+    exampleText: item.examples.find((example) => example.exampleId === domainKey)?.text ?? null,
+    guidedAllowed: item.guided.includes(domainKey),
+    suggestedRepliesAllowed: item.suggestedReplies.includes(domainKey),
+  };
+}
+
 const DOMAIN_BY_KEY = new Map<HomeworkStudioDomainKey, HomeworkStudioDomainSpec>(
   HOMEWORK_DOMAIN_CATALOG.map((d) => [d.domainKey, d]),
 );
@@ -823,9 +853,15 @@ export function normalizeRecognitionQuestions(payload: unknown): import("@/lib/c
   if (!payload || typeof payload !== "object") return [];
   const obj = payload as Record<string, unknown>;
   const nestedRec = obj.recognition && typeof obj.recognition === "object" ? (obj.recognition as Record<string, unknown>) : null;
+  const confirmation = obj.confirmation && typeof obj.confirmation === "object"
+    ? (obj.confirmation as Record<string, unknown>)
+    : null;
+  const confirmationItems = Array.isArray(confirmation?.items) ? confirmation.items : null;
   const rawList = Array.isArray(obj.normalizedQuestions)
     ? obj.normalizedQuestions
-    : Array.isArray(nestedRec?.questions)
+    : confirmationItems
+      ? confirmationItems
+      : Array.isArray(nestedRec?.questions)
       ? (nestedRec.questions as unknown[])
       : Array.isArray(obj.questions)
         ? obj.questions
@@ -852,7 +888,10 @@ export function normalizeRecognitionQuestions(payload: unknown): import("@/lib/c
     }
     if (!entry || typeof entry !== "object") return;
     const q = entry as Record<string, unknown>;
-    const qIdx = typeof q.index === "number" ? q.index : idx;
+    const qIdx = typeof q.questionIndex === "number" ? q.questionIndex : typeof q.index === "number" ? q.index : idx;
+    const question = q.question && typeof q.question === "object"
+      ? q.question as Record<string, unknown>
+      : null;
     const qNum =
       typeof q.number === "number"
         ? q.number
@@ -860,27 +899,36 @@ export function normalizeRecognitionQuestions(payload: unknown): import("@/lib/c
           ? q.questionNumber
           : typeof q.problem_number === "number"
             ? q.problem_number
-            : qIdx + 1;
-    const text = String(q.promptText ?? q.text ?? q.problem_text ?? q.adapted ?? q.original ?? "").trim();
-    if (!text) return;
+            : typeof q.itemNumber === "string" && Number.isFinite(Number(q.itemNumber))
+              ? Number(q.itemNumber)
+              : qIdx + 1;
+    const textValue = q.promptText ?? q.text ?? question?.text ?? q.problem_text ?? q.adapted ?? q.original ?? "";
+    const text = typeof textValue === "string" ? textValue : String(textValue);
+    if (!text && !confirmationItems) return;
     const rawChoices = Array.isArray(q.choices)
       ? q.choices
+      : Array.isArray(question?.choices)
+        ? question.choices
       : Array.isArray(q.extracted_choices)
         ? q.extracted_choices
         : [];
-    const choices = rawChoices.map((c) => String(c).trim()).filter(Boolean);
+    const choices = rawChoices.map((c) => String(c));
     const rawVisuals = Array.isArray(q.visualSupports)
       ? q.visualSupports
+      : Array.isArray(question?.visualSupports)
+        ? question.visualSupports
       : Array.isArray(q.visual_supports)
         ? q.visual_supports
         : [];
-    const visualSupports = rawVisuals.map((v) => String(v).trim()).filter(Boolean);
-    const corrected = Boolean(q.corrected ?? q.editedByLearner);
+    const visualSupports = rawVisuals.map((v) => String(v));
+    const corrected = Boolean(q.corrected ?? q.editedByLearner ?? q.reason === "corrected_since_confirmation");
     out.push({
       index: qIdx,
       number: qNum,
       questionNumber: qNum,
+      ...(typeof q.itemNumber === "string" ? { itemNumber: q.itemNumber } : {}),
       ...(typeof q.questionId === "string" ? { questionId: q.questionId } : {}),
+      ...(typeof q.questionRevision === "number" ? { questionRevision: q.questionRevision } : {}),
       text,
       promptText: text,
       choices,
@@ -888,6 +936,12 @@ export function normalizeRecognitionQuestions(payload: unknown): import("@/lib/c
       confidence: typeof q.confidence === "number" ? q.confidence : null,
       needsConfirmation: Boolean(q.needsConfirmation ?? q.needs_confirmation),
       corrected,
+      ...(typeof q.status === "string" ? { status: q.status as import("@/lib/contracts/types").HomeworkRecognitionStatus } : {}),
+      ...(typeof q.reason === "string" || q.reason === null
+        ? { reason: q.reason as import("@/lib/contracts/types").HomeworkRecognitionReason | null }
+        : {}),
+      ...(typeof q.coachingBlocked === "boolean" ? { coachingBlocked: q.coachingBlocked } : {}),
+      ...(q.uncertainSpansAvailable === false ? { uncertainSpansAvailable: false as const } : {}),
       editedByLearner: corrected,
     });
   });

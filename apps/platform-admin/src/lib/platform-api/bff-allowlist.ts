@@ -283,6 +283,12 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/platform/providers/:param/test" },
   ],
   learning: [
+    { method: "GET", pattern: "/api/learning/content-reviews/queue" },
+    { method: "GET", pattern: "/api/learning/content-reviews/items" },
+    { method: "POST", pattern: "/api/learning/content-reviews" },
+    { method: "GET", pattern: "/api/learning/content-reviewers" },
+    { method: "POST", pattern: "/api/learning/content-reviews/assignments" },
+    { method: "POST", pattern: "/api/learning/content-reviews/assignments/:param/release" },
     { method: "GET", pattern: "/api/learning/corrections/incidents" },
     { method: "POST", pattern: "/api/learning/corrections/incidents" },
     { method: "GET", pattern: "/api/learning/corrections/incidents/:param" },

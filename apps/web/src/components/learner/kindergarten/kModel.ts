@@ -222,7 +222,7 @@ export function rubricComplete(criteria: KRubricCriterion[], scores: Record<stri
 /** The success / failure envelope every K callback returns (mirrors `Result<T>`). */
 export type KResult<T> =
   | { ok: true; data: T }
-  | { ok: false; status?: number; error?: string; decidedBy?: string };
+  | { ok: false; status?: number; error?: string; decidedBy?: string; discovery?: "hold" | "unavailable" };
 
 /** PreK observation status as published by prek-observation/1 (shown, never converted to K). */
 export type KPrekStatus = "not_measured" | "emerging" | "observed_independent";

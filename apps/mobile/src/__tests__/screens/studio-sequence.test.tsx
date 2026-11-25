@@ -27,8 +27,23 @@ jest.mock("@aivo/studio-slices/core", () => ({
 jest.mock("@mobile/lib/studioSlices/api", () => ({
   createLessonStudioApi: () => ({ prepare: mockPrepare, dispose: jest.fn() }),
 }));
+jest.mock("@mobile/components/DiscoveryHoldScreen", () => ({
+  DiscoveryHoldScreen: () => require("react").createElement(
+    require("react-native").Text,
+    { testID: "discovery-hold-screen" },
+    "Discovery hold",
+  ),
+}));
 
 describe("native served Studio launch", () => {
+  it("shows the Discovery hold screen instead of starting a blocked sequence", async () => {
+    mockRoute.current = { params: { occurrenceId: "today-occurrence" }, query: {} };
+    mockPrepare.mockRejectedValue({ code: "discovery_review_required" });
+    const view = render(<StudioSequence />);
+    await waitFor(() => expect(view.getByTestId("discovery-hold-screen")).toBeTruthy());
+    expect(view.queryByTestId("served-sequence")).toBeNull();
+  });
+
   it("prepares the explicit Today occurrence with the signed-in learner", async () => {
     mockRoute.current = { params: { occurrenceId: "today-occurrence" }, query: {} };
     mockPrepare.mockResolvedValue({ sequence: { title: "Served sequence", steps: [{}] } });

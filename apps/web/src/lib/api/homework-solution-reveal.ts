@@ -1,0 +1,1 @@
+export { revealHomeworkSolution } from "./index";

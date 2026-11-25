@@ -53,11 +53,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     calm: { mobileScreen: "calm", component: "Calm", queryKeys: ["tool", "from"] },
     // /learner/homework stays the CAPTURE/intake surface (design handoff D10):
     // the merged "My work" feed links to it, it never replaced it.
-    homework: { mobileScreen: "homework", component: "Homework" },
+    homework: { mobileScreen: "homework", component: "Homework", queryKeys: ["assignmentId", "highlightItemIndex"] },
     // Guided homework-session surface (web /learner/homework/[assignmentId],
     // HomeworkSessionClient). The assignment-SPECIFIC session screen consumes
     // the assignmentId — never the generic intake with the id dropped.
-    "homework/[assignmentId]": { mobileScreen: "homework-session", component: "HomeworkSession" },
+    "homework/[assignmentId]": { mobileScreen: "homework-session", component: "HomeworkSession", queryKeys: ["confirmedItems"] },
     // "My work" (design handoff D10, board 4b): synced classwork, AIVO
     // homework and teacher quizzes merged into ONE feed, the registry's
     // learner tab 3. Same reads as web WorkFeedClient via the shared

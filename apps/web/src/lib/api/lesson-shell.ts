@@ -218,6 +218,8 @@ export function listLessonShellTutors(learnerId?: string): Promise<
     /** IX01 §5: present only when called with a learnerId. */
     learnerId?: string;
     readiness?: Record<string, { readiness: string; nextLessonTitle: string | null; deliveryBand: string | null }>;
+    /** C10: fresh lesson starts are paused; saved sessions remain resumable. */
+    lessonServing?: { state: "paused"; code: "lesson_generation_paused"; retryable: true };
   }>
 > {
   const q = learnerId ? `?learnerId=${encodeURIComponent(learnerId)}` : "";

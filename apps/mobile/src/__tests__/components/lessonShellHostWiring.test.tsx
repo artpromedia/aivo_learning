@@ -107,6 +107,13 @@ jest.mock("@mobile/focus/useProtectedSession", () => ({
   useProtectedSession: () => ({ complete: jest.fn(async () => {}), exit: jest.fn(async () => {}) }),
 }));
 jest.mock("@mobile/components/FocusSessionChrome", () => ({ FocusStatusChip: () => null, FocusDegradedBanner: () => null }));
+jest.mock("@mobile/components/DiscoveryHoldScreen", () => ({
+  DiscoveryHoldScreen: () => require("react").createElement(
+    require("react-native").Text,
+    { testID: "discovery-hold-screen" },
+    "Discovery hold",
+  ),
+}));
 jest.mock("@mobile/components/WhyLessonChip", () => ({ WhyLessonChip: () => null }));
 jest.mock("@mobile/lib/offline", () => ({
   outbox: { size: jest.fn(async () => 0), list: jest.fn(async () => []), remove: jest.fn(async () => true) },
@@ -321,6 +328,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => {
 const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mockSession as {
   step: { id: string; kind: string; prompt: string; responseMethod?: string; domainTask?: unknown };
   status: string;
+  errorCode: string | null;
   renderProfile: { reducedMotion?: boolean };
   lesson: { id: string; title: string; steps: { id: string; kind: string; prompt: string; responseMethod?: string }[] };
   online: boolean;
@@ -331,6 +339,8 @@ const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mo
 };
 
 beforeEach(() => {
+  mockSession.status = "inStep";
+  mockSession.errorCode = null;
   mockKEligibility = { status: "success", data: { eligible: false } };
   mockRouteIntent = null;
   mockStageEnabled = false;
@@ -349,6 +359,14 @@ beforeEach(() => {
   mockSession.retryAnswer.mockClear();
   mockSession.resume.mockClear();
   mockOnAnswer.mockClear();
+});
+
+test("TutorStage replaces the blocked lesson surface with Discovery hold", () => {
+  mockSession.status = "error";
+  mockSession.errorCode = "discovery_hold";
+  const view = render(<TutorStage />);
+  expect(view.getByTestId("discovery-hold-screen")).toBeTruthy();
+  expect(view.queryByText("Type your answer")).toBeNull();
 });
 
 

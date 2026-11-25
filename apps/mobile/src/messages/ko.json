@@ -2580,6 +2580,42 @@
         }
       },
       "homework": {
+        "confirmationOriginalPage": "Your original page",
+        "confirmationOriginalPageUnavailable": "We could not show this page. Your questions are still here.",
+        "confirmationOriginalLoading": "Opening your page…",
+        "confirmationOriginalPageName": "Uploaded page",
+        "chooseFile": "Choose a file",
+        "addChoice": "Add a choice",
+        "removeChoice": "Remove choice {choice}",
+        "addPictureDescription": "Add a picture description",
+        "removePictureDescription": "Remove picture description",
+        "confirmationOpenPdf": "Open the original PDF",
+        "confirmationReviewInstructions": "Check the whole question against your page. Do not guess at a word.",
+        "confirmationNeverConfirmed": "Not confirmed yet — check this question",
+        "confirmationUncertain": "We weren't sure we read this right — check the whole question",
+        "confirmationChanged": "Changed — check it again.",
+        "confirmationConfirmed": "Confirmed from your page",
+        "confirmationMatchesPage": "Question {number}: This matches my page",
+        "confirmationQuestionText": "Question {number} text",
+        "confirmationChoice": "Question {number} choice {choice}",
+        "confirmationPictureDescription": "Question {number} picture description",
+        "confirmationEdit": "Edit this question",
+        "confirmationSave": "Save changes",
+        "confirmationSaved": "Saved. Check the question again before continuing.",
+        "confirmationTypeInstead": "Type it instead",
+        "confirmationConfirm": "These questions match my page",
+        "confirmationCheckRequired": "Check every question we weren't sure about before continuing.",
+        "confirmationStale": "This page changed. We refreshed the questions; check them again.",
+        "confirmationArtifactChanged": "The page changed. We reloaded it; check the questions again.",
+        "confirmationQuestionsReloaded": "We reloaded the questions. Check them again before continuing.",
+        "confirmationAddQuestionText": "Add the question text",
+        "confirmationAccessDenied": "You do not have access to this information.",
+        "confirmationNetwork": "Your edits are still here. Try again when you have a connection.",
+        "confirmationFailure": "We could not save your check. Try again.",
+        "confirmationCancelledTitle": "This homework was cancelled",
+        "confirmationCancelledBody": "You cannot start this homework now.",
+        "confirmationBack": "Back to Homework",
+        "reviewAssignmentMissing": "This homework is no longer available. Go back to Homework.",
         "reviewRecognizedHead": "페이지에서 읽은 문제",
         "reviewQuestionNum": "문항 {n}",
         "editQuestionAria": "{n}번 문제 수정",
@@ -2587,6 +2623,40 @@
         "cancelQuestionEdit": "취소",
         "continueLoadError": "저장된 숙제를 지금 불러올 수 없습니다.",
         "continueRetry": "다시 시도"
+      },
+      "homeworkStage": {
+        "workLabel": "Show your work",
+        "submitWork": "Submit work",
+        "actionLabel": "Choose how to check",
+        "test": "Test a step",
+        "annotate": "Add a note",
+        "revise": "Revise a step",
+        "savedPart": "Choose a saved step",
+        "choosePart": "Choose one step",
+        "paperAttempt": "Write the step you want to check.",
+        "revisionLabel": "Write your revised step",
+        "checkTextLabel": "What did you notice?",
+        "checkWork": "Check this step",
+        "staleWork": "Your saved work changed. The current version has been loaded.",
+        "unknownWork": "That saved step is no longer available. Choose a current step.",
+        "actionUnavailable": "That check is not available for this step.",
+        "invalidCheck": "Choose an available check and try again.",
+        "independent": "The server recorded independent work.",
+        "status": {
+          "keyed_checked": "Your choice was recorded.",
+          "work_recorded": "Your work was recorded.",
+          "finished_on_paper": "You chose to finish on paper.",
+          "deferred": "You passed for now.",
+          "no_work_recorded": "No work was recorded.",
+          "step_checked": "Your step check was recorded.",
+          "check_self_reported": "Your check-in was recorded.",
+          "no_step_checked": "No step was checked.",
+          "answer_requested": "Let's work through the question together.",
+          "step_needed": "Add a step before checking your work.",
+          "practice_recorded": "Your practice was recorded.",
+          "participation": "Your participation was recorded.",
+          "plan_recorded": "Your plan was recorded."
+        }
       }
     },
     "kindergarten": {
@@ -3426,6 +3496,9 @@
         "webReturnRevision": "웹에서 업데이트되었습니다. 저장된 사본은 이제 개정 {revision}입니다.",
         "webReturnSkills": "기능 연결 {count}건을 확인했습니다.",
         "webReturnSections": "빠진 부분 {count}개를 해결했습니다."
+      },
+      "homeworkSession": {
+        "hintRequest": "Can you help me think through this problem?"
       }
     }
   },
@@ -3462,7 +3535,43 @@
       "studioNeutralCue": "어떤 부분부터 시작할 수 있나요?",
       "studioSubjectClarification": "과목을 선택해 이 작업 공간을 맞춰 보세요.",
       "studioSubjectOptions": "과목 선택지",
-      "studioTryTogether": "함께 해보기"
+      "studioTryTogether": "함께 해보기",
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "state": {
+        "done": "Marked done"
+      },
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
+    },
+    "chatPanel": {
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "Marked done"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     }
   },
   "mobileAccessAndIep": {
@@ -4031,5 +4140,55 @@
   },
   "mobileStudio": {
     "backToToday": "오늘로 돌아가기"
+  },
+  "discoveryHold": {
+    "loadingTitle": "Checking your learning setup…",
+    "loadingBody": "One moment while we check what is ready for you.",
+    "inProgressTitle": "Let's finish getting to know you",
+    "inProgressBody": "A few more questions will help us choose learning activities that fit you.",
+    "waitingTitle": "Almost ready",
+    "waitingBody": "A grown-up is finishing your learning setup. Ask them to check their Aivo app.",
+    "temporaryTitle": "Let's try again in a little while",
+    "temporaryBody": "Nothing was lost.",
+    "keepGoing": "Keep going",
+    "tryAgain": "Try again",
+    "backToToday": "Back to Today"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "This activity needs another way. Your work is saved.",
+    "savedWork": "Saved in your work",
+    "exit": "Exit",
+    "hints": "Hints",
+    "modelRange": "Use values in the served range.",
+    "draftConflict": "This draft changed. Choose which work to keep.",
+    "useSaved": "Use saved",
+    "useMyLatest": "Use my latest",
+    "saveFailed": "Your work could not be saved. Try again.",
+    "saving": "Saving…",
+    "send": "Send",
+    "revise": "Change my answer",
+    "changedStep": "This step changed — start it fresh.",
+    "startFresh": "Start fresh",
+    "independent": "Completed independently",
+    "supported": "Completed with support",
+    "responseModes": "Response method",
+    "completeFrame": "Complete the frame",
+    "yourWork": "Your work",
+    "starterUnsupported": "This starter needs another way to edit.",
+    "skip": "Skip",
+    "mode": {
+      "tap": "Tap",
+      "type": "Type",
+      "pen": "Pen",
+      "voice": "Voice",
+      "aac": "Symbols",
+      "switch": "Switch",
+      "partner": "Partner",
+      "look": "Look",
+      "draw": "Draw",
+      "ink": "Ink"
+    },
+    "getHint": "Get a hint",
+    "noScore": "This step does not change your score"
   }
 }

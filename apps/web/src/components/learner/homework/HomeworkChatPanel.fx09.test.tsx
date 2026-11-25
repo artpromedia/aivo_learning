@@ -114,6 +114,44 @@ describe("HomeworkChatPanel FX09", () => {
     expect(host.querySelector('[data-testid="homework-chat-rung"]')).toBeNull();
   });
 
+  it("never renders a solution attached to a chat reply", async () => {
+    const message: HomeworkChatMessage = {
+      role: "assistant",
+      content: "Let's look at the first step together.",
+      solutionReveal: {
+        contract: "homework-solution-reveal/1",
+        itemNumber: "1",
+        itemId: "question-1",
+        questionRevision: 1,
+        state: "revealed",
+        available: false,
+        revealed: {
+          revealId: "reveal-1",
+          sessionId: "session-1",
+          itemNumber: "1",
+          itemId: "question-1",
+          questionRevision: 1,
+          revealedAt: "2026-01-05T00:00:00.000Z",
+          answerKind: "single_answer",
+          steps: [{ say: "Secret solution step", work: "2 + 3 = 5" }],
+          finalAnswer: "5",
+          stepsBasis: "worked",
+          verification: "solver_verified",
+          basis: "deterministic_solver",
+          checked: true,
+          statement: { code: "checked_by_solver", text: "Checked by a calculator" },
+          credit: { xp: 0, demonstration: "none" },
+          visibleToAdults: true,
+          solutionDigest: null,
+        },
+      },
+    };
+    await render([message]);
+    expect(host.textContent).toContain("Let's look at the first step together.");
+    expect(host.textContent).not.toContain("Secret solution step");
+    expect(host.textContent).not.toContain("Answer: 5");
+  });
+
   it("shows factual recovery, retries the question, and keeps the work available", async () => {
     const onSend = vi.fn();
     const onClose = vi.fn();
