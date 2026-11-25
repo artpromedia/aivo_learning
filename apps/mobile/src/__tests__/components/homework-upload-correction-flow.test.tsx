@@ -176,6 +176,26 @@ test("upload review correction uses the correction adapter and preserves the pag
   expect(screen.getByText("Type it as a new task")).toBeTruthy();
 });
 
+test("an unresolved subject is shown as unresolved with the subject picker open, never as math", async () => {
+  mockUpload.mockResolvedValue({
+    status: "success",
+    data: {
+      ...uploadedAssignment,
+      subject: "other",
+      detectedSubject: "OTHER",
+      subjectResolution: { state: "unresolved", detectedSubject: "OTHER", subjectId: null, confidence: 0.25, candidateSubjectId: "geography" },
+    },
+  });
+  render(<Homework />);
+
+  fireEvent.press(screen.getByTestId("homework-opt-photo"));
+  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
+  expect(screen.getByText("Which subject is this?")).toBeTruthy();
+  expect(screen.queryByText("Math homework")).toBeNull();
+  // The picker is already open: the learner chooses; nothing is assumed.
+  expect(screen.getByText("Pick the right one and we'll start from there:")).toBeTruthy();
+});
+
 test("successful correction confirms and stages the same assignment with its new version", async () => {
   mockUpload.mockResolvedValue({ status: "success", data: { ...uploadedAssignment, version: 6 } });
   mockCorrection.mockResolvedValue({

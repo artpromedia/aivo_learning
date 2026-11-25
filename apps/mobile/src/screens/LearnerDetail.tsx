@@ -929,8 +929,10 @@ function HomeworkTab({
                 subject: hw.subject,
                 detectedSubject: hw.detectedSubject ?? null,
               });
-              const titleText = tHw("reviewTitle", { subject: domain.label });
-              const subText = tHw("continueItem", { subject: domain.label, count: hw.problemCount });
+              // An unresolved subject ("OTHER") has no domain and is never shown as one.
+              const subjectText = domain ? domain.label : tHw("subjectLabelOther");
+              const titleText = domain ? tHw("reviewTitle", { subject: subjectText }) : subjectText;
+              const subText = tHw("continueItem", { subject: subjectText, count: hw.problemCount });
               const tagLabel =
                 hw.status === "COMPLETED" ? t("done") : hw.status === "IN_PROGRESS" ? t("active") : t("ready");
               const tagTone =

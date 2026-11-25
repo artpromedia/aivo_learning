@@ -120,6 +120,10 @@ The candidate is only a hint for the client and is never routed on.
   subject is this?" with the subject picker already open, and no tutor chip.
 - The parent homework list showed "Math Homework" for the same uploads. It
   now shows "Homework (subject not set)".
+- The mobile app imports the same model (`@/` maps to `apps/web/src`). Its
+  upload review (`apps/mobile/src/screens/Homework.tsx`) and learner detail
+  list (`LearnerDetail.tsx`) had the same math label and showed a Nova tutor
+  chip for `OTHER`. They now ask for the subject and show "Homework".
 - The workspace example card already used the strict resolver
   (`selectHomeworkModelCard` with a `null` domain gives the neutral cue). A
   test now pins that an `OTHER` subject gives the neutral cue.
@@ -202,6 +206,7 @@ both through the correction route, as a learner would.
 | `services/tutor-svc/tests/b03-homework-correction.test.ts` (Postgres) | Upload with an abstaining or weak detection stores `OTHER`, replies `subjectResolution.state: "unresolved"`, recognition shows no tutor SKU, and the learner's correction to a subject succeeds. |
 | `apps/web/src/server/__tests__/homework-studio-degraded-and-catalog.test.ts` | `OTHER`, empty and unknown subjects resolve to no domain, and the example card is the neutral cue. |
 | `apps/web/src/components/learner/homework-capture/HomeworkCapture.test.tsx` | An unresolved upload shows "Which subject is this?" with the picker open, not "Math homework" or a tutor chip. |
+| `apps/mobile/src/__tests__/components/homework-upload-correction-flow.test.tsx` | The same on mobile. |
 
 ## What was and was not verified
 
@@ -223,5 +228,6 @@ Not verified:
   measured against one.
 - No real camera photograph, handwriting, skew or glare.
 - No live tutoring model; the stub answered every coaching call.
-- No rendered client in a browser. The client behaviour is covered by the
-  component and model tests above, not by a run of the web app.
+- No rendered client in a browser or on a device. The web and mobile
+  behaviour is covered by the component and model tests above, not by a run
+  of either app.

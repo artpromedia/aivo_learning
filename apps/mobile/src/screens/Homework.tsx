@@ -17,6 +17,7 @@ import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/c
 import {
   DETECTED_SUBJECT_TO_TUTOR_ALL,
   HOMEWORK_DOMAIN_CATALOG,
+  isUnresolvedHomeworkSubject,
   normalizeRecognitionQuestions,
   resolveHomeworkStudioDomain,
 } from "@/components/learner/homework/homeworkStudioModel";
@@ -534,7 +535,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     const upper = detectedSubject.trim().toUpperCase();
     const key = DETECTED_SUBJECT_LABEL_KEY[upper];
     if (key) return t(key);
+    // "OTHER" or an unknown value is an unresolved subject: never labelled as a subject.
     const resolved = resolveHomeworkStudioDomain({ detectedSubject, subject: detectedSubject });
+    if (!resolved) return t("subjectLabelOther");
     return chipLabel(resolved.domainKey, resolved.label, LEGACY_CHIP_LABEL_KEY[resolved.domainKey]);
   };
 
@@ -935,7 +938,11 @@ function ReviewCheck({
 }) {
   const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const [notRightOpen, setNotRightOpen] = React.useState(false);
-  const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
+  // tutor-svc reports an unresolved subject as "OTHER"; the learner is asked to pick one.
+  const subjectUnresolved =
+    assignment.subjectResolution?.state === "unresolved" ||
+    isUnresolvedHomeworkSubject(assignment.detectedSubject ?? assignment.subject);
+  const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(subjectUnresolved);
   const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
   const [draftPrompt, setDraftPrompt] = React.useState("");
 
@@ -951,14 +958,14 @@ function ReviewCheck({
         return {
           key: subject,
           label: subjectLabel(subject),
-          icon: resolved.mobileIcon,
+          icon: resolved?.mobileIcon ?? "resources",
         };
       });
   const normalizedDetected = (assignment.detectedSubject ?? assignment.subject ?? "").trim().toUpperCase().replace(/[\s\-/]+/g, "_");
   const tutorKey = assignment.tutorSlug && getTutorShell(assignment.tutorSlug as TutorKey)
     ? (assignment.tutorSlug as TutorKey)
     : DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] ??
-      resolveHomeworkStudioDomain({ detectedSubject: assignment.detectedSubject, subject: assignment.subject }).tutorSlug;
+      resolveHomeworkStudioDomain({ detectedSubject: assignment.detectedSubject, subject: assignment.subject })?.tutorSlug;
   const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
   const startDisabled = confirming || detecting;
 
@@ -967,7 +974,7 @@ function ReviewCheck({
       <Text style={s.eyebrow}>{t("reviewEyebrow")}</Text>
       <View style={s.detectedRow}>
         <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(vars.h2) }]} accessibilityRole="header">
-          {t("reviewTitle", { subject: label })}
+          {subjectUnresolved ? msg("reviewSubjectUnresolved", "Which subject is this?") : t("reviewTitle", { subject: label })}
         </Text>
         {tutorKey && tutorName ? (
           <View style={s.tutorChip}>
@@ -1153,7 +1160,7 @@ function SubLockCard({
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
   const normalizedDetected = detectedSubject ? detectedSubject.trim().toUpperCase().replace(/[\s\-/]+/g, "_") : "";
   const tutorKey = normalizedDetected
-    ? DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] ?? resolveHomeworkStudioDomain({ detectedSubject }).tutorSlug
+    ? DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] ?? resolveHomeworkStudioDomain({ detectedSubject })?.tutorSlug
     : undefined;
   const label = subjectLabel(detectedSubject);
 
