@@ -260,6 +260,34 @@ test("the android suite requires the collaboration credentials and the seed pref
   }
 });
 
+
+test("the Android recipient resolver receives the same credential sources in detection, seeding and the device shard", () => {
+  const step = (name) => {
+    const start = WORKFLOW.indexOf(`      - name: ${name}\n`);
+    assert.notEqual(start, -1, name);
+    return WORKFLOW.slice(start, WORKFLOW.indexOf("\n      - ", start + 1));
+  };
+  const stages = [
+    "Validate required fixtures for the selected flows",
+    "Resolve the collaboration recipient (masked)",
+    "Resolve the collaboration recipient (masked, shard-local)",
+  ];
+  for (const stage of stages) {
+    const yaml = step(stage);
+    for (const role of ["COLLAB", "PARENT"]) {
+      for (const prefix of ["MAESTRO_ANDROID", "MAESTRO", "E2E_STAGING"]) {
+        for (const field of ["EMAIL", "PASSWORD"]) {
+          const key = `${prefix}_${role}_${field}`;
+          assert.ok(
+            yaml.includes(`${key}: \${{ secrets.${key} }}\n`),
+            `${stage} must pass ${key} without coalescing halves of different credential pairs`,
+          );
+        }
+      }
+    }
+  }
+});
+
 test("the ios suite does not inherit the android-only collaboration requirement", () => {
   const required = manifestRequired("ios");
   assert.ok(!required.includes("MAESTRO_COLLAB_EMAIL"), "ios release-critical excludes the collaboration flow");

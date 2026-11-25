@@ -483,6 +483,12 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     periodMs: DEFAULT_PERIOD_MS,
   },
   {
+    jobName: "tutor-k-photo-retention",
+    service: "tutor-svc",
+    description: "Expire kindergarten photos and drain pending photo object deletions.",
+    periodMs: 60 * 60_000,
+  },
+  {
     jobName: "creator.weekly-generation",
     service: "admin-svc",
     description:
@@ -692,6 +698,19 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     service: "learning-svc",
     description: "Claim finished-but-unclaimed lessons on the server.",
     periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "lesson-reserve-nightly-fill",
+    service: "learning-svc",
+    description: "Fill the generated lesson reserve for active learner and tutor pairs.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "lesson-reserve-sweep",
+    service: "learning-svc",
+    description: "Expire and invalidate reserve lessons and release abandoned claims.",
+    periodMs: 15 * 60_000,
+    staleAfterMs: 25 * 60_000,
   },
   {
     jobName: "project-media-deletion-drain",

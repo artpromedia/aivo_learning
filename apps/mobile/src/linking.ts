@@ -59,6 +59,12 @@ function splitFragment(url: string): { rest: string; fragment: string | null } {
   return { rest: url.slice(0, hash), fragment: raw ? safeDecode(raw) : null };
 }
 
+// Recipient records and email nudges are routed before general navigation.
+function isEmptyInvitationPath(segments: string[], query: Record<string, string>): boolean {
+  const isInvitation = segments.length === 1 && segments[0] === "accept-invite";
+  return isInvitation && !query.token && !query.invite && !query.email?.trim();
+}
+
 export function parseDeepLink(url: string | null | undefined): DeepLink | null {
   if (!url) return null;
   // Bare web-app paths (as carried by push payloads' `link` field, e.g.
@@ -72,6 +78,7 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
       const welcomeToken = segments.includes("welcome") ? segments[segments.indexOf("welcome") + 1] : "";
       const token = query.token || welcomeToken || "";
       if (token) return { kind: "accept-invite", token };
+      if (isEmptyInvitationPath(segments, query)) return null;
     }
     // Clerk-era invitation links (ADR 0022): aivo://invite/:token — token in
     // the PATH, same dedicated pre-auth surface as accept-invite.
@@ -117,6 +124,7 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
     const welcomeToken = segments.includes("welcome") ? segments[segments.indexOf("welcome") + 1] : "";
     const token = query.token || welcomeToken || "";
     if (token) return { kind: "accept-invite", token };
+    if (isEmptyInvitationPath(segments, query)) return null;
   }
   // Clerk-era invitation links (ADR 0022): aivo://invite/:token and
   // https://app.aivolearning.com/invite/:token — token in the PATH.

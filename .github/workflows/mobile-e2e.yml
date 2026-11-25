@@ -602,10 +602,23 @@ jobs:
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
           ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
           IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
+          # Keep credential pairs intact. The resolver selects the source for this platform.
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
+          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
+          MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
+          MAESTRO_IOS_COLLAB_PASSWORD: ${{ secrets.MAESTRO_IOS_COLLAB_PASSWORD }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
-          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
           # Activation-v2 lane (flag-gated flows): a FRESH parent with NO
           # learners — reusing the seeded family would route past the quick
           # start via the roster duplicate guard and assert the wrong journey.
@@ -881,6 +894,11 @@ jobs:
           MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
           E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
           E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          # Keep credential pairs intact. The resolver selects the source for this platform.
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
           MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}

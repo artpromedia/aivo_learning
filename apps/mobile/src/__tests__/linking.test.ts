@@ -31,11 +31,14 @@ test("empty / null / undefined links return null", () => {
   assert.equal(parseDeepLink(undefined), null);
 });
 
-test("an accept-invite link with no token is not treated as an invite", () => {
-  // No ?token and no /welcome/<token> → falls through to a path result, never a
-  // bogus accept-invite with an empty token.
-  const r = parseDeepLink("aivo://accept-invite");
-  assert.notEqual(r?.kind, "accept-invite");
+test("an invitation without a recipient or credential is a no-op", () => {
+  for (const url of [
+    "aivo://accept-invite",
+    "aivo://accept-invite?revision=2",
+    "https://app.aivolearning.com/accept-invite?email=%20",
+  ]) {
+    assert.equal(parseDeepLink(url), null);
+  }
 });
 
 // ---------------------------------------------------------------------------

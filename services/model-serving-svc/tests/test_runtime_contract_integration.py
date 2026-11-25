@@ -90,8 +90,13 @@ def chain(tmp_path_factory, request):
     target_path.write_text(json.dumps(target))
     static_path = run_dir / "startup-static.json"
     static_path.write_text(json.dumps(tk.static_report_document(target, "replica-a")))
-    engine_port, ingress_port, balancer_port = tk.free_port(), tk.free_port(), tk.free_port()
+    # Bind each listener before selecting a port for the next process.
+    engine_port = tk.free_port()
     engine = tk.spawn_fake_engine(engine_port, MODEL)
+    request.addfinalizer(lambda: tk.stop(engine))
+    assert tk.wait_until(lambda: tk.http(f"http://127.0.0.1:{engine_port}/health")[0] == 200)
+
+    ingress_port = tk.free_port()
     ingress = tk.spawn_ingress(
         target_path,
         static_path,
@@ -101,6 +106,10 @@ def chain(tmp_path_factory, request):
         replica="replica-a",
         env_extra=SIGNER,
     )
+    request.addfinalizer(lambda: tk.stop(ingress))
+    assert tk.wait_until(lambda: tk.http(f"http://127.0.0.1:{ingress_port}/ping")[0] == 200)
+
+    balancer_port = tk.free_port()
     balancer = tk.spawn(
         [sys.executable, str(tk.BALANCER)],
         tk.child_env(
@@ -117,14 +126,13 @@ def chain(tmp_path_factory, request):
             AIVO_BALANCER_TIMEOUT_SECONDS="20",
         ),
     )
+    request.addfinalizer(lambda: tk.stop(balancer))
     url = f"http://127.0.0.1:{balancer_port}"
     ready = tk.wait_until(lambda: tk.http(url + "/healthz")[0] == 200, 90)
     assert ready, tk.http(
         f"http://127.0.0.1:{ingress_port}/healthz", headers={tk.TOKEN_HEADER: tk.TOKEN}
     )
-    yield {"url": url, "target": target, "stage": stage}
-    for process in (balancer, ingress, engine):
-        tk.stop(process)
+    return {"url": url, "target": target, "stage": stage}
 
 
 @pytest.fixture()

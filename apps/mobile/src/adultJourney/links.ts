@@ -63,6 +63,8 @@ export function incomingInvitation(raw: string | null): IncomingInvitation | nul
   const token = pathRecord ? '' : pathToken ? segment : url.searchParams.get('token') || '';
   const record = pathRecord ? segment : url.searchParams.get('invite') || '';
   const revision = url.searchParams.get('revision') || undefined;
+  const hasRecipient = Boolean(token || record || url.searchParams.get('email')?.trim());
+  if (path === 'accept-invite' && !hasRecipient) return null;
   if (path === 'welcome' && !token) return null; // ordinary signup/plan URL
   const web = new URL('/accept-invite', origin);
   if (token) web.searchParams.set('token', token);
