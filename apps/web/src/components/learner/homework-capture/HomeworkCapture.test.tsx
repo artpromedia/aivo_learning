@@ -466,7 +466,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     const [, uploadPayload] = uploadHomework.mock.calls[0] as [string, Record<string, unknown>];
     expect(uploadPayload.confirmationContract).toBe("homework-confirmation/1");
     expect(text()).toContain("Just tell me the answer");
-    expect(text()).toContain("We weren't sure we read this right — check the whole question");
+    expect(text()).toContain("We weren't sure we read this right. Check the whole question.");
     expect(text()).toContain("A number line");
     expect(getHomeworkArtifact).toHaveBeenCalledWith("hw-205");
 
