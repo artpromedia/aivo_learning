@@ -23,6 +23,12 @@ beforeEach(() => {
   authority.answer = jest.fn().mockResolvedValue({ result: "accepted", advance: true });
   jest.mocked(adaptLessonShell).mockResolvedValue(supportResult() as never);
 });
+test("native lesson-shell advertises EvidenceForm for prepare", () => {
+  renderSession();
+
+  const options = jest.mocked(useLessonSession).mock.calls.at(-1)?.[0];
+  expect(options?.clientCapabilities?.evidence_form).toBe(true);
+});
 test("native uses the shared typed support transport, capabilities, request ID and debounce without losing its draft", async () => {
   const { result } = renderSession();
   await waitFor(() => expect(result.current.stagePresentation?.eligible).toBe(true));
