@@ -19,7 +19,14 @@ test("named legacy directories deny workforce only accounts before reading custo
     for (const url of paths) {
       const res = await app.inject({method:"GET", url, headers:{authorization:`Bearer ${token}`}});
       assert.equal(res.statusCode,403,url);
-      assert.deepEqual(res.json(),{error:"forbidden"});
+      if (url === "/api/admin/tenants") {
+        // The tenant list also serves platform tenant management, so a staff
+        // token meets the canonical capability decision: a `*` bag is never
+        // role authority, so it carries no tenants.read.
+        assert.deepEqual(res.json(),{error:"forbidden",required_capability:"tenants.read",reason:"missing_permission"});
+      } else {
+        assert.deepEqual(res.json(),{error:"forbidden"});
+      }
     }
     assert.equal(reads,0);
   } finally { await app.close(); }

@@ -48,7 +48,7 @@ import {
   inviteFirstDistrictAdmin,
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
-import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import { platformCapabilityPreHandler, requirePlatformCapability } from "../lib/platform-authz.js";
 import { inviteStateAfterMiss, markInviteRevoked } from "../lib/invite-revoke.js";
 import {
   LegacyUserMutationError,
@@ -147,6 +147,32 @@ function requireDistrictDirectory(db: any) {
 }
 
 /**
+ * The tenant list has two callers. Platform staff list and search every
+ * tenant under the canonical `tenants.read` capability (platform tenant
+ * management; an impersonated or view-session token is refused by the
+ * capability decision). Every other caller goes through the district
+ * directory and sees only its own district's tenant row. The branch follows
+ * the verified role; nothing here widens the district path.
+ */
+function requireTenantDirectory(db: any) {
+  const districtDirectory = requireDistrictDirectory(db);
+  return async (req: any, reply: any) => {
+    const bearer = req.headers.authorization;
+    let role: unknown;
+    if (typeof bearer === "string" && bearer.startsWith("Bearer ")) {
+      try {
+        role = (await verifyJWT(bearer.slice(7))).role;
+      } catch {
+        // The district directory answers the unverifiable token (401).
+      }
+    }
+    if (!isPlatformRole(typeof role === "string" ? role : null)) return districtDirectory(req, reply);
+    if (!(await requirePlatformCapability(req, reply, "tenants.read"))) return reply;
+    req.tenantDirectoryScope = "platform";
+  };
+}
+
+/**
  * Run one legacy `/api/admin/users/:id` mutation. Returns the updated safe
  * projection, or `null` after sending the refusal (`{ error, code }`) — the
  * refusal is answered here so it reads the same under any error handler.
@@ -182,6 +208,7 @@ async function runLegacyUserMutation(
 export async function registerAdminRoutes(app: FastifyInstance) {
   const db = (app as any).db;
   const districtDirectory = requireDistrictDirectory(db);
+  const tenantDirectory = requireTenantDirectory(db);
 
   app.get(
     "/api/admin/stats",
@@ -553,7 +580,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/tenants",
-    { schema: getAdminTenantsSchema, preHandler: [dTen, districtDirectory] },
+    { schema: getAdminTenantsSchema, preHandler: [dTen, tenantDirectory] },
     async (req: any) => {
       const {
         page: pageStr,
@@ -572,7 +599,10 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const pageSize = Math.min(Math.max(1, parseInt(pageSizeStr || "50")), 200);
       const offset = (page - 1) * pageSize;
 
-      const conditions: any[] = [eq(tenants.id, req.directoryTenantId)];
+      // Platform staff search across tenants; a district admin stays pinned
+      // to the tenant its live membership resolved.
+      const conditions: any[] =
+        req.tenantDirectoryScope === "platform" ? [] : [eq(tenants.id, req.directoryTenantId)];
       if (search) {
         conditions.push(ilike(tenants.name, `%${search}%`));
       }

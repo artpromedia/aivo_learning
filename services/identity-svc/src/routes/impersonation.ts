@@ -193,11 +193,35 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
         ua: userAgent(req),
         details: { code: "TRANSITIVE_IMPERSONATION" },
       });
-      return reply.code(403).send({ error: "Cannot impersonate while impersonating" });
+      return reply.code(403).send({
+        error: "Cannot impersonate while impersonating",
+        code: "TRANSITIVE_IMPERSONATION",
+        reason: "impersonated_token",
+      });
     }
 
     const actorRole = normalizeRole(actorClaims.role);
-    const platformImpersonator = hasPlatformCapability(actorClaims, "impersonation.start");
+    const platformDecision = decidePlatformCapability(actorClaims, "impersonation.start");
+    const platformImpersonator = platformDecision.allowed;
+    // A staff role without the view-session capability (Customer Care, or a
+    // narrowed permission bag) gets the typed platform denial, before any
+    // workforce, consent or subject lookup.
+    if (!platformDecision.allowed && isPlatformRole(actorClaims.role)) {
+      await deps.audit({
+        action: "auth.impersonation.refused",
+        actorId: actorClaims.sub,
+        subjectId: req.body?.subject_user_id ?? "",
+        reason: req.body?.reason,
+        ip: clientIp(req),
+        ua: userAgent(req),
+        details: { code: platformDecision.reason },
+      });
+      return reply.code(403).send({
+        error: "forbidden",
+        required_capability: "impersonation.start",
+        reason: platformDecision.reason,
+      });
+    }
     if (platformImpersonator && (!store.durable || !await verifiedWorkforceBearer(req.headers.authorization))) {
       return reply.code(403).send({error:"workforce_case_session_required"});
     }
@@ -550,5 +574,10 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     },
   );
 }
-import { hasPlatformCapability, verifiedWorkforceBearer } from "@aivo/security";
+import {
+  decidePlatformCapability,
+  hasPlatformCapability,
+  isPlatformRole,
+  verifiedWorkforceBearer,
+} from "@aivo/security";
 import { identityRouteLog } from "../lib/route-log.js";

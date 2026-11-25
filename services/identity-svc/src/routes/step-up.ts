@@ -239,7 +239,11 @@ export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersona
     let bearerClaims: JWTPayload | undefined;
     if (typeof auth === "string" && auth.startsWith("Bearer ")) {
       try {
-        bearerClaims = await verifyJWT<JWTPayload>(auth.slice(7));
+        // The platform start path only admits a workforce bearer (and the
+        // durable store rechecks its live workforce case session), so the
+        // proof is bound to that bearer's sub/sid/role/tenant. Every other
+        // bearer verifies exactly as before.
+        bearerClaims = await verifyJWT<JWTPayload>(auth.slice(7), { acceptWorkforceAccess: true });
       } catch {
         /* unverifiable bearer → fall through to fail closed */
       }

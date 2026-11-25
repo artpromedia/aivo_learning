@@ -311,3 +311,42 @@ test("impersonationStepUpVerifier (flag on) rejects a missing bearer or missing 
     else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
+
+test("impersonationStepUpVerifier (enforced) binds the proof to a workforce bearer, the only bearer the platform view-session start admits", async () => {
+  const verify = impersonationStepUpVerifier("user:impersonate", true);
+  const support = { ...USER, role: "SUPPORT" };
+  const workforceBearer = await signJWT(
+    {
+      sub: support.sub,
+      tenantId: support.tenantId,
+      role: support.role,
+      token_use: "access",
+      sid: SID,
+      aud: "aivo:workforce",
+      workforceRealm: "workforce.v1",
+    } as any,
+    "5m",
+  );
+  const headers = {
+    "x-step-up-token": await issueStepUpToken(support, "user:impersonate", "webauthn", SID),
+    authorization: `Bearer ${workforceBearer}`,
+  };
+  assert.equal(await verify({ headers }), null, "a matching proof passes for the workforce bearer");
+  assert.equal(await verify({ headers }), "STEP_UP_REQUIRED", "and stays single-use");
+  // Still bound to the bearer's own login session and role.
+  const otherSession = {
+    "x-step-up-token": await issueStepUpToken(
+      support,
+      "user:impersonate",
+      "webauthn",
+      "44444444-4444-4444-4444-444444444444",
+    ),
+    authorization: `Bearer ${workforceBearer}`,
+  };
+  assert.equal(await verify({ headers: otherSession }), "STEP_UP_REQUIRED");
+  const otherRole = {
+    "x-step-up-token": await issueStepUpToken(USER, "user:impersonate", "webauthn", SID),
+    authorization: `Bearer ${workforceBearer}`,
+  };
+  assert.equal(await verify({ headers: otherRole }), "STEP_UP_REQUIRED");
+});

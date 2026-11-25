@@ -351,6 +351,40 @@ describe("POST /impersonation/start (route)", () => {
       payload: { subject_user_id: "learner-1", reason: "x", guardian_consent: true },
     });
     assert.equal(res.statusCode, 403);
+    assert.equal(res.json().code, "TRANSITIVE_IMPERSONATION");
+    assert.equal(res.json().reason, "impersonated_token");
+    await app.close();
+  });
+
+  it("a staff role without the view-session capability gets the typed platform denial", async () => {
+    const deps = makeDeps();
+    const app = Fastify();
+    registerImpersonationRoutes(app, deps);
+    // Customer Care holds no impersonation.start; a narrowed SUPPORT bag
+    // loses it too. Neither reaches the workforce, consent or subject checks.
+    for (const token of [
+      await actorToken("CUSTOMER_CARE", "care-1"),
+      await actorToken("SUPPORT", "support-1", { permissions: ["support:read"] }),
+    ]) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/impersonation/start",
+        headers: { authorization: `Bearer ${token}`, "x-step-up-token": "ok" },
+        payload: { subject_user_id: "learner-1", reason: "x", guardian_consent: true },
+      });
+      assert.equal(res.statusCode, 403);
+      assert.deepEqual(res.json(), {
+        error: "forbidden",
+        required_capability: "impersonation.start",
+        reason: "missing_permission",
+      });
+    }
+    assert.equal(
+      (deps as any)._audited.filter(
+        (e: any) => e.action === "auth.impersonation.refused" && e.details?.code === "missing_permission",
+      ).length,
+      2,
+    );
     await app.close();
   });
 
