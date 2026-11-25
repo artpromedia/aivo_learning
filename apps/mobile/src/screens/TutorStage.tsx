@@ -1174,9 +1174,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {session.stagePresentation?.eligible ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
+      {session.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
-        key={step.id}
+        key={`${session.sessionId}:${step.id}`}
         learnerStageV1={stageEnabled}
         step={step}
         learnerAgeBand={resolution.ageBand}
@@ -1206,6 +1206,15 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           work: session.taskSupport?.drafts[step.id]?.work,
           revision: session.taskSupport?.drafts[step.id]?.revision,
           readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
+          saveDraft: session.saveTaskDraft,
+        } : undefined}
+        generatedTask={step.studioTask || step.activity ? {
+          planVersion: session.planVersion ?? 0,
+          work: session.taskSupport?.drafts[step.id]?.work,
+          revision: session.taskSupport?.drafts[step.id]?.revision ?? 0,
+          savedStudio: (session.taskSupport as unknown as { studio?: Record<string, { taskId: string; version: number; revision: number; response: import("@aivo/lesson-shell/client").StudioResponse }> } | null)?.studio?.[step.id],
+          conflict: session.taskSupport?.work?.[step.id]?.status === "conflict",
+          workReceipt: session.taskSupport?.work?.[step.id],
           saveDraft: session.saveTaskDraft,
         } : undefined}
         responseMethod={session.responseMethod}

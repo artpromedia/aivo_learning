@@ -35,6 +35,7 @@ import {
   answerRequestSchema,
   applySwitchModality,
   canonicalAnswerInput,
+  stableStringify,
   isClientShellEventType,
   applyTeachingEvent,
   teachingLedgerOf,
@@ -606,7 +607,7 @@ export function clientTimingForStep(
 }
 
 export interface LessonSessionActions {
-  pendingAttemptCommandId: (response: Record<string, unknown>) => Promise<string | null>;
+  pendingAttemptCommandId: (response: Record<string, unknown>, fields?: Pick<AnswerRequest, "work" | "studio">) => Promise<string | null>;
   requestRepresentation: (kind: RepresentationKind) => Promise<void>;
   retryRepresentation: () => Promise<void>;
   dismissRepresentation: () => void;
@@ -620,7 +621,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]> },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Request a response method; it becomes current only after acknowledgement.
@@ -828,7 +829,7 @@ function isAttemptKeyReused(error: { code?: string; message?: string; details?: 
  */
 function pendingAttemptAnswerArgs(
   record: PendingAttempt,
-): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number; speech?: { attemptId: string; digest: string } } } | null {
+): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> } } | null {
   if (typeof record.inputMode !== "string") return null;
   const mode = answerRequestSchema.shape.inputMode.safeParse(record.inputMode);
   if (!mode.success) return null;
@@ -838,13 +839,38 @@ function pendingAttemptAnswerArgs(
   } catch {
     return null;
   }
-  const response = parsed && typeof parsed === "object" ? (parsed as { response?: unknown }).response : undefined;
+  const parsedInput = parsed && typeof parsed === "object" ? parsed as { response?: unknown; work?: unknown; studio?: unknown } : {};
+  const response = parsedInput.response;
   if (!response || typeof response !== "object" || Array.isArray(response)) return null;
+  const parsedWork = answerRequestSchema.shape.work.safeParse(record.work ?? parsedInput.work);
+  const parsedStudio = answerRequestSchema.shape.studio.safeParse(record.studio ?? parsedInput.studio);
+  const work = parsedWork.success ? parsedWork.data : undefined;
+  const studio = parsedStudio.success ? parsedStudio.data : undefined;
   return {
     response: response as Record<string, unknown>,
     inputMode: mode.data,
-    ...(record.hintsUsed !== undefined || record.speech ? { opts: { ...(record.hintsUsed !== undefined ? { hintsUsed: record.hintsUsed } : {}), ...(record.speech ? { speech: record.speech } : {}) } } : {}),
+    ...(record.hintsUsed !== undefined || record.speech || work || studio ? { opts: {
+      ...(record.hintsUsed !== undefined ? { hintsUsed: record.hintsUsed } : {}),
+      ...(record.speech ? { speech: record.speech } : {}),
+      ...(work ? { work } : {}),
+      ...(studio ? { studio } : {}),
+    } } : {}),
   };
+}
+
+function canonicalAttemptInput(input: {
+  stepId: string;
+  response: Record<string, unknown>;
+  work?: NonNullable<AnswerRequest["work"]>;
+  studio?: NonNullable<AnswerRequest["studio"]>;
+}): string {
+  if (!input.work && !input.studio) return canonicalAnswerInput(input);
+  return stableStringify({
+    stepId: input.stepId,
+    response: input.response ?? null,
+    ...(input.work ? { work: input.work } : {}),
+    ...(input.studio ? { studio: input.studio } : {}),
+  });
 }
 
 function eid(): string {
@@ -1525,7 +1551,16 @@ export function useLessonSession(options: {
   const lastAnswerArgsRef = React.useRef<{
     response: Record<string, unknown>;
     inputMode: AnswerRequest["inputMode"];
-    opts?: { hintsUsed?: number };
+    opts?: {
+      hintsUsed?: number;
+      domainResponse?: { schema: string; value: unknown };
+      taskBinding?: TaskBinding;
+      commandId?: string;
+      commandPins?: AnswerRequest["pins"];
+      speech?: { attemptId: string; digest: string };
+      work?: NonNullable<AnswerRequest["work"]>;
+      studio?: NonNullable<AnswerRequest["studio"]>;
+    };
   } | null>(null);
   /** D01 §1 (fix 4): the attempt key the learner walked away from WHILE its
    *  resend was still on the wire ("Change my answer" during the reconnect
@@ -2668,16 +2703,16 @@ export function useLessonSession(options: {
     setStepIndex(nextIndex);
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
-  const pendingAttemptCommandId = React.useCallback(async (response: Record<string, unknown>) => {
+  const pendingAttemptCommandId = React.useCallback(async (response: Record<string, unknown>, fields?: Pick<AnswerRequest, "work" | "studio">) => {
     const scope = authorityScope.current;
     if (!sessionId || !step) return null;
     const pending = pendingAttemptRef.current ?? await pendingStoreRef.current.read(sessionId);
     if (scope !== authorityScope.current) return null;
-    return pending?.stepId === step.id && pending.input === canonicalAnswerInput({ stepId: step.id, response }) ? pending.clientEventId : null;
+    return pending?.stepId === step.id && pending.input === canonicalAttemptInput({ stepId: step.id, response, ...fields }) ? pending.clientEventId : null;
   }, [sessionId, step]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]> }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> }) => {
       const scope = authorityScope.current;
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
@@ -2705,9 +2740,11 @@ export function useLessonSession(options: {
         // server then replays the committed verdict + receipt and never
         // scores a second attempt. A different response is a new attempt
         // and mints a new key.
-        const input = canonicalAnswerInput({
+        const input = canonicalAttemptInput({
           stepId: step.id,
-          response: opts?.work ? { ...response, __learnerWork: opts.work } : response,
+          response,
+          ...(opts?.work ? { work: opts.work } : {}),
+          ...(opts?.studio ? { studio: opts.studio } : {}),
         });
         // C04 fix 1: a fresh hook instance (app restart / remount after a
         // lost response) rebinds to the attempt this session remembered on
@@ -2727,6 +2764,8 @@ export function useLessonSession(options: {
           clientEventId,
           inputMode,
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
+          ...(opts?.work ? { work: opts.work } : {}),
+          ...(opts?.studio ? { studio: opts.studio } : {}),
         };
         // B10: only the receipt reference rides on the record; raw speech/transcript never do.
         if (opts?.speech) pendingAttemptRef.current.speech = { attemptId: opts.speech.attemptId, digest: opts.speech.digest };
@@ -2782,6 +2821,7 @@ export function useLessonSession(options: {
           ...(opts?.taskBinding ? { taskBinding: opts.taskBinding } : {}),
           ...(opts?.speech ? { speech: { attemptId: opts.speech.attemptId, digest: opts.speech.digest } } : {}),
           ...(opts?.work ? { work: opts.work } : {}),
+          ...(opts?.studio ? { studio: opts.studio } : {}),
         });
         if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {

@@ -4181,5 +4181,41 @@
     "keepGoing": "Keep going",
     "tryAgain": "Try again",
     "backToToday": "Back to Today"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "This activity needs another way. Your work is saved.",
+    "savedWork": "Saved in your work",
+    "exit": "Exit",
+    "hints": "Hints",
+    "modelRange": "Use values in the served range.",
+    "draftConflict": "This draft changed. Choose which work to keep.",
+    "useSaved": "Use saved",
+    "useMyLatest": "Use my latest",
+    "saveFailed": "Your work could not be saved. Try again.",
+    "saving": "Saving…",
+    "send": "Send",
+    "revise": "Change my answer",
+    "changedStep": "This step changed — start it fresh.",
+    "startFresh": "Start fresh",
+    "independent": "Completed independently",
+    "responseModes": "Response method",
+    "completeFrame": "Complete the frame",
+    "yourWork": "Your work",
+    "starterUnsupported": "This starter needs another way to edit.",
+    "skip": "Skip",
+    "mode": {
+      "tap": "Tap",
+      "type": "Type",
+      "pen": "Pen",
+      "voice": "Voice",
+      "aac": "Symbols",
+      "switch": "Switch",
+      "partner": "Partner",
+      "look": "Look",
+      "draw": "Draw",
+      "ink": "Ink"
+    },
+    "getHint": "Get a hint",
+    "noScore": "This step does not change your score"
   }
 }

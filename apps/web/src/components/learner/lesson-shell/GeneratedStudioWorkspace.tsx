@@ -1,0 +1,314 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { StudioWorkSurface } from "@aivo/studio-slices/web";
+import { emptyWork, hasWork } from "@aivo/studio-slices/core";
+import type { Studio, Work } from "@aivo/studio-slices/core";
+import {
+  learnerWorkToStudioResponse,
+  studioResponseSchema,
+  type AnswerRequest,
+  type AnswerResponse,
+  type ClientStep,
+  type LearnerWork,
+  type ResponseMethod,
+  type StudioResponse,
+  type StudioTaskV1,
+} from "@aivo/lesson-shell/client";
+import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import type { StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+
+export interface GeneratedStudioSaved {
+  contract: "aivo.studio-response.v1";
+  taskId: string;
+  version: number;
+  revision: number;
+  response: StudioResponse;
+}
+
+export interface GeneratedStudioTaskProps {
+  step: ClientStep;
+  task: StudioTaskV1;
+  planVersion: number;
+  revision: number;
+  work?: LearnerWork | null;
+  saved?: GeneratedStudioSaved | null;
+  conflict?: boolean;
+  workReceipt?: { status?: string } | null;
+  onStuck?: () => Promise<StuckSupport | null>;
+  saveDraft: LessonSessionActions["saveTaskDraft"];
+  onAnswer: (
+    response: Record<string, unknown>,
+    inputMode: AnswerRequest["inputMode"],
+    opts?: { hintsUsed?: number; studio?: NonNullable<AnswerRequest["studio"]> },
+  ) => Promise<unknown>;
+  responseMethod?: ResponseMethod | null;
+  hostVerdict?: { verdict: AnswerResponse } | null;
+  awaitingNext: boolean;
+  freshTransfer: boolean;
+  onExit: () => void;
+}
+
+const grades = ["Pre-K", "K", ...Array.from({ length: 12 }, (_, i) => String(i + 1))];
+function studioFor(task: StudioTaskV1): Studio | null {
+  const gradeMatch = grades.find((grade) =>
+    task.gradeLabel.trim().toLowerCase() === grade.toLowerCase() ||
+    task.gradeLabel.trim().toLowerCase() === `grade ${grade}`.toLowerCase(),
+  );
+  if (!gradeMatch) return null;
+  return {
+    id: task.taskId,
+    version: String(task.version),
+    grade: gradeMatch as Studio["grade"],
+    subject: task.subject,
+    slug: task.action,
+    skill: task.taskId,
+    title: task.title,
+    goal: task.goal,
+    stimulus: task.stimulus,
+    tool: task.action,
+    label: task.prompt,
+    options: task.options.map((option) => ({
+      id: option.id,
+      label: task.action === "model" && task.model?.[option.id]?.unit
+        ? `${option.label} (${task.model[option.id].unit})`
+        : option.label,
+    })),
+    hint: task.hints?.[0] ?? "",
+    feedback: task.feedbackCue,
+    transfer: task.transfer?.prompt ?? "",
+    access: task.access ?? "",
+  };
+}
+
+function studioInputModes(modes: readonly string[] | undefined) {
+  if (!modes) return undefined;
+  return [...new Set(modes.flatMap((mode) => {
+    if (mode === "type") return ["type" as const];
+    if (mode === "voice") return ["dictate" as const];
+    if (mode === "ink" || mode === "draw" || mode === "pen") return ["ink" as const];
+    if (mode === "aac") return ["aac" as const];
+    if (mode === "partner") return ["partner" as const];
+    if (mode === "tap" || mode === "switch" || mode === "look" || mode === "move") return ["manipulate" as const];
+    return [];
+  }))];
+}
+
+function responseFor(task: StudioTaskV1, work: Work, mode: string): StudioResponse {
+  const placements = Object.entries(work.cells).flatMap(([cell, id]) => {
+    const match = /^([A-F])([1-4])$/.exec(cell);
+    return match ? [{ id, col: match[1]!.charCodeAt(0) - 65, row: Number(match[2]) - 1 }] : [];
+  });
+  const response: unknown = task.action === "mark"
+    ? { action: "mark", selectedIds: work.selected }
+    : task.action === "order"
+      ? { action: "order", orderedIds: work.ordered }
+      : task.action === "model"
+        ? { action: "model", values: Object.fromEntries(Object.keys(task.model ?? {}).map((id) => [id, work.recordedCounts ? work.quantities[id] ?? null : null])) }
+        : task.action === "compose"
+          ? { action: "compose", fields: work.fields, inputMode: mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed" }
+          : task.action === "sketch"
+            ? { action: "sketch", strokeCount: work.strokes.length, placements: placements.map(({ id, col, row }) => ({ tokenId: id, col, row })), description: work.description }
+            : task.action === "board"
+              ? { action: "board", placements: placements.map(({ id, col, row }) => ({ pieceId: id, col, row })) }
+              : {
+                  action: "observe",
+                  observerRole: "learner",
+                  status: work.support || "not-observed",
+                  ...(work.observation ? { mode: work.observation } : {}),
+                  ...(work.description ? { note: work.description } : {}),
+                };
+  return studioResponseSchema.parse(response);
+}
+
+function workFor(task: StudioTaskV1, response: StudioResponse): Work {
+  const work = emptyWork();
+  switch (response.action) {
+    case "mark": work.selected = [...response.selectedIds]; break;
+    case "order": work.ordered = [...response.orderedIds]; break;
+    case "model":
+      work.recordedCounts = true;
+      for (const [id, value] of Object.entries(response.values)) if (typeof value === "number") work.quantities[id] = value;
+      break;
+    case "compose": work.fields = { ...response.fields }; break;
+    case "sketch":
+      work.strokes = Array.from({ length: response.strokeCount }, () => []);
+      work.description = response.description;
+      work.cells = Object.fromEntries(response.placements.map((placement) => [
+        `${String.fromCharCode(65 + placement.col)}${placement.row + 1}`,
+        placement.tokenId,
+      ]));
+      break;
+    case "board":
+      work.cells = Object.fromEntries(response.placements.map((placement) => [
+        `${String.fromCharCode(65 + placement.col)}${placement.row + 1}`,
+        placement.pieceId,
+      ]));
+      break;
+    case "observe":
+      work.observation = response.mode ?? "";
+      work.support = response.status === "partner_assisted" ? "partner-assisted" : response.status === "declined" || response.status === "not_observed" ? "not-observed" : response.status;
+      work.description = response.note ?? "";
+      break;
+  }
+  return work;
+}
+
+export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
+  const t = useTranslations("generatedLessonWorkspace");
+  const studio = React.useMemo(() => studioFor(props.task), [props.task]);
+  const initialResponse = React.useMemo(() => {
+    if (props.freshTransfer) return null;
+    if (props.saved?.taskId === props.task.taskId && props.saved.version === props.task.version) {
+      const parsed = studioResponseSchema.safeParse(props.saved.response);
+      return parsed.success ? parsed.data : null;
+    }
+    return props.work ? learnerWorkToStudioResponse(props.task, props.work) : null;
+  }, [props.freshTransfer, props.saved, props.task, props.work]);
+  const [work, setWork] = React.useState<Work>(() => initialResponse ? workFor(props.task, initialResponse) : emptyWork());
+  const [busy, setBusy] = React.useState(false);
+  const [conflict, setConflict] = React.useState(props.conflict ?? false);
+  const [freshAfterChange, setFreshAfterChange] = React.useState(false);
+  const [saveFailed, setSaveFailed] = React.useState(false);
+  const [chargedHint, setChargedHint] = React.useState<string | null>(null);
+  const [revision, setRevision] = React.useState(props.saved?.revision ?? props.revision);
+  const busyRef = React.useRef(false);
+  const saveRef = React.useRef<Promise<{ kind: string; revision?: number } | null> | null>(null);
+  const lastSaved = React.useRef(initialResponse ? JSON.stringify(initialResponse) : "");
+  const modes = props.step.activity?.responseBinding.modes;
+  const selectedMode = (modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : modes?.[0] ?? props.step.activity?.responseBinding.preferredMode ?? "tap";
+  const responseMode: AnswerRequest["inputMode"] = selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
+  const supportedModes = studioInputModes(modes);
+  const boardUnsupported = (props.task.action === "board" || (props.task.action === "sketch" && props.task.options.length > 0 && supportedModes?.includes("manipulate")))
+    && !(props.task.board?.cols === 6 && props.task.board.rows === 4);
+  const unsupported = !studio || boardUnsupported || props.task.action === "model";
+
+  React.useEffect(() => {
+    if (initialResponse && !props.freshTransfer) {
+      setWork(workFor(props.task, initialResponse));
+      setRevision(props.saved?.revision ?? props.revision);
+      lastSaved.current = JSON.stringify(initialResponse);
+    }
+  }, [initialResponse, props.freshTransfer, props.revision, props.saved?.revision, props.task]);
+
+  const response = () => responseFor(props.task, work, responseMode);
+  const save = async (value: StudioResponse) => {
+    let baseRevision = revision;
+    if (saveRef.current) {
+      const previous = await saveRef.current;
+      if (previous?.kind !== "saved") return previous;
+      baseRevision = previous.revision ?? revision;
+      if (lastSaved.current === JSON.stringify(value)) return previous;
+    }
+    if (lastSaved.current === JSON.stringify(value)) return { kind: "saved", revision };
+    const pending = props.saveDraft({
+      stepId: props.step.id,
+      binding: { planVersion: props.planVersion },
+      baseRevision,
+      draft: {},
+      studio: { contract: "aivo.studio-response.v1", taskId: props.task.taskId, version: props.task.version, response: value, inputMode: responseMode },
+    });
+    saveRef.current = pending;
+    const outcome = await pending;
+    saveRef.current = null;
+    if (outcome.kind === "saved") {
+      setRevision(outcome.revision);
+      lastSaved.current = JSON.stringify(value);
+      setSaveFailed(false);
+      setConflict(false);
+    } else if (outcome.kind === "conflict") {
+      setConflict(true);
+    } else setSaveFailed(true);
+    return outcome;
+  };
+
+  React.useEffect(() => {
+    if (!hasWork(props.task.action, work) || props.awaitingNext || unsupported) return;
+    const timer = window.setTimeout(() => { void save(response()); }, 350);
+    return () => window.clearTimeout(timer);
+  }, [work, responseMode, props.task, props.awaitingNext, unsupported]);
+
+  const send = async () => {
+    if (busyRef.current || !hasWork(props.task.action, work) || unsupported) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const value = response();
+      const saved = await save(value);
+      if (saved?.kind !== "saved" || !saved.revision) return;
+      await props.onAnswer({}, responseMode as AnswerRequest["inputMode"], {
+        studio: { contract: "aivo.studio-response.v1", taskId: props.task.taskId, version: props.task.version, baseRevision: saved.revision, response: value },
+      });
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  if (props.conflict && !freshAfterChange) {
+    return (
+      <section data-testid="generated-studio-changed" className="rounded-xl border p-4">
+        <p>{t("changedStep")}</p>
+        {props.work ? <pre>{JSON.stringify(props.work.parts)}</pre> : null}
+        <button type="button" onClick={() => {
+          setFreshAfterChange(true);
+          setWork(emptyWork());
+          setRevision(props.revision);
+        }}>{t("startFresh")}</button>
+        <button type="button" onClick={props.onExit}>{t("exit")}</button>
+      </section>
+    );
+  }
+  if (unsupported) {
+    return (
+      <section data-testid="generated-studio-unsupported" className="rounded-xl border p-4">
+        <p>{t("unsupported")}</p>
+        {initialResponse ? <p>{t("savedWork")}</p> : null}
+        <button type="button" onClick={props.onExit}>{t("exit")}</button>
+      </section>
+    );
+  }
+
+  const modelOutOfRange = props.task.action === "model" && Object.entries(work.quantities).some(([id, value]) => {
+    const bounds = props.task.model?.[id];
+    return bounds && ((bounds.min !== undefined && value < bounds.min) || (bounds.max !== undefined && value > bounds.max));
+  });
+  const feedback = props.hostVerdict?.verdict.feedback;
+  return (
+    <section className="space-y-3" data-testid="generated-studio-workspace">
+      <p>{props.task.prompt}</p>
+      {feedback ? <p role="status" aria-live="polite">{feedback}</p> : null}
+      {props.step.activity?.responseBinding.scoring === "unscored" && props.task.hints?.length ? <details><summary>{t("hints")}</summary>{props.task.hints.map((hint, index) => <p key={index}>{hint}</p>)}</details> : null}
+      {props.step.activity?.responseBinding.scoring !== "unscored" && (props.step.hintCount ?? 0) > 0 ? <button type="button" onClick={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</button> : null}
+      {chargedHint ? <p role="status" aria-live="polite">{chargedHint}</p> : null}
+      <StudioWorkSurface studio={studio!} work={work} onChange={setWork} inputModes={supportedModes as never} canObserve />
+      {modelOutOfRange ? <p role="alert">{t("modelRange")}</p> : null}
+      {conflict ? (
+        <div role="alert">
+          <p>{t("draftConflict")}</p>
+          <button type="button" onClick={() => {
+            const saved = props.saved;
+            if (saved?.taskId === props.task.taskId && saved.version === props.task.version) {
+              setWork(workFor(props.task, saved.response));
+              setRevision(saved.revision);
+              setConflict(false);
+            }
+          }}>{t("useSaved")}</button>
+          <button type="button" disabled={!props.saved} onClick={() => {
+            if (props.saved) setRevision(props.saved.revision);
+            setConflict(false);
+            void save(response());
+          }}>{t("useMyLatest")}</button>
+        </div>
+      ) : null}
+      {saveFailed ? <p role="status">{t("saveFailed")}</p> : null}
+      {props.step.activity?.responseBinding.scoring === "unscored" ? <p>{t("savedWork")}. {t("noScore")}</p> : null}
+      {props.workReceipt?.status === "independent" ? <p role="status">{t("independent")}</p> : null}
+      {props.hostVerdict ? <button type="button" onClick={() => setWork({ ...work })}>{t("revise")}</button> : null}
+      <button type="button" disabled={busy || props.awaitingNext || modelOutOfRange || !hasWork(props.task.action, work)} onClick={() => void send()}>
+        {busy ? t("saving") : t("send")}
+      </button>
+    </section>
+  );
+}

@@ -20,6 +20,8 @@ import { TeachPanel } from "./TeachPanel";
 import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
 import { EvidenceFormActivity } from "./EvidenceFormActivity";
+import { GeneratedActivityWorkspace } from "./GeneratedActivityWorkspace";
+import { GeneratedStudioWorkspace } from "./GeneratedStudioWorkspace";
 
 const CodeGrid = dynamic(() => import("../stage/CodeGrid").then((module) => module.CodeGrid), { ssr: false });
 const InkPanel = dynamic(() => import("../stage/InkPanel").then((module) => module.InkPanel), { ssr: false });
@@ -53,13 +55,22 @@ export interface StepActivityProps {
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; work?: NonNullable<AnswerRequest["work"]> },
+    opts?: { hintsUsed?: number; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   evidenceFormTask?: {
     planVersion: number;
     work?: LearnerWork | null;
     revision?: number;
     readOnly?: boolean;
+    saveDraft: LessonSessionActions["saveTaskDraft"];
+  };
+  generatedTask?: {
+    planVersion: number;
+    work?: LearnerWork | null;
+    revision: number;
+    savedStudio?: import("./GeneratedStudioWorkspace").GeneratedStudioSaved | null;
+    conflict?: boolean;
+    workReceipt?: { status?: string } | null;
     saveDraft: LessonSessionActions["saveTaskDraft"];
   };
   homeworkTask?: {
@@ -185,6 +196,7 @@ export function StepActivity({
   reducedMotion,
   preservedStageDraft,
   evidenceFormTask,
+  generatedTask,
   homeworkTask,
 }: StepActivityProps) {
   const initialChoiceIndex = React.useMemo(() => {
@@ -226,6 +238,33 @@ export function StepActivity({
   // control was reached (switch, AAC, partner, look); it never changes what
   // the answer is worth.
   const pickMode = responseInputMode(responseMethod);
+  if (generatedTask && step.studioTask) {
+    return (
+      <GeneratedStudioWorkspace
+        step={step}
+        task={step.studioTask}
+        {...generatedTask}
+        onAnswer={onAnswer}
+        onStuck={onStuck}
+        responseMethod={responseMethod}
+        hostVerdict={hostVerdict}
+        awaitingNext={awaitingNext}
+        freshTransfer={lesson.steps.some((candidate) => candidate.id !== step.id && candidate.studioTask?.transfer?.taskId === step.studioTask?.taskId)}
+        onExit={onExit}
+      />
+    );
+  }
+  if (generatedTask && step.activity) {
+    return (
+      <GeneratedActivityWorkspace
+        step={step}
+        {...generatedTask}
+        onAnswer={onAnswer}
+        awaitingNext={awaitingNext}
+        onExit={onExit}
+      />
+    );
+  }
   if (step.evidenceForm && evidenceFormTask) {
     return (
       <EvidenceFormActivity

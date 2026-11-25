@@ -1,0 +1,267 @@
+import React from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { StudioWorkSurface } from "@aivo/studio-slices/native";
+import { emptyWork, hasWork } from "@aivo/studio-slices/core";
+import type { Studio, Work } from "@aivo/studio-slices/core";
+import {
+  learnerWorkToStudioResponse,
+  studioResponseSchema,
+  type AnswerRequest,
+  type AnswerResponse,
+  type ClientStep,
+  type LearnerWork,
+  type StudioResponse,
+  type StudioTaskV1,
+} from "@aivo/lesson-shell/client";
+import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import { useTranslations } from "@mobile/i18n";
+import { ScanTarget } from "@mobile/components/SwitchScan";
+import type { StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+import type { ResponseMethod } from "@aivo/lesson-shell/client";
+
+export interface GeneratedWorkspaceProps {
+  step: ClientStep;
+  planVersion: number;
+  revision: number;
+  work?: LearnerWork | null;
+  savedStudio?: { taskId: string; version: number; revision: number; response: StudioResponse } | null;
+  conflict?: boolean;
+  freshTransfer?: boolean;
+  workReceipt?: { status?: string } | null;
+  responseMethod?: ResponseMethod | null;
+  onStuck?: () => Promise<StuckSupport | null>;
+  saveDraft: LessonSessionActions["saveTaskDraft"];
+  onAnswer: (response: Record<string, unknown>, mode: AnswerRequest["inputMode"], opts?: { work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> }) => Promise<unknown>;
+  awaitingNext: boolean;
+  onExit: () => void;
+}
+
+const grades = ["Pre-K", "K", ...Array.from({ length: 12 }, (_, index) => String(index + 1))];
+function makeStudio(task: StudioTaskV1): Studio | null {
+  const grade = grades.find((value) => value.toLowerCase() === task.gradeLabel.trim().toLowerCase() || `grade ${value}`.toLowerCase() === task.gradeLabel.trim().toLowerCase());
+  if (!grade) return null;
+  return {
+    id: task.taskId, version: String(task.version), grade: grade as Studio["grade"], subject: task.subject,
+    slug: task.action, skill: task.taskId, title: task.title, goal: task.goal, stimulus: task.stimulus,
+    tool: task.action, label: task.prompt, options: task.options.map(({ id, label }) => ({ id, label })),
+    hint: task.hints?.[0] ?? "", feedback: task.feedbackCue, transfer: task.transfer?.prompt ?? "", access: task.access ?? "",
+  };
+}
+
+function toResponse(task: StudioTaskV1, work: Work, mode: string): StudioResponse {
+  const placements = Object.entries(work.cells).flatMap(([cell, id]) => {
+    const match = /^([A-F])([1-4])$/.exec(cell);
+    return match ? [{ id, col: match[1]!.charCodeAt(0) - 65, row: Number(match[2]) - 1 }] : [];
+  });
+  const response = task.action === "mark" ? { action: "mark", selectedIds: work.selected }
+    : task.action === "order" ? { action: "order", orderedIds: work.ordered }
+    : task.action === "model" ? { action: "model", values: Object.fromEntries(Object.keys(task.model ?? {}).map((id) => [id, work.recordedCounts ? work.quantities[id] ?? null : null])) }
+    : task.action === "compose" ? { action: "compose", fields: work.fields, inputMode: mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed" }
+    : task.action === "sketch" ? { action: "sketch", strokeCount: work.strokes.length, placements: placements.map(({ id, col, row }) => ({ tokenId: id, col, row })), description: work.description }
+    : task.action === "board" ? { action: "board", placements: placements.map(({ id, col, row }) => ({ pieceId: id, col, row })) }
+    : { action: "observe", observerRole: "learner", status: work.support || "not-observed", ...(work.observation ? { mode: work.observation } : {}), ...(work.description ? { note: work.description } : {}) };
+  return studioResponseSchema.parse(response);
+}
+
+function studioModes(modes: readonly string[] | undefined) {
+  if (!modes) return undefined;
+  return [...new Set(modes.flatMap((mode) => mode === "type" ? ["type" as const] : mode === "voice" ? ["dictate" as const] : mode === "ink" || mode === "draw" || mode === "pen" ? ["ink" as const] : mode === "aac" ? ["aac" as const] : mode === "partner" ? ["partner" as const] : mode === "tap" || mode === "switch" || mode === "look" ? ["manipulate" as const] : []))];
+}
+
+function workFromResponse(response: StudioResponse): Work {
+  const work = emptyWork();
+  switch (response.action) {
+    case "mark": work.selected = [...response.selectedIds]; break;
+    case "order": work.ordered = [...response.orderedIds]; break;
+    case "model":
+      work.recordedCounts = true;
+      for (const [id, value] of Object.entries(response.values)) if (typeof value === "number") work.quantities[id] = value;
+      break;
+    case "compose": work.fields = { ...response.fields }; break;
+    case "sketch":
+      work.strokes = Array.from({ length: response.strokeCount }, () => []);
+      work.description = response.description;
+      work.cells = Object.fromEntries(response.placements.map((placement) => [`${String.fromCharCode(65 + placement.col)}${placement.row + 1}`, placement.tokenId]));
+      break;
+    case "board":
+      work.cells = Object.fromEntries(response.placements.map((placement) => [`${String.fromCharCode(65 + placement.col)}${placement.row + 1}`, placement.pieceId]));
+      break;
+    case "observe": work.observation = response.mode ?? ""; work.support = response.status === "partner_assisted" ? "partner-assisted" : response.status === "declined" || response.status === "not_observed" ? "not-observed" : response.status; work.description = response.note ?? ""; break;
+  }
+  return work;
+}
+
+export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
+  const t = useTranslations("generatedLessonWorkspace");
+  const { step, planVersion, revision: initialRevision, saveDraft, onAnswer, awaitingNext, onExit } = props;
+  const task = step.studioTask!;
+  const studio = React.useMemo(() => makeStudio(task), [task]);
+  const resumed = React.useMemo(() => {
+    if (props.freshTransfer) return null;
+    if (props.savedStudio?.taskId === task.taskId && props.savedStudio.version === task.version) {
+      const parsed = studioResponseSchema.safeParse(props.savedStudio.response);
+      if (parsed.success) return parsed.data;
+    }
+    return props.work ? learnerWorkToStudioResponse(task, props.work) : null;
+  }, [props.freshTransfer, props.savedStudio, props.work, task]);
+  const [work, setWork] = React.useState<Work>(() => resumed ? workFromResponse(resumed) : emptyWork());
+  const [revision, setRevision] = React.useState(initialRevision);
+  const [busy, setBusy] = React.useState(false);
+  const busyRef = React.useRef(false);
+  const [changedStep, setChangedStep] = React.useState(Boolean(props.conflict));
+  const [draftConflict, setDraftConflict] = React.useState(false);
+  const [chargedHint, setChargedHint] = React.useState<string | null>(null);
+  const selectedMode = (step.activity?.responseBinding.modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : step.activity?.responseBinding.preferredMode ?? step.activity?.responseBinding.modes[0] ?? "tap";
+  const responseMode: AnswerRequest["inputMode"] = selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
+  const inputModes = studioModes(step.activity?.responseBinding.modes);
+  const unsupported = !studio || task.action === "model" || ((task.action === "board" || (task.action === "sketch" && task.options.length > 0 && inputModes?.includes("manipulate"))) && !(task.board?.cols === 6 && task.board.rows === 4));
+  React.useEffect(() => {
+    if (resumed) setWork(workFromResponse(resumed));
+    setRevision(props.savedStudio?.revision ?? initialRevision);
+  }, [initialRevision, props.savedStudio?.revision, resumed]);
+  React.useEffect(() => {
+    if (!hasWork(task.action, work) || unsupported || awaitingNext) return;
+    const timer = setTimeout(async () => {
+      const response = toResponse(task, work, responseMode);
+      const saved = await saveDraft({ stepId: step.id, binding: { planVersion }, baseRevision: revision, draft: {}, studio: { contract: "aivo.studio-response.v1", taskId: task.taskId, version: task.version, response, inputMode: responseMode } });
+      if (saved.kind === "saved") setRevision(saved.revision);
+      else if (saved.kind === "conflict") setDraftConflict(true);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [awaitingNext, planVersion, revision, saveDraft, step, task, unsupported, work]);
+  const send = async () => {
+    if (busy || unsupported || !hasWork(task.action, work)) return;
+    setBusy(true);
+    try {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      const response = toResponse(task, work, responseMode);
+      const saved = await saveDraft({ stepId: step.id, binding: { planVersion }, baseRevision: revision, draft: {}, studio: { contract: "aivo.studio-response.v1", taskId: task.taskId, version: task.version, response, inputMode: responseMode } });
+      if (saved.kind !== "saved") return;
+      setRevision(saved.revision);
+      await onAnswer({}, responseMode as AnswerRequest["inputMode"], { studio: { contract: "aivo.studio-response.v1", taskId: task.taskId, version: task.version, baseRevision: saved.revision, response } });
+    } finally { busyRef.current = false; setBusy(false); }
+  };
+  if (changedStep) return <View accessibilityRole="summary"><Text>{t("changedStep")}</Text>{props.work ? <Text>{JSON.stringify(props.work.parts)}</Text> : null}<ScanTarget onActivate={() => { setChangedStep(false); setWork(emptyWork()); }} label={t("startFresh")}><Text>{t("startFresh")}</Text></ScanTarget><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
+  if (unsupported) return <View accessibilityRole="summary"><Text>{t("unsupported")}</Text><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
+  return <View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
+    <Text>{task.prompt}</Text>
+    {step.activity?.responseBinding.scoring === "unscored" && task.hints?.length ? <View>{task.hints.map((hint, index) => <Text key={index}>{hint}</Text>)}</View> : null}
+    {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <ScanTarget onActivate={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }} label={t("getHint")}>{t("getHint")}</ScanTarget> : null}
+    {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
+      <StudioWorkSurface studio={studio!} work={work} onChange={setWork} canObserve inputModes={inputModes as never} />
+    {draftConflict ? <View><Text>{t("draftConflict")}</Text><ScanTarget onActivate={() => { if (props.savedStudio) { setWork(workFromResponse(props.savedStudio.response)); setRevision(props.savedStudio.revision); } setDraftConflict(false); }} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget><ScanTarget onActivate={() => { if (props.savedStudio) setRevision(props.savedStudio.revision); setDraftConflict(false); void send(); }} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget></View> : null}
+    {props.workReceipt?.status === "independent" ? <Text>{t("independent")}</Text> : null}
+    {step.activity?.responseBinding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
+    <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
+  </View>;
+}
+
+export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps) {
+  const t = useTranslations("generatedLessonWorkspace");
+  const { step, planVersion, revision: initialRevision, work: savedWork, saveDraft, onAnswer, awaitingNext, onExit } = props;
+  const activity = step.activity!;
+  const binding = activity.responseBinding;
+  const modes = binding.modes;
+  const [mode, setMode] = React.useState<string>(binding.preferredMode && modes.includes(binding.preferredMode) ? binding.preferredMode : modes[0]!);
+  const [parts, setParts] = React.useState<LearnerWork["parts"]>(() => savedWork?.parts ?? activity.starter.parts);
+  const [revision, setRevision] = React.useState(initialRevision);
+  const revisionRef = React.useRef(initialRevision);
+  const savedSignature = React.useRef(savedWork ? JSON.stringify(savedWork) : "");
+  const saveQueue = React.useRef<Promise<void>>(Promise.resolve());
+  const [busy, setBusy] = React.useState(false);
+  const busyRef = React.useRef(false);
+  const [draftConflict, setDraftConflict] = React.useState(false);
+  const [saveFailed, setSaveFailed] = React.useState(false);
+  const editableText = parts.some((part) => part.kind === "typed_step" || part.kind === "edit");
+  const value: LearnerWork = {
+    contractVersion: "learner-work/v1",
+    disposition: "response",
+    responseMode: (mode === "move" ? "tap" : mode) as LearnerWork["responseMode"],
+    parts: parts.map((part) => part.kind === "selection" || part.kind === "placement" ? { ...part, surfaceId: binding.surfaceId } : part),
+    stimulus: null,
+  };
+  const hasResponse = value.parts.some((part) =>
+    part.kind === "typed_step" || part.kind === "edit" ? Boolean(part.text.trim()) :
+    part.kind === "selection" ? part.ids.length > 0 :
+    part.kind === "placement" ? part.operations.length > 0 : false,
+  );
+  const persist = async (draft: LearnerWork) => {
+    const signature = JSON.stringify(draft);
+    let result: Awaited<ReturnType<LessonSessionActions["saveTaskDraft"]>> | undefined;
+    const pending = saveQueue.current.then(async () => {
+      if (savedSignature.current === signature) {
+        result = { kind: "saved", revision: revisionRef.current };
+        return;
+      }
+      result = await saveDraft({ stepId: step.id, binding: { planVersion }, baseRevision: revisionRef.current, draft: {}, work: draft });
+      if (result.kind === "saved") {
+        revisionRef.current = result.revision;
+        savedSignature.current = signature;
+        setRevision(result.revision);
+        setDraftConflict(false);
+        setSaveFailed(false);
+      } else if (result.kind === "conflict") setDraftConflict(true);
+      else setSaveFailed(true);
+    });
+    saveQueue.current = pending.catch(() => {});
+    await pending;
+    return result ?? { kind: "local_only" };
+  };
+  React.useEffect(() => {
+    if (!hasResponse || awaitingNext || draftConflict) return;
+    const timer = setTimeout(() => { void persist(value); }, 350);
+    return () => clearTimeout(timer);
+  }, [awaitingNext, draftConflict, mode, parts]);
+  const submit = async (skip = false) => {
+    if (busyRef.current || awaitingNext || draftConflict || (!skip && !hasResponse)) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const submitted = skip ? { ...value, disposition: "skipped" as const, parts: [] } : value;
+      const saved = await persist(submitted);
+      if (saved.kind !== "saved") return;
+      await onAnswer({}, mode === "move" ? "tap" : mode as AnswerRequest["inputMode"], {
+        work: { binding: { planVersion }, baseRevision: saved.revision, value: submitted },
+      });
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+  const useSaved = () => {
+    setParts(savedWork?.parts ?? activity.starter.parts);
+    setMode(savedWork?.responseMode ?? modes[0]!);
+    revisionRef.current = props.revision;
+    setRevision(props.revision);
+    savedSignature.current = savedWork ? JSON.stringify(savedWork) : "";
+    setDraftConflict(false);
+  };
+  const useLatest = async () => {
+    revisionRef.current = props.revision;
+    setRevision(props.revision);
+    setDraftConflict(false);
+    await persist(value);
+  };
+  return <View testID="generated-activity-workspace-native" style={{ gap: 10 }}>
+    <Text>{step.prompt}</Text>
+    {activity.accessibleEquivalent.modes.includes(mode as never) && activity.accessibleEquivalent.prompt ? <Text>{activity.accessibleEquivalent.prompt}</Text> : null}
+    {modes.length > 1 ? <View accessibilityRole="radiogroup" accessibilityLabel={t("responseModes")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {modes.map((item) => <ScanTarget key={item} onActivate={() => setMode(item)} label={t(`mode.${item}`)}><Text>{t(`mode.${item}`)}</Text></ScanTarget>)}
+    </View> : null}
+    {parts.map((part) => part.kind === "typed_step" || part.kind === "edit" ? (
+      <TextInput key={part.id} accessibilityLabel={t("yourWork")} multiline value={part.text} onChangeText={(text) => setParts((current) => current.map((candidate) => candidate.id === part.id && (candidate.kind === "typed_step" || candidate.kind === "edit") ? { ...candidate, text } : candidate))} />
+    ) : <View key={part.id} accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Text>{JSON.stringify(part)}</Text></View>)}
+    {!editableText && !binding.skip ? <View accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View> : null}
+    {draftConflict ? <View accessibilityRole="alert">
+      <Text>{t("draftConflict")}</Text>
+      <ScanTarget onActivate={useLatest} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget>
+      <ScanTarget onActivate={useSaved} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget>
+    </View> : null}
+    {saveFailed ? <Text accessibilityLiveRegion="polite">{t("saveFailed")}</Text> : null}
+    {binding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
+    <ScanTarget onActivate={() => void submit()} label={t("send")} enabled={!busy && !awaitingNext && !draftConflict && hasResponse}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
+    {binding.skip ? <ScanTarget onActivate={() => void submit(true)} label={t("skip")} enabled={!busy && !awaitingNext}><Text>{t("skip")}</Text></ScanTarget> : null}
+    <ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget>
+  </View>;
+}

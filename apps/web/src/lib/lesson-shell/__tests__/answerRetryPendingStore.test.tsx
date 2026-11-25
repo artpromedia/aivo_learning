@@ -191,10 +191,10 @@ async function mount() {
   expect(view.step?.id).toBe(guided.id);
 }
 
-async function answer(response: Record<string, unknown>) {
+async function answer(response: Record<string, unknown>, opts?: Parameters<View["answer"]>[2]) {
   let out: unknown;
   await act(async () => {
-    out = await view.answer(response, "tap");
+    out = await view.answer(response, "tap", opts);
   });
   await settle();
   return out;
@@ -202,6 +202,10 @@ async function answer(response: Record<string, unknown>) {
 
 function answerCalls(): Array<{ clientEventId: string }> {
   return api.answerLessonShellStep.mock.calls.map((c) => c[1] as { clientEventId: string });
+}
+
+function answerBodies(): Array<Record<string, unknown>> {
+  return api.answerLessonShellStep.mock.calls.map((c) => c[1] as Record<string, unknown>);
 }
 
 /** App kill + relaunch: a brand-new hook instance over the SAME device storage. */
@@ -212,6 +216,71 @@ async function relaunch() {
 }
 
 describe("useLessonSession — C04 fix 3: the attempt key survives an app restart without localStorage", () => {
+  it("restores typed studio data on retry while the wire response stays empty", async () => {
+    const kv = deviceKv();
+    storeForHarness = createKeyValuePendingAttemptStore(kv);
+    const studio = {
+      contract: "aivo.studio-response.v1" as const,
+      taskId: "choose-answer.s1.hash",
+      version: 1,
+      baseRevision: 0,
+      response: { action: "mark" as const, selectedIds: ["option:1"] },
+    };
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError).mockImplementationOnce(serverVerdict());
+    await mount();
+
+    expect(await answer({}, { studio })).toBeNull();
+    expect(answerBodies()[0]?.response).toEqual({});
+    expect(answerBodies()[0]?.studio).toEqual(studio);
+    expect(Object.keys(answerBodies()[0]?.response as Record<string, unknown>).some((key) => key.startsWith("__"))).toBe(false);
+    for (const body of answerBodies()) {
+      expect(body).not.toHaveProperty("transfer");
+      expect(body).not.toHaveProperty("hintLevel");
+      expect(body).not.toHaveProperty("revisions");
+    }
+    const record = JSON.parse(kv.map.get(`${PENDING_ATTEMPT_STORAGE_KEY}.sess-1`)!) as Record<string, unknown>;
+    expect(record.studio).toEqual(studio);
+    expect(record.input).not.toContain("__studio");
+
+    storeForHarness = createKeyValuePendingAttemptStore(kv);
+    await relaunch();
+    await settle();
+    expect(answerBodies()[1]?.response).toEqual({});
+    expect(answerBodies()[1]?.studio).toEqual(studio);
+    expect(answerBodies()[1]?.clientEventId).toBe(answerBodies()[0]?.clientEventId);
+    expect(JSON.stringify(answerBodies()[1])).not.toMatch(/__studio|__learnerWork/);
+  });
+
+  it("restores typed learner work on retry without encoding it in response", async () => {
+    const kv = deviceKv();
+    storeForHarness = createKeyValuePendingAttemptStore(kv);
+    const work = {
+      binding: { planVersion: 0 },
+      baseRevision: 1,
+      value: {
+        contractVersion: "learner-work/v1",
+        disposition: "response",
+        responseMode: "type",
+        parts: [{ kind: "typed_step", id: "generated-line-1", text: "4" }],
+        stimulus: null,
+      },
+    } as NonNullable<import("@aivo/lesson-shell/client").AnswerRequest["work"]>;
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError).mockImplementationOnce(serverVerdict());
+    await mount();
+
+    expect(await answer({}, { work })).toBeNull();
+    expect(answerBodies()[0]?.response).toEqual({});
+    expect(answerBodies()[0]?.work).toEqual(work);
+    expect(JSON.stringify(answerBodies()[0])).not.toMatch(/__studio|__learnerWork/);
+
+    storeForHarness = createKeyValuePendingAttemptStore(kv);
+    await relaunch();
+    await settle();
+    expect(answerBodies()[1]?.response).toEqual({});
+    expect(answerBodies()[1]?.work).toEqual(work);
+    expect(answerBodies()[1]?.clientEventId).toBe(answerBodies()[0]?.clientEventId);
+  });
+
   it("with an injected key-value store, a fresh instance resends the key of the attempt whose response was lost, and clears it once the verdict lands", async () => {
     const kv = deviceKv();
     storeForHarness = createKeyValuePendingAttemptStore(kv);

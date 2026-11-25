@@ -1429,9 +1429,9 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
+        {view.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
           <StepActivity
-            key={step.id}
+            key={`${view.sessionId}:${step.id}`}
             step={step}
             learnerAgeBand={presentationHandle.ageBand}
             lesson={lesson}
@@ -1456,6 +1456,15 @@ export function LessonShellClient({
               work: view.taskSupport?.drafts[step.id]?.work,
               revision: view.taskSupport?.drafts[step.id]?.revision,
               readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
+              saveDraft: view.saveTaskDraft,
+            } : undefined}
+            generatedTask={step.studioTask || step.activity ? {
+              planVersion: view.planVersion ?? 0,
+              work: view.taskSupport?.drafts[step.id]?.work,
+              revision: view.taskSupport?.drafts[step.id]?.revision ?? 0,
+              savedStudio: (view.taskSupport as unknown as { studio?: Record<string, import("./GeneratedStudioWorkspace").GeneratedStudioSaved> } | null)?.studio?.[step.id],
+              conflict: view.taskSupport?.work?.[step.id]?.status === "conflict",
+              workReceipt: view.taskSupport?.work?.[step.id],
               saveDraft: view.saveTaskDraft,
             } : undefined}
             onNext={view.next}
