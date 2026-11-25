@@ -121,7 +121,10 @@ test("C12 probe: reconcile blocked behind an operator retry must not regress the
 
     // The drain cycle's reconcile starts now: it finds (lead pending, row
     // dead_letter) and blocks on the lead row lock T0 holds.
-    const reconcileP = reconcileLeadHandoffMirrors(db, { log: quiet.warn });
+    // Scoped to this probe's lead (the drain cycle runs it unscoped): the C12
+    // files share one queue and run in parallel, and another suite's reconcile
+    // must neither heal this lead first nor be healed by this one.
+    const reconcileP = reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [r.leadId] });
     const first = await Promise.race([
       reconcileP.then(() => "reconciled" as const),
       new Promise<"waiting">((resolve) => setTimeout(() => resolve("waiting"), 600)),
@@ -234,13 +237,14 @@ test("C12 probe: a row the drain marked failed while the lead mirror was not wri
     assert.ok(summary.needsAttention >= 1);
 
     // The drain cycle heals the column with the row's attempts and error; rerun no-op.
-    const healed = await reconcileLeadHandoffMirrors(db, { log: quiet.warn });
+    // Scoped to this probe's lead: the C12 files share one queue and run in parallel.
+    const healed = await reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [r.leadId] });
     assert.deepEqual(healed.filter((h) => h.leadId === r.leadId).map((h) => h.handoffStatus), ["failed"]);
     let lead = await leadRow(r.leadId);
     assert.equal(lead.handoffStatus, "failed");
     assert.equal(lead.handoffAttempts, 2);
     assert.equal(lead.handoffLastError, "crm responded 503");
-    assert.equal((await reconcileLeadHandoffMirrors(db, { log: quiet.warn })).filter((h) => h.leadId === r.leadId).length, 0);
+    assert.equal((await reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [r.leadId] })).filter((h) => h.leadId === r.leadId).length, 0);
 
     // A retry click is honest: the row is scheduled, nobody holds it → requeued now.
     const res = await sales.inject({ method: "POST", url: `/api/admin-svc/leads/${r.leadId}/handoff/retry`, headers: auth });

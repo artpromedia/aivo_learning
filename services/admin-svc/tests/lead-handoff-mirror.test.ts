@@ -143,7 +143,8 @@ test("C12 mirror: a handoff dead-lettered without a handler outcome is visible, 
     assert.match(csvLines[1]!, /,dead_letter$/);
 
     // 2. The drain cycle heals the column itself; idempotent; the handler-marked lead is untouched.
-    const healed = await reconcileLeadHandoffMirrors(db);
+    // Scoped to this test's leads: the C12 files share one queue and run in parallel.
+    const healed = await reconcileLeadHandoffMirrors(db, { leadIds });
     assert.deepEqual(
       healed.filter((h) => leadIds.includes(h.leadId)).map((h) => [h.leadId, h.handoffStatus]).sort(),
       leadIds.map((id) => [id, "dead_letter"]).sort(),
@@ -153,7 +154,7 @@ test("C12 mirror: a handoff dead-lettered without a handler outcome is visible, 
     assert.equal(viewAfter.handoffAttempts, 1, "the row's attempt is counted");
     assert.match(String(viewAfter.handoffLastError), /no handler for/);
     assert.ok(viewAfter.handoffLastAttemptAt);
-    assert.equal((await reconcileLeadHandoffMirrors(db)).filter((h) => leadIds.includes(h.leadId)).length, 0, "rerun heals nothing");
+    assert.equal((await reconcileLeadHandoffMirrors(db, { leadIds })).filter((h) => leadIds.includes(h.leadId)).length, 0, "rerun heals nothing");
     assert.equal(((await list(`?handoff=dead_letter&search=mirror-view-${run}`)).json() as { total: number }).total, 1);
 
     // 3. Retry decides from the row: the retry lead was NOT reconciled (its column was
@@ -249,7 +250,7 @@ test("C12 mirror: a handler that throws records the failure on the lead (failed,
     assert.equal(lead.handoffStatus, "failed", "the throw is recorded on the lead, not only on the row");
     assert.equal(lead.handoffLastError, "adapter exploded");
     assert.equal(lead.handoffAttempts, 1);
-    assert.equal((await reconcileLeadHandoffMirrors(db)).filter((h) => h.leadId === r.leadId).length, 0, "nothing left to heal");
+    assert.equal((await reconcileLeadHandoffMirrors(db, { leadIds: [r.leadId] })).filter((h) => h.leadId === r.leadId).length, 0, "nothing left to heal");
 
     // Last permitted attempt throws too: row and lead dead-letter on the same attempt.
     await db

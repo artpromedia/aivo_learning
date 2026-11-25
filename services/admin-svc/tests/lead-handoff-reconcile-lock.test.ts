@@ -152,7 +152,7 @@ test("C12 reconcile lock: a retry that arrives while the reconcile holds lead + 
     assert.equal((audit?.details as { from?: string } | null)?.from, "dead_letter", "audited from the state the reconcile had committed");
 
     // A reconcile run after the click is a no-op: the row is queued, nothing to heal.
-    assert.equal((await reconcileLeadHandoffMirrors(db, { log: quiet.warn })).filter((h) => h.leadId === r.leadId).length, 0);
+    assert.equal((await reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [r.leadId] })).filter((h) => h.leadId === r.leadId).length, 0);
   } finally {
     restore();
     if (leadIds.length > 0) {
@@ -183,7 +183,8 @@ test("C12 reconcile lock: real reconcile and real retry clicks run concurrently 
       // Round 0: reconcile first in the microtask order; round 1: clicks first; round 2: reconcile in the middle.
       const click = (id: string) => sales.inject({ method: "POST", url: `/api/admin-svc/leads/${id}/handoff/retry`, headers: auth });
       const jobs: Array<Promise<unknown>> = [];
-      const reconcile = () => reconcileLeadHandoffMirrors(db, { log: quiet.warn });
+      // Scoped to this round's leads: the C12 files share one queue and run in parallel.
+      const reconcile = () => reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: ids });
       if (round === 0) jobs.push(reconcile());
       ids.forEach((id, i) => {
         if (round === 2 && i === 3) jobs.push(reconcile());

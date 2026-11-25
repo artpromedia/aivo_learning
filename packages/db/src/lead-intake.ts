@@ -468,18 +468,25 @@ export async function requeueLeadHandoff(
  * the just-requeued lead drops out. Lock order is lead → row, the same order
  * the retry takes them in (the drain claims rows with SKIP LOCKED and never
  * waits on a row while holding a lead), so the two cannot deadlock.
+ *
+ * `leadIds` restricts the heal to those leads — the same scoping the drain's
+ * `idempotencyKeys` gives a targeted replay, or a test that must not heal
+ * (and so race) poisoned leads another concurrent suite owns. Omitted = every
+ * poisoned lead, which is what the drain cycle runs.
  */
 export async function reconcileLeadHandoffMirrors(
   dbLike: TxDbLike,
-  options: { now?: () => Date; log?: (o: object, m?: string) => void } = {},
+  options: { now?: () => Date; log?: (o: object, m?: string) => void; leadIds?: readonly string[] } = {},
 ): Promise<Array<{ leadId: string; handoffStatus: LeadHandoffStatus; outboxId: string }>> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
+  if (options.leadIds && options.leadIds.length === 0) return [];
   const at = (options.now ?? (() => new Date()))();
   const rowOfLead = sql`${adaptiveEventOutbox.idempotencyKey} = ${LEAD_HANDOFF_KEY_PREFIX} || ${leadSubmissions.id}::text`;
   const poisoned = and(
     sql`${adaptiveEventOutbox.status} IN ('failed', 'dead_letter')`,
     eq(leadSubmissions.handoffStatus, "pending"),
+    options.leadIds ? inArray(leadSubmissions.id, [...options.leadIds]) : undefined,
   );
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const run = async (tx: any): Promise<Array<{ leadId: string; handoffStatus: string; outboxId: string }>> => {

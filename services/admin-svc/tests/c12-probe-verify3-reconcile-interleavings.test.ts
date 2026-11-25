@@ -101,11 +101,11 @@ test("C12 probe (r3): three reconcile replicas race over one poisoned set — no
     contactIds.push(...batch.map((b) => b.contactSubmissionId));
 
     // Three replicas' drain cycles reconcile at once. A lock-order cycle rejects here (40P01).
-    const results = await Promise.all([
-      reconcileLeadHandoffMirrors(db, { log: quiet.warn }),
-      reconcileLeadHandoffMirrors(db, { log: quiet.warn }),
-      reconcileLeadHandoffMirrors(db, { log: quiet.warn }),
-    ]);
+    // Each is scoped to this probe's leads (production runs them unscoped over the
+    // same set): the C12 files share one queue and run in parallel, so an
+    // unscoped reconcile in another suite would heal some of these first.
+    const replica = () => reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds });
+    const results = await Promise.all([replica(), replica(), replica()]);
     const healedIds = results.flat().map((h) => h.leadId).filter((id) => leadIds.includes(id));
     assert.deepEqual(
       [...healedIds].sort(),
@@ -122,7 +122,7 @@ test("C12 probe (r3): three reconcile replicas race over one poisoned set — no
       assert.equal(lead.handoffLastError, "no handler for lead.handoff.requested");
     }
     // Idempotent afterwards.
-    assert.equal((await reconcileLeadHandoffMirrors(db, { log: quiet.warn })).filter((h) => leadIds.includes(h.leadId)).length, 0);
+    assert.equal((await reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds })).filter((h) => leadIds.includes(h.leadId)).length, 0);
   } finally {
     await cleanup(db, leadIds, contactIds);
     await closeDb(db);
@@ -169,7 +169,8 @@ test("C12 probe (r3): reconcile blocked behind a live drain claim drops the cand
 
     // The reconcile of another replica starts now: it sees (lead pending, row failed) in its
     // snapshot, locks the lead, then blocks on the row the claim holds.
-    const reconcileP = reconcileLeadHandoffMirrors(db, { log: quiet.warn });
+    // Scoped to this probe's lead: the C12 files share one queue and run in parallel.
+    const reconcileP = reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [r.leadId] });
     const first = await Promise.race([
       reconcileP.then(() => "reconciled" as const),
       new Promise<"waiting">((resolve) => setTimeout(() => resolve("waiting"), 600)),
@@ -213,6 +214,29 @@ test("C12 probe (r3): reconcile blocked behind a live drain claim drops the cand
     assert.equal((await outboxRow(r.leadId)).status, "delivered");
   } finally {
     restore();
+    await cleanup(db, leadIds, contactIds);
+    await closeDb(db);
+  }
+});
+
+test("C12 reconcile scope: `leadIds` heals only the named poisoned leads and leaves every other suite's alone", { skip: SKIP }, async () => {
+  const db = createDb(url!);
+  const run = crypto.randomUUID().slice(0, 8);
+  const leadIds: string[] = [];
+  const contactIds: string[] = [];
+  try {
+    const [mine, theirs] = await Promise.all([poisonedLead(db, run, 0, "dead_letter"), poisonedLead(db, run, 1, "dead_letter")]);
+    leadIds.push(mine.leadId, theirs.leadId);
+    contactIds.push(mine.contactSubmissionId, theirs.contactSubmissionId);
+    const healed = await reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [mine.leadId] });
+    assert.deepEqual(healed.map((h) => h.leadId), [mine.leadId], "nothing outside the scope is healed");
+    const status = async (id: string) =>
+      (await db.select({ s: leadSubmissions.handoffStatus }).from(leadSubmissions).where(eq(leadSubmissions.id, id)))[0]!.s;
+    assert.equal(await status(mine.leadId), "dead_letter");
+    assert.equal(await status(theirs.leadId), "pending", "the unscoped lead is left for its owner (or the drain cycle)");
+    assert.deepEqual(await reconcileLeadHandoffMirrors(db, { log: quiet.warn, leadIds: [] }), [], "an empty scope heals nothing");
+    assert.equal(await status(theirs.leadId), "pending");
+  } finally {
     await cleanup(db, leadIds, contactIds);
     await closeDb(db);
   }
