@@ -867,7 +867,7 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\bcheckTutorAccess\b/,        // tutor-svc gate that verifies learner→tenant binding
   /\bresolveTenantIdForLearner\b/, // tutor-svc helper that confirms learner ↔ tenant
   /\brequireSelf(?:OrRole)?\b/,
-  /\brequireLearnerAccess\b/,    // learning-svc helper that asserts learner ↔ actor
+  /\brequireLearnerAccess(?:Typed)?\b/, // learning-svc helpers that assert learner ↔ actor (Typed: same check, typed 401/404/503)
   // Role-gated `require<Role>Admin(req, reply)` helpers in admin-svc /
   // identity-svc validate `payload.tenantId === req.params.<scoped>` for
   // non-platform callers. The helper IS the scope filter.

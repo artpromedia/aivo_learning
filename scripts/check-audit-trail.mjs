@@ -303,6 +303,12 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // Service-token internal receiver (same precedent as evidence-corrections
   // above): writes are receipted by the durable recommendation row + notifier.
   "/api/recommendations/internal/rebaseline-requests",
+  // Service-only reserve fill trigger (learning-svc routes/lesson-reserve.ts):
+  // no human actor in scope; it only queues background generation for one
+  // learner. Each generated lesson is recorded with its own generation row,
+  // and serving it opens an ordinary, audited lesson session. Same precedent
+  // as the service-key internal receivers above.
+  "/api/learning/lesson-reserve/internal/fill",
   // Read-only version freshness lookup (select() only — nothing persists);
   // POST solely to carry the contentVersions[] payload.
   "/api/learning/content/revalidate",
