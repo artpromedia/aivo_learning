@@ -1538,6 +1538,18 @@ export interface HomeworkAssignment {
   problemCount: number;
   adaptedCount?: number;
   detectedSubject?: string | null;
+  /**
+   * tutor-svc's reading of the upload's subject (upload response only).
+   * "unresolved" means the page did not show a subject: `detectedSubject` is
+   * then "OTHER" and the client asks the learner rather than assuming one.
+   */
+  subjectResolution?: {
+    state: "resolved" | "unresolved";
+    detectedSubject: string;
+    subjectId: string | null;
+    confidence: number | null;
+    candidateSubjectId: string | null;
+  };
   version?: number;
   artifactId?: string | null;
   homeworkMode?: string;

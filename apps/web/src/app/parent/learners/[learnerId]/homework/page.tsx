@@ -156,7 +156,7 @@ export default function HomeworkTab() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-bold text-ink">
-                          {domain.label} Homework
+                          {domain ? `${domain.label} Homework` : "Homework (subject not set)"}
                         </div>
                         <div className="text-xs text-muted">
                           {a.problemCount} {a.problemCount === 1 ? "question" : "questions"} · Guided tutor practice

@@ -22,6 +22,7 @@ import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/Lear
 import {
   DETECTED_SUBJECT_TO_TUTOR_ALL,
   HOMEWORK_DOMAIN_CATALOG,
+  isUnresolvedHomeworkSubject,
   resolveHomeworkStudioDomain,
 } from "@/components/learner/homework/homeworkStudioModel";
 
@@ -94,6 +95,8 @@ export function detectedSubjectLabel(
   const normalized = detectedSubject.trim().toUpperCase().replace(/[\s\-/]+/g, "_");
   const entry = DETECTED_SUBJECT_LABELS[normalized];
   if (entry) return msg(entry.key, entry.fallback);
+  // "OTHER" or an unknown value is an unresolved subject: it is labelled as
+  // unresolved, never as a subject the page was not read as.
   const resolved = resolveHomeworkStudioDomain({ detectedSubject });
   return resolved ? resolved.label : msg("subjectLabelOther", "Homework");
 }
@@ -399,12 +402,17 @@ export function ReviewCheck({
 }) {
   const { msg } = useHomeworkCopy();
   const [notRightOpen, setNotRightOpen] = React.useState(false);
-  const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
+  const rawDetected = assignment.detectedSubject ?? assignment.subject;
+  // tutor-svc reports an unresolved subject as "OTHER" (and, on the upload
+  // reply, subjectResolution.state "unresolved"). The learner is asked to
+  // pick one; the page is never presented as a guessed subject.
+  const subjectUnresolved =
+    assignment.subjectResolution?.state === "unresolved" || isUnresolvedHomeworkSubject(rawDetected);
+  const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(subjectUnresolved);
   const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
   const [draftPrompt, setDraftPrompt] = React.useState("");
   const [draftChoices, setDraftChoices] = React.useState<string[]>([]);
 
-  const rawDetected = assignment.detectedSubject ?? assignment.subject;
   const subjectLabel = detectedSubjectLabel(msg, rawDetected);
   const subjectOptions = supportedSubjects === null
     ? SUBJECT_CHIPS.map((chip) => ({
@@ -456,7 +464,9 @@ export function ReviewCheck({
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
-          {msg("reviewTitle", "{subject} homework", { subject: subjectLabel })}
+          {subjectUnresolved
+            ? msg("reviewSubjectUnresolved", "Which subject is this?")
+            : msg("reviewTitle", "{subject} homework", { subject: subjectLabel })}
         </h2>
         {tutorName && (
           <span

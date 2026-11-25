@@ -345,6 +345,30 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
   });
 
+  it("an unresolved subject is shown as unresolved with the subject picker open, never as math", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: {
+        id: "hw-301",
+        subject: "other",
+        status: "READY",
+        detectedSubject: "OTHER",
+        subjectResolution: { state: "unresolved", detectedSubject: "OTHER", subjectId: null, confidence: 0.25, candidateSubjectId: "geography" },
+        problemCount: 1,
+        adaptedCount: 1,
+        createdAt: "2026-11-25T00:00:00Z",
+      },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "page.jpg", { type: "image/jpeg" }));
+
+    expect(text()).toContain("Which subject is this?");
+    expect(text()).not.toContain("Math homework");
+    expect(text()).not.toContain("→ Nova");
+    // The picker is already open: the learner chooses; nothing is assumed.
+    expect(text()).toContain("Pick the right one and we'll start from there:");
+  });
+
   it("an unavailable upload correction keeps the same page and offers honest next actions", async () => {
     uploadHomework.mockResolvedValue({
       status: "success",

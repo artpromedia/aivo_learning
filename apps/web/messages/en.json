@@ -7218,6 +7218,7 @@
         "reviewRetake": "Retake the photo",
         "reviewTypeInstead": "Type it instead",
         "reviewWrongSubject": "This isn't the right subject",
+        "reviewSubjectUnresolved": "Which subject is this?",
         "reviewPickSubject": "Pick the right one and we'll start from there:",
         "reviewCorrectionUnavailable": "You can't change the subject of an uploaded page. Your page is still here. Keep this subject and continue, retake or upload the page again, or type it as a new task.",
         "reviewKeepDetected": "Keep this subject and continue",

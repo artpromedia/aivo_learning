@@ -151,20 +151,20 @@ describe("Homework Teaching Studio — Local Intake, 16-Domain Catalog & Storage
         subject: "ela",
         tutorSlug: "sage",
         problemText: "Write a persuasive paragraph with a clear thesis and supporting evidence.",
-      }).domainKey,
+      })?.domainKey,
     ).toBe("writing");
     expect(
       resolveHomeworkStudioDomain({
         subject: "reading",
         tutorSlug: "sage",
         problemText: "What inference can you make from paragraph 2?",
-      }).domainKey,
+      })?.domainKey,
     ).toBe("reading");
     expect(
       resolveHomeworkStudioDomain({
         tutorSlug: "compass",
         problemText: "Plan a grocery budget and safe kitchen steps for making soup.",
-      }).domainKey,
+      })?.domainKey,
     ).toBe("life_skills");
     expect(DETECTED_SUBJECT_TO_TUTOR_ALL.COMPUTER_SCIENCE).toBe("pixel");
     expect(DETECTED_SUBJECT_TO_TUTOR_ALL.WORLD_LANGUAGES).toBe("lingua");
@@ -221,5 +221,21 @@ describe("Homework Teaching Studio — Local Intake, 16-Domain Catalog & Storage
     // Full sign-out purges all remaining homework keys
     await purgeLessonShellClientStores(undefined, storage);
     expect(storage.getItem(keyL2Scratch)).toBeNull();
+  });
+});
+
+describe("an unresolved homework subject has no default domain", () => {
+  it("resolves OTHER, empty and unknown subjects to null, never to math", async () => {
+    const { resolveHomeworkStudioDomain: resolve, isUnresolvedHomeworkSubject, selectHomeworkModelCard } = await import(
+      "@/components/learner/homework/homeworkStudioModel"
+    );
+    for (const subject of ["OTHER", "other", "", null, undefined, "UNKNOWN_SUBJECT"]) {
+      expect(resolve({ subject, detectedSubject: subject })).toBeNull();
+      expect(isUnresolvedHomeworkSubject(subject)).toBe(true);
+    }
+    expect(isUnresolvedHomeworkSubject("GEOGRAPHY")).toBe(false);
+    // With no domain the example card is the neutral cue, not a math card.
+    const problemText = "Which continent is Kenya in?";
+    expect(selectHomeworkModelCard({ domain: resolve({ detectedSubject: "OTHER", problemText }), problemText }).kind).toBe("neutral");
   });
 });

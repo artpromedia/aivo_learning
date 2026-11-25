@@ -709,10 +709,21 @@ export function resolveHomeworkStudioDomainStrict(
   return null;
 }
 
+/**
+ * The studio domain for a subject, or null when the subject is unresolved
+ * (tutor-svc's "OTHER", an empty or unknown subject). There is no default
+ * domain: an unresolved subject is shown as unresolved, never as math.
+ */
 export function resolveHomeworkStudioDomain(
   args: HomeworkStudioDomainArgs,
-): HomeworkStudioDomainSpec {
-  return resolveHomeworkStudioDomainStrict(args) ?? DOMAIN_BY_KEY.get("math")!;
+): HomeworkStudioDomainSpec | null {
+  return resolveHomeworkStudioDomainStrict(args);
+}
+
+/** True when a subject value names none of the sixteen homework domains (e.g. tutor-svc's "OTHER"). */
+export function isUnresolvedHomeworkSubject(subject: string | null | undefined): boolean {
+  const token = normalizeSubjectToken(subject);
+  return !token || !(token in ALIAS_TO_DOMAIN);
 }
 
 const HOMEWORK_MODEL_NEUTRAL_CUE = "Which part can you start?";
