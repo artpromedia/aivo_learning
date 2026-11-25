@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { ColdInvitation } from "@/components/adult-workspace/ColdInvitation";
 import { AdultWorkspace } from "@/components/adult-workspace/AdultWorkspace";
+import { AcceptInviteClient } from "@/components/invite/AcceptInviteClient";
 import { webAdultSession } from "@/components/adult-workspace/session";
 import { getSession, getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
@@ -137,8 +138,13 @@ export default async function AcceptInvitePage({
   if (adult) {
     const homeHref = roleHome(user.role);
     return <InviteGate>{token
-      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref}/>
-      : <AdultWorkspace initial={{ screen: invite ? 'INV5' : 'INV3', ...(invite ? { recordId: invite } : {}), ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
+      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email}/>
+      : invite
+        ? <AdultWorkspace initial={{ screen: 'INV5', recordId: invite, ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
+        // No credential and no record to open: the signed-in recipient's own
+        // pending collaboration (team) invitations, which match on the
+        // verified email — the adult workspace has no record to serve here.
+        : <AcceptInviteClient token={null} inviteId={null} inviteEmail={email ?? null} currentEmail={user.email} homeHref={homeHref}/>
     }</InviteGate>;
   }
   // Staff-account activation was handled by the identity branch above. A non-adult
