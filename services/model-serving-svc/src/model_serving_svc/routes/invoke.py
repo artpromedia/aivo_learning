@@ -133,7 +133,10 @@ def _kill_switch_block(model_id: str) -> str | None:
     except Exception:
         return "workforce-policy-unavailable"
     if result is None:
-        return "workforce-policy-unavailable"
+        # No registry configured: there is no workforce policy store to hold a
+        # model, and the invoke path answers registry-database-unconfigured on
+        # its own. A configured registry that cannot be read still fails closed.
+        return None
     return "workforce-model-hold" if result else None
 
 
