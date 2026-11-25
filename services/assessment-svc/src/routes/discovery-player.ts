@@ -18,6 +18,7 @@ import { DiscoveryFault, changed, denied, participant, prepareDiscovery, reviewe
 import { applyReportedCorrection, reviewContext } from "../services/discovery-review-context.js";
 import { loadRun, playerState, processDiscoveryJob, reviewState, type Run } from "../services/discovery-player-store.js";
 import { scoreDiscoveryResponse, type DiscoveryIssue } from "../services/discovery-studio-engine.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 const invalid = () => new DiscoveryFault("invalid","Open the current discovery screen and check your response.");
 function identifier(value:unknown):string { if (!uuid(value)) throw invalid(); return value; }
@@ -222,7 +223,7 @@ export function registerDiscoveryPlayerRoutes(app:FastifyInstance) {
     const work=(async()=>{
       // One final response can require two jobs (advance to terminal; build snapshot).
       for (let i=0;i<4 && !closing;i++) if (!await processDiscoveryJob(db,target)) break;
-    })().catch(()=>{ app.log.warn("Discovery queue will retry."); });
+    })().catch(()=>{ assessmentRouteLog.logger.warn("Discovery queue will retry."); });
     active.add(work);
     void work.finally(()=>active.delete(work));
   };
@@ -231,7 +232,7 @@ export function registerDiscoveryPlayerRoutes(app:FastifyInstance) {
     timer.unref();
     erasureTimer=setInterval(()=>{
       if(closing || active.size>=5) return;
-      const cleanup:Promise<void>=db.execute(sql`SELECT drain_discovery_erasures(20)`).then(()=>undefined).catch(()=>app.log.warn("Discovery erasure queue will retry."));
+      const cleanup:Promise<void>=db.execute(sql`SELECT drain_discovery_erasures(20)`).then(()=>undefined).catch(()=>assessmentRouteLog.logger.warn("Discovery erasure queue will retry."));
       active.add(cleanup); void cleanup.finally(()=>active.delete(cleanup));
     },30_000);
     erasureTimer.unref();
@@ -254,7 +255,7 @@ export function registerDiscoveryPlayerRoutes(app:FastifyInstance) {
           else if (error instanceof GuardianConsentNotEffectiveError) fault=new DiscoveryFault("consent","A current guardian consent is needed.",true);
           else if (error instanceof DiscoveryContractError) fault=invalid();
           else if (error instanceof PrelearnerError) fault=error.code==="forbidden" ? denied() : changed();
-          else { app.log.warn({operation},"Discovery temporarily unavailable"); fault=new DiscoveryFault("offline","Discovery is temporarily unavailable. Your saved work is safe.",true); }
+          else { assessmentRouteLog.logger.warn({operation},"Discovery temporarily unavailable"); fault=new DiscoveryFault("offline","Discovery is temporarily unavailable. Your saved work is safe.",true); }
           const code={permission:403,consent:403,conflict:409,invalid:400,configuration:503,offline:503,model:503}[fault.reason];
           return reply.code(code).send({status:"unavailable",reason:fault.reason,message:fault.message,retryable:fault.retryable});
         }

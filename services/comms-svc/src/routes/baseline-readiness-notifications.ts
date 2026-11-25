@@ -9,6 +9,7 @@ import { sendEmail } from "../lib/postmark.js";
 import { isEmailConfigured } from "../lib/email-dispatch.js";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
+import { commsRouteLog } from "../lib/route-log.js";
 const DECISION_CODES: ReadonlySet<string> = new Set(
   BASELINE_READINESS_DECISION_CODES,
 );
@@ -298,7 +299,7 @@ export function registerBaselineReadinessNotificationRoutes(
         await audit(sent);
         return { ok: true, kind, skipped: sent === 0 };
       } catch {
-        request.log.warn(
+        commsRouteLog.logger.warn(
           { eventType: body.eventType, kind },
           "Readiness delivery deferred",
         );
