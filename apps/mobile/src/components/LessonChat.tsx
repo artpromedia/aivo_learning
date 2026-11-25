@@ -57,6 +57,7 @@ export interface LessonChatProps {
   onClose: () => void;
   /** Telemetry: count-only chat log (never message content). */
   onLog: (message: string) => void;
+  onDiscoveryFailure: (error: { code?: string; details?: unknown } | null | undefined) => boolean;
 }
 
 interface ChatMessage {
@@ -75,6 +76,7 @@ export function LessonChat({
   stepPrompt,
   onClose,
   onLog,
+  onDiscoveryFailure,
 }: LessonChatProps) {
   const t = useTranslations("learner.lesson");
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
@@ -100,6 +102,10 @@ export function LessonChat({
           // still applies when no durable session is attached.
           context: { sessionId, stepId, prompt: stepPrompt, message: text, mode },
         });
+        if (result.status === "error" && onDiscoveryFailure(result.error)) {
+          onClose();
+          return;
+        }
         const reply =
           result.status === "success" && result.data?.utterance ? result.data.utterance : t("chatError");
         setMessages((prev) => [...prev, { role: "tutor", text: reply }]);

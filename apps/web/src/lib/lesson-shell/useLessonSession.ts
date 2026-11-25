@@ -663,6 +663,7 @@ export interface LessonSessionActions {
    *  step (still the same step, untouched) is back on stage. */
   dismissAgentSurface: () => void;
   openChat: (open: boolean) => void;
+  reportDiscoveryFailure: (error: { code?: string; details?: unknown } | null | undefined) => boolean;
   logChat: (message: string) => void;
   voiceFallback: () => void;
   stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
@@ -1663,12 +1664,23 @@ export function useLessonSession(options: {
   } | null>(null);
 
   /** Best-effort close; idempotent (the ref is nulled before the wire call). */
-  const closeAgentIfOpen = React.useCallback((reason: string) => {
+  const closeAgentIfOpen = React.useCallback(async (reason: string): Promise<boolean> => {
     const agent = agentRef.current;
-    if (!agent) return;
+    if (!agent) return true;
     agentRef.current = null;
     clearTeachingPlanSourceForAgent(agent.agentSessionId);
-    void closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason }).catch(() => {});
+    try {
+      const result = await closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason });
+      const discoveryGate = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discoveryGate) {
+        setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+        setStatus("error");
+        return false;
+      }
+    } catch {
+      // A best-effort close does not block the lesson unless Discovery requires review.
+    }
+    return true;
   }, []);
 
   React.useEffect(() => () => {
@@ -1795,6 +1807,13 @@ export function useLessonSession(options: {
         return;
       }
       if (result.status !== "success" || !result.data) {
+        const discoveryGate = discoveryFailure(result.error);
+        if (discoveryGate) {
+          deferred.delete(key);
+          setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+          setStatus("error");
+          return;
+        }
         const refusal = classifyAgentRefusal(result.error, "observation");
         if (refusal) setAgentRefusal(refusal);
         // C04 fix 1: every TRANSIENT failure (dead socket, unreachable
@@ -2326,6 +2345,12 @@ export function useLessonSession(options: {
           .then((opened) => {
             if (cancelled) return;
             if (opened.status !== "success" || !opened.data?.sessionId) {
+              const discoveryGate = opened.status === "error" ? discoveryFailure(opened.error) : null;
+              if (discoveryGate) {
+                setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+                setStatus("error");
+                return;
+              }
               const refusal = classifyAgentRefusal(opened.status === "error" ? opened.error : undefined, "open");
               if (refusal) setAgentRefusal(refusal);
               return;
@@ -2429,7 +2454,7 @@ export function useLessonSession(options: {
     const run = (async () => {
       // Phase 9: the lesson complete path closes the agent session too
       // (best-effort + idempotent, so a completeError retry cannot double-close).
-      closeAgentIfOpen("player_done");
+      if (!await closeAgentIfOpen("player_done")) return;
       let track = completionTrackRef.current;
       if (!track || track.sessionId !== sid) {
         track = { sessionId: sid, attempts: 0, savedOnDevice: false };
@@ -2446,6 +2471,13 @@ export function useLessonSession(options: {
       else setCompletionSync(null);
       const done = await completeLessonShellSession(sid).catch(() => null);
       if (scope !== authorityScope.current) return;
+      const discoveryGate = done?.status === "error" ? discoveryFailure(done.error) : null;
+      if (discoveryGate) {
+        setCompletionSync(null);
+        setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+        setStatus("error");
+        return;
+      }
       if (done && done.status === "success" && done.data) {
         // The server's summary IS the confirmation: only now the celebration.
         setSummary(done.data.summary);
@@ -3412,6 +3444,13 @@ export function useLessonSession(options: {
     },
     [sessionId, lesson, stepIndex],
   );
+  const reportDiscoveryFailure = React.useCallback<LessonSessionActions["reportDiscoveryFailure"]>((error) => {
+    const gate = discoveryFailure(error);
+    if (!gate) return false;
+    setErrorCode(gate === "hold" ? "discovery_hold" : "discovery_unavailable");
+    setStatus("error");
+    return true;
+  }, []);
   const reconcileSupports = React.useCallback(async () => {
     if (!sessionId) return;
     const res = await reconcileLessonSupports(sessionId, { clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities } });
@@ -3498,6 +3537,7 @@ export function useLessonSession(options: {
     stateContext,
     supports,
     reportSupport,
+    reportDiscoveryFailure,
     teaching,
     teachingEvent,
     reconcileSupports,

@@ -16,6 +16,8 @@ jest.mock("@/lib/api/useResult", () => ({
 jest.mock("@mobile/AppContext", () => ({ useApp: () => ({ navigate: mockNavigate }) }));
 jest.mock("@mobile/i18n", () => ({
   useTranslations: () => (key: string) => ({
+    loadingTitle: "Checking your learning setup…",
+    loadingBody: "One moment while we check what is ready for you.",
     inProgressTitle: "Let's finish getting to know you",
     inProgressBody: "A few more questions will help us choose learning activities that fit you.",
     waitingTitle: "Almost ready",
@@ -31,11 +33,11 @@ jest.mock("@aivo/studio-slices/native", () => {
   const React = require("react");
   const { Pressable, Text, View } = require("react-native");
   return {
-    StudioStatusScreen: ({ title, message, actions }: {
-      title: string; message: string; actions: Array<{ label: string; onPress: () => void }>;
+    StudioStatusScreen: ({ status, title, message, actions }: {
+      status: string; title: string; message: string; actions: Array<{ label: string; onPress: () => void }>;
     }) => React.createElement(
       View,
-      null,
+      { testID: `discovery-hold-${status}` },
       React.createElement(Text, null, title),
       React.createElement(Text, null, message),
       ...actions.map((action) => React.createElement(
@@ -48,6 +50,14 @@ jest.mock("@aivo/studio-slices/native", () => {
 });
 
 describe("native Discovery hold contract", () => {
+  it("shows loading copy while readiness is being checked", () => {
+    mockReadiness.mockReturnValue({ status: "loading", data: null });
+    render(<DiscoveryHoldScreen learnerId="learner-1" />);
+    expect(screen.getByText("Checking your learning setup…")).toBeTruthy();
+    expect(screen.getByText("One moment while we check what is ready for you.")).toBeTruthy();
+    expect(screen.getByTestId("discovery-hold-loading")).toBeTruthy();
+  });
+
   it("recognizes the exact 409 hold and Discovery-specific 503 forms", () => {
     expect(isDiscoveryHold(409, { error: "discovery_review_required" })).toBe(true);
     expect(isDiscoveryHold(503, { error: "discovery_review_required" })).toBe(false);

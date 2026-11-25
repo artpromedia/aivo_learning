@@ -34,6 +34,9 @@ vi.mock("@/lib/useSpeech", () => ({ useSpeech: () => ({ speak: vi.fn(), cancel: 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/learner/stage/InkLayer", () => ({ InkLayer: () => null }));
+vi.mock("@/components/learner/DiscoveryHoldScreen", () => ({
+  DiscoveryHoldScreen: () => <div data-testid="discovery-hold-screen">Discovery hold</div>,
+}));
 
 import { KStageClient } from "./KStageClient";
 
@@ -66,6 +69,17 @@ afterEach(() => {
 });
 
 describe("KStageClient", () => {
+  it("replaces the blocked K lesson with the Discovery hold surface", async () => {
+    api.openKLesson.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_409", details: { httpStatus: 409, body: { error: "discovery_review_required" } } },
+    });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(r.container.querySelector('[data-testid="discovery-hold-screen"]')).not.toBeNull();
+    expect(r.container.querySelector("[data-k-step]")).toBeNull();
+  });
+
   it("shows the unavailable notice for an unrecognized authored support", async () => {
     const first = step("first", { supports: ["Unrecognized support"] });
     api.openKLesson.mockResolvedValue({ status: "success", data: session([first]) });

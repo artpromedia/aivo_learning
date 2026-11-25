@@ -4033,6 +4033,8 @@
     "backToToday": "오늘로 돌아가기"
   },
   "discoveryHold": {
+    "loadingTitle": "Checking your learning setup…",
+    "loadingBody": "One moment while we check what is ready for you.",
     "inProgressTitle": "Let's finish getting to know you",
     "inProgressBody": "A few more questions will help us choose learning activities that fit you.",
     "waitingTitle": "Almost ready",

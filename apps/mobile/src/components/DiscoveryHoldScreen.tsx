@@ -20,6 +20,7 @@ export function DiscoveryHoldScreen({
     () => api.getBaselineReadiness(learnerId),
     [learnerId],
   );
+  const loading = !temporary && readiness.status === "loading";
   const state = readiness.status === "success" ? readiness.data?.learnerDiscovery?.state : null;
   const inProgress =
     !temporary &&
@@ -40,9 +41,9 @@ export function DiscoveryHoldScreen({
 
   return (
     <StudioStatusScreen
-      status="idle"
-      title={temporary ? t("temporaryTitle") : inProgress ? t("inProgressTitle") : t("waitingTitle")}
-      message={temporary ? t("temporaryBody") : inProgress ? t("inProgressBody") : t("waitingBody")}
+      status={loading ? "loading" : "idle"}
+      title={temporary ? t("temporaryTitle") : loading ? t("loadingTitle") : inProgress ? t("inProgressTitle") : t("waitingTitle")}
+      message={temporary ? t("temporaryBody") : loading ? t("loadingBody") : inProgress ? t("inProgressBody") : t("waitingBody")}
       messageRole={temporary ? "alert" : "status"}
       focusTitle
       actions={actions}

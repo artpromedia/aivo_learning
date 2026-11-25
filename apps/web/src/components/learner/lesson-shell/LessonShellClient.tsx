@@ -1853,6 +1853,7 @@ export function LessonShellClient({
             view.openChat(false);
           }}
           onLog={view.logChat}
+          onDiscoveryFailure={view.reportDiscoveryFailure}
         />
       )}
 

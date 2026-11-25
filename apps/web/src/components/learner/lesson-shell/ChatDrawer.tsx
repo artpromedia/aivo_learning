@@ -24,6 +24,7 @@ export interface ChatDrawerProps {
   onClose: () => void;
   /** Telemetry: count-only chat log (never message content). */
   onLog: (message: string) => void;
+  onDiscoveryFailure: (error: { code?: string; details?: unknown } | null | undefined) => boolean;
 }
 
 export type ChatRefusalReason = "plan_updated" | "temporary_outage" | "curated_mode";
@@ -107,7 +108,7 @@ function classifyChatRefusal(result: Awaited<ReturnType<typeof api.tutorTurn>>):
  * focus moves in on open and back to the opener on close; Esc closes.
  * Replies come from the real agentic tutor turn (api.tutorTurn).
  */
-export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepId, stepPrompt, prefill, onClose, onLog }: ChatDrawerProps) {
+export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepId, stepPrompt, prefill, onClose, onLog, onDiscoveryFailure }: ChatDrawerProps) {
   const t = useTranslations("learner.lesson");
   const drawerRef = React.useRef<HTMLDivElement | null>(null);
   const logRef = React.useRef<HTMLDivElement | null>(null);
@@ -148,6 +149,10 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
         // still applies when no durable session is attached.
         context: { sessionId, stepId, prompt: stepPrompt, message: text, mode },
       });
+      if (result.status === "error" && onDiscoveryFailure(result.error)) {
+        onClose();
+        return;
+      }
       const refusalReason = classifyChatRefusal(result);
       if (result.status === "success" && result.data?.utterance) {
         setMessages((prev) => [

@@ -5,7 +5,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { renderWithIntl, type IntlRender } from "@/test/render-with-intl";
 
 const mocks = vi.hoisted(() => ({
-  readiness: { status: "error" as "error" | "success", data: null as unknown },
+  readiness: { status: "error" as "error" | "success" | "loading", data: null as unknown },
   push: vi.fn(),
 }));
 
@@ -15,12 +15,13 @@ vi.mock("@/lib/api/useResult", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@aivo/studio-slices/web", () => ({
   StudioStatusScreen: (props: {
+    status: string;
     title: string;
     message: string;
     messageRole?: string;
     actions: Array<{ label: string; onPress: () => void }>;
   }) => (
-    <section>
+    <section data-status={props.status}>
       <h1>{props.title}</h1>
       <p role={props.messageRole}>{props.message}</p>
       {props.actions.map((action) => (
@@ -41,6 +42,14 @@ afterEach(() => {
 });
 
 describe("DiscoveryHoldScreen", () => {
+  it("shows loading copy while readiness is being checked", async () => {
+    mocks.readiness = { status: "loading", data: null };
+    rendered = await renderWithIntl(<DiscoveryHoldScreen learnerId="learner-1" />);
+    expect(screen.getByRole("heading", { name: "Checking your learning setup…" })).toBeTruthy();
+    expect(screen.getByText("One moment while we check what is ready for you.")).toBeTruthy();
+    expect(screen.getByRole("status").parentElement?.getAttribute("data-status")).toBe("loading");
+  });
+
   it("offers the existing Discovery player only while readiness allows it", async () => {
     mocks.readiness = {
       status: "success",

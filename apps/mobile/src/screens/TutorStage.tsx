@@ -730,7 +730,15 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // the shared learner.lesson.session.error.* catalog, web parity.
     // D05: a 409 entry resolution gets its own banner — restart lands on the
     // server's currentVersion, never a guess.
-    if (session.errorCode === "lesson_generation_paused") {
+    if (session.errorCode === "discovery_hold" || session.errorCode === "discovery_unavailable") {
+      body = (
+        <DiscoveryHoldScreen
+          learnerId={learnerId ?? ""}
+          temporary={session.errorCode === "discovery_unavailable"}
+          onRetry={session.errorCode === "discovery_unavailable" ? () => session.start() : undefined}
+        />
+      );
+    } else if (session.errorCode === "lesson_generation_paused") {
       const pausedResume = session.lessonGenerationPausedResume;
       body = (
         <LessonPausedScreenNative
@@ -861,14 +869,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           </ScanTarget>
         </View>
       </View>
-    );
-  } else if (session.errorCode === "discovery_hold" || session.errorCode === "discovery_unavailable") {
-    body = (
-      <DiscoveryHoldScreen
-        learnerId={learnerId ?? ""}
-        temporary={session.errorCode === "discovery_unavailable"}
-        onRetry={session.errorCode === "discovery_unavailable" ? () => session.start() : undefined}
-      />
     );
   } else if (session.status === "systemState" && session.systemState === "missing_brain") {
     body = <DiscoveryHoldScreen learnerId={learnerId ?? ""} />;
@@ -1308,6 +1308,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         stepPrompt={stepPrompt || null}
         onClose={() => session.openChat(false)}
         onLog={session.logChat}
+        onDiscoveryFailure={session.reportDiscoveryFailure}
       />
     ) : null;
     // Agent `say` surface (spec §2): the accepted utterance in FULL under the

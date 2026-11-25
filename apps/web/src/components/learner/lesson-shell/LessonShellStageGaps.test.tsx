@@ -72,6 +72,9 @@ vi.mock("@/lib/api/learner-stage", () => ({ getLearnerStageEnabled: vi.fn().mock
 vi.mock("../stage/MasteryCeremony", () => ({
   CompletionCeremony: () => <div data-testid="completion-ceremony" />,
 }));
+vi.mock("@/components/learner/DiscoveryHoldScreen", () => ({
+  DiscoveryHoldScreen: () => <div data-testid="discovery-hold-screen">Discovery hold</div>,
+}));
 
 import { LessonShellClient } from "./LessonShellClient";
 
@@ -229,6 +232,21 @@ describe("LessonShellClient — quiet by default, agentRefusal, and stage intere
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
+  });
+
+  it("replaces the blocked lesson surface with the Discovery hold screen", () => {
+    act(() => {
+      root.render(
+        <LessonShellClient
+          learnerId="lrn-1"
+          tutorSlug="nova"
+          learnerStageV1={false}
+          useSession={() => makeView({ errorCode: "discovery_hold" }) as never}
+        />,
+      );
+    });
+    expect(host.querySelector('[data-testid="discovery-hold-screen"]')).toBeTruthy();
+    expect(host.textContent).not.toContain(guided.prompt);
   });
 
   it("passes quiet: reducedAudio || lowStimulation (NOT reducedMotion) to StageFrame and defaultMuted to useStageSound", () => {
