@@ -1794,6 +1794,14 @@
           "minCases": 11
         },
         {
+          "file": "tests/lesson-reserve.integration.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/lesson-reserve-studio.integration.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/ls3-studio-journey.integration.test.ts",
           "minCases": 5
         },

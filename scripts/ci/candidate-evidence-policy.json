@@ -775,6 +775,8 @@
                 "tests/lesson-promotion-serving.test.ts": 3,
                 "tests/journey-server-evidence-export.test.ts": 8,
                 "tests/cre-generated-only-starts.integration.test.ts": 11,
+                "tests/lesson-reserve.integration.test.ts": 14,
+                "tests/lesson-reserve-studio.integration.test.ts": 3,
                 "tests/ls3-studio-journey.integration.test.ts": 5,
                 "tests/ls3-studio-work.integration.test.ts": 10,
                 "tests/ls3-studio-generation.integration.test.ts": 13,
