@@ -24,7 +24,7 @@
  * answered exactly like one that does not exist (`generation_not_found`).
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { learners, lessonStudioAssignments, lessonStudioGenerations } from "@aivo/db";
 import { ALL_TUTOR_KEYS, getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
@@ -34,6 +34,7 @@ import {
   type LessonErrorCode,
 } from "@aivo/lesson-studio";
 import { checkLearnerAccess } from "../lib/tenant.js";
+import { resolveSelfLearner } from "../lib/learning-experience.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { recordLessonServingRefusal } from "../lib/metrics.js";
@@ -259,6 +260,41 @@ const isTutorKey = (value: string): value is TutorKey => (ALL_TUTOR_KEYS as read
 /* ---------------------------------- Routes -------------------------------- */
 
 export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void {
+  // ---- today-lesson-studio-source/v1: the Today composer's read ------------
+  // GET /api/learning/lesson-studio/today-source
+  // The signed-in LEARNER's own Today task occurrences whose assigned lesson
+  // the served Studio opens: the ACTIVE studio assignments launched from a
+  // Today occurrence. The learner comes from the verified token — there is
+  // no learner id to supply — and the response carries join keys only, never
+  // assignment content. Read-only; Today degrades to the stage without it.
+  app.get(`${LESSON_STUDIO_BASE}/today-source`, {
+    schema: {
+      tags: ["LessonStudio"],
+      operationId: "getLessonStudioTodaySource",
+      summary: "Read the signed-in learner's Today occurrences served by the Lesson Studio",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE },
+    },
+  }, async (request, reply) => {
+    const self = await resolveSelfLearner(db, request, reply);
+    if (!self) return;
+    const rows: Array<{ taskOccurrenceId: string | null }> = await db
+      .select({ taskOccurrenceId: lessonStudioAssignments.taskOccurrenceId })
+      .from(lessonStudioAssignments)
+      .where(and(
+        eq(lessonStudioAssignments.tenantId, self.tenantId),
+        eq(lessonStudioAssignments.learnerId, self.learnerId),
+        eq(lessonStudioAssignments.status, "active"),
+        isNotNull(lessonStudioAssignments.taskOccurrenceId),
+      ))
+      .limit(50);
+    return {
+      version: "today-lesson-studio-source/v1",
+      learnerId: self.learnerId,
+      asOf: new Date().toISOString(),
+      taskOccurrenceIds: [...new Set(rows.map((row) => row.taskOccurrenceId).filter((id): id is string => id !== null))],
+    };
+  });
+
   // ---- Internal: authorize a studio assignment (service callers only) -----
   app.post(`${LESSON_STUDIO_BASE}/internal/assignments`, {
     attachValidation: true,

@@ -1,0 +1,70 @@
+/**
+ * today-lesson-studio-source/v1: the Today composer's read of which Today
+ * occurrences the served Studio opens, over the real route and Postgres.
+ *
+ * LABEL: ci-local-synthetic. Synthetic learners only; no model is called.
+ *
+ * Pinned:
+ *   - the signed-in learner reads exactly the ACTIVE assignments launched
+ *     from a Today occurrence — an assignment authorized without one never
+ *     appears, so Today cannot route a task to a studio assignment the host
+ *     never bound to it;
+ *   - the learner comes from the verified token: a parent token is refused,
+ *     and a sibling reads an empty source, never this learner's;
+ *   - the shape is the protocol's: TodayLessonStudioSourceSchema parses it.
+ */
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { TodayLessonStudioSourceSchema } from "@aivo/tutor-surface-protocol";
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import {
+  BASE,
+  authorize,
+  bootLs3,
+  call,
+  growthAssignment,
+  learner,
+  siblingLearner,
+  type Ls3Harness,
+} from "./helpers/ls3-harness.js";
+
+const SKIP = dbSuiteSkip();
+
+let t: Ls3Harness;
+before(async () => {
+  if (!SKIP) t = await bootLs3();
+});
+after(async () => {
+  if (t) await t.h.close();
+});
+
+test("today-source: the learner's own Today-bound active assignments, and nothing else", { skip: SKIP }, async () => {
+  const fam = await learner(t.h);
+  const todayOccurrence = randomUUID();
+
+  // One assignment launched from a Today occurrence…
+  const bound = await authorize(t, growthAssignment(fam, "growth-table", { taskOccurrenceId: todayOccurrence }));
+  assert.equal(bound.status, 200, JSON.stringify(bound.body).slice(0, 300));
+  // …and one the host authorized without a Today occurrence.
+  const unbound = await authorize(t, growthAssignment(fam, "growth-pieces", { assignmentId: "asg-plant-growth-2", occurrenceId: "occ-plant-growth-free" }));
+  assert.equal(unbound.status, 200, JSON.stringify(unbound.body).slice(0, 300));
+
+  const read = await call(t.h, fam.learnerToken, "GET", `${BASE}/today-source`);
+  assert.equal(read.status, 200, JSON.stringify(read.body).slice(0, 300));
+  const parsed = TodayLessonStudioSourceSchema.parse(read.body);
+  assert.equal(parsed.learnerId, fam.learnerId);
+  assert.deepEqual(parsed.taskOccurrenceIds, [todayOccurrence]);
+
+  // The learner comes from the token: an adult token is refused outright.
+  const adult = await call(t.h, fam.parentToken, "GET", `${BASE}/today-source`);
+  assert.equal(adult.status, 403, JSON.stringify(adult.body).slice(0, 300));
+
+  // A sibling reads an EMPTY source of their own, never this learner's.
+  const sib = await siblingLearner(t.h, fam);
+  const sibRead = await call(t.h, sib.learnerToken, "GET", `${BASE}/today-source`);
+  assert.equal(sibRead.status, 200, JSON.stringify(sibRead.body).slice(0, 300));
+  const sibParsed = TodayLessonStudioSourceSchema.parse(sibRead.body);
+  assert.equal(sibParsed.learnerId, sib.learnerId);
+  assert.deepEqual(sibParsed.taskOccurrenceIds, []);
+});

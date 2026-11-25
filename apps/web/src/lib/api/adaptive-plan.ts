@@ -163,7 +163,9 @@ async function postMutation<T>(path: string, payload: Record<string, unknown>, c
 type MutationSuccess = Extract<MutationResult, { ok: true }>;
 
 export const fetchTodayPlan = (signal?: AbortSignal) =>
-  getEnvelope<TodayPlanApiVM>(PLAN_URL, signal);
+  // today-lesson-studio/v1 is additive and opt-in, like today-resume: only
+  // the plan READ asks for it, so earlier builds keep the shapes they parse.
+  getEnvelope<TodayPlanApiVM>(PLAN_URL + "&lessonStudio=1", signal);
 
 export const startPlanItem = (planId: string, itemId: string, clientOpId?: string, taskOccurrenceId?: string) =>
   postMutation<{ receipt: MutationSuccess["receipt"] & { occurrenceId?: string } }>(

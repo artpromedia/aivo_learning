@@ -96,16 +96,33 @@ export type TodayResume = Readonly<z.infer<typeof TodayResumeSchema>>;
  * completion projection (`LearnerRecognitionProjection.grant`) holds it. It
  * is absent while that grant is pending, ineligible or unread.
  */
+/**
+ * today-lesson-studio/v1: the additive marker that opens a Today lesson task
+ * in the served Lesson Studio instead of the stage. It carries only the
+ * Today task occurrence the studio assignment is authorized under — the id
+ * the studio routes take — and nothing of the lesson itself. A server adds
+ * it only where a studio assignment exists for that occurrence, and only
+ * for a request that asks for it (see the Today route): a client built
+ * before the field existed is never sent it.
+ */
+export const TODAY_LESSON_STUDIO_CONTRACT_VERSION = "today-lesson-studio/v1" as const;
+
+export const TodayLessonStudioSchema = target({
+  taskOccurrenceId: TodayIdSchema,
+});
+export type TodayLessonStudio = Readonly<z.infer<typeof TodayLessonStudioSchema>>;
+
 const lessonTargetExtras = {
   resume: TodayResumeSchema.optional(),
   rewards: RecognitionGrantSchema.optional(),
+  lessonStudio: TodayLessonStudioSchema.optional(),
 };
 
 /** Target kinds that open a lesson session and may carry `resume` / `rewards`. */
 export const TODAY_LESSON_TARGET_KINDS = ["resume", "lesson", "assignment", "holiday", "targeted"] as const;
 export type TodayLessonTargetKind = (typeof TODAY_LESSON_TARGET_KINDS)[number];
 
-type TodayLessonExtras = { resume?: z.infer<typeof TodayResumeSchema>; rewards?: z.infer<typeof RecognitionGrantSchema> };
+type TodayLessonExtras = { resume?: z.infer<typeof TodayResumeSchema>; rewards?: z.infer<typeof RecognitionGrantSchema>; lessonStudio?: z.infer<typeof TodayLessonStudioSchema> };
 type TodayTaskBindingView = {
   state: string;
   sessionId?: string;
@@ -654,6 +671,65 @@ export function withTodayResume(
   const additional = vm.additional.map(extend);
   const next = TodayTasksV2Schema.safeParse({ ...vm, primary, additional });
   return next.success ? next.data : vm;
+}
+
+/**
+ * today-lesson-studio-source/v1: what the service that authorizes studio
+ * assignments (learning-svc, `lesson_studio_assignments`) tells the Today
+ * composer about ONE learner: the Today task occurrences whose assigned
+ * lesson the served Lesson Studio opens. Join keys only; the client is sent
+ * the `lessonStudio` marker alone.
+ */
+export const TODAY_LESSON_STUDIO_SOURCE_VERSION = "today-lesson-studio-source/v1" as const;
+
+export const TodayLessonStudioSourceSchema = target({
+  version: z.literal(TODAY_LESSON_STUDIO_SOURCE_VERSION),
+  learnerId: TodayIdSchema,
+  asOf: timestamp,
+  /** Today task occurrences with an authorized studio assignment. */
+  taskOccurrenceIds: z.array(TodayIdSchema).max(50),
+});
+export type TodayLessonStudioSource = Readonly<z.infer<typeof TodayLessonStudioSourceSchema>>;
+
+/**
+ * Join a learner's studio-assignment source onto that learner's Today
+ * tasks. Pure, and closed on every doubt, exactly like `withTodayResume`: a
+ * source for another learner, an unreadable source or a result the schema
+ * refuses returns the tasks exactly as they were. The marker goes on a
+ * lesson-kind task of an ACTIVE day that can still be worked on and whose
+ * own occurrence the source names.
+ */
+export function withTodayLessonStudio(
+  vm: TodayTasksV2VM,
+  source: unknown,
+  scope: { learnerId: string },
+): TodayTasksV2VM {
+  const parsed = TodayLessonStudioSourceSchema.safeParse(source);
+  if (!parsed.success || parsed.data.learnerId !== scope.learnerId) return vm;
+  if (vm.dayStatus !== "active") return vm;
+  const occurrences = new Set(parsed.data.taskOccurrenceIds);
+  const extend = (task: TodayTaskV2): TodayTaskV2 => {
+    if (!lessonTargetKinds.has(task.target.kind)) return task;
+    if (task.state !== "ready" && task.state !== "in-progress") return task;
+    if (!occurrences.has(task.occurrenceId)) return task;
+    return { ...task, target: { ...task.target, lessonStudio: { taskOccurrenceId: task.occurrenceId } } } as TodayTaskV2;
+  };
+  const next = TodayTasksV2Schema.safeParse({
+    ...vm,
+    primary: vm.primary ? extend(vm.primary) : null,
+    additional: vm.additional.map(extend),
+  });
+  return next.success ? next.data : vm;
+}
+
+/** The same tasks with no `lessonStudio`: the shape every client built before today-lesson-studio/v1 parses. */
+export function withoutTodayLessonStudio(vm: TodayTasksV2VM): TodayTasksV2VM {
+  const strip = (task: TodayTaskV2): TodayTaskV2 => {
+    if (!("lessonStudio" in task.target)) return task;
+    const { lessonStudio: _lessonStudio, ...rest } = task.target as TodayTaskV2["target"] & { lessonStudio?: unknown };
+    return { ...task, target: rest as TodayTaskV2["target"] };
+  };
+  return { ...vm, primary: vm.primary ? strip(vm.primary) : null, additional: vm.additional.map(strip) };
 }
 
 /** The same tasks with no `resume` and no `rewards`: the shape every client built before today-resume/v1 parses. */

@@ -20,7 +20,8 @@ import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { readTodayPlan } from "@/server/services/adaptive-plan/composer";
 import { readTodayResumeSource, wantsTodayResume } from "@/server/services/adaptive-plan/todayResume";
-import { TodayTasksV2Schema, TodayTasksVMSchema, withTodayResume, withoutTodayResume } from "@aivo/tutor-surface-protocol";
+import { readTodayLessonStudioSource, wantsTodayLessonStudio } from "@/server/services/adaptive-plan/todayLessonStudio";
+import { TodayTasksV2Schema, TodayTasksVMSchema, withTodayLessonStudio, withTodayResume, withoutTodayLessonStudio, withoutTodayResume } from "@aivo/tutor-surface-protocol";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,19 +37,24 @@ export async function GET(req: Request) {
       new URL(req.url).searchParams.get("schemaVersion") === "2" ||
       req.headers.get("x-aivo-today-schema-version") === "2";
     const wantsResume = wantsTodayResume(req);
+    const wantsLessonStudio = wantsTodayLessonStudio(req);
 
     const db = await getDb();
-    const [{ plan }, resumeSource] = await Promise.all([
+    const [{ plan }, resumeSource, lessonStudioSource] = await Promise.all([
       readTodayPlan(db, auth.actor, new Date()),
       wantsResume ? readTodayResumeSource() : Promise.resolve(null),
+      wantsLessonStudio ? readTodayLessonStudioSource() : Promise.resolve(null),
     ]);
     const parsedV1 = TodayTasksVMSchema.parse(plan.todayTasks);
-    // The composed plan never carries the field; the strip keeps that true of
-    // what an earlier build is sent whatever a later composer adds.
-    const frozenV2 = withoutTodayResume(TodayTasksV2Schema.parse(plan.todayTasksV2));
-    const parsedV2 = wantsResume
+    // The composed plan never carries the fields; the strips keep that true
+    // of what an earlier build is sent whatever a later composer adds.
+    const frozenV2 = withoutTodayLessonStudio(withoutTodayResume(TodayTasksV2Schema.parse(plan.todayTasksV2)));
+    const withResume = wantsResume
       ? withTodayResume(frozenV2, resumeSource, { learnerId: auth.actor.id })
       : frozenV2;
+    const parsedV2 = wantsLessonStudio
+      ? withTodayLessonStudio(withResume, lessonStudioSource, { learnerId: auth.actor.id })
+      : withResume;
 
     const res = ok({
       state: plan.sourceState,
@@ -61,7 +67,7 @@ export async function GET(req: Request) {
       asOf: plan.asOf,
     });
     res.headers.set("Cache-Control", "private, no-store, max-age=0");
-    res.headers.set("Vary", "Cookie, Authorization, x-aivo-today-schema-version, x-aivo-today-resume");
+    res.headers.set("Vary", "Cookie, Authorization, x-aivo-today-schema-version, x-aivo-today-resume, x-aivo-today-lesson-studio");
     return res;
   });
 }
