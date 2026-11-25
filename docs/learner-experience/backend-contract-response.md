@@ -1778,3 +1778,23 @@ may be typed as a proportion (`0.14`) or in percentage points (`14`, `14%`).
   content source (the adult "Authored lesson" label), read `servedStage`
   first and do not show that label for `homework_socratic_stage`. The field
   is absent from an older server.
+- **Support view consent (2026-11-25, identity-svc, migration 0452):** a
+  support agent may now ask the subject, or the current guardian of a minor
+  learner, for consent before a view session. The web app's BFF forwards
+  the subject side: `GET /api/impersonation/consent-requests` lists the
+  caller's requests (`support-consent-requests/v1`: `id`, `relationship`
+  `self` | `guardian_of_learner`, `subjectFirstName` for a guardian,
+  `status` `pending` | `granted` | `declined` | `expired` | `revoked`,
+  `durationSeconds`, `expiresAt`, `consentId`), and
+  `POST /api/impersonation/consent-requests/{id}/decision` takes
+  `{ decision: "grant", affirmed: true }` or `{ decision: "decline" }`. A
+  new request arrives as an in-app notification (template
+  `support_consent_request`). The existing consent list and revoke
+  (`GET /api/impersonation/consents`, `DELETE …/consents/{id}`) are
+  forwarded too. The staff console routes and every refusal code are in
+  `missing-screens-handoff.md` item 7; no screen consumes them yet.
+- **Content review identity (2026-11-25, learning-svc, migration 0451):**
+  `POST /api/learning/content-reviews` records the signed-in reviewer only
+  (registered, active, holding the qualification claimed), and one person
+  cannot give two approvals for the same content. See
+  `missing-screens-handoff.md` item 3.

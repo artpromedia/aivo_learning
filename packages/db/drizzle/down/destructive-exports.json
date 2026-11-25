@@ -1,4 +1,7 @@
 {
+  "0452_support_view_consent_requests": [
+    { "table": "support_view_consent_requests" }
+  ],
   "0451_content_reviewer_identity": [
     {
       "table": "learning_content_reviews",

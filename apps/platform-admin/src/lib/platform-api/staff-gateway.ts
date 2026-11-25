@@ -2,7 +2,7 @@ import type { DeclaredStaffRoute } from "@aivo/admin-contracts";
 
 /** Only installed owners may receive a human bearer. Destination redemption is machine-only. */
 const owners = Object.freeze({
-  IDENTITY_SVC_URL: new Set(["API001","API002","API009","API010","API014","API015","API016","API017","API018","API019","API020","API021","API022","API029","API030","API031","API074","API085","API086","API011","API081","API092","API093"]),
+  IDENTITY_SVC_URL: new Set(["API001","API002","API009","API010","API014","API015","API016","API017","API018","API019","API020","API021","API022","API029","API030","API031","API074","API085","API086","API011","API081","API092","API093","API098","API099","API100","API101"]),
   DATA_GOVERNANCE_SVC_URL: new Set(["API060","API061","API091","API069"]),
   ADMIN_SVC_URL: new Set(["API064","API065","API066","API094","API095"]),
   AUDIT_SVC_URL: new Set(["API026","API027","API028"]),

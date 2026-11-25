@@ -126,6 +126,12 @@ export const DECLARED_STAFF_ROUTES: readonly DeclaredStaffRoute[] = Object.freez
   declareRoute("API095","admin-svc","POST","/api/staff/v1/operations/connectors/changes","capability","integrations.edit"),
   declareRoute("API096","billing-svc","GET","/api/staff/v1/finance/spend","capability","payments.view"),
   declareRoute("API097","billing-svc","GET","/api/staff/v1/finance/refunds/by-approval/{approvalId}","capability","refunds.view"),
+  // Support view session, before it starts: the cases about a user (only those the support
+  // assignment names), and the subject's (or a minor's guardian's) consent request and status.
+  declareRoute("API098", "identity-svc", "GET", "/api/staff/v1/support/users/{userId}/cases", "capability", "supportCases.view"),
+  declareRoute("API099", "identity-svc", "POST", "/api/staff/v1/support/cases/{caseId}/consent-requests", "capability", "viewAs.create"),
+  declareRoute("API100", "identity-svc", "GET", "/api/staff/v1/support/cases/{caseId}/consent-requests", "capability", "viewAs.view"),
+  declareRoute("API101", "identity-svc", "GET", "/api/staff/v1/support/consent-requests/{requestId}", "capability", "viewAs.view"),
 ]);
 
 const byTemplate = new Map(DECLARED_STAFF_ROUTES.map(route => [route.method + " " + route.template, route]));

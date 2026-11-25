@@ -6,6 +6,7 @@ import { verifiedWorkforceBearer, verifyJWT, staffRoleScope, type WorkforceConte
 import { beginActionVerification, finishActionVerification } from "../lib/workforce-action-oidc.js";
 import { STAFF_ROLES, STAFF_RESOURCES, STAFF_ACTIONS } from "@aivo/security";
 import { registerSessionAdmin } from "./workforce-sessions.js";
+import { registerSupportStaffRoutes } from "./workforce-support.js";
 import { WorkforceRefusal } from "../lib/workforce-claims.js";
 import { intentHash, strongStepUp } from "../lib/workforce-claims.js";
 import { applyChange, changeFrom, code, digest, first, rows, reject, revision, time, uuid, type Tx } from "../lib/workforce-lifecycle.js";
@@ -26,7 +27,7 @@ const decisionScope=(kind:string)=>kind==="refunds" || kind==="settings" || kind
 // Explicitly enumerate accepted foreground commands. New routes must classify their activity.
 const humanCommands = new Set(["/auth/step-up", "/auth/action-verification/finish", "/access/requests", "/approvals/:id/decision",
   "/staff/:staffId/assignments", "/staff/:staffId/assignments/:assignmentId", "/staff/:staffId/offboarding",
-  "/reviews", "/reviews/:id/items/:itemId"]);
+  "/reviews", "/reviews/:id/items/:itemId", "/support/cases/:caseId/consent-requests"]);
 async function recordInteraction(tx:Tx, c:WorkforceContext) {
   const updated = await first(tx, sql`UPDATE workforce_sessions s SET last_active_at=clock_timestamp()
     FROM sessions b WHERE s.id=${c.principal.sessionId} AND b.id=s.id AND b.user_id=s.staff_id
@@ -62,7 +63,7 @@ export function registerWorkforceRoutes(app:FastifyInstance, readBearer: typeof 
           await appendStaffAuditEvent(tx,envelope("allowed","authorized",c));
           return r;
         });
-        const created=method==="POST" && ["/approvals","/access/requests","/reviews","/staff/:staffId/assignments"].includes(path);
+        const created=method==="POST" && ["/approvals","/access/requests","/reviews","/staff/:staffId/assignments","/support/cases/:caseId/consent-requests"].includes(path);
         return reply.code(created?201:200).send(response);
       } catch(e:any) {
         const pg=e?.cause?.code??e?.code;
@@ -256,6 +257,7 @@ export function registerWorkforceRoutes(app:FastifyInstance, readBearer: typeof 
       FROM workforce_assignments WHERE staff_id=${uuid(p.staffId)} ORDER BY starts_at DESC,id DESC LIMIT 100`)};
   });
   registerSessionAdmin(route);
+  registerSupportStaffRoutes(route);
   registerReviews(route);
 }
 

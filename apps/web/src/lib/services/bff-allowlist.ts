@@ -612,6 +612,14 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/district/whole-learner/policy/proposals" },
     { method: "POST", pattern: "/api/district/whole-learner/policy/proposals/:param/:param" },
     { method: "POST", pattern: "/api/district/whole-learner/policy/revoke" },
+    // Support view session consent (subject side). The caller's own requests
+    // (the subject, or a minor's current guardian), their answer, and their
+    // own support consents and revocation. identity-svc checks who answers on
+    // every call and refuses a View As token.
+    { method: "GET", pattern: "/api/impersonation/consent-requests" },
+    { method: "POST", pattern: "/api/impersonation/consent-requests/:param/decision" },
+    { method: "GET", pattern: "/api/impersonation/consents" },
+    { method: "DELETE", pattern: "/api/impersonation/consents/:param" },
     { method: "GET", pattern: "/api/org/sso" },
     { method: "PUT", pattern: "/api/org/sso/config" },
     { method: "POST", pattern: "/api/org/sso/domains" },

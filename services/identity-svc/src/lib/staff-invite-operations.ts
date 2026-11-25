@@ -39,6 +39,10 @@ const LEARNER_RELEASED_GUARDIAN_EVENT = "identity.learner.released.guardian_noti
  *  grade 12). Enqueued by scripts/school-year-rollover.ts; same comms route. */
 export const GRADE_ROLLOVER_GUARDIAN_EVENT = "identity.learner.grade_rollover.guardian_notice";
 
+/** Support view session: a support agent asked the subject (or a minor's
+ *  guardian) for consent (routes/workforce-support.ts); same comms route. */
+export const SUPPORT_CONSENT_REQUEST_EVENT = "identity.support.consent_requested";
+
 /** Outbox source_service for every row identity-svc enqueues and drains. */
 export const IDENTITY_SOURCE = "identity-svc";
 
@@ -239,7 +243,8 @@ export function createIdentityOutboxDeliver(options: {
     }
     switch (row.eventType) {
       case LEARNER_RELEASED_GUARDIAN_EVENT:
-      case GRADE_ROLLOVER_GUARDIAN_EVENT: {
+      case GRADE_ROLLOVER_GUARDIAN_EVENT:
+      case SUPPORT_CONSENT_REQUEST_EVENT: {
         // comms-svc writes the guardian's in-app notification (+ push)
         // idempotently on payload.eventKey, so at-least-once delivery never
         // stacks duplicates.

@@ -236,11 +236,75 @@ every caller. The platform-admin impersonation page calls
 - the `impersonation.start` capability (Customer Care does not hold it).
 
 Sessions are read-only: writes are refused with `support_read_only`. A view
-session cannot start another one. The staff-console routes declared for this
-(`/api/staff/v1/support/view-sessions…`) are not implemented yet.
+session cannot start another one. The staff-console routes declared for the
+session itself (`POST /api/staff/v1/support/cases/{caseId}/view-sessions`,
+API038; `DELETE /api/staff/v1/support/view-sessions/{sessionId}`, API039;
+the projection, API080) are not implemented yet: the session is still
+started with `/api/impersonation/start`.
 
-**States to design.** Choose the support case; consent requested, granted or
-declined; step-up; the read-only banner while viewing; ending the session;
+**Before the session (implemented 2026-11-25, identity-svc, migration 0452).**
+Staff console routes, through the platform-admin staff gateway
+(`/api/staff/v1/...`, a workforce sign-in; every read and request is written
+to the staff audit ledger):
+
+- `GET /api/staff/v1/support/users/{userId}/cases?state=open|recent&limit=&cursor=`
+  (API098, `supportCases.view`): the workforce support cases about that user
+  that the caller's support assignment names (`case:<id>`); a case it does
+  not name never appears. `open` = open, in progress or escalated; `recent` =
+  any status updated in the last 30 days; newest first; `limit` 1-50
+  (default 25); `nextCursor`. Each item: `caseRef`, `status`, `priority`,
+  `title`, `openedAt`, `updatedAt`, `assignedToMe`, `viewSessionEligible`
+  (the caller is the assignee of an open or in-progress case and holds
+  `viewAs.create`). Contract `aivo.staff.support-cases/1`.
+- `POST /api/staff/v1/support/cases/{caseId}/consent-requests` (API099,
+  `viewAs.create`; `Idempotency-Key` header; body `{ reasonCode,
+  durationSeconds? (60-86400, default 3600), expiresInSeconds? (300-259200,
+  default 86400) }`): asks for consent before a view session. Only the
+  assignee of an open or in-progress case, with a step-up in the last five
+  minutes (the staff policy's rule for `viewAs.create`). The request goes to
+  the subject, or to the current guardian when the subject is a minor
+  learner, and is announced to them as an in-app notification (template
+  `support_consent_request`). One pending request per case (409
+  `consent_request_pending`).
+- `GET /api/staff/v1/support/cases/{caseId}/consent-requests` (API100) and
+  `GET /api/staff/v1/support/consent-requests/{requestId}` (API101),
+  `viewAs.view`: the request(s) with `status` = `pending` | `granted` |
+  `declined` | `expired` | `revoked`, `consenter` (`subject` | `guardian`),
+  `expiresAt` (answer deadline), `consentRef`, `consentExpiresAt`, and, once
+  a view session has started under the granted consent, `viewSessionRef` and
+  `viewSessionStartedAt`. Contract `aivo.staff.support-consent-request/1`.
+
+Refusals (`{ error: code }`): 401 `step_up_required`; 403
+`support_case_mandate_required` (not a support assignment, or the permission
+is missing), `workforce_case_closed_or_unmatched`, `support_tenant_disabled`,
+`view_consent_mandate_required`; 404 `case_unavailable`,
+`consent_request_unavailable`; 409 `consent_request_pending`,
+`case_subject_mismatch`, `case_subject_missing`, `case_subject_unavailable`,
+`guardian_unavailable`, `consenter_unavailable`, `idempotency_conflict`; 422
+`idempotency_key_required`, `invalid_duration`, `invalid_request_expiry`,
+`invalid_state`, `invalid_limit`, `invalid_cursor`.
+
+Subject or guardian side (web app, through the BFF; the consent screen is
+not built yet): `GET /api/impersonation/consent-requests` (the caller's
+requests: `status`, `relationship` `self` | `guardian_of_learner`,
+`subjectFirstName` for a guardian, `durationSeconds`, `expiresAt`; never the
+staff member or the case text) and
+`POST /api/impersonation/consent-requests/{id}/decision` with
+`{ decision: "grant", affirmed: true }` or `{ decision: "decline" }`. A grant
+writes the ordinary read-only support consent that
+`/api/impersonation/start` requires. Refusals: 400 `decision_required`,
+`explicit_bounded_consent_required`; 403
+`subject_or_current_guardian_required` (the guardian changed since the
+request); 404 `consent_request_not_found`; 409
+`consent_request_expired`, `consent_request_already_decided`. The same
+answer twice is `replayed: true`. Revoking stays
+`DELETE /api/impersonation/consents/{id}` (status then reads `revoked`).
+
+**States to design.** Choose the support case (API098); step-up, which the
+consent request already needs; consent requested (pending, with its answer
+deadline), granted, declined, expired or revoked (API100/API101, polled);
+the guardian's or subject's own consent screen in the web app; the
+read-only banner while viewing; ending the session;
 refusals for a missing capability or an expired session. Check the current
 page against these rules before redesigning; it was built for the retired flow.
 

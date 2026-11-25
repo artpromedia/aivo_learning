@@ -32,6 +32,20 @@ test("prepare, review and release route to their owners; only the registered ver
     assert.equal(resolve("POST",p),undefined);
   assert.equal(resolve("GET",path),undefined);
 });
+
+test("the support console's case list and consent-request routes (API098-API101) reach identity-svc; nothing else under them does",()=>{
+  const resolve=(m:string,s:string[])=>staffGatewayOwner(m,s,DECLARED_STAFF_ROUTES);
+  const user="0b6f1c2e-3d4a-4b5c-8d9e-0f1a2b3c4d5e", kase="852048be-bc83-4da3-b57a-075f16731755";
+  assert.equal(resolve("GET",["support","users",user,"cases"]),"IDENTITY_SVC_URL");
+  assert.equal(resolve("POST",["support","cases",kase,"consent-requests"]),"IDENTITY_SVC_URL");
+  assert.equal(resolve("GET",["support","cases",kase,"consent-requests"]),"IDENTITY_SVC_URL");
+  assert.equal(resolve("GET",["support","consent-requests",kase]),"IDENTITY_SVC_URL");
+  assert.equal(resolve("DELETE",["support","consent-requests",kase]),undefined);
+  assert.equal(resolve("POST",["support","users",user,"cases"]),undefined);
+  // Declared but not installed here (API033/API038): still not forwarded.
+  assert.equal(resolve("GET",["support","cases"]),undefined);
+  assert.equal(resolve("POST",["support","cases",kase,"view-sessions"]),undefined);
+});
 test("governed configuration changes (API064) reach admin-svc; the unmounted registry read does not",async()=>{
   const resolve=(m:string,s:string[])=>staffGatewayOwner(m,s,DECLARED_STAFF_ROUTES);
   assert.equal(resolve("POST",["operations","config","changes"]),"ADMIN_SVC_URL");

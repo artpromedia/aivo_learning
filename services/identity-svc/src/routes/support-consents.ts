@@ -14,6 +14,13 @@ import {
   verifyDurableSupportSession,
 } from "../lib/durable-impersonation.js";
 import { identityRouteLog } from "../lib/route-log.js";
+import {
+  SUPPORT_CONSENT_POLICY_VERSION,
+  consentRequestStatus,
+  consenterForSubject,
+  loadConsentRequests,
+  subjectConsentRequestView,
+} from "../lib/support-consent-requests.js";
 
 const resultRows = (value: any): any[] =>
   Array.isArray(value) ? value : value.rows;
@@ -497,6 +504,115 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
         );
     },
   );
+  // Support view session, before it starts (migration 0452): the consent
+  // requests addressed to the caller (the subject, or the current guardian of
+  // a minor learner), and the caller's answer. A grant writes the same
+  // SUPPORT_IMPERSONATION consent the grant route above writes, bound to the
+  // request; a decline writes no consent. Each decision re-checks that the
+  // caller is still the one who answers for the subject. A support (View As)
+  // token can never answer (actor() refuses it).
+  app.get("/api/impersonation/consent-requests", async (request, reply) => {
+    const user = await actor(request, reply);
+    if (!user) return;
+    try {
+      const found = await loadConsentRequests(
+        db,
+        sql`r.consenter_user_id=${user.id}::uuid`,
+        sql`ORDER BY r.created_at DESC, r.id DESC LIMIT 50`,
+      );
+      const names = await subjectNames(found.map((r) => r.subject_user_id));
+      return {
+        contract: "support-consent-requests/v1",
+        requests: found.map((r) => subjectConsentRequestView({ ...r, subject_name: names.get(r.subject_user_id) ?? null })),
+      };
+    } catch {
+      return reply.code(503).send({ error: "support_consent_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+  });
+  app.post<{ Params: { id: string }; Body: { decision?: string; affirmed?: boolean } }>(
+    "/api/impersonation/consent-requests/:id/decision",
+    async (request, reply) => {
+      const user = await actor(request, reply);
+      if (!user) return;
+      const body = request.body ?? {};
+      if (!uuid(request.params.id)) return reply.code(404).send({ error: "consent_request_not_found", code: "consent_request_not_found" });
+      if (body.decision !== "grant" && body.decision !== "decline")
+        return reply.code(400).send({ error: "decision_required", code: "decision_required" });
+      if (body.decision === "grant" && body.affirmed !== true)
+        return reply.code(400).send({ error: "explicit_bounded_consent_required", code: "explicit_bounded_consent_required" });
+      try {
+        const result = await db.transaction(async (tx: any) => {
+          const locked = resultRows(
+            await tx.execute(
+              sql`SELECT id FROM support_view_consent_requests WHERE id=${request.params.id}::uuid AND consenter_user_id=${user.id}::uuid FOR UPDATE`,
+            ),
+          )[0];
+          if (!locked) return { statusCode: 404, body: { error: "consent_request_not_found", code: "consent_request_not_found" } };
+          const [current] = await loadConsentRequests(tx, sql`r.id=${request.params.id}::uuid`);
+          const status = consentRequestStatus(current);
+          const wanted = body.decision === "grant" ? "granted" : "declined";
+          if (current.decision) {
+            // A repeated answer is the same answer; a different one is refused.
+            if (current.decision === wanted) return { statusCode: 200, body: { ...subjectConsentRequestView(current), replayed: true } };
+            return { statusCode: 409, body: { error: "consent_request_already_decided", code: "consent_request_already_decided", status } };
+          }
+          if (status !== "pending") return { statusCode: 409, body: { error: "consent_request_expired", code: "consent_request_expired", status } };
+          // The caller must still be the one who answers for the subject.
+          const who = await consenterForSubject(tx, current.subject_user_id);
+          if (!who || who.tenantId !== current.tenant_id)
+            return { statusCode: 409, body: { error: "subject_unavailable", code: "subject_unavailable" } };
+          if (who.consenterUserId !== user.id || who.relationship !== current.consenter_relationship)
+            return { statusCode: 403, body: { error: "subject_or_current_guardian_required", code: "subject_or_current_guardian_required" } };
+          let consentId: string | null = null;
+          let consentExpiresAt: string | null = null;
+          if (wanted === "granted") {
+            const consent = resultRows(
+              await tx.execute(
+                sql`INSERT INTO consent_records(parent_id,child_id,consent_type,version,expires_at) VALUES(${user.id}::uuid,${current.subject_user_id}::uuid,'SUPPORT_IMPERSONATION',${SUPPORT_CONSENT_POLICY_VERSION},now() + (${Number(current.duration_seconds)} * interval '1 second')) RETURNING id,expires_at`,
+              ),
+            )[0];
+            consentId = consent.id;
+            consentExpiresAt = new Date(consent.expires_at).toISOString();
+          }
+          await tx.execute(
+            sql`UPDATE support_view_consent_requests SET decision=${wanted},decided_at=clock_timestamp(),decided_by_user_id=${user.id}::uuid,consent_id=${consentId}::uuid WHERE id=${current.id}::uuid`,
+          );
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: current.tenant_id,
+            userId: user.id,
+            eventType: wanted === "granted" ? "support.consent.granted" : "support.consent.declined",
+            resourceType: wanted === "granted" ? "consent_record" : "support_view_consent_request",
+            resourceId: consentId ?? current.id,
+            details: {
+              subjectId: current.subject_user_id,
+              requestId: current.id,
+              caseId: current.case_id,
+              policyVersion: SUPPORT_CONSENT_POLICY_VERSION,
+              ...(consentExpiresAt ? { expiresAt: consentExpiresAt } : {}),
+            },
+          });
+          const [after] = await loadConsentRequests(tx, sql`r.id=${current.id}::uuid`);
+          return { statusCode: 200, body: subjectConsentRequestView(after) };
+        });
+        return reply.code(result.statusCode).send(result.body);
+      } catch {
+        identityRouteLog.logger.error({ event: "support_consent_request_decision_failed" }, "Support consent request decision failed");
+        return reply.code(503).send({ error: "support_consent_unavailable", code: "temporarily_unavailable", retryable: true });
+      }
+    },
+  );
+  /** First names of the subjects, for a guardian's list (the subject's own list shows none). */
+  async function subjectNames(ids: string[]): Promise<Map<string, string | null>> {
+    const unique = [...new Set(ids)];
+    if (!unique.length) return new Map();
+    const found = resultRows(
+      await db.execute(
+        sql`SELECT id,name FROM users WHERE id::text IN (${sql.join(unique.map((id) => sql`${id}`), sql`,`)})`,
+      ),
+    );
+    return new Map(found.map((r: any) => [r.id, r.name ?? null]));
+  }
+
   app.post<{ Body: { method: string; path: string; service: string } }>(
     "/internal/impersonation/verify",
     async (request, reply) => {
