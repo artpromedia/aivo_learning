@@ -43,6 +43,7 @@ import {
   webFocusReleaseCommands,
   webFocusSessions,
 } from "../lib/web-focus-projections.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A session active this long past its local deadline with no settle is STRANDED. */
@@ -200,7 +201,7 @@ const UNAVAILABLE = { webFocusAvailable: false as const, missingSources: ["web_f
 export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
   // ── Summary tiles ─────────────────────────────────────────────────────────
   app.get("/api/admin-svc/focus-ops/summary", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead)],
   }, async () => {
     const now = new Date();
     const asOf = now.toISOString();
@@ -306,7 +307,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
 
   // ── Sessions grid (tenant-scoped drill-down; global device-id search) ────
   app.get("/api/admin-svc/focus-ops/sessions", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead)],
   }, async (req: any, reply: any) => {
     const q = (req.query ?? {}) as Record<string, string | undefined>;
     const web = webFocusDb();
@@ -340,7 +341,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
 
   // ── Device search (opaque ids; assigned_to display name never selected) ──
   app.get("/api/admin-svc/focus-ops/devices", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead)],
   }, async (req: any, reply: any) => {
     const q = (req.query ?? {}) as Record<string, string | undefined>;
     const web = webFocusDb();
@@ -368,7 +369,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
 
   // ── Release commands grid (SLA/failure queues) ───────────────────────────
   app.get("/api/admin-svc/focus-ops/releases", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead)],
   }, async (req: any) => {
     const q = (req.query ?? {}) as Record<string, string | undefined>;
     const web = webFocusDb();
@@ -395,7 +396,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
 
   // ── Entitlement admin visibility (read-only, @aivo/db) ───────────────────
   app.get("/api/admin-svc/focus-ops/entitlements", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.PlatformRead)],
   }, async (req: any) => {
     const q = (req.query ?? {}) as Record<string, string | undefined>;
     const tenantId = (q.tenantId ?? "").trim();
@@ -424,7 +425,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
 
   // ── Cross-tenant remote release (HIGH RISK) ──────────────────────────────
   app.post("/api/admin-svc/focus-ops/release", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.DeviceManage),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.DeviceManage)],
   }, async (req: any, reply: any) => {
     const stepUp = req.headers["x-step-up-token"];
     if (!(await verifyStepUpViaIdentity(req, "focus:release"))) {
@@ -496,7 +497,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
 
   // ── Quarantine flip (HIGH RISK) ──────────────────────────────────────────
   app.post("/api/admin-svc/focus-ops/quarantine", {
-    preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.DeviceManage),
+    preHandler: [requirePlatformPermissionPolicy, (req: any, reply: any) => requirePermission(req, reply, Permission.DeviceManage)],
   }, async (req: any, reply: any) => {
     const stepUp = req.headers["x-step-up-token"];
     if (!(await verifyStepUpViaIdentity(req, "focus:release"))) {

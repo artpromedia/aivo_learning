@@ -25,6 +25,7 @@ import { Permission } from "@aivo/security";
 import { requirePermission } from "../lib/permissions.js";
 import { platformReceiptPath, sendTemporarilyUnavailable } from "../lib/operations.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 const errorResponse = {
   type: "object",
@@ -54,7 +55,7 @@ export function registerPlatformReceiptRoutes(app: FastifyInstance, db: unknown)
           503: errorResponse,
         },
       },
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AuditRead)],
     },
     async (req, reply) => {
       reply.header("cache-control", "no-store");

@@ -23,6 +23,7 @@ import {
   tenants,
   users,
 } from "@aivo/db";
+import { requirePlatformPermissionPolicy, requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -101,7 +102,7 @@ const PLATFORM_READINESS_ROLES = new Set([
 
 export function registerDistrictLaunchPlatformRoutes(app: FastifyInstance, db: any): void {
   // B01/B04: Evidence-bearing deployment readiness projection for OPS3.
-  app.get("/api/admin-svc/deployments/:districtId/readiness", async (req: any, reply) => {
+  app.get("/api/admin-svc/deployments/:districtId/readiness", { preHandler: requirePlatformPermissionPolicy }, async (req: any, reply) => {
     noStore(reply);
     const actor = req.user ?? req.auth;
     if (!actor?.sub) return reply.code(401).send({ error: "unauthorized" });
@@ -306,7 +307,7 @@ export function registerDistrictLaunchPlatformRoutes(app: FastifyInstance, db: a
 
 export function registerDistrictLaunchEnterpriseRoutes(app: FastifyInstance, db: any): void {
   // B10/B12: School-scoped roster discrepancy queue read + resolution (SA3).
-  app.get("/admin/schools/:schoolId/roster-discrepancies", async (req: any, reply) => {
+  app.get("/admin/schools/:schoolId/roster-discrepancies", { preHandler: requireSchoolAdminPolicy }, async (req: any, reply) => {
     noStore(reply);
     const caller = req.user ?? req.auth;
     if (!caller?.sub) return reply.code(401).send({ error: "unauthorized" });
@@ -340,7 +341,7 @@ export function registerDistrictLaunchEnterpriseRoutes(app: FastifyInstance, db:
     };
   });
 
-  app.patch("/admin/schools/:schoolId/roster-discrepancies/:issueId", async (req: any, reply) => {
+  app.patch("/admin/schools/:schoolId/roster-discrepancies/:issueId", { preHandler: requireSchoolAdminPolicy }, async (req: any, reply) => {
     noStore(reply);
     const caller = req.user ?? req.auth;
     if (!caller?.sub) return reply.code(401).send({ error: "unauthorized" });

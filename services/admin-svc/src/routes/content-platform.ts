@@ -37,6 +37,7 @@ import {
 } from "@aivo/db";
 import { logAuditEvent } from "./audit.js";
 import { requireCapability } from "../lib/auth.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 // ---------------------------------------------------------------------------
 // Auth — canonical platform capabilities, assigned PER ROUTE below (this
@@ -121,7 +122,7 @@ const PLATFORM_SERVICES: ReadonlyArray<{
 export function registerContentPlatformRoutes(app: FastifyInstance, db: any): void {
   app.get(
     "/api/admin-svc/settings/platform",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "platform.read");
       if (!actor) return;
@@ -157,7 +158,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
             gradeBand: { type: "string" },
           },
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "content.manage");
@@ -217,7 +218,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
           required: ["enabled"],
           properties: { enabled: { type: "boolean" } },
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "security.manage");
@@ -254,7 +255,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
           required: ["enabled"],
           properties: { enabled: { type: "boolean" } },
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "security.manage");
@@ -293,7 +294,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
           required: ["enabled"],
           properties: { enabled: { type: "boolean" } },
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "compliance.manage");
@@ -334,7 +335,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
           required: ["role"],
           properties: { role: { type: "string" }, email: { type: "string" } },
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "users.manage");
@@ -396,7 +397,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
           type: "object",
           properties: { kind: { type: "string" }, text: { type: "string" } },
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "content.manage");
@@ -446,7 +447,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
   // GET /api/admin-svc/services  → AdminService[] { name, detail, status, tone }
   app.get(
     "/api/admin-svc/services",
-    { schema: { tags: ["platform"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["platform"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "platform.read");
       if (!actor) return;

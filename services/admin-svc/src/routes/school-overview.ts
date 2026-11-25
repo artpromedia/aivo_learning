@@ -33,6 +33,7 @@ import { utcDayKey } from "../lib/usage-trends.js";
 import { attempt, envelopeOf, type SourceEnvelope } from "../lib/source-read.js";
 import { resolvePeriodWindow } from "../lib/period-window.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 /** Default window used for the term-progress trend + completion rate. */
 const TERM_WINDOW_DAYS = 30;
@@ -209,7 +210,7 @@ async function auditSpedRead(
 export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
   app.get<{ Params: { schoolId: string }; Querystring: { period?: string } }>(
     "/admin/schools/:schoolId/overview",
-    async (req, reply) => {
+    { preHandler: requireSchoolAdminPolicy }, async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
       const actor = ctx.payload;
@@ -1357,7 +1358,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
     Querystring: { page?: string; pageSize?: string };
   }>(
     "/admin/schools/:schoolId/caseload/:therapistId",
-    async (req, reply) => {
+    { preHandler: requireSchoolAdminPolicy }, async (req, reply) => {
       const { therapistId } = req.params;
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;

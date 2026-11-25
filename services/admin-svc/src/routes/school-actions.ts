@@ -40,6 +40,7 @@ import {
 } from "@aivo/db";
 import { notifyTenantAdmins } from "../lib/admin-notify.js";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
+import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 const ALLOWED_ROLES = ["SCHOOL_ADMIN", "SPED_LEAD"] as const;
 
@@ -86,7 +87,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
   // ------------------------------------------------------------------
   app.post<{ Params: { schoolId: string; learnerId: string }; Body: { note?: string } }>(
     "/admin/schools/:schoolId/iep/:learnerId/escalate",
-    async (req, reply) => {
+    { preHandler: requireSchoolAdminPolicy }, async (req, reply) => {
       const { learnerId } = req.params;
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -162,7 +163,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
   // ------------------------------------------------------------------
   app.post<{ Params: { schoolId: string; learnerId: string } }>(
     "/admin/schools/:schoolId/consent/:learnerId/resend",
-    async (req, reply) => {
+    { preHandler: requireSchoolAdminPolicy }, async (req, reply) => {
       const { learnerId } = req.params;
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;

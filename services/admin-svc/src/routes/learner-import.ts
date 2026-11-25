@@ -45,6 +45,7 @@ import {
 } from "./schemas.js";
 import { requireSchoolScope } from "../lib/school-scope.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
@@ -95,7 +96,7 @@ export function registerLearnerImportRoutes(
     Body: { csvText: string; mapping?: Record<string, number> };
   }>(
     "/admin/schools/:schoolId/learners/import/validate",
-    { schema: postAdminSchoolsLearnerImportValidateSchema },
+    { schema: postAdminSchoolsLearnerImportValidateSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -126,7 +127,7 @@ export function registerLearnerImportRoutes(
     Body: { csvText: string; mapping?: Record<string, number>; dryRun?: boolean; jobId?: string };
   }>(
     "/admin/schools/:schoolId/learners/import/run",
-    { schema: postAdminSchoolsLearnerImportRunSchema },
+    { schema: postAdminSchoolsLearnerImportRunSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -357,7 +358,7 @@ export function registerLearnerImportRoutes(
   // ------------------------------------------------------------------
   app.get<{ Params: { schoolId: string } }>(
     "/admin/schools/:schoolId/learners/import/template",
-    { schema: getAdminSchoolsLearnerImportTemplateSchema },
+    { schema: getAdminSchoolsLearnerImportTemplateSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -374,7 +375,7 @@ export function registerLearnerImportRoutes(
   // ------------------------------------------------------------------
   app.get<{ Params: { schoolId: string; jobId: string } }>(
     "/admin/schools/:schoolId/learners/import/:jobId",
-    { schema: getAdminSchoolsLearnerImportJobSchema },
+    { schema: getAdminSchoolsLearnerImportJobSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;

@@ -35,6 +35,7 @@ import {
   putAdminSchoolsNotificationsSchema,
 } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 export type { NotificationMatrix };
 
@@ -72,7 +73,7 @@ export function registerNotificationRoutes(
   // ------------------------------------------------------------------
   app.get<{ Params: { schoolId: string } }>(
     "/admin/schools/:schoolId/notifications",
-    { schema: getAdminSchoolsNotificationsSchema },
+    { schema: getAdminSchoolsNotificationsSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -117,7 +118,7 @@ export function registerNotificationRoutes(
   // ------------------------------------------------------------------
   app.put<{ Params: { schoolId: string }; Body: { matrix: NotificationMatrix } }>(
     "/admin/schools/:schoolId/notifications",
-    { schema: putAdminSchoolsNotificationsSchema },
+    { schema: putAdminSchoolsNotificationsSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;

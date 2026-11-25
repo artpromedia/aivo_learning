@@ -45,6 +45,7 @@ import {
   type PackStore,
 } from "../lib/pack-store.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 export const _resetPackStoreForTest = _reset;
 
@@ -141,7 +142,7 @@ export function registerContentCmsRoutes(
 
   app.get(
     "/api/admin/content-cms/packs",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "content.manage"))) return;
       const packs = await store.list();
@@ -151,7 +152,7 @@ export function registerContentCmsRoutes(
 
   app.get<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "content.manage"))) return;
       const r = await store.get(req.params.id);
@@ -167,7 +168,7 @@ export function registerContentCmsRoutes(
         tags: ["content-cms"],
         security: [{ bearerAuth: [] }],
         body: { type: "object", properties: { pack: { type: "object" } } },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "content.manage"))) return;
@@ -206,7 +207,7 @@ export function registerContentCmsRoutes(
         tags: ["content-cms"],
         security: [{ bearerAuth: [] }],
         body: { type: "object", properties: { pack: { type: "object" } } },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const user = await requireCapability(req, reply, "content.manage");
@@ -285,7 +286,7 @@ export function registerContentCmsRoutes(
 
   app.post<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id/publish",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       // P6 (D05): the legacy publish is guarded EXACTLY like the workflow
       // publication — the granular content.publish capability plus a fresh

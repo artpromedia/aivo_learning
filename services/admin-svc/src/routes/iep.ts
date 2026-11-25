@@ -15,6 +15,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { iepEvaluations, iepProfiles } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { requireDistrictAdminPolicy, requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 // Two audiences, two routes, no blending (redesign P0-4):
 //   /iep/evaluations — CUSTOMER read, DISTRICT_ADMIN only, always pinned to
@@ -63,7 +64,7 @@ function countsFrom(rows: Array<{ key: unknown; n: unknown }>): Record<string, n
 export function registerIepRoutes(app: FastifyInstance, db: any): void {
   app.get(
     "/api/admin-svc/iep/evaluations",
-    { schema: { tags: ["iep"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["iep"], security: [{ bearerAuth: [] }] }, preHandler: requireDistrictAdminPolicy },
     async (req, reply) => {
       if (!(await requireIepAdmin(req, reply))) return;
       const actor = (req as any).user;
@@ -118,7 +119,7 @@ export function registerIepRoutes(app: FastifyInstance, db: any): void {
 
   app.get(
     "/api/admin-svc/iep/profiles",
-    { schema: { tags: ["iep"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["iep"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformPermissionPolicy },
     async (req, reply) => {
       // Profiles are not tenant-columned; restrict the cross-tenant view to
       // platform admins.
