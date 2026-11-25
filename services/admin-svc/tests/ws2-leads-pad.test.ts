@@ -5,7 +5,8 @@
  *  - `totals` (list) and GET /leads/totals: queue-wide all / assignedToMe /
  *    unassigned / byStatus / byOwner, independent of page and filters;
  *    assignedToMe is the caller's own id from the token;
- *  - typed 403 (lead_access_forbidden); 503 when the store is down.
+ *  - typed 403 (platform.forbidden with the required roles, from the owner
+ *    route policy that answers ahead of the route); 503 when the store is down.
  * Pad waitlist:
  *  - q / plan / country / color filters, keyset cursor pages disjoint and
  *    exhaustive, `matched` independent of the page;
@@ -44,7 +45,8 @@ test("leads + pad: typed 403, 422s and 503 (no db needed)", async () => {
       headers: await bearer({ sub: ME.sub, role: "SUPPORT" }),
     });
     assert.equal(denied.statusCode, 403);
-    assert.equal(denied.json().code, "lead_access_forbidden");
+    assert.equal(denied.json().code, "platform.forbidden");
+    assert.deepEqual([...denied.json().required_roles].sort(), ["PLATFORM_ADMIN", "SALES"]);
     capture("leads-totals.403", denied);
     const auth = await bearer(ME);
     for (const path of ["/api/admin-svc/leads", "/api/admin-svc/leads/totals"]) {

@@ -7,8 +7,9 @@
  *
  * Auth: registered inside the platform namespace (requirePlatformActor —
  * customer roles never reach the handler) and gated on `audit:read`, the
- * same permission the web route uses. Denials answer the typed code
- * `platform.forbidden`.
+ * same permission the web route uses. The owner route policy answers ahead of
+ * the handler: a customer role gets `platform.forbidden`; a platform role
+ * without `audit:read` gets `permission_required` with `required_permission`.
  *
  * Query: days (1–400, default 42), optional tenantId (omit = all tenants),
  * optional cohort filters ageBand|profile|inputMethod|locale|deviceClass|

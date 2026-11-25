@@ -137,19 +137,26 @@ async function token(claims: Record<string, unknown>) {
   return signJWT({ sub: "00000000-0000-0000-0000-0000000000e1", email: "ops@aivo.dev", ...claims } as any);
 }
 
-test("authz: customer roles and platform roles without audit:read get platform.forbidden", async () => {
+test("authz: customer roles get platform.forbidden; platform roles without audit:read get permission_required", async () => {
   const app = await boot({ webDb: null });
   const anon = await app.inject({ method: "GET", url: ROUTE });
   assert.equal(anon.statusCode, 401);
+  // The admin-svc owner route policy (lib/owner-route-policy.ts) answers ahead
+  // of the route: a customer role is not a platform caller at all; a platform
+  // role is one, but lacks audit:read and is told which permission it needs.
   for (const claims of [
     { role: "DISTRICT_ADMIN", tenantId: "00000000-0000-0000-0000-00000000d001" },
     { role: "SCHOOL_ADMIN", tenantId: "00000000-0000-0000-0000-00000000d001" },
-    { role: "SALES" },
-    { role: "PLATFORM_ADMIN", permissions: [] },
   ]) {
     const res = await app.inject({ method: "GET", url: ROUTE, headers: { authorization: `Bearer ${await token(claims)}` } });
     assert.equal(res.statusCode, 403, JSON.stringify(claims));
     assert.equal(res.json().code, "platform.forbidden", JSON.stringify(claims));
+  }
+  for (const claims of [{ role: "SALES" }, { role: "PLATFORM_ADMIN", permissions: [] }]) {
+    const res = await app.inject({ method: "GET", url: ROUTE, headers: { authorization: `Bearer ${await token(claims)}` } });
+    assert.equal(res.statusCode, 403, JSON.stringify(claims));
+    assert.equal(res.json().code, "permission_required", JSON.stringify(claims));
+    assert.equal(res.json().required_permission, "audit:read", JSON.stringify(claims));
   }
   await app.close();
 });

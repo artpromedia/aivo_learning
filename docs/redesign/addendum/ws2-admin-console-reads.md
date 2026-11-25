@@ -174,7 +174,7 @@ On cost, there is a caveat that is not fixed here. `verifyChain` loads every row
 - **assignedToMe.** It is computed from the caller's own id in the verified token.
 - **Filtered totals.** `total` keeps counting the current filter. For "assigned to me within this view", send `owner=me` and read `total`.
 - **New route.** `GET /api/admin-svc/leads/totals` returns the same totals without a page, for KPI tiles.
-- **Auth.** PLATFORM_ADMIN or SALES (unchanged). The 403 now carries `code:"lead_access_forbidden"`. A store failure is 503.
+- **Auth.** PLATFORM_ADMIN or SALES (unchanged). The admin-svc owner route policy answers first: the 403 carries `code:"platform.forbidden"` and `required_roles` (a platform role without the route's permission gets `code:"permission_required"` and `required_permission`). A store failure is 503.
 
 ## Notifications — `GET /api/admin-svc/notifications/unread-count`
 
