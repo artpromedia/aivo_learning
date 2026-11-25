@@ -72,6 +72,7 @@ import {
   getAdminSvcJobsRunRequestsSchema,
 } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 export interface RunNowResult {
   ok: boolean;
@@ -171,7 +172,7 @@ export interface JobsRoutesDeps {
 export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRoutesDeps = {}) {
   const runNow = deps.runNow ?? defaultRunNowRequester;
 
-  app.get("/api/admin-svc/jobs", { schema: getAdminSvcJobsSchema }, async (req, reply) => {
+  app.get("/api/admin-svc/jobs", { schema: getAdminSvcJobsSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "jobs.read");
     if (!me) return;
 
@@ -280,7 +281,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
 
   app.get(
     "/api/admin-svc/jobs/:jobName/runs",
-    { schema: getAdminSvcJobsByJobNameRunsSchema },
+    { schema: getAdminSvcJobsByJobNameRunsSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
@@ -315,7 +316,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
   // browser downloads it.
   app.get(
     "/api/admin-svc/jobs/:jobName/runs.csv",
-    { schema: getAdminSvcJobsByJobNameRunsCsvSchema },
+    { schema: getAdminSvcJobsByJobNameRunsCsvSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
@@ -338,7 +339,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
   // Q1"; without this, on-call has to click each per-job download in turn.
   app.get(
     "/api/admin-svc/jobs/runs.csv",
-    { schema: getAdminSvcJobsRunsCsvSchema },
+    { schema: getAdminSvcJobsRunsCsvSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
@@ -375,7 +376,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
 
   app.post(
     "/api/admin-svc/jobs/:jobName/run-now",
-    { schema: adminSvcJobsByJobNameRunNowSchema },
+    { schema: adminSvcJobsByJobNameRunNowSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const me = await requireCapability(req, reply, "jobs.manage");
       if (!me) return;
@@ -480,7 +481,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
   // Filters: jobName, state (comma list). Keyset cursor on
   // (requested_at, id). `stale` marks a row still `running` past
   // RUN_REQUEST_STALE_MS (admin-svc stopped before it saw the answer).
-  app.get("/api/admin-svc/jobs/run-requests", { schema: getAdminSvcJobsRunRequestsSchema }, async (req, reply) => {
+  app.get("/api/admin-svc/jobs/run-requests", { schema: getAdminSvcJobsRunRequestsSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "jobs.read");
     if (!me) return;
     const q = (req.query ?? {}) as Record<string, string | undefined>;
@@ -529,7 +530,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
 
   app.get(
     "/api/admin-svc/jobs/freshness",
-    { schema: getAdminSvcJobsFreshnessSchema },
+    { schema: getAdminSvcJobsFreshnessSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
@@ -571,7 +572,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
   // On-call uses this DELETE to retire those rows manually.
   app.delete(
     "/api/admin-svc/jobs/discovery/:jobName",
-    { schema: deleteAdminSvcJobsDiscoveryByJobNameSchema },
+    { schema: deleteAdminSvcJobsDiscoveryByJobNameSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const me = await requireCapability(req, reply, "jobs.manage");
       if (!me) return;

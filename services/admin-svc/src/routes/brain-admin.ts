@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, count, desc, eq } from "drizzle-orm";
 import { brainStates, brainRecommendations, brainSeedTemplates, learners, tenants } from "@aivo/db";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 /**
  * AivoBrain admin composite (brain handoff PROMPT 1) — the master-engine console reads.
@@ -46,7 +47,7 @@ const FUNCTIONING_LABEL: Record<string, string> = {
 
 export function registerBrainAdminRoutes(app: FastifyInstance, db: ReturnType<typeof import("@aivo/db").createDb>) {
   // ── Master Brain: model version + knowledge domains + privacy assertion ──
-  app.get("/api/admin/brain/master", async (req, reply) => {
+  app.get("/api/admin/brain/master", { preHandler: requirePlatformPermissionPolicy }, async (req, reply) => {
     if (!(await requireAdmin(req, reply))) return;
     const templates = await db.select().from(brainSeedTemplates).orderBy(desc(brainSeedTemplates.version));
     // Latest version per functioning level (the master brain's current shape).
@@ -73,7 +74,7 @@ export function registerBrainAdminRoutes(app: FastifyInstance, db: ReturnType<ty
   });
 
   // ── Clone fleet: every learner clone — tenant, functioning level, mastery, pending recs ──
-  app.get("/api/admin/brain/clones", async (req, reply) => {
+  app.get("/api/admin/brain/clones", { preHandler: requirePlatformPermissionPolicy }, async (req, reply) => {
     if (!(await requireAdmin(req, reply))) return;
     const rows = await db
       .select({
@@ -103,7 +104,7 @@ export function registerBrainAdminRoutes(app: FastifyInstance, db: ReturnType<ty
   });
 
   // ── Improvement pipeline: the 4 loop stages (counts) + the pending proposal queue ──
-  app.get("/api/admin/brain/pipeline", async (req, reply) => {
+  app.get("/api/admin/brain/pipeline", { preHandler: requirePlatformPermissionPolicy }, async (req, reply) => {
     if (!(await requireAdmin(req, reply))) return;
     const recs = await db
       .select({

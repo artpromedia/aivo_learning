@@ -24,6 +24,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
 import { logAuditEvent } from "./audit.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -78,17 +79,17 @@ async function proxyToBilling(
 }
 
 export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void {
-  app.get("/api/admin-svc/billing/coupons", async (req, reply) => {
+  app.get("/api/admin-svc/billing/coupons", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     if (!(await requireCapability(req, reply, "billing.read"))) return;
     return proxyToBilling(req, reply, "/api/billing/admin/coupons", "GET");
   });
 
-  app.get("/api/admin-svc/billing/coupons/analytics", async (req, reply) => {
+  app.get("/api/admin-svc/billing/coupons/analytics", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     if (!(await requireCapability(req, reply, "billing.read"))) return;
     return proxyToBilling(req, reply, "/api/billing/admin/coupons/analytics", "GET");
   });
 
-  app.get("/api/admin-svc/billing/coupons/:code", async (req, reply) => {
+  app.get("/api/admin-svc/billing/coupons/:code", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     if (!(await requireCapability(req, reply, "billing.read"))) return;
     const { code } = req.params as { code: string };
     return proxyToBilling(
@@ -99,7 +100,7 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     );
   });
 
-  app.get("/api/admin-svc/billing/coupons/:code/redemptions", async (req, reply) => {
+  app.get("/api/admin-svc/billing/coupons/:code/redemptions", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     if (!(await requireCapability(req, reply, "billing.read"))) return;
     const { code } = req.params as { code: string };
     return proxyToBilling(
@@ -110,7 +111,7 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     );
   });
 
-  app.post("/api/admin-svc/billing/coupons", async (req, reply) => {
+  app.post("/api/admin-svc/billing/coupons", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "billing.manage");
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
@@ -135,7 +136,7 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     });
   });
 
-  app.post("/api/admin-svc/billing/coupons/bulk", async (req, reply) => {
+  app.post("/api/admin-svc/billing/coupons/bulk", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "billing.manage");
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
@@ -160,7 +161,7 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     });
   });
 
-  app.delete("/api/admin-svc/billing/coupons/:code", async (req, reply) => {
+  app.delete("/api/admin-svc/billing/coupons/:code", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "billing.manage");
     if (!me) return;
     const { code } = req.params as { code: string };

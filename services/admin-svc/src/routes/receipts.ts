@@ -39,6 +39,7 @@ import { operationActors } from "../lib/operations.js";
 import type { SchoolScopeActorClaims } from "../lib/school-scope.js";
 import { getAdminReceiptSchema, listAdminReceiptsSchema, postAdminReceiptRetrySchema } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
 
 const LIST_DEFAULT_LIMIT = 25;
 const LIST_MAX_LIMIT = 100;
@@ -115,7 +116,7 @@ export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
       to?: string;
       schoolId?: string;
     };
-  }>("/admin/receipts", { schema: listAdminReceiptsSchema }, async (req, reply) => {
+  }>("/admin/receipts", { schema: listAdminReceiptsSchema, preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     const actor = requireReceiptActor(req, reply);
     if (!actor) return;
     if (!db) {
@@ -193,7 +194,7 @@ export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
 
   app.get<{ Params: { operationId: string } }>(
     "/admin/receipts/:operationId",
-    { schema: getAdminReceiptSchema },
+    { schema: getAdminReceiptSchema, preHandler: requireDistrictAdminPolicy },
     async (req, reply) => {
       const actor = requireReceiptActor(req, reply);
       if (!actor) return;
@@ -218,7 +219,7 @@ export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
 
   app.post<{ Params: { operationId: string } }>(
     "/admin/receipts/:operationId/retry",
-    { schema: postAdminReceiptRetrySchema },
+    { schema: postAdminReceiptRetrySchema, preHandler: requireDistrictAdminPolicy },
     async (req, reply) => {
       const actor = requireReceiptActor(req, reply);
       if (!actor) return;

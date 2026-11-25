@@ -65,6 +65,7 @@ import {
   postContentSufficiencyScopeSchema,
   postContentSufficiencyTaskReviewSchema,
 } from "./schemas.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const PREFIX = "/api/admin-svc/platform/content-sufficiency";
 
@@ -360,7 +361,7 @@ export function registerContentSufficiencyRoutes(
   // ── POST /scopes ──────────────────────────────────────────────────────
   app.post<{ Body: Record<string, unknown> }>(
     `${PREFIX}/scopes`,
-    { schema: postContentSufficiencyScopeSchema },
+    { schema: postContentSufficiencyScopeSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "content.manage");
       if (!actor) return;
@@ -432,7 +433,7 @@ export function registerContentSufficiencyRoutes(
   // ── GET /scopes ───────────────────────────────────────────────────────
   app.get<{ Querystring: { tenantId?: string; status?: string } }>(
     `${PREFIX}/scopes`,
-    { schema: getContentSufficiencyScopesSchema },
+    { schema: getContentSufficiencyScopesSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireAnyCapability(req, reply, READ);
       if (!actor) return;
@@ -452,7 +453,7 @@ export function registerContentSufficiencyRoutes(
   // ── GET /scopes/:id ───────────────────────────────────────────────────
   app.get<{ Params: { id: string } }>(
     `${PREFIX}/scopes/:id`,
-    { schema: getContentSufficiencyScopeSchema },
+    { schema: getContentSufficiencyScopeSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireAnyCapability(req, reply, READ);
       if (!actor) return;
@@ -465,7 +466,7 @@ export function registerContentSufficiencyRoutes(
   // ── PATCH /scopes/:id ─────────────────────────────────────────────────
   app.patch<{ Params: { id: string }; Body: Record<string, unknown> }>(
     `${PREFIX}/scopes/:id`,
-    { schema: patchContentSufficiencyScopeSchema },
+    { schema: patchContentSufficiencyScopeSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "content.manage");
       if (!actor) return;
@@ -538,7 +539,7 @@ export function registerContentSufficiencyRoutes(
   // ── POST /scopes/:id/forecasts ────────────────────────────────────────
   app.post<{ Params: { id: string }; Body: { scopeVersion?: number } }>(
     `${PREFIX}/scopes/:id/forecasts`,
-    { schema: postContentSufficiencyForecastSchema },
+    { schema: postContentSufficiencyForecastSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "content.manage");
       if (!actor) return;
@@ -650,7 +651,7 @@ export function registerContentSufficiencyRoutes(
   // ── GET /scopes/:id/forecasts ─────────────────────────────────────────
   app.get<{ Params: { id: string } }>(
     `${PREFIX}/scopes/:id/forecasts`,
-    { schema: getContentSufficiencyForecastsSchema },
+    { schema: getContentSufficiencyForecastsSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireAnyCapability(req, reply, READ);
       if (!actor) return;
@@ -669,7 +670,7 @@ export function registerContentSufficiencyRoutes(
   // ── GET /scopes/:id/forecasts/:forecastId ─────────────────────────────
   app.get<{ Params: { id: string; forecastId: string } }>(
     `${PREFIX}/scopes/:id/forecasts/:forecastId`,
-    { schema: getContentSufficiencyForecastSchema },
+    { schema: getContentSufficiencyForecastSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireAnyCapability(req, reply, READ);
       if (!actor) return;
@@ -689,7 +690,7 @@ export function registerContentSufficiencyRoutes(
   // ── GET /tasks ────────────────────────────────────────────────────────
   app.get<{ Querystring: { scopeId?: string; reviewState?: string } }>(
     `${PREFIX}/tasks`,
-    { schema: getContentSufficiencyTasksSchema },
+    { schema: getContentSufficiencyTasksSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireAnyCapability(req, reply, READ);
       if (!actor) return;
@@ -718,7 +719,7 @@ export function registerContentSufficiencyRoutes(
   // ── POST /tasks/:id/review ────────────────────────────────────────────
   app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(
     `${PREFIX}/tasks/:id/review`,
-    { schema: postContentSufficiencyTaskReviewSchema },
+    { schema: postContentSufficiencyTaskReviewSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "content.manage");
       if (!actor) return;

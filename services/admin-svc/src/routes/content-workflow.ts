@@ -59,6 +59,7 @@ import { decidePlatformCapability, type PlatformCapability } from "@aivo/securit
 import { requireCapability } from "../lib/auth.js";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { createPackStore, computeContentDigest, type PackStore } from "../lib/pack-store.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 export const CONTENT_WORKFLOW_CONTRACT = "content-workflow/v1" as const;
 
@@ -314,7 +315,7 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
   // ── Workflow read. ─────────────────────────────────────────────────────────
   app.get<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id/workflow",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!db) return reply.code(503).send({ error: "content workflow store unavailable", retryable: true });
       const actor = await requireCapability(req, reply, "content.manage");
@@ -445,7 +446,7 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
   // ── Task create. ───────────────────────────────────────────────────────────
   app.post<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id/tasks",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const ctx = await writeContext(req, reply, "content.author", "admin.content.task");
       if (!ctx) return;
@@ -500,7 +501,7 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
   // ── Review create. ─────────────────────────────────────────────────────────
   app.post<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id/reviews",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const ctx = await writeContext(req, reply, "content.review", "admin.content.review");
       if (!ctx) return;
@@ -556,7 +557,7 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
   // ── Publication. ───────────────────────────────────────────────────────────
   app.post<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id/publications",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const ctx = await writeContext(req, reply, "content.publish", "admin.content.publication", {
         stepUp: true,
@@ -653,7 +654,7 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
   // ── Withdrawal / quarantine. ───────────────────────────────────────────────
   app.post<{ Params: { id: string } }>(
     "/api/admin/content-cms/packs/:id/withdrawals",
-    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const ctx = await writeContext(req, reply, "content.withdraw", "admin.content.withdrawal", {
         stepUp: true,

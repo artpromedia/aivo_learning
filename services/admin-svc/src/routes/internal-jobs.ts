@@ -19,6 +19,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { SafeCronHandle } from "@aivo/scheduling";
 import { internalJobsByJobNameRunNowSchema } from "./schemas.js";
+import { requireInternalServicePolicy } from "../lib/owner-route-policy.js";
 
 export const INTERNAL_HEADER = "x-aivo-internal-secret";
 
@@ -38,7 +39,7 @@ export function registerAdminInternalJobRoutes(
 ) {
   app.post<{ Params: { jobName: string } }>(
     "/internal/jobs/:jobName/run-now",
-    { schema: internalJobsByJobNameRunNowSchema },
+    { schema: internalJobsByJobNameRunNowSchema, preHandler: requireInternalServicePolicy },
     async (req, reply) => {
       const expected = process.env.AIVO_INTERNAL_SECRET;
       if (!expected) {

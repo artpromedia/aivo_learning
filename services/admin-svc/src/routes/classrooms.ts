@@ -46,6 +46,7 @@ import {
   postAdminSchoolsClassroomRosterSchema,
 } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 export type { Classroom };
 
@@ -125,7 +126,7 @@ export function registerClassroomRoutes(
     Querystring: { grade?: string; teacherId?: string; limit?: string; cursor?: string };
   }>(
     "/admin/schools/:schoolId/classrooms",
-    { schema: getAdminSchoolsClassroomsSchema },
+    { schema: getAdminSchoolsClassroomsSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -208,7 +209,7 @@ export function registerClassroomRoutes(
     Body: { name: string; grade?: string; teacherIds?: string[] };
   }>(
     "/admin/schools/:schoolId/classrooms",
-    { schema: postAdminSchoolsClassroomsSchema },
+    { schema: postAdminSchoolsClassroomsSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -271,7 +272,7 @@ export function registerClassroomRoutes(
   // ------------------------------------------------------------------
   app.get<{ Params: { schoolId: string; id: string } }>(
     "/admin/schools/:schoolId/classrooms/:id",
-    { schema: getAdminSchoolsClassroomByIdSchema },
+    { schema: getAdminSchoolsClassroomByIdSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -291,7 +292,7 @@ export function registerClassroomRoutes(
   // ------------------------------------------------------------------
   app.get<{ Params: { schoolId: string; id: string } }>(
     "/admin/schools/:schoolId/classrooms/:id/roster",
-    { schema: getAdminSchoolsClassroomRosterSchema },
+    { schema: getAdminSchoolsClassroomRosterSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -366,7 +367,7 @@ export function registerClassroomRoutes(
     Body: { name?: string; grade?: string; teacherIds?: string[]; expectedUpdatedAt?: string };
   }>(
     "/admin/schools/:schoolId/classrooms/:id",
-    { schema: patchAdminSchoolsClassroomByIdSchema },
+    { schema: patchAdminSchoolsClassroomByIdSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -451,7 +452,7 @@ export function registerClassroomRoutes(
   // ------------------------------------------------------------------
   app.delete<{ Params: { schoolId: string; id: string } }>(
     "/admin/schools/:schoolId/classrooms/:id",
-    { schema: deleteAdminSchoolsClassroomByIdSchema },
+    { schema: deleteAdminSchoolsClassroomByIdSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -513,7 +514,7 @@ export function registerClassroomRoutes(
     };
   }>(
     "/admin/schools/:schoolId/classrooms/:id/roster",
-    { schema: postAdminSchoolsClassroomRosterSchema },
+    { schema: postAdminSchoolsClassroomRosterSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;

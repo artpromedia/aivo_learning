@@ -38,6 +38,7 @@ import {
 } from "../lib/district-overview-read.js";
 import type { BoundedResult } from "../lib/bounded-read.js";
 import { createReadAuditQueue, type ReadAuditQueue } from "../lib/read-audit-queue.js";
+import { requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -122,7 +123,7 @@ export function registerDistrictOverviewRoutes(
 
   app.get<{ Params: { districtId: string }; Querystring: { period?: string } }>(
     "/admin/districts/:districtId/overview",
-    { schema: districtOverviewResponseSchema },
+    { schema: districtOverviewResponseSchema, preHandler: requireDistrictAdminPolicy },
     async (req, reply) => {
       const tid = req.params.districtId;
       reply.header(DISTRICT_OVERVIEW_CONTRACT.header, DISTRICT_OVERVIEW_CONTRACT.headerValue);

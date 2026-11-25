@@ -46,6 +46,7 @@ import {
   sendUnavailable,
 } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 type ControlStatus = "pass" | "warn" | "fail" | "unknown";
 type EvidenceState = "configured" | "observed" | "verified" | "stale" | "unknown";
@@ -90,7 +91,7 @@ export function registerComplianceRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/compliance/controls",
     {
       schema: getAdminSvcComplianceControlsSchema,
-      preHandler: capabilityPreHandler("compliance.read"),
+      preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("compliance.read")],
     },
     async (req, reply) => {
       // Addendum C6 (additive): `category` and `evidenceState` filters
@@ -367,7 +368,7 @@ export function registerComplianceRoutes(app: FastifyInstance, db: any) {
   // register has no rows; 503 when it cannot be read.
   app.get(
     "/api/admin-svc/compliance/vendor-risk",
-    { schema: getAdminSvcComplianceVendorRiskSchema },
+    { schema: getAdminSvcComplianceVendorRiskSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const q = (req.query ?? {}) as Record<string, string | undefined>;
@@ -444,7 +445,7 @@ export function registerComplianceRoutes(app: FastifyInstance, db: any) {
 
   app.get(
     "/api/admin-svc/compliance/vulnerabilities",
-    { schema: getAdminSvcComplianceVulnerabilitiesSchema },
+    { schema: getAdminSvcComplianceVulnerabilitiesSchema, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const q = (req.query ?? {}) as Record<string, string | undefined>;

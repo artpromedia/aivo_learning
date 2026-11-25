@@ -98,6 +98,7 @@ import {
   postDeploymentTaskSchema,
 } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const PREFIX = "/api/admin-svc/platform/deployments";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -340,7 +341,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   }
 
   // ── POST / ────────────────────────────────────────────────────────────
-  app.post<{ Body: Record<string, unknown> }>(`${PREFIX}`, { schema: postDeploymentSchema }, async (req, reply) => {
+  app.post<{ Body: Record<string, unknown> }>(`${PREFIX}`, { schema: postDeploymentSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const body = isRecord(req.body) ? req.body : {};
@@ -405,7 +406,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   // name, school name) and a keyset `cursor` + `limit` (default and max 200,
   // the previous fixed cap); adds nextCursor, limit, filters, readAt. A
   // store failure is 503 temporarily_unavailable.
-  app.get<{ Querystring: { tenantId?: string; status?: string; q?: string; cursor?: string; limit?: string } }>(`${PREFIX}`, { schema: getDeploymentsSchema }, async (req, reply) => {
+  app.get<{ Querystring: { tenantId?: string; status?: string; q?: string; cursor?: string; limit?: string } }>(`${PREFIX}`, { schema: getDeploymentsSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireAnyCapability(req, reply, READ);
     if (!actor) return;
     const filter: { tenantId?: string; status?: string } = {};
@@ -447,7 +448,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   // reviews — newest first, keyset on seq. Rows carry the actor, the
   // impersonated subject (when any) and the operation id that links the
   // row to its receipt. Unknown deployment → 404; store down → 503.
-  app.get<{ Params: { id: string }; Querystring: { cursor?: string; limit?: string } }>(`${PREFIX}/:id/history`, { schema: deploymentHistorySchema }, async (req, reply) => {
+  app.get<{ Params: { id: string }; Querystring: { cursor?: string; limit?: string } }>(`${PREFIX}/:id/history`, { schema: deploymentHistorySchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireAnyCapability(req, reply, READ);
     if (!actor) return;
     const limit = parseLimit(req.query.limit, 50, 200);
@@ -522,7 +523,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   // devices table (tenant scope; see lib/school-deployments/devices.ts).
   // No web database / table → 200 { state: "not_configured", reason };
   // a failed read → 503. Never a fabricated zero.
-  app.get<{ Params: { id: string } }>(`${PREFIX}/:id/device-signal`, { schema: deploymentDeviceSignalSchema }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>(`${PREFIX}/:id/device-signal`, { schema: deploymentDeviceSignalSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireAnyCapability(req, reply, READ);
     if (!actor) return;
     let deployment: DeploymentRow | null;
@@ -544,7 +545,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── GET /:id ──────────────────────────────────────────────────────────
-  app.get<{ Params: { id: string } }>(`${PREFIX}/:id`, { schema: deploymentIdSchema }, async (req, reply) => {
+  app.get<{ Params: { id: string } }>(`${PREFIX}/:id`, { schema: deploymentIdSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireAnyCapability(req, reply, READ);
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -553,7 +554,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── PATCH /:id ────────────────────────────────────────────────────────
-  app.patch<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id`, { schema: patchDeploymentSchema }, async (req, reply) => {
+  app.patch<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id`, { schema: patchDeploymentSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -613,7 +614,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/refresh-signals`, {
     // Own operationId: OpenAPI requires them unique, and a shared one made the
     // generated client fail to compile (duplicate identifier).
-    schema: { ...patchDeploymentSchema, operationId: "postSchoolDeploymentRefreshSignals", summary: "POST /api/admin-svc/platform/deployments/:id/refresh-signals" },
+    schema: { ...patchDeploymentSchema, operationId: "postSchoolDeploymentRefreshSignals", summary: "POST /api/admin-svc/platform/deployments/:id/refresh-signals" }, preHandler: requirePlatformCapabilityPolicy,
   }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
@@ -710,14 +711,14 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
         ...deploymentMilestoneSchema,
         operationId: `postSchoolDeploymentMilestone${action[0].toUpperCase()}${action.slice(1)}`,
         summary: `POST /api/admin-svc/platform/deployments/:id/milestones/:key/${action}`,
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     }, (req, reply) =>
       milestoneRoute(action, req, reply),
     );
   }
 
   // ── POST /:id/tasks ───────────────────────────────────────────────────
-  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/tasks`, { schema: postDeploymentTaskSchema }, async (req, reply) => {
+  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/tasks`, { schema: postDeploymentTaskSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -771,7 +772,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── PATCH /:id/tasks/:taskId ──────────────────────────────────────────
-  app.patch<{ Params: { id: string; taskId: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/tasks/:taskId`, { schema: deploymentTaskIdSchema }, async (req, reply) => {
+  app.patch<{ Params: { id: string; taskId: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/tasks/:taskId`, { schema: deploymentTaskIdSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -832,7 +833,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── POST /:id/reviews/preview ─────────────────────────────────────────
-  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/reviews/preview`, { schema: postDeploymentReviewPreviewSchema }, async (req, reply) => {
+  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/reviews/preview`, { schema: postDeploymentReviewPreviewSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -881,7 +882,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── POST /:id/reviews ─────────────────────────────────────────────────
-  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/reviews`, { schema: postDeploymentReviewSchema }, async (req, reply) => {
+  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/reviews`, { schema: postDeploymentReviewSchema, preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);

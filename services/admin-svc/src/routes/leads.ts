@@ -17,6 +17,7 @@ import { adminSvcLeadsSchema, adminSvcNewsletterSchema } from "./schemas.js";
 import { logAuditEvent } from "./audit.js";
 import { type NormalizedLead, deliverLeadToCrm } from "../lib/crm-webhook.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 const logger = createLogger("admin-svc:leads");
 
@@ -297,7 +298,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     ),
   ]).catch(() => {});
 
-  app.post("/api/admin-svc/leads", { schema: adminSvcLeadsSchema }, async (request, reply) => {
+  app.post("/api/admin-svc/leads", { schema: adminSvcLeadsSchema, preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const body = request.body as {
       type?: string;
       name?: string;
@@ -356,7 +357,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
 
   // ── Lead management (PLATFORM_ADMIN / SALES) ───────────────────────────────
 
-  app.get("/api/admin-svc/leads", async (request, reply) => {
+  app.get("/api/admin-svc/leads", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     const q = parseLeadListQuery((request.query ?? {}) as Record<string, string | undefined>);
@@ -393,7 +394,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   });
 
   // Addendum C6 — the same queue-wide totals without a page, for KPI tiles.
-  app.get("/api/admin-svc/leads/totals", async (request, reply) => {
+  app.get("/api/admin-svc/leads/totals", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     try {
@@ -408,7 +409,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   // (status/search, and C12's type/owner/handoff/reference — the audit row
   // names every one of them, so a filtered export is never audited as an
   // export of the whole queue). Streams up to 10k rows newest-first.
-  app.get("/api/admin-svc/leads/export.csv", async (request, reply) => {
+  app.get("/api/admin-svc/leads/export.csv", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     const q = parseLeadListQuery((request.query ?? {}) as Record<string, string | undefined>);
@@ -492,7 +493,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   // of only in worker logs. Works with the CRM disabled (everything "skipped").
   // Counts the EFFECTIVE state (outbox row read through for a stale `pending`
   // mirror), so a handoff that failed without a handler outcome is counted.
-  app.get("/api/admin-svc/leads/handoff/summary", async (request, reply) => {
+  app.get("/api/admin-svc/leads/handoff/summary", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     if (!(await requireLeadAccess(request, reply))) return;
     const effective = db
       .select({ type: leadSubmissions.type, handoffStatus: effectiveHandoffStatus.as("handoff_status") })
@@ -524,7 +525,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     };
   });
 
-  app.get("/api/admin-svc/leads/:id", async (request, reply) => {
+  app.get("/api/admin-svc/leads/:id", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     if (!(await requireLeadAccess(request, reply))) return;
     const { id } = request.params as { id: string };
     const [lead] = await db
@@ -538,7 +539,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
 
   // C12: assign / unassign the working owner. `ownerId: "me"` resolves to the
   // caller; `null` clears. Audited like every other lead mutation.
-  app.patch("/api/admin-svc/leads/:id/owner", async (request, reply) => {
+  app.patch("/api/admin-svc/leads/:id/owner", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     const { id } = request.params as { id: string };
@@ -596,7 +597,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   // worker holds right now (delivering, lease unexpired) is left untouched —
   // 409 in_flight — so the next drain cannot claim it while the first CRM
   // POST is still out.
-  app.post("/api/admin-svc/leads/:id/handoff/retry", async (request, reply) => {
+  app.post("/api/admin-svc/leads/:id/handoff/retry", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     const { id } = request.params as { id: string };
@@ -642,7 +643,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     return { success: true, id, handoffStatus: "pending", outbox: outcome.result };
   });
 
-  app.patch("/api/admin-svc/leads/:id/status", async (request, reply) => {
+  app.patch("/api/admin-svc/leads/:id/status", { preHandler: requirePlatformPermissionPolicy }, async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     const { id } = request.params as { id: string };
@@ -686,7 +687,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/newsletter",
-    { schema: adminSvcNewsletterSchema },
+    { schema: adminSvcNewsletterSchema, preHandler: requirePlatformPermissionPolicy },
     async (request, reply) => {
       const body = request.body as { email?: string };
 

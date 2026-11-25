@@ -28,6 +28,7 @@ import {
   getAdminSvcComplianceEvidenceByDateSchema,
   adminSvcComplianceEvidenceRunSchema,
 } from "./schemas.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 /**
  * Compliance-manager gate via the canonical effective-permission check
@@ -115,7 +116,7 @@ async function requireDataExportStepUp(req: any, reply: any) {
 export function registerEvidenceRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/compliance/evidence",
-    { schema: getAdminSvcComplianceEvidenceSchema, preHandler: requireComplianceManager },
+    { schema: getAdminSvcComplianceEvidenceSchema, preHandler: [requirePlatformPermissionPolicy, requireComplianceManager] },
     async () => {
       const rows = await db
         .select()
@@ -130,7 +131,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/compliance/evidence/:date",
     {
       schema: getAdminSvcComplianceEvidenceByDateSchema,
-      preHandler: [requireComplianceManager, requireDataExportStepUp],
+      preHandler: [requirePlatformPermissionPolicy, requireComplianceManager, requireDataExportStepUp],
     },
     async (req: any, reply) => {
       const { date } = req.params as { date: string };
@@ -175,7 +176,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/compliance/evidence/run",
     {
       schema: adminSvcComplianceEvidenceRunSchema,
-      preHandler: [requireComplianceManager, requireDataExportStepUp],
+      preHandler: [requirePlatformPermissionPolicy, requireComplianceManager, requireDataExportStepUp],
     },
     async (req: any) => {
       const result = await generateEvidenceBundle(db);

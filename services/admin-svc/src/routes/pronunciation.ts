@@ -15,6 +15,7 @@ import { FastifyInstance } from "fastify";
 import { asc, eq } from "drizzle-orm";
 import { pronunciationOverrides, adminAuditLog, appendAudit } from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const ENCODINGS = new Set(["ipa", "x-sampa", "plain"]);
 const SCOPES = new Set(["platform", "tenant"]);
@@ -53,7 +54,7 @@ async function audit(db: any, action: string, actor: any, override: any, details
 export function registerPronunciationRoutes(app: FastifyInstance, db: any): void {
   app.get(
     "/api/admin-svc/audio/pronunciation",
-    { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "content.manage"))) return;
       const rows = await db
@@ -75,7 +76,7 @@ export function registerPronunciationRoutes(app: FastifyInstance, db: any): void
     };
   }>(
     "/api/admin-svc/audio/pronunciation",
-    { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "content.manage"))) return;
       const body = req.body ?? {};
@@ -110,7 +111,7 @@ export function registerPronunciationRoutes(app: FastifyInstance, db: any): void
 
   app.delete<{ Params: { id: string } }>(
     "/api/admin-svc/audio/pronunciation/:id",
-    { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "content.manage"))) return;
       const { id } = req.params;

@@ -48,6 +48,7 @@ import {
   withReplayFlag,
 } from "../lib/operations.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 type Db = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -190,7 +191,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
           404: errorResponse,
           503: errorResponse,
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "billing.read"))) return;
@@ -234,7 +235,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
           409: errorResponse,
           503: errorResponse,
         },
-      },
+      }, preHandler: requirePlatformCapabilityPolicy,
     },
     async (req: FastifyRequest, reply: FastifyReply) => {
       if (!(await requireCapability(req, reply, "billing.manage"))) return;

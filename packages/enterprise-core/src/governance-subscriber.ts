@@ -13,7 +13,7 @@
  * checksum. See ADR 0034.
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 // Side-effect-free subpath (node:crypto only): the constant-time receiver
 // check without loading @aivo/security's root index and its key material.
 import { matchesLegacyInternalSecret } from "@aivo/security/internal-service-token";
@@ -53,6 +53,8 @@ export interface GovernanceHandlers {
    * dev fallback outside production), matching the orchestrator dispatcher.
    */
   internalKey?: string;
+  /** Optional explicit route-level preHandler attached to both /__governance/* routes. */
+  preHandler?: preHandlerHookHandler;
 }
 
 function resolveInternalKey(explicit?: string): string {
@@ -150,7 +152,9 @@ export function registerGovernanceSubscriber(
     return matchesLegacyInternalSecret(provided, internalKey);
   };
 
-  app.post("/__governance/erase", async (request, reply) => {
+  const routeOpts = handlers.preHandler ? { preHandler: handlers.preHandler } : {};
+
+  app.post("/__governance/erase", routeOpts, async (request, reply) => {
     if (!guard(request as any)) return reply.code(401).send({ error: "internal key required" });
     const subject = normalizeSubject(request.body);
     if (!subject) return reply.code(400).send({ error: "subjectId is required" });
@@ -177,7 +181,7 @@ export function registerGovernanceSubscriber(
     }
   });
 
-  app.post("/__governance/export", async (request, reply) => {
+  app.post("/__governance/export", routeOpts, async (request, reply) => {
     if (!guard(request as any)) return reply.code(401).send({ error: "internal key required" });
     const subject = normalizeSubject(request.body);
     if (!subject) return reply.code(400).send({ error: "subjectId is required" });

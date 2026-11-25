@@ -22,6 +22,7 @@ import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import { campusLearnerFilter, iepGoals, iepProfiles, interventions, learners, lessonSessions } from "@aivo/db";
 import { getAdminSchoolsReportsSchema, postAdminSchoolsReportRunSchema } from "./schemas.js";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
+import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
@@ -491,7 +492,7 @@ export function registerReportRoutes(app: FastifyInstance, db: any): void {
   // ------------------------------------------------------------------
   app.get<{ Params: { schoolId: string } }>(
     "/admin/schools/:schoolId/reports",
-    { schema: getAdminSchoolsReportsSchema },
+    { schema: getAdminSchoolsReportsSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
@@ -508,7 +509,7 @@ export function registerReportRoutes(app: FastifyInstance, db: any): void {
     Querystring: { format?: string };
   }>(
     "/admin/schools/:schoolId/reports/:reportId/run",
-    { schema: postAdminSchoolsReportRunSchema },
+    { schema: postAdminSchoolsReportRunSchema, preHandler: requireSchoolAdminPolicy },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;

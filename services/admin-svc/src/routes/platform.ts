@@ -63,6 +63,7 @@ import {
   updateAdminSvcConfigSchema,
 } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -516,7 +517,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/stats",
     {
       schema: getAdminSvcStatsSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.PlatformRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.PlatformRead)],
     },
     async (req, reply) => proxyToIdentity(req, reply, "/api/admin/stats"),
   );
@@ -525,7 +526,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/platform/system-health",
     {
       schema: getAdminSvcPlatformSystemHealthSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.PlatformRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.PlatformRead)],
     },
     async (req, reply) => {
       // e2e fault injection (ADMIN_TEST_MODE only): lets the dashboard spec
@@ -677,7 +678,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/platform/usage-trends",
     {
       schema: getAdminSvcPlatformUsageTrendsSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.PlatformRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.PlatformRead)],
     },
     async (req) => {
       const { days: daysStr } = req.query as { days?: string };
@@ -716,7 +717,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/platform/ai-activity",
     {
       schema: getAdminSvcPlatformAiActivitySchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AiRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AiRead)],
     },
     async (req) => {
       const { limit: limitStr } = req.query as { limit?: string };
@@ -748,7 +749,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/platform/ai-costs",
     {
       schema: getAdminSvcPlatformAiCostsSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AiRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AiRead)],
     },
     async (req, reply) => {
       // Addendum C6 (additive): the event list takes a keyset `cursor`,
@@ -1007,7 +1008,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/users",
     {
       schema: getAdminSvcUsersSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.UserRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.UserRead)],
     },
     async (req, reply) => proxyToIdentity(req, reply, "/api/admin/users"),
   );
@@ -1015,7 +1016,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/users/:id",
     {
       schema: getAdminSvcUsersByIdSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.UserRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.UserRead)],
     },
     async (req: any, reply) =>
       proxyToIdentity(req, reply, `/api/admin/users/${encodeURIComponent(req.params.id)}`),
@@ -1374,7 +1375,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.get<{ Querystring: { cursor?: string; limit?: string; filter?: string; tone?: string } }>(
     "/api/admin-svc/notifications",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       const { feed, degraded } = await computeNotificationFeed();
@@ -1444,7 +1445,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // inexact, so it answers 503 rather than a number that might be wrong.
   app.get(
     "/api/admin-svc/notifications/unread-count",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       const { feed, degraded } = await computeNotificationFeed();
@@ -1490,7 +1491,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.post<{ Params: { id: string } }>(
     "/api/admin-svc/notifications/:id/read",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       if (!operatorId) return reply.status(401).send({ error: "no_operator" });
@@ -1511,7 +1512,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.post<{ Params: { id: string } }>(
     "/api/admin-svc/notifications/:id/unread",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       if (!operatorId) return reply.status(401).send({ error: "no_operator" });
@@ -1533,7 +1534,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.post<{ Body: { beforeTs?: string } }>(
     "/api/admin-svc/notifications/read-all",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       if (!operatorId) return reply.status(401).send({ error: "no_operator" });
@@ -1569,7 +1570,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.delete<{ Params: { id: string } }>(
     "/api/admin-svc/notifications/:id",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       if (!operatorId) return reply.status(401).send({ error: "no_operator" });
@@ -1608,7 +1609,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.get(
     "/api/admin-svc/me/notification-prefs",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       let stored: Record<string, { email: boolean; inApp: boolean }> = {};
@@ -1653,7 +1654,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.put<{ Body: { prefs?: unknown } }>(
     "/api/admin-svc/me/notification-prefs",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       if (!operatorId) return reply.status(401).send({ error: "no_operator" });
@@ -1716,7 +1717,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // aggregates only, no tenant/learner/course strings.
   app.get(
     "/api/admin-svc/integrations",
-    { preHandler: requireAdmin },
+    { preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (_req, reply) => {
       const VENDOR_KIND: Record<string, "rostering" | "lms" | "sis" | "sso"> = {
         clever: "rostering", classlink: "rostering",
@@ -2032,7 +2033,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/tenants",
     {
       schema: getAdminSvcTenantsSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantRead)],
     },
     async (req: any) => {
       const env = await keysetEnvelope(
@@ -2074,7 +2075,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/tenants/:id",
     {
       schema: getAdminSvcTenantsByIdSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantRead)],
     },
     async (req: any, reply) =>
       proxyToIdentity(req, reply, `/api/admin/tenants/${encodeURIComponent(req.params.id)}`),
@@ -2086,7 +2087,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // verifies it independently — a missing/invalid/wrong-scope token is refused.
   app.post(
     "/api/admin-svc/tenants/:id/suspend",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    { preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantWrite)] },
     async (req: any, reply) => {
       const stepUp = req.headers["x-step-up-token"];
       if (!(await verifyStepUpViaIdentity(req, "tenant:suspend"))) {
@@ -2122,7 +2123,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // NOT step-up gated (unlike suspend). Mirrors the suspend handler otherwise.
   app.post(
     "/api/admin-svc/tenants/:id/reactivate",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    { preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantWrite)] },
     async (req: any, reply) => {
       const id = String(req.params.id);
       const reason = String((req.body as any)?.reason ?? "").slice(0, 500);
@@ -2156,7 +2157,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // writable; status changes go through the dedicated suspend/reactivate routes.
   app.patch(
     "/api/admin-svc/tenants/:id",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    { preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantWrite)] },
     async (req: any, reply) => {
       const id = String(req.params.id);
       const body = (req.body ?? {}) as { name?: unknown; settings?: unknown };
@@ -2218,7 +2219,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // seat_pool exists. Platform-namespace + tenant:read.
   app.get(
     "/api/admin-svc/seats",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead) },
+    { preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantRead)] },
     async (req: any, reply) => {
       const q = (req.query ?? {}) as Record<string, string | undefined>;
       const rawSize = q.size ?? q.limit;
@@ -2363,7 +2364,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // learners (it just blocks new ones until usage drops below the new cap).
   app.patch(
     "/api/admin-svc/tenants/:id/seat-limit",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    { preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.TenantWrite)] },
     async (req: any, reply) => {
       const stepUp = req.headers["x-step-up-token"];
       if (!(await verifyStepUpViaIdentity(req, "config:update"))) {
@@ -2405,7 +2406,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/billing/accounts",
     {
       schema: getAdminSvcBillingAccountsSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.BillingRead)],
     },
     async () => {
       const rows = await db
@@ -2515,7 +2516,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.get(
     "/api/admin-svc/billing/trials/conversion",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingRead) },
+    { preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.BillingRead)] },
     async () => {
       const rows = await db
         .select({
@@ -2538,7 +2539,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/ai/playground",
-    { schema: adminSvcAiPlaygroundSchema, preHandler: requireAdmin },
+    { schema: adminSvcAiPlaygroundSchema, preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (req, reply) => {
       const url = new URL("/api/brain/playground", BRAIN_URL);
       let res: Response;

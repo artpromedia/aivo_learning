@@ -25,6 +25,7 @@ import {
   getAdminSvcScimActivitySchema,
   getAdminSvcScimActivityRowsSchema,
 } from "./schemas.js";
+import { requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
 
 function clientIp(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -106,7 +107,7 @@ function ensureTenantScope(req: any, tenantId: string): boolean {
 export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/scim-tokens",
-    { schema: getAdminSvcScimTokensSchema, preHandler: requireTenantAdmin },
+    { schema: getAdminSvcScimTokensSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
@@ -163,7 +164,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/scim-tokens",
-    { schema: adminSvcScimTokensSchema, preHandler: requireTenantAdmin },
+    { schema: adminSvcScimTokensSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const { name, tenantId: bodyTenant, scope: bodyScope, expiryDays: bodyExpiry } = (req.body ||
         {}) as {
@@ -234,7 +235,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
   // sweep in GET list closes the window; overlapDays 0 revokes immediately.
   app.post(
     "/api/admin-svc/scim-tokens/:id/rotate",
-    { schema: adminSvcScimTokensByIdRotateSchema, preHandler: requireTenantAdmin },
+    { schema: adminSvcScimTokensByIdRotateSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const { overlapDays: bodyOverlap } = (req.body || {}) as { overlapDays?: number };
@@ -307,7 +308,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/scim-tokens/:id/revoke",
-    { schema: adminSvcScimTokensByIdRevokeSchema, preHandler: requireTenantAdmin },
+    { schema: adminSvcScimTokensByIdRevokeSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const { reason, emergency } = (req.body || {}) as { reason?: unknown; emergency?: unknown };
@@ -361,7 +362,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
 
   app.get(
     "/api/admin-svc/scim-unmapped-groups",
-    { schema: getAdminSvcScimUnmappedGroupsSchema, preHandler: requireTenantAdmin },
+    { schema: getAdminSvcScimUnmappedGroupsSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
@@ -381,7 +382,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/scim-unmapped-groups/:id/resolve",
-    { schema: adminSvcScimUnmappedGroupsByIdResolveSchema, preHandler: requireTenantAdmin },
+    { schema: adminSvcScimUnmappedGroupsByIdResolveSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [existing] = await db
@@ -418,7 +419,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
   // hash-chained audit trail (SCIM_* actions recorded by identity-svc).
   app.get(
     "/api/admin-svc/scim-activity",
-    { schema: getAdminSvcScimActivitySchema, preHandler: requireTenantAdmin },
+    { schema: getAdminSvcScimActivitySchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
@@ -448,7 +449,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
   // trail as the counters above, keyset-paginated on seq (newest first).
   app.get(
     "/api/admin-svc/scim-activity/rows",
-    { schema: getAdminSvcScimActivityRowsSchema, preHandler: requireTenantAdmin },
+    { schema: getAdminSvcScimActivityRowsSchema, preHandler: [requireDistrictAdminPolicy, requireTenantAdmin] },
     async (req: any, reply) => {
       const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });

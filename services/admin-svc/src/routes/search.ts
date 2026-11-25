@@ -3,6 +3,7 @@ import { users, learners, tenants } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { or, ilike } from "drizzle-orm";
 import { getAdminSvcSearchSchema } from "./schemas.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 async function requireAdmin(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -21,7 +22,7 @@ async function requireAdmin(req: any, reply: any) {
 export function registerSearchRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/search",
-    { schema: getAdminSvcSearchSchema, preHandler: requireAdmin },
+    { schema: getAdminSvcSearchSchema, preHandler: [requirePlatformPermissionPolicy, requireAdmin] },
     async (request) => {
       const { q } = request.query as any;
       if (!q || typeof q !== "string" || q.trim().length === 0) {

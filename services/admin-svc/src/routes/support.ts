@@ -45,6 +45,7 @@ import {
   resolveSupportResolution,
 } from "../lib/support-resolution.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
 
@@ -264,7 +265,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/support/tickets",
-    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "support.read");
       if (!actor) return;
@@ -382,7 +383,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/support/tickets",
-    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "support.manage");
       if (!actor) return;
@@ -448,7 +449,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/support/tickets/:id",
     {
       schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
-      onSend: typedDenials("support.forbidden"),
+      onSend: typedDenials("support.forbidden"), preHandler: requirePlatformCapabilityPolicy,
     },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "support.read");
@@ -525,7 +526,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/support/tickets/:id",
-    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "support.manage");
       if (!actor) return;
@@ -657,7 +658,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   // ── Add a comment ───────────────────────────────────────────────────────────
   app.post<{ Params: { id: string }; Body: { body?: string } }>(
     "/api/admin-svc/support/tickets/:id/comments",
-    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "support.manage");
       if (!actor) return;

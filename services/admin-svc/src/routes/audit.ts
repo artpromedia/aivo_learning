@@ -21,6 +21,7 @@ import {
 import { requirePermission } from "../lib/permissions.js";
 import { UUID_RE as CONSOLE_UUID_RE, parseIso, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requireDualAdminPolicy, requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 export async function logAuditEvent(
   db: any,
@@ -127,7 +128,7 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/audit-log",
     {
       schema: getAdminSvcAuditLogSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AuditRead)],
     },
     async (request, reply) => {
       // AdminDataGrid envelope (packet A3), keyset on `seq` — the audit table
@@ -281,7 +282,7 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/audit-log/receipts/:operationId",
     {
       schema: getAdminSvcAuditLogReceiptSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AuditRead)],
     },
     async (request, reply) => {
       const { operationId } = request.params as { operationId: string };
@@ -341,7 +342,7 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/audit-log/export.csv",
     {
       schema: getAdminSvcAuditLogExportSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AuditRead)],
     },
     async (request: any, reply) => {
       const { action, actorId, resourceType, resourceId, from, to, search, sort } =
@@ -423,7 +424,7 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/activity",
     {
       schema: getAdminSvcActivitySchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.AuditRead)],
     },
     async () => {
       const entries = await db
@@ -473,7 +474,7 @@ export function registerReadEventRoute(app: FastifyInstance, db: any) {
       schema: postAdminSvcAuditLogReadEventsSchema,
       // UserRead is the same permission that grants the detail pages
       // being audited — anyone able to view must be able to self-report.
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.UserRead),
+      preHandler: [requireDualAdminPolicy, (req, reply) => requirePermission(req, reply, Permission.UserRead)],
     },
     async (request: any, reply) => {
       const body = request.body as { events?: unknown };

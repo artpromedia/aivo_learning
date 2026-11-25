@@ -8,8 +8,37 @@ export interface MountedStaffRoute {
   preHandler?: unknown;
 }
 
-type Disposition = "pending" | "retired" | "flagInventory" | "configRegistry" | "configValidation" | "districtCompliance" | "runtimePolicy" | "probe" | "testOnly";
-type Guards = Partial<Record<"retired" | "flagInventory" | "configRegistry" | "configValidation" | "runtimePolicy" | "districtCompliance", unknown>>;
+type PreHandlerDisposition =
+  | "retired"
+  | "districtCompliance"
+  | "internalService"
+  | "schoolAdmin"
+  | "districtAdmin"
+  | "platformCapability"
+  | "platformPermission"
+  | "dualAdmin";
+type HandlerDisposition = "flagInventory" | "configRegistry" | "configValidation" | "runtimePolicy";
+type GuardedDisposition = PreHandlerDisposition | HandlerDisposition;
+type Disposition = "pending" | GuardedDisposition | "probe" | "testOnly";
+type Guards = Partial<Record<GuardedDisposition, unknown>>;
+
+const PREHANDLER_DISPOSITIONS = new Set<string>([
+  "retired",
+  "districtCompliance",
+  "internalService",
+  "schoolAdmin",
+  "districtAdmin",
+  "platformCapability",
+  "platformPermission",
+  "dualAdmin",
+]);
+const HANDLER_DISPOSITIONS = new Set<string>([
+  "flagInventory",
+  "configRegistry",
+  "configValidation",
+  "runtimePolicy",
+]);
+
 export function verifyRouteRegister(routes: readonly MountedStaffRoute[], guards: Guards, options: {
   testMode: boolean; release: boolean; expected?: Readonly<Record<string, Disposition>>;
 }): { errors: string[]; pending: string[]; checked: number } {
@@ -30,10 +59,13 @@ export function verifyRouteRegister(routes: readonly MountedStaffRoute[], guards
       seen.add(key);
       if (!Object.hasOwn(expected, key)) { errors.push(`Unclassified registration: ${key}`); continue; }
       const disposition = expected[key];
-      if (disposition === "retired" || disposition === "flagInventory" || disposition === "configRegistry" || disposition === "configValidation" || disposition === "runtimePolicy" || disposition === "districtCompliance") {
+      if (HANDLER_DISPOSITIONS.has(disposition) || PREHANDLER_DISPOSITIONS.has(disposition)) {
+        const guarded = disposition as GuardedDisposition;
         const chain = Array.isArray(route.preHandler) ? route.preHandler : [route.preHandler];
-        if (!guards[disposition] || (disposition !== "retired" && disposition !== "districtCompliance" ? route.handler !== guards[disposition] :
-          !chain.includes(guards[disposition]) && route.handler !== guards[disposition]))
+        const ok = HANDLER_DISPOSITIONS.has(disposition)
+          ? route.handler === guards[guarded]
+          : chain.includes(guards[guarded]) || route.handler === guards[guarded];
+        if (!guards[guarded] || !ok)
           errors.push(`Missing owner check: ${key} (${disposition})`);
       } else if (disposition === "testOnly" && !options.testMode) {
         errors.push(`Test-only registration in release mode: ${key}`);
