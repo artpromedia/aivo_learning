@@ -21,6 +21,9 @@ import {
   claimUnclaimedFinishedSessionsOnce,
   unclaimedSweepOutcome,
 } from "./services/unclaimed-completion-sweeper.js";
+import { registerLessonReserveRoutes } from "./routes/lesson-reserve.js";
+import { nightlyReserveFillOnce } from "./services/lesson-reserve-runner.js";
+import { sweepReserveOnce } from "./services/lesson-reserve.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
@@ -133,6 +136,8 @@ export async function buildApp() {
   registerLessonShellSupportRoutes(app, db);
   // LS-3: the aivo.lesson.v1 studio format (LESSON_STUDIO_V1).
   registerLessonStudioRoutes(app, db);
+  // Generated-lesson reserve: internal fill request + platform health view.
+  registerLessonReserveRoutes(app, db);
   registerLessonEngagementEventRoutes(app, db);
   // P4 (D01): representation.v1 — offers, idempotent request, receipt, apply.
   registerLessonRepresentationRoutes(app, db);
@@ -280,6 +285,39 @@ export async function buildApp() {
         unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, learningRouteLog.logger, { graceMinutes: 15 })),
     });
     app.addHook("onClose", async () => unclaimedHandle.stop());
+
+    // Generated-lesson reserve (services/lesson-reserve.ts). The nightly pass
+    // fills every active learner/tutor pair up to three school days through
+    // the prepare route itself (bounded per run); the sweep expires,
+    // invalidates on version / mode / profile / artifact changes, releases
+    // abandoned claims and re-measures the depth gauge. Both fleet-safe.
+    const reserveNightlyHandle = startSafeCron({
+      jobName: "lesson-reserve-nightly-fill",
+      periodMs: 24 * 60 * 60 * 1000,
+      tickIntervalMs: 15 * 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: learningRouteLog.logger as never,
+      run: async () => {
+        const stats = await nightlyReserveFillOnce(app, db, { limit: 500 });
+        return { status: stats.failed > 0 ? ("partial" as const) : ("ok" as const), sent: stats.filled, failed: stats.failed };
+      },
+    });
+    app.addHook("onClose", async () => reserveNightlyHandle.stop());
+    const reserveSweepHandle = startSafeCron({
+      jobName: "lesson-reserve-sweep",
+      periodMs: 15 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: learningRouteLog.logger as never,
+      run: async () => {
+        const stats = await sweepReserveOnce(db, { learnerLimit: 200 });
+        const invalidated = Object.values(stats.invalidated).reduce((a, b) => a + b, 0);
+        return { status: "ok" as const, sent: stats.expired + invalidated + stats.released, failed: 0 };
+      },
+    });
+    app.addHook("onClose", async () => reserveSweepHandle.stop());
 
     // E2: physical deletion of project media queued by erasure, learner
     // deletes and rejected uploads (opaque keys only). Only a confirmed delete

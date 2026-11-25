@@ -384,6 +384,29 @@ import { lookupGoverningProfile } from "../services/governing-profile-lookup.js"
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
 import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
+import {
+  RESERVE_FILL_SERVICE_NAME,
+  bindReserveSession,
+  boundReserveSession,
+  claimShellReserve,
+  fillShellReserve,
+  freshGenerationHealthy,
+  lessonFreshDeadlineMs,
+  readyTutorsFor,
+  recordFreshOutcome,
+  releaseReserveClaim,
+  reserveDepthByTutor,
+  reserveProfileRevision,
+  reserveWireOf,
+  scheduleShellRefill,
+  withFreshDeadline,
+  type ClaimedShellReserve,
+  type ReserveFillTrigger,
+  type ShellFillInput,
+} from "../services/lesson-reserve.js";
+import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
+import { backgroundRefillEnabled } from "../services/lesson-reserve.js";
+import { requestReserveFill } from "../services/lesson-reserve-runner.js";
 import type { GoverningProfileLookup } from "@aivo/db";
 import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
 import {
@@ -1068,7 +1091,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // (decideLessonReadiness) turns them into the per-tutor verdict for BOTH
     // this projection and /prepare's empty-cell ordering.
     const [tutorsBrainRow] = await db
-      .select({ approvalStatus: brainStates.approvalStatus, activeAccommodations: brainStates.activeAccommodations })
+      .select({
+        approvalStatus: brainStates.approvalStatus,
+        activeAccommodations: brainStates.activeAccommodations,
+        id: brainStates.id,
+        version: brainStates.version,
+        learningProfileRevisionId: brainStates.learningProfileRevisionId,
+      })
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version))
@@ -1138,13 +1167,28 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       learnerRow.gradeLevel ||
       null;
 
+    // Generated-lesson reserve: under llm_required a tutor is startable now
+    // when its fresh path is healthy OR a reserve lesson is ready for the
+    // learner's current profile revision. Adults also see the depth.
+    const reserveByTutor =
+      scriptModeNow === "llm_required"
+        ? await reserveDepthByTutor(db, {
+            tenantId: access.tenantId,
+            learnerId,
+            profileRevision: reserveProfileRevision({
+              approvedRevisionId: tutorsProfileLookup.status === "approved" ? tutorsProfileLookup.revision.id : null,
+              brain: tutorsBrainRow ?? null,
+            }),
+          }).catch(() => new Map<string, { readyDays: number; oldestCreatedAt: string | null; nextLessonTitle: string | null }>())
+        : new Map<string, { readyDays: number; oldestCreatedAt: string | null; nextLessonTitle: string | null }>();
+    const firstFillTutors: string[] = [];
     const readinessByTutor: Record<
       string,
       {
         readiness: "ready" | "practice_only" | "preparing" | "none";
         nextLessonTitle: string | null;
         deliveryBand: string | null;
-        readinessV2: ReadinessV2;
+        readinessV2: ReadinessV2 & { reserve?: { readyDays: number; oldestCreatedAt: string | null } };
       }
     > = {};
     await Promise.all(
@@ -1266,11 +1310,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : firstPass;
         // IX03: the child's own read carries no band (the frozen field is
         // nullable); the parent's hub keeps the child's delivery level.
+        let readinessV2: ReadinessV2 & { reserve?: { readyDays: number; oldestCreatedAt: string | null } } = decision.readinessV2;
+        let legacyReadiness = decision.readiness;
+        if (scriptModeNow === "llm_required") {
+          const reserve = reserveByTutor.get(slug) ?? null;
+          const reserveReady = Boolean(reserve && reserve.readyDays > 0);
+          if (readinessV2.state === "ready" && !reserveReady && !freshGenerationHealthy(slug)) {
+            // Fresh generation is failing and nothing is ready ahead: not startable now.
+            readinessV2 = { ...readinessV2, state: "preparing" };
+            legacyReadiness = "preparing";
+          }
+          if (!self) readinessV2 = { ...readinessV2, reserve: { readyDays: reserve?.readyDays ?? 0, oldestCreatedAt: reserve?.oldestCreatedAt ?? null } };
+          if (!reserveReady && decision.readinessV2.state === "ready" && entitlement === "entitled") firstFillTutors.push(slug);
+        }
         readinessByTutor[slug] = {
-          readiness: decision.readiness,
+          readiness: legacyReadiness,
           nextLessonTitle: decision.nextLessonTitle,
           deliveryBand: self ? null : decision.deliveryBand,
-          readinessV2: decision.readinessV2,
+          readinessV2,
         };
       }),
     );
@@ -1281,6 +1338,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // configured mode, so a paused llm_required hub shows generated-lesson
     // readiness, never authored inventory.)
     const tutorsLessonServing = lessonServingDecision();
+    // The hub's lazy first fill (a learner just released from discovery, or
+    // newly enrolled, has no reserve yet): a background fill, never awaited.
+    if (firstFillTutors.length && tutorsLessonServing.state === "llm_required" && backgroundRefillEnabled()) {
+      requestReserveFill(app, db, { tenantId: access.tenantId, learnerId, tutorSlugs: firstFillTutors.slice(0, 3), trigger: "hub_first_fill", studio: true });
+    }
     return {
       ...base,
       learnerId,
@@ -1980,6 +2042,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
+    // Generated-lesson reserve: the reserve filler drives THIS route in-process
+    // (internal service identity + `reserveFill`) so a reserve lesson is
+    // planned through exactly the gates and planner a fresh start uses. It
+    // stops at the generation step: it fills the reserve and never creates a
+    // session, never offers or abandons a saved one, never claims.
+    const reserveFillRequest =
+      (request.body as { reserveFill?: unknown }).reserveFill === true &&
+      access.relationship === "service" &&
+      request.headers["x-internal-service"] === RESERVE_FILL_SERVICE_NAME &&
+      !body.todayCommandId && !body.entrySource && !body.resumeSessionId;
+    const reserveFillTrigger = (((request.body as { reserveFillTrigger?: unknown }).reserveFillTrigger as ReserveFillTrigger | undefined) ?? "nightly");
     // Gate before assignment replay and idempotent responses, which precede the ordinary setup gates.
     const release = await readDiscoveryRelease(db, tenantId, learnerId);
     const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
@@ -2194,6 +2267,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? idempotencyKeyRaw.trim().slice(0, 200)
         : null;
     const prepareIdemRoute = `lesson-shell-prepare:${learnerId}:${tutorSlug}${release.managed ? ":" + release.active_revision_id : ""}`;
+    // The committed session a retry replays (the Idempotency-Key below, and a
+    // reserve claim another request with the same key already bound).
+    const replayStoredSession = async (sessionId: string) => {
+      const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+      const existingShell = existing ? shellOf(existing) : null;
+      if (!(existing && existing.learnerId === learnerId && existingShell && sessionMatchesRelease(release, existing))) return null;
+      return state("ready", {
+        sessionId: existing.id,
+        lesson: projectLessonForClient(
+          await withholdWholeLearnerStepsResolved(
+            db,
+            await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
+            await servePolicyFor(),
+            { locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult) },
+          ),
+          existingShell.renderProfile,
+        ),
+        renderProfile: existingShell.renderProfile,
+        shellState: pickShellState(existingShell.state),
+        ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
+        ...teachingWireForStored(existingShell),
+        stepIndex: existingShell.state.stepIndex ?? 0,
+        // A reserve-served session says so on every replay (adult provenance).
+        ...reserveWireOf((existing as any).qualityGateResult),
+        replayed: true,
+      });
+    };
     if (prepareIdempotencyKey) {
       const [saved] = await db
         .select()
@@ -2207,28 +2307,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const savedSessionId = (saved?.responseBody as { sessionId?: string } | null)?.sessionId;
       const stillValid = saved && (!saved.expiresAt || new Date(saved.expiresAt) > new Date());
       if (savedSessionId && stillValid) {
-        const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, savedSessionId));
-        const existingShell = existing ? shellOf(existing) : null;
-        if (existing && existing.learnerId === learnerId && existingShell && sessionMatchesRelease(release, existing)) {
-          return state("ready", {
-            sessionId: existing.id,
-            lesson: projectLessonForClient(
-              await withholdWholeLearnerStepsResolved(
-                db,
-                await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
-                await servePolicyFor(),
-                { locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult) },
-              ),
-              existingShell.renderProfile,
-            ),
-            renderProfile: existingShell.renderProfile,
-            shellState: pickShellState(existingShell.state),
-            ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
-            ...teachingWireForStored(existingShell),
-            stepIndex: existingShell.state.stepIndex ?? 0,
-            replayed: true,
-          });
-        }
+        const replayed = await replayStoredSession(savedSessionId);
+        if (replayed) return replayed;
       }
     }
 
@@ -2392,6 +2472,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // derivation shared with the access-plan preview route.
     const governed = governedPlanningInputs({ lookup: governedLookup, tutorSlug, brainAccommodations, prefs: accessibilityPrefs });
     const { approvedRevision, requiredAccommodations, earlySupports } = governed;
+    // Generated-lesson reserve: the profile revision a reserve lesson is pinned to.
+    const reserveProfileRev = reserveProfileRevision({ approvedRevisionId: approvedRevision?.id ?? null, brain: brainRow as any });
+    let reserveClaim: ClaimedShellReserve | null = null;
+    let reserveRefill: ShellFillInput | null = null;
+    let freshDeadlineMissed = false;
+    const readyTutorsWire = async () => {
+      const readyTutors = await readyTutorsFor(db, {
+        tenantId,
+        learnerId,
+        profileRevision: reserveProfileRev,
+        excludeTutorSlug: tutorSlug,
+        subjectOf: (slug) => (isTutorKey(slug) ? getTutorShell(slug)?.subject ?? null : null),
+      });
+      return readyTutors.length ? { readyTutors } : {};
+    };
     const reported = (approvedRevision?.synthesisProfile as { reported?: { theme?: unknown } } | null)?.reported;
     const approvedTheme = release.managed && typeof reported?.theme === "string" ? reported.theme : null;
     const preferredTaskResponseMethod = requiredTaskSupportResponseMethod({
@@ -2519,7 +2614,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const callerRole = (request as any).auth?.role;
     const allowUngated = String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
     let sessionAccess: Awaited<ReturnType<typeof resolveSessionAccess>>["access"] | null = null;
-    if (callerRole !== "service" && !allowUngated) {
+    // The reserve filler is a service caller, but a reserve is only made for a
+    // learner the entitlement would serve: it is gated like the learner.
+    if ((callerRole !== "service" || reserveFillRequest) && !allowUngated) {
       const subjectId = getSubjectsForTutor(tutorSlug)[0] ?? null;
       if (subjectId) {
         const { access: a } = await resolveSessionAccess(db, {
@@ -2726,6 +2823,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             work: await learnerWorkResumeReceipts(db, { sessionId: row.id, tenantId, learnerId: row.learnerId, lesson: resumed.lesson, state: resumed.state }),
             ...studioDraftsWire(resumed.lesson, resumed.state),
           },
+          // Generated-lesson reserve: a resumed reserve lesson is the exact
+          // claimed generation, and says so (adult provenance).
+          ...reserveWireOf((row as any).qualityGateResult),
           agentic: await agenticProbe,
         });
       }
@@ -2748,7 +2848,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
         return reply.code(409).send(refusal);
       }
-    } else if (resumable && !body.startFresh && !todayOccurrence) {
+    } else if (resumable && !body.startFresh && !todayOccurrence && !reserveFillRequest) {
       const s = shellOf(resumable)!;
       return state("resume", {
         resume: {
@@ -4326,10 +4426,61 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           scriptMode === "llm_preferred" && authoredBound
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
-        const generated =
-          (scriptMode === "llm_preferred" && authoredBound) || certified
-            ? null
-            : await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
+        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell };
+        if (reserveFillRequest) {
+          // The reserve filler stops here: fill, answer, create nothing else.
+          if (scriptMode !== "llm_required") return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" });
+          if (certified) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "certified_serves" });
+          return reply.send({ status: "reserve_fill", ...(await fillShellReserve(db, { ...reserveCtx, trigger: reserveFillTrigger })) });
+        }
+        // Generated-lesson reserve: under llm_required the fresh generation has
+        // a deadline (LESSON_FRESH_DEADLINE_MS). A late result keeps running and
+        // is cached by the resolver as an artifact; it is never swapped into a
+        // session opened from the reserve.
+        let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
+        if (!((scriptMode === "llm_preferred" && authoredBound) || certified)) {
+          if (scriptMode === "llm_required" && mode === "lesson") {
+            const deadlineMs = lessonFreshDeadlineMs();
+            const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger), deadlineMs);
+            if (raced.timedOut) {
+              freshDeadlineMissed = true;
+              void raced.late.then((late) => {
+                recordFreshOutcome(tutorSlug, late.outcome === "generated");
+                learningRouteLog.logger.info(
+                  { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
+                  "a fresh generation answered after its deadline; kept as a cached artifact, never swapped into an open session",
+                );
+              });
+              generated = { outcome: "failed", reason: "fresh_deadline_exceeded", detail: `deadline ${deadlineMs}ms` };
+            } else {
+              generated = raced.value;
+              recordFreshOutcome(tutorSlug, generated.outcome === "generated");
+            }
+          } else {
+            generated = await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
+          }
+        }
+        if (generated && generated.outcome === "failed" && scriptMode === "llm_required") {
+          // A fresh lesson could not be produced in time: claim a reserve
+          // lesson made ahead for exactly this plan and profile (one winner).
+          try {
+            reserveClaim = await claimShellReserve(db, reserveCtx, { requestKey: prepareIdempotencyKey });
+          } catch (err) {
+            learningRouteLog.logger.warn({ event: "lesson_reserve.claim_failed", tutorSlug, err }, "reserve claim failed; answering the typed 503");
+            reserveClaim = null;
+          }
+          if (reserveClaim?.joined) {
+            // A retry with the same Idempotency-Key: the same claim, the same session.
+            const bound = await boundReserveSession(db, reserveClaim.item.id);
+            if (bound) {
+              const replayed = await replayStoredSession(bound);
+              if (replayed) return replayed;
+            }
+          }
+        }
+        if (scriptMode === "llm_required" && !reserveFillRequest && !certified) {
+          reserveRefill = { ...reserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve" };
+        }
         if (scriptMode === "llm_preferred" && authoredBound) {
           learningRouteLog.logger.info(
             {
@@ -4399,6 +4550,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentGeneratedAt: generated.generatedAt,
             contentHash: generated.contentHash,
           };
+        } else if (generated && reserveClaim) {
+          // Generated-lesson reserve: an ordinary generated lesson, generated
+          // ahead for this learner, plan and profile. Its own generation id,
+          // hash and generation time are the provenance; same checks, evidence,
+          // mastery and XP rules as any generated lesson.
+          template = reserveClaim.template;
+          effectiveSkillCode = reserveClaim.template.skillCode;
+          provenance = {
+            contentSource: "generated",
+            generationMode: scriptMode,
+            generatedScriptId: reserveClaim.item.generationId,
+            contentModel: reserveClaim.item.model,
+            promptVersion: reserveClaim.item.promptVersion,
+            modelPolicyVersion: reserveClaim.item.modelPolicyVersion,
+            qualityGateResult: mergeServeExtras(reserveClaim.item.qualityGateResult, {
+              groundingReceipt: reserveClaim.item.groundingReceipt,
+              servingReceipt: reserveClaim.servingReceipt,
+              activityPlan: reserveClaim.item.activityPlan,
+              reserve: { itemId: reserveClaim.item.id, planDay: reserveClaim.item.planDay, cause: freshDeadlineMissed ? "fresh_deadline" : "fresh_failed", freshReason: generated.outcome === "failed" ? generated.reason : null },
+            }),
+            safetyGateResult: reserveClaim.item.safetyGateResult,
+            fallbackReason: null,
+            contentGeneratedAt: reserveClaim.item.createdAt,
+            contentHash: reserveClaim.item.contentHash,
+          };
         } else if (generated && scriptMode === "llm_required") {
           // llm_required is a promise: no generated script, no lesson —
           // an honest, retryable "preparing" state instead of a silent
@@ -4421,6 +4597,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             },
             "llm_required lesson generation failed; returning explicit 503 preparing state",
           );
+          recordReserveEmpty({ tutorSlug, format: "lesson_shell" });
+          learningRouteLog.logger.info({ event: "lesson_reserve_empty", tutorSlug, freshReason: generated.reason }, "no matching reserve lesson was ready");
           return reply.code(503).send({
             error: "lesson_generation_unavailable",
             code: "lesson_generation_unavailable",
@@ -4429,6 +4607,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             reason: generated.reason,
             // C9: nothing was served; never read as fresh, cached or authored.
             serveState: lessonServeState({ contentSource: null }),
+            // Generated-lesson reserve: subjects the learner can start now (max 3).
+            ...(await readyTutorsWire()),
           });
         } else if (generated) {
           // llm_preferred: the authored curriculum-aligned template serves
@@ -4581,6 +4761,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // state; this holds the rule in one place so a branch added later
       // cannot serve an authored template by omission. Homework mode is the
       // dedicated Socratic stage, not a lesson, and is not checked here.
+      if (reserveFillRequest) {
+        // This start does not reach the generated-lesson path (no plan, a
+        // concept, an empty cell, authored-only): nothing to reserve.
+        return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "no_generated_path" });
+      }
       if (mode === "lesson" && scriptMode === "llm_required" && provenance.contentSource !== "generated") {
         const refusal = { code: "lesson_generation_unavailable", reason: NO_GENERATED_LESSON_REASON };
         recordLessonServingRefusal({ ...refusal, tutorSlug });
@@ -4602,6 +4787,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           state: "preparing",
           reason: refusal.reason,
           serveState: lessonServeState({ contentSource: null }),
+          ...(await readyTutorsWire()),
         });
       }
 
@@ -4793,7 +4979,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
           serveState: lessonServeState({
             contentSource: provenance.contentSource,
-            origin: ((provenance.qualityGateResult as { servingReceipt?: { origin?: "fresh_generation" | "cached_artifact" } } | null)?.servingReceipt?.origin) ?? null,
+            origin: ((provenance.qualityGateResult as { servingReceipt?: { origin?: "fresh_generation" | "cached_artifact" | "reserve_generation" } } | null)?.servingReceipt?.origin) ?? null,
           }),
         }),
       };
@@ -5566,7 +5752,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // ONE transaction (ADR 0011 §6): the source event exists iff the session
     // row committed — an unevented serve is structurally impossible.
     const contentHash = servedContentHash;
-    const session = await db.transaction(async (tx: any) => {
+    const RESERVE_JOINED = Symbol("reserve_joined");
+    let session: any;
+    try {
+    session = await db.transaction(async (tx: any) => {
       if (todayBinding) {
         const [lockedOccurrence] = await tx.select().from(learnerPlanTaskOccurrences)
           .where(eq(learnerPlanTaskOccurrences.id, todayBinding.taskOccurrenceId)).for("update");
@@ -5647,6 +5836,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           contentHash,
         })
         .returning();
+      // Generated-lesson reserve: the claimed row names THIS session, in the
+      // same transaction. A same-key retry that bound first wins; this one
+      // rolls back and replays that session (one claim, one session).
+      if (reserveClaim && !(await bindReserveSession(tx, reserveClaim.item.id, row.id))) throw RESERVE_JOINED;
       if (taskOccurrenceId) {
         const occIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskOccurrenceId);
         await tx
@@ -5739,7 +5932,41 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       return { ...row, fulfilledPreparations };
     });
-    if (!session) return todayRefusal();
+    } catch (err) {
+      if (err === RESERVE_JOINED && reserveClaim) {
+        const bound = await boundReserveSession(db, reserveClaim.item.id);
+        const replayed = bound ? await replayStoredSession(bound) : null;
+        if (replayed) return replayed;
+      }
+      if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+      throw err;
+    }
+    if (!session) {
+      if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+      return todayRefusal();
+    }
+    if (reserveClaim) {
+      // lesson_reserve_claimed: the event, the metric and the learner's charge (audited).
+      const cause = freshDeadlineMissed ? "fresh_deadline" : "fresh_failed";
+      recordReserveClaimed({ tutorSlug, format: "lesson_shell", cause });
+      learningRouteLog.logger.info(
+        { event: "lesson_reserve_claimed", tutorSlug, reserveItemId: reserveClaim.item.id, generationId: reserveClaim.item.generationId, cause },
+        "a reserve lesson was served because a fresh lesson could not be produced in time",
+      );
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "LESSON_RESERVE_CLAIMED",
+        tenantId,
+        learnerId,
+        sessionId: session.id,
+        resourceType: "lesson_reserve_item",
+        resourceId: reserveClaim.item.id,
+        details: { tutorSlug, generationId: reserveClaim.item.generationId, planDay: reserveClaim.item.planDay, cause, metering: "learner_at_claim" },
+      });
+    }
+    // Refill this subject's reserve in the background (never blocks the start).
+    if (reserveRefill && provenance.contentSource === "generated") scheduleShellRefill(db, reserveRefill);
 
     // Serve committed (session row + mandatory source event): count the mix
     // by the honest source mode that was just persisted. Observation only —
@@ -6103,8 +6330,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // model names reach learner UI (contentModel deliberately omitted).
       contentSource: provenance.contentSource,
       generationMode: provenance.generationMode,
-      // C9: fresh | cached | authored (a withheld lesson is the 503 above).
+      // C9: fresh | cached | authored | reserve (a withheld lesson is the 503 above).
       serveState: ((provenance.qualityGateResult as { serveState?: LessonServeState } | null)?.serveState) ?? lessonServeState({ contentSource: provenance.contentSource }),
+      // Generated-lesson reserve: the claimed row and the item's own generation.
+      ...(reserveClaim ? { servingReceipt: reserveWireOf(provenance.qualityGateResult).servingReceipt } : {}),
       // CR-E: a lesson, or the homework Socratic stage. The homework stage
       // keeps `contentSource: "authored"` (a closed union); this says it is
       // not an authored lesson.

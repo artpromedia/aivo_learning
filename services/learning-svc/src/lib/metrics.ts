@@ -25,7 +25,7 @@
  * reasons are closed unions, model names come from the ai-svc model policy,
  * and tutor slugs are the fixed tutor catalogue.
  */
-import { createCounter, createHistogram } from "@aivo/observability";
+import { createCounter, createGauge, createHistogram } from "@aivo/observability";
 import type { LessonGenerationFailureReason } from "../services/lesson-script-generator.js";
 
 /** One lesson serve committed (session row + lesson.source_served event). */
@@ -175,4 +175,37 @@ export function recordExplainerPlayback(args: { eventType: string; surface: stri
     event: args.eventType,
     surface: KNOWN_EXPLAINER_SURFACES.has(args.surface) ? args.surface : "web",
   });
+}
+
+// ---------------------------------------------------------------------------
+// Generated-lesson reserve (services/lesson-reserve.ts). Labels are closed
+// unions (format, typed reason, trigger) and the fixed tutor / subject
+// catalogues: never a learner, session, tenant or generation id.
+// ---------------------------------------------------------------------------
+
+/** One reserve lesson served because a fresh generation failed or ran past its deadline. */
+const lessonReserveClaimedTotal = createCounter("lesson_reserve_claimed_total", ["tutor", "format", "cause"]);
+/** A fresh generation failed and no matching reserve lesson was ready (the 503 "preparing" state). */
+const lessonReserveEmptyTotal = createCounter("lesson_reserve_empty_total", ["tutor", "format"]);
+/** Reserve lessons invalidated (never served), by typed reason. */
+const lessonReserveInvalidatedTotal = createCounter("lesson_reserve_invalidated_total", ["reason"]);
+/** Reserve lessons generated (stored) or refused by a gate (not stored), by trigger. */
+const lessonReserveFilledTotal = createCounter("lesson_reserve_filled_total", ["outcome", "trigger", "format"]);
+/** Ready reserve lessons per subject, and learner/tutor pairs below the two-day floor (platform health view). */
+export const lessonReserveDepth = createGauge("lesson_reserve_depth", ["subject", "measure"]);
+
+export function recordReserveClaimed(args: { tutorSlug: string; format: string; cause: "fresh_failed" | "fresh_deadline" }): void {
+  lessonReserveClaimedTotal.increment(1, { tutor: args.tutorSlug, format: args.format, cause: args.cause });
+}
+
+export function recordReserveEmpty(args: { tutorSlug: string; format: string }): void {
+  lessonReserveEmptyTotal.increment(1, { tutor: args.tutorSlug, format: args.format });
+}
+
+export function recordReserveInvalidated(reason: string, count = 1): void {
+  if (count > 0) lessonReserveInvalidatedTotal.increment(count, { reason });
+}
+
+export function recordReserveFill(args: { outcome: "stored" | "gate_refused"; trigger: string; format: string }): void {
+  lessonReserveFilledTotal.increment(1, args);
 }

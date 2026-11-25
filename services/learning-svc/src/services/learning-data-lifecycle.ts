@@ -77,6 +77,9 @@ export const LEARNING_DATA = [
   ["lesson_studio_reviews", s.lessonStudioReviews],
   ["lesson_studio_generations", s.lessonStudioGenerations],
   ["lesson_studio_assignments", s.lessonStudioAssignments],
+  // Generated-lesson reserve (0453): lessons generated ahead. `script` (the
+  // answer-bearing template) is not in its export projection.
+  ["lesson_reserve_items", s.lessonReserveItems],
   ["lesson_shell_plan_revisions", s.lessonShellPlanRevisions],
   ["lesson_preparation_requests", s.lessonPreparationRequests],
   // B04: comms-owned rows in the shared DB; this lifecycle subscriber

@@ -1,0 +1,476 @@
+/**
+ * Generated-lesson reserve (lesson shell): the real prepare route over
+ * Postgres. A child is never kept waiting when fresh generation fails: each
+ * learner keeps two to three school days of generated lessons ready per
+ * subject, and prepare serves one when a fresh lesson cannot be produced in
+ * time.
+ *
+ * The reserve is FILLED through the prepare route itself (the in-process
+ * filler, `driveShellReserveFill`), so every reserve lesson in this suite was
+ * planned, generated, gated and isolated exactly as a fresh one.
+ *
+ * LABEL: ci-local-synthetic. ai-svc is a fetch stub returning a STUB
+ * GENERATION (canned content, no model) of the plan each request carries;
+ * it can fail, fail only the next N calls, or answer slowly. Synthetic
+ * learners only. Skipped when DATABASE_URL is unset (CI runs these in the
+ * DB-backed job).
+ */
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { sql } from "drizzle-orm";
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { bootHarness, complete, prepare, readiness, runCorrect, seedFamily, sessionCount, sessionRow, storedShell, call, type Family, type Harness } from "./helpers/k12-7-harness.js";
+import { STUB_GENERATION_LABEL, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
+import { manageDiscovery } from "./helpers/discovery-release.js";
+import { GENERATED_LESSONS_FLAG_ENV, GENERATED_LESSONS_KILL_ENV, LESSON_SCRIPT_MODE_ENV } from "../src/services/lesson-script-mode.js";
+
+assert.match(STUB_GENERATION_LABEL, /no model/);
+
+const SKIP = dbSuiteSkip();
+process.env.NODE_ENV = "test";
+
+/** A grade / delivery pair this suite owns (a cross-learner cell no other suite writes). */
+const GRADE = "11";
+const DELIVERY = "10";
+const TUTOR = "nova";
+
+let h: Harness;
+const realFetch = globalThis.fetch;
+const aiRequests: any[] = [];
+let aiBehavior: "ok" | "fail" | "slow" = "ok";
+/** Fail only this many upcoming generation calls, then answer ok. */
+let failNext = 0;
+let slowMs = 1500;
+const learnersSeeded: string[] = [];
+const TOUCHED_ENV = [LESSON_SCRIPT_MODE_ENV, GENERATED_LESSONS_KILL_ENV, GENERATED_LESSONS_FLAG_ENV, "LESSON_FRESH_DEADLINE_MS", "AIVO_LESSON_RESERVE_REFILL"];
+const SAVED_ENV: Record<string, string | undefined> = {};
+let reserve: typeof import("../src/services/lesson-reserve.js");
+let runner: typeof import("../src/services/lesson-reserve-runner.js");
+
+function configure(config: "llm_required" | "paused") {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_required";
+  process.env[GENERATED_LESSONS_FLAG_ENV] = "true";
+  if (config === "paused") process.env[GENERATED_LESSONS_KILL_ENV] = "true";
+  else delete process.env[GENERATED_LESSONS_KILL_ENV];
+}
+
+const rowsOf = (res: any): any[] => (Array.isArray(res) ? res : res.rows);
+
+/** Drop every ACTIVE cached artifact of this suite's cells, so each start's fresh generation really runs. */
+async function clearSuiteCache() {
+  if (learnersSeeded.length === 0) return;
+  await h.db.execute(sql`
+    DELETE FROM generated_lesson_scripts
+     WHERE status = 'active'
+       AND grounding_key IN (SELECT grounding_key FROM lesson_reserve_items WHERE learner_id IN (${sql.join(learnersSeeded.map((id) => sql`${id}::uuid`), sql`, `)}))`);
+}
+
+before(async () => {
+  if (SKIP) return;
+  for (const key of TOUCHED_ENV) SAVED_ENV[key] = process.env[key];
+  h = await bootHarness();
+  reserve = await import("../src/services/lesson-reserve.js");
+  runner = await import("../src/services/lesson-reserve-runner.js");
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === "string" ? input : input?.url ?? input);
+    if (url.includes("/api/ai/generate")) {
+      const body = JSON.parse(init?.body ?? "{}");
+      aiRequests.push(body);
+      if (aiBehavior === "fail" || failNext > 0) {
+        if (failNext > 0) failNext -= 1;
+        return new Response(JSON.stringify({ error: "stub generation refused" }), { status: 503 });
+      }
+      if (aiBehavior === "slow") await new Promise((resolve) => setTimeout(resolve, slowMs));
+      return new Response(
+        JSON.stringify({
+          content: JSON.stringify(stubLessonForWireBody(body)),
+          model: "stub-generation", prompt_tokens: 10, completion_tokens: 200,
+          quality_score: 0.95, quality_gate_passed: true, quality_gate_log: { gates: [] },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response(JSON.stringify({ error: "stubbed-out" }), { status: 503 });
+  }) as typeof fetch;
+});
+
+after(async () => {
+  globalThis.fetch = realFetch;
+  for (const key of TOUCHED_ENV) {
+    if (SAVED_ENV[key] === undefined) delete process.env[key];
+    else process.env[key] = SAVED_ENV[key];
+  }
+  if (SKIP) return;
+  await reserve.reserveIdle();
+  await clearSuiteCache();
+  await h?.close();
+});
+
+beforeEach(async () => {
+  if (SKIP) return;
+  configure("llm_required");
+  aiBehavior = "ok";
+  failNext = 0;
+  aiRequests.length = 0;
+  delete process.env.LESSON_FRESH_DEADLINE_MS;
+  delete process.env.AIVO_LESSON_RESERVE_REFILL;
+  reserve._resetFreshHealth();
+  await clearSuiteCache();
+});
+
+async function seedLearner(): Promise<Family> {
+  const fam = await seedFamily(h, { label: "rsv", grade: GRADE, deliveryLevel: DELIVERY });
+  await h.db.update(h.dbm.learnerProfiles).set({ baselineCompletedAt: new Date() } as any).where(h.orm.eq(h.dbm.learnerProfiles.learnerId, fam.learnerId));
+  learnersSeeded.push(fam.learnerId);
+  return fam;
+}
+
+async function items(fam: Family, tutorSlug = TUTOR): Promise<any[]> {
+  return rowsOf(await h.db.execute(sql`SELECT * FROM lesson_reserve_items WHERE learner_id = ${fam.learnerId}::uuid AND tutor_slug = ${tutorSlug} ORDER BY plan_day, created_at`));
+}
+
+/** Fill the learner's reserve through the prepare route (the nightly filler's path). */
+async function fill(fam: Family, tutorSlug = TUTOR) {
+  const r = await runner.driveShellReserveFill(h.app, h.db, { tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug, trigger: "nightly" });
+  await clearSuiteCache();
+  return r;
+}
+
+const start = (fam: Family, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
+  prepare(h, fam, { tutorSlug: TUTOR, mode: "lesson", startFresh: true, ...extra }, headers);
+
+/* -------------------------------------------------------------------------- */
+
+test("[stub generation] the filler plans through prepare and stores three school days of generated lessons; no session, nothing served", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  const r = await fill(fam);
+  assert.equal(r.statusCode, 200, JSON.stringify(r));
+  assert.equal(r.status, "reserve_fill");
+  assert.equal(r.filled, 3);
+  assert.equal(aiRequests.length, 3, "one fresh generation per reserve day");
+  // Platform cost until claimed: the generation carries the tenant (its budget) and no learner.
+  for (const sent of aiRequests) {
+    assert.equal(sent.brain_context.learner_id, undefined);
+    assert.equal(sent.brain_context.tenant_id, fam.tenantId);
+    assert.equal(sent.brain_context.cost_attribution, "lesson_reserve");
+  }
+  const rows = await items(fam);
+  assert.equal(rows.length, 3);
+  assert.equal(new Set(rows.map((x) => String(x.plan_day).slice(0, 10))).size, 3, "three distinct school days");
+  for (const row of rows) {
+    const day = new Date(`${String(row.plan_day instanceof Date ? row.plan_day.toISOString() : row.plan_day).slice(0, 10)}T00:00:00Z`).getUTCDay();
+    assert.ok(day !== 0 && day !== 6, "never a weekend");
+    assert.equal(row.state, "ready");
+    assert.equal(row.format, "lesson_shell");
+    assert.equal(row.metering.attribution, "platform");
+    assert.ok(row.script?.lesson?.steps?.length > 0, "the full template is stored, as a cached artifact is");
+    const [script] = rowsOf(await h.db.execute(sql`SELECT status, template FROM generated_lesson_scripts WHERE id::text = ${row.generation_id}`));
+    assert.equal(script.status, "reserve", "the artifact lives in the script store as a reserve row, never selected by the serving lookup");
+  }
+  assert.equal(await sessionCount(h, fam.learnerId), 0, "the filler never creates a session");
+  // A second pass is a no-op at the target.
+  const again = await fill(fam);
+  assert.deepEqual([again.filled, again.skipped], [0, "at_target"]);
+});
+
+test("[stub generation] fresh failure → the reserve lesson is served: 200, serveState reserve, its own generation, an ordinary session", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const before = await items(fam);
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const res = await start(fam);
+  assert.equal(res.status, 200, res.raw.slice(0, 500));
+  assert.deepEqual([res.body.status, res.body.contentSource, res.body.serveState], ["ready", "generated", "reserve"]);
+  assert.equal(aiRequests.length, 1, "the fresh generation was attempted first");
+  const oldest = before[0];
+  assert.deepEqual(res.body.servingReceipt, {
+    origin: "reserve_generation",
+    reserveItemId: oldest.id,
+    generationId: oldest.generation_id,
+    contentHash: oldest.content_hash,
+    contentGeneratedAt: new Date(oldest.created_at).toISOString(),
+  });
+  // The claimed row names the session; the learner is charged now.
+  const after = await items(fam);
+  const claimed = after.find((x) => x.id === oldest.id);
+  assert.deepEqual([claimed.state, claimed.claimed_session_id], ["claimed", res.body.sessionId]);
+  assert.equal(claimed.metering.attribution, "learner");
+  assert.equal(after.filter((x) => x.state === "ready").length, 2);
+  // The session is an ordinary generated session pointing at the reserve's generation.
+  const row = await sessionRow(h, res.body.sessionId);
+  assert.equal(row.contentSource, "generated");
+  assert.equal(row.generatedScriptId, oldest.generation_id);
+  assert.equal(row.contentHash, oldest.content_hash);
+  assert.equal(row.qualityGateResult.servingReceipt.origin, "reserve_generation");
+  assert.equal(row.qualityGateResult.serveState, "reserve");
+  // Answer isolation: the wire lesson is the client projection (no server-held keys).
+  const shell = await storedShell(h, res.body.sessionId);
+  assert.equal(shell.lesson.steps.length, oldest.script.lesson.steps.length);
+  const audit = rowsOf(await h.db.execute(sql`SELECT details FROM audit_events WHERE event_type = 'LESSON_RESERVE_CLAIMED' AND resource_id = ${oldest.id}`));
+  assert.equal(audit.length, 1, "the claim (and the charge) is audited");
+});
+
+test("[stub generation] fresh deadline exceeded → the reserve lesson; the late fresh result is cached, never swapped into the open session", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const before = await items(fam);
+  process.env.LESSON_FRESH_DEADLINE_MS = "250";
+  aiBehavior = "slow";
+  slowMs = 1200;
+  const t0 = Date.now();
+  const res = await start(fam);
+  assert.equal(res.status, 200, res.raw.slice(0, 500));
+  assert.equal(res.body.serveState, "reserve");
+  assert.equal(res.body.servingReceipt.reserveItemId, before[0].id);
+  assert.ok(Date.now() - t0 < slowMs, "the child was not kept waiting for the slow generation");
+  const servedRow = await sessionRow(h, res.body.sessionId);
+  // Wait for the late result to land.
+  let cached: any[] = [];
+  for (let i = 0; i < 40 && cached.length === 0; i += 1) {
+    await new Promise((r) => setTimeout(r, 100));
+    cached = rowsOf(await h.db.execute(sql`SELECT id FROM generated_lesson_scripts WHERE status = 'active' AND grounding_key = ${before[0].grounding_key}`));
+  }
+  assert.equal(cached.length, 1, "the late fresh result was stored as a cached artifact");
+  const afterRow = await sessionRow(h, res.body.sessionId);
+  assert.equal(afterRow.generatedScriptId, before[0].generation_id, "the open session still serves the reserve generation");
+  assert.equal(afterRow.contentHash, servedRow.contentHash);
+  assert.notEqual(afterRow.generatedScriptId, cached[0].id);
+});
+
+test("[stub generation] empty reserve → today's 503 lesson_generation_unavailable, with readyTutors naming subjects that can start", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  // A ready reserve for nova; then a start for spark (no reserve) fails.
+  await fill(fam);
+  aiBehavior = "fail";
+  const res = await prepare(h, fam, { tutorSlug: "spark", conceptId: "science.cells.plant-animal", startFresh: true });
+  assert.equal(res.status, 503, res.raw.slice(0, 400));
+  assert.deepEqual([res.body.code, res.body.state, res.body.retryable, res.body.serveState], ["lesson_generation_unavailable", "preparing", true, "withheld"]);
+  assert.ok(Array.isArray(res.body.readyTutors) && res.body.readyTutors.length >= 1 && res.body.readyTutors.length <= 3);
+  const nova = res.body.readyTutors.find((t: any) => t.tutorSlug === TUTOR);
+  assert.ok(nova, JSON.stringify(res.body.readyTutors));
+  assert.equal(nova.subject, "Math");
+  assert.equal(typeof nova.nextLessonTitle, "string");
+  assert.equal(await sessionCount(h, fam.learnerId), 0);
+  // And a learner with nothing ready anywhere gets the 503 without readyTutors.
+  const bare = await seedLearner();
+  const none = await start(bare);
+  assert.equal(none.status, 503);
+  assert.equal(none.body.code, "lesson_generation_unavailable");
+  assert.equal(none.body.readyTutors, undefined);
+});
+
+test("pause → lesson_generation_paused; nothing is claimed and the filler fills nothing", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  configure("paused");
+  aiRequests.length = 0;
+  const res = await start(fam);
+  assert.equal(res.status, 503, res.raw.slice(0, 300));
+  assert.equal(res.body.code, "lesson_generation_paused");
+  assert.equal(aiRequests.length, 0);
+  assert.deepEqual((await items(fam)).map((x) => x.state), ["ready", "ready", "ready"]);
+  const r = await runner.driveShellReserveFill(h.app, h.db, { tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug: TUTOR, trigger: "nightly" });
+  assert.equal(r.status, "lesson_generation_paused");
+  assert.equal(aiRequests.length, 0);
+});
+
+test("discovery hold → the hold answers; nothing is claimed, and nothing is filled under the hold", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  await manageDiscovery(h.db, fam.tenantId, fam.learnerId);
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const res = await start(fam);
+  assert.equal(res.body.status, "missing_brain", res.raw.slice(0, 300));
+  assert.equal(aiRequests.length, 0);
+  assert.deepEqual((await items(fam)).map((x) => x.state), ["ready", "ready", "ready"]);
+  const held = await seedLearner();
+  await manageDiscovery(h.db, held.tenantId, held.learnerId);
+  aiBehavior = "ok";
+  const r = await runner.driveShellReserveFill(h.app, h.db, { tenantId: held.tenantId, learnerId: held.learnerId, tutorSlug: TUTOR, trigger: "discovery_release" });
+  assert.notEqual(r.status, "reserve_fill");
+  assert.equal((await items(held)).length, 0);
+  // The service-level guard holds too.
+  const cell = { tutorSlug: TUTOR } as any;
+  const direct = await reserve.fillShellReserve(h.db, { tenantId: held.tenantId, learnerId: held.learnerId, tutorSlug: TUTOR, subject: "Math", profileRevision: "none", cell, trigger: "nightly" });
+  assert.equal(direct.skipped, "discovery_hold");
+});
+
+test("[stub generation] two concurrent prepares: each claims exactly one distinct row; the same Idempotency-Key claims once and returns one session", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  aiBehavior = "fail";
+  const [a, b] = await Promise.all([start(fam), start(fam)]);
+  assert.equal(a.status, 200, a.raw.slice(0, 300));
+  assert.equal(b.status, 200, b.raw.slice(0, 300));
+  assert.notEqual(a.body.servingReceipt.reserveItemId, b.body.servingReceipt.reserveItemId, "two starts never share one row");
+  const claimed = (await items(fam)).filter((x) => x.state === "claimed");
+  assert.equal(claimed.length, 2);
+  assert.deepEqual(new Set(claimed.map((x) => x.claimed_session_id)), new Set([a.body.sessionId, b.body.sessionId]));
+
+  const fam2 = await seedLearner();
+  aiBehavior = "ok";
+  await fill(fam2);
+  aiBehavior = "fail";
+  const key = { "idempotency-key": `rsv-${fam2.learnerId}` };
+  const [c, d] = await Promise.all([start(fam2, {}, key), start(fam2, {}, key)]);
+  assert.equal(c.status, 200, c.raw.slice(0, 300));
+  assert.equal(d.status, 200, d.raw.slice(0, 300));
+  assert.equal(c.body.sessionId, d.body.sessionId, "the same request returns the same claimed session");
+  const claimed2 = (await items(fam2)).filter((x) => x.state === "claimed");
+  assert.equal(claimed2.length, 1, "never two claims");
+  assert.equal(await sessionCount(h, fam2.learnerId), 1);
+  // A later retry with the key replays the same session.
+  const e = await start(fam2, {}, key);
+  assert.equal(e.body.sessionId, c.body.sessionId);
+  assert.equal(e.body.serveState, "reserve");
+});
+
+test("[stub generation] a profile revision change invalidates the reserve: never served, typed reason, and the 503 answers", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  // A new approved brain version is a new profile revision.
+  await h.db.insert(h.dbm.brainStates).values({
+    tenantId: fam.tenantId, learnerId: fam.learnerId, masteryLevels: {}, functioningLevelProfile: { level: "STANDARD" },
+    activeAccommodations: [], curriculumAlignment: { grade_band: GRADE, delivery_level: DELIVERY }, approvalStatus: "approved", version: 2,
+  } as any);
+  aiBehavior = "fail";
+  const res = await start(fam);
+  assert.equal(res.status, 503, res.raw.slice(0, 300));
+  assert.equal(res.body.code, "lesson_generation_unavailable");
+  const rows = await items(fam);
+  assert.deepEqual(rows.map((x) => [x.state, x.invalidated_reason]), [
+    ["invalidated", "profile_revision_changed"],
+    ["invalidated", "profile_revision_changed"],
+    ["invalidated", "profile_revision_changed"],
+  ]);
+  assert.equal(rows.some((x) => x.claimed_session_id), false);
+});
+
+test("the sweep expires, invalidates version changes and retired artifacts, and releases abandoned claims", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const [a, b, c] = await items(fam);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET expires_at = now() - interval '1 minute' WHERE id = ${a.id}::uuid`);
+  await h.db.execute(sql`UPDATE generated_lesson_scripts SET retired_at = now(), retirement_reason = 'content_review_revoked' WHERE id::text = ${b.generation_id}`);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET state = 'claimed', claimed_at = now() - interval '1 hour' WHERE id = ${c.id}::uuid`);
+  const stats = await reserve.sweepReserveOnce(h.db, { tenantId: fam.tenantId });
+  assert.equal(stats.expired, 1);
+  assert.equal(stats.invalidated.content_review_revoked, 1);
+  assert.equal(stats.released, 1);
+  const rows = Object.fromEntries((await items(fam)).map((x) => [x.id, [x.state, x.invalidated_reason]]));
+  assert.deepEqual(rows[a.id], ["expired", null]);
+  assert.deepEqual(rows[b.id], ["invalidated", "content_review_revoked"]);
+  assert.deepEqual(rows[c.id], ["ready", null]);
+  // A prompt-version / safety-policy change is a sweep invalidation too.
+  process.env.AIVO_LESSON_SAFETY_POLICY_VERSION = "lesson-safety-policy/2";
+  try {
+    const s2 = await reserve.sweepReserveOnce(h.db, { tenantId: fam.tenantId });
+    assert.equal(s2.invalidated.safety_policy_changed, 1);
+  } finally {
+    delete process.env.AIVO_LESSON_SAFETY_POLICY_VERSION;
+  }
+});
+
+test("[stub generation] resume returns the exact claimed generation; Today-style resume by session id too", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  aiBehavior = "fail";
+  const served = await start(fam);
+  assert.equal(served.body.serveState, "reserve");
+  const shellBefore = await storedShell(h, served.body.sessionId);
+  aiBehavior = "ok";
+  const resumed = await prepare(h, fam, { tutorSlug: TUTOR, mode: "lesson", resumeSessionId: served.body.sessionId });
+  assert.equal(resumed.status, 200, resumed.raw.slice(0, 300));
+  assert.equal(resumed.body.sessionId, served.body.sessionId);
+  assert.equal(resumed.body.serveState, "reserve");
+  assert.equal(resumed.body.servingReceipt.generationId, served.body.servingReceipt.generationId);
+  assert.deepEqual(resumed.body.lesson.steps.map((s: any) => s.id), served.body.lesson.steps.map((s: any) => s.id));
+  const shellAfter = await storedShell(h, served.body.sessionId);
+  assert.equal(shellAfter.templateId, shellBefore.templateId);
+  assert.equal((await items(fam)).filter((x) => x.state === "claimed").length, 1, "a resume never claims again");
+});
+
+test("[stub generation] a reserve lesson's independent check produces normal evidence (no credit for being served)", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  aiBehavior = "fail";
+  const served = await start(fam);
+  assert.equal(served.body.serveState, "reserve");
+  const untouched = await sessionRow(h, served.body.sessionId);
+  assert.ok(untouched.masteryAfter === null || Object.keys(untouched.masteryAfter).length === 0, "being served earns nothing");
+  assert.equal(untouched.xpEarned ?? 0, 0);
+  const seen = await runCorrect(h, fam, served.body.sessionId);
+  assert.ok(seen.length > 0);
+  assert.ok(seen.some((o) => o.isCheck), "the independent check ran");
+  assert.ok(seen.filter((o) => o.isCheck).every((o) => o.result === "correct"));
+  const done = await complete(h, fam, served.body.sessionId);
+  assert.equal(done.status, 200, done.raw.slice(0, 400));
+  const row = await sessionRow(h, served.body.sessionId);
+  assert.equal(row.status, "COMPLETED");
+  assert.ok(row.masteryAfter && Object.keys(row.masteryAfter).length > 0, "mastery evidence from the learner's own work");
+  // Adult lesson detail labels the provenance ("Prepared ahead (generated)" + the generated date).
+  const summary = await call(h, fam.parentToken, "GET", `/api/learning/learners/${fam.learnerId}/sessions/${served.body.sessionId}/adaptive-summary`);
+  assert.equal(summary.status, 200, summary.raw.slice(0, 300));
+  assert.deepEqual(summary.body.contentProvenance, {
+    origin: "reserve_generation",
+    label: "Prepared ahead (generated)",
+    generatedAt: served.body.servingReceipt.contentGeneratedAt,
+  });
+  const domain = await call(h, fam.parentToken, "GET", `/api/learning/learners/${fam.learnerId}/adaptive/domains/${TUTOR}`);
+  assert.equal(domain.status, 200, domain.raw.slice(0, 300));
+  const listed = (domain.body.sessions ?? []).find((s: any) => s.id === served.body.sessionId);
+  assert.equal(listed?.contentProvenance?.label, "Prepared ahead (generated)");
+});
+
+test("[stub generation] refill after a claim brings the depth back to at least two days (background, never blocking the start)", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  // Two ready days left (one invalidated), so the claim takes the reserve below its two-day floor.
+  const [first] = await items(fam);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_reason = 'plan_changed' WHERE id = ${first.id}::uuid`);
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  failNext = 1; // the fresh attempt fails; the refill's generations succeed
+  const res = await start(fam);
+  assert.equal(res.body.serveState, "reserve", res.raw.slice(0, 300));
+  await reserve.reserveIdle();
+  const ready = (await items(fam)).filter((x) => x.state === "ready");
+  assert.ok(ready.length >= 2, `depth after refill: ${ready.length}`);
+  assert.equal(ready.length, 3, "refilled to the three-day target");
+  await clearSuiteCache();
+});
+
+test("[stub generation] the hub: ready while the fresh path is healthy or a reserve is ready; adults see the depth, the learner does not", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const adult = await readiness(h, fam, TUTOR);
+  assert.equal(adult.readinessV2.state, "ready");
+  assert.equal(adult.readinessV2.reserve.readyDays, 3);
+  assert.equal(typeof adult.readinessV2.reserve.oldestCreatedAt, "string");
+  const own = await call(h, fam.learnerToken, "GET", `/api/learning/lesson-shell/tutors?learnerId=${fam.learnerId}`);
+  assert.equal(own.status, 200, own.raw.slice(0, 300));
+  assert.equal(own.body.readiness[TUTOR].readinessV2.reserve, undefined, "never on the learner's own read");
+  // Fresh failing three times and nothing ready ahead: not startable now.
+  const bare = await seedLearner();
+  for (let i = 0; i < 3; i += 1) reserve.recordFreshOutcome(TUTOR, false);
+  const unhealthy = await readiness(h, bare, TUTOR);
+  assert.equal(unhealthy.readinessV2.state, "preparing");
+  assert.equal(unhealthy.readinessV2.reserve.readyDays, 0);
+  // ...while the learner with a reserve stays ready.
+  assert.equal((await readiness(h, fam, TUTOR)).readinessV2.state, "ready");
+});
+
+test("the erasure lifecycle exports (without the answer-bearing script) and erases reserve rows", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const { LEARNING_EXPORT_FIELDS } = await import("../src/services/learning-export-fields.js");
+  assert.ok(LEARNING_EXPORT_FIELDS.lesson_reserve_items);
+  assert.equal(LEARNING_EXPORT_FIELDS.lesson_reserve_items.includes("script"), false);
+  const { LEARNING_DATA } = await import("../src/services/learning-data-lifecycle.js");
+  assert.ok(LEARNING_DATA.some(([name]) => name === "lesson_reserve_items"));
+  const { LEARNER_LIFECYCLE_INVENTORY } = h.dbm;
+  assert.ok(LEARNER_LIFECYCLE_INVENTORY.some(([, name, , owner]: any) => name === "lesson_reserve_items" && owner === "learning-svc/export+erase"));
+  const trig = rowsOf(await h.db.execute(sql`SELECT tgname FROM pg_trigger WHERE tgrelid = 'lesson_reserve_items'::regclass AND tgname = 'aivo_privacy_erasure_fence'`));
+  assert.equal(trig.length, 1, "the erasure fence guards the table");
+});

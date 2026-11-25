@@ -14,6 +14,7 @@
  * pinned today — grade-precision), so `exactGradeEquivalent.shown` is false
  * with the reason.
  */
+import { reserveProvenanceOf, type ReserveProvenance } from "./lesson-reserve-provenance.js";
 import {
   PROGRESSION_POLICY,
   type LessonConformanceResult,
@@ -682,6 +683,8 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
       completedAt: s.completedAt,
       contentSource: s.contentSource,
       fallbackReason: s.fallbackReason,
+      // Generated-lesson reserve: adult provenance ("Prepared ahead (generated)" + the generated date).
+      ...reserveProvenanceOf(s.qualityGateResult),
       ...sessionContractFacts(s.qualityGateResult),
     })),
     explanations: input.explanations.map((e) => ({
@@ -753,6 +756,8 @@ export interface SessionAdaptiveSummary {
   durationMinutes: number | null;
   contentSource: string | null;
   fallbackReason: string | null;
+  /** Generated-lesson reserve: present only for a lesson prepared ahead (adult provenance). */
+  contentProvenance?: ReserveProvenance;
   contract: {
     targetStatus: string;
     targetGrade: string;
@@ -899,6 +904,7 @@ export function buildSessionAdaptiveSummary(args: {
     durationMinutes,
     contentSource: s.contentSource,
     fallbackReason: s.fallbackReason,
+    ...reserveProvenanceOf(s.qualityGateResult),
     contract: contract
       ? {
           targetStatus: contract.curriculum.targetStatus,

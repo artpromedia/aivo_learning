@@ -136,18 +136,23 @@ export function activityPlanSummary(plan: LessonActivityPlan): ActivityPlanSumma
  *   - `authored`: an authored template, including an authored fallback and a
  *     certified variant;
  *   - `withheld`: nothing was served. Generation was required and what came
- *     back was refused, so the learner got an explicit "preparing" state.
+ *     back was refused, so the learner got an explicit "preparing" state;
+ *   - `reserve`: a lesson generated AHEAD for this learner (the
+ *     generated-lesson reserve), served because the fresh generation failed
+ *     or ran past its deadline. An ordinary generated lesson in every other
+ *     respect; no inference ran for this request.
  */
-export const LESSON_SERVE_STATES = ["fresh", "cached", "authored", "withheld"] as const;
+export const LESSON_SERVE_STATES = ["fresh", "cached", "authored", "withheld", "reserve"] as const;
 export type LessonServeState = (typeof LESSON_SERVE_STATES)[number];
 
 export function lessonServeState(input: {
   contentSource: "generated" | "authored" | "authored_variant" | "authored_fallback" | null;
   /** The serving receipt's origin, for generated content. */
-  origin?: "fresh_generation" | "cached_artifact" | null;
+  origin?: "fresh_generation" | "cached_artifact" | "reserve_generation" | null;
 }): LessonServeState {
   if (input.contentSource === null) return "withheld";
   if (input.contentSource !== "generated") return "authored";
+  if (input.origin === "reserve_generation") return "reserve";
   // A generated serve with no recorded origin is a stored artifact from
   // before serving receipts: never reported as a fresh inference.
   return input.origin === "fresh_generation" ? "fresh" : "cached";

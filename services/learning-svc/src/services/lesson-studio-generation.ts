@@ -246,6 +246,15 @@ export interface StudioGenerationContext {
   lessonSessionId: string | null;
   /** The generation row is new (this flight won), as opposed to an earlier winner. */
   published: boolean;
+  /**
+   * Generated-lesson reserve. `capture`: the reserve filler's flight — the
+   * accepted candidate is captured here instead of published. `served`: the
+   * publication of a claimed reserve lesson (its session records the origin).
+   */
+  reserve?: {
+    capture?: { stored: StoredGeneratedLesson; provenance: Record<string, unknown> } | null;
+    served?: { itemId: string; createdAt: Date; contentHash: string };
+  };
 }
 
 /* ------------------------------ Definitions ------------------------------- */
@@ -445,14 +454,49 @@ export interface StudioSessionData {
   };
 }
 
-const publishPort: GenerationPorts["publishOnce"] = async (scope: string, candidate: StoredGeneratedLesson) => {
-  const ctx = requireContext();
+/** The content-free provenance a published generation row carries (also captured with a reserve lesson). */
+function studioProvenanceOf(ctx: StudioGenerationContext, candidate: StoredGeneratedLesson): Record<string, unknown> {
   const { assignment, resolved } = ctx;
   const planRecord = assignment.plan as StudioPlanRecord;
   const tools = candidate.lesson.steps.map((step) => step.tool);
   const evidence = stepEvidenceCeilings(planRecord, tools);
   const accepted = ctx.accepted;
   const review = ctx.reviews.find((r) => r.receipt === candidate.reviewReceipt) ?? null;
+  return {
+    format: LESSON_STUDIO_FORMAT,
+    calls: ctx.calls,
+    ai: accepted
+      ? {
+          promptVersion: accepted.promptVersion,
+          systemSha256: accepted.systemSha256,
+          systemPromptSha256: accepted.systemPromptSha256,
+          schemaVersion: accepted.schemaVersion,
+          schemaSha256: accepted.schemaSha256,
+          canonicalContentSha256: accepted.canonicalContentSha256,
+          modelVersionSource: accepted.modelVersionSource,
+          providerRequestIdSource: accepted.providerRequestIdSource,
+          reconciled: accepted.reconciled,
+        }
+      : null,
+    review: { policyVersion: LESSON_STUDIO_REVIEW_POLICY_VERSION, reviewer: LESSON_STUDIO_AUTOMATED_REVIEWER, receipts: ctx.reviews.map((r) => ({ receipt: r.receipt, decision: r.decision })) },
+    coverage: review?.coverage ?? null,
+    evidence,
+    planAssets: resolved.plan.assets ?? {},
+    profileRevision: resolved.plan.request.profileRevision,
+    learnerContextFingerprint: resolved.server.learnerContextFingerprint,
+  };
+}
+
+const publishPort: GenerationPorts["publishOnce"] = async (scope: string, candidate: StoredGeneratedLesson) => {
+  const ctx = requireContext();
+  if (ctx.reserve?.capture !== undefined) {
+    // The reserve filler: the same generator, gates and review, captured
+    // instead of published (no generation row, no assignment binding, no session).
+    ctx.reserve.capture = { stored: candidate, provenance: studioProvenanceOf(ctx, candidate) };
+    return candidate;
+  }
+  const { assignment } = ctx;
+  const accepted = ctx.accepted;
   return ctx.db.transaction(async (tx: any) => {
     const inserted = await tx
       .insert(lessonStudioGenerations)
@@ -472,29 +516,7 @@ const publishPort: GenerationPorts["publishOnce"] = async (scope: string, candid
         reviewReceipt: candidate.reviewReceipt,
         repairCount: Math.max(0, ctx.calls.length - 1),
         servingReceiptId: accepted?.receiptId ?? null,
-        provenance: {
-          format: LESSON_STUDIO_FORMAT,
-          calls: ctx.calls,
-          ai: accepted
-            ? {
-                promptVersion: accepted.promptVersion,
-                systemSha256: accepted.systemSha256,
-                systemPromptSha256: accepted.systemPromptSha256,
-                schemaVersion: accepted.schemaVersion,
-                schemaSha256: accepted.schemaSha256,
-                canonicalContentSha256: accepted.canonicalContentSha256,
-                modelVersionSource: accepted.modelVersionSource,
-                providerRequestIdSource: accepted.providerRequestIdSource,
-                reconciled: accepted.reconciled,
-              }
-            : null,
-          review: { policyVersion: LESSON_STUDIO_REVIEW_POLICY_VERSION, reviewer: LESSON_STUDIO_AUTOMATED_REVIEWER, receipts: ctx.reviews.map((r) => ({ receipt: r.receipt, decision: r.decision })) },
-          coverage: review?.coverage ?? null,
-          evidence,
-          planAssets: resolved.plan.assets ?? {},
-          profileRevision: resolved.plan.request.profileRevision,
-          learnerContextFingerprint: resolved.server.learnerContextFingerprint,
-        },
+        provenance: studioProvenanceOf(ctx, candidate),
       })
       .onConflictDoNothing({ target: lessonStudioGenerations.scope })
       .returning();
@@ -562,6 +584,20 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
         format: LESSON_STUDIO_FORMAT,
         generationId: winner.generationId,
         reviewReceipt: record.reviewReceipt,
+        // Generated-lesson reserve: the session was opened from a lesson made ahead.
+        ...(ctx.reserve?.served
+          ? {
+              serveState: "reserve",
+              servingReceipt: {
+                origin: "reserve_generation",
+                freshOwnedInference: false,
+                reserveItemId: ctx.reserve.served.itemId,
+                generationId: winner.generationId,
+                contentHash: ctx.reserve.served.contentHash,
+                contentGeneratedAt: ctx.reserve.served.createdAt.toISOString(),
+              },
+            }
+          : {}),
         lessonServingDecision: studioServingReceipt({
           decision: ctx.decision,
           tenantId: current.tenantId,
@@ -569,7 +605,7 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
           served: { promptVersion: accepted?.promptVersion ?? null, generationId: winner.generationId },
         }),
       },
-      contentGeneratedAt: new Date(),
+      contentGeneratedAt: ctx.reserve?.served?.createdAt ?? new Date(),
       contentHash: `sha256:${record.contentSha256}`,
       sessionData,
       taskOccurrenceId: current.taskOccurrenceId,
@@ -663,6 +699,106 @@ export function createLessonStudioGenerationService() {
   }
 
   return { run };
+}
+
+/* ------------------------- Generated-lesson reserve ------------------------ */
+
+/**
+ * The reserve filler's studio generator: the SAME runtime, invoke and review
+ * ports as a fresh serve, with a lookup that finds nothing and a publish that
+ * captures the accepted candidate (and the provenance its row would carry)
+ * instead of publishing it. A rejected candidate captures nothing.
+ */
+export function createLessonStudioReserveGenerator() {
+  const generate = createLessonGenerator({
+    lookup: async () => null,
+    publishOnce: publishPort,
+    invoke: invokePort,
+    review: reviewPort,
+    newGenerationId: newGenerationIdPort,
+  });
+  return async function run(input: { db: any; assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision?: LessonServingDecision; signal?: AbortSignal }): Promise<{ stored: StoredGeneratedLesson; provenance: Record<string, unknown>; calls: StudioAiCall[] } | null> {
+    const ctx: StudioGenerationContext = {
+      db: input.db,
+      assignment: input.assignment,
+      resolved: input.resolved,
+      decision: input.decision ?? lessonServingDecision(),
+      calls: [],
+      accepted: null,
+      reviews: [],
+      lessonSessionId: null,
+      published: false,
+      reserve: { capture: null },
+    };
+    await studioContext.run(ctx, () => generate(input.resolved.plan, input.resolved.context as ModelLessonContext, input.signal));
+    const captured = ctx.reserve?.capture ?? null;
+    return captured ? { ...captured, calls: ctx.calls } : null;
+  };
+}
+
+/**
+ * Publish a CLAIMED reserve lesson for its own assignment occurrence: the
+ * insert-if-absent on the unique scope and the assignment binding (with the
+ * lesson session that holds the learner's work) in one transaction, exactly
+ * as a fresh publication. A fresh generation that won the scope first wins;
+ * the caller then reopens whatever generation the scope holds.
+ */
+export async function publishStudioReserve(input: {
+  db: any;
+  assignment: StudioAssignmentRow;
+  resolved: ResolvedStudioPlan;
+  decision: LessonServingDecision;
+  stored: StoredGeneratedLesson;
+  provenance: Record<string, unknown>;
+  reserve: { itemId: string; createdAt: Date; contentHash: string };
+}): Promise<{ generationId: string; lessonSessionId: string | null; published: boolean; row: typeof lessonStudioGenerations.$inferSelect }> {
+  const ai = (input.provenance as { ai?: { promptVersion?: string | null } | null }).ai ?? null;
+  const ctx: StudioGenerationContext = {
+    db: input.db,
+    assignment: input.assignment,
+    resolved: input.resolved,
+    decision: input.decision,
+    calls: [],
+    accepted: ai ? ({ promptVersion: ai.promptVersion ?? null } as unknown as LessonStudioBlock) : null,
+    reviews: [],
+    lessonSessionId: input.assignment.lessonSessionId ?? null,
+    published: false,
+    reserve: { served: input.reserve },
+  };
+  const scope = input.stored.scope;
+  const candidate = input.stored;
+  return input.db.transaction(async (tx: any) => {
+    const inserted = await tx
+      .insert(lessonStudioGenerations)
+      .values({
+        tenantId: input.assignment.tenantId,
+        learnerId: input.assignment.learnerId,
+        assignmentRowId: input.assignment.id,
+        scope,
+        scopeFamily: scopeFamilyOf(input.assignment),
+        generationId: candidate.generationId,
+        record: candidate,
+        promptSha256: candidate.promptSha256,
+        contentSha256: candidate.contentSha256,
+        schemaVersion: candidate.schemaVersion,
+        modelVersion: candidate.modelVersion,
+        providerRequestId: candidate.providerRequestId,
+        reviewReceipt: candidate.reviewReceipt,
+        repairCount: Math.max(0, (((input.provenance as { calls?: unknown[] }).calls ?? []).length) - 1),
+        servingReceiptId: null,
+        provenance: { ...input.provenance, reserve: { itemId: input.reserve.itemId, generatedAt: input.reserve.createdAt.toISOString() } },
+      })
+      .onConflictDoNothing({ target: lessonStudioGenerations.scope })
+      .returning();
+    const [winner] = inserted.length
+      ? inserted
+      : await tx.select().from(lessonStudioGenerations).where(eq(lessonStudioGenerations.scope, scope)).limit(1);
+    if (!winner) throw new Error("publication lost its row");
+    ctx.published = inserted.length > 0;
+    if (!ctx.published) ctx.reserve = {};
+    await bindAssignmentToGeneration(tx, ctx, winner);
+    return { generationId: winner.generationId, lessonSessionId: ctx.lessonSessionId, published: ctx.published, row: winner };
+  });
 }
 
 let defaultService: ReturnType<typeof createLessonStudioGenerationService> | null = null;

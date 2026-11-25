@@ -145,6 +145,8 @@ export type LessonRunAuditEventType =
   // outcome categories only — never the learner's work or the lesson text.
   | "LESSON_STUDIO_ASSIGNMENT_AUTHORIZED"
   | "LESSON_STUDIO_SEQUENCE_SERVED"
+  // Generated-lesson reserve: a lesson made ahead was served (the learner is charged at claim).
+  | "LESSON_RESERVE_CLAIMED"
   | "LESSON_STUDIO_WORK_SAVED"
   | "LESSON_STUDIO_WORK_CHECKED"
   | "LESSON_STUDIO_JOURNEY_ADVANCED";

@@ -68,6 +68,10 @@ import {
   type LessonStudioRefusal,
 } from "../services/lesson-studio-generation.js";
 import { registerLessonStudioWorkRoutes } from "./lesson-studio-work.js";
+import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
+import { backgroundRefillEnabled, enqueueReserveWork, lessonFreshDeadlineMs, readyTutorsFor, reserveProfileRevision } from "../services/lesson-reserve.js";
+import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
+import { getTutorShell } from "@aivo/lesson-shell";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 const RESPONSES = { 200: LOOSE, 400: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE };
@@ -498,22 +502,92 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     }
 
     let result;
+    let reserveServed: ServedStudioReserve | null = null;
+    const deadlineMs = lessonFreshDeadlineMs();
+    const idempotencyKeyRaw = request.headers["idempotency-key"];
+    const requestKey = typeof idempotencyKeyRaw === "string" && idempotencyKeyRaw.trim() ? idempotencyKeyRaw.trim().slice(0, 200) : null;
     try {
-      result = await service.run({ db, assignment, resolved: runPlan, decision });
+      // Generated-lesson reserve: a fresh generation has a deadline; a reopen never generates and has none.
+      result = await service.run({ db, assignment, resolved: runPlan, decision, ...(reopen ? {} : { signal: AbortSignal.timeout(deadlineMs) }) });
     } catch (err) {
-      return refuse(refusalForRuntimeError(err));
+      if (reopen || !isFreshStudioFailure(err)) return refuse(refusalForRuntimeError(err));
+      // The fresh lesson could not be produced in time: the reserve lesson
+      // made ahead for THIS occurrence, published exactly as a fresh one.
+      try {
+        reserveServed = await serveStudioReserve(db, { assignment, resolved, decision, requestKey });
+      } catch (claimErr) {
+        learningRouteLog.logger.warn({ event: "lesson_reserve.claim_failed", format: "LESSON_STUDIO_V1", err: claimErr }, "studio reserve claim failed");
+        reserveServed = null;
+      }
+      if (!reserveServed) {
+        recordReserveEmpty({ tutorSlug: assignment.tutorSlug, format: "lesson_studio_v1" });
+        learningRouteLog.logger.info({ event: "lesson_reserve_empty", format: "LESSON_STUDIO_V1", tutorSlug: assignment.tutorSlug }, "no matching studio reserve lesson was ready");
+        const refusal = refusalForRuntimeError(err);
+        if (refusal.code === "lesson_generation_unavailable") {
+          const readyTutors = await readyTutorsFor(db, {
+            tenantId: who.tenantId,
+            learnerId: who.learnerId,
+            profileRevision: reserveProfileRevision({ approvedRevisionId: resolved.server.profileRevisionId, brain: { id: resolved.server.brainStateId, version: resolved.server.brainVersion } }),
+            excludeTutorSlug: assignment.tutorSlug,
+            subjectOf: (slug) => (isTutorKey(slug) ? getTutorShell(slug)?.subject ?? null : null),
+          });
+          if (readyTutors.length) return refuse({ ...refusal, extra: { ...(refusal.extra ?? {}), readyTutors } });
+        }
+        return refuse(refusal);
+      }
+      const [bound] = (await db.select().from(lessonStudioAssignments).where(eq(lessonStudioAssignments.id, assignment.id)).limit(1)) as StudioAssignmentRow[];
+      runPlan = pinnedPlan(resolved, reserveServed.publication.row);
+      try {
+        result = await service.run({ db, assignment: bound ?? assignment, resolved: runPlan, decision });
+      } catch (reopenErr) {
+        return refuse(refusalForRuntimeError(reopenErr));
+      }
+      recordReserveClaimed({ tutorSlug: assignment.tutorSlug, format: "lesson_studio_v1", cause: err instanceof Error && /cancelled/.test(err.message) ? "fresh_deadline" : "fresh_failed" });
+      learningRouteLog.logger.info(
+        { event: "lesson_reserve_claimed", format: "LESSON_STUDIO_V1", tutorSlug: assignment.tutorSlug, reserveItemId: reserveServed.item.id, generationId: reserveServed.item.generationId },
+        "a studio reserve lesson was served because a fresh lesson could not be produced in time",
+      );
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "LESSON_RESERVE_CLAIMED",
+        tenantId: who.tenantId,
+        learnerId: who.learnerId,
+        sessionId: reserveServed.publication.lessonSessionId,
+        resourceType: "lesson_reserve_item",
+        resourceId: reserveServed.item.id,
+        details: { tutorSlug: assignment.tutorSlug, generationId: reserveServed.item.generationId, planDay: reserveServed.item.planDay, format: "LESSON_STUDIO_V1", metering: "learner_at_claim" },
+      });
     }
-    const document = lessonSequenceDocument({
+    // Refill the studio reserve in the background after a claim or a fresh publication.
+    if (!reopen && backgroundRefillEnabled()) {
+      enqueueReserveWork(() => fillStudioReserve(db, { tenantId: who.tenantId, learnerId: who.learnerId, trigger: reserveServed ? "claim" : "fresh_serve" }, { resolve: resolveForAssignment }));
+    }
+    const baseDocument = lessonSequenceDocument({
       plan: runPlan.plan,
       compiled: result.compiled,
       stored: { generationId: result.stored.generationId, contentSha256: result.stored.contentSha256 },
       evidence: result.evidence,
     });
+    // An adult-only provenance receipt rides with a reserve serve; the lesson renders as normal.
+    const document = reserveServed
+      ? {
+          ...baseDocument,
+          serveState: "reserve" as const,
+          servingReceipt: {
+            origin: "reserve_generation" as const,
+            reserveItemId: reserveServed.item.id,
+            generationId: result.stored.generationId,
+            contentSha256: result.stored.contentSha256,
+            contentGeneratedAt: reserveServed.item.createdAt.toISOString(),
+          },
+        }
+      : baseDocument;
     learningRouteLog.logger.info(
       {
         event: "lesson_serving_decided",
         format: "LESSON_STUDIO_V1",
-        outcome: reopen ? "reopened" : result.published ? "published" : "joined",
+        outcome: reopen ? "reopened" : reserveServed ? "reserve" : result.published ? "published" : "joined",
         generationId: result.stored.generationId,
         receipt: studioServingReceipt({ decision, tenantId: who.tenantId, tutorSlug: assignment.tutorSlug, served: { promptVersion: result.calls.at(-1)?.promptVersion ?? null, generationId: result.stored.generationId } }),
       },

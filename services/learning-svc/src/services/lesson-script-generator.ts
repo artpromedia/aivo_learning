@@ -276,7 +276,14 @@ export type LessonGenerationFailureReason =
    * current contract's grounding bundle (a key collision or a row written
    * under an older key policy). Never re-served under a fresh receipt.
    */
-  | "cached_inputs_mismatch";
+  | "cached_inputs_mismatch"
+  /**
+   * Generated-lesson reserve: the fresh generation did not answer within
+   * LESSON_FRESH_DEADLINE_MS. The request moves on (a reserve lesson, or the
+   * typed 503); the late result, if any, is cached as an artifact and never
+   * swapped into a session already opened.
+   */
+  | "fresh_deadline_exceeded";
 
 export type ResolveLeveledOutcome =
   | {
@@ -326,9 +333,22 @@ export type ResolveLeveledOutcome =
  * predates serving receipts — never reconstructed.
  */
 export interface LessonServingReceipt {
-  origin: "fresh_generation" | "cached_artifact";
+  /**
+   * `reserve_generation`: a lesson generated AHEAD for this learner (the
+   * generated-lesson reserve, services/lesson-reserve.ts), served because a
+   * fresh generation failed or ran past its deadline. No inference ran for
+   * this request; the artifact is the reserve row's own generation.
+   */
+  origin: "fresh_generation" | "cached_artifact" | "reserve_generation";
   freshOwnedInference: boolean;
   generation: GenerationServing | null;
+  /** reserve_generation only: the lesson_reserve_items row that was claimed. */
+  reserveItemId?: string;
+  /** reserve_generation only: the item's own generation (generated_lesson_scripts id). */
+  generationId?: string;
+  /** reserve_generation only: the item's content hash and when it was generated. */
+  contentHash?: string;
+  contentGeneratedAt?: string;
 }
 
 /** The serving receipt stored with a generated script, if it has one. */
@@ -1164,7 +1184,7 @@ async function saveScriptRow(
   db: any,
   cell: LeveledCell,
   row: Parameters<ScriptStore["save"]>[1],
-  status: "active" | "candidate",
+  status: "active" | "candidate" | "reserve",
 ): Promise<{ id: string }> {
   // R04: every row written through this store carries its grounding key
   // and original inputs — a direct caller that omits them still gets a
@@ -1258,6 +1278,26 @@ export function candidateScriptStore(db: any): ScriptStore {
     },
     async save(cell, row) {
       return saveScriptRow(db, cell, row, "candidate");
+    },
+  };
+}
+
+/**
+ * The generated-lesson RESERVE store (services/lesson-reserve.ts): `save`
+ * writes `status: 'reserve'` — the same row format, answer keys and
+ * generation inputs as a cached artifact, but never selected by the serving
+ * lookup (it binds to 'active') or the certified lookup — and `loadActive`
+ * answers null, so every reserve lesson is a FRESH generation for the
+ * learner's current cell (a cached artifact would already serve the cell).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function reserveScriptStore(db: any): ScriptStore {
+  return {
+    async loadActive() {
+      return null;
+    },
+    async save(cell, row) {
+      return saveScriptRow(db, cell, row, "reserve");
     },
   };
 }
