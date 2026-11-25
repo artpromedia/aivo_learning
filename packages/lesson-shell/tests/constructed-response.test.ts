@@ -64,7 +64,8 @@ describe("constructed-response/v1: the evidence form (client projection)", () =>
     const requested = { formId: "nova.derivative-limit", version: 2, fields: [{ id: "slope", kind: "number", label: "Limiting slope", unit: "m/s" }, { id: "steps", kind: "table", label: "Shrinking steps", rows: 3, cols: 2 }], assistanceAllowed: false };
     expect(evidenceFormSchema.safeParse(requested).success).toBe(true);
     const field = (over: Record<string, unknown>) => evidenceFormSchema.safeParse({ ...requested, fields: [{ id: "f", kind: "text", label: "x", ...over }] }).success;
-    expect(field({ kind: "table" })).toBe(false); // a table needs rows and cols
+    expect(field({ kind: "table" })).toBe(false); // a table needs columns
+    expect(field({ kind: "table", cols: 2 })).toBe(true); // rows may be added during work
     expect(field({ kind: "ordering" })).toBe(false); // an ordering needs what is ordered
     expect(field({ kind: "text", rows: 2, cols: 2 })).toBe(false);
     expect(field({ kind: "text", unit: "cm" })).toBe(false);
@@ -99,6 +100,20 @@ describe("constructed-response/v1: the response rides in learner-work/v1", () =>
     expect(learnerWorkHasEvidenceFormParts(form, { parts: [{ kind: "selection", id: "pick", surfaceId: "t1:choices", ids: ["option:1"] }] })).toBe(false);
     expect(learnerWorkHasEvidenceFormParts(form, null)).toBe(false);
     expect(learnerWorkHasEvidenceFormParts(form, evidenceFormToLearnerWork(form, { values: { sentence: num("2") } }, { stepId: "t1" }))).toBe(true);
+  });
+
+  it("round-trips learner-added table rows when the form has no fixed row count", () => {
+    const form = evidenceFormSchema.parse({
+      formId: "open-table",
+      version: 1,
+      assistanceAllowed: false,
+      fields: [{ id: "values", kind: "table", label: "Values", cols: 2, columns: ["x", "y"] }],
+    });
+    const values = { values: { kind: "table", cells: [["1", "2"], ["3", "4"]] } as EvidenceFormValue };
+    const work = evidenceFormToLearnerWork(form, { values }, { stepId: "table-step" });
+    expect(work.parts.map((part) => part.id)).toEqual(["values.r1", "values.r2"]);
+    expect(learnerWorkToEvidenceFormResponse(form, work).values).toEqual(values);
+    expect(learnerWorkHasEvidenceFormParts(form, work)).toBe(true);
   });
 });
 

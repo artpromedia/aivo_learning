@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { interestSlugForTeachingVariant, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type AnswerRequest, type AnswerResponse, type AnswerReveal, type ClientLesson, type ClientStep, type RenderProfile, type ResponseMethod, type TutorShellIdentity } from "@aivo/lesson-shell/client";
+import { interestSlugForTeachingVariant, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type AnswerRequest, type AnswerResponse, type AnswerReveal, type ClientLesson, type ClientStep, type LearnerWork, type RenderProfile, type ResponseMethod, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { WorkspaceDraft } from "@aivo/stage-runtime/learner";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
-import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import type { LessonSessionActions, StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { BandActivity, isWebBandActivityKind } from "../stage/band";
 import { ScienceActivity } from "../stage/band/science";
@@ -18,6 +18,7 @@ import { TeachPanel } from "./TeachPanel";
 
 import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
+import { EvidenceFormActivity } from "./EvidenceFormActivity";
 
 const CodeGrid = dynamic(() => import("../stage/CodeGrid").then((module) => module.CodeGrid), { ssr: false });
 const InkPanel = dynamic(() => import("../stage/InkPanel").then((module) => module.InkPanel), { ssr: false });
@@ -51,8 +52,15 @@ export interface StepActivityProps {
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number },
+    opts?: { hintsUsed?: number; work?: NonNullable<AnswerRequest["work"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
+  evidenceFormTask?: {
+    planVersion: number;
+    work?: LearnerWork | null;
+    revision?: number;
+    readOnly?: boolean;
+    saveDraft: LessonSessionActions["saveTaskDraft"];
+  };
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.
@@ -165,6 +173,7 @@ export function StepActivity({
   onTeachingEvent,
   reducedMotion,
   preservedStageDraft,
+  evidenceFormTask,
 }: StepActivityProps) {
   const initialChoiceIndex = React.useMemo(() => {
     if (preservedStageDraft?.kind !== "selection" || preservedStageDraft.surfaceId !== `${step.id}:choices`) {
@@ -205,6 +214,24 @@ export function StepActivity({
   // control was reached (switch, AAC, partner, look); it never changes what
   // the answer is worth.
   const pickMode = responseInputMode(responseMethod);
+  if (step.evidenceForm && evidenceFormTask) {
+    return (
+      <EvidenceFormActivity
+        form={step.evidenceForm}
+        stepId={step.id}
+        planVersion={evidenceFormTask.planVersion}
+        work={evidenceFormTask.work}
+        revision={evidenceFormTask.revision}
+        readOnly={evidenceFormTask.readOnly}
+        awaitingNext={awaitingNext}
+        responseMethod={responseMethod}
+        verdict={hostVerdict?.verdict}
+        onAnswer={onAnswer}
+        onSaveDraft={evidenceFormTask.saveDraft}
+        onNext={onNext}
+      />
+    );
+  }
   // "Look or choose" asks for the biggest targets the grid can give.
   const bigTargets = responseMethod === "look";
 

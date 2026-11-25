@@ -615,7 +615,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string } },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Request a response method; it becomes current only after acknowledgement.
@@ -2617,7 +2617,7 @@ export function useLessonSession(options: {
   }, [sessionId, step]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string } }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string }; work?: NonNullable<AnswerRequest["work"]> }) => {
       const scope = authorityScope.current;
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
@@ -2645,7 +2645,10 @@ export function useLessonSession(options: {
         // server then replays the committed verdict + receipt and never
         // scores a second attempt. A different response is a new attempt
         // and mints a new key.
-        const input = canonicalAnswerInput({ stepId: step.id, response });
+        const input = canonicalAnswerInput({
+          stepId: step.id,
+          response: opts?.work ? { ...response, __learnerWork: opts.work } : response,
+        });
         // C04 fix 1: a fresh hook instance (app restart / remount after a
         // lost response) rebinds to the attempt this session remembered on
         // the device, so the resubmission of the same work is still the
@@ -2718,6 +2721,7 @@ export function useLessonSession(options: {
           ...(opts?.commandPins ? { pins: opts.commandPins } : supportsRef.current ? { pins: { supportsRevision: supportsRef.current.revision } } : {}),
           ...(opts?.taskBinding ? { taskBinding: opts.taskBinding } : {}),
           ...(opts?.speech ? { speech: { attemptId: opts.speech.attemptId, digest: opts.speech.digest } } : {}),
+          ...(opts?.work ? { work: opts.work } : {}),
         });
         if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {

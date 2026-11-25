@@ -27,8 +27,8 @@ import type { AgeBand } from "@aivo/learner-ui/presentation";
 // answer key, no scene scoring rule — so the client shapes are what
 // `Lesson` / `Step` mean here.
 import type {
-  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, ClientSceneSpec, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell/client";
-import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, ClientSceneSpec, LearnerWork, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell/client";
+import type { LessonSessionActions, LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
@@ -48,6 +48,7 @@ import { reportError } from "@mobile/crashReport";
 import { UNKNOWN_ACTIVITY_ERROR_NAME, unknownActivityAction, unknownActivityMessage, type UnknownActivitySurface } from "@/lib/lesson-shell/unknown-activity";
 import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
+import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -115,8 +116,15 @@ export interface StepActivityProps {
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number },
+    opts?: { hintsUsed?: number; work?: NonNullable<AnswerRequest["work"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
+  evidenceFormTask?: {
+    planVersion: number;
+    work?: LearnerWork | null;
+    revision?: number;
+    readOnly?: boolean;
+    saveDraft: LessonSessionActions["saveTaskDraft"];
+  };
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.
@@ -238,6 +246,24 @@ export function StepActivity(rawProps: StepActivityProps) {
       rawProps.onAnswer(response, inputMode === "tap" ? pickMode : inputMode, opts),
   };
   const { step } = props;
+  if (step.evidenceForm && props.evidenceFormTask) {
+    return (
+      <EvidenceFormActivityNative
+        form={step.evidenceForm}
+        stepId={step.id}
+        planVersion={props.evidenceFormTask.planVersion}
+        work={props.evidenceFormTask.work}
+        revision={props.evidenceFormTask.revision}
+        readOnly={props.evidenceFormTask.readOnly}
+        awaitingNext={props.awaitingNext}
+        responseMethod={props.responseMethod}
+        verdict={props.hostVerdict?.verdict}
+        onAnswer={props.onAnswer}
+        onSaveDraft={props.evidenceFormTask.saveDraft}
+        onNext={props.onNext}
+      />
+    );
+  }
   if (step.teachingModel?.mode === "stimulus") {
     const withoutStimulus = { ...step, teachingModel: undefined };
     return (

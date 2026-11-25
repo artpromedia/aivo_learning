@@ -1180,6 +1180,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         // lesson carries no key, and nothing here fabricates one.
         reveal={session.reveal}
         onAnswer={session.answer}
+        evidenceFormTask={step.evidenceForm ? {
+          planVersion: session.planVersion ?? 0,
+          work: session.taskSupport?.drafts[step.id]?.work,
+          revision: session.taskSupport?.drafts[step.id]?.revision,
+          readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
+          saveDraft: session.saveTaskDraft,
+        } : undefined}
         responseMethod={session.responseMethod}
         onNext={session.next}
         onExit={exitAndSave}
@@ -1238,7 +1245,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
             </Text>
           </View>
         ) : null}
-        <FeedbackBanner
+        {!step.evidenceForm ? <FeedbackBanner
           phase={session.phase}
           feedback={session.feedback}
           workedTogether={session.workedTogether}
@@ -1250,7 +1257,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
           // W2 §4.6 retry card: "Try a hint" advances the REAL server ladder.
           onTryHint={() => void session.stuck()}
-        />
+        /> : null}
         {session.awaitingNext && !stageEnabled ? (
           // P04: the layout-neutral wrapper carries an answer-free marker
           // that THIS Next finishes the lesson (the server's verdict said

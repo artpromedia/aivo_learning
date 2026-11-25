@@ -1426,6 +1426,13 @@ export function LessonShellClient({
             awaitingNext={view.awaitingNext}
             reveal={view.reveal}
             onAnswer={view.answer}
+            evidenceFormTask={step.evidenceForm ? {
+              planVersion: view.planVersion ?? 0,
+              work: view.taskSupport?.drafts[step.id]?.work,
+              revision: view.taskSupport?.drafts[step.id]?.revision,
+              readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
+              saveDraft: view.saveTaskDraft,
+            } : undefined}
             onNext={view.next}
             onExit={() => void handleExit()}
             onVoiceUnsupported={handleVoiceUnsupported}
@@ -1507,7 +1514,7 @@ export function LessonShellClient({
         />
       )}
 
-      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && (
+      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && !step.evidenceForm && (
         <div className="mt-4">
           <FeedbackBanner
             phase={view.phase}
