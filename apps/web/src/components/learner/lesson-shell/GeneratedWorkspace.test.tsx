@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STUDIO_TASK_CONTRACT, type AnswerResponse, type ClientStep, type StudioAction, type StudioTaskV1 } from "@aivo/lesson-shell/client";
+import { FIXTURE_STUDIO_TASK_BUILD_THE_MODEL, FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS } from "@aivo/ui-state-contracts";
 import { StepActivity, type StepActivityProps } from "./StepActivity";
 
 vi.mock("next-intl", () => ({
@@ -262,6 +263,47 @@ describe("generated lesson workspaces mounted through StepActivity", () => {
     expect(screen.getByText("Saved in your work")).toBeTruthy();
     await userEvent.setup().click(screen.getByRole("button", { name: "Exit" }));
     expect(props.onExit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["sort-into-groups", FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS],
+    ["build-the-model", FIXTURE_STUDIO_TASK_BUILD_THE_MODEL],
+  ] as const)("places every %s piece in a named group and sends the board", async (_name, fixture) => {
+    const step = stepFor("board", "step-grouped", fixture as unknown as Partial<StudioTaskV1>);
+    const props = baseProps(step);
+    await mountStep(props);
+    expect(screen.queryByTestId("generated-studio-unsupported")).toBeNull();
+    expect(screen.getByTestId("generated-grouped-board")).toBeTruthy();
+    const send = screen.getByRole("button", { name: "Send" }) as HTMLButtonElement;
+    const user = userEvent.setup();
+    const last = fixture.board.groups[fixture.board.groups.length - 1]!;
+    // Every piece but the last goes to the first group; the last to the last group.
+    for (const [index, piece] of fixture.options.entries()) {
+      const group = index === fixture.options.length - 1 ? last : fixture.board.groups[0]!;
+      expect(send.disabled).toBe(true);
+      await user.click(within(screen.getByRole("radiogroup", { name: piece.label })).getByRole("radio", { name: group.label }));
+    }
+    expect(screen.getByRole("radio", { name: last.label, checked: true })).toBeTruthy();
+    await waitFor(() => expect(send.disabled).toBe(false));
+    await user.click(send);
+    await waitFor(() => expect(answerMock(props)).toHaveBeenCalledTimes(1));
+    const studio = (answerMock(props).mock.calls[0]![2] as { studio: { response: { action: string; placements: Array<{ pieceId: string; col: number; row: number }> } } }).studio;
+    expect(studio.response.action).toBe("board");
+    const placements = studio.response.placements;
+    expect(placements).toHaveLength(fixture.options.length);
+    expect(new Set(placements.map((p) => p.pieceId))).toEqual(new Set(fixture.options.map((o) => o.id)));
+    for (const placement of placements) {
+      const expectedCol = placement.pieceId === fixture.options[fixture.options.length - 1]!.id ? last.col : fixture.board.groups[0]!.col;
+      expect(placement.col).toBe(expectedCol);
+      expect(placement.row).toBeLessThan(fixture.board.rows);
+    }
+  });
+
+  it("opens a Kindergarten studio task in the studio, not the fallback", async () => {
+    const step = stepFor("mark", "step-k", { gradeLabel: "Kindergarten" });
+    await mountStep(baseProps(step));
+    expect(screen.queryByTestId("generated-studio-unsupported")).toBeNull();
+    expect(screen.getByTestId("generated-studio-workspace")).toBeTruthy();
   });
 
   it("keeps activity starters editable, limits modes, and shows skip only when served", async () => {

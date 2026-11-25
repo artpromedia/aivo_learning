@@ -10,6 +10,7 @@ import {
   type StudioTaskV1,
 } from "@aivo/lesson-shell/client";
 import { afterEach } from "@jest/globals";
+import { FIXTURE_STUDIO_TASK_BUILD_THE_MODEL, FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS } from "@aivo/ui-state-contracts";
 import { SwitchScanProvider } from "../../components/SwitchScan";
 import { StepActivity, type StepActivityProps } from "../../components/lessonShell";
 import { tutor } from "./band-native-test-utils";
@@ -365,6 +366,42 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     expect(exit.props.accessibilityActions).toEqual([{ name: "activate" }]);
     activate(exit);
     expect(props.onExit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["sort-into-groups", FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS],
+    ["build-the-model", FIXTURE_STUDIO_TASK_BUILD_THE_MODEL],
+  ] as const)("places every %s piece in a named group and sends the board", async (_name, fixture) => {
+    const step = stepFor("board", "step-grouped", fixture as unknown as Partial<StudioTaskV1>);
+    const props = baseProps(step);
+    const screen = render(<StepActivity {...props} />);
+    expect(screen.queryByText("This activity needs another way. Your work is saved.")).toBeNull();
+    expect(screen.getByTestId("generated-grouped-board-native")).toBeTruthy();
+    const first = fixture.board.groups[0]!;
+    const last = fixture.board.groups[fixture.board.groups.length - 1]!;
+    const lastPiece = fixture.options[fixture.options.length - 1]!;
+    for (const piece of fixture.options) {
+      const group = piece.id === lastPiece.id ? last : first;
+      fireEvent.press(screen.getByTestId(`grouped-board-${piece.id}-${group.id}`));
+    }
+    expect(screen.getByTestId(`grouped-board-${lastPiece.id}-${last.id}`).props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    await waitFor(() => expect(saveDraftMock(props)).toHaveBeenCalled());
+    activate(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(answerMock(props)).toHaveBeenCalledTimes(1));
+    const response = (answerMock(props).mock.calls[0]?.[2] as { studio: { response: { action: string; placements: Array<{ pieceId: string; col: number; row: number }> } } }).studio.response;
+    expect(response.action).toBe("board");
+    expect(response.placements).toHaveLength(fixture.options.length);
+    for (const placement of response.placements) {
+      expect(placement.col).toBe(placement.pieceId === lastPiece.id ? last.col : first.col);
+      expect(placement.row).toBeLessThan(fixture.board.rows);
+    }
+    screen.unmount();
+  });
+
+  it("opens a Kindergarten studio task in the studio, not the fallback", () => {
+    const screen = render(<StepActivity {...baseProps(stepFor("mark", "step-k", { gradeLabel: "Kindergarten" }))} />);
+    expect(screen.queryByText("This activity needs another way. Your work is saved.")).toBeNull();
+    expect(screen.getByTestId("generated-studio-workspace-native")).toBeTruthy();
   });
 
   it("keeps activity starters editable, limits modes, and shows skip only when served", () => {

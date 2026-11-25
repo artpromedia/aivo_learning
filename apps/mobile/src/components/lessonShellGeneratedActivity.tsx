@@ -51,8 +51,15 @@ const scanStudioAction: StudioActionScanWrapper = (control, label, enabled) => (
   </ScanTarget>
 );
 
+/** The server labels grades "Pre-K", "Kindergarten" and "Grade N" (lesson-shell studioGradeLabel). */
+function gradeLabelKey(label: string): string {
+  const key = label.trim().toLowerCase();
+  return key === "kindergarten" ? "k" : key;
+}
+
 function makeStudio(task: StudioTaskV1): Studio | null {
-  const grade = grades.find((value) => value.toLowerCase() === task.gradeLabel.trim().toLowerCase() || `grade ${value}`.toLowerCase() === task.gradeLabel.trim().toLowerCase());
+  const label = gradeLabelKey(task.gradeLabel);
+  const grade = grades.find((value) => value.toLowerCase() === label || `grade ${value}`.toLowerCase() === label);
   if (!grade) return null;
   return {
     id: task.taskId, version: String(task.version), grade: grade as Studio["grade"], subject: task.subject,
@@ -62,9 +69,62 @@ function makeStudio(task: StudioTaskV1): Studio | null {
   };
 }
 
+/**
+ * A grouped board (sort-into-groups, build-the-model) places each piece in
+ * one named group. Its width is the number of groups, not the studio's 6×4
+ * grid, so it gets its own control: the learner picks a group for each piece.
+ * The server reads only the column; a piece's row is its place in that column.
+ */
+function isGroupedBoard(task: StudioTaskV1): boolean {
+  return task.action === "board" && (task.board?.groups?.length ?? 0) > 0;
+}
+
+function groupedAssignment(cells: Work["cells"]): Record<string, number> {
+  const assignment: Record<string, number> = {};
+  for (const [cell, id] of Object.entries(cells)) {
+    const match = /^([A-L])(\d{1,2})$/.exec(cell);
+    if (match && id) assignment[id] = match[1]!.charCodeAt(0) - 65;
+  }
+  return assignment;
+}
+
+function groupedCells(task: StudioTaskV1, assignment: Record<string, number>): Work["cells"] {
+  const nextRow = new Map<number, number>();
+  const cells: Work["cells"] = {};
+  for (const option of task.options) {
+    const col = assignment[option.id];
+    if (col === undefined) continue;
+    const row = nextRow.get(col) ?? 0;
+    nextRow.set(col, row + 1);
+    cells[`${String.fromCharCode(65 + col)}${row + 1}`] = option.id;
+  }
+  return cells;
+}
+
+function GroupedBoardNative(props: { task: StudioTaskV1; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
+  const assignment = groupedAssignment(props.work.cells);
+  const groups = props.task.board?.groups ?? [];
+  return <View testID="generated-grouped-board-native" style={{ gap: 8 }}>
+    {props.task.options.map((piece) => <View key={piece.id} accessibilityRole="radiogroup" accessibilityLabel={piece.label} style={{ gap: 4 }}>
+      <Text>{piece.label}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {groups.map((group) => {
+          const chosen = assignment[piece.id] === group.col;
+          const choose = () => props.onChange({ ...props.work, cells: groupedCells(props.task, { ...assignment, [piece.id]: group.col }) });
+          return <ScanTarget key={group.id} asChild onActivate={choose} label={`${piece.label}: ${group.label}`} enabled={!props.disabled}>
+            <Pressable testID={`grouped-board-${piece.id}-${group.id}`} accessibilityRole="radio" accessibilityLabel={group.label} accessibilityState={{ checked: chosen, disabled: props.disabled }} disabled={props.disabled} onPress={choose} style={{ borderWidth: chosen ? 2 : 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, justifyContent: "center" }}>
+              <Text style={{ fontWeight: chosen ? "700" : "400" }}>{group.label}</Text>
+            </Pressable>
+          </ScanTarget>;
+        })}
+      </View>
+    </View>)}
+  </View>;
+}
+
 function toResponse(task: StudioTaskV1, work: Work, mode: string): StudioResponse {
   const placements = Object.entries(work.cells).flatMap(([cell, id]) => {
-    const match = /^([A-F])([1-4])$/.exec(cell);
+    const match = /^([A-L])(\d{1,2})$/.exec(cell);
     return match ? [{ id, col: match[1]!.charCodeAt(0) - 65, row: Number(match[2]) - 1 }] : [];
   });
   const response = task.action === "mark" ? { action: "mark", selectedIds: work.selected }
@@ -128,7 +188,9 @@ export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
   const selectedMode = (step.activity?.responseBinding.modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : step.activity?.responseBinding.preferredMode ?? step.activity?.responseBinding.modes[0] ?? "tap";
   const responseMode: AnswerRequest["inputMode"] = selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
   const inputModes = studioModes(step.activity?.responseBinding.modes);
-  const unsupported = !studio || task.action === "model" || ((task.action === "board" || (task.action === "sketch" && task.options.length > 0 && inputModes?.includes("manipulate"))) && !(task.board?.cols === 6 && task.board.rows === 4));
+  const grouped = isGroupedBoard(task);
+  const unsupported = (!studio && !grouped) || task.action === "model" || (!grouped && (task.action === "board" || (task.action === "sketch" && task.options.length > 0 && inputModes?.includes("manipulate"))) && !(task.board?.cols === 6 && task.board.rows === 4));
+  const groupedIncomplete = grouped && Object.keys(groupedAssignment(work.cells)).length < task.options.length;
   React.useEffect(() => {
     if (resumed) setWork(workFromResponse(resumed));
     setRevision(props.savedStudio?.revision ?? initialRevision);
@@ -144,7 +206,7 @@ export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
     return () => clearTimeout(timer);
   }, [awaitingNext, planVersion, revision, saveDraft, step, task, unsupported, work]);
   const send = async () => {
-    if (busy || unsupported || !hasWork(task.action, work)) return;
+    if (busy || unsupported || groupedIncomplete || !hasWork(task.action, work)) return;
     setBusy(true);
     try {
       if (busyRef.current) return;
@@ -165,14 +227,16 @@ export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
     {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <ScanTarget onActivate={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }} label={t("getHint")}>{t("getHint")}</ScanTarget> : null}
     {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
       <StudioActionScanContext.Provider value={scanStudioAction}>
-        <StudioWorkSurface studio={studio!} work={work} onChange={setWork} canObserve inputModes={inputModes as never} />
+        {grouped
+          ? <GroupedBoardNative task={task} work={work} onChange={setWork} disabled={busy || awaitingNext} />
+          : <StudioWorkSurface studio={studio!} work={work} onChange={setWork} canObserve inputModes={inputModes as never} />}
       </StudioActionScanContext.Provider>
     {draftConflict ? <View><Text>{t("draftConflict")}</Text><ScanTarget onActivate={() => { if (props.savedStudio) { setWork(workFromResponse(props.savedStudio.response)); setRevision(props.savedStudio.revision); } setDraftConflict(false); }} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget><ScanTarget onActivate={() => { if (props.savedStudio) setRevision(props.savedStudio.revision); setDraftConflict(false); void send(); }} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget></View> : null}
     {props.workReceipt?.status === "independent" ? <Text>{t("independent")}</Text> : null}
     {props.workReceipt?.status === "supported" ? <Text>{t("supported")}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
     {props.hostVerdict ? <ScanTarget onActivate={() => setWork({ ...work })} label={t("revise")}><Text>{t("revise")}</Text></ScanTarget> : null}
-    <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
+    <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && !groupedIncomplete && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
   </View>;
 }
 

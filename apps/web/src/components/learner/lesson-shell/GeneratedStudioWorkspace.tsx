@@ -51,10 +51,16 @@ export interface GeneratedStudioTaskProps {
 }
 
 const grades = ["Pre-K", "K", ...Array.from({ length: 12 }, (_, i) => String(i + 1))];
+/** The server labels grades "Pre-K", "Kindergarten" and "Grade N" (lesson-shell studioGradeLabel). */
+function gradeLabelKey(label: string): string {
+  const key = label.trim().toLowerCase();
+  return key === "kindergarten" ? "k" : key;
+}
 function studioFor(task: StudioTaskV1): Studio | null {
+  const label = gradeLabelKey(task.gradeLabel);
   const gradeMatch = grades.find((grade) =>
-    task.gradeLabel.trim().toLowerCase() === grade.toLowerCase() ||
-    task.gradeLabel.trim().toLowerCase() === `grade ${grade}`.toLowerCase(),
+    label === grade.toLowerCase() ||
+    label === `grade ${grade}`.toLowerCase(),
   );
   if (!gradeMatch) return null;
   return {
@@ -95,9 +101,74 @@ function studioInputModes(modes: readonly string[] | undefined) {
   }))];
 }
 
+/**
+ * A grouped board (sort-into-groups, build-the-model) places each piece in
+ * one named group. Its width is the number of groups, not the studio's 6×4
+ * grid, so it gets its own control: the learner picks a group for each piece.
+ * The server reads only the column; a piece's row is its place in that column.
+ */
+function isGroupedBoard(task: StudioTaskV1): boolean {
+  return task.action === "board" && (task.board?.groups?.length ?? 0) > 0;
+}
+
+function groupedAssignment(cells: Work["cells"]): Record<string, number> {
+  const assignment: Record<string, number> = {};
+  for (const [cell, id] of Object.entries(cells)) {
+    const match = /^([A-L])(\d{1,2})$/.exec(cell);
+    if (match && id) assignment[id] = match[1]!.charCodeAt(0) - 65;
+  }
+  return assignment;
+}
+
+function groupedCells(task: StudioTaskV1, assignment: Record<string, number>): Work["cells"] {
+  const nextRow = new Map<number, number>();
+  const cells: Work["cells"] = {};
+  for (const option of task.options) {
+    const col = assignment[option.id];
+    if (col === undefined) continue;
+    const row = nextRow.get(col) ?? 0;
+    nextRow.set(col, row + 1);
+    cells[`${String.fromCharCode(65 + col)}${row + 1}`] = option.id;
+  }
+  return cells;
+}
+
+function GroupedBoard(props: { task: StudioTaskV1; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
+  const assignment = groupedAssignment(props.work.cells);
+  const groups = props.task.board?.groups ?? [];
+  return (
+    <div data-testid="generated-grouped-board" className="space-y-2">
+      {props.task.options.map((piece) => (
+        <fieldset key={piece.id} className="rounded-lg border p-2">
+          <legend>{piece.label}</legend>
+          <div role="radiogroup" aria-label={piece.label} className="flex flex-wrap gap-2">
+            {groups.map((group) => {
+              const chosen = assignment[piece.id] === group.col;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen}
+                  disabled={props.disabled}
+                  data-testid={`grouped-board-${piece.id}-${group.id}`}
+                  className={chosen ? "rounded-md border-2 border-current px-3 py-1 font-semibold" : "rounded-md border px-3 py-1"}
+                  onClick={() => props.onChange({ ...props.work, cells: groupedCells(props.task, { ...assignment, [piece.id]: group.col }) })}
+                >
+                  {group.label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+    </div>
+  );
+}
+
 function responseFor(task: StudioTaskV1, work: Work, mode: string): StudioResponse {
   const placements = Object.entries(work.cells).flatMap(([cell, id]) => {
-    const match = /^([A-F])([1-4])$/.exec(cell);
+    const match = /^([A-L])(\d{1,2})$/.exec(cell);
     return match ? [{ id, col: match[1]!.charCodeAt(0) - 65, row: Number(match[2]) - 1 }] : [];
   });
   const response: unknown = task.action === "mark"
@@ -180,9 +251,12 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   const selectedMode = (modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : modes?.[0] ?? props.step.activity?.responseBinding.preferredMode ?? "tap";
   const responseMode: AnswerRequest["inputMode"] = selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
   const supportedModes = studioInputModes(modes);
-  const boardUnsupported = (props.task.action === "board" || (props.task.action === "sketch" && props.task.options.length > 0 && supportedModes?.includes("manipulate")))
+  const grouped = isGroupedBoard(props.task);
+  const boardUnsupported = !grouped
+    && (props.task.action === "board" || (props.task.action === "sketch" && props.task.options.length > 0 && supportedModes?.includes("manipulate")))
     && !(props.task.board?.cols === 6 && props.task.board.rows === 4);
-  const unsupported = !studio || boardUnsupported || props.task.action === "model";
+  const unsupported = (!studio && !grouped) || boardUnsupported || props.task.action === "model";
+  const groupedIncomplete = grouped && Object.keys(groupedAssignment(work.cells)).length < props.task.options.length;
 
   React.useEffect(() => {
     if (initialResponse && !props.freshTransfer) {
@@ -230,7 +304,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   }, [work, responseMode, props.task, props.awaitingNext, unsupported]);
 
   const send = async () => {
-    if (busyRef.current || !hasWork(props.task.action, work) || unsupported) return;
+    if (busyRef.current || !hasWork(props.task.action, work) || unsupported || groupedIncomplete) return;
     busyRef.current = true;
     setBusy(true);
     try {
@@ -282,7 +356,9 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       {props.step.activity?.responseBinding.scoring === "unscored" && props.task.hints?.length ? <details><summary>{t("hints")}</summary>{props.task.hints.map((hint, index) => <p key={index}>{hint}</p>)}</details> : null}
       {props.step.activity?.responseBinding.scoring !== "unscored" && (props.step.hintCount ?? 0) > 0 ? <button type="button" onClick={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</button> : null}
       {chargedHint ? <p role="status" aria-live="polite">{chargedHint}</p> : null}
-      <StudioWorkSurface studio={studio!} work={work} onChange={setWork} inputModes={supportedModes as never} canObserve />
+      {grouped
+        ? <GroupedBoard task={props.task} work={work} onChange={setWork} disabled={busy || props.awaitingNext} />
+        : <StudioWorkSurface studio={studio!} work={work} onChange={setWork} inputModes={supportedModes as never} canObserve />}
       {modelOutOfRange ? <p role="alert">{t("modelRange")}</p> : null}
       {conflict ? (
         <div role="alert">
@@ -307,7 +383,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       {props.workReceipt?.status === "independent" ? <p role="status">{t("independent")}</p> : null}
       {props.workReceipt?.status === "supported" ? <p role="status">{t("supported")}</p> : null}
       {props.hostVerdict ? <button type="button" onClick={() => setWork({ ...work })}>{t("revise")}</button> : null}
-      <button type="button" disabled={busy || props.awaitingNext || modelOutOfRange || !hasWork(props.task.action, work)} onClick={() => void send()}>
+      <button type="button" disabled={busy || props.awaitingNext || modelOutOfRange || groupedIncomplete || !hasWork(props.task.action, work)} onClick={() => void send()}>
         {busy ? t("saving") : t("send")}
       </button>
     </section>
