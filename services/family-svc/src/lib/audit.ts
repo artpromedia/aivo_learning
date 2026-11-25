@@ -79,6 +79,8 @@ export type FamilyAuditEventType =
   | "ACCESS_INVITATION_EXPIRED"
   | "ACCESS_INVITATION_DECLINED"
   | "TEACHER_PARENT_INVITE_CREATED"
+  | "TEACHER_CLASS_SETUP_UPDATED"
+  | "TEACHER_ROSTER_DISCREPANCY_REPORTED"
   | "ACCESS_INVITATION_ACCEPTED"
   | "ACCESS_INVITATION_DECLINED"
   | "ACCESS_DENIED"
@@ -263,7 +265,7 @@ export interface EmitFamilyAuditInput {
   request: FastifyRequest;
   eventType: FamilyAuditEventType;
   tenantId: string | null;
-  learnerId: string;
+  learnerId?: string | null;
   resourceId?: string | null;
   details?: Record<string, unknown>;
   /**
@@ -299,7 +301,7 @@ export async function emitFamilyAudit(input: EmitFamilyAuditInput): Promise<void
       resourceType: "family",
       resourceId: input.resourceId ?? null,
       details: {
-        learnerId: input.learnerId,
+        ...(input.learnerId ? { learnerId: input.learnerId } : {}),
         callerRole,
         ...input.details,
       },

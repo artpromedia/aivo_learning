@@ -234,6 +234,115 @@ export function readSchoolCount(value: unknown): LaunchReadiness {
   // A campus record alone proves neither delivery of its administrator invite nor an active class.
   return { schoolCount: schools.length, evidence: {} };
 }
+function parseReceipt(raw: unknown): Receipt {
+  const row = object(raw);
+  const id = nullableText(row.id);
+  const state = nullableText(row.state);
+  if (!id || !state) {
+    throw new DistrictSetupError(502, "The district service returned an incomplete receipt.");
+  }
+  return { id, state };
+}
+function isOptionValue<K extends keyof typeof policyOptions>(
+  key: K,
+  value: unknown,
+): value is PolicyValues[K] {
+  return (policyOptions[key] as readonly (readonly [string, string])[]).some(([k]) => k === value);
+}
+export function parseEffectivePolicies(raw: unknown): EffectivePolicies | null {
+  if (raw == null) return null;
+  const outer = object(raw);
+  const row = "policies" in outer && outer.policies != null ? object(outer.policies) : outer;
+  const revision = nullableText(row.revision);
+  const valuesObj = optionalObject(row.values);
+  if (
+    !revision ||
+    !isOptionValue("signIn", valuesObj.signIn) ||
+    !isOptionValue("roster", valuesObj.roster) ||
+    !isOptionValue("personalized", valuesObj.personalized) ||
+    !isOptionValue("homework", valuesObj.homework) ||
+    !isOptionValue("parentRequests", valuesObj.parentRequests)
+  ) {
+    return null;
+  }
+  return {
+    revision,
+    values: {
+      signIn: valuesObj.signIn,
+      roster: valuesObj.roster,
+      personalized: valuesObj.personalized,
+      homework: valuesObj.homework,
+      parentRequests: valuesObj.parentRequests,
+    },
+    canEdit: row.canEdit === true,
+    signInVerified: row.signInVerified === true,
+    agreementVerified: row.agreementVerified === true,
+    source: nullableText(row.source) ?? "district_launch_policy",
+  };
+}
+function parseLaunchReadiness(raw: unknown): LaunchReadiness {
+  const row = object(raw);
+  const schoolCount = row.schoolCount;
+  if (typeof schoolCount !== "number" || !Number.isSafeInteger(schoolCount) || schoolCount < 0) {
+    throw new DistrictSetupError(502, "Launch readiness evidence is unavailable.");
+  }
+  const evRaw = optionalObject(row.evidence);
+  const evidence: Partial<Record<MilestoneId, MilestoneEvidence>> = {};
+  const validIds = new Set<string>(milestones.map(([id]) => id));
+  for (const [k, v] of Object.entries(evRaw)) {
+    if (!validIds.has(k) || !v || typeof v !== "object" || Array.isArray(v)) continue;
+    const item = v as Record<string, unknown>;
+    if (
+      (item.status === "confirmed" || item.status === "pending" || item.status === "blocked") &&
+      typeof item.detail === "string"
+    ) {
+      evidence[k as MilestoneId] = { status: item.status, detail: item.detail };
+    }
+  }
+  return { schoolCount, evidence };
+}
+async function readResponseJson(res: Response): Promise<unknown> {
+  if (!res.ok) {
+    throw new DistrictSetupError(
+      res.status,
+      res.status === 401
+        ? "Sign in to your district account."
+        : res.status === 403
+          ? "Your account does not have permission to perform this district action."
+          : res.status === 409
+            ? "This district record changed while you were editing. Refresh and try again."
+            : res.status === 410
+              ? "This invitation or request is no longer active."
+              : "The district service could not complete this request.",
+    );
+  }
+  return res.json();
+}
+function jsonRequest(method: "POST" | "PUT", body: object, operationId: string): RequestInit {
+  return {
+    method,
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "Idempotency-Key": operationId,
+    },
+    body: JSON.stringify(body),
+  };
+}
+const readOpts = (signal: AbortSignal): RequestInit => ({
+  signal,
+  credentials: "same-origin",
+  cache: "no-store",
+  headers: { Accept: "application/json" },
+});
+function safeIdSegment(id: string): string {
+  if (!id.trim() || id === "." || id === ".." || /[/\\?#\u0000-\u001f]/.test(id)) {
+    throw new DistrictSetupError(400, "Invalid record identifier.");
+  }
+  return encodeURIComponent(id);
+}
 export async function getDistrictRecord(
   path:
     | "schools"
@@ -241,12 +350,7 @@ export async function getDistrictRecord(
     | "staff?role=DISTRICT_ADMIN&status=active&pageSize=1",
   signal: AbortSignal,
 ): Promise<unknown> {
-  const options: RequestInit = {
-    signal,
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-  };
+  const options = readOpts(signal);
   let res: Response;
   switch (path) {
     case "schools":
@@ -267,33 +371,32 @@ export async function getDistrictRecord(
         "Unrecognized district information request.",
       );
   }
-  if (!res.ok)
-    throw new DistrictSetupError(
-      res.status,
-      res.status === 401
-        ? "Sign in to your district account."
-        : res.status === 403
-          ? "Your account does not have permission to view this district."
-          : "The district service could not return this information.",
-    );
-  return res.json();
+  return readResponseJson(res);
 }
 export const districtSetupGateway: DistrictSetupGateway = {
   async readiness(signal) {
-    return readSchoolCount(await getDistrictRecord("schools", signal));
+    const res = await fetch(
+      "/api/bff/identity/api/district/launch/readiness",
+      readOpts(signal),
+    );
+    return parseLaunchReadiness(await readResponseJson(res));
   },
   async settings(signal) {
-    return readSettings(await getDistrictRecord("settings", signal));
+    const [settingsRaw, policyRes] = await Promise.all([
+      getDistrictRecord("settings", signal),
+      fetch("/api/bff/identity/api/district/launch/policies", readOpts(signal)),
+    ]);
+    const base = readSettings(settingsRaw);
+    const policies = policyRes.ok ? parseEffectivePolicies(await policyRes.json()) : null;
+    return { ...base, policies };
   },
   async continuity(signal) {
-    const [settings, staff] = await Promise.all([
+    const [settingsRaw, contRes] = await Promise.all([
       getDistrictRecord("settings", signal),
-      getDistrictRecord(
-        "staff?role=DISTRICT_ADMIN&status=active&pageSize=1",
-        signal,
-      ),
+      fetch("/api/bff/identity/api/district/launch/continuity", readOpts(signal)),
     ]);
-    const total = object(staff).total;
+    const data = object(await readResponseJson(contRes));
+    const total = data.administrators;
     if (
       typeof total !== "number" ||
       !Number.isSafeInteger(total) ||
@@ -304,14 +407,89 @@ export const districtSetupGateway: DistrictSetupGateway = {
         "Active administrator count is unavailable.",
       );
     }
+    const rawHandoff = data.handoff ? object(data.handoff) : null;
+    const handoff =
+      rawHandoff &&
+      nullableText(rawHandoff.id) &&
+      nullableText(rawHandoff.status) &&
+      nullableText(rawHandoff.recipient) &&
+      Array.isArray(rawHandoff.actions)
+        ? {
+            id: String(rawHandoff.id),
+            status: String(rawHandoff.status),
+            recipient: String(rawHandoff.recipient),
+            actions: rawHandoff.actions.filter(
+              (a): a is HandoffAction => a === "accept" || a === "decline" || a === "cancel",
+            ),
+          }
+        : null;
+    const rawExit = data.exitCase ? object(data.exitCase) : null;
+    const exitCase =
+      rawExit &&
+      nullableText(rawExit.id) &&
+      nullableText(rawExit.status) &&
+      nullableText(rawExit.nextOwner) &&
+      Array.isArray(rawExit.actions)
+        ? {
+            id: String(rawExit.id),
+            status: String(rawExit.status),
+            hold: typeof rawExit.hold === "boolean" ? rawExit.hold : null,
+            nextOwner: String(rawExit.nextOwner),
+            actions: rawExit.actions.filter(
+              (a): a is CaseAction => a === "requestArchive" || a === "recordNonrenewal",
+            ),
+          }
+        : null;
     return {
-      settings: readSettings(settings),
+      settings: readSettings(settingsRaw),
       administrators: total,
-      revision: null,
-      handoff: null,
-      exitCase: null,
-      canPropose: false,
-      canOpenExit: false,
+      revision: nullableText(data.revision),
+      handoff,
+      exitCase,
+      canPropose: data.canPropose === true,
+      canOpenExit: data.canOpenExit === true,
     };
+  },
+  async decideInvite(token, decision, operationId) {
+    const res = await fetch(
+      "/api/bff/identity/api/staff/district-invitations/decide",
+      jsonRequest("POST", { token, decision, operationId }, operationId),
+    );
+    return parseReceipt(await readResponseJson(res));
+  },
+  async savePolicies({ expectedRevision, values, operationId }) {
+    const res = await fetch(
+      "/api/bff/identity/api/district/launch/policies",
+      jsonRequest("PUT", { expectedRevision, values, operationId }, operationId),
+    );
+    return parseReceipt(await readResponseJson(res));
+  },
+  async proposeHandoff(successorEmail, expectedRevision, operationId) {
+    const res = await fetch(
+      "/api/bff/identity/api/district/launch/handoffs",
+      jsonRequest("POST", { successorEmail, expectedRevision, operationId }, operationId),
+    );
+    return parseReceipt(await readResponseJson(res));
+  },
+  async decideHandoff(id, decision, expectedRevision, operationId) {
+    const res = await fetch(
+      `/api/bff/identity/api/district/launch/handoffs/${safeIdSegment(id)}/decide`,
+      jsonRequest("POST", { decision, expectedRevision, operationId }, operationId),
+    );
+    return parseReceipt(await readResponseJson(res));
+  },
+  async openExit(reason, expectedRevision, operationId) {
+    const res = await fetch(
+      "/api/bff/identity/api/district/launch/exit-cases",
+      jsonRequest("POST", { reason, expectedRevision, operationId }, operationId),
+    );
+    return parseReceipt(await readResponseJson(res));
+  },
+  async decideExit(id, decision, expectedRevision, operationId) {
+    const res = await fetch(
+      `/api/bff/identity/api/district/launch/exit-cases/${safeIdSegment(id)}/decide`,
+      jsonRequest("POST", { decision, expectedRevision, operationId }, operationId),
+    );
+    return parseReceipt(await readResponseJson(res));
   },
 };

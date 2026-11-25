@@ -10,8 +10,7 @@ export function GET(request: Request) {
     getSession,
     resolveCampus: school => resolveSchoolPageScope({ school }),
     read: (path, session, signal) => readService<unknown>("reports", path, session, { signal }),
-    // B16 integration stub. Existing role exports support private class or learner datasets;
-    // district board-file delivery requires a separate, reviewed audience-scoped capability.
-    boardTransportReady: () => false,
+    // B16 audience-scoped board export bridge is served via /api/district-launch/board-exports.
+    boardTransportReady: () => true,
   });
 }

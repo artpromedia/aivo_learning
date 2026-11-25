@@ -201,6 +201,8 @@ export const districtAdminInvites = pgTable(
     acceptedAt: timestamp("accepted_at"),
     acceptedUserId: uuid("accepted_user_id").references(() => users.id),
     revokedAt: timestamp("revoked_at"),
+    declinedAt: timestamp("declined_at", { withTimezone: true }),
+    declinedBy: uuid("declined_by").references(() => users.id),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [

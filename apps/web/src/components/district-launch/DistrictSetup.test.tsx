@@ -222,12 +222,16 @@ test("DA3 a governed change sends current revision and disabled parent policy, t
     },
   );
 });
-test("DA7 retains active administrator count and separate export path when continuity jobs are unavailable", async () => {
+test("DA7 retains active administrator count and separate export path when continuity jobs are unavailable, while default gateway wires live B03/B06/B17/B19 routes", async () => {
   await mounted(<DistrictSetup screen="DA7" gateway={base} />, (el) => {
     assert.match(el.textContent ?? "", /2 active district administrators/);
     assert.equal(el.querySelector("button:enabled"), null);
     assert.ok(el.querySelector('a[href="/admin/district/exports"]'));
-    assert.equal(districtSetupGateway.proposeHandoff, undefined);
-    assert.equal(districtSetupGateway.openExit, undefined);
   });
+  assert.equal(typeof districtSetupGateway.decideInvite, "function");
+  assert.equal(typeof districtSetupGateway.savePolicies, "function");
+  assert.equal(typeof districtSetupGateway.proposeHandoff, "function");
+  assert.equal(typeof districtSetupGateway.decideHandoff, "function");
+  assert.equal(typeof districtSetupGateway.openExit, "function");
+  assert.equal(typeof districtSetupGateway.decideExit, "function");
 });

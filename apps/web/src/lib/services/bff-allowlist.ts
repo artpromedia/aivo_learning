@@ -572,6 +572,15 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/district/admins/import/commit" },
     { method: "POST", pattern: "/api/district/invitations/:param/resend" },
     { method: "POST", pattern: "/api/district/invitations/:param/revoke" },
+    // B02-B06, B17, B19. District launch readiness, revisioned policies, continuity handoff, and exit cases.
+    { method: "GET", pattern: "/api/district/launch/continuity" },
+    { method: "POST", pattern: "/api/district/launch/exit-cases" },
+    { method: "POST", pattern: "/api/district/launch/exit-cases/:param/decide" },
+    { method: "POST", pattern: "/api/district/launch/handoffs" },
+    { method: "POST", pattern: "/api/district/launch/handoffs/:param/decide" },
+    { method: "GET", pattern: "/api/district/launch/policies" },
+    { method: "PUT", pattern: "/api/district/launch/policies" },
+    { method: "GET", pattern: "/api/district/launch/readiness" },
     { method: "GET", pattern: "/api/district/learners" },
     { method: "GET", pattern: "/api/district/learners/:param" },
     { method: "GET", pattern: "/api/district/provisioning/batches" },
@@ -612,12 +621,17 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/org/sso/suspend" },
     { method: "POST", pattern: "/api/org/sso/test" },
     { method: "GET", pattern: "/api/school/assignments" },
+    // B04/B18. School administrator campus term and roster-source acknowledgment receipt.
+    { method: "GET", pattern: "/api/school/launch/setup" },
+    { method: "POST", pattern: "/api/school/launch/setup/confirm" },
     { method: "GET", pattern: "/api/school/learners" },
     { method: "GET", pattern: "/api/school/teachers" },
     { method: "POST", pattern: "/api/school/teachers" },
     { method: "POST", pattern: "/api/school/teachers/:param/deactivate" },
     { method: "DELETE", pattern: "/api/school/teachers/invites/:param" },
     { method: "POST", pattern: "/api/school/teachers/invites/:param/link" },
+    // B03. Existing verified staff account accept/decline for district admin invitation.
+    { method: "POST", pattern: "/api/staff/district-invitations/decide" },
     { method: "POST", pattern: "/api/school/teachers/invites/:param/resend" },
     { method: "GET", pattern: "/api/school/therapists" },
     { method: "GET", pattern: "/api/school/views" },
@@ -1248,6 +1262,18 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
       "POST assessment /api/discovery/:learnerId/revision",
     ],
     note: "Generated discovery player mobile transport: path is validated to start with /api/discovery/ and built exclusively by @aivo/aivo-intelligence-contracts createDiscoveryClient.",
+  },
+  {
+    file: "apps/web/src/components/district-launch/TeacherSetupGateway.ts",
+    expr: "\"/api/bff/identity/api/school/launch/setup?schoolId=\"",
+    covers: ["GET identity /api/school/launch/setup"],
+    note: "B04/B18 campus setup read passes validated schoolId query segment through request() with fixed method GET.",
+  },
+  {
+    file: "apps/web/src/components/district-launch/TeacherSetupGateway.ts",
+    expr: "\"/api/bff/identity/api/school/launch/setup/confirm?schoolId=\"",
+    covers: ["POST identity /api/school/launch/setup/confirm"],
+    note: "B04/B18 campus setup confirmation passes validated schoolId query segment through request() with fixed method POST.",
   },
 ];
 

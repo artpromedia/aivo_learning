@@ -7,6 +7,7 @@ import { corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
 import { registerReportRoutes } from "./routes/reports.js";
 import { registerRoleExportRoutes, ROLE_EXPORT_DOWNLOAD_PATH } from "./routes/role-exports.js";
+import { registerDistrictInsightsRoutes } from "./routes/district-insights.js";
 import type { FamilyReadClient } from "./role-exports/family-source.js";
 import { InMemoryReportsRepository, type ReportsRepository } from "./repository.js";
 import { DrizzleReportsRepository } from "./db-repository.js";
@@ -91,5 +92,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
   // Role-report PDF exports (round 2 / D2): same report_runs table, Postgres only.
   registerRoleExportRoutes(app, { db, family: options.familyReadClient });
+  // District/School protected aggregate insights + board exports (B14-B16).
+  registerDistrictInsightsRoutes(app, db);
   return app;
 }

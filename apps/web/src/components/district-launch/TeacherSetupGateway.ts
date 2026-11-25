@@ -275,13 +275,6 @@ const mutation = (method: string, body: object, key?: string): RequestInit => ({
   },
   body: JSON.stringify(body),
 });
-const schoolSetupUnavailable = () =>
-  Promise.reject(
-    new TeachingServiceError(
-      "unavailable",
-      "A school term and roster-source confirmation receipt is not available for this campus.",
-    ),
-  );
 export function createTeacherGateway(
   fetcher: typeof fetch,
 ): TeacherSetupGateway {
@@ -301,10 +294,38 @@ export function createTeacherGateway(
         };
       });
     },
-    // No campus/term acknowledgment endpoint exists in the approved 3A catalog.
-    // Inject its authority-checked adapter when identity publishes the receipt.
-    schoolSetup: schoolSetupUnavailable,
-    confirmSchool: schoolSetupUnavailable,
+    async schoolSetup(campus, signal) {
+      const raw = await request(
+        fetcher,
+        "/api/bff/identity/api/school/launch/setup?schoolId=" + slug(campus),
+        { signal },
+      );
+      if (
+        !object(raw) ||
+        !text(raw.terms) ||
+        !text(raw.rosterSource) ||
+        !text(raw.revision) ||
+        typeof raw.confirmed !== "boolean"
+      ) {
+        throw invalid();
+      }
+      return {
+        terms: raw.terms,
+        rosterSource: raw.rosterSource,
+        revision: raw.revision,
+        confirmed: raw.confirmed,
+      };
+    },
+    async confirmSchool(campus, revision, key) {
+      const raw = await request(
+        fetcher,
+        "/api/bff/identity/api/school/launch/setup/confirm?schoolId=" + slug(campus),
+        mutation("POST", { expectedRevision: revision }, key),
+      );
+      if (!object(raw) || !text(raw.revision) || raw.confirmed !== true) {
+        throw invalid();
+      }
+    },
     async sections(signal) {
       return parseSections(
         await request(fetcher, "/api/bff/family/api/teacher/roster", {

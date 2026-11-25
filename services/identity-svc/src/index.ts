@@ -48,6 +48,7 @@ import { configureStepUpReplayStore } from "./services/step-up.js";
 import { registerImpersonationRoutes } from "./routes/impersonation.js";
 import { buildImpersonationDeps } from "./lib/impersonation-wiring.js";
 import { registerDistrictRoutes } from "./routes/district.js";
+import { registerDistrictLaunchRoutes } from "./routes/district-launch.js";
 import { registerDistrictWholeLearnerPolicyRoutes } from "./routes/district-whole-learner-policy.js";
 import { registerAdminWholeLearnerPackRoutes } from "./routes/admin-whole-learner-packs.js";
 import { ensureWholeLearnerSeedPacks } from "./lib/whole-learner-packs.js";
@@ -497,6 +498,7 @@ export async function buildApp() {
   // via the shared REQUIRE_DISTRICT_ADMIN_FLAG.
   registerDistrictTenantScope(app);
   await registerDistrictRoutes(app);
+  await registerDistrictLaunchRoutes(app);
   // Whole-learner (health & SEL) district policy: view, proposals, two-person
   // approval, revoke. Inherits requireDistrictAdmin from the tenant-scope hook.
   await registerDistrictWholeLearnerPolicyRoutes(app);

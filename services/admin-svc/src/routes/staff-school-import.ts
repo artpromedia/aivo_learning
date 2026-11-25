@@ -23,7 +23,16 @@ import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 import crypto from "crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { schools, users, staffAssignments, districtAdminInvites, adminAuditLog, appendAudit } from "@aivo/db";
+import {
+  schools,
+  users,
+  staffAssignments,
+  districtAdminInvites,
+  districtStaffImportPreviews,
+  districtLaunchIdempotency,
+  adminAuditLog,
+  appendAudit,
+} from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import {
   validateEntityCsv,
@@ -225,7 +234,96 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
   });
 
   app.post("/api/admin-svc/teachers/import/validate", async (req, reply) => {
-    if (!(await requireOrgAdmin(req, reply))) return;
+    const caller = await requireOrgAdmin(req, reply);
+    if (!caller) return;
+    const rawBody = (req.body ?? {}) as { rows?: unknown; scopeId?: unknown; csvText?: unknown };
+    if (Array.isArray(rawBody.rows)) {
+      const tenantId = effectiveTenantId(caller, rawBody as Record<string, unknown>);
+      if (!tenantId) return reply.code(400).send({ error: "tenant_required" });
+      if (rawBody.rows.length === 0 || rawBody.rows.length > 500) {
+        return reply.code(400).send({ error: "invalid_import_rows" });
+      }
+      const scopeId = typeof rawBody.scopeId === "string" ? rawBody.scopeId.trim() : "";
+      const tenantSchools = await db
+        .select({ id: schools.id })
+        .from(schools)
+        .where(eq(schools.tenantId, tenantId));
+      const allowedSchoolIds = new Set(tenantSchools.map((s: any) => s.id));
+      if (caller.role === "SCHOOL_ADMIN") {
+        const assigned = await db
+          .select({ schoolId: staffAssignments.schoolId })
+          .from(staffAssignments)
+          .where(and(eq(staffAssignments.userId, caller.sub), isNull(staffAssignments.removedAt)));
+        const assignedSet = new Set(assigned.map((a: any) => a.schoolId));
+        if (assignedSet.size === 0) {
+          const [u] = await db.select({ schoolId: users.schoolId }).from(users).where(eq(users.id, caller.sub)).limit(1);
+          if (u?.schoolId) assignedSet.add(u.schoolId);
+        }
+        if (scopeId && !assignedSet.has(scopeId)) {
+          return reply.code(403).send({ error: "school_assignment_required" });
+        }
+        for (const id of [...allowedSchoolIds]) {
+          if (!assignedSet.has(id)) allowedSchoolIds.delete(id);
+        }
+      }
+
+      const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const seen = new Set<string>();
+      const evaluated: Array<{ line: number; status: "valid" | "error"; message?: string; name: string; email: string; schoolId?: string }> = [];
+      const validLines: number[] = [];
+      for (const item of rawBody.rows) {
+        const r = (item ?? {}) as Record<string, unknown>;
+        const line = typeof r.line === "number" && Number.isInteger(r.line) && r.line >= 1 ? r.line : evaluated.length + 2;
+        const name = typeof r.name === "string" ? r.name.trim() : "";
+        const email = typeof r.email === "string" ? r.email.trim().toLowerCase() : "";
+        const rowSchoolId = typeof r.schoolId === "string" && r.schoolId.trim() ? r.schoolId.trim() : scopeId;
+        let message: string | undefined;
+        if (!name) message = "Missing teacher name.";
+        else if (!emailRe.test(email)) message = "Invalid email address.";
+        else if (seen.has(email)) message = "Duplicate email in file.";
+        else if (!rowSchoolId || !allowedSchoolIds.has(rowSchoolId)) message = "School is outside your authorized campus scope.";
+        if (email) seen.add(email);
+        if (message) {
+          evaluated.push({ line, status: "error", message, name, email, schoolId: rowSchoolId });
+        } else {
+          evaluated.push({ line, status: "valid", name, email, schoolId: rowSchoolId });
+          validLines.push(line);
+        }
+      }
+
+      const contentHash = crypto
+        .createHash("sha256")
+        .update(JSON.stringify({ tenantId, scopeId, role: "TEACHER", rows: evaluated }))
+        .digest("hex");
+      const revision = "1";
+      const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+      const [preview] = await db
+        .insert(districtStaffImportPreviews)
+        .values({
+          tenantId,
+          scopeId: scopeId || tenantId,
+          role: "TEACHER",
+          contentHash,
+          revision,
+          rowsJson: evaluated,
+          validLines,
+          expiresAt,
+          createdBy: caller.sub,
+        })
+        .returning();
+      return {
+        previewId: preview.id,
+        contentHash: preview.contentHash,
+        revision: preview.revision,
+        expiresAt: preview.expiresAt.toISOString(),
+        rows: evaluated.map((r) => ({
+          line: r.line,
+          status: r.status,
+          ...(r.message ? { message: r.message } : {}),
+        })),
+      };
+    }
+
     const { csvText, mapping } = bodyCsv(req);
     const result = validateEntityCsv(csvText, TEACHER_SPECS, mapping);
     return { ...result, errorReportCsv: result.issues.length ? entityErrorReportCsv(csvText, result) : null };
@@ -234,9 +332,138 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
   app.post("/api/admin-svc/teachers/import/run", async (req, reply) => {
     const caller = await requireOrgAdmin(req, reply);
     if (!caller) return;
-    const { csvText, mapping, tenantId: bodyTenant } = bodyCsv(req);
-    const tenantId = effectiveTenantId(caller, { tenantId: bodyTenant });
+    const rawBody = (req.body ?? {}) as Record<string, unknown>;
+    const tenantId = effectiveTenantId(caller, rawBody);
     if (!tenantId) return reply.code(400).send({ error: "tenant_required" });
+
+    // B08 scope-bound, hash-bound preview commit path (SA2).
+    if (typeof rawBody.previewId === "string" && rawBody.previewId.trim()) {
+      const previewId = rawBody.previewId.trim();
+      const contentHash = typeof rawBody.contentHash === "string" ? rawBody.contentHash : "";
+      const expectedRevision = typeof rawBody.expectedRevision === "string" ? rawBody.expectedRevision : "";
+      const selectedRows = Array.isArray(rawBody.selectedRows)
+        ? rawBody.selectedRows.filter((n): n is number => Number.isInteger(n))
+        : [];
+      if (!contentHash || !expectedRevision || selectedRows.length === 0) {
+        return reply.code(400).send({ error: "invalid_commit_request" });
+      }
+      const opKey = req.headers["idempotency-key"] as string | undefined;
+      const reqHash = crypto
+        .createHash("sha256")
+        .update(JSON.stringify({ previewId, contentHash, expectedRevision, selectedRows }))
+        .digest("hex");
+      if (opKey) {
+        const [replay] = await db
+          .select()
+          .from(districtLaunchIdempotency)
+          .where(
+            and(
+              eq(districtLaunchIdempotency.tenantId, tenantId),
+              eq(districtLaunchIdempotency.actorId, caller.sub),
+              eq(districtLaunchIdempotency.routeKey, "POST:/api/admin-svc/teachers/import/run"),
+              eq(districtLaunchIdempotency.operationKey, opKey),
+            ),
+          )
+          .limit(1);
+        if (replay) {
+          if (replay.requestHash !== reqHash) return reply.code(409).send({ error: "idempotency_conflict" });
+          return reply.code(replay.statusCode).send(replay.responseBody);
+        }
+      }
+
+      const [preview] = await db
+        .select()
+        .from(districtStaffImportPreviews)
+        .where(
+          and(
+            eq(districtStaffImportPreviews.id, previewId),
+            eq(districtStaffImportPreviews.tenantId, tenantId),
+            eq(districtStaffImportPreviews.role, "TEACHER"),
+          ),
+        )
+        .limit(1);
+      if (!preview) return reply.code(404).send({ error: "preview_not_found" });
+      if (preview.committedBatchId) return reply.code(409).send({ error: "preview_already_committed" });
+      if (new Date(preview.expiresAt).getTime() <= Date.now()) return reply.code(410).send({ error: "preview_expired" });
+      if (preview.contentHash !== contentHash || preview.revision !== expectedRevision) {
+        return reply.code(409).send({ error: "preview_hash_mismatch" });
+      }
+
+      const selectedSet = new Set(selectedRows);
+      const validRows = ((preview.rowsJson as any[]) ?? []).filter(
+        (r) => r.status === "valid" && selectedSet.has(r.line),
+      );
+      if (validRows.length === 0) return reply.code(400).send({ error: "no_eligible_rows_selected" });
+
+      const batchId = crypto.randomUUID();
+      let invited = 0;
+      let skipped = 0;
+      await db.transaction(async (tx: any) => {
+        for (const r of validRows) {
+          const [openInvite] = await tx
+            .select({ id: districtAdminInvites.id })
+            .from(districtAdminInvites)
+            .where(
+              and(
+                eq(districtAdminInvites.tenantId, tenantId),
+                sql`lower(${districtAdminInvites.email}) = ${r.email}`,
+                isNull(districtAdminInvites.acceptedAt),
+                isNull(districtAdminInvites.revokedAt),
+              ),
+            )
+            .limit(1);
+          if (openInvite) {
+            skipped += 1;
+            continue;
+          }
+          const rawToken = crypto.randomBytes(32).toString("base64url");
+          await tx.insert(districtAdminInvites).values({
+            tenantId,
+            email: r.email,
+            name: r.name,
+            role: "TEACHER",
+            schoolId: r.schoolId ?? null,
+            invitedBy: caller.sub,
+            tokenHash: hashInviteToken(rawToken),
+            expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
+          });
+          invited += 1;
+        }
+        await tx
+          .update(districtStaffImportPreviews)
+          .set({ committedBatchId: batchId, committedAt: new Date() })
+          .where(eq(districtStaffImportPreviews.id, preview.id));
+      });
+
+      const payload = { ok: true, batchId, invited, skipped };
+      if (opKey) {
+        await db
+          .insert(districtLaunchIdempotency)
+          .values({
+            tenantId,
+            actorId: caller.sub,
+            routeKey: "POST:/api/admin-svc/teachers/import/run",
+            operationKey: opKey,
+            requestHash: reqHash,
+            statusCode: 200,
+            responseBody: payload,
+          })
+          .onConflictDoNothing();
+      }
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "teachers_import_preview_committed",
+        actorId: caller.sub,
+        actorEmail: caller.email ?? "",
+        actorRole: caller.role,
+        resourceType: "district_staff_import_preview",
+        resourceId: preview.id,
+        tenantId,
+        details: { batchId, invited, skipped },
+      });
+      return payload;
+    }
+
+    const { csvText, mapping } = bodyCsv(req);
 
     const result = validateEntityCsv(csvText, TEACHER_SPECS, mapping);
     if (result.missingColumns.length) {

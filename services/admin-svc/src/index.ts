@@ -60,6 +60,10 @@ import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerPlatformLearningEvidenceRoutes } from "./routes/platform-learning-evidence.js";
 import { registerPlatformReceiptRoutes } from "./routes/platform-receipts.js";
 import { registerSalesRoutes } from "./routes/sales.js";
+import {
+  registerDistrictLaunchPlatformRoutes,
+  registerDistrictLaunchEnterpriseRoutes,
+} from "./routes/district-launch-ops.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
@@ -195,6 +199,8 @@ export async function buildApp(
     // RT-08: lead → deal → versioned quote → order → commercial
     // authorization → idempotent fulfillment (sales.* capabilities).
     registerSalesRoutes(platform, db);
+    // B01/B04: evidence-bearing deployment readiness projection (OPS3).
+    registerDistrictLaunchPlatformRoutes(platform, db);
   });
 
   // districtEnterpriseMode (2026-08 /admin outage repair, P0-B): the
@@ -257,6 +263,8 @@ export async function buildApp(
     registerClassroomRoutes(ent, db);
     registerLearnerImportRoutes(ent, db);
     registerStaffSchoolImportRoutes(ent, db);
+    // B10/B12: school-scoped roster discrepancy queue read & resolution (SA3).
+    registerDistrictLaunchEnterpriseRoutes(ent, db);
     registerNotificationRoutes(ent, db);
     registerSchoolActionRoutes(ent, db);
     // Contract C-8 (admin-estate Prompt 4): durable operation receipts —

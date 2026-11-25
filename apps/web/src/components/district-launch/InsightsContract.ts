@@ -133,10 +133,14 @@ export function readJob(input: unknown, snapshotId: string, format: ExportFormat
       input.format !== format || !["queued","generating","ready","failed","expired","withdrawn"].includes(String(input.status))) return invalid();
   return { id: input.id, status: input.status as BoardJob["status"], snapshotId, format };
 }
-/** Same-origin web route resolves the verified tenant/campus. New server contracts can become
- * available without a UI change. Board file delivery needs the B16 audience-specific endpoint. */
+function faultFromStatus(status: number): InsightsFault {
+  if (status === 401 || status === 403) return new InsightsFault("permission");
+  if (status === 410) return new InsightsFault("expired");
+  if (status === 400) return new InsightsFault("invalid");
+  return new InsightsFault("unavailable");
+}
+/** Same-origin web routes resolve the verified tenant/campus for B14–B16 reads and board exports. */
 export const browserInsights: InsightsAdapter = {
-  ...pendingInsights,
   async read(scope, filters, frozenId, signal, audience = "staff") {
     const query = new URLSearchParams({ view: scope.kind, audience });
     if (scope.kind === "school") query.set("campus", scope.id);
@@ -147,12 +151,61 @@ export const browserInsights: InsightsAdapter = {
     const response = await fetch("/api/district-launch/insights?" + query.toString(), {
       signal, cache: "no-store", credentials: "same-origin", redirect: "error", headers: { Accept: "application/json" },
     });
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) throw new InsightsFault("permission");
-      if (response.status === 410) throw new InsightsFault("expired");
-      if (response.status === 400) throw new InsightsFault("invalid");
-      throw new InsightsFault("unavailable");
-    }
+    if (!response.ok) throw faultFromStatus(response.status);
     return parseSnapshot(await response.json(), scope, filters, frozenId);
+  },
+  async startExport(scope, snapshot, format, key, signal) {
+    if (scope.kind !== "district" || !snapshot.boardExportAllowed) throw new InsightsFault("permission");
+    const response = await fetch("/api/district-launch/board-exports", {
+      method: "POST",
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "Idempotency-Key": key,
+      },
+      body: JSON.stringify({ snapshotId: snapshot.snapshotId, format }),
+    });
+    if (!response.ok) throw faultFromStatus(response.status);
+    return readJob(await response.json(), snapshot.snapshotId, format);
+  },
+  async pollExport(scope, job, signal) {
+    if (scope.kind !== "district") throw new InsightsFault("permission");
+    const query = new URLSearchParams({ jobId: job.id });
+    const response = await fetch("/api/district-launch/board-exports?" + query.toString(), {
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw faultFromStatus(response.status);
+    return readJob(await response.json(), job.snapshotId, job.format, job.id);
+  },
+  async download(scope, job, signal) {
+    if (scope.kind !== "district") throw new InsightsFault("permission");
+    const query = new URLSearchParams({ jobId: job.id, download: "1" });
+    const response = await fetch("/api/district-launch/board-exports?" + query.toString(), {
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+    });
+    if (!response.ok) throw faultFromStatus(response.status);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    try {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `aivo-board-report-${job.snapshotId.slice(0, 8)}.${job.format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   },
 };
