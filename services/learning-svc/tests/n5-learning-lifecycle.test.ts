@@ -8,6 +8,7 @@ import {
   LEARNING_DATA,
   LEARNING_PARENTS,
 } from "../src/services/learning-data-lifecycle.js";
+import { LEARNING_EXPORT_FIELDS } from "../src/services/learning-export-fields.js";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 const skip = dbSuiteSkip();
@@ -88,6 +89,28 @@ test("T15 every FK child of owned session/outcome parents has an explicit lifecy
           `${config.name} needs a lifecycle disposition before ${parent}`,
         );
     }
+  }
+});
+test("N5 every learning-svc inventory class is exported/erased here with a reviewed projection", () => {
+  const owned = new Set<string>(
+    [...LEARNING_DATA, ...LEARNING_PARENTS].map(([name]) => name),
+  );
+  // Exported/erased explicitly in learningData before the owned loop.
+  for (const name of ["entry_check_sessions", "entry_check_evidence", "cbm_series"])
+    owned.add(name);
+  const claimed = s.LEARNER_LIFECYCLE_INVENTORY.filter(
+    ([, , , disposition]) => disposition === "learning-svc/export+erase",
+  ).map(([, name]) => name as string);
+  assert.deepEqual(
+    claimed.filter((name) => !owned.has(name)),
+    [],
+    "inventory says learning-svc/export+erase but learningData does not cover it",
+  );
+  for (const [name, table] of [...LEARNING_DATA, ...LEARNING_PARENTS]) {
+    const fields = LEARNING_EXPORT_FIELDS[name];
+    assert.ok(fields, `${name} needs an export projection`);
+    for (const field of fields)
+      assert.ok((table as any)[field], `${name}.${field} is not a column`);
   }
 });
 test(

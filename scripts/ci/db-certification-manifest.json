@@ -1121,7 +1121,8 @@
         "learner-erasure-governance": [
           "tests/governance-erase-adaptive.test.ts",
           "tests/governance-erase-tutor-agent.test.ts",
-          "tests/r15-k-photo-erasure.test.ts"
+          "tests/r15-k-photo-erasure.test.ts",
+          "tests/governance-erase-learner-evidence.test.ts"
         ],
         "strict-gate-self-test": [
           "tests/db-certification-gate.test.ts"
@@ -1304,6 +1305,10 @@
           "minCases": 1
         },
         {
+          "file": "tests/governance-erase-learner-evidence.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/hw01-homework-intake-task-text.test.ts",
           "minCases": 6
         },
@@ -1469,7 +1474,7 @@
         },
         {
           "file": "tests/n5-learning-lifecycle.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "tests/p6-objective-pin.test.ts",

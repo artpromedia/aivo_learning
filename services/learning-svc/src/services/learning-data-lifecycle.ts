@@ -53,6 +53,22 @@ export const LEARNING_DATA = [
   // and drained by tutor-svc's photo sweep.
   ["tutor_k_artifact_reviews", s.tutorKArtifactReviews],
   ["tutor_k_photos", s.tutorKPhotos],
+  // K2 / K5 (0401): the kindergarten step answers (an artifact review above
+  // points at one by answer id, so the reviews go first) and the adult's
+  // try-at-home acknowledgements. tutor-svc's tables, no foreign keys; both
+  // go before tutor_sessions.
+  ["tutor_k_step_answers", s.tutorKStepAnswers],
+  ["tutor_k_try_at_home_acks", s.tutorKTryAtHomeAcks],
+  // B12 (0398): math surface ink artifacts before the attempt they belong to.
+  ["math_surface_artifacts", s.mathSurfaceArtifacts],
+  ["math_surface_attempts", s.mathSurfaceAttempts],
+  // assessment-svc writes these learner evidence rows into the shared DB
+  // (0387 baseline skill evidence, 0396/0400 PreK and K observations, 0397
+  // educational speech probes, whose speech_probe_reviews children are
+  // exported/erased first in learningData below).
+  ["baseline_skill_evidence", s.baselineSkillEvidence],
+  ["prek_observation_evidence", s.prekObservationEvidence],
+  ["speech_educational_probes", s.speechEducationalProbes],
   // LS-3 (0428): the aivo.lesson.v1 studio format. The learner's saved step
   // work, the review records and the accepted generations go before the
   // assignment record they belong to; all go before lesson_sessions. The
@@ -197,7 +213,11 @@ export async function learningData(
         fields.map((key) => [key, table[key]]),
       );
       const found = erase
-        ? await tx.delete(table).where(predicate).returning({ id: table.id })
+        ? await tx
+            .delete(table)
+            .where(predicate)
+            // math_surface_artifacts is keyed by its attempt id.
+            .returning({ id: table.id ?? table.attemptId })
         : await tx.select(projection).from(table).where(predicate);
       counts[name] = found.length;
       if (!erase) bundle[name] = found;
@@ -362,6 +382,13 @@ export async function learningData(
       s.domainResponseReviews,
       s.domainResponseReviews.responseId,
       domainResponseIds,
+    );
+    const speechProbeIds = await selectIds(s.speechEducationalProbes);
+    await child(
+      "speech_probe_reviews",
+      s.speechProbeReviews,
+      s.speechProbeReviews.probeId,
+      speechProbeIds,
     );
     const runIds = await selectIds(s.lessonRuns);
     await child(
