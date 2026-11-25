@@ -36,7 +36,6 @@ import type {
 } from "../contracts/types";
 import { mintOperationKey } from "./operation-key";
 export { correctHomeworkAssignment } from "./homework-correction";
-export { revealHomeworkSolution } from "./homework-solution-reveal";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
   HomeworkCorrection,
@@ -1210,6 +1209,17 @@ export const getHomeworkSessionState = (sessionId: ID) =>
     `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/state`,
     (w) => w,
     () => unavailable<HomeworkSessionStateSnapshot>("TUTOR_SERVICE_UNCONFIGURED", "Homework session state is unavailable.", "AIVO-TUTOR-503"),
+  );
+export const revealHomeworkSolution = (
+  sessionId: ID,
+  request: { itemNumber: string; questionRevision: number; questionId?: string; locale: string },
+) =>
+  viaServiceWrite<HomeworkSolutionRevealReply, HomeworkSolutionRevealReply>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/solution-reveal`,
+    { method: "POST", body: request },
+    (wire) => wire,
+    () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "The solution is unavailable right now.", "AIVO-TUTOR-503"),
   );
 export interface HomeworkSessionStatePatch {
   currentProblemNumber?: number | string;
