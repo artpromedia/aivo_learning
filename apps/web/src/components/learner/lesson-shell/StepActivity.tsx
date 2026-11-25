@@ -286,7 +286,7 @@ export function StepActivity({
   }
   if (step.homework?.contractVersion === "homework-step/v1" && step.homework.role === "wrap_up") {
     return (
-      <div className="rounded-2xl border border-teal-200 bg-white p-4" data-testid="homework-typed-step">
+      <div className="rounded-2xl border border-default bg-card p-4" data-testid="homework-typed-step">
         <HomeworkEvidenceSummary verdict={hostVerdict?.verdict} />
         {(step.choices ?? []).map((choice, index) => {
           const role = step.homework?.choiceRoles?.[index];
@@ -651,14 +651,14 @@ function HomeworkTypedStep({
     invalid_step_check: t("invalidCheck"),
   };
   return (
-    <section className="rounded-2xl border border-teal-200 bg-white p-4" data-testid="homework-typed-step">
+    <section className="rounded-2xl border border-default bg-card p-4" data-testid="homework-typed-step">
       {homework.role === "attempt" ? (
         <>
           <label className="block font-bold" htmlFor={`homework-work-${step.id}`}>{t("workLabel")}</label>
           <textarea
             id={`homework-work-${step.id}`}
             data-testid="homework-work-input"
-            className="mt-2 min-h-28 w-full rounded-xl border border-slate-300 p-3"
+            className="mt-2 min-h-28 w-full rounded-xl border border-default p-3"
             value={text}
             onChange={(event) => setText(event.target.value)}
             disabled={awaitingNext}
@@ -672,7 +672,7 @@ function HomeworkTypedStep({
               </button>
             );
           })}
-          <button type="button" data-testid="homework-submit-work" disabled={awaitingNext} onClick={() => submitAttempt(selectedChoice ?? undefined)} className="mt-3 rounded-xl bg-teal-700 px-4 py-3 font-bold text-white">{t("submitWork")}</button>
+          <button type="button" data-testid="homework-submit-work" disabled={awaitingNext} onClick={() => submitAttempt(selectedChoice ?? undefined)} className="mt-3 rounded-xl bg-action px-4 py-3 font-bold text-action-fg">{t("submitWork")}</button>
           {(step.choices ?? []).map((choice, index) => {
             const role = homework.choiceRoles?.[index];
             if (role !== "work_here" && role !== "finish_on_paper" && role !== "defer") return null;
@@ -696,8 +696,8 @@ function HomeworkTypedStep({
             </label>
           ) : <p className="mt-3 text-sm">{t("paperAttempt")}</p>}
           <label className="mt-3 block font-bold" htmlFor={`homework-check-text-${step.id}`}>{t(action === "revise" ? "revisionLabel" : "checkTextLabel")}</label>
-          <textarea id={`homework-check-text-${step.id}`} data-testid="homework-check-text" className="mt-2 min-h-24 w-full rounded-xl border border-slate-300 p-3" value={text} onChange={(event) => setText(event.target.value)} disabled={awaitingNext} />
-          <button type="button" data-testid="homework-check-submit" disabled={awaitingNext || (action === "revise" && !selectedPart)} onClick={check} className="mt-3 rounded-xl bg-teal-700 px-4 py-3 font-bold text-white">{t("checkWork")}</button>
+          <textarea id={`homework-check-text-${step.id}`} data-testid="homework-check-text" className="mt-2 min-h-24 w-full rounded-xl border border-default p-3" value={text} onChange={(event) => setText(event.target.value)} disabled={awaitingNext} />
+          <button type="button" data-testid="homework-check-submit" disabled={awaitingNext || (action === "revise" && !selectedPart)} onClick={check} className="mt-3 rounded-xl bg-action px-4 py-3 font-bold text-action-fg">{t("checkWork")}</button>
         </>
       )}
       {homeworkTask?.errorCode && refusalCopy[homeworkTask.errorCode] ? <p role="alert" className="mt-3">{refusalCopy[homeworkTask.errorCode]}</p> : null}

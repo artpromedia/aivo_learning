@@ -159,8 +159,8 @@ export function EvidenceFormActivity({
         {form.fields.map((field) => {
           const value = fieldValue(field, values[field.id]);
           const highlighted = focusId === field.id;
-          const fieldClass = `w-full rounded-lg border px-3 py-2 text-base ${highlighted ? "border-amber-600 ring-2 ring-amber-300" : "border-slate-300"}`;
-          const optional = field.optional ? <span className="ml-2 text-sm font-normal text-slate-600">({t("optional")})</span> : null;
+          const fieldClass = `w-full rounded-lg border px-3 py-2 text-base ${highlighted ? "border-warning ring-2 ring-warning/40" : "border-default"}`;
+          const optional = field.optional ? <span className="ml-2 text-sm font-normal text-muted">({t("optional")})</span> : null;
           const control = (id: string, label: string, text: string, change: (next: string) => void) => (
             <label className="block">
               <span className="mb-1 block font-semibold">{label}</span>
@@ -171,7 +171,7 @@ export function EvidenceFormActivity({
               </span>
             </label>
           );
-          return <fieldset key={field.id} className="space-y-2 rounded-xl border border-slate-200 p-3" data-field-id={field.id}>
+          return <fieldset key={field.id} className="space-y-2 rounded-xl border border-subtle p-3" data-field-id={field.id}>
             <legend className="px-1 font-bold">{field.label}{optional}</legend>
             {field.kind === "number" && value.kind === "number" ? control(field.id, field.label, value.value, (text) => setValue(field.id, { kind: "number", value: text })) : null}
             {field.kind === "text" && value.kind === "text" ? control(field.id, field.label, value.value, (text) => setValue(field.id, { kind: "text", value: text })) : null}
@@ -230,8 +230,8 @@ export function EvidenceFormActivity({
         {verdict.result === "correct" && correctCopy && <p role="status">{correctCopy}</p>}
       </>}
       <div className="mt-4 flex gap-3">
-        {!readOnly && !awaitingNext && verdict?.advance !== true && <button type="button" disabled={submitting || saving} onClick={() => void submit()} className="rounded-lg bg-teal-700 px-5 py-3 font-bold text-white">{t("submit")}</button>}
-        {(readOnly || awaitingNext || (verdict?.advance && !revise)) && <button type="button" onClick={onNext} className="rounded-lg bg-teal-700 px-5 py-3 font-bold text-white">{t("next")}</button>}
+        {!readOnly && !awaitingNext && verdict?.advance !== true && <button type="button" disabled={submitting || saving} onClick={() => void submit()} className="rounded-lg bg-action px-5 py-3 font-bold text-action-fg">{t("submit")}</button>}
+        {(readOnly || awaitingNext || (verdict?.advance && !revise)) && <button type="button" onClick={onNext} className="rounded-lg bg-action px-5 py-3 font-bold text-action-fg">{t("next")}</button>}
       </div>
     </section>
   );

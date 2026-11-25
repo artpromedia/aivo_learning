@@ -24,7 +24,7 @@ export function LessonPausedScreen({
         <button
           type="button"
           onClick={() => onResume(resume.sessionId)}
-          className="min-h-12 w-full rounded-input bg-violet-700 px-5 py-3 font-bold text-white"
+          className="min-h-12 w-full rounded-input bg-action px-5 py-3 font-bold text-action-fg"
         >
           Keep going with {resume.lessonTitle}
         </button>
