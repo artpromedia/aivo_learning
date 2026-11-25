@@ -775,7 +775,8 @@
                 "tests/ls3-studio-journey.integration.test.ts": 5,
                 "tests/ls3-studio-work.integration.test.ts": 10,
                 "tests/ls3-studio-generation.integration.test.ts": 13,
-                "tests/ls3-studio-today-source.integration.test.ts": 1
+                "tests/ls3-studio-today-source.integration.test.ts": 1,
+                "tests/ls3-studio-discovery-release.integration.test.ts": 3
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,
@@ -930,7 +931,9 @@
                 "tests/teaching-contract-authority.integration.test.ts": 14,
                 "tests/tutor-gate-tenant-rows.test.ts": 4,
                 "tests/ws3-ops-fixtures.test.ts": 2,
-                "tests/ws3-tutor-ops-outcomes-audit.test.ts": 1
+                "tests/ws3-tutor-ops-outcomes-audit.test.ts": 1,
+                "tests/discovery-release-homework.test.ts": 3,
+                "tests/discovery-release-k-lessons.test.ts": 1
               }
             }
           }
