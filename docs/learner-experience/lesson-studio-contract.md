@@ -44,7 +44,32 @@ authorize exactly as the lesson-shell routes do (a signed-in learner, or an
 adult or service the learner's relationships allow; "write" for a change),
 re-read the consent gate (an approved brain state, a governing profile whose
 authority is not withdrawn) and, on prepare, the entitlement and weekly
-usage. Every refusal is an `aivo.lesson-error.v1` body.
+usage. Every refusal is an `aivo.lesson-error.v1` body, except the discovery
+release hold below.
+
+**Discovery release hold.** A learner has no access to learning until
+discovery is complete. Every route in this table first reads the learner's
+discovery release (`discovery_brain_gate`, as lesson-shell prepare does). A
+learner in managed discovery whose discovery profile is not approved is
+answered, right after authorization and before any generation, replay, work,
+check or journey:
+
+```
+HTTP 409
+{ "error": "discovery_review_required", "state": "missing_brain" }
+```
+
+Nothing was generated, saved, checked or advanced. This body is the platform
+hold the lesson shell and the homework helper send; it has no `contract` or
+`code` field, and `readLessonError` returns `null` for it. Check for
+`error === "discovery_review_required"` first and show the "discovery is not
+complete yet" state (the parent has to finish and approve discovery), with no
+retry. A learner with no discovery registry row (an existing learner) is
+never held. If the release cannot be read, the route answers
+`503 lesson_generation_unavailable` with `reason:
+"discovery_release_unavailable"` (retry later). The Today source
+(`GET /api/learning/lesson-studio/today-source`, join keys only) and the
+service-only assignment route are not held.
 
 | Port | Method and path | Request body | Reply |
 | --- | --- | --- | --- |
@@ -536,6 +561,11 @@ sign-in check, the generation pause).
 | `profile_revision_changed` | 409 | no | `profile_changed` | | Reopen the assignment. Saved work stays with the revision it was made under. The new revision is not in the body. |
 | `unauthorized` | 401 | no | `signed_out` | | Sign in again. |
 | `invalid_request` | 400 | no | `client_fault` | | A client bug. Report it; do not retry. |
+
+Not in this table: the discovery release hold, `409 { error:
+"discovery_review_required", state: "missing_brain" }`, which is not an
+`aivo.lesson-error.v1` body (see "Routes"). Show the "discovery is not
+complete yet" state.
 
 Stale or foreign generation: a generation id that this occurrence used to
 serve is `stale_generation`. A generation id that was never this learner's

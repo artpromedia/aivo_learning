@@ -36,8 +36,67 @@ production or a device.
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
 | Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
 | Homework solution reveal (owner decision) | Merged | CR-F | `solutionReveal` on reply, start, resume and state; `POST …/session/:sessionId/solution-reveal` |
+| Discovery release hold (owner decision) | Merged | discovery gate | `409 { error: "discovery_review_required", state: "missing_brain" }` on the homework helper, K lessons, tutor chat, agent lessons and the lesson studio; see "Discovery release hold" |
 
 ## Merged contracts
+
+### Discovery release hold (owner decision)
+
+Owner decision: a learner has no access to learning until discovery is
+complete, and the Homework Helper stays behind discovery. The rule is the one
+`POST /api/learning/lesson-shell/prepare` and the lesson-shell homework intake
+routes already apply.
+
+**Who is held.** A learner in managed discovery: one with a discovery brain
+registry row whose discovery profile is not yet approved by the parent (or
+whose approval no longer holds: consent withdrawn, an approved brain missing).
+The server reads `discovery_brain_gate(tenant, learner)`. A learner with no
+registry row (an existing learner) is never held by this rule.
+
+**The reply.** Every held route answers, before anything else is generated,
+replayed or written:
+
+```
+HTTP 409
+{ "error": "discovery_review_required", "state": "missing_brain" }
+```
+
+Nothing was started, uploaded, recognised, charged, stored, scored or
+replayed. An idempotent retry of a request served before the hold is held
+too; it does not return the earlier reply. The body has no `code` field and is
+not an `aivo.lesson-error.v1` document.
+
+**Routes that answer it.**
+
+| Service | Routes |
+| --- | --- |
+| tutor-svc, Homework Helper | `POST /api/tutors/homework/upload`, `POST …/homework/:assignmentId/correction`, `POST …/homework/:assignmentId/confirmation`, `POST …/homework/session/start` (resume included), `GET` and `PATCH …/homework/session/:sessionId/state`, `POST …/session/:sessionId/message`, `GET` and `PUT …/session/:sessionId/work`, `POST …/session/:sessionId/work/rebind`, `POST …/session/:sessionId/solution-reveal`, `POST …/session/:sessionId/complete` |
+| tutor-svc, K lessons | `POST /api/tutor/k-lessons/open`, `GET …/k-lessons/:sessionId/steps`, `POST …/steps/:stepId/answer`, `PUT …/steps/:stepId/draft`, `POST …/steps/:stepId/draft/withdraw`, `POST …/steps/:stepId/skip`, `POST …/steps/:stepId/support-evidence`, `POST …/k-lessons/:sessionId/complete` |
+| tutor-svc, tutor chat and agent lessons | `POST /api/tutor/session/start`, `POST …/session/:sessionId/message`, `POST …/session/:sessionId/complete`; `POST /api/tutor/agent/session/open`, `POST …/agent/session/:sessionId/turn`, `POST …/agent/session/:sessionId/close` |
+| learning-svc, lesson studio | `POST /api/learning/lesson-studio/prepare`, `POST …/delivery`, `POST` and `PUT …/work`, `POST …/check`, `POST …/journey`, `POST …/journey/advance` (see `lesson-studio-contract.md`) |
+| learning-svc, lesson shell (already) | `GET /api/learning/lesson-shell/tutors`, `POST …/prepare-request`, `POST …/homework/intake`, `POST …/intake`, `POST …/homework/intake/:intakeId/confirm` and `…/reject`; `POST …/prepare` answers its typed `state: "missing_brain"` with `stateContext.reason: "pending_parent_approval"`; a session made under another release answers `409 discovery_release_changed` |
+
+**Not held** (they deliver no learning): `GET /api/tutors/homework/capabilities`,
+the history reads `GET /api/tutors/homework/learner/:learnerId`,
+`GET /api/tutors/homework/:assignmentId`, `…/:assignmentId/recognition` and
+`…/:assignmentId/artifact`, `POST …/:assignmentId/cancel`, the parent list
+`GET /api/tutors/homework/parent/:parentId`, `GET /api/tutor/k-lessons/eligibility`,
+`GET …/k-lessons/:sessionId/receipt`, the adult-only try-at-home routes,
+`GET /api/tutor/sessions/:learnerId`, `GET /api/tutor/session/:sessionId` and
+`GET /api/learning/lesson-studio/today-source`.
+
+**When the gate cannot be read.** Nothing is served. tutor-svc answers
+`503 { error, code: "discovery_release_unavailable", retryable: true }`; the
+lesson studio answers its own `503 lesson_generation_unavailable` with
+`reason: "discovery_release_unavailable"`. Retry later.
+
+**What the front end needs to do.** On `409` with
+`error === "discovery_review_required"` from any of these routes, show the
+"discovery is not complete yet" state (the same state lesson-shell prepare's
+`missing_brain` shows: the parent has to finish and approve discovery), with
+no retry loop, and do not show the homework, K, chat or studio surface. Check
+for this body before handing a studio reply to `readLessonError`, which
+returns `null` for it.
 
 ### R2. Rhythm calibration (CAD-BEAT)
 
@@ -165,6 +224,10 @@ coaching: {
   `coaching.outcome: "unavailable"` and a `cue` string to show beside the retry
   state. It is not stored and not counted as a hint.
 - No reason codes reach a client.
+- A learner whose discovery is not complete gets
+  `409 { error: "discovery_review_required", state: "missing_brain" }` on this
+  route and on upload, start, state, work, reveal and complete, before any
+  model call or stored turn; see "Discovery release hold".
 - The pinned instruction, schema and versions are in
   `packages/answer-withholding/fixtures/homework-coaching-contract.json`, and
   `GET /api/ai/homework/coaching-contract` publishes them.
@@ -412,8 +475,10 @@ For an independent demonstration to be recognised, the check must be sent with
 ### R7 and addendum. Homework confirmation and work identity (C18)
 
 All routes are tutor-svc and are on the web BFF allow-list. Error bodies are
-`{ error, code, … }`. `itemNumber` is the item's number; `itemIndex` is
-0-based. Every field and route here is optional: a client that sends none of
+`{ error, code, … }`, except the discovery release hold
+(`409 discovery_review_required`, no `code`; see "Discovery release hold"),
+which the confirmation, correction, session and work routes answer first.
+`itemNumber` is the item's number; `itemIndex` is 0-based. Every field and route here is optional: a client that sends none of
 them behaves as before.
 
 Identity:
@@ -536,6 +601,10 @@ learner is eligible. The route is tutor-svc; it is **not yet on the web BFF
 allow-list** (see "What the front end needs to do").
 
 Stub-model tests only. Nothing here was exercised against a live model.
+
+A learner whose discovery is not complete is answered
+`409 discovery_review_required` before eligibility is read and before a stored
+reveal is returned (see "Discovery release hold").
 
 **When the server offers it.** For an item at its current question revision
 (R7), all three, decided from stored turns only:
@@ -737,7 +806,9 @@ reveal; chat is unaffected.
 ### R6. Kindergarten drawing, voice and photo (C13)
 
 Routes are under `/api/tutor/k-lessons/:sessionId/steps/:stepId/` and are on
-the web BFF allow-list. Schemas and types are in `@aivo/lesson-shell/client`:
+the web BFF allow-list. A learner whose discovery is not complete is answered
+`409 discovery_review_required` on open and on every step route (see
+"Discovery release hold"). Schemas and types are in `@aivo/lesson-shell/client`:
 `kAnswerWorkSchema`, `kDraftWorkSchema`, `kStepWorkReceiptSchema`,
 `KStepWorkReceipt`, `KResponseMode`, `kEvidenceKind`. The full as-built contract
 with sample receipts is the "As built — C13" section of
@@ -1263,7 +1334,10 @@ Nothing here has run from a web or native client, against a live model or in
 a deployed environment.
 
 For the studio screens that play an `aivo.lesson.v1` sequence, the wire bodies
-are settled in `docs/learner-experience/lesson-studio-contract.md`. Those
+are settled in `docs/learner-experience/lesson-studio-contract.md`. Every
+studio learner route answers a learner whose discovery is not complete with
+`409 { error: "discovery_review_required", state: "missing_brain" }` (not an
+`aivo.lesson-error.v1` body; see "Discovery release hold"). Those
 screens hand their ports the `Session` and `Work` objects, not this union, so
 `Session` and `Work` are the save and check bodies there. The union is the
 same `aivo.studio-response.v1` value, and that document gives the mapping
