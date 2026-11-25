@@ -15,7 +15,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
-  HomeworkAssignment, HomeworkSessionStart, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  HomeworkAssignment, HomeworkSessionStart, HomeworkSolutionRevealReply, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, GradePolicy,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, QuizImpact, ID,
@@ -36,6 +36,7 @@ import type {
 } from "../contracts/types";
 import { mintOperationKey } from "./operation-key";
 export { correctHomeworkAssignment } from "./homework-correction";
+export { revealHomeworkSolution } from "./homework-solution-reveal";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
   HomeworkCorrection,
@@ -1251,6 +1252,7 @@ export interface HomeworkReply {
   /** BX07 server-derived help-ladder rung (unknown values are dropped). */
   rung?: HomeworkRung;
   deduplicated?: boolean;
+  solutionReveal?: HomeworkSolutionRevealReply;
 }
 export const sendHomeworkMessage = (
   sessionId: ID,
@@ -1272,6 +1274,7 @@ export const sendHomeworkMessage = (
       answerWithholding?: { outcome?: string; version?: string } | null;
       rung?: string | null;
       deduplicated?: boolean;
+      solutionReveal?: HomeworkSolutionRevealReply;
     },
     HomeworkReply
   >(
@@ -1295,6 +1298,7 @@ export function adaptHomeworkReply(w: {
   answerWithholding?: { outcome?: string } | null;
   rung?: string | null;
   deduplicated?: boolean;
+  solutionReveal?: HomeworkSolutionRevealReply;
 }): HomeworkReply {
   const outcome = w.answerWithholding?.outcome;
   return {
@@ -1309,6 +1313,7 @@ export function adaptHomeworkReply(w: {
     ...(outcome === "rewrite" || outcome === "block" ? { answerWithheld: true as const } : {}),
     ...(typeof w.rung === "string" && HOMEWORK_RUNGS.has(w.rung) ? { rung: w.rung as HomeworkRung } : {}),
     ...(w.deduplicated === true ? { deduplicated: true } : {}),
+    ...(w.solutionReveal ? { solutionReveal: w.solutionReveal } : {}),
   };
 }
 /** Finish a homework session → tutor-svc records the completion and flips the assignment to COMPLETED.

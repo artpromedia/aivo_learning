@@ -11,6 +11,12 @@ import type {
   PurchaseOrigin,
   SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
+import type {
+  HomeworkSolutionRevealBlockPayload,
+  HomeworkSolutionRevealItemPayload,
+  HomeworkSolutionRevealReplyPayload,
+  HomeworkSolutionRevealResponsePayload,
+} from "@aivo/ui-state-contracts";
 import type { PadDepositState, PadRefundReceipt } from "@aivo/admin-contracts/pad-deposit";
 export type { PadDepositState, PadRefundReceipt };
 
@@ -1542,6 +1548,15 @@ export interface HomeworkAssignment {
   artifactId?: string | null;
   homeworkMode?: string;
   createdAt: ISODate;
+  solutionReveals?: Array<{
+    sessionId: string;
+    itemNumber: string;
+    questionId: string;
+    questionRevision: number;
+    revealedAt: string | null;
+    revealedBy: string;
+    verification: string;
+  }>;
 }
 /**
  * One problem stored on a tutor-svc homework assignment. Adapted problems come
@@ -1553,6 +1568,8 @@ export interface HomeworkAssignment {
 export interface HomeworkProblem {
   problem_number?: number;
   number?: number;
+  questionId?: string;
+  questionRevision?: number;
   adapted?: string;
   original?: string;
   problem_text?: string;
@@ -1568,6 +1585,10 @@ export interface HomeworkProblem {
   corrected?: boolean;
   parent_guide?: string;
 }
+export type HomeworkSolutionRevealItem = HomeworkSolutionRevealItemPayload;
+export type HomeworkSolutionRevealBlock = HomeworkSolutionRevealBlockPayload;
+export type HomeworkSolutionRevealReply = HomeworkSolutionRevealReplyPayload;
+export type HomeworkSolutionRevealResponse = HomeworkSolutionRevealResponsePayload;
 export type HomeworkStudioPhase = "model" | "guided" | "attempt";
 export interface HomeworkQuestionDraft {
   answerText?: string;
@@ -1649,6 +1670,7 @@ export interface HomeworkSessionStart {
   adaptedProblems: HomeworkProblem[];
   messages?: HomeworkChatMessage[];
   runtimeState?: HomeworkSessionRuntimeState;
+  solutionReveal?: HomeworkSolutionRevealBlock;
 }
 export interface HomeworkChatMessage {
   role: "user" | "assistant";
@@ -1657,6 +1679,7 @@ export interface HomeworkChatMessage {
   /** HW-06: tutor-svc replaced a policy-denied reply with its deterministic fallback. */
   integrityGated?: boolean;
   policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+  solutionReveal?: HomeworkSolutionRevealReply;
   /** 1-based question position this assistant reply answers in the workspace. */
   problemNumber?: number;
   questionNumber?: number;

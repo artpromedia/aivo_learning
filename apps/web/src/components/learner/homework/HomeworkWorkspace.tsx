@@ -51,6 +51,7 @@ import { FOCUS_RING, PRIMARY_CTA_STYLE } from "@/components/learner/lesson-shell
 import { useHomeworkItemProgress } from "./useHomeworkItemProgress";
 import { HintLadderCard } from "./HintLadderCard";
 import { HomeworkChatPanel } from "./HomeworkChatPanel";
+import { HomeworkSolutionReveal } from "./HomeworkSolutionReveal";
 import { HomeworkBreakOverlay } from "./HomeworkBreakOverlay";
 import { HomeworkScratchpadOverlay } from "./HomeworkScratchpadOverlay";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
@@ -225,6 +226,9 @@ export function HomeworkWorkspace({
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
+  const [solutionReply, setSolutionReply] = React.useState<
+    NonNullable<HomeworkChatMessage["solutionReveal"]> | null
+  >(null);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
 
   // Completion.
@@ -476,6 +480,7 @@ export function HomeworkWorkspace({
       return;
     }
     if (res.status === "success" && res.data?.response) {
+      if (res.data.solutionReveal) setSolutionReply(res.data.solutionReveal);
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
       setMessages((m) => [
@@ -736,6 +741,17 @@ export function HomeworkWorkspace({
 
   return (
     <div data-testid="homework-workspace">
+      <HomeworkSolutionReveal
+        sessionId={session.sessionId}
+        locale={locale}
+        itemNumber={String(canonicalProblemNumber)}
+        questionRevision={typeof problem === "string" ? undefined : problem?.questionRevision}
+        questionId={typeof problem === "string" ? undefined : problem?.questionId}
+        initialBlock={session.solutionReveal}
+        reply={solutionReply}
+        onDiscoveryGate={onSolutionDiscoveryGate}
+        onReadAloud={speechSupported ? (spokenText) => speak(spokenText) : undefined}
+      />
       {subview === "break" && (
         <HomeworkBreakOverlay onResume={() => setSubview(null)} onStop={() => void handleSaveAndExit()} />
       )}

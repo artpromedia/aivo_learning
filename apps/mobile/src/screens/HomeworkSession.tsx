@@ -28,6 +28,7 @@ import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { discoveryFailure } from "@/lib/discovery-hold";
+import { HomeworkSolutionRevealNative } from "@mobile/components/homework/HomeworkSolutionRevealNative";
 import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
@@ -311,6 +312,7 @@ function WorkspaceBody({
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
+  const [solutionReply, setSolutionReply] = React.useState<HomeworkChatMessage["solutionReveal"] | null>(null);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
   const [handoffError, setHandoffError] = React.useState(false);
   const [handingOff, setHandingOff] = React.useState(false);
@@ -585,6 +587,7 @@ function WorkspaceBody({
       return;
     }
     if (res.status === "success" && res.data?.response) {
+      if (res.data.solutionReveal) setSolutionReply(res.data.solutionReveal);
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
       setMessages((m) => [...m, {
@@ -851,6 +854,19 @@ function WorkspaceBody({
 
   return (
     <View style={tablet ? { maxWidth: 760 } : undefined} testID="homework-workspace">
+      {session ? (
+        <HomeworkSolutionRevealNative
+          sessionId={session.sessionId}
+          locale={locale}
+          itemNumber={problemNumberKey}
+          questionRevision={typeof problem === "string" ? undefined : problem?.questionRevision}
+          questionId={typeof problem === "string" ? undefined : problem?.questionId}
+          initialBlock={session.solutionReveal}
+          reply={solutionReply}
+          onDiscoveryGate={onSolutionDiscoveryGate}
+          onReadAloud={speak}
+        />
+      ) : null}
       {subview === "break" ? (
         <HomeworkBreakOverlayNative
           onResume={() => setSubview(null)}
