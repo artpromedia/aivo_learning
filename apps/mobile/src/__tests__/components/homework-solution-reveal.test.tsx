@@ -97,9 +97,6 @@ test("confirms the exact disclosure, posts the keyed request and keeps read-alou
     questionId: "question-2",
     locale: "en",
   }));
-  expect(screen.getByText("You looked at the solution for this question")).toBeTruthy();
-  expect(screen.queryByText("First, combine the terms.")).toBeNull();
-  fireEvent.press(screen.getByText("You looked at the solution for this question"));
   expect(screen.getByText(/First, combine the terms/)).toBeTruthy();
   expect(screen.getByText("Answer: 5")).toBeTruthy();
   expect(screen.getByText("Checked by a calculator")).toBeTruthy();

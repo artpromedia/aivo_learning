@@ -130,8 +130,9 @@ describe("HomeworkSolutionReveal", () => {
       questionId: "question-2",
       locale: "en",
     });
-    expect(host.textContent).toContain("You looked at the solution for this question");
-    expect(host.textContent).not.toContain("First, combine the terms.");
+    expect(host.textContent).toContain("First, combine the terms.");
+    expect(host.textContent).toContain("Checked against an answer key");
+    expect(host.textContent).not.toContain("You looked at the solution for this question");
   });
 
   it("keeps the solution hidden when the learner chooses to keep working", async () => {

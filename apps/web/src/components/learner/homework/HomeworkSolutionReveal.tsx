@@ -88,7 +88,7 @@ export function HomeworkSolutionReveal({
     if (result.status === "success" && result.data?.solutionReveal) {
       const next = result.data.solutionReveal;
       setItems((value) => ({ ...value, [`${next.itemNumber}:${next.questionRevision}`]: next }));
-      setCollapsed(true);
+      setCollapsed(next.replayed !== false);
       return;
     }
     const gate = result.status === "error" ? discoveryFailure(result.error) : null;
