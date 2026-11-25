@@ -24,10 +24,10 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Volume2 } from "lucide-react";
 import {
-  ladderForProblem,
   type HomeworkItemState,
   type TutorShellDefinition,
 } from "@aivo/lesson-shell/client";
@@ -41,6 +41,7 @@ import {
 } from "@/lib/contracts/types";
 import type { LearnerSupportProfile } from "@/components/home/contract";
 import * as api from "@/lib/api";
+import type { HomeworkSessionStateSnapshot } from "@/lib/api";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import { cn } from "@/lib/cn";
 import { useSpeech, useSpeechRecognition } from "@/lib/useSpeech";
@@ -49,7 +50,8 @@ import { EmergencyAssist } from "@/components/learner/focus/EmergencyAssist";
 import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
 import { FOCUS_RING, PRIMARY_CTA_STYLE } from "@/components/learner/lesson-shell/identity";
 import { useHomeworkItemProgress } from "./useHomeworkItemProgress";
-import { HintLadderCard } from "./HintLadderCard";
+import { homeworkWorkDraftOf, homeworkWorkStepText } from "./homeworkWorkModel";
+import { useHomeworkServerWork } from "./useHomeworkServerWork";
 import { HomeworkChatPanel } from "./HomeworkChatPanel";
 import { HomeworkSolutionReveal } from "./HomeworkSolutionReveal";
 import { HomeworkBreakOverlay } from "./HomeworkBreakOverlay";
@@ -102,6 +104,7 @@ export interface HomeworkWorkspaceProps {
   profile: LearnerSupportProfile;
   /** Subject tutor resolved from the session's tutorSku, null when unknown. */
   tutor: TutorShellDefinition | null;
+  onSessionState?: (snapshot: HomeworkSessionStateSnapshot) => void;
 }
 
 export function HomeworkWorkspace({
@@ -112,6 +115,7 @@ export function HomeworkWorkspace({
   problems,
   profile,
   tutor,
+  onSessionState,
 }: HomeworkWorkspaceProps) {
   const t = useTranslations("homeworkHelper.workspace");
   const tl = useTranslations("homeworkHelper.chatPanel");
@@ -121,6 +125,7 @@ export function HomeworkWorkspace({
   const ts = useTranslations("homeworkHelper.session");
   const tw = useTranslations("learner.work");
   const locale = useLocale();
+  const router = useRouter();
   const { speak, supported: speechSupported } = useSpeech();
   const reducedMotion = useReducedMotion();
 
@@ -154,6 +159,14 @@ export function HomeworkWorkspace({
     initialRuntimeState: session.runtimeState,
     onDiscoveryGate,
   });
+  const workbench = useHomeworkServerWork({
+    sessionId: session.sessionId,
+    sessionWork: session.work,
+    assignmentId,
+    learnerId,
+    problems,
+    onSessionState,
+  });
 
   const [index, setIndex] = React.useState(0);
   const [ready, setReady] = React.useState(false);
@@ -181,8 +194,14 @@ export function HomeworkWorkspace({
     problems.forEach((p, idx) => {
       const qKey = String(homeworkProblemNumber(p, idx + 1));
       const fallbackKey = String(idx + 1);
+      const serverDraft = homeworkWorkDraftOf(session.work?.items?.[qKey], problemChoices(p).length);
       const draft = savedDrafts[qKey] ?? savedDrafts[fallbackKey];
-      if (draft) {
+      if (serverDraft) {
+        if (serverDraft.selectedChoiceIndex !== null) initialPicks[idx] = serverDraft.selectedChoiceIndex;
+        if (serverDraft.answerText) initialTyped[idx] = serverDraft.answerText;
+        if (serverDraft.notes) initialNotes[idx] = serverDraft.notes;
+      }
+      if (!serverDraft && draft) {
         const choiceIdx = draft.selectedChoiceIndex ?? draft.selectedIndex;
         if (typeof choiceIdx === "number" && choiceIdx >= 0) {
           initialPicks[idx] = choiceIdx;
@@ -201,7 +220,7 @@ export function HomeworkWorkspace({
     });
 
     return { initialPicks, initialTyped, initialNotes, initialPhases };
-  }, [problems, session.runtimeState]);
+  }, [problems, session.runtimeState, session.work]);
 
   const [picks, setPicks] = React.useState<Record<number, number>>(() => initialHydration.initialPicks);
   const [typed, setTyped] = React.useState<Record<number, string>>(() => initialHydration.initialTyped);
@@ -211,10 +230,6 @@ export function HomeworkWorkspace({
   );
   const [studioDomainOverrides, setStudioDomainOverrides] = React.useState<Record<number, HomeworkStudioDomainKey>>({});
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
-
-  // Help ladder (shared machine; per-item max step persists via the store).
-  const [hintOpen, setHintOpen] = React.useState(false);
-  const [hintStep, setHintStep] = React.useState(1);
 
   // Real contextual chat — hydrated from server session.messages on resume!
   const [chatOpen, setChatOpen] = React.useState(
@@ -226,10 +241,16 @@ export function HomeworkWorkspace({
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
+  const [workMessage, setWorkMessage] = React.useState<string | null>(null);
   const [solutionReply, setSolutionReply] = React.useState<
     NonNullable<HomeworkChatMessage["solutionReveal"]> | null
   >(null);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
+  const [checkingStep, setCheckingStep] = React.useState(false);
+  const activeIndexRef = React.useRef(index);
+  activeIndexRef.current = index;
+  const requestScopeRef = React.useRef(`${learnerId}:${assignmentId}:${session.sessionId}`);
+  requestScopeRef.current = `${learnerId}:${assignmentId}:${session.sessionId}`;
 
   // Completion.
   const [finishing, setFinishing] = React.useState(false);
@@ -266,17 +287,25 @@ export function HomeworkWorkspace({
     showOriginalText[index] && fidelity.originalText
       ? fidelity.originalText
       : fidelity.displayAdapted || (problem ? problemText(problem) : "");
+  const readAloud = speechSupported ? () => speak(text) : null;
 
   const rawChoices = problem ? problemChoices(problem) : [];
   // HWF-02: Preserve ALL answer choices (A–D) for non_verbal and pre_symbolic
   // learners — never drop choices C/D on 3- or 4-choice worksheets.
   const choices = rawChoices;
   const presymPictureMode = presym && rawChoices.length > 0;
-  const ladder = React.useMemo(
-    () => ladderForProblem(!!problem?.scaffolding?.trim()),
-    [problem],
-  );
   const questionNumber = index + 1;
+  const currentItemNumber = String(homeworkProblemNumber(problem, questionNumber));
+  const currentWorkRecord = workbench.records[currentItemNumber];
+  const hintMessages = messages.filter((message) =>
+    message.role === "assistant" &&
+    (message.rung === "reread" || message.rung === "prompt" || message.rung === "scaffold") &&
+    (message.problemNumber == null || String(message.problemNumber) === String(questionNumber)),
+  );
+  const chatMessages = messages.filter((message) =>
+    !(message.role === "assistant" &&
+      (message.rung === "reread" || message.rung === "prompt" || message.rung === "scaffold")),
+  );
   const canonicalProblemNumber = homeworkProblemNumber(problem, questionNumber);
 
   const domainSpec = React.useMemo(() => {
@@ -319,6 +348,15 @@ export function HomeworkWorkspace({
     }) => {
       const rev = store.nextRevision();
       const qKey = String(snapshot.qNum);
+      if (workbench.hasServerWork) {
+        await store.syncSessionState({
+          currentProblemNumber: snapshot.qNum,
+          ...(snapshot.phase ? { studioPhase: snapshot.phase } : {}),
+          clientRevision: rev,
+          ...(snapshot.phase ? { studioPhases: { [qKey]: snapshot.phase } } : {}),
+        });
+        return;
+      }
       await store.syncSessionState({
         currentProblemNumber: snapshot.qNum,
         ...(snapshot.phase ? { studioPhase: snapshot.phase } : {}),
@@ -338,7 +376,7 @@ export function HomeworkWorkspace({
         ...(snapshot.phase ? { studioPhases: { [qKey]: snapshot.phase } } : {}),
       });
     },
-    [store],
+    [store, workbench.hasServerWork],
   );
 
   const scheduleDraftSync = React.useCallback(
@@ -353,6 +391,14 @@ export function HomeworkWorkspace({
       },
       immediate = false,
     ) => {
+      const problem = problems[nextState.itemIndex];
+      if (workbench.hasServerWork && problem) {
+        workbench.schedule(problem, nextState.itemIndex, {
+          selectedChoiceIndex: nextState.pick ?? null,
+          answerText: nextState.answerText ?? "",
+          notes: nextState.notes ?? "",
+        }, immediate);
+      }
       dirtyDraftRef.current = nextState;
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
@@ -370,7 +416,7 @@ export function HomeworkWorkspace({
         if (pending) void commitDraftSync(pending);
       }, 450);
     },
-    [commitDraftSync],
+    [commitDraftSync, problems, workbench.hasServerWork, workbench.schedule],
   );
 
   React.useEffect(() => {
@@ -389,18 +435,20 @@ export function HomeworkWorkspace({
     if (pending) {
       await commitDraftSync(pending);
     }
+    if (!(await workbench.flushAll())) return false;
     return store.flush();
-  }, [commitDraftSync, store]);
+  }, [commitDraftSync, store, workbench.flushAll]);
 
   const handleSaveAndExit = async () => {
     if (savingExit) return;
     setSavingExit(true);
+    let saved = false;
     try {
-      await flushPendingDraftsAndEvents();
+      saved = await flushPendingDraftsAndEvents();
     } finally {
       setSavingExit(false);
-      setSubview("exit");
     }
+    if (saved) setSubview("exit");
   };
 
   const selectStudioPhase = (phase: HomeworkStudioPhase) => {
@@ -422,7 +470,7 @@ export function HomeworkWorkspace({
     if (next < 0 || next >= total || next === index) return;
     const nextQNum = homeworkProblemNumber(problems[next], next + 1);
     setIndex(next);
-    setHintOpen(false);
+    setCheckingStep(false);
     setNeedAnswerNudge(false);
     if ("patchHomeworkSessionState" in api && typeof api.patchHomeworkSessionState === "function") {
       void store.syncSessionState({ currentProblemNumber: nextQNum });
@@ -463,18 +511,49 @@ export function HomeworkWorkspace({
     return notesText || null;
   };
 
-  const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean; phaseOverride?: HomeworkStudioPhase }) => {
+  const sendChatTurn = async (
+    visibleText: string,
+    opts: { isCheck: boolean; phaseOverride?: HomeworkStudioPhase; selectedStepId?: string },
+  ) => {
     if (thinking) return;
     const requestIndex = index;
+    const requestProblem = problems[requestIndex];
     const requestQuestionNumber = questionNumber;
     const requestPhase = opts.phaseOverride ?? explicitPhase;
+    const itemNumber = String(homeworkProblemNumber(requestProblem, requestQuestionNumber));
+    if (workbench.hasServerWork && !(await workbench.flushItem(requestProblem, requestIndex))) {
+      setComposer(visibleText);
+      setChatError(true);
+      setCheckingStep(false);
+      return;
+    }
+    const record = workbench.getRecord(itemNumber);
+    const requestScope = requestScopeRef.current;
+    const requestQuestionId = requestProblem?.questionId;
+    const requestQuestionRevision = requestProblem?.questionRevision;
+    const requestWorkRevision = record?.workRevision;
+    setWorkMessage(null);
     setChatError(false);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
     const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
-      currentProblemNumber: homeworkProblemNumber(problem, questionNumber),
+      currentProblemNumber: homeworkProblemNumber(requestProblem, requestQuestionNumber),
       ...(requestPhase ? { studioPhase: requestPhase } : {}),
+      ...(requestQuestionId ? { questionId: requestQuestionId } : {}),
+      ...(requestQuestionRevision != null ? { questionRevision: requestQuestionRevision } : {}),
+      ...(record ? { workId: record.workId, workRevision: record.workRevision } : {}),
+      ...(opts.selectedStepId ? { selectedStepId: opts.selectedStepId } : {}),
     });
+    if (
+      requestScopeRef.current !== requestScope ||
+      activeIndexRef.current !== requestIndex ||
+      problems[requestIndex]?.questionId !== requestQuestionId ||
+      problems[requestIndex]?.questionRevision !== requestQuestionRevision ||
+      workbench.getRecord(itemNumber)?.workRevision !== requestWorkRevision
+    ) {
+      setThinking(false);
+      return;
+    }
     setThinking(false);
     const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
     if (discovery) {
@@ -484,6 +563,7 @@ export function HomeworkWorkspace({
       return;
     }
     if (res.status === "success" && res.data?.response) {
+      setCheckingStep(false);
       if (res.data.solutionReveal) setSolutionReply(res.data.solutionReveal);
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
@@ -500,16 +580,55 @@ export function HomeworkWorkspace({
         },
       ]);
       if (opts.isCheck) setCheckSentFor(requestIndex);
-      else store.send(requestIndex, "help_opened", store.hintStepOf(requestIndex) || undefined);
+      else if (res.data.rung === "reread" || res.data.rung === "prompt" || res.data.rung === "scaffold") {
+        store.send(requestIndex, "help_opened");
+      }
     } else {
       setMessages((m) => m.slice(0, -1));
       setComposer(visibleText);
-      setChatError(true);
+      const code = res.status === "error" && typeof res.error?.code === "string" ? res.error.code : "";
+      if (code === "unconfirmed_question" || code === "work_interpretation_unconfirmed") {
+        router.push(`/learner/homework?assignmentId=${encodeURIComponent(assignmentId)}&highlightItemIndex=${requestIndex}`);
+      } else if (code === "stale_question_revision") {
+        await workbench.refreshSessionState();
+        router.refresh();
+        setChatError(true);
+      } else {
+        if (code === "stale_work_revision" || code === "work_rebind_required") {
+          await workbench.reloadItem(itemNumber);
+          if (code === "work_rebind_required") setWorkMessage(t("workRebindTitle"));
+        } else if (code === "work_too_large") {
+          setWorkMessage(t("workTooLarge"));
+        } else if (code === "work_artifact_kind_not_supported" || code === "work_artifact_not_authorized") {
+          setWorkMessage(t("artifactLocalOnly"));
+        } else if (code === "invalid_work_step") {
+          setWorkMessage(t("invalidWorkStep"));
+        } else if (code === "stale_question_revision") {
+          await workbench.refreshSessionState();
+          setWorkMessage(t("workQuestionChanged"));
+        }
+        setChatError(true);
+      }
       if (opts.isCheck) setCheckSentFor(null);
     }
   };
 
-  const checkMyThinking = () => {
+  const checkMyThinking = async () => {
+    if (workbench.hasServerWork) {
+      if (!(await workbench.flushItem(problem, index))) {
+        setChatError(true);
+        return;
+      }
+      const itemNumber = String(homeworkProblemNumber(problem, questionNumber));
+      const record = workbench.getRecord(itemNumber);
+      if (!record?.steps.length) {
+        setNeedAnswerNudge(true);
+        return;
+      }
+      setNeedAnswerNudge(false);
+      setCheckingStep(true);
+      return;
+    }
     const answer = draftAnswer();
     if (!answer) {
       setNeedAnswerNudge(true);
@@ -525,31 +644,21 @@ export function HomeworkWorkspace({
     void sendChatTurn(fullMsg, { isCheck: true });
   };
 
-  const reportRung = (step: number) => {
-    const spec = ladder[Math.max(0, Math.min(step, ladder.length) - 1)];
-    if (!spec) return;
-    trackLearnerEvent("hint_rung_shown", { kind: spec.kind, rung: step, total: ladder.length });
-  };
-
   const openLadder = () => {
-    const step = Math.max(1, Math.min(store.hintStepOf(index) || 1, ladder.length));
-    setHintStep(step);
-    setHintOpen(true);
-    store.send(index, "help_opened", step);
-    reportRung(step);
-  };
-  const ladderNext = () => {
-    const step = Math.min(hintStep + 1, ladder.length);
-    setHintStep(step);
-    store.send(index, "help_opened", step);
-    reportRung(step);
+    setChatOpen(true);
+    void sendChatTurn(t("hintRequest"), { isCheck: false });
   };
 
   const finish = async () => {
     if (finishing) return;
     setFinishError(false);
     setFinishing(true);
-    await flushPendingDraftsAndEvents().catch(() => false);
+    const draftsSaved = await flushPendingDraftsAndEvents().catch(() => false);
+    if (!draftsSaved) {
+      setFinishing(false);
+      setFinishError(true);
+      return;
+    }
     const summary = store.summary();
     const res = await api.completeHomeworkSession(session.sessionId, {
       problemsAttempted: summary.tried,
@@ -568,7 +677,12 @@ export function HomeworkWorkspace({
         total: summary.total,
       });
       setFinished({
-        xpEarned: res.data?.xpEarned,
+        xpEarned: (() => {
+          const evidence = res.data?.evidence;
+          return evidence?.basis === "server_events" && typeof evidence.xpEarned === "number"
+            ? evidence.xpEarned
+            : undefined;
+        })(),
         states: problems.map((_, i) => store.stateOf(i)),
         counts: {
           done: summary.done,
@@ -581,8 +695,6 @@ export function HomeworkWorkspace({
       setFinishError(true);
     }
   };
-
-  const readAloud = speechSupported ? () => speak(text) : null;
 
   const dictate = useSpeechRecognition(
     (transcript) => {
@@ -1191,6 +1303,7 @@ export function HomeworkWorkspace({
                       key={ci}
                       type="button"
                       aria-pressed={selected}
+                      data-testid={`homework-choice-${ci}`}
                       onClick={() => {
                         setPicks((p) => ({ ...p, [index]: ci }));
                         setNeedAnswerNudge(false);
@@ -1223,13 +1336,14 @@ export function HomeworkWorkspace({
           )}
 
           {/* Typed answer draft when the problem has no choices. */}
-          {!presym && choices.length === 0 && (
+          {choices.length === 0 && (
             <div className="mt-4">
               <label htmlFor="homework-typed-answer" className="text-xs font-extrabold" style={{ color: "#5E5750" }}>
                 {t("typedAnswerLabel")}
               </label>
               <input
                 id="homework-typed-answer"
+                data-testid="homework-typed-answer"
                 value={typed[index] ?? ""}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -1248,6 +1362,52 @@ export function HomeworkWorkspace({
                 className="mt-1 w-full rounded-lg border bg-white px-4 py-3 text-sm font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
                 style={{ borderColor: "var(--learner-warm-control-border)" }}
               />
+              {presym && dictate.supported && dictate.eligible && (
+                <button
+                  type="button"
+                  onClick={() => (dictate.listening ? dictate.stop() : dictate.start())}
+                  aria-pressed={dictate.listening}
+                  className={cn("mt-2 inline-flex min-h-11 items-center gap-2 rounded-pill border border-teal-300 bg-white px-4 text-xs font-extrabold text-teal-900", FOCUS_RING)}
+                  data-testid="homework-say-it-presym"
+                >
+                  {dictate.listening ? tw("response.listening") : tw("response.sayIt")}
+                </button>
+              )}
+              {presym && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={cn("min-h-11 rounded-pill border border-teal-300 bg-white px-4 text-xs font-extrabold text-teal-900", FOCUS_RING)}
+                    onClick={async () => {
+                      if (workbench.hasServerWork) {
+                        workbench.schedule(problem, index, {
+                          selectedChoiceIndex: null,
+                          answerText: "",
+                          notes: "",
+                          disposition: "skipped",
+                        }, true);
+                        if (!(await workbench.flushItem(problem, index))) return;
+                      }
+                      store.send(index, "saved_for_later");
+                      if (index < total - 1) goTo(index + 1);
+                    }}
+                    data-testid="homework-finish-on-paper"
+                  >
+                    {t("finishOnPaper")}
+                  </button>
+                  <button
+                    type="button"
+                    className={cn("min-h-11 rounded-pill border border-amber-300 bg-amber-50 px-4 text-xs font-extrabold text-amber-900", FOCUS_RING)}
+                    onClick={() => {
+                      store.send(index, "saved_for_later");
+                      if (index < total - 1) goTo(index + 1);
+                    }}
+                    data-testid="homework-save-later-presym"
+                  >
+                    {t("saveForLater")}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -1332,30 +1492,143 @@ export function HomeworkWorkspace({
                 {t("checkNeedAnswer")}
               </p>
             )}
+            {checkingStep && currentWorkRecord?.steps.length ? (
+              <div className="mt-2 rounded-lg border border-teal-200 bg-teal-50 p-3" role="group" aria-label={t("pickStepToCheck")} data-testid="homework-pick-step">
+                <p className="text-sm font-extrabold text-teal-950">{t("pickStepToCheck")}</p>
+                <div className="mt-2 flex flex-col gap-2">
+                  {currentWorkRecord.steps.map((step) => {
+                    const stepText = homeworkWorkStepText(currentWorkRecord, step.stepId) || step.kind;
+                    return (
+                      <button
+                        key={step.stepId}
+                        type="button"
+                        disabled={thinking}
+                        onClick={() => {
+                          setCheckingStep(false);
+                          void sendChatTurn(tl("checkStepMessage", { n: questionNumber, step: stepText }), {
+                            isCheck: true,
+                            selectedStepId: step.stepId,
+                          });
+                        }}
+                        className={cn("rounded-md border border-teal-300 bg-white px-3 py-2 text-left text-sm font-bold text-teal-950 disabled:opacity-60", FOCUS_RING)}
+                        data-testid={`homework-check-step-${step.stepId}`}
+                      >
+                        {stepText}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
             {checkSentFor === index && (
               <p className="rounded-lg px-3.5 py-2.5 text-sm font-bold" style={{ background: "#F5F3FF", border: "1px solid #DDD6FE", color: "#5B21B6" }} data-testid="homework-check-sent">
                 {tutorName ? t("checkSent", { name: tutorName }) : t("checkSentGeneric")}
               </p>
             )}
+            {workbench.states[currentItemNumber] === "saving" && <p className="mt-2 text-xs font-bold text-muted">{t("workSaving")}</p>}
+            {workbench.states[currentItemNumber] === "saved" && <p className="mt-2 text-xs font-bold text-emerald-800" data-testid="homework-work-saved">{t("workSaved")}</p>}
+            {workbench.states[currentItemNumber] === "failed" && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-amber-900" role="status" data-testid="homework-work-local">
+                <span>{t("workSavedOnDevice")}</span>
+                <button type="button" className="underline" onClick={() => void workbench.flushItem(problem, index)}>{t("retryWorkSave")}</button>
+              </div>
+            )}
+            {workbench.states[currentItemNumber] === "too_large" && (
+              <p className="mt-2 text-xs font-bold text-amber-900" role="status" data-testid="homework-work-too-large">{t("workTooLarge")}</p>
+            )}
+            {workbench.states[currentItemNumber] === "artifact_local" && (
+              <p className="mt-2 text-xs font-bold text-amber-900" role="status">{t("artifactLocalOnly")}</p>
+            )}
+            {workbench.states[currentItemNumber] === "stale_question" && (
+              <p className="mt-2 text-xs font-bold text-amber-900" role="status">{t("workQuestionChanged")}</p>
+            )}
+            {workbench.conflicts[currentItemNumber] && (
+              <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3" role="group" data-testid="homework-work-conflict">
+                <p className="text-sm font-bold text-amber-950">{t("workConflict")}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed="true"
+                    className={cn("rounded-pill bg-teal-700 px-3 py-2 text-xs font-extrabold text-white", FOCUS_RING)}
+                    onClick={() => void workbench.retryMine(problem, index, {
+                      selectedChoiceIndex: picks[index] ?? null,
+                      answerText: typed[index] ?? "",
+                      notes: workNotes[index] ?? "",
+                    })}
+                  >
+                    {t("keepMine")}
+                  </button>
+                  <button
+                    type="button"
+                    className={cn("rounded-pill border border-subtle bg-white px-3 py-2 text-xs font-extrabold", FOCUS_RING)}
+                    onClick={() => {
+                      const saved = workbench.acceptSaved(currentItemNumber);
+                      const draft = homeworkWorkDraftOf(saved ?? undefined, choices.length);
+                      if (!draft) return;
+                      setPicks((current) => {
+                        const next = { ...current };
+                        if (draft.selectedChoiceIndex === null) delete next[index];
+                        else next[index] = draft.selectedChoiceIndex;
+                        return next;
+                      });
+                      setTyped((current) => ({ ...current, [index]: draft.answerText }));
+                      setWorkNotes((current) => ({ ...current, [index]: draft.notes }));
+                    }}
+                  >
+                    {t("useSaved")}
+                  </button>
+                </div>
+              </div>
+            )}
+            {currentWorkRecord?.rebindRequired && (
+              <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3" data-testid="homework-work-rebind">
+                <p className="text-sm font-extrabold text-amber-950">{t("workRebindTitle")}</p>
+                <p className="mt-1 text-xs font-semibold text-amber-950">{t("workRebindReadOnly")}</p>
+                <pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap rounded bg-white p-2 text-xs text-ink">
+                  {currentWorkRecord.value.parts.map((part) => {
+                    const value = part as Record<string, unknown>;
+                    return typeof value.text === "string" ? value.text : value.kind === "selection" ? t("savedChoice") : "";
+                  }).filter(Boolean).join("\n")}
+                </pre>
+                <button
+                  type="button"
+                  className={cn("mt-2 rounded-pill bg-teal-700 px-3 py-2 text-xs font-extrabold text-white", FOCUS_RING)}
+                  onClick={async () => {
+                    const confirmed = await api.confirmHomeworkQuestions(assignmentId, {
+                      learnerId,
+                      expectedVersion: assignmentVersion,
+                      items: [{ itemNumber: currentItemNumber }],
+                      ...(session.artifactId ? { artifactId: session.artifactId } : {}),
+                    });
+                    if (confirmed.status === "success") await workbench.rebind(problem, index);
+                  }}
+                >
+                  {t("confirmUpdatedQuestion")}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* §5.11 help ladder */}
-          {hintOpen && !presym && problem && (
-            <div className="mt-3.5">
-              <HintLadderCard
-                steps={ladder}
-                step={hintStep}
-                problemText={text}
-                scaffolding={problem.scaffolding}
-                onReadAloud={readAloud}
-                onNext={ladderNext}
-                onReview={() => {
-                  setChatOpen(true);
-                  setHintOpen(false);
-                }}
-                onTryNow={() => setHintOpen(false)}
-              />
-            </div>
+          {hintMessages.length > 0 && !presym && (
+            <section className="mt-3.5 rounded-lg border border-amber-200 bg-amber-50 p-4" data-testid="homework-served-hint">
+              <h3 className="text-sm font-extrabold text-amber-950">{t("latestHint")}</h3>
+              <p className="mt-2 whitespace-pre-wrap text-sm font-semibold text-amber-950">
+                {hintMessages[hintMessages.length - 1]?.content}
+              </p>
+              {hintMessages.length > 1 && (
+                <details className="mt-3 rounded-md border border-amber-200 bg-white p-3" data-testid="homework-earlier-hints">
+                  <summary className="cursor-pointer text-xs font-extrabold text-amber-950">{t("earlierHints")}</summary>
+                  <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5">
+                    {hintMessages.slice(0, -1).map((message, hintIndex) => (
+                      <li key={`${message.problemNumber ?? "item"}-${hintIndex}`} className="whitespace-pre-wrap text-xs font-semibold text-ink">
+                        {message.content}
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+            </section>
           )}
 
           {/* Per-item navigation + learner decisions. */}
@@ -1407,6 +1680,7 @@ export function HomeworkWorkspace({
               </>
             )}
           </div>
+          {!presym && <p className="mt-1 text-xs font-semibold text-muted">{t("doneIsSelfReported")}</p>}
 
           {finishError && (
             <p aria-live="polite" className="mt-3 text-sm font-bold text-error">
@@ -1506,8 +1780,8 @@ export function HomeworkWorkspace({
               tutorSlug={tutor?.slug ?? null}
               tutorTint={tutor?.tint ?? "#F0FDFA"}
               questionNumber={questionNumber}
-              helpStep={store.hintStepOf(index)}
-              messages={messages}
+              helpStep={hintMessages.length}
+              messages={chatMessages}
               thinking={thinking}
               chatError={chatError}
               composer={composer}

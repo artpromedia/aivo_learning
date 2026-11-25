@@ -24346,7 +24346,8 @@
         "leaveGuard": "आपकी होमवर्क चैट अभी खुली है — अभी जाने पर यह बंद हो जाएगी।",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "हम यह होमवर्क पढ़ नहीं सके",
-        "ingestFailedBody": "अपलोड प्रोसेस नहीं हो सका। आपके शिक्षक इसे दोबारा भेज सकते हैं।"
+        "ingestFailedBody": "अपलोड प्रोसेस नहीं हो सका। आपके शिक्षक इसे दोबारा भेज सकते हैं।",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "प्रति शिक्षार्थी {price} प्रति माह — आपके ऐप स्टोर द्वारा बिल किया जाता है",
@@ -25017,10 +25018,31 @@
         "seen": "◐ देखा",
         "tried": "◐ कोशिश की",
         "got_help": "◐ मदद ली",
-        "done": "✓ हो गया",
+        "done": "Marked done",
         "saved_for_later": "📌 बाद के लिए",
         "now": "अभी"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -25075,10 +25097,11 @@
       "helpUsed": "मदद का क़दम {n} इस्तेमाल हुआ",
       "close": "अपने काम पर वापस",
       "placeholder": "सवाल {n} के बारे में पूछो…",
-      "checkMessage": "सवाल {n} का मेरा जवाब है: “{answer}”। क्या हम मेरी सोच जाँच सकते हैं?",
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "इस सवाल के बारे में पूछो — मैं समझने में मदद करूँगा, सिर्फ़ जवाब नहीं दूँगा।",
       "integrityGated": "मैंने अपना जवाब एक सुरक्षित जवाब से बदल दिया ताकि सोचने का काम तुम्हारा ही रहे।",
-      "policyUnavailable": "सामान्य सुरक्षा जाँच उपलब्ध नहीं थी, इसलिए एक बैकअप जाँच ने इस जवाब को देखा।"
+      "policyUnavailable": "सामान्य सुरक्षा जाँच उपलब्ध नहीं थी, इसलिए एक बैकअप जाँच ने इस जवाब को देखा।",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "विराम का समय",
@@ -25111,7 +25134,7 @@
         "seen": "देखा",
         "tried": "कोशिश की",
         "got_help": "मदद के साथ कोशिश की",
-        "done": "पूरा किया",
+        "done": "Marked done",
         "saved_for_later": "बाद के लिए रखा"
       },
       "more": "और होमवर्क में मदद",
@@ -25122,7 +25145,8 @@
       "hint": "माउस, उँगली या स्टाइलस से बनाओ",
       "note": "इसी डिवाइस पर सहेजा जाता है · कोई ग्रेड नहीं",
       "done": "हो गया — मेरे सवाल पर वापस",
-      "clear": "नए सिरे से शुरू करें"
+      "clear": "नए सिरे से शुरू करें",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 देखभालकर्ता के साथ: आप सवाल ज़ोर से पढ़ें; आपका बच्चा बड़े चित्र वाले बटनों से जवाब देगा।",

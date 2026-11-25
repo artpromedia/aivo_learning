@@ -1668,6 +1668,50 @@ export interface HomeworkSessionRuntimeState {
   lastSavedAt?: string;
   lastClientEventId?: string;
 }
+export interface HomeworkWorkEnvelope {
+  contractVersion: "learner-work/v1";
+  disposition?: "response" | "skipped" | "capture_denied";
+  responseMode?: "tap" | "type" | "pen" | "voice" | "aac" | "switch" | "partner" | "look" | "draw" | "ink";
+  parts: Array<Record<string, unknown>>;
+  stimulus?: Record<string, unknown> | null;
+}
+export interface HomeworkWorkRecord {
+  workId: string;
+  workRevision: number;
+  itemNumber: string;
+  attemptId: string;
+  savedAt: string;
+  questionId: string;
+  questionRevision: number;
+  current: boolean;
+  rebindRequired: boolean;
+  value: HomeworkWorkEnvelope;
+  receipt: { status: "draft" | "conflict"; reasonCode: string | null; revision: number };
+  steps: Array<{ stepId: string; kind: string; workRef: string }>;
+  rebinds: unknown[];
+}
+export interface HomeworkWorkView {
+  adapter: string;
+  contract: "learner-work/v1";
+  attemptId: string;
+  items: Record<string, HomeworkWorkRecord>;
+}
+export interface HomeworkWorkSaveRequest {
+  itemNumber: string | number;
+  questionRevision: number;
+  questionId?: string;
+  baseRevision: number;
+  value: HomeworkWorkEnvelope;
+}
+export interface HomeworkWorkSaveResponse {
+  saved: boolean;
+  replayed: boolean;
+  workId: string;
+  workRevision: number;
+  savedAt: string;
+  work: HomeworkWorkRecord;
+  receipt: HomeworkWorkRecord["receipt"];
+}
 export interface HomeworkNormalizedQuestion {
   index: number;
   number: number;
@@ -1736,6 +1780,7 @@ export interface HomeworkSessionStart {
   adaptedProblems: HomeworkProblem[];
   messages?: HomeworkChatMessage[];
   runtimeState?: HomeworkSessionRuntimeState;
+  work?: HomeworkWorkView | null;
   solutionReveal?: HomeworkSolutionRevealBlock;
   exampleCards?: HomeworkExampleCardReleasePayload;
 }

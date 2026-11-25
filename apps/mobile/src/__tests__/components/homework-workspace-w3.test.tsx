@@ -12,10 +12,7 @@ import { FIXTURE_HOMEWORK_EXAMPLE_CARDS } from "@aivo/ui-state-contracts";
  *     chat send; a draft → the REAL chat send (api.sendHomeworkMessage) with
  *     a "checked" item event — and only a NEUTRAL sent-confirmation renders,
  *     never an ok/retry verdict;
- *   • the help ladder is the SHARED `ladderForProblem` composition — the
- *     scaffold rung exists ONLY for problems that really carry scaffolding
- *     (7 rungs vs 6), and opening help fires a real help_opened event with
- *     the hint step;
+ *   • help is requested from the server and only server-served hints render;
  *   • learner decisions (marked_done / saved_for_later) are real item
  *     events; completion posts summarizeItems' REAL counts and the summary
  *     renders only what the ledger holds;
@@ -95,6 +92,64 @@ jest.mock("@/lib/api", () => {
         runtimeState: {},
       }),
     ),
+    getHomeworkWork: jest.fn(() => ok({ items: {} })),
+    saveHomeworkWork: jest.fn((_sessionId: string, input: {
+      itemNumber: string | number;
+      questionId?: string;
+      questionRevision: number;
+      baseRevision: number;
+      value: Record<string, unknown>;
+    }) =>
+      ok({
+        saved: true,
+        replayed: false,
+        workId: "work-saved",
+        workRevision: input.baseRevision + 1,
+        savedAt: "2026-08-25T00:00:00.000Z",
+        work: {
+          workId: "work-saved",
+          workRevision: input.baseRevision + 1,
+          itemNumber: String(input.itemNumber),
+          attemptId: "attempt-1",
+          savedAt: "2026-08-25T00:00:00.000Z",
+          questionId: input.questionId ?? "question-1",
+          questionRevision: input.questionRevision,
+          current: true,
+          rebindRequired: false,
+          value: input.value,
+          receipt: { status: "draft", reasonCode: null, revision: input.baseRevision + 1 },
+          steps: [],
+          rebinds: [],
+        },
+        receipt: { status: "draft", reasonCode: null, revision: input.baseRevision + 1 },
+      }),
+    ),
+    rebindHomeworkWork: jest.fn((_sessionId: string, input: {
+      itemNumber: string | number;
+      questionId?: string;
+      questionRevision: number;
+      baseRevision: number;
+    }) =>
+      ok({
+        work: {
+          workId: "work-rebound",
+          workRevision: input.baseRevision + 1,
+          itemNumber: String(input.itemNumber),
+          attemptId: "attempt-1",
+          savedAt: "2026-08-25T00:00:00.000Z",
+          questionId: input.questionId ?? "question-1",
+          questionRevision: input.questionRevision,
+          current: true,
+          rebindRequired: false,
+          value: { contractVersion: "learner-work/v1", disposition: "response", parts: [] },
+          receipt: { status: "draft", reasonCode: null, revision: input.baseRevision + 1 },
+          steps: [],
+          rebinds: [],
+        },
+      }),
+    ),
+    confirmHomeworkQuestions: jest.fn(() => ok({ confirmed: true })),
+    getHomeworkSessionState: jest.fn(() => ok({ sessionId: "hs-9", work: { items: {} } })),
     listHomeworkItemProgress: jest.fn(() => ok([])),
     sendHomeworkItemEvent: jest.fn(
       (_l: string, _a: string, itemIndex: number, event: { type: string }, hintStep?: number) =>
@@ -196,7 +251,7 @@ test("check my thinking NEVER client-grades: nudge without a draft; real chat se
   await waitFor(() => expect(api.sendHomeworkMessage).toHaveBeenCalledTimes(1), WAIT);
   const [sessionId, message, , opts] = api.sendHomeworkMessage.mock.calls[0] as [string, string, unknown, unknown];
   expect(sessionId).toBe("hs-9");
-  expect(opts).toEqual({ currentProblemNumber: 1 });
+  expect(opts).toEqual({ currentProblemNumber: 1, studioPhase: "attempt" });
   expect(message).toMatch(/question 1/);
   expect(message).toMatch(/4/);
   expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
@@ -259,22 +314,22 @@ test("policy unavailable shows the neutral note on mobile", async () => {
   expect(screen.queryByTestId("homework-chat-integrity-note")).toBeNull();
 });
 
-test("help ladder is the SHARED composition: scaffold rung only where scaffolding exists", async () => {
+test("help requests one server-served hint instead of rendering a local ladder", async () => {
+  api.sendHomeworkMessage.mockImplementationOnce(() =>
+    Promise.resolve({
+      status: "success",
+      data: { response: "Start by naming what you know.", integrityGated: false, rung: "prompt" },
+    } as never),
+  );
   await renderWorkspace();
 
   fireEvent.press(screen.getByTestId("homework-help"));
-  expect(screen.getByTestId("homework-hint-ladder")).toBeTruthy();
-  expect(screen.getByText("HELP STEP 1 OF 7")).toBeTruthy();
-  await waitFor(() =>
-    expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-      "l-alpha", "as-9", 0, { type: "help_opened" }, 1, expect.any(String),
-    ), WAIT);
-  fireEvent.press(screen.getByTestId("homework-hint-next"));
-  expect(screen.getByText("HELP STEP 2 OF 7")).toBeTruthy();
-
-  fireEvent.press(screen.getByTestId("homework-item-chip-1"));
-  fireEvent.press(screen.getByTestId("homework-help"));
-  expect(screen.getByText("HELP STEP 1 OF 6")).toBeTruthy();
+  await waitFor(() => expect(api.sendHomeworkMessage).toHaveBeenCalledTimes(1), WAIT);
+  const [, hintRequest] = api.sendHomeworkMessage.mock.calls[0] as [string, string];
+  expect(hintRequest).toBe("Can you help me think through this problem?");
+  expect(screen.getByTestId("homework-served-hint")).toBeTruthy();
+  expect(screen.getByText("Start by naming what you know.")).toBeTruthy();
+  expect(screen.queryByText(/HELP STEP/)).toBeNull();
 });
 
 test("learner decisions are real events; completion posts summarizeItems' honest counts", async () => {
@@ -300,10 +355,10 @@ test("learner decisions are real events; completion posts summarizeItems' honest
   // posted (this used to assert 1 because done rows were counted as tried).
   expect(stats.problemsAttempted).toBe(0);
   await waitFor(() => expect(screen.getByTestId("homework-summary")).toBeTruthy(), WAIT);
-  expect(screen.getByText("Completed")).toBeTruthy();
+  expect(screen.getByText("Today’s session")).toBeTruthy();
   expect(screen.getByText("Saved for later")).toBeTruthy();
   expect(screen.getByTestId("homework-summary-counts")).toBeTruthy();
-  expect(screen.getByText("+10 XP")).toBeTruthy();
+  expect(screen.queryByText(/XP/)).toBeNull();
 });
 
 test("MHW-05: Non-Verbal preserves ALL answer choices instead of truncating options C and D", async () => {
@@ -352,8 +407,9 @@ test("MHW-03: Save & Exit reports unsaved honestly when server draft sync fails"
   await waitFor(() => expect(api.patchHomeworkSessionState).toHaveBeenCalledTimes(1), WAIT);
 
   fireEvent.press(screen.getByTestId("homework-session-save-exit"));
-  await waitFor(() => expect(screen.getByTestId("homework-exit")).toBeTruthy(), WAIT);
-  expect(screen.getByText("Heads up, progress may not be saved")).toBeTruthy();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(screen.queryByTestId("homework-exit")).toBeNull();
+  expect(screen.getByTestId("homework-check")).toBeTruthy();
   expect(screen.queryByText(/Saved as you went/)).toBeNull();
 });
 
@@ -480,4 +536,88 @@ test("MHW-06: scratchpad file key is scoped by learnerId, assignmentId, assignme
   expect(screen.getByTestId("homework-scratchpad").props.accessibilityValue).toEqual({
     text: expectedFile,
   });
+});
+
+test("selecting a native choice keeps the saved work notes in the same learner-work envelope", async () => {
+  mockProblems = [{
+    problem_number: 1,
+    questionId: "question-1",
+    questionRevision: 2,
+    adapted: "Which comparison is true?",
+    choices: ["One half is greater", "One quarter is greater"],
+  }];
+  mockSessionExtras = {
+    work: { adapter: "homework-step/v1", contract: "learner-work/v1", attemptId: "attempt-1", items: {} },
+  };
+  await renderWorkspace();
+  fireEvent.press(screen.getByTestId("homework-studio-phase-attempt"));
+  fireEvent.changeText(screen.getByTestId("homework-work-notes"), "I compared the equal parts");
+  fireEvent.press(screen.getByTestId("homework-choice-0"));
+
+  await waitFor(() => expect(api.saveHomeworkWork).toHaveBeenCalled(), WAIT);
+  const calls = api.saveHomeworkWork.mock.calls as Array<[string, { value: { parts: Array<Record<string, unknown>> } }]>;
+  expect(calls.some(([, input]) =>
+    input.value.parts.some((part) =>
+      part.kind === "typed_step" && part.id === "work-notes" && part.text === "I compared the equal parts",
+    ) &&
+    input.value.parts.some((part) =>
+      part.kind === "selection" && Array.isArray(part.ids) && part.ids.includes("choice-0"),
+    ),
+  )).toBe(true);
+});
+
+test("a native attempt check sends question, acknowledged work, and selected-step identity", async () => {
+  const savedWork = {
+    workId: "work-4",
+    workRevision: 4,
+    itemNumber: "1",
+    attemptId: "attempt-1",
+    savedAt: "2026-08-25T00:00:00.000Z",
+    questionId: "question-1",
+    questionRevision: 2,
+    current: true,
+    rebindRequired: false,
+    value: {
+      contractVersion: "learner-work/v1",
+      disposition: "response",
+      responseMode: "type",
+      parts: [{ kind: "typed_step", id: "answer", text: "three" }],
+    },
+    receipt: { status: "draft", reasonCode: null, revision: 4 },
+    steps: [{ stepId: "saved-step-1", kind: "typed_step", workRef: "answer" }],
+    rebinds: [],
+  };
+  mockProblems = [{
+    problem_number: 1,
+    questionId: "question-1",
+    questionRevision: 2,
+    adapted: "What is one half of six?",
+  }];
+  mockSessionExtras = {
+    work: {
+      adapter: "homework-step/v1",
+      contract: "learner-work/v1",
+      attemptId: "attempt-1",
+      items: { "1": savedWork },
+    },
+  };
+  await renderWorkspace();
+
+  fireEvent.press(screen.getByTestId("homework-check"));
+  expect(await screen.findByTestId("homework-pick-step")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("homework-check-step-saved-step-1"));
+  await waitFor(() => expect(api.sendHomeworkMessage).toHaveBeenCalledTimes(1), WAIT);
+
+  const [, message, , options] = api.sendHomeworkMessage.mock.calls[0] as [string, string, unknown, Record<string, unknown>];
+  expect(message).toContain("Pick one of your steps to check");
+  expect(message).not.toContain("three");
+  expect(options).toEqual(expect.objectContaining({
+    currentProblemNumber: 1,
+    questionId: "question-1",
+    questionRevision: 2,
+    workId: "work-4",
+    workRevision: 4,
+    selectedStepId: "saved-step-1",
+    studioPhase: "attempt",
+  }));
 });

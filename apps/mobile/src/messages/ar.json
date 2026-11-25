@@ -3462,6 +3462,9 @@
         "webReturnRevision": "تم التحديث على الويب. النسخة المحفوظة الآن هي المراجعة {revision}.",
         "webReturnSkills": "{count, plural, zero {لم يُؤكَّد أي ارتباط مهارة.} one {تم تأكيد ارتباط مهارة واحد.} two {تم تأكيد ارتباطَي مهارتين.} few {تم تأكيد # ارتباطات مهارات.} many {تم تأكيد # ارتباط مهارة.} other {تم تأكيد # ارتباط مهارة.}}",
         "webReturnSections": "{count, plural, zero {لم يُعالَج أي قسم مستبعد.} one {تمت معالجة قسم مستبعد واحد.} two {تمت معالجة قسمين مستبعدين.} few {تمت معالجة # أقسام مستبعدة.} many {تمت معالجة # قسمًا مستبعدًا.} other {تمت معالجة # قسم مستبعد.}}"
+      },
+      "homeworkSession": {
+        "hintRequest": "Can you help me think through this problem?"
       }
     }
   },
@@ -3498,7 +3501,43 @@
       "studioNeutralCue": "أي جزء يمكنك البدء به؟",
       "studioSubjectClarification": "اختر مادة لتخصيص مساحة العمل هذه.",
       "studioSubjectOptions": "خيارات المواد",
-      "studioTryTogether": "لنجرب معًا"
+      "studioTryTogether": "لنجرب معًا",
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "state": {
+        "done": "Marked done"
+      },
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
+    },
+    "chatPanel": {
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "Marked done"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     }
   },
   "mobileAccessAndIep": {

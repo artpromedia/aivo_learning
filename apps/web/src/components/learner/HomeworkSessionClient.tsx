@@ -208,6 +208,7 @@ export function HomeworkSessionClient({
           profile={profile}
           tutor={tutor}
           captureEnabled={speechCaptureEnabled}
+          onSessionState={session.reload}
         />
       )}
     </div>

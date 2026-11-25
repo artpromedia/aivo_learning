@@ -24346,7 +24346,8 @@
         "leaveGuard": "宿題チャットはまだひらいています。今はなれると閉じてしまいます。",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "この宿題を読み取れませんでした",
-        "ingestFailedBody": "アップロードを処理できませんでした。先生にもう一度送ってもらってね。"
+        "ingestFailedBody": "アップロードを処理できませんでした。先生にもう一度送ってもらってね。",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "学習者 1 人あたり月額 {price}——お使いのアプリストアから請求されます",
@@ -25017,10 +25018,31 @@
         "seen": "◐ 見た",
         "tried": "◐ やってみた",
         "got_help": "◐ 助けてもらった",
-        "done": "✓ できた",
+        "done": "Marked done",
         "saved_for_later": "📌 あとで",
         "now": "いま"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -25075,10 +25097,11 @@
       "helpUsed": "お助けステップ{n}を使ったよ",
       "close": "じぶんの作業にもどる",
       "placeholder": "問題{n}について聞いてね…",
-      "checkMessage": "問題{n}の答えは「{answer}」にしたよ。考え方をいっしょに見てくれる？",
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "この問題について聞いてね — 答えを教えるんじゃなくて、いっしょに考えるよ。",
       "integrityGated": "考えるのはあなた自身でできるよう、より安全な返事に差し替えました。",
-      "policyUnavailable": "いつもの安全チェックが使えなかったため、予備のチェックでこの返事を確認しました。"
+      "policyUnavailable": "いつもの安全チェックが使えなかったため、予備のチェックでこの返事を確認しました。",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "ひと休みしよう",
@@ -25111,7 +25134,7 @@
         "seen": "見た",
         "tried": "チャレンジした",
         "got_help": "助けてもらってチャレンジした",
-        "done": "できた",
+        "done": "Marked done",
         "saved_for_later": "あとでやる"
       },
       "more": "ほかの宿題も手伝う",
@@ -25122,7 +25145,8 @@
       "hint": "マウス・指・ペンでかけるよ",
       "note": "この端末に保存されるよ · 採点はないよ",
       "done": "できた — 問題にもどる",
-      "clear": "最初からやり直す"
+      "clear": "最初からやり直す",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 ケア提供者の方と一緒に：質問を声に出して読んであげてください。お子さまは大きな絵のボタンで答えます。",

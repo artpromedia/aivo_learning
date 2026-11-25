@@ -17,6 +17,7 @@ import type {
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, HomeworkSessionStart, HomeworkSolutionRevealReply, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   HomeworkConfirmationRequest, HomeworkConfirmationResponse,
+  HomeworkWorkSaveRequest, HomeworkWorkSaveResponse, HomeworkWorkView,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, GradePolicy,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, QuizImpact, ID,
@@ -1225,6 +1226,32 @@ export const getHomeworkSessionState = (sessionId: ID) =>
     (w) => w,
     () => unavailable<HomeworkSessionStateSnapshot>("TUTOR_SERVICE_UNCONFIGURED", "Homework session state is unavailable.", "AIVO-TUTOR-503"),
   );
+export const getHomeworkWork = (sessionId: ID, itemNumber?: string | number) =>
+  viaService<{ work: HomeworkWorkView }, HomeworkWorkView>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work${itemNumber == null ? "" : `?itemNumber=${encodeURIComponent(String(itemNumber))}`}`,
+    (w) => w.work,
+    () => unavailable<HomeworkWorkView>("TUTOR_SERVICE_UNCONFIGURED", "Homework work is unavailable.", "AIVO-TUTOR-503"),
+  );
+export const saveHomeworkWork = (sessionId: ID, input: HomeworkWorkSaveRequest) =>
+  viaServiceWrite<HomeworkWorkSaveResponse, HomeworkWorkSaveResponse>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work`,
+    { method: "PUT", body: input },
+    (w) => w,
+    () => unavailable<HomeworkWorkSaveResponse>("TUTOR_SERVICE_UNCONFIGURED", "Homework work could not be saved.", "AIVO-TUTOR-503"),
+  );
+export const rebindHomeworkWork = (
+  sessionId: ID,
+  input: { itemNumber: string | number; questionRevision: number; questionId?: string; baseRevision: number },
+) =>
+  viaServiceWrite<HomeworkWorkSaveResponse, HomeworkWorkSaveResponse>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work/rebind`,
+    { method: "POST", body: input },
+    (w) => w,
+    () => unavailable<HomeworkWorkSaveResponse>("TUTOR_SERVICE_UNCONFIGURED", "Homework work could not be rebound.", "AIVO-TUTOR-503"),
+  );
 export interface HomeworkSessionStatePatch {
   currentProblemNumber?: number | string;
   studioPhase?: import("../contracts/types").HomeworkStudioPhase;
@@ -1276,6 +1303,11 @@ export const sendHomeworkMessage = (
     currentProblemNumber?: number | string;
     studioPhase?: import("../contracts/types").HomeworkStudioPhase;
     clientEventId?: string;
+    questionId?: string;
+    questionRevision?: number;
+    workId?: string;
+    workRevision?: number;
+    selectedStepId?: string;
   } = {},
 ) =>
   viaServiceWrite<
@@ -1301,6 +1333,11 @@ export const sendHomeworkMessage = (
         ...(opts.currentProblemNumber != null ? { currentProblemNumber: opts.currentProblemNumber } : {}),
         ...(opts.studioPhase ? { studioPhase: opts.studioPhase } : {}),
         ...(opts.clientEventId ? { clientEventId: opts.clientEventId } : {}),
+        ...(opts.questionId ? { questionId: opts.questionId } : {}),
+        ...(opts.questionRevision != null ? { questionRevision: opts.questionRevision } : {}),
+        ...(opts.workId ? { workId: opts.workId } : {}),
+        ...(opts.workRevision != null ? { workRevision: opts.workRevision } : {}),
+        ...(opts.selectedStepId ? { selectedStepId: opts.selectedStepId } : {}),
       },
     },
     (w) => adaptHomeworkReply(w),

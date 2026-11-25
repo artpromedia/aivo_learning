@@ -24346,7 +24346,8 @@
         "leaveGuard": "Dein Hausaufgaben-Chat ist noch offen — wenn du jetzt gehst, wird er geschlossen.",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "Wir konnten diese Hausaufgabe nicht lesen",
-        "ingestFailedBody": "Der Upload wurde nicht verarbeitet. Deine Lehrkraft kann sie noch einmal senden."
+        "ingestFailedBody": "Der Upload wurde nicht verarbeitet. Deine Lehrkraft kann sie noch einmal senden.",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "{price} pro Monat und Lernende:m — abgerechnet über Ihren App-Store",
@@ -25017,10 +25018,31 @@
         "seen": "◐ Gesehen",
         "tried": "◐ Versucht",
         "got_help": "◐ Mit Hilfe",
-        "done": "✓ Geschafft",
+        "done": "Marked done",
         "saved_for_later": "📌 Für später",
         "now": "Jetzt"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -25075,10 +25097,11 @@
       "helpUsed": "Hilfeschritt {n} genutzt",
       "close": "Zurück zu meiner Arbeit",
       "placeholder": "Frag etwas zu Frage {n}…",
-      "checkMessage": "Meine Antwort auf Frage {n} ist: „{answer}“. Können wir mein Denken prüfen?",
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "Frag etwas zu dieser Frage — ich helfe dir beim Herausfinden, statt nur Antworten zu geben.",
       "integrityGated": "Ich habe meine Antwort durch eine sicherere ersetzt, damit das Denken bei dir bleibt.",
-      "policyUnavailable": "Die übliche Sicherheitsprüfung war nicht verfügbar, deshalb hat eine Ersatzprüfung diese Antwort kontrolliert."
+      "policyUnavailable": "Die übliche Sicherheitsprüfung war nicht verfügbar, deshalb hat eine Ersatzprüfung diese Antwort kontrolliert.",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "Pausenzeit",
@@ -25111,7 +25134,7 @@
         "seen": "Angesehen",
         "tried": "Versucht",
         "got_help": "Mit Hilfe versucht",
-        "done": "Abgeschlossen",
+        "done": "Marked done",
         "saved_for_later": "Für später aufgehoben"
       },
       "more": "Hilfe bei weiteren Hausaufgaben",
@@ -25122,7 +25145,8 @@
       "hint": "zeichne mit Maus, Finger oder Stift",
       "note": "Bleibt auf diesem Gerät · wird nie benotet",
       "done": "Fertig — zurück zu meiner Frage",
-      "clear": "Neu beginnen"
+      "clear": "Neu beginnen",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 Mit Begleitung der Betreuungsperson: Sie lesen die Frage laut vor; Ihr Lernkind antwortet mit den großen Bildtasten.",

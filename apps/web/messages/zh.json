@@ -24346,7 +24346,8 @@
         "leaveGuard": "你的作业对话仍在进行——现在离开会关闭它。",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "我们无法读取这份作业",
-        "ingestFailedBody": "上传没有处理成功。老师可以再发一次。"
+        "ingestFailedBody": "上传没有处理成功。老师可以再发一次。",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "每位学习者每月 {price}——由您的应用商店收费",
@@ -25017,10 +25018,31 @@
         "seen": "◐ 看过",
         "tried": "◐ 试过",
         "got_help": "◐ 得到过帮助",
-        "done": "✓ 完成",
+        "done": "Marked done",
         "saved_for_later": "📌 以后再做",
         "now": "现在"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -25075,10 +25097,11 @@
       "helpUsed": "用了帮助第 {n} 步",
       "close": "回到我的作业",
       "placeholder": "问问第 {n} 题……",
-      "checkMessage": "我第 {n} 题的答案是：“{answer}”。可以一起看看我的思路吗？",
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "问我这道题吧——我会帮你想明白，而不是直接给答案。",
       "integrityGated": "我换成了更稳妥的回复，让思考由你自己完成。",
-      "policyUnavailable": "平常的安全检查暂时不可用，所以由备用检查审核了这条回复。"
+      "policyUnavailable": "平常的安全检查暂时不可用，所以由备用检查审核了这条回复。",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "休息一下",
@@ -25111,7 +25134,7 @@
         "seen": "看过",
         "tried": "尝试过",
         "got_help": "在帮助下尝试过",
-        "done": "已完成",
+        "done": "Marked done",
         "saved_for_later": "留到以后"
       },
       "more": "帮我做更多作业",
@@ -25122,7 +25145,8 @@
       "hint": "用鼠标、手指或触控笔画",
       "note": "只保存在这台设备上 · 不打分",
       "done": "画好了——回到题目",
-      "clear": "重新开始"
+      "clear": "重新开始",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 照护者陪伴模式：由您把题目读出来，孩子用大图片按钮来回答。",

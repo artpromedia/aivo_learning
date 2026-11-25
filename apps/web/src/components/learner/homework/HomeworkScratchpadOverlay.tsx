@@ -139,6 +139,9 @@ export function HomeworkScratchpadOverlay({
             <X className="size-4" aria-hidden />
           </button>
         </div>
+        <p className="mb-2 text-xs font-bold text-teal-900" data-testid="homework-ink-device-only">
+          {t("deviceOnly")}
+        </p>
         <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={420} />
         <div className="mt-2 flex items-center justify-between gap-3">
           <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>

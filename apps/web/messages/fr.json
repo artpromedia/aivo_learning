@@ -24346,7 +24346,8 @@
         "leaveGuard": "Ta discussion de devoirs est encore ouverte — partir maintenant la fermera.",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "Nous n'avons pas pu lire ce devoir",
-        "ingestFailedBody": "L'envoi n'a pas été traité. Ton enseignant peut le renvoyer."
+        "ingestFailedBody": "L'envoi n'a pas été traité. Ton enseignant peut le renvoyer.",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "{price} par mois et par apprenant — facturé par votre boutique d'applications",
@@ -25017,10 +25018,31 @@
         "seen": "◐ Vue",
         "tried": "◐ Essayée",
         "got_help": "◐ Avec de l’aide",
-        "done": "✓ Finie",
+        "done": "Marked done",
         "saved_for_later": "📌 Pour plus tard",
         "now": "En cours"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -25075,10 +25097,11 @@
       "helpUsed": "Étape d’aide {n} utilisée",
       "close": "Retour à mon travail",
       "placeholder": "Pose ta question sur la question {n}…",
-      "checkMessage": "Ma réponse à la question {n} est : « {answer} ». On peut vérifier mon raisonnement ?",
+      "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "Pose-moi des questions sur cet exercice — je t’aide à trouver, je ne donne pas juste les réponses.",
       "integrityGated": "J’ai remplacé ma réponse par une plus sûre pour que la réflexion reste la tienne.",
-      "policyUnavailable": "La vérification de sécurité habituelle n’était pas disponible, alors une vérification de secours a contrôlé cette réponse."
+      "policyUnavailable": "La vérification de sécurité habituelle n’était pas disponible, alors une vérification de secours a contrôlé cette réponse.",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "On fait une pause",
@@ -25111,7 +25134,7 @@
         "seen": "Vue",
         "tried": "Essayée",
         "got_help": "Essayée avec de l’aide",
-        "done": "Terminée",
+        "done": "Marked done",
         "saved_for_later": "Gardée pour plus tard"
       },
       "more": "Aide pour d’autres devoirs",
@@ -25122,7 +25145,8 @@
       "hint": "dessine avec la souris, le doigt ou un stylet",
       "note": "Enregistré sur cet appareil · jamais noté",
       "done": "Terminé — retour à ma question",
-      "clear": "Recommencer"
+      "clear": "Recommencer",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 Guidé par l’aidant : vous lisez la question à voix haute ; votre apprenant répond avec les grands boutons illustrés.",
