@@ -931,7 +931,7 @@ describe("HomeworkWorkspace", () => {
     expect((host.querySelector('[data-testid="homework-phase-guided"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("renders guided prompts without suggested replies when only guided prompts are cleared", async () => {
+  it("keeps the attempt action when guided prompts are allowed without suggested replies", async () => {
     const problem = { problem_number: 1, adapted: "Add 1/2 and 1/6." };
     await render({
       session: {
@@ -956,6 +956,7 @@ describe("HomeworkWorkspace", () => {
 
     expect(host.querySelector('[data-testid="homework-studio-guided-prompts"]')).toBeTruthy();
     expect(host.querySelector('[data-testid="homework-studio-suggested-replies"]')).toBeNull();
+    expect(button("My Attempt & Check →")).toBeTruthy();
   });
 
   it("clarifies an unknown subject while keeping the neutral model cue available", async () => {

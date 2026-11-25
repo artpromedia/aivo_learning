@@ -1101,14 +1101,14 @@ export function HomeworkWorkspace({
                         {cp.label}
                       </button>
                     ))}
-                    <button
-                      type="button"
-                      onClick={() => selectStudioPhase("attempt")}
-                      className={cn("rounded-pill bg-teal-700 px-3.5 py-1.5 text-xs font-extrabold text-white", FOCUS_RING)}
-                    >
-                      My Attempt & Check →
-                    </button>
                   </div>}
+                  <button
+                    type="button"
+                    onClick={() => selectStudioPhase("attempt")}
+                    className={cn("mt-3 rounded-pill bg-teal-700 px-3.5 py-1.5 text-xs font-extrabold text-white", FOCUS_RING)}
+                  >
+                    My Attempt & Check →
+                  </button>
                 </div>
               )}
 

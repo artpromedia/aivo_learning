@@ -100,7 +100,6 @@ describe("constructed-response/v1: the response rides in learner-work/v1", () =>
     expect(learnerWorkHasEvidenceFormParts(form, null)).toBe(false);
     expect(learnerWorkHasEvidenceFormParts(form, evidenceFormToLearnerWork(form, { values: { sentence: num("2") } }, { stepId: "t1" }))).toBe(true);
   });
-
 });
 
 describe("constructed-response/v1: reading numbers and expressions", () => {
