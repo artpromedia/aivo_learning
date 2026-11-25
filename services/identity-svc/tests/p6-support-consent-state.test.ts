@@ -21,6 +21,7 @@ import { createDb, tenants, users, learners, sessions } from "@aivo/db";
 import { initKeys, signJWT } from "@aivo/security";
 import { createPostgresImpersonationStore } from "../src/lib/durable-impersonation.js";
 import { registerSupportConsentRoutes } from "../src/routes/support-consents.js";
+import { openWorkforceSupportCase } from "./helpers/workforce-case.js";
 
 const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
 after(async () => {
@@ -48,13 +49,19 @@ test("P6: consent evidence read is reviewer-gated, subject-bound and revocation-
     name: "P6 Child",
     dateOfBirth: "2015-01-01",
   });
-  const [operatorLogin, parentLogin] = await db!
+  const [parentLogin] = await db!
     .insert(sessions)
-    .values([
-      { userId: operator.id, refreshToken: randomUUID(), expiresAt: new Date(Date.now() + 3600000) },
-      { userId: parent.id, refreshToken: randomUUID(), expiresAt: new Date(Date.now() + 3600000) },
-    ])
+    .values([{ userId: parent.id, refreshToken: randomUUID(), expiresAt: new Date(Date.now() + 3600000) }])
     .returning();
+  // The support session under review is opened the only way the durable
+  // store allows: from a live workforce case session about this child.
+  const operatorCase = await openWorkforceSupportCase(db, {
+    operatorId: operator.id,
+    subjectId: child.id,
+    tenantId: tenant.id,
+    caseTitle: "P6 consent evidence",
+  });
+  const operatorLogin = { id: operatorCase.loginId };
   const app = Fastify();
   registerSupportConsentRoutes(app, db);
   const parentToken = await signJWT({ sub: parent.id, sid: parentLogin.id, tenantId: tenant.id, role: "PARENT" });
@@ -81,7 +88,7 @@ test("P6: consent evidence read is reviewer-gated, subject-bound and revocation-
       consentBasis: "GUARDIAN_CONSENT",
       ip: null,
       ua: null,
-      justificationTicketId: null,
+      justificationTicketId: operatorCase.caseId,
       consentId,
       actorAuthSessionId: operatorLogin.id,
       operationKey: randomUUID(),

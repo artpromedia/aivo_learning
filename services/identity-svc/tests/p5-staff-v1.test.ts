@@ -34,7 +34,7 @@ const SKIP = !process.env.DATABASE_URL;
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;
   const cookie = (await import("@fastify/cookie")).default;
-  const { createDb, tenants, users } = await import("@aivo/db");
+  const { createDb, tenants, users, sessions } = await import("@aivo/db");
   const { signJWT, initKeys } = await import("@aivo/security");
   const { registerStaffRoutes } = await import("../src/routes/staff.js");
   const { registerStaffV1Routes } = await import("../src/routes/staff-v1.js");
@@ -74,8 +74,20 @@ async function bootstrap() {
   await registerAuthRoutes(app as any);
   await app.ready();
 
-  const tokenFor = async (user: any) =>
-    `Bearer ${await signJWT({ sub: user.id, role: user.role, email: user.email, tenantId: tenant.id } as any)}`;
+  // The staff plane refuses a session-less staff token in every environment
+  // (requirePlatformStaffActor: a sid naming a live sessions row of this
+  // user), so each operator signs in the way the login path does.
+  const tokenFor = async (user: any) => {
+    const [login] = await db
+      .insert(sessions)
+      .values({
+        userId: user.id,
+        refreshToken: `p5-login-${user.id}-${suffix}`,
+        expiresAt: new Date(Date.now() + 3600_000),
+      } as any)
+      .returning();
+    return `Bearer ${await signJWT({ sub: user.id, sid: login.id, role: user.role, email: user.email, tenantId: tenant.id } as any)}`;
+  };
 
   return {
     app,

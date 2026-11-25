@@ -22,6 +22,7 @@ import { createDb, tenants, users, learners, sessions } from "@aivo/db";
 import { initKeys, signJWT } from "@aivo/security";
 import { createPostgresImpersonationStore } from "../src/lib/durable-impersonation.js";
 import { registerSupportConsentRoutes } from "../src/routes/support-consents.js";
+import { openWorkforceSupportCase } from "./helpers/workforce-case.js";
 
 const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
 after(async () => {
@@ -141,6 +142,14 @@ test("WS3: consent-state read and revocation history", { skip: !db }, async () =
     for (const c of w.children) consentIds.push(await grant(parentToken, c.id));
     const otherConsent = await grant(otherParentToken, w.otherChild.id);
 
+    // The durable store opens a support session only from a live workforce
+    // case session about this child.
+    const operatorCase = await openWorkforceSupportCase(db, {
+      operatorId: w.operator.id,
+      subjectId: w.children[0].id,
+      tenantId: w.tenant.id,
+      caseTitle: "WS3 consent evidence",
+    });
     const session = await createPostgresImpersonationStore(db).create({
       actorId: w.operator.id,
       subjectId: w.children[0].id,
@@ -153,9 +162,9 @@ test("WS3: consent-state read and revocation history", { skip: !db }, async () =
       consentBasis: "GUARDIAN_CONSENT",
       ip: null,
       ua: null,
-      justificationTicketId: null,
+      justificationTicketId: operatorCase.caseId,
       consentId: consentIds[0],
-      actorAuthSessionId: w.operatorLogin.id,
+      actorAuthSessionId: operatorCase.loginId,
       operationKey: randomUUID(),
     });
 
