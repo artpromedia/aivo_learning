@@ -1,0 +1,72 @@
+{
+  "contract": "aivo.lesson-delivery.v1",
+  "stepIndex": 1,
+  "evidence": "observed",
+  "stepKey": "aivo-studio/1/synthetic-learner-scope-c/generated-step-2/synthetic-generation-retell-0001/%5B%22served%22%2C%22synthetic-learner-scope-c%22%2C%22synthetic-assignment-hat-retell%22%2C%22synthetic-occurrence-c-step-2%22%2C%22synthetic-profile-revision-c1%22%2C%22synthetic-objective-hat-retell%22%2C%221%22%2C%22synthetic-rubric-hat-retell%22%2C%221%22%2C%22synthetic-generation-retell-0001%22%5D",
+  "delivery": {
+    "learnerKey": "synthetic-learner-scope-c",
+    "assignmentId": "synthetic-assignment-hat-retell",
+    "occurrenceId": "synthetic-occurrence-c-step-2",
+    "profileRevision": "synthetic-profile-revision-c1",
+    "objectiveId": "synthetic-objective-hat-retell",
+    "objectiveVersion": "1",
+    "rubricId": "synthetic-rubric-hat-retell",
+    "rubricVersion": "1",
+    "generationId": "synthetic-generation-retell-0001",
+    "studio": {
+      "id": "generated-step-2",
+      "version": "synthetic-generation-retell-0001",
+      "instanceKey": "[\"served\",\"synthetic-learner-scope-c\",\"synthetic-assignment-hat-retell\",\"synthetic-occurrence-c-step-2\",\"synthetic-profile-revision-c1\",\"synthetic-objective-hat-retell\",\"1\",\"synthetic-rubric-hat-retell\",\"1\",\"synthetic-generation-retell-0001\"]",
+      "served": {
+        "learnerKey": "synthetic-learner-scope-c",
+        "assignmentId": "synthetic-assignment-hat-retell",
+        "occurrenceId": "synthetic-occurrence-c-step-2",
+        "profileRevision": "synthetic-profile-revision-c1",
+        "objectiveId": "synthetic-objective-hat-retell",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-hat-retell",
+        "rubricVersion": "1",
+        "generationId": "synthetic-generation-retell-0001"
+      },
+      "grade": "K",
+      "subject": "English language arts",
+      "slug": "ela",
+      "skill": "synthetic-objective-hat-retell",
+      "title": "Tell it your way",
+      "goal": "Help a listener follow the whole story.",
+      "stimulus": [
+        "A gust blew Bea’s hat into a bush. Jo held the branches apart. Bea reached in and got her hat."
+      ],
+      "tool": "observe",
+      "label": "Tell or act out Bea’s story for a partner. Show all three parts in order.",
+      "options": [
+        {
+          "id": "p1",
+          "label": "I told the story."
+        },
+        {
+          "id": "p2",
+          "label": "I acted out the story."
+        }
+      ],
+      "hint": "What happened to the hat before anyone could get it back?",
+      "feedback": "Tell it once more. Could your partner follow how the hat got back to Bea?",
+      "transfer": "Listen: A gate swung shut. Ren lifted its latch. The dog ran through. Tell or act out all three parts in order.",
+      "access": "Your partner may read the story again and describe the order you showed."
+    },
+    "allowedModes": [
+      "manipulate",
+      "partner"
+    ],
+    "presentation": {
+      "chunkSize": 1,
+      "readAloud": true,
+      "reducedMotion": false,
+      "focusMode": false,
+      "inputModes": [
+        "manipulate",
+        "partner"
+      ]
+    }
+  }
+}

@@ -94,8 +94,8 @@ describe("the versioned example", () => {
 
   it("covers every part of the walk-through", () => {
     const count = (document: string) => index.fixtures.filter((fixture) => fixture.document === document).length;
-    expect(count("lessonSequenceDocument")).toBe(2);
-    expect(count("lessonDeliveryDocument")).toBe(4);
+    expect(count("lessonSequenceDocument")).toBe(3);
+    expect(count("lessonDeliveryDocument")).toBe(6);
     expect(count("lessonJourneyDocument")).toBe(3);
     expect(count("lessonWorkSaveRequest")).toBeGreaterThanOrEqual(1);
     expect(count("lessonWorkSaveResponse")).toBeGreaterThanOrEqual(1);
@@ -303,5 +303,31 @@ describe("the error states in the example", () => {
     expect(readLessonError(503, { error: "lesson_generation_paused", code: "lesson_generation_paused", retryable: true, state: "paused", reason: "generation_paused" })?.state).toBe("paused");
     expect(readLessonError(401, { error: "Unauthorized" })?.code).toBe("unauthorized");
     expect(readLessonError(500, { error: "boom" })).toBeNull();
+  });
+});
+
+describe("the observe example (hat-retell)", () => {
+  const sequence = read<LessonSequenceDocument>("hat-retell.sequence.json");
+  const step = (n: number) => read<LessonDeliveryDocument>(`hat-retell.delivery.step-${n}.json`);
+
+  it("serves an order step, then an observe step whose ceiling is observed", () => {
+    expect(sequence.stepSummaries.map((s) => [s.tool, s.evidence])).toEqual([["order", "review"], ["observe", "observed"]]);
+    const observe = step(2);
+    expect(observe.evidence).toBe("observed");
+    expect(observe.delivery.studio.tool).toBe("observe");
+    // The options are the observable actions; nothing says which one is expected.
+    expect(observe.delivery.studio.options.map((o) => o.id)).toEqual(["p1", "p2"]);
+    expect(findServerHeldFields(observe)).toEqual([]);
+    expect(parseStudioStepKey(observe.stepKey)?.identity).toEqual(observe.delivery.studio.served);
+  });
+
+  it("an adult's record is an observation: supported at most, never independent, and offers the fresh task", () => {
+    const reply = read<LessonCheckResponse>("check.observed.response.json");
+    expect(reply.workReceipt).toMatchObject({ ...STUDIO_DISPOSITION_RECEIPT.observed, countsTowardMastery: false, assistance: "observation" });
+    expect(studioDispositionOf(reply.workReceipt)).toBe("observed");
+    expect(reply.check.status).toBe("review");
+    expect(reply.check.message).toBe(step(2).delivery.studio.feedback);
+    expect(reply.transferOffered).toBe(true);
+    expect(reply.draftKey).toBe(step(2).stepKey);
   });
 });

@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "notice": "Versioned example of the aivo.lesson.v1 studio wire contract. Built by services/learning-svc/scripts/lesson-studio-fixtures.ts from the authoring kit's growth-table and growth-pieces examples, which are authored fixtures and not model output. Every identifier and learner entry is synthetic. No model was called and no review took place.",
+  "notice": "Versioned example of the aivo.lesson.v1 studio wire contract. Built by services/learning-svc/scripts/lesson-studio-fixtures.ts from the authoring kit's growth-table, growth-pieces and hat-retell examples, which are authored fixtures and not model output. Every identifier and learner entry is synthetic. No model was called and no review took place.",
   "fixtures": [
     {
       "file": "growth-table.sequence.json",
@@ -31,6 +31,21 @@
       "file": "growth-pieces.delivery.step-2.json",
       "document": "lessonDeliveryDocument",
       "about": "Step 2 of the growth-pieces sequence, resolved."
+    },
+    {
+      "file": "hat-retell.sequence.json",
+      "document": "lessonSequenceDocument",
+      "about": "The accepted sequence built from the kit's hat-retell example."
+    },
+    {
+      "file": "hat-retell.delivery.step-1.json",
+      "document": "lessonDeliveryDocument",
+      "about": "Step 1 of the hat-retell sequence, resolved."
+    },
+    {
+      "file": "hat-retell.delivery.step-2.json",
+      "document": "lessonDeliveryDocument",
+      "about": "Step 2 of the hat-retell sequence, resolved."
     },
     {
       "file": "delivery.request.json",
@@ -136,6 +151,16 @@
       "file": "check.independent.response.json",
       "document": "lessonCheckResponse",
       "about": "An independent outcome: the server verified the saved work and recorded no help."
+    },
+    {
+      "file": "check.observed.request.json",
+      "document": "lessonCheckRequest",
+      "about": "ports.check for the observe step of the hat-retell sequence, sent by the adult who watched."
+    },
+    {
+      "file": "check.observed.response.json",
+      "document": "lessonCheckResponse",
+      "about": "An observed outcome: the adult's record of what the learner did. Supported at most, never independent."
     },
     {
       "file": "error.lesson_generation_unavailable.json",

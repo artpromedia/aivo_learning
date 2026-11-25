@@ -34,6 +34,8 @@ import { scoreAnswer } from "../src/score.js";
 import { studioResponseFacts, studioResponseToLearnerWork, learnerWorkToStudioResponse, type StudioResponse } from "../src/studio-response.js";
 import { groupedResponseFromWire, keyedMissTarget, studioKeyedResponse, studioMissTarget } from "../src/work-evidence.js";
 import { lessonSchema, type Step } from "../src/types.js";
+import { modelExample, sortExample } from "./helpers/grouped-board-examples.js";
+import { FIXTURE_STUDIO_BOARD_SUBMISSION, FIXTURE_STUDIO_TASK_BUILD_THE_MODEL, FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS } from "../../ui-state-contracts/src/payloads.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = JSON.parse(readFileSync(resolve(HERE, "../fixtures/generated-activity-contract.json"), "utf8")) as {
@@ -222,5 +224,18 @@ describe("the Stage scene of a grouped board (clients that do not mount the stud
       const target = studioMissTarget(step, keyedMissTarget(step, { sceneResponse: { placements: wrongStored } }), { studio: false });
       expect(target).toEqual({ kind: "source", id: "source:0" });
     }
+  });
+});
+
+describe("the front-end fixtures (@aivo/ui-state-contracts)", () => {
+  it("FIXTURE_STUDIO_TASK_* are exactly what the realizer emits for the synthetic examples", () => {
+    const sort = sortExample().find((s) => s.id === "s5")!;
+    const model = modelExample().find((s) => s.id === "s5")!;
+    expect(sort.studioTask).toEqual(FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS);
+    expect(model.studioTask).toEqual(FIXTURE_STUDIO_TASK_BUILD_THE_MODEL);
+    // The sample submission is the keyed board, and it scores as right on the stored step.
+    const submission = FIXTURE_STUDIO_BOARD_SUBMISSION.response as unknown as StudioResponse;
+    expect(scoreAnswer({ step: sort, shell: GRADED, answer: studioKeyedResponse(sort, submission) as never, priorAttempts: 0, hintsUsed: 0 }).result).toBe("correct");
+    expect(studioResponseFacts(sort.studioTask!, submission).mismatch).toBeNull();
   });
 });

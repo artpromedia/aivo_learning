@@ -1,0 +1,52 @@
+{
+  "contract": "aivo.lesson-sequence.v1",
+  "format": "LESSON_STUDIO_V1",
+  "lessonSchemaVersion": "aivo.lesson.v1",
+  "generationId": "synthetic-generation-retell-0001",
+  "contentSha256": "2be1e87ef5459d493e515a1cf4535b41d3fae80843185be3aebf45c599a80b71",
+  "assignment": {
+    "assignmentId": "synthetic-assignment-hat-retell",
+    "occurrenceId": "synthetic-occurrence-c"
+  },
+  "sequence": {
+    "title": "Where did the hat go?",
+    "steps": [
+      {
+        "learnerKey": "synthetic-learner-scope-c",
+        "assignmentId": "synthetic-assignment-hat-retell",
+        "occurrenceId": "synthetic-occurrence-c-step-1",
+        "profileRevision": "synthetic-profile-revision-c1",
+        "objectiveId": "synthetic-objective-hat-retell",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-hat-retell",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-retell-0001"
+      },
+      {
+        "learnerKey": "synthetic-learner-scope-c",
+        "assignmentId": "synthetic-assignment-hat-retell",
+        "occurrenceId": "synthetic-occurrence-c-step-2",
+        "profileRevision": "synthetic-profile-revision-c1",
+        "objectiveId": "synthetic-objective-hat-retell",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-hat-retell",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-retell-0001"
+      }
+    ]
+  },
+  "stepSummaries": [
+    {
+      "stepIndex": 0,
+      "occurrenceId": "synthetic-occurrence-c-step-1",
+      "tool": "order",
+      "evidence": "review"
+    },
+    {
+      "stepIndex": 1,
+      "occurrenceId": "synthetic-occurrence-c-step-2",
+      "tool": "observe",
+      "evidence": "observed"
+    }
+  ]
+}

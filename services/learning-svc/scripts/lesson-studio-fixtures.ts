@@ -2,8 +2,9 @@
  * Builds the versioned example of the `aivo.lesson.v1` studio wire contract
  * (`packages/lesson-studio/fixtures/v1/`).
  *
- * The two sequences are produced by the installed studio runtime, not by
- * hand: each of the kit's `growth-table` and `growth-pieces` example lessons
+ * The three sequences are produced by the installed studio runtime, not by
+ * hand: each of the kit's `growth-table`, `growth-pieces` and `hat-retell`
+ * (an `order` step, then an `observe` step) example lessons
  * goes through `createLessonGenerator` (validation, the plan check, the
  * review port, publication) with a synthetic `TrustedLessonPlan`, and the
  * compiled result goes through `requestForStep` and the wire projection.
@@ -77,10 +78,12 @@ const sha256 = (value: string) => createHash("sha256").update(value).digest("hex
 /* ------------------------------ Synthetic plans --------------------------- */
 
 interface Presentation {
-  stem: "growth-table" | "growth-pieces";
+  stem: "growth-table" | "growth-pieces" | "hat-retell";
   plan: TrustedLessonPlan;
   generationId: string;
   lessonSessionId: string;
+  /** The evidence ceiling of each step (default `EVIDENCE`). */
+  evidence?: readonly StudioEvidenceCeiling[];
 }
 
 const shared = {
@@ -128,6 +131,38 @@ export const PRESENTATIONS: readonly Presentation[] = [
 /** Both presentations carry the same ceilings: step 1 is practice, step 2 can be reviewed. */
 export const EVIDENCE: readonly StudioEvidenceCeiling[] = ["practice", "review"];
 
+/**
+ * The `observe` example: the kit's hat-retell lesson (order the events,
+ * then tell or show them while an adult or partner watches) for a third
+ * synthetic learner scope, on its own synthetic assignment. Step 2 is the
+ * `observed` ceiling: an adult's record is supported at most.
+ */
+export const OBSERVE_PRESENTATION: Presentation = {
+  stem: "hat-retell",
+  generationId: "synthetic-generation-retell-0001",
+  lessonSessionId: "synthetic-lesson-session-c",
+  evidence: ["review", "observed"],
+  plan: {
+    request: {
+      assignmentId: "synthetic-assignment-hat-retell",
+      objectiveId: "synthetic-objective-hat-retell",
+      objectiveVersion: "1",
+      rubricId: "synthetic-rubric-hat-retell",
+      rubricVersion: "1",
+      learnerKey: "synthetic-learner-scope-c",
+      occurrenceId: "synthetic-occurrence-c",
+      profileRevision: "synthetic-profile-revision-c1",
+    },
+    grade: "K",
+    subject: "English language arts",
+    subjectSlug: "ela",
+    presentation: { chunkSize: 1, readAloud: true, reducedMotion: false, focusMode: false, inputModes: ["manipulate", "partner"] },
+    allowedModes: ["manipulate", "partner"],
+    allowedTools: ["order", "observe"],
+    stepOccurrences: ["synthetic-occurrence-c-step-1", "synthetic-occurrence-c-step-2"],
+  },
+};
+
 const MODEL_FIELDS = ["objective", "rubricCriteria", "instructionalLevel", "language", "supports", "priorEvidence", "audienceBand", "sourceMaterials"] as const;
 
 /** The kit request's model-facing fields: what a host passes as `ModelLessonContext`. */
@@ -169,7 +204,7 @@ export async function acceptKitExample(presentation: Presentation): Promise<Buil
   assert.ok(stored && sent, "the generator published one record");
   // The plan and the model context reproduce the kit's paired public request.
   assert.deepEqual(sent, request.context);
-  return { ...presentation, compiled, stored, publicContext: sent, accepted: { plan: presentation.plan, compiled, stored, evidence: EVIDENCE } };
+  return { ...presentation, compiled, stored, publicContext: sent, accepted: { plan: presentation.plan, compiled, stored, evidence: presentation.evidence ?? EVIDENCE } };
 }
 
 /* -------------------------------- Documents ------------------------------- */
@@ -209,11 +244,12 @@ type Fixture = { file: string; document: string; about: string; value: unknown }
 
 export async function buildLessonStudioFixtures(): Promise<Fixture[]> {
   const [table, pieces] = await Promise.all(PRESENTATIONS.map(acceptKitExample)) as [BuiltPresentation, BuiltPresentation];
+  const retell = await acceptKitExample(OBSERVE_PRESENTATION);
   const out: Fixture[] = [];
   const add = (file: string, document: string, about: string, value: unknown) => out.push({ file, document, about, value });
 
   /* Open: the accepted sequence and its steps. */
-  for (const built of [table, pieces]) {
+  for (const built of [table, pieces, retell]) {
     add(`${built.stem}.sequence.json`, "lessonSequenceDocument", `The accepted sequence built from the kit's ${built.stem} example.`, lessonSequenceDocument(built.accepted));
     built.compiled.steps.forEach((_, index) =>
       add(`${built.stem}.delivery.step-${index + 1}.json`, "lessonDeliveryDocument", `Step ${index + 1} of the ${built.stem} sequence, resolved.`, lessonDeliveryDocument(built.accepted, index)),
@@ -337,6 +373,13 @@ export async function buildLessonStudioFixtures(): Promise<Fixture[]> {
   const independent = receipt(pieces, 1, { ...STUDIO_DISPOSITION_RECEIPT.independent, revision: 1, recordedAt: at(20), attemptKey: "synthetic-attempt-b-step-2-1", countsTowardMastery: true, assistance: "none", work: explained, ...inputMode("type") });
   add("check.independent.response.json", "lessonCheckResponse", "An independent outcome: the server verified the saved work and recorded no help.", checkResponse(piecesStep2.stepKey, piecesStep2.delivery.studio.feedback, independent));
 
+  /* An observation, on the hat-retell sequence: an adult records what they saw. */
+  const retellStep2 = lessonDeliveryDocument(retell.accepted, 1);
+  const observed: StudioSubmittedWork = { ...emptyStudioWork(), fields: { learnerReport: "synthetic learner entry E" }, support: "prompted", observation: retellStep2.delivery.studio.options[0]!.id };
+  add("check.observed.request.json", "lessonCheckRequest", "ports.check for the observe step of the hat-retell sequence, sent by the adult who watched.", { contract: LESSON_CHECK_CONTRACT, draftKey: retellStep2.stepKey, attemptKey: "synthetic-attempt-c-step-2-1", baseRevision: 1, work: observed, hintUsed: false, inputMode: "partner" });
+  const observation = receipt(retell, 1, { ...STUDIO_DISPOSITION_RECEIPT.observed, revision: 1, recordedAt: at(30), attemptKey: "synthetic-attempt-c-step-2-1", assistance: "observation", work: observed, ...inputMode("partner") });
+  add("check.observed.response.json", "lessonCheckResponse", "An observed outcome: the adult's record of what the learner did. Supported at most, never independent.", checkResponse(retellStep2.stepKey, retellStep2.delivery.studio.feedback, observation));
+
   /* One body per error state. */
   const extras: Partial<Record<LessonErrorCode, Record<string, unknown>>> = {
     lesson_generation_unavailable: { reason: "provider_unavailable" },
@@ -384,7 +427,7 @@ export async function buildLessonStudioFixtures(): Promise<Fixture[]> {
 }
 
 const NOTICE =
-  "Versioned example of the aivo.lesson.v1 studio wire contract. Built by services/learning-svc/scripts/lesson-studio-fixtures.ts from the authoring kit's growth-table and growth-pieces examples, which are authored fixtures and not model output. Every identifier and learner entry is synthetic. No model was called and no review took place.";
+  "Versioned example of the aivo.lesson.v1 studio wire contract. Built by services/learning-svc/scripts/lesson-studio-fixtures.ts from the authoring kit's growth-table, growth-pieces and hat-retell examples, which are authored fixtures and not model output. Every identifier and learner entry is synthetic. No model was called and no review took place.";
 
 /** The files of the example, by name, as they are written to disk. */
 export async function renderLessonStudioFixtures(): Promise<Map<string, string>> {

@@ -1,0 +1,76 @@
+{
+  "contract": "aivo.lesson-delivery.v1",
+  "stepIndex": 0,
+  "evidence": "review",
+  "stepKey": "aivo-studio/1/synthetic-learner-scope-c/generated-step-1/synthetic-generation-retell-0001/%5B%22served%22%2C%22synthetic-learner-scope-c%22%2C%22synthetic-assignment-hat-retell%22%2C%22synthetic-occurrence-c-step-1%22%2C%22synthetic-profile-revision-c1%22%2C%22synthetic-objective-hat-retell%22%2C%221%22%2C%22synthetic-rubric-hat-retell%22%2C%221%22%2C%22synthetic-generation-retell-0001%22%5D",
+  "delivery": {
+    "learnerKey": "synthetic-learner-scope-c",
+    "assignmentId": "synthetic-assignment-hat-retell",
+    "occurrenceId": "synthetic-occurrence-c-step-1",
+    "profileRevision": "synthetic-profile-revision-c1",
+    "objectiveId": "synthetic-objective-hat-retell",
+    "objectiveVersion": "1",
+    "rubricId": "synthetic-rubric-hat-retell",
+    "rubricVersion": "1",
+    "generationId": "synthetic-generation-retell-0001",
+    "studio": {
+      "id": "generated-step-1",
+      "version": "synthetic-generation-retell-0001",
+      "instanceKey": "[\"served\",\"synthetic-learner-scope-c\",\"synthetic-assignment-hat-retell\",\"synthetic-occurrence-c-step-1\",\"synthetic-profile-revision-c1\",\"synthetic-objective-hat-retell\",\"1\",\"synthetic-rubric-hat-retell\",\"1\",\"synthetic-generation-retell-0001\"]",
+      "served": {
+        "learnerKey": "synthetic-learner-scope-c",
+        "assignmentId": "synthetic-assignment-hat-retell",
+        "occurrenceId": "synthetic-occurrence-c-step-1",
+        "profileRevision": "synthetic-profile-revision-c1",
+        "objectiveId": "synthetic-objective-hat-retell",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-hat-retell",
+        "rubricVersion": "1",
+        "generationId": "synthetic-generation-retell-0001"
+      },
+      "grade": "K",
+      "subject": "English language arts",
+      "slug": "ela",
+      "skill": "synthetic-objective-hat-retell",
+      "title": "Put the story together",
+      "goal": "Show what happened first, next, and last.",
+      "stimulus": [
+        "A gust blew Bea’s hat into a bush. Jo held the branches apart. Bea reached in and got her hat."
+      ],
+      "tool": "order",
+      "label": "Put the three parts in story order.",
+      "options": [
+        {
+          "id": "p1",
+          "label": "Bea got her hat."
+        },
+        {
+          "id": "p2",
+          "label": "The wind took the hat."
+        },
+        {
+          "id": "p3",
+          "label": "Jo held the branches."
+        }
+      ],
+      "hint": "Think about where the hat was when Jo came to help.",
+      "feedback": "Tell the story from your tiles. Does each part lead to the next?",
+      "transfer": "Here is another story. A cart wheel stuck in mud. Luz pushed the cart. It rolled free. Show or tell the three parts in order.",
+      "access": "Ask your partner to read the story and each tile. You choose where each tile goes."
+    },
+    "allowedModes": [
+      "manipulate",
+      "partner"
+    ],
+    "presentation": {
+      "chunkSize": 1,
+      "readAloud": true,
+      "reducedMotion": false,
+      "focusMode": false,
+      "inputModes": [
+        "manipulate",
+        "partner"
+      ]
+    }
+  }
+}

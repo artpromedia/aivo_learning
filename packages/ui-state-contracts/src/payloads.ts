@@ -5013,3 +5013,222 @@ export const FIXTURE_LESSON_SHELL_LMS_ASSIGNMENT_REFUSALS = {
   unavailable: { error: "lms_assignment_unavailable", code: "lms_assignment_unavailable", retryable: false },
   mismatch: { error: "lms_assignment_mismatch", code: "lms_assignment_mismatch", retryable: false },
 } as const;
+
+/* =========================================================================
+ * B16-B18 — grouped studio boards (learning-svc lesson-shell, C9 / R13).
+ *    sort-into-groups and build-the-model steps carry `step.studioTask`
+ *    (aivo.studio-task.v1) with action `board` and named columns
+ *    (`board.groups`). Built by @aivo/lesson-shell's realizer; pinned to it
+ *    by packages/lesson-shell/tests/grouped-board-studio-task.test.ts.
+ *    The task never says which piece belongs in which column.
+ * ========================================================================= */
+
+export interface StudioTaskOptionPayload {
+  id: string;
+  label: string;
+}
+
+/** `step.studioTask` for a grouped board (aivo.studio-task.v1, action `board`). */
+export interface StudioGroupedBoardTaskPayload {
+  contract: "aivo.studio-task.v1";
+  taskId: string;
+  version: number;
+  subject: string;
+  gradeLabel: string;
+  title: string;
+  goal: string;
+  stimulus: string[];
+  action: "board";
+  prompt: string;
+  /** The pieces: `piece:<8 hex>`, served in id order (never in group order). */
+  options: StudioTaskOptionPayload[];
+  feedbackCue: string;
+  /** `groups[i]` is column `col`. Only a placement's column is read; the row is free. */
+  board: { cols: number; rows: number; groups: Array<{ id: string; label: string; col: number }> };
+  transfer?: { taskId: string; prompt: string; stimulus?: string[] };
+  evidence: "review";
+}
+
+/** A sort: items into named groups. */
+export const FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS: StudioGroupedBoardTaskPayload = {
+  contract: "aivo.studio-task.v1",
+  taskId: "sort-into-groups.s5.8bf97fbf",
+  version: 1,
+  subject: "Science",
+  gradeLabel: "Kindergarten",
+  title: "Living or not living",
+  goal: "By the end you'll sort things by whether they are alive.",
+  stimulus: [],
+  action: "board",
+  prompt: "Put each thing in the group it belongs to: living or not living.",
+  options: [
+    { id: "piece:32a4f187", label: "a rock" },
+    { id: "piece:9eff9122", label: "a tree" },
+    { id: "piece:ce6964b2", label: "a cup" },
+    { id: "piece:e179309c", label: "a frog" },
+  ],
+  feedbackCue: "Is it alive? Put it in that group.",
+  board: {
+    cols: 2,
+    rows: 4,
+    groups: [
+      { id: "group:0", label: "Living", col: 0 },
+      { id: "group:1", label: "Not living", col: 1 },
+    ],
+  },
+  transfer: { taskId: "sort-into-groups.s7.3a880c31", prompt: "Sort these new things: living or not living." },
+  evidence: "review",
+};
+
+/** A model: each part placed in the column of what it is or does. */
+export const FIXTURE_STUDIO_TASK_BUILD_THE_MODEL: StudioGroupedBoardTaskPayload = {
+  contract: "aivo.studio-task.v1",
+  taskId: "build-the-model.s5.7275ea90",
+  version: 1,
+  subject: "Science",
+  gradeLabel: "Grade 10",
+  title: "Inside a cell",
+  goal: "By the end you'll match the parts of a cell to their jobs.",
+  stimulus: [],
+  action: "board",
+  prompt: "Build the model of a cell: put each part with the job it does.",
+  options: [
+    { id: "piece:1d4d9cae", label: "mitochondrion" },
+    { id: "piece:725f3abc", label: "nucleus" },
+    { id: "piece:77e68e7c", label: "cell membrane" },
+  ],
+  feedbackCue: "Match each cell part to its job.",
+  board: {
+    cols: 3,
+    rows: 3,
+    groups: [
+      { id: "group:0", label: "holds the cell's instructions", col: 0 },
+      { id: "group:1", label: "releases energy from food", col: 1 },
+      { id: "group:2", label: "controls what goes in and out", col: 2 },
+    ],
+  },
+  transfer: { taskId: "build-the-model.s7.2c5bba42", prompt: "Build the model of a leaf cell: put each new part with its job." },
+  evidence: "review",
+};
+
+/**
+ * The `studio` field of `PUT …/task-draft` and `POST …/answer` for the sort
+ * above (aivo.studio-response.v1). Each piece once; every piece placed
+ * before review, or the answer is held (`incomplete_response`).
+ */
+export const FIXTURE_STUDIO_BOARD_SUBMISSION = {
+  contract: "aivo.studio-response.v1",
+  taskId: "sort-into-groups.s5.8bf97fbf",
+  version: 1,
+  baseRevision: 1,
+  response: {
+    action: "board",
+    placements: [
+      { pieceId: "piece:e179309c", col: 0, row: 0 },
+      { pieceId: "piece:9eff9122", col: 0, row: 1 },
+      { pieceId: "piece:32a4f187", col: 1, row: 0 },
+      { pieceId: "piece:ce6964b2", col: 1, row: 1 },
+    ],
+  },
+} as const;
+
+/* =========================================================================
+ * Homework ink (tutor-svc routes/homework-work.ts, lib/homework-ink.ts).
+ *    PUT /api/tutors/homework/session/:sessionId/ink
+ *    GET /api/tutors/homework/session/:sessionId/ink[?itemNumber=]
+ * ========================================================================= */
+
+export interface HomeworkInkPayload {
+  contract: "homework-ink/1";
+  width: number;
+  height: number;
+  strokes: Array<{ points: Array<[number, number] | [number, number, number]>; tool?: "pen" | "pencil" | "marker" | "highlighter" | "eraser"; color?: string; size?: number }>;
+}
+
+/** The saved record a client receives. Never the storage key. */
+export interface HomeworkInkRecordPayload {
+  contract: "homework-ink/1";
+  inkId: string;
+  /** The learner-work/v1 reference a work envelope names this ink by. */
+  artifactRef: { kind: "ink"; scratchPadSessionId: string; artifactId: string; artifactRevision: number };
+  itemNumber: string;
+  questionId: string;
+  questionRevision: number;
+  binding: "current" | "question_corrected";
+  revision: number;
+  savedAt: string;
+  contentType: "application/json";
+  byteSize: number;
+  strokeCount: number;
+  pointCount: number;
+  width: number;
+  height: number;
+}
+
+export const FIXTURE_HOMEWORK_INK: HomeworkInkPayload = {
+  contract: "homework-ink/1",
+  width: 400,
+  height: 300,
+  strokes: [
+    { points: [[10, 10], [60, 80], [120, 90]], tool: "pen", color: "#1f1b16", size: 3 },
+    { points: [[200, 40, 0], [220, 60, 16]] },
+  ],
+};
+
+/** The body of `PUT …/ink`. */
+export const FIXTURE_HOMEWORK_INK_SAVE_REQUEST = {
+  itemNumber: 1,
+  questionRevision: 1,
+  questionId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+  baseRevision: 0,
+  ink: FIXTURE_HOMEWORK_INK,
+};
+
+export const FIXTURE_HOMEWORK_INK_RECORD: HomeworkInkRecordPayload = {
+  contract: "homework-ink/1",
+  inkId: "hwink_ffffffff-ffff-4fff-8fff-ffffffffffff",
+  artifactRef: { kind: "ink", scratchPadSessionId: "hwink_ffffffff-ffff-4fff-8fff-ffffffffffff", artifactId: "hwink_ffffffff-ffff-4fff-8fff-ffffffffffff", artifactRevision: 1 },
+  itemNumber: "1",
+  questionId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+  questionRevision: 1,
+  binding: "current",
+  revision: 1,
+  savedAt: "2026-11-25T10:00:00.000Z",
+  contentType: "application/json",
+  byteSize: 214,
+  strokeCount: 2,
+  pointCount: 5,
+  width: 400,
+  height: 300,
+};
+
+/** 200 from `PUT …/ink`. */
+export const FIXTURE_HOMEWORK_INK_SAVED = {
+  saved: true,
+  replayed: false,
+  sessionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  ink: FIXTURE_HOMEWORK_INK_RECORD,
+};
+
+/** 200 from `GET …/ink` (resume): each item's record and its strokes. `ink` is null, with `unavailable: "ink_unavailable"`, when the stored strokes cannot be read. */
+export const FIXTURE_HOMEWORK_INK_READ = {
+  sessionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  assignmentId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  items: { "1": { ...FIXTURE_HOMEWORK_INK_RECORD, ink: FIXTURE_HOMEWORK_INK } },
+};
+
+/** Every `code` the two ink routes answer with, besides the shared auth and discovery-hold bodies. */
+export const HOMEWORK_INK_ERROR_CODES = [
+  "invalid_ink_request",
+  "invalid_ink",
+  "ink_type_unsupported",
+  "ink_too_large",
+  "stale_ink_revision",
+  "stale_question_revision",
+  "unconfirmed_question",
+  "invalid_problem_number",
+  "learner_access_denied",
+  "session_already_completed",
+  "assignment_cancelled",
+  "ink_storage_unavailable",
+] as const;

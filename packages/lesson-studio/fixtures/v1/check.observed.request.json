@@ -1,0 +1,22 @@
+{
+  "contract": "aivo.lesson-check.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-c/generated-step-2/synthetic-generation-retell-0001/%5B%22served%22%2C%22synthetic-learner-scope-c%22%2C%22synthetic-assignment-hat-retell%22%2C%22synthetic-occurrence-c-step-2%22%2C%22synthetic-profile-revision-c1%22%2C%22synthetic-objective-hat-retell%22%2C%221%22%2C%22synthetic-rubric-hat-retell%22%2C%221%22%2C%22synthetic-generation-retell-0001%22%5D",
+  "attemptKey": "synthetic-attempt-c-step-2-1",
+  "baseRevision": 1,
+  "work": {
+    "selected": [],
+    "ordered": [],
+    "quantities": {},
+    "recordedCounts": false,
+    "fields": {
+      "learnerReport": "synthetic learner entry E"
+    },
+    "strokes": [],
+    "cells": {},
+    "description": "",
+    "observation": "p1",
+    "support": "prompted"
+  },
+  "hintUsed": false,
+  "inputMode": "partner"
+}
