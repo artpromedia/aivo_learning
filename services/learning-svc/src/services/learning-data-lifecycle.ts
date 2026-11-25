@@ -47,6 +47,12 @@ export const LEARNING_DATA = [
   ["tutor_outcome_records", s.tutorOutcomeRecords],
   ["tutor_learning_plans", s.tutorLearningPlans],
   ["tutor_agent_outcomes", s.tutorAgentOutcomes],
+  // R15 / R6 (0449): kindergarten artifact reviews and photos (tutor-svc's
+  // tables in the shared DB). Photo bytes are physically disposed through
+  // tutor_k_photo_object_deletions, queued in the erase transaction below
+  // and drained by tutor-svc's photo sweep.
+  ["tutor_k_artifact_reviews", s.tutorKArtifactReviews],
+  ["tutor_k_photos", s.tutorKPhotos],
   // LS-3 (0428): the aivo.lesson.v1 studio format. The learner's saved step
   // work, the review records and the accepted generations go before the
   // assignment record they belong to; all go before lesson_sessions. The
@@ -325,6 +331,22 @@ export async function learningData(
           .values(deletionValues)
           .onConflictDoNothing();
       counts.learner_media_deletion_queued = deletionValues.length;
+      // R15 / R6: every stored kindergarten photo object is queued for
+      // deletion in THIS transaction (keys only) before its row goes.
+      const kPhotoKeys = (
+        (await tx
+          .select({ storageKey: s.tutorKPhotos.storageKey })
+          .from(s.tutorKPhotos)
+          .where(and(scope(s.tutorKPhotos), sql`${s.tutorKPhotos.storageKey} IS NOT NULL`))) as Array<{ storageKey: string | null }>
+      )
+        .map((r) => r.storageKey)
+        .filter((k): k is string => typeof k === "string" && k.length > 0);
+      if (kPhotoKeys.length)
+        await tx
+          .insert(s.tutorKPhotoObjectDeletions)
+          .values(kPhotoKeys.map((storageKey) => ({ tenantId, storageKey, reason: "erasure" })))
+          .onConflictDoNothing();
+      counts.k_photo_object_deletion_queued = kPhotoKeys.length;
     }
     // E4: offline copies on disconnected devices cannot be erased remotely.
     // Report how many live grants existed; the device purges on its next

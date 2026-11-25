@@ -900,6 +900,10 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
     "effectKey",
     "createdAt",
   ],
+  // R15 / R6 (0449). The photo's storage key and the reviewer's user id
+  // are not exported; the photo bytes are not part of the JSON bundle.
+  tutor_k_artifact_reviews: ["id", "tenantId", "learnerId", "answerId", "sessionId", "stepId", "artifactKind", "reviewerRelationship", "seen", "note", "revision", "createdAt", "updatedAt"],
+  tutor_k_photos: ["id", "tenantId", "learnerId", "sessionId", "stepId", "contentType", "byteSize", "width", "height", "capturedAt", "expiresAt", "deletedAt", "deletedReason"],
   tutor_sessions: [
     "id",
     "tenantId",
