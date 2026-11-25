@@ -51,6 +51,8 @@ def bridge(monkeypatch):
     monkeypatch.setattr(gateway, "generate_completion_self_hosted", owned)
     monkeypatch.setattr(gateway.litellm, "acompletion", vendor)
     monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
+    # Hosted charges settle through hosted_reservations, which reads the ledger itself.
+    monkeypatch.setattr(gateway.hosted_reservations, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", receipts)
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: False)
     return SimpleNamespace(owned=owned, vendor=vendor, ledger=ledger, receipts=receipts)
