@@ -262,7 +262,7 @@ export function StepActivity(rawProps: StepActivityProps) {
     ? props.lesson.steps.some((candidate) => candidate.id !== step.id && candidate.studioTask?.transfer?.taskId === step.studioTask?.taskId)
     : false;
   if (props.generatedTask && step.studioTask) {
-    return <GeneratedStudioWorkspaceNative step={step} {...props.generatedTask} freshTransfer={freshTransfer} responseMethod={props.responseMethod} onStuck={props.onStuck} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
+    return <GeneratedStudioWorkspaceNative step={step} {...props.generatedTask} freshTransfer={freshTransfer} responseMethod={props.responseMethod} hostVerdict={props.hostVerdict ? { verdict: props.hostVerdict.verdict } : null} onStuck={props.onStuck} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
   }
   if (props.generatedTask && step.activity) {
     return <GeneratedActivityWorkspaceNative step={step} {...props.generatedTask} responseMethod={props.responseMethod} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;

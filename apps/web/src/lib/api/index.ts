@@ -15,7 +15,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
-  HomeworkAssignment, HomeworkSessionStart, HomeworkSolutionRevealReply, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  HomeworkAssignment, HomeworkSessionStart, HomeworkSolutionRevealReply, HomeworkSolutionRevealResponse, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   HomeworkConfirmationRequest, HomeworkConfirmationResponse,
   HomeworkWorkSaveRequest, HomeworkWorkSaveResponse, HomeworkWorkView,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
@@ -1255,12 +1255,12 @@ export const revealHomeworkSolution = (
   sessionId: ID,
   request: { itemNumber: string; questionRevision: number; questionId?: string; locale: string },
 ) =>
-  viaServiceWrite<HomeworkSolutionRevealReply, HomeworkSolutionRevealReply>(
+  viaServiceWrite<HomeworkSolutionRevealResponse, HomeworkSolutionRevealResponse>(
     "tutor",
     `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/solution-reveal`,
     { method: "POST", body: request },
     (wire) => wire,
-    () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "The solution is unavailable right now.", "AIVO-TUTOR-503"),
+    () => unavailable<HomeworkSolutionRevealResponse>("TUTOR_SERVICE_UNCONFIGURED", "The solution is unavailable right now.", "AIVO-TUTOR-503"),
   );
 export interface HomeworkSessionStatePatch {
   currentProblemNumber?: number | string;

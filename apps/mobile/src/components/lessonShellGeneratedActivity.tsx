@@ -18,6 +18,7 @@ import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import type { StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { ResponseMethod } from "@aivo/lesson-shell/client";
+import { StudioActionScanContext, type StudioActionScanWrapper } from "../../../../packages/studio-slices/src/native/StudioUI";
 
 export interface GeneratedWorkspaceProps {
   step: ClientStep;
@@ -29,6 +30,7 @@ export interface GeneratedWorkspaceProps {
   freshTransfer?: boolean;
   workReceipt?: { status?: string } | null;
   responseMethod?: ResponseMethod | null;
+  hostVerdict?: { verdict: AnswerResponse } | null;
   onStuck?: () => Promise<StuckSupport | null>;
   saveDraft: LessonSessionActions["saveTaskDraft"];
   onAnswer: (response: Record<string, unknown>, mode: AnswerRequest["inputMode"], opts?: { work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> }) => Promise<unknown>;
@@ -37,6 +39,18 @@ export interface GeneratedWorkspaceProps {
 }
 
 const grades = ["Pre-K", "K", ...Array.from({ length: 12 }, (_, index) => String(index + 1))];
+const scanStudioAction: StudioActionScanWrapper = (control, label, enabled) => (
+  <ScanTarget
+    key={control.key ?? label}
+    asChild
+    onActivate={() => control.props.onPress?.(undefined as never)}
+    label={label}
+    enabled={enabled}
+  >
+    {control}
+  </ScanTarget>
+);
+
 function makeStudio(task: StudioTaskV1): Studio | null {
   const grade = grades.find((value) => value.toLowerCase() === task.gradeLabel.trim().toLowerCase() || `grade ${value}`.toLowerCase() === task.gradeLabel.trim().toLowerCase());
   if (!grade) return null;
@@ -143,16 +157,21 @@ export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
     } finally { busyRef.current = false; setBusy(false); }
   };
   if (changedStep) return <View accessibilityRole="summary"><Text>{t("changedStep")}</Text>{props.work ? <Text>{JSON.stringify(props.work.parts)}</Text> : null}<ScanTarget onActivate={() => { setChangedStep(false); setWork(emptyWork()); }} label={t("startFresh")}><Text>{t("startFresh")}</Text></ScanTarget><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
-  if (unsupported) return <View accessibilityRole="summary"><Text>{t("unsupported")}</Text><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
+  if (unsupported) return <View accessibilityRole="summary"><Text>{t("unsupported")}</Text>{resumed ? <Text>{t("savedWork")}</Text> : null}<ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
   return <View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
     <Text>{task.prompt}</Text>
+    {props.hostVerdict?.verdict.feedback ? <Text accessibilityLiveRegion="polite">{props.hostVerdict.verdict.feedback}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" && task.hints?.length ? <View>{task.hints.map((hint, index) => <Text key={index}>{hint}</Text>)}</View> : null}
     {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <ScanTarget onActivate={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }} label={t("getHint")}>{t("getHint")}</ScanTarget> : null}
     {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
-      <StudioWorkSurface studio={studio!} work={work} onChange={setWork} canObserve inputModes={inputModes as never} />
+      <StudioActionScanContext.Provider value={scanStudioAction}>
+        <StudioWorkSurface studio={studio!} work={work} onChange={setWork} canObserve inputModes={inputModes as never} />
+      </StudioActionScanContext.Provider>
     {draftConflict ? <View><Text>{t("draftConflict")}</Text><ScanTarget onActivate={() => { if (props.savedStudio) { setWork(workFromResponse(props.savedStudio.response)); setRevision(props.savedStudio.revision); } setDraftConflict(false); }} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget><ScanTarget onActivate={() => { if (props.savedStudio) setRevision(props.savedStudio.revision); setDraftConflict(false); void send(); }} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget></View> : null}
     {props.workReceipt?.status === "independent" ? <Text>{t("independent")}</Text> : null}
+    {props.workReceipt?.status === "supported" ? <Text>{t("supported")}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
+    {props.hostVerdict ? <ScanTarget onActivate={() => setWork({ ...work })} label={t("revise")}><Text>{t("revise")}</Text></ScanTarget> : null}
     <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
   </View>;
 }

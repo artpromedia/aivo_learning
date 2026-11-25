@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   GestureResponderEvent,
   Pressable,
@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { Option, Point, SurfaceProps, Work } from '../core/types';
-import { Action, Field, Notice, ink, plum, rule, ui } from './StudioUI';
+import { Action, Field, Notice, StudioActionScanContext, ink, plum, rule, ui } from './StudioUI';
 
 import type { ResponseMode } from '../core/servedLesson';
 import {
@@ -178,6 +178,7 @@ function InkPad({
   );
 }
 function Board({ studio, work, onChange }: SurfaceProps) {
+  const scanAction = useContext(StudioActionScanContext);
   const [piece, setPiece] = useState(studio.options[0]?.id || ''),
     [mode, setMode] = useState<'place' | 'move' | 'remove'>('place');
   const [from, setFrom] = useState(''),
@@ -276,14 +277,13 @@ function Board({ studio, work, onChange }: SurfaceProps) {
           <View key={row} style={s.boardRow}>
             {cellIds.slice(row * 6, row * 6 + 6).map((id) => {
               const v = work.cells[id];
-              return (
+              const label = id + ', ' + (v ? nameOf(v, studio.options) : 'empty square');
+              const control = (
                 <Pressable
                   key={id}
                   testID={'cell-' + id}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    id + ', ' + (v ? nameOf(v, studio.options) : 'empty square')
-                  }
+                  accessibilityLabel={label}
                   accessibilityState={{ selected: from === id }}
                   onPress={() => act(id)}
                   style={({ pressed }) => [
@@ -299,6 +299,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
                   )}
                 </Pressable>
               );
+              return scanAction ? scanAction(control, label, true) : control;
             })}
           </View>
         ))}

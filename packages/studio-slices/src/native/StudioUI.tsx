@@ -6,12 +6,20 @@ import {
   Text,
   TextInput,
   View,
+  type PressableProps,
 } from 'react-native';
 
 export const ink = '#183d36';
 export const muted = '#485d57';
 export const plum = '#6044ad';
 export const rule = '#d6ded4';
+
+export type StudioActionScanWrapper = (
+  control: React.ReactElement<PressableProps>,
+  label: string,
+  enabled: boolean,
+) => React.ReactNode;
+export const StudioActionScanContext = React.createContext<StudioActionScanWrapper | null>(null);
 
 type ActionProps = {
   children: string;
@@ -31,7 +39,9 @@ export function Action({
   label,
   testID,
 }: ActionProps) {
-  return (
+  const scanAction = React.useContext(StudioActionScanContext);
+  const accessibleLabel = label || children;
+  const control = (
     <Pressable
       onPress={onPress}
       disabled={disabled}
@@ -39,7 +49,7 @@ export function Action({
       {...(Platform.OS === 'web' && selected !== undefined
         ? { 'aria-pressed': selected }
         : {})}
-      accessibilityLabel={label || children}
+      accessibilityLabel={accessibleLabel}
       accessibilityState={{
         disabled,
         ...(selected === undefined ? {} : { selected }),
@@ -64,6 +74,7 @@ export function Action({
       </Text>
     </Pressable>
   );
+  return scanAction ? scanAction(control, accessibleLabel, !disabled) : control;
 }
 export function Field({
   label,
