@@ -85,6 +85,7 @@ describe("ChatDrawer — typed refusal reasons", () => {
         prefill={null}
         onClose={vi.fn()}
         onLog={vi.fn()}
+        onDiscoveryFailure={vi.fn(() => false)}
       />,
     );
 
@@ -120,6 +121,7 @@ describe("ChatDrawer — typed refusal reasons", () => {
         prefill={null}
         onClose={vi.fn()}
         onLog={vi.fn()}
+        onDiscoveryFailure={vi.fn(() => false)}
       />,
     );
 
@@ -148,6 +150,7 @@ describe("ChatDrawer — typed refusal reasons", () => {
         prefill={null}
         onClose={vi.fn()}
         onLog={vi.fn()}
+        onDiscoveryFailure={vi.fn(() => false)}
       />,
     );
 
@@ -156,5 +159,32 @@ describe("ChatDrawer — typed refusal reasons", () => {
     expect(msg).toBeTruthy();
     expect(msg?.textContent).toContain("Guided mode");
     expect(msg?.textContent).toContain("guided lesson tips");
+  });
+
+  it("routes Discovery review from a tutor turn to the learner hold", async () => {
+    const error = { code: "SVC_409", details: { error: "discovery_review_required" } };
+    const onDiscoveryFailure = vi.fn(() => true);
+    const onClose = vi.fn();
+    tutorTurn.mockResolvedValueOnce({ status: "error", error });
+
+    rendered = await renderWithIntl(
+      <ChatDrawer
+        tutor={TUTOR}
+        learnerId="lrn-1"
+        tutorSlug="nova"
+        mode="lesson"
+        sessionId="sess-1"
+        stepId="step-1"
+        stepPrompt="Compare 1/2 and 2/4"
+        prefill={null}
+        onClose={onClose}
+        onLog={vi.fn()}
+        onDiscoveryFailure={onDiscoveryFailure}
+      />,
+    );
+
+    await askChip();
+    expect(onDiscoveryFailure).toHaveBeenCalledWith(error);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

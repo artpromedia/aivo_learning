@@ -2580,6 +2580,42 @@
         }
       },
       "homework": {
+        "confirmationOriginalPage": "Ta page d’origine",
+        "confirmationOriginalPageUnavailable": "Nous n’avons pas pu afficher cette page. Tes questions sont toujours là.",
+        "confirmationOriginalLoading": "Ouverture de ta page…",
+        "confirmationOriginalPageName": "Page envoyée",
+        "chooseFile": "Choisir un fichier",
+        "addChoice": "Ajouter un choix",
+        "removeChoice": "Retirer le choix {choice}",
+        "addPictureDescription": "Ajouter une description d’image",
+        "removePictureDescription": "Retirer la description d’image",
+        "confirmationOpenPdf": "Ouvrir le PDF d’origine",
+        "confirmationReviewInstructions": "Compare toute la question avec ta page. Ne devine aucun mot.",
+        "confirmationNeverConfirmed": "Pas encore confirmée. Vérifie cette question.",
+        "confirmationUncertain": "Nous ne sommes pas sûrs d’avoir bien lu. Vérifie toute la question.",
+        "confirmationChanged": "Modifiée. Vérifie-la à nouveau.",
+        "confirmationConfirmed": "Confirmée d’après ta page",
+        "confirmationMatchesPage": "Question {number} : elle correspond à ma page",
+        "confirmationQuestionText": "Texte de la question {number}",
+        "confirmationChoice": "Question {number}, choix {choice}",
+        "confirmationPictureDescription": "Description de l’image de la question {number}",
+        "confirmationEdit": "Modifier cette question",
+        "confirmationSave": "Enregistrer les modifications",
+        "confirmationSaved": "Enregistré. Vérifie à nouveau la question avant de continuer.",
+        "confirmationTypeInstead": "La saisir à la place",
+        "confirmationConfirm": "Ces questions correspondent à ma page",
+        "confirmationCheckRequired": "Vérifie chaque question dont nous n’étions pas sûrs avant de continuer.",
+        "confirmationStale": "Cette page a changé. Nous avons actualisé les questions ; vérifie-les à nouveau.",
+        "confirmationArtifactChanged": "La page a changé. Nous l’avons rechargée ; vérifie à nouveau les questions.",
+        "confirmationQuestionsReloaded": "Nous avons rechargé les questions. Vérifie-les à nouveau avant de continuer.",
+        "confirmationAddQuestionText": "Ajoute le texte de la question",
+        "confirmationAccessDenied": "Tu n’as pas accès à ces informations.",
+        "confirmationNetwork": "Tes modifications sont toujours là. Réessaie quand tu auras une connexion.",
+        "confirmationFailure": "Nous n’avons pas pu enregistrer ta vérification. Réessaie.",
+        "confirmationCancelledTitle": "Ces devoirs ont été annulés",
+        "confirmationCancelledBody": "Tu ne peux pas commencer ces devoirs maintenant.",
+        "confirmationBack": "Retour aux devoirs",
+        "reviewAssignmentMissing": "Ces devoirs ne sont plus disponibles. Retourne aux devoirs.",
         "reviewRecognizedHead": "Questions lues sur ta page",
         "reviewQuestionNum": "Q{n}",
         "editQuestionAria": "Modifier la question {n}",
@@ -2587,6 +2623,40 @@
         "cancelQuestionEdit": "Annuler",
         "continueLoadError": "Impossible de charger les devoirs enregistrés.",
         "continueRetry": "Réessayer"
+      },
+      "homeworkStage": {
+        "workLabel": "Montre ton travail",
+        "submitWork": "Envoyer mon travail",
+        "actionLabel": "Choisis comment vérifier",
+        "test": "Tester une étape",
+        "annotate": "Ajouter une note",
+        "revise": "Corriger une étape",
+        "savedPart": "Choisis une étape enregistrée",
+        "choosePart": "Choisis une étape",
+        "paperAttempt": "Écris l’étape que tu veux vérifier.",
+        "revisionLabel": "Écris ton étape corrigée",
+        "checkTextLabel": "Qu’as-tu remarqué ?",
+        "checkWork": "Vérifier cette étape",
+        "staleWork": "Ton travail enregistré a changé. La version actuelle a été chargée.",
+        "unknownWork": "Cette étape enregistrée n’est plus disponible. Choisis une étape actuelle.",
+        "actionUnavailable": "Cette vérification n’est pas disponible pour cette étape.",
+        "invalidCheck": "Choisis une vérification disponible et réessaie.",
+        "independent": "Le serveur a enregistré que tu as travaillé en autonomie.",
+        "status": {
+          "keyed_checked": "Ton choix a été enregistré.",
+          "work_recorded": "Ton travail a été enregistré.",
+          "finished_on_paper": "Tu as choisi de finir sur papier.",
+          "deferred": "Tu as passé pour l’instant.",
+          "no_work_recorded": "Aucun travail n’a été enregistré.",
+          "step_checked": "La vérification de ton étape a été enregistrée.",
+          "check_self_reported": "Ton point d’étape a été enregistré.",
+          "no_step_checked": "Aucune étape n’a été vérifiée.",
+          "answer_requested": "Travaillons la question ensemble.",
+          "step_needed": "Ajoute une étape avant de vérifier ton travail.",
+          "practice_recorded": "Ton entraînement a été enregistré.",
+          "participation": "Ta participation a été enregistrée.",
+          "plan_recorded": "Ton plan a été enregistré."
+        }
       }
     },
     "kindergarten": {
@@ -3426,6 +3496,9 @@
         "webReturnRevision": "Mis à jour sur le web. La copie enregistrée est maintenant la rév. {revision}.",
         "webReturnSkills": "{count, plural, one {# compétence confirmée.} other {# compétences confirmées.}}",
         "webReturnSections": "{count, plural, one {# section laissée de côté traitée.} other {# sections laissées de côté traitées.}}"
+      },
+      "homeworkSession": {
+        "hintRequest": "Tu peux m’aider à réfléchir à cet exercice ?"
       }
     }
   },
@@ -3462,7 +3535,43 @@
       "studioNeutralCue": "Quelle partie peux-tu commencer ?",
       "studioSubjectClarification": "Choisis une matière pour personnaliser cet espace.",
       "studioSubjectOptions": "Options de matière",
-      "studioTryTogether": "Essayons ensemble"
+      "studioTryTogether": "Essayons ensemble",
+      "workSaving": "Enregistrement de ton travail…",
+      "workSaved": "Ton travail est enregistré.",
+      "workSavedOnDevice": "Ton travail est ici, sur cet appareil, et sera renvoyé quand tu réessaieras.",
+      "retryWorkSave": "Réessayer d’enregistrer le travail",
+      "workTooLarge": "Ce travail est trop lourd pour être enregistré. Ton brouillon est toujours là, sur cet appareil.",
+      "workQuestionChanged": "La question a changé. Tu peux toujours revoir ton travail existant.",
+      "workConflict": "Ce travail a changé ailleurs. Choisis ton brouillon ou la version enregistrée.",
+      "keepMine": "Garder la mienne",
+      "useSaved": "Utiliser la version enregistrée",
+      "workRebindTitle": "Ce travail appartient à une version précédente de la question.",
+      "workRebindReadOnly": "Revois le travail précédent ci-dessous. Confirme la question corrigée avant de l’y associer.",
+      "savedChoice": "Un choix a été sélectionné",
+      "confirmUpdatedQuestion": "Confirme la question mise à jour",
+      "artifactLocalOnly": "Ton dessin reste sur cet appareil ; il n’a pas été envoyé.",
+      "finishOnPaper": "Je finirai sur papier",
+      "doneIsSelfReported": "« Marquée comme finie » vient de toi, ce n’est pas une vérification indépendante.",
+      "latestHint": "Dernier indice",
+      "earlierHints": "Indices précédents",
+      "pickStepToCheck": "Choisis une de tes étapes à vérifier.",
+      "state": {
+        "done": "Marquée comme finie"
+      },
+      "invalidWorkStep": "Cette étape ne peut pas être vérifiée. Choisis une étape enregistrée et réessaie.",
+      "hintRequest": "Tu peux m’aider à réfléchir à cet exercice ?"
+    },
+    "chatPanel": {
+      "checkMessage": "Ma réponse à la question {n} est : « {answer} ». On peut vérifier mon raisonnement ?",
+      "checkStepMessage": "Choisis une de tes étapes à vérifier pour la question {n} : {step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "Marquée comme finie"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "Ton dessin reste sur cet appareil. Il n’est pas envoyé avec ton travail écrit."
     }
   },
   "mobileAccessAndIep": {
@@ -4031,5 +4140,55 @@
   },
   "mobileStudio": {
     "backToToday": "Retour à Aujourd’hui"
+  },
+  "discoveryHold": {
+    "loadingTitle": "Vérification de ta configuration d’apprentissage…",
+    "loadingBody": "Un instant, on vérifie ce qui est prêt pour toi.",
+    "inProgressTitle": "Finissons de faire connaissance",
+    "inProgressBody": "Encore quelques questions nous aideront à choisir des activités d’apprentissage qui te conviennent.",
+    "waitingTitle": "Presque prêt",
+    "waitingBody": "Un adulte termine la configuration de ton apprentissage. Demande-lui de regarder son app Aivo.",
+    "temporaryTitle": "Réessayons dans un petit moment",
+    "temporaryBody": "Rien n’a été perdu.",
+    "keepGoing": "Continuer",
+    "tryAgain": "Réessayer",
+    "backToToday": "Retour à Aujourd’hui"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "Cette activité doit se faire autrement. Ton travail est enregistré.",
+    "savedWork": "Enregistré dans ton travail",
+    "exit": "Quitter",
+    "hints": "Indices",
+    "modelRange": "Utilise des valeurs dans la plage proposée.",
+    "draftConflict": "Ce brouillon a changé. Choisis le travail à garder.",
+    "useSaved": "Utiliser la version enregistrée",
+    "useMyLatest": "Utiliser ma dernière version",
+    "saveFailed": "Ton travail n’a pas pu être enregistré. Réessaie.",
+    "saving": "Enregistrement…",
+    "send": "Envoyer",
+    "revise": "Modifier ma réponse",
+    "changedStep": "Cette étape a changé. Recommence-la depuis le début.",
+    "startFresh": "Recommencer",
+    "independent": "Terminé en autonomie",
+    "supported": "Terminé avec de l’aide",
+    "responseModes": "Façon de répondre",
+    "completeFrame": "Complète le modèle de phrase",
+    "yourWork": "Ton travail",
+    "starterUnsupported": "Ce contenu de départ doit être modifié d’une autre façon.",
+    "skip": "Passer",
+    "mode": {
+      "tap": "Toucher",
+      "type": "Écrire",
+      "pen": "Stylet",
+      "voice": "Voix",
+      "aac": "Symboles",
+      "switch": "Contacteur",
+      "partner": "Partenaire",
+      "look": "Regard",
+      "draw": "Dessiner",
+      "ink": "Encre"
+    },
+    "getHint": "Obtenir un indice",
+    "noScore": "Cette étape ne change pas ton score"
   }
 }

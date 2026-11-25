@@ -1,5 +1,7 @@
 "use client";
 
+import { LessonPausedScreen } from "./LessonPausedScreen";
+
 import { LearnerStageFrame } from "../stage/LearnerStageFrame";
 import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
@@ -62,6 +64,7 @@ import { AttemptSyncDiagnostic, AttemptSyncStatus } from "./AttemptSyncStatus";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
+import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
 import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { CompletionCeremony } from "../stage/MasteryCeremony";
@@ -633,6 +636,15 @@ export function LessonShellClient({
         : null,
   };
   const uiState = deriveLessonShellUiState(sessionSnapshot);
+  if (view.errorCode === "discovery_hold" || view.errorCode === "discovery_unavailable") {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={view.errorCode === "discovery_unavailable"}
+        onRetry={view.errorCode === "discovery_unavailable" ? () => view.start() : undefined}
+      />
+    );
+  }
   const started = lessonStarted(sessionSnapshot);
   // Invariant W1: the "Step x of y" counter may not exist in the DOM until the
   // learner has started the lesson (welcome IS step 0 — it shows the roadmap
@@ -697,6 +709,19 @@ export function LessonShellClient({
     // D05: a 409 entry resolution (assignment_changed / assignment_withdrawn)
     // is an entry error, not a generic prepare failure — the banner restarts
     // on the server's currentVersion, or explains the withdrawn assignment.
+    if (view.errorCode === "lesson_generation_paused") {
+      const pausedResume = view.lessonGenerationPausedResume;
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <LessonPausedScreen
+            resume={pausedResume}
+            onResume={(sessionId) => view.start({ resumeSessionId: sessionId })}
+            onRetry={() => view.start()}
+            onBack={() => router.push("/learner")}
+          />
+        </ShellStateRoot>
+      );
+    }
     if (view.resumeUnavailable) {
       return (
         <ShellStateRoot uiState={uiState}>
@@ -807,6 +832,9 @@ export function LessonShellClient({
     // A served lesson, never a gate card (the hook never parks it here).
     view.systemState !== "placement_deferred"
   ) {
+    if (view.systemState === "missing_brain") {
+      return <DiscoveryHoldScreen learnerId={learnerId} />;
+    }
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
@@ -1401,9 +1429,9 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
+        {view.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
           <StepActivity
-            key={step.id}
+            key={`${view.sessionId}:${step.id}`}
             step={step}
             learnerAgeBand={presentationHandle.ageBand}
             lesson={lesson}
@@ -1413,6 +1441,32 @@ export function LessonShellClient({
             awaitingNext={view.awaitingNext}
             reveal={view.reveal}
             onAnswer={view.answer}
+            homeworkTask={step.homework ? {
+              planVersion: view.planVersion ?? 0,
+              work: view.taskSupport?.drafts[step.id]?.work,
+              revision: view.taskSupport?.drafts[step.id]?.revision,
+              attemptWork: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+              attemptRevision: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+              attemptSubmitted: !!view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+              errorCode: view.attemptSync?.phase === "failed" ? view.attemptSync.code : null,
+              current: view.attemptSync?.phase === "failed" && view.attemptSync.code === "stale_work_revision" ? view.homeworkRefusalCurrent : null,
+            } : undefined}
+            evidenceFormTask={step.evidenceForm ? {
+              planVersion: view.planVersion ?? 0,
+              work: view.taskSupport?.drafts[step.id]?.work,
+              revision: view.taskSupport?.drafts[step.id]?.revision,
+              readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
+              saveDraft: view.saveTaskDraft,
+            } : undefined}
+            generatedTask={step.studioTask || step.activity ? {
+              planVersion: view.planVersion ?? 0,
+              work: view.taskSupport?.drafts[step.id]?.work,
+              revision: view.taskSupport?.drafts[step.id]?.revision ?? 0,
+              savedStudio: (view.taskSupport as unknown as { studio?: Record<string, import("./GeneratedStudioWorkspace").GeneratedStudioSaved> } | null)?.studio?.[step.id],
+              conflict: view.taskSupport?.work?.[step.id]?.status === "conflict",
+              workReceipt: view.taskSupport?.work?.[step.id],
+              saveDraft: view.saveTaskDraft,
+            } : undefined}
             onNext={view.next}
             onExit={() => void handleExit()}
             onVoiceUnsupported={handleVoiceUnsupported}
@@ -1494,7 +1548,7 @@ export function LessonShellClient({
         />
       )}
 
-      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && (
+      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && !step.evidenceForm && (
         <div className="mt-4">
           <FeedbackBanner
             phase={view.phase}
@@ -1818,6 +1872,7 @@ export function LessonShellClient({
             view.openChat(false);
           }}
           onLog={view.logChat}
+          onDiscoveryFailure={view.reportDiscoveryFailure}
         />
       )}
 

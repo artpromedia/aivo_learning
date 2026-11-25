@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, fireEvent } from "@testing-library/react-native";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 
 /**
  * W2 lesson chrome + redesign D1 (boards 2b/2c), mirroring web's
@@ -38,7 +38,8 @@ jest.mock("@mobile/learnerProfile", () => ({
 }));
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
 // LessonChat's transport, never called here (no send in these tests).
-jest.mock("@mobile/shared", () => ({ api: { tutorTurn: jest.fn() } }));
+const mockTutorTurn = jest.fn();
+jest.mock("@mobile/shared", () => ({ api: { tutorTurn: (...args: unknown[]) => mockTutorTurn(...args) } }));
 
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import en from "@messages/en.json";
@@ -354,10 +355,39 @@ test("the phone chat sheet hosts its own ScanControlBar too", () => {
         stepPrompt="What is 1/2 of 4?"
         onClose={noop}
         onLog={noop}
+        onDiscoveryFailure={() => false}
       />
     </SwitchScanProvider>,
   );
   // The chat sheet renders as a Modal from the first frame, so BOTH bars are
   // in the tree: the root one and the in-modal hoist.
   expect(screen.getAllByText(/Scanning ·/)).toHaveLength(2);
+});
+
+test("routes a Discovery-review tutor turn into the learner hold", async () => {
+  const error = { code: "SVC_409", details: { error: "discovery_review_required" } };
+  const onDiscoveryFailure = jest.fn(() => true);
+  const onClose = jest.fn();
+  mockTutorTurn.mockResolvedValueOnce({ status: "error", error });
+  render(
+    <SwitchScanProvider>
+      <LessonChat
+        variant="sheet"
+        tutor={tutor}
+        learnerId="learner-1"
+        tutorSlug="nova"
+        mode="lesson"
+        sessionId="sess-1"
+        stepId="step-1"
+        stepPrompt="What is 1/2 of 4?"
+        onClose={onClose}
+        onLog={noop}
+        onDiscoveryFailure={onDiscoveryFailure}
+      />
+    </SwitchScanProvider>,
+  );
+
+  fireEvent.press(screen.getByText(msg("learner.lesson.chatExplainAgain")));
+  await waitFor(() => expect(onDiscoveryFailure).toHaveBeenCalledWith(error));
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

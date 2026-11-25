@@ -28,6 +28,7 @@ import type {
   submissionFor,
 } from "@/components/learner/kindergarten/kModel";
 import { viaService, viaServiceWrite } from "./wire/transport";
+import { discoveryFailure } from "@/lib/discovery-hold";
 import type { KSupportEvidence, KSupportProfile } from "@/lib/lesson-shell/k-supports";
 
 export const K_LESSON_CONTRACT = "k-lesson/1" as const;
@@ -259,7 +260,13 @@ export function toKResult<T>(res: Result<T>): KResult<T> {
   const details = (err?.details ?? {}) as { error?: unknown; httpStatus?: unknown };
   const status = typeof details.httpStatus === "number" ? details.httpStatus : statusFromCode(err?.code);
   const taskChanged = status === 409 && (details.error === K_SURFACE_TASK_CHANGED || err?.message === K_SURFACE_TASK_CHANGED);
-  return { ok: false, status, error: taskChanged ? K_SURFACE_TASK_CHANGED : err?.code ?? "unknown" };
+  const discovery = discoveryFailure(err);
+  return {
+    ok: false,
+    status,
+    error: taskChanged ? K_SURFACE_TASK_CHANGED : err?.code ?? "unknown",
+    ...(discovery ? { discovery } : {}),
+  };
 }
 
 function statusFromCode(code: string | undefined): number | undefined {

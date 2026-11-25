@@ -13,17 +13,31 @@ export function StudioStatusContent({
   onRetry,
   onBack,
   backLabel = 'Back to Today',
+  title,
+  message,
+  messageRole,
+  focusTitle,
+  actions,
 }: StudioStatusScreenProps) {
   const copy = studioStatusCopy(status);
   return (
     <View style={ui.stack} testID="studio-status-screen">
       <StudioHero
-        title={copy.title}
-        subtitle={copy.message}
-        subtitleRole={status === 'error' ? 'alert' : 'text'}
+        title={title ?? copy.title}
+        subtitle={message ?? copy.message}
+        subtitleRole={messageRole === 'alert' ? 'alert' : 'text'}
+        focusTitle={focusTitle}
         testID="studio-status-hero"
       />
-      {(retryable && onRetry) || onBack ? (
+      {actions?.length ? (
+        <View style={ui.row}>
+          {actions.map((action) => (
+            <Action key={action.label} primary={action.primary} onPress={action.onPress}>
+              {action.label}
+            </Action>
+          ))}
+        </View>
+      ) : (retryable && onRetry) || onBack ? (
         <View style={ui.row}>
           {retryable && onRetry && (
             <Action primary onPress={onRetry}>

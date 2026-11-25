@@ -2580,6 +2580,42 @@
         }
       },
       "homework": {
+        "confirmationOriginalPage": "Sua página original",
+        "confirmationOriginalPageUnavailable": "Não conseguimos mostrar esta página. Suas questões continuam aqui.",
+        "confirmationOriginalLoading": "Abrindo sua página…",
+        "confirmationOriginalPageName": "Página enviada",
+        "chooseFile": "Escolher um arquivo",
+        "addChoice": "Adicionar uma opção",
+        "removeChoice": "Remover a opção {choice}",
+        "addPictureDescription": "Adicionar uma descrição da imagem",
+        "removePictureDescription": "Remover a descrição da imagem",
+        "confirmationOpenPdf": "Abrir o PDF original",
+        "confirmationReviewInstructions": "Compare a questão inteira com a sua página. Não tente adivinhar nenhuma palavra.",
+        "confirmationNeverConfirmed": "Ainda não confirmada. Confira esta questão.",
+        "confirmationUncertain": "Não tínhamos certeza de que lemos isto direito. Confira a questão inteira.",
+        "confirmationChanged": "Mudou. Confira de novo.",
+        "confirmationConfirmed": "Confirmada com a sua página",
+        "confirmationMatchesPage": "Questão {number}: igual à minha página",
+        "confirmationQuestionText": "Texto da questão {number}",
+        "confirmationChoice": "Questão {number}, opção {choice}",
+        "confirmationPictureDescription": "Descrição da imagem da questão {number}",
+        "confirmationEdit": "Editar esta questão",
+        "confirmationSave": "Salvar alterações",
+        "confirmationSaved": "Salvo. Confira a questão de novo antes de continuar.",
+        "confirmationTypeInstead": "Digitar no lugar",
+        "confirmationConfirm": "Estas questões são iguais às da minha página",
+        "confirmationCheckRequired": "Confira cada questão sobre a qual não tínhamos certeza antes de continuar.",
+        "confirmationStale": "Esta página mudou. Atualizamos as questões; confira de novo.",
+        "confirmationArtifactChanged": "A página mudou. Nós a recarregamos; confira as questões de novo.",
+        "confirmationQuestionsReloaded": "Recarregamos as questões. Confira de novo antes de continuar.",
+        "confirmationAddQuestionText": "Adicione o texto da questão",
+        "confirmationAccessDenied": "Você não tem acesso a esta informação.",
+        "confirmationNetwork": "Suas edições continuam aqui. Tente de novo quando tiver conexão.",
+        "confirmationFailure": "Não conseguimos salvar sua conferência. Tente de novo.",
+        "confirmationCancelledTitle": "Este dever foi cancelado",
+        "confirmationCancelledBody": "Você não pode começar este dever agora.",
+        "confirmationBack": "Voltar aos deveres",
+        "reviewAssignmentMissing": "Este dever não está mais disponível. Volte aos deveres.",
         "reviewRecognizedHead": "Perguntas que li na sua página",
         "reviewQuestionNum": "P{n}",
         "editQuestionAria": "Editar pergunta {n}",
@@ -2587,6 +2623,40 @@
         "cancelQuestionEdit": "Cancelar",
         "continueLoadError": "Não foi possível carregar a lição salva agora.",
         "continueRetry": "Tentar novamente"
+      },
+      "homeworkStage": {
+        "workLabel": "Mostre seu trabalho",
+        "submitWork": "Enviar trabalho",
+        "actionLabel": "Escolha como conferir",
+        "test": "Testar um passo",
+        "annotate": "Adicionar uma anotação",
+        "revise": "Revisar um passo",
+        "savedPart": "Escolha um passo salvo",
+        "choosePart": "Escolha um passo",
+        "paperAttempt": "Escreva o passo que você quer conferir.",
+        "revisionLabel": "Escreva seu passo revisado",
+        "checkTextLabel": "O que você percebeu?",
+        "checkWork": "Conferir este passo",
+        "staleWork": "Seu trabalho salvo mudou. A versão atual foi carregada.",
+        "unknownWork": "Esse passo salvo não está mais disponível. Escolha um passo atual.",
+        "actionUnavailable": "Essa conferência não está disponível para este passo.",
+        "invalidCheck": "Escolha uma conferência disponível e tente de novo.",
+        "independent": "O servidor registrou um trabalho feito sem ajuda.",
+        "status": {
+          "keyed_checked": "Sua escolha foi registrada.",
+          "work_recorded": "Seu trabalho foi registrado.",
+          "finished_on_paper": "Você escolheu terminar no papel.",
+          "deferred": "Você deixou para depois.",
+          "no_work_recorded": "Nenhum trabalho foi registrado.",
+          "step_checked": "A conferência do seu passo foi registrada.",
+          "check_self_reported": "Seu relato foi registrado.",
+          "no_step_checked": "Nenhum passo foi conferido.",
+          "answer_requested": "Vamos resolver a questão juntos.",
+          "step_needed": "Adicione um passo antes de conferir seu trabalho.",
+          "practice_recorded": "Sua prática foi registrada.",
+          "participation": "Sua participação foi registrada.",
+          "plan_recorded": "Seu plano foi registrado."
+        }
       }
     },
     "kindergarten": {
@@ -3426,6 +3496,9 @@
         "webReturnRevision": "Atualizado na web. A cópia salva agora é a rev. {revision}.",
         "webReturnSkills": "{count, plural, one {# habilidade confirmada.} other {# habilidades confirmadas.}}",
         "webReturnSections": "{count, plural, one {# seção deixada de fora resolvida.} other {# seções deixadas de fora resolvidas.}}"
+      },
+      "homeworkSession": {
+        "hintRequest": "Você pode me ajudar a pensar neste exercício?"
       }
     }
   },
@@ -3462,7 +3535,43 @@
       "studioNeutralCue": "Que parte você pode começar?",
       "studioSubjectClarification": "Escolha uma matéria para personalizar este espaço.",
       "studioSubjectOptions": "Opções de matéria",
-      "studioTryTogether": "Vamos tentar juntos"
+      "studioTryTogether": "Vamos tentar juntos",
+      "workSaving": "Salvando seu trabalho…",
+      "workSaved": "Seu trabalho está salvo.",
+      "workSavedOnDevice": "Seu trabalho está aqui neste aparelho e será enviado de novo quando você tentar outra vez.",
+      "retryWorkSave": "Tentar salvar o trabalho de novo",
+      "workTooLarge": "Este trabalho é grande demais para salvar. Seu rascunho continua aqui neste aparelho.",
+      "workQuestionChanged": "A questão mudou. Seu trabalho anterior continua disponível para revisar.",
+      "workConflict": "Este trabalho mudou em outro lugar. Escolha seu rascunho ou a versão salva.",
+      "keepMine": "Manter o meu",
+      "useSaved": "Usar a versão salva",
+      "workRebindTitle": "Este trabalho pertence a uma versão anterior da questão.",
+      "workRebindReadOnly": "Revise o trabalho anterior abaixo. Confirme a questão corrigida antes de anexá-lo.",
+      "savedChoice": "Uma opção foi escolhida",
+      "confirmUpdatedQuestion": "Confirme a questão atualizada",
+      "artifactLocalOnly": "Seu desenho fica neste aparelho; ele não foi enviado.",
+      "finishOnPaper": "Vou terminar no papel",
+      "doneIsSelfReported": "“Marcada como feita” é o que você informou, não uma verificação independente.",
+      "latestHint": "Dica mais recente",
+      "earlierHints": "Dicas anteriores",
+      "pickStepToCheck": "Escolha um dos seus passos para conferir.",
+      "state": {
+        "done": "Marcada como feita"
+      },
+      "invalidWorkStep": "Esse passo não pode ser conferido. Escolha um passo salvo e tente de novo.",
+      "hintRequest": "Você pode me ajudar a pensar neste exercício?"
+    },
+    "chatPanel": {
+      "checkMessage": "Minha resposta para a questão {n} é: “{answer}”. Podemos conferir meu raciocínio?",
+      "checkStepMessage": "Escolha um dos seus passos para conferir na questão {n}: {step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "Marcada como feita"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "Seu desenho fica neste aparelho. Ele não é enviado com seu trabalho escrito."
     }
   },
   "mobileAccessAndIep": {
@@ -4031,5 +4140,55 @@
   },
   "mobileStudio": {
     "backToToday": "Voltar para Hoje"
+  },
+  "discoveryHold": {
+    "loadingTitle": "Verificando sua configuração de aprendizagem…",
+    "loadingBody": "Só um momento enquanto vemos o que está pronto para você.",
+    "inProgressTitle": "Vamos terminar de conhecer você",
+    "inProgressBody": "Mais algumas perguntas vão nos ajudar a escolher atividades de aprendizagem que combinem com você.",
+    "waitingTitle": "Quase pronto",
+    "waitingBody": "Um adulto está terminando de configurar seu aprendizado. Peça para ele conferir o app Aivo.",
+    "temporaryTitle": "Vamos tentar de novo daqui a pouco",
+    "temporaryBody": "Nada foi perdido.",
+    "keepGoing": "Continuar",
+    "tryAgain": "Tentar de novo",
+    "backToToday": "Voltar para Hoje"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "Esta atividade precisa de outro jeito. Seu trabalho está salvo.",
+    "savedWork": "Salvo no seu trabalho",
+    "exit": "Sair",
+    "hints": "Dicas",
+    "modelRange": "Use valores dentro do intervalo indicado.",
+    "draftConflict": "Este rascunho mudou. Escolha qual trabalho manter.",
+    "useSaved": "Usar a versão salva",
+    "useMyLatest": "Usar minha versão mais recente",
+    "saveFailed": "Não foi possível salvar seu trabalho. Tente de novo.",
+    "saving": "Salvando…",
+    "send": "Enviar",
+    "revise": "Mudar minha resposta",
+    "changedStep": "Este passo mudou. Comece de novo.",
+    "startFresh": "Começar de novo",
+    "independent": "Concluído sem ajuda",
+    "supported": "Concluído com ajuda",
+    "responseModes": "Forma de responder",
+    "completeFrame": "Complete o modelo de frase",
+    "yourWork": "Seu trabalho",
+    "starterUnsupported": "Este conteúdo inicial precisa de outro jeito de editar.",
+    "skip": "Pular",
+    "mode": {
+      "tap": "Tocar",
+      "type": "Digitar",
+      "pen": "Caneta",
+      "voice": "Voz",
+      "aac": "Símbolos",
+      "switch": "Acionador",
+      "partner": "Parceiro",
+      "look": "Olhar",
+      "draw": "Desenhar",
+      "ink": "Tinta"
+    },
+    "getHint": "Pedir uma dica",
+    "noScore": "Este passo não muda sua pontuação"
   }
 }

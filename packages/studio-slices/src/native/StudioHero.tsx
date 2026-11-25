@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { nativeAssets } from '../reference/nativeAssets';
 
 export function StudioHero({
@@ -8,6 +8,7 @@ export function StudioHero({
   heroSrc = '/aivo-studios/studio-table.webp',
   subtitleRole,
   testID,
+  focusTitle,
   children,
 }: {
   title: string;
@@ -15,13 +16,20 @@ export function StudioHero({
   heroSrc?: string | null;
   subtitleRole?: 'alert' | 'text';
   testID?: string;
+  focusTitle?: boolean;
   children?: ReactNode;
 }) {
   const { width } = useWindowDimensions();
+  const titleRef = React.useRef<Text>(null);
+  React.useEffect(() => {
+    if (!focusTitle) return;
+    const node = titleRef.current && findNodeHandle(titleRef.current);
+    if (node) AccessibilityInfo.setAccessibilityFocus(node);
+  }, [focusTitle, title]);
   return (
     <View style={[styles.hero, width < 620 && styles.heroStack]} testID={testID}>
       <View style={styles.heroWords}>
-        <Text accessibilityRole="header" style={styles.heroTitle}>
+        <Text ref={titleRef} accessibilityRole="header" style={styles.heroTitle}>
           {title}
         </Text>
         {subtitle ? (

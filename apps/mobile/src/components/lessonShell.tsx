@@ -27,8 +27,8 @@ import type { AgeBand } from "@aivo/learner-ui/presentation";
 // answer key, no scene scoring rule — so the client shapes are what
 // `Lesson` / `Step` mean here.
 import type {
-  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, ClientSceneSpec, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell/client";
-import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, ClientSceneSpec, LearnerWork, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell/client";
+import type { LessonSessionActions, LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
@@ -48,6 +48,8 @@ import { reportError } from "@mobile/crashReport";
 import { UNKNOWN_ACTIVITY_ERROR_NAME, unknownActivityAction, unknownActivityMessage, type UnknownActivitySurface } from "@/lib/lesson-shell/unknown-activity";
 import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
+import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
+import { GeneratedActivityWorkspaceNative, GeneratedStudioWorkspaceNative, type GeneratedWorkspaceProps } from "@mobile/components/lessonShellGeneratedActivity";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -115,8 +117,26 @@ export interface StepActivityProps {
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number },
+    opts?: { hintsUsed?: number; work?: NonNullable<AnswerRequest["work"]>; studio?: NonNullable<AnswerRequest["studio"]> },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
+  generatedTask?: Omit<GeneratedWorkspaceProps, "step" | "onAnswer" | "awaitingNext" | "onExit">;
+  evidenceFormTask?: {
+    planVersion: number;
+    work?: LearnerWork | null;
+    revision?: number;
+    readOnly?: boolean;
+    saveDraft: LessonSessionActions["saveTaskDraft"];
+  };
+  homeworkTask?: {
+    planVersion: number;
+    work?: LearnerWork | null;
+    revision?: number;
+    attemptWork?: LearnerWork | null;
+    attemptRevision?: number;
+    attemptSubmitted?: boolean;
+    errorCode?: string | null;
+    current?: { workStepId: string; revision: number | null } | null;
+  };
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.
@@ -238,6 +258,57 @@ export function StepActivity(rawProps: StepActivityProps) {
       rawProps.onAnswer(response, inputMode === "tap" ? pickMode : inputMode, opts),
   };
   const { step } = props;
+  const freshTransfer = step.studioTask
+    ? props.lesson.steps.some((candidate) => candidate.id !== step.id && candidate.studioTask?.transfer?.taskId === step.studioTask?.taskId)
+    : false;
+  if (props.generatedTask && step.studioTask) {
+    return <GeneratedStudioWorkspaceNative step={step} {...props.generatedTask} freshTransfer={freshTransfer} responseMethod={props.responseMethod} hostVerdict={props.hostVerdict ? { verdict: props.hostVerdict.verdict } : null} onStuck={props.onStuck} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
+  }
+  if (props.generatedTask && step.activity) {
+    return <GeneratedActivityWorkspaceNative step={step} {...props.generatedTask} responseMethod={props.responseMethod} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
+  }
+  if (step.evidenceForm && props.evidenceFormTask) {
+    return (
+      <EvidenceFormActivityNative
+        form={step.evidenceForm}
+        stepId={step.id}
+        planVersion={props.evidenceFormTask.planVersion}
+        work={props.evidenceFormTask.work}
+        revision={props.evidenceFormTask.revision}
+        readOnly={props.evidenceFormTask.readOnly}
+        awaitingNext={props.awaitingNext}
+        responseMethod={props.responseMethod}
+        verdict={props.hostVerdict?.verdict}
+        onAnswer={props.onAnswer}
+        onSaveDraft={props.evidenceFormTask.saveDraft}
+        onNext={props.onNext}
+      />
+    );
+  }
+  if (step.homework?.contractVersion === "homework-step/v1" && step.homework.role === "wrap_up") {
+    return (
+      <View testID="homework-typed-step" style={{ backgroundColor: C.card, borderRadius: 16, gap: 8, padding: 16 }}>
+        <HomeworkEvidenceSummary verdict={props.hostVerdict?.verdict} />
+        {(step.choices ?? []).map((choice, index) => {
+          const role = step.homework?.choiceRoles?.[index];
+          return role === "next_question" || role === "more_coaching" ? (
+            <Pressable key={index} accessibilityRole="button" onPress={() => void props.onAnswer({ choiceIndex: index }, "tap")} disabled={props.awaitingNext} style={{ minHeight: 48, justifyContent: "center", padding: 8 }}><Text style={{ color: C.ink }}>{choice.t}</Text></Pressable>
+          ) : null;
+        })}
+      </View>
+    );
+  }
+  if (step.homework?.contractVersion === "homework-step/v1" && (step.homework.role === "attempt" || step.homework.role === "step_check")) {
+    return (
+      <HomeworkTypedStepNative
+        step={step}
+        homeworkTask={props.homeworkTask}
+        awaitingNext={props.awaitingNext}
+        verdict={props.hostVerdict?.verdict}
+        onAnswer={props.onAnswer}
+      />
+    );
+  }
   if (step.teachingModel?.mode === "stimulus") {
     const withoutStimulus = { ...step, teachingModel: undefined };
     return (
@@ -421,6 +492,137 @@ export function StepActivity(rawProps: StepActivityProps) {
     default:
       return <UnknownActivityCard {...props} surface="step" kind={stepKind} />;
   }
+}
+
+function HomeworkTypedStepNative({
+  step,
+  homeworkTask,
+  awaitingNext,
+  verdict,
+  onAnswer,
+}: {
+  step: Step;
+  homeworkTask?: NonNullable<StepActivityProps["homeworkTask"]>;
+  awaitingNext: boolean;
+  verdict?: AnswerResponse;
+  onAnswer: StepActivityProps["onAnswer"];
+}) {
+  const t = useTranslations("learner.lesson.homeworkStage");
+  const homework = step.homework!;
+  const [text, setText] = React.useState("");
+  const [selectedChoice, setSelectedChoice] = React.useState<number | null>(null);
+  const [selectedPartId, setSelectedPartId] = React.useState("");
+  const [action, setAction] = React.useState<"test" | "annotate" | "revise">(() => homework.check?.actions[0] ?? "test");
+  const parts = homeworkTask?.attemptWork?.parts ?? [];
+  const currentRevisionStale = Boolean(
+    homeworkTask?.current &&
+    homeworkTask.current.workStepId === homework.check?.workStepId &&
+    homeworkTask.current.revision !== homeworkTask.attemptRevision,
+  );
+  React.useEffect(() => {
+    if (currentRevisionStale) setSelectedPartId("");
+  }, [currentRevisionStale, homeworkTask?.current?.revision, homeworkTask?.current?.workStepId]);
+  const partLabel = (part: LearnerWork["parts"][number]) =>
+    part.kind === "typed_step" || part.kind === "edit" ? part.text : part.kind === "selection" ? part.ids.join(", ") : part.kind;
+  const evidence = verdict?.homeworkEvidence;
+  const status = evidence?.status;
+  const makeWork = (workParts: LearnerWork["parts"], disposition: LearnerWork["disposition"] = "response") => ({
+    binding: { planVersion: homeworkTask?.planVersion ?? 0 },
+    baseRevision: homeworkTask?.revision ?? 0,
+    value: { contractVersion: "learner-work/v1" as const, disposition, responseMode: workParts.some((part) => part.kind === "typed_step" || part.kind === "edit") ? "type" as const : "tap" as const, parts: workParts, stimulus: null },
+  });
+  const typedParts = () => {
+    const typed = text.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line, index) => ({
+      kind: "typed_step" as const, id: `typed-${step.id}-${index + 1}`, text: line,
+    }));
+    return [...typed, ...(selectedChoice === null ? [] : [{
+      kind: "selection" as const, id: `choice-${step.id}`, surfaceId: `${step.id}:choices`, ids: [`choice-${selectedChoice}`],
+    }])];
+  };
+  const refusalCopy: Record<string, string> = {
+    stale_work_revision: t("staleWork"),
+    unknown_work_step: t("unknownWork"),
+    step_check_action_not_offered: t("actionUnavailable"),
+    invalid_step_check: t("invalidCheck"),
+  };
+  const submitAttempt = (choiceIndex?: number, paper = false, defer = false) => {
+    const response = {
+      ...(choiceIndex !== undefined ? { choiceIndex } : {}),
+      ...(paper ? { finishOnPaper: true } : {}),
+      ...(!paper && !defer && text.trim() ? { text } : {}),
+    };
+    const work = defer ? makeWork([], "skipped") : paper ? undefined : makeWork(typedParts());
+    void onAnswer(response, !paper && !defer && text.trim() ? "type" : "tap", work ? { work } : undefined);
+  };
+  const check = () => {
+    const selected = parts.find((part) => part.id === selectedPartId);
+    const revision = homeworkTask?.attemptSubmitted && selected ? homeworkTask.attemptRevision : undefined;
+    const partId = revision === undefined ? undefined : selected?.id;
+    const response = { check: { action, ...(partId ? { partId, workRevision: revision } : {}) }, ...(text.trim() ? { text } : {}) };
+    const work = action === "revise" && partId ? makeWork([{ kind: "edit", id: `edit-${partId}`, targetId: partId, text }]) : undefined;
+    void onAnswer(response, text.trim() ? "type" : "tap", work ? { work } : undefined);
+  };
+  return (
+    <View testID="homework-typed-step" style={{ backgroundColor: C.card, borderColor: C.primaryBorderLight, borderRadius: 16, borderWidth: 1, gap: 12, padding: 16 }}>
+      {homework.role === "attempt" ? (
+        <>
+          <Text style={{ color: C.ink, fontFamily: FONT.adultBold }}>{t("workLabel")}</Text>
+          <TextInput testID="homework-work-input" multiline value={text} onChangeText={setText} editable={!awaitingNext} accessibilityLabel={t("workLabel")} style={{ minHeight: 100, borderColor: C.border, borderRadius: 12, borderWidth: 1, padding: 12, color: C.ink }} />
+          {(step.choices ?? []).map((choice, index) => homework.choiceRoles?.[index] === "sheet_option" ? (
+            <Pressable key={index} accessibilityRole="button" accessibilityState={{ selected: selectedChoice === index }} onPress={() => setSelectedChoice(selectedChoice === index ? null : index)} disabled={awaitingNext} style={{ minHeight: 48, justifyContent: "center", padding: 8 }}>
+              <Text style={{ color: C.ink }}>{choice.t}</Text>
+            </Pressable>
+          ) : null)}
+          <Pressable testID="homework-submit-work" accessibilityRole="button" onPress={() => submitAttempt(selectedChoice ?? undefined)} disabled={awaitingNext} style={[s.primaryBtn, awaitingNext && s.btnDisabled]}><PrimaryCtaLabel label={t("submitWork")} /></Pressable>
+          {(step.choices ?? []).map((choice, index) => {
+            const role = homework.choiceRoles?.[index];
+            return role === "work_here" ? (
+              <Pressable key={index} accessibilityRole="button" onPress={() => submitAttempt(index)} disabled={awaitingNext} style={{ minHeight: 48, justifyContent: "center", padding: 8 }}><Text style={{ color: C.ink }}>{choice.t}</Text></Pressable>
+            ) : role === "finish_on_paper" || role === "defer" ? (
+              <Pressable key={index} accessibilityRole="button" onPress={() => submitAttempt(index, role === "finish_on_paper", role === "defer")} disabled={awaitingNext} style={{ minHeight: 48, justifyContent: "center", padding: 8 }}><Text style={{ color: C.ink }}>{choice.t}</Text></Pressable>
+            ) : null;
+          })}
+        </>
+      ) : (
+        <>
+          <Text style={{ color: C.ink, fontFamily: FONT.adultBold }}>{t("actionLabel")}</Text>
+          {(homework.check?.actions ?? []).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: action === value }} onPress={() => setAction(value)} disabled={awaitingNext} style={{ minHeight: 48, justifyContent: "center", padding: 8 }}><Text style={{ color: C.ink }}>{t(value)}</Text></Pressable>)}
+          {homeworkTask?.attemptSubmitted && parts.length ? (
+            <>
+              <Text style={{ color: C.ink }}>{t("savedPart")}</Text>
+              {parts.map((part) => <Pressable key={part.id} accessibilityRole="button" accessibilityState={{ selected: selectedPartId === part.id }} onPress={() => setSelectedPartId(part.id)} disabled={awaitingNext || currentRevisionStale} style={{ minHeight: 48, justifyContent: "center", padding: 8 }}><Text style={{ color: C.ink }}>{partLabel(part)}</Text></Pressable>)}
+            </>
+          ) : <Text style={{ color: C.ink }}>{t("paperAttempt")}</Text>}
+          <TextInput testID="homework-check-text" multiline value={text} onChangeText={setText} editable={!awaitingNext} accessibilityLabel={t(action === "revise" ? "revisionLabel" : "checkTextLabel")} style={{ minHeight: 96, borderColor: C.border, borderRadius: 12, borderWidth: 1, padding: 12, color: C.ink }} />
+          <Pressable testID="homework-check-submit" accessibilityRole="button" onPress={check} disabled={awaitingNext || (action === "revise" && !parts.some((part) => part.id === selectedPartId))} style={[s.primaryBtn, awaitingNext && s.btnDisabled]}><PrimaryCtaLabel label={t("checkWork")} /></Pressable>
+        </>
+      )}
+      {homeworkTask?.errorCode && refusalCopy[homeworkTask.errorCode] ? <Text accessibilityRole="alert">{refusalCopy[homeworkTask.errorCode]}</Text> : null}
+      {status ? <Text accessibilityRole="text" testID="homework-evidence-status">{t(`status.${status}`)}</Text> : null}
+      {verdict?.feedback ? <Text accessibilityRole="text">{verdict.feedback}</Text> : null}
+      {(status === "answer_requested" || status === "step_needed") && evidence?.coaching?.question ? <Text accessibilityRole="text">{evidence.coaching.question}</Text> : null}
+      {verdict?.workReceipt?.status === "independent" ? <Text accessibilityRole="text">{t("independent")}</Text> : null}
+    </View>
+  );
+}
+
+function HomeworkEvidenceSummary({ verdict }: { verdict: unknown }) {
+  const t = useTranslations("learner.lesson.homeworkStage");
+  const response = verdict as {
+    homeworkEvidence?: { status?: string; coaching?: { question?: string | null } | null } | null;
+    feedback?: string | null;
+    workReceipt?: { status?: string } | null;
+  } | null;
+  const evidence = response?.homeworkEvidence;
+  const status = evidence?.status;
+  return (
+    <>
+      {status ? <Text accessibilityRole="text" testID="homework-evidence-status">{t(`status.${status}`)}</Text> : null}
+      {response?.feedback ? <Text accessibilityRole="text">{response.feedback}</Text> : null}
+      {(status === "answer_requested" || status === "step_needed") && evidence?.coaching?.question ? <Text accessibilityRole="text">{evidence.coaching.question}</Text> : null}
+      {response?.workReceipt?.status === "independent" ? <Text accessibilityRole="text">{t("independent")}</Text> : null}
+    </>
+  );
 }
 
 /** Unscored authored ink scene: the explicit Done keeps its installed acknowledge contract. */

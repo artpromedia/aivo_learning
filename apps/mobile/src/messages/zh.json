@@ -2580,6 +2580,42 @@
         }
       },
       "homework": {
+        "confirmationOriginalPage": "你的原始页面",
+        "confirmationOriginalPageUnavailable": "我们没能显示这一页。你的题目还在。",
+        "confirmationOriginalLoading": "正在打开你的页面…",
+        "confirmationOriginalPageName": "已上传的页面",
+        "chooseFile": "选择文件",
+        "addChoice": "添加一个选项",
+        "removeChoice": "删除选项 {choice}",
+        "addPictureDescription": "添加图片描述",
+        "removePictureDescription": "删除图片描述",
+        "confirmationOpenPdf": "打开原始 PDF",
+        "confirmationReviewInstructions": "把整道题和你的页面对照检查。不要猜任何一个字。",
+        "confirmationNeverConfirmed": "还没确认。请检查这道题。",
+        "confirmationUncertain": "我们不确定有没有读对。请检查整道题。",
+        "confirmationChanged": "已更改。请再检查一遍。",
+        "confirmationConfirmed": "已根据你的页面确认",
+        "confirmationMatchesPage": "第 {number} 题：和我的页面一致",
+        "confirmationQuestionText": "第 {number} 题文字",
+        "confirmationChoice": "第 {number} 题选项 {choice}",
+        "confirmationPictureDescription": "第 {number} 题图片描述",
+        "confirmationEdit": "编辑这道题",
+        "confirmationSave": "保存修改",
+        "confirmationSaved": "已保存。继续之前请再检查一遍这道题。",
+        "confirmationTypeInstead": "改成打字",
+        "confirmationConfirm": "这些题目和我的页面一致",
+        "confirmationCheckRequired": "继续之前，请检查每一道我们不确定的题目。",
+        "confirmationStale": "这一页有变化。我们已刷新题目，请再检查一遍。",
+        "confirmationArtifactChanged": "页面有变化。我们已重新加载，请再检查一遍题目。",
+        "confirmationQuestionsReloaded": "我们重新加载了题目。继续之前请再检查一遍。",
+        "confirmationAddQuestionText": "添加题目文字",
+        "confirmationAccessDenied": "你无权查看这些信息。",
+        "confirmationNetwork": "你的修改还在。等有网络时再试一次。",
+        "confirmationFailure": "我们没能保存你的检查结果。请再试一次。",
+        "confirmationCancelledTitle": "这份作业已取消",
+        "confirmationCancelledBody": "你现在不能开始这份作业。",
+        "confirmationBack": "返回作业",
+        "reviewAssignmentMissing": "这份作业已经不可用了。请返回作业。",
         "reviewRecognizedHead": "从页面读取的题目",
         "reviewQuestionNum": "第{n}题",
         "editQuestionAria": "编辑第 {n} 题",
@@ -2587,6 +2623,40 @@
         "cancelQuestionEdit": "取消",
         "continueLoadError": "暂时无法加载已保存的作业。",
         "continueRetry": "重试"
+      },
+      "homeworkStage": {
+        "workLabel": "展示你的思路",
+        "submitWork": "提交作业",
+        "actionLabel": "选择检查方式",
+        "test": "测试一个步骤",
+        "annotate": "添加备注",
+        "revise": "修改一个步骤",
+        "savedPart": "选择一个已保存的步骤",
+        "choosePart": "选择一个步骤",
+        "paperAttempt": "写下你想检查的步骤。",
+        "revisionLabel": "写下你修改后的步骤",
+        "checkTextLabel": "你注意到了什么？",
+        "checkWork": "检查这一步",
+        "staleWork": "你保存的作业有变化。已加载当前版本。",
+        "unknownWork": "这个已保存的步骤已经不可用了。请选择当前的步骤。",
+        "actionUnavailable": "这一步不能使用这种检查。",
+        "invalidCheck": "请选择一种可用的检查方式，再试一次。",
+        "independent": "服务器已记录你独立完成的作业。",
+        "status": {
+          "keyed_checked": "已记录你的选择。",
+          "work_recorded": "已记录你的作业。",
+          "finished_on_paper": "你选择了在纸上完成。",
+          "deferred": "你先跳过了这道题。",
+          "no_work_recorded": "没有记录任何作业。",
+          "step_checked": "已记录你的步骤检查。",
+          "check_self_reported": "已记录你的自我报告。",
+          "no_step_checked": "没有检查任何步骤。",
+          "answer_requested": "我们一起来解这道题吧。",
+          "step_needed": "检查作业前，请先添加一个步骤。",
+          "practice_recorded": "已记录你的练习。",
+          "participation": "已记录你的参与。",
+          "plan_recorded": "已记录你的计划。"
+        }
       }
     },
     "kindergarten": {
@@ -3426,6 +3496,9 @@
         "webReturnRevision": "已在网页版更新。已保存的副本现在是修订版 {revision}。",
         "webReturnSkills": "已确认 {count} 个技能匹配。",
         "webReturnSections": "已处理 {count} 个未读入部分。"
+      },
+      "homeworkSession": {
+        "hintRequest": "你能帮我一起想想这道题吗？"
       }
     }
   },
@@ -3462,7 +3535,43 @@
       "studioNeutralCue": "你可以从哪一部分开始？",
       "studioSubjectClarification": "选择学科以个性化此工作区。",
       "studioSubjectOptions": "学科选项",
-      "studioTryTogether": "一起试一试"
+      "studioTryTogether": "一起试一试",
+      "workSaving": "正在保存你的作业…",
+      "workSaved": "你的作业已保存。",
+      "workSavedOnDevice": "你的作业还在这台设备上，你再试一次时会重新发送。",
+      "retryWorkSave": "重新保存作业",
+      "workTooLarge": "这份作业太大，无法保存。你的草稿还在这台设备上。",
+      "workQuestionChanged": "题目有变化。你之前的作业仍然可以查看。",
+      "workConflict": "这份作业在别处被修改了。请选择你的草稿或已保存的版本。",
+      "keepMine": "保留我的",
+      "useSaved": "用已保存的版本",
+      "workRebindTitle": "这份作业属于这道题的旧版本。",
+      "workRebindReadOnly": "请查看下面之前的作业。先确认更正后的题目，再把作业附上。",
+      "savedChoice": "已选择一个选项",
+      "confirmUpdatedQuestion": "确认更新后的题目",
+      "artifactLocalOnly": "你的画保存在这台设备上，没有上传。",
+      "finishOnPaper": "我会在纸上完成",
+      "doneIsSelfReported": "“已标记完成”是你自己报告的，不是独立检查的结果。",
+      "latestHint": "最新提示",
+      "earlierHints": "之前的提示",
+      "pickStepToCheck": "选一个你的步骤来检查。",
+      "state": {
+        "done": "已标记完成"
+      },
+      "invalidWorkStep": "这一步无法检查。请选择一个已保存的步骤，再试一次。",
+      "hintRequest": "你能帮我一起想想这道题吗？"
+    },
+    "chatPanel": {
+      "checkMessage": "我第 {n} 题的答案是：“{answer}”。我们能看看我的思路吗？",
+      "checkStepMessage": "选一个你的步骤，检查第 {n} 题：{step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "已标记完成"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "你的画只保存在这台设备上，不会和你的书面作业一起上传。"
     }
   },
   "mobileAccessAndIep": {
@@ -4031,5 +4140,55 @@
   },
   "mobileStudio": {
     "backToToday": "返回今天"
+  },
+  "discoveryHold": {
+    "loadingTitle": "正在检查你的学习设置…",
+    "loadingBody": "请稍等，我们正在看看哪些内容已经为你准备好了。",
+    "inProgressTitle": "我们来把认识你这一步完成吧",
+    "inProgressBody": "再回答几个问题，我们就能为你挑选合适的学习活动。",
+    "waitingTitle": "快好了",
+    "waitingBody": "一位大人正在完成你的学习设置。请他们看看自己的 Aivo 应用。",
+    "temporaryTitle": "过一会儿再试一次吧",
+    "temporaryBody": "什么都没有丢失。",
+    "keepGoing": "继续",
+    "tryAgain": "再试一次",
+    "backToToday": "返回今天"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "这个活动需要换一种方式完成。你的作答已保存。",
+    "savedWork": "已保存到你的作答中",
+    "exit": "退出",
+    "hints": "提示",
+    "modelRange": "请使用给定范围内的数值。",
+    "draftConflict": "这份草稿有变化。请选择要保留哪一份。",
+    "useSaved": "用已保存的版本",
+    "useMyLatest": "用我最新的版本",
+    "saveFailed": "你的作答没能保存。请再试一次。",
+    "saving": "正在保存…",
+    "send": "发送",
+    "revise": "修改我的答案",
+    "changedStep": "这一步已经改变了，请重新开始。",
+    "startFresh": "重新开始",
+    "independent": "独立完成",
+    "supported": "在帮助下完成",
+    "responseModes": "回答方式",
+    "completeFrame": "补全句子框架",
+    "yourWork": "你的作答",
+    "starterUnsupported": "这个起始内容需要换一种方式编辑。",
+    "skip": "跳过",
+    "mode": {
+      "tap": "点按",
+      "type": "打字",
+      "pen": "触控笔",
+      "voice": "语音",
+      "aac": "符号",
+      "switch": "开关",
+      "partner": "伙伴",
+      "look": "注视",
+      "draw": "画图",
+      "ink": "手写"
+    },
+    "getHint": "获取提示",
+    "noScore": "这一步不会改变你的分数"
   }
 }

@@ -22,6 +22,7 @@ import {
   type LessonCheckResponse,
 } from "@aivo/lesson-studio/client";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import { isDiscoveryCheckUnavailable, isDiscoveryHold } from "@/lib/discovery-hold";
 
 export type StudioPrepareRequest =
   | { learnerId: string; taskOccurrenceId: string; expectedGenerationId?: string }
@@ -56,6 +57,12 @@ export function createLessonStudioApi() {
       const payload: unknown = await response.json().catch(() => null);
       if (!current || controller.signal.aborted) throw new DOMException("Request scope changed", "AbortError");
       if (!response.ok) {
+        if (isDiscoveryHold(response.status, payload)) {
+          throw new LessonStudioApiError("discovery_review_required", null, payload);
+        }
+        if (isDiscoveryCheckUnavailable(response.status, payload)) {
+          throw new LessonStudioApiError("discovery_release_unavailable", null, payload);
+        }
         const lessonError = readLessonError(response.status, payload);
         if (lessonError) throw new LessonStudioApiError(lessonError.code, lessonError, payload);
         throw new LessonStudioApiError("unknown_lesson_error", null, payload);

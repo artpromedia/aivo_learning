@@ -15,7 +15,9 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
-  HomeworkAssignment, HomeworkSessionStart, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  HomeworkAssignment, HomeworkSessionStart, HomeworkSolutionRevealReply, HomeworkSolutionRevealResponse, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  HomeworkConfirmationRequest, HomeworkConfirmationResponse,
+  HomeworkWorkSaveRequest, HomeworkWorkSaveResponse, HomeworkWorkView,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, GradePolicy,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, QuizImpact, ID,
@@ -42,6 +44,7 @@ export type {
   HomeworkCorrectionErrorCode,
   HomeworkCorrectionInput,
 } from "./homework-correction";
+export type { HomeworkConfirmationRequest } from "../contracts/types";
 import type {
   ContentRevalidationAnswer,
   CorrectionExplanation,
@@ -1132,7 +1135,7 @@ export const listHomework = (learnerId: ID) =>
 /** Create a homework assignment from a photo (base64) or typed text → tutor-svc OCR/adapt. */
 export const uploadHomework = (
   learnerId: ID,
-  input: { imageBase64?: string; textInput?: string; mimeType?: string },
+  input: { imageBase64?: string; textInput?: string; mimeType?: string; confirmationContract?: "homework-confirmation/1" },
   opts: { idempotencyKey?: string } = {},
 ) =>
   viaServiceWrite<{ assignment: HomeworkAssignment }, HomeworkAssignment>(
@@ -1153,6 +1156,18 @@ export const getHomeworkRecognition = (assignmentId: ID) =>
     `/api/tutors/homework/${encodeURIComponent(assignmentId)}/recognition`,
     (w) => w,
     () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "Homework recognition preview is unavailable.", "AIVO-TUTOR-503"),
+  );
+/** Learner confirmation of the exact recognized questions currently shown. */
+export const confirmHomeworkQuestions = (
+  assignmentId: ID,
+  input: HomeworkConfirmationRequest,
+) =>
+  viaServiceWrite<HomeworkConfirmationResponse, HomeworkConfirmationResponse>(
+    "tutor",
+    `/api/tutors/homework/${encodeURIComponent(assignmentId)}/confirmation`,
+    { method: "POST", body: input },
+    (wire) => wire,
+    () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "Homework confirmation is unavailable.", "AIVO-TUTOR-503"),
   );
 /** Authorized preview of the learner's original uploaded homework artifact. */
 export const getHomeworkArtifact = (assignmentId: ID) =>
@@ -1210,6 +1225,43 @@ export const getHomeworkSessionState = (sessionId: ID) =>
     (w) => w,
     () => unavailable<HomeworkSessionStateSnapshot>("TUTOR_SERVICE_UNCONFIGURED", "Homework session state is unavailable.", "AIVO-TUTOR-503"),
   );
+export const getHomeworkWork = (sessionId: ID, itemNumber?: string | number) =>
+  viaService<{ work: HomeworkWorkView }, HomeworkWorkView>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work${itemNumber == null ? "" : "?itemNumber=" + encodeURIComponent(String(itemNumber))}`,
+    (w) => w.work,
+    () => unavailable<HomeworkWorkView>("TUTOR_SERVICE_UNCONFIGURED", "Homework work is unavailable.", "AIVO-TUTOR-503"),
+  );
+export const saveHomeworkWork = (sessionId: ID, input: HomeworkWorkSaveRequest) =>
+  viaServiceWrite<HomeworkWorkSaveResponse, HomeworkWorkSaveResponse>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work`,
+    { method: "PUT", body: input },
+    (w) => w,
+    () => unavailable<HomeworkWorkSaveResponse>("TUTOR_SERVICE_UNCONFIGURED", "Homework work could not be saved.", "AIVO-TUTOR-503"),
+  );
+export const rebindHomeworkWork = (
+  sessionId: ID,
+  input: { itemNumber: string | number; questionRevision: number; questionId?: string; baseRevision: number },
+) =>
+  viaServiceWrite<HomeworkWorkSaveResponse, HomeworkWorkSaveResponse>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work/rebind`,
+    { method: "POST", body: input },
+    (w) => w,
+    () => unavailable<HomeworkWorkSaveResponse>("TUTOR_SERVICE_UNCONFIGURED", "Homework work could not be rebound.", "AIVO-TUTOR-503"),
+  );
+export const revealHomeworkSolution = (
+  sessionId: ID,
+  request: { itemNumber: string; questionRevision: number; questionId?: string; locale: string },
+) =>
+  viaServiceWrite<HomeworkSolutionRevealResponse, HomeworkSolutionRevealResponse>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/solution-reveal`,
+    { method: "POST", body: request },
+    (wire) => wire,
+    () => unavailable<HomeworkSolutionRevealResponse>("TUTOR_SERVICE_UNCONFIGURED", "The solution is unavailable right now.", "AIVO-TUTOR-503"),
+  );
 export interface HomeworkSessionStatePatch {
   currentProblemNumber?: number | string;
   studioPhase?: import("../contracts/types").HomeworkStudioPhase;
@@ -1251,6 +1303,7 @@ export interface HomeworkReply {
   /** BX07 server-derived help-ladder rung (unknown values are dropped). */
   rung?: HomeworkRung;
   deduplicated?: boolean;
+  solutionReveal?: HomeworkSolutionRevealReply;
 }
 export const sendHomeworkMessage = (
   sessionId: ID,
@@ -1260,6 +1313,11 @@ export const sendHomeworkMessage = (
     currentProblemNumber?: number | string;
     studioPhase?: import("../contracts/types").HomeworkStudioPhase;
     clientEventId?: string;
+    questionId?: string;
+    questionRevision?: number;
+    workId?: string;
+    workRevision?: number;
+    selectedStepId?: string;
   } = {},
 ) =>
   viaServiceWrite<
@@ -1272,6 +1330,7 @@ export const sendHomeworkMessage = (
       answerWithholding?: { outcome?: string; version?: string } | null;
       rung?: string | null;
       deduplicated?: boolean;
+      solutionReveal?: HomeworkSolutionRevealReply;
     },
     HomeworkReply
   >(
@@ -1284,6 +1343,11 @@ export const sendHomeworkMessage = (
         ...(opts.currentProblemNumber != null ? { currentProblemNumber: opts.currentProblemNumber } : {}),
         ...(opts.studioPhase ? { studioPhase: opts.studioPhase } : {}),
         ...(opts.clientEventId ? { clientEventId: opts.clientEventId } : {}),
+        ...(opts.questionId ? { questionId: opts.questionId } : {}),
+        ...(opts.questionRevision != null ? { questionRevision: opts.questionRevision } : {}),
+        ...(opts.workId ? { workId: opts.workId } : {}),
+        ...(opts.workRevision != null ? { workRevision: opts.workRevision } : {}),
+        ...(opts.selectedStepId ? { selectedStepId: opts.selectedStepId } : {}),
       },
     },
     (w) => adaptHomeworkReply(w),
@@ -1295,6 +1359,7 @@ export function adaptHomeworkReply(w: {
   answerWithholding?: { outcome?: string } | null;
   rung?: string | null;
   deduplicated?: boolean;
+  solutionReveal?: HomeworkSolutionRevealReply;
 }): HomeworkReply {
   const outcome = w.answerWithholding?.outcome;
   return {
@@ -1309,6 +1374,7 @@ export function adaptHomeworkReply(w: {
     ...(outcome === "rewrite" || outcome === "block" ? { answerWithheld: true as const } : {}),
     ...(typeof w.rung === "string" && HOMEWORK_RUNGS.has(w.rung) ? { rung: w.rung as HomeworkRung } : {}),
     ...(w.deduplicated === true ? { deduplicated: true } : {}),
+    ...(w.solutionReveal ? { solutionReveal: w.solutionReveal } : {}),
   };
 }
 /** Finish a homework session → tutor-svc records the completion and flips the assignment to COMPLETED.

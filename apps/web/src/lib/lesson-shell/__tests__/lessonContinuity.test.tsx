@@ -114,6 +114,19 @@ async function mount() {
   });
 }
 
+describe("Discovery review failures from tutor operations", () => {
+  it("turns an agent-session start hold into the shared learner gate", async () => {
+    api.openAgentSession.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_409", details: { httpStatus: 409, body: { error: "discovery_review_required" } } },
+    });
+    await mount();
+
+    expect(view.status).toBe("error");
+    expect(view.errorCode).toBe("discovery_hold");
+  });
+});
+
 describe("representation version and response-method acknowledgements", () => {
   it("uses the session reread's quarantine-probed content version when prepare omitted it", async () => {
     api.prepareLessonShell.mockResolvedValue(ok({ ...READY, planVersion: 3 }));

@@ -23,10 +23,20 @@ vi.mock("@aivo/studio-slices/core", () => ({
 vi.mock("@/lib/studio-slices/api", () => ({
   createLessonStudioApi: () => ({ prepare, dispose: vi.fn() }),
 }));
+vi.mock("@/components/learner/DiscoveryHoldScreen", () => ({
+  DiscoveryHoldScreen: () => <div data-testid="discovery-hold-screen">Discovery hold</div>,
+}));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("web served Studio launch", () => {
+  it("shows the Discovery hold screen instead of starting a blocked sequence", async () => {
+    prepare.mockRejectedValue({ code: "discovery_review_required" });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    expect(await screen.findByTestId("discovery-hold-screen")).toBeTruthy();
+    expect(screen.queryByTestId("served-sequence")).toBeNull();
+  });
+
   it("prepares the explicit Today occurrence using the authenticated learner input", async () => {
     prepare.mockResolvedValue({ sequence: { title: "Served sequence", steps: [{}] } });
     render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);

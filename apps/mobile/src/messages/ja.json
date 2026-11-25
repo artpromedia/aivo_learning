@@ -2580,6 +2580,42 @@
         }
       },
       "homework": {
+        "confirmationOriginalPage": "元のページ",
+        "confirmationOriginalPageUnavailable": "このページを表示できなかったよ。問題は残っているよ。",
+        "confirmationOriginalLoading": "ページを開いているよ…",
+        "confirmationOriginalPageName": "アップロードしたページ",
+        "chooseFile": "ファイルをえらぶ",
+        "addChoice": "選択肢を追加",
+        "removeChoice": "選択肢{choice}を消す",
+        "addPictureDescription": "絵の説明を追加",
+        "removePictureDescription": "絵の説明を消す",
+        "confirmationOpenPdf": "元のPDFを開く",
+        "confirmationReviewInstructions": "問題ぜんぶをページとくらべてね。言葉を当てずっぽうで書かないでね。",
+        "confirmationNeverConfirmed": "まだ確認していないよ。この問題を確認してね。",
+        "confirmationUncertain": "正しく読めたか自信がないよ。問題ぜんぶを確認してね。",
+        "confirmationChanged": "変わったよ。もう一度確認してね。",
+        "confirmationConfirmed": "きみのページで確認ずみ",
+        "confirmationMatchesPage": "問題{number}：わたしのページと同じだよ",
+        "confirmationQuestionText": "問題{number}の文",
+        "confirmationChoice": "問題{number}の選択肢{choice}",
+        "confirmationPictureDescription": "問題{number}の絵の説明",
+        "confirmationEdit": "この問題を直す",
+        "confirmationSave": "変更を保存",
+        "confirmationSaved": "保存したよ。先に進む前に、もう一度問題を確認してね。",
+        "confirmationTypeInstead": "かわりに入力する",
+        "confirmationConfirm": "この問題はわたしのページと同じだよ",
+        "confirmationCheckRequired": "先に進む前に、こちらで自信がなかった問題をすべて確認してね。",
+        "confirmationStale": "このページが変わったよ。問題を新しくしたから、もう一度確認してね。",
+        "confirmationArtifactChanged": "ページが変わったよ。読みこみなおしたから、もう一度問題を確認してね。",
+        "confirmationQuestionsReloaded": "問題を読みこみなおしたよ。先に進む前に、もう一度確認してね。",
+        "confirmationAddQuestionText": "問題の文を追加してね",
+        "confirmationAccessDenied": "この情報を見ることはできないよ。",
+        "confirmationNetwork": "直したところは残っているよ。つながったら、もう一度やってみてね。",
+        "confirmationFailure": "確認を保存できなかったよ。もう一度やってみてね。",
+        "confirmationCancelledTitle": "この宿題は取り消されたよ",
+        "confirmationCancelledBody": "この宿題は今は始められないよ。",
+        "confirmationBack": "宿題にもどる",
+        "reviewAssignmentMissing": "この宿題はもう使えないよ。宿題にもどってね。",
         "reviewRecognizedHead": "ページから読み取った問題",
         "reviewQuestionNum": "問{n}",
         "editQuestionAria": "問題 {n} を編集",
@@ -2587,6 +2623,40 @@
         "cancelQuestionEdit": "キャンセル",
         "continueLoadError": "保存された宿題を読み込めませんでした。",
         "continueRetry": "再試行"
+      },
+      "homeworkStage": {
+        "workLabel": "考えた手順を見せてね",
+        "submitWork": "取り組みを出す",
+        "actionLabel": "確認のしかたをえらぶ",
+        "test": "ステップをためす",
+        "annotate": "メモを追加",
+        "revise": "ステップを直す",
+        "savedPart": "保存したステップをえらぶ",
+        "choosePart": "ステップを1つえらぶ",
+        "paperAttempt": "確認したいステップを書いてね。",
+        "revisionLabel": "直したステップを書いてね",
+        "checkTextLabel": "どんなことに気づいた？",
+        "checkWork": "このステップを確認する",
+        "staleWork": "保存した取り組みが変わったよ。今のバージョンを読みこんだよ。",
+        "unknownWork": "その保存したステップはもう使えないよ。今のステップをえらんでね。",
+        "actionUnavailable": "そのチェックは、このステップでは使えないよ。",
+        "invalidCheck": "使えるチェックをえらんで、もう一度やってみてね。",
+        "independent": "ひとりで取り組んだことがサーバーに記録されたよ。",
+        "status": {
+          "keyed_checked": "きみがえらんだ答えを記録したよ。",
+          "work_recorded": "きみの取り組みを記録したよ。",
+          "finished_on_paper": "紙で仕上げることにしたよ。",
+          "deferred": "今はパスしたよ。",
+          "no_work_recorded": "記録された取り組みはないよ。",
+          "step_checked": "ステップの確認を記録したよ。",
+          "check_self_reported": "きみの報告を記録したよ。",
+          "no_step_checked": "確認したステップはないよ。",
+          "answer_requested": "いっしょに問題を考えていこう。",
+          "step_needed": "取り組みを確認する前に、ステップを追加してね。",
+          "practice_recorded": "きみの練習を記録したよ。",
+          "participation": "きみの参加を記録したよ。",
+          "plan_recorded": "きみの計画を記録したよ。"
+        }
       }
     },
     "kindergarten": {
@@ -3426,6 +3496,9 @@
         "webReturnRevision": "ウェブで更新されました。保存済みのコピーは現在リビジョン{revision}です。",
         "webReturnSkills": "スキル対応を{count}件確認しました。",
         "webReturnSections": "未読み込みセクションを{count}件解決しました。"
+      },
+      "homeworkSession": {
+        "hintRequest": "この問題をいっしょに考えてくれる？"
       }
     }
   },
@@ -3462,7 +3535,43 @@
       "studioNeutralCue": "どの部分から始められそう？",
       "studioSubjectClarification": "教科を選ぶと、このワークスペースを合わせられます。",
       "studioSubjectOptions": "教科の選択肢",
-      "studioTryTogether": "一緒にやってみよう"
+      "studioTryTogether": "一緒にやってみよう",
+      "workSaving": "取り組みを保存しているよ…",
+      "workSaved": "きみの取り組みは保存されたよ。",
+      "workSavedOnDevice": "きみの取り組みはこの端末にあるよ。もう一度やってみると、また送るよ。",
+      "retryWorkSave": "もう一度保存する",
+      "workTooLarge": "この取り組みは大きすぎて保存できないよ。下書きはこの端末に残っているよ。",
+      "workQuestionChanged": "問題が変わったよ。これまでの取り組みは、今も見なおせるよ。",
+      "workConflict": "この取り組みはほかの場所で変わったよ。きみの下書きか、保存したものをえらんでね。",
+      "keepMine": "自分のを残す",
+      "useSaved": "保存したものを使う",
+      "workRebindTitle": "この取り組みは、前のバージョンの問題のものだよ。",
+      "workRebindReadOnly": "下にある前の取り組みを見てね。直した問題を確認してから、取り組みをつけてね。",
+      "savedChoice": "選択肢をえらんだよ",
+      "confirmUpdatedQuestion": "新しくなった問題を確認してね",
+      "artifactLocalOnly": "きみの絵はこの端末に残っているよ。アップロードはされていないよ。",
+      "finishOnPaper": "紙で仕上げるね",
+      "doneIsSelfReported": "「完了にした」はきみ自身の報告で、別のチェックではないよ。",
+      "latestHint": "最新のヒント",
+      "earlierHints": "前のヒント",
+      "pickStepToCheck": "確認するステップを1つえらんでね。",
+      "state": {
+        "done": "完了にした"
+      },
+      "invalidWorkStep": "そのステップは確認できないよ。保存したステップをえらんで、もう一度やってみてね。",
+      "hintRequest": "この問題をいっしょに考えてくれる？"
+    },
+    "chatPanel": {
+      "checkMessage": "問題{n}のわたしの答えは「{answer}」だよ。考え方を確認してくれる？",
+      "checkStepMessage": "問題{n}で確認するステップを1つえらんでね：{step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "完了にした"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "きみの絵はこの端末に残るよ。書いた答えといっしょにはアップロードされないよ。"
     }
   },
   "mobileAccessAndIep": {
@@ -4031,5 +4140,55 @@
   },
   "mobileStudio": {
     "backToToday": "今日の画面に戻る"
+  },
+  "discoveryHold": {
+    "loadingTitle": "学習の設定を確認しているよ…",
+    "loadingBody": "きみのための準備ができているか、ちょっと確認しているよ。",
+    "inProgressTitle": "もう少しきみのことを教えてね",
+    "inProgressBody": "あと少し質問に答えてくれたら、きみに合う学習活動をえらべるよ。",
+    "waitingTitle": "もうすぐだよ",
+    "waitingBody": "大人の人がきみの学習の設定を仕上げているところだよ。Aivoアプリを見てもらうようにお願いしてね。",
+    "temporaryTitle": "少ししてから、もう一度やってみよう",
+    "temporaryBody": "なにも消えていないよ。",
+    "keepGoing": "つづける",
+    "tryAgain": "もう一度やってみる",
+    "backToToday": "きょうにもどる"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "この活動は別の方法でやる必要があるよ。きみの取り組みは保存されているよ。",
+    "savedWork": "きみの取り組みに保存したよ",
+    "exit": "終わる",
+    "hints": "ヒント",
+    "modelRange": "決められた範囲の値を使ってね。",
+    "draftConflict": "この下書きが変わったよ。どちらを残すかえらんでね。",
+    "useSaved": "保存したものを使う",
+    "useMyLatest": "最新のものを使う",
+    "saveFailed": "きみの取り組みを保存できなかったよ。もう一度やってみてね。",
+    "saving": "保存しているよ…",
+    "send": "送る",
+    "revise": "答えを変える",
+    "changedStep": "このステップは変わったよ。最初からやりなおしてね。",
+    "startFresh": "最初からやりなおす",
+    "independent": "ひとりでできた",
+    "supported": "サポートを受けてできた",
+    "responseModes": "答え方",
+    "completeFrame": "文のわくをうめよう",
+    "yourWork": "きみの取り組み",
+    "starterUnsupported": "このスタート用の内容は、別の方法で編集する必要があるよ。",
+    "skip": "スキップ",
+    "mode": {
+      "tap": "タップ",
+      "type": "入力",
+      "pen": "ペン",
+      "voice": "声",
+      "aac": "シンボル",
+      "switch": "スイッチ",
+      "partner": "パートナー",
+      "look": "視線",
+      "draw": "絵をかく",
+      "ink": "インク"
+    },
+    "getHint": "ヒントをもらう",
+    "noScore": "このステップは点数に関係ないよ"
   }
 }

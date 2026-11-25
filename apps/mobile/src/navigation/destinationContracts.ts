@@ -167,10 +167,21 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "HomeworkSession",
     consumes: ["assignmentId"],
-    optionalQuery: [],
+    optionalQuery: ["confirmedItems"],
     fragments: [],
     subviews: [],
-    evidence: ["useRouteIntent(", "params.assignmentId"],
+    evidence: ["useRouteIntent(", "params.assignmentId", "intent?.query.confirmedItems"],
+  },
+  {
+    // The capture/intake surface. A confirmation-required refusal in the
+    // session sends the learner back here with the assignment open and the
+    // question to check highlighted.
+    component: "Homework",
+    consumes: [],
+    optionalQuery: ["assignmentId", "highlightItemIndex"],
+    fragments: [],
+    subviews: [],
+    evidence: ["homeworkIntent?.query.assignmentId", "homeworkIntent?.query.highlightItemIndex"],
   },
   {
     // Classroom Sync item detail (ADR 0044): a link to one classwork item

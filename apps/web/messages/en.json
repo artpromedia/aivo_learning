@@ -2818,7 +2818,9 @@
         "dobCta": "Add date of birth",
         "gradeCta": "Check grade",
         "later": "Not now"
-      }
+      },
+      "discoveryResultsReady": "Discovery results are ready",
+      "reviewDiscovery": "Review results"
     },
     "shell": {
       "familyWorkspace": "Family workspace",
@@ -3149,7 +3151,8 @@
         "continue": "Continue",
         "start": "Start",
         "view": "View",
-        "empty": "No homework right now"
+        "empty": "No homework right now",
+        "solutionViewed": "Solution viewed for question {n}"
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
@@ -7161,6 +7164,42 @@
         "typedFallbackLine": "This one works by typing today."
       },
       "homework": {
+        "confirmationOriginalPage": "Your original page",
+        "confirmationOriginalPageUnavailable": "We could not show this page. Your questions are still here.",
+        "confirmationOriginalLoading": "Opening your page…",
+        "confirmationOriginalPageName": "Uploaded page",
+        "chooseFile": "Choose a file",
+        "addChoice": "Add a choice",
+        "removeChoice": "Remove choice {choice}",
+        "addPictureDescription": "Add a picture description",
+        "removePictureDescription": "Remove picture description",
+        "confirmationOpenPdf": "Open the original PDF",
+        "confirmationReviewInstructions": "Check the whole question against your page. Do not guess at a word.",
+        "confirmationNeverConfirmed": "Not confirmed yet. Check this question.",
+        "confirmationUncertain": "We weren't sure we read this right. Check the whole question.",
+        "confirmationChanged": "Changed. Check it again.",
+        "confirmationConfirmed": "Confirmed from your page",
+        "confirmationMatchesPage": "Question {number}: This matches my page",
+        "confirmationQuestionText": "Question {number} text",
+        "confirmationChoice": "Question {number} choice {choice}",
+        "confirmationPictureDescription": "Question {number} picture description",
+        "confirmationEdit": "Edit this question",
+        "confirmationSave": "Save changes",
+        "confirmationSaved": "Saved. Check the question again before continuing.",
+        "confirmationTypeInstead": "Type it instead",
+        "confirmationConfirm": "These questions match my page",
+        "confirmationCheckRequired": "Check every question we weren't sure about before continuing.",
+        "confirmationStale": "This page changed. We refreshed the questions; check them again.",
+        "confirmationArtifactChanged": "The page changed. We reloaded it; check the questions again.",
+        "confirmationQuestionsReloaded": "We reloaded the questions. Check them again before continuing.",
+        "confirmationAddQuestionText": "Add the question text",
+        "confirmationAccessDenied": "You do not have access to this information.",
+        "confirmationNetwork": "Your edits are still here. Try again when you have a connection.",
+        "confirmationFailure": "We could not save your check. Try again.",
+        "confirmationCancelledTitle": "This homework was cancelled",
+        "confirmationCancelledBody": "You cannot start this homework now.",
+        "confirmationBack": "Back to Homework",
+        "reviewAssignmentMissing": "This homework is no longer available. Go back to Homework.",
         "title": "Homework help",
         "promise": "We do the thinking together. You do the learning.",
         "journeyAria": "Homework journey",
@@ -8970,6 +9009,40 @@
           "linearFunctionEquation": "Linear function: {equation}",
           "arrayEquation": "Array: {equation}"
         }
+      },
+      "homeworkStage": {
+        "workLabel": "Show your work",
+        "submitWork": "Submit work",
+        "actionLabel": "Choose how to check",
+        "test": "Test a step",
+        "annotate": "Add a note",
+        "revise": "Revise a step",
+        "savedPart": "Choose a saved step",
+        "choosePart": "Choose one step",
+        "paperAttempt": "Write the step you want to check.",
+        "revisionLabel": "Write your revised step",
+        "checkTextLabel": "What did you notice?",
+        "checkWork": "Check this step",
+        "staleWork": "Your saved work changed. The current version has been loaded.",
+        "unknownWork": "That saved step is no longer available. Choose a current step.",
+        "actionUnavailable": "That check is not available for this step.",
+        "invalidCheck": "Choose an available check and try again.",
+        "independent": "The server recorded independent work.",
+        "status": {
+          "keyed_checked": "Your choice was recorded.",
+          "work_recorded": "Your work was recorded.",
+          "finished_on_paper": "You chose to finish on paper.",
+          "deferred": "You passed for now.",
+          "no_work_recorded": "No work was recorded.",
+          "step_checked": "Your step check was recorded.",
+          "check_self_reported": "Your check-in was recorded.",
+          "no_step_checked": "No step was checked.",
+          "answer_requested": "Let's work through the question together.",
+          "step_needed": "Add a step before checking your work.",
+          "practice_recorded": "Your practice was recorded.",
+          "participation": "Your participation was recorded.",
+          "plan_recorded": "Your plan was recorded."
+        }
       }
     },
     "scratchPad": {
@@ -10241,10 +10314,31 @@
         "seen": "◐ Seen",
         "tried": "◐ Tried",
         "got_help": "◐ Got help",
-        "done": "✓ Done",
+        "done": "Marked done",
         "saved_for_later": "📌 For later",
         "now": "Now"
-      }
+      },
+      "workSaving": "Saving your work…",
+      "workSaved": "Your work is saved.",
+      "workSavedOnDevice": "Your work is here on this device and will retry when you try again.",
+      "retryWorkSave": "Retry saving work",
+      "workTooLarge": "This work is too large to save. Your draft is still here on this device.",
+      "workQuestionChanged": "The question changed. Your existing work is still available to review.",
+      "workConflict": "This work changed elsewhere. Choose your draft or the saved version.",
+      "keepMine": "Keep mine",
+      "useSaved": "Use saved",
+      "workRebindTitle": "This work belongs to an earlier version of the question.",
+      "workRebindReadOnly": "Review the earlier work below. Confirm the corrected question before attaching it.",
+      "savedChoice": "A choice was selected",
+      "confirmUpdatedQuestion": "Confirm the updated question",
+      "artifactLocalOnly": "Your drawing stays on this device; it wasn't uploaded.",
+      "finishOnPaper": "I'll finish on paper",
+      "doneIsSelfReported": "Marked done is your self-report, not an independent check.",
+      "latestHint": "Latest hint",
+      "earlierHints": "Earlier hints",
+      "pickStepToCheck": "Pick one of your steps to check.",
+      "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
+      "hintRequest": "Can you help me think through this problem?"
     },
     "ladder": {
       "does": {
@@ -10302,7 +10396,8 @@
       "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "Ask about this question, I’ll help you figure it out, not just give answers.",
       "integrityGated": "I swapped in a safer reply so the thinking stays yours.",
-      "policyUnavailable": "The usual safety check was unavailable, so a backup check reviewed this reply."
+      "policyUnavailable": "The usual safety check was unavailable, so a backup check reviewed this reply.",
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
     },
     "breakScreen": {
       "title": "Taking a break",
@@ -10335,7 +10430,7 @@
         "seen": "Viewed",
         "tried": "Attempted",
         "got_help": "Attempted with help",
-        "done": "Completed",
+        "done": "Marked done",
         "saved_for_later": "Saved for later"
       },
       "more": "Help with more homework",
@@ -10346,7 +10441,8 @@
       "hint": "draw with mouse, finger, or stylus",
       "note": "Saves on this device · never graded",
       "done": "Done, back to my question",
-      "clear": "Start fresh"
+      "clear": "Start fresh",
+      "deviceOnly": "Your drawing stays on this device. It is not uploaded with your written work."
     },
     "presym": {
       "caregiverNote": "🤝 Caregiver-guided: you read the question aloud; your learner answers with the big picture buttons.",
@@ -25435,7 +25531,8 @@
         "leaveGuard": "Your homework chat is still open — leaving now closes it.",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "We couldn't read this homework",
-        "ingestFailedBody": "The upload didn't process. Your teacher can send it again."
+        "ingestFailedBody": "The upload didn't process. Your teacher can send it again.",
+        "hintRequest": "Can you help me think through this problem?"
       },
       "parentFocus": {
         "storePrice": "{price} per month, per learner — billed by your app store",
@@ -36483,5 +36580,104 @@
         "learnerBelongs": "This learner belongs to your family household."
       }
     }
+  },
+  "evidenceForm": {
+    "title": "Show your work",
+    "optional": "Optional",
+    "unitHint": "Unit: {unit}",
+    "lower": "Lower {field}",
+    "upper": "Upper {field}",
+    "row": "Row {number}",
+    "column": "Column {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "Move {label} up",
+    "moveDown": "Move {label} down",
+    "moveUpShort": "Move up",
+    "moveDownShort": "Move down",
+    "saving": "Saving your work…",
+    "submitting": "Submitting your work…",
+    "savedKeepGoing": "Saved. Let's keep going.",
+    "addMore": "Add a bit more to {field}",
+    "nothingScored": "Nothing was scored.",
+    "savedComeBack": "Saved. We'll come back to this.",
+    "formRequired": "Use the form to show your work.",
+    "workSavedUnmarked": "Your work is saved. It won't be marked wrong.",
+    "independentRecorded": "Independent work recorded.",
+    "workRecorded": "Your work is recorded.",
+    "yourWork": "your work",
+    "revise": "Revise",
+    "submit": "Submit work",
+    "next": "Next"
+  },
+  "discoveryHold": {
+    "loadingTitle": "Checking your learning setup…",
+    "loadingBody": "One moment while we check what is ready for you.",
+    "inProgressTitle": "Let's finish getting to know you",
+    "inProgressBody": "A few more questions will help us choose learning activities that fit you.",
+    "waitingTitle": "Almost ready",
+    "waitingBody": "A grown-up is finishing your learning setup. Ask them to check their Aivo app.",
+    "temporaryTitle": "Let's try again in a little while",
+    "temporaryBody": "Nothing was lost.",
+    "keepGoing": "Keep going",
+    "tryAgain": "Try again",
+    "backToToday": "Back to Today"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "Show the full solution",
+    "confirmTitle": "Before you look",
+    "confirmBody": "You'll see the full solution for question {n}. It won't count toward your progress, and your grown-up can see that you looked.",
+    "showSolution": "Show solution",
+    "keepWorking": "Keep working",
+    "resumeCollapsed": "You looked at the solution for this question",
+    "collapse": "Hide solution",
+    "answer": "Answer",
+    "checkedAgainstAnswerKey": "Checked against an answer key",
+    "checkedByCalculator": "Checked by a calculator",
+    "crossChecked": "Two separate checks agreed",
+    "notChecked": "Not checked — compare it with your own work",
+    "exampleApproach": "One way to approach it — there's more than one good answer",
+    "staleRevision": "This question changed. Try the new version first.",
+    "inProgress": "Getting the solution ready…",
+    "retry": "Try again",
+    "unavailable": "We couldn't get the solution right now. Try again in a moment.",
+    "verificationRequired": "A checked solution isn't ready yet. Try again later.",
+    "readAloud": "Read aloud"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "This activity needs another way. Your work is saved.",
+    "savedWork": "Saved in your work",
+    "exit": "Exit",
+    "hints": "Hints",
+    "modelRange": "Use values in the served range.",
+    "draftConflict": "This draft changed. Choose which work to keep.",
+    "useSaved": "Use saved",
+    "useMyLatest": "Use my latest",
+    "saveFailed": "Your work could not be saved. Try again.",
+    "saving": "Saving…",
+    "send": "Send",
+    "revise": "Change my answer",
+    "changedStep": "This step changed — start it fresh.",
+    "startFresh": "Start fresh",
+    "independent": "Completed independently",
+    "responseModes": "Response method",
+    "completeFrame": "Complete the frame",
+    "yourWork": "Your work",
+    "starterUnsupported": "This starter needs another way to edit.",
+    "skip": "Skip",
+    "mode": {
+      "tap": "Tap",
+      "type": "Type",
+      "pen": "Pen",
+      "voice": "Voice",
+      "aac": "Symbols",
+      "switch": "Switch",
+      "partner": "Partner",
+      "look": "Look",
+      "draw": "Draw",
+      "ink": "Ink"
+    },
+    "getHint": "Get a hint",
+    "noScore": "This step does not change your score",
+    "supported": "Completed with support"
   }
 }

@@ -3271,6 +3271,42 @@
         "typedFallbackLine": "هذا النشاط يتم بالكتابة اليوم."
       },
       "homework": {
+        "confirmationOriginalPage": "صفحتك الأصلية",
+        "confirmationOriginalPageUnavailable": "تعذّر علينا عرض هذه الصفحة. ما زالت أسئلتك هنا.",
+        "confirmationOriginalLoading": "نفتح صفحتك…",
+        "confirmationOriginalPageName": "الصفحة المرفوعة",
+        "chooseFile": "اختر ملفًا",
+        "addChoice": "أضف خيارًا",
+        "removeChoice": "احذف الخيار {choice}",
+        "addPictureDescription": "أضف وصفًا للصورة",
+        "removePictureDescription": "احذف وصف الصورة",
+        "confirmationOpenPdf": "افتح ملف PDF الأصلي",
+        "confirmationReviewInstructions": "قارن السؤال كاملًا بصفحتك. لا تخمّن أي كلمة.",
+        "confirmationNeverConfirmed": "لم يُؤكَّد بعد. تحقّق من هذا السؤال.",
+        "confirmationUncertain": "لم نكن متأكدين من أننا قرأنا هذا بشكل صحيح. تحقّق من السؤال كاملًا.",
+        "confirmationChanged": "تغيّر. تحقّق منه مرة أخرى.",
+        "confirmationConfirmed": "تم التأكيد من صفحتك",
+        "confirmationMatchesPage": "السؤال {number}: هذا مطابق لصفحتي",
+        "confirmationQuestionText": "نص السؤال {number}",
+        "confirmationChoice": "السؤال {number}، الخيار {choice}",
+        "confirmationPictureDescription": "وصف صورة السؤال {number}",
+        "confirmationEdit": "عدّل هذا السؤال",
+        "confirmationSave": "احفظ التغييرات",
+        "confirmationSaved": "تم الحفظ. تحقّق من السؤال مرة أخرى قبل المتابعة.",
+        "confirmationTypeInstead": "اكتبه بدلًا من ذلك",
+        "confirmationConfirm": "هذه الأسئلة مطابقة لصفحتي",
+        "confirmationCheckRequired": "تحقّق من كل سؤال لم نكن متأكدين منه قبل المتابعة.",
+        "confirmationStale": "تغيّرت هذه الصفحة. حدّثنا الأسئلة؛ تحقّق منها مرة أخرى.",
+        "confirmationArtifactChanged": "تغيّرت الصفحة. أعدنا تحميلها؛ تحقّق من الأسئلة مرة أخرى.",
+        "confirmationQuestionsReloaded": "أعدنا تحميل الأسئلة. تحقّق منها مرة أخرى قبل المتابعة.",
+        "confirmationAddQuestionText": "أضف نص السؤال",
+        "confirmationAccessDenied": "ليس لديك إذن للوصول إلى هذه المعلومات.",
+        "confirmationNetwork": "ما زالت تعديلاتك هنا. حاول مرة أخرى عندما يتوفر لديك اتصال.",
+        "confirmationFailure": "تعذّر علينا حفظ تحقّقك. حاول مرة أخرى.",
+        "confirmationCancelledTitle": "أُلغي هذا الواجب",
+        "confirmationCancelledBody": "لا يمكنك بدء هذا الواجب الآن.",
+        "confirmationBack": "العودة إلى الواجبات",
+        "reviewAssignmentMissing": "هذا الواجب لم يعد متاحًا. عُد إلى الواجبات.",
         "title": "مساعدة في الواجب",
         "promise": "نفكّر معًا. وأنت من يتعلّم.",
         "journeyAria": "رحلة الواجب",
@@ -5080,6 +5116,40 @@
           "linearFunctionEquation": "دالة خطية: {equation}",
           "arrayEquation": "مصفوفة: {equation}"
         }
+      },
+      "homeworkStage": {
+        "workLabel": "أرني طريقة عملك",
+        "submitWork": "أرسل العمل",
+        "actionLabel": "اختر طريقة التحقق",
+        "test": "اختبر خطوة",
+        "annotate": "أضف ملاحظة",
+        "revise": "عدّل خطوة",
+        "savedPart": "اختر خطوة محفوظة",
+        "choosePart": "اختر خطوة واحدة",
+        "paperAttempt": "اكتب الخطوة التي تريد التحقق منها.",
+        "revisionLabel": "اكتب خطوتك المعدَّلة",
+        "checkTextLabel": "ماذا لاحظت؟",
+        "checkWork": "تحقّق من هذه الخطوة",
+        "staleWork": "تغيّر عملك المحفوظ. تم تحميل النسخة الحالية.",
+        "unknownWork": "هذه الخطوة المحفوظة لم تعد متاحة. اختر خطوة حالية.",
+        "actionUnavailable": "هذا التحقق غير متاح لهذه الخطوة.",
+        "invalidCheck": "اختر تحققًا متاحًا وحاول مرة أخرى.",
+        "independent": "سجّل الخادم أنك عملت باستقلالية.",
+        "status": {
+          "keyed_checked": "تم تسجيل اختيارك.",
+          "work_recorded": "تم تسجيل عملك.",
+          "finished_on_paper": "اخترت أن تكمل على الورق.",
+          "deferred": "تخطّيته الآن.",
+          "no_work_recorded": "لم يُسجَّل أي عمل.",
+          "step_checked": "تم تسجيل تحققك من الخطوة.",
+          "check_self_reported": "تم تسجيل ما أبلغت به.",
+          "no_step_checked": "لم يُتحقَّق من أي خطوة.",
+          "answer_requested": "لنعمل على السؤال معًا.",
+          "step_needed": "أضف خطوة قبل التحقق من عملك.",
+          "practice_recorded": "تم تسجيل تدريبك.",
+          "participation": "تم تسجيل مشاركتك.",
+          "plan_recorded": "تم تسجيل خطتك."
+        }
       }
     },
     "scratchPad": {
@@ -6453,7 +6523,9 @@
         "dobCta": "إضافة تاريخ الميلاد",
         "gradeCta": "التحقق من الصف",
         "later": "ليس الآن"
-      }
+      },
+      "discoveryResultsReady": "نتائج الاستكشاف جاهزة",
+      "reviewDiscovery": "راجع النتائج"
     },
     "learnerProfile": {
       "activeLearning": "تعلّم نشط",
@@ -6674,7 +6746,8 @@
         "empty": "لا توجد واجبات منزلية الآن",
         "note": "الواجبات المنزلية خفيفة واختيارية — ممارسة قصيرة وهادئة تبني على ما فعله {name} في الصف. لا ضغط.",
         "start": "ابدأ",
-        "view": "عرض"
+        "view": "عرض",
+        "solutionViewed": "تم الاطلاع على حل السؤال {n}"
       },
       "iep": {
         "accommodations": "التسهيلات النشطة",
@@ -24307,7 +24380,8 @@
         "leaveGuard": "محادثة واجبك ما زالت مفتوحة — المغادرة الآن ستغلقها.",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "لم نتمكن من قراءة هذا الواجب",
-        "ingestFailedBody": "لم تتم معالجة الملف المرفوع. يمكن لمعلمك إرساله مرة أخرى."
+        "ingestFailedBody": "لم تتم معالجة الملف المرفوع. يمكن لمعلمك إرساله مرة أخرى.",
+        "hintRequest": "هل يمكنك مساعدتي على التفكير في هذه المسألة؟"
       },
       "parentFocus": {
         "storePrice": "{price} شهريًا لكل متعلّم — تُحصَّل عبر متجر التطبيقات لديك",
@@ -24978,10 +25052,31 @@
         "seen": "◐ شوهد",
         "tried": "◐ جُرّب",
         "got_help": "◐ بمساعدة",
-        "done": "✓ منجز",
+        "done": "مُعلَّم كمنجز",
         "saved_for_later": "📌 لوقت لاحق",
         "now": "الآن"
-      }
+      },
+      "workSaving": "جارٍ حفظ عملك…",
+      "workSaved": "تم حفظ عملك.",
+      "workSavedOnDevice": "عملك موجود هنا على هذا الجهاز، وسيُعاد إرساله عندما تحاول مرة أخرى.",
+      "retryWorkSave": "أعد محاولة حفظ العمل",
+      "workTooLarge": "هذا العمل كبير جدًا ولا يمكن حفظه. ما زالت مسودتك هنا على هذا الجهاز.",
+      "workQuestionChanged": "تغيّر السؤال. ما زال عملك السابق متاحًا للمراجعة.",
+      "workConflict": "تغيّر هذا العمل في مكان آخر. اختر مسودتك أو النسخة المحفوظة.",
+      "keepMine": "احتفظ بنسختي",
+      "useSaved": "استخدم النسخة المحفوظة",
+      "workRebindTitle": "هذا العمل يخص نسخة سابقة من السؤال.",
+      "workRebindReadOnly": "راجع العمل السابق أدناه. أكّد السؤال المصحَّح قبل إرفاقه.",
+      "savedChoice": "تم اختيار خيار",
+      "confirmUpdatedQuestion": "أكّد السؤال المحدَّث",
+      "artifactLocalOnly": "يبقى رسمك على هذا الجهاز؛ لم يُرفع.",
+      "finishOnPaper": "سأكمل على الورق",
+      "doneIsSelfReported": "«مُعلَّم كمنجز» هو ما أبلغت به أنت، وليس تحققًا مستقلًا.",
+      "latestHint": "أحدث تلميح",
+      "earlierHints": "تلميحات سابقة",
+      "pickStepToCheck": "اختر إحدى خطواتك للتحقق منها.",
+      "invalidWorkStep": "لا يمكن التحقق من هذه الخطوة. اختر خطوة محفوظة وحاول مرة أخرى.",
+      "hintRequest": "هل يمكنك مساعدتي على التفكير في هذه المسألة؟"
     },
     "ladder": {
       "does": {
@@ -25036,10 +25131,11 @@
       "helpUsed": "استُخدمت خطوة المساعدة {n}",
       "close": "العودة إلى عملي",
       "placeholder": "اسأل عن السؤال {n}…",
-      "checkMessage": "إجابتي عن السؤال {n} هي: «{answer}». هل نتحقّق من تفكيري؟",
+      "checkMessage": "إجابتي عن السؤال {n} هي: «{answer}». هل يمكننا التحقق من تفكيري؟",
       "empty": "اسأل عن هذا السؤال — سأساعدك على الفهم، لا أعطيك الإجابات فقط.",
       "integrityGated": "استبدلتُ ردّي بردّ أكثر أمانًا ليبقى التفكير لك.",
-      "policyUnavailable": "لم يكن فحص الأمان المعتاد متاحًا، لذلك راجع فحص احتياطي هذا الرد."
+      "policyUnavailable": "لم يكن فحص الأمان المعتاد متاحًا، لذلك راجع فحص احتياطي هذا الرد.",
+      "checkStepMessage": "اختر إحدى خطواتك للتحقق منها في السؤال {n}: {step}"
     },
     "breakScreen": {
       "title": "وقت الاستراحة",
@@ -25072,7 +25168,7 @@
         "seen": "شوهد",
         "tried": "تمت محاولته",
         "got_help": "تمت محاولته بمساعدة",
-        "done": "اكتمل",
+        "done": "مُعلَّم كمنجز",
         "saved_for_later": "محفوظ لوقت لاحق"
       },
       "more": "مساعدة في واجبات أخرى",
@@ -25083,7 +25179,8 @@
       "hint": "ارسم بالفأرة أو الإصبع أو القلم",
       "note": "يُحفظ على هذا الجهاز · لا يُقيَّم أبدًا",
       "done": "تم — العودة إلى سؤالي",
-      "clear": "ابدأ من جديد"
+      "clear": "ابدأ من جديد",
+      "deviceOnly": "يبقى رسمك على هذا الجهاز. لا يُرفع مع عملك المكتوب."
     },
     "presym": {
       "caregiverNote": "🤝 بمرافقة مقدّم الرعاية: اقرأ السؤال بصوت عالٍ؛ ويجيب متعلّمك بأزرار الصور الكبيرة.",
@@ -36485,5 +36582,104 @@
         "learnerBelongs": "ينتمي هذا المتعلّم إلى أسرتك."
       }
     }
+  },
+  "evidenceForm": {
+    "title": "أرني طريقة عملك",
+    "optional": "اختياري",
+    "unitHint": "الوحدة: {unit}",
+    "lower": "الحد الأدنى لـ {field}",
+    "upper": "الحد الأعلى لـ {field}",
+    "row": "الصف {number}",
+    "column": "العمود {number}",
+    "cell": "{row}، {column}",
+    "moveUp": "انقل {label} إلى الأعلى",
+    "moveDown": "انقل {label} إلى الأسفل",
+    "moveUpShort": "تحريك للأعلى",
+    "moveDownShort": "تحريك للأسفل",
+    "saving": "جارٍ حفظ عملك…",
+    "submitting": "جارٍ إرسال عملك…",
+    "savedKeepGoing": "تم الحفظ. لنكمل.",
+    "addMore": "أضف المزيد قليلًا إلى {field}",
+    "nothingScored": "لم يتم تقييم أي شيء.",
+    "savedComeBack": "تم الحفظ. سنعود إلى هذا لاحقًا.",
+    "formRequired": "استخدم النموذج لتوضيح طريقة عملك.",
+    "workSavedUnmarked": "تم حفظ عملك. لن يتم اعتباره إجابة خاطئة.",
+    "independentRecorded": "تم تسجيل العمل المستقل.",
+    "workRecorded": "تم تسجيل عملك.",
+    "yourWork": "عملك",
+    "revise": "راجع",
+    "submit": "إرسال العمل",
+    "next": "التالي"
+  },
+  "discoveryHold": {
+    "loadingTitle": "نتحقق من إعداد تعلّمك…",
+    "loadingBody": "لحظة واحدة بينما نتحقق مما هو جاهز لك.",
+    "inProgressTitle": "لنُكمل التعرّف عليك",
+    "inProgressBody": "بعض الأسئلة الإضافية ستساعدنا على اختيار أنشطة تعلّم تناسبك.",
+    "waitingTitle": "جاهز تقريبًا",
+    "waitingBody": "يُنهي شخص بالغ إعداد تعلّمك. اطلب منه أن يتحقق من تطبيق Aivo لديه.",
+    "temporaryTitle": "لنحاول مرة أخرى بعد قليل",
+    "temporaryBody": "لم يضِع شيء.",
+    "keepGoing": "تابع",
+    "tryAgain": "حاول مرة أخرى",
+    "backToToday": "العودة إلى اليوم"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "اعرض الحل الكامل",
+    "confirmTitle": "قبل أن تنظر",
+    "confirmBody": "سترى الحل الكامل للسؤال {n}. لن يُحتسب ضمن تقدّمك، ويمكن للشخص البالغ معك أن يرى أنك اطّلعت عليه.",
+    "showSolution": "اعرض الحل",
+    "keepWorking": "واصل العمل",
+    "resumeCollapsed": "اطّلعت على حل هذا السؤال",
+    "collapse": "إخفاء الحل",
+    "answer": "الإجابة",
+    "checkedAgainstAnswerKey": "تم التحقق منها بمفتاح الإجابات",
+    "checkedByCalculator": "تم التحقق منها بآلة حاسبة",
+    "crossChecked": "اتفق فحصان منفصلان",
+    "notChecked": "لم يُتحقق منه: قارنه بعملك أنت",
+    "exampleApproach": "طريقة واحدة للحل: هناك أكثر من إجابة جيدة",
+    "staleRevision": "تغيّر هذا السؤال. جرّب النسخة الجديدة أولًا.",
+    "inProgress": "نجهّز الحل…",
+    "retry": "حاول مرة أخرى",
+    "unavailable": "تعذّر علينا الحصول على الحل الآن. حاول مرة أخرى بعد لحظة.",
+    "verificationRequired": "لا يوجد حل مُتحقَّق منه جاهز بعد. حاول لاحقًا.",
+    "readAloud": "اقرأ بصوت عالٍ"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "يحتاج هذا النشاط إلى طريقة أخرى. عملك محفوظ.",
+    "savedWork": "محفوظ في عملك",
+    "exit": "خروج",
+    "hints": "تلميحات",
+    "modelRange": "استخدم قيمًا ضمن النطاق المحدد.",
+    "draftConflict": "تغيّرت هذه المسودة. اختر العمل الذي تريد الاحتفاظ به.",
+    "useSaved": "استخدم النسخة المحفوظة",
+    "useMyLatest": "استخدم أحدث نسخة لدي",
+    "saveFailed": "تعذّر حفظ عملك. حاول مرة أخرى.",
+    "saving": "جارٍ الحفظ…",
+    "send": "إرسال",
+    "revise": "تغيير إجابتي",
+    "changedStep": "تغيّرت هذه الخطوة. ابدأها من جديد.",
+    "startFresh": "ابدأ من جديد",
+    "independent": "أُنجز باستقلالية",
+    "responseModes": "طريقة الإجابة",
+    "completeFrame": "أكمل إطار الجملة",
+    "yourWork": "عملك",
+    "starterUnsupported": "يحتاج محتوى البداية هذا إلى طريقة أخرى للتعديل.",
+    "skip": "تخطٍّ",
+    "mode": {
+      "tap": "لمس",
+      "type": "كتابة",
+      "pen": "قلم",
+      "voice": "صوت",
+      "aac": "رموز",
+      "switch": "مفتاح",
+      "partner": "شريك",
+      "look": "النظر",
+      "draw": "رسم",
+      "ink": "حبر"
+    },
+    "getHint": "احصل على تلميح",
+    "noScore": "هذه الخطوة لا تغيّر درجتك",
+    "supported": "أُنجز بمساعدة"
   }
 }

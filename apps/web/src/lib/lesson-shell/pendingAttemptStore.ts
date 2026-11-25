@@ -31,6 +31,8 @@
  * `node --test` (apps/mobile).
  */
 
+import { answerRequestSchema, type AnswerRequest } from "@aivo/lesson-shell/client";
+
 export interface PendingAttempt {
   stepId: string;
   /** canonicalAnswerInput({ stepId, response }) — the scoped input the key is bound to. */
@@ -47,6 +49,8 @@ export interface PendingAttempt {
    */
   inputMode?: string;
   hintsUsed?: number;
+  work?: NonNullable<AnswerRequest["work"]>;
+  studio?: NonNullable<AnswerRequest["studio"]>;
   /** B10 receipt reference only (`attemptId`/`digest`); raw speech and transcripts are never stored. */
   speech?: { attemptId: string; digest: string };
   /**
@@ -101,6 +105,10 @@ function asRecord(value: unknown, now: number): PendingAttempt | null {
   // Optional metadata (D01 fix 6): carried only when well-formed, never invented.
   if (typeof rec.inputMode === "string" && rec.inputMode.length > 0) out.inputMode = rec.inputMode;
   if (typeof rec.hintsUsed === "number" && Number.isFinite(rec.hintsUsed) && rec.hintsUsed >= 0) out.hintsUsed = rec.hintsUsed;
+  const work = answerRequestSchema.shape.work.safeParse(rec.work);
+  if (work.success) out.work = work.data;
+  const studio = answerRequestSchema.shape.studio.safeParse(rec.studio);
+  if (studio.success) out.studio = studio.data;
   if (rec.refused === true) out.refused = true;
   const speech = rec.speech as { attemptId?: unknown; digest?: unknown } | undefined;
   if (speech && typeof speech.attemptId === "string" && typeof speech.digest === "string" && /^[0-9a-f]{64}$/.test(speech.digest)) out.speech = { attemptId: speech.attemptId, digest: speech.digest };
@@ -233,6 +241,8 @@ export function createKeyValuePendingAttemptStore(
           const rec: PendingAttemptRecord = { stepId: attempt.stepId, input: attempt.input, clientEventId: attempt.clientEventId, savedAt: now() };
           if (attempt.inputMode !== undefined) rec.inputMode = attempt.inputMode;
           if (attempt.hintsUsed !== undefined) rec.hintsUsed = attempt.hintsUsed;
+          if (attempt.work !== undefined) rec.work = attempt.work;
+          if (attempt.studio !== undefined) rec.studio = attempt.studio;
           if (attempt.refused === true) rec.refused = true;
           if (attempt.speech) rec.speech = { attemptId: attempt.speech.attemptId, digest: attempt.speech.digest };
           await kv.setItem(keyFor(sessionId), JSON.stringify(rec));

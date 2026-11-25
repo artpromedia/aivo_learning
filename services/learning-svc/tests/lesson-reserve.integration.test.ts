@@ -474,3 +474,42 @@ test("the erasure lifecycle exports (without the answer-bearing script) and eras
   const trig = rowsOf(await h.db.execute(sql`SELECT tgname FROM pg_trigger WHERE tgrelid = 'lesson_reserve_items'::regclass AND tgname = 'aivo_privacy_erasure_fence'`));
   assert.equal(trig.length, 1, "the erasure fence guards the table");
 });
+
+test("[stub generation] the fill route: service identity only, typed refusals, and a 202 that fills the reserve in the background", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  const url = "/api/learning/lesson-reserve/internal/fill";
+  const body = { learnerId: fam.learnerId, trigger: "enrollment", tutorSlugs: [TUTOR] };
+  // A signed-in learner or parent, even for their own learner, is refused.
+  for (const token of [fam.learnerToken, fam.parentToken]) {
+    const refused = await call(h, token, "POST", url, body);
+    assert.equal(refused.status, 403, refused.raw.slice(0, 300));
+    assert.equal(refused.body.code, "forbidden");
+  }
+  const { expectedInternalServiceToken } = await import("../src/lib/tenant.js");
+  const service = { "x-internal-service": "assessment-svc", "x-service-token": expectedInternalServiceToken() };
+  // The token alone is not a named service: refused before any learner lookup.
+  const unnamed = await h.app.inject({ method: "POST", url, headers: { "x-service-token": expectedInternalServiceToken() }, payload: body });
+  assert.equal(unnamed.statusCode, 401, unnamed.body.slice(0, 300));
+  const unauth = await h.app.inject({ method: "POST", url, payload: body });
+  assert.equal(unauth.statusCode, 401);
+  const unknown = await h.app.inject({ method: "POST", url, headers: service, payload: { ...body, learnerId: "00000000-0000-4000-8000-000000000000" } });
+  assert.equal(unknown.statusCode, 404, unknown.body.slice(0, 300));
+  assert.equal(unknown.json().code, "learner_not_found");
+  assert.equal((await items(fam)).length, 0, "nothing filled before the service asks");
+  const accepted = await h.app.inject({ method: "POST", url, headers: service, payload: body });
+  assert.equal(accepted.statusCode, 202, accepted.body.slice(0, 300));
+  assert.deepEqual(accepted.json().tutorSlugs, [TUTOR]);
+  assert.ok(accepted.json().queued >= 1);
+  const receipts = rowsOf(await h.db.execute(sql`
+    SELECT tenant_id, resource_type, details FROM audit_events
+     WHERE event_type = 'LESSON_RESERVE_FILL_REQUESTED' AND resource_id = ${fam.learnerId}`));
+  assert.equal(receipts.length, 1, "only the authorized fill produced a durable audit receipt");
+  assert.equal(receipts[0].tenant_id, fam.tenantId);
+  assert.equal(receipts[0].resource_type, "learner");
+  assert.deepEqual(receipts[0].details, { service: "assessment-svc", trigger: body.trigger, tutorCount: 1 });
+  // The fill runs off the request; wait for it to land.
+  const deadline = Date.now() + 30_000;
+  while ((await items(fam)).length === 0 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
+  assert.ok((await items(fam)).length > 0, "the queued fill stored reserve lessons");
+  await clearSuiteCache();
+});

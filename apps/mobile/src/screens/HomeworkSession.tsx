@@ -17,7 +17,7 @@ import {
 } from "@/lib/contracts/types";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake } from "@/lib/api/lesson-shell";
 import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
-import { ladderForProblem, TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell/client";
+import { TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell/client";
 import { useApp, useRouteIntent, useRouteCommand, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
@@ -26,6 +26,9 @@ import { useTranslations, useLocale } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard";
+import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { discoveryFailure } from "@/lib/discovery-hold";
+import { HomeworkSolutionRevealNative } from "@mobile/components/homework/HomeworkSolutionRevealNative";
 import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
@@ -33,18 +36,22 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { type LearnerSupportProfile } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import {
+  authorizeHomeworkExampleCard,
   extractOriginalVsAdaptedProblem,
   HOMEWORK_DOMAIN_CATALOG,
   HOMEWORK_STUDIO_PHASES,
   resolveHomeworkStudioDomainStrict,
-  selectHomeworkModelCard,
   type HomeworkStudioDomainKey,
 } from "@/components/learner/homework/homeworkStudioModel";
 import { useHomeworkItemProgress } from "@/components/learner/homework/useHomeworkItemProgress";
+import { useHomeworkServerWork } from "@/components/learner/homework/useHomeworkServerWork";
+import {
+  homeworkWorkDraftOf,
+  homeworkWorkStepText,
+} from "@/components/learner/homework/homeworkWorkModel";
 import {
   HOMEWORK_STATE_CHIP,
   HOMEWORK_SUMMARY_TAG,
-  HintLadderCardNative,
   HomeworkBreakOverlayNative,
   HomeworkChatSheet,
   HomeworkScratchpadSheet,
@@ -62,6 +69,22 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
 function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   const { goBack, canGoBack, navigate } = useApp();
   const intent = useRouteIntent("homework-session");
+  const confirmedItems = React.useMemo(() => {
+    try {
+      const parsed: unknown = JSON.parse(intent?.query.confirmedItems ?? intent?.params.confirmedItems ?? "[]");
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (value): value is { questionIndex: number; questionId: string; questionRevision: number } =>
+          value &&
+          typeof value === "object" &&
+          Number.isInteger((value as Record<string, unknown>).questionIndex) &&
+          typeof (value as Record<string, unknown>).questionId === "string" &&
+          Number.isInteger((value as Record<string, unknown>).questionRevision),
+      );
+    } catch {
+      return [];
+    }
+  }, [intent?.query.confirmedItems, intent?.params.confirmedItems]);
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
   const { a11y } = useLearnerProfile();
@@ -161,6 +184,7 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
             assignment={assignment}
             learnerId={learnerId}
             locale={locale}
+            confirmedItems={confirmedItems}
             tablet={tablet}
             profile={profile}
             hitTarget={a11y.hitTarget}
@@ -220,17 +244,19 @@ function problemChoices(p: HomeworkProblem): string[] {
 }
 
 function WorkspaceBody({
-  assignment, learnerId, locale, tablet, profile, hitTarget, onExit, onTutorHandoff,
+  assignment, learnerId, locale, confirmedItems, tablet, profile, hitTarget, onExit, onTutorHandoff,
 }: {
   assignment: HomeworkAssignment;
   learnerId: string;
   locale: string;
+  confirmedItems: Array<{ questionIndex: number; questionId: string; questionRevision: number }>;
   tablet?: boolean;
   profile: LearnerSupportProfile;
   hitTarget: number;
   onExit: () => void;
   onTutorHandoff: (tutorId: string) => Promise<boolean>;
 }) {
+  const { navigate } = useApp();
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
   const tw = useTranslations("homeworkHelper.workspace");
@@ -242,7 +268,7 @@ function WorkspaceBody({
   const ths = useTranslations("homeworkHelper.session");
 
   const [session, setSession] = React.useState<HomeworkSessionStart | null>(null);
-  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null } | null>(null);
+  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null; discovery?: "hold" | "unavailable" } | null>(null);
   const [starting, setStarting] = React.useState(false);
 
   const presym = profile === "pre_symbolic";
@@ -257,12 +283,39 @@ function WorkspaceBody({
   const total = problems.length;
   const tutor = tutorFromSku(session?.tutorSku);
   const tutorName = tutor?.name ?? null;
+  const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
+  const discoveryRetryRef = React.useRef<() => void>(() => {});
+  const onDiscoveryGate = React.useCallback(
+    (gate: "hold" | "unavailable", retry: () => Promise<boolean>) => {
+      discoveryRetryRef.current = () => {
+        void retry().then((saved) => setDiscoveryGate(saved ? null : gate));
+      };
+      setDiscoveryGate(gate);
+    },
+    [],
+  );
+  const onSolutionDiscoveryGate = React.useCallback(
+    (gate: "hold" | "unavailable", retry: () => void) => {
+      discoveryRetryRef.current = retry;
+      setDiscoveryGate(gate);
+    },
+    [],
+  );
 
   // Shared per-item + runtimeState store (shared reducer mirror + server state sync).
   const store = useHomeworkItemProgress(learnerId, assignment.id, total, {
     sessionId: session?.sessionId,
     assignmentVersion: session?.assignmentVersion ?? 1,
     initialRuntimeState: session?.runtimeState,
+    onDiscoveryGate,
+  });
+  const workbench = useHomeworkServerWork({
+    sessionId: session?.sessionId ?? "pending",
+    sessionWork: session?.work,
+    assignmentId: assignment.id,
+    learnerId,
+    problems,
+    onSessionState: setSession,
   });
 
   const [index, setIndex] = React.useState(0);
@@ -280,17 +333,21 @@ function WorkspaceBody({
   const [showOriginalByIndex, setShowOriginalByIndex] = React.useState<Record<number, boolean>>({});
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
 
-  // Help ladder (shared machine; per-item max step persists via the store).
-  const [hintOpen, setHintOpen] = React.useState(false);
-  const [hintStep, setHintStep] = React.useState(1);
-
   // Real contextual chat.
   const [chatOpen, setChatOpen] = React.useState(false);
   const [messages, setMessages] = React.useState<HomeworkChatMessage[]>([]);
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
+  const [workMessage, setWorkMessage] = React.useState<string | null>(null);
+  const [solutionReply, setSolutionReply] = React.useState<HomeworkChatMessage["solutionReveal"] | null>(null);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
+  const [checkingStep, setCheckingStep] = React.useState(false);
+  const [showEarlierHints, setShowEarlierHints] = React.useState(false);
+  const activeIndexRef = React.useRef(index);
+  activeIndexRef.current = index;
+  const requestScopeRef = React.useRef(`${learnerId}:${assignment.id}:${session?.sessionId ?? "pending"}`);
+  requestScopeRef.current = `${learnerId}:${assignment.id}:${session?.sessionId ?? "pending"}`;
   const [handoffError, setHandoffError] = React.useState(false);
   const [handingOff, setHandingOff] = React.useState(false);
 
@@ -306,7 +363,7 @@ function WorkspaceBody({
   const pendingDraftPatchRef = React.useRef<{
     currentProblemNumber: number | string;
     studioPhase: HomeworkStudioPhase;
-    drafts: Record<string, HomeworkQuestionDraft>;
+    drafts?: Record<string, HomeworkQuestionDraft>;
     studioPhases: Record<string, HomeworkStudioPhase>;
   } | null>(null);
   const draftTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -338,7 +395,6 @@ function WorkspaceBody({
     const rawList = data.adaptedProblems?.length ? data.adaptedProblems : data.extractedProblems ?? [];
     const validList = rawList.filter((p) => problemText(p).trim().length > 0);
     const runtime = data.runtimeState;
-    if (!runtime) return;
 
     const nextPicks: Record<number, number> = {};
     const nextTyped: Record<number, string> = {};
@@ -347,15 +403,20 @@ function WorkspaceBody({
 
     validList.forEach((p, idx) => {
       const qKey = String(homeworkProblemNumber(p, idx + 1));
-      const draft = runtime.drafts?.[qKey] ?? runtime.drafts?.[String(idx + 1)];
-      if (draft) {
+      const serverDraft = homeworkWorkDraftOf(data.work?.items?.[qKey], problemChoices(p).length);
+      const draft = runtime?.drafts?.[qKey] ?? runtime?.drafts?.[String(idx + 1)];
+      if (serverDraft) {
+        if (serverDraft.selectedChoiceIndex !== null) nextPicks[idx] = serverDraft.selectedChoiceIndex;
+        if (serverDraft.answerText) nextTyped[idx] = serverDraft.answerText;
+        if (serverDraft.notes) nextNotes[idx] = serverDraft.notes;
+      } else if (draft) {
         const choiceIdx = draft.selectedChoiceIndex ?? draft.selectedIndex;
         if (typeof choiceIdx === "number" && choiceIdx >= 0) nextPicks[idx] = choiceIdx;
         if (typeof draft.answerText === "string" && draft.answerText.length > 0) nextTyped[idx] = draft.answerText;
         if (typeof draft.workNotes === "string" && draft.workNotes.length > 0) nextNotes[idx] = draft.workNotes;
         if (draft.studioPhase) nextPhases[idx] = draft.studioPhase;
       }
-      const savedPhase = runtime.studioPhases?.[qKey] ?? runtime.studioPhases?.[String(idx + 1)];
+      const savedPhase = runtime?.studioPhases?.[qKey] ?? runtime?.studioPhases?.[String(idx + 1)];
       if (savedPhase) nextPhases[idx] = savedPhase;
     });
 
@@ -371,8 +432,51 @@ function WorkspaceBody({
     const r = await api.startHomeworkSession(learnerId, assignment.id);
     setStarting(false);
     if (r.status === "success" && r.data) {
-      setSession(r.data);
-      hydrateFromSession(r.data);
+      const applyIdentities = (items: typeof r.data.adaptedProblems) =>
+        items?.map((problem, index) => {
+          const identity = confirmedItems.find((item) => item.questionIndex === index);
+          if (!identity) return problem;
+          return typeof problem === "string"
+            ? { text: problem, questionId: identity.questionId, questionRevision: identity.questionRevision }
+            : { ...problem, questionId: identity.questionId, questionRevision: identity.questionRevision };
+        });
+      const sessionData = {
+        ...r.data,
+        ...(r.data.adaptedProblems ? { adaptedProblems: applyIdentities(r.data.adaptedProblems) } : {}),
+        ...(r.data.extractedProblems ? { extractedProblems: applyIdentities(r.data.extractedProblems) } : {}),
+      };
+      setSession(sessionData);
+      hydrateFromSession(sessionData);
+      return;
+    }
+    const errorDetails = (r.error?.details ?? {}) as Record<string, unknown>;
+    const nestedError = errorDetails.error && typeof errorDetails.error === "object"
+      ? errorDetails.error as Record<string, unknown>
+      : null;
+    const errorCode = typeof errorDetails.code === "string"
+      ? errorDetails.code
+      : typeof nestedError?.code === "string"
+        ? nestedError.code
+        : r.error?.code;
+    if (errorCode === "unconfirmed_question") {
+      const question = errorDetails.question && typeof errorDetails.question === "object"
+        ? errorDetails.question as Record<string, unknown>
+        : nestedError?.question && typeof nestedError.question === "object"
+          ? nestedError.question as Record<string, unknown>
+          : null;
+      const index = typeof question?.questionIndex === "number" ? question.questionIndex : null;
+      const homeworkSearch = new URLSearchParams({ assignmentId: assignment.id });
+      if (index !== null) homeworkSearch.set("highlightItemIndex", String(index));
+      navigate("homework", {
+        intent: navIntent({
+          canonicalPath: `/learner/homework?${homeworkSearch.toString()}`,
+          role: "learner",
+          screen: "homework",
+          params: { assignmentId: assignment.id, ...(index !== null ? { highlightItemIndex: String(index) } : {}) },
+          query: Object.fromEntries(homeworkSearch.entries()),
+          parentDestination: "homework",
+        }),
+      });
       return;
     }
     const status = statusFromResultEnvelope(r);
@@ -381,10 +485,21 @@ function WorkspaceBody({
       offline: r.error?.code === "SERVICE_UNREACHABLE" || r.error?.code === "NETWORK",
       conflictKind: "conflict",
     });
-    setStartError({ kind, message: r.error?.message ?? null, ref: r.error?.ref ?? null });
-  }, [learnerId, assignment.id, hydrateFromSession]);
+    setStartError({
+      kind,
+      message: r.error?.message ?? null,
+      ref: r.error?.ref ?? null,
+      discovery: discoveryFailure(r.error) ?? undefined,
+    });
+  }, [learnerId, assignment.id, hydrateFromSession, confirmedItems, navigate]);
 
-  React.useEffect(() => { void start(); }, [start]);
+  const startedScopeRef = React.useRef("");
+  React.useEffect(() => {
+    const scope = `${learnerId}:${assignment.id}`;
+    if (startedScopeRef.current === scope) return;
+    startedScopeRef.current = scope;
+    void start();
+  }, [assignment.id, learnerId, start]);
 
   React.useEffect(() => {
     if (store.hydrated && total > 0 && !ready) {
@@ -411,12 +526,18 @@ function WorkspaceBody({
   // MHW-05: preserve ALL answer choices across non_verbal & pre_symbolic profiles.
   const choices = rawChoices;
   const presymPictureMode = presym && rawChoices.length > 0;
-  const ladder = React.useMemo(
-    () => ladderForProblem(!!problem?.scaffolding?.trim()),
-    [problem],
-  );
   const questionNumber = index + 1;
   const problemNumberKey = problem ? String(homeworkProblemNumber(problem, questionNumber)) : String(questionNumber);
+  const currentWorkRecord = workbench.records[problemNumberKey];
+  const hintMessages = messages.filter((message) =>
+    message.role === "assistant" &&
+    (message.rung === "reread" || message.rung === "prompt" || message.rung === "scaffold") &&
+    (message.problemNumber == null || String(message.problemNumber) === String(questionNumber)),
+  );
+  const chatMessages = messages.filter((message) =>
+    !(message.role === "assistant" &&
+      (message.rung === "reread" || message.rung === "prompt" || message.rung === "scaffold")),
+  );
   const studioDomain = React.useMemo(() => {
     const override = studioDomainOverrides[index];
     return override
@@ -428,7 +549,11 @@ function WorkspaceBody({
         problemText: text,
       });
   }, [studioDomainOverrides, index, session?.subject, assignment.subject, assignment.detectedSubject, tutor?.slug, text]);
-  const modelCard = selectHomeworkModelCard({ domain: studioDomain, problemText: text });
+  const exampleCardAuthorization = authorizeHomeworkExampleCard(
+    session?.exampleCards,
+    problemNumberKey,
+    studioDomain?.domainKey ?? null,
+  );
   const activePhase: HomeworkStudioPhase = studioDomain ? studioPhases[index] ?? "model" : "model";
 
   const buildPatchSnapshot = React.useCallback(
@@ -478,14 +603,34 @@ function WorkspaceBody({
 
   const scheduleDraftSave = React.useCallback(
     (patch: ReturnType<typeof buildPatchSnapshot>, immediate = false) => {
-      pendingDraftPatchRef.current = patch;
+      let persistedPatch: NonNullable<typeof pendingDraftPatchRef.current> = patch;
+      if (workbench.hasServerWork) {
+        const itemIndex = problems.findIndex((item, idx) =>
+          String(homeworkProblemNumber(item, idx + 1)) === String(patch.currentProblemNumber),
+        );
+        const item = itemIndex >= 0 ? problems[itemIndex] : null;
+        const draft = patch.drafts[String(patch.currentProblemNumber)];
+        if (item && draft) {
+          workbench.schedule(item, itemIndex, {
+            selectedChoiceIndex: draft.selectedChoiceIndex ?? draft.selectedIndex ?? null,
+            answerText: draft.answerText ?? "",
+            notes: draft.workNotes ?? "",
+          }, immediate);
+        }
+        persistedPatch = {
+          currentProblemNumber: patch.currentProblemNumber,
+          studioPhase: patch.studioPhase,
+          studioPhases: patch.studioPhases,
+        };
+      }
+      pendingDraftPatchRef.current = persistedPatch;
       if (draftTimerRef.current) {
         clearTimeout(draftTimerRef.current);
         draftTimerRef.current = null;
       }
       if (immediate) {
         pendingDraftPatchRef.current = null;
-        void store.syncSessionState(patch);
+        void store.syncSessionState(persistedPatch);
         return;
       }
       draftTimerRef.current = setTimeout(() => {
@@ -495,7 +640,7 @@ function WorkspaceBody({
         if (latest) void store.syncSessionState(latest);
       }, 300);
     },
-    [store],
+    [store, workbench.hasServerWork, workbench.schedule, problems],
   );
 
   const flushAndOpenExit = React.useCallback(async () => {
@@ -511,12 +656,13 @@ function WorkspaceBody({
       if (pendingPatch) {
         await store.syncSessionState(pendingPatch);
       }
-      await store.flush();
+      const workSaved = await workbench.flushAll();
+      const stateSaved = await store.flush();
+      if (workSaved && stateSaved) setSubview("exit");
     } finally {
       setSavingExit(false);
-      setSubview("exit");
     }
-  }, [savingExit, store]);
+  }, [savingExit, store, workbench.flushAll]);
 
   const setPhaseForCurrent = (nextPhase: HomeworkStudioPhase) => {
     const nextPhases = { ...studioPhases, [index]: nextPhase };
@@ -527,7 +673,6 @@ function WorkspaceBody({
   const goTo = (next: number) => {
     if (next < 0 || next >= total || next === index) return;
     setIndex(next);
-    setHintOpen(false);
     setNeedAnswerNudge(false);
   };
 
@@ -540,18 +685,56 @@ function WorkspaceBody({
     return notesText || null;
   };
 
-  const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean }) => {
+  const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean; selectedStepId?: string }) => {
     if (thinking || !session) return;
     const requestIndex = index;
+    const requestProblem = problem;
     const requestQuestionNumber = questionNumber;
+    const itemNumber = String(homeworkProblemNumber(requestProblem, requestQuestionNumber));
+    if (workbench.hasServerWork && !(await workbench.flushItem(requestProblem, requestIndex))) {
+      setComposer(visibleText);
+      setChatError(true);
+      setCheckingStep(false);
+      return;
+    }
+    const record = workbench.getRecord(itemNumber);
+    const requestScope = requestScopeRef.current;
+    const requestQuestionId = requestProblem?.questionId;
+    const requestQuestionRevision = requestProblem?.questionRevision;
+    const requestWorkRevision = record?.workRevision;
+    setWorkMessage(null);
     setChatError(false);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
     const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
-      currentProblemNumber: homeworkProblemNumber(problem, questionNumber),
+      currentProblemNumber: homeworkProblemNumber(requestProblem, requestQuestionNumber),
+      ...(requestQuestionId ? { questionId: requestQuestionId } : {}),
+      ...(requestQuestionRevision != null ? { questionRevision: requestQuestionRevision } : {}),
+      ...(record ? { workId: record.workId, workRevision: record.workRevision } : {}),
+      ...(opts.selectedStepId ? { selectedStepId: opts.selectedStepId } : {}),
+      ...(opts.isCheck ? { studioPhase: "attempt" as const } : { studioPhase: activePhase }),
     });
+    if (
+      requestScopeRef.current !== requestScope ||
+      activeIndexRef.current !== requestIndex ||
+      problems[requestIndex]?.questionId !== requestQuestionId ||
+      problems[requestIndex]?.questionRevision !== requestQuestionRevision ||
+      workbench.getRecord(itemNumber)?.workRevision !== requestWorkRevision
+    ) {
+      setThinking(false);
+      return;
+    }
     setThinking(false);
+    const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void sendChatTurn(visibleText, opts);
+      setMessages((m) => m.slice(0, -1));
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (res.status === "success" && res.data?.response) {
+      setCheckingStep(false);
+      if (res.data.solutionReveal) setSolutionReply(res.data.solutionReveal);
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
       setMessages((m) => [...m, {
@@ -564,16 +747,62 @@ function WorkspaceBody({
         ...(res.data!.rung ? { rung: res.data!.rung } : {}),
       }]);
       if (opts.isCheck) setCheckSentFor(requestIndex);
-      else store.send(requestIndex, "help_opened", store.hintStepOf(requestIndex) || undefined);
+      else if (res.data.rung === "reread" || res.data.rung === "prompt" || res.data.rung === "scaffold") {
+        store.send(requestIndex, "help_opened");
+      }
     } else {
       setMessages((m) => m.slice(0, -1));
       setComposer(visibleText);
       setChatError(true);
+      const errorDetails = res.status === "error" ? (res.error?.details ?? {}) as Record<string, unknown> : {};
+      const nested = errorDetails.error && typeof errorDetails.error === "object" ? errorDetails.error as Record<string, unknown> : {};
+      const code = typeof errorDetails.code === "string" ? errorDetails.code : typeof nested.code === "string" ? nested.code : res.status === "error" ? res.error?.code : undefined;
+      if (code === "unconfirmed_question" || code === "work_interpretation_unconfirmed") {
+        const homeworkSearch = new URLSearchParams({ assignmentId: assignment.id, highlightItemIndex: String(requestIndex) });
+        navigate("homework", {
+          intent: navIntent({
+            canonicalPath: `/learner/homework?${homeworkSearch.toString()}`,
+            role: "learner",
+            screen: "homework",
+            params: { assignmentId: assignment.id, highlightItemIndex: String(requestIndex) },
+            query: Object.fromEntries(homeworkSearch.entries()),
+            parentDestination: "homework",
+          }),
+        });
+      } else if (code === "stale_question_revision") {
+        await workbench.refreshSessionState();
+        setWorkMessage(tw("workQuestionChanged"));
+      } else if (code === "stale_work_revision") {
+        await workbench.reloadItem(itemNumber);
+      } else if (code === "work_rebind_required") {
+        await workbench.reloadItem(itemNumber);
+        setWorkMessage(tw("workRebindTitle"));
+      } else if (code === "work_too_large") {
+        setWorkMessage(tw("workTooLarge"));
+      } else if (code === "work_artifact_kind_not_supported" || code === "work_artifact_not_authorized") {
+        setWorkMessage(tw("artifactLocalOnly"));
+      } else if (code === "invalid_work_step") {
+        setWorkMessage(tw("invalidWorkStep"));
+      }
       if (opts.isCheck) setCheckSentFor(null);
     }
   };
 
-  const checkMyThinking = () => {
+  const checkMyThinking = async () => {
+    if (workbench.hasServerWork && session) {
+      if (!(await workbench.flushItem(problem, index))) {
+        setChatError(true);
+        return;
+      }
+      const record = workbench.getRecord(problemNumberKey);
+      if (!record?.steps.length) {
+        setNeedAnswerNudge(true);
+        return;
+      }
+      setNeedAnswerNudge(false);
+      setCheckingStep(true);
+      return;
+    }
     const answer = draftAnswer();
     if (!answer) {
       setNeedAnswerNudge(true);
@@ -586,15 +815,8 @@ function WorkspaceBody({
   };
 
   const openLadder = () => {
-    const step = Math.max(1, Math.min(store.hintStepOf(index) || 1, ladder.length));
-    setHintStep(step);
-    setHintOpen(true);
-    store.send(index, "help_opened", step);
-  };
-  const ladderNext = () => {
-    const step = Math.min(hintStep + 1, ladder.length);
-    setHintStep(step);
-    store.send(index, "help_opened", step);
+    setChatOpen(true);
+    void sendChatTurn(t("hintRequest"), { isCheck: false });
   };
 
   const finish = async () => {
@@ -610,16 +832,33 @@ function WorkspaceBody({
     if (pendingPatch) {
       await store.syncSessionState(pendingPatch);
     }
-    await store.flush();
+    const workSaved = await workbench.flushAll();
+    const stateSaved = await store.flush();
+    if (!workSaved || !stateSaved) {
+      setFinishing(false);
+      setFinishError(true);
+      return;
+    }
     const summary = store.summary();
     const r = await api.completeHomeworkSession(session.sessionId, {
       problemsAttempted: summary.tried,
       problemsCompleted: summary.done,
     });
     setFinishing(false);
+    const discovery = r.status === "error" ? discoveryFailure(r.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void finish();
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (r.status === "success") {
       setFinished({
-        xpEarned: r.data?.xpEarned,
+        xpEarned: (() => {
+          const evidence = r.data?.evidence;
+          return evidence?.basis === "server_events" && typeof evidence.xpEarned === "number"
+            ? evidence.xpEarned
+            : undefined;
+        })(),
         states: problems.map((_, i) => store.stateOf(i)),
         counts: {
           done: summary.done,
@@ -648,7 +887,25 @@ function WorkspaceBody({
       </View>
     );
   }
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? () => { setDiscoveryGate(null); discoveryRetryRef.current(); } : undefined}
+      />
+    );
+  }
   if (startError) {
+    if (startError.discovery) {
+      return (
+        <DiscoveryHoldScreen
+          learnerId={learnerId}
+          temporary={startError.discovery === "unavailable"}
+          onRetry={startError.discovery === "unavailable" ? () => void start() : undefined}
+        />
+      );
+    }
     return (
       <RecoveryCard
         kind={startError.kind}
@@ -794,6 +1051,19 @@ function WorkspaceBody({
 
   return (
     <View style={tablet ? { maxWidth: 760 } : undefined} testID="homework-workspace">
+      {session ? (
+        <HomeworkSolutionRevealNative
+          sessionId={session.sessionId}
+          locale={locale}
+          itemNumber={problemNumberKey}
+          questionRevision={typeof problem === "string" ? undefined : problem?.questionRevision}
+          questionId={typeof problem === "string" ? undefined : problem?.questionId}
+          initialBlock={session.solutionReveal}
+          reply={solutionReply}
+          onDiscoveryGate={onSolutionDiscoveryGate}
+          onReadAloud={speak}
+        />
+      ) : null}
       {subview === "break" ? (
         <HomeworkBreakOverlayNative
           onResume={() => setSubview(null)}
@@ -815,8 +1085,8 @@ function WorkspaceBody({
         <HomeworkChatSheet
           tutorName={tutorName}
           questionNumber={questionNumber}
-          helpStep={store.hintStepOf(index)}
-          messages={messages}
+          helpStep={hintMessages.length}
+          messages={chatMessages}
           thinking={thinking}
           chatError={chatError}
           composer={composer}
@@ -983,7 +1253,8 @@ function WorkspaceBody({
                   <Pressable
                     onPress={() => setPhaseForCurrent(phaseSpec.id)}
                     accessibilityRole="tab"
-                    disabled={!studioDomain && phaseSpec.id !== "model"}
+                    disabled={(!studioDomain && phaseSpec.id !== "model") ||
+                      (phaseSpec.id === "guided" && !exampleCardAuthorization.guidedAllowed && !exampleCardAuthorization.suggestedRepliesAllowed)}
                     accessibilityState={{ selected }}
                     testID={`homework-studio-phase-${phaseSpec.id}`}
                     style={[
@@ -1003,30 +1274,32 @@ function WorkspaceBody({
 
           {activePhase === "model" ? (
             <View style={s.studioSection} testID="homework-parallel-model">
-              <Text style={s.studioModelPrompt} testID="homework-neutral-cue">{msg("studioNeutralCue", "Which part can you start?")}</Text>
-              {studioDomain ? (
+              {!exampleCardAuthorization.fallbackText && <Text style={s.studioModelPrompt} testID="homework-neutral-cue">{msg("studioNeutralCue", "Which part can you start?")}</Text>}
+              {exampleCardAuthorization.fallbackText ? (
+                <Text style={s.studioStepItem} testID="homework-example-card-fallback">{exampleCardAuthorization.fallbackText}</Text>
+              ) : studioDomain ? (
                 <>
-                  {modelCard.kind === "example" ? (
+                  {exampleCardAuthorization.exampleText ? (
                     <>
-                      <Text style={s.studioBadge}>{modelCard.card.badge}</Text>
-                      <Text style={s.studioModelPrompt}>{modelCard.card.parallelPrompt}</Text>
-                      {modelCard.card.steps.map((stepText, si) => <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>)}
-                      <Text style={s.studioIntegrity}>{modelCard.card.integrityNote}</Text>
+                      <Text style={s.studioBadge}>{studioDomain.parallelModel.badge}</Text>
+                      <Text style={s.studioModelPrompt} testID="homework-example-card">{exampleCardAuthorization.exampleText}</Text>
+                      {studioDomain.parallelModel.steps.map((stepText, si) => <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>)}
+                      <Text style={s.studioIntegrity}>{studioDomain.parallelModel.integrityNote}</Text>
                     </>
                   ) : null}
-                  <View style={s.studioOrganizer}>
+                  {exampleCardAuthorization.exampleText ? <View style={s.studioOrganizer}>
                     <Text style={s.studioOrganizerTitle}>{studioDomain.representationTitle}</Text>
                     <Text style={s.studioStepItem}>{studioDomain.representationPrompt}</Text>
                     {studioDomain.representationSteps.map((repStep, ri) => <Text key={ri} style={s.studioStepItem}>{`${ri + 1}. ${repStep}`}</Text>)}
-                  </View>
-                  <Pressable
+                  </View> : null}
+                  {(exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) && <Pressable
                     onPress={() => setPhaseForCurrent("guided")}
                     accessibilityRole="button"
                     testID="homework-studio-next-guided"
                     style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
                   >
                     <Text style={[s.softBtnText, { color: C.primaryDeep }]}>{msg("studioTryTogether", "Try Together")}</Text>
-                  </Pressable>
+                  </Pressable>}
                 </>
               ) : (
                 <>
@@ -1056,12 +1329,14 @@ function WorkspaceBody({
             </View>
           ) : null}
 
-          {activePhase === "guided" && studioDomain ? (
+          {activePhase === "guided" && studioDomain && (exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) ? (
             <View style={s.studioSection} testID="homework-studio-guided">
-              {studioDomain.guidedPrompts.map((gp, gi) => (
+              {exampleCardAuthorization.guidedAllowed && <View testID="homework-studio-guided-prompts">
+                {studioDomain.guidedPrompts.map((gp, gi) => (
                 <Text key={gi} style={s.studioStepItem}>{`• ${gp}`}</Text>
-              ))}
-              <View style={s.coachRow}>
+                ))}
+              </View>}
+              {exampleCardAuthorization.suggestedRepliesAllowed && <View style={s.coachRow} testID="homework-studio-suggested-replies">
                 {studioDomain.coachPrompts.map((cp, ci) => (
                   <Pressable
                     key={ci}
@@ -1078,7 +1353,7 @@ function WorkspaceBody({
                     <Text style={s.coachBtnText}>{cp.label}</Text>
                   </Pressable>
                 ))}
-              </View>
+              </View>}
               <Pressable
                 onPress={() => setPhaseForCurrent("attempt")}
                 accessibilityRole="button"
@@ -1174,7 +1449,7 @@ function WorkspaceBody({
             );
           })}
         </View>
-      ) : !presym ? (
+      ) : choices.length === 0 ? (
         <View style={{ marginTop: 14 }}>
           <Text style={s.typedLabel}>{tw("typedAnswerLabel")}</Text>
           <TextInput
@@ -1191,6 +1466,41 @@ function WorkspaceBody({
             style={s.typedInput}
             testID="homework-typed-answer"
           />
+          {presym ? (
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+              <Pressable
+                onPress={async () => {
+                  if (workbench.hasServerWork) {
+                    workbench.schedule(problem, index, {
+                      selectedChoiceIndex: null,
+                      answerText: "",
+                      notes: "",
+                      disposition: "skipped",
+                    }, true);
+                    if (!(await workbench.flushItem(problem, index))) return;
+                  }
+                  store.send(index, "saved_for_later");
+                  if (index < total - 1) goTo(index + 1);
+                }}
+                accessibilityRole="button"
+                testID="homework-finish-on-paper"
+                style={[s.softBtn, { minHeight: 44 }]}
+              >
+                <Text style={s.softBtnText}>{tw("finishOnPaper")}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  store.send(index, "saved_for_later");
+                  if (index < total - 1) goTo(index + 1);
+                }}
+                accessibilityRole="button"
+                testID="homework-save-later-presym"
+                style={[s.softBtn, { minHeight: 44 }]}
+              >
+                <Text style={s.softBtnText}>{tw("saveForLater")}</Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -1213,6 +1523,35 @@ function WorkspaceBody({
         {needAnswerNudge ? (
           <Text style={s.nudgeText} testID="homework-check-nudge">{tw("checkNeedAnswer")}</Text>
         ) : null}
+        {checkingStep && currentWorkRecord?.steps.length ? (
+          <View style={{ marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: C.primaryWash2 }} accessibilityLabel={tw("pickStepToCheck")} testID="homework-pick-step">
+            <Text style={s.typedLabel}>{tw("pickStepToCheck")}</Text>
+            <View style={{ gap: 8, marginTop: 8 }}>
+              {currentWorkRecord.steps.map((step) => {
+                const stepText = homeworkWorkStepText(currentWorkRecord, step.stepId);
+                if (!stepText.trim()) return null;
+                return (
+                  <Pressable
+                    key={step.stepId}
+                    onPress={() => {
+                      setCheckingStep(false);
+                      void sendChatTurn(tl("checkMessage", { n: questionNumber, answer: stepText }), {
+                        isCheck: true,
+                        selectedStepId: step.stepId,
+                      });
+                    }}
+                    disabled={thinking}
+                    accessibilityRole="button"
+                    testID={`homework-check-step-${step.stepId}`}
+                    style={[s.softBtn, { minHeight: 44 }]}
+                  >
+                    <Text style={s.softBtnText}>{stepText}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
         {checkSentFor === index ? (
           <View style={s.checkSent} testID="homework-check-sent">
             <Text style={s.checkSentText}>
@@ -1220,25 +1559,101 @@ function WorkspaceBody({
             </Text>
           </View>
         ) : null}
+        {workbench.states[problemNumberKey] === "saving" ? <Text style={s.nudgeText}>{tw("workSaving")}</Text> : null}
+        {workbench.states[problemNumberKey] === "saved" ? <Text style={s.checkSentText} testID="homework-work-saved">{tw("workSaved")}</Text> : null}
+        {workbench.states[problemNumberKey] === "failed" ? (
+          <View style={{ marginTop: 8, gap: 6 }} testID="homework-work-local">
+            <Text style={s.nudgeText}>{tw("workSavedOnDevice")}</Text>
+            <Pressable onPress={() => void workbench.flushItem(problem, index)} accessibilityRole="button">
+              <Text style={s.softBtnText}>{tw("retryWorkSave")}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        {workbench.states[problemNumberKey] === "too_large" ? <Text style={s.nudgeText} testID="homework-work-too-large">{tw("workTooLarge")}</Text> : null}
+        {workbench.states[problemNumberKey] === "artifact_local" ? <Text style={s.nudgeText}>{tw("artifactLocalOnly")}</Text> : null}
+        {workMessage ? <Text style={s.nudgeText}>{workMessage}</Text> : null}
+        {workbench.conflicts[problemNumberKey] ? (
+          <View style={{ marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: C.warnWash }} testID="homework-work-conflict">
+            <Text style={s.typedLabel}>{tw("workConflict")}</Text>
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+              <Pressable
+                onPress={() => void workbench.retryMine(problem, index, {
+                  selectedChoiceIndex: picks[index] ?? null,
+                  answerText: typed[index] ?? "",
+                  notes: workNotes[index] ?? "",
+                })}
+                accessibilityRole="button"
+                style={s.softBtn}
+              >
+                <Text style={s.softBtnText}>{tw("keepMine")}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const saved = workbench.acceptSaved(problemNumberKey);
+                  const draft = homeworkWorkDraftOf(saved ?? undefined, choices.length);
+                  if (!draft) return;
+                  setPicks((current) => {
+                    const next = { ...current };
+                    if (draft.selectedChoiceIndex === null) delete next[index];
+                    else next[index] = draft.selectedChoiceIndex;
+                    return next;
+                  });
+                  setTyped((current) => ({ ...current, [index]: draft.answerText }));
+                  setWorkNotes((current) => ({ ...current, [index]: draft.notes }));
+                }}
+                accessibilityRole="button"
+                style={s.softBtn}
+              >
+                <Text style={s.softBtnText}>{tw("useSaved")}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+        {currentWorkRecord?.rebindRequired ? (
+          <View style={{ marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: C.warnWash }} testID="homework-work-rebind">
+            <Text style={s.typedLabel}>{tw("workRebindTitle")}</Text>
+            <Text style={s.adaptedNote}>{tw("workRebindReadOnly")}</Text>
+            <Text style={[s.studioStepItem, { marginTop: 8 }]}>
+              {currentWorkRecord.value.parts.map((part) => {
+                const value = part as Record<string, unknown>;
+                return typeof value.text === "string" ? value.text : value.kind === "selection" ? tw("savedChoice") : "";
+              }).filter(Boolean).join("\n")}
+            </Text>
+            <Pressable
+              onPress={async () => {
+                const confirmed = await api.confirmHomeworkQuestions(assignment.id, {
+                  learnerId,
+                  expectedVersion: session?.assignmentVersion ?? 1,
+                  ...(session?.artifactId ? { artifactId: session.artifactId } : {}),
+                  items: [{ itemNumber: problemNumberKey }],
+                });
+                if (confirmed.status === "success") await workbench.rebind(problem, index);
+              }}
+              accessibilityRole="button"
+              style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
+            >
+              <Text style={s.softBtnText}>{tw("confirmUpdatedQuestion")}</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
-      {/* §5.11 help ladder · shared contract, kinds rendered truthfully. */}
-      {hintOpen && !presym && problem ? (
-        <View style={{ marginTop: 12 }}>
-          <HintLadderCardNative
-            steps={ladder}
-            step={hintStep}
-            problemText={text}
-            scaffolding={problem.scaffolding}
-            onReadAloud={() => speak(text)}
-            onNext={ladderNext}
-            onReview={() => {
-              setChatOpen(true);
-              setHintOpen(false);
-            }}
-            onTryNow={() => setHintOpen(false)}
-            hitTarget={hitTarget}
-          />
+      {hintMessages.length > 0 && !presym ? (
+        <View style={{ marginTop: 12, padding: 14, borderRadius: 12, backgroundColor: C.warnWash }} testID="homework-served-hint">
+          <Text style={s.typedLabel}>{tw("latestHint")}</Text>
+          <Text style={[s.studioStepItem, { marginTop: 8 }]}>{hintMessages[hintMessages.length - 1]?.content}</Text>
+          {hintMessages.length > 1 ? (
+            <View style={{ marginTop: 10 }}>
+              <Pressable onPress={() => setShowEarlierHints((shown) => !shown)} accessibilityRole="button">
+                <Text style={s.softBtnText}>{tw("earlierHints")}</Text>
+              </Pressable>
+              {showEarlierHints ? hintMessages.slice(0, -1).map((message, hintIndex) => (
+                <Text key={`${message.problemNumber ?? "item"}-${hintIndex}`} style={[s.studioStepItem, { marginTop: 6 }]}>
+                  {message.content}
+                </Text>
+              )) : null}
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -1309,6 +1724,7 @@ function WorkspaceBody({
           </ScanTarget>
         </View>
       ) : null}
+      {!presym ? <Text style={[s.adaptedNote, { marginTop: 4 }]}>{tw("doneIsSelfReported")}</Text> : null}
 
       {finishError ? (
         <Text style={s.error} accessibilityLiveRegion="polite">{ths("finishError")}</Text>

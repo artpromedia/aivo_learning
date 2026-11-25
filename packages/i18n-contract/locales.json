@@ -216,6 +216,7 @@
     "Participant",
     "Participants",
     "{n} · {text}",
+    "{row}, {column}",
     "Quiz",
     "Effort",
     "Focus, {state}",

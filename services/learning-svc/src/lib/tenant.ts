@@ -274,7 +274,7 @@ export async function checkLearnerAccess(
         .where(eq(learners.id, learnerId));
       learnerTenantId = row?.tenantId ?? null;
     } catch {
-      learnerTenantId = null;
+      return { ok: false, status: 404, unavailable: true };
     }
     if (!learnerTenantId) return { ok: false, status: 404 };
     const delegatedTenant = headerValue(request, "x-tenant-id");

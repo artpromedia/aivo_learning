@@ -3271,6 +3271,42 @@
         "typedFallbackLine": "Celle-ci se fait en écrivant aujourd’hui."
       },
       "homework": {
+        "confirmationOriginalPage": "Ta page d’origine",
+        "confirmationOriginalPageUnavailable": "Nous n’avons pas pu afficher cette page. Tes questions sont toujours là.",
+        "confirmationOriginalLoading": "Ouverture de ta page…",
+        "confirmationOriginalPageName": "Page envoyée",
+        "chooseFile": "Choisir un fichier",
+        "addChoice": "Ajouter un choix",
+        "removeChoice": "Retirer le choix {choice}",
+        "addPictureDescription": "Ajouter une description d’image",
+        "removePictureDescription": "Retirer la description d’image",
+        "confirmationOpenPdf": "Ouvrir le PDF d’origine",
+        "confirmationReviewInstructions": "Compare toute la question avec ta page. Ne devine aucun mot.",
+        "confirmationNeverConfirmed": "Pas encore confirmée. Vérifie cette question.",
+        "confirmationUncertain": "Nous ne sommes pas sûrs d’avoir bien lu. Vérifie toute la question.",
+        "confirmationChanged": "Modifiée. Vérifie-la à nouveau.",
+        "confirmationConfirmed": "Confirmée d’après ta page",
+        "confirmationMatchesPage": "Question {number} : elle correspond à ma page",
+        "confirmationQuestionText": "Texte de la question {number}",
+        "confirmationChoice": "Question {number}, choix {choice}",
+        "confirmationPictureDescription": "Description de l’image de la question {number}",
+        "confirmationEdit": "Modifier cette question",
+        "confirmationSave": "Enregistrer les modifications",
+        "confirmationSaved": "Enregistré. Vérifie à nouveau la question avant de continuer.",
+        "confirmationTypeInstead": "La saisir à la place",
+        "confirmationConfirm": "Ces questions correspondent à ma page",
+        "confirmationCheckRequired": "Vérifie chaque question dont nous n’étions pas sûrs avant de continuer.",
+        "confirmationStale": "Cette page a changé. Nous avons actualisé les questions ; vérifie-les à nouveau.",
+        "confirmationArtifactChanged": "La page a changé. Nous l’avons rechargée ; vérifie à nouveau les questions.",
+        "confirmationQuestionsReloaded": "Nous avons rechargé les questions. Vérifie-les à nouveau avant de continuer.",
+        "confirmationAddQuestionText": "Ajoute le texte de la question",
+        "confirmationAccessDenied": "Tu n’as pas accès à ces informations.",
+        "confirmationNetwork": "Tes modifications sont toujours là. Réessaie quand tu auras une connexion.",
+        "confirmationFailure": "Nous n’avons pas pu enregistrer ta vérification. Réessaie.",
+        "confirmationCancelledTitle": "Ces devoirs ont été annulés",
+        "confirmationCancelledBody": "Tu ne peux pas commencer ces devoirs maintenant.",
+        "confirmationBack": "Retour aux devoirs",
+        "reviewAssignmentMissing": "Ces devoirs ne sont plus disponibles. Retourne aux devoirs.",
         "title": "Aide aux devoirs",
         "promise": "On réfléchit ensemble. C’est toi qui apprends.",
         "journeyAria": "Parcours des devoirs",
@@ -5080,6 +5116,40 @@
           "linearFunctionEquation": "Fonction linéaire : {equation}",
           "arrayEquation": "Tableau : {equation}"
         }
+      },
+      "homeworkStage": {
+        "workLabel": "Montre ton travail",
+        "submitWork": "Envoyer mon travail",
+        "actionLabel": "Choisis comment vérifier",
+        "test": "Tester une étape",
+        "annotate": "Ajouter une note",
+        "revise": "Corriger une étape",
+        "savedPart": "Choisis une étape enregistrée",
+        "choosePart": "Choisis une étape",
+        "paperAttempt": "Écris l’étape que tu veux vérifier.",
+        "revisionLabel": "Écris ton étape corrigée",
+        "checkTextLabel": "Qu’as-tu remarqué ?",
+        "checkWork": "Vérifier cette étape",
+        "staleWork": "Ton travail enregistré a changé. La version actuelle a été chargée.",
+        "unknownWork": "Cette étape enregistrée n’est plus disponible. Choisis une étape actuelle.",
+        "actionUnavailable": "Cette vérification n’est pas disponible pour cette étape.",
+        "invalidCheck": "Choisis une vérification disponible et réessaie.",
+        "independent": "Le serveur a enregistré que tu as travaillé en autonomie.",
+        "status": {
+          "keyed_checked": "Ton choix a été enregistré.",
+          "work_recorded": "Ton travail a été enregistré.",
+          "finished_on_paper": "Tu as choisi de finir sur papier.",
+          "deferred": "Tu as passé pour l’instant.",
+          "no_work_recorded": "Aucun travail n’a été enregistré.",
+          "step_checked": "La vérification de ton étape a été enregistrée.",
+          "check_self_reported": "Ton point d’étape a été enregistré.",
+          "no_step_checked": "Aucune étape n’a été vérifiée.",
+          "answer_requested": "Travaillons la question ensemble.",
+          "step_needed": "Ajoute une étape avant de vérifier ton travail.",
+          "practice_recorded": "Ton entraînement a été enregistré.",
+          "participation": "Ta participation a été enregistrée.",
+          "plan_recorded": "Ton plan a été enregistré."
+        }
       }
     },
     "scratchPad": {
@@ -6453,7 +6523,9 @@
         "dobCta": "Ajouter la date de naissance",
         "gradeCta": "Vérifier la classe",
         "later": "Plus tard"
-      }
+      },
+      "discoveryResultsReady": "Les résultats de la Découverte sont prêts",
+      "reviewDiscovery": "Voir les résultats"
     },
     "learnerProfile": {
       "activeLearning": "Apprentissage actif",
@@ -6674,7 +6746,8 @@
         "empty": "Aucun devoir pour le moment",
         "note": "Les devoirs sont légers et facultatifs — une pratique courte et calme qui s’appuie sur ce que {name} a fait en classe. Sans pression.",
         "start": "Commencer",
-        "view": "Voir"
+        "view": "Voir",
+        "solutionViewed": "Solution consultée pour la question {n}"
       },
       "iep": {
         "accommodations": "Aménagements actifs",
@@ -24307,7 +24380,8 @@
         "leaveGuard": "Ta discussion de devoirs est encore ouverte — partir maintenant la fermera.",
         "xp": "+{xp} XP",
         "ingestFailedTitle": "Nous n'avons pas pu lire ce devoir",
-        "ingestFailedBody": "L'envoi n'a pas été traité. Ton enseignant peut le renvoyer."
+        "ingestFailedBody": "L'envoi n'a pas été traité. Ton enseignant peut le renvoyer.",
+        "hintRequest": "Tu peux m’aider à réfléchir à cet exercice ?"
       },
       "parentFocus": {
         "storePrice": "{price} par mois et par apprenant — facturé par votre boutique d'applications",
@@ -24978,10 +25052,31 @@
         "seen": "◐ Vue",
         "tried": "◐ Essayée",
         "got_help": "◐ Avec de l’aide",
-        "done": "✓ Finie",
+        "done": "Marquée comme finie",
         "saved_for_later": "📌 Pour plus tard",
         "now": "En cours"
-      }
+      },
+      "workSaving": "Enregistrement de ton travail…",
+      "workSaved": "Ton travail est enregistré.",
+      "workSavedOnDevice": "Ton travail est ici, sur cet appareil, et sera renvoyé quand tu réessaieras.",
+      "retryWorkSave": "Réessayer d’enregistrer le travail",
+      "workTooLarge": "Ce travail est trop lourd pour être enregistré. Ton brouillon est toujours là, sur cet appareil.",
+      "workQuestionChanged": "La question a changé. Tu peux toujours revoir ton travail existant.",
+      "workConflict": "Ce travail a changé ailleurs. Choisis ton brouillon ou la version enregistrée.",
+      "keepMine": "Garder la mienne",
+      "useSaved": "Utiliser la version enregistrée",
+      "workRebindTitle": "Ce travail appartient à une version précédente de la question.",
+      "workRebindReadOnly": "Revois le travail précédent ci-dessous. Confirme la question corrigée avant de l’y associer.",
+      "savedChoice": "Un choix a été sélectionné",
+      "confirmUpdatedQuestion": "Confirme la question mise à jour",
+      "artifactLocalOnly": "Ton dessin reste sur cet appareil ; il n’a pas été envoyé.",
+      "finishOnPaper": "Je finirai sur papier",
+      "doneIsSelfReported": "« Marquée comme finie » vient de toi, ce n’est pas une vérification indépendante.",
+      "latestHint": "Dernier indice",
+      "earlierHints": "Indices précédents",
+      "pickStepToCheck": "Choisis une de tes étapes à vérifier.",
+      "invalidWorkStep": "Cette étape ne peut pas être vérifiée. Choisis une étape enregistrée et réessaie.",
+      "hintRequest": "Tu peux m’aider à réfléchir à cet exercice ?"
     },
     "ladder": {
       "does": {
@@ -25039,7 +25134,8 @@
       "checkMessage": "Ma réponse à la question {n} est : « {answer} ». On peut vérifier mon raisonnement ?",
       "empty": "Pose-moi des questions sur cet exercice — je t’aide à trouver, je ne donne pas juste les réponses.",
       "integrityGated": "J’ai remplacé ma réponse par une plus sûre pour que la réflexion reste la tienne.",
-      "policyUnavailable": "La vérification de sécurité habituelle n’était pas disponible, alors une vérification de secours a contrôlé cette réponse."
+      "policyUnavailable": "La vérification de sécurité habituelle n’était pas disponible, alors une vérification de secours a contrôlé cette réponse.",
+      "checkStepMessage": "Choisis une de tes étapes à vérifier pour la question {n} : {step}"
     },
     "breakScreen": {
       "title": "On fait une pause",
@@ -25072,7 +25168,7 @@
         "seen": "Vue",
         "tried": "Essayée",
         "got_help": "Essayée avec de l’aide",
-        "done": "Terminée",
+        "done": "Marquée comme finie",
         "saved_for_later": "Gardée pour plus tard"
       },
       "more": "Aide pour d’autres devoirs",
@@ -25083,7 +25179,8 @@
       "hint": "dessine avec la souris, le doigt ou un stylet",
       "note": "Enregistré sur cet appareil · jamais noté",
       "done": "Terminé — retour à ma question",
-      "clear": "Recommencer"
+      "clear": "Recommencer",
+      "deviceOnly": "Ton dessin reste sur cet appareil. Il n’est pas envoyé avec ton travail écrit."
     },
     "presym": {
       "caregiverNote": "🤝 Guidé par l’aidant : vous lisez la question à voix haute ; votre apprenant répond avec les grands boutons illustrés.",
@@ -36485,5 +36582,104 @@
         "learnerBelongs": "Cet apprenant fait partie de votre foyer familial."
       }
     }
+  },
+  "evidenceForm": {
+    "title": "Montre ton travail",
+    "optional": "Facultatif",
+    "unitHint": "Unité : {unit}",
+    "lower": "Borne inférieure de {field}",
+    "upper": "Borne supérieure de {field}",
+    "row": "Ligne {number}",
+    "column": "Colonne {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "Déplacer {label} vers le haut",
+    "moveDown": "Déplacer {label} vers le bas",
+    "moveUpShort": "Monter",
+    "moveDownShort": "Descendre",
+    "saving": "Enregistrement de ton travail…",
+    "submitting": "Envoi de ton travail…",
+    "savedKeepGoing": "Enregistré. Continuons.",
+    "addMore": "Ajoute encore un peu à {field}",
+    "nothingScored": "Rien n’a été évalué.",
+    "savedComeBack": "Enregistré. Nous y reviendrons.",
+    "formRequired": "Utilise le formulaire pour montrer ton travail.",
+    "workSavedUnmarked": "Ton travail est enregistré. Il ne sera pas marqué comme faux.",
+    "independentRecorded": "Travail autonome enregistré.",
+    "workRecorded": "Ton travail est enregistré.",
+    "yourWork": "ton travail",
+    "revise": "Réviser",
+    "submit": "Envoyer le travail",
+    "next": "Suivant"
+  },
+  "discoveryHold": {
+    "loadingTitle": "Vérification de ta configuration d’apprentissage…",
+    "loadingBody": "Un instant, on vérifie ce qui est prêt pour toi.",
+    "inProgressTitle": "Finissons de faire connaissance",
+    "inProgressBody": "Encore quelques questions nous aideront à choisir des activités d’apprentissage qui te conviennent.",
+    "waitingTitle": "Presque prêt",
+    "waitingBody": "Un adulte termine la configuration de ton apprentissage. Demande-lui de regarder son app Aivo.",
+    "temporaryTitle": "Réessayons dans un petit moment",
+    "temporaryBody": "Rien n’a été perdu.",
+    "keepGoing": "Continuer",
+    "tryAgain": "Réessayer",
+    "backToToday": "Retour à Aujourd’hui"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "Afficher la solution complète",
+    "confirmTitle": "Avant de regarder",
+    "confirmBody": "Tu vas voir la solution complète de la question {n}. Elle ne comptera pas dans ta progression, et ton adulte pourra voir que tu l’as regardée.",
+    "showSolution": "Afficher la solution",
+    "keepWorking": "Continuer à travailler",
+    "resumeCollapsed": "Tu as regardé la solution de cette question",
+    "collapse": "Masquer la solution",
+    "answer": "Réponse",
+    "checkedAgainstAnswerKey": "Vérifiée avec un corrigé",
+    "checkedByCalculator": "Vérifiée par une calculatrice",
+    "crossChecked": "Deux vérifications séparées sont d’accord",
+    "notChecked": "Non vérifiée : compare-la avec ton propre travail",
+    "exampleApproach": "Une façon de s’y prendre : il y a plus d’une bonne réponse",
+    "staleRevision": "Cette question a changé. Essaie d’abord la nouvelle version.",
+    "inProgress": "Préparation de la solution…",
+    "retry": "Réessayer",
+    "unavailable": "Impossible d’obtenir la solution pour l’instant. Réessaie dans un moment.",
+    "verificationRequired": "Aucune solution vérifiée n’est encore prête. Réessaie plus tard.",
+    "readAloud": "Lire à voix haute"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "Cette activité doit se faire autrement. Ton travail est enregistré.",
+    "savedWork": "Enregistré dans ton travail",
+    "exit": "Quitter",
+    "hints": "Indices",
+    "modelRange": "Utilise des valeurs dans la plage proposée.",
+    "draftConflict": "Ce brouillon a changé. Choisis le travail à garder.",
+    "useSaved": "Utiliser la version enregistrée",
+    "useMyLatest": "Utiliser ma dernière version",
+    "saveFailed": "Ton travail n’a pas pu être enregistré. Réessaie.",
+    "saving": "Enregistrement…",
+    "send": "Envoyer",
+    "revise": "Modifier ma réponse",
+    "changedStep": "Cette étape a changé. Recommence-la depuis le début.",
+    "startFresh": "Recommencer",
+    "independent": "Terminé en autonomie",
+    "responseModes": "Façon de répondre",
+    "completeFrame": "Complète le modèle de phrase",
+    "yourWork": "Ton travail",
+    "starterUnsupported": "Ce contenu de départ doit être modifié d’une autre façon.",
+    "skip": "Passer",
+    "mode": {
+      "tap": "Toucher",
+      "type": "Écrire",
+      "pen": "Stylet",
+      "voice": "Voix",
+      "aac": "Symboles",
+      "switch": "Contacteur",
+      "partner": "Partenaire",
+      "look": "Regard",
+      "draw": "Dessiner",
+      "ink": "Encre"
+    },
+    "getHint": "Obtenir un indice",
+    "noScore": "Cette étape ne change pas ton score",
+    "supported": "Terminé avec de l’aide"
   }
 }

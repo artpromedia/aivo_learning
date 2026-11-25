@@ -8,29 +8,15 @@
  *        view: ready depth and learner/tutor pairs below the two-day floor per
  *        subject. Aggregates only, no learner ids.
  */
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { ALL_TUTOR_KEYS, getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { appendAudit, auditEvents } from "@aivo/db";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
-import { checkLearnerAccess } from "../lib/tenant.js";
+import { requireLearnerAccessTyped } from "../lib/tenant.js";
 import { measureReserveDepth, RESERVE_MIN_DAYS, RESERVE_TARGET_DAYS } from "../services/lesson-reserve.js";
 import { requestReserveFill } from "../services/lesson-reserve-runner.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
-
-async function requireReserveFillAccess(request: FastifyRequest, reply: FastifyReply, db: any, learnerId: string) {
-  const check = await checkLearnerAccess(request, db, learnerId, "write");
-  if (!check.ok) {
-    const unauthenticated = check.status === 401;
-    reply.code(unauthenticated ? 401 : 404).send({ code: unauthenticated ? "unauthenticated" : "not_found" });
-    return null;
-  }
-  if (check.access.relationship !== "service") {
-    reply.code(403).send({ code: "forbidden" });
-    return null;
-  }
-  return check.access;
-}
 
 export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void {
   app.post("/api/learning/lesson-reserve/internal/fill", {
@@ -52,8 +38,11 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     },
   }, async (request, reply) => {
     const body = request.body as { learnerId: string; trigger: "enrollment" | "discovery_release"; tutorSlugs?: string[] };
-    const learnerAccess = await requireReserveFillAccess(request, reply, db, body.learnerId);
-    if (!learnerAccess) return;
+    // Service identity only. The learner's tenant comes from the learner row,
+    // never from the caller; an undecidable lookup is 503, never a 404.
+    const caller = await requireLearnerAccessTyped(request, reply, db, body.learnerId, "write");
+    if (!caller) return reply;
+    if (caller.relationship !== "service") return reply.code(403).send({ code: "forbidden" });
     let tutorSlugs = body.tutorSlugs ?? [];
     if (tutorSlugs.length === 0) {
       // Every subject the learner is entitled to (quota is a usage window, still entitled).
@@ -62,7 +51,7 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
         const subjectId = getSubjectsForTutor(slug as TutorKey)[0] ?? null;
         if (!subjectId) continue;
         try {
-          const { access } = await resolveSessionAccess(db, { learnerId: body.learnerId, tenantId: learnerAccess.tenantId, tutorKey: slug as TutorKey, subjectId, requestedAt: new Date() });
+          const { access } = await resolveSessionAccess(db, { learnerId: body.learnerId, tenantId: caller.tenantId, tutorKey: slug as TutorKey, subjectId, requestedAt: new Date() });
           if (access.allowed || access.denialReason === "quota_exhausted") entitled.push(slug);
         } catch {
           /* unreadable entitlement: not filled now; the nightly pass retries */
@@ -73,7 +62,7 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     // Persist the request before scheduling. The queue may deduplicate it or be full.
     try {
       await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: learnerAccess.tenantId,
+        tenantId: caller.tenantId,
         userId: null,
         eventType: "LESSON_RESERVE_FILL_REQUESTED",
         resourceType: "learner",
@@ -87,7 +76,7 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     } catch {
       return reply.code(503).send({ code: "audit_unavailable", retryable: true });
     }
-    const queued = requestReserveFill(app, db, { tenantId: learnerAccess.tenantId, learnerId: body.learnerId, tutorSlugs, trigger: body.trigger });
+    const queued = requestReserveFill(app, db, { tenantId: caller.tenantId, learnerId: body.learnerId, tutorSlugs, trigger: body.trigger });
     return reply.code(202).send({ queued, tutorSlugs, targetDays: RESERVE_TARGET_DAYS, floorDays: RESERVE_MIN_DAYS });
   });
 

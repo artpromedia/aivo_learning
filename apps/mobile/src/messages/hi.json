@@ -2580,6 +2580,42 @@
         }
       },
       "homework": {
+        "confirmationOriginalPage": "तुम्हारा मूल पन्ना",
+        "confirmationOriginalPageUnavailable": "हम यह पन्ना नहीं दिखा पाए। तुम्हारे सवाल अभी भी यहीं हैं।",
+        "confirmationOriginalLoading": "तुम्हारा पन्ना खुल रहा है…",
+        "confirmationOriginalPageName": "अपलोड किया गया पन्ना",
+        "chooseFile": "एक फ़ाइल चुनो",
+        "addChoice": "एक विकल्प जोड़ो",
+        "removeChoice": "विकल्प {choice} हटाओ",
+        "addPictureDescription": "तस्वीर का विवरण जोड़ो",
+        "removePictureDescription": "तस्वीर का विवरण हटाओ",
+        "confirmationOpenPdf": "मूल PDF खोलो",
+        "confirmationReviewInstructions": "पूरे सवाल को अपने पन्ने से मिलाकर जाँचो। किसी शब्द का अंदाज़ा मत लगाओ।",
+        "confirmationNeverConfirmed": "अभी पुष्टि नहीं हुई। यह सवाल जाँचो।",
+        "confirmationUncertain": "हमें पक्का नहीं था कि हमने इसे सही पढ़ा। पूरा सवाल जाँचो।",
+        "confirmationChanged": "बदला गया। इसे दोबारा जाँचो।",
+        "confirmationConfirmed": "तुम्हारे पन्ने से पुष्टि की गई",
+        "confirmationMatchesPage": "सवाल {number}: यह मेरे पन्ने से मेल खाता है",
+        "confirmationQuestionText": "सवाल {number} का पाठ",
+        "confirmationChoice": "सवाल {number} विकल्प {choice}",
+        "confirmationPictureDescription": "सवाल {number} की तस्वीर का विवरण",
+        "confirmationEdit": "इस सवाल को बदलो",
+        "confirmationSave": "बदलाव सहेजो",
+        "confirmationSaved": "सहेज लिया गया। आगे बढ़ने से पहले सवाल दोबारा जाँचो।",
+        "confirmationTypeInstead": "इसके बजाय टाइप करो",
+        "confirmationConfirm": "ये सवाल मेरे पन्ने से मेल खाते हैं",
+        "confirmationCheckRequired": "आगे बढ़ने से पहले हर वह सवाल जाँचो जिसके बारे में हमें पक्का नहीं था।",
+        "confirmationStale": "यह पन्ना बदल गया। हमने सवाल ताज़ा कर दिए हैं; उन्हें दोबारा जाँचो।",
+        "confirmationArtifactChanged": "पन्ना बदल गया। हमने उसे फिर से लोड किया है; सवाल दोबारा जाँचो।",
+        "confirmationQuestionsReloaded": "हमने सवाल फिर से लोड किए हैं। आगे बढ़ने से पहले उन्हें दोबारा जाँचो।",
+        "confirmationAddQuestionText": "सवाल का पाठ जोड़ो",
+        "confirmationAccessDenied": "तुम्हें यह जानकारी देखने की अनुमति नहीं है।",
+        "confirmationNetwork": "तुम्हारे बदलाव अभी भी यहीं हैं। कनेक्शन मिलने पर फिर से कोशिश करो।",
+        "confirmationFailure": "हम तुम्हारी जाँच सहेज नहीं पाए। फिर से कोशिश करो।",
+        "confirmationCancelledTitle": "यह होमवर्क रद्द कर दिया गया",
+        "confirmationCancelledBody": "तुम अभी यह होमवर्क शुरू नहीं कर सकते।",
+        "confirmationBack": "होमवर्क पर वापस जाओ",
+        "reviewAssignmentMissing": "यह होमवर्क अब उपलब्ध नहीं है। होमवर्क पर वापस जाओ।",
         "reviewRecognizedHead": "आपके पेज पर पढ़े गए प्रश्न",
         "reviewQuestionNum": "प्र{n}",
         "editQuestionAria": "प्रश्न {n} संपादित करें",
@@ -2587,6 +2623,40 @@
         "cancelQuestionEdit": "रद्द करें",
         "continueLoadError": "सहेजा गया होमवर्क अभी लोड नहीं हो सका।",
         "continueRetry": "पुनः प्रयास करें"
+      },
+      "homeworkStage": {
+        "workLabel": "अपना काम दिखाओ",
+        "submitWork": "काम जमा करो",
+        "actionLabel": "चुनो कि कैसे जाँचना है",
+        "test": "एक कदम परखो",
+        "annotate": "एक नोट जोड़ो",
+        "revise": "एक कदम सुधारो",
+        "savedPart": "एक सहेजा हुआ कदम चुनो",
+        "choosePart": "एक कदम चुनो",
+        "paperAttempt": "वह कदम लिखो जिसे तुम जाँचना चाहते हो।",
+        "revisionLabel": "अपना सुधारा हुआ कदम लिखो",
+        "checkTextLabel": "तुमने क्या देखा?",
+        "checkWork": "यह कदम जाँचो",
+        "staleWork": "तुम्हारा सहेजा हुआ काम बदल गया है। अभी का संस्करण लोड कर दिया गया है।",
+        "unknownWork": "वह सहेजा हुआ कदम अब उपलब्ध नहीं है। अभी का कोई कदम चुनो।",
+        "actionUnavailable": "इस कदम के लिए वह जाँच उपलब्ध नहीं है।",
+        "invalidCheck": "कोई उपलब्ध जाँच चुनो और फिर से कोशिश करो।",
+        "independent": "सर्वर ने दर्ज किया कि तुमने खुद से काम किया।",
+        "status": {
+          "keyed_checked": "तुम्हारा चुनाव दर्ज हो गया।",
+          "work_recorded": "तुम्हारा काम दर्ज हो गया।",
+          "finished_on_paper": "तुमने काग़ज़ पर पूरा करना चुना।",
+          "deferred": "तुमने इसे अभी के लिए छोड़ दिया।",
+          "no_work_recorded": "कोई काम दर्ज नहीं हुआ।",
+          "step_checked": "तुम्हारे कदम की जाँच दर्ज हो गई।",
+          "check_self_reported": "तुम्हारी दी हुई जानकारी दर्ज हो गई।",
+          "no_step_checked": "कोई कदम नहीं जाँचा गया।",
+          "answer_requested": "चलो, साथ मिलकर सवाल हल करते हैं।",
+          "step_needed": "अपना काम जाँचने से पहले एक कदम जोड़ो।",
+          "practice_recorded": "तुम्हारा अभ्यास दर्ज हो गया।",
+          "participation": "तुम्हारी भागीदारी दर्ज हो गई।",
+          "plan_recorded": "तुम्हारी योजना दर्ज हो गई।"
+        }
       }
     },
     "kindergarten": {
@@ -3426,6 +3496,9 @@
         "webReturnRevision": "वेब पर अपडेट किया गया। सहेजी गई प्रति अब संशोधन {revision} है।",
         "webReturnSkills": "{count, plural, one {# कौशल जुड़ाव की पुष्टि हुई।} other {# कौशल जुड़ावों की पुष्टि हुई।}}",
         "webReturnSections": "{count, plural, one {# छोड़ा गया भाग हल हुआ।} other {# छोड़े गए भाग हल हुए।}}"
+      },
+      "homeworkSession": {
+        "hintRequest": "क्या तुम इस सवाल को सोचने में मेरी मदद कर सकते हो?"
       }
     }
   },
@@ -3462,7 +3535,43 @@
       "studioNeutralCue": "तुम कौन-सा हिस्सा शुरू कर सकते हो?",
       "studioSubjectClarification": "इस कार्यस्थान को अपने अनुसार बनाने के लिए विषय चुनें।",
       "studioSubjectOptions": "विषय विकल्प",
-      "studioTryTogether": "आओ, साथ में करें"
+      "studioTryTogether": "आओ, साथ में करें",
+      "workSaving": "तुम्हारा काम सहेजा जा रहा है…",
+      "workSaved": "तुम्हारा काम सहेज लिया गया है।",
+      "workSavedOnDevice": "तुम्हारा काम इसी डिवाइस पर है, और जब तुम फिर से कोशिश करोगे तो यह दोबारा भेजा जाएगा।",
+      "retryWorkSave": "काम फिर से सहेजो",
+      "workTooLarge": "यह काम सहेजने के लिए बहुत बड़ा है। तुम्हारा ड्राफ़्ट अभी भी इसी डिवाइस पर है।",
+      "workQuestionChanged": "सवाल बदल गया है। तुम्हारा पहले का काम अब भी देखने के लिए उपलब्ध है।",
+      "workConflict": "यह काम कहीं और बदल गया है। अपना ड्राफ़्ट या सहेजा हुआ संस्करण चुनो।",
+      "keepMine": "मेरा रखो",
+      "useSaved": "सहेजा हुआ इस्तेमाल करो",
+      "workRebindTitle": "यह काम सवाल के पिछले संस्करण का है।",
+      "workRebindReadOnly": "नीचे पहले का काम देखो। उसे जोड़ने से पहले सुधारे गए सवाल की पुष्टि करो।",
+      "savedChoice": "एक विकल्प चुना गया",
+      "confirmUpdatedQuestion": "बदले हुए सवाल की पुष्टि करो",
+      "artifactLocalOnly": "तुम्हारी ड्रॉइंग इसी डिवाइस पर है; यह अपलोड नहीं हुई।",
+      "finishOnPaper": "मुझे काग़ज़ पर पूरा करना है",
+      "doneIsSelfReported": "“पूरा चिह्नित किया” तुम्हारी अपनी जानकारी है, कोई अलग जाँच नहीं।",
+      "latestHint": "सबसे नया संकेत",
+      "earlierHints": "पिछले संकेत",
+      "pickStepToCheck": "जाँचने के लिए अपना एक कदम चुनो।",
+      "state": {
+        "done": "पूरा चिह्नित किया"
+      },
+      "invalidWorkStep": "वह कदम जाँचा नहीं जा सकता। कोई सहेजा हुआ कदम चुनो और फिर से कोशिश करो।",
+      "hintRequest": "क्या तुम इस सवाल को सोचने में मेरी मदद कर सकते हो?"
+    },
+    "chatPanel": {
+      "checkMessage": "सवाल {n} के लिए मेरा जवाब है: “{answer}”। क्या हम मेरी सोच जाँच सकते हैं?",
+      "checkStepMessage": "सवाल {n} के लिए जाँचने को अपना एक कदम चुनो: {step}"
+    },
+    "summaryScreen": {
+      "tag": {
+        "done": "पूरा चिह्नित किया"
+      }
+    },
+    "scratch": {
+      "deviceOnly": "तुम्हारी ड्रॉइंग इसी डिवाइस पर रहती है। यह तुम्हारे लिखे हुए काम के साथ अपलोड नहीं होती।"
     }
   },
   "mobileAccessAndIep": {
@@ -4031,5 +4140,55 @@
   },
   "mobileStudio": {
     "backToToday": "आज पर वापस जाओ"
+  },
+  "discoveryHold": {
+    "loadingTitle": "तुम्हारी सीखने की सेटिंग जाँची जा रही है…",
+    "loadingBody": "एक पल रुको, हम देख रहे हैं कि तुम्हारे लिए क्या तैयार है।",
+    "inProgressTitle": "चलो, तुम्हें जानने का काम पूरा करें",
+    "inProgressBody": "कुछ और सवालों से हमें तुम्हारे लिए सही सीखने की गतिविधियाँ चुनने में मदद मिलेगी।",
+    "waitingTitle": "लगभग तैयार",
+    "waitingBody": "कोई बड़ा तुम्हारी सीखने की सेटिंग पूरी कर रहा है। उनसे अपना Aivo ऐप देखने को कहो।",
+    "temporaryTitle": "चलो, थोड़ी देर बाद फिर कोशिश करते हैं",
+    "temporaryBody": "कुछ भी खोया नहीं।",
+    "keepGoing": "आगे बढ़ो",
+    "tryAgain": "फिर से कोशिश करो",
+    "backToToday": "आज पर वापस जाओ"
+  },
+  "generatedLessonWorkspace": {
+    "unsupported": "इस गतिविधि के लिए कोई और तरीका चाहिए। तुम्हारा काम सहेजा हुआ है।",
+    "savedWork": "तुम्हारे काम में सहेजा गया",
+    "exit": "बाहर निकलो",
+    "hints": "संकेत",
+    "modelRange": "दी गई सीमा के अंदर के मान इस्तेमाल करो।",
+    "draftConflict": "यह ड्राफ़्ट बदल गया है। चुनो कि कौन-सा काम रखना है।",
+    "useSaved": "सहेजा हुआ इस्तेमाल करो",
+    "useMyLatest": "मेरा सबसे नया इस्तेमाल करो",
+    "saveFailed": "तुम्हारा काम सहेजा नहीं जा सका। फिर से कोशिश करो।",
+    "saving": "सहेजा जा रहा है…",
+    "send": "भेजो",
+    "revise": "मेरा जवाब बदलो",
+    "changedStep": "यह कदम बदल गया है। इसे नए सिरे से शुरू करो।",
+    "startFresh": "नए सिरे से शुरू करो",
+    "independent": "खुद से पूरा किया",
+    "supported": "मदद के साथ पूरा किया",
+    "responseModes": "जवाब देने का तरीका",
+    "completeFrame": "वाक्य का ढाँचा पूरा करो",
+    "yourWork": "तुम्हारा काम",
+    "starterUnsupported": "इस शुरुआती सामग्री को बदलने के लिए कोई और तरीका चाहिए।",
+    "skip": "छोड़ो",
+    "mode": {
+      "tap": "टैप",
+      "type": "टाइप",
+      "pen": "पेन",
+      "voice": "आवाज़",
+      "aac": "चिह्न",
+      "switch": "स्विच",
+      "partner": "साथी",
+      "look": "नज़र",
+      "draw": "चित्र बनाना",
+      "ink": "स्याही"
+    },
+    "getHint": "संकेत लो",
+    "noScore": "इस कदम से तुम्हारा स्कोर नहीं बदलता"
   }
 }
