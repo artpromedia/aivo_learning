@@ -679,6 +679,8 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Participant",
   "Participants",
   "{n} · {text}",
+  // Grid-cell position label: two placeholders and a comma, nothing to translate.
+  "{row}, {column}",
   "Quiz",
   "Effort",
   "Focus, {state}",
