@@ -1181,7 +1181,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }),
           }).catch(() => new Map<string, { readyDays: number; oldestCreatedAt: string | null; nextLessonTitle: string | null }>())
         : new Map<string, { readyDays: number; oldestCreatedAt: string | null; nextLessonTitle: string | null }>();
-    const firstFillTutors: string[] = [];
+    const firstFillTutors: Array<{ slug: string; worked: boolean }> = [];
     const readinessByTutor: Record<
       string,
       {
@@ -1321,7 +1321,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             legacyReadiness = "preparing";
           }
           if (!self) readinessV2 = { ...readinessV2, reserve: { readyDays: reserve?.readyDays ?? 0, oldestCreatedAt: reserve?.oldestCreatedAt ?? null } };
-          if (!reserveReady && decision.readinessV2.state === "ready" && entitlement === "entitled") firstFillTutors.push(slug);
+          if (!reserveReady && decision.readinessV2.state === "ready" && entitlement === "entitled") firstFillTutors.push({ slug, worked: evidence.hasEvidence });
         }
         readinessByTutor[slug] = {
           readiness: legacyReadiness,
@@ -1341,7 +1341,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // The hub's lazy first fill (a learner just released from discovery, or
     // newly enrolled, has no reserve yet): a background fill, never awaited.
     if (firstFillTutors.length && tutorsLessonServing.state === "llm_required" && backgroundRefillEnabled()) {
-      requestReserveFill(app, db, { tenantId: access.tenantId, learnerId, tutorSlugs: firstFillTutors.slice(0, 3), trigger: "hub_first_fill", studio: true });
+      // Subjects the learner already works in first; at most three per read.
+      const ordered = [...firstFillTutors].sort((a, b) => Number(b.worked) - Number(a.worked)).map((t) => t.slug);
+      requestReserveFill(app, db, { tenantId: access.tenantId, learnerId, tutorSlugs: ordered.slice(0, 3), trigger: "hub_first_fill", studio: true });
     }
     return {
       ...base,
