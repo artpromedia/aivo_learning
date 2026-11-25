@@ -16,6 +16,7 @@ import type {
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, HomeworkSessionStart, HomeworkSolutionRevealReply, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  HomeworkConfirmationRequest, HomeworkConfirmationResponse,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, GradePolicy,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, QuizImpact, ID,
@@ -43,6 +44,7 @@ export type {
   HomeworkCorrectionErrorCode,
   HomeworkCorrectionInput,
 } from "./homework-correction";
+export type { HomeworkConfirmationRequest } from "../contracts/types";
 import type {
   ContentRevalidationAnswer,
   CorrectionExplanation,
@@ -1133,7 +1135,7 @@ export const listHomework = (learnerId: ID) =>
 /** Create a homework assignment from a photo (base64) or typed text → tutor-svc OCR/adapt. */
 export const uploadHomework = (
   learnerId: ID,
-  input: { imageBase64?: string; textInput?: string; mimeType?: string },
+  input: { imageBase64?: string; textInput?: string; mimeType?: string; confirmationContract?: "homework-confirmation/1" },
   opts: { idempotencyKey?: string } = {},
 ) =>
   viaServiceWrite<{ assignment: HomeworkAssignment }, HomeworkAssignment>(
@@ -1154,6 +1156,18 @@ export const getHomeworkRecognition = (assignmentId: ID) =>
     `/api/tutors/homework/${encodeURIComponent(assignmentId)}/recognition`,
     (w) => w,
     () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "Homework recognition preview is unavailable.", "AIVO-TUTOR-503"),
+  );
+/** Learner confirmation of the exact recognized questions currently shown. */
+export const confirmHomeworkQuestions = (
+  assignmentId: ID,
+  input: HomeworkConfirmationRequest,
+) =>
+  viaServiceWrite<HomeworkConfirmationResponse, HomeworkConfirmationResponse>(
+    "tutor",
+    `/api/tutors/homework/${encodeURIComponent(assignmentId)}/confirmation`,
+    { method: "POST", body: input },
+    (wire) => wire,
+    () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "Homework confirmation is unavailable.", "AIVO-TUTOR-503"),
   );
 /** Authorized preview of the learner's original uploaded homework artifact. */
 export const getHomeworkArtifact = (assignmentId: ID) =>

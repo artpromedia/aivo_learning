@@ -1549,6 +1549,7 @@ export interface HomeworkAssignment {
   artifactId?: string | null;
   homeworkMode?: string;
   createdAt: ISODate;
+  confirmation?: HomeworkConfirmationState | null;
   solutionReveals?: Array<{
     sessionId: string;
     itemNumber: string;
@@ -1558,6 +1559,63 @@ export interface HomeworkAssignment {
     revealedBy: string;
     verification: string;
   }>;
+}
+export type HomeworkRecognitionStatus = "confirmed" | "unconfirmed" | "legacy_unrecorded";
+export type HomeworkRecognitionReason = "never_confirmed" | "recognition_uncertain" | "corrected_since_confirmation";
+export interface HomeworkRecognitionItem {
+  itemNumber: string;
+  questionIndex: number;
+  questionId: string;
+  questionRevision: number;
+  revisedAt: string | null;
+  status: HomeworkRecognitionStatus;
+  basis: "explicit" | "typed_source" | "stage_intake" | null;
+  reason: HomeworkRecognitionReason | null;
+  confirmedBy: "learner" | "adult" | null;
+  confirmedAt: string | null;
+  coachingBlocked: boolean;
+  question: { text: string; choices: string[]; visualSupports: string[] };
+  needsConfirmation: boolean;
+  confidence: number | null;
+  confidenceSource: string | null;
+  uncertainSpans: unknown[];
+  uncertainSpansAvailable: false;
+}
+export interface HomeworkConfirmationState {
+  contract: "homework-confirmation/1" | null;
+  required: boolean;
+  assignmentId: ID;
+  assignmentVersion: number;
+  source: { kind: "photo" | "typed"; artifactId: string | null };
+  unconfirmedCount: number;
+  items: HomeworkRecognitionItem[];
+}
+export interface HomeworkConfirmedItem {
+  itemNumber: string;
+  questionIndex: number;
+  questionId: string;
+  questionRevision: number;
+  status: HomeworkRecognitionStatus;
+  reason: HomeworkRecognitionReason | null;
+  replayed?: boolean;
+  confirmedBy?: "learner" | "adult" | null;
+  confirmedAt?: string | null;
+}
+export interface HomeworkConfirmationRequest {
+  learnerId: string;
+  expectedVersion: number;
+  artifactId?: string;
+  all?: boolean;
+  items?: Array<{ itemIndex?: number; itemNumber?: string | number }>;
+}
+export interface HomeworkConfirmationResponse {
+  assignmentId: ID;
+  assignmentVersion: number;
+  artifactId: string | null;
+  questionId?: string;
+  questionRevision?: number;
+  confirmed: HomeworkConfirmedItem[];
+  confirmation: HomeworkConfirmationState;
 }
 /**
  * One problem stored on a tutor-svc homework assignment. Adapted problems come
@@ -1624,7 +1682,9 @@ export interface HomeworkRecognizedQuestion {
   index: number;
   number: number;
   questionNumber: number;
+  itemNumber?: string;
   questionId?: string;
+  questionRevision?: number;
   text: string;
   promptText: string;
   choices: string[];
@@ -1632,6 +1692,10 @@ export interface HomeworkRecognizedQuestion {
   confidence: number | null;
   needsConfirmation: boolean;
   corrected: boolean;
+  status?: HomeworkRecognitionStatus;
+  reason?: HomeworkRecognitionReason | null;
+  coachingBlocked?: boolean;
+  uncertainSpansAvailable?: false;
   editedByLearner?: boolean;
 }
 export interface HomeworkRecognitionResponse {
@@ -1643,6 +1707,7 @@ export interface HomeworkRecognitionResponse {
   questions?: HomeworkProblem[];
   normalizedQuestions?: HomeworkNormalizedQuestion[];
   recognition?: { pages?: unknown[]; questions?: unknown[] };
+  confirmation?: HomeworkConfirmationState | null;
   selectedProblem?: { questionIndex?: number; problemNumber?: number; text?: string } | null;
   subject: string;
   tutorSlug?: string | null;

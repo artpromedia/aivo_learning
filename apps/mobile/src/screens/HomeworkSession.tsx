@@ -65,6 +65,22 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
 function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   const { goBack, canGoBack, navigate } = useApp();
   const intent = useRouteIntent("homework-session");
+  const confirmedItems = React.useMemo(() => {
+    try {
+      const parsed: unknown = JSON.parse(intent?.params.confirmedItems ?? "[]");
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (value): value is { questionIndex: number; questionId: string; questionRevision: number } =>
+          value &&
+          typeof value === "object" &&
+          Number.isInteger((value as Record<string, unknown>).questionIndex) &&
+          typeof (value as Record<string, unknown>).questionId === "string" &&
+          Number.isInteger((value as Record<string, unknown>).questionRevision),
+      );
+    } catch {
+      return [];
+    }
+  }, [intent?.params.confirmedItems]);
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
   const { a11y } = useLearnerProfile();
@@ -164,6 +180,7 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
             assignment={assignment}
             learnerId={learnerId}
             locale={locale}
+            confirmedItems={confirmedItems}
             tablet={tablet}
             profile={profile}
             hitTarget={a11y.hitTarget}
@@ -223,17 +240,19 @@ function problemChoices(p: HomeworkProblem): string[] {
 }
 
 function WorkspaceBody({
-  assignment, learnerId, locale, tablet, profile, hitTarget, onExit, onTutorHandoff,
+  assignment, learnerId, locale, confirmedItems, tablet, profile, hitTarget, onExit, onTutorHandoff,
 }: {
   assignment: HomeworkAssignment;
   learnerId: string;
   locale: string;
+  confirmedItems: Array<{ questionIndex: number; questionId: string; questionRevision: number }>;
   tablet?: boolean;
   profile: LearnerSupportProfile;
   hitTarget: number;
   onExit: () => void;
   onTutorHandoff: (tutorId: string) => Promise<boolean>;
 }) {
+  const { navigate } = useApp();
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
   const tw = useTranslations("homeworkHelper.workspace");
@@ -394,8 +413,51 @@ function WorkspaceBody({
     const r = await api.startHomeworkSession(learnerId, assignment.id);
     setStarting(false);
     if (r.status === "success" && r.data) {
-      setSession(r.data);
-      hydrateFromSession(r.data);
+      const applyIdentities = (items: typeof r.data.adaptedProblems) =>
+        items?.map((problem, index) => {
+          const identity = confirmedItems.find((item) => item.questionIndex === index);
+          if (!identity) return problem;
+          return typeof problem === "string"
+            ? { text: problem, questionId: identity.questionId, questionRevision: identity.questionRevision }
+            : { ...problem, questionId: identity.questionId, questionRevision: identity.questionRevision };
+        });
+      const sessionData = {
+        ...r.data,
+        ...(r.data.adaptedProblems ? { adaptedProblems: applyIdentities(r.data.adaptedProblems) } : {}),
+        ...(r.data.extractedProblems ? { extractedProblems: applyIdentities(r.data.extractedProblems) } : {}),
+      };
+      setSession(sessionData);
+      hydrateFromSession(sessionData);
+      return;
+    }
+    const errorDetails = (r.error?.details ?? {}) as Record<string, unknown>;
+    const nestedError = errorDetails.error && typeof errorDetails.error === "object"
+      ? errorDetails.error as Record<string, unknown>
+      : null;
+    const errorCode = typeof errorDetails.code === "string"
+      ? errorDetails.code
+      : typeof nestedError?.code === "string"
+        ? nestedError.code
+        : r.error?.code;
+    if (errorCode === "unconfirmed_question") {
+      const question = errorDetails.question && typeof errorDetails.question === "object"
+        ? errorDetails.question as Record<string, unknown>
+        : nestedError?.question && typeof nestedError.question === "object"
+          ? nestedError.question as Record<string, unknown>
+          : null;
+      const index = typeof question?.questionIndex === "number" ? question.questionIndex : null;
+      const query = new URLSearchParams({ assignmentId: assignment.id });
+      if (index !== null) query.set("highlightItemIndex", String(index));
+      navigate("homework", {
+        intent: navIntent({
+          canonicalPath: `/learner/homework?${query.toString()}`,
+          role: "learner",
+          screen: "homework",
+          params: { assignmentId: assignment.id, ...(index !== null ? { highlightItemIndex: String(index) } : {}) },
+          query: Object.fromEntries(query.entries()),
+          parentDestination: "homework",
+        }),
+      });
       return;
     }
     const status = statusFromResultEnvelope(r);
@@ -410,7 +472,7 @@ function WorkspaceBody({
       ref: r.error?.ref ?? null,
       discovery: discoveryFailure(r.error) ?? undefined,
     });
-  }, [learnerId, assignment.id, hydrateFromSession]);
+  }, [learnerId, assignment.id, hydrateFromSession, confirmedItems, navigate]);
 
   React.useEffect(() => { void start(); }, [start]);
 

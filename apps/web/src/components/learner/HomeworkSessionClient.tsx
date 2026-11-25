@@ -13,6 +13,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
 import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
@@ -52,11 +53,14 @@ export function HomeworkSessionClient({
   learnerId,
   assignmentId,
   speechCaptureEnabled,
+  confirmedItemsJson,
 }: {
   learnerId: string;
   assignmentId: string;
   speechCaptureEnabled: boolean;
+  confirmedItemsJson?: string;
 }) {
+  const router = useRouter();
   const t = useTranslations("homeworkHelper");
   const tc = useTranslations("common");
   const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
@@ -72,6 +76,25 @@ export function HomeworkSessionClient({
     () => api.startHomeworkSession(learnerId, assignmentId, { idempotencyKey: startKeyRef.current?.key }),
     [learnerId, assignmentId],
   );
+  const confirmedItems = React.useMemo(() => {
+    if (!confirmedItemsJson) return [];
+    try {
+      const parsed: unknown = JSON.parse(confirmedItemsJson);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (item): item is { itemNumber: string; questionIndex: number; questionId: string; questionRevision: number } =>
+          item &&
+          typeof item === "object" &&
+          typeof item.itemNumber === "string" &&
+          Number.isInteger(item.questionIndex) &&
+          typeof item.questionId === "string" &&
+          Number.isInteger(item.questionRevision),
+      );
+    } catch {
+      return [];
+    }
+  }, [confirmedItemsJson]);
+  const redirectedUnconfirmedRef = React.useRef(false);
 
   const { resolution } = useLearnerPresentation(learnerId);
   const profile = supportProfileForMode(resolution.mode);
@@ -79,13 +102,46 @@ export function HomeworkSessionClient({
 
   const problems = React.useMemo(() => {
     if (session.status !== "success" || !session.data) return [];
-    const adapted = (session.data.adaptedProblems ?? []).filter((p) => problemText(p));
-    if (adapted.length > 0) return adapted;
-    return (session.data.extractedProblems ?? []).filter((p) => problemText(p));
-  }, [session.status, session.data]);
+    const source = (session.data.adaptedProblems ?? []).filter((p) => problemText(p));
+    const base = source.length > 0
+      ? source
+      : (session.data.extractedProblems ?? []).filter((p) => problemText(p));
+    if (confirmedItems.length === 0) return base;
+    return base.map((problem, index) => {
+      const identity = confirmedItems.find((item) => item.questionIndex === index);
+      if (!identity) return problem;
+      return typeof problem === "string"
+        ? { text: problem, questionId: identity.questionId, questionRevision: identity.questionRevision }
+        : { ...problem, questionId: identity.questionId, questionRevision: identity.questionRevision };
+    });
+  }, [session.status, session.data, confirmedItems]);
 
   const tutor = tutorFromSku(session.status === "success" ? session.data?.tutorSku : undefined);
   const discoveryGate = session.status === "error" ? discoveryFailure(session.error) : null;
+
+  React.useEffect(() => {
+    if (session.status !== "error" || !session.error || redirectedUnconfirmedRef.current) return;
+    const details = (session.error.details ?? {}) as Record<string, unknown>;
+    const nested = details.error && typeof details.error === "object"
+      ? details.error as Record<string, unknown>
+      : null;
+    const code = typeof details.code === "string"
+      ? details.code
+      : typeof nested?.code === "string"
+        ? nested.code
+        : session.error.code;
+    if (code !== "unconfirmed_question") return;
+    const question = details.question && typeof details.question === "object"
+      ? details.question as Record<string, unknown>
+      : nested?.question && typeof nested.question === "object"
+        ? nested.question as Record<string, unknown>
+        : null;
+    const index = typeof question?.questionIndex === "number" ? question.questionIndex : null;
+    const query = new URLSearchParams({ assignmentId });
+    if (index !== null) query.set("highlightItemIndex", String(index));
+    redirectedUnconfirmedRef.current = true;
+    router.replace(`/learner/homework?${query.toString()}`);
+  }, [assignmentId, router, session]);
 
   if (discoveryGate) {
     return (

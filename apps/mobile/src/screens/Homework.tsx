@@ -1,8 +1,10 @@
 import * as React from "react";
-import { View, Pressable, ActivityIndicator, Image, StyleSheet } from "react-native";
+import { View, Pressable, ActivityIndicator, Image, Linking, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
+import * as DocumentPicker from "expo-document-picker";
+import * as FileSystem from "expo-file-system/legacy";
 import { C, FONT, GRADIENT } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
@@ -31,6 +33,7 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJourney";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { discoveryFailure } from "@/lib/discovery-hold";
 
 const CLOUD = require("@assets/cloud-coach.png");
@@ -44,11 +47,12 @@ function nextRequestKey(prefix: string): string {
 type Screen =
   | { kind: "capture" }
   | { kind: "processing" }
-  | { kind: "review"; assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection } }
+  | { kind: "review"; assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection; sourceFileName?: string; sourceFileUri?: string } }
   | { kind: "ocrError" }
   | { kind: "unavailable" }
   | { kind: "subLock"; detectedSubject: string | null }
-  | { kind: "minutesPaused"; resetAt: string | null };
+  | { kind: "minutesPaused"; resetAt: string | null }
+  | { kind: "cancelled" };
 
 /** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
@@ -84,7 +88,11 @@ const homeworkHeadingSize = (size: number): 18 | 22 => size >= 23 ? 22 : 18;
 const homeworkActionSize = (size: number): 16 | 18 => size >= 17 ? 18 : 16;
 
 export function Homework({ tablet }: { tablet?: boolean }) {
-  const { navigate, setScreen: setAppScreen } = useApp();
+  const app = useApp();
+  const { navigate, setScreen: setAppScreen } = app;
+  const homeworkIntent = app.intent?.screen === "homework" ? app.intent : null;
+  const initialAssignmentId = homeworkIntent?.params.assignmentId;
+  const highlightItemIndex = Number(homeworkIntent?.params.highlightItemIndex);
   const { t } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
   const offer = useTranslations("familyOfferCopy");
@@ -116,15 +124,42 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
   const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
   const [recognizedQuestions, setRecognizedQuestions] = React.useState<HomeworkRecognizedQuestion[]>([]);
+  const [selectedItemNumbers, setSelectedItemNumbers] = React.useState<string[]>([]);
+  const [focusQuestionIndex, setFocusQuestionIndex] = React.useState<number | null>(
+    Number.isInteger(highlightItemIndex) ? highlightItemIndex : null,
+  );
+  const [recognitionReloadToken, setRecognitionReloadToken] = React.useState(0);
+  const [artifactReloadToken, setArtifactReloadToken] = React.useState(0);
+  const [capturePermissionDenied, setCapturePermissionDenied] = React.useState(false);
+  const [forceTypedAlternative, setForceTypedAlternative] = React.useState(false);
+  const [artifactPreview, setArtifactPreview] = React.useState<{
+    status: "loading" | "ready" | "unavailable";
+    mimeType?: string;
+    imageSrc?: string;
+    openUri?: string;
+    fileName?: string;
+  } | null>(null);
   const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
   const discoveryRetryRef = React.useRef<() => void>(() => {});
   /** The last picked page, retained in memory with its stable idempotencyKey for an honest retry. */
-  const heldRef = React.useRef<{ base64: string; mimeType: string; idempotencyKey: string } | null>(null);
+  const heldRef = React.useRef<{
+    base64: string;
+    mimeType: string;
+    idempotencyKey: string;
+    sourceFileName?: string;
+    sourceFileUri?: string;
+  } | null>(null);
   const busyRef = React.useRef(false);
   const confirmingDetectedRef = React.useRef(false);
   const correctionBusyRef = React.useRef(false);
   const confirmUploadBusyRef = React.useRef(false);
   const correctionKeyRef = React.useRef<{ assignmentId: string; signature: string; version: number; key: string } | null>(null);
+
+  React.useEffect(() => {
+    if (!initialAssignmentId || !past.data) return;
+    const assignment = past.data.find((item) => item.id === initialAssignmentId);
+    if (assignment) setScreen({ kind: "review", assignment });
+  }, [initialAssignmentId, past.data]);
   const textRef = React.useRef<TextInput>(null);
 
   const chipLabel = React.useCallback(
@@ -160,9 +195,20 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         }
         if (res.status !== "success" || !res.data) return;
         const normalized = normalizeRecognitionQuestions(res.data);
-        if (normalized.length > 0) {
-          setRecognizedQuestions(normalized);
-        }
+        setRecognizedQuestions(normalized);
+        setScreen((current) =>
+          current.kind === "review" && current.assignment.id === reviewAssignmentId
+            ? {
+                kind: "review",
+                assignment: {
+                  ...current.assignment,
+                  version: res.data!.currentVersion ?? res.data!.version ?? current.assignment.version,
+                  confirmation: res.data!.confirmation,
+                  artifactId: res.data!.artifactId ?? current.assignment.artifactId,
+                },
+              }
+            : current,
+        );
       } catch {
         // Optional unmetered preview read; workspace still shows every problem.
       }
@@ -171,21 +217,100 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     return () => {
       alive = false;
     };
-  }, [reviewAssignmentId]);
+  }, [reviewAssignmentId, recognitionReloadToken]);
+
+  const reviewArtifactId = screen.kind === "review"
+    ? screen.assignment.confirmation?.contract === "homework-confirmation/1"
+      ? screen.assignment.confirmation.source.artifactId ?? screen.assignment.artifactId
+      : null
+    : null;
+  const reviewFileName = screen.kind === "review" ? screen.assignment.sourceFileName : undefined;
+  React.useEffect(() => {
+    if (!reviewAssignmentId || !reviewArtifactId) {
+      setArtifactPreview(null);
+      return;
+    }
+    let alive = true;
+    setArtifactPreview({ status: "loading" });
+    const read = async () => {
+      try {
+        const result = await api.getHomeworkArtifact(reviewAssignmentId);
+        if (!alive) return;
+        const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void read();
+          setDiscoveryGate(discovery);
+          return;
+        }
+        if (result.status !== "success" || !result.data?.contentBase64) {
+          setArtifactPreview({ status: "unavailable" });
+          if (result.status === "error") {
+            setInlineError(errorText(result.error, tm("artifactUnavailable")));
+          }
+          return;
+        }
+        const { mimeType, contentBase64 } = result.data;
+        if (mimeType.startsWith("image/")) {
+          setArtifactPreview({
+            status: "ready",
+            mimeType,
+            imageSrc: `data:${mimeType};base64,${contentBase64}`,
+          });
+          return;
+        }
+        if (mimeType === "application/pdf" && FileSystem.cacheDirectory) {
+          const safeId = reviewAssignmentId.replace(/[^a-zA-Z0-9_-]/g, "_");
+          const openUri = `${FileSystem.cacheDirectory}homework-${safeId}.pdf`;
+          await FileSystem.writeAsStringAsync(openUri, contentBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          if (alive) {
+            setArtifactPreview({
+              status: "ready",
+              mimeType,
+              openUri,
+              fileName: reviewFileName,
+            });
+          }
+          return;
+        }
+        setArtifactPreview({ status: "unavailable" });
+      } catch {
+        if (alive) setArtifactPreview({ status: "unavailable" });
+      }
+    };
+    void read();
+    return () => {
+      alive = false;
+    };
+  }, [reviewAssignmentId, reviewArtifactId, reviewFileName, artifactReloadToken]);
 
   /* ---------------- photo / gallery → tutor-svc OCR ---------------- */
 
   /** One real upload attempt → the screen it truthfully lands on. */
   const upload = React.useCallback(
-    async (held: { base64: string; mimeType: string; idempotencyKey: string }): Promise<Screen> => {
+    async (held: {
+      base64: string;
+      mimeType: string;
+      idempotencyKey: string;
+      sourceFileName?: string;
+      sourceFileUri?: string;
+    }): Promise<Screen> => {
       const res = await api.uploadHomework(
         learnerId,
-        { imageBase64: held.base64, mimeType: held.mimeType },
+        { imageBase64: held.base64, mimeType: held.mimeType, confirmationContract: "homework-confirmation/1" },
         { idempotencyKey: held.idempotencyKey },
       );
       const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
       if (discovery) {
-        discoveryRetryRef.current = () => void sendImage(held.base64, held.mimeType, held.idempotencyKey);
+        discoveryRetryRef.current = () => void sendImage(
+          held.base64,
+          held.mimeType,
+          held.idempotencyKey,
+          held.sourceFileName && held.sourceFileUri
+            ? { name: held.sourceFileName, uri: held.sourceFileUri }
+            : undefined,
+        );
         setDiscoveryGate(discovery);
         return { kind: "capture" };
       }
@@ -195,7 +320,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
           return { kind: "ocrError" };
         }
         heldRef.current = null;
-        return { kind: "review", assignment };
+        return {
+          kind: "review",
+          assignment: {
+            ...assignment,
+            ...(held.sourceFileName ? { sourceFileName: held.sourceFileName } : {}),
+            ...(held.sourceFileUri ? { sourceFileUri: held.sourceFileUri } : {}),
+          },
+        };
       }
       const code = res.error?.code ?? "";
       const details = (res.error?.details ?? {}) as {
@@ -224,12 +356,18 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   );
 
   const sendImage = React.useCallback(
-    async (base64?: string, mimeType?: string, existingKey?: string) => {
+    async (
+      base64?: string,
+      mimeType?: string,
+      existingKey?: string,
+      sourceFile?: { name: string; uri: string },
+    ) => {
       if (!base64 || busyRef.current) return;
       const held = {
         base64,
         mimeType: mimeType ?? "image/jpeg",
         idempotencyKey: existingKey ?? nextRequestKey("hw-upload"),
+        ...(sourceFile ? { sourceFileName: sourceFile.name, sourceFileUri: sourceFile.uri } : {}),
       };
       heldRef.current = held;
       setInlineError(null);
@@ -245,15 +383,54 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) { setInlineError(tm("cameraAccess")); return; }
+    if (!perm.granted) {
+      setCapturePermissionDenied(true);
+      setForceTypedAlternative(true);
+      setInlineError(tm("cameraAccess"));
+      return;
+    }
     const res = await ImagePicker.launchCameraAsync({ base64: true, quality: 0.6 });
-    if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
+    if (!res.canceled) {
+      setCapturePermissionDenied(false);
+      await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
+    }
   };
   const pickPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) { setInlineError(tm("photoAccess")); return; }
+    if (!perm.granted) {
+      setCapturePermissionDenied(true);
+      setForceTypedAlternative(true);
+      setInlineError(tm("photoAccess"));
+      return;
+    }
     const res = await ImagePicker.launchImageLibraryAsync({ base64: true, quality: 0.6 });
-    if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
+    if (!res.canceled) {
+      setCapturePermissionDenied(false);
+      await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
+    }
+  };
+  const pickFile = async () => {
+    const selected = await DocumentPicker.getDocumentAsync({
+      type: ["image/*", "application/pdf"],
+      copyToCacheDirectory: true,
+      multiple: false,
+    });
+    if (selected.canceled || !selected.assets[0]) return;
+    try {
+      const asset = selected.assets[0];
+      const base64 = await FileSystem.readAsStringAsync(asset.uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      setCapturePermissionDenied(false);
+      await sendImage(
+        base64,
+        asset.mimeType ?? (asset.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg"),
+        undefined,
+        { name: asset.name, uri: asset.uri },
+      );
+    } catch {
+      setInlineError(t("uploadError"));
+    }
   };
 
   /* ---------------- typed / subject chip → local intake ---------------- */
@@ -284,9 +461,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
   const applyUploadCorrection = async (patch: {
     subject?: string;
-    questionCorrections?: Array<{ index: number; promptText: string }>;
-  }) => {
-    if (screen.kind !== "review" || correctionBusyRef.current) return;
+    questionEdits?: Array<{ questionIndex: number; text: string; choices?: string[]; visualSupports?: string[] }>;
+  }): Promise<boolean> => {
+    if (screen.kind !== "review" || correctionBusyRef.current) return false;
     const assignment = screen.assignment;
     const version = typeof assignment.version === "number" ? assignment.version : 0;
     const signature = JSON.stringify(patch);
@@ -316,8 +493,11 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         {
           learnerId,
           expectedVersion: version,
+          ...(assignment.confirmation?.contract === "homework-confirmation/1"
+            ? { confirmationContract: "homework-confirmation/1" as const }
+            : {}),
           ...(patch.subject ? { subject: patch.subject } : {}),
-          ...(patch.questionCorrections ? { questionCorrections: patch.questionCorrections } : {}),
+          ...(patch.questionEdits ? { questionEdits: patch.questionEdits } : {}),
         },
         request.key,
       );
@@ -325,26 +505,29 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       if (discovery) {
         discoveryRetryRef.current = () => void applyUploadCorrection(patch);
         setDiscoveryGate(discovery);
-        return;
+        return false;
       }
       if (result.status === "success") {
         const corrected = result.data;
         if (!corrected || corrected.assignmentId !== assignment.id) {
           setInlineError(t("reviewCorrectionFailure"));
-          return;
+          return false;
         }
         correctionKeyRef.current = null;
         const normalizedUpdated = normalizeRecognitionQuestions(corrected);
         if (normalizedUpdated.length > 0) {
           setRecognizedQuestions(normalizedUpdated);
-        } else if (patch.questionCorrections?.length) {
+        } else if (patch.questionEdits?.length) {
           setRecognizedQuestions((prev) =>
             prev.map((q) => {
-              const edit = patch.questionCorrections?.find((c) => c.index === q.index);
-              return edit ? { ...q, text: edit.promptText, promptText: edit.promptText, corrected: true, editedByLearner: true } : q;
+              const edit = patch.questionEdits?.find((c) => c.questionIndex === q.index);
+              return edit ? { ...q, text: edit.text, promptText: edit.text, choices: edit.choices ?? [], visualSupports: edit.visualSupports ?? [], corrected: true, editedByLearner: true } : q;
             }),
           );
         }
+        setSelectedItemNumbers((current) =>
+          current.filter((itemNumber) => !corrected.questionsChanged?.includes(itemNumber)),
+        );
         setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
           ? {
               kind: "review",
@@ -356,10 +539,11 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                 tutorSlug: corrected.tutorSlug,
                 intakeId: corrected.intakeId,
                 correction: corrected,
+                confirmation: corrected.confirmation ?? null,
               },
             }
           : current);
-        return;
+        return true;
       }
       const details = (result.error?.details ?? {}) as {
         currentVersion?: number;
@@ -380,7 +564,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
           : undefined;
         if (!latest) {
           setInlineError(t("reviewCorrectionFailure"));
-          return;
+          return false;
         }
         setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
           ? {
@@ -393,6 +577,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             }
           : current);
         setInlineError(t("reviewCorrectionStale"));
+        setRecognitionReloadToken((value) => value + 1);
       } else if (result.error?.code === "subject_not_supported_for_upload") {
         setSupportedSubjects(Array.isArray(details.supportedSubjects)
           ? details.supportedSubjects.filter((value): value is string => typeof value === "string")
@@ -401,8 +586,10 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       } else {
         setInlineError(t("reviewCorrectionFailure"));
       }
+      return false;
     } catch {
       setCorrectionUnavailable(true);
+      return false;
     } finally {
       correctionBusyRef.current = false;
       setCorrecting(false);
@@ -413,10 +600,20 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     await applyUploadCorrection({ subject });
   };
 
-  const correctQuestionWording = async (index: number, promptText: string) => {
-    const trimmed = promptText.trim();
-    if (!trimmed) return;
-    await applyUploadCorrection({ questionCorrections: [{ index, promptText: trimmed }] });
+  const correctQuestionWording = async (
+    index: number,
+    edit: { text: string; choices: string[]; visualSupports: string[] },
+  ) => {
+    const trimmed = edit.text.trim();
+    if (!trimmed) return false;
+    return applyUploadCorrection({
+      questionEdits: [{
+        questionIndex: index,
+        text: trimmed,
+        choices: edit.choices,
+        visualSupports: edit.visualSupports,
+      }],
+    });
   };
 
   const confirmUploadReview = async (assignment: HomeworkAssignment & { correction?: HomeworkCorrection }) => {
@@ -424,9 +621,127 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     confirmUploadBusyRef.current = true;
     setConfirmingUpload(true);
     let navigated = false;
+    let confirmedItemsForNavigation: Array<{ itemNumber: string; questionIndex: number; questionId: string; questionRevision: number }> = [];
     try {
+      const confirmation = assignment.confirmation;
+      if (confirmation?.contract === "homework-confirmation/1") {
+        const pending = confirmation.items.filter((item) => item.status === "unconfirmed");
+        const selected = pending.filter((item) => selectedItemNumbers.includes(item.itemNumber));
+        const requiredUnselected = pending.some(
+          (item) =>
+            (item.needsConfirmation || item.reason === "recognition_uncertain") &&
+            !selectedItemNumbers.includes(item.itemNumber),
+        );
+        if (requiredUnselected || (pending.length > 0 && selected.length === 0)) {
+          setInlineError(t("confirmationCheckRequired"));
+          return;
+        }
+        if (pending.length === 0) {
+          confirmedItemsForNavigation = confirmation.items
+            .filter((item) => item.status === "confirmed")
+            .map((item) => ({
+              itemNumber: item.itemNumber,
+              questionIndex: item.questionIndex,
+              questionId: item.questionId,
+              questionRevision: item.questionRevision,
+            }));
+        } else {
+          const result = await api.confirmHomeworkQuestions(assignment.id, {
+            learnerId,
+            expectedVersion: confirmation.assignmentVersion,
+            ...(confirmation.source.artifactId ? { artifactId: confirmation.source.artifactId } : {}),
+            ...(selected.length === pending.length
+              ? { all: true }
+              : { items: selected.map((item) => ({ itemIndex: item.questionIndex })) }),
+          });
+          if (result.status === "success" && result.data) {
+            const confirmedByItemNumber = new Map(
+              [
+                ...confirmation.items
+                  .filter((item) => item.status === "confirmed")
+                  .map((item) => ({
+                    itemNumber: item.itemNumber,
+                    questionIndex: item.questionIndex,
+                    questionId: item.questionId,
+                    questionRevision: item.questionRevision,
+                  })),
+                ...result.data.confirmed.map((item) => ({
+                  itemNumber: item.itemNumber,
+                  questionIndex: item.questionIndex,
+                  questionId: item.questionId,
+                  questionRevision: item.questionRevision,
+                })),
+              ].map((item) => [item.itemNumber, item] as const),
+            );
+            confirmedItemsForNavigation = [...confirmedByItemNumber.values()].sort(
+              (left, right) => left.questionIndex - right.questionIndex,
+            );
+            setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
+              ? {
+                  kind: "review",
+                  assignment: {
+                    ...current.assignment,
+                    version: result.data!.assignmentVersion,
+                    confirmation: result.data!.confirmation,
+                  },
+                }
+              : current);
+          } else {
+            const details = (result.error?.details ?? {}) as Record<string, unknown>;
+            const code = typeof details.code === "string" ? details.code : result.error?.code ?? "";
+            if (code === "assignment_cancelled") {
+              setScreen({ kind: "cancelled" });
+              return;
+            }
+            if (code === "nothing_to_confirm") {
+              confirmedItemsForNavigation = confirmation.items.map((item) => ({
+                itemNumber: item.itemNumber,
+                questionIndex: item.questionIndex,
+                questionId: item.questionId,
+                questionRevision: item.questionRevision,
+              }));
+            } else if (code === "stale_version" || code === "artifact_mismatch" || code === "invalid_question_index") {
+              setRecognitionReloadToken((value) => value + 1);
+              if (code === "artifact_mismatch") {
+                setArtifactReloadToken((value) => value + 1);
+                setInlineError(t("confirmationArtifactChanged"));
+              } else if (code === "invalid_question_index") {
+                setInlineError(t("confirmationQuestionsReloaded"));
+              } else {
+                setInlineError(t("confirmationStale"));
+              }
+              return;
+            } else if (code === "question_empty") {
+              const itemNumber = typeof details.itemNumber === "string" ? details.itemNumber : "";
+              setFocusQuestionIndex(confirmation.items.find((item) => item.itemNumber === itemNumber)?.questionIndex ?? null);
+              setInlineError(t("confirmationAddQuestionText"));
+              return;
+            } else if (
+              code === "NETWORK" ||
+              code === "SERVICE_UNREACHABLE" ||
+              code === "SVC_502" ||
+              code === "SVC_503" ||
+              code === "SVC_504"
+            ) {
+              setInlineError(t("confirmationNetwork"));
+              return;
+            } else if (code === "SVC_403" || code === "FORBIDDEN" || code === "403") {
+              setInlineError(t("confirmationAccessDenied"));
+              return;
+            } else {
+              setInlineError(errorText(result.error, t("uploadError")));
+              return;
+            }
+          }
+        }
+        if (!assignment.correction) {
+          openWorkspace(assignment.id, confirmedItemsForNavigation);
+          navigated = true;
+          return;
+        }
+      }
       if (!assignment.correction) {
-        openWorkspace(assignment.id);
+        openWorkspace(assignment.id, confirmedItemsForNavigation);
         navigated = true;
         return;
       }
@@ -450,6 +765,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         assignmentVersion: String(correction.version),
         intakeId: correction.intakeId,
       });
+      if (confirmedItemsForNavigation.length > 0) {
+        params.set("confirmedItems", JSON.stringify(confirmedItemsForNavigation));
+      }
       navigate("stage", {
         intent: navIntent({
           canonicalPath: `/learner/stage/${encodeURIComponent(correction.tutorSlug)}?${params.toString()}`,
@@ -541,13 +859,18 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     requestAnimationFrame(() => textRef.current?.focus());
   };
 
-  const openWorkspace = (assignmentId: string) => {
+  const openWorkspace = (
+    assignmentId: string,
+    confirmedItems: Array<{ itemNumber: string; questionIndex: number; questionId: string; questionRevision: number }> = [],
+  ) => {
+    const serialized = JSON.stringify(confirmedItems);
     navigate("homework-session", {
       intent: navIntent({
-        canonicalPath: `/learner/homework/${assignmentId}`,
+        canonicalPath: `/learner/homework/${assignmentId}${confirmedItems.length ? `?confirmedItems=${encodeURIComponent(serialized)}` : ""}`,
         role: "learner",
         screen: "homework-session",
-        params: { assignmentId },
+        params: { assignmentId, ...(confirmedItems.length ? { confirmedItems: serialized } : {}) },
+        query: confirmedItems.length ? { confirmedItems: serialized } : {},
         parentDestination: "homework",
       }),
     });
@@ -635,15 +958,38 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             correctionUnavailable={correctionUnavailable}
             confirming={confirmingUpload}
             supportedSubjects={supportedSubjects}
+            selectedItemNumbers={selectedItemNumbers}
+            focusQuestionIndex={focusQuestionIndex}
+            artifactPreview={artifactPreview}
             vars={pres.vars}
             subjectLabel={subjectLabel}
             chipLabel={chipLabel}
             onConfirm={() => void confirmUploadReview(screen.assignment)}
+            onOpenOriginal={() => {
+              if (artifactPreview?.openUri) void Linking.openURL(artifactPreview.openUri);
+            }}
             onRetake={() => void takePhoto()}
             onTypeInstead={startTypedNewTask}
             onPickSubject={(subject) => void correctSubject(subject)}
-            onSaveQuestion={(index, promptText) => void correctQuestionWording(index, promptText)}
+            onToggleConfirmationItem={(itemNumber, checked) =>
+              setSelectedItemNumbers((current) =>
+                checked
+                  ? current.includes(itemNumber) ? current : [...current, itemNumber]
+                  : current.filter((existing) => existing !== itemNumber),
+              )
+            }
+            onSaveQuestion={correctQuestionWording}
           />
+        ) : null}
+
+        {screen.kind === "cancelled" ? (
+          <View style={s.card} accessibilityLiveRegion="polite" testID="homework-assignment-cancelled">
+            <Text style={s.cardTitle} accessibilityRole="header">{t("confirmationCancelledTitle")}</Text>
+            <Text style={s.cardBody}>{t("confirmationCancelledBody")}</Text>
+            <Pressable onPress={goCapture} accessibilityRole="button" style={s.primary}>
+              <Text style={s.primaryText}>{t("confirmationBack")}</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {screen.kind === "ocrError" ? (
@@ -806,6 +1152,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                 </Pressable>
               ))}
             </View>
+            <Pressable
+              onPress={() => void pickFile()}
+              accessibilityRole="button"
+              testID="homework-opt-file"
+              style={[s.softBtn, { minHeight: 48, marginTop: 8 }]}
+            >
+              <Text style={s.softBtnText}>{t("chooseFile")}</Text>
+            </Pressable>
 
             <Text style={s.orPick}>{t("orPickSubject")}</Text>
             <View style={s.chipsGrid} accessibilityLabel={t("intakePrompt")} testID="homework-subject-chips">
@@ -824,7 +1178,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               ))}
             </View>
 
-            {pres.showTypedPath ? (
+            {pres.showTypedPath || forceTypedAlternative ? (
               <View style={s.typedRow}>
                 <View style={s.typedField}>
                 <MobileField
@@ -863,11 +1217,40 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {inlineError ? (
               <View style={s.inlineError} accessibilityLiveRegion="polite">
                 <Text style={s.inlineErrorText}>{inlineError}</Text>
+                {capturePermissionDenied ? (
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                    <Pressable
+                      onPress={() => {
+                        setForceTypedAlternative(true);
+                        setInlineError(null);
+                        requestAnimationFrame(() => textRef.current?.focus());
+                      }}
+                      accessibilityRole="button"
+                      style={[s.softBtn, { minHeight: 44 }]}
+                    >
+                      <Text style={s.softBtnText}>{t("confirmationTypeInstead")}</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => void pickFile()}
+                      accessibilityRole="button"
+                      style={[s.softBtn, { minHeight: 44 }]}
+                    >
+                      <Text style={s.softBtnText}>{t("chooseFile")}</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
                 {heldRef.current ? (
                   <Pressable
                     onPress={() => {
                       const held = heldRef.current;
-                      if (held) void sendImage(held.base64, held.mimeType, held.idempotencyKey);
+                      if (held) void sendImage(
+                        held.base64,
+                        held.mimeType,
+                        held.idempotencyKey,
+                        held.sourceFileName && held.sourceFileUri
+                          ? { name: held.sourceFileName, uri: held.sourceFileUri }
+                          : undefined,
+                      );
                     }}
                     accessibilityRole="button"
                     style={[s.retryBtn, { minHeight: 44 }]}
@@ -962,6 +1345,8 @@ function ReviewCheck({
   correctionUnavailable = false,
   confirming = false,
   supportedSubjects = null,
+  selectedItemNumbers = [],
+  focusQuestionIndex = null,
   vars,
   subjectLabel,
   chipLabel,
@@ -969,7 +1354,10 @@ function ReviewCheck({
   onRetake,
   onTypeInstead,
   onPickSubject,
+  onToggleConfirmationItem,
   onSaveQuestion,
+  artifactPreview,
+  onOpenOriginal,
 }: {
   assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection };
   recognizedQuestions: HomeworkRecognizedQuestion[];
@@ -979,6 +1367,8 @@ function ReviewCheck({
   correctionUnavailable?: boolean;
   confirming?: boolean;
   supportedSubjects?: string[] | null;
+  selectedItemNumbers?: string[];
+  focusQuestionIndex?: number | null;
   vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
   subjectLabel: (detectedSubject: string | null | undefined) => string;
   chipLabel: (domainKey: string, fallback: string, legacyKey?: string) => string;
@@ -986,13 +1376,59 @@ function ReviewCheck({
   onRetake: () => void;
   onTypeInstead: () => void;
   onPickSubject: (subject: string) => void;
-  onSaveQuestion: (index: number, promptText: string) => void;
+  onToggleConfirmationItem?: (itemNumber: string, checked: boolean) => void;
+  onSaveQuestion: (
+    index: number,
+    edit: { text: string; choices: string[]; visualSupports: string[] },
+  ) => Promise<boolean>;
+  artifactPreview: {
+    status: "loading" | "ready" | "unavailable";
+    mimeType?: string;
+    imageSrc?: string;
+    openUri?: string;
+    fileName?: string;
+  } | null;
+  onOpenOriginal: () => void;
 }) {
   const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const [notRightOpen, setNotRightOpen] = React.useState(false);
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
   const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
   const [draftPrompt, setDraftPrompt] = React.useState("");
+  const [draftChoices, setDraftChoices] = React.useState<string[]>([]);
+  const [draftVisualSupports, setDraftVisualSupports] = React.useState<string[]>([]);
+  const questionRefs = React.useRef<Record<number, TextInput | null>>({});
+  const handledFocusRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (focusQuestionIndex === null) {
+      handledFocusRef.current = null;
+      return;
+    }
+    if (handledFocusRef.current === focusQuestionIndex) return;
+    const question = recognizedQuestions.find((item) => item.index === focusQuestionIndex);
+    if (!question) return;
+    handledFocusRef.current = focusQuestionIndex;
+    setEditingIndex(question.index);
+    setDraftPrompt(question.promptText);
+    setDraftChoices([...question.choices]);
+    setDraftVisualSupports([...question.visualSupports]);
+    requestAnimationFrame(() => questionRefs.current[question.index]?.focus());
+  }, [focusQuestionIndex, recognizedQuestions]);
+  const beginEditQuestion = (question: HomeworkRecognizedQuestion) => {
+    setEditingIndex(question.index);
+    setDraftPrompt(question.promptText);
+    setDraftChoices([...question.choices]);
+    setDraftVisualSupports([...question.visualSupports]);
+    requestAnimationFrame(() => questionRefs.current[question.index]?.focus());
+  };
+  const commitQuestionEdit = async (question: HomeworkRecognizedQuestion) => {
+    const saved = await onSaveQuestion(question.index, {
+      text: draftPrompt,
+      choices: draftChoices,
+      visualSupports: draftVisualSupports,
+    });
+    if (saved) setEditingIndex(null);
+  };
 
   const label = subjectLabel(assignment.detectedSubject ?? assignment.subject);
   const subjectOptions = supportedSubjects === null
@@ -1015,7 +1451,12 @@ function ReviewCheck({
     : DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] ??
       resolveHomeworkStudioDomain({ detectedSubject: assignment.detectedSubject, subject: assignment.subject }).tutorSlug;
   const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
-  const startDisabled = confirming || detecting;
+  const unconfirmedItems = assignment.confirmation?.contract === "homework-confirmation/1"
+    ? assignment.confirmation.items.filter((item) => item.status === "unconfirmed")
+    : [];
+  const startDisabled = confirming || detecting ||
+    unconfirmedItems.some((item) => (item.needsConfirmation || item.reason === "recognition_uncertain") && !selectedItemNumbers.includes(item.itemNumber)) ||
+    (unconfirmedItems.length > 0 && !unconfirmedItems.some((item) => selectedItemNumbers.includes(item.itemNumber)));
 
   return (
     <View style={[s.card, s.reviewCard]} testID="homework-review">
@@ -1034,55 +1475,180 @@ function ReviewCheck({
       <Text style={s.reviewCount}>{t("reviewProblems", { count: assignment.problemCount })}</Text>
       <Text style={s.cardBody}>{t("reviewNote")}</Text>
 
+      {assignment.confirmation?.contract === "homework-confirmation/1" ? (
+        <View style={s.originalPage} testID="homework-original-page">
+          <Text style={s.eyebrow}>{t("confirmationOriginalPage")}</Text>
+          <Text style={s.cardBody}>{t("confirmationReviewInstructions")}</Text>
+          {artifactPreview?.status === "loading" ? (
+            <Text style={s.cardBody} accessibilityRole="text">{t("confirmationOriginalLoading")}</Text>
+          ) : null}
+          {artifactPreview?.status === "ready" && artifactPreview.mimeType?.startsWith("image/") && artifactPreview.imageSrc ? (
+            <Image
+              source={{ uri: artifactPreview.imageSrc }}
+              style={s.originalImage}
+              resizeMode="contain"
+              accessibilityLabel={t("confirmationOriginalPage")}
+            />
+          ) : null}
+          {artifactPreview?.status === "ready" && artifactPreview.mimeType === "application/pdf" ? (
+            <View style={s.pdfPreview}>
+              <Text style={s.cardBody}>{artifactPreview.fileName || t("confirmationOriginalPage")}</Text>
+              {artifactPreview.openUri ? (
+                <Pressable onPress={onOpenOriginal} accessibilityRole="link" style={s.softBtn}>
+                  <Text style={s.softBtnText}>{t("confirmationOpenPdf")}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+          {!artifactPreview || artifactPreview.status === "unavailable" ? (
+            <Text style={s.cardBody} accessibilityLiveRegion="polite">{t("confirmationOriginalPageUnavailable")}</Text>
+          ) : null}
+        </View>
+      ) : null}
+
       {recognizedQuestions.length > 0 ? (
         <View style={s.recognitionList} testID="homework-recognition-preview">
           <Text style={s.eyebrow}>{msg("reviewRecognizedHead", "Questions I read on your page")}</Text>
           {recognizedQuestions.map((q) => {
             const isEditing = editingIndex === q.index;
+            const confirmationItem = assignment.confirmation?.contract === "homework-confirmation/1"
+              ? assignment.confirmation.items.find((item) => item.questionIndex === q.index)
+              : undefined;
+            const selected = confirmationItem?.status === "confirmed" || selectedItemNumbers.includes(confirmationItem?.itemNumber ?? "");
+            const questionNumber = q.questionNumber ?? q.index + 1;
             return (
               <View key={q.index} style={s.recognitionItem}>
+                {confirmationItem?.status === "unconfirmed" ? (
+                  <ScanTarget
+                    asChild
+                    label={t("confirmationMatchesPage", { number: questionNumber })}
+                    onActivate={() => onToggleConfirmationItem?.(confirmationItem.itemNumber, !selected)}
+                  >
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
+                      accessibilityLabel={t("confirmationMatchesPage", { number: questionNumber })}
+                      onPress={() => onToggleConfirmationItem?.(confirmationItem.itemNumber, !selected)}
+                      style={s.softBtn}
+                      testID={`homework-confirm-item-${q.index}`}
+                    >
+                      <Text style={s.softBtnText}>{selected ? "☑" : "☐"} {t("confirmationMatchesPage", { number: questionNumber })}</Text>
+                    </Pressable>
+                  </ScanTarget>
+                ) : null}
+                {confirmationItem?.reason === "recognition_uncertain" ? (
+                  <Text style={s.cardBody} accessibilityLiveRegion="polite">{t("confirmationUncertain")}</Text>
+                ) : confirmationItem?.reason === "corrected_since_confirmation" ? (
+                  <Text style={s.cardBody} accessibilityLiveRegion="polite">{t("confirmationChanged")}</Text>
+                ) : confirmationItem?.status === "confirmed" ? (
+                  <Text style={s.cardBody} accessibilityLiveRegion="polite">{t("confirmationConfirmed")}</Text>
+                ) : confirmationItem?.status === "unconfirmed" ? (
+                  <Text style={s.cardBody} accessibilityLiveRegion="polite">{t("confirmationNeverConfirmed")}</Text>
+                ) : null}
                 <View style={s.recognitionHead}>
                   <Text style={s.recognitionNum}>
-                    {msg("reviewQuestionNum", "Q{n}", { n: q.questionNumber })}
+                    {msg("reviewQuestionNum", "Q{n}", { n: questionNumber })}
                   </Text>
                   {!isEditing ? (
                     <Pressable
-                      onPress={() => {
-                        setEditingIndex(q.index);
-                        setDraftPrompt(q.promptText);
-                      }}
+                      onPress={() => beginEditQuestion(q)}
                       disabled={detecting}
                       accessibilityRole="button"
                       testID={`homework-edit-question-${q.index}`}
                       style={s.linkBtn}
                     >
-                      <Text style={s.linkBtnText}>{msg("fixQuestion", "Fix wording")}</Text>
+                      <Text style={s.linkBtnText}>
+                        {confirmationItem?.status === "unconfirmed" ? t("confirmationTypeInstead") : t("confirmationEdit")}
+                      </Text>
                     </Pressable>
                   ) : null}
                 </View>
                 {isEditing ? (
                   <View style={{ gap: 8, marginTop: 6 }}>
+                    <Text style={s.cardBody}>{t("confirmationQuestionText", { number: questionNumber })}</Text>
                     <TextInput
+                      ref={(field) => { questionRefs.current[q.index] = field; }}
                       value={draftPrompt}
                       onChangeText={setDraftPrompt}
                       editable={!detecting}
                       multiline
-                      accessibilityLabel={msg("editQuestionAria", "Edit question {n}", { n: q.questionNumber })}
+                      accessibilityLabel={t("confirmationQuestionText", { number: questionNumber })}
                       testID={`homework-edit-input-${q.index}`}
                       style={s.recognitionInput}
                     />
+                    {draftChoices.map((choice, choiceIndex) => {
+                      const choiceLabel = String.fromCharCode(65 + choiceIndex);
+                      return (
+                        <View key={`choice-${choiceIndex}`} style={s.editField}>
+                          <Text style={s.cardBody}>{t("confirmationChoice", { number: questionNumber, choice: choiceLabel })}</Text>
+                          <TextInput
+                            value={choice}
+                            onChangeText={(value) => setDraftChoices((current) =>
+                              current.map((item, index) => index === choiceIndex ? value : item),
+                            )}
+                            editable={!detecting}
+                            accessibilityLabel={t("confirmationChoice", { number: questionNumber, choice: choiceLabel })}
+                            testID={`homework-edit-choice-${q.index}-${choiceIndex}`}
+                            style={s.recognitionInput}
+                          />
+                          <Pressable
+                            onPress={() => setDraftChoices((current) => current.filter((_item, index) => index !== choiceIndex))}
+                            accessibilityRole="button"
+                            accessibilityLabel={t("removeChoice", { choice: choiceLabel })}
+                            style={s.linkBtn}
+                          >
+                            <Text style={s.linkBtnText}>{t("removeChoice", { choice: choiceLabel })}</Text>
+                          </Pressable>
+                        </View>
+                      );
+                    })}
+                    <Pressable
+                      onPress={() => setDraftChoices((current) => [...current, ""])}
+                      accessibilityRole="button"
+                      style={[s.softBtn, { minHeight: 44 }]}
+                    >
+                      <Text style={s.softBtnText}>{t("addChoice")}</Text>
+                    </Pressable>
+                    {draftVisualSupports.map((support, supportIndex) => (
+                      <View key={`visual-${supportIndex}`} style={s.editField}>
+                        <Text style={s.cardBody}>{t("confirmationPictureDescription", { number: questionNumber })}</Text>
+                        <TextInput
+                          value={support}
+                          onChangeText={(value) => setDraftVisualSupports((current) =>
+                            current.map((item, index) => index === supportIndex ? value : item),
+                          )}
+                          editable={!detecting}
+                          multiline
+                          accessibilityLabel={t("confirmationPictureDescription", { number: questionNumber })}
+                          testID={`homework-edit-picture-${q.index}-${supportIndex}`}
+                          style={s.recognitionInput}
+                        />
+                        <Pressable
+                          onPress={() => setDraftVisualSupports((current) => current.filter((_item, index) => index !== supportIndex))}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("removePictureDescription")}
+                          style={s.linkBtn}
+                        >
+                          <Text style={s.linkBtnText}>{t("removePictureDescription")}</Text>
+                        </Pressable>
+                      </View>
+                    ))}
+                    <Pressable
+                      onPress={() => setDraftVisualSupports((current) => [...current, ""])}
+                      accessibilityRole="button"
+                      style={[s.softBtn, { minHeight: 44 }]}
+                    >
+                      <Text style={s.softBtnText}>{t("addPictureDescription")}</Text>
+                    </Pressable>
                     <View style={s.reviewBtnRow}>
                       <Pressable
-                        onPress={() => {
-                          onSaveQuestion(q.index, draftPrompt);
-                          setEditingIndex(null);
-                        }}
+                        onPress={() => void commitQuestionEdit(q)}
                         disabled={detecting || !draftPrompt.trim()}
                         accessibilityRole="button"
                         testID={`homework-save-question-${q.index}`}
                         style={[s.softBtn, { minHeight: 44 }, (detecting || !draftPrompt.trim()) && s.dim]}
                       >
-                        <Text style={s.softBtnText}>{msg("saveQuestionEdit", "Save question")}</Text>
+                        <Text style={s.softBtnText}>{t("confirmationSave")}</Text>
                       </Pressable>
                       <Pressable
                         onPress={() => setEditingIndex(null)}
@@ -1414,6 +1980,9 @@ const s = StyleSheet.create({
   tutorChipText: { fontSize: 14, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
 
   reviewCard: { padding: 16, marginTop: 16, gap: 8 },
+  originalPage: { borderWidth: 1, borderColor: C.warmCardBorder, borderRadius: 8, backgroundColor: C.card, padding: 12, gap: 8 },
+  originalImage: { width: "100%", height: 260, borderWidth: 1, borderColor: C.warmDivider, borderRadius: 8 },
+  pdfPreview: { gap: 8 },
   reviewCount: { fontSize: 16, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
   recognitionList: { marginTop: 6, gap: 8, borderTopWidth: 1, borderTopColor: C.warmDivider, paddingTop: 10 },
   recognitionItem: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmCardBorder, borderRadius: 8, padding: 10 },
@@ -1421,6 +1990,7 @@ const s = StyleSheet.create({
   recognitionNum: { fontSize: 14, fontWeight: "800", color: C.primaryDeep, fontFamily: FONT.body },
   recognitionPrompt: { marginTop: 4, fontSize: 15, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
   recognitionInput: { borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: 8, backgroundColor: C.card, paddingHorizontal: 12, paddingVertical: 8, fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
+  editField: { gap: 4 },
   reviewBtnRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   linkBtn: { paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
   linkBtnText: { fontSize: 16, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },

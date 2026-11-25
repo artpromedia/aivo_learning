@@ -1,4 +1,4 @@
-import type { Result } from "../contracts/types";
+import type { HomeworkConfirmationState, Result } from "../contracts/types";
 import { viaServiceWrite } from "./wire/transport";
 
 export interface HomeworkCorrection {
@@ -9,6 +9,8 @@ export interface HomeworkCorrection {
   intakeId: string;
   recognition: Record<string, unknown>;
   provenance: Record<string, unknown>;
+  questionsChanged?: string[];
+  confirmation?: HomeworkConfirmationState | null;
 }
 
 export type HomeworkCorrectionErrorCode =
@@ -30,6 +32,7 @@ export interface HomeworkQuestionCorrectionInput {
 export interface HomeworkCorrectionInput {
   learnerId: string;
   expectedVersion: number;
+  confirmationContract?: "homework-confirmation/1" | undefined;
   subject?: string | undefined;
   questionIndex?: number | undefined;
   questionEdits?: HomeworkQuestionCorrectionInput[] | undefined;
@@ -76,6 +79,12 @@ function parseCorrection(value: unknown): HomeworkCorrection | null {
     intakeId: data.intakeId,
     recognition,
     provenance,
+    ...(Array.isArray(data.questionsChanged)
+      ? { questionsChanged: data.questionsChanged.filter((item): item is string => typeof item === "string") }
+      : {}),
+    ...(data.confirmation && typeof data.confirmation === "object"
+      ? { confirmation: data.confirmation as HomeworkConfirmationState }
+      : {}),
   };
 }
 
@@ -146,6 +155,7 @@ export async function correctHomeworkAssignment(
   const wireBody: Record<string, unknown> = {
     learnerId: input.learnerId,
     expectedVersion: input.expectedVersion,
+    ...(input.confirmationContract ? { confirmationContract: input.confirmationContract } : {}),
     ...(input.subject !== undefined ? { subject: input.subject } : {}),
     ...(input.questionIndex !== undefined ? { questionIndex: input.questionIndex } : {}),
     ...(normalizedEdits !== undefined ? { questionEdits: normalizedEdits, questionCorrections: rawEdits } : {}),

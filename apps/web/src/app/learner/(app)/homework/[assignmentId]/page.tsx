@@ -9,12 +9,15 @@ import { HomeworkSessionClient } from "@/components/learner/HomeworkSessionClien
 /** Guided homework working surface: works through ONE uploaded assignment. */
 export default async function HomeworkSessionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ assignmentId: string }>;
+  searchParams?: Promise<{ confirmedItems?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { assignmentId } = await params;
+  const query = searchParams ? await searchParams : {};
   let locale = "en-US";
   try {
     locale = await getLocale();
@@ -39,6 +42,7 @@ export default async function HomeworkSessionPage({
         learnerId={user.id}
         assignmentId={assignmentId}
         speechCaptureEnabled={eligibility.speechCaptureEnabled}
+        confirmedItemsJson={query.confirmedItems}
       />
     </div>
   );

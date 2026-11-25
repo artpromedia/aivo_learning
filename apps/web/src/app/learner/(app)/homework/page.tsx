@@ -11,9 +11,14 @@ import { HomeworkIntakeClient } from "@/components/learner/HomeworkIntakeClient"
  * lesson shell in homework mode (guardrails on). Assignment-specific help
  * remains at /learner/homework/[assignmentId].
  */
-export default async function HomeworkHelperPage() {
+export default async function HomeworkHelperPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ assignmentId?: string; highlightItemIndex?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
+  const query = searchParams ? await searchParams : {};
   let locale = "en-US";
   try {
     locale = await getLocale();
@@ -37,6 +42,12 @@ export default async function HomeworkHelperPage() {
       <HomeworkIntakeClient
         learnerId={user.id}
         speechCaptureEnabled={eligibility.speechCaptureEnabled}
+        initialAssignmentId={query.assignmentId}
+        highlightItemIndex={
+          typeof query.highlightItemIndex === "string" && /^\d+$/.test(query.highlightItemIndex)
+            ? Number(query.highlightItemIndex)
+            : undefined
+        }
       />
     </div>
   );
