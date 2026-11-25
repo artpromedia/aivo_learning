@@ -19,7 +19,13 @@ export default defineConfig({
         extends: true,
         test: {
           name: "db",
-          include: ["src/__tests__/**/*.test.ts", "src/whole-learner-policy/__tests__/**/*.test.ts"],
+          include: [
+            "src/__tests__/**/*.test.ts",
+            "src/whole-learner-policy/__tests__/**/*.test.ts",
+            // The N5 inventory drift check: every learner-keyed table in the
+            // schema must have a row in LEARNER_LIFECYCLE_INVENTORY.
+            "src/learner-lifecycle-inventory.test.ts",
+          ],
           exclude: [SCHEMA_ROUND_TRIP],
           sequence: { groupOrder: 0 },
         },

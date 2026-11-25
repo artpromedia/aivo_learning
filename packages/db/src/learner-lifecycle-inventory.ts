@@ -76,6 +76,30 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   ["adminClassrooms", "admin_classrooms", ["learner_ids"], "review_required"],
+  [
+    "adultGuardianContactRequests",
+    "adult_guardian_contact_requests",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "adultJourneyAudit",
+    "adult_journey_audit",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "adultJourneyInvitations",
+    "adult_journey_invitations",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "adultJourneyMemberships",
+    "adult_journey_memberships",
+    ["learner_id"],
+    "review_required",
+  ],
   ["aiUsageLog", "ai_usage_log", ["learner_id"], "review_required"],
   [
     "appleTransactions",
@@ -148,6 +172,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "baselineRequirements",
     "baseline_requirements",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "baselineSkillEvidence",
+    "baseline_skill_evidence",
     ["learner_id"],
     "review_required",
   ],
@@ -344,6 +374,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "districtGuardianRosterContacts",
+    "district_guardian_roster_contacts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "domainItemResponses",
     "domain_item_responses",
     ["learner_id"],
@@ -401,6 +437,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "externalSubmissions",
     "external_submissions",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "familyOnboardingRequests",
+    "family_onboarding_requests",
     ["learner_id"],
     "review_required",
   ],
@@ -505,6 +547,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "householdDiscountAllocations",
     "household_discount_allocations",
     ["learner_id"],
+    "review_required",
+  ],
+  [
+    "householdOwnershipCases",
+    "household_ownership_cases",
+    ["learner_ids"],
     "review_required",
   ],
   ["iepAmendments", "iep_amendments", ["learner_id"], "review_required"],
@@ -622,6 +670,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerKnowledgeCards",
+    "learner_knowledge_cards",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerLanguageChangeRequests",
     "learner_language_change_requests",
     ["learner_id"],
@@ -701,6 +755,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["learnerProjects", "learner_projects", ["learner_id"], "learning-svc/export+erase"],
   // Sorted by table name: "learner_projects" < "learner_provision_operations".
   ["learnerProvisionOperations", "learner_provision_operations", ["learner_id"], "identity-svc/export+erase"],
+  [
+    "learnerRecognitionGrants",
+    "learner_recognition_grants",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerRecognitionStamps",
+    "learner_recognition_stamps",
+    ["learner_id"],
+    "review_required",
+  ],
   [
     "learnerRecordLinks",
     "learner_record_links",
@@ -950,6 +1016,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "mathSurfaceArtifacts",
+    "math_surface_artifacts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "mathSurfaceAttempts",
+    "math_surface_attempts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "measurementParticipants",
     "measurement_participants",
     ["learner_id"],
@@ -1021,6 +1099,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "prekObservationEvidence",
+    "prek_observation_evidence",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "problemSessionEvents",
     "problem_session_events",
     ["learner_id"],
@@ -1056,6 +1140,24 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["schoolCalendars", "school_calendars", ["learner_id"], "review_required"],
+  [
+    "schoolSupportAudit",
+    "school_support_audit",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "schoolSupportMemberships",
+    "school_support_memberships",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "schoolSupportNotes",
+    "school_support_notes",
+    ["learner_id"],
+    "review_required",
+  ],
   [
     "scratchPadReviewEvents",
     "scratch_pad_review_events",
@@ -1269,6 +1371,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "speechEducationalProbes",
+    "speech_educational_probes",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "speechEvalAttempts",
     "speech_eval_attempts",
     ["learner_id"],
@@ -1434,6 +1542,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "usageReservations",
     "usage_reservations",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "verifiedParentMemberships",
+    "verified_parent_memberships",
     ["learner_id"],
     "review_required",
   ],
