@@ -73,11 +73,11 @@ type Reviewer = {
 
 type ReviewForm = {
   reviewerId: string;
-  reviewerName: string;
   qualification: Qualification | "";
-  qualificationDetail: string;
   reviewedAt: string;
   reason: string;
+  clientRequestId: string;
+  requestSignature: string;
 };
 
 type Assignment = {
@@ -92,12 +92,112 @@ type ReviewersResponse = { reviewers: Reviewer[] };
 const STALE_REVIEW_COPY = "This lesson changed after it was reviewed. Review the new version.";
 const EMPTY_REVIEW_FORM: ReviewForm = {
   reviewerId: "",
-  reviewerName: "",
   qualification: "",
-  qualificationDetail: "",
   reviewedAt: "",
   reason: "",
+  clientRequestId: "",
+  requestSignature: "",
 };
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+}
+
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function StructuredValue({ value }: { value: unknown }) {
+  if (Array.isArray(value)) {
+    return (
+      <ol className="list-decimal space-y-1 pl-5">
+        {value.map((entry, index) => <li key={index}><StructuredValue value={entry} /></li>)}
+      </ol>
+    );
+  }
+  const record = asRecord(value);
+  if (record) {
+    return (
+      <dl className="space-y-1">
+        {Object.entries(record).map(([key, entry]) => (
+          <div key={key} className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)]">
+            <dt className="font-semibold">{key}</dt>
+            <dd className="min-w-0 break-words"><StructuredValue value={entry} /></dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  return <span className="whitespace-pre-wrap">{value === null ? "null" : String(value)}</span>;
+}
+
+function ReviewStepView({ step, label }: { step: Record<string, unknown>; label: string }) {
+  const reteach = asRecord(step.misconceptionReteach);
+  const reteachSteps = asArray(reteach?.steps).map(asRecord).filter((entry): entry is Record<string, unknown> => entry !== null);
+  const evidenceForm = asRecord(step.evidenceForm);
+  const id = typeof step.id === "string" ? ` · ${step.id}` : "";
+  return (
+    <>
+      <article className="rounded-lg border border-plane-200 p-3">
+        <h5 className="font-semibold">{label}{id}</h5>
+        <div data-testid="lesson-review-step-prompt" className="mt-2 whitespace-pre-wrap text-sm">
+          {step.prompt === undefined ? "" : <StructuredValue value={step.prompt} />}
+        </div>
+        {evidenceForm ? (
+          <section className="mt-3">
+            <h6 className="font-semibold">Evidence form served on this step</h6>
+            <StructuredValue value={evidenceForm} />
+          </section>
+        ) : null}
+      </article>
+      {reteachSteps.map((reteachStep, index) => (
+        <ReviewStepView key={`${label}-reteach-${index}`} step={reteachStep} label={`${label} · misconception reteach ${index + 1}`} />
+      ))}
+    </>
+  );
+}
+
+function StructuredReviewerCopy({ content }: { content: unknown }) {
+  const copy = asRecord(content);
+  const lesson = asRecord(copy?.lesson);
+  const reserve = asRecord(copy?.reserve);
+  const definitions = asArray(copy?.constructedResponses);
+  const steps = asArray(lesson?.steps).map(asRecord).filter((entry): entry is Record<string, unknown> => entry !== null);
+  const recheck = asArray(reserve?.recheck).map(asRecord).filter((entry): entry is Record<string, unknown> => entry !== null);
+  const delayed = asArray(reserve?.delayed).map(asRecord).filter((entry): entry is Record<string, unknown> => entry !== null);
+  return (
+    <div data-testid="lesson-review-structured-copy" className="space-y-4">
+      <section className="space-y-2">
+        <h4 className="font-semibold">Lesson steps</h4>
+        {steps.map((step, index) => <ReviewStepView key={`lesson-${index}`} step={step} label={`Lesson step ${index + 1}`} />)}
+      </section>
+      {recheck.length > 0 ? (
+        <section className="space-y-2">
+          <h4 className="font-semibold">Reserve recheck steps</h4>
+          {recheck.map((step, index) => <ReviewStepView key={`recheck-${index}`} step={step} label={`Reserve recheck ${index + 1}`} />)}
+        </section>
+      ) : null}
+      {delayed.length > 0 ? (
+        <section className="space-y-2">
+          <h4 className="font-semibold">Delayed steps</h4>
+          {delayed.map((step, index) => <ReviewStepView key={`delayed-${index}`} step={step} label={`Delayed step ${index + 1}`} />)}
+        </section>
+      ) : null}
+      {definitions.length > 0 ? (
+        <section className="space-y-2">
+          <h4 className="font-semibold">Evidence form definitions, checks and cues</h4>
+          {definitions.map((definition, index) => (
+            <article key={index} className="rounded-lg border border-plane-200 p-3">
+              <StructuredValue value={definition} />
+            </article>
+          ))}
+        </section>
+      ) : null}
+    </div>
+  );
+}
 
 function resultCode(result: unknown): string {
   if (!result || typeof result !== "object") return "";
@@ -105,11 +205,25 @@ function resultCode(result: unknown): string {
   return String(value.code ?? value.error ?? "");
 }
 
+function currentDigest(result: unknown): { version: number; digest: string } | null {
+  if (!result || typeof result !== "object") return null;
+  const current = asRecord((result as { current?: unknown }).current);
+  return typeof current?.version === "number" && typeof current.digest === "string"
+    ? { version: current.version, digest: current.digest }
+    : null;
+}
+
 function refusalCopy(result: unknown): string {
   const code = resultCode(result);
   switch (code.toLowerCase()) {
     case "review_digest_mismatch":
       return STALE_REVIEW_COPY;
+    case "content_item_not_found":
+      return "This lesson is no longer in the review list. Reload.";
+    case "idempotency_key_conflict":
+      return "This request ID was used for a different review. A new ID is ready; submit again.";
+    case "reason_required":
+      return "A reason is required before this action can be completed.";
     case "assignment_held_by_other":
       return "This review is assigned to another reviewer. Release the assignment before reviewing.";
     case "no_qualified_reviewer":
@@ -157,13 +271,7 @@ function makeClientRequestId(): string {
   return `review:${Date.now()}:${Math.random().toString(36).slice(2)}`;
 }
 
-export function LessonContentReviewClient({
-  actorId,
-  canManage,
-}: {
-  actorId: string;
-  canManage: boolean;
-}) {
+export function LessonContentReviewClient({ canManage }: { canManage: boolean }) {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [reviewers, setReviewers] = useState<Reviewer[]>([]);
@@ -176,12 +284,14 @@ export function LessonContentReviewClient({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [mismatchReloaded, setMismatchReloaded] = useState("");
+  const [mismatchCurrent, setMismatchCurrent] = useState<{ version: number; digest: string } | null>(null);
 
   const load = useCallback(async (preserveMessages = false) => {
     setLoading(true);
     if (!preserveMessages) {
       setError("");
       setNotice("");
+      setMismatchCurrent(null);
     }
     const [queueRead, itemsRead, reviewerRead] = await Promise.all([
       bffGet<ReviewQueueResponse>(
@@ -237,10 +347,6 @@ export function LessonContentReviewClient({
   const mismatchKey = selected && currentCopy && currentCopy.digest !== selected.digest
     ? `${queueKey(selected)}:${currentCopy.digest}`
     : "";
-  const actorAlreadyApproved = !!item && item.latestDecisions.some(
-    (decision) => decision.reviewerId === actorId && decision.decision === "approved",
-  );
-
   useEffect(() => {
     if (!mismatchKey) {
       setMismatchReloaded("");
@@ -254,10 +360,34 @@ export function LessonContentReviewClient({
   }, [load, mismatchKey, mismatchReloaded]);
 
   const updateReviewForm = (formKey: string, field: keyof ReviewForm, value: string) => {
-    setForms((current) => ({
-      ...current,
-      [formKey]: { ...(current[formKey] ?? EMPTY_REVIEW_FORM), [field]: value },
-    }));
+    setForms((current) => {
+      const form = current[formKey] ?? EMPTY_REVIEW_FORM;
+      return {
+        ...current,
+        [formKey]: {
+          ...form,
+          [field]: value,
+          clientRequestId: makeClientRequestId(),
+          requestSignature: "",
+        },
+      };
+    });
+  };
+
+  const selectReviewer = (formKey: string, reviewerId: string) => {
+    setForms((current) => {
+      const form = current[formKey] ?? EMPTY_REVIEW_FORM;
+      return {
+        ...current,
+        [formKey]: {
+          ...form,
+          reviewerId,
+          qualification: "",
+          clientRequestId: makeClientRequestId(),
+          requestSignature: "",
+        },
+      };
+    });
   };
 
   const updateAssignment = (formKey: string, field: keyof Assignment, value: string) => {
@@ -267,22 +397,26 @@ export function LessonContentReviewClient({
     }));
   };
 
-  const submitReview = async (group: ReviewGroup, decision: "approved" | "changes_requested") => {
+  const submitReview = async (
+    group: ReviewGroup,
+    reviewer: Reviewer | null,
+    decision: "approved" | "changes_requested",
+  ) => {
     if (!selected || !item) return;
-    const form = forms[`${queueKey(selected)}:${group.id}`] ?? EMPTY_REVIEW_FORM;
+    const formKey = `${queueKey(selected)}:${group.id}`;
+    const form = forms[formKey] ?? EMPTY_REVIEW_FORM;
     if (selected.digest !== item.digest || selected.version !== item.version) {
       setError(STALE_REVIEW_COPY);
       await load(true);
       return;
     }
-    if (!form.reviewerId.trim() || !form.reviewerName.trim() || !form.qualification ||
-        !group.anyOf.includes(form.qualification) || !form.qualificationDetail.trim() ||
-        !form.reviewedAt || !form.reason.trim()) {
-      setError("Complete every required reviewer and decision field.");
+    if (reviewersUnavailable) {
+      setError("Reviewer list unavailable. Retry.");
       return;
     }
-    if (form.reviewerId.trim() !== actorId) {
-      setError("Reviewer ID must match your signed-in platform account.");
+    if (!reviewer || !form.qualification || !group.anyOf.includes(form.qualification) ||
+        !reviewer.qualifications.includes(form.qualification) || !form.reviewedAt || !form.reason.trim()) {
+      setError("Complete every required reviewer and decision field.");
       return;
     }
     const reviewedAt = new Date(form.reviewedAt);
@@ -290,27 +424,54 @@ export function LessonContentReviewClient({
       setError("Enter a valid review date and time.");
       return;
     }
-    if (decision === "approved" && actorAlreadyApproved) {
+    const reviewerAlreadyApproved = item.latestDecisions.some(
+      (latest) => latest.reviewerId === reviewer.reviewerId && latest.decision === "approved",
+    );
+    if (decision === "approved" && reviewerAlreadyApproved) {
       setError("A different reviewer must give this approval.");
       return;
     }
+    const signature = JSON.stringify({
+      item: queueKey(selected),
+      reviewer: {
+        id: reviewer.reviewerId,
+        name: reviewer.reviewerName,
+        qualification: form.qualification,
+        qualificationDetail: reviewer.qualificationDetail,
+      },
+      decision,
+      reviewedAt: reviewedAt.toISOString(),
+      reason: form.reason.trim(),
+    });
+    const clientRequestId = form.requestSignature === signature && form.clientRequestId
+      ? form.clientRequestId
+      : makeClientRequestId();
+    setForms((current) => ({
+      ...current,
+      [formKey]: {
+        ...(current[formKey] ?? form),
+        clientRequestId,
+        requestSignature: signature,
+      },
+    }));
     setBusy(`${group.id}:${decision}`);
     setError("");
     setNotice("");
+    setMismatchCurrent(null);
     const result = await bffMutate(
       "POST",
       "learning/api/learning/content-reviews",
       {
-        clientRequestId: makeClientRequestId(),
+        clientRequestId,
         contentKind: item.kind,
         contentKey: item.key,
         contentVersion: item.version,
         contentDigest: item.digest,
         reviewer: {
-          id: form.reviewerId.trim(),
-          name: form.reviewerName.trim(),
+          id: reviewer.reviewerId,
+          name: reviewer.reviewerName,
           qualification: form.qualification,
-          qualificationDetail: form.qualificationDetail.trim(),
+          qualificationDetail: reviewer.qualificationDetail,
         },
         decision,
         reviewedAt: reviewedAt.toISOString(),
@@ -321,9 +482,32 @@ export function LessonContentReviewClient({
     if (result.status !== "success") {
       const message = refusalCopy(result);
       setError(message);
-      if (message === STALE_REVIEW_COPY) await load(true);
+      if (resultCode(result).toLowerCase() === "idempotency_key_conflict") {
+        setForms((current) => ({
+          ...current,
+          [formKey]: {
+            ...(current[formKey] ?? form),
+            clientRequestId: makeClientRequestId(),
+            requestSignature: signature,
+          },
+        }));
+      }
+      if (message === STALE_REVIEW_COPY) {
+        await load(true);
+        setMismatchCurrent(currentDigest(result));
+      } else if (resultCode(result).toLowerCase() === "content_item_not_found") {
+        await load(true);
+      }
       return;
     }
+    setForms((current) => ({
+      ...current,
+      [formKey]: {
+        ...(current[formKey] ?? form),
+        clientRequestId: makeClientRequestId(),
+        requestSignature: "",
+      },
+    }));
     setNotice("Review recorded. Reloading the current server state.");
     await load(true);
   };
@@ -358,7 +542,8 @@ export function LessonContentReviewClient({
   };
 
   const release = async (group: ReviewGroup, queueGroup: QueueGroup) => {
-    const reason = (assignments[`${selectedKey}:${group.id}`]?.reason ?? "").trim();
+    if (!selected) return;
+    const reason = (assignments[`${queueKey(selected)}:${group.id}`]?.reason ?? "").trim();
     if (!queueGroup.assignment || reason.length < 3) {
       setError("Enter a reason of at least three characters to release the assignment.");
       return;
@@ -393,6 +578,11 @@ export function LessonContentReviewClient({
       </div>
       {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">{error}</p> : null}
       {notice ? <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{notice}</p> : null}
+      {mismatchCurrent ? (
+        <p role="status" data-testid="lesson-review-current-fingerprint" className="rounded-lg bg-amber-50 px-3 py-2 text-sm">
+          Current version: {mismatchCurrent.version} · New fingerprint: <code className="break-all">{mismatchCurrent.digest}</code>
+        </p>
+      ) : null}
       {loading && queue.length === 0 ? <p role="status">Loading the review queue…</p> : null}
       {!loading && !error && queue.length === 0 ? <p role="status">No lessons are awaiting review.</p> : null}
       {queue.length > 0 ? (
@@ -450,8 +640,12 @@ export function LessonContentReviewClient({
                       {item.checklist.map((check, index) => <li key={index}>{check}</li>)}
                     </ul>
                   </div>
+                  <div className="mt-4">
+                    <h4 className="font-semibold">Scored lesson as served</h4>
+                    <StructuredReviewerCopy content={item.content} />
+                  </div>
                   <details open className="mt-4">
-                    <summary className="cursor-pointer font-semibold">Complete server-returned reviewer copy</summary>
+                    <summary className="cursor-pointer font-semibold">Exact served JSON</summary>
                     <pre data-testid="lesson-review-copy" className="mt-2 max-h-[32rem] overflow-auto rounded-lg bg-slate-50 p-3 text-xs">{JSON.stringify(item.content, null, 2) ?? "null"}</pre>
                   </details>
                   {item.review.changesRequested.length > 0 ? (
@@ -477,9 +671,16 @@ export function LessonContentReviewClient({
                       reviewer.qualifications.some((qualification) => group.anyOf.includes(qualification)) &&
                       (!group.subjectKey || reviewer.subjectKeys.includes(group.subjectKey)),
                     );
+                    const selectedReviewer = candidates.find((reviewer) => reviewer.reviewerId === form.reviewerId) ?? null;
+                    const qualifications = selectedReviewer
+                      ? selectedReviewer.qualifications.filter((qualification) => group.anyOf.includes(qualification))
+                      : [];
+                    const reviewerAlreadyApproved = !!selectedReviewer && item.latestDecisions.some(
+                      (latest) => latest.reviewerId === selectedReviewer.reviewerId && latest.decision === "approved",
+                    );
                     const missing = item.review.missingGroups.includes(group.id);
                     return (
-                      <article key={group.id} className="rounded-xl border border-plane-200 bg-white p-4">
+                      <article key={group.id} data-testid={`review-group-${group.id}`} className="rounded-xl border border-plane-200 bg-white p-4">
                         <h4 className="font-semibold">{group.label}</h4>
                         <p className="mt-1 text-sm">{satisfied && approvals.length ? `Approved by ${approvals.map((approval) => `${approval.reviewerName} (${approval.qualification})`).join(", ")}` : "Approval pending"}</p>
                         {queueGroup ? (
@@ -519,7 +720,7 @@ export function LessonContentReviewClient({
                                     {candidates.map((reviewer) => <option key={reviewer.reviewerId} value={reviewer.reviewerId}>{reviewer.reviewerName} · {reviewer.reviewerId}</option>)}
                                   </select>
                                 </label>
-                                {reviewersUnavailable ? <p role="alert" className="mt-2 text-sm text-amber-800">Reviewer registry unavailable. Assignment is disabled.</p> : null}
+                                {reviewersUnavailable ? <p role="alert" className="mt-2 text-sm text-amber-800">Reviewer list unavailable. Retry.</p> : null}
                                 <button type="button" disabled={busy !== null || reviewersUnavailable || !assignForm.reviewerId} onClick={() => void assign(group, queueGroup)} className="mt-2 rounded-lg border px-3 py-1.5 text-sm font-semibold disabled:opacity-50">
                                   {busy === `${group.id}:assign` ? "Assigning…" : "Assign reviewer"}
                                 </button>
@@ -528,22 +729,27 @@ export function LessonContentReviewClient({
                           </div>
                         ) : null}
                         {missing ? (
-                          <fieldset disabled={!canManage || busy !== null} className="mt-4 space-y-2 disabled:opacity-60">
-                            <legend className="font-semibold">Review details · no fields are prefilled</legend>
-                            <label className="block text-sm">Reviewer ID
-                              <input value={form.reviewerId} onChange={(event) => updateReviewForm(groupFormKey, "reviewerId", event.target.value)} className="mt-1 block w-full rounded border px-2 py-1" />
-                            </label>
-                            <label className="block text-sm">Reviewer name
-                              <input value={form.reviewerName} onChange={(event) => updateReviewForm(groupFormKey, "reviewerName", event.target.value)} className="mt-1 block w-full rounded border px-2 py-1" />
-                            </label>
-                            <label className="block text-sm">Reviewer qualification
-                              <select value={form.qualification} onChange={(event) => updateReviewForm(groupFormKey, "qualification", event.target.value as Qualification | "")} className="mt-1 block w-full rounded border px-2 py-1">
-                                <option value="">Choose a qualification</option>
-                                {group.anyOf.map((qualification) => <option key={qualification} value={qualification}>{qualification.replaceAll("_", " ")}</option>)}
+                          <>
+                          {reviewersUnavailable ? <p role="alert" className="mt-3 text-sm font-semibold text-amber-800">Reviewer list unavailable. Retry.</p> : null}
+                          <fieldset disabled={!canManage || busy !== null || reviewersUnavailable} className="mt-4 space-y-2 disabled:opacity-60">
+                            <legend className="font-semibold">Review details</legend>
+                            <label className="block text-sm">Reviewer
+                              <select value={form.reviewerId} onChange={(event) => selectReviewer(groupFormKey, event.target.value)} className="mt-1 block w-full rounded border px-2 py-1">
+                                <option value="">Choose reviewer</option>
+                                {candidates.map((reviewer) => <option key={reviewer.reviewerId} value={reviewer.reviewerId}>{reviewer.reviewerName} · {reviewer.reviewerId}</option>)}
                               </select>
                             </label>
-                            <label className="block text-sm">Qualification detail
-                              <input value={form.qualificationDetail} onChange={(event) => updateReviewForm(groupFormKey, "qualificationDetail", event.target.value)} className="mt-1 block w-full rounded border px-2 py-1" />
+                            {selectedReviewer ? (
+                              <dl className="grid gap-1 text-sm sm:grid-cols-2">
+                                <div><dt className="font-semibold">Reviewer name</dt><dd>{selectedReviewer.reviewerName}</dd></div>
+                                <div><dt className="font-semibold">Qualification detail</dt><dd>{selectedReviewer.qualificationDetail}</dd></div>
+                              </dl>
+                            ) : null}
+                            <label className="block text-sm">Reviewer qualification
+                              <select value={form.qualification} disabled={!selectedReviewer} onChange={(event) => updateReviewForm(groupFormKey, "qualification", event.target.value as Qualification | "")} className="mt-1 block w-full rounded border px-2 py-1 disabled:opacity-60">
+                                <option value="">Choose a qualification</option>
+                                {qualifications.map((qualification) => <option key={qualification} value={qualification}>{qualification.replaceAll("_", " ")}</option>)}
+                              </select>
                             </label>
                             <label className="block text-sm">Reviewed at
                               <input type="datetime-local" value={form.reviewedAt} onChange={(event) => updateReviewForm(groupFormKey, "reviewedAt", event.target.value)} className="mt-1 block w-full rounded border px-2 py-1" />
@@ -551,16 +757,17 @@ export function LessonContentReviewClient({
                             <label className="block text-sm">Reason / review notes
                               <textarea value={form.reason} onChange={(event) => updateReviewForm(groupFormKey, "reason", event.target.value)} rows={3} className="mt-1 block w-full rounded border px-2 py-1" />
                             </label>
-                            {actorAlreadyApproved ? <p className="text-sm font-semibold text-amber-800">A different reviewer must give this approval.</p> : null}
+                            {reviewerAlreadyApproved ? <p className="text-sm font-semibold text-amber-800">A different reviewer must give this approval.</p> : null}
                             <div className="flex flex-wrap gap-2">
-                              <button type="button" disabled={busy !== null || actorAlreadyApproved} onClick={() => void submitReview(group, "approved")} className="rounded-lg bg-aivo-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                              <button type="button" disabled={busy !== null || reviewersUnavailable || reviewerAlreadyApproved} onClick={() => void submitReview(group, selectedReviewer, "approved")} className="rounded-lg bg-aivo-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
                                 {busy === `${group.id}:approved` ? "Submitting…" : "Approve"}
                               </button>
-                              <button type="button" disabled={busy !== null} onClick={() => void submitReview(group, "changes_requested")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">
+                              <button type="button" disabled={busy !== null || reviewersUnavailable} onClick={() => void submitReview(group, selectedReviewer, "changes_requested")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">
                                 {busy === `${group.id}:changes_requested` ? "Submitting…" : "Request changes"}
                               </button>
                             </div>
                           </fieldset>
+                          </>
                         ) : null}
                       </article>
                     );

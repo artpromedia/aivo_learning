@@ -98,6 +98,7 @@ export async function bffMutate<T>(
         scope?: string;
         code?: string;
         field?: string;
+        current?: unknown;
       };
       const nested =
         j.error && typeof j.error === "object" ? j.error : undefined;
@@ -144,6 +145,7 @@ export async function bffMutate<T>(
         error: string;
         code?: string;
         field?: string;
+        current?: unknown;
         httpStatus?: number;
       } = {
         status: "error",
@@ -153,6 +155,7 @@ export async function bffMutate<T>(
       if (typeof code === "string" && code) out.code = code;
       if (typeof j.field === "string" && j.field) out.field = j.field;
       else if (nested?.fields?.[0]?.field) out.field = nested.fields[0].field;
+      if (j.current !== undefined) out.current = j.current;
       return out;
     }
     const data = (await res.json().catch(() => ({}))) as T;

@@ -57,7 +57,7 @@ export default async function ContentPage({
           { label: copy("draft"), value: v(draft), tone: "neutral" },
         ]}
       />
-      <ContentClient canManage={canManage} actorId={session.operatorId} source={src} inReview={tab === "In review"} />
+      <ContentClient canManage={canManage} source={src} inReview={tab === "In review"} />
       <ContentQualificationNotice />
       <ContentActionLoop coverage={coverage} />
     </>

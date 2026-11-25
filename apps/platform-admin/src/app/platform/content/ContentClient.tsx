@@ -131,12 +131,10 @@ function ImportPackDialog({
 
 export function ContentClient({
   canManage,
-  actorId,
   source,
   inReview = false,
 }: {
   canManage: boolean;
-  actorId: string;
   source: OverviewSourceResult<PackFacts[]>;
   inReview?: boolean;
 }) {
@@ -165,7 +163,7 @@ export function ContentClient({
         In review
       </Link>
     </nav>
-    {inReview ? <LessonContentReviewClient actorId={actorId} canManage={canManage} /> : <>
+    {inReview ? <LessonContentReviewClient canManage={canManage} /> : <>
     {canManage ? <div className="mb-4 flex justify-end"><Button onClick={() => setImporting(true)}>{copy("importPack2")}</Button></div> : null}
     <section id="pack-details" aria-label={copy("cMSContentPacks")} className="my-4 space-y-3">
       <h2 className="text-lg font-bold">{copy("cMSContentPacks")}</h2>

@@ -53,7 +53,6 @@ describe("content lifecycle rendering", () => {
       renderToStaticMarkup(
         <ContentClient
           canManage={false}
-          actorId="operator-1"
           source={{ ...provenance, state: "ok", data: packs }}
         />,
       ),
@@ -62,7 +61,6 @@ describe("content lifecycle rendering", () => {
       renderToStaticMarkup(
         <ContentClient
           canManage={false}
-          actorId="operator-1"
           source={{ ...provenance, state: "empty", data: [] }}
         />,
       ),
@@ -71,7 +69,6 @@ describe("content lifecycle rendering", () => {
       renderToStaticMarkup(
         <ContentClient
           canManage={false}
-          actorId="operator-1"
           source={{ ...provenance, state: "unavailable", data: null }}
         />,
       ),
@@ -79,7 +76,6 @@ describe("content lifecycle rendering", () => {
     const refused = renderToStaticMarkup(
       <ContentClient
         canManage={false}
-        actorId="operator-1"
         source={{ ...provenance, state: "permission_limited", data: null }}
       />,
     );
