@@ -17,7 +17,7 @@ export default async function ContentPage({
   searchParams = Promise.resolve({}),
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
-} = {}) {
+}) {
   const { tab } = await searchParams;
   const copy = await getTranslations("paA.content");
   const session = await requireConsole("content");
