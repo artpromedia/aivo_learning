@@ -1,3 +1,4 @@
+import { staffInviteUrl } from "../lib/staff-invite-url.js";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
@@ -1247,7 +1248,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         "district invite resent",
       );
 
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+      const inviteUrl = staffInviteUrl(invite.role, rawToken);
       const delivery = await sendDistrictAdminInvite({
         to: invite.email,
         name: invite.name,

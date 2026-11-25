@@ -65,6 +65,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/admin/schools/:param/overview" },
     { method: "GET", pattern: "/admin/schools/:param/reports" },
     { method: "POST", pattern: "/admin/schools/:param/reports/:param/run" },
+    // B12. School administrators read and reconcile only their authorized campus queue.
+    { method: "GET", pattern: "/admin/schools/:param/roster-discrepancies" },
+    { method: "PATCH", pattern: "/admin/schools/:param/roster-discrepancies/:param" },
     { method: "GET", pattern: "/api/admin-svc/district/:param/adaptive-daily" },
     { method: "GET", pattern: "/api/admin-svc/platform/system-health" },
     { method: "POST", pattern: "/api/admin-svc/schools/import/run" },
@@ -493,6 +496,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/teacher/enroll" },
     { method: "GET", pattern: "/api/teacher/learning-contexts" },
     { method: "GET", pattern: "/api/teacher/roster" },
+    // B12. Upstream binds these commands to the authenticated teacher, section and term.
+    { method: "GET", pattern: "/api/family/teacher/classes/:param/readiness" },
+    { method: "PATCH", pattern: "/api/family/teacher/classes/:param/setup-preferences" },
+    { method: "POST", pattern: "/api/family/teacher/classes/:param/roster-discrepancies" },
     { method: "POST", pattern: "/api/teacher/syllabus-link" },
     { method: "GET", pattern: "/api/teacher/sync-jobs/:param" },
     { method: "GET", pattern: "/api/teacher/weekly-plans" },
@@ -560,6 +567,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/district/families" },
     { method: "GET", pattern: "/api/district/interventions" },
     { method: "GET", pattern: "/api/district/invitations" },
+    // B08. Validate before committing the same school-admin batch and scope revision.
+    { method: "POST", pattern: "/api/district/admins/import/validate" },
+    { method: "POST", pattern: "/api/district/admins/import/commit" },
     { method: "POST", pattern: "/api/district/invitations/:param/resend" },
     { method: "POST", pattern: "/api/district/invitations/:param/revoke" },
     { method: "GET", pattern: "/api/district/learners" },
@@ -1008,6 +1018,30 @@ const FIXTURE_ROUTE_SERVICES = new Set(["identity", "family", "tutor", "learning
  * Each was read by hand; `covers` names the narrowest patterns that serve it.
  */
 export const MANUAL_REVIEW: ManualReviewEntry[] = [
+  {
+    file: "apps/web/src/components/district-launch/TeacherSetupGateway.ts",
+    expr: "\"/api/bff/family/api/family/teacher/classes/\"",
+    covers: ["GET family /api/family/teacher/classes/:param/readiness", "PATCH family /api/family/teacher/classes/:param/setup-preferences", "POST family /api/family/teacher/classes/:param/roster-discrepancies"],
+    note: "b12() adds one encoded section ID. readiness paginates with the same path and a cursor. The two writes use fixed suffixes and methods; all three require the upstream active teaching assignment.",
+  },
+  {
+    file: "apps/web/src/components/district-launch/TeacherSetupGateway.ts",
+    expr: "\"/api/bff/identity/api/school/assignments\"",
+    covers: ["GET identity /api/school/assignments"],
+    note: "campuses(signal) reads the signed-in school administrator’s own assignments through a GET-only call.",
+  },
+  {
+    file: "apps/web/src/components/district-launch/TeacherSetupGateway.ts",
+    expr: "\"/api/bff/family/api/teacher/roster\"",
+    covers: ["GET family /api/teacher/roster"],
+    note: "sections(signal) reads the signed-in teacher’s roster. The classroom view strips family-only rows.",
+  },
+  {
+    file: "apps/web/src/components/district-launch/TeacherSetupGateway.ts",
+    expr: "\"/api/bff/assessment/api/assessments/onboarding/stages\"",
+    covers: ["POST assessment /api/assessments/onboarding/stages"],
+    note: "stage(id, signal) posts exactly one authorized roster learner ID to the authenticated stage projection.",
+  },
   {
     file: "apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts",
     expr: "run(op)",

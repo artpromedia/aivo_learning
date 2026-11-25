@@ -1,3 +1,4 @@
+import { districtInviteReturn } from "@/lib/auth/district-invite-link";
 import { privateRequestReturn } from "@/lib/prelearner/request-link";
 import { LegacyPreparationSignout } from "@/components/prelearner/LegacyPreparationSignout";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
@@ -15,7 +16,7 @@ export default async function SignOutPage({
   searchParams: Promise<{ returnTo?: string }>;
 }) {
   const { returnTo } = await searchParams;
-  const target = privateRequestReturn(returnTo);
+  const target = privateRequestReturn(returnTo) ?? districtInviteReturn(returnTo);
   const signInHref = target
     ? "/signin?returnTo=" + encodeURIComponent(target)
     : "/signin";

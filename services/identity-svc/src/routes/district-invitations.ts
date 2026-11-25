@@ -1,3 +1,4 @@
+import { staffInviteUrl } from "../lib/staff-invite-url.js";
 /**
  * Unified district invitation console (DoD §16, /admin/district/invitations).
  *
@@ -439,7 +440,7 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         schoolName = school?.name;
       }
 
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+      const inviteUrl = staffInviteUrl(invite.role, rawToken);
       const emailed = await emailInviteByRole({
         role: invite.role,
         to: invite.email,

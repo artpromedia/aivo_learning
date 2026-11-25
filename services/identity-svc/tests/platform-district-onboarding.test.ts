@@ -9,7 +9,9 @@ function hashToken(raw: string): string {
 }
 
 function tokenFromUrl(inviteUrl: string): string {
-  const token = new URL(inviteUrl).searchParams.get("token");
+  const url = new URL(inviteUrl);
+  assert.equal(url.pathname, "/district-access");
+  const token = url.searchParams.get("token");
   assert.ok(token);
   return token;
 }

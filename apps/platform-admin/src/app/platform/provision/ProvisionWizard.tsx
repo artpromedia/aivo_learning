@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Badge, Button } from "@/components/primitives";
+import { Badge, Button, ButtonLink } from "@/components/primitives";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { createPilot } from "@/lib/platform-api";
 
@@ -11,11 +11,9 @@ const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
 type OrgType = "district" | "nonprofit" | "foundation";
-type Engagement = "pilot" | "subscription";
 
 interface Draft {
   orgType: OrgType;
-  engagement: Engagement;
   name: string;
   adminName: string;
   adminEmail: string;
@@ -74,7 +72,6 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
 
   const [draft, setDraft] = useState<Draft>({
     orgType: "district",
-    engagement: "pilot",
     name: "",
     adminName: "",
     adminEmail: "",
@@ -82,10 +79,6 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
     durationDays: "180",
   });
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
-
-  // Pilot defaults to 180d, subscription to a 365d term — only when untouched.
-  const onEngagement = (engagement: Engagement) =>
-    set({ engagement, durationDays: engagement === "subscription" ? "365" : "180" });
 
   const stepValid = useMemo(() => {
     if (step === 1) {
@@ -195,15 +188,8 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
           </div>
           <h3 className="mt-5 font-heading text-base font-semibold text-ink">{t("engagement")}</h3>
           <div className="mt-3 flex gap-2.5">
-            {(["pilot", "subscription"] as Engagement[]).map((e) => (
-              <button
-                key={e}
-                onClick={() => onEngagement(e)}
-                className={`rounded-xl border px-4 py-2 text-sm font-semibold capitalize ${draft.engagement === e ? "border-aivo-primary bg-aivo-primary/5 text-ink" : "border-plane-200 text-slate-500"}`}
-              >
-                {t(`engagements.${e}`)}
-              </button>
-            ))}
+            <Badge tone="info">{t("engagements.pilot")}</Badge>
+            <ButtonLink href={draft.orgType === "district" ? "/platform/leads/district-launch" : "/platform/leads"} variant="secondary">Open signed subscriptions</ButtonLink>
           </div>
         </div>
       ) : null}
@@ -252,7 +238,7 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
               <input value={draft.durationDays} onChange={(e) => set({ durationDays: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" className={FIELD} />
             </label>
           </div>
-          <p className="mt-2 text-xs text-slate-500">{t("seatCapNote")} {draft.engagement === "pilot" ? t("pilotDurationDefault") : t("subscriptionDurationDefault")}</p>
+          <p className="mt-2 text-xs text-slate-500">{t("seatCapNote")} {t("pilotDurationDefault")}</p>
         </div>
       ) : null}
 
@@ -272,7 +258,7 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
         <div>
           <h3 className="font-heading text-base font-semibold text-ink">{t("reviewTitle")}</h3>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-slate-500">{t("review.type")}</dt><dd className="font-semibold text-ink">{orgLabels[draft.orgType]} · <Badge tone="info">{t(`engagements.${draft.engagement}`)}</Badge></dd></div>
+            <div><dt className="text-slate-500">{t("review.type")}</dt><dd className="font-semibold text-ink">{orgLabels[draft.orgType]} · <Badge tone="info">{t("engagements.pilot")}</Badge></dd></div>
             <div><dt className="text-slate-500">{t("review.name")}</dt><dd className="font-semibold text-ink">{draft.name}</dd></div>
             <div><dt className="text-slate-500">{t("review.firstAdmin")}</dt><dd className="text-ink">{draft.adminName} &lt;{draft.adminEmail}&gt;</dd></div>
             <div><dt className="text-slate-500">{t("review.seatsTerm")}</dt><dd className="text-ink">{draft.seatLimit || "—"} {t("review.seatsUnit")} · {draft.durationDays} {t("review.daysUnit")}</dd></div>

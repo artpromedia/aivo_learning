@@ -1,4 +1,7 @@
 import * as React from "react";
+import { cookies } from "next/headers";
+import { AUTH_STATE_COOKIE, decodeAuthState } from "@/lib/auth/signed-return";
+import { knownDistrictReturn } from "@/lib/auth/district-invite-link";
 import { getTranslations } from "next-intl/server";
 import { resolveAppStoreLinks } from "@/lib/app-stores";
 import { AuthAppDownloadPrompt } from "@/components/marketing/app-download/AuthAppDownloadPrompt";
@@ -19,6 +22,9 @@ import { AuthAppPromptGate } from "./AuthAppPromptGate";
 export async function AuthAppPrompt() {
   const links = resolveAppStoreLinks();
   if (links.length === 0) return null;
+  // Clerk verification pages may no longer carry the entry query after provider redirects.
+  const authState = await decodeAuthState((await cookies()).get(AUTH_STATE_COOKIE)?.value);
+  if (knownDistrictReturn(authState?.returnTo)) return null;
   const [t, ta] = await Promise.all([getTranslations("auth.appPrompt"), getTranslations("marketing.appDownload")]);
   return (
     <AuthAppPromptGate>

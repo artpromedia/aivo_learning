@@ -2,6 +2,7 @@ import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { DistrictInvitationEntry } from "@/components/district-launch/DistrictInvitationEntry";
 import { ColdInvitation } from "@/components/adult-workspace/ColdInvitation";
 import { AdultWorkspace } from "@/components/adult-workspace/AdultWorkspace";
 import { webAdultSession } from "@/components/adult-workspace/session";
@@ -68,6 +69,9 @@ export default async function AcceptInvitePage({
   if (token && baseUrl) {
     const preview = await previewIdentityInvite(baseUrl, token, fetch, await headers());
     if (preview.ok) {
+      if (preview.invite.role.toUpperCase() === "DISTRICT_ADMIN") {
+        return <DistrictInvitationEntry token={token} invite={preview.invite} sessionEmail={user ? (user.email ?? "") : null} />;
+      }
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (
           <InviteGate>

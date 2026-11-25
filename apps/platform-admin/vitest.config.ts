@@ -13,6 +13,9 @@ export default defineConfig({
     environment: "node",
     // .tsx tests render server components to static markup (node env, no DOM)
     // — the dashboard/chart accessibility + parity suites live there.
-    include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+    include: [
+      "src/**/__tests__/**/*.test.{ts,tsx}",
+      "src/app/platform/leads/district-launch/**/*.test.{ts,tsx}",
+    ],
   },
 });

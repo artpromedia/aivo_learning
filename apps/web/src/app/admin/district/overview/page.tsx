@@ -1,3 +1,4 @@
+import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
 import { redirect } from "next/navigation";
 import { parseAcademicPeriod } from "@aivo/admin-contracts";
 import { getSession } from "@/lib/auth/session";
@@ -28,6 +29,7 @@ export default async function DistrictOverviewPage({
   if (vm.role !== "district_admin") redirect("/admin");
   return (
     <AdminDashboardShell vm={vm}>
+      <LaunchEntry area="district" />
       <ContentCertificationCard />
       {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
     </AdminDashboardShell>

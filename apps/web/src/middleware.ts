@@ -1,3 +1,4 @@
+import { districtInvitePath } from "@/lib/auth/district-invite-link";
 import { speechPermissionsPolicy } from "@/lib/speech-capture-policy";
 import { clientSurfaceForPath } from "@/lib/i18n/client-namespaces";
 /**
@@ -83,8 +84,9 @@ function withSecurityHeaders(res: NextResponse, canonicalPath = ""): NextRespons
   h.set("X-Frame-Options", "DENY");
   h.set("X-Content-Type-Options", "nosniff");
   const assessmentLink = /(?:^|\/)assessment-request(?:\/|$)/.test(canonicalPath);
-  h.set("Referrer-Policy", assessmentLink ? "no-referrer" : "strict-origin-when-cross-origin");
-  if (assessmentLink || /(?:^|\/)(?:discovery-preparation|prelearner)(?:\/|$)/.test(canonicalPath)) {
+  const inviteLink = /(?:^|\/)(?:district-access|accept-invite)(?:\/|$)/.test(canonicalPath);
+  h.set("Referrer-Policy", (assessmentLink || inviteLink) ? "no-referrer" : "strict-origin-when-cross-origin");
+  if (assessmentLink || inviteLink || /(?:^|\/)(?:discovery-preparation|prelearner)(?:\/|$)/.test(canonicalPath)) {
     h.set("Cache-Control", "private, no-store");
     h.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }
@@ -187,6 +189,7 @@ const APP_HOST_SEGMENTS = new Set([
   "discovery",
   "discovery-preparation",
   "assessment-request",
+  "district-access",
 ]);
 
 /**
@@ -232,6 +235,12 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
     // The contract's external spelling is "invitation"; the app's canonical
     // param is "invite" — accept both on the hop, emit only "invite".
     carried.set(key === "invitation" ? "invite" : key, value);
+  }
+  if (firstSeg === "district-access") {
+    const token = searchParams.get("token");
+    if (token && searchParams.getAll("token").length === 1 && districtInvitePath(token)) {
+      carried.set("token", token);
+    }
   }
   if (firstSeg === "discovery-preparation") {
     const source = searchParams.get("source");
@@ -313,7 +322,7 @@ export function coreMiddleware(req: NextRequest): NextResponse {
     if (seg === defaultLocale) {
       const url = req.nextUrl.clone();
       url.pathname = rest;
-      return withSecurityHeaders(NextResponse.redirect(url, 308));
+      return withSecurityHeaders(NextResponse.redirect(url, 308), rest);
     }
 
     // Non-default locale: rewrite to the unprefixed route, carrying the locale forward.
