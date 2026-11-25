@@ -26,6 +26,8 @@ import { useTranslations, useLocale } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard";
+import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { discoveryFailure } from "@/lib/discovery-hold";
 import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
@@ -242,7 +244,7 @@ function WorkspaceBody({
   const ths = useTranslations("homeworkHelper.session");
 
   const [session, setSession] = React.useState<HomeworkSessionStart | null>(null);
-  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null } | null>(null);
+  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null; discovery?: "hold" | "unavailable" } | null>(null);
   const [starting, setStarting] = React.useState(false);
 
   const presym = profile === "pre_symbolic";
@@ -381,7 +383,12 @@ function WorkspaceBody({
       offline: r.error?.code === "SERVICE_UNREACHABLE" || r.error?.code === "NETWORK",
       conflictKind: "conflict",
     });
-    setStartError({ kind, message: r.error?.message ?? null, ref: r.error?.ref ?? null });
+    setStartError({
+      kind,
+      message: r.error?.message ?? null,
+      ref: r.error?.ref ?? null,
+      discovery: discoveryFailure(r.error) ?? undefined,
+    });
   }, [learnerId, assignment.id, hydrateFromSession]);
 
   React.useEffect(() => { void start(); }, [start]);
@@ -649,6 +656,15 @@ function WorkspaceBody({
     );
   }
   if (startError) {
+    if (startError.discovery) {
+      return (
+        <DiscoveryHoldScreen
+          learnerId={learnerId}
+          temporary={startError.discovery === "unavailable"}
+          onRetry={startError.discovery === "unavailable" ? () => void start() : undefined}
+        />
+      );
+    }
     return (
       <RecoveryCard
         kind={startError.kind}

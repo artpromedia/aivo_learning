@@ -75,6 +75,7 @@ import {
   type PendingAttemptStore,
 } from "./pendingAttemptStore";
 import { normalizeStageBeats } from "@/lib/tutor-stage/beatAdapter";
+import { discoveryFailure } from "@/lib/discovery-hold";
 import {
   answerLessonShellStep,
   closeAgentSession,
@@ -192,7 +193,7 @@ export type PrepareResolverErrorCode =
   | "no_iep_version_in_force"
   | "profile_temporarily_unavailable";
 
-export type LessonSessionErrorCode = "prepare" | "save" | "answer" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
+export type LessonSessionErrorCode = "prepare" | "save" | "answer" | "discovery_hold" | "discovery_unavailable" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
 const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "assignment_not_found",
@@ -2077,6 +2078,12 @@ export function useLessonSession(options: {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
+        const discoveryGate = discoveryFailure(result.error);
+        if (discoveryGate) {
+          setStatus("error");
+          setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+          return;
+        }
         const d = result.error?.details as {
           code?: string;
           reason?: string;
@@ -2714,6 +2721,13 @@ export function useLessonSession(options: {
         });
         if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {
+          const discoveryGate = discoveryFailure(result.error);
+          if (discoveryGate) {
+            setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
+            setStatus("error");
+            setAttemptSync(null);
+            return null;
+          }
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was
           // on the wire ("Change my answer" during the reconnect resend) and
           // the send did not land: there is nothing to resend and no failure

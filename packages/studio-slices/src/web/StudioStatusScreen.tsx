@@ -13,17 +13,36 @@ export function StudioStatusContent({
   onRetry,
   onBack,
   backLabel = 'Back to Today',
+  title,
+  message,
+  messageRole,
+  focusTitle,
+  actions,
 }: StudioStatusScreenProps) {
   const copy = studioStatusCopy(status);
   return (
     <section className="aivo-served-status" data-status={status}>
       <StudioHero
-        title={copy.title}
-        subtitle={copy.message}
-        subtitleRole={status === 'error' ? 'alert' : 'status'}
+        title={title ?? copy.title}
+        subtitle={message ?? copy.message}
+        subtitleRole={messageRole ?? (status === 'error' ? 'alert' : 'status')}
+        focusTitle={focusTitle}
         testId="studio-status-hero"
       />
-      {(retryable && onRetry) || onBack ? (
+      {actions?.length ? (
+        <div className="aivo-actions">
+          {actions.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              className={action.primary ? 'aivo-primary' : 'aivo-inline-action'}
+              onClick={action.onPress}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      ) : (retryable && onRetry) || onBack ? (
         <div className="aivo-actions">
           {retryable && onRetry && (
             <button type="button" className="aivo-primary" onClick={onRetry}>

@@ -36485,5 +36485,16 @@
         "learnerBelongs": "이 학습자는 회원님의 가정에 속해 있습니다."
       }
     }
+  },
+  "discoveryHold": {
+    "inProgressTitle": "Let's finish getting to know you",
+    "inProgressBody": "A few more questions will help us choose learning activities that fit you.",
+    "waitingTitle": "Almost ready",
+    "waitingBody": "A grown-up is finishing your learning setup. Ask them to check their Aivo app.",
+    "temporaryTitle": "Let's try again in a little while",
+    "temporaryBody": "Nothing was lost.",
+    "keepGoing": "Keep going",
+    "tryAgain": "Try again",
+    "backToToday": "Back to Today"
   }
 }

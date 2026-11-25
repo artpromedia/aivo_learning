@@ -36485,5 +36485,16 @@
         "learnerBelongs": "この学習者は、あなたの家族の世帯に属しています。"
       }
     }
+  },
+  "discoveryHold": {
+    "inProgressTitle": "Let's finish getting to know you",
+    "inProgressBody": "A few more questions will help us choose learning activities that fit you.",
+    "waitingTitle": "Almost ready",
+    "waitingBody": "A grown-up is finishing your learning setup. Ask them to check their Aivo app.",
+    "temporaryTitle": "Let's try again in a little while",
+    "temporaryBody": "Nothing was lost.",
+    "keepGoing": "Keep going",
+    "tryAgain": "Try again",
+    "backToToday": "Back to Today"
   }
 }

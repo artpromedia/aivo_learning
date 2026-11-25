@@ -1,11 +1,22 @@
 export type StudioStatus = 'idle' | 'loading' | 'advancing' | 'error';
 
+export interface StudioStatusAction {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+}
+
 export interface StudioStatusScreenProps {
   status: StudioStatus;
   retryable?: boolean;
   onRetry?: () => void;
   onBack?: () => void;
   backLabel?: string;
+  title?: string;
+  message?: string;
+  messageRole?: 'status' | 'alert';
+  focusTitle?: boolean;
+  actions?: readonly StudioStatusAction[];
 }
 
 export function studioStatusCopy(status: StudioStatus) {

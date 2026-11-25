@@ -62,6 +62,7 @@ import { AttemptSyncDiagnostic, AttemptSyncStatus } from "./AttemptSyncStatus";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
+import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
 import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { CompletionCeremony } from "../stage/MasteryCeremony";
@@ -633,6 +634,15 @@ export function LessonShellClient({
         : null,
   };
   const uiState = deriveLessonShellUiState(sessionSnapshot);
+  if (view.errorCode === "discovery_hold" || view.errorCode === "discovery_unavailable") {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={view.errorCode === "discovery_unavailable"}
+        onRetry={view.errorCode === "discovery_unavailable" ? () => view.start() : undefined}
+      />
+    );
+  }
   const started = lessonStarted(sessionSnapshot);
   // Invariant W1: the "Step x of y" counter may not exist in the DOM until the
   // learner has started the lesson (welcome IS step 0 — it shows the roadmap
@@ -807,6 +817,9 @@ export function LessonShellClient({
     // A served lesson, never a gate card (the hook never parks it here).
     view.systemState !== "placement_deferred"
   ) {
+    if (view.systemState === "missing_brain") {
+      return <DiscoveryHoldScreen learnerId={learnerId} />;
+    }
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen

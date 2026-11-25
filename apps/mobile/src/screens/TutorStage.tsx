@@ -88,6 +88,7 @@ import {
   SystemStateCard,
   type AacKind,
 } from "@mobile/components/lessonShell";
+import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import {
   deriveSessionChipState,
   LessonShellHeader,
@@ -850,6 +851,16 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </View>
       </View>
     );
+  } else if (session.errorCode === "discovery_hold" || session.errorCode === "discovery_unavailable") {
+    body = (
+      <DiscoveryHoldScreen
+        learnerId={learnerId ?? ""}
+        temporary={session.errorCode === "discovery_unavailable"}
+        onRetry={session.errorCode === "discovery_unavailable" ? () => session.start() : undefined}
+      />
+    );
+  } else if (session.status === "systemState" && session.systemState === "missing_brain") {
+    body = <DiscoveryHoldScreen learnerId={learnerId ?? ""} />;
   } else if (session.status === "systemState" && session.systemState) {
     body = (
       <SystemStateCard

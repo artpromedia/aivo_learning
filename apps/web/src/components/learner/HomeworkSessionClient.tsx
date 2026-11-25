@@ -28,6 +28,8 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/primitives/Button";
 import { HomeworkWorkspace } from "./homework/HomeworkWorkspace";
+import { DiscoveryHoldScreen } from "./DiscoveryHoldScreen";
+import { discoveryFailure } from "@/lib/discovery-hold";
 
 function problemText(p: HomeworkProblem): string {
   if (typeof p === "string") return p;
@@ -83,6 +85,17 @@ export function HomeworkSessionClient({
   }, [session.status, session.data]);
 
   const tutor = tutorFromSku(session.status === "success" ? session.data?.tutorSku : undefined);
+  const discoveryGate = session.status === "error" ? discoveryFailure(session.error) : null;
+
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? session.reload : undefined}
+      />
+    );
+  }
 
   return (
     <div
