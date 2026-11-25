@@ -30,7 +30,7 @@
       },
       "platform-admin": {
         "routes": 84,
-        "apis": 17,
+        "apis": 19,
         "controls": 707
       },
       "help-center": {
@@ -46,7 +46,7 @@
     },
     "repo": {
       "routes": 493,
-      "apis": 327,
+      "apis": 329,
       "screens": 114,
       "controls": 1805
     }
@@ -13950,6 +13950,13 @@
     ],
     "apis": [
       {
+        "route": "/api/auth/action-return",
+        "file": "apps/platform-admin/src/app/api/auth/action-return/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/auth/login",
         "file": "apps/platform-admin/src/app/api/auth/login/route.ts",
         "methods": [
@@ -14057,6 +14064,16 @@
         "file": "apps/platform-admin/src/app/api/ready/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/staff/v1/[...segments]",
+        "file": "apps/platform-admin/src/app/api/staff/v1/[...segments]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST"
         ]
       },
       {

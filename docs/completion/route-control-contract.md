@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 394 | 300 | 735 |
-| apps/platform-admin | 84 | 17 | 707 |
+| apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 114 (114 registered) | — | 293 |
-| **Repo** | **493 + 114 screens** | **327** | **1805** |
+| **Repo** | **493 + 114 screens** | **329** | **1805** |
 
 ## apps/web
 
@@ -505,6 +505,7 @@ this contract — drift means an unreviewed surface shipped.
 
 ### API handlers
 
+- `/api/auth/action-return` (GET)
 - `/api/auth/login` (POST)
 - `/api/auth/logout` (GET, POST)
 - `/api/auth/mfa` (POST)
@@ -520,6 +521,7 @@ this contract — drift means an unreviewed surface shipped.
 - `/api/platform/learners/[id]/profile-revisions` (GET)
 - `/api/platform/learners/[id]/profile-revisions/[revisionId]/review` (POST)
 - `/api/ready` (GET)
+- `/api/staff/v1/[...segments]` (DELETE, GET, PATCH, POST)
 - `/api/support-view/[svc]/[...path]` (GET)
 - `/health` (GET)
 

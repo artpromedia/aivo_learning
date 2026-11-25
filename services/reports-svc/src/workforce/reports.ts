@@ -7,6 +7,7 @@ import { decideStaffAccess, fetchWorkforceContext, staffRoleScope,
 import { renderTextPdf } from "../runners/pdf-document.js";
 import { REPORT_VERSION, metrics, progressMetrics, reportMetrics } from "./metric-catalog.js";
 import { projectCells, type ReleasedCell } from "./disclosure.js";
+import { reportsRouteLog } from "../lib/route-log.js";
 
 type Tx = { execute(statement: SQL): Promise<unknown> };
 export type StaffReportDb = Tx & {transaction<T>(run:(tx:Tx)=>Promise<T>): Promise<T>};
@@ -162,7 +163,7 @@ export function registerStaffReports(app:FastifyInstance, db:StaffReportDb|null,
         return res.code(result.code).send(result.body);
       } catch(e) {
         if(e instanceof Failure) return res.code(e.status).send({code:e.code});
-        req.log.error({name:e instanceof Error?e.name:"Error"},"workforce report dependency unavailable");
+        reportsRouteLog.logger.error({name:e instanceof Error?e.name:"Error"},"workforce report dependency unavailable");
         return res.code(503).send({code:"report_dependency_unavailable"});
       }
     }});

@@ -244,13 +244,31 @@ const HAS_ERROR_STATE_RE = /\b(?:setError|setErrors|setSubmitError|toast\.error|
 // owns the failure path: the handler counts as handled only when the hook's own
 // body has a try/catch that updates state (an error or message the form shows).
 const WRAPPER_RUN_RE = /\b([A-Za-z_$][\w$]*)\s*\.\s*run\s*\(/g;
-function delegatesToHandlingHook(text, handlerBody) {
+// The hook may also be imported from a sibling module (`import { useAction }
+// from "./shared"`); only relative imports are followed, one level deep.
+function hookSource(text, hook, file) {
+  const own = new RegExp(`\\bfunction\\s+${hook}\\s*\\(`);
+  if (own.test(text)) return text;
+  if (!file) return null;
+  const imp = new RegExp(`import\\s*\\{[^}]*\\b${hook}\\b[^}]*\\}\\s*from\\s*["'](\\.{1,2}/[^"']+)["']`).exec(text);
+  if (!imp) return null;
+  const base = path.resolve(path.dirname(file), imp[1].replace(/\.js$/, ""));
+  for (const candidate of [".tsx", ".ts", "/index.tsx", "/index.ts"].map((ext) => base + ext)) {
+    if (fs.existsSync(candidate)) {
+      const other = fs.readFileSync(candidate, "utf8");
+      return own.test(other) ? other : null;
+    }
+  }
+  return null;
+}
+function delegatesToHandlingHook(text, handlerBody, file) {
   for (const [, name] of handlerBody.matchAll(WRAPPER_RUN_RE)) {
     const decl = new RegExp(`\\b${name}\\s*=\\s*(use[A-Z]\\w*)\\s*\\(`).exec(text);
     if (!decl) continue;
-    const start = text.search(new RegExp(`\\bfunction\\s+${decl[1]}\\s*\\(`));
-    if (start < 0) continue;
-    const body = text.slice(start, start + 4000);
+    const source = hookSource(text, decl[1], file);
+    if (!source) continue;
+    const start = source.search(new RegExp(`\\bfunction\\s+${decl[1]}\\s*\\(`));
+    const body = source.slice(start, start + 4000);
     const caught = /\bcatch\s*(?:\([^)]*\))?\s*\{([\s\S]*?)\}/.exec(body);
     if (caught && /\bset[A-Z]\w*\s*\(/.test(caught[1])) return true;
   }
@@ -673,7 +691,7 @@ function scanFile(file, text) {
       } else if (hasRealEffect(handlerBody)) {
         // Real effect — but is the error path handled?
         const calls = /\b(?:fetch|api\.\w+|client\.\w+|axios\.\w+|mutate|mutateAsync|await\s+\w+)\s*\(/.test(handlerBody);
-        if (calls && !HAS_TRYCATCH_RE.test(handlerBody) && !HAS_ERROR_STATE_RE.test(handlerBody) && !delegatesToHandlingHook(text, handlerBody)) {
+        if (calls && !HAS_TRYCATCH_RE.test(handlerBody) && !HAS_ERROR_STATE_RE.test(handlerBody) && !delegatesToHandlingHook(text, handlerBody, file)) {
           pushFinding(
             "P2",
             file,
