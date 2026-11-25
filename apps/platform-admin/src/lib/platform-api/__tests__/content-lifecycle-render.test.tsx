@@ -53,6 +53,7 @@ describe("content lifecycle rendering", () => {
       renderToStaticMarkup(
         <ContentClient
           canManage={false}
+          actorId="operator-1"
           source={{ ...provenance, state: "ok", data: packs }}
         />,
       ),
@@ -61,6 +62,7 @@ describe("content lifecycle rendering", () => {
       renderToStaticMarkup(
         <ContentClient
           canManage={false}
+          actorId="operator-1"
           source={{ ...provenance, state: "empty", data: [] }}
         />,
       ),
@@ -69,6 +71,7 @@ describe("content lifecycle rendering", () => {
       renderToStaticMarkup(
         <ContentClient
           canManage={false}
+          actorId="operator-1"
           source={{ ...provenance, state: "unavailable", data: null }}
         />,
       ),
@@ -76,11 +79,13 @@ describe("content lifecycle rendering", () => {
     const refused = renderToStaticMarkup(
       <ContentClient
         canManage={false}
+        actorId="operator-1"
         source={{ ...provenance, state: "permission_limited", data: null }}
       />,
     );
     expect(refused).toContain("Permission-limited");
-    expect(refused).not.toContain('role="tab"');
+    expect(refused).toContain("In review");
+    expect(refused).toContain('role="tablist"');
     expect(refused).not.toContain("Import pack…");
   });
   it("exposes only real navigation in the action loop and explains unavailable stages", () => {

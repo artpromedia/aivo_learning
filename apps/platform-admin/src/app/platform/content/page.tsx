@@ -13,7 +13,12 @@ import { readTutorCoverage } from "@/lib/platform-api/tutor-release-evidence-ser
  * /platform/content — read-only global content console. Follows the tenants
  * template: server page (auth + fetch) → StatStrip + PageHeader → client island.
  */
-export default async function ContentPage() {
+export default async function ContentPage({
+  searchParams = Promise.resolve({}),
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+} = {}) {
+  const { tab } = await searchParams;
   const copy = await getTranslations("paA.content");
   const session = await requireConsole("content");
   const canManage = mayManage(session, "content");
@@ -52,7 +57,7 @@ export default async function ContentPage() {
           { label: copy("draft"), value: v(draft), tone: "neutral" },
         ]}
       />
-      <ContentClient canManage={canManage} source={src} />
+      <ContentClient canManage={canManage} actorId={session.operatorId} source={src} inReview={tab === "In review"} />
       <ContentQualificationNotice />
       <ContentActionLoop coverage={coverage} />
     </>

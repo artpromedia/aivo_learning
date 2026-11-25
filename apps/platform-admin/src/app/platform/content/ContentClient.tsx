@@ -16,6 +16,7 @@ import type { OverviewSourceResult } from "@/lib/platform-api/types";
 import type { ContentPackFacts as PackFacts } from "@/lib/platform-api/content-lifecycle";
 import { ContentPackFacts } from "./ContentPackFacts";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { LessonContentReviewClient } from "./LessonContentReviewClient";
 
 /**
  * Real pack creation = the content-cms import flow: paste a pack document,
@@ -128,7 +129,17 @@ function ImportPackDialog({
   );
 }
 
-export function ContentClient({ canManage, source }: { canManage: boolean; source: OverviewSourceResult<PackFacts[]> }) {
+export function ContentClient({
+  canManage,
+  actorId,
+  source,
+  inReview = false,
+}: {
+  canManage: boolean;
+  actorId: string;
+  source: OverviewSourceResult<PackFacts[]>;
+  inReview?: boolean;
+}) {
   const copy = useTranslations("paA.content");
   const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
@@ -136,6 +147,25 @@ export function ContentClient({ canManage, source }: { canManage: boolean; sourc
   useEffect(() => setHydrated(true), []);
   const display = (value: string) => value === "Not recorded" ? copy("notRecorded") : value;
   return <>
+    <nav role="tablist" aria-label="Content review tabs" className="my-4 flex gap-3 border-b border-plane-200">
+      <Link
+        href="/platform/content"
+        role="tab"
+        aria-selected={!inReview}
+        className={`border-b-2 px-3 py-2 text-sm font-semibold ${inReview ? "border-transparent text-slate-500" : "border-aivo-primary text-aivo-primary"}`}
+      >
+        {copy("cMSContentPacks")}
+      </Link>
+      <Link
+        href="/platform/content?tab=In%20review"
+        role="tab"
+        aria-selected={inReview}
+        className={`border-b-2 px-3 py-2 text-sm font-semibold ${inReview ? "border-aivo-primary text-aivo-primary" : "border-transparent text-slate-500"}`}
+      >
+        In review
+      </Link>
+    </nav>
+    {inReview ? <LessonContentReviewClient actorId={actorId} canManage={canManage} /> : <>
     {canManage ? <div className="mb-4 flex justify-end"><Button onClick={() => setImporting(true)}>{copy("importPack2")}</Button></div> : null}
     <section id="pack-details" aria-label={copy("cMSContentPacks")} className="my-4 space-y-3">
       <h2 className="text-lg font-bold">{copy("cMSContentPacks")}</h2>
@@ -155,5 +185,6 @@ export function ContentClient({ canManage, source }: { canManage: boolean; sourc
         ]} />}
     </section>
     {importing ? <ImportPackDialog onCancel={() => setImporting(false)} onImported={() => { setImporting(false); router.refresh(); }} /> : null}
+    </>}
   </>;
 }
