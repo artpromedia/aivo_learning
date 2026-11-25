@@ -301,6 +301,10 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
     case "stage": case "tutor": {
       if (__DEV__ && process.env.EXPO_PUBLIC_AIVO_STUDIO_PREVIEW === "1" && learnerId) {
+        // Lazy, dev-only load: a static import would pull the studio preview
+        // gallery into the production bundle this branch deliberately keeps
+        // it out of (same pattern as the deferred stage natives).
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
         const Preview = require("./src/components/StudioSlicesPreviewNative").default;
         body = <Preview key={learnerId} learnerKey={learnerId} />;
       } else {
