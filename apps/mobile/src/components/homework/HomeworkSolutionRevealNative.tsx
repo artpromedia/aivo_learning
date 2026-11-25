@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   body: { marginTop: SPACE.sm, color: C.ink },
   answer: { marginTop: SPACE.md, color: C.ink, fontFamily: FONT.bodyBold },
   note: { marginTop: SPACE.md, color: C.warmInkSoft },
-  backdrop: { flex: 1, justifyContent: "center", padding: SPACE.lg, backgroundColor: "#00000066" },
+  backdrop: { flex: 1, justifyContent: "center", padding: SPACE.lg, backgroundColor: C.modalBackdrop },
   sheet: { padding: SPACE.lg, borderRadius: 18, backgroundColor: C.white },
   title: { color: C.ink, fontFamily: FONT.bodyBold, fontSize: 20 },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: SPACE.sm, marginTop: SPACE.lg },

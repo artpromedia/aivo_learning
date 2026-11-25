@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { C } from "@mobile/theme";
 import {
   evidenceFormToLearnerWork,
   learnerWorkToEvidenceFormResponse,
@@ -141,13 +142,13 @@ export function EvidenceFormActivityNative({
     <View key={id} style={{ gap: 4 }}>
       <Text accessibilityRole="text">{label}</Text>
       <TextInput ref={(node) => { refs.current[id] = node; }} accessibilityLabel={label} value={value}
-        editable={!readOnly && !awaitingNext && verdict?.advance !== true} onChangeText={onChange} style={{ minHeight: 48, borderWidth: 1, borderColor: "#8a9698", borderRadius: 10, paddingHorizontal: 12, color: "#1b292b" }} />
+        editable={!readOnly && !awaitingNext && verdict?.advance !== true} onChangeText={onChange} style={{ minHeight: 48, borderWidth: 1, borderColor: C.evidenceInputBorder, borderRadius: 10, paddingHorizontal: 12, color: C.evidenceInputInk }} />
       {unit ? <Text accessibilityLabel={t("unitHint", { unit })}>{unit}</Text> : null}
     </View>
   );
   const action = (label: string, onPress: () => void, disabled = false, accessibilityLabel = label) => (
     <Pressable key={accessibilityLabel} accessibilityRole="button" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={onPress}
-      style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 12, backgroundColor: disabled ? "#e7eded" : "#e1f4f1" }}>
+      style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 12, backgroundColor: disabled ? C.evidenceActionDisabledBg : C.evidenceActionBg }}>
       <Text>{label}</Text>
     </Pressable>
   );
@@ -156,7 +157,7 @@ export function EvidenceFormActivityNative({
     {form.fields.map((field) => {
       const value = fieldValue(field, values[field.id]);
       const optional = field.optional ? ` (${t("optional")})` : "";
-      return <View key={field.id} style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: "#d4dddd", borderRadius: 14 }}>
+      return <View key={field.id} style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: C.evidenceFieldBorder, borderRadius: 14 }}>
         <Text style={{ fontWeight: "700" }}>{field.label}{optional}</Text>
         {field.kind === "number" && value.kind === "number" ? input(field.id, `${field.label}${optional}`, value.value, (text) => setValue(field.id, { kind: "number", value: text }), field.unit) : null}
         {field.kind === "text" && value.kind === "text" ? input(field.id, `${field.label}${optional}`, value.value, (text) => setValue(field.id, { kind: "text", value: text }), field.unit) : null}
