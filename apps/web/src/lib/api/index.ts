@@ -38,7 +38,6 @@ import type {
 } from "../contracts/types";
 import { mintOperationKey } from "./operation-key";
 export { correctHomeworkAssignment } from "./homework-correction";
-export { revealHomeworkSolution } from "./homework-solution-reveal";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
   HomeworkCorrection,
@@ -1229,7 +1228,7 @@ export const getHomeworkSessionState = (sessionId: ID) =>
 export const getHomeworkWork = (sessionId: ID, itemNumber?: string | number) =>
   viaService<{ work: HomeworkWorkView }, HomeworkWorkView>(
     "tutor",
-    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work${itemNumber == null ? "" : `?itemNumber=${encodeURIComponent(String(itemNumber))}`}`,
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work${itemNumber == null ? "" : "?itemNumber=" + encodeURIComponent(String(itemNumber))}`,
     (w) => w.work,
     () => unavailable<HomeworkWorkView>("TUTOR_SERVICE_UNCONFIGURED", "Homework work is unavailable.", "AIVO-TUTOR-503"),
   );
@@ -1251,6 +1250,17 @@ export const rebindHomeworkWork = (
     { method: "POST", body: input },
     (w) => w,
     () => unavailable<HomeworkWorkSaveResponse>("TUTOR_SERVICE_UNCONFIGURED", "Homework work could not be rebound.", "AIVO-TUTOR-503"),
+  );
+export const revealHomeworkSolution = (
+  sessionId: ID,
+  request: { itemNumber: string; questionRevision: number; questionId?: string; locale: string },
+) =>
+  viaServiceWrite<HomeworkSolutionRevealReply, HomeworkSolutionRevealReply>(
+    "tutor",
+    `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/solution-reveal`,
+    { method: "POST", body: request },
+    (wire) => wire,
+    () => unavailable("TUTOR_SERVICE_UNCONFIGURED", "The solution is unavailable right now.", "AIVO-TUTOR-503"),
   );
 export interface HomeworkSessionStatePatch {
   currentProblemNumber?: number | string;
