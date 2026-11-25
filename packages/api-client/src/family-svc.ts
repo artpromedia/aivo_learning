@@ -8275,6 +8275,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8288,6 +8289,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8301,6 +8303,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8314,6 +8317,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8327,6 +8331,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8392,6 +8397,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8405,6 +8411,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8418,6 +8425,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8431,6 +8439,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8444,6 +8453,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8504,6 +8514,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8517,6 +8528,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8530,6 +8542,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8543,6 +8556,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8556,6 +8570,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8603,6 +8618,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8616,6 +8632,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8629,6 +8646,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8642,6 +8660,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8655,6 +8674,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8707,6 +8727,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8720,6 +8741,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8733,6 +8755,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8746,6 +8769,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8759,6 +8783,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8805,6 +8830,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8818,6 +8844,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8831,6 +8858,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8844,6 +8872,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8857,6 +8886,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             error: string;
+                            code?: string;
                         } & {
                             [key: string]: unknown;
                         };

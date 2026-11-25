@@ -137,20 +137,27 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       supportSummary?: string;
       domainLines: string[];
     }> = [];
-    const [brain] = await db
-      .select({
-        id: brainStates.id,
-        updatedAt: brainStates.updatedAt,
-        masteryLevels: brainStates.masteryLevels,
-      })
-      .from(brainStates)
-      .innerJoin(learners, and(eq(learners.id, brainStates.learnerId), eq(learners.tenantId, brainStates.tenantId)))
-      .where(and(eq(learners.id, learnerId), sql`exists (
-        select 1 from discovery_brain_gate(${learners.tenantId}, ${learners.id}) g
-        where not g.managed or (g.active_revision_id is not null and g.brain_id = ${brainStates.id})
-      )`))
-      .orderBy(desc(brainStates.version), desc(brainStates.updatedAt), desc(brainStates.id))
-      .limit(1);
+    // The join through `learners` (and the learners read inside
+    // discovery_brain_gate) is RLS-bound on the production app_runtime role,
+    // so this read must run in the caller's tenant/user context — on the
+    // bare pool the learner row is invisible, the gate reports the learner
+    // as managed-with-no-release, and the progress entry silently vanishes.
+    const [brain] = await runScoped(db, read.claims, (tx) =>
+      tx
+        .select({
+          id: brainStates.id,
+          updatedAt: brainStates.updatedAt,
+          masteryLevels: brainStates.masteryLevels,
+        })
+        .from(brainStates)
+        .innerJoin(learners, and(eq(learners.id, brainStates.learnerId), eq(learners.tenantId, brainStates.tenantId)))
+        .where(and(eq(learners.id, learnerId), sql`exists (
+          select 1 from discovery_brain_gate(${learners.tenantId}, ${learners.id}) g
+          where not g.managed or (g.active_revision_id is not null and g.brain_id = ${brainStates.id})
+        )`))
+        .orderBy(desc(brainStates.version), desc(brainStates.updatedAt), desc(brainStates.id))
+        .limit(1),
+    );
     if (brain) {
       const asOf = asIso(brain.updatedAt);
       const rawMastery =

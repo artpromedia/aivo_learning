@@ -366,8 +366,15 @@ test("the expiry sweep inside the accept does not overwrite a removal either", {
 });
 
 test("a teacher's invitation to a parent, revoked while the accept is in flight, links nobody", { skip: SKIP }, async () => {
+  // Adult-journeys (afb50e5c): accept-invite no longer ACTIVATES a teacher →
+  // parent guardian contact request at all. A matching PENDING request makes
+  // the route answer the 409 roster-evidence refusal WITHOUT writing (see
+  // teacher-parent-invite.test.ts), so there is no longer an accept write to
+  // lose a race against — the invariant pinned here is that the in-flight
+  // accept writes nothing while the revoke is uncommitted, and once the
+  // revoke commits there is nothing left to accept and nobody was linked.
   const ctx = await bootstrap();
-  const { app, db } = ctx;
+  const { app, db, lockDb } = ctx;
   const { teacherParentInvites, learnerTeachers } = await import("@aivo/db");
   const { and, eq } = await import("drizzle-orm");
   const fam = await setupFamily(db, "B2B_DISTRICT");
@@ -385,17 +392,24 @@ test("a teacher's invitation to a parent, revoked while the accept is in flight,
     } as any)
     .returning();
 
-  const res = await raceAgainstHeldRow(
-    ctx,
-    (tx) =>
-      tx
-        .update(teacherParentInvites)
-        .set({ status: "REVOKED", revokedAt: new Date() })
-        .where(eq(teacherParentInvites.id, inv.id)),
-    () => accept(app, fam.auth, { role: "teacher_parent", learnerId: fam.learnerId }),
-  );
+  // The revoke is held uncommitted while the accept runs: the accept still
+  // reads the request as pending, answers the typed refusal and binds nobody.
+  let inFlight: any = null;
+  await lockDb.transaction(async (tx: any) => {
+    await tx
+      .update(teacherParentInvites)
+      .set({ status: "REVOKED", revokedAt: new Date() })
+      .where(eq(teacherParentInvites.id, inv.id));
+    inFlight = await accept(app, fam.auth, { role: "teacher_parent", learnerId: fam.learnerId });
+  });
+  assert.equal(inFlight.statusCode, 409, inFlight.body);
+  assert.equal(inFlight.json().code, "guardian_roster_source_required");
 
-  assert.deepEqual(res.json(), { accepted: [], count: 0, notAccepted: [] });
+  // Once the revoke has committed, there is nothing to accept — and no
+  // acceptance is reported.
+  const settled = await accept(app, fam.auth, { role: "teacher_parent", learnerId: fam.learnerId });
+  assert.equal(settled.statusCode, 200, settled.body);
+  assert.deepEqual(settled.json(), { accepted: [], count: 0, notAccepted: [] });
   const [after] = await db.select().from(teacherParentInvites).where(eq(teacherParentInvites.id, inv.id));
   assert.equal(after.status, "REVOKED");
   assert.equal(after.acceptedUserId, null);

@@ -30,7 +30,13 @@ type Member = { memberId: string };
 type Add = { staffUserId: string; role: SchoolSupportRole; revision: string; instruction?: string };
 
 function send(reply: FastifyReply, result: { ok: true; value: unknown } | SupportError) {
-  return result.ok ? reply.send(result.value) : reply.code(result.status).send({ error: result.code });
+  // Denials carry the machine code in BOTH fields: `code` is the typed
+  // denial contract every learner-scoped read answers (see
+  // test/caregiver-typed-denials.test.ts), `error` stays for callers that
+  // read the plain envelope.
+  return result.ok
+    ? reply.send(result.value)
+    : reply.code(result.status).send({ error: result.code, code: result.code });
 }
 
 export async function registerSchoolSupportRoutes(app: FastifyInstance) {
@@ -47,7 +53,7 @@ const errorPayload = {
   type: 'object',
   required: ['error'],
   additionalProperties: true,
-  properties: { error: { type: 'string' } },
+  properties: { error: { type: 'string' }, code: { type: 'string' } },
 };
 const supportResponse = {
   200: { type: 'object', additionalProperties: true },

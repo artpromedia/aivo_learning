@@ -1,15 +1,21 @@
 /**
  * Sprint 6 (invite-flows) — full-chain integration test.
  *
- * Exercises the inter-flow chain end-to-end in family-svc:
+ * Exercises the inter-flow chain end-to-end in family-svc. Since the
+ * adult-journeys authority work (afb50e5c) a teacher's invite-parent is a
+ * guardian CONTACT REQUEST, not a profile-access invitation: accept-invite
+ * never activates it (a matching pending request answers the 409
+ * roster-evidence refusal; a bare email-wide accept skips it entirely — see
+ * teacher-parent-invite.test.ts, which pins that contract). The chain now
+ * is:
  *
- *   teacher (created by school admin) invites parent
- *     → parent accepts
- *     → learner_teachers ACCEPTED row created with classroom affinity
+ *   teacher (created by school admin) sends the guardian contact request
+ *     → the parent's accept activates NOTHING (pending request untouched,
+ *       no learner_teachers seat appears)
  *     → parent invites caregiver and therapist for the same child
- *     → /api/teacher/roster returns the learner once with source=both
+ *     → /api/teacher/roster still returns the learner once, classroom-sourced
  *     → /api/family/collaboration/:learnerId/members returns the
- *       teacher / caregiver / therapist all wired up
+ *       caregiver / therapist, and no teacher seat from the contact request
  *
  * The identity-svc side of the chain (district admin → school admin →
  * teacher account) is covered by the existing district route-coverage
@@ -184,7 +190,7 @@ test(
         email: parent.email,
       });
 
-      // STEP 1. Teacher invites parent.
+      // STEP 1. Teacher sends the guardian contact request.
       const invRes = await app.inject({
         method: "POST",
         url: "/api/family/collaboration/invite-parent",
@@ -195,7 +201,18 @@ test(
       const inviteBody = invRes.json() as any;
       assert.equal(inviteBody.invite.classroomId, classroom.id);
 
-      // STEP 2. Parent accepts.
+      // STEP 2. The parent's accept activates nothing (adult-journeys): the
+      // scoped accept answers the roster-evidence refusal, the bare accept
+      // skips the contact request, and the request stays PENDING unbound.
+      const { teacherParentInvites } = await import("@aivo/db");
+      const targeted = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: { role: "teacher_parent", learnerId: learner.id },
+      });
+      assert.equal(targeted.statusCode, 409, targeted.body);
+      assert.equal((targeted.json() as any).code, "guardian_roster_source_required");
       const accRes = await app.inject({
         method: "POST",
         url: "/api/family/collaboration/accept-invite",
@@ -203,19 +220,24 @@ test(
       });
       assert.equal(accRes.statusCode, 200);
       const accBody = accRes.json() as any;
-      assert.ok(
+      assert.equal(
         accBody.accepted.some((a: any) => a.role === "teacher_parent"),
-        "expected teacher_parent in accepted list",
+        false,
+        "a guardian contact request is never bulk-accepted into profile access",
       );
+      const [stillPending] = await db
+        .select()
+        .from(teacherParentInvites)
+        .where(eq(teacherParentInvites.id, inviteBody.invite.id));
+      assert.equal(stillPending.status, "PENDING");
+      assert.equal(stillPending.acceptedUserId, null);
 
-      // STEP 3. learner_teachers row exists with classroom affinity.
+      // STEP 3. No inverse learner_teachers seat appears from the request.
       const ltRows = await db
         .select()
         .from(learnerTeachers)
         .where(eq(learnerTeachers.learnerId, learner.id));
-      assert.equal(ltRows.length, 1);
-      assert.equal(ltRows[0].status, "ACCEPTED");
-      assert.equal(ltRows[0].classroomId, classroom.id);
+      assert.equal(ltRows.length, 0);
 
       // STEP 4. Parent invites caregiver + therapist for the same child.
       const cgRes = await app.inject({
@@ -233,9 +255,8 @@ test(
       });
       assert.equal(thRes.statusCode, 201, thRes.body);
 
-      // STEP 5. /members returns all three relationships (the teacher
-      // arrives via the teacher_parent path, caregiver + therapist via
-      // the parent-initiated path).
+      // STEP 5. /members returns the parent-initiated relationships; the
+      // contact request added no teacher seat.
       const membersRes = await app.inject({
         method: "GET",
         url: `/api/family/collaboration/${learner.id}/members`,
@@ -243,11 +264,12 @@ test(
       });
       assert.equal(membersRes.statusCode, 200);
       const members = membersRes.json() as any;
-      assert.equal(members.teachers.length, 1);
+      assert.equal(members.teachers.length, 0);
       assert.equal(members.caregivers.length, 1);
       assert.equal(members.therapists.length, 1);
 
-      // STEP 6. Teacher roster dedupes the two paths to one entry.
+      // STEP 6. The teacher roster still carries the learner once, from the
+      // instructional (classroom) assignment alone.
       const rosterRes = await app.inject({
         method: "GET",
         url: "/api/teacher/roster",
@@ -257,7 +279,7 @@ test(
       const roster = rosterRes.json() as any[];
       assert.equal(roster.length, 1);
       assert.equal(roster[0].learnerId, learner.id);
-      assert.equal(roster[0].source, "both");
+      assert.equal(roster[0].source, "classroom");
       assert.equal(roster[0].classroomId, classroom.id);
       assert.equal(roster[0].parentName, parent.name);
     } finally {

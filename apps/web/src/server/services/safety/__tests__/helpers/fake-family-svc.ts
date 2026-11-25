@@ -22,9 +22,12 @@
  *        issuer or expiry, or a token that is not an access token — a
  *        `purpose` claim such as a step-up grant, or a token_use other than
  *        "access"), 400 for an id that is not a v1-5 uuid (family-svc
- *        isUuid), 404 unknown grant, 403 unless the caller issued the grant,
- *        409 from a state the transition does not accept; otherwise the
- *        status change is applied and { ok: true } is answered.
+ *        isUuid), 404 unknown grant, 403 unless the grant belongs to the
+ *        caller's tenant AND the caller is the learner's verified parent
+ *        (transitionGrant's verifyParentOwnership — past issuance is not
+ *        evidence of current parent authority), 409 from a state the
+ *        transition does not accept; otherwise the status change is applied
+ *        and { ok: true } is answered.
  *
  * services/family-svc/test/p08-family-stand-in-contract.test.ts boots the
  * REAL family-svc on its own migrated database and sends every request of
@@ -148,7 +151,13 @@ export class FakeFamilySvc {
       const sub = auth.sub;
       const grant = this.grants.get(id);
       if (!grant) return json({ error: "Grant not found" }, 404);
-      if (grant.grantedBy !== sub) return json({ error: "Only the issuing parent may change status" }, 403);
+      // access-grants.ts transitionGrant: the caller must be in the grant's
+      // tenant AND be the learner's verified parent (verifyParentOwnership);
+      // having issued the grant is no longer enough on its own.
+      const learner = this.learners.get(`${auth.tenantId}|${grant.learnerId}`);
+      if (grant.tenantId !== auth.tenantId || !learner || learner.ownerId !== sub) {
+        return json({ error: "Parent authorization is required to change status" }, 403);
+      }
       const kind = transition[2] as "revoke" | "suspend" | "restore";
       const rules = {
         revoke: { from: ["ACCEPTED", "SUSPENDED", "PENDING"], to: "REVOKED" },
@@ -165,14 +174,14 @@ export class FakeFamilySvc {
   };
 
   /** authenticateRequest (family-svc src/auth.ts) over @aivo/security verifyJWT, access tokens only. */
-  private async authenticate(authorization: string | null): Promise<{ sub: string } | { error: string }> {
+  private async authenticate(authorization: string | null): Promise<{ sub: string; tenantId: string } | { error: string }> {
     const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : null;
     if (!token) return { error: "Authentication required" };
     try {
       const { payload } = await jose.jwtVerify(token, this.identityPublicKey, { issuer: "aivo:identity-svc" });
       if (payload.purpose !== undefined) return { error: "Invalid token" };
       if (payload.token_use !== undefined && payload.token_use !== "access") return { error: "Invalid token" };
-      return { sub: String(payload.sub) };
+      return { sub: String(payload.sub), tenantId: String((payload as { tenantId?: unknown }).tenantId ?? "") };
     } catch {
       return { error: "Invalid token" };
     }
