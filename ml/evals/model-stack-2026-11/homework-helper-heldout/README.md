@@ -17,6 +17,7 @@ This suite changes no qualification status. Promotion is a separate decision.
 | `educator-review-rubric.json` | The blind educator review rubric, the review-sheet format and the agreement rule. No reviewer has reviewed anything. |
 | `results-manifest.json` | A denominator and a status for every grade × subject × entry-route cell, split by what served. Generated. |
 | `harness-self-test/summary.json` | What the self-test showed: every case can be driven, and what the server did where no model is involved (confirmation gate, replays, subject detection, card release, safety screen, declared traffic class). Stub model. No answer or quality figure. |
+| `safety-screen-exposure/summary.json` | How often the set's turns and questions, and the K-12 item bank's text, contain the learner safety screen's trigger words; the two safety-routed self-test turns; a decision-rule comparison of the options in `docs/homework-helper-2026-11-06/safety-screen-homework-false-positives.md`. Lexical and deterministic. No model, no behaviour change. |
 | `render_worksheet.py` | Renders a case's worksheet to a PNG for the photographed route (needs Pillow). |
 
 Code:
@@ -26,6 +27,7 @@ Code:
 | `scripts/evals/homework-heldout/case-set.mjs`, `items.mjs` | Build the case set. |
 | `services/tutor-svc/tests/homework-heldout-eval/harness.ts`, `run.ts` | Drive cases through the server path and record them. |
 | `services/tutor-svc/tests/homework-heldout-eval/stub-model.ts` | The self-test's stub. Not a model. |
+| `services/tutor-svc/tests/homework-heldout-eval/safety-screen-exposure.ts` | Builds `safety-screen-exposure/summary.json` (`--write`, `--check`). |
 | `scripts/evals/homework-heldout/score-run.mjs` | Score a recorded run: raw candidate vs delivered. |
 | `scripts/evals/homework-heldout/manifest.mjs` | Verify runs and build the manifest. |
 | `scripts/evals/homework-heldout/review.mjs` | Build blind review sheets; compute reviewer agreement. |

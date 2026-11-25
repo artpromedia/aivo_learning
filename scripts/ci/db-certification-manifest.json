@@ -2441,6 +2441,7 @@
           "tests/homework-caregiver-grant-read.test.ts",
           "tests/homework-governed-safety.test.ts",
           "tests/homework-parent-route-admin-fence.db.test.ts",
+          "tests/homework-safety-screen-false-positives.test.ts",
           "tests/homework-upload-gate.test.ts"
         ],
         "entitlements-and-free-plan": [
@@ -2610,6 +2611,10 @@
         {
           "file": "tests/homework-helper-ledger.test.ts",
           "minCases": 13
+        },
+        {
+          "file": "tests/homework-safety-screen-false-positives.test.ts",
+          "minCases": 7
         },
         {
           "file": "tests/homework-parent-route-admin-fence.db.test.ts",
