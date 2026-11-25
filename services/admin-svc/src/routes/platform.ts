@@ -2267,24 +2267,63 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
                       ELSE 'ok' END AS status
           FROM s
         )`;
-      const rows = await db.execute(sql`
-        ${seatRowsCte}
-        SELECT * FROM r WHERE ${filterSql} ${keyset}
-        ORDER BY ${back ? sql`name DESC, id DESC` : sql`name ASC, id ASC`}
-        LIMIT ${limit}
-      `);
-      const matchedRows = await db.execute(sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql}`);
-      const fetched = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
-      const list = back ? [...fetched].reverse() : fetched;
+      // ONE read-only REPEATABLE READ snapshot for the page, its position, the
+      // matched count and the whole-population totals: run as separate
+      // READ COMMITTED statements they could each see a different set of
+      // tenants (a tenant created between them made page.total and
+      // totals.tenants disagree in one response, and the cursors were cut
+      // against a count the rows did not come from).
+      const snap = await db.transaction(
+        async (tx: any) => {
+          const rows = await tx.execute(sql`
+            ${seatRowsCte}
+            SELECT * FROM r WHERE ${filterSql} ${keyset}
+            ORDER BY ${back ? sql`name DESC, id DESC` : sql`name ASC, id ASC`}
+            LIMIT ${limit}
+          `);
+          const matchedRows = await tx.execute(sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql}`);
+          const fetched = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
+          const list = back ? [...fetched].reverse() : fetched;
+          const first = list[0];
+          // 1-based position of this page's first row within the filtered list.
+          const before = first
+            ? await tx.execute(
+                sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql} AND (name, id) < (${first.name}, ${first.id}::uuid)`,
+              )
+            : null;
+          // Totals come from ONE whole-population aggregate, never from the
+          // (bounded) row page: utilization is matched finite-cap usage over the
+          // same finite caps, with uncapped and zero-cap tenants disclosed apart.
+          const aggRows = await tx.execute(sql`
+            WITH s AS (
+              SELECT COALESCE(t.seat_limit, sp.total) AS cap,
+                     (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used
+              FROM tenants t
+              LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
+              WHERE t.type <> 'B2C_FAMILY'
+            )
+            SELECT count(*)::int AS tenants,
+                   COALESCE(sum(used), 0)::bigint AS used_all,
+                   count(*) FILTER (WHERE cap > 0)::int AS capped_tenants,
+                   COALESCE(sum(used) FILTER (WHERE cap > 0), 0)::bigint AS capped_used,
+                   COALESCE(sum(cap) FILTER (WHERE cap > 0), 0)::bigint AS capped_capacity,
+                   count(*) FILTER (WHERE cap IS NULL)::int AS uncapped_tenants,
+                   COALESCE(sum(used) FILTER (WHERE cap IS NULL), 0)::bigint AS uncapped_used,
+                   count(*) FILTER (WHERE cap IS NOT NULL AND cap <= 0)::int AS zero_cap_tenants,
+                   COALESCE(sum(used) FILTER (WHERE cap IS NOT NULL AND cap <= 0), 0)::bigint AS zero_cap_used,
+                   count(*) FILTER (WHERE cap IS NOT NULL AND used > cap)::int AS over_cap,
+                   count(*) FILTER (WHERE cap > 0 AND used <= cap AND used >= ceil(cap * ${sql.raw(String(SEAT_NEAR_CAP_RATIO))}))::int AS near_cap
+            FROM s
+          `);
+          return { list, matchedRows, before, aggRows };
+        },
+        { isolationLevel: "repeatable read", accessMode: "read only" },
+      );
+      const { matchedRows, before, aggRows } = snap;
+      const list: any[] = snap.list;
       const first = list[0];
       const last = list[list.length - 1];
       const matched = Number(((Array.isArray(matchedRows) ? matchedRows : (matchedRows as any).rows) as any[])[0]?.n ?? 0);
-      // 1-based position of this page's first row within the filtered list.
-      const before = first
-        ? await db.execute(
-            sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql} AND (name, id) < (${first.name}, ${first.id}::uuid)`,
-          )
-        : null;
       const offset = before ? Number(((Array.isArray(before) ? before : (before as any).rows) as any[])[0]?.n ?? 0) + 1 : 1;
       const nextCursor = last && offset - 1 + list.length < matched ? encodeKeyset({ name: last.name, id: String(last.id) }) : null;
       const prevCursor = first && offset > 1 ? encodeKeyset({ name: first.name, id: String(first.id), d: "prev" }) : null;
@@ -2303,30 +2342,6 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           status: r.status,
         };
       });
-      // Totals come from ONE whole-population aggregate, never from the
-      // (bounded) row page: utilization is matched finite-cap usage over the
-      // same finite caps, with uncapped and zero-cap tenants disclosed apart.
-      const aggRows = await db.execute(sql`
-        WITH s AS (
-          SELECT COALESCE(t.seat_limit, sp.total) AS cap,
-                 (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used
-          FROM tenants t
-          LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
-          WHERE t.type <> 'B2C_FAMILY'
-        )
-        SELECT count(*)::int AS tenants,
-               COALESCE(sum(used), 0)::bigint AS used_all,
-               count(*) FILTER (WHERE cap > 0)::int AS capped_tenants,
-               COALESCE(sum(used) FILTER (WHERE cap > 0), 0)::bigint AS capped_used,
-               COALESCE(sum(cap) FILTER (WHERE cap > 0), 0)::bigint AS capped_capacity,
-               count(*) FILTER (WHERE cap IS NULL)::int AS uncapped_tenants,
-               COALESCE(sum(used) FILTER (WHERE cap IS NULL), 0)::bigint AS uncapped_used,
-               count(*) FILTER (WHERE cap IS NOT NULL AND cap <= 0)::int AS zero_cap_tenants,
-               COALESCE(sum(used) FILTER (WHERE cap IS NOT NULL AND cap <= 0), 0)::bigint AS zero_cap_used,
-               count(*) FILTER (WHERE cap IS NOT NULL AND used > cap)::int AS over_cap,
-               count(*) FILTER (WHERE cap > 0 AND used <= cap AND used >= ceil(cap * ${sql.raw(String(SEAT_NEAR_CAP_RATIO))}))::int AS near_cap
-        FROM s
-      `);
       const agg = ((Array.isArray(aggRows) ? aggRows : (aggRows as any).rows) as any[])[0] ?? {};
       const cappedUsed = Number(agg.capped_used ?? 0);
       const cappedCapacity = Number(agg.capped_capacity ?? 0);
