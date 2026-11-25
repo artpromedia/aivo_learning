@@ -100,7 +100,7 @@ async def studio_item(req: StudioRequest) -> dict:
             if not visible or any(t in visible.lower() for t in req.avoidTopics):
                 raise ValueError("excluded_topic")
             quality = run_quality_gate(content=visible, delivery_level=req.gradeBand, functioning_level="STANDARD",
-                                       accommodations=req.supports, model_used=result["model"],content_type="discovery_studio")
+                                       accommodations=[str(s) for s in req.supports], model_used=result["model"],content_type="discovery_studio")
             if not quality.get("passed"):
                 raise ValueError("quality_rejected")
     except (ValueError, RecursionError, TypeError) as exc:
