@@ -9,6 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
+import { fireEvent, waitFor } from "@testing-library/react";
 import { renderWithIntl, type IntlRender } from "@/test/render-with-intl";
 import type { KStep } from "./kModel";
 
@@ -17,10 +18,44 @@ const api = vi.hoisted(() => ({
   reportKStepSupportEvidence: vi.fn(),
   getKLessonSteps: vi.fn(),
   answerKStep: vi.fn(),
+  saveKStepDraft: vi.fn(),
+  withdrawKStepDraft: vi.fn(),
   skipKStep: vi.fn(),
   completeKLesson: vi.fn(),
   getKLessonReceipt: vi.fn(),
   getKLessonEligibility: vi.fn(),
+}));
+const scratchPad = vi.hoisted(() => ({
+  createScratchPadSession: vi.fn(),
+  autosaveScratchPad: vi.fn(),
+  submitScratchPad: vi.fn(),
+  getScratchPadSession: vi.fn(),
+}));
+const speech = vi.hoisted(() => ({
+  getStageSpeechCapabilities: vi.fn(),
+  uploadStageSpeechAttempt: vi.fn(),
+}));
+vi.mock("@/lib/api", () => scratchPad);
+vi.mock("@/lib/api/stage-speech", () => speech);
+vi.mock("@/components/learner/scratch-pad/ScratchPadCanvas", () => ({
+  ScratchPadCanvas: (props: {
+    initialSnapshot?: { strokes: unknown[]; objects: unknown[] };
+    onAutosave: (payload: Record<string, unknown>) => Promise<boolean>;
+    onSubmit: (snapshot: { strokes: unknown[]; objects: unknown[] }) => void;
+  }) => {
+    const snapshot = props.initialSnapshot ?? { strokes: [], objects: [] };
+    const [strokes, setStrokes] = React.useState(snapshot.strokes);
+    return (
+      <div data-testid="mock-scratch-pad" data-strokes={strokes.length}>
+        <button type="button" data-testid="scratch-pad-draw-stroke" onClick={() => {
+          const next = [{ id: "stroke-1", tool: "pen", color: "#000000", width: 4, points: [{ x: 1, y: 2, t: 1, pointerType: "pen" }], createdAt: "2026-01-01T00:00:00.000Z" }];
+          setStrokes(next);
+          void props.onAutosave({ pageId: "page-1", version: 1, strokesJson: next, objectsJson: [] });
+        }}>Draw a stroke</button>
+        <button type="button" data-testid="scratch-pad-submit" onClick={() => props.onSubmit({ strokes, objects: [] })}>Submit drawing</button>
+      </div>
+    );
+  },
 }));
 vi.mock("@/lib/api/k-lessons", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/k-lessons")>("@/lib/api/k-lessons");
@@ -54,6 +89,22 @@ function session(steps: KStep[], over: Record<string, unknown> = {}) {
   };
 }
 
+function openWithWork(stepValue: KStep, modes: string[], drafts: Record<string, unknown> = {}) {
+  api.openKLesson.mockResolvedValue({
+    status: "success",
+    data: session([stepValue], {
+      work: { contractVersion: "learner-work/1", responseModes: { [stepValue.interaction]: modes }, drafts, receipts: {} },
+    }),
+  });
+}
+
+function receipt(status: "reviewable" | "independent", countsTowardMastery: boolean) {
+  return {
+    work: { status, countsTowardMastery },
+    review: "none",
+  };
+}
+
 let r: IntlRender | null = null;
 const q = (id: string) => r!.container.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement | null;
 const click = async (id: string) => act(async () => q(id)!.click());
@@ -61,11 +112,16 @@ const flush = async () => act(async () => { await Promise.resolve(); await Promi
 
 beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset();
+  for (const fn of Object.values(scratchPad)) fn.mockReset();
+  for (const fn of Object.values(speech)) fn.mockReset();
+  scratchPad.createScratchPadSession.mockResolvedValue({ status: "error" });
   push.mockReset();
 });
 afterEach(() => {
   r?.unmount();
   r = null;
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("KStageClient", () => {
@@ -78,6 +134,292 @@ describe("KStageClient", () => {
     await flush();
     expect(r.container.querySelector('[data-testid="discovery-hold-screen"]')).not.toBeNull();
     expect(r.container.querySelector("[data-k-step]")).toBeNull();
+  });
+
+  it("uses only served work modes and retries a symbol response with the same attempt key", async () => {
+    const draw = step("draw", { interaction: "draw", choices: [] });
+    api.openKLesson.mockResolvedValue({
+      status: "success",
+      data: session([draw], {
+        work: {
+          contractVersion: "learner-work/1",
+          resumeStepId: draw.stepId,
+          responseModes: { draw: ["ink", "symbol", "defer", "photo", "observation"] },
+          drafts: {},
+          receipts: {},
+        },
+      }),
+    });
+    api.answerKStep
+      .mockResolvedValueOnce({ ok: false, error: "TUTOR_UNAVAILABLE" })
+      .mockResolvedValueOnce({ ok: true, data: { result: "recorded", nextStepId: null } });
+
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(q("k-symbol-picker")).not.toBeNull();
+    expect(q("k-save-later")).not.toBeNull();
+    expect(q("k-skip")).toBeNull();
+
+    await click("k-symbol-i");
+    await click("k-symbol-submit");
+    await flush();
+    await click("k-symbol-submit");
+    await flush();
+
+    const calls = api.answerKStep.mock.calls.map((call) => call[1] as Record<string, unknown>);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(expect.objectContaining({ responseMode: "symbol", symbolIds: ["i"] }));
+    expect(calls[1]?.attemptKey).toBe(calls[0]?.attemptKey);
+    expect(r.container.textContent).toContain("Saved in your work. This response wasn't scored.");
+  });
+
+  it("mints a fresh key for a new attempt and hides a mode after work_modality_unsupported", async () => {
+    const draw = step("fresh-key", { interaction: "draw", choices: [] });
+    openWithWork(draw, ["symbol"]);
+    api.answerKStep.mockResolvedValueOnce({ ok: true, data: { result: "recorded", nextStepId: null } });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-symbol-i");
+    await click("k-symbol-submit");
+    await flush();
+    const firstKey = api.answerKStep.mock.calls[0]?.[1].attemptKey;
+    r.unmount();
+
+    openWithWork(draw, ["symbol", "defer"]);
+    api.answerKStep.mockResolvedValueOnce({ ok: true, data: { result: "recorded", nextStepId: null } });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-symbol-i");
+    await click("k-symbol-submit");
+    await flush();
+    expect(api.answerKStep.mock.calls.at(-1)?.[1].attemptKey).not.toBe(firstKey);
+    r.unmount();
+
+    openWithWork(draw, ["symbol", "defer"]);
+    api.answerKStep.mockResolvedValueOnce({ ok: false, status: 409, error: "work_modality_unsupported" });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-symbol-i");
+    await click("k-symbol-submit");
+    await flush();
+    expect(q("k-symbol-picker")).toBeNull();
+    expect(q("k-save-later")).not.toBeNull();
+  });
+
+  it("submits a scratch-pad artifact only after the learner confirms the drawing", async () => {
+    const draw = step("draw-confirm", { interaction: "draw", choices: [] });
+    api.openKLesson.mockResolvedValue({
+      status: "success",
+      data: session([draw], { work: { contractVersion: "learner-work/1", responseModes: { draw: ["ink"] }, drafts: {}, receipts: {} } }),
+    });
+    scratchPad.createScratchPadSession.mockResolvedValue({
+      status: "success",
+      data: { session: { id: "pad-1", template: "blank" }, pageId: "page-1", adaptation: {} },
+    });
+    scratchPad.autosaveScratchPad.mockResolvedValue({ status: "success" });
+    scratchPad.submitScratchPad.mockResolvedValue({ status: "success", data: { submitted: true, artifactId: "artifact-1", artifactRevision: 4 } });
+    api.saveKStepDraft.mockResolvedValue({ ok: true, data: { revision: 1 } });
+    api.answerKStep.mockResolvedValue({ ok: true, data: { result: "recorded", nextStepId: null } });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(scratchPad.createScratchPadSession).toHaveBeenCalledWith("learner-1", expect.objectContaining({ lessonSessionId: "sess-1" }));
+    await click("scratch-pad-draw-stroke");
+    await flush();
+    expect(scratchPad.autosaveScratchPad).toHaveBeenCalled();
+    await click("scratch-pad-submit");
+    await flush();
+    expect(q("k-ink-confirm-submit")).not.toBeNull();
+    await click("k-ink-change");
+    await flush();
+    expect(r.container.querySelector('[data-testid="mock-scratch-pad"]')?.getAttribute("data-strokes")).toBe("1");
+    await click("scratch-pad-submit");
+    await flush();
+    await click("k-ink-confirm-submit");
+    await flush();
+    expect(api.answerKStep).toHaveBeenCalledWith("sess-1", {
+      stepId: draw.stepId,
+      taskId: draw.taskId,
+      taskVersion: draw.taskVersion,
+      choiceId: null,
+      placements: undefined,
+      touchTrace: undefined,
+      responseMode: "ink",
+      attemptKey: expect.stringMatching(/^k\./),
+      baseRevision: 1,
+      artifactRef: { kind: "ink", scratchPadSessionId: "pad-1", artifactId: "artifact-1", artifactRevision: 4 },
+      interpretation: { status: "confirmed", text: null },
+    });
+    expect(JSON.stringify(api.answerKStep.mock.calls)).not.toMatch(/strokes|svg|audioBase64/);
+  });
+
+  it("restores an unconfirmed ink draft, withdraws it on Start over, and keeps the confirm view on a 409 refusal", async () => {
+    const draw = step("resume-ink", { interaction: "draw", choices: [] });
+    const savedDraft = {
+      taskId: draw.taskId,
+      taskVersion: draw.taskVersion,
+      revision: 6,
+      work: {
+        responseMode: "ink",
+        artifactRef: { kind: "ink", scratchPadSessionId: "pad-resume", artifactId: "artifact-old", artifactRevision: 2 },
+        interpretation: { status: "unconfirmed", text: null },
+      },
+    };
+    openWithWork(draw, ["ink", "symbol", "defer"], { [draw.stepId]: savedDraft });
+    scratchPad.getScratchPadSession.mockResolvedValue({
+      status: "success",
+      data: {
+        session: { id: "pad-resume", template: "blank", adaptationJson: {} },
+        pages: [{ id: "page-resume", strokesJson: [{ id: "saved-stroke" }], objectsJson: [] }],
+      },
+    });
+    api.withdrawKStepDraft.mockResolvedValue({ ok: true, data: { revision: 7 } });
+    api.answerKStep
+      .mockResolvedValueOnce({ ok: false, status: 409, error: "work_interpretation_unconfirmed" })
+      .mockResolvedValueOnce({ ok: true, data: { result: "recorded", nextStepId: null, receipt: receipt("reviewable", false) } });
+    scratchPad.createScratchPadSession.mockResolvedValue({
+      status: "success",
+      data: { session: { id: "pad-new", template: "blank" }, pageId: "page-new", adaptation: {} },
+    });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(r.container.textContent).toContain("Not handed in yet");
+    expect(r.container.querySelector('[data-testid="mock-scratch-pad"]')?.getAttribute("data-strokes")).toBe("1");
+    await click("k-ink-confirm-submit");
+    await flush();
+    expect(q("k-ink-confirm-submit")).not.toBeNull();
+    expect(q("k-next")).toBeNull();
+    await click("k-ink-start-over");
+    await flush();
+    expect(api.withdrawKStepDraft).toHaveBeenCalledWith("sess-1", draw.stepId, {
+      taskId: draw.taskId, taskVersion: draw.taskVersion, baseRevision: 6,
+    });
+  });
+
+  it("defers without credit and the independent receipt alone uses independent wording", async () => {
+    const draw = step("defer-work", { interaction: "draw", choices: [] });
+    openWithWork(draw, ["symbol", "defer"]);
+    api.answerKStep
+      .mockResolvedValueOnce({ ok: true, data: { result: "skipped", nextStepId: null, receipt: receipt("reviewable", false) } });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-save-later");
+    await flush();
+    expect(api.answerKStep.mock.calls[0]?.[1]).toEqual(expect.objectContaining({
+      responseMode: "defer", attemptKey: expect.stringMatching(/^k\./),
+    }));
+    expect(r.container.textContent).toContain("Saved in your work. This response wasn't scored.");
+    expect(r.container.textContent).not.toContain("★");
+    r.unmount();
+    const independent = step("independent", { interaction: "draw", choices: [] });
+    openWithWork(independent, ["symbol"]);
+    api.answerKStep.mockResolvedValue({ ok: true, data: { result: "recorded", nextStepId: null, receipt: receipt("independent", true) } });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-symbol-i");
+    await click("k-symbol-submit");
+    await flush();
+    expect(r.container.textContent).toContain("Your work was recorded independently.");
+  });
+
+  it("records speech locally and uploads only after confirmation, sending the exact voice answer", async () => {
+    const voice = step("voice-confirm", { interaction: "voice", choices: [] });
+    openWithWork(voice, ["voice", "symbol", "defer"]);
+    speech.getStageSpeechCapabilities.mockResolvedValue({ policyVersion: "v1", languages: ["en"], consented: true });
+    speech.uploadStageSpeechAttempt.mockResolvedValue({
+      ok: true,
+      result: { status: "accepted", receipt: { attemptId: "voice-attempt", digest: "sha256:abc" } },
+    });
+    api.saveKStepDraft.mockResolvedValue({ ok: true, data: { revision: 3 } });
+    api.answerKStep
+      .mockResolvedValueOnce({ ok: false, status: 409, error: "work_interpretation_unconfirmed" })
+      .mockResolvedValueOnce({ ok: true, data: { result: "recorded", nextStepId: null, receipt: receipt("reviewable", false) } });
+    const getUserMedia = vi.fn(async () => ({ getTracks: () => [] }));
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+    class FakeMediaRecorder {
+      static isTypeSupported() { return true; }
+      state = "inactive";
+      ondataavailable: ((event: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      constructor(public stream: { getTracks: () => unknown[] }) {}
+      start() { this.state = "recording"; }
+      stop() {
+        this.state = "inactive";
+        this.ondataavailable?.({ data: new Blob(["captured voice"]) });
+        this.onstop?.();
+      }
+    }
+    vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:k-voice") });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-voice-record");
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    await click("k-voice-stop");
+    await flush();
+    expect(q("k-voice-playback")).not.toBeNull();
+    expect(speech.uploadStageSpeechAttempt).not.toHaveBeenCalled();
+    await click("k-voice-playback");
+    await click("k-voice-confirm-submit");
+    await waitFor(() => expect(speech.uploadStageSpeechAttempt).toHaveBeenCalledTimes(1));
+    expect(q("k-voice-confirm-submit")).not.toBeNull();
+    await click("k-voice-confirm-submit");
+    await flush();
+    expect(api.answerKStep).toHaveBeenCalledTimes(2);
+    expect(api.answerKStep.mock.calls[0]?.[1]).toEqual({
+      stepId: voice.stepId,
+      taskId: voice.taskId,
+      taskVersion: voice.taskVersion,
+      choiceId: null,
+      placements: undefined,
+      touchTrace: undefined,
+      responseMode: "voice",
+      attemptKey: expect.stringMatching(/^k\./),
+      baseRevision: 3,
+      artifactRef: { kind: "voice", attemptId: "voice-attempt", digest: "sha256:abc" },
+      interpretation: { status: "confirmed", text: null },
+    });
+    expect(api.answerKStep.mock.calls[1]?.[1].attemptKey).toBe(api.answerKStep.mock.calls[0]?.[1].attemptKey);
+    expect(r.container.textContent).toContain("Saved in your work. This response wasn't scored.");
+    expect(r.container.textContent).not.toContain("★");
+  });
+
+  it("sends capture_denied on mic denial and keeps symbol, mic retry and defer alternatives", async () => {
+    const voice = step("voice-denied", { interaction: "voice", choices: [] });
+    openWithWork(voice, ["voice", "symbol", "defer"]);
+    speech.getStageSpeechCapabilities.mockResolvedValue({ policyVersion: "v1", languages: ["en"], consented: true });
+    const getUserMedia = vi.fn()
+      .mockRejectedValueOnce(new Error("denied"))
+      .mockResolvedValueOnce({ getTracks: () => [] });
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+    class FakeMediaRecorder {
+      static isTypeSupported() { return true; }
+      state = "inactive";
+      ondataavailable: ((event: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      constructor(public stream: { getTracks: () => unknown[] }) {}
+      start() { this.state = "recording"; }
+      stop() { this.state = "inactive"; this.ondataavailable?.({ data: new Blob(["audio"]) }); this.onstop?.(); }
+    }
+    vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
+    api.answerKStep.mockResolvedValue({ ok: true, data: { result: "recorded", nextStepId: null } });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    await click("k-voice-record");
+    await flush();
+    expect(api.answerKStep).toHaveBeenCalledWith("sess-1", expect.objectContaining({
+      responseMode: "capture_denied",
+      attemptKey: expect.stringMatching(/^k\./),
+      captureDenied: { mode: "voice", reason: "permission_denied" },
+    }));
+    expect(q("k-symbol-picker")).not.toBeNull();
+    expect(q("k-ask-mic-again")).not.toBeNull();
+    expect(q("k-save-later")).not.toBeNull();
+    await click("k-ask-mic-again");
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(q("k-voice-stop")).not.toBeNull();
+    expect(q("k-save-later")).not.toBeNull();
   });
 
   it("shows the unavailable notice for an unrecognized authored support", async () => {

@@ -70,8 +70,9 @@ export interface KTouch {
 }
 
 export interface KStepResult {
-  result: "correct" | "incorrect" | "support";
+  result: "correct" | "incorrect" | "support" | "recorded" | "skipped";
   nextStepId: string | null;
+  receipt?: import("@aivo/lesson-shell/client").KStepWorkReceipt;
 }
 
 /** Response-mode state from baseline-access-states/1. */

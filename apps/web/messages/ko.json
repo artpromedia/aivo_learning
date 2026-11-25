@@ -6168,7 +6168,35 @@
       },
       "skip": "지금은 건너뛰기",
       "adultSaysSounds": "이 문제는 어른이 소리를 소리 내어 읽어 주어요.",
-      "hearLabel": "{label} 듣기"
+      "hearLabel": "{label} 듣기",
+      "work": {
+        "chooseSymbols": "Choose symbols",
+        "sendSymbols": "Send my symbols",
+        "saveLater": "Save it for later",
+        "savedUnscored": "Saved in your work. This response wasn't scored.",
+        "independent": "Your work was recorded independently.",
+        "confirmDrawing": "This is my drawing",
+        "changeDrawing": "Change it",
+        "notHandedInYet": "Not handed in yet",
+        "loadingDrawing": "Loading your drawing",
+        "captureUnavailable": "This capture is unavailable right now. Try again.",
+        "submitDrawing": "Save drawing",
+        "draftSaveFailed": "Your work could not be saved yet. Try again.",
+        "retrySave": "Retry saving",
+        "retry": "Try again",
+        "startOver": "Start over",
+        "invalidWork": "This work could not be read. Please try again.",
+        "submitFailed": "Your work wasn't handed in. Try again.",
+        "recordVoice": "Record your voice",
+        "stopRecording": "Stop recording",
+        "processingRecording": "Preparing your recording",
+        "playItBack": "Play it back",
+        "thatIsWhatISaid": "That's what I said",
+        "tryAgain": "Try again",
+        "askMicAgain": "Ask for mic again",
+        "captureDenied": "Microphone capture wasn't available. Choose another way to answer or try the mic again.",
+        "sendChoice": "Send my choice"
+      }
     }
   },
   "parent": {

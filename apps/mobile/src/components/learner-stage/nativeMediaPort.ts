@@ -15,10 +15,24 @@ export function speechCaptureBuild(): boolean {
   return (Constants.expoConfig?.extra as { speechCaptureBuild?: unknown } | undefined)?.speechCaptureBuild === true;
 }
 export interface NativeRecorder { prepareToRecordAsync(): Promise<void>; record(): void; stop(): Promise<void>; readonly uri: string | null }
-type ExpoAudio = { createAudioPlayer?: (source: unknown, options?: { updateInterval?: number }) => { play(): void; pause(): void; remove(): void; seekTo(seconds: number): Promise<void>; addListener(event: string, listener: (status: { playing?: boolean; currentTime?: number; didJustFinish?: boolean }) => void): { remove(): void } }; setAudioModeAsync?: (mode: Record<string, unknown>) => Promise<void> };
+type ExpoAudio = { AudioRecorder?: new (options: unknown) => NativeRecorder; RecordingPresets?: { HIGH_QUALITY?: unknown }; createAudioPlayer?: (source: unknown, options?: { updateInterval?: number }) => { play(): void; pause(): void; remove(): void; seekTo(seconds: number): Promise<void>; addListener(event: string, listener: (status: { playing?: boolean; currentTime?: number; didJustFinish?: boolean }) => void): { remove(): void } }; setAudioModeAsync?: (mode: Record<string, unknown>) => Promise<void> };
 function expoAudio(): ExpoAudio | null {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   try { return require("expo-audio") as ExpoAudio; } catch { return null; }
+}
+export function createRetainedSpeechRecorder(): NativeRecorder | null {
+  const audio = expoAudio();
+  const Recorder = audio?.AudioRecorder;
+  const preset = audio?.RecordingPresets?.HIGH_QUALITY;
+  return Recorder && preset ? new Recorder(preset) : null;
+}
+export async function setRetainedSpeechMode(mode: Record<string, unknown>): Promise<void> {
+  await expoAudio()?.setAudioModeAsync?.(mode);
+}
+export function playRetainedSpeech(uri: string): () => void {
+  const player = expoAudio()?.createAudioPlayer?.({ uri });
+  player?.play();
+  return () => player?.remove();
 }
 type FileLike = { size: number | null; base64(): Promise<string>; delete(): void };
 function file(uri: string): FileLike | null {

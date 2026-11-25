@@ -803,6 +803,7 @@ export interface ScratchPadSubmitResult {
   submitted: boolean;
   duplicate: boolean;
   artifactId: ID | null;
+  artifactRevision: number;
   strokeCount?: number;
   objectCount?: number;
   durationMs?: number;

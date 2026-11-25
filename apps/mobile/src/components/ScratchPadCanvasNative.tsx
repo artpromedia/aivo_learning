@@ -45,12 +45,16 @@ export interface ScratchPadCanvasNativeProps {
   ) => void;
   disabled?: boolean;
   reducedMotion?: boolean;
+  initialSnapshot?: ScratchPadCanvasSnapshot;
+  submitLabel?: string;
 }
 
 export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const t = useTranslations("learner.scratchPad");
   const [state, dispatch] = React.useReducer(canvasReducer, undefined, () =>
-    initialCanvasState({ width: 5 }),
+    props.initialSnapshot
+      ? canvasReducer(initialCanvasState({ width: 5 }), { type: "restore", snapshot: props.initialSnapshot })
+      : initialCanvasState({ width: 5 }),
   );
   const [liveStroke, setLiveStroke] = React.useState<ScratchPadStroke | null>(null);
   const [layout, setLayout] = React.useState({ width: 1, height: 1 });
@@ -376,12 +380,13 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
         <ScanTarget onActivate={() => void submit()}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t("submit")}
+            accessibilityLabel={props.submitLabel ?? t("submit")}
+            testID="scratch-pad-submit"
             disabled={props.disabled}
             onPress={() => void submit()}
             style={[s.submit, props.disabled && s.toolDisabled]}
           >
-            <Text style={s.submitText}>{t("submit")}</Text>
+            <Text style={s.submitText}>{props.submitLabel ?? t("submit")}</Text>
           </Pressable>
         </ScanTarget>
       </View>

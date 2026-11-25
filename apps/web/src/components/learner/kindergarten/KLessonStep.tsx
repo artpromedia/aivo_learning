@@ -7,8 +7,11 @@
  * back from `onSubmit`; summatives never reveal it.
  */
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StageRoadmap } from "@aivo/learner-ui";
+import { coreWordsForLocale } from "@aivo/aac-bridge";
+import { kEvidenceKind, type KResponseMode, type KStepWorkReceipt } from "@aivo/lesson-shell/client";
+import type { KExtendedAnswerBody } from "@/lib/api/k-lessons";
 import { cn } from "@/lib/cn";
 import { resolveKSupports, type KSupportCapability, type KSupportEvidence } from "@/lib/lesson-shell/k-supports";
 import {
@@ -36,6 +39,11 @@ export interface KLessonStepProps {
   tutorName: string;
   voiceState?: KVoiceState | null;
   onSubmit: (body: ReturnType<typeof submissionFor>) => Promise<KResult<KStepResult>>;
+  responseModes?: readonly KResponseMode[];
+  onWorkSubmit?: (body: KExtendedAnswerBody) => Promise<KResult<KStepResult>>;
+  inkCapture?: (callbacks: KCaptureCallbacks) => React.ReactNode;
+  voiceWorkCapture?: (callbacks: KCaptureCallbacks & { onCaptureDenied: (result: Extract<KResult<KStepResult>, { ok: true }>) => void }) => React.ReactNode;
+  workDraft?: unknown;
   onContinue: (nextStepId: string | null) => void;
   /** Moves past a step this device cannot answer (a voice-only item without speech capture); the server records it unanswered. */
   onSkip: (stepId: string) => void;
@@ -51,16 +59,28 @@ export interface KLessonStepProps {
   onSupportEvidence?: (evidence: KSupportEvidence) => void;
 }
 
+export interface KCaptureCallbacks {
+  onComplete: (result: Extract<KResult<KStepResult>, { ok: true }>) => void;
+  onUnsupported: () => void;
+}
+
 const BIG = "min-h-[72px] min-w-[72px] rounded-3xl border-[3px] px-4 text-2xl font-extrabold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2";
 
 export function KLessonStep(props: KLessonStepProps) {
   const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface, requiredSupports, onSupportEvidence } = props;
   const t = useTranslations("learner.kindergarten");
+  const locale = useLocale();
+  const symbols = coreWordsForLocale(locale).slice(0, 16);
   const [work, setWork] = React.useState<KWorkState>(EMPTY_WORK);
+  const [symbolIds, setSymbolIds] = React.useState<string[]>([]);
+  const [workReceipt, setWorkReceipt] = React.useState<KStepWorkReceipt | null>(null);
+  const [hiddenModes, setHiddenModes] = React.useState<KResponseMode[]>([]);
+  const workAttemptKey = React.useRef<string | null>(null);
+  const workAttemptMode = React.useRef<"symbol" | "defer" | null>(null);
   const [heldItem, setHeldItem] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [outcome, setOutcome] = React.useState<{ feedback: KFeedback; nextStepId: string | null } | null>(null);
-  const [notice, setNotice] = React.useState<"taskChanged" | "submitFailed" | null>(null);
+  const [outcome, setOutcome] = React.useState<{ feedback: KFeedback | null; nextStepId: string | null } | null>(null);
+  const [notice, setNotice] = React.useState<"taskChanged" | "submitFailed" | "invalidWork" | null>(null);
   const { unavailableRequiredCount } = props;
   const supports = React.useMemo(() => resolveKSupports(step.supports, requiredSupports, {}, unavailableRequiredCount), [step.supports, requiredSupports, unavailableRequiredCount]);
   const largeText = supports.applied.includes("large_text");
@@ -68,6 +88,11 @@ export function KLessonStep(props: KLessonStepProps) {
 
   React.useEffect(() => {
     setWork(EMPTY_WORK);
+    setSymbolIds([]);
+    setWorkReceipt(null);
+    setHiddenModes([]);
+    workAttemptKey.current = null;
+    workAttemptMode.current = null;
     setHeldItem(null);
     setOutcome(null);
     setNotice(null);
@@ -84,6 +109,49 @@ export function KLessonStep(props: KLessonStepProps) {
     [...step.choices, ...(step.bins ?? [])].some((x) => !x.readAloudSuppressed && containsPhonemeNotation(x.label));
   const canSpeakItem = (item: { label: string; readAloudSuppressed?: boolean }) =>
     Boolean(onSpeak) && !step.readAloudSuppressed && !item.readAloudSuppressed && !containsPhonemeNotation(item.label);
+  const allowedModes = (props.responseModes ?? []).filter((mode) => mode !== "photo" && mode !== "observation" && !hiddenModes.includes(mode));
+  const canUseSymbols = allowedModes.includes("symbol") && Boolean(props.onWorkSubmit);
+  const canDefer = allowedModes.includes("defer") && Boolean(props.onWorkSubmit);
+
+  const captureComplete = (result: Extract<KResult<KStepResult>, { ok: true }>) => {
+    setWorkReceipt(result.data.receipt ?? null);
+    setOutcome({ feedback: null, nextStepId: result.data.nextStepId });
+  };
+
+  const captureUnsupported = (mode: KResponseMode) => {
+    setHiddenModes((modes) => [...new Set([...modes, mode])]);
+    workAttemptKey.current = null;
+    workAttemptMode.current = null;
+  };
+
+  async function submitWorkMode(mode: "symbol" | "defer", choiceId?: string) {
+    if (!props.onWorkSubmit || busy || (mode === "symbol" && (step.choices.length ? !choiceId : symbolIds.length === 0))) return;
+    setBusy(true);
+    setNotice(null);
+    if (!workAttemptKey.current || workAttemptMode.current !== mode) {
+      workAttemptKey.current = `k.${Date.now()}.${Math.random().toString(36).slice(2)}`;
+      workAttemptMode.current = mode;
+    }
+    const result = await props.onWorkSubmit({
+      ...submissionFor(step, { ...EMPTY_WORK, selectedChoiceId: choiceId ?? null }),
+      responseMode: mode,
+      attemptKey: workAttemptKey.current,
+      ...(mode === "symbol" && step.choices.length === 0 ? { symbolIds } : {}),
+    } as KExtendedAnswerBody);
+    setBusy(false);
+    if (result.ok) {
+      workAttemptKey.current = null;
+      workAttemptMode.current = null;
+      setWorkReceipt(result.data.receipt ?? null);
+      setOutcome({ feedback: null, nextStepId: result.data.nextStepId });
+      return;
+    }
+    if (result.error === "work_modality_unsupported") {
+      captureUnsupported(mode);
+      return;
+    }
+    setNotice(result.error === "invalid_work" ? "invalidWork" : "submitFailed");
+  }
 
   async function submit() {
     if (!canSubmit(step, work) || busy) return;
@@ -92,6 +160,7 @@ export function KLessonStep(props: KLessonStepProps) {
     const r = await onSubmit(submissionFor(step, work));
     setBusy(false);
     if (r.ok) {
+      setWorkReceipt(r.data.receipt ?? null);
       setOutcome({ feedback: feedbackFor(step.phase, r.data.result), nextStepId: r.data.nextStepId });
       return;
     }
@@ -186,8 +255,49 @@ export function KLessonStep(props: KLessonStepProps) {
         </p>
       ) : null}
       {useVoiceCapture ? voiceCapture?.(select) : null}
+      {step.interaction === "draw" && allowedModes.includes("ink") ? props.inkCapture?.({
+        onComplete: captureComplete,
+        onUnsupported: () => captureUnsupported("ink"),
+      }) : null}
+      {step.interaction === "voice" && allowedModes.includes("voice") ? props.voiceWorkCapture?.({
+        onComplete: captureComplete,
+        onUnsupported: () => captureUnsupported("voice"),
+        onCaptureDenied: (result) => setWorkReceipt(result.data.receipt ?? null),
+      }) : null}
 
-      {step.interaction === "draw" ? (
+      {canUseSymbols && step.choices.length === 0 && (step.interaction === "draw" || step.interaction === "voice") ? (
+        <fieldset className="rounded-3xl bg-[#FFFCF4] p-4" data-testid="k-symbol-picker">
+          <legend className="px-2 text-lg font-bold">{t("work.chooseSymbols")}</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {symbols.map((symbol) => {
+              const selected = symbolIds.includes(symbol.symbolKey);
+              return (
+                <button
+                  key={symbol.symbolKey}
+                  type="button"
+                  aria-pressed={selected}
+                  data-testid={`k-symbol-${symbol.symbolKey}`}
+                  className={cn(BIG, "min-h-16 bg-white text-lg", selected ? "border-violet-600 bg-violet-50" : "border-[#FBF1DE]")}
+                  onClick={() => {
+                    setSymbolIds((current) => selected
+                      ? current.filter((id) => id !== symbol.symbolKey)
+                      : current.length < 16 ? [...current, symbol.symbolKey] : current);
+                    workAttemptKey.current = null;
+                    workAttemptMode.current = null;
+                  }}
+                >
+                  {symbol.label}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" data-testid="k-symbol-submit" className="mt-3 h-[72px] w-full rounded-3xl bg-violet-600 text-2xl font-extrabold text-white disabled:bg-[#D9D2E6]" disabled={!symbolIds.length || busy} onClick={() => void submitWorkMode("symbol")}>
+            {t("work.sendSymbols")}
+          </button>
+        </fieldset>
+      ) : null}
+
+      {step.interaction === "draw" && !props.responseModes?.includes("ink") ? (
         inkSurface ? (
           inkSurface((strokes) => setWork((w) => ({ ...w, strokes })))
         ) : (
@@ -292,6 +402,11 @@ export function KLessonStep(props: KLessonStepProps) {
           ))}
         </div>
       ) : null}
+      {canUseSymbols && step.choices.length > 0 && (step.interaction === "voice" || step.interaction === "draw") ? (
+        <button type="button" data-testid="k-choice-submit" disabled={!work.selectedChoiceId || busy} onClick={() => void submitWorkMode("symbol", work.selectedChoiceId ?? undefined)}>
+          {t("work.sendChoice")}
+        </button>
+      ) : null}
 
       {onHelp && step.phase !== "summative" && !outcome ? (
         <div className="flex justify-center">
@@ -309,24 +424,40 @@ export function KLessonStep(props: KLessonStepProps) {
 
       {outcome ? (
         <>
-          <p
-            role="status"
-            data-testid={`k-feedback-${outcome.feedback}`}
-            className={cn("rounded-xl p-4 text-center text-xl font-extrabold", outcome.feedback === "celebrate" ? "bg-emerald-100" : "bg-violet-100")}
-          >
-            {t(`feedback.${outcome.feedback}`)}
-          </p>
+          {outcome.feedback ? (
+            <p
+              role="status"
+              data-testid={`k-feedback-${outcome.feedback}`}
+              className={cn("rounded-xl p-4 text-center text-xl font-extrabold", outcome.feedback === "celebrate" ? "bg-emerald-100" : "bg-violet-100")}
+            >
+              {t(`feedback.${outcome.feedback}`)}
+            </p>
+          ) : (
+            <p role="status" data-testid="k-work-receipt" className="rounded-xl bg-violet-100 p-4 text-center text-xl font-extrabold">
+              {workReceipt && kEvidenceKind(workReceipt) === "independent" ? t("work.independent") : t("work.savedUnscored")}
+            </p>
+          )}
           <button type="button" className="h-[72px] rounded-3xl bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(outcome.nextStepId)}>
             {t("next")}
           </button>
         </>
-      ) : voiceOnly ? (
-        <button type="button" data-testid="k-skip" className="h-[72px] rounded-3xl bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => onSkip(step.stepId)}>
-          {t("skip")}
-        </button>
+      ) : voiceOnly && !props.responseModes?.length ? (
+        canDefer ? (
+          <button type="button" data-testid="k-save-later" disabled={busy} className="h-[72px] rounded-3xl bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => void submitWorkMode("defer")}>
+            {t("work.saveLater")}
+          </button>
+        ) : (
+          <button type="button" data-testid="k-skip" className="h-[72px] rounded-3xl bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => onSkip(step.stepId)}>
+            {t("skip")}
+          </button>
+        )
       ) : step.interaction === "narration" ? (
         <button type="button" className="h-[72px] rounded-3xl bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(null)}>
           {t("ready")}
+        </button>
+      ) : canDefer && (step.interaction === "draw" || step.interaction === "voice") ? (
+        <button type="button" data-testid="k-save-later" disabled={busy} className="h-[72px] rounded-3xl bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => void submitWorkMode("defer")}>
+          {t("work.saveLater")}
         </button>
       ) : (
         <button

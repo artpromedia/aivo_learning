@@ -14,6 +14,8 @@ import { useTranslations } from "@mobile/i18n";
 import { speak } from "@mobile/speak";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { KInkCaptureNative } from "./KInkCaptureNative";
+import { KVoiceCaptureNative } from "./KVoiceCaptureNative";
 import { getBaselineAccessModes } from "@/lib/api/baseline-access-modes";
 import {
   answerKStep,
@@ -30,8 +32,6 @@ import {
 } from "@/lib/api/k-lessons";
 import { recordKObservation } from "@/lib/api/k-observations";
 import { KLessonStepNative } from "./KLessonStepNative";
-import { KInkSurfaceNative } from "./KInkSurfaceNative";
-import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import { KLessonCompleteNative } from "./KLessonCompleteNative";
 import { KFacilitatorObservationNative } from "./KFacilitatorObservationNative";
 import { kStyles as s } from "./kStyles";
@@ -90,9 +90,6 @@ export function KStageNative({
   const [voiceState, setVoiceState] = React.useState<KVoiceState | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
-  // Draw items get the shared finger-ink renderer only behind learnerStageV1; otherwise the honest unavailable note stays.
-  const [inkEnabled, setInkEnabled] = React.useState(false);
-  React.useEffect(() => { let live = true; void getLearnerStageEnabled().then((enabled) => { if (live) setInkEnabled(enabled); }).catch(() => undefined); return () => { live = false; }; }, []);
   const alive = React.useRef(true);
   React.useEffect(() => {
     alive.current = true;
@@ -110,8 +107,14 @@ export function KStageNative({
       : { learnerId, tutorKey };
     void openKLesson(openInput).then((res) => {
       if (!live) return;
-      if (res.status === "success" && res.data && res.data.firstStepId) {
-        setPhase({ kind: "lesson", session: res.data, stepId: res.data.firstStepId });
+      if (res.status === "success" && res.data) {
+        const resumeStepId = res.data.work?.resumeStepId;
+        const stepId = resumeStepId && res.data.steps.some((item) => item.stepId === resumeStepId) ? resumeStepId : res.data.firstStepId;
+        if (!stepId) {
+          setPhase({ kind: "failed", error: "no_steps" });
+          return;
+        }
+        setPhase({ kind: "lesson", session: res.data, stepId });
       } else {
         const discovery = discoveryFailure(res.error);
         setPhase(discovery ? { kind: "discovery", variant: discovery } : { kind: "failed", error: res.error?.code ?? "open_failed" });
@@ -235,6 +238,12 @@ export function KStageNative({
     if (!result.ok && result.discovery) setPhase({ kind: "discovery", variant: result.discovery });
     return result;
   };
+  const onWorkSubmit = async (body: Parameters<typeof answerKStep>[1]) => {
+    const result = await answerKStep(session.sessionId, body);
+    if (!result.ok && result.discovery) setPhase({ kind: "discovery", variant: result.discovery });
+    return result;
+  };
+  const workDraft = session.work?.drafts?.[step.stepId];
   const onTaskChanged = () => void reloadSteps(session, stepId);
   const onContinue = async (nextStepId: string | null) => {
     setNotice(null);
@@ -295,11 +304,15 @@ export function KStageNative({
         unavailableRequiredCount={session.supportProfile?.unavailableRequiredCount}
         onSupportEvidence={reportSupport}
         onSubmit={onSubmit}
+        responseModes={session.work?.responseModes?.[step.interaction] ?? []}
+        onWorkSubmit={onWorkSubmit}
+        workDraft={workDraft}
+        inkCapture={(callbacks) => <KInkCaptureNative learnerId={learnerId} sessionId={session.sessionId} tutorKey={session.tutorKey} step={step} draft={workDraft} onAnswer={onWorkSubmit} {...callbacks} />}
+        voiceWorkCapture={(callbacks) => <KVoiceCaptureNative sessionId={session.sessionId} step={step} draft={workDraft} onAnswer={onWorkSubmit} {...callbacks} />}
         onContinue={(next) => void onContinue(next)}
         onSkip={(id) => void onSkip(id)}
         onTaskChanged={onTaskChanged}
         onSpeak={(text) => speak(text)}
-        inkSurface={inkEnabled && step.interaction === "draw" ? (onStrokesChange) => <KInkSurfaceNative label={step.prompt} onStrokesChange={onStrokesChange} /> : undefined}
       />
       {notice ? <Text style={[s.warn, s.noteText]} accessibilityRole="alert">{notice}</Text> : null}
     </View>

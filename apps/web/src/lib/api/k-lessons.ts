@@ -18,6 +18,7 @@
  * `KResult` envelope the K screens branch on (reload the steps).
  */
 import type { ID, Result } from "../contracts/types";
+import type { KAnswerWork, KDraftWork, KResponseMode, KStepWorkReceipt } from "@aivo/lesson-shell/client";
 import type {
   KDeliveryState,
   KOutcome,
@@ -63,6 +64,25 @@ export interface KLessonSession {
   firstStepId: string | null;
   steps: KStep[];
   supportProfile?: KSupportProfile;
+  work?: {
+    contractVersion: string;
+    resumeStepId: string | null;
+    responseModes: Partial<Record<KStep["interaction"], KResponseMode[]>>;
+    drafts: Record<string, unknown>;
+    receipts: Record<string, KStepWorkReceipt>;
+  };
+}
+
+export type KExtendedAnswerBody = ReturnType<typeof submissionFor> & KAnswerWork;
+export type KDraftBody = ReturnType<typeof submissionFor> & KDraftWork;
+
+export interface KDraftWriteResult {
+  saved: true;
+  replayed: boolean;
+  revision: number;
+  savedAt: string;
+  receipt: KStepWorkReceipt | null;
+  withdrawn?: true;
 }
 
 export interface KLessonCompletion {
@@ -186,13 +206,39 @@ export async function reportKStepSupportEvidence(
 }
 
 /** `KLessonStep.onSubmit`: the submission as built by `submissionFor`, the server's verdict back. */
-export async function answerKStep(sessionId: ID, body: ReturnType<typeof submissionFor>): Promise<KResult<KStepResult>> {
+export async function answerKStep(sessionId: ID, body: ReturnType<typeof submissionFor> | KExtendedAnswerBody): Promise<KResult<KStepResult>> {
   const res = await viaServiceWrite<KStepResult, KStepResult>(
     "tutor",
     `/api/tutor/k-lessons/${enc(sessionId)}/steps/${enc(body.stepId)}/answer`,
     { method: "POST", body },
     (w) => w,
     () => unavailable<KStepResult>(),
+  );
+  return toKResult(res);
+}
+
+export async function saveKStepDraft(sessionId: ID, body: KDraftBody): Promise<KResult<KDraftWriteResult>> {
+  const res = await viaServiceWrite<KDraftWriteResult, KDraftWriteResult>(
+    "tutor",
+    `/api/tutor/k-lessons/${enc(sessionId)}/steps/${enc(body.stepId)}/draft`,
+    { method: "PUT", body },
+    (wire) => wire,
+    () => unavailable<KDraftWriteResult>(),
+  );
+  return toKResult(res);
+}
+
+export async function withdrawKStepDraft(
+  sessionId: ID,
+  stepId: string,
+  body: { taskId: string; taskVersion: number; baseRevision: number },
+): Promise<KResult<KDraftWriteResult>> {
+  const res = await viaServiceWrite<KDraftWriteResult, KDraftWriteResult>(
+    "tutor",
+    `/api/tutor/k-lessons/${enc(sessionId)}/steps/${enc(stepId)}/draft/withdraw`,
+    { method: "POST", body },
+    (wire) => wire,
+    () => unavailable<KDraftWriteResult>(),
   );
   return toKResult(res);
 }
@@ -257,14 +303,17 @@ export async function ackKTryAtHomeTask(
 export function toKResult<T>(res: Result<T>): KResult<T> {
   if (res.status === "success" && res.data !== undefined) return { ok: true, data: res.data };
   const err = res.error;
-  const details = (err?.details ?? {}) as { error?: unknown; httpStatus?: unknown };
+  const details = (err?.details ?? {}) as { error?: unknown; httpStatus?: unknown; body?: { error?: unknown } };
   const status = typeof details.httpStatus === "number" ? details.httpStatus : statusFromCode(err?.code);
-  const taskChanged = status === 409 && (details.error === K_SURFACE_TASK_CHANGED || err?.message === K_SURFACE_TASK_CHANGED);
+  const routeError = typeof details.body?.error === "string"
+    ? details.body.error
+    : typeof details.error === "string" ? details.error : undefined;
+  const taskChanged = status === 409 && (routeError === K_SURFACE_TASK_CHANGED || err?.message === K_SURFACE_TASK_CHANGED);
   const discovery = discoveryFailure(err);
   return {
     ok: false,
     status,
-    error: taskChanged ? K_SURFACE_TASK_CHANGED : err?.code ?? "unknown",
+    error: taskChanged ? K_SURFACE_TASK_CHANGED : routeError ?? err?.code ?? "unknown",
     ...(discovery ? { discovery } : {}),
   };
 }

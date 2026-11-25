@@ -35,8 +35,9 @@ import { recordKObservation } from "@/lib/api/k-observations";
 import { useSpeech } from "@/lib/useSpeech";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
-import { InkLayer } from "@/components/learner/stage/InkLayer";
 import { KLessonStep } from "./KLessonStep";
+import { KInkCapture } from "./KInkCapture";
+import { KVoiceCapture } from "./KVoiceCapture";
 import { KLessonComplete } from "./KLessonComplete";
 import { KFacilitatorObservation } from "./KFacilitatorObservation";
 import {
@@ -72,7 +73,6 @@ type Phase =
   | { kind: "complete"; session: KLessonSession; outcomes: KOutcome[]; delivery: KServerDeliveryState };
 
 const DEFAULT_POLL_MS = 3000;
-const INK_COLORS: readonly [string, string] = ["#4c1d95", "#ea580c"];
 
 export function KStageClient({
   learnerId,
@@ -98,8 +98,6 @@ export function KStageClient({
   }, [supportSessionId, supportStep]);
   const [voiceState, setVoiceState] = React.useState<KVoiceState | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
-  // Draw items: the ink layer's own on/off toggle (always starts on).
-  const [inkOn, setInkOn] = React.useState(true);
   const [attempt, setAttempt] = React.useState(0);
   const alive = React.useRef(true);
   React.useEffect(() => {
@@ -121,11 +119,13 @@ export function KStageClient({
       if (!live) return;
       if (res.status === "success" && res.data) {
         const session = res.data;
-        if (!session.firstStepId) {
+        const resumeStepId = session.work?.resumeStepId;
+        const initialStepId = resumeStepId && session.steps.some((item) => item.stepId === resumeStepId) ? resumeStepId : session.firstStepId;
+        if (!initialStepId) {
           setPhase({ kind: "failed", error: "no_steps" });
           return;
         }
-        setPhase({ kind: "lesson", session, stepId: session.firstStepId });
+        setPhase({ kind: "lesson", session, stepId: initialStepId });
       } else {
         const discovery = discoveryFailure(res.error);
         setPhase(discovery ? { kind: "discovery", variant: discovery } : { kind: "failed", error: res.error?.code ?? "open_failed" });
@@ -256,6 +256,12 @@ export function KStageClient({
     if (!result.ok && result.discovery) setPhase({ kind: "discovery", variant: result.discovery });
     return result;
   };
+  const onWorkSubmit = async (body: Parameters<typeof answerKStep>[1]) => {
+    const result = await answerKStep(session.sessionId, body);
+    if (!result.ok && result.discovery) setPhase({ kind: "discovery", variant: result.discovery });
+    return result;
+  };
+  const workDraft = session.work?.drafts?.[step.stepId];
   const onTaskChanged = () => void reloadSteps(session, stepId);
   const onContinue = async (nextStepId: string | null) => {
     setNotice(null);
@@ -318,26 +324,15 @@ export function KStageClient({
         unavailableRequiredCount={session.supportProfile?.unavailableRequiredCount}
         onSupportEvidence={reportSupport}
         onSubmit={onSubmit}
+        responseModes={session.work?.responseModes?.[step.interaction] ?? []}
+        onWorkSubmit={onWorkSubmit}
+        workDraft={workDraft}
+        inkCapture={(callbacks) => <KInkCapture learnerId={learnerId} sessionId={session.sessionId} tutorKey={session.tutorKey} step={step} draft={workDraft} onAnswer={onWorkSubmit} {...callbacks} />}
+        voiceWorkCapture={(callbacks) => <KVoiceCapture sessionId={session.sessionId} step={step} draft={workDraft} onAnswer={onWorkSubmit} {...callbacks} />}
         onContinue={(next) => void onContinue(next)}
         onSkip={(id) => void onSkip(id)}
         onTaskChanged={onTaskChanged}
         onSpeak={speechSupported ? (text) => void speak(text) : undefined}
-        inkSurface={
-          step.interaction === "draw"
-            ? (onStrokesChange) => (
-                <div className="relative h-72 overflow-hidden rounded-card bg-[#FFFCF4]" data-testid="k-ink">
-                  <InkLayer
-                    inkOn={inkOn}
-                    colors={INK_COLORS}
-                    onToggle={() => setInkOn((on) => !on)}
-                    onStrokes={(strokes) => onStrokesChange(strokes.length)}
-                    answerBoxLabel={step.prompt}
-                    targetScale={1}
-                  />
-                </div>
-              )
-            : undefined
-        }
       />
       {notice ? <p role="alert" className="rounded-xl bg-amber-100 p-3" data-testid="k-stage-notice">{notice}</p> : null}
     </section>

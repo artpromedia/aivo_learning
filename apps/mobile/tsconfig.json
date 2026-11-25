@@ -39,6 +39,9 @@
       "@aivo/aivo-intelligence-contracts": [
         "../../packages/aivo-intelligence-contracts/src/index"
       ],
+      "@aivo/aac-bridge": [
+        "../../packages/aac-bridge/src/index"
+      ],
       "@aivo/security/password-policy-shared": [
         "../../packages/security/src/password-policy-shared"
       ],
