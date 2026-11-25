@@ -140,7 +140,14 @@ export type LessonRunAuditEventType =
   // Optional post-completion enrichment (G9): position/completion transitions, isolated from mastery.
   | "ENRICHMENT_PROGRESS_SAVED"
   | "ENRICHMENT_COMPLETED"
-  | "ENRICHMENT_DECLINED";
+  | "ENRICHMENT_DECLINED"
+  // aivo.lesson.v1 studio (LS-3). Details carry identifiers, revisions and
+  // outcome categories only — never the learner's work or the lesson text.
+  | "LESSON_STUDIO_ASSIGNMENT_AUTHORIZED"
+  | "LESSON_STUDIO_SEQUENCE_SERVED"
+  | "LESSON_STUDIO_WORK_SAVED"
+  | "LESSON_STUDIO_WORK_CHECKED"
+  | "LESSON_STUDIO_JOURNEY_ADVANCED";
 
 export interface EmitLessonAuditInput {
   db: any;

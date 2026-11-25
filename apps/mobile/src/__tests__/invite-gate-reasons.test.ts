@@ -37,11 +37,15 @@ test("doc-04 contract: universal back action in every gate branch + the accepted
   // gate, even while the probe hangs.
   const backCount = (gate.match(/auth-invite-back-to-sign-in/g) ?? []).length;
   assert.ok(backCount >= 3, `back-to-sign-in must render in probing + signin + unavailable (found ${backCount})`);
-  // Acceptance is a visible state with one forward action, never a silent
-  // navigation; the ids are the doc-09 registry entries.
-  const accept = read("src/screens/AcceptInvite.tsx");
-  assert.match(accept, /auth-invite-accepted"/);
-  assert.match(accept, /auth-invite-accepted-continue/);
+  // Acceptance is a visible, reviewed state with an explicit forward action,
+  // never a silent navigation. The signed-in acceptance surface is the
+  // adult-journeys workspace since afb50e5c: SignedInAdultInvitation routes a
+  // resolved invitation to the INV5 review screen, whose accept command is a
+  // labeled, bound action in the shared presenter.
+  const signedIn = read("src/adultJourney/SignedInAdultInvitation.tsx");
+  assert.match(signedIn, /screen:\s*'INV5'/);
+  const invitations = read("../../packages/adult-journeys/src/invitations.ts");
+  assert.match(invitations, /invitations\.accept/);
   // Corrupt persisted sign-in state says so once on the sign-in screen…
   const login = read("src/screens/Login.tsx");
   assert.match(login, /auth-persistence-cleared-note/);
@@ -90,10 +94,19 @@ test("every gate copy key exists in the catalog", () => {
 });
 
 test("account-mismatch and consumed recovery exist on the signed-in surface (§02.4)", () => {
-  const src = read("src/screens/AcceptInvite.tsx");
-  assert.match(src, /auth-invite-mismatch/);
-  assert.match(src, /auth-invite-unavailable-consumed/);
+  // The signed-in surface is SignedInAdultInvitation since afb50e5c (the
+  // legacy AcceptInvite screen was retired with the adult-journeys
+  // workspace): a token addressed to another account resolves to the
+  // identity/unavailable branches, both of which offer switch-account
+  // recovery, and consumed/revoked/expired tokens land on the unavailable
+  // branch rather than a dead end.
+  const src = read("src/adultJourney/SignedInAdultInvitation.tsx");
   assert.match(src, /switchAccount/);
+  assert.match(src, /'consumed', 'revoked', 'expired'/);
+  assert.match(src, /unavailableTitle/);
+  // …and the original web surface stays one tap away for anything the
+  // native resolution cannot complete.
+  assert.match(src, /continueInBrowser/);
 });
 
 test("web and mobile agree on reason → copy-key maps (one taxonomy, both platforms)", () => {

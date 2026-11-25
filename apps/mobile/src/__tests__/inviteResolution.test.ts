@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ResolvedInvitation } from "@/lib/api/wire/access";
-import { readFileSync } from "node:fs";
 import {
   acceptFailureState,
   classifyResolvedInvitation,
@@ -99,12 +98,7 @@ test("a composite failure with no typed code keeps its status meaning", () => {
   assert.equal(compositeFailureState(undefined, null), "failed");
 });
 
-test("the accept screen maps composite accept and decline failures through that taxonomy", () => {
-  const screen = readFileSync(new URL("../screens/AcceptInvite.tsx", import.meta.url), "utf8");
-  const acceptPath = screen.slice(screen.indexOf("const res = await api.acceptInvite("), screen.indexOf("const onDeclinePress"));
-  assert.match(acceptPath, /compositeFailureState\(res\.error, statusFromResultEnvelope\(res\)\)/);
-  assert.match(acceptPath, /failure in ACCEPT_DENIAL_BODY[\s\S]*inviteT\(ACCEPT_DENIAL_BODY\[/);
-  const declinePath = screen.slice(screen.indexOf("const res = await api.declineInvite("), screen.indexOf("return (\n    <ScrollView"));
-  assert.match(declinePath, /compositeFailureState\(res\.error, statusFromResultEnvelope\(res\)\)/);
-  assert.match(screen, /verification_required: "verificationBody"/);
-});
+// (The legacy AcceptInvite screen that consumed this taxonomy was retired
+// with the adult-journeys workspace, afb50e5c: a signed-in token now routes
+// through SignedInAdultInvitation to the INV5 review screen, which carries
+// its own transport. The pure classification rules above remain pinned.)

@@ -437,7 +437,7 @@ test("missing preview: the text summary is still present when the artifact behin
   const legacy = await readSource(fam.learnerToken);
   const old = entryFor(legacy, sessionId)!;
   assert.equal(old.resume.workRevision, 4);
-  assert.equal(old.resume.artifactSummary, "Saved work in progress on this step.");
+  assert.equal(old.resume.artifactSummary, "Saved in-progress work on this step.");
   assert.deepEqual(old.resume.artifactParts, [{ kind: "workspace", count: 1 }]);
   assert.equal(old.resume.savedAt, "2026-11-20T10:15:00.000Z");
   assert.ok(!legacy.raw.includes(SECRET.workspace));

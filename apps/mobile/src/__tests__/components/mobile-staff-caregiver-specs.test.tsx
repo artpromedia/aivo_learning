@@ -29,7 +29,6 @@ const ownedScreens = [
   "TherapistHome",
   "CaregiverTasks",
   "TeacherHome",
-  "AcceptInvite",
   "TherapistNotes",
   "RoleReports",
   "TeacherWeekly",

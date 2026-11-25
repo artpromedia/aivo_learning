@@ -125,7 +125,7 @@ const PART_LABELS: Record<Exclude<TodayResumeArtifactKind, "workspace">, readonl
   photo: ["photo", "photos"],
 };
 /** Saved workspace state that has no countable parts (a task workspace saved before learner-work/v1). */
-const SUMMARY_IN_PROGRESS = "Saved work in progress on this step.";
+const SUMMARY_IN_PROGRESS = "Saved in-progress work on this step.";
 
 function joinList(items: string[]): string {
   if (items.length <= 1) return items.join("");

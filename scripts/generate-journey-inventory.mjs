@@ -127,6 +127,21 @@ const SEGMENT_PERSONAS = {
   console: "staff",
   // Standalone printable 1-page investor outcome brief (/investor-teaser, rewritten from /admin/investor-teaser).
   "investor-teaser": "internal",
+  // Adult workspace (/adult-workspace, design adult-journeys afb50e5c): the
+  // signed-in adult's cross-role chooser/workspace (invitations, school-staff
+  // selection, authority grants). Any signed-in adult reaches it; learners are
+  // redirected to their role home in the page (adult-gated, like /account).
+  // Its A1 entry renders signed-out only to hand off to /signin.
+  "adult-workspace": "any_authenticated",
+  // Pre-learner assessment preparation opened from an emailed request link
+  // (/assessment-request/[token], prelearner 9d4f595c): the unguessable token
+  // is the capability, a session is optional (the invited adult may not have
+  // an account yet) — a public token-link surface like /invite.
+  "assessment-request": "public",
+  // Discovery preparation workspace (/discovery-preparation/[learnerId],
+  // prelearner 9d4f595c): session-gated in the page to a parent, a teacher,
+  // or the learner themself (self-scoped) — no single role owns it.
+  "discovery-preparation": "any_authenticated",
   // LTI 1.3 browser surfaces (/lti/launch, /lti/deep-link,
   // /lti/activities/[assignmentId]): reached from an LMS launch that has
   // already minted an AIVO session. Each page refuses without a session and

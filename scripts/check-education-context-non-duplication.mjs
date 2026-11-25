@@ -86,11 +86,27 @@ function mustNotMatch(file, patterns, why) {
 // ---------------------------------------------------------------------------
 // 1. Single mode-ask surface
 // ---------------------------------------------------------------------------
-const CONSTRUCTS = "apps/web/src/lib/assessment/constructs.ts";
+// The construct definitions moved into the shared @aivo/prelearner package
+// (pre-learner preparation, 9d4f595c) so web, mobile and assessment-svc render
+// the SAME native instrument; apps/web/src/lib/assessment/constructs.ts is now
+// a re-export shim over it. The one mode-ask surface therefore lives in the
+// package source, and the shim must keep delegating to it rather than
+// re-growing a second section of its own.
+const CONSTRUCTS = "packages/prelearner/src/constructs.ts";
 mustContain(
   CONSTRUCTS,
   ['id: "EDU-MODE"', "educationContextSection", "EDUCATION_SCHOOLING_MODES"],
   "the assessment's educationContext section is THE schooling-mode question",
+);
+mustContain(
+  "apps/web/src/lib/assessment/constructs.ts",
+  ['export * from "@aivo/prelearner/constructs";'],
+  "the web assessment constructs module must stay a re-export of the shared @aivo/prelearner instrument, never a second definition site",
+);
+mustNotMatch(
+  "apps/web/src/lib/assessment/constructs.ts",
+  [/EDU-MODE/, /EDUCATION_SCHOOLING_MODES\s*=/],
+  "a second schooling-mode construct must never re-grow in the web shim",
 );
 
 // The onboarding sequences must stay school-station-free (assessment owns it).

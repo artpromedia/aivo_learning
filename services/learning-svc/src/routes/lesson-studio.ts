@@ -34,6 +34,7 @@ import {
   type LessonErrorCode,
 } from "@aivo/lesson-studio";
 import { checkLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { recordLessonServingRefusal } from "../lib/metrics.js";
 import { lessonServingDecision } from "../services/lesson-script-mode.js";
@@ -337,6 +338,27 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         .returning();
       return { row, outcome: "reauthorized" as const };
     });
+    if (result.outcome !== "unchanged") {
+      // The authorization state change is the auditable event (who may get
+      // which generated lesson); an idempotent replay changes nothing.
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "LESSON_STUDIO_ASSIGNMENT_AUTHORIZED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        resourceType: "lesson_studio_assignment",
+        resourceId: result.row.id,
+        details: {
+          assignmentId: result.row.assignmentId,
+          occurrenceId: result.row.occurrenceId,
+          approvalVersion: result.row.approvalVersion,
+          outcome: result.outcome,
+          tutorSlug: result.row.tutorSlug,
+          createdBy: result.row.createdBy,
+        },
+      });
+    }
     return { assignmentId: result.row.assignmentId, occurrenceId: result.row.occurrenceId, approvalVersion: result.row.approvalVersion, outcome: result.outcome };
   });
 
@@ -442,6 +464,23 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       },
       "lesson studio sequence served",
     );
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "LESSON_STUDIO_SEQUENCE_SERVED",
+      tenantId: who.tenantId,
+      learnerId: who.learnerId,
+      sessionId: assignment.lessonSessionId ?? null,
+      resourceType: "lesson_studio_generation",
+      resourceId: result.stored.generationId,
+      details: {
+        assignmentId: assignment.assignmentId,
+        occurrenceId: assignment.occurrenceId,
+        approvalVersion: assignment.approvalVersion,
+        tutorSlug: assignment.tutorSlug,
+        outcome: reopen ? "reopened" : result.published ? "published" : "joined",
+      },
+    });
     return reply.send(lessonSequenceDocumentSchema.parse(document));
   });
 

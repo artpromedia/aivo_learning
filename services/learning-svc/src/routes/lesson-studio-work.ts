@@ -39,6 +39,7 @@ import {
   type StudioEvidenceCeiling,
   type StudioSession,
 } from "@aivo/lesson-studio";
+import { emitLessonAudit } from "../lib/audit.js";
 import { lessonDeliveryDocument } from "../services/generated-studio-wire.js";
 import type { CompiledLesson, StoredGeneratedLesson } from "../services/generated-studio-v1/index.js";
 import type { ServedLessonDelivery } from "../services/generated-studio-v1/src/core/projectServedLesson.js";
@@ -318,6 +319,22 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
       return { status: 200, body: { contract: LESSON_WORK_CONTRACT, draftKey: body.draftKey, saved: true, replayed: false, revision: next.revision, savedAt: next.savedAt, receipt: draftReceipt(facts, next, "draft", null, now.toISOString()) } };
     });
     if ("refusal" in outcome) return sendRefusal(reply, outcome.refusal as LessonStudioRefusal);
+    const saved = outcome.body as { replayed: boolean; revision: number };
+    if (!saved.replayed) {
+      // Identifiers and the revision only — never the learner's work (the
+      // SCRATCH_PAD_AUTOSAVED precedent for durable learner-work saves).
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "LESSON_STUDIO_WORK_SAVED",
+        tenantId: ctx.assignment.tenantId,
+        learnerId: ctx.assignment.learnerId,
+        sessionId: ctx.lessonSessionId,
+        resourceType: "lesson_studio_step_work",
+        resourceId: occurrenceId,
+        details: { generationId: ctx.generation.generationId, stepIndex: ctx.stepIndex, revision: saved.revision, ...(body.inputMode ? { inputMode: body.inputMode } : {}) },
+      });
+    }
     return reply.send(lessonWorkSaveResponseSchema.parse(outcome.body));
   });
 
@@ -425,6 +442,22 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
       return { body: response };
     });
     if ("refusal" in outcome) return sendRefusal(reply, outcome.refusal as LessonStudioRefusal);
+    const checked = outcome.body as { replayed: boolean; revision: number; check: { status?: string } };
+    if (!checked.replayed) {
+      // The attempt's identifiers and status category only — never the work
+      // or the key (the ENTRY_CHECK_ATTEMPT_RECORDED precedent).
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "LESSON_STUDIO_WORK_CHECKED",
+        tenantId: ctx.assignment.tenantId,
+        learnerId: ctx.assignment.learnerId,
+        sessionId: ctx.lessonSessionId,
+        resourceType: "lesson_studio_step_work",
+        resourceId: occurrenceId,
+        details: { generationId: ctx.generation.generationId, stepIndex: ctx.stepIndex, attemptKey: body.attemptKey, revision: checked.revision, status: checked.check?.status ?? null, hintUsed: body.hintUsed || false },
+      });
+    }
     return reply.send(lessonCheckResponseSchema.parse(outcome.body));
   });
 
@@ -458,6 +491,17 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     if (!sequenceMatches || advance.stepIndex !== ctx.stepIndex) return sendRefusal(reply, { code: "generation_not_found", reason: "sequence_mismatch" });
     const result = await advanceStudioJourney(db, ctx);
     if (isRefusal(result)) return sendRefusal(reply, result);
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "LESSON_STUDIO_JOURNEY_ADVANCED",
+      tenantId: ctx.assignment.tenantId,
+      learnerId: ctx.assignment.learnerId,
+      sessionId: ctx.lessonSessionId,
+      resourceType: "lesson_studio_journey",
+      resourceId: ctx.occurrences[ctx.stepIndex] ?? null,
+      details: { generationId: ctx.generation.generationId, stepIndex: ctx.stepIndex },
+    });
     return reply.send(lessonJourneyDocumentSchema.parse(result));
   });
 }

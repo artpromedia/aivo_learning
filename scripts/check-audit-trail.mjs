@@ -229,6 +229,22 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/assessments/learner/discovery/:learnerId/chapter",
   "/api/ai/generate-baseline",
   "/api/subject-brain/context",
+  // CR-B scoped practice runner (Pixel coding workspace): runs the learner's
+  // program once in the sandboxed runner with no test case and returns what
+  // it printed. NEVER ASSESSED — the route's own contract (learning-svc
+  // services/practice-run.ts) writes no attempt, verdict, item statistic,
+  // mastery, stars or shell event; the only row it touches is the rate-limit
+  // counter. The assessed submission goes through POST …/answer, whose
+  // durable receipt is audited (tutor-svc TUTOR_CODE_RECEIPT_ISSUED). Same
+  // class as the recognize/analyze/evaluate compute RPCs above.
+  "/api/learning/lesson-shell/:sessionId/practice-run",
+  // Its tutor-svc backend: the service-role-gated internal twin that executes
+  // the practice program ("never a receipt" by contract — it refuses cases
+  // and item bindings so it cannot be turned into an unaudited test run) and
+  // persists nothing. The assessed route in the same file emits
+  // TUTOR_CODE_RECEIPT_ISSUED. Same precedent as the service-key internal
+  // receivers below plus the stateless compute RPCs above.
+  "/api/tutor/internal/code-practice-runs",
   // Internal cron trigger (x-internal-key) that fans out IEP reminders — no
   // single per-actor action; the notifications it sends are the side effect.
   "/api/iep/internal/run-review-reminders",

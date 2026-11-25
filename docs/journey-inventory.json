@@ -2,31 +2,31 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 385,
+    "routes": 388,
     "personas": {
-      "any_authenticated": 6,
+      "any_authenticated": 8,
       "caregiver": 17,
       "district_admin": 41,
       "internal": 5,
       "learner": 30,
       "org_admin": 10,
       "parent": 83,
-      "public": 96,
+      "public": 97,
       "school_admin": 17,
       "staff": 36,
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 743,
-    "serviceWired": 530,
-    "nextLocal": 213,
+    "controls": 730,
+    "serviceWired": 519,
+    "nextLocal": 211,
     "unwired": 0,
     "auditedNextLocalHandlers": 29,
     "perApp": {
       "web": {
-        "routes": 385,
-        "apis": 297,
-        "controls": 743
+        "routes": 388,
+        "apis": 298,
+        "controls": 730
       },
       "platform-admin": {
         "routes": 81,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 108,
-        "registered": 108,
-        "controls": 296
+        "screens": 112,
+        "registered": 112,
+        "controls": 293
       }
     },
     "repo": {
-      "routes": 481,
-      "apis": 324,
-      "screens": 108,
-      "controls": 1816
+      "routes": 484,
+      "apis": 325,
+      "screens": 112,
+      "controls": 1800
     }
   },
   "routes": [
@@ -68,43 +68,7 @@
       "route": "/accept-invite",
       "file": "apps/web/src/app/accept-invite/page.tsx",
       "persona": "public",
-      "controls": [
-        {
-          "name": "acceptInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/accept-invite",
-          "auditWired": null
-        },
-        {
-          "name": "declineInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/decline-invite",
-          "auditWired": null
-        },
-        {
-          "name": "getInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
-          "auditWired": null
-        },
-        {
-          "name": "getOrCreateParentAssessment",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/assessments/${encodeURIComponent(id)}",
-          "auditWired": false
-        },
-        {
-          "name": "listPendingInvites",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/pending-invites",
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/accessibility",
@@ -1425,6 +1389,12 @@
       ]
     },
     {
+      "route": "/adult-workspace",
+      "file": "apps/web/src/app/adult-workspace/page.tsx",
+      "persona": "any_authenticated",
+      "controls": []
+    },
+    {
       "route": "/aivo-pad",
       "file": "apps/web/src/app/(marketing)/aivo-pad/page.tsx",
       "persona": "public",
@@ -1456,6 +1426,27 @@
       "file": "apps/web/src/app/(marketing)/aivo-pad/thank-you/page.tsx",
       "persona": "public",
       "controls": []
+    },
+    {
+      "route": "/assessment-request/[token]",
+      "file": "apps/web/src/app/assessment-request/[token]/page.tsx",
+      "persona": "public",
+      "controls": [
+        {
+          "name": "confirmAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/assessment/[learnerId]",
@@ -2376,6 +2367,27 @@
       "controls": []
     },
     {
+      "route": "/discovery-preparation/[learnerId]",
+      "file": "apps/web/src/app/discovery-preparation/[learnerId]/page.tsx",
+      "persona": "any_authenticated",
+      "controls": [
+        {
+          "name": "confirmAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/discovery/[learnerId]",
       "file": "apps/web/src/app/discovery/[learnerId]/page.tsx",
       "persona": "staff",
@@ -2726,29 +2738,7 @@
       "route": "/invite/[token]",
       "file": "apps/web/src/app/invite/[token]/page.tsx",
       "persona": "public",
-      "controls": [
-        {
-          "name": "acceptInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/accept-invite",
-          "auditWired": null
-        },
-        {
-          "name": "getInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
-          "auditWired": null
-        },
-        {
-          "name": "respondToInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}/respond",
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/learner",
@@ -3781,15 +3771,7 @@
       "route": "/onboarding/baseline",
       "file": "apps/web/src/app/onboarding/baseline/page.tsx",
       "persona": "parent",
-      "controls": [
-        {
-          "name": "submitBaseline",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/learners/${encodeURIComponent(learnerId)}/baseline",
-          "auditWired": false
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/onboarding/baseline-adaptive",
@@ -5436,27 +5418,6 @@
           "auditWired": null
         },
         {
-          "name": "remindTeamMember",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend",
-          "auditWired": null
-        },
-        {
-          "name": "revokeTeamMember",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}",
-          "auditWired": null
-        },
-        {
-          "name": "sendInvite",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/learners/${encodeURIComponent(i.learnerId",
-          "auditWired": null
-        },
-        {
           "name": "updateBaselineContributorRequirement",
           "wire": "next-local",
           "store": "web-bff",
@@ -6014,13 +5975,6 @@
           "auditWired": null
         },
         {
-          "name": "inviteGuardian",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/invite-guardian",
-          "auditWired": null
-        },
-        {
           "name": "listAccountLinks",
           "wire": "service",
           "store": "services/identity-svc",
@@ -6144,29 +6098,7 @@
       "route": "/parent/team",
       "file": "apps/web/src/app/parent/team/page.tsx",
       "persona": "parent",
-      "controls": [
-        {
-          "name": "getBaselineReadiness",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
-          "auditWired": null
-        },
-        {
-          "name": "listLearnersForParent",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
-          "auditWired": null
-        },
-        {
-          "name": "listTeamMembers",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/partners",
@@ -6640,13 +6572,6 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/teacher/attention-count",
-          "auditWired": null
-        },
-        {
-          "name": "inviteParent",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/collaboration/invite-parent",
           "auditWired": null
         },
         {
@@ -14735,33 +14660,14 @@
   "mobile": {
     "screens": [
       {
-        "screen": "AcceptInvite",
-        "file": "apps/mobile/src/screens/AcceptInvite.tsx",
-        "registered": true,
-        "controls": [
-          {
-            "name": "acceptInvite",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/collaboration/accept-invite"
-          },
-          {
-            "name": "declineInvite",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/collaboration/decline-invite"
-          },
-          {
-            "name": "listPendingInvites",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/collaboration/pending-invites"
-          }
-        ]
-      },
-      {
         "screen": "AccessScope",
         "file": "apps/mobile/src/screens/AccessScope.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "AdultJourneyWorkspace",
+        "file": "apps/mobile/src/screens/AdultJourneyWorkspace.tsx",
         "registered": true,
         "controls": []
       },
@@ -15726,6 +15632,12 @@
         "controls": []
       },
       {
+        "screen": "LinkedAssessment",
+        "file": "apps/mobile/src/screens/LinkedAssessment.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
         "screen": "Login",
         "file": "apps/mobile/src/screens/Login.tsx",
         "registered": true,
@@ -15755,6 +15667,18 @@
             "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages"
           }
         ]
+      },
+      {
+        "screen": "NativeDiscoveryReview",
+        "file": "apps/mobile/src/screens/NativeDiscoveryReview.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "NativePreparation",
+        "file": "apps/mobile/src/screens/NativePreparation.tsx",
+        "registered": true,
+        "controls": []
       },
       {
         "screen": "Onboarding",
@@ -16618,6 +16542,12 @@
             "path": "/api/auth/profile"
           }
         ]
+      },
+      {
+        "screen": "SignedInAdultInvitation",
+        "file": "apps/mobile/src/screens/SignedInAdultInvitation.tsx",
+        "registered": true,
+        "controls": []
       },
       {
         "screen": "SpecialNeeds",

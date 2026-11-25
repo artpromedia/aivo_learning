@@ -145,7 +145,7 @@ test("a step's own total is quoted for an ordering step only, and never beyond i
 test("a workspace saved before the work envelope keeps a text summary; a denied capture alone has none", () => {
   const legacy = record(undefined, { draft: { understand: { asked: SECRET[0] } }, stage: null });
   const shape = savedWorkShape(mcq(), legacy);
-  assert.deepEqual(shape, { parts: [{ kind: "workspace", count: 1 }], summary: "Saved work in progress on this step." });
+  assert.deepEqual(shape, { parts: [{ kind: "workspace", count: 1 }], summary: "Saved in-progress work on this step." });
   assert.ok(!JSON.stringify(shape).includes(SECRET[0]));
   const denied = record(work([{ kind: "capture_denied", id: "d1", mode: "ink", reason: "unsupported" }], { disposition: "capture_denied" }));
   assert.deepEqual(savedWorkShape(mcq(), denied), { parts: [], summary: null });
@@ -276,7 +276,7 @@ test("any step that saves through the work store is described the same way: a ge
     fallbackSavedAt: "2026-11-20T09:50:00.000Z",
   });
   assert.equal(stateOnly?.workRevision, 2);
-  assert.equal(stateOnly?.artifactSummary, "Saved work in progress on this step.");
+  assert.equal(stateOnly?.artifactSummary, "Saved in-progress work on this step.");
   assert.deepEqual(stateOnly?.artifactParts, [{ kind: "workspace", count: 1 }]);
   assert.ok(!JSON.stringify(stateOnly).includes(SECRET[1]));
   // Help in a studio's guided turn (a hint on the guided attempt) is help on that step.

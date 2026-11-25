@@ -482,14 +482,6 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useApp("],
   },
   {
-    component: "AcceptInvite",
-    consumes: ["token"],
-    optionalQuery: ["token"],
-    fragments: [],
-    subviews: [],
-    evidence: ["token"],
-  },
-  {
     component: "SignedInAdultInvitation",
     consumes: ["token"],
     optionalQuery: ["token"],

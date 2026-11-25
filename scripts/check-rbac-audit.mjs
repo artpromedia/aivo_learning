@@ -1428,7 +1428,15 @@ function analyzeFile(file) {
               /\bverifyParentOwnership\s*\(/.test(text) ||
               /\bverifyLearnerOwnership\s*\(/.test(text) ||
               /\bauthorizeLearnerAccess\s*\(/.test(text) ||
-              /\bcheckIepAccess\s*\(/.test(text)));
+              /\bcheckIepAccess\s*\(/.test(text) ||
+              // LS-3 studio ownership gate (learning-svc routes/lesson-studio.ts):
+              // authorizeStudioLearner(request, db, learnerId, action) resolves the
+              // caller through checkLearnerAccess(request, ...) + request.auth.role
+              // and refuses before any handler logic runs. The lesson-studio-work
+              // handlers delegate to it through the same-file studioStepContext
+              // closure, so the gate is reachable from every flagged handler —
+              // the exact W4 delegation pattern the helpers above cover.
+              /\bauthorizeStudioLearner\s*\(/.test(text)));
         if (
           !callsGate &&
           !hasActorReference(scopeText) &&
