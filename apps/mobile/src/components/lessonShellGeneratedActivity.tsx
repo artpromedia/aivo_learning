@@ -248,7 +248,6 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
   const modes = binding.modes;
   const [mode, setMode] = React.useState<string>(binding.preferredMode && modes.includes(binding.preferredMode) ? binding.preferredMode : modes[0]!);
   const [parts, setParts] = React.useState<LearnerWork["parts"]>(() => savedWork?.parts ?? activity.starter.parts);
-  const [revision, setRevision] = React.useState(initialRevision);
   const revisionRef = React.useRef(initialRevision);
   const savedSignature = React.useRef(savedWork ? JSON.stringify(savedWork) : "");
   const saveQueue = React.useRef<Promise<void>>(Promise.resolve());
@@ -281,7 +280,6 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
       if (result.kind === "saved") {
         revisionRef.current = result.revision;
         savedSignature.current = signature;
-        setRevision(result.revision);
         setDraftConflict(false);
         setSaveFailed(false);
       } else if (result.kind === "conflict") setDraftConflict(true);
@@ -316,13 +314,11 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
     setParts(savedWork?.parts ?? activity.starter.parts);
     setMode(savedWork?.responseMode ?? modes[0]!);
     revisionRef.current = props.revision;
-    setRevision(props.revision);
     savedSignature.current = savedWork ? JSON.stringify(savedWork) : "";
     setDraftConflict(false);
   };
   const useLatest = async () => {
     revisionRef.current = props.revision;
-    setRevision(props.revision);
     setDraftConflict(false);
     await persist(value);
   };
