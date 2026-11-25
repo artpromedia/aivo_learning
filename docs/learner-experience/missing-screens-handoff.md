@@ -25,7 +25,7 @@ instead of guessing.
 | 5 | Lessons paused | Learner | A deployment can pause generated lessons; the learner needs to know saved work is safe. |
 | 6 | Server-cleared example cards | Learner | The homework model panel should appear only where the server cleared it for that question. |
 | 7 | Support view session (platform admin) | Support staff | The old impersonation flow is retired; the existing page must move to the workforce view-session rules. |
-| 8 | Kindergarten photo and adult review | Learner, adult | Blocked: owner decisions and backend work outstanding. |
+| 8 | Kindergarten photo and adult review | Learner, guardian, teacher | Kept drawings and recordings say "saved" but no adult can see them yet; photo needs a consent switch before it can be offered. |
 
 ## 1. Discovery not finished
 
@@ -220,11 +220,54 @@ declined; step-up; the read-only banner while viewing; ending the session;
 refusals for a missing capability or an expired session. Check the current
 page against these rules before redesigning; it was built for the retired flow.
 
-## 8. Blocked: kindergarten photo and adult review
+## 8. Kindergarten photo and adult review
 
-Contract § "R15. Kindergarten artifact follow-ups".
-- **Photo.** Needs the owner to decide the guardian consent it runs under, how long photos are kept, and who may view them. Keep photo out of the kindergarten client until then.
-- **Adult review of drawings and recordings.** The backend review-queue item is not built. Until it is, the receipt says `review: "available"`, and learner copy must say the work is saved without promising a review.
+Contract § "R15. Kindergarten artifact follow-ups" (and § "R6" for the
+answer body). The backend is merged; no client reads it yet.
+
+**Who and when.**
+- Learners on kindergarten draw steps (web K stage and native), usually with
+  an adult holding the device: a "take a photo of your paper" option beside
+  drawing, symbols and "Save it for later".
+- Guardians and the learner's assigned teachers and therapists: a list of
+  the child's kept drawings, recordings and photos, an item view, and a note
+  plus a "seen" mark. Guardians also get the photo list with delete.
+- Guardians, to switch photo permission on or off (consent type
+  `k_photo_capture`). No consent screen sends this type yet; it belongs
+  beside the existing speech permission in the consent centre.
+
+**Contract.**
+- Offer the photo option only when `work.photoCapture.status` is `available`.
+  Upload the raw JPEG or PNG to `POST …/steps/:stepId/photo`, then save or
+  hand in the returned `artifactRef` with `responseMode: "photo"`.
+- Adults: `GET …/learners/:learnerId/artifacts`, `POST …/artifacts/open`
+  (returns a five-minute `media.read.url`; open again when it expires),
+  `PUT …/artifacts/review`, `GET …/learners/:learnerId/photos`,
+  `DELETE …/photos/:photoId` (guardians, `canDelete`).
+
+**States to design.**
+- Learner: photo option offered; not offered because permission is missing
+  (`consent_required`: show the other options, no error); uploading; too
+  large (`photo_too_large`), wrong type (`photo_type_unsupported`), unreadable
+  (`photo_unreadable`); stored, ready to hand in; handed in ("saved").
+- Learner receipt: `review: "available"` (saved) and `"reviewed"` (a grown-up
+  looked at it). Nothing else.
+- Adult list: waiting for a look (`state=available`), looked at
+  (`state=reviewed`), each item's kind, step title and prompt, date, and the
+  notes of every reviewer (`mine` marks the viewer's own).
+- Adult item: a drawing (SVG preview), a photo, or a recording with nothing to
+  play (`audio_not_retained`: say the recording was not kept); a deleted or
+  expired photo; a read that expired (open again).
+- Photo list: stored, handed in or not, expiry date, deleted, expired; the
+  delete confirmation and its result.
+- Refusals: not a reviewer, adult only, discovery not finished (item 1).
+
+**Must not appear.** A score, stars, "correct", praise generated from the
+review, or the adult's note on the learner's screen. Any promise that an
+adult will review the work. A photo option without permission. Any way for a
+learner to view a stored photo again from the server (the client may show
+its own preview before upload). A share or download link: reads are
+five-minute and bound to the adult who opened them.
 
 ## What already exists (do not redesign from scratch)
 

@@ -764,8 +764,11 @@ interpretation status, the dispositions, the capture-denied reasons and the rece
   is derived from the row's columns.
 
 **Not built here**: no K3 review row is queued for a drawing or a recording (K3's intake needs a binary
-`serverVerdict` and its reviewer screen cannot open an artifact yet), and no endpoint mints a photo reference for a
-K lesson.
+`serverVerdict`). The follow-ups were built later as R15
+(docs/learner-experience/backend-contract-response.md § "R15. Kindergarten artifact follow-ups"): the `k_artifact`
+adult review item (a note and a "seen" mark, never a score; the receipt then reads `review: "reviewed"`) and the
+kindergarten photo route `POST /api/tutor/k-lessons/:sessionId/steps/:stepId/photo` under the guardian's
+`k_photo_capture` consent.
 
 Tests: `packages/lesson-shell/tests/k-lesson-work.test.ts`, `services/tutor-svc/tests/c13-k-learner-work.test.ts`
 (real Postgres through the routes). No migration.

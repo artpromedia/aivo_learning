@@ -24,7 +24,7 @@ production or a device.
 | R3 practice runner | Merged; returns 503 until the runner is configured | CR-B | route as requested, plus `sourceDigest`; see R3 |
 | R4 domain draft restore | Merged | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
 | R5 work receipt | Merged | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
-| R6 kindergarten artifacts | Merged; no photo upload path | C13 | `artifactRef` is a `learner-work/v1` reference; see R6 |
+| R6 kindergarten artifacts | Merged, photo included (R15) | C13, R15 | `artifactRef` is a `learner-work/v1` reference; a kindergarten photo is `POST …/steps/:stepId/photo`; see R6 and R15 |
 | R7 homework confirmation | Merged | C18 | confirm is `POST …/homework/:assignmentId/confirmation`; see R7 |
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
@@ -33,7 +33,7 @@ production or a device.
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
 | R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
-| R15 kindergarten follow-ups | Open | none yet | see R15 |
+| R15 kindergarten follow-ups | Merged | R15 (owner decisions A and B) | adult review item type `k_artifact` under `/api/tutor/k-lessons/learners/:learnerId/artifacts`; receipt `review: "reviewed"`; photo under guardian `k_photo_capture` consent, 90-day retention; see R15 |
 | Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
 | Homework solution reveal (owner decision) | Merged | CR-F | `solutionReveal` on reply, start, resume and state; `POST …/session/:sessionId/solution-reveal` |
 | Discovery release hold (owner decision) | Merged | discovery gate | `409 { error: "discovery_review_required", state: "missing_brain" }` on every learner learning surface (homework helper, K lessons, tutor chat, agent lessons, lesson studio, math surface, item serve, holiday items, projects, offline downloads, scratch pad, classroom join, entry checks, enrichment, learning path, lesson-shell supports/explainers/representations/engagement events, co-learning, Speech Buddy, executive-function breakdowns, surface beats/submit, tutor plans); the mission names the hold in `discoveryHold`; see "Discovery release hold" |
@@ -884,7 +884,7 @@ steps. A mode that does not fit the step is 422 `work_modality_unsupported`.
 | --- | --- | --- | --- |
 | `ink` (draw steps) | learning-svc scratch-pad: create a session with `lessonSessionId` set to the K session id, autosave, submit; submit returns `{ artifactId, artifactRevision }` | `artifactRef: { kind: "ink", scratchPadSessionId, artifactId, artifactRevision }`, `interpretation: { status: "confirmed", text: null }` | `unassessed` / `not_scored`, `review: "available"` |
 | `voice` (voice steps) | `POST /api/learner/stage/speech-attempts`; returns `receipt: { attemptId, digest }` | `artifactRef: { kind: "voice", attemptId, digest }`, `interpretation` as above | same as ink |
-| `photo` (draw steps) | none exists for kindergarten | `artifactRef: { kind: "photo", artifactId }` | same as ink |
+| `photo` (draw steps) | `POST …/steps/:stepId/photo` with the raw JPEG or PNG (guardian `k_photo_capture` consent; see R15); returns `photo.artifactRef` | `artifactRef: { kind: "photo", artifactId }`, `interpretation` as above | same as ink |
 | `symbol` on a choice step | none | `choiceId` | scored like `choice` |
 | `symbol` on a voice or draw step | none | `symbolIds` (up to 16) | `unassessed` / `not_scored` |
 | `observation` (adult token only) | none | `observation: { level: "independent" \| "prompted" \| "partner_assisted" \| "not_observed" }` | `supported` / `assisted_observation`, never counted |
@@ -893,15 +893,19 @@ steps. A mode that does not fit the step is 422 `work_modality_unsupported`.
 
 Limits to design around:
 
-- **Photo has no upload path for kindergarten.** The only writer of the photo
-  store is the homework upload, which needs the Homework Helper entitlement and
-  creates an assignment. Treat photo as unavailable in the kindergarten UI.
+- **Photo needs the guardian's consent.** Offer it only when
+  `work.photoCapture.status` is `available` (open and `GET …/steps`); without
+  consent the capture is 403 `photo_consent_required` and the client shows the
+  step's other options. Capture, limits, retention and who may view: R15.
 - **Voice depends on deployment settings** that could not be inspected: the
   speech relay needs the tenant flag, guardian consent and an approved capture
   build. When it refuses, send `capture_denied`.
 - **A learner token cannot send `observation`** (403 `adult_observer_required`).
-- **No adult review is queued for a drawing or a recording.** The receipt says
-  `review: "available"`, not `"pending"`.
+- **Adult review.** A kept drawing, recording or photo is a `k_artifact`
+  review item for the learner's guardians and assigned teachers and
+  therapists (R15). Its receipt says `review: "available"` until an adult has
+  reviewed it and `"reviewed"` after; a review is a note and a "seen" mark,
+  never a score.
 - The ink and voice reference checks were tested against real rows and a
   stubbed speech lookup. The scratch-pad and speech routes were not run end to
   end from a kindergarten client.
@@ -918,7 +922,8 @@ Telling the three kinds apart, with `kEvidenceKind(receipt)` or directly:
   `work.countsTowardMastery === true`;
 - supported work: `work.status === "supported"`;
 - reviewable work: `review !== "none"` (`"available"` for kept work with no
-  verdict, `"pending"` for a summative answer queued for adult review).
+  verdict, `"reviewed"` once a guardian or an assigned adult has looked at
+  it, `"pending"` for a summative answer queued for adult review).
 
 No mastery is awarded for a drawing, a stroke count, recognition confidence, a
 deferral, an access failure or an observation.
@@ -1326,8 +1331,9 @@ What the server does with each action on a generated studio task:
   `unchanged_starter` or `response_not_on_served_task`. It is not an attempt
   and never a miss. After two of these the step closes unscored.
 - `compose` and `sketch` with content are `pending_review`. No queue notifies
-  an adult yet (see R15): the work is kept on the attempt and an authorized
-  adult reads it through `GET …/task-work`. Do not promise a review.
+  an adult yet (R15's kindergarten review queue covers kindergarten artifacts
+  only): the work is kept on the attempt and an authorized adult reads it
+  through `GET …/task-work`. Do not promise a review.
 - A sketch with strokes and nothing else is `practice` and moves on.
   `strokeCount` is never evidence.
 - `model` and `board` are `practice`: no template serves them and no scorer
@@ -1392,24 +1398,200 @@ from `Work` to it (`studioResponseFromWork`).
 
 ### R15. Kindergarten artifact follow-ups
 
-- **Photo.** Agreed that it needs its own store. No backend work has started,
-  because a kindergarten photo store needs decisions that belong to the product
-  owner: the guardian consent it runs under, how long photos are kept, and who
-  may view them. Keep photo out of the kindergarten client.
-- **Adult review of drawings and recordings.** The backend half (a review-queue
-  item type for unscored artifacts, opened by `artifactRef`) is not built. It
-  is a separate piece of work from Set C and will be scheduled after the
-  current orders. Until then the receipt says `review: "available"`, and the
-  learner copy should keep saying the work is saved without promising a review.
-- **Voice.** The plan matches the contract: send `responseMode:
-  "capture_denied"` with `captureDenied: { mode, reason }` when the relay
-  refuses (the child stays on the step), and `responseMode: "defer"` for "Save
-  it for later". C13 is on `claude/awesome-goldberg-kxfzxo`; it has not been
-  merged to `main`.
-- **End-to-end verification** from a kindergarten web and native client has not
-  been run. It needs a signed-in client against a stack with scratch-pad
-  storage and the speech relay configured, which is not available in the
-  backend environment. It belongs in the release matrix (C12).
+Merged on `claude/awesome-goldberg-kxfzxo`. The owner settled the open
+questions (adult review of kept drawings and recordings, and kindergarten
+photo under the privacy defaults below); this is the as-built contract.
+Every route is in tutor-svc, on the web BFF allow-list and in
+`packages/api-client/openapi/tutor-svc.json`. Implementation:
+`services/tutor-svc/src/routes/kArtifacts.ts`, the photo route in
+`routes/kLessons.ts`, `lib/k-photo.ts`, `lib/k-artifact-review.ts`,
+`lib/k-photo-retention.ts`, tables from migration 0449.
+
+#### Kindergarten photo (learner)
+
+**Capture.** On a step whose `work.responseModes` lists `photo` (draw steps):
+
+```
+POST /api/tutor/k-lessons/:sessionId/steps/:stepId/photo
+Content-Type: image/jpeg | image/png          body: the raw image bytes
+→ 201 { photo: { artifactRef: { kind: "photo", artifactId }, contentType,
+                 byteSize, width, height, capturedAt, expiresAt, retentionDays } }
+```
+
+Then save it as a draft or hand it in exactly like a drawing:
+`responseMode: "photo"`, `artifactRef` from the reply,
+`interpretation: { status: "confirmed", text: null }`. The receipt is
+`unassessed` / `not_scored`, `countsTowardMastery: false`,
+`review: "available"`. A photo is never scored, never assessed, never sent to
+a model, a recognizer or any third party, and nothing looks for faces or
+anything else in it.
+
+**Whether to offer it.** Open and `GET …/steps` return
+`work.photoCapture: { status, reason?, contentTypes, maxBytes, retentionDays }`.
+`status` is `available`, `consent_required` (with the consent `reason`) or
+`unavailable` (the consent ledger could not be read). Offer the photo option
+only when it is `available`; otherwise show the step's other options.
+
+**Refusals, in the order they are checked** (nothing is stored on any of them):
+
+| Status | `error` | When |
+| --- | --- | --- |
+| 409 | `discovery_review_required` | the learner's discovery is not released (see "Discovery release hold") |
+| 409 | `session_closed` | the lesson is complete |
+| 403 | `photo_capture_not_permitted` | the caller can reach the lesson but is not the learner, a guardian, or an assigned teacher or therapist (a service, a caregiver, an administrator, platform staff); an adult with no relationship gets the K routes' usual 403 first |
+| 404 | — | the step is not in this lesson |
+| 422 | `work_modality_unsupported` | the step does not take `photo`; carries `supportedModes` |
+| 403 | `photo_consent_required` | no guardian `k_photo_capture` consent in effect; carries `reason` (`no_record`, `withdrawn`, `revoked`, `expired`, `not_yet_effective`, `not_recorded_by_guardian`) and `supportedModes` without `photo` |
+| 503 | `photo_consent_unavailable` | the consent ledger could not be read (`retryable: true`) |
+| 415 | `photo_type_unsupported` | not `image/jpeg` or `image/png`, or the bytes are not what the header says; carries `contentTypes` |
+| 413 | `photo_too_large` | over `maxBytes`; carries `maxBytes` |
+| 422 | `photo_unreadable` | not a complete JPEG or PNG, or a side over 12,000 pixels |
+| 503 | `photo_storage_unavailable` | the private store refused the write (`retryable: true`) |
+
+Handing in or saving a draft with a kindergarten photo also refuses: 403
+`work_artifact_not_authorized` (another learner's, deleted or past its
+retention), 409 `work_artifact_session_mismatch` / `work_artifact_step_mismatch`
+(captured on another session or step; take a new photo on this step), 409
+`work_artifact_version_mismatch` (an `assignmentId` or `assignmentVersion`
+on a kindergarten photo), 403 `photo_consent_required` (consent withdrawn
+since capture), 503 `photo_consent_unavailable`. A photo reference that is
+not a kindergarten photo is still checked against the homework artifact store
+as before.
+
+**Consent.** The purpose is the consent type `k_photo_capture` in the
+canonical consent ledger (`consents`). The guardian records it through
+data-governance-svc `POST /consent` with
+`{ subjectId: <learnerId>, consentType: "k_photo_capture", granted: true }`
+(guardians only; it is not a school-official type) or through the web's
+service-token mirror. The photo route reads the latest row for the learner in
+the learner's tenant: it must be granted, unrevoked, inside its effective
+window, and recorded with a guardian role (`parent`). The type authorizes no
+data purpose: a photo never personalizes, trains or reaches a model. No
+consent screen sends this type yet (see the handoff, item 8).
+
+**Storage.** The scratch pad's private object store (same bucket and
+`SCRATCH_PAD_S3_*` / `SCRATCH_PAD_LOCAL_DIR` settings), key
+`scratch-pad/<tenantId>/<learnerId>/k-photo-<photoId>/photo.<jpg|png>`. No
+public URL exists; the key never leaves the service (not in replies, logs or
+audit rows). Before storage every JPEG APP1–APP13 and APP15 segment (EXIF,
+GPS, XMP, IPTC, ICC), every comment and any non-JFIF APP0, and every PNG chunk
+other than `IHDR PLTE IDAT IEND tRNS gAMA cHRM sRGB sBIT bKGD pHYs` (so
+`tEXt`, `zTXt`, `iTXt`, `eXIf`, `tIME`) are removed; pixel data is copied
+unchanged. HEIC, GIF and WebP are refused.
+
+**Retention and deletion.**
+
+- A photo expires `K_PHOTO_RETENTION_DAYS` after capture (server config,
+  1–365, default **90**). Expiry is enforced on every read at once; the
+  hourly sweep `tutor-k-photo-retention` (@aivo/scheduling: advisory lock and
+  `daily_job_runs` ledger) then deletes the object and leaves a tombstone row
+  (`deleted_reason: "retention"`).
+- A guardian can delete a photo at any time (below). The object is deleted
+  at once; a storage failure stays queued and the sweep retries it.
+- Learner erasure (learning-svc's governance erase, the shared-DB subscriber)
+  deletes every photo row and review row and, in the same transaction, queues
+  every stored photo object in `tutor_k_photo_object_deletions`; the sweep
+  deletes the objects. The DSAR export carries photo metadata and review
+  notes, never the storage key, the reviewer's user id or the image bytes.
+- Size cap: `K_PHOTO_MAX_BYTES` (64 KiB–20 MiB, default 5 MiB).
+
+#### Adult review of kept drawings, recordings and photos
+
+The review-queue item type is `k_artifact`: one handed-in kindergarten answer
+that kept an artifact by reference (`ink`, `voice` or `photo`), opened by its
+`artifactRef`. It sits with the K5 try-at-home adult routes, not in
+learning-svc's `GET /api/learning/domain-reviews`, because every decision on
+that queue scores a rubric and can feed mastery, and this one never does.
+
+**Who.** The learner's guardians (parent of record, co-parent seat, guardian
+grant) and the adults with an active teacher or therapist relationship to the
+learner (accepted grant, teacher or therapist link, active caseload), from the
+canonical resolver (`requireLearnerRelationship`). Refused: an adult with no
+reviewing relationship, a caregiver included (403 `not_a_reviewer`), platform staff and district or school
+administration even with a support reason (403 `not_a_reviewer`; they keep the
+audited privacy and erasure processes), another tenant (403), the learner
+(403 `adult_only`), a service (403 `service_not_a_reviewer`), no learner
+(404 `learner_not_found`). Deleting a photo is for guardians only.
+
+**Routes.** All under `/api/tutor/k-lessons/`:
+
+| Route | Body | Reply |
+| --- | --- | --- |
+| `GET learners/:learnerId/artifacts?state=available\|reviewed` | — | `{ learnerId, items: [item] }`, newest first, at most 200 |
+| `POST learners/:learnerId/artifacts/open` | `{ artifactRef }` | `{ learnerId, item \| null, media }` |
+| `PUT learners/:learnerId/artifacts/review` | `{ artifactRef, seen?: boolean, note?: string \| null }` | `{ changed, review, receiptReview: "reviewed" }` |
+| `GET learners/:learnerId/photos` | — | `{ learnerId, canDelete, photos: [photo] }` |
+| `DELETE learners/:learnerId/photos/:photoId` | — | `{ deleted: true, replayed, deletedAt, objectDeleted }` |
+| `GET artifact-reads/:token` | — | the image bytes |
+
+```
+item:  { itemType: "k_artifact", artifactRef, artifactKind: "ink" | "voice" | "photo",
+         sessionId, stepId, taskId, skillId, phase, attemptNo, title, prompt, recordedAt,
+         review: "available" | "reviewed",
+         reviews: [{ reviewerRelationship: "guardian" | "teacher" | "therapist",
+                     seen, note, revision, reviewedAt, mine }],
+         media: { available: boolean, reason: string | null } }
+media (open): { available: true, contentType, width?, height?,
+                read: { url: "/api/tutor/k-lessons/artifact-reads/<token>", expiresAt } }
+            | { available: false, reason }
+photo: { artifactRef, sessionId, stepId, contentType, byteSize, width, height,
+         capturedAt, expiresAt, handedIn, state: "stored" | "deleted" | "expired", deletedAt }
+```
+
+- `media.reason`: `audio_not_retained` (a recording: the speech relay keeps
+  no audio, so there is nothing to play; the item is still reviewable),
+  `photo_deleted`, `photo_expired`, `drawing_unavailable` (the scratch pad has
+  no stored preview, or the pad was withdrawn), `read_unconfigured`
+  (production without `K_ARTIFACT_READ_KEY`).
+- Open accepts a photo that was stored but not handed in (`item: null`), so a
+  guardian can look before deleting; a drawing or recording that was never
+  handed in is 404 `artifact_not_found`. A malformed reference is 400
+  `invalid_artifact_ref`.
+- **The read.** `media.read.url` is a five-minute read (behind the BFF:
+  `/api/bff/tutor` + the url). The token is sealed (AES-256-GCM, opaque; no
+  id in the URL), names the photo or the answer row and the adult who opened
+  it, and is re-authorized when used: another adult (404 `read_not_found`), a
+  relationship that ended (403), an expired read (410 `read_expired`), a photo
+  deleted or expired since (410 `photo_unavailable`) and the discovery hold
+  (409) read nothing. Replies are `cache-control: private, no-store`,
+  `x-content-type-options: nosniff`; a drawing is the scratch pad's stored SVG
+  preview served with `content-security-policy: default-src 'none'; …; sandbox`.
+  Request a new open when a read expires.
+- **A review** is a note (trimmed, at most 1000 characters), `seen: true`, or
+  both; empty is 400 `invalid_review`. One review per adult per item: the
+  same body again is `changed: false` and writes nothing; a different body
+  replaces it (`revision` + 1). A body with `score`, `criteria` or `decision`
+  is 400 `review_is_not_a_score`. A review never scores, never moves mastery,
+  never writes an outcome, progress or evidence row, and is not a K3 rubric
+  review.
+- **The learner's receipt.** Once any adult has reviewed an item, its receipt
+  (answer replay, open, `GET …/steps`, completion, `GET …/receipt`) reads
+  `review: "reviewed"` instead of `"available"`. Nothing else in the receipt
+  changes. Learner copy may say a grown-up looked at the work; it must not
+  show the note, praise, a score, stars or "correct". A symbol selection kept
+  without a verdict still reads `"available"` and is not in this queue.
+- **Discovery hold.** List, open, review and read answer a learner whose
+  discovery is not released 409 `discovery_review_required`. The photo list and
+  a guardian's delete are never held.
+- **Audit.** Rows for the capture (`TUTOR_K_PHOTO_CAPTURED`), each list
+  (`TUTOR_K_ARTIFACTS_LISTED`), each open (`TUTOR_K_ARTIFACT_OPENED`) and media
+  read (`TUTOR_K_ARTIFACT_READ`; both strict: no audit row, no media, 503
+  `audit_unavailable`), each review that changes something
+  (`TUTOR_K_ARTIFACT_REVIEWED`) and each delete (`TUTOR_K_PHOTO_DELETED`).
+  Details carry kinds, counts, relationships and a note's length, never an
+  artifact id, a storage key, a note's words or image bytes.
+
+#### Voice and end-to-end verification
+
+- **Voice.** Unchanged: send `responseMode: "capture_denied"` with
+  `captureDenied: { mode, reason }` when the relay refuses (the child stays on
+  the step) and `responseMode: "defer"` for "Save it for later".
+- **Not run.** No kindergarten web or native client has called these routes;
+  the S3 store path (only the local-disk store was exercised), a real speech
+  relay and a deployed `K_ARTIFACT_READ_KEY` were not run. Tests:
+  `services/tutor-svc/tests/r15-k-artifact-review-photos.test.ts` and
+  `services/learning-svc/tests/r15-k-photo-erasure.test.ts` (real Postgres).
+  End-to-end runs belong in the release matrix (C12).
 
 ### R11. Secondary evidence forms (C17, C8, C22, C23 and C24 merged)
 
