@@ -196,9 +196,12 @@ export function kLearnerWorkValue(work: Pick<KAnswerWork, "responseMode" | "arti
  *   - `pending`: an adult review of this answer is queued;
  *   - `available`: the learner's work is kept (by reference, or as a symbol
  *     selection) with no verdict, and no review is queued for it;
+ *   - `reviewed`: kept work (a drawing, a recording or a photo) that an
+ *     adult the learner is assigned to, or a guardian, has looked at. It
+ *     says only that: no score, no verdict and no mastery come with it;
  *   - `none`: there is nothing to review.
  */
-export const K_REVIEW_STATES = ["none", "available", "pending"] as const;
+export const K_REVIEW_STATES = ["none", "available", "pending", "reviewed"] as const;
 export type KReviewState = (typeof K_REVIEW_STATES)[number];
 
 /**
