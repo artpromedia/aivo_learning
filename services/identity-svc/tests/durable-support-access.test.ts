@@ -2,7 +2,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import Fastify from "fastify";
-import { createDb, identityLinks, tenants, users, learners, sessions } from "@aivo/db";
+import { createDb, identityLinks, tenants, users, learners, sessions, supportTickets } from "@aivo/db";
 import { sql } from "drizzle-orm";
 import { initKeys, signJWT, supportReadRequestAllowed } from "@aivo/security";
 import {
@@ -59,14 +59,40 @@ test(
       name: "Child",
       dateOfBirth: "2015-01-01",
     });
+    // Workforce authority drop: durable support access only exists inside a
+    // live workforce case session. The operator signs in through the
+    // workforce SSO door (provider-tagged, fresh authenticated_at), holds a
+    // 'support' assignment scoped to EXACTLY this case, and the case is an
+    // open support ticket naming this subject, tenant and assignee.
     const [login] = await db!
       .insert(sessions)
       .values({
         userId: operator.id,
         refreshToken: randomUUID(),
         expiresAt: new Date(Date.now() + 3600000),
+        provider: "workforce-sso",
+        authenticatedAt: new Date(),
       })
       .returning();
+    const caseId = randomUUID();
+    const assignmentId = randomUUID();
+    await db!.execute(
+      sql`INSERT INTO workforce_identities(staff_id,issuer,subject,verified_at) VALUES(${operator.id}::uuid,'https://workforce.invalid',${"durable-support-" + randomUUID()},now())`,
+    );
+    await db!.execute(
+      sql`INSERT INTO workforce_assignments(id,staff_id,role_id,kind,scope_keys,permissions,starts_at) VALUES(${assignmentId}::uuid,${operator.id}::uuid,'support','permanent',ARRAY[${"case:" + caseId}],ARRAY['viewAs.create'],now())`,
+    );
+    await db!.execute(
+      sql`INSERT INTO workforce_sessions(id,staff_id,assignment_id,epoch,mfa_at) VALUES(${login.id}::uuid,${operator.id}::uuid,${assignmentId}::uuid,1,now())`,
+    );
+    await db!.insert(supportTickets).values({
+      id: caseId,
+      tenantId: tenant.id,
+      userId: child.id,
+      subject: "Reported display problem",
+      status: "open",
+      assigneeId: operator.id,
+    });
     const app = Fastify();
     let commitCompleted = false;
     let responseBeforeCommit = false;
@@ -149,7 +175,7 @@ test(
         consentBasis: "GUARDIAN_CONSENT",
         ip: null,
         ua: null,
-        justificationTicketId: null,
+        justificationTicketId: caseId,
         consentId: consent.json().id,
         actorAuthSessionId: login.id,
         operationKey: randomUUID(),

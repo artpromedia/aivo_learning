@@ -12,6 +12,11 @@ import {
   type TenantOverrides,
 } from "@aivo/feature-flags";
 import { isPlatformRole, verifyJWT } from "@aivo/security";
+import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import {
+  invalidateIepCutoverCache,
+  verifyIepCutoverReadiness,
+} from "../lib/iep-cutover.js";
 /** Bearer-token guard (same shape as routes/users.ts). */
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -92,25 +97,117 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
     },
   );
 
-  // This legacy toggle has no independent approval bound to the flag, tenant and revision.
+  // Operator override write. The workforce drop replaced this with an
+  // unconditional 403 governed_workflow_required tombstone, but no governed
+  // replacement exists for tenant feature overrides (the workforce surface
+  // only has the read-only flag inventory in admin-svc), and the IEP cutover
+  // rehearsal (unit + e2e S24, runbooks, apps/web + family-svc cutover
+  // services) pins this route's readiness-checked contract: 409
+  // iep_cutover_not_ready BEFORE any write, 200 with cutoverEvidence once
+  // ready. Restored behind the canonical flags.manage capability gate.
   app.patch(
     "/api/admin/tenants/:tenantId/flags/:flagKey",
-    { preHandler: authenticate },
+    {
+      schema: {
+        tags: ["FeatureFlags"],
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          required: ["enabled"],
+          additionalProperties: false,
+          properties: { enabled: { type: ["boolean", "null"] } },
+        },
+        response: { 200: passthrough, 400: passthrough, 409: passthrough },
+      },
+      preHandler: platformCapabilityPreHandler("flags.manage"),
+    },
     async (req: any, reply: any) => {
       const { tenantId, flagKey } = req.params as { tenantId: string; flagKey: string };
-      if (db && req.user?.tenantId && req.user.tenantId === tenantId) {
-        await appendAudit(db, "district_activity_log", districtActivityLog, {
-          tenantId: req.user.tenantId,
-          action: "feature_flag.legacy_override_refused",
-          actorId: req.user?.sub ?? "unknown",
-          actorName: req.user?.email ?? null,
-          onBehalfOfId: null,
-          resourceType: "feature_flag",
-          resourceId: flagKey,
-          details: { code: "governed_workflow_required" },
-        }).catch(() => {});
+      const { enabled } = req.body as { enabled: boolean | null };
+      if (!isValidFlagKey(flagKey)) {
+        return reply.status(400).send({ error: `Unknown feature flag "${flagKey}"` });
       }
-      return reply.code(403).send({ error: "forbidden", code: "governed_workflow_required" });
+
+      let cutoverEvidence: { appliedRunIds: string[]; receiptIds: string[] } | undefined;
+      if (flagKey === "iepCanonicalCutover" && enabled === true) {
+        const readiness = await verifyIepCutoverReadiness(db, tenantId);
+        if (!readiness.ready) {
+          await appendAudit(db, "district_activity_log", districtActivityLog, {
+            tenantId,
+            action: "feature_flag.override_rejected",
+            actorId: req.user?.sub ?? "platform",
+            actorName: req.user?.email ?? null,
+            onBehalfOfId: null,
+            resourceType: "feature_flag",
+            resourceId: flagKey,
+            details: { requested: true, blockers: readiness.blockers },
+          }).catch(() => {
+            // best-effort audit
+          });
+          return reply.status(409).send({
+            error: "iep_cutover_not_ready",
+            code: "iep_cutover_not_ready",
+            tenantId,
+            blockers: readiness.blockers,
+          });
+        }
+        cutoverEvidence = {
+          appliedRunIds: readiness.appliedRunIds,
+          receiptIds: readiness.receiptIds,
+        };
+      }
+
+      const [existing] = await db
+        .select()
+        .from(districtSettings)
+        .where(eq(districtSettings.tenantId, tenantId))
+        .limit(1);
+      const prior = (existing?.featureOverrides || {}) as Record<string, unknown>;
+      const next: Record<string, unknown> = { ...prior };
+      const before = typeof prior[flagKey] === "boolean" ? prior[flagKey] : null;
+      if (enabled === null) delete next[flagKey];
+      else next[flagKey] = enabled;
+
+      if (existing) {
+        await db
+          .update(districtSettings)
+          .set({ featureOverrides: next, updatedAt: new Date() })
+          .where(eq(districtSettings.tenantId, tenantId));
+      } else {
+        await db.insert(districtSettings).values({ tenantId, featureOverrides: next });
+      }
+
+      // Audit trail in the tenant's hash-chained activity feed — the same
+      // chain the district verifier walks (Sprint B4 consumes this).
+      await appendAudit(db, "district_activity_log", districtActivityLog, {
+        tenantId,
+        action: "feature_flag.override_changed",
+        actorId: req.user?.sub ?? "platform",
+        actorName: req.user?.email ?? null,
+        onBehalfOfId: null,
+        resourceType: "feature_flag",
+        resourceId: flagKey,
+        details: {
+          before,
+          after: enabled,
+          ...(cutoverEvidence ? { cutoverEvidence } : {}),
+        },
+      }).catch(() => {
+        // best-effort: never block the toggle on the audit insert
+      });
+
+      resolver.invalidate(tenantId);
+      // lib/iep-cutover.ts keeps its OWN resolver instance (apps/web,
+      // family-svc, and this service's own district-IEP writer all read
+      // through it) — drop its cache too so an admin toggling
+      // iepCanonicalCutover doesn't wait out the other resolver's TTL.
+      invalidateIepCutoverCache(tenantId);
+      return {
+        tenantId,
+        flagKey,
+        override: enabled,
+        ...(cutoverEvidence ? { cutoverEvidence } : {}),
+      };
     },
   );
 }

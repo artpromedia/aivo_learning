@@ -40,7 +40,7 @@ async function bootstrap(): Promise<{
   restoreFetch: () => void;
 }> {
   const Fastify = (await import("fastify")).default;
-  const { createDb, tenants, users } = await import("@aivo/db");
+  const { createDb, tenants, users, sessions } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const { registerStaffRoutes } = await import("../src/routes/staff.js");
 
@@ -65,11 +65,23 @@ async function bootstrap(): Promise<{
   await registerStaffRoutes(app);
   await app.ready();
 
+  // Workforce authority drop: staff bearers are session-bound in every
+  // environment (a sid-less token is refused with AUTHORITY_REVOKED), so the
+  // admin bearer is bound to a live login session like the login door mints.
+  const [adminLogin] = await db
+    .insert(sessions)
+    .values({
+      userId: admin.id,
+      refreshToken: crypto.randomUUID(),
+      expiresAt: new Date(Date.now() + 86_400_000),
+    } as any)
+    .returning();
   const adminAuth = `Bearer ${await signJWT({
     sub: admin.id,
     role: "PLATFORM_ADMIN",
     email: admin.email,
     tenantId: tenant.id,
+    sid: adminLogin.id,
   } as any)}`;
 
   const realFetch = globalThis.fetch;
@@ -280,6 +292,7 @@ test("directory lists every operator role; privileged seats are visible, not man
 test("self-deactivation and privileged-seat targeting are refused", { skip: SKIP }, async () => {
   const { app, db, adminAuth, adminId, stubComms, restoreFetch } = await bootstrap();
   const { signJWT } = await import("@aivo/security");
+  const { sessions } = await import("@aivo/db");
   const suffix = crypto.randomBytes(4).toString("hex");
   try {
     stubComms(200);
@@ -301,10 +314,21 @@ test("self-deactivation and privileged-seat targeting are refused", { skip: SKIP
     });
     assert.equal(created.statusCode, 201, created.body);
     const securityId = created.json().user.id;
+    // Session-bound like every staff bearer under the workforce drop, so the
+    // refusal below is the self-guard / permission policy, never a sid miss.
+    const [selfLogin] = await db
+      .insert(sessions)
+      .values({
+        userId: securityId,
+        refreshToken: crypto.randomUUID(),
+        expiresAt: new Date(Date.now() + 86_400_000),
+      } as any)
+      .returning();
     const selfAuth = `Bearer ${await signJWT({
       sub: securityId,
       role: "SECURITY",
       email: `b07-self-${suffix}@aivo.test`,
+      sid: selfLogin.id,
       // staff:provision via explicit bag so the self-guard (not a permission
       // miss) is what refuses the call under RBAC v2; under the fallback this
       // is a 403 either way, also a pass for the acceptance.
