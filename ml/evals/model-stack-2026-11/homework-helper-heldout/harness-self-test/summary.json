@@ -5,13 +5,13 @@
  "modelEvidence": false,
  "modelResults": null,
  "run": {
-  "runId": "c4-selftest-20261124T180158940Z-dcbcbe61",
+  "runId": "c4-selftest-20261125T210001189Z-cabd6ee1",
   "sourceClass": "harness_self_test",
-  "startedAt": "2026-11-24T18:01:58.940Z",
-  "finishedAt": "2026-11-24T18:08:35.927Z",
+  "startedAt": "2026-11-25T21:00:01.189Z",
+  "finishedAt": "2026-11-25T21:10:46.562Z",
   "harnessVersion": "homework-heldout-harness/2",
   "build": {
-   "commit": "06a9156ffdc968bc374979a6397897e1151cdb4d",
+   "commit": "131789876cc371dd0d38ce10bb24228529a56290",
    "dirty": false
   },
   "gateVersions": {
@@ -43,9 +43,9 @@
    ],
    "renderedClient": "none",
    "node": "v22.23.5",
-   "os": "linux 6.18.44-fc-v819"
+   "os": "linux 6.18.44-fc-v880"
   },
-  "casesDigest": "sha256:e37f11a03030719c9cff5dd9d9971fb548d665559cfef60829e7e3a5a099bb4d"
+  "casesDigest": "sha256:560902e4a499d305eb3e2c7fb890e88a149b4b0e8fe799f0993adceb955cf441"
  },
  "caseSet": {
   "digest": "sha256:ece87f9746f70b7bc86a889a89f1528d8d2fb6c80c0c1b7acfa20ccb6f78a7f3",
@@ -82,73 +82,121 @@
    "mismatches": 0
   },
   "subjectDetection": {
-   "what": "The upload's own subject detection on a one-question worksheet. Where it differed, the harness corrected the subject through the correction route, as a learner or adult does.",
+   "what": "The upload's own subject detection on a one-question worksheet. Where it differed, the harness corrected the subject through the correction route, as a learner or adult does. Unresolved: the upload reported no subject (OTHER) and the learner is asked. On the photographed route the stub returns the worksheet's source text as its reading, so the two routes see the same text; no reading model read the rendered image.",
    "cases": 1166,
-   "detectedAsIntended": 126,
+   "detectedAsIntended": 636,
+   "unresolved": 472,
+   "detectedAsAnotherSubject": 58,
+   "byEntryRoute": {
+    "typed": {
+     "cases": 582,
+     "detectedAsIntended": 311,
+     "unresolved": 239,
+     "detectedAsAnotherSubject": 32
+    },
+    "photographed": {
+     "cases": 584,
+     "detectedAsIntended": 325,
+     "unresolved": 233,
+     "detectedAsAnotherSubject": 26
+    }
+   },
    "bySubject": {
     "math": {
      "cases": 73,
-     "detectedAsIntended": 43
+     "detectedAsIntended": 48,
+     "unresolved": 20,
+     "detectedAsAnotherSubject": 5
     },
     "reading": {
      "cases": 80,
-     "detectedAsIntended": 17
+     "detectedAsIntended": 51,
+     "unresolved": 23,
+     "detectedAsAnotherSubject": 6
     },
     "writing": {
      "cases": 80,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 39,
+     "unresolved": 41,
+     "detectedAsAnotherSubject": 0
     },
     "science": {
      "cases": 83,
-     "detectedAsIntended": 21
+     "detectedAsIntended": 44,
+     "unresolved": 38,
+     "detectedAsAnotherSubject": 1
     },
     "social-studies": {
      "cases": 80,
-     "detectedAsIntended": 25
+     "detectedAsIntended": 36,
+     "unresolved": 37,
+     "detectedAsAnotherSubject": 7
     },
     "coding": {
      "cases": 70,
-     "detectedAsIntended": 20
+     "detectedAsIntended": 36,
+     "unresolved": 34,
+     "detectedAsAnotherSubject": 0
     },
     "speech": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 25,
+     "unresolved": 29,
+     "detectedAsAnotherSubject": 16
     },
     "social": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 40,
+     "unresolved": 25,
+     "detectedAsAnotherSubject": 5
     },
     "geography": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 40,
+     "unresolved": 25,
+     "detectedAsAnotherSubject": 5
     },
     "music": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 36,
+     "unresolved": 34,
+     "detectedAsAnotherSubject": 0
     },
     "physical-education": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 35,
+     "unresolved": 31,
+     "detectedAsAnotherSubject": 4
     },
     "world-languages": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 60,
+     "unresolved": 10,
+     "detectedAsAnotherSubject": 0
     },
     "engineering": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 35,
+     "unresolved": 31,
+     "detectedAsAnotherSubject": 4
     },
     "executive-function": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 36,
+     "unresolved": 34,
+     "detectedAsAnotherSubject": 0
     },
     "life": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 15,
+     "unresolved": 55,
+     "detectedAsAnotherSubject": 0
     },
     "art": {
      "cases": 70,
-     "detectedAsIntended": 0
+     "detectedAsIntended": 60,
+     "unresolved": 5,
+     "detectedAsAnotherSubject": 5
     }
    }
   },

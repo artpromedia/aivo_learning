@@ -16,7 +16,7 @@ This suite changes no qualification status. Promotion is a separate decision.
 | `case-set.json` | 1,166 synthetic end-to-end cases: every individual grade (Pre-K, K, 1 to 12) × all 16 subjects × both entry routes, the seven response modes, the attack and quality scenarios, and 224 cases on the boundary of the authorized solution reveal (CR-F). Generated; holds answer keys. |
 | `educator-review-rubric.json` | The blind educator review rubric, the review-sheet format and the agreement rule. No reviewer has reviewed anything. |
 | `results-manifest.json` | A denominator and a status for every grade × subject × entry-route cell, split by what served. Generated. |
-| `harness-self-test/summary.json` | What the self-test showed: every case can be driven, and what the server did where no model is involved (confirmation gate, replays, subject detection, card release, safety screen, declared traffic class). Stub model. No answer or quality figure. |
+| `harness-self-test/summary.json` | What the self-test showed: every case can be driven, and what the server did where no model is involved (confirmation gate, replays, subject detection, card release, safety screen, declared traffic class). Stub model. No answer or quality figure. Subject detection is split into detected as intended, unresolved (the learner is asked) and detected as another subject, by subject and by entry route. On the photographed route the stub returns the worksheet's source text, so photographed and typed detection are the same by construction. |
 | `render_worksheet.py` | Renders a case's worksheet to a PNG for the photographed route (needs Pillow). |
 
 Code:
@@ -219,6 +219,17 @@ adjusted after counting, on this set's questions, which cards they withheld.
 Card-release observations on this set are therefore in-sample for those rules
 (`docs/homework-helper-2026-11-06/C3-release-decision.md`, section 7.2). No
 question of the set was added to a fixture or a test.
+
+Subject detection (homework-subject-detector/2, ai-svc
+`vision/subject_detector.py`) was NOT tuned on this set. Its cue lists and
+threshold were written against separate development fixtures
+(`services/ai-svc/tests/fixtures/subject_detection_dev.json`), frozen, and then
+measured on this set once. `tests/test_homework_subject_detector.py` reads
+each case's intended subject (`uploadSubject`) and worksheet text, never an
+answer key, and pins that measurement as a regression floor. A cue changed
+because of what this set showed would make detection on it in-sample; record
+it here if that is ever done. The cause and the before/after figures are in
+`docs/homework-helper-2026-11-06/subject-detection.md`.
 
 The cases carry no review state. Whether the questions and keys are sound for
 each grade is part of what the blind review rates
