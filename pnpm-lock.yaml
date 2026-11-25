@@ -3369,6 +3369,9 @@ importers:
       '@aivo/rate-limit':
         specifier: workspace:*
         version: link:../../packages/rate-limit
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
@@ -3393,6 +3396,9 @@ importers:
       '@aivo/tutor-sdk':
         specifier: workspace:*
         version: link:../../packages/tutor-sdk
+      '@aws-sdk/client-s3':
+        specifier: ^3.1087.0
+        version: 3.1087.0
       '@fastify/cors':
         specifier: ^11.0.0
         version: 11.2.0

@@ -9,8 +9,9 @@
  * This module holds the parts of that which are not routing:
  *
  *   - authorization of every artifact reference against the store that
- *     owns it (scratch-pad for ink, speech-eval-svc for voice, the homework
- *     artifact store for photo), with the same checks and the same refusal
+ *     owns it (scratch-pad for ink, speech-eval-svc for voice, the
+ *     kindergarten photo store, then the homework artifact store, for
+ *     photo), with the same checks and the same refusal
  *     codes as learning-svc's learner-work runtime. It never reads media;
  *   - the draft ledger. A draft lives on the session row
  *     (`tutor_sessions.agent_state.kWork.drafts[stepId]`), written under the
@@ -35,12 +36,15 @@ import {
   homeworkArtifacts,
   homeworkAssignmentVersions,
   homeworkAssignments,
+  learners,
   scratchPadActivityLinks,
   scratchPadArtifacts,
   scratchPadRecognitionResults,
   scratchPadSessions,
+  tutorKPhotos,
   type TutorKStepAnswerRow,
 } from "@aivo/db";
+import { resolveKPhotoConsent, type KPhotoConsentDecision } from "./k-photo.js";
 import { callInternalService, hasInternalServiceToken } from "@aivo/security";
 import {
   K_LESSON_WORK_CONTRACT,
@@ -216,7 +220,47 @@ async function verifyVoiceRef(client: KSpeechEvalClient, ctx: KWorkContext, ref:
   return null;
 }
 
+/**
+ * A kindergarten photo (tutor_k_photos, R15 / R6): this learner's, in this
+ * tenant, captured on this session and step, not deleted, not past its
+ * retention, and the guardian's `k_photo_capture` consent still in effect.
+ * Null when the id is not a kindergarten photo (the homework store is asked).
+ */
+async function verifyKPhotoRef(db: any, ctx: KWorkContext, ref: Extract<LearnerWorkArtifactRef, { kind: "photo" }>): Promise<KWorkRefusal | null | "not_k_photo"> {
+  const [photo] = await db
+    .select({
+      tenantId: tutorKPhotos.tenantId,
+      learnerId: tutorKPhotos.learnerId,
+      sessionId: tutorKPhotos.sessionId,
+      stepId: tutorKPhotos.stepId,
+      deletedAt: tutorKPhotos.deletedAt,
+      expiresAt: tutorKPhotos.expiresAt,
+    })
+    .from(tutorKPhotos)
+    .where(eq(tutorKPhotos.id, ref.artifactId))
+    .limit(1);
+  if (!photo) return "not_k_photo";
+  // A deleted or expired photo is withdrawn: it is no longer the learner's to hand in.
+  if (photo.tenantId !== ctx.tenantId || photo.learnerId !== ctx.learnerId || photo.deletedAt || new Date(photo.expiresAt).getTime() <= Date.now()) {
+    return notAuthorized();
+  }
+  if (ref.assignmentId !== undefined || ref.assignmentVersion !== undefined) return mismatch("work_artifact_version_mismatch");
+  if (photo.sessionId !== ctx.sessionId) return mismatch("work_artifact_session_mismatch");
+  if (photo.stepId !== ctx.stepId) return mismatch("work_artifact_step_mismatch");
+  const [learner] = await db.select({ userId: learners.userId }).from(learners).where(eq(learners.id, ctx.learnerId)).limit(1);
+  let consent: KPhotoConsentDecision;
+  try {
+    consent = await resolveKPhotoConsent(db, { tenantId: ctx.tenantId, subjects: [ctx.learnerId, learner?.userId ?? ""] });
+  } catch {
+    return { status: 503, body: { error: "photo_consent_unavailable", retryable: true } };
+  }
+  if (!consent.granted) return { status: 403, body: { error: "photo_consent_required", reason: consent.reason, retryable: false } };
+  return null;
+}
+
 async function verifyPhotoRef(db: any, ctx: KWorkContext, ref: Extract<LearnerWorkArtifactRef, { kind: "photo" }>): Promise<KWorkRefusal | null> {
+  const kPhoto = await verifyKPhotoRef(db, ctx, ref);
+  if (kPhoto !== "not_k_photo") return kPhoto;
   // Only the owner column is read. The stored page itself is never loaded here.
   const [artifact] = await db
     .select({ id: homeworkArtifacts.id, learnerId: homeworkArtifacts.learnerId })
@@ -612,6 +656,8 @@ export function kLinkTo(row: Pick<TutorKStepAnswerRow, "id" | "response" | "resp
   return { attemptKey: kAttemptKeyOf(row), revision: kStoredWorkOf(row)?.draftRevision ?? 0, workDigest: `sha256:${row.responseDigest}` };
 }
 
+const NO_REVIEWS: ReadonlySet<string> = new Set();
+
 const isScoredMiss = (row: TutorKStepAnswerRow): boolean => !kRowIsUnscored(row) && (row.result === "incorrect" || row.result === "support") && row.interaction !== "draw";
 
 /**
@@ -620,12 +666,20 @@ const isScoredMiss = (row: TutorKStepAnswerRow): boolean => !kRowIsUnscored(row)
  * (and every row from before this contract) has none, so its receipt is
  * derived from the row's own columns: the same classification, nothing
  * re-scored. `rows` are the session's rows, oldest first.
+ *
+ * `reviewed` holds the ids of the rows an adult has reviewed (R15:
+ * tutor_k_artifact_reviews). A kept artifact's `review: "available"` then
+ * reads `"reviewed"`; nothing else about the receipt changes, and a review
+ * never adds credit.
  */
-export function kReceiptOfRow(row: TutorKStepAnswerRow, rows: TutorKStepAnswerRow[]): KStepWorkReceipt {
+export function kReceiptOfRow(row: TutorKStepAnswerRow, rows: TutorKStepAnswerRow[], reviewed: ReadonlySet<string> = NO_REVIEWS): KStepWorkReceipt {
   const stored = kStoredWorkOf(row);
   if (stored) {
     const parsed = kStepWorkReceiptSchema.safeParse(stored.receipt);
-    if (parsed.success) return parsed.data;
+    if (parsed.success) {
+      const receipt = parsed.data;
+      return receipt.review === "available" && receipt.artifact && reviewed.has(row.id) ? { ...receipt, review: "reviewed" } : receipt;
+    }
   }
   const earlier = rows.filter((r) => r.stepId === row.stepId && r.attemptNo < row.attemptNo).sort((a, b) => a.attemptNo - b.attemptNo);
   const scored = row.result !== "skipped" && row.interaction !== "draw" && row.interaction !== "narration";

@@ -36,6 +36,8 @@ import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
 import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from "./lib/outbox-drain.js";
+import { K_PHOTO_RETENTION_JOB, startKPhotoRetentionSweep } from "./lib/k-photo-retention.js";
+import { scratchPadKArtifactStore } from "./lib/k-artifact-storage.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 import { assertTutorBootEnv } from "./boot-env.js";
 import { registerTutorApiDocs } from "./lib/api-docs.js";
@@ -171,6 +173,20 @@ export async function buildApp() {
     });
     app.addHook("onClose", async () => {
       stopOutboxDrain();
+    });
+  }
+
+  // R15 / R6: kindergarten photo retention (K_PHOTO_RETENTION_DAYS, default
+  // 90) and the photo object deletion queue (guardian delete, expiry,
+  // learner erasure). Fleet-safe via @aivo/scheduling's advisory lock +
+  // ledger. Not under NODE_ENV=test — suites run runKPhotoRetentionSweep.
+  if (tutorOutboxDrainEnabled()) {
+    const stopPhotoSweep = await startKPhotoRetentionSweep(db, scratchPadKArtifactStore(), {
+      info: (o, m) => logger.info(m ?? K_PHOTO_RETENTION_JOB, o),
+      error: (o, m) => logger.warn(m ?? K_PHOTO_RETENTION_JOB, o),
+    });
+    app.addHook("onClose", async () => {
+      stopPhotoSweep();
     });
   }
 

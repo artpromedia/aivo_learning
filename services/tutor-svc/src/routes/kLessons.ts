@@ -11,9 +11,11 @@
  *   POST /api/tutor/k-lessons/:sessionId/steps/:stepId/skip           — unanswered, never incorrect
  *   POST /api/tutor/k-lessons/:sessionId/complete                     — outcome record (shared PF06 boundary) + close
  *   GET  /api/tutor/k-lessons/:sessionId/receipt                      — outcomes + outbox delivery state
+ *   POST /api/tutor/k-lessons/:sessionId/steps/:stepId/photo          — R15: store a kindergarten photo (consent-gated, unscored)
  *   GET  /api/tutor/k-lessons/learners/:learnerId/try-at-home         — K5 (adults)
  *   POST /api/tutor/k-lessons/learners/:learnerId/try-at-home/ack     — K5 (adults, idempotent upsert)
  *   GET  /api/tutor/internal/k-lessons/progress?tenantId=&learnerId=  — service token only (K4)
+ *   (adult artifact review, photo list / delete and the signed media read: routes/kArtifacts.ts)
  *
  * A K lesson is deterministic authored content: the open route reuses the
  * agent open's canonical context / level resolution and the real planner on
@@ -35,9 +37,13 @@
  */
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import {
   learners,
   lookupGoverningProfile,
+  resolveLearnerAccess,
+  tutorKArtifactReviews,
+  tutorKPhotos,
   teacherLessonAssignments,
   tutorKStepAnswers,
   tutorKTryAtHomeAcks,
@@ -130,6 +136,18 @@ import {
   type KWorkContext,
   type KWorkRefusal,
 } from "../lib/k-learner-work.js";
+import { kPhotoStorageKey, scratchPadKArtifactStore, type KArtifactStore } from "../lib/k-artifact-storage.js";
+import {
+  K_PHOTO_CONTENT_TYPES,
+  declaredKPhotoType,
+  kPhotoExpiry,
+  kPhotoMaxBytes,
+  kPhotoRetentionDays,
+  prepareKPhoto,
+  resolveKPhotoConsent,
+  type KPhotoConsentDecision,
+} from "../lib/k-photo.js";
+import { registerKArtifactRoutes } from "./kArtifacts.js";
 
 export const K_LESSON_CONTRACT = "k-lesson/1" as const;
 export const K_LESSON_SESSION_TYPE = "k_lesson" as const;
@@ -167,6 +185,12 @@ export interface KLessonRouteDeps {
    * lookup, lib/k-learner-work.ts).
    */
   speechEvalClient?: KSpeechEvalClient;
+  /**
+   * R15 / R6: the private store kindergarten photos are written to and
+   * artifacts are read from (injected by tests; the production default is
+   * the scratch pad's store, lib/k-artifact-storage.ts).
+   */
+  kArtifactStore?: KArtifactStore;
 }
 
 interface KOutcome {
@@ -366,6 +390,15 @@ async function loadAnswers(db: any, sessionId: string): Promise<AnswerRow[]> {
     .from(tutorKStepAnswers)
     .where(eq(tutorKStepAnswers.sessionId, sessionId))
     .orderBy(asc(tutorKStepAnswers.answeredAt), asc(tutorKStepAnswers.attemptNo))) as AnswerRow[];
+}
+
+/** The answer rows of this session an adult has reviewed (R15), for the receipts' `review: "reviewed"`. */
+async function loadReviewedAnswerIds(db: any, sessionId: string): Promise<ReadonlySet<string>> {
+  const rows = (await db
+    .select({ answerId: tutorKArtifactReviews.answerId })
+    .from(tutorKArtifactReviews)
+    .where(eq(tutorKArtifactReviews.sessionId, sessionId))) as Array<{ answerId: string }>;
+  return new Set(rows.map((r) => r.answerId));
 }
 
 function outcomesOf(rows: AnswerRow[]): KOutcome[] {
@@ -905,11 +938,11 @@ function latestByStep(rows: AnswerRow[]): Map<string, AnswerRow> {
  * of each step's latest attempt. Read from the session row and the attempt
  * rows; nothing is re-scored.
  */
-function workView(loaded: LoadedKLesson, rows: AnswerRow[]) {
+function workView(loaded: LoadedKLesson, rows: AnswerRow[], reviewed: ReadonlySet<string> = new Set()) {
   const ledger = kWorkLedgerOf(loaded.session.agentState);
   const latest = latestByStep(rows);
   const receipts: Record<string, unknown> = {};
-  for (const [stepId, row] of latest) receipts[stepId] = kReceiptOfRow(row, rows);
+  for (const [stepId, row] of latest) receipts[stepId] = kReceiptOfRow(row, rows, reviewed);
   const drafts: Record<string, unknown> = {};
   for (const [stepId, record] of Object.entries(ledger.drafts)) {
     const served = loaded.projection.byId.get(stepId);
@@ -931,8 +964,8 @@ function workView(loaded: LoadedKLesson, rows: AnswerRow[]) {
 }
 
 /** Every attempt's receipt, oldest first (the completion and receipt reads). */
-function workReceipts(rows: AnswerRow[]) {
-  return { contractVersion: LEARNER_WORK_CONTRACT_VERSION, receipts: rows.map((row) => kReceiptOfRow(row, rows)) };
+function workReceipts(rows: AnswerRow[], reviewed: ReadonlySet<string> = new Set()) {
+  return { contractVersion: LEARNER_WORK_CONTRACT_VERSION, receipts: rows.map((row) => kReceiptOfRow(row, rows, reviewed)) };
 }
 
 /* -------------------------- observations (complete) -------------------------- */
@@ -1049,6 +1082,16 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
   const fetchBrain = deps.fetchBrainContext ?? ((learnerId: string) => fetchBrainContextDetailedShared(learnerId));
   const lessonShellGate = deps.lessonShellGate ?? ((input: { tenantId: string; learnerId: string; tutorKey: string }) => readKLessonShellGate(db, input));
   const speechEvalClient = deps.speechEvalClient ?? httpKSpeechEvalClient();
+  const kArtifactStore = deps.kArtifactStore ?? scratchPadKArtifactStore();
+
+  // R15 / R6: a kindergarten photo is posted as the raw image. The parser's
+  // cap sits above the configured photo cap so an oversized photo gets the
+  // typed 413 `photo_too_large` from the route rather than a parser error.
+  if (!app.hasContentTypeParser("image/jpeg")) {
+    app.addContentTypeParser(["image/jpeg", "image/png"], { parseAs: "buffer", bodyLimit: kPhotoMaxBytes() + 1024 * 1024 }, (_req, body, done) => done(null, body));
+  }
+  // R15 owner decision A: the adult review of kept kindergarten artifacts.
+  registerKArtifactRoutes(app, db, { store: kArtifactStore, resolvePack: (row) => resolvePackForAnswer(db, row) });
 
   /**
    * The band resolution the agent open performs (canonical context →
@@ -1401,7 +1444,10 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         ...(ignoredOverrides.length > 0 ? { ignoredClientOverrides: ignoredOverrides } : {}),
       },
     });
-    return stepsResponse(loaded, { supportProfile: kSupportProfile(resolved.requiredAccommodations), work: workView(loaded, []) });
+    return stepsResponse(loaded, {
+      supportProfile: kSupportProfile(resolved.requiredAccommodations),
+      work: { ...workView(loaded, []), photoCapture: await photoCaptureView(loaded.session.tenantId, loaded.session.learnerId) },
+    });
   });
 
   async function closeUnplannedSession(sessionId: string): Promise<void> {
@@ -1449,7 +1495,10 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     if (refusal) return reply.code(refusal.status).send(refusal.body);
     return stepsResponse(loaded, {
       supportProfile: kSupportProfile(lookup.status === "approved" ? lookup.requiredAccommodations : []),
-      work: workView(loaded, await loadAnswers(db, sessionId)),
+      work: {
+        ...workView(loaded, await loadAnswers(db, sessionId), await loadReviewedAnswerIds(db, sessionId)),
+        photoCapture: await photoCaptureView(loaded.session.tenantId, loaded.session.learnerId),
+      },
     });
   });
 
@@ -1592,9 +1641,10 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     }
     const saved = savedWorkOf(body, work, callerRole(request));
     const digest = kWorkDigest(saved);
+    const reviewedIds = await loadReviewedAnswerIds(db, ctx.sessionId);
     const sendReplay = (replay: KAttemptReplay, rows: AnswerRow[]) => {
       if (replay.kind === "key_reused") return reply.code(409).send({ error: "attempt_key_reused", retryable: false });
-      return reply.send({ result: replay.stored.wireResult, nextStepId: replay.stored.nextStepId, receipt: kReceiptOfRow(replay.row, rows), replayed: true });
+      return reply.send({ result: replay.stored.wireResult, nextStepId: replay.stored.nextStepId, receipt: kReceiptOfRow(replay.row, rows, reviewedIds), replayed: true });
     };
     // A retry of a recorded attempt replays it before anything is looked up again.
     const before = await loadAnswers(db, ctx.sessionId);
@@ -1728,6 +1778,157 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     });
   }
 
+  // ── POST /api/tutor/k-lessons/:sessionId/steps/:stepId/photo ─────────
+  //
+  // R15 / R6 owner decision B: a kindergarten photo of paper work, on a step
+  // that accepts `photo`. The raw image is the body (Content-Type image/jpeg
+  // or image/png). In order: the session's own learner (or a guardian or an
+  // assigned teacher or therapist holding the device), the discovery hold,
+  // an open session, a step that accepts photo, the guardian's
+  // `k_photo_capture` consent, then the size and type caps. Metadata is
+  // stripped, the bytes go to the scratch pad's private store, and the reply
+  // is the artifactRef the learner saves as a draft or hands in. Nothing is
+  // scored and the photo is never sent to a model or a third party.
+  app.post("/api/tutor/k-lessons/:sessionId/steps/:stepId/photo", {
+    schema: {
+      tags: ["KLessons"],
+      operationId: "captureKLessonPhoto",
+      summary: "Store a kindergarten photo of paper work (raw image/jpeg or image/png body; guardian k_photo_capture consent required)",
+    },
+  }, async (request, reply) => {
+    const { sessionId, stepId } = request.params as { sessionId: string; stepId: string };
+    const loaded = await openLesson(request, reply, sessionId);
+    if (!loaded) return;
+    const capturer = await photoCapturer(request, loaded.session.learnerId);
+    if (!capturer) return reply.code(403).send({ error: "Forbidden", code: "photo_capture_not_permitted" });
+    const served = loaded.projection.byId.get(stepId);
+    if (!served) return reply.code(404).send({ error: "step not found in this lesson" });
+    const supportedModes = K_MODES_BY_INTERACTION[served.step.interaction] ?? [];
+    if (!supportedModes.includes("photo")) {
+      return reply.code(422).send({ error: "work_modality_unsupported", retryable: false, interaction: served.step.interaction, responseMode: "photo", supportedModes });
+    }
+    const tenantId = loaded.session.tenantId as string;
+    const learnerId = loaded.session.learnerId as string;
+    let consent: KPhotoConsentDecision;
+    try {
+      consent = await resolveKPhotoConsent(db, { tenantId, subjects: [learnerId, capturer.learnerUserId] });
+    } catch {
+      return reply.code(503).send({ error: "photo_consent_unavailable", retryable: true });
+    }
+    if (!consent.granted) {
+      // The client shows the step's other options; nothing was read or stored.
+      return reply.code(403).send({
+        error: "photo_consent_required",
+        reason: consent.reason,
+        retryable: false,
+        supportedModes: supportedModes.filter((m) => m !== "photo"),
+      });
+    }
+    const bytes = Buffer.isBuffer(request.body) ? request.body : null;
+    if (!bytes) return reply.code(415).send({ error: "photo_type_unsupported", contentTypes: K_PHOTO_CONTENT_TYPES, retryable: false });
+    const prepared = prepareKPhoto({ declaredType: declaredKPhotoType(request.headers["content-type"]), bytes, maxBytes: kPhotoMaxBytes() });
+    if ("status" in prepared) return reply.code(prepared.status).send(prepared.body);
+    const photoId = randomUUID();
+    const storageKey = kPhotoStorageKey(tenantId, learnerId, photoId, prepared.contentType);
+    const capturedAt = new Date();
+    const expiresAt = kPhotoExpiry(capturedAt);
+    try {
+      await kArtifactStore.put(storageKey, prepared.body, prepared.contentType);
+    } catch {
+      return reply.code(503).send({ error: "photo_storage_unavailable", retryable: true });
+    }
+    try {
+      await db.insert(tutorKPhotos).values({
+        id: photoId,
+        tenantId,
+        learnerId,
+        sessionId,
+        stepId,
+        storageKey,
+        contentType: prepared.contentType,
+        byteSize: prepared.body.length,
+        sha256: prepared.sha256,
+        width: prepared.width,
+        height: prepared.height,
+        consentRecordId: consent.consentRecordId,
+        capturedByRole: capturer.role,
+        capturedAt,
+        expiresAt,
+      });
+    } catch (err) {
+      // No row, no object: the bytes written above are removed again.
+      await kArtifactStore.delete(storageKey).catch(() => undefined);
+      throw err;
+    }
+    tutorRouteLog.logger.info(
+      { sessionId, stepId, contentType: prepared.contentType, byteSize: prepared.body.length, strippedBlocks: prepared.strippedBlocks },
+      "k lesson: photo stored",
+    );
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_K_PHOTO_CAPTURED",
+      tenantId,
+      learnerId,
+      sessionId,
+      resourceType: "k_photo",
+      details: {
+        stepId,
+        contentType: prepared.contentType,
+        byteSize: prepared.body.length,
+        strippedBlocks: prepared.strippedBlocks,
+        retentionDays: kPhotoRetentionDays(),
+        capturedByRole: capturer.role,
+      },
+    });
+    return reply.code(201).send({
+      photo: {
+        artifactRef: { kind: "photo", artifactId: photoId },
+        contentType: prepared.contentType,
+        byteSize: prepared.body.length,
+        width: prepared.width,
+        height: prepared.height,
+        capturedAt: capturedAt.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+        retentionDays: kPhotoRetentionDays(),
+      },
+    });
+  });
+
+  /**
+   * Who may capture a photo for this learner: the learner themself, or a
+   * guardian or an assigned teacher or therapist (an adult holding the
+   * device). Never a service, an administrator or platform staff.
+   */
+  async function photoCapturer(request: FastifyRequest, learnerId: string): Promise<{ role: string; learnerUserId: string } | null> {
+    const auth = (request as { auth?: { sub?: string; role?: string; tenantId?: string } }).auth ?? {};
+    if (!auth.sub || auth.role === "service") return null;
+    const decision = await resolveLearnerAccess(db, {
+      actorId: auth.sub,
+      actorRole: typeof auth.role === "string" ? auth.role.toLowerCase() : undefined,
+      actorTenantId: auth.tenantId,
+      learnerId,
+      learnerSession: true,
+    });
+    if (!decision.allow || !decision.learner) return null;
+    const allowed = ["self", "guardian", "teacher", "therapist"] as const;
+    const relationship = allowed.find((r) => decision.relationships.includes(r));
+    if (!relationship) return null;
+    return { role: relationship === "self" ? "learner" : relationship, learnerUserId: decision.learner.userId };
+  }
+
+  /** Whether the photo option can be offered on this learner's draw steps (open and resume). */
+  async function photoCaptureView(tenantId: string, learnerId: string) {
+    const limits = { contentTypes: K_PHOTO_CONTENT_TYPES, maxBytes: kPhotoMaxBytes(), retentionDays: kPhotoRetentionDays() };
+    try {
+      const [learner] = await db.select({ userId: learners.userId }).from(learners).where(eq(learners.id, learnerId)).limit(1);
+      const consent = await resolveKPhotoConsent(db, { tenantId, subjects: [learnerId, learner?.userId ?? ""] });
+      return consent.granted ? { status: "available" as const, ...limits } : { status: "consent_required" as const, reason: consent.reason, ...limits };
+    } catch {
+      return { status: "unavailable" as const, ...limits };
+    }
+  }
+
   // ── POST /api/tutor/k-lessons/:sessionId/steps/:stepId/skip ──────────
   app.post("/api/tutor/k-lessons/:sessionId/steps/:stepId/skip", async (request, reply) => {
     const { sessionId, stepId } = request.params as { sessionId: string; stepId: string };
@@ -1806,7 +2007,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       outcomes: outcomesOf(rows),
       delivery: deliveryView(delivery),
       outcomeRecordId: recorded.body.outcomeRecordId ?? null,
-      work: workReceipts(rows),
+      work: workReceipts(rows, await loadReviewedAnswerIds(db, sessionId)),
     };
   });
 
@@ -1824,7 +2025,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       status: session.completedAt ? "completed" : "open",
       outcomes: outcomesOf(rows),
       delivery: deliveryView(delivery),
-      work: workReceipts(rows),
+      work: workReceipts(rows, await loadReviewedAnswerIds(db, sessionId)),
     };
   });
 

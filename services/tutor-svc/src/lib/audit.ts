@@ -51,6 +51,15 @@ export type TutorAuditEventType =
   | "TUTOR_K_SUPPORT_REPORTED"
   | "TUTOR_K_LESSON_COMPLETED"
   | "TUTOR_K_TRY_AT_HOME_ACK"
+  // R15 / R6: kindergarten artifact review and photo capture (routes/kArtifacts.ts,
+  // routes/kLessons.ts). Details carry modes, kinds, counts and relationships:
+  // never an artifact id, a storage key, a note's text or image bytes.
+  | "TUTOR_K_PHOTO_CAPTURED"
+  | "TUTOR_K_PHOTO_DELETED"
+  | "TUTOR_K_ARTIFACTS_LISTED"
+  | "TUTOR_K_ARTIFACT_OPENED"
+  | "TUTOR_K_ARTIFACT_READ"
+  | "TUTOR_K_ARTIFACT_REVIEWED"
   // D02 item 3: an adult confirmed a needs_confirmation scoring receipt.
   | "TUTOR_RECEIPT_CONFIRMED"
   // B10: an assessed-code receipt issued for learning-svc (routes/internalCodeRuns.ts).
