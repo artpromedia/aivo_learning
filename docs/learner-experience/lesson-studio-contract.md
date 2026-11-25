@@ -239,6 +239,39 @@ from the existing authorized launch: the assignment occurrence it was given, or
 the Today occurrence (`taskOccurrenceId`). It sends `expectedGenerationId` when
 it already holds one; a superseded one is answered with `stale_generation`.
 
+#### A sequence prepared ahead (generated-lesson reserve)
+
+The server keeps a reserve of studio lessons generated ahead for the
+learner's next authorized occurrences (the next school days), with the same
+runtime, model call and review as a fresh generation. A fresh generation now
+has a deadline (`LESSON_FRESH_DEADLINE_MS`, default 8000 ms). When the fresh
+generation fails (provider unavailable, review unavailable, two rejected
+candidates) or misses the deadline, and a reserve lesson was made for THIS
+occurrence under the same objective, grade target, rubric version and
+profile revision, prepare publishes that lesson exactly as it would a fresh
+one and answers the sequence with two optional fields:
+
+```
+{ …the sequence…,
+  serveState: "reserve",
+  servingReceipt: { origin: "reserve_generation", reserveItemId,
+                    generationId, contentSha256, contentGeneratedAt } }
+```
+
+- Render it as normal. It is an ordinary accepted generation: same steps,
+  checks, receipts, journey and evidence ceilings. `servingReceipt` is adult
+  provenance ("Prepared ahead (generated)", with `contentGeneratedAt`); a
+  learner screen shows nothing from it.
+- `servingReceipt.generationId` is the document's `generationId`. Every resume
+  (`expectedGenerationId`) reopens exactly that generation; the reserve
+  lesson is published once per occurrence.
+- Both fields are absent from a fresh or reopened generation and from an
+  older server. A pause (`lesson_generation_paused`) and the discovery hold
+  are answered first and never serve a reserve lesson.
+- With no matching reserve lesson, the fresh failure is answered as before.
+  `lesson_generation_unavailable` may then carry `readyTutors: [{ tutorSlug,
+  subject, nextLessonTitle }]` (at most 3): subjects the learner can start now.
+
 ### 2. Resolve a step
 
 `delivery.request.json`, `growth-table.delivery.step-1.json` (and the other three)
@@ -547,7 +580,7 @@ sign-in check, the generation pause).
 
 | Code | HTTP | Retry the same request | State | Extra fields | What the client does |
 | --- | --- | --- | --- | --- | --- |
-| `lesson_generation_unavailable` | 503 | yes, later | `preparing` | | Show a preparing state with a retry. Nothing was started or scored. |
+| `lesson_generation_unavailable` | 503 | yes, later | `preparing` | `readyTutors?` (max 3: `{ tutorSlug, subject, nextLessonTitle }`) | Show a preparing state with a retry. Nothing was started or scored. When `readyTutors` is present, offer those subjects as "start now". |
 | `lesson_generation_paused` | 503 | yes, later | `paused` | | Show that lessons are paused and saved work is safe. An occurrence that already has an accepted generation still opens. Same code as the existing prepare route. |
 | `lesson_generation_withheld` | 503 | no | `withheld` | | Show the lesson as not available. Keep any saved work. Do not loop on retry. |
 | `stale_generation` | 409 | no | `stale_generation` | `current.generationId` | Drop the sequence you hold and reopen the assignment. Work saved on the older generation stays with it. |

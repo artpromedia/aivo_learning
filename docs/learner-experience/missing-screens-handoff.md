@@ -26,6 +26,7 @@ instead of guessing.
 | 6 | Server-cleared example cards | Learner | The homework model panel should appear only where the server cleared it for that question. |
 | 7 | Support view session (platform admin) | Support staff | The old impersonation flow is retired; the existing page must move to the workforce view-session rules. |
 | 8 | Kindergarten photo and adult review | Learner, guardian, teacher | Kept drawings and recordings say "saved" but no adult can see them yet; photo needs a consent switch before it can be offered. |
+| 9 | Lessons prepared ahead (generated-lesson reserve) | Learner, parent, teacher, admin | A deployment that generates lessons now serves a lesson prepared ahead when a fresh one cannot be made in time; clients must treat it as normal, label it for adults, and offer other subjects on the "preparing" state. |
 
 ## 1. Discovery not finished
 
@@ -356,6 +357,48 @@ adult will review the work. A photo option without permission. Any way for a
 learner to view a stored photo again from the server (the client may show
 its own preview before upload). A share or download link: reads are
 five-minute and bound to the adult who opened them.
+
+## 9. Lessons prepared ahead (generated-lesson reserve)
+
+**Who and when.** Learners in a deployment configured to generate lessons
+(`llm_required`). No deployed environment generates today. The server keeps
+two to three school days of generated lessons ready per subject and serves one
+when a fresh lesson fails or takes longer than its deadline.
+
+**Contract.** Contract § "Related merged behaviour the client will notice",
+"Generated-lesson reserve"; lesson-studio-contract.md, "A sequence prepared
+ahead". Fixtures `FIXTURE_PREPARE_RESERVE_SERVED` and
+`FIXTURE_PREPARE_UNAVAILABLE_WITH_READY_TUTORS` (`@aivo/ui-state-contracts`).
+
+**Client changes.**
+
+- `serveState: "reserve"` on a prepare (lesson shell) or a sequence (studio)
+  is a normal lesson. Render it exactly as `fresh`: no badge, no copy change,
+  no different scoring or XP. Do not treat an unknown `serveState` as an
+  error. Resume returns the same lesson with the same `serveState`.
+- Adult-only provenance label. Where a teacher, parent or admin lesson detail
+  shows the content source, show "Prepared ahead (generated)" with the date
+  from `servingReceipt.contentGeneratedAt` (prepare / sequence) or
+  `contentProvenance.generatedAt` (adult session views, `label` included).
+  Never show it on a learner screen.
+- `readyTutors` on the `503 lesson_generation_unavailable` "preparing" state:
+  up to three `{ tutorSlug, subject, nextLessonTitle }` the learner can start
+  now. Show them as "start now" choices beside the retry; `nextLessonTitle` is
+  null when only the subject's fresh path is healthy (show the subject alone).
+  Absent when nothing can start.
+- Today: offer a subject's lesson as startable only when its
+  `readinessV2.state` is `ready` (the tutors read). Under generated serving it
+  is `ready` only while the fresh path is healthy or a lesson is prepared
+  ahead; otherwise `preparing`. Adults also get `readinessV2.reserve:
+  { readyDays, oldestCreatedAt }` (never on the learner's own read), which a
+  parent or teacher view may show as "N school days ready".
+
+**States to design.** The normal lesson (unchanged); the adult provenance
+label with its date; the preparing state with "start now" subjects; Today's
+subject card when `readinessV2.state` is `preparing`.
+
+**Must not appear.** Any learner-facing hint that the lesson was prepared
+ahead; model names; reserve depth on a learner surface.
 
 ## What already exists (do not redesign from scratch)
 

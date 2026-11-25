@@ -1798,3 +1798,70 @@ may be typed as a proportion (`0.14`) or in percentage points (`14`, `14%`).
   (registered, active, holding the qualification claimed), and one person
   cannot give two approvals for the same content. See
   `missing-screens-handoff.md` item 3.
+- **Generated-lesson reserve:** in a deployment configured to generate
+  lessons (`llm_required`), each learner keeps two to three school days of
+  generated lessons ready per subject, made ahead by the same generator,
+  gates and answer isolation as a fresh lesson. A fresh lesson start now has a
+  deadline (`LESSON_FRESH_DEADLINE_MS`, default 8000 ms). When the fresh
+  generation fails or misses the deadline, prepare serves a lesson from the
+  reserve instead of the "preparing" 503. None of this applies to today's
+  deployed environments, which are pinned to authored serving.
+  - `POST /api/learning/lesson-shell/prepare` (a fresh start): the discovery
+    hold and the pause are answered first, unchanged; a pause is always
+    `503 lesson_generation_paused` and never serves a reserve lesson. A
+    reserve serve is `200` with the normal prepare body and
+    `serveState: "reserve"`, plus
+    `servingReceipt: { origin: "reserve_generation", reserveItemId,
+    generationId, contentHash, contentGeneratedAt }` (the lesson's own
+    generation, hash and generation time). `contentSource` stays
+    `"generated"`. It is an ordinary generated lesson: the same independent
+    check, `learner-work/v1` receipts, mastery and XP rules; nothing is
+    credited for being served.
+  - A lesson is served from the reserve only while it still matches the
+    current plan and profile: objective, grade target, rubric version,
+    profile revision, the prompt, model-policy and safety-policy versions, and
+    the exact grounding of the cell. A row that no longer matches is
+    invalidated with a typed reason (`profile_revision_changed`,
+    `grade_target_changed`, `plan_changed`, `rubric_changed`,
+    `content_review_revoked`, `prompt_version_changed`,
+    `model_policy_changed`, `safety_policy_changed`, `subject_withdrawn`,
+    `serving_mode_changed`) and is never served; a row expires seven days after
+    the school day it was prepared for.
+  - Resume (`resumeSessionId`, Today resume) returns the exact lesson that was
+    served, with the same `serveState: "reserve"` and `servingReceipt`. A
+    retry with the same `Idempotency-Key` returns the same session: a reserve
+    lesson is claimed once per request, never twice.
+  - When nothing in the reserve matches, the reply is the existing
+    `503 lesson_generation_unavailable` (`state: "preparing"`, `serveState:
+    "withheld"`), now with an optional
+    `readyTutors: [{ tutorSlug, subject, nextLessonTitle }]` (at most 3):
+    subjects that can start now, a subject with a ready reserve lesson first
+    (its next lesson title), then subjects whose fresh path is healthy
+    (`nextLessonTitle: null`). A deadline miss has `reason:
+    "fresh_deadline_exceeded"`. Fixtures:
+    `FIXTURE_PREPARE_RESERVE_SERVED`,
+    `FIXTURE_PREPARE_UNAVAILABLE_WITH_READY_TUTORS` (`@aivo/ui-state-contracts`).
+  - `GET /api/learning/lesson-shell/tutors?learnerId=`: under `llm_required`,
+    a tutor's `readinessV2.state` is `ready` only when its fresh path is
+    healthy (not three failed fresh generations in a row in the last ten
+    minutes) or a reserve lesson is ready for the learner's current profile
+    revision; otherwise `preparing`. For an ADULT caller only, `readinessV2`
+    adds `reserve: { readyDays, oldestCreatedAt }`. The learner's own read
+    never carries it.
+  - Adult lesson detail (`GET /api/learning/learners/:learnerId/adaptive/domains/:tutorSlug`
+    `sessions[]`, and the session adaptive summary
+    `GET /api/learning/learners/:learnerId/sessions/:sessionId/adaptive-summary`
+    and `.../adaptive/sessions/latest-summary`) adds
+    `contentProvenance: { origin: "reserve_generation", label: "Prepared
+    ahead (generated)", generatedAt }` on a reserve-served session; absent on
+    every other session.
+  - Internal (service identity): `POST
+    /api/learning/lesson-reserve/internal/fill` `{ learnerId, trigger:
+    "enrollment" | "discovery_release", tutorSlugs? }` queues a fill (202);
+    `GET /api/learning/lesson-reserve/internal/health` returns the depth per
+    subject for the platform-admin health view (aggregates only). Metrics:
+    `lesson_reserve_claimed_total{tutor,format,cause}`,
+    `lesson_reserve_empty_total{tutor,format}`,
+    `lesson_reserve_invalidated_total{reason}`,
+    `lesson_reserve_filled_total{outcome,trigger,format}` and the gauge
+    `lesson_reserve_depth{subject,measure}`; no learner ids in any label.
