@@ -17,8 +17,8 @@
       "teacher": 32,
       "therapist": 13
     },
-    "controls": 735,
-    "serviceWired": 523,
+    "controls": 749,
+    "serviceWired": 537,
     "nextLocal": 212,
     "unwired": 0,
     "auditedNextLocalHandlers": 29,
@@ -26,7 +26,7 @@
       "web": {
         "routes": 394,
         "apis": 300,
-        "controls": 735
+        "controls": 749
       },
       "platform-admin": {
         "routes": 84,
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 113,
         "registered": 113,
-        "controls": 293
+        "controls": 296
       }
     },
     "repo": {
       "routes": 493,
       "apis": 329,
       "screens": 113,
-      "controls": 1805
+      "controls": 1822
     }
   },
   "routes": [
@@ -2892,6 +2892,27 @@
       "persona": "learner",
       "controls": [
         {
+          "name": "confirmHomeworkQuestions",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/confirmation",
+          "auditWired": null
+        },
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
+        {
+          "name": "getHomeworkArtifact",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/artifact",
+          "auditWired": null
+        },
+        {
           "name": "getHomeworkRecognition",
           "wire": "service",
           "store": "services/tutor-svc",
@@ -2941,10 +2962,38 @@
           "auditWired": null
         },
         {
+          "name": "confirmHomeworkQuestions",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/confirmation",
+          "auditWired": null
+        },
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
+        {
           "name": "getHomeworkArtifact",
           "wire": "service",
           "store": "services/tutor-svc",
           "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/artifact",
+          "auditWired": null
+        },
+        {
+          "name": "getHomeworkSessionState",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/state",
+          "auditWired": null
+        },
+        {
+          "name": "getHomeworkWork",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work${itemNumber",
           "auditWired": null
         },
         {
@@ -2966,6 +3015,27 @@
           "wire": "service",
           "store": "services/tutor-svc",
           "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/state",
+          "auditWired": null
+        },
+        {
+          "name": "rebindHomeworkWork",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work/rebind",
+          "auditWired": null
+        },
+        {
+          "name": "revealHomeworkSolution",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/solution-reveal",
+          "auditWired": null
+        },
+        {
+          "name": "saveHomeworkWork",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/work",
           "auditWired": null
         },
         {
@@ -3123,6 +3193,13 @@
       "persona": "learner",
       "controls": [
         {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
+        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
@@ -3267,7 +3344,15 @@
       "route": "/learner/studio/[occurrenceId]",
       "file": "apps/web/src/app/learner/(app)/studio/[occurrenceId]/page.tsx",
       "persona": "learner",
-      "controls": []
+      "controls": [
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/learner/surfaces",
@@ -4470,6 +4555,13 @@
       "file": "apps/web/src/app/parent/home/page.tsx",
       "persona": "parent",
       "controls": [
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
         {
           "name": "getBrainCloneReadiness",
           "wire": "next-local",
@@ -5796,6 +5888,13 @@
       "file": "apps/web/src/app/parent/resources/page.tsx",
       "persona": "parent",
       "controls": [
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
         {
           "name": "getBrainCloneReadiness",
           "wire": "next-local",
@@ -15345,6 +15444,18 @@
         "registered": true,
         "controls": [
           {
+            "name": "confirmHomeworkQuestions",
+            "wire": "service",
+            "store": "services/tutor-svc",
+            "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/confirmation"
+          },
+          {
+            "name": "getHomeworkArtifact",
+            "wire": "service",
+            "store": "services/tutor-svc",
+            "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/artifact"
+          },
+          {
             "name": "getHomeworkRecognition",
             "wire": "service",
             "store": "services/tutor-svc",
@@ -15398,6 +15509,12 @@
             "wire": "service",
             "store": "services/tutor-svc",
             "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/complete"
+          },
+          {
+            "name": "confirmHomeworkQuestions",
+            "wire": "service",
+            "store": "services/tutor-svc",
+            "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/confirmation"
           },
           {
             "name": "getLearner",

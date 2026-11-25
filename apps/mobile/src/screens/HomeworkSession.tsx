@@ -71,7 +71,7 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("homework-session");
   const confirmedItems = React.useMemo(() => {
     try {
-      const parsed: unknown = JSON.parse(intent?.params.confirmedItems ?? "[]");
+      const parsed: unknown = JSON.parse(intent?.query.confirmedItems ?? intent?.params.confirmedItems ?? "[]");
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(
         (value): value is { questionIndex: number; questionId: string; questionRevision: number } =>
@@ -84,7 +84,7 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
     } catch {
       return [];
     }
-  }, [intent?.params.confirmedItems]);
+  }, [intent?.query.confirmedItems, intent?.params.confirmedItems]);
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
   const { a11y } = useLearnerProfile();
@@ -465,15 +465,15 @@ function WorkspaceBody({
           ? nestedError.question as Record<string, unknown>
           : null;
       const index = typeof question?.questionIndex === "number" ? question.questionIndex : null;
-      const query = new URLSearchParams({ assignmentId: assignment.id });
-      if (index !== null) query.set("highlightItemIndex", String(index));
+      const homeworkSearch = new URLSearchParams({ assignmentId: assignment.id });
+      if (index !== null) homeworkSearch.set("highlightItemIndex", String(index));
       navigate("homework", {
         intent: navIntent({
-          canonicalPath: `/learner/homework?${query.toString()}`,
+          canonicalPath: `/learner/homework?${homeworkSearch.toString()}`,
           role: "learner",
           screen: "homework",
           params: { assignmentId: assignment.id, ...(index !== null ? { highlightItemIndex: String(index) } : {}) },
-          query: Object.fromEntries(query.entries()),
+          query: Object.fromEntries(homeworkSearch.entries()),
           parentDestination: "homework",
         }),
       });
@@ -761,28 +761,28 @@ function WorkspaceBody({
         const query = new URLSearchParams({ assignmentId: assignment.id, highlightItemIndex: String(requestIndex) });
         navigate("homework", {
           intent: navIntent({
-            canonicalPath: `/learner/homework?${query.toString()}`,
+            canonicalPath: `/learner/homework?${homeworkSearch.toString()}`,
             role: "learner",
             screen: "homework",
             params: { assignmentId: assignment.id, highlightItemIndex: String(requestIndex) },
-            query: Object.fromEntries(query.entries()),
+            query: Object.fromEntries(homeworkSearch.entries()),
             parentDestination: "homework",
           }),
         });
       } else if (code === "stale_question_revision") {
         await workbench.refreshSessionState();
-        setWorkMessage(t("workQuestionChanged"));
+        setWorkMessage(tw("workQuestionChanged"));
       } else if (code === "stale_work_revision") {
         await workbench.reloadItem(itemNumber);
       } else if (code === "work_rebind_required") {
         await workbench.reloadItem(itemNumber);
-        setWorkMessage(t("workRebindTitle"));
+        setWorkMessage(tw("workRebindTitle"));
       } else if (code === "work_too_large") {
-        setWorkMessage(t("workTooLarge"));
+        setWorkMessage(tw("workTooLarge"));
       } else if (code === "work_artifact_kind_not_supported" || code === "work_artifact_not_authorized") {
-        setWorkMessage(t("artifactLocalOnly"));
+        setWorkMessage(tw("artifactLocalOnly"));
       } else if (code === "invalid_work_step") {
-        setWorkMessage(t("invalidWorkStep"));
+        setWorkMessage(tw("invalidWorkStep"));
       }
       if (opts.isCheck) setCheckSentFor(null);
     }

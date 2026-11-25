@@ -91,8 +91,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const app = useApp();
   const { navigate, setScreen: setAppScreen } = app;
   const homeworkIntent = app.intent?.screen === "homework" ? app.intent : null;
-  const initialAssignmentId = homeworkIntent?.params.assignmentId;
-  const highlightItemIndex = Number(homeworkIntent?.params.highlightItemIndex);
+  const initialAssignmentId = homeworkIntent?.query.assignmentId ?? homeworkIntent?.params.assignmentId;
+  const highlightItemIndex = Number(homeworkIntent?.query.highlightItemIndex ?? homeworkIntent?.params.highlightItemIndex);
   const { t } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
   const offer = useTranslations("familyOfferCopy");
@@ -245,7 +245,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         if (result.status !== "success" || !result.data?.contentBase64) {
           setArtifactPreview({ status: "unavailable" });
           if (result.status === "error") {
-            setInlineError(errorText(result.error, tm("artifactUnavailable")));
+            setInlineError(errorText(result.error, tFull("learner.lesson.homework.confirmationOriginalPageUnavailable")));
           }
           return;
         }
