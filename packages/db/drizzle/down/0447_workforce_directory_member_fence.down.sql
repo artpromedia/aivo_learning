@@ -1,0 +1,1 @@
+DROP TRIGGER IF EXISTS aivo_privacy_erasure_fence ON workforce_directory_members;

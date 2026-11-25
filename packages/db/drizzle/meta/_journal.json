@@ -3123,6 +3123,13 @@
       "when": 1795564800009,
       "tag": "0446_enterprise_workforce",
       "breakpoints": true
+    },
+    {
+      "idx": 446,
+      "version": "7",
+      "when": 1795564800010,
+      "tag": "0447_workforce_directory_member_fence",
+      "breakpoints": true
     }
   ]
 }
