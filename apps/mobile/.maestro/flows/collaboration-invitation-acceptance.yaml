@@ -30,27 +30,26 @@ tags:
       ROLE_ID: "auth-role-caregiver"
       EMAIL: ${MAESTRO_COLLAB_EMAIL}
       PASSWORD: ${MAESTRO_COLLAB_PASSWORD}
+# Since the adult-journeys rework a signed-in token opens the workspace's
+# INV5 review (adult-journey-INV5): accept there, land on the INV6 result,
+# and follow its primary link into the caregiver's role home.
 - extendedWaitUntil:
     visible:
-      id: "auth-invite-accept"
+      id: "adult-journey-INV5"
     timeout: 30000
 - assertNotVisible:
     id: "auth-invite-mismatch"
 - tapOn:
-    id: "auth-invite-accept-cta"
+    text: "Accept offered access"
 - extendedWaitUntil:
     visible:
-      id: "auth-invite-accepted"
-    timeout: 30000
-- extendedWaitUntil:
-    visible:
-      id: "auth-invite-accepted-continue"
+      id: "adult-journey-INV6"
     timeout: 30000
 - tapOn:
-    id: "auth-invite-accepted-continue"
+    text: "Open my workspace"
 - extendedWaitUntil:
     visible:
-      id: "assessment-root"
+      id: "adult-journey-C1"
     timeout: 30000
 - openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
 - extendedWaitUntil:

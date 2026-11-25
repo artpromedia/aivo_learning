@@ -283,7 +283,7 @@ journeys:
     criticality: P1
     requiredEntitlement: null
     webRoute: /accept-invite
-    mobileScreen: AcceptInvite
+    mobileScreen: SignedInAdultInvitation
     entrySource: invitation-link
     requiredPlatforms: [web, android]
     fixtureAliases: [parent.primary, learner.collaboration, invite.collaboration_existing_account]
@@ -1257,7 +1257,7 @@ journeys:
     criticality: P1
     requiredEntitlement: null
     webRoute: /invite/[token]
-    mobileScreen: AcceptInvite
+    mobileScreen: SignedInAdultInvitation
     entrySource: invitation-link
     requiredPlatforms: [web]
     fixtureAliases: []

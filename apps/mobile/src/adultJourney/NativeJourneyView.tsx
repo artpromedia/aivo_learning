@@ -158,7 +158,7 @@ export function NativeJourneyView(props: JourneyViewProps) {
   const wide = width >= 920 && fontScale <= 1.35;
   const t = useTranslations('mobileAdultJourney');
   return (
-    <View style={s.page} testID={'adult-journey-' + model.id} accessibilityState={{ busy }}>
+    <View style={s.page} testID={`adult-journey-${model.id}`} accessibilityState={{ busy }}>
       <View style={s.heading}>
         <Text accessibilityRole="header" style={s.title}>
           {model.title}

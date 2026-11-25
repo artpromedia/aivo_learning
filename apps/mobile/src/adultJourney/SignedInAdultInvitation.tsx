@@ -13,7 +13,8 @@ import { AdultJourneyWorkspace } from './AdultJourneyWorkspace';
 import { guardianStatus } from './wire';
 
 type Decision =
-  | { kind: 'checking' | 'identity' | 'unavailable' | 'retry' }
+  | { kind: 'checking' | 'identity' | 'retry' }
+  | { kind: 'unavailable'; reason: string }
   | { kind: 'workspace'; id: string; revision?: string };
 export function SignedInAdultInvitation({
   token,
@@ -51,7 +52,8 @@ export function SignedInAdultInvitation({
       const identity = await previewInvite(token);
       if (identity.ok) return { kind: 'identity' };
       if (['offline', 'rate_limited', 'server_error'].includes(identity.reason)) return { kind: 'retry' };
-      if (['consumed', 'revoked', 'expired'].includes(identity.reason)) return { kind: 'unavailable' };
+      if (['consumed', 'revoked', 'expired'].includes(identity.reason))
+        return { kind: 'unavailable', reason: identity.reason };
       const family = await resolveInvitationByToken(token);
       if (family?.invitation?.id) return { kind: 'workspace', id: family.invitation.id, revision };
       try {
@@ -65,13 +67,13 @@ export function SignedInAdultInvitation({
           typeof status.requestId === 'string' &&
           typeof status.revision === 'string'
         ) {
-          if (revision && revision !== status.revision) return { kind: 'unavailable' };
+          if (revision && revision !== status.revision) return { kind: 'unavailable', reason: 'superseded' };
           return { kind: 'workspace', id: status.requestId, revision: status.revision };
         }
       } catch (error) {
         if ((error as { status?: number })?.status !== 404) throw error;
       }
-      return { kind: 'unavailable' };
+      return { kind: 'unavailable', reason: 'unresolved' };
     };
     setState({ kind: 'checking' });
     void decide().then(
@@ -102,7 +104,21 @@ export function SignedInAdultInvitation({
           onSwitchAccount={switchAccount}
         />
       ) : (
-        <View style={s.card}>
+        <View
+          style={s.card}
+          // The stable ids the invitation journey keeps after the legacy
+          // AcceptInvite screen's retirement (ci/ui-contract-ids.json,
+          // inviteAuth): the addressed-to-another-account state is the
+          // mismatch surface, and a closed link names its reason
+          // (auth-invite-unavailable-consumed on a replayed token).
+          testID={
+            state.kind === 'identity'
+              ? `auth-invite-mismatch`
+              : state.kind === 'unavailable'
+                ? `auth-invite-unavailable-${state.reason}`
+                : `auth-invite-signed-in-${state.kind}`
+          }
+        >
           <Text accessibilityRole="header" style={s.title}>
             {state.kind === 'checking'
               ? t('checkingTitle')
