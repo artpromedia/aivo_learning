@@ -36,11 +36,11 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { type LearnerSupportProfile } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import {
+  authorizeHomeworkExampleCard,
   extractOriginalVsAdaptedProblem,
   HOMEWORK_DOMAIN_CATALOG,
   HOMEWORK_STUDIO_PHASES,
   resolveHomeworkStudioDomainStrict,
-  selectHomeworkModelCard,
   type HomeworkStudioDomainKey,
 } from "@/components/learner/homework/homeworkStudioModel";
 import { useHomeworkItemProgress } from "@/components/learner/homework/useHomeworkItemProgress";
@@ -456,7 +456,11 @@ function WorkspaceBody({
         problemText: text,
       });
   }, [studioDomainOverrides, index, session?.subject, assignment.subject, assignment.detectedSubject, tutor?.slug, text]);
-  const modelCard = selectHomeworkModelCard({ domain: studioDomain, problemText: text });
+  const exampleCardAuthorization = authorizeHomeworkExampleCard(
+    session?.exampleCards,
+    problemNumberKey,
+    studioDomain?.domainKey ?? null,
+  );
   const activePhase: HomeworkStudioPhase = studioDomain ? studioPhases[index] ?? "model" : "model";
 
   const buildPatchSnapshot = React.useCallback(
@@ -1056,7 +1060,8 @@ function WorkspaceBody({
                   <Pressable
                     onPress={() => setPhaseForCurrent(phaseSpec.id)}
                     accessibilityRole="tab"
-                    disabled={!studioDomain && phaseSpec.id !== "model"}
+                    disabled={(!studioDomain && phaseSpec.id !== "model") ||
+                      (phaseSpec.id === "guided" && !exampleCardAuthorization.guidedAllowed && !exampleCardAuthorization.suggestedRepliesAllowed)}
                     accessibilityState={{ selected }}
                     testID={`homework-studio-phase-${phaseSpec.id}`}
                     style={[
@@ -1076,30 +1081,32 @@ function WorkspaceBody({
 
           {activePhase === "model" ? (
             <View style={s.studioSection} testID="homework-parallel-model">
-              <Text style={s.studioModelPrompt} testID="homework-neutral-cue">{msg("studioNeutralCue", "Which part can you start?")}</Text>
-              {studioDomain ? (
+              {!exampleCardAuthorization.fallbackText && <Text style={s.studioModelPrompt} testID="homework-neutral-cue">{msg("studioNeutralCue", "Which part can you start?")}</Text>}
+              {exampleCardAuthorization.fallbackText ? (
+                <Text style={s.studioStepItem} testID="homework-example-card-fallback">{exampleCardAuthorization.fallbackText}</Text>
+              ) : studioDomain ? (
                 <>
-                  {modelCard.kind === "example" ? (
+                  {exampleCardAuthorization.exampleText ? (
                     <>
-                      <Text style={s.studioBadge}>{modelCard.card.badge}</Text>
-                      <Text style={s.studioModelPrompt}>{modelCard.card.parallelPrompt}</Text>
-                      {modelCard.card.steps.map((stepText, si) => <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>)}
-                      <Text style={s.studioIntegrity}>{modelCard.card.integrityNote}</Text>
+                      <Text style={s.studioBadge}>{studioDomain.parallelModel.badge}</Text>
+                      <Text style={s.studioModelPrompt} testID="homework-example-card">{exampleCardAuthorization.exampleText}</Text>
+                      {studioDomain.parallelModel.steps.map((stepText, si) => <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>)}
+                      <Text style={s.studioIntegrity}>{studioDomain.parallelModel.integrityNote}</Text>
                     </>
                   ) : null}
-                  <View style={s.studioOrganizer}>
+                  {exampleCardAuthorization.exampleText ? <View style={s.studioOrganizer}>
                     <Text style={s.studioOrganizerTitle}>{studioDomain.representationTitle}</Text>
                     <Text style={s.studioStepItem}>{studioDomain.representationPrompt}</Text>
                     {studioDomain.representationSteps.map((repStep, ri) => <Text key={ri} style={s.studioStepItem}>{`${ri + 1}. ${repStep}`}</Text>)}
-                  </View>
-                  <Pressable
+                  </View> : null}
+                  {(exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) && <Pressable
                     onPress={() => setPhaseForCurrent("guided")}
                     accessibilityRole="button"
                     testID="homework-studio-next-guided"
                     style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
                   >
                     <Text style={[s.softBtnText, { color: C.primaryDeep }]}>{msg("studioTryTogether", "Try Together")}</Text>
-                  </Pressable>
+                  </Pressable>}
                 </>
               ) : (
                 <>
@@ -1129,12 +1136,14 @@ function WorkspaceBody({
             </View>
           ) : null}
 
-          {activePhase === "guided" && studioDomain ? (
+          {activePhase === "guided" && studioDomain && (exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) ? (
             <View style={s.studioSection} testID="homework-studio-guided">
-              {studioDomain.guidedPrompts.map((gp, gi) => (
+              {exampleCardAuthorization.guidedAllowed && <View testID="homework-studio-guided-prompts">
+                {studioDomain.guidedPrompts.map((gp, gi) => (
                 <Text key={gi} style={s.studioStepItem}>{`• ${gp}`}</Text>
-              ))}
-              <View style={s.coachRow}>
+                ))}
+              </View>}
+              {exampleCardAuthorization.suggestedRepliesAllowed && <View style={s.coachRow} testID="homework-studio-suggested-replies">
                 {studioDomain.coachPrompts.map((cp, ci) => (
                   <Pressable
                     key={ci}
@@ -1151,7 +1160,7 @@ function WorkspaceBody({
                     <Text style={s.coachBtnText}>{cp.label}</Text>
                   </Pressable>
                 ))}
-              </View>
+              </View>}
               <Pressable
                 onPress={() => setPhaseForCurrent("attempt")}
                 accessibilityRole="button"

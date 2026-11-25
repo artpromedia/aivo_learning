@@ -23,6 +23,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { getTutorShell, type HomeworkItemEvent, type HomeworkItemProgress, type TutorShellDefinition } from "@aivo/lesson-shell";
+import { FIXTURE_HOMEWORK_EXAMPLE_CARDS } from "@aivo/ui-state-contracts";
 import type { HomeworkProblem, HomeworkSessionStart } from "@/lib/contracts/types";
 
 vi.mock("next/link", () => ({
@@ -683,6 +684,17 @@ describe("HomeworkWorkspace", () => {
       session: {
         ...session,
         subject: "computer_science",
+        exampleCards: {
+          ...FIXTURE_HOMEWORK_EXAMPLE_CARDS,
+          items: {
+            "1": {
+              ...FIXTURE_HOMEWORK_EXAMPLE_CARDS.items["1"],
+              examples: [],
+              guided: ["coding"],
+              suggestedReplies: ["coding"],
+            },
+          },
+        },
         adaptedProblems: [{ problem_number: 1, adapted: "Trace the loop that sums values in an array." }],
       },
       problems: [{ problem_number: 1, adapted: "Trace the loop that sums values in an array." }],
@@ -874,6 +886,76 @@ describe("HomeworkWorkspace", () => {
     expect([...model.querySelectorAll("[aria-label], [aria-description]")].map((element) =>
       `${element.getAttribute("aria-label") ?? ""} ${element.getAttribute("aria-description") ?? ""}`,
     ).join(" ")).not.toContain("2/3");
+  });
+
+  it("renders only the server-cleared example text for the authorized homework item", async () => {
+    const problem = { problem_number: 1, adapted: "Add 1/2 and 1/6." };
+    await render({
+      session: { ...session, subject: "math", adaptedProblems: [problem], exampleCards: FIXTURE_HOMEWORK_EXAMPLE_CARDS },
+      problems: [problem],
+    });
+
+    expect(host.querySelector('[data-testid="homework-example-card"]')?.textContent)
+      .toContain(FIXTURE_HOMEWORK_EXAMPLE_CARDS.items["1"].examples[0].text);
+    expect(host.querySelector('[data-testid="homework-example-card-fallback"]')).toBeNull();
+  });
+
+  it("shows only the reviewed fallback on a registry mismatch and hides prompts", async () => {
+    const problem = { problem_number: 1, adapted: "Add 1/2 and 1/6." };
+    await render({
+      session: {
+        ...session,
+        subject: "math",
+        adaptedProblems: [problem],
+        exampleCards: { ...FIXTURE_HOMEWORK_EXAMPLE_CARDS, registry: "homework-example-cards/old" },
+      },
+      problems: [problem],
+    });
+
+    expect(host.querySelector('[data-testid="homework-example-card-fallback"]')?.textContent)
+      .toBe(FIXTURE_HOMEWORK_EXAMPLE_CARDS.fallback.text);
+    expect(host.querySelector('[data-testid="homework-example-card"]')).toBeNull();
+    expect((host.querySelector('[data-testid="homework-phase-guided"]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("fails closed when example cards or the current item are absent", async () => {
+    const problem = { problem_number: 3, adapted: "Add 1/2 and 1/6." };
+    await render({
+      session: { ...session, subject: "math", adaptedProblems: [problem], exampleCards: FIXTURE_HOMEWORK_EXAMPLE_CARDS },
+      problems: [problem],
+    });
+
+    expect(host.querySelector('[data-testid="homework-example-card"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-example-card-fallback"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-studio-guided-panel"]')).toBeNull();
+    expect((host.querySelector('[data-testid="homework-phase-guided"]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("renders guided prompts without suggested replies when only guided prompts are cleared", async () => {
+    const problem = { problem_number: 1, adapted: "Add 1/2 and 1/6." };
+    await render({
+      session: {
+        ...session,
+        subject: "math",
+        adaptedProblems: [problem],
+        exampleCards: {
+          ...FIXTURE_HOMEWORK_EXAMPLE_CARDS,
+          items: {
+            "1": {
+              ...FIXTURE_HOMEWORK_EXAMPLE_CARDS.items["1"],
+              examples: [],
+              guided: ["math"],
+              suggestedReplies: [],
+            },
+          },
+        },
+      },
+      problems: [problem],
+    });
+    await click(host.querySelector('[data-testid="homework-phase-guided"]') as HTMLElement);
+
+    expect(host.querySelector('[data-testid="homework-studio-guided-prompts"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="homework-studio-suggested-replies"]')).toBeNull();
   });
 
   it("clarifies an unknown subject while keeping the neutral model cue available", async () => {

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { FIXTURE_HOMEWORK_EXAMPLE_CARDS } from "@aivo/ui-state-contracts";
 
 /**
  * W3 one-problem homework workspace (Aivo redesign w3-spec §5.10–§5.17) —
@@ -397,6 +398,73 @@ test("MHW-04 & MHW-08: rehydrates resumed runtimeState + chat messages, renders 
   // Rehydrated chat message appears when opening chat
   fireEvent.press(screen.getByTestId("homework-ask"));
   expect(screen.getByText("Welcome back! Let's finish step 2.")).toBeTruthy();
+});
+
+test("renders the cleared server example text for the authorized item", async () => {
+  mockProblems = [{ problem_number: 1, adapted: "Add 1/2 and 1/6." }];
+  mockSessionExtras = { exampleCards: FIXTURE_HOMEWORK_EXAMPLE_CARDS };
+  await renderWorkspace();
+
+  expect(screen.getByTestId("homework-example-card").props.children)
+    .toBe(FIXTURE_HOMEWORK_EXAMPLE_CARDS.items["1"].examples[0].text);
+  expect(screen.queryByTestId("homework-example-card-fallback")).toBeNull();
+});
+
+test("an uncleared example stays hidden while separately-cleared guided prompts and replies remain available", async () => {
+  mockProblems = [{ problem_number: 2, adapted: "What is 6 × 7?" }];
+  mockSessionExtras = { exampleCards: FIXTURE_HOMEWORK_EXAMPLE_CARDS };
+  await renderWorkspace();
+
+  expect(screen.queryByTestId("homework-example-card")).toBeNull();
+  fireEvent.press(screen.getByTestId("homework-studio-phase-guided"));
+  expect(await screen.findByTestId("homework-studio-guided")).toBeTruthy();
+  expect(screen.getByTestId("homework-studio-suggested-replies")).toBeTruthy();
+});
+
+test("a registry mismatch renders only the reviewed fallback and disables guided prompts", async () => {
+  mockProblems = [{ problem_number: 1, adapted: "Add 1/2 and 1/6." }];
+  mockSessionExtras = {
+    exampleCards: { ...FIXTURE_HOMEWORK_EXAMPLE_CARDS, registry: "homework-example-cards/old" },
+  };
+  await renderWorkspace();
+
+  expect(screen.getByTestId("homework-example-card-fallback").props.children)
+    .toBe(FIXTURE_HOMEWORK_EXAMPLE_CARDS.fallback.text);
+  expect(screen.queryByTestId("homework-example-card")).toBeNull();
+  expect(screen.getByTestId("homework-studio-phase-guided").props.accessibilityState.disabled).toBe(true);
+});
+
+test("missing exampleCards payload fails closed without rendering cards or prompts", async () => {
+  mockProblems = [{ problem_number: 1, adapted: "Add 1/2 and 1/6." }];
+  mockSessionExtras = {};
+  await renderWorkspace();
+
+  expect(screen.queryByTestId("homework-example-card")).toBeNull();
+  expect(screen.queryByTestId("homework-example-card-fallback")).toBeNull();
+  expect(screen.getByTestId("homework-studio-phase-guided").props.accessibilityState.disabled).toBe(true);
+});
+
+test("suggested replies can be cleared without showing guided prompts", async () => {
+  mockProblems = [{ problem_number: 1, adapted: "Add 1/2 and 1/6." }];
+  mockSessionExtras = {
+    exampleCards: {
+      ...FIXTURE_HOMEWORK_EXAMPLE_CARDS,
+      items: {
+        "1": {
+          ...FIXTURE_HOMEWORK_EXAMPLE_CARDS.items["1"],
+          examples: [],
+          guided: [],
+          suggestedReplies: ["math"],
+        },
+      },
+    },
+  };
+  await renderWorkspace();
+  fireEvent.press(screen.getByTestId("homework-studio-phase-guided"));
+
+  expect(await screen.findByTestId("homework-studio-guided")).toBeTruthy();
+  expect(screen.queryByTestId("homework-studio-guided-prompts")).toBeNull();
+  expect(screen.getByTestId("homework-studio-suggested-replies")).toBeTruthy();
 });
 
 test("MHW-06: scratchpad file key is scoped by learnerId, assignmentId, assignmentVersion, and questionNumber", async () => {

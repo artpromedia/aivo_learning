@@ -16,6 +16,7 @@ import type {
   HomeworkSolutionRevealItemPayload,
   HomeworkSolutionRevealReplyPayload,
   HomeworkSolutionRevealResponsePayload,
+  HomeworkExampleCardReleasePayload,
 } from "@aivo/ui-state-contracts";
 import type { PadDepositState, PadRefundReceipt } from "@aivo/admin-contracts/pad-deposit";
 export type { PadDepositState, PadRefundReceipt };
@@ -1671,6 +1672,7 @@ export interface HomeworkSessionStart {
   messages?: HomeworkChatMessage[];
   runtimeState?: HomeworkSessionRuntimeState;
   solutionReveal?: HomeworkSolutionRevealBlock;
+  exampleCards?: HomeworkExampleCardReleasePayload;
 }
 export interface HomeworkChatMessage {
   role: "user" | "assistant";

@@ -56,11 +56,11 @@ import { HomeworkBreakOverlay } from "./HomeworkBreakOverlay";
 import { HomeworkScratchpadOverlay } from "./HomeworkScratchpadOverlay";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import {
+  authorizeHomeworkExampleCard,
   HOMEWORK_DOMAIN_CATALOG,
   HOMEWORK_STUDIO_PHASES,
   extractOriginalVsAdaptedProblem,
   resolveHomeworkStudioDomainStrict,
-  selectHomeworkModelCard,
   type HomeworkStudioDomainKey,
 } from "./homeworkStudioModel";
 
@@ -289,7 +289,11 @@ export function HomeworkWorkspace({
         problemText: fidelity.displayAdapted || text,
       });
   }, [studioDomainOverrides, index, session.subject, tutor?.slug, fidelity.displayAdapted, text]);
-  const modelCard = selectHomeworkModelCard({ domain: domainSpec, problemText: text });
+  const exampleCardAuthorization = authorizeHomeworkExampleCard(
+    session.exampleCards,
+    canonicalProblemNumber,
+    domainSpec?.domainKey ?? null,
+  );
 
   // Default studio phase is "model" (Teach First -> Guide -> Attempt).
   const explicitPhase = studioPhases[index];
@@ -990,7 +994,8 @@ export function HomeworkWorkspace({
                       role="tab"
                       aria-selected={selected}
                       data-testid={`homework-phase-${phaseMeta.id}`}
-                      disabled={!domainSpec && phaseMeta.id !== "model"}
+                      disabled={(!domainSpec && phaseMeta.id !== "model") ||
+                        (phaseMeta.id === "guided" && !exampleCardAuthorization.guidedAllowed && !exampleCardAuthorization.suggestedRepliesAllowed)}
                       onClick={() => selectStudioPhase(phaseMeta.id)}
                       className={cn(
                         "min-h-10 rounded-md px-3 py-2 text-left text-xs font-extrabold transition",
@@ -1010,26 +1015,34 @@ export function HomeworkWorkspace({
 
               {activePhase === "model" && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-model-panel">
-                  <p className="text-sm font-bold text-ink" data-testid="homework-neutral-cue">
-                    {t("studioNeutralCue")}
-                  </p>
-                  {domainSpec ? (
+                  {!exampleCardAuthorization.fallbackText && (
+                    <p className="text-sm font-bold text-ink" data-testid="homework-neutral-cue">
+                      {t("studioNeutralCue")}
+                    </p>
+                  )}
+                  {exampleCardAuthorization.fallbackText ? (
+                    <p className="mt-2 text-sm font-bold text-ink" data-testid="homework-example-card-fallback">
+                      {exampleCardAuthorization.fallbackText}
+                    </p>
+                  ) : domainSpec ? (
                     <>
-                      {modelCard.kind === "example" ? (
-                        <div className="mt-2">
-                          <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-xs font-extrabold text-teal-900">{modelCard.card.badge}</span>
-                          <p className="mt-2 text-sm font-bold text-ink">{modelCard.card.parallelPrompt}</p>
+                      {exampleCardAuthorization.exampleText ? (
+                        <div className="mt-2" data-testid="homework-example-card">
+                          <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-xs font-extrabold text-teal-900">{domainSpec.parallelModel.badge}</span>
+                          <p className="mt-2 text-sm font-bold text-ink">{exampleCardAuthorization.exampleText}</p>
                           <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
-                            {modelCard.card.steps.map((stepText, si) => <li key={si}>{stepText}</li>)}
+                            {domainSpec.parallelModel.steps.map((stepText, si) => <li key={si}>{stepText}</li>)}
                           </ol>
-                          <p className="mt-2 text-xs font-semibold text-teal-800">{modelCard.card.integrityNote}</p>
+                          <p className="mt-2 text-xs font-semibold text-teal-800">{domainSpec.parallelModel.integrityNote}</p>
                         </div>
                       ) : null}
-                      <p className="mt-1.5 text-xs font-semibold text-muted">{domainSpec.representationTitle}</p>
-                      <p className="mt-1.5 text-xs font-semibold text-muted">{domainSpec.representationPrompt}</p>
-                      <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
-                        {domainSpec.representationSteps.map((stepText, si) => <li key={si}>{stepText}</li>)}
-                      </ol>
+                      {exampleCardAuthorization.exampleText && <>
+                        <p className="mt-1.5 text-xs font-semibold text-muted">{domainSpec.representationTitle}</p>
+                        <p className="mt-1.5 text-xs font-semibold text-muted">{domainSpec.representationPrompt}</p>
+                        <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
+                          {domainSpec.representationSteps.map((stepText, si) => <li key={si}>{stepText}</li>)}
+                        </ol>
+                      </>}
                     </>
                   ) : (
                     <>
@@ -1050,7 +1063,7 @@ export function HomeworkWorkspace({
                       </div>
                     </>
                   )}
-                  {domainSpec ? (
+                  {domainSpec && (exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) ? (
                     <button
                       type="button"
                       onClick={() => selectStudioPhase("guided")}
@@ -1062,17 +1075,15 @@ export function HomeworkWorkspace({
                 </div>
               )}
 
-              {activePhase === "guided" && domainSpec && (
+              {activePhase === "guided" && domainSpec && (exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-guided-panel">
                   <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-teal-900">
                     Guided strategy checkpoints
                   </p>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs font-semibold text-ink">
-                    {domainSpec.guidedPrompts.map((gp, gi) => (
-                      <li key={gi}>{gp}</li>
-                    ))}
-                  </ul>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  {exampleCardAuthorization.guidedAllowed && <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs font-semibold text-ink" data-testid="homework-studio-guided-prompts">
+                    {domainSpec.guidedPrompts.map((gp, gi) => <li key={gi}>{gp}</li>)}
+                  </ul>}
+                  {exampleCardAuthorization.suggestedRepliesAllowed && <div className="mt-3 flex flex-wrap gap-2" data-testid="homework-studio-suggested-replies">
                     {domainSpec.coachPrompts.map((cp, ci) => (
                       <button
                         key={ci}
@@ -1097,7 +1108,7 @@ export function HomeworkWorkspace({
                     >
                       My Attempt & Check →
                     </button>
-                  </div>
+                  </div>}
                 </div>
               )}
 

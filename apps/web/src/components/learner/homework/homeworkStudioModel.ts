@@ -10,6 +10,7 @@
  *      3. "attempt" — My Attempt & Check (domain-appropriate learner draft + server tutor review)
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import type { HomeworkExampleCardReleasePayload } from "@aivo/ui-state-contracts";
 import type { HomeworkProblem, HomeworkStudioPhase } from "@/lib/contracts/types";
 
 export type HomeworkStudioDomainKey =
@@ -551,6 +552,35 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     },
   },
 ];
+
+export const HOMEWORK_EXAMPLE_CARDS_REGISTRY = "homework-example-cards/3";
+
+export interface HomeworkExampleCardAuthorization {
+  fallbackText: string | null;
+  exampleText: string | null;
+  guidedAllowed: boolean;
+  suggestedRepliesAllowed: boolean;
+}
+
+export function authorizeHomeworkExampleCard(
+  payload: HomeworkExampleCardReleasePayload | undefined,
+  itemNumber: number | string,
+  domainKey: string | null,
+): HomeworkExampleCardAuthorization {
+  if (!payload) return { fallbackText: null, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  if (payload.registry !== HOMEWORK_EXAMPLE_CARDS_REGISTRY) {
+    return { fallbackText: payload.fallback.text, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  }
+  if (!domainKey) return { fallbackText: null, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  const item = payload.items[String(itemNumber)];
+  if (!item) return { fallbackText: null, exampleText: null, guidedAllowed: false, suggestedRepliesAllowed: false };
+  return {
+    fallbackText: null,
+    exampleText: item.examples.find((example) => example.exampleId === domainKey)?.text ?? null,
+    guidedAllowed: item.guided.includes(domainKey),
+    suggestedRepliesAllowed: item.suggestedReplies.includes(domainKey),
+  };
+}
 
 const DOMAIN_BY_KEY = new Map<HomeworkStudioDomainKey, HomeworkStudioDomainSpec>(
   HOMEWORK_DOMAIN_CATALOG.map((d) => [d.domainKey, d]),
