@@ -75,7 +75,7 @@ from model_serving_svc import (
     serving_ceiling,
 )
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
-from model_serving_svc.db import registry_query
+from model_serving_svc.db import registry_query, schema_absent
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
 from model_serving_svc.runtime_identity import digest_matches, runtime_headers, stage_rank
 from model_serving_svc.scorecard_authority import (
@@ -116,7 +116,17 @@ def _unavailable(
 
 def _kill_switch_block(model_id: str) -> str | None:
     """Either lever — the durable env list or the shared runtime switch —
-    wins; an unreadable shared lever fails closed (kill_switch.py)."""
+    wins; an unreadable shared lever fails closed (kill_switch.py).
+
+    The workforce ``modelOversight`` hold (packages/db 0446) is a third,
+    registry-backed lever with the SAME posture kill_switch.py documents for
+    the shared runtime lever: no registry at all (local/test — production
+    boot refuses that posture, config_validator PROD-AUTH-SHARED-STATE) or a
+    table the migrations have not created HERE is a DEFINITE empty answer —
+    the workforce lever does not exist yet, and the levers above remain the
+    authority. Only a CONFIGURED, provisioned policy store that cannot be
+    read is an unknown safety-lever state, and that fails closed
+    (``workforce-policy-unavailable``) — never assumed to be off."""
     prior = kill_switch.blocking_reason(model_id)
     if prior:
         return prior
@@ -130,10 +140,18 @@ def _kill_switch_block(model_id: str) -> str | None:
 
     try:
         result = registry_query(held)
-    except Exception:
+    except Exception as exc:
+        if schema_absent(exc):
+            # Migration 0446 not applied here: like the kill switch's
+            # "unprovisioned" shared table, a missing relation is a definite
+            # (empty) answer — there is no workforce lever to consult.
+            return None
         return "workforce-policy-unavailable"
     if result is None:
-        return "workforce-policy-unavailable"
+        # No registry engine (DATABASE_URL unset, local/test only): the
+        # workforce lever has no store, mirroring kill_switch.py's
+        # process-local posture rather than failing every invoke closed.
+        return None
     return "workforce-model-hold" if result else None
 
 

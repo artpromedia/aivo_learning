@@ -16,6 +16,7 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import exc as sa_exc
 from starlette.requests import Request
 
 from model_serving_svc import admission, observability
@@ -728,3 +729,76 @@ def test_controller_refuses_each_new_ceiling(shape, reason):
     decision = AdmissionController().admit("t", MODEL, shape)
     assert not decision.admitted and decision.reason == reason
     assert reason in SHED_REASONS
+
+
+# ── The workforce modelOversight lever (0446) sits WITH the kill switch ────
+#
+# Same posture kill_switch.py documents for the shared runtime lever: a store
+# that does not exist (no registry engine in local/test — production boot
+# refuses that posture — or migration 0446 not applied here) is a DEFINITE
+# empty answer and the other levers remain the authority; only a CONFIGURED,
+# provisioned store that cannot be read is an unknown safety-lever state and
+# fails closed. An absent lever must never mask the registry's own honest
+# reason codes behind workforce-policy-unavailable.
+
+
+class _PgError(Exception):
+    def __init__(self, message: str, pgcode: str) -> None:
+        super().__init__(message)
+        self.pgcode = pgcode
+
+
+def _missing_table() -> sa_exc.ProgrammingError:
+    return sa_exc.ProgrammingError(
+        "SELECT 1", {}, _PgError('relation "workforce_runtime_policy" does not exist', "42P01")
+    )
+
+
+def _unreadable_store() -> sa_exc.OperationalError:
+    return sa_exc.OperationalError("SELECT 1", {}, _PgError("terminating connection", "57P01"))
+
+
+def _raising(error: BaseException):
+    def query(_fn):
+        raise error
+
+    return query
+
+
+@pytest.mark.parametrize(
+    ("registry_query", "blocked"),
+    [
+        (lambda _fn: None, None),  # no registry engine: the lever has no store
+        (_raising(_missing_table()), None),  # 0446 not applied: unprovisioned, definite empty
+        (_raising(_unreadable_store()), "workforce-policy-unavailable"),  # fail closed
+        (lambda _fn: False, None),  # provisioned, no hold row
+        (lambda _fn: True, "workforce-model-hold"),  # the hold stops serving
+    ],
+    ids=["unconfigured", "unprovisioned", "unreadable", "not-held", "held"],
+)
+def test_workforce_lever_postures_match_the_kill_switch_rules(
+    monkeypatch, registry_query, blocked
+):
+    monkeypatch.setattr(invoke_module.kill_switch, "blocking_reason", lambda _m: None)
+    monkeypatch.setattr(invoke_module, "registry_query", registry_query)
+    assert invoke_module._kill_switch_block(MODEL) == blocked
+
+
+def test_an_unreadable_workforce_store_fails_invoke_closed(client, lookup_recorder, monkeypatch):
+    monkeypatch.setattr(invoke_module.kill_switch, "blocking_reason", lambda _m: None)
+    monkeypatch.setattr(invoke_module, "registry_query", _raising(_unreadable_store()))
+    res = client.post(URL, json={"prompt": "hi"}, headers=TOKEN)
+    assert res.status_code == 503
+    assert res.json()["unavailable"]["reasonCodes"] == ["workforce-policy-unavailable"]
+    assert lookup_recorder == []  # refused before the registry was consulted
+
+
+def test_an_absent_workforce_store_never_masks_the_registry_answer(
+    client, lookup_recorder, monkeypatch
+):
+    monkeypatch.setattr(invoke_module.kill_switch, "blocking_reason", lambda _m: None)
+    monkeypatch.setattr(invoke_module, "registry_query", lambda _fn: None)
+    res = client.post(URL, json={"prompt": "hi"}, headers=TOKEN)
+    assert res.status_code == 503
+    assert res.json()["unavailable"]["reasonCodes"] == ["registry-database-unconfigured"]
+    assert lookup_recorder == [MODEL]  # the registry WAS reached and answered honestly
