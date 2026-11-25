@@ -32,3 +32,4 @@ export * from "./seat-utilization.js";
 export * from "./staff-workspace.js";
 export * from "./staff-route-manifest.js";
 export * from "./staff-marketing.js";
+export * from "./staff-config-change.js";

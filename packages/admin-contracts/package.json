@@ -70,6 +70,10 @@
     "./pad-deposit": {
       "types": "./dist/pad-deposit.d.ts",
       "import": "./dist/pad-deposit.js"
+    },
+    "./staff-config-change": {
+      "types": "./dist/staff-config-change.d.ts",
+      "import": "./dist/staff-config-change.js"
     }
   },
   "scripts": {
