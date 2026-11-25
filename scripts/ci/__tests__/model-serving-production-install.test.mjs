@@ -122,7 +122,11 @@ test("the lever this hold relies on is the gateway's durable, non-releasable one
   const killSwitch = read("services/model-serving-svc/src/model_serving_svc/kill_switch.py");
   assert.match(killSwitch, /def env_kill_switched\(\) -> frozenset\[str\]:\n {4}raw = os\.environ\.get\("AIVO_MODEL_KILL_SWITCH", ""\)/);
   const invoke = read("services/model-serving-svc/src/model_serving_svc/routes/invoke.py");
-  assert.equal((invoke.match(/_kill_switch_block\(model_id\)/g) ?? []).length, 2, "invoke + shadow-invoke consult the lever");
+  // Each route consults the lever directly or on a worker thread
+  // (run_in_threadpool(_kill_switch_block, model_id)); either way the block
+  // itself reads the durable lever first.
+  assert.equal((invoke.match(/_kill_switch_block(?:\(model_id\)|, model_id\))/g) ?? []).length, 2, "invoke + shadow-invoke consult the lever");
+  assert.match(invoke, /def _kill_switch_block\(model_id: str\) -> str \| None:[\s\S]{0,2000}?kill_switch\.blocking_reason\(model_id\)/);
   assert.match(read("services/model-serving-svc/src/model_serving_svc/routes/shadow_evaluation.py"), /kill_switch\.blocking_reason\(model_id\)/);
   assert.match(read("services/model-serving-svc/src/model_serving_svc/routes/deployments.py"), /env lever \(`AIVO_MODEL_KILL_SWITCH`\) is not releasable here/);
 });
