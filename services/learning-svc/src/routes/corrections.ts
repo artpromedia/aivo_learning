@@ -18,8 +18,11 @@
  *   POST /api/learning/corrections/jobs/:jobId/run                run one pass now (operator / test)
  *   POST /api/learning/content/revalidate                         resumed / offline client revalidation
  *
- * Incident operations require an authorized district/school administrator in the
- * incident tenant or an authenticated, named automatic service job. A
+ * Incident operations require a PLATFORM_ADMIN token (platform-authored
+ * content is recalled across every tenant it reached), a
+ * district/school administrator for an incident in its own tenant, or an
+ * authenticated, named automatic service job. An impersonated session is never
+ * an operator. A
  * learner, parent, teacher or any other role is refused with 403 and the
  * refusal is audited. The explanation route is the only adult-facing read
  * and goes through requireLearnerAccess + the canonical relationship
@@ -88,9 +91,16 @@ export function resolveCorrectionOperator(request: FastifyRequest): CorrectionOp
     };
   }
   if (!auth?.sub || auth.role === "service") return null;
-  // Raw correction incidents are customer records. Workforce review uses the redacted
-  // operations surface. Customer attribution must never become a cross-tenant operator.
+  // An impersonated session never operates on correction incidents: customer
+  // attribution must never become a cross-tenant operator.
   if (auth.impersonatedBy || auth.imp === true) return null;
+  // Platform authority (owner decision, F1 contract): a bad answer key in
+  // platform-authored content is recalled and corrected across every tenant it
+  // reached. Only the PLATFORM_ADMIN role holds it; a permission carried by any
+  // other role (marketing's content:manage, a wildcard) never does.
+  if (auth.role === "PLATFORM_ADMIN") {
+    return { actorId: auth.sub, actorRole: "PLATFORM_ADMIN", tenantScope: null, authority: "platform_admin" };
+  }
   if ((auth.role === "DISTRICT_ADMIN" || auth.role === "SCHOOL_ADMIN") && auth.tenantId) {
     return { actorId: auth.sub, actorRole: auth.role, tenantScope: auth.tenantId, authority: "tenant_admin" };
   }
