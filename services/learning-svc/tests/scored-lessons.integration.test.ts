@@ -35,9 +35,12 @@
  *   - the signing command (`scripts/review/sign-scored-lesson-review.mjs`),
  *     run as a child process against this server: it reads status without
  *     changing anything; sends nothing on a dry run, on a wrong fingerprint
- *     or without the typed SIGN; records exactly what was typed through the
- *     review route under the operator's account; and is refused for a
- *     caller who is not a platform admin.
+ *     or without the typed SIGN; records the decision through the review
+ *     route as the signed-in reviewer (reviewer identity, migration 0451:
+ *     each reviewer here is a synthetic test account bound to its registry
+ *     entry, and an operator can no longer record a review for someone
+ *     else); refuses an account that is not a registered reviewer for the
+ *     role; and is refused for a caller who is not a platform admin.
  *
  * The reviewers here are test fixtures in a disposable database. They are
  * not a review of the lessons: no qualified person has read either one.
@@ -58,6 +61,7 @@ import { TUTOR_KEY_TO_SKU } from "@aivo/billing-entitlements";
 import { correctAnswerFor, getScoredLessonByKey, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { scoredLessonReviewItem } from "../src/services/content-review/registry.js";
+import { createReviewerAccount } from "./helpers/content-reviewers.js";
 import {
   answerStep,
   bootHarness,
@@ -122,32 +126,34 @@ const receipts: Record<string, unknown> = {};
 /** The review item of a slice, exactly as the server computes it. */
 const itemOf = (slice: Slice) => scoredLessonReviewItem(getScoredLessonByKey(slice.key)!);
 
-async function clearReviews() {
+/** Remove the review record (and, with `registry`, the suite's reviewer entries). */
+async function clearReviews(registry = false) {
   const { learningContentReviews, contentReviewAssignments, contentReviewers } = h.dbm;
   await h.db.delete(contentReviewAssignments).where(h.orm.eq(contentReviewAssignments.contentKind, KIND));
   await h.db.delete(learningContentReviews).where(h.orm.eq(learningContentReviews.contentKind, KIND));
-  await h.db.delete(contentReviewers).where(h.orm.like(contentReviewers.reviewerId, "synthetic-scored-lesson-%"));
+  if (registry) await h.db.delete(contentReviewers).where(h.orm.like(contentReviewers.reviewerId, "synthetic-scored-lesson-%"));
 }
 
-/** A synthetic reviewer. `subjects` registers them in the reviewer registry (needed for the subject group). */
-async function reviewer(qualification: string, subjects: string[] | null) {
-  const id = `synthetic-scored-lesson-${randomUUID()}@test.local`;
-  if (subjects) {
-    await h.db.insert(h.dbm.contentReviewers).values({
-      reviewerId: id, reviewerName: "Synthetic Reviewer", qualifications: [qualification],
-      qualificationDetail: "Synthetic test fixture; not a real reviewer", subjectKeys: subjects, registeredByUserId: adminUserId,
-    } as any);
-  }
-  return { id, name: "Synthetic Reviewer", qualification, qualificationDetail: "Synthetic test fixture; not a real reviewer" };
+/**
+ * A synthetic reviewer: a test account registered (by the synthetic operator)
+ * with `qualifications`, for `subjects` (null: registered for no subject,
+ * which the subject group does not count).
+ */
+async function reviewer(qualification: string | string[], subjects: string[] | null) {
+  const quals = Array.isArray(qualification) ? qualification : [qualification];
+  const who = await createReviewerAccount({
+    db: h.db, dbm: h.dbm, signJWT, prefix: "synthetic-scored-lesson-", tenantId: adminTenantId, registeredByUserId: adminUserId, qualifications: quals, subjectKeys: subjects ?? [],
+  });
+  return { ...who, id: who.reviewerId, name: "Synthetic Reviewer", qualificationDetail: "Synthetic test fixture; not a real reviewer" };
 }
 
-/** Record a decision through the real review route, as an authenticated operator. */
+/** Record a decision through the real review route, as the reviewer themselves (0451). */
 async function record(slice: Slice, who: Awaited<ReturnType<typeof reviewer>>, decision: "approved" | "changes_requested", overrides: Record<string, unknown> = {}) {
   const item = itemOf(slice);
-  return call(h, admin, "POST", "/api/learning/content-reviews", {
+  return call(h, who.token, "POST", "/api/learning/content-reviews", {
     clientRequestId: `scored-lesson-test-${randomUUID()}`,
     contentKind: KIND, contentKey: item.key, contentVersion: item.version, contentDigest: item.digest,
-    reviewer: who, decision, reviewedAt: new Date().toISOString(),
+    reviewer: { qualification: who.qualification }, decision, reviewedAt: new Date().toISOString(),
     ...(decision === "changes_requested" ? { notes: "Synthetic test fixture: changes requested" } : {}),
     ...overrides,
   });
@@ -215,12 +221,12 @@ before(async () => {
   adminUserId = u.id;
   adminTenantId = t.id;
   admin = await signJWT({ sub: u.id, tenantId: t.id, role: "PLATFORM_ADMIN" });
-  await clearReviews();
+  await clearReviews(true);
 });
 after(async () => {
   if (SKIP) return;
   try {
-    if (h) await clearReviews();
+    if (h) await clearReviews(true);
     for (const [k, v] of Object.entries(saved)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
@@ -324,7 +330,7 @@ test("a review of another digest never counts, and the review route refuses it (
     await h.db.insert(h.dbm.learningContentReviews).values({
       contentKind: KIND, contentKey: item.key, contentVersion: item.version, contentDigest: stale,
       reviewerId: who.id, reviewerName: who.name, reviewerQualification: who.qualification, qualificationDetail: who.qualificationDetail,
-      decision: "approved", reviewedAt: new Date(), recordedByUserId: adminUserId, clientRequestId: `scored-lesson-test-${randomUUID()}`,
+      decision: "approved", reviewedAt: new Date(), recordedByUserId: who.userId, reviewerUserId: who.userId, clientRequestId: `scored-lesson-test-${randomUUID()}`,
     } as any);
   }
   const fam = await seedFamily(h, { grade: slice.grade, label: "sl-stale" });
@@ -797,116 +803,125 @@ const today = () => {
   const n = new Date();
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
 };
-/** What a person types for one decision, in the order the command asks. The reviewer id and the date are typed twice. `register` answers the registry question when it is asked. */
-const typed = (slice: Slice, o: { role: 1 | 2; id: string; name?: string; qualification: string; decision: string; notes?: string; fingerprint?: string; register?: string | null }) => [
-  String(SLICES.indexOf(slice) + 1), String(o.role), o.id, o.id, o.name ?? "Synthetic Reviewer", o.qualification, "Synthetic test fixture; not a real reviewer",
-  o.decision, o.notes ?? "", "", today(), today(), o.fingerprint ?? itemOf(slice).digest.slice(0, 8), ...(o.register === undefined ? [] : [o.register ?? ""]),
+/**
+ * What the signed-in reviewer types for one decision, in the order the
+ * command asks. The qualification is asked only when the reviewer's
+ * registration holds more than one the role takes; the date is typed twice.
+ */
+const typed = (slice: Slice, o: { role: 1 | 2; qualification?: string; decision: string; notes?: string; fingerprint?: string }) => [
+  String(SLICES.indexOf(slice) + 1), String(o.role), ...(o.qualification ? [o.qualification] : []),
+  o.decision, o.notes ?? "", "", today(), today(), o.fingerprint ?? itemOf(slice).digest.slice(0, 8),
 ];
 
 test("the signing command reads status and sends nothing on a dry run, a wrong fingerprint, or without the typed SIGN", { skip: SKIP }, async () => {
   await clearReviews();
   const slice = READING;
-  const id = `synthetic-scored-lesson-${randomUUID()}@test.local`;
+  const access = await reviewer(["sped_specialist", "speech_language_pathologist"], null);
 
   const status = await sign(["--status"], []);
   assert.equal(status.code, 0, status.out);
   for (const sl of SLICES) assert.match(status.out, new RegExp(`${sl.key} v1  fingerprint ${itemOf(sl).digest.slice(0, 16)}…  pending \\(subject_teacher: not on record; access_specialist: not on record\\)`));
   assert.doesNotMatch(status.out, /DIFFERENT CONTENT/, "the committed packet and the served content carry the same digest");
 
+  // Only a registered reviewer signs, as themselves: the operator's own account is not one.
+  const operator = await sign(["--dry-run"], typed(slice, { role: 2, qualification: "sped_specialist", decision: "approved" }));
+  assert.equal(operator.code, 1, operator.out);
+  assert.match(operator.out, /not registered as a content reviewer/);
+  assert.match(operator.out, /Nothing was sent/);
+  // A reviewer not registered for the lesson's subject cannot sign the subject role.
+  const teacher = await reviewer("certified_teacher", ["math"]);
+  const offSubject = await sign(["--dry-run"], typed(slice, { role: 1, decision: "approved" }), teacher.token);
+  assert.equal(offSubject.code, 1, offSubject.out);
+  assert.match(offSubject.out, /not registered for reading/);
+
   // Dry run: every question answered, the request printed, nothing sent.
-  const dry = await sign(["--dry-run"], typed(slice, { role: 2, id, qualification: "sped_specialist", decision: "approved" }));
+  const dry = await sign(["--dry-run"], typed(slice, { role: 2, qualification: "sped_specialist", decision: "approved" }), access.token);
   assert.equal(dry.code, 0, dry.out);
   assert.match(dry.out, /Dry run: nothing was sent/);
   assert.match(dry.out, new RegExp(`"contentDigest": "${itemOf(slice).digest}"`));
+  assert.match(dry.out, new RegExp(`Signed in as Synthetic Reviewer <${access.id}>`));
+  assert.doesNotMatch(dry.out, /"name":|"qualificationDetail":/, "the route takes the name and detail from the registry");
 
   // While signing, no fingerprint is printed before the check: it can only come from the reviewer's page.
   assert.doesNotMatch(dry.out.split("Fingerprint check")[0], new RegExp(itemOf(slice).digest.slice(0, 8)));
 
   // The fingerprint typed from the reviewer's page is not this version's: the command never reaches the send.
-  const wrong = await sign([], [...typed(slice, { role: 2, id, qualification: "sped_specialist", decision: "approved", fingerprint: "00000000" }), "SIGN"]);
+  const wrong = await sign([], [...typed(slice, { role: 2, qualification: "sped_specialist", decision: "approved", fingerprint: "00000000" }), "SIGN"], access.token);
   assert.equal(wrong.code, 1, wrong.out);
   assert.match(wrong.out, /that is not this version's fingerprint/);
   assert.match(wrong.out, /nothing was sent/);
 
   // Everything typed, then anything but SIGN.
-  const declined = await sign([], [...typed(slice, { role: 2, id, qualification: "sped_specialist", decision: "approved" }), "yes"]);
+  const declined = await sign([], [...typed(slice, { role: 2, qualification: "sped_specialist", decision: "approved" }), "yes"], access.token);
   assert.equal(declined.code, 0, declined.out);
   assert.match(declined.out, /Stopped\. Nothing was sent\./);
 
   // A qualification outside the role and a decision not typed in full are asked again, never guessed;
-  // a reviewer id or date that does not match its confirmation is asked again from the start.
+  // a date that does not match its confirmation is asked again from the start.
   const guessed = await sign(["--dry-run"], [
-    "1", "2", id, `${id}x`, id, id, "Synthetic Reviewer", "certified_teacher", "sped_specialist", "Synthetic test fixture; not a real reviewer",
+    "1", "2", "certified_teacher", "sped_specialist",
     "yes", "approved", "", "", today(), "2000-01-01", today(), today(), itemOf(slice).digest.slice(0, 8),
-  ]);
+  ], access.token);
   assert.equal(guessed.code, 0, guessed.out);
   assert.match(guessed.out, /type one of: sped_specialist, speech_language_pathologist/);
   assert.match(guessed.out, /type approved or changes_requested/);
-  assert.equal(guessed.out.match(/the two entries differ/g)?.length, 2);
-  assert.match(guessed.out, new RegExp(`"id": "${id}"`));
+  assert.equal(guessed.out.match(/the two entries differ/g)?.length, 1);
+  assert.match(guessed.out, new RegExp(`"id": "${access.id}"`));
 
   assert.equal((await reviewRows(slice)).length, 0, "no decision was recorded by any of these runs");
-  assert.equal((await h.db.select().from(h.dbm.contentReviewers).where(h.orm.eq(h.dbm.contentReviewers.reviewerId, id))).length, 0);
 });
 
-test("the signing command records what was typed through the review route; an unregistered subject reviewer does not count; a non-admin is refused", { skip: SKIP }, async () => {
+test("the signing command records the signed-in reviewer's decision through the review route; one approval per reviewer; a non-admin is refused", { skip: SKIP }, async () => {
   await clearReviews();
   const slice = MATH;
   const item = itemOf(slice);
-  const subjectId = `synthetic-scored-lesson-${randomUUID()}@test.local`;
-  const accessId = `synthetic-scored-lesson-${randomUUID()}@test.local`;
+  const subject = await reviewer("certified_teacher", [slice.subjectKey]);
+  const access = await reviewer("speech_language_pathologist", null);
 
   // A caller who is not a platform admin cannot read the record, let alone sign.
   const teacher = await signJWT({ sub: adminUserId, tenantId: adminTenantId, role: "TEACHER" });
-  const refused = await sign([], typed(slice, { role: 2, id: accessId, qualification: "sped_specialist", decision: "approved" }), teacher);
+  const refused = await sign([], typed(slice, { role: 2, decision: "approved" }), teacher);
   assert.equal(refused.code, 1, refused.out);
   assert.match(refused.out, /platform admin/);
   assert.equal((await reviewRows(slice)).length, 0);
 
-  // The subject reviewer, not yet in the registry, and the operator declines to register them:
-  // the decision is recorded and the subject role stays unmet.
-  const unregistered = await sign([], [...typed(slice, { role: 1, id: subjectId, qualification: "certified_teacher", decision: "approved", register: "" }), "SIGN"]);
-  assert.equal(unregistered.code, 0, unregistered.out);
-  assert.match(unregistered.out, /is not registered in the reviewer registry/);
-  assert.match(unregistered.out, /pending \(subject_teacher: not on record; access_specialist: not on record\)/);
+  // The subject reviewer, registered for the subject, signs as themselves.
+  const first = await sign([], [...typed(slice, { role: 1, decision: "approved" }), "SIGN"], subject.token);
+  assert.equal(first.code, 0, first.out);
+  assert.match(first.out, /pending \(subject_teacher: approved; access_specialist: not on record\)/);
+  assert.match(first.out, /Still needed: Special-education teacher or speech-language pathologist, from a different reviewer/);
   let rows = await reviewRows(slice);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].contentDigest, item.digest);
   assert.equal(rows[0].contentVersion, item.version);
-  assert.equal(rows[0].reviewerId, subjectId);
+  assert.equal(rows[0].reviewerId, subject.id);
   assert.equal(rows[0].decision, "approved");
-  assert.equal(rows[0].recordedByUserId, adminUserId, "the record names the operator who signed it in");
+  assert.equal(rows[0].recordedByUserId, subject.userId, "the record names the reviewer who signed it in");
+  assert.equal(rows[0].reviewerUserId, subject.userId);
 
   // The same decision typed again the same day is the same record, not a second one.
-  const again = await sign([], [...typed(slice, { role: 1, id: subjectId, qualification: "certified_teacher", decision: "approved", register: "REGISTER" }), "SIGN"]);
+  const again = await sign([], [...typed(slice, { role: 1, decision: "approved" }), "SIGN"], subject.token);
   assert.equal(again.code, 0, again.out);
   assert.match(again.out, /with these exact answers, was already on record/);
   assert.equal((await reviewRows(slice)).length, 1);
-  // Registered for the subject now, so the approval counts for the subject role.
-  const [registered] = await h.db.select().from(h.dbm.contentReviewers).where(h.orm.eq(h.dbm.contentReviewers.reviewerId, subjectId));
-  assert.deepEqual(registered.subjectKeys, [slice.subjectKey]);
-  assert.match(again.out, /pending \(subject_teacher: approved; access_specialist: not on record\)/);
-  assert.match(again.out, /Still needed: Special-education teacher or speech-language pathologist/);
+  // A second, different approval by the same reviewer is refused: one approval per person per version.
+  const twice = await sign([], [...typed(slice, { role: 1, decision: "approved", notes: "Synthetic test fixture: a second approval" }), "SIGN"], subject.token);
+  assert.equal(twice.code, 1, twice.out);
+  assert.match(twice.out, /reviewer_already_approved/);
+  assert.equal((await reviewRows(slice)).length, 1);
 
   // The access specialist: both roles on record for the current digest.
-  const access = await sign([], [...typed(slice, { role: 2, id: accessId, qualification: "speech_language_pathologist", decision: "approved" }), "SIGN"]);
-  assert.equal(access.code, 0, access.out);
-  assert.match(access.out, /REVIEWED \(subject_teacher: approved; access_specialist: approved\)/);
+  const done = await sign([], [...typed(slice, { role: 2, decision: "approved" }), "SIGN"], access.token);
+  assert.equal(done.code, 0, done.out);
+  assert.match(done.out, /REVIEWED \(subject_teacher: approved; access_specialist: approved\)/);
   rows = await reviewRows(slice);
   assert.equal(rows.length, 2);
-  assert.ok(rows.every((r: any) => r.contentDigest === item.digest && r.recordedByUserId === adminUserId));
-
-  // A typo found after signing: the same reviewer and date with the corrected name is a new
-  // decision that replaces the first, not a replay of it.
-  const corrected = await sign([], [...typed(slice, { role: 2, id: accessId, name: "Synthetic Reviewer Corrected", qualification: "speech_language_pathologist", decision: "approved" }), "SIGN"]);
-  assert.equal(corrected.code, 0, corrected.out);
-  assert.doesNotMatch(corrected.out, /was already on record/);
-  assert.match(corrected.out, /REVIEWED \(subject_teacher: approved; access_specialist: approved\)/);
-  assert.equal((await reviewRows(slice)).length, 3, "nothing is withdrawn; the correction is added");
+  assert.ok(rows.every((r: any) => r.contentDigest === item.digest && r.recordedByUserId === r.reviewerUserId));
   const derived = await call(h, admin, "GET", "/api/learning/content-reviews/items");
   assert.equal(derived.status, 200, derived.raw.slice(0, 300));
-  const names = derived.body.items.find((i: any) => i.kind === KIND && i.key === slice.key).review.approvals.map((a: any) => a.reviewerName).sort();
-  assert.deepEqual(names, ["Synthetic Reviewer", "Synthetic Reviewer Corrected"], "the corrected decision is the access specialist's latest");
+  const mineItem = derived.body.items.find((i: any) => i.kind === KIND && i.key === slice.key);
+  assert.deepEqual(mineItem.review.approvals.map((a: any) => a.qualification).sort(), ["certified_teacher", "speech_language_pathologist"]);
+  assert.ok(mineItem.latestDecisions.every((d: any) => d.identityVerified === true));
 
   // What the server then serves: the same request as in the route cases, now graph evidence.
   const fam = await seedFamily(h, { grade: slice.grade, label: "sl-signed" });
@@ -937,18 +952,19 @@ test("the signing command records what was typed through the review route; an un
     const other = record.items.find((i: any) => i.key === READING.key);
     assert.equal(other.status, "draft_pending_review");
     assert.deepEqual(other.missingGroups, ["subject_teacher", "access_specialist"]);
-    assert.ok(!text.includes(subjectId) && !text.includes(accessId) && !text.includes("Synthetic Reviewer"), "no reviewer identity leaves the environment");
+    assert.ok(!text.includes(subject.id) && !text.includes(access.id) && !text.includes("Synthetic Reviewer"), "no reviewer identity leaves the environment");
     assert.equal(existsSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/curriculum/k12-7/scored-lesson-review-record.json")), false, "the test never writes the committed record");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 
-  // A change request needs notes, and returns the lesson to practice only. The operator's token is
+  // A change request needs notes, and returns the lesson to practice only. The reviewer's token is
   // about to expire by the send: a fresh one is asked for (a refused one is asked for again), and
   // nothing typed is lost.
-  const objectorId = `synthetic-scored-lesson-${randomUUID()}@test.local`;
-  const expiring = await signJWT({ sub: adminUserId, tenantId: adminTenantId, role: "PLATFORM_ADMIN" }, "20s");
-  const objection = await sign([], [...typed(slice, { role: 2, id: objectorId, qualification: "sped_specialist", decision: "changes_requested", notes: "Synthetic test fixture: changes requested" }), "SIGN", teacher, admin], expiring);
+  const objector = await reviewer("sped_specialist", null);
+  const expiring = await signJWT({ sub: objector.userId, tenantId: adminTenantId, role: "PLATFORM_ADMIN" }, "20s");
+  const objectorChanges = typed(slice, { role: 2, decision: "changes_requested", notes: "Synthetic test fixture: changes requested" });
+  const objection = await sign([], [...objectorChanges, "SIGN", teacher, objector.token], expiring);
   assert.equal(objection.code, 0, objection.out);
   assert.match(objection.out, /Your access token has expired or is about to/);
   assert.match(objection.out, /that token was not accepted \(403/);
@@ -956,17 +972,16 @@ test("the signing command records what was typed through the review route; an un
 
   // The objector then approves, and later requests the same changes again. The repeat is a new decision
   // that supersedes the approval, never a replay of the first change request; a retry of it adds nothing.
-  const objectorChanges = typed(slice, { role: 2, id: objectorId, qualification: "sped_specialist", decision: "changes_requested", notes: "Synthetic test fixture: changes requested" });
-  const withdrawn = await sign([], [...typed(slice, { role: 2, id: objectorId, qualification: "sped_specialist", decision: "approved" }), "SIGN"]);
+  const withdrawn = await sign([], [...typed(slice, { role: 2, decision: "approved" }), "SIGN"], objector.token);
   assert.equal(withdrawn.code, 0, withdrawn.out);
   assert.match(withdrawn.out, /REVIEWED \(subject_teacher: approved; access_specialist: approved\)/);
   const rowsBefore = (await reviewRows(slice)).length;
-  const objectsAgain = await sign([], [...objectorChanges, "SIGN"]);
+  const objectsAgain = await sign([], [...objectorChanges, "SIGN"], objector.token);
   assert.equal(objectsAgain.code, 0, objectsAgain.out);
   assert.match(objectsAgain.out, /replaces +this reviewer's earlier decision on record \(approved/);
   assert.doesNotMatch(objectsAgain.out, /was already on record/);
   assert.match(objectsAgain.out, /1 change request open/);
-  const retried = await sign([], [...objectorChanges, "SIGN"]);
+  const retried = await sign([], [...objectorChanges, "SIGN"], objector.token);
   assert.equal(retried.code, 0, retried.out);
   assert.match(retried.out, /already this reviewer's latest/);
   assert.match(retried.out, /was already on record/);

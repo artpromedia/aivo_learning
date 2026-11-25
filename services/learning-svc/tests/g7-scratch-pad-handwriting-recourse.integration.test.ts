@@ -9,6 +9,7 @@ import { createServer, type Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { findReviewableItem } from "../src/services/content-review/registry.js";
+import { seedVerifiedApproval } from "./helpers/content-reviewers.js";
 import { findObjectiveTeachingPackBySkill } from "../src/services/objective-teaching-packs.js";
 import {
   bootHarness,
@@ -91,6 +92,8 @@ before(async () => {
 
 after(async () => {
   if (SKIP) return;
+  // The registry entries this suite's approvals were seeded under.
+  if (h) await h.db.delete(h.dbm.contentReviewers).where(h.orm.like(h.dbm.contentReviewers.reviewerId, "g7-%"));
   delete process.env.AIVO_ALLOW_TEST_FAULT_INJECTION;
   delete process.env.MATH_RECOGNIZER_URL;
   try {
@@ -109,24 +112,13 @@ async function approvePack(packId: string): Promise<string[]> {
     ["certified_teacher", "Certified K-8 Educator"],
     ["sped_specialist", "Certified Special-Education Specialist"],
   ] as const) {
-    const [row] = await h.db
-      .insert(h.dbm.learningContentReviews)
-      .values({
-        contentKind: "objective_teaching_pack",
-        contentKey: packId,
-        contentVersion: item.version,
-        contentDigest: item.digest,
-        reviewerId: `g7-${qual}-${randomUUID()}@aivo.test`,
-        reviewerName: `Educator ${qual}`,
-        reviewerQualification: qual,
-        qualificationDetail: detail,
-        decision: "approved",
-        reviewedAt: new Date(),
-        recordedByUserId: randomUUID(),
-        clientRequestId: randomUUID(),
-      })
-      .returning({ id: h.dbm.learningContentReviews.id });
-    ids.push(row.id);
+    // A registered, account-bound reviewer's own approval (reviewer identity, 0451).
+    const row = await seedVerifiedApproval({
+      db: h.db, dbm: h.dbm, prefix: "g7-",
+      contentKind: "objective_teaching_pack", contentKey: packId, contentVersion: item.version, contentDigest: item.digest,
+      qualification: qual, qualificationDetail: detail,
+    });
+    ids.push(row.reviewId);
   }
   return ids;
 }

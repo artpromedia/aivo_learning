@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { findReviewableItem } from "../src/services/content-review/registry.js";
+import { seedVerifiedApproval } from "./helpers/content-reviewers.js";
 import {
   OBJECTIVE_TEACHING_PACKS,
   findObjectiveTeachingPackBySkill,
@@ -47,6 +48,8 @@ before(async () => {
 
 after(async () => {
   if (SKIP) return;
+  // The registry entries this suite's approvals were seeded under.
+  if (h) await h.db.delete(h.dbm.contentReviewers).where(h.orm.like(h.dbm.contentReviewers.reviewerId, "g4-%"));
   try {
     await h?.close();
   } finally {
@@ -62,24 +65,13 @@ async function approvePackAtDigest(packId: string, digestOverride?: string): Pro
     ["certified_teacher", "Certified K-8 Educator"],
     ["sped_specialist", "Certified Special-Education Specialist"],
   ] as const) {
-    const [row] = await h.db
-      .insert(h.dbm.learningContentReviews)
-      .values({
-        contentKind: "objective_teaching_pack",
-        contentKey: packId,
-        contentVersion: item.version,
-        contentDigest: digestOverride ?? item.digest,
-        reviewerId: `g4-${qual}-${randomUUID()}@aivo.test`,
-        reviewerName: `Educator ${qual}`,
-        reviewerQualification: qual,
-        qualificationDetail: detail,
-        decision: "approved",
-        reviewedAt: new Date(),
-        recordedByUserId: randomUUID(),
-        clientRequestId: randomUUID(),
-      })
-      .returning({ id: h.dbm.learningContentReviews.id });
-    ids.push(row.id);
+    // A registered, account-bound reviewer's own approval (reviewer identity, 0451).
+    const row = await seedVerifiedApproval({
+      db: h.db, dbm: h.dbm, prefix: "g4-",
+      contentKind: "objective_teaching_pack", contentKey: packId, contentVersion: item.version, contentDigest: digestOverride ?? item.digest,
+      qualification: qual, qualificationDetail: detail,
+    });
+    ids.push(row.reviewId);
   }
   return ids;
 }

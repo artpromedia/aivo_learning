@@ -102,8 +102,9 @@ implementer's verified report). Client duties:
 - Operator console (optional, platform admin only):
   `GET /api/learning/content-reviews/items` lists each item's status and the
   reviewer groups still missing. Recording (`POST /api/learning/content-reviews`)
-  must be a deliberate admin action entering a signed reviewer's decision;
-  never auto-submit it.
+  is the signed-in reviewer's own deliberate action (since migration 0451 the
+  server records the caller as the reviewer and refuses anyone else's
+  decision); never auto-submit it or prefill a reviewer.
 - Feedback carries `currency: current | stale` — present stale feedback as
   "about an earlier version".
 - Suggestions: only the **learner** accepts/rejects; label tutor (AI) and

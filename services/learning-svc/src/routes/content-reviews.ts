@@ -8,20 +8,33 @@
  *        service (content tooling).
  *   POST /api/learning/content-reviews — record ONE human reviewer's decision
  *        on ONE exact content version. PLATFORM_ADMIN with a user token only:
- *        a service token (and therefore an agent) can never record a review.
+ *        a service token (and therefore an agent) can never record a review,
+ *        nor can a support view session.
  *        The digest must match the current content; a stale packet is refused
  *        (409 review_digest_mismatch) so nobody approves wording that changed.
+ *        Reviewer identity (migration 0451): the reviewer IS the caller. The
+ *        caller's account must be bound to an active `content_reviewers`
+ *        entry (403 reviewer_not_registered / reviewer_inactive) that holds
+ *        the qualification claimed (403 reviewer_qualification_not_held); a
+ *        body `reviewer.id` naming anyone else is refused (403
+ *        reviewer_identity_mismatch); the recorded name and qualification
+ *        detail come from the registry. One approval per person per digest
+ *        (409 reviewer_already_approved, backed by a unique index), so one
+ *        person never supplies two required approvals.
+ *   POST /api/learning/content-reviewers — register a reviewer bound to their
+ *        own `userId` account. A platform admin cannot register (or edit the
+ *        entry of) their own account (403 reviewer_self_registration).
  *
  * Recording a review is applied automatically: the capability matrix, rubric
  * evidence qualification, the co-learning follow-up and the generic cue
  * policy all read the effective status from the same record.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq } from "drizzle-orm";
-import { appendAudit, auditEvents, learningContentReviews } from "@aivo/db";
+import { and, eq, isNull, ne } from "drizzle-orm";
+import { appendAudit, auditEvents, learningContentReviews, users } from "@aivo/db";
 import { CLIENT_KEY_RE, callerOf, refuse } from "../lib/learning-experience.js";
 import { CONTENT_REVIEW_KINDS, REVIEWER_QUALIFICATIONS, findReviewableItem, listReviewableItems } from "../services/content-review/registry.js";
-import { deriveItemState, listItemReviewRecords, loadReviewerSubjects } from "../services/content-review/status.js";
+import { approvalProblem, deriveItemState, listItemReviewRecords, loadReviewerSubjects } from "../services/content-review/status.js";
 import {
   assignReview,
   buildQueue,
@@ -36,6 +49,11 @@ import { contentReviewAssignments, contentReviewers } from "@aivo/db";
 import { learningRouteLog } from "../lib/route-log.js";
 
 const CONTRACT = "learning-content-review/v1";
+/** A support view-session token (identity-svc impersonation) never writes here. */
+const isImpersonation = (request: unknown) => {
+  const auth = (request as { auth?: { imp?: unknown; imp_sid?: unknown } }).auth;
+  return auth?.imp === true || typeof auth?.imp_sid === "string";
+};
 const DIGEST_RE = /^[0-9a-f]{64}$/;
 
 export function registerContentReviewRoutes(app: FastifyInstance, db: any): void {
@@ -44,7 +62,7 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
     if (!(caller.role === "PLATFORM_ADMIN" || (caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "content review status is an operator view");
     const records = await listItemReviewRecords(db);
-    const items = records.map(({ item: i, state, latest }) => ({
+    const items = records.map(({ item: i, state, latest, registry }) => ({
       kind: i.kind,
       key: i.key,
       version: i.version,
@@ -57,7 +75,16 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
       review: state,
       // Each reviewer's latest decision on this digest, so a signing client
       // can bind a new decision to the one it supersedes.
-      latestDecisions: latest.map((r) => ({ reviewerId: r.reviewerId, decision: r.decision, reviewedAt: r.reviewedAt.toISOString(), clientRequestId: r.clientRequestId })),
+      // `identityVerified`: the decision was recorded by the reviewer's own
+      // registered, active account under a qualification they hold (0451).
+      // Only verified approvals count; change requests always hold the item.
+      latestDecisions: latest.map((r) => ({
+        reviewerId: r.reviewerId,
+        decision: r.decision,
+        reviewedAt: r.reviewedAt.toISOString(),
+        clientRequestId: r.clientRequestId,
+        identityVerified: approvalProblem(r, registry) === null,
+      })),
     }));
     return { contract: CONTRACT, items, reviewed: items.filter((i) => i.review.status === "reviewed").length, total: items.length };
   });
@@ -66,6 +93,7 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
     if (caller.isService) return refuse(reply, 403, "human_operator_required", "a review is recorded by an authenticated person, never a service");
+    if (isImpersonation(request)) return refuse(reply, 403, "support_read_only", "a support view session cannot record a review");
     if (caller.role !== "PLATFORM_ADMIN") return refuse(reply, 403, "platform_admin_required", "only a platform admin records content reviews");
     const b = (request.body ?? {}) as Record<string, any>;
     const reviewer = (b.reviewer ?? {}) as Record<string, any>;
@@ -75,10 +103,11 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     if (typeof b.contentKey !== "string") fields.push("contentKey");
     if (!Number.isInteger(b.contentVersion)) fields.push("contentVersion");
     if (!DIGEST_RE.test(String(b.contentDigest ?? ""))) fields.push("contentDigest");
-    if (typeof reviewer.id !== "string" || reviewer.id.trim().length < 3 || reviewer.id.length > 255) fields.push("reviewer.id");
-    if (typeof reviewer.name !== "string" || !reviewer.name.trim() || reviewer.name.length > 200) fields.push("reviewer.name");
-    if (!(REVIEWER_QUALIFICATIONS as readonly string[]).includes(reviewer.qualification)) fields.push("reviewer.qualification");
-    if (typeof reviewer.qualificationDetail !== "string" || reviewer.qualificationDetail.trim().length < 3 || reviewer.qualificationDetail.length > 300) fields.push("reviewer.qualificationDetail");
+    // The reviewer is the authenticated caller (0451). `reviewer.id` is
+    // optional and, when sent, must name the caller; the name and the
+    // qualification detail are the registry's, never the body's.
+    if (reviewer.id !== undefined && (typeof reviewer.id !== "string" || reviewer.id.trim().length < 3 || reviewer.id.length > 255)) fields.push("reviewer.id");
+    if (reviewer.qualification !== undefined && !(REVIEWER_QUALIFICATIONS as readonly string[]).includes(reviewer.qualification)) fields.push("reviewer.qualification");
     if (!["approved", "changes_requested"].includes(b.decision)) fields.push("decision");
     const reviewedAt = new Date(String(b.reviewedAt ?? ""));
     if (!Number.isFinite(reviewedAt.getTime()) || reviewedAt.getTime() > Date.now() + 5 * 60_000) fields.push("reviewedAt");
@@ -96,10 +125,27 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
         recovery: { action: "regenerate_review_packet" },
       });
 
+    // Reviewer identity (0451): the caller must be a registered, active
+    // reviewer bound to this account, holding the qualification claimed.
+    const [entry] = await db.select().from(contentReviewers).where(eq(contentReviewers.userId, caller.sub)).limit(1);
+    if (!entry)
+      return refuse(reply, 403, "reviewer_not_registered", "only a registered content reviewer can record a review, and only as themselves", {
+        retryable: false,
+        recovery: { action: "register_reviewer_account" },
+      });
+    if (!entry.active) return refuse(reply, 403, "reviewer_inactive", "this reviewer is deactivated in the reviewer registry", { retryable: false });
+    if (typeof reviewer.id === "string" && reviewer.id.trim() !== entry.reviewerId && reviewer.id.trim().toLowerCase() !== caller.sub.toLowerCase())
+      return refuse(reply, 403, "reviewer_identity_mismatch", "a review is recorded as the signed-in reviewer; it cannot name another person", { retryable: false });
+    const held = (Array.isArray(entry.qualifications) ? entry.qualifications : []) as string[];
+    const qualification: string | null = typeof reviewer.qualification === "string" ? reviewer.qualification : held.length === 1 ? held[0] : null;
+    if (!qualification) return refuse(reply, 400, "invalid_review", "say which of your qualifications this review is made under", { fields: ["reviewer.qualification"] });
+    if (!held.includes(qualification))
+      return refuse(reply, 403, "reviewer_qualification_not_held", "the reviewer registry does not list this qualification for you", { retryable: false, held });
+
     // Queue lease rule: a review that would satisfy a group leased to someone
     // else is refused unless the operator explicitly overrides (with a reason).
     await sweepExpiredAssignments(db);
-    const conflicts = await conflictingLeases(db, item, reviewer.id.trim(), reviewer.qualification);
+    const conflicts = await conflictingLeases(db, item, entry.reviewerId, qualification);
     const override = b.overrideLease === true && typeof b.overrideReason === "string" && b.overrideReason.trim().length >= 3;
     if (conflicts.length && !override)
       return refuse(reply, 409, "assignment_held_by_other", "this review is leased to another reviewer; release the lease or override with a reason", {
@@ -113,26 +159,62 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
       contentKey: item.key,
       contentVersion: item.version,
       contentDigest: item.digest,
-      reviewerId: reviewer.id.trim(),
-      reviewerName: reviewer.name.trim(),
-      reviewerQualification: reviewer.qualification,
-      qualificationDetail: reviewer.qualificationDetail.trim(),
+      reviewerId: entry.reviewerId,
+      reviewerName: entry.reviewerName,
+      reviewerQualification: qualification,
+      qualificationDetail: entry.qualificationDetail,
       decision: b.decision,
       standardsChecked: standards,
       notes: typeof b.notes === "string" ? b.notes.trim() || null : null,
       reviewedAt,
       recordedByUserId: caller.sub,
+      reviewerUserId: caller.sub,
       clientRequestId: b.clientRequestId,
     };
     const [prior] = await db.select().from(learningContentReviews).where(eq(learningContentReviews.clientRequestId, b.clientRequestId)).limit(1);
     let row = prior;
     let replayed = false;
     if (prior) {
-      const same = prior.contentKind === values.contentKind && prior.contentKey === values.contentKey && prior.contentDigest === values.contentDigest && prior.reviewerId === values.reviewerId && prior.decision === values.decision;
+      const same = prior.contentKind === values.contentKind && prior.contentKey === values.contentKey && prior.contentDigest === values.contentDigest && prior.reviewerId === values.reviewerId && prior.reviewerUserId === values.reviewerUserId && prior.decision === values.decision;
       if (!same) return refuse(reply, 409, "idempotency_key_conflict", "this request id was used for a different review");
       replayed = true;
     } else {
-      [row] = await db.insert(learningContentReviews).values(values).onConflictDoNothing().returning();
+      // One approval per person per exact digest: the same person cannot
+      // approve twice, so they can never supply two required approvals.
+      const duplicate = () =>
+        refuse(reply, 409, "reviewer_already_approved", "you have already approved this exact content; a second required approval must come from a different reviewer", {
+          retryable: false,
+          recovery: { action: "ask_a_different_reviewer" },
+        });
+      if (values.decision === "approved") {
+        const [mine] = await db
+          .select({ id: learningContentReviews.id })
+          .from(learningContentReviews)
+          .where(
+            and(
+              eq(learningContentReviews.contentKind, item.kind),
+              eq(learningContentReviews.contentKey, item.key),
+              eq(learningContentReviews.contentVersion, item.version),
+              eq(learningContentReviews.contentDigest, item.digest),
+              eq(learningContentReviews.reviewerUserId, caller.sub),
+              eq(learningContentReviews.decision, "approved"),
+            ),
+          )
+          .limit(1);
+        if (mine) return duplicate();
+      }
+      try {
+        [row] = await db.insert(learningContentReviews).values(values).onConflictDoNothing({ target: learningContentReviews.clientRequestId }).returning();
+      } catch (err) {
+        const pg = (err as { code?: string; cause?: { code?: string; constraint_name?: string }; constraint_name?: string }) ?? {};
+        const code = pg.code ?? pg.cause?.code;
+        const constraint = pg.constraint_name ?? pg.cause?.constraint_name;
+        // A concurrent second approval lost the one-approval index.
+        if (code === "23505" && constraint === "learning_content_reviews_one_approval_uq") return duplicate();
+        // The registry changed between the check above and the insert.
+        if (code === "23514") return refuse(reply, 409, "reviewer_registry_changed", "your reviewer registration changed; reload and try again", { retryable: true });
+        throw err;
+      }
       if (!row) {
         [row] = await db.select().from(learningContentReviews).where(eq(learningContentReviews.clientRequestId, b.clientRequestId)).limit(1);
         replayed = true;
@@ -168,6 +250,7 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue"), null;
     if (write && caller.isService) return refuse(reply, 403, "human_operator_required", "review routing is done by an authenticated person"), null;
+    if (write && isImpersonation(request)) return refuse(reply, 403, "support_read_only", "a support view session cannot change review routing"), null;
     if (!(caller.role === "PLATFORM_ADMIN" || (!write && caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "review routing is an operator surface"), null;
     return caller;
   };
@@ -177,12 +260,26 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     if (!caller) return;
     const parsed = validateReviewerInput((request.body ?? {}) as Record<string, any>);
     if (Array.isArray(parsed)) return refuse(reply, 400, "invalid_reviewer", "some fields are missing or invalid", { fields: parsed });
+    // Nobody registers themselves, or edits the entry bound to their own
+    // account: a reviewer's qualifications are entered by someone else.
+    const [existing] = await db.select().from(contentReviewers).where(eq(contentReviewers.reviewerId, parsed.reviewerId)).limit(1);
+    if (parsed.userId === caller.sub.toLowerCase() || existing?.userId === caller.sub.toLowerCase())
+      return refuse(reply, 403, "reviewer_self_registration", "a reviewer is registered by another platform admin, never by themselves", { retryable: false });
+    const [account] = await db.select({ id: users.id }).from(users).where(and(eq(users.id, parsed.userId), isNull(users.deactivatedAt))).limit(1);
+    if (!account) return refuse(reply, 400, "invalid_reviewer", "userId must name an active user account", { fields: ["userId"] });
+    const [boundElsewhere] = await db
+      .select({ reviewerId: contentReviewers.reviewerId })
+      .from(contentReviewers)
+      .where(and(eq(contentReviewers.userId, parsed.userId), ne(contentReviewers.reviewerId, parsed.reviewerId)))
+      .limit(1);
+    if (boundElsewhere)
+      return refuse(reply, 409, "reviewer_account_already_registered", "this account is already bound to another reviewer entry", { retryable: false, reviewerId: boundElsewhere.reviewerId });
     const row = await upsertReviewer(db, parsed, caller.sub);
     try {
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: null, userId: caller.sub, onBehalfOfId: null, eventType: "CONTENT_REVIEWER_REGISTERED",
         resourceType: "content_reviewer", resourceId: row.id,
-        details: { reviewerId: row.reviewerId, qualifications: row.qualifications, subjectKeys: row.subjectKeys, active: row.active },
+        details: { reviewerId: row.reviewerId, boundUserId: row.userId, qualifications: row.qualifications, subjectKeys: row.subjectKeys, active: row.active },
         ipAddress: request.ip ?? null, userAgent: request.headers["user-agent"] ?? null,
       });
     } catch (err) {

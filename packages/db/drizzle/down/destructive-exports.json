@@ -1,4 +1,16 @@
 {
+  "0451_content_reviewer_identity": [
+    {
+      "table": "learning_content_reviews",
+      "columns": ["id", "reviewer_user_id"],
+      "where": "reviewer_user_id IS NOT NULL"
+    },
+    {
+      "table": "content_reviewers",
+      "columns": ["id", "user_id"],
+      "where": "user_id IS NOT NULL"
+    }
+  ],
   "0449_k_artifact_review_photos": [
     { "table": "tutor_k_photo_object_deletions" },
     { "table": "tutor_k_artifact_reviews" },

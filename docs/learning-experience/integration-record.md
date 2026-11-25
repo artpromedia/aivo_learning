@@ -143,16 +143,35 @@ exact content version, bound to a sha256 digest of the reviewable wording:
   checklist and effective status (which groups are still missing).
 - `POST /api/learning/content-reviews` (platform admin **user** token only;
   a service token gets `403 human_operator_required`): `{clientRequestId,
-  contentKind, contentKey, contentVersion, contentDigest, reviewer: {id, name,
-  qualification, qualificationDetail}, decision: approved | changes_requested,
-  notes (required for changes requested), reviewedAt, standardsChecked?}`.
+  contentKind, contentKey, contentVersion, contentDigest, reviewer?: {id?,
+  qualification?}, decision: approved | changes_requested, notes (required
+  for changes requested), reviewedAt, standardsChecked?}`.
   A stale digest gets `409 review_digest_mismatch` with the current
   version/digest; replaying a `clientRequestId` is idempotent; every
   record is audited (`CONTENT_REVIEW_RECORDED`).
+- Reviewer identity (migration `0451_content_reviewer_identity`,
+  2026-11-25): the reviewer IS the caller. The caller's account must be bound
+  to an active `content_reviewers` entry (`user_id`) holding the
+  qualification claimed (`403 reviewer_not_registered`, `reviewer_inactive`,
+  `reviewer_qualification_not_held`); a `reviewer.id` naming anyone else is
+  `403 reviewer_identity_mismatch`; the name and qualification detail
+  recorded are the registry's. One approval per person per digest (`409
+  reviewer_already_approved`; unique index
+  `learning_content_reviews_one_approval_uq`), and a trigger refuses any row
+  whose reviewer is not a registered, active entry holding the claimed
+  qualification. Registration (`POST /api/learning/content-reviewers`) needs
+  the reviewer's own `userId`; nobody registers or edits their own entry
+  (`403 reviewer_self_registration`, plus a CHECK). Rows recorded before 0451
+  (entered by an operator, `reviewer_user_id` NULL) are kept and never
+  counted.
 - Effective status: `reviewed` only when every required group (templates:
   subject teacher + access specialist; rubrics: subject teacher; follow-ups
-  and cue set: teacher + family/SPED specialist) has an approval on the
-  current digest and no reviewer's latest decision is `changes_requested`.
+  and cue set: teacher + family/SPED specialist) has a verified approval on
+  the current digest from its own person (one person never covers two
+  groups) and no reviewer's latest decision is `changes_requested`.
+  Verified = recorded by the reviewer's own account, which is still bound to
+  an active registry entry holding the qualification (checked on every
+  read, so deactivating a reviewer stops their approvals counting).
   Editing the content changes its digest, so it returns to draft on its own.
 - Applied automatically by the same record: the capability matrix, rubric
   evidence qualification (`rubricReviewStatus` on the rubric-review
@@ -161,7 +180,8 @@ exact content version, bound to a sha256 digest of the reviewable wording:
   generated from the registry (`pnpm --filter @aivo/learning-svc
   content-review:packet`; `--check` fails when it is stale), so its digests
   are exactly what the server accepts.
-- Proven by `tests/lx-content-reviews.integration.test.ts` (4/4).
+- Proven by `tests/lx-content-reviews.integration.test.ts` (4/4) and
+  `tests/content-review-identity.integration.test.ts` (4/4).
 
 ### 3.3 Offline capability matrix (declared scope)
 

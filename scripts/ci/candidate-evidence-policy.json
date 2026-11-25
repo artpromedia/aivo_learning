@@ -711,6 +711,7 @@
                 "tests/lx-a01-connected-journey.integration.test.ts": 2,
                 "tests/lx-a20-learning-experience-lifecycle.integration.test.ts": 3,
                 "tests/lx-content-reviews.integration.test.ts": 4,
+                "tests/content-review-identity.integration.test.ts": 4,
                 "tests/lx-e1-co-learning.integration.test.ts": 9,
                 "tests/lx-e2-projects-portfolio.integration.test.ts": 11,
                 "tests/lx-e3-classroom-live.integration.test.ts": 6,

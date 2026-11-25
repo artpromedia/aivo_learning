@@ -882,14 +882,25 @@ export const learningContentReviews = pgTable(
     standardsChecked: jsonb("standards_checked").notNull().default(emptyArray),
     notes: varchar("notes", { length: 2000 }),
     reviewedAt: ts("reviewed_at").notNull(),
-    /** The authenticated operator who entered the human's review. */
+    /** The authenticated account that recorded the review (0330: the operator; since 0451 always the reviewer). */
     recordedByUserId: uuid("recorded_by_user_id").notNull(),
+    /**
+     * The reviewer's own authenticated account (0451). Must equal
+     * recorded_by_user_id and the registry entry's user_id (CHECK + trigger,
+     * NOT VALID for older rows). NULL only on rows recorded before 0451,
+     * whose approvals the serving gate never counts.
+     */
+    reviewerUserId: uuid("reviewer_user_id"),
     clientRequestId: text("client_request_id").notNull(),
     recordedAt: ts("recorded_at").notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("learning_content_reviews_client_uq").on(t.clientRequestId),
     index("learning_content_reviews_item_idx").on(t.contentKind, t.contentKey, t.contentVersion, t.contentDigest),
+    /** One approval per person per exact digest (0451). */
+    uniqueIndex("learning_content_reviews_one_approval_uq")
+      .on(t.contentKind, t.contentKey, t.contentVersion, t.contentDigest, t.reviewerUserId)
+      .where(sql`${t.decision} = 'approved' AND ${t.reviewerUserId} IS NOT NULL`),
   ],
 );
 
@@ -909,6 +920,13 @@ export const contentReviewers = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     /** Same identity space as learning_content_reviews.reviewer_id (SSO subject / email). */
     reviewerId: varchar("reviewer_id", { length: 255 }).notNull(),
+    /**
+     * The reviewer's own user account (0451): the only caller who may record
+     * a review as this reviewer. NULL on entries registered before 0451
+     * (they can neither record nor be leased work until re-registered).
+     * Never the registering admin's own account.
+     */
+    userId: uuid("user_id"),
     reviewerName: varchar("reviewer_name", { length: 200 }).notNull(),
     /** REVIEWER_QUALIFICATIONS values. */
     qualifications: jsonb("qualifications").notNull().default(emptyArray),
@@ -923,7 +941,10 @@ export const contentReviewers = pgTable(
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("content_reviewers_reviewer_uq").on(t.reviewerId)],
+  (t) => [
+    uniqueIndex("content_reviewers_reviewer_uq").on(t.reviewerId),
+    uniqueIndex("content_reviewers_user_uq").on(t.userId).where(sql`${t.userId} IS NOT NULL`),
+  ],
 );
 
 /** One lease per (item, version, required group); expiry returns it to the queue. */

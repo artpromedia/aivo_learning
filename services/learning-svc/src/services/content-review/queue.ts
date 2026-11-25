@@ -3,8 +3,12 @@
  * queue (migration 0389) on top of the append-only human review record.
  *
  *   registry  `content_reviewers`: the humans work can be routed to, with
- *             qualifications, subjects and a capacity cap. Registering a
- *             person grants nothing; only their recorded review does.
+ *             qualifications, subjects and a capacity cap, each bound to
+ *             the reviewer's own user account (0451; never the registering
+ *             admin's). Registering a person grants nothing; only their
+ *             recorded review does, and only they can record it. An entry
+ *             with no bound account (registered before 0451) is never
+ *             eligible for a lease.
  *   queue     every reviewable item that is not `reviewed` × every required
  *             reviewer group it is still missing. A group is in one state:
  *             `assigned` (an unexpired lease), `unassigned`,
@@ -29,15 +33,18 @@
 import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import { contentReviewAssignments, contentReviewers, learningContentReviews } from "@aivo/db";
 import { REVIEWER_QUALIFICATIONS, type ContentReviewKind, type RequiredReviewGroup, type ReviewableItem, type ReviewerQualification } from "./registry.js";
-import { deriveItemState, loadReviewerSubjects } from "./status.js";
+import { deriveItemState, loadReviewerSubjects, type ReviewerRegistry } from "./status.js";
 import { emptyCounts, notifyAssigned, notifyEscalated, notifyExpiringLeases, type NotificationCounts } from "./notifications.js";
 
 export const DEFAULT_LEASE_DAYS = 7;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const ESCALATE_AFTER_EXPIRIES = 2;
 const DAY = 86_400_000;
 
 export interface ReviewerInput {
   reviewerId: string;
+  /** The reviewer's own user account: the only caller who may record reviews as this reviewer. */
+  userId: string;
   reviewerName: string;
   qualifications: ReviewerQualification[];
   qualificationDetail: string;
@@ -52,6 +59,7 @@ export function validateReviewerInput(b: Record<string, any>): ReviewerInput | s
   const fields: string[] = [];
   const quals = Array.isArray(b.qualifications) ? b.qualifications.filter((q: unknown) => (REVIEWER_QUALIFICATIONS as readonly unknown[]).includes(q)) : [];
   if (typeof b.reviewerId !== "string" || b.reviewerId.trim().length < 3 || b.reviewerId.length > 255) fields.push("reviewerId");
+  if (typeof b.userId !== "string" || !UUID_RE.test(b.userId)) fields.push("userId");
   if (typeof b.reviewerName !== "string" || !b.reviewerName.trim() || b.reviewerName.length > 200) fields.push("reviewerName");
   if (!quals.length || quals.length !== (b.qualifications?.length ?? -1)) fields.push("qualifications");
   if (typeof b.qualificationDetail !== "string" || b.qualificationDetail.trim().length < 3 || b.qualificationDetail.length > 300) fields.push("qualificationDetail");
@@ -64,6 +72,7 @@ export function validateReviewerInput(b: Record<string, any>): ReviewerInput | s
   if (fields.length) return fields;
   return {
     reviewerId: b.reviewerId.trim(),
+    userId: b.userId.toLowerCase(),
     reviewerName: b.reviewerName.trim(),
     qualifications: quals,
     qualificationDetail: b.qualificationDetail.trim(),
@@ -81,6 +90,9 @@ export async function upsertReviewer(db: any, input: ReviewerInput, actorUserId:
     .onConflictDoUpdate({
       target: contentReviewers.reviewerId,
       set: {
+        userId: input.userId,
+        // The latest registering admin (0451: never the bound account itself).
+        registeredByUserId: actorUserId,
         reviewerName: input.reviewerName,
         qualifications: input.qualifications,
         qualificationDetail: input.qualificationDetail,
@@ -140,10 +152,26 @@ export async function sweepExpiredAssignments(db: any, now: Date = new Date()): 
 type ReviewerRow = typeof contentReviewers.$inferSelect;
 type AssignmentRow = typeof contentReviewAssignments.$inferSelect;
 
+/** The registry rows as the review gate reads them (status.ts). */
+function registryOf(reviewers: readonly ReviewerRow[]): ReviewerRegistry {
+  return new Map(
+    reviewers.map((r) => [
+      r.reviewerId,
+      {
+        userId: r.userId ?? null,
+        active: r.active === true,
+        qualifications: Array.isArray(r.qualifications) ? (r.qualifications as string[]) : [],
+        subjectKeys: Array.isArray(r.subjectKeys) ? (r.subjectKeys as string[]) : [],
+      },
+    ]),
+  );
+}
+
 function qualifies(reviewer: ReviewerRow, group: RequiredReviewGroup): boolean {
   const quals = (reviewer.qualifications as string[]) ?? [];
   const subjects = (reviewer.subjectKeys as string[]) ?? [];
-  if (!reviewer.active || !quals.some((q) => (group.anyOf as readonly string[]).includes(q))) return false;
+  // An entry with no bound account cannot record the review it would be leased.
+  if (!reviewer.active || !reviewer.userId || !quals.some((q) => (group.anyOf as readonly string[]).includes(q))) return false;
   // A subject group needs a reviewer explicitly registered for that subject.
   return !group.subjectKey || subjects.includes(group.subjectKey);
 }
@@ -179,7 +207,7 @@ export async function buildQueue(db: any, items: readonly ReviewableItem[], now:
     .from(contentReviewAssignments)
     .where(and(inArray(contentReviewAssignments.contentKind, kinds), inArray(contentReviewAssignments.contentKey, keys)));
   const reviewers: ReviewerRow[] = await db.select().from(contentReviewers);
-  const subjects = new Map(reviewers.map((r) => [r.reviewerId, ((r.subjectKeys as string[]) ?? [])]));
+  const subjects = registryOf(reviewers);
   const openByReviewer = new Map<string, number>();
   for (const a of await db.select({ reviewerId: contentReviewAssignments.reviewerId }).from(contentReviewAssignments).where(eq(contentReviewAssignments.status, "assigned"))) {
     openByReviewer.set(a.reviewerId, (openByReviewer.get(a.reviewerId) ?? 0) + 1);

@@ -10,9 +10,9 @@
 
 1. Read each item in the context described under *Where it is used*.
 2. Work through its checklist.
-3. Each item lists the reviewer qualifications it needs. One person can cover more than one item, but each listed group needs at least one approving reviewer with that qualification.
+3. Each item lists the reviewer qualifications it needs. One person can cover more than one item, but each listed group needs its own approving reviewer with that qualification: one person never gives two approvals for the same item, even if they hold both qualifications.
 4. Mark **Approve** or **Changes requested** (changes requested needs a note), then sign and date.
-5. Return the signed packet to the AIVO platform operator, who records each decision in the product. Recording it is what makes the item reviewed — nothing is applied until then, and an AI system can never record a review.
+5. Record each decision yourself in the product, signed in with your own account (an AIVO platform admin first registers that account as a reviewer, with your qualifications). Recording it is what makes the item reviewed — nothing is applied until then. Nobody can record a decision for you, and an AI system can never record a review.
 
 Until every listed group has approved an item, the product keeps showing it as **draft**: project work assessed with a draft rubric can never count as learning evidence, and parents see draft activities labelled as suggestions.
 
@@ -130,10 +130,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -143,16 +141,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -162,10 +158,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "a71e65d05b864912ec3e9dae7e3ed81082f12fb031ca968cccd2072d66da5b96",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -223,10 +216,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -236,16 +227,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -255,10 +244,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "7fa0e34317041be3279c00aab64793fee9634837c6b475efb83929bc745da65a",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -312,10 +298,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -325,16 +309,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -344,10 +326,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "c105b2614ee4d27899e55469a8f845586a7b50ede7fd52928251de389531181d",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -398,16 +377,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -417,10 +394,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "72004ab8b5ff531c8bece0b0acba34c81cf927e20a305ea4c74fa0037f9e57ad",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -471,16 +445,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -490,10 +462,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "9db18522643a23434fe53dc29da9c033953110f16c6ba330cc0734a90fab0680",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -544,16 +513,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -563,10 +530,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "4a8963235e1a81256f41205641ff8f788fd1eb534d3025640224a46f5a7cde38",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -610,10 +574,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -623,16 +585,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -642,10 +602,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "69888f7a79de42d91f0379296b46cbe8e1e9a8d8b393e0bb31ffd296334ae28c",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -689,10 +646,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -702,16 +657,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -721,10 +674,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "6c5c43960a5063f15a5b148281a13b5be919cf3ca09680badc7438116600c7c4",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -768,10 +718,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -781,16 +729,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -800,10 +746,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "2a69242efafae35df1a5bb9c8fca9088c9839382ef2aba359910bb5aaf915ad1",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -847,10 +790,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -860,16 +801,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -879,10 +818,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "461188e0d4bc9a6aaa69bd0835e8a20b9b3bbf23f7b934c2f374860779d4ca89",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -927,10 +863,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -940,16 +874,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -959,10 +891,7 @@ Until every listed group has approved an item, the product keeps showing it as *
   "contentVersion": 1,
   "contentDigest": "73a5edaabd8c3950f582d1b7f257b0b95df66d3dac0f3f27f34ddcf8e50bb4d6",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1033,10 +962,8 @@ Answer said aloud: "2/5 is bigger, so 2/5 > 2/8"
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1046,16 +973,14 @@ Answer said aloud: "2/5 is bigger, so 2/5 > 2/8"
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1065,10 +990,7 @@ Answer said aloud: "2/5 is bigger, so 2/5 > 2/8"
   "contentVersion": 1,
   "contentDigest": "433fa64c5cfcd023860847becf258afeae77a6fa5b0674916d23505e35375e46",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1130,10 +1052,8 @@ Answer said aloud: "Sam whispered because the baby was asleep" — then: "Check:
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1143,16 +1063,14 @@ Answer said aloud: "Sam whispered because the baby was asleep" — then: "Check:
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1162,10 +1080,7 @@ Answer said aloud: "Sam whispered because the baby was asleep" — then: "Check:
   "contentVersion": 1,
   "contentDigest": "6ed89bd717bb7ccc770d54987ebfce6d542d326151c2b240394ce49e278f77c2",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1229,10 +1144,8 @@ Answer said aloud: "Yes, it has all four needs: light, water, air and soil" — 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1242,16 +1155,14 @@ Answer said aloud: "Yes, it has all four needs: light, water, air and soil" — 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1261,10 +1172,7 @@ Answer said aloud: "Yes, it has all four needs: light, water, air and soil" — 
   "contentVersion": 1,
   "contentDigest": "33b8ef30bdf6d2679021853ed140e479741fadd31c1e6649140f56db76d21649",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1326,10 +1234,8 @@ Answer said aloud: "With a washing machine" — then: "The job stayed the same. 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1339,16 +1245,14 @@ Answer said aloud: "With a washing machine" — then: "The job stayed the same. 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1358,10 +1262,7 @@ Answer said aloud: "With a washing machine" — then: "The job stayed the same. 
   "contentVersion": 1,
   "contentDigest": "149699f28839f6b9f38a2d8ddd3061fdcba800c50c487f4a4fd397e0f6777bf1",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1423,10 +1324,8 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1436,16 +1335,14 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1455,10 +1352,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
   "contentVersion": 1,
   "contentDigest": "ae99712ed3f4ccb8327022a50f8889ed15ff59b6db1a3bca46cc4b7aea785bfd",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1536,10 +1430,8 @@ Shown after "Check my thinking": "The question sentence tells what we need to fi
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1549,10 +1441,8 @@ Shown after "Check my thinking": "The question sentence tells what we need to fi
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1562,16 +1452,14 @@ Shown after "Check my thinking": "The question sentence tells what we need to fi
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1581,10 +1469,7 @@ Shown after "Check my thinking": "The question sentence tells what we need to fi
   "contentVersion": 2,
   "contentDigest": "491e2d16974361301204af532e854bd1d9c5e125df2902836e3a427daa3d812d",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1662,10 +1547,8 @@ Shown after "Check my thinking": "The second sentence is the clue: it tells what
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1675,10 +1558,8 @@ Shown after "Check my thinking": "The second sentence is the clue: it tells what
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1688,16 +1569,14 @@ Shown after "Check my thinking": "The second sentence is the clue: it tells what
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1707,10 +1586,7 @@ Shown after "Check my thinking": "The second sentence is the clue: it tells what
   "contentVersion": 2,
   "contentDigest": "574844dcc8d9680c86a10f24e44798be65675943f5f3f19985f17cf580d7db95",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1789,10 +1665,8 @@ Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the s
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1802,10 +1676,8 @@ Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the s
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1815,16 +1687,14 @@ Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the s
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1834,10 +1704,7 @@ Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the s
   "contentVersion": 2,
   "contentDigest": "aa5bc94df1a95b3ed890c8cdaa33671f8f8a3c7597b61a5ce6b1269e02704589",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -1917,10 +1784,8 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -1930,16 +1795,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -1949,10 +1812,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "b70548ec5bed19897035fd7578d7e9622351058c187abd72c93798c5ff4badda",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2015,16 +1875,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2034,10 +1892,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "6ea82151346a99499b366e5668e981d62f5340d02f7fc56ebf39bf34555db717",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2083,16 +1938,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2102,10 +1955,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "98d658c14b5a70a750b07961dfa87739ebe01a19e68dd7e30189bff2117d80dd",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2154,16 +2004,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2173,10 +2021,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "052ebf54f2ef99213359daf2ed73f0d0a95bcc5cb488c3b588d96c004370141f",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2219,16 +2064,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2238,10 +2081,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "af69018ed377abd3efda7bcd48c29f4353d72addb0d705b0ff3012b72877fc89",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2291,16 +2131,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2310,10 +2148,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "4908105f191e089050881245223b5cd83c3abb150dcfb083b56ea6072c1c700f",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2360,16 +2195,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2379,10 +2212,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "a1615e52e58d389bb9398aafdbb529093287d96ac41c4187cb28ad33758e405b",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2431,16 +2261,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2450,10 +2278,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "30446b27b67146d48d91874d3d7a29db12084f75a280f46d75c2a17a242e8243",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2500,16 +2325,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2519,10 +2342,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "e64dbf204d3bdf39d91bab34c9fed287a04a1142102d0e937a77a3ec7f9e61b5",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2573,16 +2393,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2592,10 +2410,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "ca06d338c5158c92e59b39feb9448c501d17b4cc5a6d536f876a2c60e48323df",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2639,16 +2454,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2658,10 +2471,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "d8bc59c74db17bb8292c8965d751d79ea7e39dc356a359af78ce04cc99044db1",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2708,16 +2518,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2727,10 +2535,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "634b24c57d5fb9a0ea391e9c5a829ba7d0ae9870b45fc70f83f8c84f96e38459",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2772,16 +2577,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2791,10 +2594,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "a852f8e6608f232fb245f9281dbf8db14001da9e2e230de9ad64876dffc04b3d",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2837,16 +2637,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2856,10 +2654,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "f3f0e914abd4d1480158a3b46224f6e38c39675f3fb370d5b525afdecb5ba37f",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2910,16 +2705,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -2929,10 +2722,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -2989,16 +2779,14 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -3008,10 +2796,7 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentVersion": 1,
   "contentDigest": "c9a24f6e6c7ad87ff09116c0970acc1dd2064bfdcaf0814e58c4053fed90b353",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -3316,10 +3101,8 @@ Once approved, this lesson stands in for the unscored practice lesson `sage.stud
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -3329,16 +3112,14 @@ Once approved, this lesson stands in for the unscored practice lesson `sage.stud
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -3348,10 +3129,7 @@ Once approved, this lesson stands in for the unscored practice lesson `sage.stud
   "contentVersion": 1,
   "contentDigest": "ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -3671,10 +3449,8 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -3684,16 +3460,14 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -3703,10 +3477,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
   "contentVersion": 1,
   "contentDigest": "be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -3981,10 +3752,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -3994,16 +3763,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -4013,10 +3780,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "e4b88457544da37d0124c682996cb2f5ce20e38970ca73550ee574cb22ce41f9",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -4265,10 +4029,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -4278,16 +4040,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -4297,10 +4057,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 2,
   "contentDigest": "347e9e2e939dbcd6cde83b430dfb86e085ad8e5d3919771548512cfb084b3d60",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -4572,10 +4329,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -4585,16 +4340,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -4604,10 +4357,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -4853,10 +4603,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -4866,16 +4614,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -4885,10 +4631,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 2,
   "contentDigest": "b72153ae23928140a60c333529d154bf5894f4ccbad91275e385bae94a7d80e9",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -5161,10 +4904,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -5174,16 +4915,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -5193,10 +4932,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -5469,10 +5205,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -5482,16 +5216,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -5501,10 +5233,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -5740,10 +5469,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -5753,16 +5480,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -5772,10 +5497,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 2,
   "contentDigest": "59f12d418a7cfa6b086de4723f04557d89ba5373cc2ad878a6a12f3a4e9fb10d",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6003,10 +5725,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6016,16 +5736,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6035,10 +5753,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 2,
   "contentDigest": "406aae2693a7ce312f92bd52a259e24bc1e1459d8bbe3200939294ac13406a78",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6090,10 +5805,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6103,16 +5816,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6122,10 +5833,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6175,10 +5883,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6188,16 +5894,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6207,10 +5911,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6256,10 +5957,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6269,16 +5968,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6288,10 +5985,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6337,10 +6031,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6350,16 +6042,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6369,10 +6059,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6418,10 +6105,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6431,16 +6116,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6450,10 +6133,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6499,10 +6179,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6512,16 +6190,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6531,10 +6207,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6580,10 +6253,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6593,16 +6264,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6612,10 +6281,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",
@@ -6661,10 +6327,8 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
@@ -6674,16 +6338,14 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 | Field | Entry |
 |---|---|
-| Reviewer name | |
-| Reviewer id (work email or SSO id) | |
-| Qualification (one of the codes above) | |
-| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Reviewer name (as registered) | |
+| Qualification (one of the codes above, held in your registration) | |
 | Decision | ☐ Approve ☐ Changes requested |
 | Notes (required for changes requested) | |
 | Date | |
 | Signature | |
 
-<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>
 
 ```json
 {
@@ -6693,10 +6355,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
   "contentVersion": 1,
   "contentDigest": "d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87",
   "reviewer": {
-    "id": "<reviewer email or SSO id>",
-    "name": "<name>",
-    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
-    "qualificationDetail": "<subject, grade band, licence>"
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>"
   },
   "decision": "<approved | changes_requested>",
   "notes": "<required for changes_requested>",

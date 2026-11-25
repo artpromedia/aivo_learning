@@ -32,9 +32,10 @@ import {
   nonPublicAddressReason,
   normalizeToken,
   packetItems,
-  registrationGap,
+  reviewerEntryFor,
   requestIdFor,
   reviewedAtFor,
+  signingProblem,
   tokenExpiresAt,
 } from "../sign-scored-lesson-review.mjs";
 import { SCORED_REVIEW_RECORD_KIND, scoredLessonReviewFor } from "../../curriculum/k12-7-delivery.mjs";
@@ -67,7 +68,7 @@ describe("the packet is the source of the digest a reviewer signs", () => {
 });
 
 describe("the request carries what was typed and nothing else", () => {
-  test("every reviewer field comes from the typed values, bound to the lesson's version and digest", () => {
+  test("the reviewer is the signed-in account: only its registry id and the chosen qualification are sent, bound to the lesson's version and digest", () => {
     const { clientRequestId, ...payload } = buildReviewPayload(lesson(), TYPED);
     assert.match(clientRequestId, /^review-nova\.equivalent-fractions-v1-synthetic\.reviewer-test\.local-approved-20261102-[0-9a-f]{12}-first$/);
     assert.deepEqual(payload, {
@@ -75,7 +76,7 @@ describe("the request carries what was typed and nothing else", () => {
       contentKey: "nova.equivalent-fractions",
       contentVersion: 1,
       contentDigest: DIGEST,
-      reviewer: { id: "Synthetic.Reviewer@test.local", name: "Synthetic Reviewer", qualification: "sped_specialist", qualificationDetail: "Synthetic test fixture; not a real reviewer" },
+      reviewer: { id: "Synthetic.Reviewer@test.local", qualification: "sped_specialist" },
       decision: "approved",
       reviewedAt: "2026-11-02T12:00:00.000Z",
     });
@@ -161,19 +162,23 @@ describe("the request carries what was typed and nothing else", () => {
   });
 });
 
-describe("the subject role needs a registered reviewer", () => {
-  test("a role without a subject asks nothing of the registry", () => {
-    assert.equal(registrationGap(null, { qualification: "sped_specialist", subjectKey: undefined }), null);
+describe("only a registered reviewer, signed in as themselves, can sign a role", () => {
+  const ME = "0b6f1c2e-3d4a-4b5c-8d9e-0f1a2b3c4d5e";
+  const entry = { reviewerId: "synthetic.reviewer@test.local", userId: ME, active: true, qualifications: ["certified_teacher"], subjectKeys: ["math"] };
+
+  test("the entry is found by the signed-in account, never by a typed id", () => {
+    assert.equal(reviewerEntryFor([{ ...entry, userId: "another" }, entry], ME.toUpperCase()), entry);
+    assert.equal(reviewerEntryFor([{ ...entry, userId: null }], ME), null, "an entry bound to no account is nobody's");
+    assert.equal(reviewerEntryFor([entry], undefined), null);
   });
 
-  test("an unregistered, inactive or wrongly registered reviewer is named as such, and existing entries are kept", () => {
-    assert.deepEqual(registrationGap(null, { qualification: "certified_teacher", subjectKey: "math" }), { reason: "not registered", subjectKeys: ["math"], qualifications: ["certified_teacher"] });
-    assert.equal(registrationGap({ active: false, subjectKeys: ["math"], qualifications: ["certified_teacher"] }, { qualification: "certified_teacher", subjectKey: "math" }).reason, "registered but inactive");
-    assert.deepEqual(registrationGap({ active: true, subjectKeys: ["reading"], qualifications: ["curriculum_specialist"] }, { qualification: "certified_teacher", subjectKey: "math" }), {
-      reason: "not registered for math", subjectKeys: ["reading", "math"], qualifications: ["curriculum_specialist", "certified_teacher"],
-    });
-    assert.equal(registrationGap({ active: true, subjectKeys: ["math"], qualifications: ["curriculum_specialist"] }, { qualification: "certified_teacher", subjectKey: "math" }).reason, "not registered as certified_teacher");
-    assert.equal(registrationGap({ active: true, subjectKeys: ["math"], qualifications: ["certified_teacher"] }, { qualification: "certified_teacher", subjectKey: "math" }), null);
+  test("an unregistered, inactive, unqualified or unsubjected reviewer is named as such; nothing offers to register them", () => {
+    assert.match(signingProblem(null, GROUPS[0]), /not registered/);
+    assert.match(signingProblem({ ...entry, active: false }, GROUPS[0]), /inactive/);
+    assert.match(signingProblem(entry, GROUPS[1]), /none of the qualifications/);
+    assert.match(signingProblem({ ...entry, subjectKeys: ["reading"] }, GROUPS[0]), /not registered for math/);
+    assert.equal(signingProblem(entry, GROUPS[0]), null);
+    assert.equal(signingProblem({ ...entry, qualifications: ["sped_specialist"], subjectKeys: [] }, GROUPS[1]), null, "a role without a subject asks nothing of the subjects");
   });
 });
 

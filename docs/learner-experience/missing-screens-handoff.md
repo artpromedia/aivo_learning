@@ -108,6 +108,28 @@ reviewer and an accessibility specialist have each recorded an approval.
 The platform-admin dashboard already counts lessons "in review" and links to
 `/platform/content?tab=In review`, but no screen records a review.
 
+**Reviewer identity (2026-11-25, migration 0451).** The reviewer is the
+signed-in person. `POST /api/learning/content-reviews` records a decision
+only from a platform-admin account bound to an active
+`/api/learning/content-reviewers` entry (`userId`) that holds the
+qualification claimed (`reviewer.qualification`; it may be omitted when the
+entry holds one). The body no longer carries the reviewer's name or
+qualification detail (the registry's are recorded); a `reviewer.id` naming
+anyone but the caller is refused. Refusals to design for: 403
+`reviewer_not_registered`, `reviewer_inactive`,
+`reviewer_qualification_not_held`, `reviewer_identity_mismatch`; 409
+`reviewer_already_approved` (this person already approved this exact
+content: the other role needs someone else). Registering a reviewer
+(`POST /api/learning/content-reviewers`) now requires the reviewer's own
+`userId`; nobody can register or edit their own entry (403
+`reviewer_self_registration`), and one account holds one entry (409
+`reviewer_account_already_registered`). On `GET .../items`, `review.approvals`
+lists only approvals that count, `review.uncountedApprovals` lists the others
+with a reason (`identity_not_verified` for every decision recorded before
+0451, `reviewer_not_registered`, `reviewer_inactive`,
+`qualification_not_held`), and each `latestDecisions[]` row carries
+`identityVerified`.
+
 **Waiting for approval now.**
 
 | Lesson | Version | Fingerprint prefix |
@@ -123,8 +145,10 @@ and cues); approve or request changes, with a reason; the second, different
 reviewer; the state where the content changed after approval and the
 fingerprint no longer matches; assignments and release of an assignment.
 
-**Must not.** Let one person give both approvals. Prefill a reviewer, date or
-signature. Approve content whose fingerprint differs from what was reviewed.
+**Must not.** Let one person give both approvals (the server refuses it).
+Prefill a reviewer, date or signature, or offer to record a decision for
+someone other than the signed-in reviewer. Approve content whose fingerprint
+differs from what was reviewed.
 
 ## 4. Evidence forms in scored lessons
 

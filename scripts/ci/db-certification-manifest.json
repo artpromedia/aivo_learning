@@ -1161,7 +1161,8 @@
           "tests/lx-e4-offline-artifact-provenance.integration.test.ts"
         ],
         "lx-content-reviews": [
-          "tests/lx-content-reviews.integration.test.ts"
+          "tests/lx-content-reviews.integration.test.ts",
+          "tests/content-review-identity.integration.test.ts"
         ],
         "ix03-taught-vs-labelled-coverage": [
           "tests/ix03-objective-coverage.test.ts"
@@ -1446,6 +1447,10 @@
         },
         {
           "file": "tests/lx-content-reviews.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/content-review-identity.integration.test.ts",
           "minCases": 4
         },
         {

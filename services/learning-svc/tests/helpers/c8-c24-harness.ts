@@ -23,6 +23,7 @@ import { scoredLessonReviewItem } from "../../src/services/content-review/regist
 import { call, prepare, seedFamily, storedShell, type CallResult, type Family } from "./k12-7-harness.js";
 import { base, bootC17, key, type C17Harness } from "./c17-harness.js";
 import { acquireContentReviewLock, type ContentReviewLockHandle } from "./content-review-lock.js";
+import { createReviewerAccount } from "./content-reviewers.js";
 
 const KIND = "scored_lesson_forms";
 
@@ -46,27 +47,25 @@ async function clearReviews(slice: Slice) {
   await c.h.db.delete(contentReviewers).where(c.h.orm.like(contentReviewers.reviewerId, `synthetic-c8c24-${slice.key}-%`));
 }
 
-/** Approve the current digest of the slice's version 2 through the review route, as a synthetic operator, with a synthetic subject reviewer and access specialist. */
+/**
+ * Approve the current digest of the slice's version 2 through the review
+ * route: a synthetic subject reviewer and a synthetic access specialist, each
+ * a test account registered by a synthetic operator, record their own
+ * decisions (reviewer identity, migration 0451).
+ */
 async function approveVersion2(slice: Slice) {
   const [t] = await c.h.db.insert(c.h.dbm.tenants).values({ name: `c8c24-op-${randomUUID()}`, type: "B2C_FAMILY" } as any).returning();
   const [u] = await c.h.db.insert(c.h.dbm.users).values({ tenantId: t.id, role: "PLATFORM_ADMIN", name: "Synthetic Operator", email: `c8c24-op-${randomUUID()}@test.local` } as any).returning();
-  const admin = await signJWT({ sub: u.id, tenantId: t.id, role: "PLATFORM_ADMIN" });
   const item = scoredLessonReviewItem(getScoredLessonByKey(slice.key, 2)!);
   assert.equal(item.version, 2);
-  const subjectId = `synthetic-c8c24-${slice.key}-${randomUUID()}@test.local`;
-  await c.h.db.insert(c.h.dbm.contentReviewers).values({
-    reviewerId: subjectId, reviewerName: "Synthetic Reviewer", qualifications: ["certified_teacher"],
-    qualificationDetail: "Synthetic test fixture; not a real reviewer", subjectKeys: ["math"], registeredByUserId: u.id,
-  } as any);
-  const reviewers = [
-    { id: subjectId, name: "Synthetic Reviewer", qualification: "certified_teacher", qualificationDetail: "Synthetic test fixture; not a real reviewer" },
-    { id: `synthetic-c8c24-${slice.key}-${randomUUID()}@test.local`, name: "Synthetic Reviewer", qualification: "sped_specialist", qualificationDetail: "Synthetic test fixture; not a real reviewer" },
-  ];
-  for (const reviewer of reviewers) {
+  const reviewer = (qualifications: string[], subjectKeys: string[]) =>
+    createReviewerAccount({ db: c.h.db, dbm: c.h.dbm, signJWT, prefix: `synthetic-c8c24-${slice.key}-`, tenantId: t.id, registeredByUserId: u.id, qualifications, subjectKeys });
+  const reviewers = [await reviewer(["certified_teacher"], ["math"]), await reviewer(["sped_specialist"], [])];
+  for (const who of reviewers) {
     // Version 2 is its own review item, keyed by its template id; version 1 keeps its own.
-    const res = await call(c.h, admin, "POST", "/api/learning/content-reviews", {
+    const res = await call(c.h, who.token, "POST", "/api/learning/content-reviews", {
       clientRequestId: `c8c24-${randomUUID()}`, contentKind: KIND, contentKey: item.key, contentVersion: item.version, contentDigest: item.digest,
-      reviewer, decision: "approved", reviewedAt: new Date().toISOString(),
+      reviewer: { qualification: who.qualification }, decision: "approved", reviewedAt: new Date().toISOString(),
     });
     assert.ok(res.status === 200 || res.status === 201, res.raw.slice(0, 300));
   }

@@ -5,6 +5,8 @@
  * co-learning follow-up, generic cue policy); a changed digest, a service
  * token or a non-admin can never record one; every required reviewer group
  * must approve and a later "changes requested" returns the item to draft.
+ * Since migration 0451 each reviewer is a synthetic test ACCOUNT bound to its
+ * registry entry and records its own decision (helpers/content-reviewers.ts).
  * The review table is global, so this suite clears it before and after
  * (test DB only): other suites assert that shipped content is still draft.
  */
@@ -16,6 +18,7 @@ import {
   acquireContentReviewLock,
   type ContentReviewLockHandle,
 } from "./helpers/content-review-lock.js";
+import { createReviewerAccount, type ReviewerAccount } from "./helpers/content-reviewers.js";
 
 const SKIP = dbSuiteSkip();
 process.env.AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO = "true";
@@ -26,6 +29,8 @@ let s: any;
 let d: any;
 let signJWT: any;
 let admin = "";
+let adminUserId = "";
+let adminTenantId = "";
 let reviewLock: ContentReviewLockHandle | undefined;
 
 before(async () => {
@@ -38,16 +43,23 @@ before(async () => {
   d = await import("drizzle-orm");
   db = s.createDb(process.env.DATABASE_URL!);
   await db.delete(s.learningContentReviews);
+  await db.delete(s.contentReviewers).where(d.like(s.contentReviewers.reviewerId, `${PREFIX}%`));
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
   const [t] = await db.insert(s.tenants).values({ name: `cr-admin-${randomUUID().slice(0, 6)}` } as any).returning();
   const [u] = await db.insert(s.users).values({ tenantId: t.id, role: "PLATFORM_ADMIN", name: "Operator", email: `cr-op-${randomUUID()}@test.local` } as any).returning();
   admin = await signJWT({ sub: u.id, tenantId: t.id, role: "PLATFORM_ADMIN" });
+  adminUserId = u.id;
+  adminTenantId = t.id;
+  SCI_TEACHER = await account(["certified_teacher"]);
+  SLP = await account(["speech_language_pathologist"]);
+  FAMILY = await account(["family_engagement_specialist"]);
 });
 after(async () => {
   if (SKIP) return;
   try {
     await db?.delete(s.learningContentReviews);
+    await db?.delete(s.contentReviewers).where(d.like(s.contentReviewers.reviewerId, `${PREFIX}%`));
     await app?.close?.();
     await db?.$client?.end?.();
   } finally {
@@ -63,22 +75,29 @@ async function call(token: string | null, method: string, url: string, payload?:
 const itemsOf = async () => (await call(admin, "GET", "/api/learning/content-reviews/items")).body.items as any[];
 const find = (items: any[], kind: string, key: string) => items.find((i) => i.kind === kind && i.key === key);
 let n = 0;
-function reviewBody(item: any, reviewer: { id: string; name: string; qualification: string; detail: string }, decision = "approved", extra: Record<string, unknown> = {}) {
+const PREFIX = "synthetic-lx-content-reviews-";
+/** A synthetic reviewer account, registered by the suite's admin (never by itself). */
+const account = (qualifications: string[]) =>
+  createReviewerAccount({ db, dbm: s, signJWT, prefix: PREFIX, tenantId: adminTenantId, registeredByUserId: adminUserId, qualifications });
+function reviewBody(item: any, reviewer: ReviewerAccount, decision = "approved", extra: Record<string, unknown> = {}) {
   return {
     clientRequestId: `cr-${++n}-${randomUUID().slice(0, 6)}`,
     contentKind: item.kind,
     contentKey: item.key,
     contentVersion: item.version,
     contentDigest: item.digest,
-    reviewer: { id: reviewer.id, name: reviewer.name, qualification: reviewer.qualification, qualificationDetail: reviewer.detail },
+    reviewer: { qualification: reviewer.qualification },
     decision,
     reviewedAt: new Date().toISOString(),
     ...extra,
   };
 }
-const SCI_TEACHER = { id: "pat.teacher@school.example", name: "Pat Teacher", qualification: "certified_teacher", detail: "Science, grades 6–8, state teaching licence" };
-const SLP = { id: "sam.slp@school.example", name: "Sam SLP", qualification: "speech_language_pathologist", detail: "ASHA-certified SLP, K–8" };
-const FAMILY = { id: "lee.family@school.example", name: "Lee Family", qualification: "family_engagement_specialist", detail: "Family-engagement coordinator" };
+/** The reviewer records their own decision (0451). */
+const record = (reviewer: ReviewerAccount, item: any, decision = "approved", extra: Record<string, unknown> = {}) =>
+  call(reviewer.token, "POST", "/api/learning/content-reviews", reviewBody(item, reviewer, decision, extra));
+let SCI_TEACHER: ReviewerAccount;
+let SLP: ReviewerAccount;
+let FAMILY: ReviewerAccount;
 
 test("only a human platform admin records a review, and only against the current digest", { skip: SKIP }, async () => {
   const items = await itemsOf();
@@ -121,43 +140,47 @@ test("only a human platform admin records a review, and only against the current
   });
   assert.equal(svc.status, 403);
   assert.equal(svc.body.error.code, "human_operator_required", "a service (or agent) can never sign off");
-  const stale = await call(admin, "POST", "/api/learning/content-reviews", { ...reviewBody(rubric, SCI_TEACHER), contentDigest: "0".repeat(64) });
+  const unregistered = await call(admin, "POST", "/api/learning/content-reviews", reviewBody(rubric, SCI_TEACHER));
+  assert.equal(unregistered.status, 403);
+  assert.equal(unregistered.body.error.code, "reviewer_not_registered", "an operator cannot record a review on a reviewer's behalf");
+  const stale = await call(SCI_TEACHER.token, "POST", "/api/learning/content-reviews", { ...reviewBody(rubric, SCI_TEACHER), contentDigest: "0".repeat(64) });
   assert.equal(stale.status, 409);
   assert.equal(stale.body.error.code, "review_digest_mismatch");
   assert.equal(stale.body.current.digest, rubric.digest);
-  const noNote = await call(admin, "POST", "/api/learning/content-reviews", reviewBody(rubric, SCI_TEACHER, "changes_requested"));
+  const noNote = await record(SCI_TEACHER, rubric, "changes_requested");
   assert.equal(noNote.status, 400, "changes requested needs a note");
   // Idempotent replay; same key with a different review is a conflict.
   const body = reviewBody(rubric, SCI_TEACHER);
-  const first = await call(admin, "POST", "/api/learning/content-reviews", body);
+  const first = await call(SCI_TEACHER.token, "POST", "/api/learning/content-reviews", body);
   assert.equal(first.status, 201, JSON.stringify(first.body));
   assert.equal(first.body.review.status, "reviewed", "a rubric needs one qualified subject teacher");
-  const replay = await call(admin, "POST", "/api/learning/content-reviews", body);
+  const replay = await call(SCI_TEACHER.token, "POST", "/api/learning/content-reviews", body);
   assert.equal(replay.status, 200);
   assert.equal(replay.body.replayed, true);
-  assert.equal((await call(admin, "POST", "/api/learning/content-reviews", { ...body, decision: "changes_requested", notes: "x" })).body.error.code, "idempotency_key_conflict");
+  assert.equal((await call(SCI_TEACHER.token, "POST", "/api/learning/content-reviews", { ...body, decision: "changes_requested", notes: "x" })).body.error.code, "idempotency_key_conflict");
+  assert.equal((await call(SLP.token, "POST", "/api/learning/content-reviews", { ...body, reviewer: { qualification: SLP.qualification } })).body.error.code, "idempotency_key_conflict", "another reviewer cannot replay someone else's request");
 });
 
 test("every required group must approve; a later changes-requested returns the item to draft; the capability matrix reflects it", { skip: SKIP }, async () => {
   const items = await itemsOf();
   const template = find(items, "project_template", "science-cell-guide");
   assert.deepEqual(template.requiredGroups.map((g: any) => g.id), ["subject_teacher", "access_specialist"]);
-  const afterTeacher = await call(admin, "POST", "/api/learning/content-reviews", reviewBody(template, SCI_TEACHER));
+  const afterTeacher = await record(SCI_TEACHER, template);
   assert.equal(afterTeacher.body.review.status, "draft_pending_review");
   assert.deepEqual(afterTeacher.body.review.missingGroups, ["access_specialist"]);
-  const afterSlp = await call(admin, "POST", "/api/learning/content-reviews", reviewBody(template, SLP));
+  const afterSlp = await record(SLP, template);
   assert.equal(afterSlp.body.review.status, "reviewed");
   const caps = await call(admin, "GET", "/api/learning/projects/capabilities");
   assert.equal(caps.body.templates.find((t: any) => t.key === "science-cell-guide").reviewStatus, "reviewed");
   assert.equal(caps.body.templates.find((t: any) => t.key === "math-pattern-investigation").reviewStatus, "draft_pending_review");
   assert.equal(caps.body.rubrics.find((r: any) => r.key === "science-explanation").reviewStatus, "reviewed");
   // A reviewer (here a second SLP) asks for changes → draft again until resolved.
-  const SLP2 = { ...SLP, id: "ari.slp@school.example", name: "Ari SLP" };
-  const changes = await call(admin, "POST", "/api/learning/content-reviews", reviewBody(template, SLP2, "changes_requested", { notes: "Add a picture-based option to milestone 3." }));
+  const SLP2 = await account(["speech_language_pathologist"]);
+  const changes = await record(SLP2, template, "changes_requested", { notes: "Add a picture-based option to milestone 3." });
   assert.equal(changes.body.review.status, "draft_pending_review");
   assert.equal(changes.body.review.changesRequested[0].notes, "Add a picture-based option to milestone 3.");
   const later = new Date(Date.now() + 1000).toISOString();
-  const resolved = await call(admin, "POST", "/api/learning/content-reviews", reviewBody(template, SLP2, "approved", { reviewedAt: later }));
+  const resolved = await record(SLP2, template, "approved", { reviewedAt: later });
   assert.equal(resolved.body.review.status, "reviewed", "the same reviewer's later approval supersedes their change request");
 });
 
@@ -190,8 +213,8 @@ test("a recorded rubric approval is applied to evidence qualification automatica
   assert.equal(draft.status < 300, true, JSON.stringify(draft.body));
   assert.equal(draft.body.review.evidenceClass, "not_eligible");
   assert.ok(draft.body.review.qualificationReasons.includes("rubric_not_reviewed"));
-  const MATH_TEACHER = { ...SCI_TEACHER, id: "kim.math@school.example", name: "Kim Math", detail: "Mathematics, grades 6–8, state teaching licence" };
-  assert.equal((await call(admin, "POST", "/api/learning/content-reviews", reviewBody(find(items, "project_rubric", "math-reasoning"), MATH_TEACHER))).body.review.status, "reviewed");
+  const MATH_TEACHER = await account(["certified_teacher"]);
+  assert.equal((await record(MATH_TEACHER, find(items, "project_rubric", "math-reasoning"))).body.review.status, "reviewed");
   const qualified = await review();
   assert.equal(qualified.body.review.evidenceClass, "independent", JSON.stringify(qualified.body));
   assert.equal(qualified.body.review.rubricReviewStatus, "reviewed");
@@ -200,9 +223,9 @@ test("a recorded rubric approval is applied to evidence qualification automatica
 
   const { effectiveReviewStatus } = await import("../src/services/content-review/status.js");
   const follow = find(items, "co_learning_followup", "science.observe-and-sort");
-  await call(admin, "POST", "/api/learning/content-reviews", reviewBody(follow, SCI_TEACHER));
+  await record(SCI_TEACHER, follow);
   assert.equal(await effectiveReviewStatus(db, "co_learning_followup", follow.key), "draft_pending_review", "a teacher alone is not enough for parent-facing guidance");
-  await call(admin, "POST", "/api/learning/content-reviews", reviewBody(follow, FAMILY));
+  await record(FAMILY, follow);
   assert.equal(await effectiveReviewStatus(db, "co_learning_followup", follow.key), "reviewed");
   const cues = find(items, "co_learning_cue_set", "co-learning.generic-cues");
   assert.equal(await effectiveReviewStatus(db, "co_learning_cue_set", cues.key), "draft_pending_review");
@@ -211,12 +234,15 @@ test("a recorded rubric approval is applied to evidence qualification automatica
 test("a content change produces a new digest and an earlier review stops applying", { skip: SKIP }, async () => {
   const { listReviewableItems } = await import("../src/services/content-review/registry.js");
   const { deriveItemState } = await import("../src/services/content-review/status.js");
+  const { loadReviewerSubjects } = await import("../src/services/content-review/status.js");
   const rows = await db.select().from(s.learningContentReviews);
+  const registry = await loadReviewerSubjects(db);
   const rubric = listReviewableItems().find((i: any) => i.key === "science-explanation")!;
-  assert.equal(deriveItemState(rubric, rows).status, "reviewed");
+  assert.equal(deriveItemState(rubric, rows, registry).status, "reviewed");
+  assert.equal(deriveItemState(rubric, rows).status, "draft_pending_review", "with no registry, no approval counts");
   const { stableDigest } = await import("../src/lib/learning-experience.js");
   const edited = { ...rubric, content: { ...(rubric.content as any), title: "Science explanation (edited)" } };
   const editedItem = { ...edited, digest: stableDigest(edited.content) };
   assert.notEqual(editedItem.digest, rubric.digest);
-  assert.equal(deriveItemState(editedItem, rows).status, "draft_pending_review", "edited wording needs a new review");
+  assert.equal(deriveItemState(editedItem, rows, registry).status, "draft_pending_review", "edited wording needs a new review");
 });

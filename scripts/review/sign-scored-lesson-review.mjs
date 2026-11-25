@@ -11,15 +11,27 @@
  *
  * What it is. A front end to the existing review route
  * (`POST /api/learning/content-reviews`). The route accepts a decision only
- * from a signed-in platform admin, binds it to the lesson's current version
- * and digest, and writes the audit event. This script adds nothing to that
- * record and bypasses none of it.
+ * from a signed-in platform admin who IS the reviewer (reviewer identity,
+ * migration 0451): the account must be bound to an active entry in the
+ * reviewer registry that holds the qualification claimed, and the route
+ * records the registry's name and qualification detail for it. It binds the
+ * decision to the lesson's current version and digest, keeps one approval
+ * per person per digest, and writes the audit event. This script adds
+ * nothing to that record and bypasses none of it.
  *
- * What it never does. It supplies no reviewer, no qualification, no decision
- * and no date: every one of those is typed by the person at the keyboard,
- * and nothing is sent until that person types SIGN. It holds no credential:
- * the admin's access token comes from a hidden prompt (or `AIVO_ADMIN_TOKEN`)
- * and is never written anywhere. Access tokens are short-lived; when the token
+ * Who runs it. The reviewer, signed in as themselves. It never records a
+ * decision for someone else and never registers anyone: a reviewer is
+ * registered, bound to their own account, by another platform admin
+ * (`POST /api/learning/content-reviewers`). When the signed-in account is not
+ * a registered, active reviewer holding a qualification the chosen role
+ * takes (and, for a subject role, registered for the subject), it says so
+ * and sends nothing.
+ *
+ * What it never does. It supplies no qualification, no decision and no
+ * date: each is typed by the reviewer at the keyboard, and nothing is sent
+ * until they type SIGN. It holds no credential: the reviewer's access token
+ * comes from a hidden prompt (or `AIVO_ADMIN_TOKEN`) and is never written
+ * anywhere. Access tokens are short-lived; when the token
  * has expired or is refused by the time of sending, the command asks for a
  * fresh one and keeps every answer already typed.
  *
@@ -45,11 +57,11 @@
  *
  * Corrections. The route keeps each reviewer's latest decision for a version
  * (by signing date, then by when it was recorded) and nothing can be
- * withdrawn. The request id is derived from every typed answer: an identical
- * rerun is the same record, and a rerun with corrected answers for the same
- * reviewer id records a new decision that replaces the earlier one. A wrong
- * reviewer id, or a date later than the true one, cannot be replaced that
- * way, so both are typed twice.
+ * withdrawn. The request id is derived from every answer: an identical rerun
+ * is the same record, and a rerun with corrected answers records a new
+ * decision that replaces the earlier one, except that a second APPROVAL of
+ * the same digest is refused (409 reviewer_already_approved). A date later
+ * than the true one cannot be replaced that way, so it is typed twice.
  *
  * `--export` reads the same status route and writes
  * `docs/curriculum/k12-7/scored-lesson-review-record.json`, the one file
@@ -62,8 +74,8 @@
  * review of record.
  *
  * Environment: AIVO_API_URL (base URL of the API that fronts learning-svc),
- * AIVO_ADMIN_TOKEN (the platform admin's own access token; prefer the hidden
- * prompt), AIVO_CONSOLE_URL / AIVO_CONSOLE_HOST (same as --console /
+ * AIVO_ADMIN_TOKEN (the reviewer's own platform-admin access token; prefer the
+ * hidden prompt), AIVO_CONSOLE_URL / AIVO_CONSOLE_HOST (same as --console /
  * --console-host). Node 22 or later (the repository's `engines`), no dependencies.
  */
 import { createHash } from "node:crypto";
@@ -164,7 +176,12 @@ export function reviewedAtFor(day, now = new Date()) {
   return new Date(Math.min(noon.getTime(), now.getTime())).toISOString();
 }
 
-/** The body for the review route. Every reviewer field comes from `typed`; nothing is filled in. */
+/**
+ * The body for the review route. The reviewer is the signed-in caller: only
+ * their own registry id (which the route checks against the caller) and the
+ * qualification they chose are sent; the route takes the name and detail from
+ * the registry. Nothing is filled in.
+ */
 export function buildReviewPayload(item, typed) {
   return {
     clientRequestId: requestIdFor(item, typed),
@@ -172,7 +189,7 @@ export function buildReviewPayload(item, typed) {
     contentKey: item.key,
     contentVersion: item.version,
     contentDigest: item.digest,
-    reviewer: { id: typed.reviewerId.trim(), name: typed.reviewerName.trim(), qualification: typed.qualification, qualificationDetail: typed.qualificationDetail.trim() },
+    reviewer: { id: typed.reviewerId.trim(), qualification: typed.qualification },
     decision: typed.decision,
     ...(typed.notes?.trim() ? { notes: typed.notes.trim() } : {}),
     ...(typed.standardsChecked?.length ? { standardsChecked: typed.standardsChecked } : {}),
@@ -180,17 +197,26 @@ export function buildReviewPayload(item, typed) {
   };
 }
 
-/** What the reviewer registry still lacks for this reviewer to satisfy a subject group. Null when nothing is missing. */
-export function registrationGap(existing, { qualification, subjectKey }) {
-  if (!subjectKey) return null;
-  const subjects = Array.isArray(existing?.subjectKeys) ? existing.subjectKeys : [];
-  const quals = Array.isArray(existing?.qualifications) ? existing.qualifications : [];
-  if (existing && existing.active !== false && subjects.includes(subjectKey) && quals.includes(qualification)) return null;
-  return {
-    reason: !existing ? "not registered" : existing.active === false ? "registered but inactive" : !subjects.includes(subjectKey) ? `not registered for ${subjectKey}` : `not registered as ${qualification}`,
-    subjectKeys: [...new Set([...subjects, subjectKey])],
-    qualifications: [...new Set([...quals, qualification])],
-  };
+/** The registry entry bound to the signed-in account (`userId` = the token's subject), or null. */
+export function reviewerEntryFor(reviewers, userId) {
+  if (typeof userId !== "string" || !Array.isArray(reviewers)) return null;
+  return reviewers.find((r) => typeof r?.userId === "string" && r.userId.toLowerCase() === userId.toLowerCase()) ?? null;
+}
+
+/**
+ * Why the signed-in reviewer cannot sign as `group`, or null. A role counts
+ * an approval only from an active entry holding one of its qualifications
+ * and, for a subject role, registered for the subject. Nothing here
+ * registers anyone: another platform admin does.
+ */
+export function signingProblem(entry, group) {
+  if (!entry) return "your account is not registered as a content reviewer";
+  if (entry.active === false) return "your reviewer registration is inactive";
+  const quals = Array.isArray(entry.qualifications) ? entry.qualifications : [];
+  if (!quals.some((q) => (group.anyOf ?? []).includes(q))) return `your registration holds none of the qualifications this role takes (${(group.anyOf ?? []).join(", ")})`;
+  const subjects = Array.isArray(entry.subjectKeys) ? entry.subjectKeys : [];
+  if (group.subjectKey && !subjects.includes(group.subjectKey)) return `you are not registered for ${group.subjectKey}, which this role needs`;
+  return null;
 }
 
 /** One line per lesson: what is on record for its current digest. */
@@ -576,7 +602,7 @@ async function main() {
   const packet = existsSync(packetPath) ? packetItems(readFileSync(packetPath, "utf8")) : new Map();
 
   say("Scored-lesson review sign-off");
-  say("A decision is recorded only when the person at this keyboard types SIGN. Nothing here fills in a reviewer or a decision.");
+  say("A decision is recorded only when the reviewer at this keyboard, signed in as themselves, types SIGN. Nothing here fills in a reviewer or a decision.");
   say();
   const envBase = process.env.AIVO_API_URL;
   if (envBase && apiUrlProblem(envBase)) throw new Error(`AIVO_API_URL: ${apiUrlProblem(envBase)}`);
@@ -670,8 +696,14 @@ async function main() {
     say(`Your access token expires at ${expiresAt.toLocaleTimeString()} (in about ${minutes} minute${minutes === 1 ? "" : "s"}). If it runs out before the send, you will be asked to sign in again.`);
   }
 
+  const registry = await call("GET", "/api/learning/content-reviewers");
+  if (registry.status !== 200) throw new Error(`could not read the reviewer registry: ${refusal(registry)}`);
+  const me = reviewerEntryFor(registry.json?.reviewers, unverifiedClaims(token)?.sub);
   say();
-  const pick = await ask(`Which lesson is being signed? [1-${lessons.length}]`, { validate: (v) => (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= lessons.length ? null : "enter the number of a lesson above") });
+  if (!me) throw new Error("the signed-in account is not registered as a content reviewer. Only a reviewer records their own decision; another platform admin registers you, bound to your own account. Nothing was sent.");
+  say(`Signed in as ${me.reviewerName} <${me.reviewerId}>; registered qualifications ${(me.qualifications ?? []).join(", ") || "none"}${(me.subjectKeys ?? []).length ? `; subjects ${me.subjectKeys.join(", ")}` : ""}${me.active === false ? " (INACTIVE)" : ""}.`);
+  say();
+  const pick = await ask(`Which lesson are you signing? [1-${lessons.length}]`, { validate: (v) => (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= lessons.length ? null : "enter the number of a lesson above") });
   const lesson = lessons[Number(pick) - 1];
   if (!Array.isArray(lesson.latestDecisions)) throw new Error(NO_LATEST_DECISIONS);
   const p = packet.get(lesson.key);
@@ -687,83 +719,60 @@ async function main() {
   say();
   say("This lesson needs one approval from each of:");
   groups.forEach((g, i) => say(`  ${i + 1}. ${g.label}${(lesson.review?.satisfiedGroups ?? []).includes(g.id) ? "  (already on record)" : ""}`));
-  const groupPick = await ask(`Which of these is the reviewer signing as? [1-${groups.length}]`, { validate: (v) => (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= groups.length ? null : "enter the number of a role above") });
+  const groupPick = await ask(`Which of these are you signing as? [1-${groups.length}]`, { validate: (v) => (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= groups.length ? null : "enter the number of a role above") });
   const group = groups[Number(groupPick) - 1];
 
+  const signingAs = signingProblem(me, group);
+  if (signingAs) throw new Error(`${signingAs}, so this decision cannot count. Another platform admin registers you (bound to your own account) in the reviewer registry. Nothing was sent.`);
+  const held = me.qualifications.filter((q) => group.anyOf.includes(q));
   say();
-  say("Enter the reviewer's details exactly as on the signed sign-off table. The reviewer id and the date are typed twice: a later run cannot correct them.");
-  const reviewerId = await askTwice("Reviewer id (work email or SSO id):", { validate: (v) => (v.length >= 3 && v.length <= 255 ? null : "3 to 255 characters") });
-  const reviewerName = await ask("Reviewer full name:", { validate: (v) => (v.length >= 1 && v.length <= 200 ? null : "1 to 200 characters") });
-  const qualification = await ask(`Qualification code [${group.anyOf.join(" | ")}]:`, { validate: (v) => (group.anyOf.includes(v) ? null : `type one of: ${group.anyOf.join(", ")}`) });
-  const qualificationDetail = await ask("Qualification detail (subject, grade band, licence or registration):", { validate: (v) => (v.length >= 3 && v.length <= 300 ? null : "3 to 300 characters") });
+  say("Enter your decision exactly as on your signed sign-off table. The date is typed twice: a later run cannot correct it.");
+  const qualification = held.length === 1 ? held[0] : await ask(`Which of your qualifications are you signing under? [${held.join(" | ")}]:`, { validate: (v) => (held.includes(v) ? null : `type one of: ${held.join(", ")}`) });
   const decision = await ask("Decision, typed in full [approved | changes_requested]:", { validate: (v) => (v === "approved" || v === "changes_requested" ? null : "type approved or changes_requested") });
   const notes = await ask(decision === "changes_requested" ? "Notes (required: what must change):" : "Notes (optional, Enter to skip):", { validate: (v) => (v.length > 2000 ? "at most 2000 characters" : decision === "changes_requested" && !v ? "a change request needs notes" : null) });
-  const standards = await ask("Standards the reviewer checked, comma separated (optional, Enter to skip):", { validate: (v) => (v.split(",").some((s) => s.trim().length > 80) ? "each code is at most 80 characters" : null) });
+  const standards = await ask("Standards you checked, comma separated (optional, Enter to skip):", { validate: (v) => (v.split(",").some((s) => s.trim().length > 80) ? "each code is at most 80 characters" : null) });
   let reviewedAt = null;
-  const day = await askTwice("Date the reviewer signed (YYYY-MM-DD):", {
+  const day = await askTwice("Date you signed (YYYY-MM-DD):", {
     validate: (v) => {
       reviewedAt = reviewedAtFor(v);
       return reviewedAt ? null : "enter a date as YYYY-MM-DD, today or earlier";
     },
   });
-  await ask(`Fingerprint check. Type the first 8 characters of the fingerprint printed under item ${p.number} on the reviewer's packet page:`, {
-    validate: (v) => (v.toLowerCase() === lesson.digest.slice(0, 8) ? null : "that is not this version's fingerprint. If the reviewer's page shows something else, they read a different version: stop here (Ctrl+C)."),
+  await ask(`Fingerprint check. Type the first 8 characters of the fingerprint printed under item ${p.number} on your packet page:`, {
+    validate: (v) => (v.toLowerCase() === lesson.digest.slice(0, 8) ? null : "that is not this version's fingerprint. If your page shows something else, you read a different version: stop here (Ctrl+C)."),
   });
 
-  const answers = { reviewerId, reviewerName, qualification, qualificationDetail, decision, notes, standardsChecked: standards.split(",").map((s) => s.trim()).filter(Boolean), day, reviewedAt };
+  const answers = {
+    reviewerId: me.reviewerId, reviewerName: me.reviewerName, qualification, qualificationDetail: me.qualificationDetail,
+    decision, notes, standardsChecked: standards.split(",").map((s) => s.trim()).filter(Boolean), day, reviewedAt,
+  };
   const payload = buildReviewPayload(lesson, answers);
-
-  // A subject group counts an approval only from a reviewer registered for the subject.
-  let registration = null;
-  if (group.subjectKey) {
-    const list = await call("GET", "/api/learning/content-reviewers");
-    if (list.status !== 200) throw new Error(`could not read the reviewer registry: ${refusal(list)}`);
-    const existing = (list.json?.reviewers ?? []).find((r) => r.reviewerId === payload.reviewer.id) ?? null;
-    const gap = registrationGap(existing, { qualification, subjectKey: group.subjectKey });
-    if (gap) {
-      registration = {
-        reviewerId: payload.reviewer.id,
-        reviewerName: existing?.reviewerName ?? payload.reviewer.name,
-        qualifications: gap.qualifications,
-        qualificationDetail: existing?.qualificationDetail ?? payload.reviewer.qualificationDetail,
-        subjectKeys: gap.subjectKeys,
-        ...(existing?.maxOpenAssignments ? { maxOpenAssignments: existing.maxOpenAssignments } : {}),
-        ...(existing?.contactEmail ? { contactEmail: existing.contactEmail } : {}),
-      };
-      say();
-      say(`${payload.reviewer.name} is ${gap.reason} in the reviewer registry. This role counts an approval only from a reviewer registered for "${group.subjectKey}".`);
-      say(`Registering would record: qualifications ${gap.qualifications.join(", ")}; subjects ${gap.subjectKeys.join(", ")}.`);
-      const go = await ask("Type REGISTER to register this reviewer for the subject, or Enter to continue without (the approval will then not count for this role):", { validate: (v) => (v === "" || v === "REGISTER" ? null : "type REGISTER or press Enter") });
-      if (go !== "REGISTER") registration = null;
-    }
-  }
 
   say();
   say("About to record:");
   say(`  lesson        ${payload.contentKey} v${payload.contentVersion}`);
   say(`  fingerprint   ${payload.contentDigest}`);
   say(`  signing as    ${group.label}`);
-  say(`  reviewer      ${payload.reviewer.name} <${payload.reviewer.id}>`);
-  say(`  qualification ${payload.reviewer.qualification}: ${payload.reviewer.qualificationDetail}`);
+  say(`  reviewer      ${me.reviewerName} <${me.reviewerId}> (you, as registered)`);
+  say(`  qualification ${payload.reviewer.qualification}: ${me.qualificationDetail}`);
   say(`  decision      ${payload.decision}`);
   if (payload.notes) say(`  notes         ${payload.notes}`);
   if (payload.standardsChecked) say(`  standards     ${payload.standardsChecked.join(", ")}`);
   say(`  signed on     ${day} (${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })})`);
-  if (registration) say(`  and register  ${registration.reviewerId} for ${registration.subjectKeys.join(", ")}`);
   const prior = lesson.latestDecisions.find((d) => d?.reviewerId === payload.reviewer.id);
   if (prior?.clientRequestId === payload.clientRequestId) say("  on record     this exact decision is already this reviewer's latest; signing again adds nothing");
   else if (prior && Date.parse(payload.reviewedAt) < Date.parse(prior.reviewedAt)) say(`  NOTE          this reviewer's latest decision on record (${prior.decision}, ${String(prior.reviewedAt).slice(0, 10)}) is dated later; this one is recorded but does not replace it`);
   else if (prior) say(`  replaces      this reviewer's earlier decision on record (${prior.decision}, ${String(prior.reviewedAt).slice(0, 10)})`);
   say();
-  say("A recorded decision cannot be withdrawn. If the name, qualification, detail, notes or decision prove wrong, run this again");
-  say("with the right values, the same reviewer id and the same date: the newer decision replaces this one. A wrong reviewer id cannot be replaced.");
+  say("A recorded decision cannot be withdrawn. If the notes or a change request prove wrong, run this again with the right values");
+  say("and the same date: the newer decision replaces this one. You can approve one version only once.");
   say();
   if (DRY_RUN) {
     say("Dry run: nothing was sent. The request would be:");
     say(JSON.stringify(payload, null, 2));
     return;
   }
-  const sign = await ask("Type SIGN to record this decision under your platform-admin account, or anything else to stop:");
+  const sign = await ask("Type SIGN to record this decision as yourself, or anything else to stop:");
   if (sign !== "SIGN") {
     say("Stopped. Nothing was sent.");
     return;
@@ -779,14 +788,11 @@ async function main() {
   if (current.digest !== lesson.digest || current.version !== lesson.version) throw new Error("the content changed while you were signing. Nothing was recorded. The reviewer must read the current wording.");
   payload.clientRequestId = requestIdFor(current, answers);
 
-  if (registration) {
-    const reg = await call("POST", "/api/learning/content-reviewers", registration);
-    if (reg.status !== 201 && reg.status !== 200) throw new Error(`the reviewer was not registered (${refusal(reg)}), so the decision was not sent.`);
-    say(`Registered ${registration.reviewerId}.`);
-  }
   const sent = await call("POST", "/api/learning/content-reviews", payload);
   if (sent.status === 409 && codeOf(sent) === "review_digest_mismatch") throw new Error("the content changed while you were signing (409 review_digest_mismatch). Nothing was recorded. The reviewer must read the current wording.");
   if (sent.status === 409 && codeOf(sent) === "assignment_held_by_other") throw new Error("this review is leased to another reviewer in the review queue (409 assignment_held_by_other). Nothing was recorded. Release the lease in the queue, then run this again.");
+  if (sent.status === 409 && codeOf(sent) === "reviewer_already_approved") throw new Error("you have already approved this exact version (409 reviewer_already_approved); the other role needs a different reviewer. Nothing new was recorded.");
+  if (sent.status === 403 && /^reviewer_/.test(codeOf(sent) ?? "")) throw new Error(`the review route refused your reviewer identity (403 ${codeOf(sent)}). Nothing was recorded.`);
   if (sent.status === 409 && codeOf(sent) === "idempotency_key_conflict") throw new Error("a different decision was already recorded under this request id (409 idempotency_key_conflict). Nothing was recorded.");
   if (sent.status < 200 || sent.status >= 300) throw new Error(`the decision was not recorded: ${refusal(sent)}${sent.json?.fields ? ` (fields: ${sent.json.fields.join(", ")})` : ""}`);
   say(`Recorded${sent.json?.replayed ? " (this exact decision, with these exact answers, was already on record; nothing new was added)" : ""}.`);
@@ -799,7 +805,7 @@ async function main() {
     say("Both roles have approved this exact version. With the scored-lessons gate open for a tenant, the lesson is served as scored evidence there.");
   } else if (after) {
     const missing = (after.review?.missingGroups ?? []).map((id) => groups.find((g) => g.id === id)?.label ?? id);
-    if (missing.length) say(`Still needed: ${missing.join("; ")}. Run this again for that reviewer.`);
+    if (missing.length) say(`Still needed: ${missing.join("; ")}, from a different reviewer signed in as themselves.`);
     if ((after.review?.changesRequested ?? []).length) say("A change request is open, so the lesson stays practice only until that reviewer approves a version.");
   }
 }

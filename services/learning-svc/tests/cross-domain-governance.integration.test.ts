@@ -43,6 +43,8 @@ let seq = 0;
 const createdTenants: string[] = [];
 const contentKeys: string[] = [];
 const reviewerTags: string[] = [];
+/** Reviewer id → the FIXTURE user account its registry entry is bound to (0451). */
+const reviewerUsers = new Map<string, string>();
 
 /** Tables holding this suite's tenant-scoped rows, children before parents. */
 const TENANT_TABLES = [
@@ -72,6 +74,8 @@ async function cleanup() {
     await db.execute(sql`DELETE FROM learning_content_reviews WHERE content_key IN ${contentKeys}`);
   }
   for (const tag of reviewerTags) await db.execute(sql`DELETE FROM content_reviewers WHERE reviewer_id LIKE ${`%-${tag}`}`);
+  const accounts = [...reviewerUsers.values()];
+  if (accounts.length > 0) await db.execute(sql`DELETE FROM users WHERE id IN ${accounts}`);
   if (createdTenants.length === 0) return;
   for (const table of TENANT_TABLES) {
     await db.execute(sql`DELETE FROM ${sql.identifier(table)} WHERE tenant_id IN ${createdTenants}`);
@@ -234,6 +238,23 @@ async function admin() {
   const sub = randomUUID();
   return { tenantId: "", learnerId: "", parentToken: await signJWT({ sub, role: "PLATFORM_ADMIN" }) } as Family;
 }
+/**
+ * The FIXTURE account a reviewer entry is bound to (reviewer identity,
+ * migration 0451): registered by the operator, and the only caller that may
+ * record that reviewer's decisions.
+ */
+async function reviewerAccount(reviewerId: string): Promise<string> {
+  const known = reviewerUsers.get(reviewerId);
+  if (known) return known;
+  const { users } = await import("@aivo/db");
+  const [u] = await db.insert(users).values({ role: "PLATFORM_ADMIN", name: `FIXTURE ${reviewerId}`, email: `${reviewerId}@fixture.test` } as any).returning({ id: users.id });
+  reviewerUsers.set(reviewerId, u.id);
+  return u.id;
+}
+/** The reviewer's own session, for recording their decision. */
+async function asReviewer(reviewerId: string): Promise<Family> {
+  return { tenantId: "", learnerId: "", parentToken: await signJWT({ sub: await reviewerAccount(reviewerId), role: "PLATFORM_ADMIN" }) } as Family;
+}
 async function learnerToken(fam: Family): Promise<Family> {
   return { ...fam, parentToken: await signJWT({ sub: fam.learnerId, tenantId: fam.tenantId, role: "LEARNER", learnerId: fam.learnerId }) };
 }
@@ -382,8 +403,8 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     assert.equal(none.status, 409);
     assert.equal(none.body.error.code, "no_qualified_reviewer");
 
-    const reg = (reviewerId: string, qualifications: string[], subjectKeys: string[]) =>
-      inject(op, "POST", "/api/learning/content-reviewers", { reviewerId, reviewerName: `FIXTURE ${reviewerId}`, qualifications, qualificationDetail: "FIXTURE qualification", subjectKeys, maxOpenAssignments: 3 });
+    const reg = async (reviewerId: string, qualifications: string[], subjectKeys: string[]) =>
+      inject(op, "POST", "/api/learning/content-reviewers", { reviewerId, userId: await reviewerAccount(reviewerId), reviewerName: `FIXTURE ${reviewerId}`, qualifications, qualificationDetail: "FIXTURE qualification", subjectKeys, maxOpenAssignments: 3 });
     for (const [id, q, subj] of [
       [`read-${tag}`, ["certified_teacher"], ["reading"]],
       [`sci-${tag}`, ["certified_teacher"], ["science"]],
@@ -417,11 +438,12 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     // Leases and reviews.
     const items = (await inject(op, "GET", "/api/learning/content-reviews/items")).body.items;
     const it = items.find((i: any) => i.kind === "cross_domain_relation" && i.key === key);
-    const review = (reviewerId: string, qualification: string, extra: Record<string, unknown> = {}) =>
-      inject(op, "POST", "/api/learning/content-reviews", {
+    // Each reviewer records their own decision (0451); the operator cannot.
+    const review = async (reviewerId: string, qualification: string, extra: Record<string, unknown> = {}) =>
+      inject(await asReviewer(reviewerId), "POST", "/api/learning/content-reviews", {
         clientRequestId: `rv-${reviewerId}-${randomUUID().slice(0, 6)}`,
         contentKind: "cross_domain_relation", contentKey: key, contentVersion: it.version, contentDigest: it.digest,
-        reviewer: { id: reviewerId, name: `FIXTURE ${reviewerId}`, qualification, qualificationDetail: "FIXTURE qualification" },
+        reviewer: { id: reviewerId, qualification },
         decision: "approved", reviewedAt: new Date().toISOString(), ...extra,
       });
     const a4 = await assign("source_subject_teacher");
@@ -473,8 +495,8 @@ test("reviewer notifications: assigned and due-soon go to the reviewer, escalati
   const reactivate = await deactivateAllReviewers();
   try {
     const op = await admin();
-    const reg = (reviewerId: string, contactEmail?: string) =>
-      inject(op, "POST", "/api/learning/content-reviewers", { reviewerId, reviewerName: `FIXTURE ${reviewerId}`, qualifications: ["sped_specialist"], qualificationDetail: "FIXTURE qualification", subjectKeys: [], maxOpenAssignments: 3, ...(contactEmail !== undefined ? { contactEmail } : {}) });
+    const reg = async (reviewerId: string, contactEmail?: string) =>
+      inject(op, "POST", "/api/learning/content-reviewers", { reviewerId, userId: await reviewerAccount(reviewerId), reviewerName: `FIXTURE ${reviewerId}`, qualifications: ["sped_specialist"], qualificationDetail: "FIXTURE qualification", subjectKeys: [], maxOpenAssignments: 3, ...(contactEmail !== undefined ? { contactEmail } : {}) });
     const bad = await reg(`bad-${tag}`, "not an address");
     assert.equal(bad.status, 400);
     assert.deepEqual(bad.body.error.fields ?? bad.body.fields, ["contactEmail"]);

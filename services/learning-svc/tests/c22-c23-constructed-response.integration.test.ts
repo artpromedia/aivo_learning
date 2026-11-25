@@ -47,6 +47,7 @@ import { scoredLessonReviewItem } from "../src/services/content-review/registry.
 import { call, prepare, storedShell, seedFamily, sessionRow, type CallResult, type Family } from "./helpers/k12-7-harness.js";
 import { answer, bootC17, sample, settleSamples, type C17Harness } from "./helpers/c17-harness.js";
 import { acquireContentReviewLock, type ContentReviewLockHandle } from "./helpers/content-review-lock.js";
+import { createReviewerAccount } from "./helpers/content-reviewers.js";
 
 const SKIP = dbSuiteSkip();
 const GATE = "AIVO_FEATURE_SCORED_LESSONS";
@@ -109,8 +110,8 @@ const VIDEO_MET: Values = {
 
 let c: C17Harness;
 let reviewLock: ContentReviewLockHandle | undefined;
-let admin: string;
 let adminUserId: string;
+let adminTenantId: string;
 const saved: Record<string, string | undefined> = {};
 
 async function clearReviews() {
@@ -120,22 +121,20 @@ async function clearReviews() {
   await c.h.db.delete(contentReviewers).where(c.h.orm.like(contentReviewers.reviewerId, "synthetic-c22-c23-%"));
 }
 
-/** Synthetic approvals of one version's current digest by both required groups, through the real review route. */
+/**
+ * Synthetic approvals of one version's current digest by both required
+ * groups, through the real review route: each reviewer is a test account
+ * registered by the synthetic operator and records its own decision (0451).
+ */
 async function approve(slice: Slice, version: number) {
   const item = scoredLessonReviewItem(getScoredLessonByKey(slice.key, version)!);
-  const subjectId = `synthetic-c22-c23-${randomUUID()}@test.local`;
-  await c.h.db.insert(c.h.dbm.contentReviewers).values({
-    reviewerId: subjectId, reviewerName: "Synthetic Reviewer", qualifications: ["curriculum_specialist"],
-    qualificationDetail: "Synthetic test fixture; not a real reviewer", subjectKeys: [slice.subjectKey], registeredByUserId: adminUserId,
-  } as any);
-  const reviewers = [
-    { id: subjectId, name: "Synthetic Reviewer", qualification: "curriculum_specialist", qualificationDetail: "Synthetic test fixture; not a real reviewer" },
-    { id: `synthetic-c22-c23-${randomUUID()}@test.local`, name: "Synthetic Reviewer", qualification: "sped_specialist", qualificationDetail: "Synthetic test fixture; not a real reviewer" },
-  ];
-  for (const reviewer of reviewers) {
-    const r = await call(c.h, admin, "POST", "/api/learning/content-reviews", {
+  const reviewer = (qualifications: string[], subjectKeys: string[]) =>
+    createReviewerAccount({ db: c.h.db, dbm: c.h.dbm, signJWT, prefix: "synthetic-c22-c23-", tenantId: adminTenantId, registeredByUserId: adminUserId, qualifications, subjectKeys });
+  const reviewers = [await reviewer(["curriculum_specialist"], [slice.subjectKey]), await reviewer(["sped_specialist"], [])];
+  for (const who of reviewers) {
+    const r = await call(c.h, who.token, "POST", "/api/learning/content-reviews", {
       clientRequestId: `c22-c23-${randomUUID()}`, contentKind: KIND, contentKey: item.key, contentVersion: item.version, contentDigest: item.digest,
-      reviewer, decision: "approved", reviewedAt: new Date().toISOString(),
+      reviewer: { qualification: who.qualification }, decision: "approved", reviewedAt: new Date().toISOString(),
     });
     assert.ok(r.status === 200 || r.status === 201, r.raw.slice(0, 300));
   }
@@ -204,7 +203,7 @@ before(async () => {
   const [t] = await c.h.db.insert(c.h.dbm.tenants).values({ name: `c22-op-${randomUUID()}`, type: "B2C_FAMILY" } as any).returning();
   const [u] = await c.h.db.insert(c.h.dbm.users).values({ tenantId: t.id, role: "PLATFORM_ADMIN", name: "Synthetic Operator", email: `c22-op-${randomUUID()}@test.local` } as any).returning();
   adminUserId = u.id;
-  admin = await signJWT({ sub: u.id, tenantId: t.id, role: "PLATFORM_ADMIN" });
+  adminTenantId = t.id;
   await clearReviews();
 });
 

@@ -200,8 +200,21 @@ pnpm review:sign
 ```
 
 `scripts/review/sign-scored-lesson-review.mjs` is a terminal front end to `POST /api/learning/content-reviews`.
-It needs Node 22 or later (the repository's `engines`) and no installed packages. It asks for the API base URL
-and the platform admin's own access token, in one of two ways:
+It needs Node 22 or later (the repository's `engines`) and no installed packages.
+
+**The reviewer runs it, signed in as themselves (reviewer identity, migration 0451, 2026-11-25).** The review
+route takes the reviewer from the authenticated caller: the account must be a platform admin bound to an active
+entry in the reviewer registry (`content_reviewers.user_id`) that holds the qualification claimed, and, for a
+subject role, is registered for the subject. An operator can no longer record a decision on a reviewer's behalf
+(`403 reviewer_not_registered` / `reviewer_identity_mismatch`), and the command no longer asks for a reviewer id,
+name or qualification detail (the route records the registry's) and no longer offers to register anyone. A
+reviewer is registered, bound to their own account, by another platform admin
+(`POST /api/learning/content-reviewers` with `userId`; nobody registers themselves). One approval per person per
+lesson version: a second approval by the same account is refused (`409 reviewer_already_approved`, backed by a
+unique index), so one person never fills both roles. Decisions recorded before 0451 (entered by an operator, with
+no reviewer account) are kept but never counted by the serving gate.
+
+It asks for the API base URL and the reviewer's own platform-admin access token, in one of two ways:
 
 - **Pasted, at a hidden prompt.** A deployed browser never holds the bare token: it sits inside the signed
   session cookie. Paste the value of the platform console's `aivo_platform_session` cookie (or the web app's
@@ -250,10 +263,10 @@ record, but an export through the tunnel is marked `local` (below) and the work 
 |---|---|
 | Status | Lists both lessons with version and what is on record for each role. While signing it prints no fingerprint; `--status` and `--export` do |
 | Digest check | Refuses to continue when the environment's digest differs from this checkout's packet: the reviewer read other wording |
-| Reviewer | Asks for the reviewer's id, name, qualification code, qualification detail, decision, notes and signing date. It has no default for any of them; a qualification outside the role or a decision not typed in full is asked again. The reviewer id and the date are typed twice and asked again until both entries agree |
+| Reviewer | Reads the registry entry bound to the signed-in account and prints it. Stops, sending nothing, when the account is not registered, the entry is inactive, it holds no qualification the chosen role takes, or (subject role) it is not registered for the subject. Then asks for the qualification (only when the entry holds more than one the role takes), decision, notes and signing date. It has no default for any of them; a qualification outside the role or a decision not typed in full is asked again. The date is typed twice and asked again until both entries agree |
 | Fingerprint | Asks for the first eight characters of the fingerprint printed on the reviewer's packet page. Nothing on screen shows it first, so it can only come from the page |
-| Registry | For the subject role, checks the reviewer registry. An approval counts only from a reviewer registered for `reading` (Sage) or `math` (Nova); the command offers to register (or reactivate) them and does so only on `REGISTER` |
-| Send | Shows the record with the signing date's weekday, then sends it only on `SIGN`, under the admin's own account (`recordedByUserId`) |
+| Registry | Never written. An approval for the subject role counts only from a reviewer registered for `reading` (Sage) or `math` (Nova); another platform admin registers or corrects the entry |
+| Send | Shows the record with the signing date's weekday, then sends it only on `SIGN`, as the reviewer's own account (`recordedByUserId` = `reviewerUserId`) |
 | Read back | Prints the lesson's state again: `REVIEWED`, or which role is still needed |
 
 Run it once per reviewer per lesson: four runs for the two lessons. `--status` only reads. `--dry-run` asks
@@ -271,8 +284,10 @@ everything and prints the request without sending it.
    sign-off table. The subject reviewer checks correctness, grade/skill alignment and equivalent difficulty.
    The access specialist checks response methods, assistive support and whether assistance changes the evidence.
    Each person completes their own table with their actual decision, notes, date and signature.
-3. **Record these four decisions, one run each.** The platform admin authenticates; the reviewer supplies their
-   own details from their signed table. Select the lesson by its displayed key, not an assumed menu number.
+3. **Record these four decisions, one run each, each by the reviewer signed in as themselves.** Before the
+   session, another platform admin registers each reviewer bound to their own account, with their real
+   qualification and (subject reviewers) subject. Select the lesson by its displayed key, not an assumed menu
+   number.
 
    | Run | Lesson / packet item | Reviewer role | Qualification code / registration |
    |---|---|---|---|
@@ -281,20 +296,18 @@ everything and prints the request without sending it.
    | 3 | `nova.equivalent-fractions` / 37 | Mathematics subject reviewer | `certified_teacher` or `curriculum_specialist`; registered for `math` |
    | 4 | `nova.equivalent-fractions` / 37 | Access specialist | `sped_specialist` or `speech_language_pathologist` |
 
-   Use different people for the two roles on each lesson. The same person may review both lessons when
-   qualified, but must keep their real reviewer id: do not create aliases to fill both roles. Only that id's
-   latest decision for a lesson version counts. Do not share the admin's password, token or MFA code with
-   reviewers or paste them into chat. Reviewers do not need admin accounts to supply signed sign-off tables.
+   The two roles on each lesson need two different people; the route enforces it (one approval per account per
+   version). The same person may review both lessons when qualified. Only that person's latest decision for a
+   lesson version counts. Nobody shares a password, token or MFA code, or pastes one into chat.
 
-   Remove `--status` for each recording run. Enter the actual reviewer id (twice), name, qualification,
-   qualification detail, `approved` or `changes_requested`, notes, checked standards and signing date (twice).
-   Copy the fingerprint prefix from that reviewer's packet page. For a subject reviewer, type `REGISTER` only
-   if the proposed registration is accurate. Read the entire confirmation together; type `SIGN` only if it
-   matches the signed table. Use `changes_requested` with notes whenever changes are needed.
+   Remove `--status` for each recording run. The reviewer enters their qualification (when asked), `approved`
+   or `changes_requested`, notes, checked standards and signing date (twice), and copies the fingerprint prefix
+   from their packet page. They read the entire confirmation and type `SIGN` only if it matches their signed
+   table. Use `changes_requested` with notes whenever changes are needed.
 4. **Verify before exporting.** Run `--status` again. Both lessons must say `REVIEWED`, both groups must be
    approved, and no change request may be open before describing them as reviewed. Otherwise finish the
-   missing review or address the requested changes; never edit an export to manufacture approval. The admin
-   account is the audit recorder, not a substitute for either reviewer's identity.
+   missing review or address the requested changes; never edit an export to manufacture approval. Each
+   decision's recorder is the reviewer's own account.
 
 Open the evidence/work-order PR only after the real exported record exists. The tunnel's `local` export does
 not satisfy the work-order rule: use an authorized public HTTPS review endpoint or obtain a separately reviewed
@@ -304,11 +317,12 @@ Corrections. Nothing recorded can be withdrawn; the review status keeps each rev
 version, and the items route reports it. Just before sending, the command reads that latest decision again. When
 it carries identical answers, the same request is sent and the route reports it as already on record, so a retry
 after a lost response adds nothing. Otherwise the request names the decision it follows and is recorded as the
-reviewer's newest: a corrected name, qualification, detail, notes or decision for the same reviewer id and date
-replaces the first, and approving again after a change request (or objecting again after an approval) is never
-mistaken for a replay of the earlier, superseded decision. Before `SIGN` the command shows which decision on
-record the new one replaces. A wrong reviewer id creates a separate reviewer and a date later than the true one
-outranks a correction, which is why those two are typed twice.
+reviewer's newest: corrected notes or a changed decision for the same date replace the first, and approving after
+a change request (or objecting again after an approval) is never mistaken for a replay of the earlier, superseded
+decision. A second approval of the same version is refused (`409 reviewer_already_approved`): an approval is
+corrected by a change request and a new version, never by approving twice. Before `SIGN` the command shows which
+decision on record the new one replaces. A date later than the true one outranks a correction, which is why it is
+typed twice. The name and qualification detail are the registry's; another platform admin corrects them there.
 
 The work order cannot read a review table, so a recorded review reaches it through one exported file:
 

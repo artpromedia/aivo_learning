@@ -45,6 +45,7 @@ import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { walkGraphFor } from "../src/services/adaptive-lesson-planner.js";
 import { conceptCatalogEntry } from "../src/services/concepts/registry.js";
 import { findReviewableItem } from "../src/services/content-review/registry.js";
+import { seedVerifiedApproval } from "./helpers/content-reviewers.js";
 import {
   ECOSYSTEMS_BUNDLE_ID,
   ECOSYSTEMS_CONCEPT_ID,
@@ -386,24 +387,13 @@ test("G4 curriculum-reviewed Grade 7 science target -> genuine Grade 5 prerequis
       ["certified_teacher", "Middle-school Science licence, grades 5-8"],
       ["sped_specialist", "Special-education & UDL specialist"],
     ] as const) {
-      const [row] = await h.db
-        .insert(h.dbm.learningContentReviews)
-        .values({
-          contentKind: "concept_bundle",
-          contentKey: ECOSYSTEMS_BUNDLE_ID,
-          contentVersion: reviewable.version,
-          contentDigest: staleDigest,
-          reviewerId: `stale-${qual}@aivo.test`,
-          reviewerName: `Stale ${qual}`,
-          reviewerQualification: qual,
-          qualificationDetail: detail,
-          decision: "approved",
-          reviewedAt: new Date(),
-          recordedByUserId: randomUUID(),
-          clientRequestId: randomUUID(),
-        })
-        .returning({ id: h.dbm.learningContentReviews.id });
-      insertedReviewIds.push(row.id);
+      // A registered, account-bound reviewer's own approval (reviewer identity, 0451).
+      const row = await seedVerifiedApproval({
+        db: h.db, dbm: h.dbm, prefix: "k12-7-bridge-stale-",
+        contentKind: "concept_bundle", contentKey: ECOSYSTEMS_BUNDLE_ID, contentVersion: reviewable.version, contentDigest: staleDigest,
+        qualification: qual, qualificationDetail: detail,
+      });
+      insertedReviewIds.push(row.reviewId);
     }
 
     const stalePrep = await withEnv({ AIVO_DRAFT_CONCEPT_CONTENT: "deny" }, () =>
@@ -417,24 +407,13 @@ test("G4 curriculum-reviewed Grade 7 science target -> genuine Grade 5 prerequis
       ["certified_teacher", "Certified Science Educator, NGSS grades 5-8"],
       ["sped_specialist", "Certified Special-Education & AAC Specialist"],
     ] as const) {
-      const [row] = await h.db
-        .insert(h.dbm.learningContentReviews)
-        .values({
-          contentKind: "concept_bundle",
-          contentKey: ECOSYSTEMS_BUNDLE_ID,
-          contentVersion: reviewable.version,
-          contentDigest: reviewable.digest,
-          reviewerId: `approved-${qual}@aivo.test`,
-          reviewerName: `Reviewer ${qual}`,
-          reviewerQualification: qual,
-          qualificationDetail: detail,
-          decision: "approved",
-          reviewedAt: new Date(),
-          recordedByUserId: randomUUID(),
-          clientRequestId: randomUUID(),
-        })
-        .returning({ id: h.dbm.learningContentReviews.id });
-      insertedReviewIds.push(row.id);
+      // A registered, account-bound reviewer's own approval (reviewer identity, 0451).
+      const row = await seedVerifiedApproval({
+        db: h.db, dbm: h.dbm, prefix: "k12-7-bridge-approved-",
+        contentKind: "concept_bundle", contentKey: ECOSYSTEMS_BUNDLE_ID, contentVersion: reviewable.version, contentDigest: reviewable.digest,
+        qualification: qual, qualificationDetail: detail,
+      });
+      insertedReviewIds.push(row.reviewId);
     }
 
     // 4. Entry check is now available under `AIVO_DRAFT_CONCEPT_CONTENT=deny` and diagnoses a Grade 5 gap.
@@ -520,6 +499,7 @@ test("G4 curriculum-reviewed Grade 7 science target -> genuine Grade 5 prerequis
         .delete(h.dbm.learningContentReviews)
         .where(h.orm.inArray(h.dbm.learningContentReviews.id, insertedReviewIds));
     }
+    await h.db.delete(h.dbm.contentReviewers).where(h.orm.like(h.dbm.contentReviewers.reviewerId, "k12-7-bridge-%"));
   }
 });
 

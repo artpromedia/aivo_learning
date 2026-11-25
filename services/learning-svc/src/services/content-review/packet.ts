@@ -1,8 +1,8 @@
 /**
  * Renders the educator review packet from the registry, so the packet's
  * versions and digests are exactly what the server will accept. Reviewers
- * read the content in plain language (never JSON); the operator copies the
- * pre-filled recording payload after the reviewer signs.
+ * read the content in plain language (never JSON) and record their own
+ * decision with the pre-filled payload, signed in as themselves (0451).
  */
 import { QUALIFICATION_LABELS, REVIEWER_QUALIFICATIONS, type ReviewableItem } from "./registry.js";
 
@@ -207,9 +207,9 @@ export function renderReviewPacketMarkdown(items: readonly ReviewableItem[]): st
     "",
     "1. Read each item in the context described under *Where it is used*.",
     "2. Work through its checklist.",
-    "3. Each item lists the reviewer qualifications it needs. One person can cover more than one item, but each listed group needs at least one approving reviewer with that qualification.",
+    "3. Each item lists the reviewer qualifications it needs. One person can cover more than one item, but each listed group needs its own approving reviewer with that qualification: one person never gives two approvals for the same item, even if they hold both qualifications.",
     "4. Mark **Approve** or **Changes requested** (changes requested needs a note), then sign and date.",
-    "5. Return the signed packet to the AIVO platform operator, who records each decision in the product. Recording it is what makes the item reviewed — nothing is applied until then, and an AI system can never record a review.",
+    "5. Record each decision yourself in the product, signed in with your own account (an AIVO platform admin first registers that account as a reviewer, with your qualifications). Recording it is what makes the item reviewed — nothing is applied until then. Nobody can record a decision for you, and an AI system can never record a review.",
     "",
     "Until every listed group has approved an item, the product keeps showing it as **draft**: project work assessed with a draft rubric can never count as learning evidence, and parents see draft activities labelled as suggestions.",
     "",
@@ -235,10 +235,8 @@ export function renderReviewPacketMarkdown(items: readonly ReviewableItem[]): st
         "",
         "| Field | Entry |",
         "|---|---|",
-        "| Reviewer name | |",
-        "| Reviewer id (work email or SSO id) | |",
-        "| Qualification (one of the codes above) | |",
-        "| Qualification detail (e.g. subject, grade band, licence/registration) | |",
+        "| Reviewer name (as registered) | |",
+        "| Qualification (one of the codes above, held in your registration) | |",
         "| Decision | ☐ Approve ☐ Changes requested |",
         "| Notes (required for changes requested) | |",
         "| Date | |",
@@ -247,7 +245,7 @@ export function renderReviewPacketMarkdown(items: readonly ReviewableItem[]): st
       );
     }
     lines.push(
-      "<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>",
+      "<details><summary>Recording payload (POST /api/learning/content-reviews, sent by the reviewer's own signed-in account; name and qualification detail come from the reviewer registry)</summary>",
       "",
       "```json",
       JSON.stringify(
@@ -257,7 +255,7 @@ export function renderReviewPacketMarkdown(items: readonly ReviewableItem[]): st
           contentKey: item.key,
           contentVersion: item.version,
           contentDigest: item.digest,
-          reviewer: { id: "<reviewer email or SSO id>", name: "<name>", qualification: `<${item.requiredGroups.flatMap((g) => g.anyOf).filter((q, i, a) => a.indexOf(q) === i).join(" | ")}>`, qualificationDetail: "<subject, grade band, licence>" },
+          reviewer: { qualification: `<${item.requiredGroups.flatMap((g) => g.anyOf).filter((q, i, a) => a.indexOf(q) === i).join(" | ")}>` },
           decision: "<approved | changes_requested>",
           notes: "<required for changes_requested>",
           reviewedAt: "<YYYY-MM-DD from the signature>",
