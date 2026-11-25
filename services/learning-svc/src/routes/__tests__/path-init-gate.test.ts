@@ -24,7 +24,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { canTeach, brainStates, learners, learningPaths } from "@aivo/db";
-import { withUnmanagedDiscovery } from "../../../tests/helpers/discovery-release.js";
+import { withUnmanagedDiscovery } from "./helpers/unmanaged-discovery.js";
 
 // The approved path best-effort-calls brain-svc for personalized topics
 // (`fetchPersonalizedTopics`), which swallows errors and returns null. Stub

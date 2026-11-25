@@ -23,7 +23,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { brainStates, learners, learningPaths, learnerAdaptiveProfiles, consents } from "@aivo/db";
-import { withUnmanagedDiscovery } from "../../../tests/helpers/discovery-release.js";
+import { withUnmanagedDiscovery } from "./helpers/unmanaged-discovery.js";
 
 const originalFetch = globalThis.fetch;
 before(() => {
