@@ -1497,7 +1497,8 @@ export function HomeworkWorkspace({
                 <p className="text-sm font-extrabold text-teal-950">{t("pickStepToCheck")}</p>
                 <div className="mt-2 flex flex-col gap-2">
                   {currentWorkRecord.steps.map((step) => {
-                    const stepText = homeworkWorkStepText(currentWorkRecord, step.stepId) || step.kind;
+                    const stepText = homeworkWorkStepText(currentWorkRecord, step.stepId);
+                    if (!stepText.trim()) return null;
                     return (
                       <button
                         key={step.stepId}
@@ -1505,8 +1506,9 @@ export function HomeworkWorkspace({
                         disabled={thinking}
                         onClick={() => {
                           setCheckingStep(false);
-                          void sendChatTurn(tl("checkStepMessage", { n: questionNumber, step: stepText }), {
+                          void sendChatTurn(tl("checkMessage", { n: questionNumber, answer: stepText }), {
                             isCheck: true,
+                            phaseOverride: "attempt",
                             selectedStepId: step.stepId,
                           });
                         }}

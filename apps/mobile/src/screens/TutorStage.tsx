@@ -1191,6 +1191,16 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         // lesson carries no key, and nothing here fabricates one.
         reveal={session.reveal}
         onAnswer={session.answer}
+        homeworkTask={step.homework ? {
+          planVersion: session.planVersion ?? 0,
+          work: session.taskSupport?.drafts[step.id]?.work,
+          revision: session.taskSupport?.drafts[step.id]?.revision,
+          attemptWork: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+          attemptRevision: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+          attemptSubmitted: !!session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+          errorCode: session.attemptSync?.phase === "failed" ? session.attemptSync.code : null,
+          current: session.attemptSync?.phase === "failed" && session.attemptSync.code === "stale_work_revision" ? session.homeworkRefusalCurrent : null,
+        } : undefined}
         evidenceFormTask={step.evidenceForm ? {
           planVersion: session.planVersion ?? 0,
           work: session.taskSupport?.drafts[step.id]?.work,

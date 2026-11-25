@@ -5116,6 +5116,40 @@
           "linearFunctionEquation": "一次関数：{equation}",
           "arrayEquation": "配列：{equation}"
         }
+      },
+      "homeworkStage": {
+        "workLabel": "Show your work",
+        "submitWork": "Submit work",
+        "actionLabel": "Choose how to check",
+        "test": "Test a step",
+        "annotate": "Add a note",
+        "revise": "Revise a step",
+        "savedPart": "Choose a saved step",
+        "choosePart": "Choose one step",
+        "paperAttempt": "Write the step you want to check.",
+        "revisionLabel": "Write your revised step",
+        "checkTextLabel": "What did you notice?",
+        "checkWork": "Check this step",
+        "staleWork": "Your saved work changed. The current version has been loaded.",
+        "unknownWork": "That saved step is no longer available. Choose a current step.",
+        "actionUnavailable": "That check is not available for this step.",
+        "invalidCheck": "Choose an available check and try again.",
+        "independent": "The server recorded independent work.",
+        "status": {
+          "keyed_checked": "Your choice was recorded.",
+          "work_recorded": "Your work was recorded.",
+          "finished_on_paper": "You chose to finish on paper.",
+          "deferred": "You passed for now.",
+          "no_work_recorded": "No work was recorded.",
+          "step_checked": "Your step check was recorded.",
+          "check_self_reported": "Your check-in was recorded.",
+          "no_step_checked": "No step was checked.",
+          "answer_requested": "Let's work through the question together.",
+          "step_needed": "Add a step before checking your work.",
+          "practice_recorded": "Your practice was recorded.",
+          "participation": "Your participation was recorded.",
+          "plan_recorded": "Your plan was recorded."
+        }
       }
     },
     "scratchPad": {

@@ -60,5 +60,9 @@ export function homeworkWorkStepText(record: HomeworkWorkRecord | undefined, ste
   const parts = record?.value?.parts;
   if (!Array.isArray(parts)) return "";
   const part = parts.find((value) => value && typeof value === "object" && (value as Record<string, unknown>).id === stepId) as Record<string, unknown> | undefined;
-  return typeof part?.text === "string" ? part.text : "";
+  if (typeof part?.text === "string") return part.text;
+  const interpretation = part?.interpretation as Record<string, unknown> | undefined;
+  return part?.kind === "artifact" && interpretation?.status === "confirmed" && typeof interpretation.text === "string"
+    ? interpretation.text
+    : "";
 }

@@ -176,6 +176,22 @@ export function answerFailureCode(error: AnswerFailureEvidence | undefined): str
   return typeof error.code === "string" ? error.code : null;
 }
 
+export function answerFailureCurrent(error: AnswerFailureEvidence | undefined): {
+  workStepId: string;
+  revision: number | null;
+} | null {
+  const details = error?.details;
+  if (!details || typeof details !== "object") return null;
+  const current = (details as Record<string, unknown>).current;
+  if (!current || typeof current !== "object") return null;
+  const value = current as Record<string, unknown>;
+  if (typeof value.workStepId !== "string") return null;
+  return {
+    workStepId: value.workStepId,
+    revision: typeof value.revision === "number" ? value.revision : null,
+  };
+}
+
 /**
  * The two 409 codes that refuse THIS attempt key for good (C04): the hook
  * drops the key, and the recovery is the same work under a FRESH key.

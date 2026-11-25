@@ -1528,13 +1528,14 @@ function WorkspaceBody({
             <Text style={s.typedLabel}>{tw("pickStepToCheck")}</Text>
             <View style={{ gap: 8, marginTop: 8 }}>
               {currentWorkRecord.steps.map((step) => {
-                const stepText = homeworkWorkStepText(currentWorkRecord, step.stepId) || step.kind;
+                const stepText = homeworkWorkStepText(currentWorkRecord, step.stepId);
+                if (!stepText.trim()) return null;
                 return (
                   <Pressable
                     key={step.stepId}
                     onPress={() => {
                       setCheckingStep(false);
-                      void sendChatTurn(tl("checkStepMessage", { n: questionNumber, step: stepText }), {
+                      void sendChatTurn(tl("checkMessage", { n: questionNumber, answer: stepText }), {
                         isCheck: true,
                         selectedStepId: step.stepId,
                       });

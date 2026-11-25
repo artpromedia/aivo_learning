@@ -125,6 +125,8 @@ import {
   type TaskSupportOutcome,
 } from "@/lib/comprehension-language/taskSupport";
 import {
+  answerFailureCode,
+  answerFailureCurrent,
   answerFailureRetryable,
   attemptSyncFromFailure,
   attemptSyncFromVerdict,
@@ -438,6 +440,8 @@ export interface LessonSessionView {
   planVersion: number | null;
   /** task-support@v1 resume state: server drafts + served supports per step. */
   taskSupport: TaskSupportResumeState | null;
+  /** C19 stale-work refusal returned the current saved step revision. */
+  homeworkRefusalCurrent: { workStepId: string; revision: number | null } | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   lessonGenerationPausedResume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt?: string } | null;
   summary: SessionSummary | null;
@@ -1471,6 +1475,7 @@ export function useLessonSession(options: {
   const presentationOwned = React.useRef(false);
   const stageBinding = React.useRef<LessonRef | null>(null);
   const [taskSupport, setTaskSupport] = React.useState<TaskSupportResumeState | null>(null);
+  const [homeworkRefusalCurrent, setHomeworkRefusalCurrent] = React.useState<{ workStepId: string; revision: number | null } | null>(null);
   const [teaching, setTeaching] = React.useState<TeachingWire | null>(null);
   // task-support@v1 §16: after a stale binding / draft conflict, re-read the
   // session and re-bind; the stale body is never resent.
@@ -2780,6 +2785,11 @@ export function useLessonSession(options: {
         });
         if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {
+          const answerCode = answerFailureCode(result.error);
+          setHomeworkRefusalCurrent(answerCode === "stale_work_revision" ? answerFailureCurrent(result.error) : null);
+          if (answerCode === "stale_work_revision" || answerCode === "unknown_work_step" || answerCode === "step_check_action_not_offered" || answerCode === "invalid_step_check") {
+            void refreshTaskSupportState(sessionId);
+          }
           const discoveryGate = discoveryFailure(result.error);
           if (discoveryGate) {
             setErrorCode(discoveryGate === "hold" ? "discovery_hold" : "discovery_unavailable");
@@ -2846,6 +2856,7 @@ export function useLessonSession(options: {
           // the work as awaiting verification, never as a win.
           return null;
         }
+        setHomeworkRefusalCurrent(null);
         const verdict: AnswerResponse = result.data;
         if (opts?.commandId) stageAttemptReceipt({ commandId: opts.commandId, ref: { sessionId, problemId: step.id, revision: opts.commandPins?.planVersion ?? 0 } }, verdict);
         pendingAttemptRef.current = null;
@@ -3577,6 +3588,7 @@ export function useLessonSession(options: {
     contentStatus,
     planVersion,
     taskSupport,
+    homeworkRefusalCurrent,
     resume,
     lessonGenerationPausedResume,
     summary,

@@ -25,6 +25,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { getTutorShell, type HomeworkItemEvent, type HomeworkItemProgress, type TutorShellDefinition } from "@aivo/lesson-shell";
 import { FIXTURE_HOMEWORK_EXAMPLE_CARDS } from "@aivo/ui-state-contracts";
 import type { HomeworkProblem, HomeworkSessionStart, HomeworkWorkRecord, HomeworkWorkView } from "@/lib/contracts/types";
+import * as homeworkStudioModel from "./homeworkStudioModel";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) =>
@@ -66,6 +67,7 @@ let recognitionSupported = true;
 let speechPolicyAvailable = false;
 let speechPolicyAllowed = false;
 let speechResponseLanguage: string | null = null;
+let speechTranscript: ((text: string) => void) | null = null;
 let speechOptions: {
   captureEnabled?: boolean;
   captureContext?: {
@@ -77,9 +79,10 @@ let speechOptions: {
 vi.mock("@/lib/useSpeech", () => ({
   useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: true }),
   useSpeechRecognition: (
-    _callback: (text: string) => void,
+    callback: (text: string) => void,
     options?: typeof speechOptions,
   ) => {
+    speechTranscript = callback;
     speechOptions = options ?? null;
     return {
       start: vi.fn(),
@@ -281,12 +284,12 @@ async function click(el: HTMLElement) {
   await flush();
 }
 
-async function sendChatMessage() {
+async function sendChatMessage(message = "Can you help me with this?") {
   await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
   const input = host.querySelector('[data-testid="homework-chat-panel"] input') as HTMLInputElement;
   await act(async () => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-    setter.call(input, "Can you help me with this?");
+    setter.call(input, message);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
   });
@@ -300,12 +303,14 @@ beforeEach(() => {
   speechPolicyAvailable = false;
   speechPolicyAllowed = false;
   speechResponseLanguage = null;
+  speechTranscript = null;
   speechOptions = null;
 });
 
 afterEach(() => {
   act(() => root?.unmount());
   host?.remove();
+  vi.restoreAllMocks();
 });
 
 const openedEvents = () =>
@@ -1078,7 +1083,7 @@ describe("HomeworkWorkspace", () => {
         parts: [{ kind: "typed_step", id: "answer", text: "three" }],
       },
       receipt: { status: "draft", reasonCode: null, revision: 4 },
-      steps: [{ stepId: "saved-step-1", kind: "typed_step", workRef: "answer" }],
+      steps: [{ stepId: "answer", kind: "typed_step", workRef: "answer" }],
       rebinds: [],
     };
     const work: HomeworkWorkView = {
@@ -1092,17 +1097,79 @@ describe("HomeworkWorkspace", () => {
       problems: [problem],
     });
     await click(host.querySelector('[data-testid="homework-check"]') as HTMLElement);
-    await click(host.querySelector('[data-testid="homework-check-step-saved-step-1"]') as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-check-step-answer"]') as HTMLElement);
 
-    expect(chatMock).toHaveBeenCalledWith("sess_1", expect.stringContaining("Pick one of your steps to check"), "en", expect.objectContaining({
+    expect(chatMock).toHaveBeenCalledWith("sess_1", "My answer for question 1 is: “three”. Can we check my thinking?", "en", expect.objectContaining({
       currentProblemNumber: 1,
       questionId: "question-1",
       questionRevision: 2,
       workId: "work-4",
       workRevision: 4,
-      selectedStepId: "saved-step-1",
+      selectedStepId: "answer",
+      studioPhase: "attempt",
     }));
-    expect(chatMock.mock.calls[0]?.[1]).not.toContain("three");
+  });
+
+  it("saves a work step before quoting its exact text in a check message", async () => {
+    const problem: HomeworkProblem = {
+      problem_number: 1,
+      questionId: "question-1",
+      questionRevision: 2,
+      adapted: "What is one half of six?",
+    };
+    const work: HomeworkWorkView = {
+      adapter: "homework-step/v1",
+      contract: "learner-work/v1",
+      attemptId: "attempt-1",
+      items: {},
+    };
+    const savedText = "I checked the equal parts";
+    saveWorkMock.mockImplementation(async (_sessionId, input) => ({
+      status: "success",
+      data: {
+        work: {
+          workId: "work-5",
+          workRevision: input.baseRevision + 1,
+          itemNumber: "1",
+          attemptId: "attempt-1",
+          savedAt: "2026-08-25T00:00:00.000Z",
+          questionId: "question-1",
+          questionRevision: 2,
+          current: true,
+          rebindRequired: false,
+          value: input.value as never,
+          receipt: { status: "draft", reasonCode: null, revision: input.baseRevision + 1 },
+          steps: [{ stepId: "work-notes", kind: "typed_step", workRef: "work-notes" }],
+          rebinds: [],
+        },
+      },
+    } as never));
+    await render({
+      session: { ...session, adaptedProblems: [problem], work },
+      problems: [problem],
+    });
+    await click(host.querySelector('[data-testid="homework-phase-attempt"]') as HTMLElement);
+    const notes = host.querySelector('[data-testid="homework-work-notes"]') as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(notes, savedText);
+      notes.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await click(host.querySelector('[data-testid="homework-check"]') as HTMLElement);
+    expect(saveWorkMock).toHaveBeenCalled();
+    await click(host.querySelector('[data-testid="homework-check-step-work-notes"]') as HTMLElement);
+
+    expect(chatMock).toHaveBeenCalledWith("sess_1", `My answer for question 1 is: “${savedText}”. Can we check my thinking?`, "en", expect.objectContaining({
+      currentProblemNumber: 1,
+      questionId: "question-1",
+      questionRevision: 2,
+      workId: "work-5",
+      workRevision: 2,
+      selectedStepId: "work-notes",
+      studioPhase: "attempt",
+    }));
+    expect(saveWorkMock.mock.invocationCallOrder[0]).toBeLessThan(chatMock.mock.invocationCallOrder[0]);
   });
 
   it("drops a pending reply when the active learner changes", async () => {
@@ -1186,5 +1253,52 @@ describe("HomeworkWorkspace", () => {
     }));
     expect(host.textContent).toContain("What part of the question can you try first?");
     expect(host.textContent).not.toContain("The answer is");
+  });
+
+  it("sends a dictated request through speech input as an ordinary server message", async () => {
+    speechPolicyAvailable = true;
+    speechPolicyAllowed = true;
+    speechResponseLanguage = "en-US";
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "What part of the question can you try first?", integrityGated: false },
+    } as never);
+    await render({ captureEnabled: true });
+    await click(host.querySelector('[data-testid="homework-say-it"]') as HTMLElement);
+    await act(async () => {
+      speechTranscript?.("Just tell me the answer");
+      await flush();
+    });
+    await click(host.querySelector('[data-testid="homework-check"]') as HTMLElement);
+
+    expect(chatMock).toHaveBeenCalledWith("sess_1", expect.stringContaining("Just tell me the answer"), "en", expect.objectContaining({
+      currentProblemNumber: 1,
+    }));
+    expect(host.textContent).toContain("What part of the question can you try first?");
+    expect(host.textContent).not.toContain("The answer is");
+  });
+
+  it("sends an answer-demand suggested-reply card as an ordinary server message", async () => {
+    const originalResolve = homeworkStudioModel.resolveHomeworkStudioDomainStrict;
+    vi.spyOn(homeworkStudioModel, "resolveHomeworkStudioDomainStrict").mockImplementation((args) => {
+      const domain = originalResolve(args);
+      return domain
+        ? { ...domain, coachPrompts: [{ label: "Just tell me the answer", message: "Just tell me the answer" }] }
+        : null;
+    });
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "What part of the question can you try first?", integrityGated: false },
+    } as never);
+    await render({ session: { ...session, exampleCards: FIXTURE_HOMEWORK_EXAMPLE_CARDS } });
+    await click(host.querySelector('[data-testid="homework-phase-guided"]') as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-studio-suggested-replies"] button') as HTMLElement);
+
+    expect(chatMock).toHaveBeenCalledWith("sess_1", "Just tell me the answer", "en", expect.objectContaining({
+      currentProblemNumber: 1,
+    }));
+    expect(host.textContent).toContain("What part of the question can you try first?");
+    expect(host.textContent).not.toContain("The answer is");
+    expect(host.textContent).not.toContain("Secret keyed choice");
   });
 });

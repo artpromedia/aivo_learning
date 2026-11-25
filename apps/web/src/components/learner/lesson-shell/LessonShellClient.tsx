@@ -1441,6 +1441,16 @@ export function LessonShellClient({
             awaitingNext={view.awaitingNext}
             reveal={view.reveal}
             onAnswer={view.answer}
+            homeworkTask={step.homework ? {
+              planVersion: view.planVersion ?? 0,
+              work: view.taskSupport?.drafts[step.id]?.work,
+              revision: view.taskSupport?.drafts[step.id]?.revision,
+              attemptWork: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+              attemptRevision: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+              attemptSubmitted: !!view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+              errorCode: view.attemptSync?.phase === "failed" ? view.attemptSync.code : null,
+              current: view.attemptSync?.phase === "failed" && view.attemptSync.code === "stale_work_revision" ? view.homeworkRefusalCurrent : null,
+            } : undefined}
             evidenceFormTask={step.evidenceForm ? {
               planVersion: view.planVersion ?? 0,
               work: view.taskSupport?.drafts[step.id]?.work,

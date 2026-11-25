@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { interestSlugForTeachingVariant, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type AnswerRequest, type AnswerResponse, type AnswerReveal, type ClientLesson, type ClientStep, type LearnerWork, type RenderProfile, type ResponseMethod, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { WorkspaceDraft } from "@aivo/stage-runtime/learner";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
@@ -60,6 +61,16 @@ export interface StepActivityProps {
     revision?: number;
     readOnly?: boolean;
     saveDraft: LessonSessionActions["saveTaskDraft"];
+  };
+  homeworkTask?: {
+    planVersion: number;
+    work?: LearnerWork | null;
+    revision?: number;
+    attemptWork?: LearnerWork | null;
+    attemptRevision?: number;
+    attemptSubmitted?: boolean;
+    errorCode?: string | null;
+    current?: { workStepId: string; revision: number | null } | null;
   };
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
@@ -174,6 +185,7 @@ export function StepActivity({
   reducedMotion,
   preservedStageDraft,
   evidenceFormTask,
+  homeworkTask,
 }: StepActivityProps) {
   const initialChoiceIndex = React.useMemo(() => {
     if (preservedStageDraft?.kind !== "selection" || preservedStageDraft.surfaceId !== `${step.id}:choices`) {
@@ -229,6 +241,31 @@ export function StepActivity({
         onAnswer={onAnswer}
         onSaveDraft={evidenceFormTask.saveDraft}
         onNext={onNext}
+      />
+    );
+  }
+  if (step.homework?.contractVersion === "homework-step/v1" && step.homework.role === "wrap_up") {
+    return (
+      <div className="rounded-2xl border border-teal-200 bg-white p-4" data-testid="homework-typed-step">
+        <HomeworkEvidenceSummary verdict={hostVerdict?.verdict} />
+        {(step.choices ?? []).map((choice, index) => {
+          const role = step.homework?.choiceRoles?.[index];
+          return role === "next_question" || role === "more_coaching" ? (
+            <button key={index} type="button" disabled={awaitingNext} onClick={() => void onAnswer({ choiceIndex: index }, pickMode)} className="mr-2 rounded-xl border px-4 py-3">{choice.t}</button>
+          ) : null;
+        })}
+      </div>
+    );
+  }
+  if (step.homework?.contractVersion === "homework-step/v1" && (step.homework.role === "attempt" || step.homework.role === "step_check")) {
+    return (
+      <HomeworkTypedStep
+        step={step}
+        homeworkTask={homeworkTask}
+        awaitingNext={awaitingNext}
+        verdict={hostVerdict?.verdict}
+        onAnswer={onAnswer}
+        inputMode={pickMode}
       />
     );
   }
@@ -478,4 +515,175 @@ export function StepActivity({
     default:
       return unknownFallback("step", stepKind);
   }
+}
+
+function HomeworkTypedStep({
+  step,
+  homeworkTask,
+  awaitingNext,
+  verdict,
+  onAnswer,
+  inputMode,
+}: {
+  step: ClientStep;
+  homeworkTask?: NonNullable<StepActivityProps["homeworkTask"]>;
+  awaitingNext: boolean;
+  verdict?: AnswerResponse;
+  onAnswer: StepActivityProps["onAnswer"];
+  inputMode: AnswerRequest["inputMode"];
+}) {
+  const t = useTranslations("learner.lesson.homeworkStage");
+  const homework = step.homework!;
+  const [text, setText] = React.useState("");
+  const [selectedChoice, setSelectedChoice] = React.useState<number | null>(null);
+  const [selectedPartId, setSelectedPartId] = React.useState("");
+  const [action, setAction] = React.useState<"test" | "annotate" | "revise">(() => homework.check?.actions[0] ?? "test");
+  const parts = homeworkTask?.attemptWork?.parts ?? [];
+  const currentRevisionStale = Boolean(
+    homeworkTask?.current &&
+    homeworkTask.current.workStepId === homework.check?.workStepId &&
+    homeworkTask.current.revision !== homeworkTask.attemptRevision,
+  );
+  React.useEffect(() => {
+    const current = homeworkTask?.current;
+    if (currentRevisionStale) setSelectedPartId("");
+  }, [currentRevisionStale, homeworkTask?.current?.revision, homeworkTask?.current?.workStepId]);
+  const partLabel = (part: LearnerWork["parts"][number]) =>
+    part.kind === "typed_step" || part.kind === "edit" ? part.text : part.kind === "selection" ? part.ids.join(", ") : part.kind;
+  const evidence = verdict?.homeworkEvidence;
+  const status = evidence?.status;
+  const submissionWork = (partsToSend: LearnerWork["parts"], disposition: LearnerWork["disposition"] = "response") => ({
+    binding: { planVersion: homeworkTask?.planVersion ?? 0 },
+    baseRevision: homeworkTask?.revision ?? 0,
+    value: {
+      contractVersion: "learner-work/v1" as const,
+      disposition,
+      responseMode: partsToSend.some((part) => part.kind === "typed_step" || part.kind === "edit") ? "type" as const : "tap" as const,
+      parts: partsToSend,
+      stimulus: null,
+    },
+  });
+  const makeTypedParts = () => {
+    const typed = text.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line, index) => ({
+      kind: "typed_step" as const,
+      id: `typed-${step.id}-${index + 1}`,
+      text: line,
+    }));
+    const selected = selectedChoice === null ? [] : [{
+      kind: "selection" as const,
+      id: `choice-${step.id}`,
+      surfaceId: `${step.id}:choices`,
+      ids: [`choice-${selectedChoice}`],
+    }];
+    return [...typed, ...selected];
+  };
+  const submitAttempt = (choiceIndex?: number, finishOnPaper = false, defer = false) => {
+    const response: Record<string, unknown> = {
+      ...(choiceIndex !== undefined ? { choiceIndex } : {}),
+      ...(finishOnPaper ? { finishOnPaper: true } : {}),
+      ...(!finishOnPaper && !defer && text.trim() ? { text } : {}),
+    };
+    const work = defer
+      ? submissionWork([], "skipped")
+      : finishOnPaper
+        ? undefined
+        : submissionWork(makeTypedParts());
+    void onAnswer(response, !finishOnPaper && !defer && text.trim() ? "type" : inputMode, work ? { work } : undefined);
+  };
+  const selectedPart = parts.find((part) => part.id === selectedPartId);
+  const responseText = text.trim();
+  const check = () => {
+    const revision = homeworkTask?.attemptSubmitted && selectedPart ? homeworkTask.attemptRevision : undefined;
+    const partId = revision === undefined ? undefined : selectedPart?.id;
+    const response = {
+      check: { action, ...(partId ? { partId, workRevision: revision } : {}) },
+      ...(responseText ? { text } : {}),
+    };
+    const work = action === "revise" && partId
+      ? submissionWork([{ kind: "edit", id: `edit-${partId}`, targetId: partId, text }])
+      : undefined;
+    void onAnswer(response, responseText ? "type" : inputMode, work ? { work } : undefined);
+  };
+  const refusalCopy: Record<string, string> = {
+    stale_work_revision: t("staleWork"),
+    unknown_work_step: t("unknownWork"),
+    step_check_action_not_offered: t("actionUnavailable"),
+    invalid_step_check: t("invalidCheck"),
+  };
+  return (
+    <section className="rounded-2xl border border-teal-200 bg-white p-4" data-testid="homework-typed-step">
+      {homework.role === "attempt" ? (
+        <>
+          <label className="block font-bold" htmlFor={`homework-work-${step.id}`}>{t("workLabel")}</label>
+          <textarea
+            id={`homework-work-${step.id}`}
+            data-testid="homework-work-input"
+            className="mt-2 min-h-28 w-full rounded-xl border border-slate-300 p-3"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            disabled={awaitingNext}
+          />
+          {(step.choices ?? []).map((choice, index) => {
+            if (homework.choiceRoles?.[index] !== "sheet_option") return null;
+            const label = choice.t ?? "";
+            return (
+              <button key={index} type="button" aria-pressed={selectedChoice === index} onClick={() => setSelectedChoice(selectedChoice === index ? null : index)} disabled={awaitingNext} className="mr-2 mt-2 rounded-lg border px-3 py-2">
+                {label}
+              </button>
+            );
+          })}
+          <button type="button" data-testid="homework-submit-work" disabled={awaitingNext} onClick={() => submitAttempt(selectedChoice ?? undefined)} className="mt-3 rounded-xl bg-teal-700 px-4 py-3 font-bold text-white">{t("submitWork")}</button>
+          {(step.choices ?? []).map((choice, index) => {
+            const role = homework.choiceRoles?.[index];
+            if (role !== "work_here" && role !== "finish_on_paper" && role !== "defer") return null;
+            if (role === "work_here") return <button key={index} type="button" disabled={awaitingNext} onClick={() => submitAttempt(index)} className="ml-2 mt-3 rounded-xl border px-4 py-3">{choice.t}</button>;
+            return <button key={index} type="button" disabled={awaitingNext} onClick={() => submitAttempt(index, role === "finish_on_paper", role === "defer")} className="ml-2 mt-3 rounded-xl border px-4 py-3">{choice.t}</button>;
+          })}
+        </>
+      ) : (
+        <>
+          <label className="block font-bold" htmlFor={`homework-check-action-${step.id}`}>{t("actionLabel")}</label>
+          <select id={`homework-check-action-${step.id}`} data-testid="homework-check-action" value={action} onChange={(event) => setAction(event.target.value as typeof action)} disabled={awaitingNext} className="mt-2 rounded-lg border p-2">
+            {(homework.check?.actions ?? []).map((value) => <option key={value} value={value}>{t(value)}</option>)}
+          </select>
+          {homeworkTask?.attemptSubmitted && parts.length > 0 ? (
+            <label className="mt-3 block" htmlFor={`homework-check-part-${step.id}`}>
+              {t("savedPart")}
+              <select id={`homework-check-part-${step.id}`} data-testid="homework-check-part" value={selectedPartId} onChange={(event) => setSelectedPartId(event.target.value)} disabled={awaitingNext || currentRevisionStale} className="mt-2 block w-full rounded-lg border p-2">
+                <option value="">{t("choosePart")}</option>
+                {parts.map((part) => <option key={part.id} value={part.id}>{partLabel(part)}</option>)}
+              </select>
+            </label>
+          ) : <p className="mt-3 text-sm">{t("paperAttempt")}</p>}
+          <label className="mt-3 block font-bold" htmlFor={`homework-check-text-${step.id}`}>{t(action === "revise" ? "revisionLabel" : "checkTextLabel")}</label>
+          <textarea id={`homework-check-text-${step.id}`} data-testid="homework-check-text" className="mt-2 min-h-24 w-full rounded-xl border border-slate-300 p-3" value={text} onChange={(event) => setText(event.target.value)} disabled={awaitingNext} />
+          <button type="button" data-testid="homework-check-submit" disabled={awaitingNext || (action === "revise" && !selectedPart)} onClick={check} className="mt-3 rounded-xl bg-teal-700 px-4 py-3 font-bold text-white">{t("checkWork")}</button>
+        </>
+      )}
+      {homeworkTask?.errorCode && refusalCopy[homeworkTask.errorCode] ? <p role="alert" className="mt-3">{refusalCopy[homeworkTask.errorCode]}</p> : null}
+      {status ? <p role="status" data-testid="homework-evidence-status" className="mt-3">{t(`status.${status}`)}</p> : null}
+      {verdict?.feedback ? <p role="status" className="mt-2">{verdict.feedback}</p> : null}
+      {(status === "answer_requested" || status === "step_needed") && evidence?.coaching?.question ? <p role="status" className="mt-2">{evidence.coaching.question}</p> : null}
+      {verdict?.workReceipt?.status === "independent" ? <p role="status" className="mt-2">{t("independent")}</p> : null}
+    </section>
+  );
+}
+
+function HomeworkEvidenceSummary({ verdict }: { verdict: unknown }) {
+  const t = useTranslations("learner.lesson.homeworkStage");
+  const response = verdict as {
+    homeworkEvidence?: { status?: string; coaching?: { question?: string | null } | null } | null;
+    feedback?: string | null;
+    workReceipt?: { status?: string } | null;
+  } | null;
+  const evidence = response?.homeworkEvidence;
+  const status = evidence?.status;
+  return (
+    <>
+      {status ? <p role="status" data-testid="homework-evidence-status" className="mb-3">{t(`status.${status}`)}</p> : null}
+      {response?.feedback ? <p role="status" className="mb-2">{response.feedback}</p> : null}
+      {(status === "answer_requested" || status === "step_needed") && evidence?.coaching?.question ? <p role="status" className="mb-2">{evidence.coaching.question}</p> : null}
+      {response?.workReceipt?.status === "independent" ? <p role="status" className="mb-2">{t("independent")}</p> : null}
+    </>
+  );
 }
