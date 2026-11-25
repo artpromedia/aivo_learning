@@ -130,8 +130,9 @@ export async function runKPhotoRetentionSweep(db: any, store: KArtifactStore, no
 }
 
 export interface KPhotoSweepLog {
-  info(data: Record<string, unknown>, msg?: string): void;
-  error(data: Record<string, unknown>, msg?: string): void;
+  /** Called as (data, msg) by the sweep and as (msg, data) by @aivo/scheduling. */
+  info(a: unknown, b?: unknown): void;
+  error(a: unknown, b?: unknown): void;
 }
 
 /** Start the hourly fleet-safe sweep; returns a stop function. Not started under NODE_ENV=test. */

@@ -181,9 +181,12 @@ export async function buildApp() {
   // learner erasure). Fleet-safe via @aivo/scheduling's advisory lock +
   // ledger. Not under NODE_ENV=test — suites run runKPhotoRetentionSweep.
   if (tutorOutboxDrainEnabled()) {
+    // The scheduler logs (msg, data) and the sweep logs (data, msg): accept both.
+    const line = (a: unknown, b: unknown): [string, Record<string, unknown>] =>
+      typeof a === "string" ? [a, (b ?? {}) as Record<string, unknown>] : [typeof b === "string" ? b : K_PHOTO_RETENTION_JOB, (a ?? {}) as Record<string, unknown>];
     const stopPhotoSweep = await startKPhotoRetentionSweep(db, scratchPadKArtifactStore(), {
-      info: (o, m) => logger.info(m ?? K_PHOTO_RETENTION_JOB, o),
-      error: (o, m) => logger.warn(m ?? K_PHOTO_RETENTION_JOB, o),
+      info: (a, b) => logger.info(...line(a, b)),
+      error: (a, b) => logger.warn(...line(a, b)),
     });
     app.addHook("onClose", async () => {
       stopPhotoSweep();
