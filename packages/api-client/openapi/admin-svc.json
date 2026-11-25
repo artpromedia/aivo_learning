@@ -8920,6 +8920,25 @@
         }
       }
     },
+    "/api/admin-svc/deployments/{districtId}/readiness": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "districtId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/admin/districts/{districtId}/overview": {
       "get": {
         "description": "District overview read model (contract district-overview.v1; the x-aivo-contract response header carries the version)",
@@ -10984,6 +11003,52 @@
     },
     "/api/admin-svc/teachers/import/run": {
       "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/roster-discrepancies": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "schoolId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/roster-discrepancies/{issueId}": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "schoolId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "issueId",
+            "required": true
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response"

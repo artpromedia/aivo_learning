@@ -15,6 +15,7 @@ import {
   type Actor,
   type PreparationPorts,
 } from "../services/prelearner-authority.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 const MUTATING_PRELEARNER_OPS = new Set([
   "request",
@@ -84,7 +85,7 @@ async function execute(
         .code(statuses[e.code])
         .send({ code: e.code, message: e.message, capability });
     }
-    reply.log.error(
+    assessmentRouteLog.logger.error(
       { capability, errorType: e instanceof Error ? e.name : "unknown" },
       "prelearner_operation_unavailable",
     );

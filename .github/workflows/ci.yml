@@ -3177,11 +3177,20 @@ jobs:
           E2E_INFRA: "1"
         run: npx playwright test --config playwright.infra.config.ts
 
-      # The durable event-chain over real HTTP: Playwright boots apps/web
-      # (in-process PGlite) with NATS_URL + NATS_JETSTREAM=on from the job env,
-      # POSTs the baseline, and proves the completion events were PERSISTED by
-      # the broker via the NATS monitoring endpoint — the same spec the
-      # dispatch-only realinfra workflow runs, now blocking.
+      # The event chain starts where a baseline really completes: the spec
+      # boots the REAL assessment-svc (+ family, data-governance and comms,
+      # e2e/utils/baseline-stack; no Python brain-svc), drives a server-scored
+      # start → respond → finalize, and proves assessment.baseline.completed
+      # was PERSISTED by the broker and delivered to the web consumer via the
+      # NATS monitoring endpoint — the same spec e2e-realinfra.yml runs.
+      # data-governance-svc resolves @aivo/audit-svc through its dist even
+      # under tsx, and a fresh checkout has none (same step as
+      # e2e-realinfra.yml and e2e/baseline-readiness/scripts/run.sh).
+      - name: Build the runtime dist the baseline stack imports
+        run: pnpm --filter "@aivo/audit-svc..." build
+
+      # Playwright boots apps/web (in-process PGlite) with NATS_URL +
+      # NATS_JETSTREAM=on from the job env; the spec is blocking here.
       #
       # Memory (7.9 GB, 2-core runner). Playwright's webServer here is
       # e2e/playwright.config.ts's default, `next dev --turbopack` with a

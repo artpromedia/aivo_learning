@@ -4,12 +4,12 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 388,
-        "apis": 298,
-        "controls": 730
+        "routes": 392,
+        "apis": 300,
+        "controls": 735
       },
       "platform-admin": {
-        "routes": 81,
+        "routes": 84,
         "apis": 17,
         "controls": 707
       },
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 484,
-      "apis": 325,
+      "routes": 491,
+      "apis": 327,
       "screens": 112,
-      "controls": 1800
+      "controls": 1805
     }
   },
   "apps": {
@@ -50,7 +50,43 @@
           "route": "/accept-invite",
           "file": "apps/web/src/app/accept-invite/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "acceptInvite",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/collaboration/accept-invite",
+              "auditWired": null
+            },
+            {
+              "name": "declineInvite",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/collaboration/decline-invite",
+              "auditWired": null
+            },
+            {
+              "name": "getInvite",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
+              "auditWired": null
+            },
+            {
+              "name": "getOrCreateParentAssessment",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/assessments/${encodeURIComponent(id)}",
+              "auditWired": false
+            },
+            {
+              "name": "listPendingInvites",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/collaboration/pending-invites",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/accessibility",
@@ -590,6 +626,12 @@
           ]
         },
         {
+          "route": "/admin/district/launch/[screen]",
+          "file": "apps/web/src/app/admin/district/launch/[screen]/page.tsx",
+          "persona": "district_admin",
+          "controls": []
+        },
+        {
           "route": "/admin/district/learners",
           "file": "apps/web/src/app/admin/district/learners/page.tsx",
           "persona": "district_admin",
@@ -1109,6 +1151,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/admin/school/launch/[screen]",
+          "file": "apps/web/src/app/admin/school/launch/[screen]/page.tsx",
+          "persona": "school_admin",
+          "controls": []
         },
         {
           "route": "/admin/school/learners",
@@ -2373,6 +2421,12 @@
           "route": "/discovery/[learnerId]",
           "file": "apps/web/src/app/discovery/[learnerId]/page.tsx",
           "persona": "staff",
+          "controls": []
+        },
+        {
+          "route": "/district-access",
+          "file": "apps/web/src/app/district-access/page.tsx",
+          "persona": "public",
           "controls": []
         },
         {
@@ -6785,6 +6839,12 @@
           ]
         },
         {
+          "route": "/teacher/launch/[id]",
+          "file": "apps/web/src/app/teacher/launch/[id]/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
           "route": "/teacher/learners/provision",
           "file": "apps/web/src/app/teacher/learners/provision/page.tsx",
           "persona": "teacher",
@@ -8207,6 +8267,19 @@
           "route": "/api/devices/sync",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/api/district-launch/board-exports",
+          "methods": [
+            "GET",
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/district-launch/insights",
+          "methods": [
+            "GET"
           ]
         },
         {
@@ -13637,6 +13710,24 @@
         {
           "route": "/platform/leads/[leadId]/deal",
           "file": "apps/platform-admin/src/app/platform/leads/[leadId]/deal/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/leads/district-launch",
+          "file": "apps/platform-admin/src/app/platform/leads/district-launch/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/leads/district-launch/[dealId]/[orderId]",
+          "file": "apps/platform-admin/src/app/platform/leads/district-launch/[dealId]/[orderId]/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/leads/district-launch/[dealId]/[orderId]/readiness",
+          "file": "apps/platform-admin/src/app/platform/leads/district-launch/[dealId]/[orderId]/readiness/page.tsx",
           "persona": "operator",
           "controls": []
         },

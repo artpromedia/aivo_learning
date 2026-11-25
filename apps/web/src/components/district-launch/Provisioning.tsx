@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { liveProvisioning } from "./ProvisioningApi";
 import {
   parseStaffCsv,
@@ -846,16 +847,16 @@ function Capacity({ scope, api }: Resources) {
               );
             }}
           </Read>
-          <a href="/admin/district/launch/da7">Review license or renewal</a>
+          <Link href="/admin/district/launch/da7">Review license or renewal</Link>
         </Card>
         <Card title="Account administration">
           <p>
             Review each person’s current assignments. Transfer and departure
             require a scoped membership change.
           </p>
-          <a href="/admin/district/launch/da7">
+          <Link href="/admin/district/launch/da7">
             Review continuity and handover
-          </a>
+          </Link>
         </Card>
       </div>
       <Card title="District staff">

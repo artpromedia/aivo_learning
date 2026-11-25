@@ -103,6 +103,9 @@ const SEGMENT_PERSONAS = {
   legal: "public",
   invite: "public",
   "accept-invite": "public",
+  // District administrator invitation entry (DISTRICT_ADMIN invites only), reached from the
+  // invite link before sign-in, like /invite and /accept-invite.
+  "district-access": "public",
   "design-system": "internal",
   // Account security center (ADR 0022) — any signed-in adult manages their
   // own sign-in methods; learners never see it (adult-gated in the page).

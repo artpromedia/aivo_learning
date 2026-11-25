@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import {
   defaultTeachingGateway,
   TeachingServiceError,
@@ -496,9 +497,9 @@ function Roster({
             : "The school has not yet verified that its published roster matches your class."}
         </Notice>
       )}
-      <a href="/teacher/students" className="secondary">
+      <Link href="/teacher/students" className="secondary">
         Open my current roster
-      </a>
+      </Link>
     </Card>
   );
 }

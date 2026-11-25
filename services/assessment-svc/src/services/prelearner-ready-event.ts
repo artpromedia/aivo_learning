@@ -24,6 +24,7 @@ import {
   hasActiveGuardianConsent,
   loadBaselineReadiness,
 } from "./baseline-readiness.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 export async function enqueuePreparationReadyCheck(
@@ -260,7 +261,7 @@ export function registerPreparationReadyAudience(
           ["forbidden", "conflict"].includes(error.code)
         )
           return { recipients: [] };
-        req.log.warn(
+        assessmentRouteLog.logger.warn(
           { event: "preparation_audience_unavailable" },
           "Preparation audience lookup unavailable",
         );

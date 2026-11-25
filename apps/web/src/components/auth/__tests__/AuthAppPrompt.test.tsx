@@ -19,7 +19,10 @@ import { createRoot, type Root } from "react-dom/client";
 import enMessages from "../../../../messages/en.json";
 
 let pathname = "/signin";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("next/navigation", () => ({ usePathname: () => pathname, useSearchParams: () => new URLSearchParams() }));
+// The server component reads the signed auth-state cookie (a district invite
+// return suppresses the prompt). No cookie here: an ordinary visitor.
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => (k: string) => k }));
 vi.mock("next-intl/server", () => {
   const lookup = (path: string): unknown =>

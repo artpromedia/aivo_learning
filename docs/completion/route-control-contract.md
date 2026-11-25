@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 388 | 298 | 730 |
-| apps/platform-admin | 81 | 17 | 707 |
+| apps/web | 392 | 300 | 735 |
+| apps/platform-admin | 84 | 17 | 707 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 112 (112 registered) | — | 293 |
-| **Repo** | **484 + 112 screens** | **325** | **1800** |
+| **Repo** | **491 + 112 screens** | **327** | **1805** |
 
 ## apps/web
 
@@ -21,7 +21,7 @@ this contract — drift means an unreviewed surface shipped.
 |---|---|---|
 | `/` | public | — |
 | `/about` | public | — |
-| `/accept-invite` | public | — |
+| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listPendingInvites (service → services/family-svc) |
 | `/accessibility` | public | — |
 | `/account/security` | any_authenticated | — |
 | `/admin` | org_admin | — |
@@ -49,6 +49,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/integrations` | district_admin | connectIntegration (next-local → web-bff)<br>getIntegrations (next-local → web-bff)<br>listDistrictClassrooms (service → services/identity-svc) |
 | `/admin/district/interventions` | district_admin | getDistrictInterventions (service → services/identity-svc)<br>getDistrictSettings (service → services/identity-svc) |
 | `/admin/district/invitations` | district_admin | listDistrictInvitations (service → services/identity-svc)<br>resendDistrictInvitation (service → services/identity-svc)<br>revokeDistrictInvitation (service → services/identity-svc) |
+| `/admin/district/launch/[screen]` | district_admin | — |
 | `/admin/district/learners` | district_admin | getDistrictSettings (service → services/identity-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictSchools (service → services/identity-svc) |
 | `/admin/district/learners/[id]` | district_admin | getDistrictBrainStatusCounts (next-local → web-bff)<br>getDistrictLearner (service → services/identity-svc)<br>getDistrictLearnerBrainStatus (next-local → web-bff)<br>getDistrictSettings (service → services/identity-svc)<br>overrideLearnerCurriculum (service → services/identity-svc) |
 | `/admin/district/learners/provision` | district_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
@@ -79,6 +80,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/classes/[id]` | school_admin | getSchoolClassroomRoster (service → services/admin-svc)<br>listSchoolLearnersDirectory (service → services/identity-svc)<br>updateSchoolClassroomRoster (service → services/admin-svc) |
 | `/admin/school/import` | school_admin | getLearnerImportJob (service → services/admin-svc)<br>runLearnerImport (service → services/admin-svc)<br>validateLearnerImport (service → services/admin-svc) |
 | `/admin/school/integrations` | school_admin | getIntegrations (next-local → web-bff)<br>getSchoolClassroomRoster (service → services/admin-svc)<br>listSchoolClassrooms (service → services/admin-svc)<br>listSchoolTeachers (service → services/identity-svc) |
+| `/admin/school/launch/[screen]` | school_admin | — |
 | `/admin/school/learners` | school_admin | deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
 | `/admin/school/learners/[learnerId]` | school_admin | listStudentsForTeacher (service → services/family-svc) |
 | `/admin/school/learners/provision` | school_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
@@ -131,6 +133,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/design-system/learning-patterns` | internal | — |
 | `/discovery-preparation/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/discovery/[learnerId]` | staff | — |
+| `/district-access` | public | — |
 | `/educators` | public | — |
 | `/families` | public | — |
 | `/families/get-started` | public | — |
@@ -360,6 +363,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/iep` | teacher | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff)<br>listStudentsForTeacher (service → services/family-svc) |
 | `/teacher/implementation` | teacher | — |
 | `/teacher/implementation/[learnerId]` | teacher | getLearnerSupportCases (service → services/recommendations-svc) |
+| `/teacher/launch/[id]` | teacher | — |
 | `/teacher/learners/provision` | teacher | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/teacher/messages` | teacher | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/teacher/quizzes` | teacher | createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
@@ -470,6 +474,9 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/jobs` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readJobsSource (server-read → services/admin-svc)<br>runJob (bff-service → services/admin-svc) |
 | `/platform/leads` | operator | — |
 | `/platform/leads/[leadId]/deal` | operator | — |
+| `/platform/leads/district-launch` | operator | — |
+| `/platform/leads/district-launch/[dealId]/[orderId]` | operator | — |
+| `/platform/leads/district-launch/[dealId]/[orderId]/readiness` | operator | — |
 | `/platform/learners` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readLearnersSource (server-read → services/admin-svc)<br>startLearnerImpersonation (bff-service → services/identity-svc) |
 | `/platform/learning/evidence` | operator | — |
 | `/platform/model-readiness` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readModelReadinessSource (server-read → services/model-serving-svc) |
