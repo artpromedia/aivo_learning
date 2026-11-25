@@ -37,10 +37,10 @@ const TUTOR = "nova";
 let h: Harness;
 const realFetch = globalThis.fetch;
 const aiRequests: any[] = [];
-let aiBehavior: "ok" | "fail" | "slow" = "ok";
+let aiBehavior: "ok" | "fail" = "ok";
 /** Fail only this many upcoming generation calls, then answer ok. */
 let failNext = 0;
-let slowMs = 1500;
+let generationHold: Promise<void> | undefined;
 const learnersSeeded: string[] = [];
 const TOUCHED_ENV = [LESSON_SCRIPT_MODE_ENV, GENERATED_LESSONS_KILL_ENV, GENERATED_LESSONS_FLAG_ENV, "LESSON_FRESH_DEADLINE_MS", "AIVO_LESSON_RESERVE_REFILL"];
 const SAVED_ENV: Record<string, string | undefined> = {};
@@ -80,7 +80,7 @@ before(async () => {
         if (failNext > 0) failNext -= 1;
         return new Response(JSON.stringify({ error: "stub generation refused" }), { status: 503 });
       }
-      if (aiBehavior === "slow") await new Promise((resolve) => setTimeout(resolve, slowMs));
+      if (generationHold) await generationHold;
       return new Response(
         JSON.stringify({
           content: JSON.stringify(stubLessonForWireBody(body)),
@@ -211,20 +211,27 @@ test("[stub generation] fresh failure → the reserve lesson is served: 200, ser
   assert.equal(audit.length, 1, "the claim (and the charge) is audited");
 });
 
-test("[stub generation] fresh deadline exceeded → the reserve lesson; the late fresh result is cached, never swapped into the open session", { skip: SKIP }, async () => {
+test("[stub generation] fresh deadline exceeded → the reserve lesson; the late fresh result is cached, never swapped into the open session", { skip: SKIP, timeout: 30_000 }, async (t) => {
   const fam = await seedLearner();
   await fill(fam);
   const before = await items(fam);
   process.env.LESSON_FRESH_DEADLINE_MS = "250";
-  aiBehavior = "slow";
-  slowMs = 1200;
-  const t0 = Date.now();
+  aiRequests.length = 0;
+  let releaseGeneration!: () => void;
+  generationHold = new Promise<void>((resolve) => { releaseGeneration = resolve; });
+  t.after(() => {
+    releaseGeneration();
+    generationHold = undefined;
+  });
+  // The request must finish while the fresh generation is still blocked.
   const res = await start(fam);
   assert.equal(res.status, 200, res.raw.slice(0, 500));
   assert.equal(res.body.serveState, "reserve");
   assert.equal(res.body.servingReceipt.reserveItemId, before[0].id);
-  assert.ok(Date.now() - t0 < slowMs, "the child was not kept waiting for the slow generation");
+  assert.equal(aiRequests.length, 1, "the fresh generation was attempted before serving the reserve");
   const servedRow = await sessionRow(h, res.body.sessionId);
+  assert.equal(servedRow.qualityGateResult.reserve.cause, "fresh_deadline");
+  releaseGeneration();
   // Wait for the late result to land.
   let cached: any[] = [];
   for (let i = 0; i < 40 && cached.length === 0; i += 1) {
