@@ -85,9 +85,18 @@ async function bootstrap() {
   const tokenFor = async (user: any, sid?: string) =>
     `Bearer ${await signJWT({ sub: user.id, role: user.role, email: user.email, tenantId: tenant.id, ...(sid ? { sid } : {}) } as any)}`;
 
+  // Workforce authority drop: staff bearers are session-bound in EVERY
+  // environment now (requirePlatformStaffActor refuses a sid-less token with
+  // AUTHORITY_REVOKED outside prod too), so the acting admin's bearer is
+  // minted against a live login session exactly as the login door does.
+  const [adminBootstrapLogin] = await db
+    .insert(sessions)
+    .values({ userId: admin.id, refreshToken: crypto.randomUUID(), expiresAt: new Date(Date.now() + 86400_000) } as any)
+    .returning();
+
   return {
     app, db, tenant, admin, operator, operator2, operatorLogin, suffix,
-    adminAuth: await tokenFor(admin),
+    adminAuth: await tokenFor(admin, adminBootstrapLogin.id),
     tokenFor,
   };
 }

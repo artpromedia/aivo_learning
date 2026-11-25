@@ -31,8 +31,9 @@
  * End to end: a legacy DELETE /api/admin/users/:id deactivation (R1) deletes
  * the target's sessions and the target's bearer is refused on the very next
  * request; GET /api/auth/platform/session answers 200 / 401 / 403; the
- * admin SSO exchange token is backed by a revocable sessions row; ending a
- * legacy impersonation never resurrects a revoked operator session.
+ * workforce admin SSO exchange verifies the raw IdP assertion and its token
+ * is backed by a revocable 'workforce-sso' sessions row; the legacy
+ * /api/admin/impersonate(+/end) doors answer only the 410 retirement.
  *
  * Skips without DATABASE_URL, like the other identity-svc DB suites.
  */
@@ -379,27 +380,120 @@ test("end to end (R1): a legacy DELETE /api/admin/users/:id refuses the target's
   assert.equal(after.statusCode, 401, "the access token dies with its session, not at its 15-minute expiry");
 });
 
-test("admin SSO exchange: the token is backed by a sessions row, so revoking the operator's sessions ends it", { skip: SKIP }, async () => {
+test("admin SSO exchange (workforce door): identity rechecks the signed IdP assertion; the token is backed by a revocable workforce session row", { skip: SKIP }, async () => {
+  // Workforce authority drop: the exchange no longer trusts a BFF-asserted
+  // email. It takes { idToken, nonce }, verifies the raw IdP assertion
+  // end-to-end (JWKS signature, issuer, audience, nonce, phishing-resistant
+  // ACR, fresh auth_time, verified mailbox), requires a pre-provisioned
+  // workforce identity + live assignment, and mints a workforce-realm access
+  // token backed by a revocable 'workforce-sso' sessions row.
   const c = await ctx();
+  const jose = await import("jose");
+  const { sql } = await import("drizzle-orm");
   const op = await c.mkUser("SECURITY", { tenantId: null });
-  const x = await c.app.inject({
-    method: "POST",
-    url: "/api/auth/admin-sso-exchange",
-    headers: { "x-internal-key": SERVICE_TOKEN },
-    payload: { email: op.email },
-  });
-  assert.equal(x.statusCode, 200, x.body);
-  const token = x.json().accessToken as string;
-  const claims = await c.verify(token);
-  const rows = await c.db.select().from(c.dbm.sessions).where(c.orm.eq(c.dbm.sessions.id, claims.sid));
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].userId, op.id);
-  assert.equal(rows[0].provider, "admin-sso");
-  await c.db.delete(c.dbm.sessions).where(c.orm.eq(c.dbm.sessions.userId, op.id));
-  await assert.rejects(c.verify(token), (e: any) => e.reason === "session_revoked");
+
+  const issuer = "https://idp.aivo.test";
+  const clientId = "aivo-staff-console";
+  const acr = "urn:aivo:acr:webauthn";
+  const envKeys: Record<string, string> = {
+    PLATFORM_SSO_ISSUER: issuer,
+    PLATFORM_SSO_CLIENT_ID: clientId,
+    PLATFORM_SSO_JWKS_URL: `${issuer}/jwks.json`,
+    WORKFORCE_PHISHING_RESISTANT_ACR: acr,
+  };
+  const prevEnv: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(envKeys)) {
+    prevEnv[k] = process.env[k];
+    process.env[k] = v;
+  }
+  const { privateKey, publicKey } = await jose.generateKeyPair("RS256");
+  const jwk: any = await jose.exportJWK(publicKey);
+  jwk.kid = "idp-test";
+  jwk.alg = "RS256";
+  jwk.use = "sig";
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: any, init?: any) => {
+    if (String(url instanceof Request ? url.url : url).startsWith(`${issuer}/jwks.json`)) {
+      return Response.json({ keys: [jwk] });
+    }
+    return realFetch(url as any, init);
+  }) as typeof fetch;
+  try {
+    const subject = `op-${crypto.randomBytes(4).toString("hex")}`;
+    // Enrollment happens ahead of sign-in — the exchange never JIT-provisions.
+    await c.db.execute(
+      sql`INSERT INTO workforce_identities(staff_id,issuer,subject,verified_at) VALUES(${op.id}::uuid,${issuer},${subject},now())`,
+    );
+    await c.db.execute(
+      sql`INSERT INTO workforce_assignments(staff_id,role_id,kind,scope_keys,permissions,starts_at) VALUES(${op.id}::uuid,'sys','permanent',ARRAY['platform'],ARRAY['sessions.view'],now())`,
+    );
+    const now = Math.floor(Date.now() / 1000);
+    const nonce = crypto.randomBytes(16).toString("hex");
+    const idToken = await new jose.SignJWT({
+      nonce,
+      auth_time: now - 5,
+      acr,
+      email: op.email,
+      email_verified: true,
+    })
+      .setProtectedHeader({ alg: "RS256", kid: "idp-test" })
+      .setIssuer(issuer)
+      .setAudience(clientId)
+      .setSubject(subject)
+      .setIssuedAt(now - 5)
+      .setExpirationTime(now + 600)
+      .sign(privateKey);
+    const exchange = (payload: Record<string, unknown>) =>
+      c.app.inject({
+        method: "POST",
+        url: "/api/auth/admin-sso-exchange",
+        headers: { "x-internal-key": SERVICE_TOKEN },
+        payload,
+      });
+
+    // The legacy BFF-asserted-email body is refused at the schema wall.
+    assert.equal((await exchange({ email: op.email })).statusCode, 400);
+
+    const x = await exchange({ idToken, nonce });
+    assert.equal(x.statusCode, 200, x.body);
+    const token = x.json().accessToken as string;
+    const claims = await c.security.verifyJWT<any>(token, { acceptWorkforceAccess: true });
+    assert.equal(claims.aud, "aivo:workforce");
+    assert.equal(claims.workforceRealm, "workforce.v1");
+    // A workforce access token is refused by ordinary bearer validators.
+    await assert.rejects(c.verify(token));
+    const rows = await c.db.select().from(c.dbm.sessions).where(c.orm.eq(c.dbm.sessions.id, claims.sid));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].userId, op.id);
+    assert.equal(rows[0].provider, "workforce-sso");
+
+    // The exact assertion cannot be replayed into a second session.
+    const replay = await exchange({ idToken, nonce });
+    assert.equal(replay.statusCode, 403, replay.body);
+    assert.equal(replay.json().error, "workforce_sso_refused");
+
+    // Revoking the operator's sessions ends the exchanged token at once.
+    await c.db.delete(c.dbm.sessions).where(c.orm.eq(c.dbm.sessions.userId, op.id));
+    await assert.rejects(
+      c.security.verifyJWT(token, { acceptWorkforceAccess: true }),
+      (e: any) => e.reason === "session_revoked",
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
 });
 
-test("legacy impersonation end hands back a token for the live operator session only", { skip: SKIP }, async () => {
+test("legacy impersonation start/end doors are retired: a stable 410 recovery, never a replacement token", { skip: SKIP }, async () => {
+  // Workforce authority drop: /api/admin/impersonate and its /end companion
+  // are tombstoned (LEGACY_IMPERSONATION_RETIRED). The door that used to hand
+  // the operator a fresh token must now hand back only the recovery action —
+  // whatever token shape is presented, live operator session or not. The
+  // authority-side enforcement on OUTSTANDING legacy impersonation tokens
+  // stays covered by the next test.
   const c = await ctx();
   const op = await c.mkUser("PLATFORM_ADMIN", { tenantId: null });
   const opSession = await c.nativeToken(op);
@@ -410,23 +504,28 @@ test("legacy impersonation end hands back a token for the live operator session 
       sub: target.id, tenantId: target.tenantId, role: "PARENT", impersonatedBy: op.id,
       impersonationStartedAt: Date.now(), ...(sid ? { impersonatorSid: sid } : {}),
     });
-  const end = async (token: string) =>
-    c.app.inject({ method: "POST", url: "/api/admin/impersonate/end", headers: { authorization: `Bearer ${token}` } });
+  const call = async (url: string, token?: string) =>
+    c.app.inject({
+      method: "POST",
+      url,
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+      ...(url.endsWith("/end") ? {} : { payload: { userId: target.id } }),
+    });
 
-  const ok = await end(await impersonation(opSession.sid));
-  assert.equal(ok.statusCode, 200, ok.body);
-  const back = await c.verify(ok.json().accessToken);
-  assert.equal(back.sid, opSession.sid);
-  assert.equal(back.role, "PLATFORM_ADMIN");
-
-  const noSid = await end(await impersonation());
-  assert.equal(noSid.statusCode, 401);
-  assert.equal(noSid.json().code, "operator_session_inactive");
-
-  await c.db.delete(c.dbm.sessions).where(c.orm.eq(c.dbm.sessions.id, opSession.sid));
-  const revoked = await end(await impersonation(opSession.sid));
-  assert.equal(revoked.statusCode, 401);
-  assert.equal("accessToken" in revoked.json(), false);
+  for (const attempt of [
+    await call("/api/admin/impersonate/end", await impersonation(opSession.sid)),
+    await call("/api/admin/impersonate/end", await impersonation()),
+    await call("/api/admin/impersonate/end"),
+    await call("/api/admin/impersonate", opSession.token),
+    await call("/api/admin/impersonate"),
+  ]) {
+    assert.equal(attempt.statusCode, 410, attempt.body);
+    assert.deepEqual(attempt.json(), {
+      code: "LEGACY_IMPERSONATION_RETIRED",
+      recovery: "return_to_staff_sign_in",
+    });
+    assert.equal("accessToken" in attempt.json(), false, "never a replacement token");
+  }
 });
 
 test("legacy impersonation token: refused once the operator's session ends, the operator is deactivated or loses the platform role", { skip: SKIP }, async () => {

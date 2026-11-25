@@ -39,6 +39,10 @@ function makeDb() {
   return {
     syncLogs,
     updates,
+    // resolvePublishedProviderPolicy now reads the workforce connector hold
+    // (workforce_runtime_policy via db.execute) before the registry row; no
+    // operator hold exists in these scenarios.
+    execute: async () => [{ held: false }],
     select() {
       const q: any = {
         _table: null as unknown,

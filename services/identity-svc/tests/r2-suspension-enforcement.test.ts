@@ -675,9 +675,16 @@ test(
 );
 
 test(
-  "legacy admin impersonation: no token AS a suspended tenant's user; released family and active tenants unaffected",
+  "legacy admin impersonation is retired: no token is ever minted AS anyone — suspended, released or active",
   { skip: SKIP },
   async () => {
+    // Workforce authority drop: the sessionless /api/admin/impersonate door
+    // is permanently retired (a normal customer credential cannot represent a
+    // scoped staff view session). Suspension enforcement for support access
+    // now lives on /api/impersonation/start's durable, workforce-case-scoped
+    // path (covered below in the durable-impersonation test). This door must
+    // answer the stable 410 recovery contract for EVERY caller and tenant
+    // state, and must mint nothing.
     const ctx = await bootstrap();
     const { signJWT } = await import("@aivo/security");
     try {
@@ -698,18 +705,25 @@ test(
           headers: { authorization: `Bearer ${bearer}` },
           payload: { userId },
         });
-      const active = await impersonate(d.enrolledParent.id);
-      assert.equal(active.statusCode, 200, active.body);
-
-      await setStatus(ctx, d.tenant.id, "suspended");
-      const refused = await impersonate(d.enrolledParent.id);
-      capture("admin-impersonate-suspended", refused);
-      assertRefused(refused);
-      const released = await impersonate(d.releasedParent.id);
-      assert.equal(released.statusCode, 200, released.body);
+      for (const state of ["active", "suspended"] as const) {
+        if (state === "suspended") await setStatus(ctx, d.tenant.id, "suspended");
+        for (const target of [d.enrolledParent.id, d.releasedParent.id]) {
+          const res = await impersonate(target);
+          if (state === "suspended" && target === d.enrolledParent.id) {
+            capture("admin-impersonate-suspended", res);
+          }
+          assert.equal(res.statusCode, 410, res.body);
+          assert.deepEqual(res.json(), {
+            code: "LEGACY_IMPERSONATION_RETIRED",
+            recovery: "return_to_staff_sign_in",
+          });
+          assert.equal("accessToken" in res.json(), false, "no token is ever handed out");
+        }
+      }
 
       // Platform staff are not tenant members: suspending the operator's
-      // own home tenant does not lock the operator out.
+      // own home tenant does not lock the operator out of the shared
+      // tenant-session decision the durable path consults.
       await setStatus(ctx, platformTenant.id, "suspended");
       const { decideTenantSessionAccess } = await import("../src/lib/released-family.js");
       assert.deepEqual(await decideTenantSessionAccess(ctx.db, operator), {
@@ -737,9 +751,19 @@ test(
       const d = await seedDistrict(ctx);
       const real = buildImpersonationDeps(ctx.db);
       const audited: any[] = [];
+      // Workforce authority drop: a PLATFORM impersonator is refused up front
+      // unless it presents a verified workforce bearer against the durable,
+      // case-scoped store — so the route-level suspension decision is proven
+      // here on the customer (district-admin) path, with the REAL
+      // resolveTenantAccess. users rows carry no district column, so the
+      // district scope rides on the claims/subject pair.
+      const districtScope = "dist-r2-suspension";
       registerImpersonationRoutes(app, {
         store: createInMemoryImpersonationStore(),
-        resolveSubject: real.resolveSubject,
+        resolveSubject: async (id) => {
+          const subject = await real.resolveSubject(id);
+          return subject ? { ...subject, districtId: districtScope } : subject;
+        },
         resolveTenantAccess: real.resolveTenantAccess,
         resolveTenantSettings: async () => ({ enabled: true }),
         resolveConsent: async () => ({
@@ -757,8 +781,9 @@ test(
       await app.ready();
       const bearer = await signJWT({
         sub: crypto.randomUUID(),
-        tenantId: crypto.randomUUID(),
-        role: "PLATFORM_ADMIN",
+        tenantId: d.tenant.id,
+        districtId: districtScope,
+        role: "DISTRICT_ADMIN",
         token_use: "access",
       } as any);
       const start = (subjectId: string) =>

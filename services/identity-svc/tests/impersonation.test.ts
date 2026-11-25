@@ -228,12 +228,19 @@ async function actorToken(role: string, sub = "admin-1", extra: Record<string, u
   return signJWT({ sub, tenantId: "t1", role, ...extra } as unknown as JWTPayload, "15m");
 }
 
+/** A customer-side impersonator (workforce drop: the PLATFORM path only runs
+ *  against the durable, workforce-case-scoped store, so the DB-less route
+ *  logic is exercised through the district-admin door). */
+async function districtActorToken(sub = "admin-1") {
+  return actorToken("DISTRICT_ADMIN", sub, { districtId: "dist1" });
+}
+
 describe("POST /impersonation/start (route)", () => {
-  it("platform admin impersonates a learner (guardian consent) → signed imp token", async () => {
+  it("district admin impersonates a learner (guardian consent) → signed imp token", async () => {
     const app = Fastify();
     const deps = makeDeps();
     registerImpersonationRoutes(app, deps);
-    const token = await actorToken("PLATFORM_ADMIN");
+    const token = await districtActorToken();
 
     const res = await app.inject({
       method: "POST",
@@ -257,10 +264,45 @@ describe("POST /impersonation/start (route)", () => {
     await app.close();
   });
 
+  it("platform operators are refused without a durable workforce case session (workforce drop)", async () => {
+    const app = Fastify();
+    registerImpersonationRoutes(app, makeDeps());
+    // A plain platform bearer never opens the DB-less (non-durable) door…
+    const plain = await actorToken("PLATFORM_ADMIN");
+    const refusedPlain = await app.inject({
+      method: "POST",
+      url: "/api/impersonation/start",
+      headers: { authorization: `Bearer ${plain}`, "x-step-up-token": "ok" },
+      payload: { subject_user_id: "learner-1", reason: "x", guardian_consent: true },
+    });
+    assert.equal(refusedPlain.statusCode, 403);
+    assert.equal(refusedPlain.json().error, "workforce_case_session_required");
+    // …and even a signature-valid WORKFORCE bearer cannot: platform
+    // impersonation demands the durable, case-scoped store.
+    const workforce = await signJWT({
+      sub: "0a6e4f3f-0000-4000-a000-000000000001",
+      sid: "0a6e4f3f-0000-4000-a000-000000000002",
+      tenantId: "t1",
+      role: "PLATFORM_ADMIN",
+      token_use: "access",
+      aud: "aivo:workforce",
+      workforceRealm: "workforce.v1",
+    } as unknown as JWTPayload, "15m");
+    const refusedWorkforce = await app.inject({
+      method: "POST",
+      url: "/api/impersonation/start",
+      headers: { authorization: `Bearer ${workforce}`, "x-step-up-token": "ok" },
+      payload: { subject_user_id: "learner-1", reason: "x", guardian_consent: true },
+    });
+    assert.equal(refusedWorkforce.statusCode, 403);
+    assert.equal(refusedWorkforce.json().error, "workforce_case_session_required");
+    await app.close();
+  });
+
   it("requires step-up MFA", async () => {
     const app = Fastify();
     registerImpersonationRoutes(app, makeDeps());
-    const token = await actorToken("PLATFORM_ADMIN");
+    const token = await districtActorToken();
     const res = await app.inject({
       method: "POST",
       url: "/api/impersonation/start",
@@ -315,7 +357,7 @@ describe("POST /impersonation/start (route)", () => {
   it("minor without guardian consent is denied", async () => {
     const app = Fastify();
     registerImpersonationRoutes(app, makeDeps());
-    const token = await actorToken("PLATFORM_ADMIN");
+    const token = await districtActorToken();
     const res = await app.inject({
       method: "POST",
       url: "/api/impersonation/start",
@@ -332,7 +374,7 @@ describe("security: forged imp_writes_ok is rejected by signature", () => {
   it("tampering a claim invalidates the JWT", async () => {
     const app = Fastify();
     registerImpersonationRoutes(app, makeDeps());
-    const token = await actorToken("PLATFORM_ADMIN");
+    const token = await districtActorToken();
     const res = await app.inject({
       method: "POST",
       url: "/api/impersonation/start",
@@ -360,7 +402,7 @@ describe("active + stop + history", () => {
     const app = Fastify();
     const deps = makeDeps();
     registerImpersonationRoutes(app, deps);
-    const token = await actorToken("PLATFORM_ADMIN");
+    const token = await districtActorToken();
     const start = await app.inject({
       method: "POST",
       url: "/api/impersonation/start",
@@ -398,7 +440,10 @@ describe("active + stop + history", () => {
 
 describe("POST /impersonation/sessions/:id/end (remote kill switch)", () => {
   async function startSession(app: any, deps: ImpersonationDeps) {
-    const token = await actorToken("PLATFORM_ADMIN", "admin-1");
+    // Sessions are opened through the customer door (workforce drop: the
+    // platform door needs the durable case-scoped store); the kill switch
+    // below stays platform-capability-gated and ends ANY active session.
+    const token = await districtActorToken("admin-1");
     const res = await app.inject({
       method: "POST",
       url: "/api/impersonation/start",

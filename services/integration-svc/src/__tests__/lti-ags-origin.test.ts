@@ -40,6 +40,10 @@ function platformRow(over: Record<string, unknown> = {}) {
 /** Drizzle-shaped stub: platform lookups answer `rows`, nothing is deduped. */
 function makeDb(rows: unknown[]) {
   return {
+    // resolvePublishedProviderPolicy now reads the workforce connector hold
+    // (workforce_runtime_policy via db.execute) before the registry row; no
+    // operator hold exists in these scenarios.
+    execute: async () => [{ held: false }],
     select() {
       const q: any = {
         _table: null as unknown,
