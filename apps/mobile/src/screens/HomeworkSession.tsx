@@ -758,7 +758,7 @@ function WorkspaceBody({
       const nested = errorDetails.error && typeof errorDetails.error === "object" ? errorDetails.error as Record<string, unknown> : {};
       const code = typeof errorDetails.code === "string" ? errorDetails.code : typeof nested.code === "string" ? nested.code : res.status === "error" ? res.error?.code : undefined;
       if (code === "unconfirmed_question" || code === "work_interpretation_unconfirmed") {
-        const query = new URLSearchParams({ assignmentId: assignment.id, highlightItemIndex: String(requestIndex) });
+        const homeworkSearch = new URLSearchParams({ assignmentId: assignment.id, highlightItemIndex: String(requestIndex) });
         navigate("homework", {
           intent: navIntent({
             canonicalPath: `/learner/homework?${homeworkSearch.toString()}`,

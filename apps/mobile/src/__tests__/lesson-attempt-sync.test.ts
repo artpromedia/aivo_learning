@@ -581,7 +581,7 @@ test("fix 6 (verify-5 F1/F2/F3): focus continuity after a recovery, the honest h
   assert.match(store, /inputMode\?: string;\s*hintsUsed\?: number;/, "additive record fields");
   assert.match(store, /if \(attempt\.inputMode !== undefined\) rec\.inputMode = attempt\.inputMode;\s*if \(attempt\.hintsUsed !== undefined\) rec\.hintsUsed = attempt\.hintsUsed;/, "the native per-session record carries them");
   const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
-  assert.match(hook, /pendingAttemptRef\.current = \{\s*stepId: step\.id,\s*input,\s*clientEventId,\s*inputMode,\s*hintsUsed: Math\.max\(revealedHints\.length, opts\?\.hintsUsed \?\? 0\),\s*\};/);
+  assert.match(hook, /pendingAttemptRef\.current = \{\s*stepId: step\.id,\s*input,\s*clientEventId,\s*inputMode,\s*hintsUsed: Math\.max\(revealedHints\.length, opts\?\.hintsUsed \?\? 0\),\s*\.\.\.\(opts\?\.work \? \{ work: opts\.work \} : \{\}\),\s*\.\.\.\(opts\?\.studio \? \{ studio: opts\.studio \} : \{\}\),\s*\};/);
   assert.match(hook, /function pendingAttemptAnswerArgs\(/);
   assert.match(hook, /if \(typeof record\.inputMode !== "string"\) return null;/, "a record without the metadata is never resent on the learner's behalf");
   assert.match(hook, /answerRequestSchema\.shape\.inputMode\.safeParse\(record\.inputMode\)/, "the input mode is validated against the wire schema");

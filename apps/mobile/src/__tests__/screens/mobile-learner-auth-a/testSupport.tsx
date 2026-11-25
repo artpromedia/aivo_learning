@@ -21,11 +21,10 @@ const protectedSession = {
 export function renderMobileScreen(modulePath: string, exportName: string, props: Record<string, unknown> = {}, options: RenderOptions = {}) {
   activeOptions = options;
   jest.doMock("@mobile/AppContext", () => {
-    const fallbackNavigate = jest.fn();
+    // A mock either way, so tests can assert calls; an options.navigate also runs.
     const actions = {
       setScreen: jest.fn(),
-      navigate: (...args: unknown[]) =>
-        activeOptions.navigate ? activeOptions.navigate(...args) : fallbackNavigate(...args),
+      navigate: jest.fn((...args: unknown[]) => activeOptions.navigate?.(...args)),
       goBack: jest.fn(() => true),
       setToast: jest.fn(),
       registerNavGuard: jest.fn(() => jest.fn()),
