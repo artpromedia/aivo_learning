@@ -1,0 +1,242 @@
+# Missing screens: design handoff
+
+Status on `claude/awesome-goldberg-kxfzxo` (PR 492), 2026-11-25.
+
+The backend for each item below is merged and tested, but no web, native or
+platform-admin screen consumes it yet. I checked this by searching
+`apps/web/src`, `apps/mobile/src`, `apps/platform-admin/src`,
+`packages/studio-slices` and `packages/learner-ui` for the wire names each
+contract introduces. Each item names who sees the screen, when it appears, the
+contract to build against, the states to design, and what must not appear on
+it. Copy below states intent; final wording is the designer's.
+
+The wire shapes live in `docs/learner-experience/backend-contract-response.md`
+(cited as "contract §"). Where a decision is still open, the item says so
+instead of guessing.
+
+## Priority order
+
+| # | Screen | Who | Why it is first |
+|---|---|---|---|
+| 1 | Discovery not finished | Learner, parent | Every learning route now refuses a managed learner until discovery is approved; without this state the learner sees a generic error everywhere. |
+| 2 | Homework solution reveal | Learner, parent | The owner decided learners must always be able to get the answer; the server offers it, but no screen shows the control. |
+| 3 | Lesson content review | Platform reviewers | Four version 2 scored lessons need two approvals before they count; there is no screen to record them. |
+| 4 | Evidence forms in scored lessons | Learner | Four lessons (Grades 8, 10, 11, 12) ask for the learner's own work; clients that cannot show the form keep getting the old multiple-choice version. |
+| 5 | Lessons paused | Learner | A deployment can pause generated lessons; the learner needs to know saved work is safe. |
+| 6 | Server-cleared example cards | Learner | The homework model panel should appear only where the server cleared it for that question. |
+| 7 | Support view session (platform admin) | Support staff | The old impersonation flow is retired; the existing page must move to the workforce view-session rules. |
+| 8 | Kindergarten photo and adult review | Learner, adult | Blocked: owner decisions and backend work outstanding. |
+
+## 1. Discovery not finished
+
+**Who and when.** A learner who has a discovery record (every new learner going
+through discovery) and whose parent has not yet approved the discovery results.
+Learners without a discovery record never see it.
+
+**Contract.** Contract § "Discovery release hold (owner decision)". Every
+learning route answers:
+
+```
+409 { "error": "discovery_review_required", "state": "missing_brain" }
+```
+
+The routes include lesson start and the tutors read, the Homework Helper
+(upload, correction, confirmation, session start and resume, state, chat, work,
+solution reveal, complete), kindergarten lessons, tutor chat, agent lessons and
+the lesson studio. More learning routes are being added to the same hold; they
+answer with the same body, so one state covers all of them.
+
+If the hold cannot be checked, the learner gets a temporary error, never
+learning: tutor-svc answers `503 { code: "discovery_release_unavailable",
+retryable: true }`, and the lesson studio answers `503
+lesson_generation_unavailable` with `reason: "discovery_release_unavailable"`.
+
+**States to design.**
+- Learner, discovery in progress: what is left to do and the way back into discovery.
+- Learner, discovery finished but waiting for the parent: no learning yet, and nothing for the learner to do.
+- Parent: discovery results are ready to review and approve; approving unlocks learning.
+- Temporary failure: try again later; nothing was lost.
+
+**Must not.** Offer any lesson, homework help or practice while the hold
+applies. Blame the learner. Show internal words such as "brain", "release" or
+"managed".
+
+**Accessibility.** The state must be reachable from every learning entry point
+(Today, Homework, Stages, Studio) with the same wording, announced to screen
+readers, and usable with switch access.
+
+## 2. Homework solution reveal
+
+**Who and when.** A learner in the Homework Helper, for one confirmed question,
+once the server marks the reveal available. The owner decided a learner must
+never be told "solution not available": a solution is always given, labelled by
+how it was checked.
+
+**Contract.** Contract § "Homework solution reveal (CR-F)". `solutionReveal`
+arrives on the reply, session start, resume and state. The action is `POST
+/api/tutors/homework/session/:sessionId/solution-reveal`; the response returns
+the stored solution once, under the contract `homework-solution-reveal/1`. The
+web BFF already allows the route.
+
+**States to design.**
+- Control hidden: the reveal is not yet available for this question.
+- Control available: the learner chooses to see the answer.
+- Solution shown, with its label. The label says how the solution was checked: the solver's answer, a stored answer that agreed, an unverified solution, an example approach, or an authoritative key.
+- Already revealed, on resume.
+- The question was corrected after a reveal: the new question needs a new attempt.
+
+**Must not.** Show the control before the server says it is available, or show
+the solution for any other question. Award XP or progress for a revealed
+question (the server records none). Hide the verification label.
+
+**Parent view.** The server records which question was revealed and when, for
+the parent. The parent's homework history should show that a solution was
+revealed.
+
+## 3. Lesson content review (platform admin)
+
+**Who and when.** Subject reviewers and accessibility specialists on the
+platform team. Version 2 scored lessons serve as practice only until a subject
+reviewer and an accessibility specialist have each recorded an approval.
+
+**Contract.** learning-svc routes, none used by any screen:
+`GET /api/learning/content-reviews/queue`, `GET /api/learning/content-reviews/items`,
+`POST /api/learning/content-reviews` (record a decision),
+`GET /api/learning/content-reviewers`,
+`GET|POST /api/learning/content-reviews/assignments`,
+`POST /api/learning/content-reviews/assignments/:id/release`.
+The platform-admin dashboard already counts lessons "in review" and links to
+`/platform/content?tab=In review`, but no screen records a review.
+
+**Waiting for approval now.**
+
+| Lesson | Version | Fingerprint prefix |
+|---|---|---|
+| `pixel.debug-boundary-error` (Grade 8) | 2 | `347e9e2e939dbcd6` |
+| `compass.replan-on-constraint` (Grade 10) | 2 | `b72153ae23928140` |
+| `nova.derivative-as-limit` (Grade 11) | 2 | `59f12d418a7cfa6b` |
+| `nova.two-sample-inference` (Grade 12) | 2 | `406aae2693a7ce31` |
+
+**States to design.** The queue; one item, showing exactly the content that
+will be served (the reviewer copy includes each evidence form's fields, checks
+and cues); approve or request changes, with a reason; the second, different
+reviewer; the state where the content changed after approval and the
+fingerprint no longer matches; assignments and release of an assignment.
+
+**Must not.** Let one person give both approvals. Prefill a reviewer, date or
+signature. Approve content whose fingerprint differs from what was reviewed.
+
+## 4. Evidence forms in scored lessons
+
+**Who and when.** Learners in four scored lessons whose version 2 asks for the
+learner's own work instead of a multiple-choice check: Grade 8 debugging test
+table, Grade 10 revised project plan, Grade 11 derivative as a limit, Grade 12
+two-sample inference.
+
+**Contract.** Contract § "R11. Secondary evidence forms" and "Lessons that
+serve a form". The step carries `evidenceForm`; the client sends
+`clientCapabilities: { evidence_form: true }` on prepare, and only then gets
+version 2. Field types: table (rows and columns), short text, number,
+interval. Responses go through the studio response contract (§ R14); receipts
+use `content.kind: "evidence_form"`.
+
+**States to design.**
+- Each field type, including adding and removing table rows.
+- A clarification hold: the work is incomplete, nothing was scored, and a cue points to the field that needs more (at most two holds per step).
+- Criterion feedback after a scored response.
+- A hinted revision.
+- "Kept for review": the answer is outside what the rubric can judge, the work is saved, and it is never marked wrong.
+- Read-only resume of submitted work.
+
+**Must not.** Send `evidence_form: true` from a client that cannot render
+every field type; such a client keeps the multiple-choice version. Show
+answer keys; the steps carry none.
+
+**Accessibility.** Tables must be operable by keyboard, screen reader and
+switch, with labelled rows and columns. Number and interval fields accept
+typed values and units as the cues describe.
+
+## 5. Lessons paused
+
+**Who and when.** Any learner, in a deployment where generated lessons are
+paused by the operator. No deployment is paused today, but the state must exist
+before one is.
+
+**Contract.** Contract § "Related merged behaviour the client will notice",
+"Lessons paused (C10)":
+
+```
+503 { error: "lesson_generation_paused", code: "lesson_generation_paused",
+      retryable: true, state: "paused", reason: "generation_paused",
+      languageState, resume: { sessionId, ... } }
+```
+
+While paused, `GET /api/learning/lesson-shell/tutors?learnerId=` adds
+`lessonServing: { state: "paused", ... }`. This is distinct from
+`lesson_generation_unavailable` (`state: "preparing"`), which already has a
+screen.
+
+**States to design.** Lessons paused, saved work safe, with the resume action
+when `resume` is present; the tutors list showing the paused state instead of
+offering new lessons.
+
+## 6. Server-cleared example cards
+
+**Who and when.** Learners in the Homework Studio model panel, web
+`HomeworkWorkspace` and native `HomeworkSession`.
+
+**Contract.** Contract § "R8. Homework coach response shape", "Worksheet example
+cards". `exampleCards` on session start, resume and state lists, per question,
+the cards the server cleared (`examples`, `guided`, `suggestedReplies`) under
+registry `homework-example-cards/3`. Every card's example line is now the same
+neutral practice prompt, but the server still clears cards per question; the
+math card, for example, clears on fraction questions and not on "What is 6 × 7?".
+
+**Change to the existing screen.** Show a card's example panel, guided prompts
+and suggested replies for a question only where `exampleCards` lists that card
+for that question. When `registry` differs from the catalog the client was
+built with, show the neutral question (`fallback.text`) instead. No client
+reads `exampleCards` today.
+
+## 7. Support view session (platform admin)
+
+**Who and when.** Platform support staff who need to see what a user sees.
+
+**What changed.** The old impersonation routes (`/api/admin/impersonate`,
+`/api/admin/impersonate/end`) answer `410 LEGACY_IMPERSONATION_RETIRED` for
+every caller. The platform-admin impersonation page calls
+`/api/impersonation/start`, which now requires:
+- a workforce sign-in with a fresh step-up;
+- an open workforce support case about the person being viewed;
+- that person's consent;
+- the `impersonation.start` capability (Customer Care does not hold it).
+
+Sessions are read-only: writes are refused with `support_read_only`. A view
+session cannot start another one. The staff-console routes declared for this
+(`/api/staff/v1/support/view-sessions…`) are not implemented yet.
+
+**States to design.** Choose the support case; consent requested, granted or
+declined; step-up; the read-only banner while viewing; ending the session;
+refusals for a missing capability or an expired session. Check the current
+page against these rules before redesigning; it was built for the retired flow.
+
+## 8. Blocked: kindergarten photo and adult review
+
+Contract § "R15. Kindergarten artifact follow-ups".
+- **Photo.** Needs the owner to decide the guardian consent it runs under, how long photos are kept, and who may view them. Keep photo out of the kindergarten client until then.
+- **Adult review of drawings and recordings.** The backend review-queue item is not built. Until it is, the receipt says `review: "available"`, and learner copy must say the work is saved without promising a review.
+
+## What already exists (do not redesign from scratch)
+
+- Served lesson studio from Today, on web and native (Studio Slices).
+- Discovery player, parent review and results, and discovery preparation (pre-learner).
+- Adult journeys workspace, district launch screens, and the workforce admin console.
+- Learner work feed (`WorkFeedClient`, `LearnerMyWork`).
+- Kindergarten voice `capture_denied` and defer (`StageSpeechCapture`).
+- Platform-admin corrections and tenants pages.
+
+## Verification the screens still need
+
+None of the flows above has been run in a signed-in web or native client
+against a live stack. Each screen's acceptance should include one signed-in
+run per platform, recorded in the release journey matrix.
