@@ -18,9 +18,8 @@
  * plus four optional field keys a definition needs and that shape could not
  * carry: `options` (what an `ordering` field orders, by id and label, in a
  * served order that is never an accepted order), `columns` and `rowLabels`
- * (what a `table` field's columns and fixed rows are), and `optional` (a
- * field the learner may leave empty; it is saved and never read by a
- * criterion). A table without `rows` starts with one editable row.
+ * (what a `table` field's columns and rows are), and `optional` (a field the
+ * learner may leave empty; it is saved and never read by a criterion).
  *
  * `assistanceAllowed` is the literal `false`: a form is served for a fresh
  * independent check. A step without `evidenceForm` makes no such claim and a
@@ -62,9 +61,8 @@ export const evidenceFormFieldSchema = z
     label,
     /** `number`, `interval`: the unit shown beside the input. The learner then types the number alone. */
     unit: z.string().trim().min(1).max(20).optional(),
-    /** `table`: a fixed row count; absent lets the learner add and remove rows. */
+    /** `table`: the grid. Both are required on a table and absent elsewhere. */
     rows: z.number().int().min(1).max(EVIDENCE_FORM_MAX_ROWS).optional(),
-    /** `table`: the grid width, required on a table and absent elsewhere. */
     cols: z.number().int().min(1).max(EVIDENCE_FORM_MAX_COLS).optional(),
     /** `table`: the column headings, one per column. */
     columns: z.array(label).max(EVIDENCE_FORM_MAX_COLS).optional(),
@@ -79,7 +77,7 @@ export const evidenceFormFieldSchema = z
   .superRefine((field, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
     const table = field.kind === "table";
-    if (table !== (field.cols !== undefined)) issue("cols", "cols are required on a table field, and only there");
+    if (table !== (field.rows !== undefined && field.cols !== undefined)) issue("rows", "rows and cols are given on a table field, and only there");
     if (!table && (field.rows !== undefined || field.cols !== undefined || field.columns !== undefined || field.rowLabels !== undefined)) issue("kind", "rows, cols, columns and rowLabels belong to a table field");
     if (table && field.columns && field.columns.length !== field.cols) issue("columns", "one column heading per column");
     if (table && field.rowLabels && field.rowLabels.length !== field.rows) issue("rowLabels", "one row heading per row");
@@ -161,7 +159,7 @@ export function evidenceFormToLearnerWork(form: EvidenceForm, response: Pick<Evi
         parts.push({ kind: "typed_step", id: `${field.id}.lower`, text: value.lower }, { kind: "typed_step", id: `${field.id}.upper`, text: value.upper });
         break;
       case "table":
-        value.cells.slice(0, field.rows ?? EVIDENCE_FORM_MAX_ROWS).forEach((row, index) => {
+        value.cells.slice(0, field.rows ?? 0).forEach((row, index) => {
           const cells = Array.from({ length: field.cols ?? 0 }, (_, col) => cellText(row[col] ?? ""));
           parts.push({ kind: "typed_step", id: `${field.id}.r${index + 1}`, text: cells.join(CELL_SEPARATOR) });
         });
@@ -205,20 +203,15 @@ export function learnerWorkToEvidenceFormResponse(form: EvidenceForm, work: Pick
       case "interval":
         values[field.id] = { kind: "interval", lower: typed.get(`${field.id}.lower`) ?? "", upper: typed.get(`${field.id}.upper`) ?? "" };
         break;
-      case "table": {
-        const rowCount = field.rows ?? Math.max(1, ...[...typed.keys()].flatMap((id) => {
-          const match = new RegExp(`^${field.id}\\.r(\\d+)$`).exec(id);
-          return match ? [Number(match[1])] : [];
-        }));
+      case "table":
         values[field.id] = {
           kind: "table",
-          cells: Array.from({ length: rowCount }, (_, row) => {
+          cells: Array.from({ length: field.rows ?? 0 }, (_, row) => {
             const cells = (typed.get(`${field.id}.r${row + 1}`) ?? "").split(CELL_SEPARATOR);
             return Array.from({ length: field.cols ?? 0 }, (_, col) => cells[col] ?? "");
           }),
         };
         break;
-      }
       case "ordering":
         values[field.id] = { kind: "ordering", order: orders.get(field.id) ?? [] };
         break;
@@ -233,9 +226,7 @@ export function learnerWorkHasEvidenceFormParts(form: EvidenceForm, work: Pick<L
   const ids = new Set(work.parts.map((part) => part.id));
   return form.fields.some((field) => {
     if (field.kind === "interval") return ids.has(`${field.id}.lower`) || ids.has(`${field.id}.upper`);
-    if (field.kind === "table") return field.rows === undefined
-      ? [...ids].some((id) => new RegExp(`^${field.id}\\.r\\d+$`).test(id))
-      : Array.from({ length: field.rows }, (_, row) => `${field.id}.r${row + 1}`).some((id) => ids.has(id));
+    if (field.kind === "table") return Array.from({ length: field.rows ?? 0 }, (_, row) => `${field.id}.r${row + 1}`).some((id) => ids.has(id));
     return ids.has(field.id);
   });
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
-  EVIDENCE_FORM_MAX_ROWS,
   evidenceFormToLearnerWork,
   learnerWorkToEvidenceFormResponse,
   type AnswerResponse,
@@ -73,6 +73,7 @@ export function EvidenceFormActivity({
   form, stepId, planVersion, work, revision = 0, readOnly = false, awaitingNext,
   responseMethod, verdict, onAnswer, onSaveDraft, onNext,
 }: Props) {
+  const t = useTranslations("evidenceForm");
   const [values, setValues] = React.useState<EvidenceFormResponse["values"]>(() =>
     work ? learnerWorkToEvidenceFormResponse(form, work).values : emptyResponse(form).values,
   );
@@ -91,8 +92,8 @@ export function EvidenceFormActivity({
   );
   const lastFocusedVerdict = React.useRef<string | null>(null);
   const correctCopy = verdict?.workReceipt?.status === "independent"
-    ? "Independent work recorded."
-    : verdict?.feedback.toLowerCase().includes("independent") ? "Your work is recorded." : verdict?.feedback;
+    ? t("independentRecorded")
+    : verdict?.feedback.toLowerCase().includes("independent") ? t("workRecorded") : verdict?.feedback;
   const preferredMode = responseInputMode(responseMethod);
   const inputMode = preferredMode === "aac" || preferredMode === "switch" || preferredMode === "partner" || preferredMode === "look"
     ? preferredMode
@@ -153,20 +154,20 @@ export function EvidenceFormActivity({
   const revise = reason === "criterion_not_met" && verdict?.advance === false;
   const focusId = focusTargetId?.split(".")[0] ?? null;
   return (
-    <section aria-label="Show your work" data-testid="evidence-form">
+    <section aria-label={t("title")} data-testid="evidence-form">
       <div className="space-y-4">
         {form.fields.map((field) => {
           const value = fieldValue(field, values[field.id]);
           const highlighted = focusId === field.id;
           const fieldClass = `w-full rounded-lg border px-3 py-2 text-base ${highlighted ? "border-amber-600 ring-2 ring-amber-300" : "border-slate-300"}`;
-          const optional = field.optional ? <span className="ml-2 text-sm font-normal text-slate-600">(optional)</span> : null;
+          const optional = field.optional ? <span className="ml-2 text-sm font-normal text-slate-600">({t("optional")})</span> : null;
           const control = (id: string, label: string, text: string, change: (next: string) => void) => (
             <label className="block">
               <span className="mb-1 block font-semibold">{label}</span>
               <span className="flex items-center gap-2">
                 <input ref={(node) => { refs.current[id] = node; }} aria-label={label} type="text" value={text}
                   disabled={readOnly || awaitingNext || verdict?.advance === true} onChange={(event) => change(event.target.value)} className={fieldClass} />
-                {field.unit && <span aria-label={`Unit: ${field.unit}`}>{field.unit}</span>}
+                {field.unit && <span aria-label={t("unitHint", { unit: field.unit })}>{field.unit}</span>}
               </span>
             </label>
           );
@@ -175,62 +176,62 @@ export function EvidenceFormActivity({
             {field.kind === "number" && value.kind === "number" ? control(field.id, field.label, value.value, (text) => setValue(field.id, { kind: "number", value: text })) : null}
             {field.kind === "text" && value.kind === "text" ? control(field.id, field.label, value.value, (text) => setValue(field.id, { kind: "text", value: text })) : null}
             {field.kind === "interval" && value.kind === "interval" ? <>
-              {control(`${field.id}.lower`, `Lower ${field.label}`, value.lower, (lower) => setValue(field.id, { ...value, lower }))}
-              {control(`${field.id}.upper`, `Upper ${field.label}`, value.upper, (upper) => setValue(field.id, { ...value, upper }))}
+              {control(`${field.id}.lower`, t("lower", { field: field.label }), value.lower, (lower) => setValue(field.id, { ...value, lower }))}
+              {control(`${field.id}.upper`, t("upper", { field: field.label }), value.upper, (upper) => setValue(field.id, { ...value, upper }))}
             </> : null}
             {field.kind === "table" && value.kind === "table" ? <div className="overflow-x-auto">
               <table className="w-full border-collapse"><thead><tr><th scope="col" className="p-2" />
-                {Array.from({ length: field.cols ?? 1 }, (_, col) => <th key={col} scope="col" className="p-2 text-left">{field.columns?.[col] ?? `Column ${col + 1}`}</th>)}
-              </tr></thead><tbody>{value.cells.map((row, rowIndex) => <tr key={rowIndex}>
-                <th scope="row" className="p-2 text-left">{field.rowLabels?.[rowIndex] ?? `Row ${rowIndex + 1}`}</th>
+                {Array.from({ length: field.cols ?? 1 }, (_, col) => <th key={col} scope="col" className="p-2 text-left">{field.columns?.[col] ?? t("column", { number: col + 1 })}</th>)}
+              </tr></thead><tbody>{Array.from({ length: field.rows ?? 0 }, (_, rowIndex) => {
+                const row = value.cells[rowIndex] ?? [];
+                const rowLabel = field.rowLabels?.[rowIndex] ?? t("row", { number: rowIndex + 1 });
+                return <tr key={rowIndex}>
+                <th scope="row" className="p-2 text-left">{rowLabel}</th>
                 {Array.from({ length: field.cols ?? 1 }, (_, col) => <td key={col} className="p-1">
-                  <input ref={(node) => { refs.current[field.id] = node; }} aria-label={`${field.rowLabels?.[rowIndex] ?? `Row ${rowIndex + 1}`}, ${field.columns?.[col] ?? `Column ${col + 1}`}`}
+                  <input ref={(node) => { refs.current[field.id] = node; }} aria-label={t("cell", { row: rowLabel, column: field.columns?.[col] ?? t("column", { number: col + 1 }) })}
                     value={row[col] ?? ""} disabled={readOnly || awaitingNext || verdict?.advance === true} onChange={(event) => {
                       const cells = value.cells.map((existing) => [...existing]);
                       cells[rowIndex][col] = event.target.value;
                       setValue(field.id, { kind: "table", cells });
                     }} className={fieldClass} />
                 </td>)}
-              </tr>)}</tbody></table>
-              {field.rows === undefined && <div className="mt-2 flex gap-2">
-                <button type="button" disabled={readOnly || awaitingNext || verdict?.advance === true || value.cells.length >= EVIDENCE_FORM_MAX_ROWS} onClick={() => setValue(field.id, { kind: "table", cells: [...value.cells, Array.from({ length: field.cols ?? 1 }, () => "")] })}>Add row</button>
-                <button type="button" disabled={readOnly || awaitingNext || verdict?.advance === true || value.cells.length <= 1} onClick={() => setValue(field.id, { kind: "table", cells: value.cells.slice(0, -1) })}>Remove row</button>
-              </div>}
+              </tr>;
+              })}</tbody></table>
             </div> : null}
             {field.kind === "ordering" && value.kind === "ordering" ? <ol className="space-y-2">
               {value.order.map((id, index) => {
                 const option = field.options?.find((candidate) => candidate.id === id);
                 return <li key={id} className="flex items-center gap-2 rounded-lg border p-2">
                   <span className="flex-1">{option?.label ?? id}</span>
-                  <button type="button" aria-label={`Move ${option?.label ?? id} up`} disabled={readOnly || awaitingNext || verdict?.advance === true || index === 0} onClick={() => {
+                  <button type="button" aria-label={t("moveUp", { label: option?.label ?? id })} disabled={readOnly || awaitingNext || verdict?.advance === true || index === 0} onClick={() => {
                     const order = [...value.order]; [order[index - 1], order[index]] = [order[index], order[index - 1]];
                     setValue(field.id, { kind: "ordering", order });
-                  }}>Move up</button>
-                  <button type="button" aria-label={`Move ${option?.label ?? id} down`} disabled={readOnly || awaitingNext || verdict?.advance === true || index === value.order.length - 1} onClick={() => {
+                  }}>{t("moveUpShort")}</button>
+                  <button type="button" aria-label={t("moveDown", { label: option?.label ?? id })} disabled={readOnly || awaitingNext || verdict?.advance === true || index === value.order.length - 1} onClick={() => {
                     const order = [...value.order]; [order[index + 1], order[index]] = [order[index], order[index + 1]];
                     setValue(field.id, { kind: "ordering", order });
-                  }}>Move down</button>
+                  }}>{t("moveDownShort")}</button>
                 </li>;
               })}
             </ol> : null}
           </fieldset>;
         })}
       </div>
-      {saving && <p role="status">Saving your work…</p>}
-      {submitting && <p role="status">Submitting your work…</p>}
+      {saving && <p role="status">{t("saving")}</p>}
+      {submitting && <p role="status">{t("submitting")}</p>}
       {verdict && <>
-        {reason === "criterion_not_met" && verdict.advance === false && <div role="status"><p>{feedback?.cue}</p><button type="button" onClick={() => { if (targetId) refs.current[targetId]?.focus(); }}>Revise</button></div>}
-        {reason === "criterion_not_met" && verdict.advance === true && <p role="status">Saved. Let&apos;s keep going.</p>}
-        {(reason === "blank_response" || reason === "incomplete_response") && verdict.advance === false && <div role="status"><p>{`Add a bit more to ${form.fields.find((field) => field.id === focusId)?.label ?? "your work"}`}</p><p>Nothing was scored.</p></div>}
-        {(reason === "blank_response" || reason === "incomplete_response") && verdict.advance === true && <p role="status">Saved. We&apos;ll come back to this.</p>}
-        {reason === "form_response_required" && <p role="status">Use the form to show your work.</p>}
-        {(reason === "outside_rubric_review" || reason === "scorer_unavailable") && <p role="status">Your work is saved. It won&apos;t be marked wrong.</p>}
+        {reason === "criterion_not_met" && verdict.advance === false && <div role="status"><p>{feedback?.cue}</p><button type="button" onClick={() => { if (targetId) refs.current[targetId]?.focus(); }}>{t("revise")}</button></div>}
+        {reason === "criterion_not_met" && verdict.advance === true && <p role="status">{t("savedKeepGoing")}</p>}
+        {(reason === "blank_response" || reason === "incomplete_response") && verdict.advance === false && <div role="status"><p>{t("addMore", { field: form.fields.find((field) => field.id === focusId)?.label ?? t("yourWork") })}</p><p>{t("nothingScored")}</p></div>}
+        {(reason === "blank_response" || reason === "incomplete_response") && verdict.advance === true && <p role="status">{t("savedComeBack")}</p>}
+        {reason === "form_response_required" && <p role="status">{t("formRequired")}</p>}
+        {(reason === "outside_rubric_review" || reason === "scorer_unavailable") && <p role="status">{t("workSavedUnmarked")}</p>}
         {verdict.workReceipt?.status === "supported" && verdict.feedback && <p role="status">{verdict.feedback}</p>}
         {verdict.result === "correct" && correctCopy && <p role="status">{correctCopy}</p>}
       </>}
       <div className="mt-4 flex gap-3">
-        {!readOnly && !awaitingNext && verdict?.advance !== true && <button type="button" disabled={submitting || saving} onClick={() => void submit()} className="rounded-lg bg-teal-700 px-5 py-3 font-bold text-white">Submit work</button>}
-        {(readOnly || awaitingNext || (verdict?.advance && !revise)) && <button type="button" onClick={onNext} className="rounded-lg bg-teal-700 px-5 py-3 font-bold text-white">Next</button>}
+        {!readOnly && !awaitingNext && verdict?.advance !== true && <button type="button" disabled={submitting || saving} onClick={() => void submit()} className="rounded-lg bg-teal-700 px-5 py-3 font-bold text-white">{t("submit")}</button>}
+        {(readOnly || awaitingNext || (verdict?.advance && !revise)) && <button type="button" onClick={onNext} className="rounded-lg bg-teal-700 px-5 py-3 font-bold text-white">{t("next")}</button>}
       </div>
     </section>
   );

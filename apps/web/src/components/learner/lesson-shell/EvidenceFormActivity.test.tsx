@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
+import * as React from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { evidenceFormToLearnerWork, type AnswerResponse, type EvidenceForm } from "@aivo/lesson-shell/client";
+import messages from "../../../../messages/en.json";
 import { EvidenceFormActivity } from "./EvidenceFormActivity";
+
+function IntlWrapper({ children }: { children: React.ReactNode }) {
+  return <NextIntlClientProvider locale="en" messages={messages as never}>{children}</NextIntlClientProvider>;
+}
+const renderEvidence = (ui: React.ReactElement) => render(ui, { wrapper: IntlWrapper });
 
 const form: EvidenceForm = {
   formId: "evidence-test",
@@ -38,23 +46,26 @@ describe("EvidenceFormActivity", () => {
   });
 
   it("renders all field kinds, table labels, interval labels, optional state, and accessible ordering controls", () => {
-    render(<EvidenceFormActivity {...defaultProps} />);
+    renderEvidence(<EvidenceFormActivity {...defaultProps} />);
 
     expect(screen.getByLabelText("Speed")).toBeTruthy();
     expect(screen.getByText("m/s")).toBeTruthy();
     expect(screen.getByLabelText("Explain").getAttribute("required")).toBe(null);
-    expect(screen.getByText("(optional)")).toBeTruthy();
+    expect(screen.getByText("(Optional)")).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Time" })).toBeTruthy();
     expect(screen.getByRole("rowheader", { name: "Start" })).toBeTruthy();
+    expect(screen.getAllByRole("row")).toHaveLength(3);
     expect(screen.getByLabelText("Start, Time")).toBeTruthy();
     expect(screen.getByLabelText("Lower Range")).toBeTruthy();
     expect(screen.getByLabelText("Upper Range")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Move Observe down" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Move Measure up" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add row" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove row" })).toBeNull();
   });
 
   it("preserves typed values, serializes form work, and saves the draft through the task-draft callback", async () => {
-    render(<EvidenceFormActivity {...defaultProps} />);
+    renderEvidence(<EvidenceFormActivity {...defaultProps} />);
     fireEvent.change(screen.getByLabelText("Speed"), { target: { value: "7 m/s" } });
     fireEvent.change(screen.getByLabelText("Lower Range"), { target: { value: "3/4" } });
     fireEvent.click(screen.getByRole("button", { name: "Move Observe down" }));
@@ -89,7 +100,7 @@ describe("EvidenceFormActivity", () => {
       ...(options.cue ? { workEvidence: { feedback: { criterionId: "criterion-1", target: { kind: "field", id: "speed" }, cue: options.cue } } } : {}),
     }) as AnswerResponse;
 
-    const { rerender } = render(<EvidenceFormActivity {...defaultProps} verdict={makeVerdict("criterion_not_met", true)} />);
+    const { rerender } = renderEvidence(<EvidenceFormActivity {...defaultProps} verdict={makeVerdict("criterion_not_met", true)} />);
     expect(screen.getByText("Saved. Let's keep going.")).toBeTruthy();
     rerender(<EvidenceFormActivity {...defaultProps} verdict={makeVerdict("blank_response")} />);
     expect(screen.getByText("Add a bit more to Speed")).toBeTruthy();
@@ -123,20 +134,9 @@ describe("EvidenceFormActivity", () => {
       steps: { kind: "ordering", order: ["observe", "measure", "record"] },
       range: { kind: "interval", lower: "1", upper: "4" },
     } }, { stepId: "step-evidence" });
-    render(<EvidenceFormActivity {...defaultProps} work={saved} readOnly />);
+    renderEvidence(<EvidenceFormActivity {...defaultProps} work={saved} readOnly />);
     expect((screen.getByLabelText("Speed") as HTMLInputElement).value).toBe("7 m/s");
     expect((screen.getByLabelText("Speed") as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByText(/answer key/i)).toBeNull();
-  });
-
-  it("offers accessible table row controls when the server leaves the row count open", () => {
-    const openForm: EvidenceForm = {
-      ...form,
-      fields: [...form.fields, { id: "open-grid", kind: "table", label: "Open grid", cols: 2, columns: ["x", "y"] }],
-    };
-    render(<EvidenceFormActivity {...defaultProps} form={openForm} />);
-    expect((screen.getByRole("button", { name: "Remove row" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Add row" }));
-    expect((screen.getByRole("button", { name: "Remove row" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

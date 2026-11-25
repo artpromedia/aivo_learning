@@ -3,6 +3,40 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { evidenceFormToLearnerWork, type AnswerResponse, type EvidenceForm } from "@aivo/lesson-shell/client";
 import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 
+jest.mock("@mobile/i18n", () => ({
+  useTranslations: () => (key: string, values?: Record<string, string | number>) => {
+    const messages: Record<string, string> = {
+      title: "Show your work",
+      optional: "Optional",
+      unitHint: "Unit: {unit}",
+      lower: "Lower {field}",
+      upper: "Upper {field}",
+      row: "Row {number}",
+      column: "Column {number}",
+      cell: "{row}, {column}",
+      moveUp: "Move {label} up",
+      moveDown: "Move {label} down",
+      moveUpShort: "Move up",
+      moveDownShort: "Move down",
+      saving: "Saving your work…",
+      submitting: "Submitting your work…",
+      savedKeepGoing: "Saved. Let's keep going.",
+      addMore: "Add a bit more to {field}",
+      nothingScored: "Nothing was scored.",
+      savedComeBack: "Saved. We'll come back to this.",
+      formRequired: "Use the form to show your work.",
+      workSavedUnmarked: "Your work is saved. It won't be marked wrong.",
+      independentRecorded: "Independent work recorded.",
+      workRecorded: "Your work is recorded.",
+      yourWork: "your work",
+      revise: "Revise",
+      submit: "Submit work",
+      next: "Next",
+    };
+    return Object.entries(values ?? {}).reduce((text, [key, value]) => text.replace(`{${key}}`, String(value)), messages[key] ?? key);
+  },
+}));
+
 const form: EvidenceForm = {
   formId: "evidence-native-test",
   version: 1,
@@ -22,16 +56,19 @@ describe("EvidenceFormActivityNative", () => {
     const onSaveDraft = jest.fn(async () => ({ kind: "saved", revision: 1 }));
     render(<EvidenceFormActivityNative form={form} stepId="step-native" planVersion={2} awaitingNext={false} onAnswer={onAnswer} onSaveDraft={onSaveDraft} onNext={jest.fn()} />);
 
-    expect(screen.getByLabelText("Speed, m/s")).toBeTruthy();
-    expect(screen.getByLabelText("Explain (optional)")).toBeTruthy();
+    expect(screen.getByLabelText("Speed")).toBeTruthy();
+    expect(screen.getByLabelText("Unit: m/s")).toBeTruthy();
+    expect(screen.getByLabelText("Explain (Optional)")).toBeTruthy();
     expect(screen.getByText("Time")).toBeTruthy();
     expect(screen.getByLabelText("Start, Position")).toBeTruthy();
-    expect(screen.getByLabelText("Lower Range, m")).toBeTruthy();
-    expect(screen.getByLabelText("Upper Range, m")).toBeTruthy();
+    expect(screen.getByLabelText("Lower Range")).toBeTruthy();
+    expect(screen.getByLabelText("Upper Range")).toBeTruthy();
     expect(screen.getByLabelText("Move Observe down")).toBeTruthy();
+    expect(screen.queryByLabelText("Add row")).toBeNull();
+    expect(screen.queryByLabelText("Remove row")).toBeNull();
 
-    fireEvent.changeText(screen.getByLabelText("Speed, m/s"), "14%");
-    fireEvent.changeText(screen.getByLabelText("Lower Range, m"), "3/4");
+    fireEvent.changeText(screen.getByLabelText("Speed"), "14%");
+    fireEvent.changeText(screen.getByLabelText("Lower Range"), "3/4");
     fireEvent.press(screen.getByLabelText("Submit work"));
     expect(onAnswer).toHaveBeenCalledWith({}, "type", expect.objectContaining({
       work: expect.objectContaining({
@@ -70,8 +107,8 @@ describe("EvidenceFormActivityNative", () => {
     } as AnswerResponse;
     render(<EvidenceFormActivityNative form={form} stepId="step-native" planVersion={2} work={work} revision={1} readOnly verdict={verdict} awaitingNext={false} onAnswer={jest.fn(async () => null)} onSaveDraft={jest.fn(async () => ({ kind: "saved", revision: 2 }))} onNext={jest.fn()} />);
 
-    expect(screen.getByLabelText("Speed, m/s").props.value).toBe("7 m/s");
-    expect(screen.getByLabelText("Speed, m/s").props.editable).toBe(false);
+    expect(screen.getByLabelText("Speed").props.value).toBe("7 m/s");
+    expect(screen.getByLabelText("Speed").props.editable).toBe(false);
     expect(screen.getByText("Saved. Let's keep going.")).toBeTruthy();
     expect(screen.queryByLabelText("Submit work")).toBeNull();
   });

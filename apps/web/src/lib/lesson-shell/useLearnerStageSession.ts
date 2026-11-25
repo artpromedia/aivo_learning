@@ -45,7 +45,7 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
     if (stageAudio.current && current.stageSpeak) current.stageSpeak(text, opts); else current.speak?.(text, opts);
   }, []);
   const stageOwnsAudio = React.useCallback(() => stageAudio.current && !!speakRef.current.stageSpeak, []);
-  const authority = useLessonSession({ ...options, onStageRepresentation, stageScaffoldApplied, speak: options.speak ? speak : undefined, stageOwnsAudio, presentationEnabled: options.presentationEnabled && !!storage && !!options.engagementAccountId && !!options.engagementTenantId });
+  const authority = useLessonSession({ ...options, clientCapabilities: { ...options.clientCapabilities, evidence_form: true }, onStageRepresentation, stageScaffoldApplied, speak: options.speak ? speak : undefined, stageOwnsAudio, presentationEnabled: options.presentationEnabled && !!storage && !!options.engagementAccountId && !!options.engagementTenantId });
   const latest = React.useRef(authority);
   latest.current = authority;
   const activeOwner = React.useRef(owner);

@@ -1307,6 +1307,7 @@ export function useLessonSession(options: {
    */
   resumeSessionId?: string;
   todayTarget?: TodayStageTarget | null;
+  clientCapabilities?: Partial<ReturnType<typeof detectClientCapabilities>>;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
@@ -2071,7 +2072,7 @@ export function useLessonSession(options: {
       ...(requestedLessonId ? { todayLessonId: requestedLessonId } : {}),
       ...(requestedObjectiveId ? { todayObjectiveId: requestedObjectiveId } : {}),
       ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
-      clientCapabilities: detectClientCapabilities(),
+      clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities },
       // This client starts a `placement_deferred` serve like `ready` (below),
       // so it opts into the status; an older build never sees it.
       acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
@@ -3413,7 +3414,7 @@ export function useLessonSession(options: {
   );
   const reconcileSupports = React.useCallback(async () => {
     if (!sessionId) return;
-    const res = await reconcileLessonSupports(sessionId, { clientCapabilities: detectClientCapabilities() });
+    const res = await reconcileLessonSupports(sessionId, { clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities } });
     const notice = reconcileNotice(res);
     setSupportsNotice(notice);
     if (!notice && res.status === "success" && res.data?.supports) setSupports(res.data.supports);
