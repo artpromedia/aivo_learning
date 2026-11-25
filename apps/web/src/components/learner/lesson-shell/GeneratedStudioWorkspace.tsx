@@ -305,6 +305,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       {saveFailed ? <p role="status">{t("saveFailed")}</p> : null}
       {props.step.activity?.responseBinding.scoring === "unscored" ? <p>{t("savedWork")}. {t("noScore")}</p> : null}
       {props.workReceipt?.status === "independent" ? <p role="status">{t("independent")}</p> : null}
+      {props.workReceipt?.status === "supported" ? <p role="status">{t("supported")}</p> : null}
       {props.hostVerdict ? <button type="button" onClick={() => setWork({ ...work })}>{t("revise")}</button> : null}
       <button type="button" disabled={busy || props.awaitingNext || modelOutOfRange || !hasWork(props.task.action, work)} onClick={() => void send()}>
         {busy ? t("saving") : t("send")}

@@ -244,6 +244,7 @@ export function StepActivity({
         step={step}
         task={step.studioTask}
         {...generatedTask}
+        saved={generatedTask.savedStudio}
         onAnswer={onAnswer}
         onStuck={onStuck}
         responseMethod={responseMethod}

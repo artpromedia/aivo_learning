@@ -36677,6 +36677,7 @@
       "ink": "Ink"
     },
     "getHint": "Get a hint",
-    "noScore": "This step does not change your score"
+    "noScore": "This step does not change your score",
+    "supported": "Completed with support"
   }
 }
