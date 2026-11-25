@@ -333,3 +333,56 @@ async function assertPolicyForRoute(
   const ok = await app.inject({ method: method as any, url, headers: bearer(tokens.platformAdmin) });
   assert.equal(ok.statusCode, 200, `${ctx}: authorized PLATFORM_ADMIN must pass`);
 }
+
+describe("owner policy refusals stay on the routes' own denial series", () => {
+  it("district overview and school-scope refusals answered by the policy are counted with machine reasons only", async () => {
+    const { exportMetrics } = await import("@aivo/observability");
+    const { requireDistrictAdminPolicy, requireSchoolAdminPolicy } = await import("../src/lib/owner-route-policy.js");
+    // Loading the route modules registers their denial listeners.
+    await import("../src/routes/district-overview.js");
+    await import("../src/lib/school-scope.js");
+    const app = Fastify();
+    app.get("/admin/districts/:districtId/overview", { preHandler: requireDistrictAdminPolicy }, async () => ({ ok: true }));
+    app.get("/admin/schools/:schoolId/overview", { preHandler: requireSchoolAdminPolicy }, async () => ({ ok: true }));
+    await app.ready();
+    const count = (pattern: RegExp) => Number(exportMetrics().match(pattern)?.[1] ?? 0);
+    const crossTenant = /district_overview_authz_denials_total\{[^}]*reason="cross_tenant"[^}]*\} (\d+)/;
+    const districtRole = /district_overview_authz_denials_total\{[^}]*reason="role"[^}]*\} (\d+)/;
+    const schoolTenant = /admin_school_scope_denials_total\{[^}]*reason="tenant_claim_required"[^}]*\} (\d+)/;
+    // Live sessions for every fixture token (the app above may have installed
+    // a database-backed authority this fixture cannot reach).
+    const restoreAuthority = installAccessTokenAuthority(async () => {});
+    try {
+      const districtA = await signJWT({ sub: "dist-a", role: "DISTRICT_ADMIN", tenantId: TENANT_A } as any);
+      const platform = await signJWT({ sub: "plat-1", role: "PLATFORM_ADMIN" } as any);
+      const noTenant = await signJWT({ sub: "school-1", role: "SCHOOL_ADMIN" } as any);
+      const [c0, r0, s0] = [count(crossTenant), count(districtRole), count(schoolTenant)];
+
+      const cross = await app.inject({ method: "GET", url: `/admin/districts/${TENANT_B}/overview`, headers: bearer(districtA) });
+      assert.equal(cross.statusCode, 403);
+      assert.equal(cross.json().error, "forbidden_cross_tenant");
+      const role = await app.inject({ method: "GET", url: `/admin/districts/${TENANT_A}/overview`, headers: bearer(platform) });
+      assert.equal(role.statusCode, 403);
+      const school = await app.inject({ method: "GET", url: `/admin/schools/${SCHOOL_A}/overview`, headers: bearer(noTenant) });
+      assert.equal(school.statusCode, 403);
+      assert.equal(school.json().code, "tenant_claim_required");
+      const allowed = await app.inject({ method: "GET", url: `/admin/districts/${TENANT_A}/overview`, headers: bearer(districtA) });
+      assert.equal(allowed.statusCode, 200);
+
+      assert.equal(count(crossTenant), c0 + 1);
+      assert.equal(count(districtRole), r0 + 1);
+      assert.equal(count(schoolTenant), s0 + 1);
+      const series = exportMetrics()
+        .split("\n")
+        .filter((line) => /^(district_overview_authz_denials_total|admin_school_scope_denials_total)\{/.test(line));
+      for (const line of series) {
+        for (const id of [TENANT_A, TENANT_B, SCHOOL_A, "dist-a", "plat-1", "school-1"]) {
+          assert.ok(!line.includes(id), `denial labels carry no identifiers: ${line}`);
+        }
+      }
+    } finally {
+      restoreAuthority();
+      await app.close();
+    }
+  });
+});

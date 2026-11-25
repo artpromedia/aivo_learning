@@ -86,7 +86,9 @@ test("metrics: certification series present, labels carry no PII/JWT/SQL/identif
     ]) {
       assert.ok(text.includes(series), `metrics must export ${series}`);
     }
-    // cross_tenant is the series the isolation alert rides on. (Missing/
+    // cross_tenant is the series the isolation alert rides on. The owner
+    // route policy refuses the foreign-tenant read before the route's own
+    // guard runs, and its refusal must still land on this series. (Missing/
     // invalid tokens are refused earlier, at the enterprise namespace wall —
     // requireDistrictAdmin's other reasons are defense in depth.)
     assert.match(text, /district_overview_authz_denials_total\{[^}]*reason="cross_tenant"[^}]*\} [1-9]/);

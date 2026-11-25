@@ -38,7 +38,7 @@ import {
 } from "../lib/district-overview-read.js";
 import type { BoundedResult } from "../lib/bounded-read.js";
 import { createReadAuditQueue, type ReadAuditQueue } from "../lib/read-audit-queue.js";
-import { requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
+import { onOwnerPolicyDenial, requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,6 +53,23 @@ const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_
 // cross-tenant refusals is a probe or a broken client, and either deserves
 // an alert. Labels carry the machine reason only — never tenant ids.
 const authzDenials = createCounter("district_overview_authz_denials_total", ["reason"]);
+
+// The owner route policy answers ahead of requireDistrictAdmin below, so its
+// refusals of this route feed the same series under the same reasons the
+// isolation alert reads (a missing tenant claim never matched a district id:
+// it stays a cross_tenant refusal, as before).
+const OVERVIEW_DENIAL_REASONS: Readonly<Record<string, string>> = {
+  missing_bearer_token: "missing_token",
+  invalid_token: "invalid_token",
+  role_forbidden: "role",
+  tenant_claim_required: "cross_tenant",
+  forbidden_cross_tenant: "cross_tenant",
+};
+onOwnerPolicyDenial((denial) => {
+  if (denial.resource !== "district.overview") return;
+  const reason = OVERVIEW_DENIAL_REASONS[denial.code];
+  if (reason) authzDenials.increment(1, { reason });
+});
 
 async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
   const auth = req.headers.authorization as string | undefined;

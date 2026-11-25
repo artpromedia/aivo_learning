@@ -531,20 +531,69 @@ function secretMatchesSha256(presented: unknown, expected: string): boolean {
   return timingSafeEqual(digestSha256(presented), digestSha256(expected));
 }
 
-async function decodeBearer(req: FastifyRequest, reply: FastifyReply): Promise<VerifiedJwt | null> {
+/**
+ * A typed refusal the owner policy answered. The policy runs ahead of the
+ * route's own guard, so a route that exports its own denial series (the
+ * district overview's `district_overview_authz_denials_total`, the school
+ * scope's `admin_school_scope_denials_total`) never sees these refusals
+ * unless it listens here. Machine codes only: never ids or claims.
+ */
+export interface OwnerPolicyDenial {
+  disposition: OwnerPolicyDisposition;
+  resource: string;
+  /** Machine code of the refusal ("missing_bearer_token", "role_forbidden", ...). */
+  code: string;
+  /** Role claim of a verified token; "unknown" before the token verified. */
+  role: string;
+}
+
+const denialListeners = new Set<(denial: OwnerPolicyDenial) => void>();
+
+/** Observe owner-policy refusals (metrics only). Returns the unsubscribe. */
+export function onOwnerPolicyDenial(listener: (denial: OwnerPolicyDenial) => void): () => void {
+  denialListeners.add(listener);
+  return () => {
+    denialListeners.delete(listener);
+  };
+}
+
+function notifyDenial(policy: OwnerRoutePolicy, code: string, role: string | undefined): void {
+  const denial: OwnerPolicyDenial = {
+    disposition: policy.disposition,
+    resource: policy.resource,
+    code,
+    role: role ?? "unknown",
+  };
+  for (const listener of denialListeners) {
+    try {
+      listener(denial);
+    } catch {
+      // An observer never changes the refusal.
+    }
+  }
+}
+
+async function decodeBearer(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  policy: OwnerRoutePolicy,
+): Promise<VerifiedJwt | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
+    notifyDenial(policy, "missing_bearer_token", undefined);
     reply.code(401).send({ error: "missing_bearer_token", code: "missing_bearer_token" });
     return null;
   }
   try {
     const payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as VerifiedJwt;
     if (!payload?.sub || !payload?.role) {
+      notifyDenial(policy, "invalid_token", undefined);
       reply.code(401).send({ error: "invalid_token", code: "invalid_token" });
       return null;
     }
     return payload;
   } catch {
+    notifyDenial(policy, "invalid_token", undefined);
     reply.code(401).send({ error: "invalid_token", code: "invalid_token" });
     return null;
   }
@@ -594,18 +643,21 @@ export async function requireSchoolAdminPolicy(req: FastifyRequest, reply: Fasti
     reply.code(403).send({ error: "route_policy_unregistered" });
     return;
   }
-  const payload = await decodeBearer(req, reply);
+  const payload = await decodeBearer(req, reply, policy);
   if (!payload) return;
   if (isPlatformRole(payload.role!) || !policy.roles.includes(payload.role!)) {
+    notifyDenial(policy, "role_forbidden", payload.role);
     reply.code(403).send({ error: "forbidden", code: "role_forbidden", required_roles: [...policy.roles] });
     return;
   }
   const schoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
   if (!schoolId) {
+    notifyDenial(policy, "school_not_selected", payload.role);
     reply.code(400).send({ error: "school_not_selected", code: "school_not_selected" });
     return;
   }
   if (!payload.tenantId) {
+    notifyDenial(policy, "tenant_claim_required", payload.role);
     reply.code(403).send({ error: "tenant_claim_required", code: "tenant_claim_required" });
     return;
   }
@@ -619,13 +671,15 @@ export async function requireDistrictAdminPolicy(req: FastifyRequest, reply: Fas
     reply.code(403).send({ error: "route_policy_unregistered" });
     return;
   }
-  const payload = await decodeBearer(req, reply);
+  const payload = await decodeBearer(req, reply, policy);
   if (!payload) return;
   if (isPlatformRole(payload.role!) || !policy.roles.includes(payload.role!)) {
+    notifyDenial(policy, "role_forbidden", payload.role);
     reply.code(403).send({ error: "forbidden", required_roles: [...policy.roles] });
     return;
   }
   if (!payload.tenantId) {
+    notifyDenial(policy, "tenant_claim_required", payload.role);
     reply.code(403).send({ error: "tenant_claim_required", code: "tenant_claim_required" });
     return;
   }
@@ -633,6 +687,7 @@ export async function requireDistrictAdminPolicy(req: FastifyRequest, reply: Fas
     const requested = (req.params as Record<string, string | undefined> | undefined)?.[policy.tenantParam];
     const effective = policy.allowCurrentAlias && requested === "current" ? payload.tenantId : requested;
     if (!effective || effective !== payload.tenantId) {
+      notifyDenial(policy, "forbidden_cross_tenant", payload.role);
       reply.code(403).send({ error: "forbidden_cross_tenant" });
       return;
     }
@@ -665,7 +720,7 @@ export async function requirePlatformPermissionPolicy(req: FastifyRequest, reply
     reply.code(403).send({ error: "route_policy_unregistered" });
     return;
   }
-  const payload = await decodeBearer(req, reply);
+  const payload = await decodeBearer(req, reply, policy);
   if (!payload) return;
   if (payload.imp === true || payload.impersonatedBy || !isPlatformRole(payload.role!)) {
     reply.code(403).send({ error: "forbidden", code: "platform.forbidden" });
@@ -696,7 +751,7 @@ export async function requireDualAdminPolicy(req: FastifyRequest, reply: Fastify
     reply.code(403).send({ error: "route_policy_unregistered" });
     return;
   }
-  const payload = await decodeBearer(req, reply);
+  const payload = await decodeBearer(req, reply, policy);
   if (!payload) return;
   const explicit = Array.isArray(payload.permissions) ? payload.permissions : null;
   if (!hasEffectivePermission(payload.role!, explicit, policy.permission)) {

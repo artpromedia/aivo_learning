@@ -38,11 +38,28 @@ import {
   type SchoolAccessContext,
 } from "@aivo/db";
 import { createCounter, createLogger } from "@aivo/observability";
+import { onOwnerPolicyDenial } from "./owner-route-policy.js";
 
 export type { SchoolAccessContext };
 
 const logger = createLogger("admin-svc.school-scope");
 const scopeDenials = createCounter("admin_school_scope_denials_total", ["reason", "role"]);
+
+// The owner route policy refuses school routes ahead of requireSchoolScope
+// (no bearer, bad token, role, missing tenant claim); those refusals stay on
+// this series under the reasons it already used.
+const POLICY_DENIAL_REASONS: Readonly<Record<string, string>> = {
+  missing_bearer_token: "missing_bearer_token",
+  invalid_token: "invalid_token",
+  role_forbidden: "forbidden_role",
+  school_not_selected: "school_not_selected",
+  tenant_claim_required: "tenant_claim_required",
+};
+onOwnerPolicyDenial((denial) => {
+  if (denial.disposition !== "schoolAdmin") return;
+  const reason = POLICY_DENIAL_REASONS[denial.code];
+  if (reason) scopeDenials.increment(1, { reason, role: denial.role });
+});
 
 export interface SchoolScopeActorClaims {
   sub: string;
