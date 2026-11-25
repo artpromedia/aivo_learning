@@ -49,7 +49,12 @@ function makeDb(policyCapabilities?: string[]) {
   };
   return {
     persisted,
-    execute: async () => [{ locked: true }],
+    // Advisory locks answer "won"; the workforce connector hold read
+    // (workforce_runtime_policy) answers "no hold".
+    execute: async (query: unknown) =>
+      JSON.stringify(query ?? "").includes("workforce_runtime_policy")
+        ? [{ held: false }]
+        : [{ locked: true }],
     select: () => chain(),
     selectDistinct: () => chain(),
     insert: () => ({
@@ -225,6 +230,8 @@ describe("credential lock loser (B03)", () => {
     let connectionReads = 0;
     const db: any = {
       execute: async (query: any) => {
+        // The workforce connector hold read answers "no hold".
+        if (JSON.stringify(query ?? "").includes("workforce_runtime_policy")) return [{ held: false }];
         const params = paramValues(query);
         // Lose ONLY the credentials lock; domain locks stay winnable.
         if (params.some((p) => p.startsWith("classroom-sync:credentials:"))) {

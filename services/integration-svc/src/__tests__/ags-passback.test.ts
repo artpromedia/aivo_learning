@@ -93,6 +93,10 @@ function makeDb() {
   ];
   const db = {
     idempotencyRows,
+    // resolvePublishedProviderPolicy now reads the workforce connector hold
+    // (workforce_runtime_policy via db.execute) before the registry row; no
+    // operator hold exists in these scenarios.
+    execute: async () => [{ held: false }],
     select(_cols?: unknown) {
       const q: any = {
         _table: null as unknown,

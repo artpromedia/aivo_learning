@@ -33,8 +33,8 @@ function meshFetch(seen: SeenRequest[] = []): FetchLike {
       case "/api/internal/reports/tenants":
         return json({
           rows: [
-            { tenantId: T1, districtId: T1, schoolId: S1, name: "Northside Elementary", createdAt: "2025-01-05T00:00:00.000Z" },
-            { tenantId: T2, districtId: T2, schoolId: T2, name: "Harbor Family", createdAt: "2026-03-01T00:00:00.000Z" },
+            { tenantId: T1, tenantName: "Northside District", tenantCreatedAt: "2025-01-05T00:00:00.000Z", districtId: T1, schoolId: S1, name: "Northside Elementary", createdAt: "2025-01-05T00:00:00.000Z" },
+            { tenantId: T2, tenantName: "Harbor Family", tenantCreatedAt: "2026-03-01T00:00:00.000Z", districtId: T2, schoolId: T2, name: "Harbor Family", createdAt: "2026-03-01T00:00:00.000Z" },
           ],
         });
       case "/api/internal/reports/subscriptions":

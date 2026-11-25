@@ -1,4 +1,7 @@
-import {test} from "node:test";
+// This suite runs under the package's vitest runner ("test": "vitest run");
+// a node:test import registers nothing with vitest and the file fails
+// collection with "No test suite found in file".
+import {test} from "vitest";
 import assert from "node:assert/strict";
 import {projectCells} from "../src/workforce/disclosure.js";
 import {reportMetrics,progressMetrics} from "../src/workforce/metric-catalog.js";

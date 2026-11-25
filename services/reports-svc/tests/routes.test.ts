@@ -32,16 +32,26 @@ describe("catalog scope filtering", () => {
     expect(ids).not.toContain("mrr-by-plan");
   });
 
-  it("platform admin sees platform + district + school reports", async () => {
+  it("district admin sees district + school reports but not platform reports", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/reports",
+      headers: hdr("district_admin"),
+    });
+    expect(res.statusCode).toBe(200);
+    const ids = res.json().reports.map((r: any) => r.id);
+    expect(ids).toEqual(expect.arrayContaining(["enrollment-by-school", "enrollment"]));
+    expect(ids).not.toContain("mrr-by-plan");
+  });
+
+  it("legacy platform_admin customer-realm role has no reporting scope (platform staff use the workforce catalog)", async () => {
     const res = await app.inject({
       method: "GET",
       url: "/api/reports",
       headers: hdr("platform_admin"),
     });
-    const ids = res.json().reports.map((r: any) => r.id);
-    expect(ids).toEqual(
-      expect.arrayContaining(["mrr-by-plan", "enrollment-by-school", "enrollment"]),
-    );
+    expect(res.statusCode).toBe(403);
+    expect(res.json().reports).toBeUndefined();
   });
 });
 
@@ -78,41 +88,67 @@ describe("district admin runs enrollment-by-school → CSV → download", () => 
     expect(dl.body).toContain("Springfield Elementary");
   });
 
+  // Recipient verification is resolved in the database (verified, active,
+  // same-workspace users) — a request header carries no authority, and the
+  // route fails closed (503) without a database.
+  function recipientAuthorityDb(verifiedEmails: string[]) {
+    return {
+      select: () => {
+        throw new Error("schedule recipient verification must not use select");
+      },
+      execute: async () => verifiedEmails.map((email) => ({ email })),
+    };
+  }
+
+  const schedulePayload = {
+    reportId: "enrollment-by-school",
+    params: { tenantId: "tenant-springfield" },
+    cron: "0 7 * * 1",
+    recipients: ["lead@springfield.example"],
+    format: "csv",
+  };
+
   it("schedules a weekly delivery to a verified recipient", async () => {
-    const res = await app.inject({
+    const withDb = await buildApp({
+      db: recipientAuthorityDb(["lead@springfield.example"]),
+      repository: repo,
+    });
+    const res = await withDb.inject({
       method: "POST",
       url: "/api/reports/schedules",
-      headers: {
-        ...hdr("district_admin"),
-        "x-verified-recipients": "lead@springfield.example",
-      },
-      payload: {
-        reportId: "enrollment-by-school",
-        params: { tenantId: "tenant-springfield" },
-        cron: "0 7 * * 1",
-        recipients: ["lead@springfield.example"],
-        format: "csv",
-      },
+      headers: hdr("district_admin"),
+      payload: schedulePayload,
     });
     expect(res.statusCode).toBe(201);
     expect(res.json().schedule.cron).toBe("0 7 * * 1");
+    await withDb.close();
   });
 
   it("rejects unverified recipients", async () => {
+    const withDb = await buildApp({
+      db: recipientAuthorityDb([]), // nobody in this workspace verifies
+      repository: repo,
+    });
+    const res = await withDb.inject({
+      method: "POST",
+      url: "/api/reports/schedules",
+      headers: hdr("district_admin"),
+      payload: { ...schedulePayload, recipients: ["stranger@evil.example"] },
+    });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toBe("UNVERIFIED_RECIPIENTS");
+    await withDb.close();
+  });
+
+  it("fails closed without a recipient-authority database", async () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/reports/schedules",
-      headers: { ...hdr("district_admin"), "x-verified-recipients": "ok@springfield.example" },
-      payload: {
-        reportId: "enrollment-by-school",
-        params: { tenantId: "tenant-springfield" },
-        cron: "0 7 * * 1",
-        recipients: ["stranger@evil.example"],
-        format: "csv",
-      },
+      headers: hdr("district_admin"),
+      payload: schedulePayload,
     });
-    expect(res.statusCode).toBe(400);
-    expect(res.json().error).toBe("UNVERIFIED_RECIPIENTS");
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error).toBe("RECIPIENT_AUTHORITY_UNAVAILABLE");
   });
 });
 

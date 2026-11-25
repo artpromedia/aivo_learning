@@ -90,7 +90,9 @@ describe("I02/I03: provider policy & registry validation contracts", () => {
 
   it("rejects unreadable registry policy rather than enabling a built-in provider", async () => {
     const failure = new Error("registry unavailable");
-    const db = { select: () => { throw failure; } };
+    // The workforce connector hold read (db.execute) answers "no hold" so the
+    // registry read itself is what fails.
+    const db = { execute: async () => [{ held: false }], select: () => { throw failure; } };
     await expect(resolvePublishedProviderPolicy(db, "clever", TENANT_A)).rejects.toBe(failure);
   });
 
@@ -352,6 +354,9 @@ describe("I05: tenant-scoped LMS assignment writes & passback worker non-starvat
     try {
       const claimedIds: string[] = [];
       const db: any = {
+        // resolvePublishedProviderPolicy reads the workforce connector hold
+        // (workforce_runtime_policy via db.execute); no operator hold here.
+        execute: vi.fn(async () => [{ held: false }]),
         update: vi.fn(() => ({
           set: () => ({
             where: () => ({
@@ -472,7 +477,12 @@ describe("I06/I07: platform integrations logs redaction, retry RBAC, and posture
           where: async () => { status = values.status; },
         }),
       }),
-      execute: async () => { throw new Error("audit unavailable"); },
+      // The workforce connector hold read answers "no hold"; the audit-chain
+      // execute (inside the retry transaction) is what fails.
+      execute: async (q: unknown) => {
+        if (JSON.stringify(q ?? "").includes("workforce_runtime_policy")) return [{ held: false }];
+        throw new Error("audit unavailable");
+      },
       transaction: async (fn: (tx: any) => Promise<unknown>) => {
         const previous = status;
         const length = pending.length;
@@ -508,7 +518,11 @@ describe("I06/I07: platform integrations logs redaction, retry RBAC, and posture
     const queue = new InMemorySyncQueue();
     let connLookupIdx = 0;
     const db: any = {
-      execute: vi.fn(async () => [{ hash: "prev-hash" }]),
+      execute: vi.fn(async (q: unknown) =>
+        JSON.stringify(q ?? "").includes("workforce_runtime_policy")
+          ? [{ held: false }]
+          : [{ hash: "prev-hash" }],
+      ),
       transaction: vi.fn(async (fn: any) => fn(db)),
       select: vi.fn((shape: any) => {
         if (shape && "syncType" in shape) {

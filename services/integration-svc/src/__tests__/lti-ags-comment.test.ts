@@ -35,6 +35,10 @@ const platformRow = {
 /** Drizzle-shaped stub answering per table. */
 function makeDb(tables: { assignments?: unknown[]; lineitems?: unknown[] }) {
   return {
+    // resolvePublishedProviderPolicy now reads the workforce connector hold
+    // (workforce_runtime_policy via db.execute) before the registry row; no
+    // operator hold exists in these scenarios.
+    execute: async () => [{ held: false }],
     select() {
       const q: any = {
         _table: null as unknown,
