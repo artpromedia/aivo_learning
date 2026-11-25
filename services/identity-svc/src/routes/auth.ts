@@ -1,3 +1,5 @@
+import { exchangeWorkforceSso } from "../lib/workforce-sso.js";
+import { WorkforceRefusal } from "../lib/workforce-claims.js";
 import { canonicalWebOrigin } from "../lib/auth-abuse.js";
 import { FastifyInstance } from "fastify";
 import { createLogger } from "@aivo/observability";
@@ -1368,145 +1370,22 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   );
 
-  /**
-   * Internal SSO token-exchange endpoint for the platform-admin BFF.
-   * ------------------------------------------------------------------
-   * Called server-to-server from the platform-admin OIDC callback handler
-   * AFTER the BFF has already validated the ID token end-to-end (signature
-   * against the IdP JWKS, issuer, audience, nonce, exp). This endpoint's only
-   * job is to bind the IdP-asserted `email` (and optional `externalId`/`name`)
-   * to an existing internal platform operator and return an access token plus
-   * minimal profile.
-   *
-   * SECURITY:
-   *   - Gated by the `x-internal-key` shared secret (constant-time compare).
-   *   - The user MUST already exist with a PLATFORM_ADMIN_ROLES role —
-   *     there is NO JIT provisioning on this path. Platform operators are
-   *     onboarded via the existing staff invite flow and only after that
-   *     can they sign in via SSO.
-   *   - Deactivated accounts are rejected.
-   *   - Wrong-surface (DISTRICT_ADMIN, customer-facing) accounts are
-   *     rejected with a generic error to avoid surface confirmation.
-   */
-  app.post(
-    "/api/auth/admin-sso-exchange",
-    {
-      schema: {
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["email"],
-          properties: {
-            email: { type: "string", format: "email" },
-            externalId: { type: "string", maxLength: 255 },
-            name: { type: "string", maxLength: 255 },
-          },
-        },
-      },
-    },
-    async (req, reply) => {
-      // Constant-time compare on the internal-key header (defense against
-      // timing oracles). Fail closed if the env var is unset in prod.
-      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
-      if (internalServiceTokenCandidates().length === 0) {
-        return reply.status(503).send({ error: "internal key not configured" });
-      }
-      if (!timingSafeInternalKeyMatch(provided)) {
-        return reply.status(401).send({ error: "unauthorized" });
-      }
-
-      const { email, externalId, name } = req.body as {
-        email: string;
-        externalId?: string;
-        name?: string;
-      };
-      const db = (app as any).db;
-      const genericError = "Invalid SSO assertion";
-
-      const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
-      if (!user) {
-        // Never auto-provision platform operators — they must be invited
-        // through the staff-management flow first. Return a generic error
-        // so the IdP login page can't enumerate operator emails.
-        return reply.status(403).send({ error: genericError });
-      }
-      if (!ADMIN_ROLES.includes(user.role)) {
-        return reply.status(403).send({ error: genericError });
-      }
-      if (user.deactivatedAt) {
-        return reply.status(403).send({ error: genericError });
-      }
-
-      const clientIp =
-        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-
-      // Stamp the SSO binding on the user record. We never overwrite an
-      // existing externalId silently — that would let an IdP rebind an
-      // account from underneath us; require a manual staff-admin reset.
-      const patch: Record<string, unknown> = {
-        lastLoginAt: new Date(),
-        lastLoginIp: clientIp,
-      };
-      if (externalId && !user.externalId) {
-        patch.externalId = externalId;
-        patch.provisionedBy = "oidc";
-      }
-      if (name && !user.name) {
-        patch.name = name;
-      }
-      await db.update(users).set(patch).where(eq(users.id, user.id));
-
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: user.tenantId || null,
-        userId: user.id,
-        eventType: "ADMIN_SSO_LOGIN",
-        resourceType: "user",
-        resourceId: user.id,
-        details: {
-          via: "admin-sso-exchange",
-          ssoBound: !!(externalId && !user.externalId),
-        },
-        ipAddress: clientIp,
-        userAgent: (req.headers["user-agent"] as string) || null,
-      });
-
-      try {
-        await recordAdminLogin(db, user.id, "sso:" + (externalId || user.id), req.headers, clientIp);
-      } catch (err) {
-        identityRouteLog.logger.warn({ err }, "admin-sso-exchange: failed to record admin login");
-      }
-
-      // Each exchange is its own login session with a fresh stable sid
-      // (round 9). It is backed by a sessions row so the per-request
-      // authority check (R7) can see it and so revoking the operator's
-      // sessions ends it. The row's refresh token is a hash of a value that
-      // is never disclosed: this door issues no refresh token.
-      const sessionId = crypto.randomUUID();
-      const authTime = new Date();
-      await db.insert(sessions).values({
-        id: sessionId,
-        userId: user.id,
-        refreshToken: hashRefreshToken(crypto.randomUUID()),
-        expiresAt: new Date(authTime.getTime() + refreshTtlMs(user.role)),
-        provider: "admin-sso",
-        authenticatedAt: authTime,
-      });
-      const accessToken = await mintAccessToken(db, user, "15m", {
-        sid: sessionId,
-        authTime,
-      });
-      return {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name ?? name ?? null,
-          role: user.role,
-          tenantId: user.tenantId,
-        },
-        accessToken,
-      };
-    },
-  );
+  // Server-to-server exchange. Identity rechecks the original signed IdP assertion.
+  app.post<{ Body: {idToken:string;nonce:string} }>("/api/auth/admin-sso-exchange", {
+    schema:{tags:["Auth"],body:{type:"object",additionalProperties:false,required:["idToken","nonce"],
+      properties:{idToken:{type:"string",minLength:32,maxLength:32768},nonce:{type:"string",minLength:16,maxLength:256}}}},
+  },async(req,reply)=>{
+    if (!internalServiceTokenCandidates().length) return reply.code(503).send({error:"identity_unavailable"});
+    if (!timingSafeInternalKeyMatch(String(req.headers["x-internal-key"]??""))) return reply.code(401).send({error:"unauthorized"});
+    try {
+      return await exchangeWorkforceSso((app as any).db,req.body,req.id,
+        async (tx,user,sid,authTime)=>signJWT({...(await buildAccessTokenClaims(tx,user,{sid,authTime})),
+          aud:"aivo:workforce", workforceRealm:"workforce.v1"},"15m"));
+    } catch(e) {
+      if(e instanceof WorkforceRefusal) return reply.code(e.status).send({error:e.code});
+      return reply.code(503).send({error:"workforce_authority_unavailable"});
+    }
+  });
 
   // district.aivolearning.com is the shared district-tier surface: it admits
   // DISTRICT_ADMIN, SCHOOL_ADMIN, and SPED_LEAD (the three tenant-scoped

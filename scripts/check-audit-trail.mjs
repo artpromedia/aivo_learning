@@ -986,12 +986,16 @@ function handlerProxiesToService(handlerSlice) {
 // shape with its own registry module (@/lib/platform-api/service-registry):
 // it forwards only allowlisted (svc, method, path) tuples to the service
 // routes, which own the audit row.
+// apps/platform-admin's workforce staff gateway (api/staff/v1/[...segments])
+// has the same transport role through @/lib/platform-api/staff-gateway:
+// proxyStaffRequest forwards only manifest-declared routes to owner services
+// that write staff_audit_ledger rows inside their own DB transactions.
 const BFF_REGISTRY_IMPORT_RE =
-  /import\s*\{[^}]*\bbuildUpstreamUrl\b[^}]*\}\s*from\s*["']@\/lib\/(?:services\/registry|platform-api\/service-registry)["']/;
+  /import\s*\{[^}]*\b(?:buildUpstreamUrl|proxyStaffRequest)\b[^}]*\}\s*from\s*["']@\/lib\/(?:services\/registry|platform-api\/(?:service-registry|staff-gateway))["']/;
 function handlerRelaysThroughRegistry(fileText, handlerSlice) {
   if (!BFF_REGISTRY_IMPORT_RE.test(fileText)) return false;
   // `export const POST = proxy`: the handler slice is the proxy's own body.
-  if (/\bbuildUpstreamUrl\s*\(/.test(handlerSlice)) return true;
+  if (/\b(?:buildUpstreamUrl|proxyStaffRequest)\s*\(/.test(handlerSlice)) return true;
   const fnRe = /\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
   let m;
   while ((m = fnRe.exec(fileText)) !== null) {
@@ -1003,7 +1007,7 @@ function handlerRelaysThroughRegistry(fileText, handlerSlice) {
     const bodyOpen = fileText.indexOf("{", argClose);
     const bodyClose = bodyOpen === -1 ? -1 : matchBalanced(fileText, bodyOpen, "{", "}");
     if (bodyClose === -1) continue;
-    if (/\bbuildUpstreamUrl\s*\(/.test(fileText.slice(bodyOpen, bodyClose))) return true;
+    if (/\b(?:buildUpstreamUrl|proxyStaffRequest)\s*\(/.test(fileText.slice(bodyOpen, bodyClose))) return true;
   }
   return false;
 }
@@ -1176,7 +1180,12 @@ function analyzeFile(file) {
         handlerProxiesToService(handlerSlice) ||
         handlerRelaysThroughRegistry(text, handlerSlice) ||
         (app === "platform-admin" && handlerForwardsToPlatformIdentity(text, handlerSlice)));
-    if (directEmit || helperEmit || nextEmit || isBffPassthrough) continue;
+    // Permanently retired legacy staff aliases (admin-svc legacy-staff-boundary.ts)
+    // unconditionally return 403 governed_workflow_required without mutating state.
+    const isRetiredTombstone =
+      /\bimport\s*\{[^}]*\bretiredStaffAlias\b[^}]*\}\s*from\s*["'][^"']*legacy-staff-boundary(?:\.js)?["']/.test(text) &&
+      /\bretiredStaffAlias\b/.test(registerSlice);
+    if (directEmit || helperEmit || nextEmit || isBffPassthrough || isRetiredTombstone) continue;
 
     const sensitive = classifySensitive(routePath, method);
     const severity = sensitive ? "P0" : "P2";

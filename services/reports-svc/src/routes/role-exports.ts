@@ -172,7 +172,10 @@ async function loadOwnedJob(db: Db, caller: Caller, jobId: string): Promise<RunR
   if (typeof jobId !== "string" || jobId.length > 64) return null;
   const [row] = await db.select().from(reportRuns).where(eq(reportRuns.id, jobId)).limit(1);
   if (!row || !String(row.reportId).startsWith("role.")) return null;
-  if (row.requestedBy !== caller.actorId || row.tenantId !== caller.tenantId) return null;
+  const def = roleReportByReportId(row.reportId);
+  if (!def || !def.roles.includes(caller.role) || row.requestedByRole !== caller.role ||
+      def.learnerScoped !== isUuid(row.learnerId) ||
+      row.requestedBy !== caller.actorId || row.tenantId !== caller.tenantId) return null;
   return row as RunRow;
 }
 
@@ -251,7 +254,8 @@ export async function renderRoleExport(
       rowCount,
       lineage: {
         reportId: def.reportId,
-        reportVersion: "role-report.v1",
+        reportVersion: "role-report.v2",
+        projectionDigest: digestOf(Object.fromEntries(Object.entries(reads).map(([key, value])=>[key,value.data]))),
         params: { kind: def.kind, learnerId },
         sources: def.sources.map((s) => ({
           service: s.service,
@@ -494,7 +498,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
         details: { event: "download_link_issued", expiresAt: expiresAt.toISOString() },
       });
       return {
-        url: `${ROLE_EXPORT_DOWNLOAD_PATH}?job=${encodeURIComponent(row.id)}&token=${token}`,
+        url: `${row.learnerId ? ROLE_EXPORT_DOWNLOAD_PATH : "/api/reports/role-exports/session-download"}?job=${encodeURIComponent(row.id)}&token=${token}`,
         expiresAt: expiresAt.toISOString(),
       };
     } catch (err) {
@@ -504,7 +508,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
   });
 
   // ── Token-authorized download (auth-exempt: the link is the credential) ──
-  app.get<{ Querystring: { job?: string; token?: string } }>(ROLE_EXPORT_DOWNLOAD_PATH, async (request, reply) => {
+  const deliver = async (request: FastifyRequest<{ Querystring: { job?: string; token?: string } }>, reply:FastifyReply) => {
     const { job, token } = request.query ?? {};
     if (typeof job !== "string" || typeof token !== "string" || !job || !token) {
       return reply.code(400).send({ error: "validation", code: "job_and_token_required" });
@@ -522,7 +526,42 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     if (!row.downloadExpiresAt || new Date(row.downloadExpiresAt).getTime() <= now().getTime()) {
       return reply.code(403).send({ error: "forbidden", code: "download_link_expired" });
     }
-    if (row.learnerId && row.requestedBy && row.tenantId) {
+    const definition = roleReportByReportId(row.reportId);
+    if (!definition || !row.requestedBy || !row.tenantId || !row.requestedByRole ||
+        !definition.roles.includes(row.requestedByRole) || definition.learnerScoped !== isUuid(row.learnerId)) {
+      return reply.code(403).send({error:"forbidden",code:"export_authority_unverified"});
+    }
+    const liveIdentity = await deps.db.execute(sql`
+      SELECT u.id FROM users u LEFT JOIN tenant_memberships m
+        ON m.user_id=u.id AND m.tenant_id=${row.tenantId}::uuid
+      WHERE u.id=${row.requestedBy}::uuid AND u.deactivated_at IS NULL
+        AND upper(CASE WHEN u.tenant_id=${row.tenantId}::uuid THEN u.role::text
+                       WHEN m.status='active' THEN m.role ELSE NULL END)=${row.requestedByRole}
+    `);
+    if (!(Array.isArray(liveIdentity) ? liveIdentity : liveIdentity?.rows)?.length) {
+      return reply.code(403).send({error:"forbidden",code:"export_authority_changed"});
+    }
+    if (!definition.learnerScoped) {
+      // Re-read the SAME family-svc projection via the recipient's credential. Only
+      // already-rendered values which are all still in their current view may leave.
+      // Legacy artifacts have no digest and must be regenerated.
+      const recipient=resolveCaller(request,reply);
+      if(!recipient) return;
+      if(recipient.actorId!==row.requestedBy || recipient.tenantId!==row.tenantId || recipient.role!==row.requestedByRole)
+        return reply.code(403).send({error:"forbidden",code:"wrong_recipient"});
+      const bearer=recipient.bearer;
+      const prior=(row.lineage as {projectionDigest?:string}|null)?.projectionDigest;
+      if(!bearer || !prior) return reply.code(403).send({error:"forbidden",code:"current_recipient_session_required"});
+      try {
+        const present:Record<string, unknown>={};
+        for(const source of definition.sources){
+          const response=await family.read(source.path(null), bearer, source.validate);
+          present[source.key]=response.data;
+        }
+        if(digestOf(present)!==prior) return reply.code(410).send({error:"gone",code:"projection_changed"});
+      } catch { return reply.code(403).send({error:"forbidden",code:"projection_unverified"}); }
+    }
+    if (row.learnerId) {
       // PR-05: reverify that the requester's learner export authority has not been revoked
       // since the download link was issued.
       const decision = await authorizeLearnerRead(
@@ -530,7 +569,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
         {
           sub: row.requestedBy,
           tenantId: row.tenantId,
-          role: row.requestedByRole ?? "CAREGIVER",
+          role: row.requestedByRole,
         },
         row.learnerId,
         REPORTS_EXPORT,
@@ -549,7 +588,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     } catch {
       return unavailable(reply, "artifact_unavailable");
     }
-    if (row.artifactChecksum && sha256Hex(bytes) !== row.artifactChecksum) {
+    if (!row.artifactChecksum || sha256Hex(bytes) !== row.artifactChecksum) {
       return reply.code(500).send({ error: "integrity", code: "artifact_checksum_mismatch" });
     }
     try {
@@ -575,5 +614,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
       .header("content-disposition", `attachment; filename="${slug}-${row.id}.pdf"`)
       .header("cache-control", "private, no-store");
     return reply.send(bytes);
-  });
+  };
+  app.get(ROLE_EXPORT_DOWNLOAD_PATH, deliver);
+  app.get("/api/reports/role-exports/session-download", deliver);
 }

@@ -1,3 +1,4 @@
+import { assertWorkforceTokenFamily } from "./workforce-token-family.js";
 import { verifySupportRead, type SupportReadRequest } from "./support-read.js";
 import * as jose from "jose";
 import * as fs from "fs";
@@ -234,6 +235,8 @@ export * from "./learner-pin-policy.js";
 export * from "./brain-lens.js";
 export * from "./platform.js";
 export * from "./platform-capabilities.js";
+export * from "./staff-policy.js";
+export * from "./workforce-context.js";
 export * from "./operator-provisioning.js";
 export * from "./internal-service-token.js";
 export * from "./timing-safe.js";
@@ -484,6 +487,8 @@ export interface VerifyJWTOpts {
    */
   tokenUse?: "access" | "exchange";
   impersonationRequest?: SupportReadRequest;
+  /** Only a workforce owning route that independently rechecks live session and object authority may opt in. */
+  acceptWorkforceAccess?: boolean;
 }
 
 export async function verifyJWT<T = JWTPayload>(
@@ -494,6 +499,7 @@ export async function verifyJWT<T = JWTPayload>(
   const { payload } = await jose.jwtVerify(token, publicKey, {
     issuer: "aivo:identity-svc",
   });
+  assertWorkforceTokenFamily(payload, opts.acceptWorkforceAccess === true && opts.tokenUse !== "exchange");
   if ((opts.tokenUse ?? "access") === "access") {
     const p = payload as Record<string, unknown>;
     // Production support reads require explicit request context and a live,

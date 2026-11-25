@@ -1,0 +1,353 @@
+.wf {
+  --ink: #25233c;
+  --muted: #5d5a69;
+  --border: #dbd8e3;
+  --purple: #5d358f;
+  color: var(--ink);
+  font-family: var(--font-dm-sans, system-ui), sans-serif;
+  line-height: 1.5;
+  background: #f7f7fb;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+}
+.wf * {
+  box-sizing: border-box;
+}
+.wf aside {
+  background: white;
+  border-inline-end: 1px solid var(--border);
+  padding: 1.6rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+.wf-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0.4rem 1.25rem;
+}
+.wf-brand img {
+  width: 5.4rem;
+  height: auto;
+}
+.wf-brand span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 0.7rem;
+}
+.wf nav {
+  display: grid;
+  gap: 0.25rem;
+}
+.wf nav a {
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 550;
+}
+.wf nav a[aria-current="page"] {
+  background: #eee7fa;
+  color: #512c83;
+}
+.wf aside form {
+  margin-top: auto;
+}
+.wf main {
+  min-width: 0;
+}
+.wf header,
+.wf-heading,
+.wf-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.wf header {
+  padding: 0.9rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--border);
+  background: white;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.wf header label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.wf-body {
+  max-width: 95rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 4rem;
+  margin: auto;
+}
+.wf h1,
+.wf h2,
+.wf h3 {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+}
+.wf h1 {
+  font-size: clamp(1.65rem, 3vw, 2.45rem);
+}
+.wf h2 {
+  font-size: 1.25rem;
+}
+.wf h3 {
+  font-size: 1.05rem;
+}
+.wf p {
+  margin: 0.35rem 0 0.9rem;
+}
+.wf-context {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.wf section,
+.wf-cards a {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  padding: clamp(1rem, 2.5vw, 1.6rem);
+  margin-top: 1rem;
+}
+.wf-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.wf-cards a {
+  position: relative;
+  margin: 0;
+  padding-inline-end: 2.8rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.wf-cards strong {
+  font-size: 1.1rem;
+}
+.wf-cards a span {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 1.5rem;
+  color: var(--purple);
+}
+.wf-cards p,
+.wf section > p {
+  color: var(--muted);
+}
+.wf button,
+.wf input,
+.wf select {
+  font: inherit;
+  border: 1px solid #ada7b8;
+  border-radius: 7px;
+  padding: 0.45rem 0.7rem;
+  background: white;
+  color: var(--ink);
+  min-height: 2.55rem;
+  max-width: 100%;
+}
+.wf button {
+  font-weight: 600;
+  cursor: pointer;
+}
+.wf button:hover,
+.wf-cards a:hover {
+  border-color: var(--purple);
+  background: #faf7ff;
+}
+.wf button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.wf button + button {
+  margin-inline-start: 0.4rem;
+}
+.wf section form,
+.wf-actions {
+  display: flex;
+  align-items: end;
+  justify-content: flex-start;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.wf form h3 {
+  flex-basis: 100%;
+}
+.wf label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.wf label input,
+.wf label select {
+  color: var(--ink);
+}
+.wf small {
+  display: block;
+  color: var(--muted);
+}
+.wf form button:not([type="button"]),
+.wf-review button:first-of-type {
+  background: var(--purple);
+  color: white;
+  border-color: var(--purple);
+}
+.wf .wf-scroll {
+  overflow: auto;
+  margin: 0.6rem 0;
+}
+.wf table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+}
+.wf th,
+.wf td {
+  text-align: start;
+  vertical-align: top;
+  padding: 0.75rem 0.55rem;
+  border-bottom: 1px solid #e8e5ec;
+}
+.wf th {
+  background: #f4f2f7;
+  color: #504d65;
+  font-weight: 650;
+}
+.wf-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.85rem 0;
+}
+.wf-details dt,
+.wf-empty {
+  color: var(--muted);
+}
+.wf-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wf details,
+.wf-review {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+.wf summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.wf .wf-error,
+.wf .wf-success,
+.wf .wf-empty {
+  padding: 0.8rem 1rem;
+  border-radius: 7px;
+  background: #f5f3fa;
+}
+.wf .wf-error {
+  background: #fff1f4;
+  color: #83233d;
+}
+.wf .wf-success {
+  background: #e9f5ef;
+  color: #115a4c;
+}
+.wf :focus-visible {
+  outline: 3px solid #087c80;
+  outline-offset: 3px;
+}
+.wf-skip {
+  position: absolute;
+  inset-inline-start: -200vw;
+}
+.wf-skip:focus {
+  inset-inline-start: 1rem;
+  background: white;
+  z-index: 10;
+  padding: 0.8rem;
+}
+.wf-login {
+  display: block;
+  padding: 3rem;
+}
+.wf-login a {
+  color: var(--purple);
+}
+@media (max-width: 760px) {
+  .wf {
+    display: block;
+  }
+  .wf aside {
+    padding: 0.8rem 1rem;
+  }
+  .wf-brand {
+    padding-bottom: 0.4rem;
+  }
+  .wf nav {
+    display: flex;
+    overflow-x: auto;
+  }
+  .wf nav a {
+    white-space: nowrap;
+  }
+  .wf aside form {
+    align-self: end;
+    margin-top: 0;
+  }
+  .wf header {
+    align-items: flex-start;
+  }
+  .wf-body {
+    padding-top: 1rem;
+  }
+  .wf table {
+    min-width: 32rem;
+  }
+}
+
+.wf-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2.25rem;
+}
+.wf-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid #8254ae;
+  border-radius: 0.75rem;
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+}
+.wf-indicator span {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.wf-indicator strong {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+.wf-section-title {
+  font-size: 1.23rem;
+}
+.wf a:focus-visible,
+.wf button:focus-visible,
+.local-auth a:focus-visible {
+  outline: 3px solid #7444a7;
+  outline-offset: 3px;
+}

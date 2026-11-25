@@ -25,6 +25,7 @@ import {
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlanRoutes } from "./routes/plans.js";
 import { configureEnrollmentPolicy, enrollmentObserverAuthorized, enrollmentRuntimeSnapshot } from "./lib/enrollment-qualification.js";
+import { registerStaffRefundRoutes } from "./routes/staff-refunds.js";
 import { registerWebhookRoutes } from "./routes/webhooks.js";
 import { registerAppleIapRoutes } from "./routes/apple-iap.js";
 import { registerGooglePlayRoutes } from "./routes/google-play.js";
@@ -143,6 +144,7 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerHealthRoutes(app);
   registerPlanRoutes(app, db);
   registerWebhookRoutes(app, db);
+  registerStaffRefundRoutes(app, db);
   // iOS StoreKit IAP rail: purchase verify/restore + App Store Server
   // Notifications V2 (converges onto the same subscriptions rows as Stripe).
   registerAppleIapRoutes(app, db);

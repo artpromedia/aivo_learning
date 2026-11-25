@@ -3060,6 +3060,69 @@
       "when": 1795478400008,
       "tag": "0436_district_launch_backend",
       "breakpoints": true
+    },
+    {
+      "idx": 437,
+      "version": "7",
+      "when": 1795564800001,
+      "tag": "0436_staff_audit_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 438,
+      "version": "7",
+      "when": 1795564800002,
+      "tag": "0437_workforce_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 439,
+      "version": "7",
+      "when": 1795564800003,
+      "tag": "0438_workforce_refunds",
+      "breakpoints": true
+    },
+    {
+      "idx": 440,
+      "version": "7",
+      "when": 1795564800004,
+      "tag": "0439_workforce_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 441,
+      "version": "7",
+      "when": 1795564800005,
+      "tag": "0440_marketing_consent_intents",
+      "breakpoints": true
+    },
+    {
+      "idx": 442,
+      "version": "7",
+      "when": 1795564800006,
+      "tag": "0441_staff_evidence_exports",
+      "breakpoints": true
+    },
+    {
+      "idx": 443,
+      "version": "7",
+      "when": 1795564800007,
+      "tag": "0442_workforce_session_commands",
+      "breakpoints": true
+    },
+    {
+      "idx": 444,
+      "version": "7",
+      "when": 1795564800008,
+      "tag": "0445_marketing_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 445,
+      "version": "7",
+      "when": 1795564800009,
+      "tag": "0446_enterprise_workforce",
+      "breakpoints": true
     }
   ]
 }

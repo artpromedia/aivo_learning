@@ -48,6 +48,8 @@ export async function GET(req: NextRequest) {
   const state = randomState();
   const nonce = randomState();
 
+  const phishingResistantAcr = process.env.WORKFORCE_PHISHING_RESISTANT_ACR;
+  if (!phishingResistantAcr) return NextResponse.redirect(new URL("/login?error=sso_unavailable", base));
   const tx = await buildTxCookie({ state, nonce, codeVerifier, next });
   if (!tx) {
     // No signing key — refuse to start an SSO transaction that can't be
@@ -60,6 +62,8 @@ export async function GET(req: NextRequest) {
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("response_type", "code");
+  url.searchParams.set("max_age", "0");
+  url.searchParams.set("acr_values", phishingResistantAcr);
   url.searchParams.set("scope", "openid email profile");
   url.searchParams.set("state", state);
   url.searchParams.set("nonce", nonce);

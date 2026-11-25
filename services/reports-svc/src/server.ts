@@ -5,7 +5,8 @@ import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
-import { registerReportRoutes } from "./routes/reports.js";
+import { deliverDueStaffReport, registerStaffReports, type StaffReportDb } from "./workforce/reports.js";
+import { registerReportRoutes, type ReportRouteDeps } from "./routes/reports.js";
 import { registerRoleExportRoutes, ROLE_EXPORT_DOWNLOAD_PATH } from "./routes/role-exports.js";
 import { registerDistrictInsightsRoutes } from "./routes/district-insights.js";
 import type { FamilyReadClient } from "./role-exports/family-source.js";
@@ -42,13 +43,6 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // calls (red team 2026-11-04, SEC-2).
   await app.register(cors, corsPluginOptions());
   registerEnterpriseHealth(app, "reports-svc");
-  if (!options.skipAuth) {
-    registerEnterpriseAuthHook(app, {
-      sourceService: "reports-svc",
-      // The role-report download link is its own credential (signed token).
-      skipPaths: [...DEFAULT_PUBLIC_PATHS, ROLE_EXPORT_DOWNLOAD_PATH],
-    });
-  }
 
   // Persistence: runs/schedules/result-cache/quota counters live in Postgres
   // (one row per entity, optimistic locking, atomic quota increments) so
@@ -86,13 +80,45 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     options.repository ??
     (db ? new DrizzleReportsRepository(db) : new InMemoryReportsRepository());
 
-  registerReportRoutes(app, {
-    repo,
-    db: (db as { select: (...args: never[]) => unknown } | null) ?? undefined,
+  registerStaffReports(app, (db as StaffReportDb | null) ?? null);
+  if (db) {
+    let running = false;
+    const timer = setInterval(async () => {
+      if (running) return;
+      running = true;
+      try {
+        for (let i = 0; i < 50 && (await deliverDueStaffReport(db as StaffReportDb)); i++) {
+          /* bounded drain */
+        }
+      } catch {
+        reportsRouteLog.logger.error("Staff report schedule processing unavailable");
+      } finally {
+        running = false;
+      }
+    }, 60000);
+    timer.unref();
+    app.addHook("onClose", async () => {
+      clearInterval(timer);
+    });
+  }
+
+  await app.register(async (customer) => {
+    if (!options.skipAuth) {
+      registerEnterpriseAuthHook(customer, {
+        sourceService: "reports-svc",
+        // The role-report download link is its own credential (signed token).
+        skipPaths: [...DEFAULT_PUBLIC_PATHS, ROLE_EXPORT_DOWNLOAD_PATH],
+      });
+    }
+
+    registerReportRoutes(customer, {
+      repo,
+      db: (db as ReportRouteDeps["db"]) ?? undefined,
+    });
+    // Role-report PDF exports (round 2 / D2): same report_runs table, Postgres only.
+    registerRoleExportRoutes(customer, { db, family: options.familyReadClient });
+    // District/School protected aggregate insights + board exports (B14-B16).
+    registerDistrictInsightsRoutes(customer, db);
   });
-  // Role-report PDF exports (round 2 / D2): same report_runs table, Postgres only.
-  registerRoleExportRoutes(app, { db, family: options.familyReadClient });
-  // District/School protected aggregate insights + board exports (B14-B16).
-  registerDistrictInsightsRoutes(app, db);
   return app;
 }

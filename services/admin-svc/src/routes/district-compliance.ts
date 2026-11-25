@@ -17,7 +17,7 @@
  *   - Every mutation recomputes the score (≤16 control rows) and persists
  *     a snapshot with the full method, so score history is auditable.
  */
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { sql } from "drizzle-orm";
 import { adminAuditLog, appendAudit } from "@aivo/db";
 import { DISTRICT_CONTROLS } from "@aivo/admin-contracts";
@@ -64,15 +64,13 @@ async function verifiedActor(req: any, reply: any, districtId: string): Promise<
   }
 }
 
-/** Evidence/score READ authorization: tenant-pinned org admin. */
-const requireComplianceRead = verifiedActor;
-/**
- * Evidence/control WRITE authorization — deliberately a separate gate so
- * write policy can tighten (step-up, dedicated permission) without
- * touching the read path. Today: same tenant-pinned org-admin family,
- * plus a durable audit row on every mutation.
- */
-const requireComplianceWrite = verifiedActor;
+// Authorization is attached to each registered owner route, including direct service calls.
+const complianceActors = new WeakMap<FastifyRequest, Actor>();
+export async function requireDistrictCompliance(req: FastifyRequest, reply: FastifyReply) {
+  const { districtId } = req.params as { districtId: string };
+  const actor = await verifiedActor(req, reply, districtId);
+  if (actor) complianceActors.set(req, actor);
+}
 
 function evidenceKeyPrefix(tenantId: string): string {
   return `district-compliance-evidence/${tenantId}/`;
@@ -123,9 +121,9 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
   // ── Drawer read: controls + bounded evidence metadata ────────────────────
   app.get<{ Params: { districtId: string } }>(
     "/admin/districts/:districtId/compliance",
+    { preHandler: requireDistrictCompliance },
     async (req, reply) => {
-      const actor = await requireComplianceRead(req, reply, req.params.districtId);
-      if (!actor) return;
+      const actor = complianceActors.get(req)!;
       const tenantId = req.params.districtId;
       const read = await readDistrictCompliance(db, tenantId, new Date());
       // Bounded metadata: newest 10 evidence rows per control, no keys.
@@ -186,9 +184,8 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
       excludedReason?: string | null;
       remediationHref?: string | null;
     };
-  }>("/admin/districts/:districtId/compliance/controls/:controlId", async (req, reply) => {
-    const actor = await requireComplianceWrite(req, reply, req.params.districtId);
-    if (!actor) return;
+  }>("/admin/districts/:districtId/compliance/controls/:controlId", { preHandler: requireDistrictCompliance }, async (req, reply) => {
+    const actor = complianceActors.get(req)!;
     const { districtId, controlId } = req.params;
     if (!CONTROL_IDS.has(controlId)) {
       return reply.code(400).send({ error: "unknown_control", controlModel: [...DISTRICT_CONTROLS] });
@@ -240,9 +237,8 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
       artifactKey?: string | null;
       artifactSha256?: string | null;
     };
-  }>("/admin/districts/:districtId/compliance/evidence", async (req, reply) => {
-    const actor = await requireComplianceWrite(req, reply, req.params.districtId);
-    if (!actor) return;
+  }>("/admin/districts/:districtId/compliance/evidence", { preHandler: requireDistrictCompliance }, async (req, reply) => {
+    const actor = complianceActors.get(req)!;
     const tenantId = req.params.districtId;
     const body = req.body ?? ({} as any);
     if (!CONTROL_IDS.has(body.controlId)) return reply.code(400).send({ error: "unknown_control" });
@@ -285,9 +281,9 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
     Body: { decision: string; note?: string };
   }>(
     "/admin/districts/:districtId/compliance/evidence/:evidenceId/review",
+    { preHandler: requireDistrictCompliance },
     async (req, reply) => {
-      const actor = await requireComplianceWrite(req, reply, req.params.districtId);
-      if (!actor) return;
+      const actor = complianceActors.get(req)!;
       const { districtId, evidenceId } = req.params;
       const decision = req.body?.decision;
       if (decision !== "accepted" && decision !== "rejected") {
@@ -324,9 +320,9 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
     };
   }>(
     "/admin/districts/:districtId/compliance/evidence/:evidenceId/replace",
+    { preHandler: requireDistrictCompliance },
     async (req, reply) => {
-      const actor = await requireComplianceWrite(req, reply, req.params.districtId);
-      if (!actor) return;
+      const actor = complianceActors.get(req)!;
       const { districtId, evidenceId } = req.params;
       const body = req.body ?? ({} as any);
       if (body.artifactKey != null && !validArtifactKey(districtId, body.artifactKey)) {
@@ -372,9 +368,9 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
   // ── Evidence lifecycle: delete (soft) ────────────────────────────────────
   app.delete<{ Params: { districtId: string; evidenceId: string } }>(
     "/admin/districts/:districtId/compliance/evidence/:evidenceId",
+    { preHandler: requireDistrictCompliance },
     async (req, reply) => {
-      const actor = await requireComplianceWrite(req, reply, req.params.districtId);
-      if (!actor) return;
+      const actor = complianceActors.get(req)!;
       const { districtId, evidenceId } = req.params;
       const res: any = await db.execute(sql`
         UPDATE district_compliance_evidence
@@ -395,9 +391,9 @@ export function registerDistrictComplianceRoutes(app: FastifyInstance, db: any) 
   // ── Recalculate (operator/runbook entry point) ───────────────────────────
   app.post<{ Params: { districtId: string } }>(
     "/admin/districts/:districtId/compliance/recalculate",
+    { preHandler: requireDistrictCompliance },
     async (req, reply) => {
-      const actor = await requireComplianceWrite(req, reply, req.params.districtId);
-      if (!actor) return;
+      const actor = complianceActors.get(req)!;
       const read = await recalculate(req.params.districtId);
       await audit(actor, "district_compliance.recalculated", req.params.districtId, {
         score: read.score,

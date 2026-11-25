@@ -30,7 +30,7 @@ export interface AuditStore {
     learnerId?: string;
     action?: string;
   }): Promise<AuditEventRecord[]>;
-  countByAction(): Promise<Record<string, number>>;
+  countByAction(tenantId?: string): Promise<Record<string, number>>;
 }
 
 export class InMemoryAuditStore implements AuditStore {
@@ -69,9 +69,10 @@ export class InMemoryAuditStore implements AuditStore {
     });
   }
 
-  async countByAction(): Promise<Record<string, number>> {
+  async countByAction(tenantId?: string): Promise<Record<string, number>> {
     const counts: Record<string, number> = {};
     for (const event of this.events) {
+      if (tenantId && event.tenantId !== tenantId) continue;
       counts[event.action] = (counts[event.action] ?? 0) + 1;
     }
     return counts;

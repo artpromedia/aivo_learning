@@ -28,6 +28,9 @@ import {
 } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerWorkforceScim } from "./routes/workforce-scim.js";
+import { registerWorkforceSuspensions } from "./routes/workforce-suspensions.js";
+import { registerWorkforceRoutes } from "./routes/workforce.js";
 import { registerPlatformSessionRoute } from "./routes/platform-session.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerUserRoutes } from "./routes/users.js";
@@ -461,6 +464,9 @@ export async function buildApp() {
   await registerHealthRoutes(app);
   await registerAuthRoutes(app);
   registerPlatformSessionRoute(app);
+  registerWorkforceRoutes(app);
+  registerWorkforceSuspensions(app, db);
+  registerWorkforceScim(app, db);
   // ADR 0022: Clerk → AIVO identity exchange + lifecycle webhooks. Inert
   // (503) while AUTH_PROVIDER=legacy; learner PIN and every legacy route
   // above are untouched by these registrations.

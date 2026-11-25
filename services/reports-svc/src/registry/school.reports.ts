@@ -9,7 +9,7 @@ const REVIEWED = "2026-06-01";
 
 async function scopedTenants(ctx: ReportResolverContext) {
   const tenants = await ctx.dataSource.tenants();
-  return tenants.filter((t) => ctx.allowedTenantIds.includes(t.tenantId));
+  return tenants.filter((t) => ctx.allowedTenantIds.includes(t.tenantId) && t.tenantId === ctx.params.tenantId);
 }
 
 export const schoolEnrollment: ReportDefinition = {

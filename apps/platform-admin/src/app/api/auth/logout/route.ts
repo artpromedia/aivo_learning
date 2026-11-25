@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { clearPlatformSession } from "@/lib/auth/session";
+import { clearPlatformSession, readWorkforceSession } from "@/lib/auth/session";
 import { ALLOWED_HOSTS } from "@/lib/env";
 import { isHostAllowed, normaliseHost } from "@/lib/host";
 
@@ -31,6 +31,15 @@ function resolveOrigin(req: NextRequest): string {
 }
 
 async function handle(req: NextRequest) {
+  const workforce = await readWorkforceSession();
+  if (workforce?.accessToken && process.env.IDENTITY_SVC_URL) {
+    try {
+      await fetch(new URL("/api/staff/v1/auth/end", process.env.IDENTITY_SVC_URL), {
+        method:"POST", headers:{authorization:`Bearer ${workforce.accessToken}`},
+        redirect:"error", cache:"no-store", signal:AbortSignal.timeout(4000),
+      });
+    } catch { /* Clearing the local cookie still signs this browser out during an identity outage. */ }
+  }
   await clearPlatformSession();
   return NextResponse.redirect(new URL("/login", resolveOrigin(req)));
 }

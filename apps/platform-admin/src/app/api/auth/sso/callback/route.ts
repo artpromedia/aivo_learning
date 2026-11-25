@@ -20,7 +20,7 @@ import { isPlatformRole } from "@aivo/security/platform";
  *   3. Exchange the code at the IdP token endpoint with the PKCE verifier.
  *   4. Validate the ID token against the IdP's JWKS — issuer, audience,
  *      nonce, exp.
- *   5. Hand the verified email to identity-svc /api/auth/admin-sso-exchange
+ *   5. Hand the original signed assertion and the transaction nonce to identity-svc /api/auth/admin-sso-exchange
  *      (gated by x-internal-key); identity-svc resolves the operator AND
  *      enforces the PLATFORM_ADMIN_ROLES allow-list (no JIT provisioning).
  *   6. Write the audience-pinned, host-only platform session and redirect to
@@ -30,6 +30,7 @@ import { isPlatformRole } from "@aivo/security/platform";
  */
 
 interface ExchangedToken {
+  mfa: boolean;
   accessToken: string;
   user: { id: string; email: string; name?: string | null; role: string; tenantId?: string | null };
 }
@@ -135,12 +136,9 @@ export async function GET(req: NextRequest) {
   }
   if (claims.nonce !== tx.nonce) return fail(req);
 
-  const email = typeof claims.email === "string" ? claims.email.toLowerCase() : null;
-  if (!email) return fail(req);
-  const externalId = typeof claims.sub === "string" ? claims.sub : undefined;
-  const name = typeof claims.name === "string" ? claims.name : undefined;
+  if (claims.email_verified !== true || !claims.sub) return fail(req);
 
-  // 5. Bind the asserted email to a pre-provisioned platform operator.
+  // Identity independently verifies the assertion and pre-provisioned issuer/subject.
   let exchanged: ExchangedToken;
   try {
     const xRes = await fetch(`${identityUrl.replace(/\/$/, "")}/api/auth/admin-sso-exchange`, {
@@ -149,7 +147,7 @@ export async function GET(req: NextRequest) {
         "content-type": "application/json",
         "x-internal-key": internalKey,
       },
-      body: JSON.stringify({ email, externalId, name }),
+      body: JSON.stringify({ idToken, nonce: tx.nonce }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!xRes.ok) return fail(req, xRes.status === 403 ? "sso_not_authorized" : "sso_invalid");
@@ -162,27 +160,20 @@ export async function GET(req: NextRequest) {
   // enforces this, but never trust a single boundary check for an auth path.
   if (!isPlatformRole(exchanged.user.role)) return fail(req, "sso_not_authorized");
 
-  // 6. Write the audience-pinned platform session. We treat the IdP-asserted
-  //    sign-in as MFA-satisfied at AAL2 when PLATFORM_SSO_ASSUMES_MFA=1 OR
-  //    when the ID token's `amr` claim asserts a hardware/MFA factor. This
-  //    keeps step-up gating intact while honoring the IdP's MFA enforcement.
-  const amr = Array.isArray(claims.amr) ? (claims.amr as string[]) : [];
-  const idpAssertsMfa = amr.some((a) =>
-    ["mfa", "hwk", "otp", "swk", "fido", "u2f", "x509"].includes(a),
-  );
-  const assumesMfa = process.env.PLATFORM_SSO_ASSUMES_MFA === "1";
-  const mfa = idpAssertsMfa || assumesMfa;
+  if (exchanged.mfa !== true) return fail(req, "sso_not_authorized");
   const session: PlatformSession = {
+    credentialFamily: "workforce.v1",
+    permissions: [],
     userId: exchanged.user.id,
     role: exchanged.user.role,
     tenantId: exchanged.user.tenantId ?? null,
     accessToken: exchanged.accessToken,
-    name: exchanged.user.name ?? name ?? exchanged.user.email,
+    name: exchanged.user.name ?? exchanged.user.email,
     email: exchanged.user.email,
     audience: SESSION.audience,
     issuer: SESSION.issuer,
-    mfa,
-    assuranceLevel: mfa ? "aal2" : "aal1",
+    mfa: true,
+    assuranceLevel: "aal2",
     issuedAt: Math.floor(Date.now() / 1000),
   };
   await writePlatformSession(session);

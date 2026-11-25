@@ -33,14 +33,14 @@ interface AdminJwtPayload {
   email?: string;
 }
 
-async function verified(req: FastifyRequest, reply: FastifyReply): Promise<AdminJwtPayload | null> {
+async function verified(req: FastifyRequest, reply: FastifyReply, acceptWorkforceAccess = false): Promise<AdminJwtPayload | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
     reply.code(401).send({ error: "missing_bearer_token" });
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as AdminJwtPayload;
+    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { acceptWorkforceAccess })) as AdminJwtPayload;
     (req as FastifyRequest & { user?: AdminJwtPayload }).user = payload;
     return payload;
   } catch {
@@ -51,7 +51,12 @@ async function verified(req: FastifyRequest, reply: FastifyReply): Promise<Admin
 
 /** Platform namespace: reject any non-platform role (district/school/consumer). */
 export async function requirePlatformActor(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-  const payload = await verified(req, reply);
+  // Only these owners lock current workforce authority and record disclosure in the same transaction.
+  const route = req.routeOptions?.url;
+  const checkedRead = (req.method === "GET" || req.method === "HEAD") &&
+    (route === "/api/admin-svc/feature-flags" || route === "/api/admin-svc/platform-config");
+  const checkedValidate = req.method === "POST" && route === "/api/admin-svc/platform-config/:domain/validate";
+  const payload = await verified(req, reply, checkedRead || checkedValidate);
   if (!payload) return;
   if (!isPlatformRole(payload.role)) {
     // `code` is the typed denial the redesign contracts name (additive).

@@ -102,3 +102,5 @@ export * from "./platform-authority.js";
 export * from "./iep-read-projections.js";
 export * from "./iep-effective-version.js";
 
+export * from "./staff-audit.js";
+export * from "./staff-audit-evidence.js";

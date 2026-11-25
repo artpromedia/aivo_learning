@@ -16,34 +16,35 @@ import type { FastifyInstance } from "fastify";
 import type { AuditEventInput } from "@aivo/audit-client";
 import type { EventStore, EventFilter } from "../services/event-store.js";
 
-/** Principals allowed to see across tenants / append events. */
-const UNSCOPED_ROLES = new Set(["service", "platform_admin"]);
+
 
 export interface ScopedRequestLike {
   enterpriseContext?: {
     actorId?: string;
+    serviceName?: string;
+    impersonatorId?: string;
     actorRole?: string;
     tenant?: { tenantId?: string; role?: string };
     requestId?: string;
   };
 }
 
-/**
- * Resolve the caller's tenant scope. Returns:
- *  - `{ scoped: false }` for service/platform principals (and when auth is
- *    disabled — the auth hook 401s unauthenticated requests in real
- *    deployments, so a missing context can only mean skipAuth/tests),
- *  - `{ scoped: true, tenantId }` for tenant principals,
- *  - `null` for tenant principals WITHOUT a tenant id (refused).
- */
+/** Legacy machine ingress is write-only. The named audit workload alone may verify
+ * the whole compatibility chain. Human workforce access uses fresh, bounded mandates. */
+export function producerScope(req: ScopedRequestLike): { tenantId?:string } | null {
+  const ctx = req.enterpriseContext;
+  if (ctx?.actorRole !== "service" || !ctx.actorId || ctx.impersonatorId) return null;
+  return {tenantId:ctx.tenant?.tenantId};
+}
 export function tenantScope(req: ScopedRequestLike): { scoped: boolean; tenantId?: string } | null {
   const ctx = req.enterpriseContext;
-  if (!ctx) return { scoped: false };
-  const role = ctx.tenant?.role ?? ctx.actorRole;
-  if (role && UNSCOPED_ROLES.has(role)) return { scoped: false };
-  const tenantId = ctx.tenant?.tenantId;
-  if (!tenantId) return null;
-  return { scoped: true, tenantId };
+  if (!ctx?.actorId || ctx.impersonatorId) return null;
+  if (ctx.actorRole === "service" && ctx.serviceName === "audit-svc") {
+    return ctx.tenant?.tenantId ? {scoped:true,tenantId:ctx.tenant.tenantId} : {scoped:false};
+  }
+  // A school-only mandate cannot authorize a tenant-wide raw event list.
+  if (ctx.actorRole?.toLowerCase() !== "district_admin" || ctx.tenant?.role?.toLowerCase() !== "district_admin" || !ctx.tenant.tenantId) return null;
+  return {scoped:true,tenantId:ctx.tenant.tenantId};
 }
 
 function parseFilter(q: Record<string, unknown>): EventFilter {
@@ -86,11 +87,11 @@ function csvCell(v: unknown): string {
 
 export function registerEventRoutes(app: FastifyInstance, store: EventStore): void {
   app.post<{ Body: AuditEventInput }>("/events", async (request, reply) => {
-    const scope = tenantScope(request as ScopedRequestLike);
-    if (scope === null || scope.scoped) {
+    const scope = producerScope(request as ScopedRequestLike);
+    if (!scope || (scope.tenantId && scope.tenantId !== request.body?.tenant_id)) {
       // Tenant principals never append platform audit events directly —
       // producers are services (and the platform console).
-      return reply.code(403).send({ error: "service or platform principal required" });
+      return reply.code(403).send({ error: "verified event producer required" });
     }
     const b = request.body;
     if (!b?.action || !b?.actor?.id || !b?.entity?.type || !b?.outcome) {
@@ -111,7 +112,9 @@ export function registerEventRoutes(app: FastifyInstance, store: EventStore): vo
   // Static route resolves before the `:id` param route in Fastify's router.
   // Range-verifiable (Sprint B4): ?from=&to= ISO bounds. Returns integrity
   // metadata only, so tenant principals may call it for their dispute story.
-  app.get("/events/verify", async (request) => {
+  app.get("/events/verify", async (request, reply) => {
+    const scope = tenantScope(request as ScopedRequestLike);
+    if (!scope || scope.scoped) return reply.code(403).send({error:"global_verifier_required"});
     const query = (request.query ?? {}) as Record<string, unknown>;
     const from = typeof query.from === "string" ? query.from : undefined;
     const to = typeof query.to === "string" ? query.to : undefined;

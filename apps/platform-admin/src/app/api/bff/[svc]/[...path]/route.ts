@@ -1,3 +1,4 @@
+import { isWorkforceSession, workforceLegacyOwner } from "@/lib/auth/workforce-session";
 import { NextResponse, type NextRequest } from "next/server";
 import { platformDenialEvent } from "@aivo/security/platform";
 import { readPlatformSession } from "@/lib/auth/session";
@@ -192,7 +193,8 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   const { svc, path } = await ctx.params;
 
   // 1. Authn/z from the validated platform session (not from any request header).
-  const session = await readPlatformSession();
+  const reviewedOwner = workforceLegacyOwner(svc, req.method, path ?? []);
+  const session = reviewedOwner ? await readPlatformSession("reviewed-owner") : await readPlatformSession();
   const verdict = validatePlatformClaims(session, {
     audience: SESSION.audience,
     issuer: SESSION.issuer,
@@ -200,6 +202,9 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   if (!verdict.ok || !session) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
+
+  const workforce = isWorkforceSession(session);
+  if (workforce && !reviewedOwner) return NextResponse.json({ error: "workforce_owner_required" }, { status: 403 });
 
   // 2. Service must be in the platform registry and configured.
   if (!isAllowedService(svc)) {
@@ -235,7 +240,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   // A browser can never supply the delegation header; it is minted below or absent.
   headers.delete(HUMAN_DELEGATION_HEADER);
   headers.set("x-aivo-user", session.userId);
-  headers.set("x-aivo-active-role", session.role);
+  if (!workforce) headers.set("x-aivo-active-role", session.role);
   headers.set("x-aivo-surface", "platform-admin");
   // identity-svc mints 15m access tokens but the platform session cookie
   // lives 30m. After expiry the page still renders (claim policy still
@@ -251,6 +256,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   // and the process log names the missing key for the on-call.
   let bearer = session.accessToken;
   if (isJwtExpired(bearer)) {
+    if (workforce) return NextResponse.json({ error: "session_expired", code: "SESSION_EXPIRED" }, { status: 401 });
     const minted = await mintPlatformServiceToken(session);
     if (!minted) {
       warnMintUnavailable();

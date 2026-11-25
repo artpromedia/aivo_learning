@@ -2,6 +2,7 @@
  * Platform-scope reports (Sprint 10): tenant-growth, MRR-by-plan,
  * DAU/WAU/MAU, incident-frequency.
  */
+import { distinctTenantFacts } from "./tenant-facts.js";
 import type { ReportDefinition } from "./types.js";
 
 const OWNER = "Data Platform — data-eng@aivo.example";
@@ -27,14 +28,14 @@ export const tenantGrowth: ReportDefinition = {
   resolve: async (ctx) => {
     const since = Number(ctx.params.sinceDays ?? 365);
     const cutoff = Date.now() - since * 86_400_000;
-    const tenants = await ctx.dataSource.tenants();
+    const tenants = distinctTenantFacts(await ctx.dataSource.tenants());
     const rows = tenants
-      .filter((t) => new Date(t.createdAt).getTime() >= cutoff)
-      .map((t) => ({ tenantId: t.tenantId, name: t.name, plan: t.plan, createdAt: t.createdAt }))
+      .filter((t) => new Date(t.tenantCreatedAt).getTime() >= cutoff)
+      .map((t) => ({ tenantId: t.tenantId, name: t.tenantName, plan: t.plan, createdAt: t.tenantCreatedAt }))
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     return {
       rows,
-      sources: [{ service: "tenant-svc", query: "tenants_by_created", queryVersion: "v1" }],
+      sources: [{ service: "tenant-svc", query: "tenants_by_created", queryVersion: "v2" }],
     };
   },
 };
@@ -56,7 +57,7 @@ export const mrrByPlan: ReportDefinition = {
   owner: OWNER,
   lastReviewed: REVIEWED,
   resolve: async (ctx) => {
-    const tenants = await ctx.dataSource.tenants();
+    const tenants = distinctTenantFacts(await ctx.dataSource.tenants());
     const byPlan = new Map<string, { tenants: number; mrrUsd: number }>();
     for (const t of tenants) {
       const e = byPlan.get(t.plan) ?? { tenants: 0, mrrUsd: 0 };
@@ -69,7 +70,7 @@ export const mrrByPlan: ReportDefinition = {
       .sort((a, b) => b.mrrUsd - a.mrrUsd);
     return {
       rows,
-      sources: [{ service: "billing-svc", query: "mrr_by_plan", queryVersion: "v2" }],
+      sources: [{ service: "billing-svc", query: "mrr_by_plan", queryVersion: "v3" }],
     };
   },
 };
@@ -93,14 +94,14 @@ export const activeUsers: ReportDefinition = {
   owner: OWNER,
   lastReviewed: REVIEWED,
   resolve: async (ctx) => ({
-    rows: (await ctx.dataSource.tenants()).map((t) => ({
+    rows: distinctTenantFacts(await ctx.dataSource.tenants()).map((t) => ({
       tenantId: t.tenantId,
       dau: t.dau,
       wau: t.wau,
       mau: t.mau,
-      stickiness: t.mau ? Number((t.dau / t.mau).toFixed(4)) : 0,
+      stickiness: t.mau ? Number((t.dau / t.mau).toFixed(4)) : null,
     })),
-    sources: [{ service: "engagement-svc", query: "active_users", queryVersion: "v1" }],
+    sources: [{ service: "engagement-svc", query: "active_users", queryVersion: "v2" }],
   }),
 };
 

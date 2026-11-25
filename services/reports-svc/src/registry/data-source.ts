@@ -36,7 +36,7 @@ import {
   serviceToken,
 } from "./internal-client.js";
 
-export type ReportTenant = SeedTenant;
+export type ReportTenant = SeedTenant & { tenantName: string; tenantCreatedAt: string };
 export type ReportIncident = (typeof SEED_INCIDENTS)[number];
 
 /** Thrown when a production report source cannot answer its query (endpoint
@@ -65,7 +65,7 @@ export interface ReportDataSource {
 /** Reproducible fixture source for dev/test (and opt-in staging demos). */
 export class SeedDataSource implements ReportDataSource {
   async tenants(): Promise<ReportTenant[]> {
-    return SEED_TENANTS;
+    return SEED_TENANTS.map(t => ({ ...t, tenantName: t.name, tenantCreatedAt: t.createdAt }));
   }
   async incidents(): Promise<ReportIncident[]> {
     return SEED_INCIDENTS;
@@ -172,6 +172,8 @@ export class ServiceDataSource implements ReportDataSource {
         const o = asRecord(r, `tenants.rows[${i}]`);
         return {
           tenantId: reqString(o, "tenantId", "tenant"),
+          tenantName: reqString(o, "tenantName", "tenant"),
+          tenantCreatedAt: reqString(o, "tenantCreatedAt", "tenant"),
           districtId: reqString(o, "districtId", "tenant"),
           schoolId: reqString(o, "schoolId", "tenant"),
           name: reqString(o, "name", "tenant"),
@@ -185,7 +187,7 @@ export class ServiceDataSource implements ReportDataSource {
     // 2. Per-tenant fan-out to the owning services (bounded concurrency).
     const tenantIds = [...new Set(universe.map((r) => r.tenantId))];
     const q = (tenantId: string) => `?tenantId=${encodeURIComponent(tenantId)}`;
-    const perTenant = new Map<string, Omit<ReportTenant, "tenantId" | "districtId" | "schoolId" | "name" | "createdAt">>();
+    const perTenant = new Map<string, Omit<ReportTenant, "tenantName" | "tenantCreatedAt" | "tenantId" | "districtId" | "schoolId" | "name" | "createdAt">>();
 
     await mapWithConcurrency(tenantIds, this.tenantConcurrency, async (tenantId) => {
       const [billing, engagement, enrollment, sis, dsar, interventions] = await Promise.all([
@@ -267,13 +269,13 @@ export class ServiceDataSource implements ReportDataSource {
   }
 }
 
-/**
- * True when resolvers/RBAC may read the fixture: any non-production env, or a
- * deployed env that explicitly opted in with REPORTS_ALLOW_SEED_DATA=1.
- */
+/** Development and tests opt into fixtures through their explicitly named environment.
+ * Unknown, unset and production environments must fetch real source facts. */
 export function seedDataAllowed(): boolean {
-  if (process.env.REPORTS_ALLOW_SEED_DATA === "1") return true;
-  return process.env.NODE_ENV !== "production";
+  const env = process.env.NODE_ENV;
+  if (process.env.AIVO_DEPLOYMENT_ENV === "production" || env === "production") return false;
+  return env === "test" || env === "development" ||
+    (env === "staging" && process.env.REPORTS_ALLOW_SEED_DATA === "1");
 }
 
 let cached: ReportDataSource | null = null;

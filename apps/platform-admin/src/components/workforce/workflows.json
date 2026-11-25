@@ -1,0 +1,98 @@
+[
+  {
+    "id": "task-trials",
+    "screen": "SAL2",
+    "title": "Trial districts",
+    "roles": ["sales"],
+    "permission": "trials.view",
+    "description": "Validate seat limits and end dates for eligible district pilots."
+  },
+  {
+    "id": "task-handoffs",
+    "screen": "SAL3",
+    "title": "Order and handoff",
+    "roles": ["sales"],
+    "permission": "handoffs.view",
+    "description": "Submit signed commercial orders for independent district acceptance."
+  },
+  {
+    "id": "task-support",
+    "screen": "SUP2",
+    "title": "Case and invitation recovery",
+    "roles": ["support"],
+    "permission": "supportCases.view",
+    "description": "Reissue failed invitations and close resolved assigned support cases."
+  },
+  {
+    "id": "task-viewas",
+    "screen": "SUP3",
+    "title": "Read-only support session",
+    "roles": ["support"],
+    "permission": "viewAs.view",
+    "description": "Start and terminate bounded read-only delegated support views."
+  },
+  {
+    "id": "task-contracts",
+    "screen": "FIN3",
+    "title": "Contracts and renewals",
+    "roles": ["finance"],
+    "permission": "contracts.view",
+    "description": "Reconcile purchased and assigned seats on annual district contracts."
+  },
+  {
+    "id": "task-announcements",
+    "screen": "OPS3",
+    "title": "Announcements",
+    "roles": ["ops"],
+    "permission": "announcements.view",
+    "description": "Draft and independently publish staff-only operational notices."
+  },
+  {
+    "id": "task-settings",
+    "screen": "SYS4",
+    "title": "System configuration",
+    "roles": ["sys"],
+    "permission": "settings.view",
+    "description": "Propose revision-checked platform configuration changes for review."
+  },
+  {
+    "id": "task-review",
+    "screen": "SYS5",
+    "title": "Access review campaign",
+    "roles": ["sys", "audit"],
+    "permission": "reviews.view",
+    "description": "Open periodic workforce access reviews and record independent dispositions."
+  },
+  {
+    "id": "task-emergency",
+    "screen": "SYS6",
+    "title": "Emergency access",
+    "roles": ["sys"],
+    "permission": "emergency.view",
+    "description": "Request, approve, and end bounded incident-observation access."
+  },
+  {
+    "id": "task-privacy",
+    "screen": "PRV2",
+    "title": "Privacy disposition",
+    "roles": ["privacy"],
+    "permission": "privacyCases.view",
+    "description": "Review assigned rights requests and record independent disposition approvals."
+  },
+  {
+    "id": "task-learner",
+    "screen": "PRG2",
+    "title": "Case-bound learner view",
+    "roles": ["support", "privacy"],
+    "permission": "learnerEvidence.view",
+    "description": "Inspect short-lived, reason-bound permitted fields for an assigned case."
+  },
+  {
+    "id": "task-evidence",
+    "screen": "AUD3",
+    "title": "Access review evidence",
+    "roles": ["sys", "audit"],
+    "permission": "reviews.export",
+    "description": "Request redacted, certificate-backed access review evidence receipts."
+  }
+]

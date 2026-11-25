@@ -1,3 +1,5 @@
+import { reconcileRefundEvent } from "../lib/staff-refunds.js";
+import { stripeRefundProvider } from "../lib/staff-refund-provider.js";
 import { reconcileBillingAdjustment } from "../lib/adjustment-policy.js";
 import {
   actualPaidAt,
@@ -425,6 +427,16 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     case "customer.subscription.trial_will_end":
       await handleTrialWillEnd(db, event.data.object as Stripe.Subscription, log, eventCreated);
       return;
+    case "refund.created":
+    case "charge.refund.updated":
+    case "refund.updated":
+    case "refund.failed": {
+      const refund = event.data.object as Stripe.Refund;
+      if (refund.metadata?.aivo_staff_refund_id) {
+        await reconcileRefundEvent(db, stripeRefundProvider, event.id, refund.id, refund.metadata.aivo_staff_refund_id);
+      }
+      return;
+    }
     case "charge.refunded":
       // Refund of an ADD-ON charge (AIVO Focus) or household learner charge.
       await handleChargeRefunded(db, event.data.object as Stripe.Charge, log, eventCreated);

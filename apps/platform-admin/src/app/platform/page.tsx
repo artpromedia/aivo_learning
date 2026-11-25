@@ -1,3 +1,4 @@
+import { readWorkforceSession } from "@/lib/auth/session";
 import { requireConsole } from "@/lib/auth/console";
 import { getTranslations } from "next-intl/server";
 import { ROLES } from "@/lib/rbac/roles";
@@ -33,6 +34,7 @@ export default async function PlatformOverviewPage({
 }: {
   searchParams: Promise<{ period?: string }>;
 }) {
+  if (await readWorkforceSession()) return null;
   const t = await getTranslations("platformOverview");
   const registryMessages = await getTranslations("platformB.dashboardRegistry");
   const registryT = registryMessages as unknown as RegistryTranslator;

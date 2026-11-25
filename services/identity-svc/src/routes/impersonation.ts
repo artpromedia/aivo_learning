@@ -153,11 +153,11 @@ function userAgent(req: FastifyRequest): string | null {
   return typeof ua === "string" ? ua : null;
 }
 
-async function readActor(req: FastifyRequest): Promise<JWTPayload | null> {
+async function readActor(req: FastifyRequest, checkedWorkforceStart = false): Promise<JWTPayload | null> {
   const auth = req.headers["authorization"];
   if (typeof auth !== "string" || !auth.startsWith("Bearer ")) return null;
   try {
-    return await verifyJWT<JWTPayload>(auth.slice(7), { impersonationRequest: { method: req.method, path: req.url.split("?")[0], service: "identity-svc" } });
+    return await verifyJWT<JWTPayload>(auth.slice(7), { acceptWorkforceAccess: checkedWorkforceStart, impersonationRequest: { method: req.method, path: req.url.split("?")[0], service: "identity-svc" } });
   } catch {
     return null;
   }
@@ -174,7 +174,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     });
 
   app.post<{ Body: StartBody }>("/api/impersonation/start", async (req, reply) => {
-    const actorClaims = await readActor(req);
+    const actorClaims = await readActor(req, true);
     if (!actorClaims) return reply.code(401).send({ error: "Authentication required" });
 
     if ([process.env.NODE_ENV, process.env.ENV].some(v => v === "production" || v === "staging") && !store.durable) {
@@ -183,7 +183,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
 
     // No transitive impersonation: an impersonation token can never start a
     // new impersonation.
-    if (actorClaims.imp === true) {
+    if (actorClaims.imp === true || actorClaims.impersonatedBy || actorClaims.act) {
       await deps.audit({
         action: "auth.impersonation.refused",
         actorId: actorClaims.act ?? actorClaims.sub,
@@ -198,6 +198,9 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
 
     const actorRole = normalizeRole(actorClaims.role);
     const platformImpersonator = hasPlatformCapability(actorClaims, "impersonation.start");
+    if (platformImpersonator && (!store.durable || !await verifiedWorkforceBearer(req.headers.authorization))) {
+      return reply.code(403).send({error:"workforce_case_session_required"});
+    }
     if (!platformImpersonator && !CUSTOMER_IMPERSONATOR_ROLES.has(actorRole)) {
       return reply.code(403).send({ error: "Only admins may impersonate" });
     }
@@ -289,7 +292,8 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     }
 
     // 3) Clamp TTL and mint the impersonation token.
-    const ttl = clampTtlSeconds(body.ttl_seconds, tenantSettings);
+    const configuredTtl = clampTtlSeconds(body.ttl_seconds, tenantSettings);
+    const ttl = platformImpersonator ? Math.min(configuredTtl, 900) : configuredTtl;
     const startedAt = new Date(now()).toISOString();
     const endsAt = new Date(now() + ttl * 1000).toISOString();
 
@@ -546,5 +550,5 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     },
   );
 }
-import { hasPlatformCapability } from "@aivo/security";
+import { hasPlatformCapability, verifiedWorkforceBearer } from "@aivo/security";
 import { identityRouteLog } from "../lib/route-log.js";

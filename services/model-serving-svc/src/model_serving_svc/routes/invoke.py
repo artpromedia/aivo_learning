@@ -117,7 +117,24 @@ def _unavailable(
 def _kill_switch_block(model_id: str) -> str | None:
     """Either lever — the durable env list or the shared runtime switch —
     wins; an unreadable shared lever fails closed (kill_switch.py)."""
-    return kill_switch.blocking_reason(model_id)
+    prior = kill_switch.blocking_reason(model_id)
+    if prior:
+        return prior
+
+    def held(session: Session) -> bool:
+        return bool(session.execute(text(
+            "SELECT EXISTS(SELECT 1 FROM workforce_runtime_policy "
+            "WHERE kind='modelOversight' AND target=:target AND held "
+            "AND (CAST(:env AS text) IS NULL OR environment=:env))"
+        ), {"target": model_id, "env": os.getenv("AIVO_DEPLOYMENT_ENV")}).scalar_one())
+
+    try:
+        result = registry_query(held)
+    except Exception:
+        return "workforce-policy-unavailable"
+    if result is None:
+        return "workforce-policy-unavailable"
+    return "workforce-model-hold" if result else None
 
 
 def _runtime_url(model_id: str) -> str | None:
@@ -574,7 +591,7 @@ async def invoke(
 ) -> Any:
     if model_id not in AIVO_MODEL_FAMILY:
         raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
-    blocked = _kill_switch_block(model_id)
+    blocked = await run_in_threadpool(_kill_switch_block, model_id)
     if blocked is not None:
         return _unavailable(model_id, [blocked])
 
@@ -790,7 +807,7 @@ async def shadow_invoke(
     run under the same total deadline)."""
     if model_id not in AIVO_MODEL_FAMILY:
         raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
-    blocked = _kill_switch_block(model_id)
+    blocked = await run_in_threadpool(_kill_switch_block, model_id)
     if blocked is not None:
         return _unavailable(model_id, [blocked])
 
@@ -816,7 +833,9 @@ async def shadow_invoke(
         if pre.refused:
             return JSONResponse(status_code=pre.http_status, content=pre.envelope(model_id))
 
-        outcome, production = await run_in_threadpool(_lookup_traffic_binding, model_id)
+        # A shadow comparison needs a production control. Only the normal traffic
+        # route is authorized to select a canary through student-level admission.
+        outcome, production = await run_in_threadpool(_lookup_baseline_binding, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])
         if production is None:

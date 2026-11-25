@@ -10,6 +10,7 @@ import { registerAuditEventRoutes } from "./routes/audit-events.js";
 import { registerAuditReportRoutes } from "./routes/reports.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
+import { registerStaffAuditRoutes } from "./routes/staff-audit.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 
 const logger = createLogger("audit-svc");
@@ -22,6 +23,7 @@ export interface BuildAppOptions {
   receiptStore?: ReceiptStore;
   skipAuth?: boolean;
   db?: import("@aivo/db").Database | null;
+  staffDb?: import("@aivo/db").Database | null;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -55,6 +57,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       },
     });
   }
+  registerStaffAuditRoutes(app, options.staffDb ?? db);
   registerAuditEventRoutes(app, store);
   registerAuditReportRoutes(app, store);
   registerEventRoutes(app, eventStore);

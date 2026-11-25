@@ -9,26 +9,25 @@
  * never rewritten).
  *
  * Registered inside the PLATFORM namespace group (requirePlatformActor), with
- * granular per-route permissions underneath: FeatureFlagsRead for reads and
- * the dry-run validate, SecurityWrite for apply/rollback.
+ * Global settings reads and dry-run validation check live workforce authority
+ * in the same database transaction as their audit receipts. Legacy writes are retired.
  */
-import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import { and, desc, eq, lte } from "drizzle-orm";
 import {
   OperationConflictError,
   operationDisplayNames,
   platformConfigVersions,
   runAdminOperation,
-  users,
+  type createDb,
 } from "@aivo/db";
 import {
   toOperationReceiptWire,
   type AdminOperationSummary,
   type OperationReceipt,
 } from "@aivo/admin-contracts";
-import { Permission } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
-import { requirePermission } from "../lib/permissions.js";
+import { retiredStaffAlias, withAuditedConfigInventory } from "../lib/legacy-staff-boundary.js";
 import {
   ADMIN_SVC_SOURCE,
   idempotencyKeyFrom,
@@ -153,7 +152,7 @@ export function validateConfigValues(
     return { errors: ["values must be an object"], normalized };
   }
   for (const [key, raw] of Object.entries(submitted as Record<string, unknown>)) {
-    if (!(key in defaults)) {
+    if (!Object.hasOwn(defaults, key)) {
       errors.push(`unknown field: ${key}`);
       continue;
     }
@@ -205,7 +204,58 @@ export function diffConfigValues(
 // instead of a local signature+scope-only check that was replayable and
 // unbound. See lib/step-up-internal.ts.
 
+type ConfigStore = ReturnType<typeof createDb>;
+const getConfigStore = (req: FastifyRequest) =>
+  (req.server as FastifyInstance & { versionedConfigDb: ConfigStore }).versionedConfigDb;
+
+/** The version table is global. Global read authority is required even when a caller supplies a narrower scope. */
+export async function auditedConfigRegistry(req: FastifyRequest, reply: FastifyReply) {
+  reply.header("Cache-Control", "no-store");
+  return withAuditedConfigInventory(getConfigStore(req), req, reply, false, async tx => {
+    const domains = [];
+    for (const domain of CONFIG_DOMAINS) {
+      const [current] = await tx.select({ values: platformConfigVersions.values, version: platformConfigVersions.version })
+        .from(platformConfigVersions).where(eq(platformConfigVersions.domain, domain.key))
+        .orderBy(desc(platformConfigVersions.version)).limit(1);
+      const history = await tx.select({ version: platformConfigVersions.version, appliedAt: platformConfigVersions.appliedAt,
+        rolledBackTo: platformConfigVersions.rolledBackTo }).from(platformConfigVersions)
+        .where(and(eq(platformConfigVersions.domain, domain.key), lte(platformConfigVersions.version, current?.version ?? 0)))
+        .orderBy(desc(platformConfigVersions.version)).limit(20);
+      const values: Record<string,string> = {};
+      const maskedFields: string[] = [];
+      const stored = (current?.values ?? {}) as Record<string,unknown>;
+      for (const [key, fallback] of Object.entries(domain.defaults)) {
+        const value = Object.hasOwn(stored, key) ? stored[key] : fallback;
+        // Mutable text fields can contain personal details or secrets. Send only the typed numerical and switch registry.
+        if (typeof value === typeof fallback && (typeof value === "boolean" ||
+            (typeof value === "number" && Number.isFinite(value) && value >= 0))) values[key] = String(value);
+        else maskedFields.push(key);
+      }
+      domains.push({ key:domain.key, label:domain.label, version:current?.version ?? 0, values, maskedFields,
+        history:history.map(row => ({...row, appliedBy:null, changeRef:null})) });
+    }
+    return { domains };
+  });
+}
+
+export async function auditedConfigValidation(req: FastifyRequest, reply: FastifyReply) {
+  reply.header("Cache-Control", "no-store");
+  let domainFound = true;
+  const result = await withAuditedConfigInventory(getConfigStore(req), req, reply, true, async () => {
+    const domain = DOMAIN_BY_KEY.get((req.params as {domain:string}).domain);
+    if (!domain) {
+      domainFound = false;
+      return { error:"unknown_domain", code:"unknown_domain" };
+    }
+    const { errors } = validateConfigValues(domain.defaults, (req.body as {values?:unknown} | null)?.values);
+    return { ok:errors.length===0, errors };
+  });
+  if (!reply.sent && !domainFound) reply.code(404);
+  return result;
+}
+
 export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
+  app.decorate("versionedConfigDb", db);
   /** Latest version row for a domain, or null (domain still at defaults/v0). */
   async function latestVersion(domainKey: string, handle: any = db): Promise<any | null> {
     const [row] = await handle
@@ -223,76 +273,10 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
     return { ...domain.defaults, ...((latest?.values as Record<string, ConfigScalar>) ?? {}) };
   }
 
-  app.get(
-    "/api/admin-svc/platform-config",
-    {
-      schema: getAdminSvcPlatformConfigSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.FeatureFlagsRead),
-    },
-    async () => {
-      const rows = await db
-        .select({
-          domain: platformConfigVersions.domain,
-          version: platformConfigVersions.version,
-          values: platformConfigVersions.values,
-          changeRef: platformConfigVersions.changeRef,
-          rolledBackTo: platformConfigVersions.rolledBackTo,
-          appliedAt: platformConfigVersions.appliedAt,
-          appliedBy: platformConfigVersions.appliedBy,
-          actorEmail: users.email,
-          actorName: users.name,
-        })
-        .from(platformConfigVersions)
-        .leftJoin(users, eq(platformConfigVersions.appliedBy, users.id))
-        .where(inArray(platformConfigVersions.domain, CONFIG_DOMAINS.map((d) => d.key)))
-        .orderBy(desc(platformConfigVersions.version));
-
-      const byDomain = new Map<string, any[]>();
-      for (const row of rows) {
-        const list = byDomain.get(row.domain) ?? [];
-        list.push(row);
-        byDomain.set(row.domain, list);
-      }
-
-      return {
-        domains: CONFIG_DOMAINS.map((domain) => {
-          const versions = byDomain.get(domain.key) ?? [];
-          const latest = versions[0] ?? null;
-          return {
-            key: domain.key,
-            label: domain.label,
-            version: latest?.version ?? 0,
-            values: { ...domain.defaults, ...((latest?.values as object) ?? {}) },
-            history: versions.slice(0, 20).map((v) => ({
-              version: v.version,
-              appliedAt: v.appliedAt?.toISOString?.() ?? v.appliedAt,
-              // Resolved to a human identity when the applier is a joinable
-              // users row; otherwise the raw id (service principals).
-              appliedBy: v.actorEmail || v.actorName || v.appliedBy || "system",
-              changeRef: v.changeRef,
-              rolledBackTo: v.rolledBackTo ?? null,
-            })),
-          };
-        }),
-      };
-    },
-  );
-
-  // Dry-run: no db write, no version bump — the console must be able to show
-  // named errors before asking for step-up.
-  app.post(
-    "/api/admin-svc/platform-config/:domain/validate",
-    {
-      schema: adminSvcPlatformConfigValidateSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.FeatureFlagsRead),
-    },
-    async (req: any, reply) => {
-      const domain = DOMAIN_BY_KEY.get(String(req.params.domain));
-      if (!domain) return reply.status(404).send({ error: "unknown_domain", code: "unknown_domain" });
-      const { errors } = validateConfigValues(domain.defaults, (req.body ?? {}).values);
-      return { ok: errors.length === 0, errors };
-    },
-  );
+  app.get("/api/admin-svc/platform-config",
+    { schema: getAdminSvcPlatformConfigSchema }, auditedConfigRegistry);
+  app.post("/api/admin-svc/platform-config/:domain/validate",
+    { schema: adminSvcPlatformConfigValidateSchema }, auditedConfigValidation);
 
   /**
    * apply/rollback share one durable lifecycle (redesign addendum C2):
@@ -402,7 +386,7 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/platform-config/:domain/apply",
     {
       schema: adminSvcPlatformConfigApplySchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.SecurityWrite),
+      preHandler: retiredStaffAlias,
     },
     async (req: any, reply) => {
       const domain = DOMAIN_BY_KEY.get(String(req.params.domain));
@@ -480,7 +464,7 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/platform-config/:domain/rollback",
     {
       schema: adminSvcPlatformConfigRollbackSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.SecurityWrite),
+      preHandler: retiredStaffAlias,
     },
     async (req: any, reply) => {
       const domain = DOMAIN_BY_KEY.get(String(req.params.domain));

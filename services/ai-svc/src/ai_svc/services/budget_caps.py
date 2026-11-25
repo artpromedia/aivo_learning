@@ -63,6 +63,10 @@ class TenantBudget:
     last_updated: float = field(default_factory=time.time)
 
 
+class FleetBudgetUnavailable(Exception):
+    """The budget administration operation needs an authoritative shared ledger."""
+
+
 class BudgetExceeded(Exception):
     """Raised when a tenant's daily LLM spend has crossed the hard cap."""
 
@@ -374,11 +378,11 @@ class FleetBudgetLedger(BudgetLedger):
         return state
 
     async def status(self, tenant_id: str) -> dict:
-        from sqlalchemy import text as sql_text
-
         warn_cents, cap_cents = self._limits_for(tenant_id)
         try:
             with self._engine.begin() as conn:
+                from sqlalchemy import text as sql_text
+
                 row = conn.execute(
                     sql_text(
                         "SELECT spend_cents, completion_count, blocked_count, warned "
@@ -388,8 +392,9 @@ class FleetBudgetLedger(BudgetLedger):
                     {"day": _today_utc(), "tenant": tenant_id},
                 ).fetchone()
         except Exception as exc:
-            self._degraded("status", exc)
-            return await super().status(tenant_id)
+            # A replica-local zero cannot establish available spending headroom.
+            logger.warning("Cannot read authoritative fleet budget")
+            raise FleetBudgetUnavailable("Fleet budget unavailable") from exc
         spend = int(row[0]) if row else 0
         return {
             "tenant_id": tenant_id,
@@ -408,10 +413,12 @@ class FleetBudgetLedger(BudgetLedger):
         }
 
     async def reset(self, tenant_id: str) -> dict:
-        from sqlalchemy import text as sql_text
-
+        if os.getenv("AI_SVC_HOSTED_RESERVATIONS") == "required":
+            raise FleetBudgetUnavailable("A reserved ledger requires receipt-based reconciliation")
         try:
             with self._engine.begin() as conn:
+                from sqlalchemy import text as sql_text
+
                 row = conn.execute(
                     sql_text(
                         "DELETE FROM ai_tenant_budget_ledger "
@@ -421,8 +428,10 @@ class FleetBudgetLedger(BudgetLedger):
                     {"day": _today_utc(), "tenant": tenant_id},
                 ).fetchone()
         except Exception as exc:
-            self._degraded("reset", exc)
-            return await super().reset(tenant_id)
+            # Do not clear the local protective floor or acknowledge a fleet reset
+            # when the database has not confirmed the shared transaction.
+            logger.warning("Cannot confirm authoritative fleet budget reset")
+            raise FleetBudgetUnavailable("Fleet budget reset unconfirmed") from exc
         # Also clear any in-process residue so the fallback floor agrees.
         await super().reset(tenant_id)
         if row is None:

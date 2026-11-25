@@ -156,7 +156,7 @@ export class InMemoryReceiptStore implements ReceiptStore {
 
   async ack(operationId: string, ackedBy: string): Promise<StoredReceipt | null> {
     const row = this.rows.find((r) => r.operationId === operationId);
-    if (!row) return null;
+    if (!row || row.ackedAt || row.auditStatus !== "failed" || row.actorId !== ackedBy) return null;
     const now = new Date().toISOString();
     row.ackedBy = ackedBy;
     row.ackedAt = now;

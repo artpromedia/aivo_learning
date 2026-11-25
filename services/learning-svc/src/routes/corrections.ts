@@ -18,9 +18,8 @@
  *   POST /api/learning/corrections/jobs/:jobId/run                run one pass now (operator / test)
  *   POST /api/learning/content/revalidate                         resumed / offline client revalidation
  *
- * Authorization (server-owned): incident mutations require a PLATFORM_ADMIN
- * token with content authority, OR a DISTRICT_ADMIN token for an incident
- * pinned to its own tenant, OR the admin-svc service identity (proxy). A
+ * Incident operations require an authorized district/school administrator in the
+ * incident tenant or an authenticated, named automatic service job. A
  * learner, parent, teacher or any other role is refused with 403 and the
  * refusal is audited. The explanation route is the only adult-facing read
  * and goes through requireLearnerAccess + the canonical relationship
@@ -38,7 +37,7 @@ import {
   resolveLearnerAccess,
   type LearningCorrectionIncidentKind,
 } from "@aivo/db";
-import { matchesInternalServiceToken } from "@aivo/security";
+import { isPlatformRole, matchesInternalServiceToken } from "@aivo/security";
 import { emitLessonAudit } from "../lib/audit.js";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import {
@@ -71,28 +70,27 @@ export interface CorrectionOperator {
 
 /** Server-owned operator gate. UI visibility is never authorization. */
 export function resolveCorrectionOperator(request: FastifyRequest): CorrectionOperator | null {
-  const auth = (request as FastifyRequest & { auth?: { sub?: string; role?: string; tenantId?: string; permissions?: string[] } }).auth;
+  const auth = (request as FastifyRequest & { auth?: { sub?: string; role?: string; tenantId?: string; permissions?: string[]; impersonatedBy?: string; imp?: boolean } }).auth;
   const internalSvc = request.headers["x-internal-service"];
   const serviceToken = request.headers["x-service-token"];
   if (
     typeof internalSvc === "string" &&
+    auth?.role === "service" && !request.headers["x-actor-id"] &&
     PROXY_SERVICES.has(internalSvc) &&
     typeof serviceToken === "string" &&
     matchesInternalServiceToken(serviceToken)
   ) {
-    const onBehalf = request.headers["x-actor-id"];
     return {
-      actorId: typeof onBehalf === "string" && onBehalf ? `service:${internalSvc}:${onBehalf}` : `service:${internalSvc}`,
+      actorId: `service:${internalSvc}`,
       actorRole: "service",
       tenantScope: null,
       authority: "service",
     };
   }
   if (!auth?.sub || auth.role === "service") return null;
-  const perms = new Set(auth.permissions ?? []);
-  if (auth.role === "PLATFORM_ADMIN" || perms.has("content:manage") || perms.has("*")) {
-    return { actorId: auth.sub, actorRole: auth.role ?? "PLATFORM_ADMIN", tenantScope: null, authority: "platform_admin" };
-  }
+  // Raw correction incidents are customer records. Workforce review uses the redacted
+  // operations surface. Customer attribution must never become a cross-tenant operator.
+  if (auth.impersonatedBy || auth.imp === true) return null;
   if ((auth.role === "DISTRICT_ADMIN" || auth.role === "SCHOOL_ADMIN") && auth.tenantId) {
     return { actorId: auth.sub, actorRole: auth.role, tenantScope: auth.tenantId, authority: "tenant_admin" };
   }
@@ -469,10 +467,14 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
     async (request, reply) => {
       const learnerId = String(request.query.learnerId ?? "");
       if (!UUID_RE.test(learnerId) || !UUID_RE.test(request.params.id)) return refuse(reply, 400, "invalid-request", "learnerId and incident id must be uuids");
+      const caller = (request as FastifyRequest & { auth?: { role?: string; impersonatedBy?: string; imp?: boolean } }).auth;
+      if (!caller?.role || caller.impersonatedBy || caller.imp === true || isPlatformRole(caller.role)) {
+        return refuse(reply, 403, "forbidden", "an authorized adult relationship is required");
+      }
       const access = await requireLearnerAccess(request, reply, db, learnerId);
       if (!access) return;
       const auth = (request as FastifyRequest & { auth?: { sub?: string; role?: string; tenantId?: string } }).auth;
-      if (auth?.role && auth.role !== "service" && auth.role !== "PLATFORM_ADMIN") {
+      if (auth?.role && auth.role !== "service") {
         if (auth.role === "LEARNER") return refuse(reply, 403, "forbidden", "explanations are for authorized adults");
         const decision = await resolveLearnerAccess(db, { actorId: auth.sub ?? "", actorRole: auth.role.toLowerCase(), actorTenantId: auth.tenantId, learnerId });
         if (!decision.allow) return refuse(reply, 403, "forbidden", "no active relationship with this learner");

@@ -20,7 +20,7 @@ type Principal =
 function contextFor(principal: Principal) {
   switch (principal.kind) {
     case "service":
-      return { actorId: "internal-service", actorRole: "service", requestId: "req-test" };
+      return { actorId: "svc:audit-svc", actorRole: "service", serviceName:"audit-svc", requestId: "req-test" };
     case "platform":
       return {
         actorId: principal.actorId ?? "admin-1",
@@ -158,7 +158,7 @@ describe("GET /receipts tenant isolation", () => {
 
     as({ kind: "platform" });
     const all = await app.inject({ method: "GET", url: "/receipts" });
-    expect((all.json().rows as unknown[]).length).toBe(2);
+    expect(all.statusCode).toBe(403);
 
     as({ kind: "contextless-tenant" });
     const limbo = await app.inject({ method: "GET", url: "/receipts" });
@@ -223,7 +223,7 @@ describe("POST /receipts/:operationId/ack + GET /receipts/blocked", () => {
       receipt({ operationId: "op-bad", auditStatus: "failed", auditRef: null }),
     );
     const { app, as } = await makeApp(store);
-    as({ kind: "platform", actorId: "admin-7" });
+    as({kind:"district",tenantId:"tenant-a",actorId:"op_ada"});
 
     const blockedBefore = await app.inject({ method: "GET", url: "/receipts/blocked?actor=op_ada" });
     expect(blockedBefore.json()).toEqual({ blocked: true });
@@ -232,7 +232,7 @@ describe("POST /receipts/:operationId/ack + GET /receipts/blocked", () => {
     expect(ack.statusCode).toBe(200);
     expect(ack.json()).toEqual({ ok: true });
     const row = await store.getByOperationId("op-bad");
-    expect(row?.ackedBy).toBe("admin-7"); // fell back to the caller's actorId
+    expect(row?.ackedBy).toBe("op_ada"); // fell back to the caller's actorId
     expect(row?.ackedAt).not.toBeNull();
 
     const blockedAfter = await app.inject({ method: "GET", url: "/receipts/blocked?actor=op_ada" });
@@ -240,7 +240,7 @@ describe("POST /receipts/:operationId/ack + GET /receipts/blocked", () => {
     await app.close();
   });
 
-  it("honours an explicit ackedBy body and 404s unknown/cross-tenant operations", async () => {
+  it("rejects an impersonated ackedBy body and 404s unknown/cross-tenant operations", async () => {
     const store = new InMemoryReceiptStore();
     await store.upsert(
       receipt({ operationId: "op-bad", auditStatus: "failed", scope: { org: "tenant-b" } }),
@@ -251,14 +251,14 @@ describe("POST /receipts/:operationId/ack + GET /receipts/blocked", () => {
     const cross = await app.inject({ method: "POST", url: "/receipts/op-bad/ack", payload: {} });
     expect(cross.statusCode).toBe(404);
 
-    as({ kind: "platform" });
+    as({kind:"district",tenantId:"tenant-b",actorId:"op_ada"});
     const named = await app.inject({
       method: "POST",
       url: "/receipts/op-bad/ack",
       payload: { ackedBy: "supervisor-9" },
     });
-    expect(named.statusCode).toBe(200);
-    expect((await store.getByOperationId("op-bad"))?.ackedBy).toBe("supervisor-9");
+    expect(named.statusCode).toBe(403);
+    expect((await store.getByOperationId("op-bad"))?.ackedBy).toBeNull();
 
     const gone = await app.inject({ method: "POST", url: "/receipts/never/ack", payload: {} });
     expect(gone.statusCode).toBe(404);
@@ -277,7 +277,7 @@ describe("POST /receipts/:operationId/ack + GET /receipts/blocked", () => {
     );
     const { app, as } = await makeApp(store);
 
-    as({ kind: "platform", actorId: "district-admin-1" });
+    as({kind:"district",tenantId:"tenant-b",actorId:"district-admin-1"});
     const self = await app.inject({ method: "GET", url: "/receipts/blocked" });
     expect(self.json()).toEqual({ blocked: true });
 

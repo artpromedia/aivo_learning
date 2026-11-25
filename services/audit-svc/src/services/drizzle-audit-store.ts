@@ -70,13 +70,14 @@ export class DrizzleAuditStore implements AuditStore {
     return rows.map(toRecord);
   }
 
-  async countByAction(): Promise<Record<string, number>> {
+  async countByAction(tenantId?: string): Promise<Record<string, number>> {
     const rows = await this.db
       .select({
         action: enterpriseAuditEvents.action,
         count: sql<number>`count(*)::int`,
       })
       .from(enterpriseAuditEvents)
+      .where(tenantId ? eq(enterpriseAuditEvents.tenantId,tenantId) : undefined)
       .groupBy(enterpriseAuditEvents.action);
     const out: Record<string, number> = {};
     for (const row of rows) {

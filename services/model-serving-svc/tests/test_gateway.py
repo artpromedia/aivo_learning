@@ -389,6 +389,30 @@ def test_shadow_invoke_without_production_is_unavailable(client):
     assert any(code.startswith("no-active-traffic-deployment") for code in codes)
 
 
+def test_shadow_control_stays_on_production_when_a_newer_canary_is_active(client, monkeypatch):
+    from model_serving_svc.routes import invoke as gateway
+
+    model = "aivo-embed"
+    production = _seed_production(client, model, version="1.4." + uuid.uuid4().hex[:6])
+    _seed_ladder(client, model, version="1.5." + uuid.uuid4().hex[:6])
+    selected, newest = gateway._lookup_traffic_binding(model)
+    assert selected == "ok" and newest["stage"] == "canary"
+
+    async def baseline_runtime(_url, _body, _timeout):
+        return 200, {
+            "text": "fixture", "artifactDigest": production["artifactDigest"],
+            "modelId": model, "modelVersion": production["modelVersion"], "stage": "production",
+        }
+
+    monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_EMBED_URL", "http://127.0.0.1:9123")
+    monkeypatch.setattr(gateway, "_post_to_runtime", baseline_runtime)
+    monkeypatch.setattr(gateway, "_active_binding", lambda _model, _stages: None)
+    res = client.post(f"/api/model-serving/v1/{model}/shadow-invoke", json={}, headers=TOKEN)
+    assert res.status_code == 200, res.text
+    assert res.json()["deploymentId"] == production["deploymentId"]
+    assert res.json()["stage"] == "production"
+
+
 def test_shadow_invoke_without_runtime_is_unavailable(client, monkeypatch):
     monkeypatch.delenv("AIVO_MODEL_RUNTIME_AIVO_RERANK_URL", raising=False)
     _seed_production(client, model_id="aivo-rerank", version="9.0.0")

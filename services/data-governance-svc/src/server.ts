@@ -1,3 +1,4 @@
+import { registerWorkforcePrivacy } from "./routes/workforce-privacy.js";
 import { registerPrivacyExecutionRoutes } from "./routes/privacy-execution.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
@@ -23,6 +24,9 @@ import { registerConsentRoutes } from "./routes/consent/index.js";
 import { registerCatalogRoutes } from "./routes/catalog/index.js";
 import { registerRetentionPolicyRoutes } from "./routes/retention/index.js";
 import { assertExportStorageConfigured } from "./lib/export-storage.js";
+
+import { registerMarketingAudiences } from "./routes/marketing-audiences.js";
+import { registerMarketingRelease } from "./routes/marketing-release.js";
 
 const logger = createLogger("data-governance-svc");
 
@@ -56,6 +60,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       skipPaths: [
         ...DEFAULT_PUBLIC_PATHS,
         "/api/internal/reports/dsar",
+        // These exact endpoints verify workforce bearers and live database authority.
+        "/api/staff/v1/privacy/cases",
+        "/api/staff/v1/adult-audiences",
+        "/api/staff/v1/adult-audiences/exports/prepare",
+        "/api/staff/v1/adult-audiences/exports",
         // Service-to-service consent upsert — enforces INTERNAL_SERVICE_TOKEN
         // itself (fail-closed 503 when unset), never enterprise-header auth.
         "/api/data-governance/internal/consents",
@@ -87,6 +96,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   initDeletionStoreFromDb(db);
   initLegalHoldStoreFromDb(db);
 
+  registerWorkforcePrivacy(app, db);
+  registerMarketingAudiences(app, db);
+  registerMarketingRelease(app, db);
   registerExportRoutes(app, db);
   registerExportJobRoutes(app, db);
   registerInternalReportsRoutes(app, db);

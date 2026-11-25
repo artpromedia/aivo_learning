@@ -13,11 +13,12 @@
  */
 import { SEAT_NEAR_CAP_RATIO, seatUtilizationPct } from "@aivo/admin-contracts";
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, integrationConnections, integrationSyncLogs, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, integrationConnections, integrationSyncLogs, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { and, asc, count, desc, eq, gt, gte, ilike, inArray, lt, or, sql } from "drizzle-orm";
+import { retiredStaffAlias } from "../lib/legacy-staff-boundary.js";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
 import { readBillingFacts } from "../lib/billing-facts.js";
@@ -1024,7 +1025,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/learners",
     {
       schema: getAdminSvcLearnersSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead),
+      preHandler: retiredStaffAlias,
     },
     async (req: any) => {
       // Local drizzle read with a TRUE keyset cursor — the identity proxy's
@@ -1061,7 +1062,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/learners/:id",
     {
       schema: getAdminSvcLearnersByIdSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead),
+      preHandler: retiredStaffAlias,
     },
     async (req: any, reply) =>
       proxyToIdentity(req, reply, `/api/admin/learners/${encodeURIComponent(req.params.id)}`),
@@ -1075,7 +1076,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // BFF route writes the PII-read audit event around this call.
   app.get(
     "/api/admin-svc/learners/:id/profile",
-    { preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead) },
+    { preHandler: retiredStaffAlias },
     async (req: any, reply) => {
       const id = String(req.params.id);
       const [row] = await db
@@ -1988,7 +1989,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/users/export.csv",
     {
       schema: getAdminSvcUsersExportSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.UserRead),
+      preHandler: retiredStaffAlias,
     },
     async (req: any, reply) =>
       exportIdentityCollection(req, reply, {
@@ -2014,7 +2015,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/learners/export.csv",
     {
       schema: getAdminSvcLearnersExportSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead),
+      preHandler: retiredStaffAlias,
     },
     async (req: any, reply) =>
       exportIdentityCollection(req, reply, {
@@ -2057,7 +2058,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/tenants/export.csv",
     {
       schema: getAdminSvcTenantsExportSchema,
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead),
+      preHandler: retiredStaffAlias,
     },
     async (req: any, reply) =>
       exportIdentityCollection(req, reply, {
@@ -2562,79 +2563,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
-  app.get(
-    "/api/admin-svc/config",
-    { schema: getAdminSvcConfigSchema, preHandler: requireAdmin },
-    async () => {
-      const rows = await db
-        .select()
-        .from(platformConfig)
-        .orderBy(desc(platformConfig.createdAt))
-        .limit(1);
-      if (rows.length > 0) return rows[0].config;
-      return {
-        features: {
-          coLearning: true,
-          homeworkHelper: true,
-          sensoryProfiles: true,
-          transitionPlanning: true,
-          languageProfiles: true,
-          dataExport: true,
-        },
-        limits: {
-          maxLearnersPerTenant: 50,
-          maxTutorSessionMinutes: 60,
-          maxFileUploadMb: 10,
-        },
-      };
-    },
-  );
-
-  app.put(
-    "/api/admin-svc/config",
-    { schema: updateAdminSvcConfigSchema, preHandler: requireAdmin },
-    async (request) => {
-      const { config, changeDescription } = request.body as any;
-      const user = (request as any).user;
-
-      await db.insert(platformConfig).values({
-        config,
-        changedBy: user.sub,
-        changeDescription: changeDescription || null,
-      });
-
-      await logAuditEvent(db, {
-        action: "CONFIG_UPDATED",
-        actorId: user.sub,
-        actorEmail: user.email || "",
-        actorRole: user.role || "",
-        resourceType: "platform_config",
-        details: { config, changeDescription },
-      });
-
-      return { status: "updated", config };
-    },
-  );
-
-  app.get(
-    "/api/admin-svc/config/history",
-    { schema: getAdminSvcConfigHistorySchema, preHandler: requireAdmin },
-    async () => {
-      const rows = await db
-        .select({
-          id: platformConfig.id,
-          config: platformConfig.config,
-          changedBy: platformConfig.changedBy,
-          changeDescription: platformConfig.changeDescription,
-          createdAt: platformConfig.createdAt,
-          actorEmail: users.email,
-          actorName: users.name,
-        })
-        .from(platformConfig)
-        .leftJoin(users, eq(platformConfig.changedBy, users.id))
-        .orderBy(desc(platformConfig.createdAt))
-        .limit(200);
-      return { history: rows };
-    },
-  );
+  // Opaque config blobs, their history and unreviewed replacement writes are closed.
+  app.get("/api/admin-svc/config", { schema: getAdminSvcConfigSchema }, retiredStaffAlias);
+  app.put("/api/admin-svc/config", { schema: updateAdminSvcConfigSchema }, retiredStaffAlias);
+  app.get("/api/admin-svc/config/history", { schema: getAdminSvcConfigHistorySchema }, retiredStaffAlias);
 }

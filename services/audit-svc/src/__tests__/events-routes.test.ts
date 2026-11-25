@@ -22,7 +22,7 @@ type Principal =
 function contextFor(principal: Principal) {
   switch (principal.kind) {
     case "service":
-      return { actorId: "internal-service", actorRole: "service", requestId: "req-test" };
+      return { actorId: "svc:audit-svc", actorRole: "service", serviceName:"audit-svc", requestId: "req-test" };
     case "platform":
       return {
         actorId: principal.actorId ?? "admin-1",
@@ -124,12 +124,11 @@ describe("/events tenant isolation", () => {
     await app.close();
   });
 
-  it("platform principals stay unscoped", async () => {
+  it("legacy platform role cannot bypass staff mandates", async () => {
     const { app, as } = await makeApp(store);
     as({ kind: "platform" });
     const res = await app.inject({ method: "GET", url: "/events" });
-    expect(res.statusCode).toBe(200);
-    expect((res.json().events as unknown[]).length).toBe(2);
+    expect(res.statusCode).toBe(403);
     await app.close();
   });
 });
@@ -181,7 +180,9 @@ describe("GET /events/verify with a range", () => {
     const target = await store.append(input({ occurred_at: t1, id: "ev-1" }));
     await store.append(input({ occurred_at: t2, id: "ev-2" }));
     const { app, as } = await makeApp(store);
-    as({ kind: "district", tenantId: "tenant-a" });
+    as({ kind:"district",tenantId:"tenant-a" });
+    expect((await app.inject({method:"GET",url:"/events/verify"})).statusCode).toBe(403);
+    as({kind:"service"});
 
     let res = await app.inject({
       method: "GET",

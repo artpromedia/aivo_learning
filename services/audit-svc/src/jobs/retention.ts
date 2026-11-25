@@ -1,59 +1,32 @@
-/**
- * Sprint 3 — retention job. Archives audit partitions older than the tenant
- * `min_days` (default 2555 ≈ 7y FERPA) to cold object-lock storage, then
- * detaches/drops the aged monthly partitions from the hot table.
- *
- * `audit_events_v2` is range-partitioned by month, so pruning is a fast
- * DETACH/DROP per partition rather than a mass DELETE. The partition-name
- * arithmetic is a pure, unit-tested helper; the DB/WORM effects live behind
- * injectable ports.
- */
-export const FERPA_MIN_DAYS = 2555;
-
-/** Partition suffix (YYYYMM) for a given month start. */
+/** Calendar helper only. Expiration and lawful disposition have separate gates. */
 export function partitionSuffix(d: Date): string {
-  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  return `${d.getUTCFullYear()}${String(d.getUTCMonth()+1).padStart(2,"0")}`;
 }
-
-/**
- * Given the set of existing partition suffixes and a retention window,
- * return the suffixes whose entire month is older than the cutoff and may be
- * archived + dropped. Pure.
- */
-export function partitionsToPrune(
-  existingSuffixes: string[],
-  minDays: number,
-  now: Date = new Date(),
-): string[] {
-  const cutoff = new Date(now.getTime() - minDays * 24 * 60 * 60 * 1000);
-  // The partition's month must END before the cutoff to be fully expired.
-  const cutoffSuffix = partitionSuffix(cutoff);
-  return existingSuffixes.filter((s) => /^\d{6}$/.test(s) && s < cutoffSuffix).sort();
+export function partitionsToPrune(existing: string[], minDays: number, now = new Date()): string[] {
+  if (!Number.isSafeInteger(minDays) || minDays <= 0 || !Number.isFinite(now.getTime())) return [];
+  const cutoff = partitionSuffix(new Date(now.getTime() - minDays * 86400000));
+  return existing.filter(s => /^[0-9]{4}(0[1-9]|1[012])$/.test(s) && s < cutoff).sort();
 }
-
 export interface PartitionArchiver {
-  /** List existing audit_events_v2 monthly partition suffixes (YYYYMM). */
   listPartitions(): Promise<string[]>;
-  /** Copy a partition's rows to cold object-lock storage. */
+  /** Existing implementations may archive, but the legacy drop() is never invoked. */
   archive(suffix: string): Promise<void>;
-  /** Detach + drop the partition from the hot table. */
   drop(suffix: string): Promise<void>;
 }
-
-export interface RetentionResult {
-  pruned: string[];
+export interface PartitionDisposition {
+  /** Under the effect owner's hold lock, verify every row has the approved
+   * agreement and interval, independent immutable archive and restore receipt,
+   * check holds again, then dispose and record the outcome in one transaction.
+   * Return false on mixed classes, missing evidence, holds, or policy drift. */
+  disposeIfApproved(suffix:string, now:Date):Promise<boolean>;
 }
-
-export async function runRetentionOnce(
-  archiver: PartitionArchiver,
-  opts: { minDays?: number; now?: Date } = {},
-): Promise<RetentionResult> {
-  const minDays = opts.minDays ?? FERPA_MIN_DAYS;
-  const existing = await archiver.listPartitions();
-  const toPrune = partitionsToPrune(existing, minDays, opts.now);
-  for (const suffix of toPrune) {
-    await archiver.archive(suffix); // to object-lock first…
-    await archiver.drop(suffix); // …then detach/drop from hot table
-  }
-  return { pruned: toPrune };
+export interface RetentionResult { pruned: string[]; }
+export async function runRetentionOnce(archiver:PartitionArchiver,
+  opts:{ minDays?:number; now?:Date; disposition?:PartitionDisposition }={}):Promise<RetentionResult>{
+  if (!opts.disposition || !opts.minDays) return {pruned:[]};
+  const now=opts.now??new Date();
+  const candidates=partitionsToPrune(await archiver.listPartitions(),opts.minDays,now);
+  const pruned:string[]=[];
+  for(const suffix of candidates) if(await opts.disposition.disposeIfApproved(suffix,now)) pruned.push(suffix);
+  return {pruned};
 }

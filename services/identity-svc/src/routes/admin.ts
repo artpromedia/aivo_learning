@@ -11,9 +11,8 @@ import {
   adminAuditLog,
   appendAudit,
   districtAdminInvites,
-  loadSchoolAssignments,
 } from "@aivo/db";
-import { isPlatformRole, signJWT, verifyJWT } from "@aivo/security";
+import { isPlatformRole, verifyJWT } from "@aivo/security";
 import {
   getAdminStatsSchema,
   getAdminUsersSchema,
@@ -27,7 +26,6 @@ import {
   getAdminTenantsSchema,
   getAdminTenantsByIdSchema,
   updateAdminTenantsByIdSchema,
-  adminImpersonateEndSchema,
 } from "./schemas.js";
 
 function clientIp(req: any): string | null {
@@ -38,8 +36,8 @@ import argon2 from "argon2";
 import crypto from "crypto";
 import { requireStepUp } from "./step-up.js";
 import { deprecateRoute } from "../lib/deprecation.js";
+import { loadAvailableRoles } from "../lib/available-roles.js";
 import { presentLearner } from "../lib/learner-grade.js";
-import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
   recordDistrictInviteCreated,
   recordDistrictInviteRevoked,
@@ -78,17 +76,6 @@ const dLearnId = deprecateRoute({ successor: "/api/admin-svc/learners/:id" });
 const dTen = deprecateRoute({ successor: "/api/admin-svc/tenants" });
 const dTenId = deprecateRoute({ successor: "/api/admin-svc/tenants/:id" });
 
-const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN"];
-const INTERNAL_ROLES = [
-  "PLATFORM_ADMIN",
-  "DISTRICT_ADMIN",
-  "SALES",
-  "MARKETING",
-  "CUSTOMER_CARE",
-  "SUPPORT",
-  "FINANCE",
-  "DEVOPS",
-];
 const INVITE_TTL_HOURS = 72;
 const COMMS_SVC_URL = process.env.COMMS_SVC_URL || "http://localhost:3003";
 
@@ -136,20 +123,27 @@ function platformInviteStatus(invite: {
   return "pending";
 }
 
-async function requireAdmin(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
-  }
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (!INTERNAL_ROLES.includes(payload.role as string)) {
-      return reply.status(403).send({ error: "Admin access required" });
+/** The deprecated directory still serves a district's own accounts. Workforce reads use a case-scoped surface. */
+function requireDistrictDirectory(db: any) {
+  return async (req: any, reply: any) => {
+    const bearer = req.headers.authorization;
+    if (!bearer?.startsWith("Bearer ")) return reply.code(401).send({ error: "missing_bearer_token" });
+    let actor;
+    try {
+      actor = await verifyJWT(bearer.slice(7));
+    } catch {
+      return reply.code(401).send({ error: "invalid_token" });
     }
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
+    if (actor.role !== "DISTRICT_ADMIN" || !actor.tenantId || !actor.sid || actor.impersonatedBy || actor.imp === true) {
+      return reply.code(403).send({ error: "forbidden" });
+    }
+    const [member] = await db.select({ tenantId: users.tenantId, role: users.role }).from(users)
+      .where(and(eq(users.id, actor.sub), isNull(users.deactivatedAt), eq(users.tenantId, actor.tenantId))).limit(1);
+    if (!member?.tenantId || isPlatformRole(member.role) || !(await loadAvailableRoles(db, actor.sub, member.role)).includes("DISTRICT_ADMIN")) {
+      return reply.code(403).send({ error: "forbidden" });
+    }
+    req.directoryTenantId = member.tenantId;
+  };
 }
 
 /**
@@ -187,18 +181,21 @@ async function runLegacyUserMutation(
 
 export async function registerAdminRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+  const districtDirectory = requireDistrictDirectory(db);
 
   app.get(
     "/api/admin/stats",
-    { schema: getAdminStatsSchema, preHandler: [dStats, requireAdmin] },
-    async () => {
-      const [userCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(users);
-      const [learnerCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(learners);
-      const [tenantCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(tenants);
+    { schema: getAdminStatsSchema, preHandler: [dStats, districtDirectory] },
+    async (req: any) => {
+      const tenantId = req.directoryTenantId;
+      const [userCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(users).where(eq(users.tenantId, tenantId));
+      const [learnerCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(learners).where(eq(learners.tenantId, tenantId));
+      const [tenantCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(tenants).where(eq(tenants.id, tenantId));
 
       const roleCounts = await db
         .select({ role: users.role, count: sql<number>`COUNT(*)` })
         .from(users)
+        .where(eq(users.tenantId, tenantId))
         .groupBy(users.role);
 
       const recentUsers = await db
@@ -210,6 +207,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           createdAt: users.createdAt,
         })
         .from(users)
+        .where(eq(users.tenantId, tenantId))
         .orderBy(desc(users.createdAt))
         .limit(10);
 
@@ -222,6 +220,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           createdAt: learners.createdAt,
         })
         .from(learners)
+        .where(eq(learners.tenantId, tenantId))
         .orderBy(desc(learners.createdAt))
         .limit(10);
 
@@ -238,8 +237,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/users",
-    { schema: getAdminUsersSchema, preHandler: [dUsers, requireAdmin] },
-    async (req) => {
+    { schema: getAdminUsersSchema, preHandler: [dUsers, districtDirectory] },
+    async (req: any) => {
       const {
         role,
         page: pageStr,
@@ -259,7 +258,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const pageSize = Math.min(Math.max(1, parseInt(pageSizeStr || "50") || 50), 200);
       const offset = (page - 1) * pageSize;
 
-      const conditions: any[] = [];
+      const conditions: any[] = [eq(users.tenantId, req.directoryTenantId)];
       if (role) conditions.push(eq(users.role, role as any));
       if (search) {
         conditions.push(or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`)));
@@ -305,8 +304,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/users/:id",
-    { schema: getAdminUsersByIdSchema, preHandler: [dUserId, requireAdmin] },
-    async (req, reply) => {
+    { schema: getAdminUsersByIdSchema, preHandler: [dUserId, districtDirectory] },
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
       const [user] = await db
@@ -327,7 +326,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           updatedAt: users.updatedAt,
         })
         .from(users)
-        .where(eq(users.id, id))
+        .where(and(eq(users.id, id), eq(users.tenantId, req.directoryTenantId)))
         .limit(1);
 
       if (!user) return reply.status(404).send({ error: "User not found" });
@@ -341,7 +340,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           createdAt: learners.createdAt,
         })
         .from(learners)
-        .where(eq(learners.parentId, id));
+        .where(and(eq(learners.parentId, id), eq(learners.tenantId, req.directoryTenantId)));
 
       let tenant = null;
       if (user.tenantId) {
@@ -445,8 +444,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/learners",
-    { schema: getAdminLearnersSchema, preHandler: [dLearn, requireAdmin] },
-    async (req) => {
+    { schema: getAdminLearnersSchema, preHandler: [dLearn, districtDirectory] },
+    async (req: any) => {
       const {
         page: pageStr,
         pageSize: pageSizeStr,
@@ -464,7 +463,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const pageSize = Math.min(Math.max(1, parseInt(pageSizeStr || "50") || 50), 200);
       const offset = (page - 1) * pageSize;
 
-      const conditions: any[] = [];
+      const conditions: any[] = [eq(learners.tenantId, req.directoryTenantId)];
       if (search) {
         conditions.push(ilike(learners.name, `%${search}%`));
       }
@@ -507,11 +506,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/learners/:id",
-    { schema: getAdminLearnersByIdSchema, preHandler: [dLearnId, requireAdmin] },
-    async (req, reply) => {
+    { schema: getAdminLearnersByIdSchema, preHandler: [dLearnId, districtDirectory] },
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
-      const [learner] = await db.select().from(learners).where(eq(learners.id, id)).limit(1);
+      const [learner] = await db.select().from(learners).where(and(eq(learners.id, id), eq(learners.tenantId, req.directoryTenantId))).limit(1);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
 
       const [parent] = await db
@@ -522,7 +521,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           role: users.role,
         })
         .from(users)
-        .where(eq(users.id, learner.parentId))
+        .where(and(eq(users.id, learner.parentId), eq(users.tenantId, req.directoryTenantId)))
         .limit(1);
 
       const [sensory] = await db
@@ -554,8 +553,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/tenants",
-    { schema: getAdminTenantsSchema, preHandler: [dTen, requireAdmin] },
-    async (req) => {
+    { schema: getAdminTenantsSchema, preHandler: [dTen, districtDirectory] },
+    async (req: any) => {
       const {
         page: pageStr,
         pageSize: pageSizeStr,
@@ -573,7 +572,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const pageSize = Math.min(Math.max(1, parseInt(pageSizeStr || "50")), 200);
       const offset = (page - 1) * pageSize;
 
-      const conditions: any[] = [];
+      const conditions: any[] = [eq(tenants.id, req.directoryTenantId)];
       if (search) {
         conditions.push(ilike(tenants.name, `%${search}%`));
       }
@@ -602,11 +601,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/admin/tenants/:id",
-    { schema: getAdminTenantsByIdSchema, preHandler: [dTenId, requireAdmin] },
-    async (req, reply) => {
+    { schema: getAdminTenantsByIdSchema, preHandler: [dTenId, districtDirectory] },
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
-      const [tenant] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+      const [tenant] = await db.select().from(tenants).where(and(eq(tenants.id, id), eq(tenants.id, req.directoryTenantId))).limit(1);
       if (!tenant) return reply.status(404).send({ error: "Tenant not found" });
 
       const tenantUsers = await db
@@ -713,235 +712,13 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     },
   );
 
-  app.post(
-    "/api/admin/impersonate",
-    {
-      preHandler: [platformCapabilityPreHandler("impersonation.start"), requireStepUp("user:impersonate")],
-      schema: {
-        tags: ["Admin"],
-        body: {
-          type: "object",
-          required: ["userId"],
-          properties: {
-            userId: { type: "string", format: "uuid" },
-          },
-        },
-      },
-    },
-    async (req, reply) => {
-      const { userId } = req.body as any;
-      const adminUser = (req as any).user;
-
-      if (userId === adminUser.sub) {
-        return reply.status(400).send({ error: "Cannot impersonate yourself" });
-      }
-
-      const [targetUser] = await db
-        .select({
-          id: users.id,
-          email: users.email,
-          name: users.name,
-          role: users.role,
-          tenantId: users.tenantId,
-          schoolId: users.schoolId,
-        })
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1);
-
-      if (!targetUser) {
-        return reply.status(404).send({ error: "User not found" });
-      }
-
-      // Round 2 suspension enforcement (shared decision): the impersonation
-      // token acts AS the customer user in the customer's tenant, so a
-      // suspended workspace refuses it like that user's own sign-in.
-      const tenantAccess = await decideTenantSessionAccess(db, targetUser);
-      if (!tenantAccess.allowed) {
-        return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
-      }
-
-      // School-scope canonicalization: the impersonation token must carry
-      // the SUBJECT's school claims (primary + durable assignment set) so
-      // an impersonated SCHOOL_ADMIN / SPED_LEAD session passes the same
-      // school-scope gates the customer's own staff does — while the
-      // `impersonatedBy` attribution below keeps every audit row naming
-      // the operator. Assignments are the durable table's truth at mint
-      // time, never client input.
-      let targetSchoolIds: string[] | undefined;
-      if (
-        targetUser.tenantId
-        && ["SCHOOL_ADMIN", "SPED_LEAD"].includes(String(targetUser.role))
-      ) {
-        const assignments = await loadSchoolAssignments(
-          db,
-          targetUser.id,
-          targetUser.tenantId,
-        );
-        if (assignments.length > 0) {
-          targetSchoolIds = assignments.map((a) => a.schoolId);
-        }
-      }
-
-      const startedAt = Date.now();
-      const impersonatedToken = await signJWT({
-        sub: targetUser.id,
-        tenantId: targetUser.tenantId || "",
-        role: targetUser.role,
-        email: targetUser.email || "",
-        name: targetUser.name,
-        ...(targetUser.schoolId ? { schoolId: targetUser.schoolId } : {}),
-        ...(targetSchoolIds && targetSchoolIds.length > 0
-          ? { availableSchoolIds: targetSchoolIds }
-          : {}),
-        impersonatedBy: adminUser.sub,
-        impersonationStartedAt: startedAt,
-        // The operator's own login session (R7): /impersonate/end hands the
-        // operator a token for THIS session again, and only while it is
-        // still live — ending an impersonation never resurrects a revoked
-        // operator session.
-        ...(typeof adminUser.sid === "string" ? { impersonatorSid: adminUser.sid } : {}),
-      });
-
-      // Sprint 4: write IMPERSONATION_STARTED into the hash-chained admin
-      // audit log. Failure to audit MUST block impersonation — silently
-      // dropping the trail would defeat the control.
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "IMPERSONATION_STARTED",
-        actorId: adminUser.sub,
-        actorEmail: adminUser.email || "",
-        actorRole: adminUser.role,
-        onBehalfOfId: targetUser.id,
-        resourceType: "user",
-        resourceId: targetUser.id,
-        details: { startedAt, targetEmail: targetUser.email, targetRole: targetUser.role },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: adminUser.tenantId || null,
-      });
-
-      return {
-        accessToken: impersonatedToken,
-        user: {
-          id: targetUser.id,
-          email: targetUser.email,
-          name: targetUser.name,
-          role: targetUser.role,
-          tenantId: targetUser.tenantId,
-        },
-      };
-    },
-  );
-
-  /**
-   * Sprint 4: end an impersonation session. Caller must present a Bearer
-   * token issued by /api/admin/impersonate (i.e. the JWT carries
-   * `impersonatedBy`). Writes an IMPERSONATION_ENDED audit row with the
-   * session duration and returns a fresh admin token for the original
-   * admin so the UI can keep working without a full re-auth.
-   */
-  app.post(
-    "/api/admin/impersonate/end",
-    { schema: adminImpersonateEndSchema },
-    async (req: any, reply: any) => {
-      const auth = req.headers.authorization;
-      if (!auth?.startsWith("Bearer ")) {
-        return reply.status(401).send({ error: "Missing authorization header" });
-      }
-      let payload: any;
-      try {
-        payload = await verifyJWT(auth.slice(7));
-      } catch {
-        return reply.status(401).send({ error: "Invalid token" });
-      }
-      if (!payload.impersonatedBy) {
-        return reply.status(400).send({ error: "Token is not an impersonation token" });
-      }
-
-      const [admin] = await db
-        .select({
-          id: users.id,
-          email: users.email,
-          name: users.name,
-          role: users.role,
-          tenantId: users.tenantId,
-        })
-        .from(users)
-        .where(eq(users.id, payload.impersonatedBy))
-        .limit(1);
-      if (!admin) {
-        return reply.status(404).send({ error: "Original admin not found" });
-      }
-      // R7: the returned operator token must belong to a live operator
-      // login session, or the per-request authority check refuses it on
-      // first use. Bind it to the session that started the impersonation
-      // and refuse (sign in again) when that session is gone, the account is
-      // deactivated, or it no longer holds a platform role.
-      const impersonatorSid =
-        typeof payload.impersonatorSid === "string" ? payload.impersonatorSid : null;
-      const [liveOperatorSession] = impersonatorSid
-        ? await db
-            .select({ id: sessions.id })
-            .from(sessions)
-            .innerJoin(users, eq(users.id, sessions.userId))
-            .where(
-              and(
-                sql`${sessions.id}::text = ${impersonatorSid}`,
-                eq(sessions.userId, admin.id),
-                gt(sessions.expiresAt, new Date()),
-                isNull(users.deactivatedAt),
-              ),
-            )
-            .limit(1)
-        : [];
-      if (!liveOperatorSession || !isPlatformRole(admin.role)) {
-        return reply.status(401).send({
-          error: "The operator session that started this impersonation is no longer active; sign in again.",
-          code: "operator_session_inactive",
-        });
-      }
-
-      const durationMs = payload.impersonationStartedAt
-        ? Date.now() - payload.impersonationStartedAt
-        : null;
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "IMPERSONATION_ENDED",
-        actorId: admin.id,
-        actorEmail: admin.email || "",
-        actorRole: admin.role,
-        onBehalfOfId: payload.sub,
-        resourceType: "user",
-        resourceId: payload.sub,
-        details: { durationMs, startedAt: payload.impersonationStartedAt ?? null },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: admin.tenantId || null,
-      });
-
-      const adminToken = await signJWT({
-        sub: admin.id,
-        tenantId: admin.tenantId || "",
-        role: admin.role,
-        email: admin.email || "",
-        name: admin.name,
-        token_use: "access",
-        sid: impersonatorSid,
-      });
-
-      return {
-        accessToken: adminToken,
-        user: {
-          id: admin.id,
-          email: admin.email,
-          name: admin.name,
-          role: admin.role,
-          tenantId: admin.tenantId,
-        },
-        durationMs,
-      };
-    },
-  );
+  // A normal customer credential cannot represent a scoped staff view session.
+  // Expired legacy callers receive a stable recovery action, never a replacement token.
+  for (const path of ["/api/admin/impersonate", "/api/admin/impersonate/end"]) {
+    app.post(path, async (_req, reply) => reply.code(410).send({
+      code: "LEGACY_IMPERSONATION_RETIRED", recovery: "return_to_staff_sign_in",
+    }));
+  }
 
   app.post(
     "/api/admin/create-team-member",

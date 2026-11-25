@@ -135,7 +135,7 @@ export function prepareRun(input: Omit<RunInput, "repo"> & Partial<Pick<RunInput
     return { ok: false, status: 400, code: "INVALID_FORMAT" };
   }
 
-  const cacheKey = cacheKeyOf(def.id, validation.params, input.tenantId, format);
+  const cacheKey = cacheKeyOf("tenant-scope.v2/" + def.id, validation.params, input.tenantId, format);
   return { ok: true, format, params: validation.params, cacheKey };
 }
 

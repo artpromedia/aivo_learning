@@ -16,7 +16,7 @@ import os
 
 from fastapi import APIRouter, Header, HTTPException, status
 
-from ..services.budget_caps import get_ledger
+from ..services.budget_caps import FleetBudgetUnavailable, get_ledger
 
 router = APIRouter(prefix="/api/ai/admin/budget", tags=["budget-admin"])
 
@@ -47,7 +47,10 @@ async def get_tenant_budget(
     _check_internal_token(x_internal_service_token)
     if not tenant_id:
         raise HTTPException(status_code=400, detail="tenant_id required")
-    return await get_ledger().status(tenant_id)
+    try:
+        return await get_ledger().status(tenant_id)
+    except FleetBudgetUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Authoritative fleet budget unavailable") from exc
 
 
 @router.post("/{tenant_id}/reset")
@@ -58,4 +61,7 @@ async def reset_tenant_budget(
     _check_internal_token(x_internal_service_token)
     if not tenant_id:
         raise HTTPException(status_code=400, detail="tenant_id required")
-    return await get_ledger().reset(tenant_id)
+    try:
+        return await get_ledger().reset(tenant_id)
+    except FleetBudgetUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Authoritative fleet budget unavailable") from exc

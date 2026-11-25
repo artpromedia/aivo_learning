@@ -60,6 +60,7 @@ def lookup_recorder(monkeypatch):
         return "registry-database-unconfigured", None
 
     monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", fake_lookup)
+    monkeypatch.setattr(invoke_module, "_lookup_baseline_binding", fake_lookup)
     return calls
 
 

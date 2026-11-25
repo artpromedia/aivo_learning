@@ -120,8 +120,9 @@ describe("InMemoryReceiptStore ack + blocked gate", () => {
     expect(await store.hasUnackedFailed("op_ada", "tenant-a")).toBe(true);
     expect(await store.hasUnackedFailed("op_ada", "tenant-b")).toBe(false);
 
-    const acked = await store.ack("op-bad", "op_supervisor");
-    expect(acked?.ackedBy).toBe("op_supervisor");
+    expect(await store.ack("op-bad","op_supervisor")).toBeNull();
+    const acked = await store.ack("op-bad", "op_ada");
+    expect(acked?.ackedBy).toBe("op_ada");
     expect(acked?.ackedAt).not.toBeNull();
     expect(await store.hasUnackedFailed("op_ada")).toBe(false);
   });

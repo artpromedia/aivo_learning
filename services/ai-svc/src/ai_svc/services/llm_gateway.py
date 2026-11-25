@@ -19,9 +19,15 @@ from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
 from ..routing.taxonomy import RoutingDecision
+from . import hosted_reservations
 from .ai_kill_switch import refuse_if_ai_killed
 from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
-from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
+from .budget_caps import (
+    FleetBudgetUnavailable,
+    TenantBudgetRequired,
+    get_ledger,
+    require_tenant_budget,
+)
 from .routing_receipts import attach_routing_outcome, emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
@@ -594,6 +600,9 @@ async def _generate_completion_legacy(
                 kwargs["thinking"] = thinking
             if response_format is not None:
                 kwargs["response_format"] = response_format
+            attempt = await hosted_reservations.reserve(tenant_id, kwargs)
+            if attempt:
+                kwargs["num_retries"] = 0
             response = await litellm.acompletion(**kwargs)
 
             content = response.choices[0].message.content
@@ -611,8 +620,11 @@ async def _generate_completion_legacy(
                 cache_hit=cache_hit,
                 cache_read_tokens=cache_read_tokens,
             )
-            if tenant_id and cost_cents > 0:
-                await get_ledger().record(tenant_id, cost_cents)
+            if attempt and usage and model in COST_PER_1K_TOKENS:
+                rates = COST_PER_1K_TOKENS[model]
+                cost_cents = math.ceil((prompt_tokens*rates["prompt"] + completion_tokens*rates["completion"]) / 10)
+            cost_cents = await hosted_reservations.settle(attempt, tenant_id,
+                None if attempt and (not usage or model not in COST_PER_1K_TOKENS) else cost_cents)
 
             route.append({"model": model, "outcome": "served"})
             receipt_id = emit_routing_receipt(
@@ -639,6 +651,8 @@ async def _generate_completion_legacy(
                 "cache_read_tokens": cache_read_tokens,
                 "receipt_id": receipt_id,
             }
+        except FleetBudgetUnavailable:
+            raise
         except Exception as e:
             logger.warning("Model %s failed: %s", model, e)
             route.append({"model": model, "outcome": "error", "error": type(e).__name__})
@@ -797,6 +811,9 @@ async def _generate_chat_completion_legacy(
             chat_thinking = _thinking_config(model)
             if chat_thinking is not None:
                 chat_kwargs["thinking"] = chat_thinking
+            attempt = await hosted_reservations.reserve(tenant_id, chat_kwargs)
+            if attempt:
+                chat_kwargs["num_retries"] = 0
             response = await litellm.acompletion(**chat_kwargs)
             content = response.choices[0].message.content
             usage = response.usage
@@ -812,8 +829,11 @@ async def _generate_chat_completion_legacy(
                 cache_hit=cache_hit,
                 cache_read_tokens=cache_read_tokens,
             )
-            if tenant_id and cost_cents > 0:
-                await get_ledger().record(tenant_id, cost_cents)
+            if attempt and usage and model in COST_PER_1K_TOKENS:
+                rates = COST_PER_1K_TOKENS[model]
+                cost_cents = math.ceil((prompt_tokens*rates["prompt"] + completion_tokens*rates["completion"]) / 10)
+            cost_cents = await hosted_reservations.settle(attempt, tenant_id,
+                None if attempt and (not usage or model not in COST_PER_1K_TOKENS) else cost_cents)
             route.append({"model": model, "outcome": "served"})
             system_text = next(
                 (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
@@ -843,6 +863,8 @@ async def _generate_chat_completion_legacy(
                 "cache_read_tokens": cache_read_tokens,
                 "receipt_id": receipt_id,
             }, model
+        except FleetBudgetUnavailable:
+            raise
         except Exception as e:
             logger.warning("Model %s failed: %s", model, e)
             route.append({"model": model, "outcome": "error", "error": type(e).__name__})
@@ -1193,6 +1215,7 @@ async def _anthropic_fallback_completion(
         for m in kwargs["messages"]
     ):
         raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": "input_transfer_blocked"}])
+    attempt = await hosted_reservations.reserve(tenant_id, kwargs)
     try:
         async with asyncio.timeout(config.provider_timeout):
             response = await litellm.acompletion(**kwargs)
@@ -1221,8 +1244,7 @@ async def _anthropic_fallback_completion(
     cost_cents = math.ceil(
         (prompt_tokens * costs["prompt"] + completion_tokens * costs["completion"]) / 10
     )
-    if cost_cents:
-        await get_ledger().record(tenant_id, cost_cents)
+    cost_cents = await hosted_reservations.settle(attempt, tenant_id, None if attempt and not usage else cost_cents)
 
     ctx = ValidationContext(
         task_type=routing.signals.task_type if routing else "tutor_conversation",

@@ -126,7 +126,8 @@ export class DrizzleReceiptStore implements ReceiptStore {
     const [row] = await this.db
       .update(operationReceipts)
       .set({ ackedBy, ackedAt: now, updatedAt: now })
-      .where(eq(operationReceipts.operationId, operationId))
+      .where(and(eq(operationReceipts.operationId, operationId),eq(operationReceipts.actorId,ackedBy),
+        eq(operationReceipts.auditStatus,"failed"),isNull(operationReceipts.ackedAt)))
       .returning();
     return row ? rowToStored(row) : null;
   }

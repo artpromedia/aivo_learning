@@ -117,6 +117,7 @@ def registry(monkeypatch):
         return "ok", state["row"]
 
     monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", fake_lookup)
+    monkeypatch.setattr(invoke_module, "_lookup_baseline_binding", fake_lookup)
     state["lookups"] = lookups
     return state
 

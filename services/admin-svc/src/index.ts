@@ -1,3 +1,4 @@
+import type { RouteOptions } from "fastify";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
@@ -31,6 +32,7 @@ import {
 } from "./lib/district-capability.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
+import { registerWorkforceRuntime } from "./routes/workforce-runtime.js";
 import { registerPlatformConfigRoutes } from "./routes/platform-config.js";
 import { registerPlatformOverviewDemoRoutes } from "./routes/platform-overview-demo.js";
 import { registerBrainAdminRoutes } from "./routes/brain-admin.js";
@@ -100,6 +102,7 @@ type CronHandles = Record<string, SafeCronHandle>;
 export async function buildApp(
   handles: CronHandles = {},
   db = createDb(process.env.DATABASE_URL ?? ""),
+  observeRegistration?: (route: RouteOptions) => void,
 ) {
   // R7: every access-token verification in this process re-reads the
   // identity store (session liveness, deactivation, role / tenant, active
@@ -148,6 +151,9 @@ export async function buildApp(
   // against the caller's token. No-op when the header is absent.
   registerActiveRoleHook(app);
 
+  // Install before the first business route. Framework docs, CORS and metrics are registered above.
+  if (observeRegistration) app.addHook("onRoute", observeRegistration);
+  registerWorkforceRuntime(app, db);
   registerHealthRoutes(app, db);
   // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection
   // + deterministic platform-metrics seeds).
@@ -162,7 +168,7 @@ export async function buildApp(
     platform.addHook("preHandler", requirePlatformActor);
     registerPlatformRoutes(platform, db);
     registerPlatformConfigRoutes(platform, db);
-    registerPlatformOverviewDemoRoutes(platform, db);
+    registerPlatformOverviewDemoRoutes(platform);
     registerBrainAdminRoutes(platform, db);
     registerSearchRoutes(platform, db);
     registerLeadRoutes(platform, db);

@@ -87,6 +87,7 @@ describe("P1 #2: the post-sign-in target stays on the console's origin", () => {
     }));
     vi.stubEnv("PLATFORM_SSO_AUTHORIZE_URL", "https://idp.example/authorize");
     vi.stubEnv("PLATFORM_SSO_CLIENT_ID", "client");
+    vi.stubEnv("WORKFORCE_PHISHING_RESISTANT_ACR", "urn:aivo:acr:phishing-resistant");
     const { GET } = await import("@/app/api/auth/sso/start/route");
     const qs = next === null ? "" : `?next=${encodeURIComponent(next)}`;
     const res = await GET(
@@ -122,7 +123,7 @@ describe("P1 #2: the post-sign-in target stays on the console's origin", () => {
     vi.doMock("jose", async (orig) => ({
       ...((await orig()) as Record<string, unknown>),
       createRemoteJWKSet: () => async () => ({}),
-      jwtVerify: async () => ({ payload: { nonce: "nonce-1", email: "operator@aivo.internal", sub: "idp-1", amr: ["mfa"] } }),
+      jwtVerify: async () => ({ payload: { nonce: "nonce-1", email: "operator@aivo.internal", email_verified: true, sub: "idp-1", amr: ["mfa"] } }),
     }));
     for (const [k, v] of Object.entries({
       PLATFORM_SSO_TOKEN_URL: "https://idp.example/token",
@@ -140,7 +141,7 @@ describe("P1 #2: the post-sign-in target stays on the console's origin", () => {
         String(url).startsWith("https://idp.example/token")
           ? new Response(JSON.stringify({ id_token: "id-token" }), { status: 200 })
           : new Response(
-              JSON.stringify({ accessToken: "access", user: { id: "op-1", email: "operator@aivo.internal", role: "PLATFORM_ADMIN" } }),
+              JSON.stringify({ mfa: true, accessToken: "access", user: { id: "op-1", email: "operator@aivo.internal", role: "PLATFORM_ADMIN" } }),
               { status: 200 },
             ),
       ),

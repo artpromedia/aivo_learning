@@ -12,7 +12,7 @@
  * unscoped, tenant principals are pinned to their own tenant's receipts.
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { tenantScope, type ScopedRequestLike } from "./events.js";
+import { producerScope, tenantScope, type ScopedRequestLike } from "./events.js";
 import type { EventStore } from "../services/event-store.js";
 import {
   AUDIT_STATUSES,
@@ -74,8 +74,8 @@ export function registerReceiptRoutes(
   audit: EventStore,
 ): void {
   app.post<{ Body: ReceiptPayload }>("/receipts", async (request, reply) => {
-    const scope = tenantScope(request as ScopedRequestLike);
-    if (scope === null || scope.scoped) {
+    const scope = producerScope(request as ScopedRequestLike);
+    if (!scope || (scope.tenantId && scope.tenantId !== request.body?.scope?.org)) {
       // Receipts are written by the emitting surfaces (services and the
       // platform console) — tenant principals only read their own.
       return reply.code(403).send({ error: "service or platform principal required" });
@@ -151,20 +151,24 @@ export function registerReceiptRoutes(
         return reply.code(409).send({ error: "not_failed" });
       }
       const ctx = (request as ScopedRequestLike).enterpriseContext;
-      const ackedBy =
-        typeof request.body?.ackedBy === "string" && request.body.ackedBy
-          ? request.body.ackedBy
-          : ctx?.actorId;
-      if (!ackedBy) return reply.code(400).send({ error: "ackedBy is required" });
-      await store.ack(row.operationId, ackedBy);
+      const ackedBy = ctx?.actorId;
+      if (!scope.scoped || !ackedBy || ackedBy !== row.actorId ||
+          (request.body?.ackedBy !== undefined && request.body.ackedBy !== ackedBy)) {
+        return reply.code(403).send({ error:"receipt_owner_required" });
+      }
+      if (row.ackedAt) return reply.code(409).send({error:"already_acknowledged"});
+      // A failed emission always leaves the gate closed. Record the attempt
+      // before the conditional transition; an attempt is not a success receipt.
       await appendReceiptChainEvent(audit, request, {
-        action: "audit.receipt.acked",
+        action: "audit.receipt.ack_requested",
         tenantId: row.tenantId ?? null,
         operationId: row.operationId,
         actorId: ackedBy,
         actorRole: ctx?.actorRole ?? "unknown",
         details: { actionKey: row.actionKey, previousAuditStatus: row.auditStatus },
       });
+      const changed = await store.ack(row.operationId, ackedBy);
+      if (!changed) return reply.code(409).send({error:"receipt_changed"});
       return { ok: true };
     },
   );

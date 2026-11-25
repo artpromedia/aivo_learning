@@ -341,6 +341,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           required: ["scope"],
           properties: {
             scope: { type: "string" },
+            workforceActionHash: { type: "string", pattern: "^[a-f0-9]{64}$" },
             factor: { type: "string", enum: ["webauthn", "totp", "email"] },
           },
         },
@@ -404,6 +405,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         scope,
         factor,
         sessionId,
+        (req.body as { workforceActionHash?: string }).workforceActionHash,
       );
 
       if (factor === "webauthn") {
@@ -856,6 +858,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           challenge.scope,
           usedFactor,
           verifySessionId,
+          challenge.workforceActionHash,
         );
         return { minted: true, stepUpToken };
       });

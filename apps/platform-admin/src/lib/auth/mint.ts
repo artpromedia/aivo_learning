@@ -1,3 +1,4 @@
+import { isWorkforceSession } from "./workforce-session";
 /**
  * Platform-admin BFF service-token minter.
  *
@@ -97,6 +98,7 @@ function sessionContextClaims(accessToken: string | undefined): Record<string, u
  * falls through with no Authorization header and the backend cleanly 401s.
  */
 export async function mintPlatformServiceToken(session: PlatformSession): Promise<string | null> {
+  if (isWorkforceSession(session)) return null;
   const key = await loadPrivateKey();
   if (!key) return null;
   const payload: Record<string, unknown> = {
@@ -208,6 +210,7 @@ export async function humanDelegationKid(env: NodeJS.ProcessEnv = process.env): 
  * fall through to a body-supplied actor.
  */
 export async function mintHumanDelegation(input: HumanDelegationInput): Promise<string | null> {
+  if (isWorkforceSession(input.session)) return null;
   const key = await loadPrivateKey();
   if (!key) return null;
   const kid = await humanDelegationKid();

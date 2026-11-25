@@ -7,7 +7,6 @@ import {
   partitionsToPrune,
   partitionSuffix,
   runRetentionOnce,
-  FERPA_MIN_DAYS,
   type PartitionArchiver,
 } from "../jobs/retention.js";
 
@@ -76,7 +75,7 @@ describe("retention job", () => {
   it("prunes partitions whose month ended before the retention cutoff", () => {
     const now = new Date("2033-06-15T00:00:00Z"); // ~7y after 2026
     const existing = ["202601", "202602", "202605", "203305", "203306"];
-    const prune = partitionsToPrune(existing, FERPA_MIN_DAYS, now);
+    const prune = partitionsToPrune(existing, 2555, now);
     // 2026 partitions are >7y old; 2033 ones are recent and retained.
     expect(prune).toContain("202601");
     expect(prune).not.toContain("203306");
@@ -86,7 +85,7 @@ describe("retention job", () => {
     expect(partitionSuffix(new Date("2026-03-09T00:00:00Z"))).toBe("202603");
   });
 
-  it("archives before dropping each pruned partition", async () => {
+  it("requires a live disposition decision for every partition", async () => {
     const order: string[] = [];
     const archiver: PartitionArchiver = {
       listPartitions: async () => ["201801", "201802"],
@@ -97,9 +96,11 @@ describe("retention job", () => {
         order.push(`drop:${s}`);
       },
     };
-    const res = await runRetentionOnce(archiver, { now: new Date("2030-01-01T00:00:00Z") });
-    expect(res.pruned).toEqual(["201801", "201802"]);
-    // archive must precede drop for each partition.
-    expect(order).toEqual(["archive:201801", "drop:201801", "archive:201802", "drop:201802"]);
+    expect(await runRetentionOnce(archiver)).toEqual({pruned:[]});
+    const res = await runRetentionOnce(archiver, { minDays:365,now:new Date("2030-01-01T00:00:00Z"),
+      disposition:{ disposeIfApproved:async suffix=>{ order.push("checked:"+suffix);return suffix==="201801"; } }
+    });
+    expect(res.pruned).toEqual(["201801"]);
+    expect(order).toEqual(["checked:201801","checked:201802"]);
   });
 });

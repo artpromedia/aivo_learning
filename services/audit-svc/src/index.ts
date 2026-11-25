@@ -1,3 +1,4 @@
+import { configuredStaffArchive } from "./jobs/staff-s3-archive.js";
 import { createDb } from "@aivo/db";
 import { assertServiceProductionEnv } from "@aivo/security";
 import { assertBootEnv } from "@aivo/security";
@@ -19,6 +20,7 @@ export { DrizzleAuditStore } from "./services/drizzle-audit-store.js";
 export { DrizzleEventStore } from "./services/drizzle-event-store.js";
 export { DrizzleReceiptStore } from "./services/drizzle-receipt-store.js";
 export * from "./jobs/anchor.js";
+export * from "./jobs/staff-checkpoint.js";
 export * from "./jobs/tamper.js";
 export * from "./jobs/retention.js";
 
@@ -65,7 +67,8 @@ if (isMain) {
   const store = db ? new DrizzleAuditStore(db) : new InMemoryAuditStore();
   const eventStore = db ? new DrizzleEventStore(db) : new InMemoryEventStore();
   const receiptStore = db ? new DrizzleReceiptStore(db) : new InMemoryReceiptStore();
-  buildApp({ store, eventStore, receiptStore })
+  const archive = configuredStaffArchive();
+  buildApp({ store, eventStore, receiptStore, staffDb: db })
     .then(async (app) => {
       await app.listen({ port: PORT, host: "0.0.0.0" });
       console.log(
@@ -80,6 +83,7 @@ if (isMain) {
         if (db) {
           const lock = createDrizzleAdvisoryLock(db as never);
           const ledger = createDrizzleLedger(db as never);
+          const { sealStaffCheckpoint, verifyIndependentStaffCheckpoint } = await import("./jobs/staff-checkpoint.js");
           startSafeCron({
             jobName: "audit.tamper-check",
             lock,
@@ -89,7 +93,15 @@ if (isMain) {
               const brk = await runTamperCheckOnce(eventStore, {
                 alert: async (b) => console.error("[audit] CHAIN BREAK", b),
               });
-              return { status: "ok", sent: brk ? 1 : 0, failed: 0 };
+              const { sql } = await import("drizzle-orm");
+              const staffBreak = await db.execute(sql`select * from public.aivo_verify_staff_audit()`);
+              if (staffBreak.length || brk) throw new Error("Audit chain verification failed");
+              if (archive) {
+                const [prior] = await db.execute(sql`SELECT immutable_version_ref FROM public.staff_audit_checkpoints ORDER BY chain_seq DESC LIMIT 1`);
+                if (prior) await verifyIndependentStaffCheckpoint(db,archive,String(prior.immutable_version_ref));
+                await sealStaffCheckpoint(db,archive);
+              }
+              return { status: "ok", sent: 0, failed: 0 };
             },
           });
         }

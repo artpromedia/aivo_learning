@@ -191,6 +191,7 @@ def lookup_recorder(monkeypatch):
         return "registry-database-unconfigured", None
 
     monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", fake_lookup)
+    monkeypatch.setattr(invoke_module, "_lookup_baseline_binding", fake_lookup)
     # C11: a synthetic declaration from a subject holding `internal-eval`
     # (the static test token holds every scope) resolves through the
     # evaluation lane — the recorder counts both, since the point of this

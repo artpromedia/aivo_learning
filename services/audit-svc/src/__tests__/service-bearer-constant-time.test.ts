@@ -15,7 +15,7 @@ import { buildApp } from "../server.js";
 import { InMemoryAuditStore } from "../services/audit-store.js";
 
 const TOKEN = "synthetic-audit-service-token-0123456789";
-const URL_UNDER_AUTH = "/api/audit-reports/counts-by-action";
+const URL_UNDER_AUTH = "/api/audit-events";
 const SAVED = { NODE_ENV: process.env.NODE_ENV, TOKEN: process.env.INTERNAL_SERVICE_TOKEN };
 
 afterEach(() => {
@@ -39,9 +39,14 @@ async function status(
   try {
     await app.ready();
     const res = await app.inject({
-      method: "GET",
+      method: "POST",
       url: URL_UNDER_AUTH,
       headers: bearer === undefined ? {} : { authorization: `Bearer ${bearer}` },
+      payload: {
+        action: "test.service_bearer",
+        resourceType: "audit",
+        actorRole: "service",
+      },
     });
     return res.statusCode;
   } finally {
@@ -61,7 +66,7 @@ describe("audit-svc static service bearer", () => {
   for (const NODE_ENV of ["production", "test"]) {
     it(`allows the configured token and denies wrong and wrong-length ones (NODE_ENV=${NODE_ENV})`, async () => {
       const env = { NODE_ENV, INTERNAL_SERVICE_TOKEN: TOKEN };
-      expect(await status(env, TOKEN)).toBe(200);
+      expect(await status(env, TOKEN)).toBe(201);
       for (const [label, presented] of WRONG) {
         expect(await status(env, presented), label).toBe(401);
       }

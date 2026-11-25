@@ -51,7 +51,7 @@ export function hasRoutePermission(
   permission: Permission,
   fallbackRoles: readonly string[],
 ): boolean {
-  if (!payload.role) return false;
+  if (!payload.role || (permission === Permission.StaffProvision && payload.role !== "PLATFORM_ADMIN")) return false;
   if (!delegatedAdminRbacV2Enabled()) {
     return fallbackRoles.includes(payload.role);
   }
@@ -71,7 +71,7 @@ export async function requirePlatformStaffActor(req: any, reply: any) {
     reply.status(401).send({ error: "Invalid token" });
     return null;
   }
-  if (!(INTERNAL_STAFF_ROLES as readonly string[]).includes(payload.role)) {
+  if (payload.imp || payload.act || payload.impersonatedBy || !(INTERNAL_STAFF_ROLES as readonly string[]).includes(payload.role)) {
     reply.status(403).send({ error: "Platform staff access required" });
     return null;
   }
@@ -105,7 +105,7 @@ export async function requirePlatformStaffActor(req: any, reply: any) {
           reply.status(401).send({ error: "This session is no longer valid. Sign in again.", code: "AUTHORITY_REVOKED" });
           return null;
         }
-      } else if (IS_PROD) {
+      } else {
         // Production staff tokens are always session-bound; one without a
         // sid was not minted by the login path.
         reply.status(401).send({ error: "This session is no longer valid. Sign in again.", code: "AUTHORITY_REVOKED" });
@@ -116,7 +116,7 @@ export async function requirePlatformStaffActor(req: any, reply: any) {
       reply.status(503).send({ error: "Authority could not be verified. Try again shortly." });
       return null;
     }
-  } else if (IS_PROD) {
+  } else {
     reply.status(503).send({ error: "Authority could not be verified. Try again shortly." });
     return null;
   }

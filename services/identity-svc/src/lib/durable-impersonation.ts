@@ -36,7 +36,7 @@ function session(row: any): ImpersonationSession {
     consentBasis: row.consent_basis,
     ip: row.ip,
     ua: row.ua,
-    justificationTicketId: null,
+    justificationTicketId: row.justification_ticket_id,
     consentId: row.consent_id,
     actorAuthSessionId: row.actor_auth_session_id,
   };
@@ -113,6 +113,23 @@ export async function assertSupportActorSession(
   }
 }
 
+/** A case participant and the support grant must still refer to this exact subject and tenant.
+ * A reporter's relationship to another subject is not inferred from a shared district. */
+async function assertWorkforceCase(tx:any,actor:string,sid:string,caseId:string|null|undefined,subject:string,tenant:string) {
+  const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+  if(!caseId || !uuid.test(caseId) || !uuid.test(sid)) throw new SupportAccessError(403,"workforce_case_required");
+  const [{ctx}]=rows(await tx.execute(sql`SELECT workforce_context(${actor}::uuid,${sid}::uuid) AS ctx`));
+  const key="case:"+caseId;
+  if(!ctx || ctx.assignment.role!=="support" || ctx.assignment.kind==="emergency" ||
+    !ctx.assignment.permissions.includes("viewAs.create") || !ctx.scopeKeys.includes(key)) {
+    throw new SupportAccessError(403,"workforce_case_scope_required");
+  }
+  const active=rows(await tx.execute(sql`SELECT id FROM support_tickets WHERE id=${caseId}::uuid
+    AND user_id=${subject}::uuid AND tenant_id=${tenant}::uuid AND assignee_id=${actor}::uuid
+    AND status IN ('open','in_progress') FOR SHARE`));
+  if(!active.length) throw new SupportAccessError(403,"workforce_case_closed_or_unmatched");
+}
+
 /** No process-local authoritative state. Start and its audit commit together. */
 export function createPostgresImpersonationStore(
   db: any,
@@ -132,6 +149,7 @@ export function createPostgresImpersonationStore(
           input.reason,
           input.consentId,
           input.actorAuthSessionId,
+          input.justificationTicketId,
           input.ttlSeconds,
         ]),
       );
@@ -156,6 +174,7 @@ export function createPostgresImpersonationStore(
           input.actorAuthSessionId!,
           deps,
         );
+        await assertWorkforceCase(tx,input.actorId,input.actorAuthSessionId!,input.justificationTicketId,input.subjectId,input.tenantId);
         const tenant = rows(
           await tx.execute(
             sql`SELECT settings FROM tenants WHERE id=${input.tenantId}::uuid FOR SHARE`,
@@ -190,7 +209,7 @@ export function createPostgresImpersonationStore(
         );
         const row = rows(
           await tx.execute(
-            sql`INSERT INTO impersonation_sessions(actor_id,subject_id,tenant_id,started_at,ends_at,reason,allow_writes,consent_basis,ip,ua,consent_id,actor_auth_session_id,operation_hash,request_hash) VALUES(${input.actorId}::uuid,${input.subjectId}::uuid,${input.tenantId}::uuid,now(),${end.toISOString()}::timestamptz,${input.reason},false,${input.consentBasis},${input.ip},${input.ua},${input.consentId}::uuid,${input.actorAuthSessionId},${key},${requestHash}) RETURNING *`,
+            sql`INSERT INTO impersonation_sessions(actor_id,subject_id,tenant_id,started_at,ends_at,reason,allow_writes,consent_basis,ip,ua,consent_id,actor_auth_session_id,operation_hash,request_hash,justification_ticket_id) VALUES(${input.actorId}::uuid,${input.subjectId}::uuid,${input.tenantId}::uuid,now(),${end.toISOString()}::timestamptz,${input.reason},false,${input.consentBasis},${input.ip},${input.ua},${input.consentId}::uuid,${input.actorAuthSessionId},${key},${requestHash},${input.justificationTicketId}) RETURNING *`,
           ),
         )[0];
         await appendAudit(tx, "audit_events", auditEvents, {
@@ -327,6 +346,7 @@ export async function verifyDurableSupportSession(
       row.parent_id !== row.current_guardian
     )
       throw new SupportAccessError(401, "support_consent_relationship_changed");
+    await assertWorkforceCase(tx,row.actor_id,row.actor_auth_session_id,row.justification_ticket_id,row.subject_id,row.tenant_id);
     await assertSupportActorSession(
       tx,
       row.actor_id,

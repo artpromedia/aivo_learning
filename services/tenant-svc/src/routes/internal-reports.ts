@@ -52,13 +52,15 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
         schoolsByTenant.set(s.tenantId, list);
       }
 
-      const rows: { tenantId: string; districtId: string; schoolId: string; name: string; createdAt: string }[] = [];
+      const rows: { tenantName: string; tenantCreatedAt: string; tenantId: string; districtId: string; schoolId: string; name: string; createdAt: string }[] = [];
       for (const t of tenantRows) {
         if (t.status && t.status !== "active") continue;
         const tenantSchools = schoolsByTenant.get(t.id) ?? [];
         if (tenantSchools.length === 0) {
           rows.push({
             tenantId: t.id,
+            tenantName: t.name,
+            tenantCreatedAt: t.createdAt.toISOString(),
             districtId: t.id,
             schoolId: t.id,
             name: t.name,
@@ -69,6 +71,8 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
         for (const s of tenantSchools) {
           rows.push({
             tenantId: t.id,
+            tenantName: t.name,
+            tenantCreatedAt: t.createdAt.toISOString(),
             districtId: t.id,
             schoolId: s.id,
             name: s.name,

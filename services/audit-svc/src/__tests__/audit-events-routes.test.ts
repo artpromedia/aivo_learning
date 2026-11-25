@@ -82,7 +82,7 @@ describe("POST /api/audit-events producer gate", () => {
     await env.app.close();
   });
 
-  it("a platform_admin can append", async () => {
+  it("a bare platform role cannot append", async () => {
     env.as({ kind: "platform" });
     const res = await env.app.inject({
       method: "POST",
@@ -93,7 +93,7 @@ describe("POST /api/audit-events producer gate", () => {
         resourceType: "policy",
       },
     });
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode).toBe(403);
     await env.app.close();
   });
 

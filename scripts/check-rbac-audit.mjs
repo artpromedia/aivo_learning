@@ -697,6 +697,15 @@ const AUTH_SIGNAL_PATTERNS = [
   /\bverifyBearer\b/,
   /\bverifySignedRequest\b/,
   /\baudited\s*\(/,         // tenant-svc/audit-client wrapper carries identity
+  // Workforce admin-svc boundary handlers whose exact function identity is
+  // enforced by verifyRouteRegister (services/admin-svc/src/lib/verify-route-register.ts):
+  //   - retiredStaffAlias (legacy-staff-boundary.ts) unconditionally returns
+  //     403 governed_workflow_required with zero state read or write.
+  //   - auditedConfigValidation (routes/platform-config.ts) delegates to
+  //     withAuditedConfigInventory -> fetchWorkforceContext + workforce_context +
+  //     decideStaffAccess + appendStaffAuditEvent in a single DB transaction.
+  /\bretiredStaffAlias\b/,
+  /\bauditedConfigValidation\b/,
   /\bauthorize\s*\(/,        // apps/web BFF authorize("scope:x")
   /\bscopeLearner\s*\(/,     // billing-svc/learner-billing.ts: scopeLearner(db,req,reply,id) runs requireAuth→verifyJWT, then resolves+authorizes the learner
   /\bcheck(?:Permission|Role|TutorAccess|ActiveRole|Entitlement|Access|Auth)\b/,
@@ -828,6 +837,11 @@ const ACTOR_REFERENCE_PATTERNS = [
   /\bemit[A-Z]\w*Audit\s*\(\s*(?:request|req|ctx|db)\b/,
   /\bappendPlatformStaffAudit\s*\(\s*(?:request|req|ctx)\b/,
   /\bauditClient\s*\.\s*(?:emit|record|append)\s*\(/,
+  // Workforce admin-svc function-identity handlers verified by verifyRouteRegister
+  // (see AUTH_PATTERNS comment above): retiredStaffAlias always refuses with 403,
+  // auditedConfigValidation resolves the staff actor inside withAuditedConfigInventory.
+  /\bretiredStaffAlias\b/,
+  /\bauditedConfigValidation\b/,
 ];
 
 const TENANT_SCOPE_FILTER_PATTERNS = [

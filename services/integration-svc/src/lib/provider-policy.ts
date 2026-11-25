@@ -9,7 +9,7 @@
  *   - Tenant availability scoping (`availability.mode === "selected"`)
  *   - Safe redacted secret-reference summaries
  */
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { integrationProviders, integrationProviderVersions } from "@aivo/db";
 import { getInstructionalConnector, instructionalProviders } from "../instructional/registry.js";
 import { integrationRouteLog } from "./route-log.js";
@@ -385,6 +385,15 @@ export async function resolvePublishedProviderPolicy(
     throw new Error("Provider registry database unavailable");
   }
   try {
+    const env=process.env.AIVO_DEPLOYMENT_ENV ?? null;
+    const selected=await db.execute(sql`SELECT EXISTS(SELECT 1 FROM workforce_runtime_policy
+      WHERE kind='integrations' AND target=${canonicalId} AND held AND (${env}::text IS NULL OR environment=${env})) AS held`);
+    const [control]=Array.isArray(selected)?selected:selected.rows;
+    if(typeof control?.held!=="boolean") throw new Error("Connector hold authority unavailable");
+    if(control.held) return {canonicalId,adapterFamily:canonicalId,displayName:canonicalId,
+      lifecycle:"PAUSED",allowed:false,reason:"provider_paused",publishedVersion:null,publishedVersionId:null,
+      capabilities:[],requiredScopes:[],approvedOrigins:[],availability:{mode:"selected",tenantIds:[]},
+      authType:"none",configSchema:[],builtin:false};
     const [row] = await db
       .select()
       .from(integrationProviders)

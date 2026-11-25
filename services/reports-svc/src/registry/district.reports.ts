@@ -2,6 +2,7 @@
  * District-scope reports (Sprint 10): enrollment-by-school, seat-utilization,
  * sis-sync-health, dsar-status. All honour `ctx.allowedTenantIds`.
  */
+import { distinctTenantFacts } from "./tenant-facts.js";
 import type { ReportDefinition, ReportResolverContext } from "./types.js";
 
 const OWNER = "District Analytics — district-analytics@aivo.example";
@@ -9,7 +10,7 @@ const REVIEWED = "2026-06-01";
 
 async function scopedTenants(ctx: ReportResolverContext) {
   const tenants = await ctx.dataSource.tenants();
-  return tenants.filter((t) => ctx.allowedTenantIds.includes(t.tenantId));
+  return tenants.filter((t) => ctx.allowedTenantIds.includes(t.tenantId) && t.tenantId === ctx.params.tenantId);
 }
 
 export const enrollmentBySchool: ReportDefinition = {
@@ -46,7 +47,7 @@ export const seatUtilization: ReportDefinition = {
   scopes: ["district"],
   params: [{ name: "tenantId", label: "Tenant", type: "tenantId", required: true }],
   columns: [
-    { key: "name", label: "School", type: "string" },
+    { key: "name", label: "Tenant", type: "string" },
     { key: "seatsLicensed", label: "Licensed", type: "number" },
     { key: "seatsActive", label: "Active", type: "number" },
     { key: "utilization", label: "Utilization", type: "percent" },
@@ -56,13 +57,13 @@ export const seatUtilization: ReportDefinition = {
   owner: OWNER,
   lastReviewed: REVIEWED,
   resolve: async (ctx) => ({
-    rows: (await scopedTenants(ctx)).map((t) => ({
-      name: t.name,
+    rows: distinctTenantFacts(await scopedTenants(ctx)).map((t) => ({
+      name: t.tenantName,
       seatsLicensed: t.seatsLicensed,
       seatsActive: t.seatsActive,
-      utilization: t.seatsLicensed ? Number((t.seatsActive / t.seatsLicensed).toFixed(4)) : 0,
+      utilization: t.seatsLicensed ? Number((t.seatsActive / t.seatsLicensed).toFixed(4)) : null,
     })),
-    sources: [{ service: "billing-svc", query: "seat_utilization", queryVersion: "v1" }],
+    sources: [{ service: "billing-svc", query: "seat_utilization", queryVersion: "v2" }],
   }),
 };
 

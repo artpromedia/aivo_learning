@@ -13,6 +13,8 @@ import { isPlatformRole } from "@aivo/security/platform";
 export type AssuranceLevel = "aal1" | "aal2" | "aal3";
 
 export interface PlatformSession {
+  /** Source of the sealed workforce cookie; older cookies are also identified by their signed-in bearer. */
+  credentialFamily?: "workforce.v1";
   userId: string;
   /** Must be one of PLATFORM_ADMIN_ROLES. */
   role: string;

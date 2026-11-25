@@ -186,6 +186,7 @@ export async function issueStepUpChallenge(
    * this sid — may complete the challenge.
    */
   sessionId?: string,
+  workforceActionHash?: string,
 ): Promise<{ challengeToken: string; nonce: string; jti: string }> {
   const nonce = crypto.randomBytes(32).toString("base64url");
   // One-time challenge id (round 7): consumed atomically on successful
@@ -207,6 +208,7 @@ export async function issueStepUpChallenge(
     authSurface: stepUpSurfaceForRole(user.role),
     jti,
     ...(sessionId ? { sid: sessionId } : {}),
+    ...(workforceActionHash ? { workforceActionHash } : {}),
   };
   const challengeToken = await signJWT<StepUpChallengeJWT>(claims, STEP_UP_CHALLENGE_TTL);
   return { challengeToken, nonce, jti };
@@ -236,6 +238,7 @@ export async function issueStepUpToken(
   /** Stable login-session id of the session that completed the challenge
    *  (ninth red-team round — replaces the round-8 raw-bearer sha256). */
   sessionId?: string,
+  workforceActionHash?: string,
 ): Promise<string> {
   // jti enables single-use replay protection in `requireStepUp`. The token's
   // 5-minute TTL still bounds the worst case if the cache is wiped (process
@@ -275,6 +278,7 @@ export async function issueStepUpToken(
     stepUpCtx: { tenantId: user.tenantId ?? null, role: user.role },
     jti,
     ...(sessionId ? { sid: sessionId } : {}),
+    ...(workforceActionHash ? { workforceActionHash } : {}),
     amr,
     acr: "aal2",
   };

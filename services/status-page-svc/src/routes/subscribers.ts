@@ -28,14 +28,11 @@ function escapeXml(s: string): string {
 export function registerSubscriberRoutes(app: FastifyInstance): void {
   const base = "/api/statuspage/subscribers";
 
-  app.get(base, async () => {
-    // Never echo raw targets in bulk; mask for privacy.
-    const subscribers = (await getStatusRepo().listSubscribers()).map((s) => ({
-      ...s,
-      target: s.channel === "email" ? s.target.replace(/(.).*(@.*)/, "$1***$2") : s.target,
-    }));
-    return { subscribers };
-  });
+  // Subscription targets can contain email addresses and webhook credentials.
+  // A status dashboard reads operational counts elsewhere. No approved workforce job
+  // needs this bulk contact directory, so do not fetch rows, including for administrators.
+  app.get(base, async (_request, reply) =>
+    reply.code(403).send({ error: "forbidden", code: "subscriber_directory_restricted" }));
 
   app.post<{ Body: Partial<Subscriber> }>(base, async (request, reply) => {
     const b = request.body ?? {};

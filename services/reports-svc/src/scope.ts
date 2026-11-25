@@ -35,15 +35,8 @@ export function resolveCallerScope(request: FastifyRequest): CallerScope {
   // verified tenant so RBAC never derives an allow-list from fake tenants.
   const useSeed = seedDataAllowed();
 
-  if (role === "platform_admin") {
-    return {
-      scope: "platform",
-      allowedTenantIds: useSeed ? SEED_TENANTS.map((t) => t.tenantId) : tenantId ? [tenantId] : [],
-      role,
-      actorId,
-      tenantId,
-    };
-  }
+  // Platform staff use the workforce catalog. A legacy customer-realm role
+  // supplies no staff scope, including for previously generated artifacts.
   if (role === "district_admin") {
     if (useSeed) {
       const home = SEED_TENANTS.find((t) => t.tenantId === tenantId);

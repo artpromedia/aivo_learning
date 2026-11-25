@@ -1,3 +1,4 @@
+import { isWorkforceSession, currentWorkforceSession } from "./workforce-session";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION } from "@/lib/env";
@@ -55,15 +56,39 @@ export async function clearPlatformSession(): Promise<void> {
  * input (fail closed) — the JWS signature is checked before the payload is trusted,
  * so this is the authenticity gate that validatePlatformClaims relied on (F-27).
  */
-export async function readPlatformSession(): Promise<PlatformSession | null> {
+async function openedCookie(): Promise<PlatformSession | null> {
   const store = await cookies();
   const raw = store.get(SESSION.cookieName)?.value;
   return openPlatformSession<PlatformSession>(raw);
 }
 
+/** Ordinary legacy consumers never receive a workforce bearer or a locally promotable workforce session. */
+export async function readPlatformSession(use?: "reviewed-owner"): Promise<PlatformSession | null> {
+  const session = await openedCookie();
+  if (!session || !isWorkforceSession(session)) return session;
+  if (use !== "reviewed-owner" || !validatePlatformClaims(session, claimPolicy).ok) return null;
+  return currentWorkforceSession(session, process.env.IDENTITY_SVC_URL);
+}
+
+/** Used only by staff-owner facades; legacy login and customer tokens are refused. */
+export async function readWorkforceSession(): Promise<PlatformSession | null> {
+  const session = await openedCookie();
+  if (!session || !validatePlatformClaims(session, claimPolicy).ok) return null;
+  return currentWorkforceSession(session, process.env.IDENTITY_SVC_URL);
+}
+
+async function readShellSession(): Promise<PlatformSession | null> {
+  const session = await openedCookie();
+  if (!session || !isWorkforceSession(session)) return session;
+  if (!validatePlatformClaims(session, claimPolicy).ok) return null;
+  const current = await currentWorkforceSession(session, process.env.IDENTITY_SVC_URL);
+  // This drives navigation and display. Existing server actions cannot forward or mint from shell metadata.
+  return current && { ...current, accessToken: undefined };
+}
+
 /** A fully validated platform user, or null when the session is absent/invalid. */
 export async function getCurrentPlatformUser(): Promise<PlatformUser | null> {
-  const session = await readPlatformSession();
+  const session = await readShellSession();
   const verdict = validatePlatformClaims(session, claimPolicy);
   if (!verdict.ok || !session) return null;
   return {
@@ -91,7 +116,7 @@ export interface PlatformGuardResult {
 export async function requirePlatform(
   required?: (Permission | string)[],
 ): Promise<PlatformGuardResult> {
-  const session = await readPlatformSession();
+  const session = await readShellSession();
   const verdict = validatePlatformClaims(session, claimPolicy);
   if (!verdict.ok || !session) {
     // mfa-required → send to the step-up/MFA surface; everything else → login.

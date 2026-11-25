@@ -76,14 +76,15 @@ def verified_row(**overrides):
 
 
 @pytest.fixture(scope="module")
-def chain(tmp_path_factory):
-    """FakeEngine → ingress (canary, aivo-embed) → balancer, all processes."""
+def chain(tmp_path_factory, request):
+    """FakeEngine → ingress → balancer for the selected release stage."""
+    stage = getattr(request, "param", "canary")
     tmp = tmp_path_factory.mktemp("chain")
     run_dir = tmp / "run"
     run_dir.mkdir()
     (run_dir / "snapshot").mkdir()
     target = tk.release_target_document(
-        modelId=MODEL, modelVersion=VERSION, stage="canary", pool="embed-pool"
+        modelId=MODEL, modelVersion=VERSION, stage=stage, pool="embed-pool"
     )
     target_path = tmp / "release-target.json"
     target_path.write_text(json.dumps(target))
@@ -109,7 +110,7 @@ def chain(tmp_path_factory):
             AIVO_BALANCER_EXPECTED_MODEL_ID=MODEL,
             AIVO_BALANCER_EXPECTED_MODEL_VERSION=VERSION,
             AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST=tk.WEIGHTS,
-            AIVO_BALANCER_EXPECTED_STAGE="canary",
+            AIVO_BALANCER_EXPECTED_STAGE=stage,
             AIVO_BALANCER_EXPECTED_POOL="embed-pool",
             AIVO_BALANCER_INBOUND_TOKEN=INBOUND,
             AIVO_BALANCER_PROBE_INTERVAL_SECONDS="0.5",
@@ -121,7 +122,7 @@ def chain(tmp_path_factory):
     assert ready, tk.http(
         f"http://127.0.0.1:{ingress_port}/healthz", headers={tk.TOKEN_HEADER: tk.TOKEN}
     )
-    yield {"url": url, "target": target}
+    yield {"url": url, "target": target, "stage": stage}
     for process in (balancer, ingress, engine):
         tk.stop(process)
 
@@ -132,8 +133,13 @@ def gateway(monkeypatch, chain):
     monkeypatch.delenv("AIVO_MODEL_KILL_SWITCH", raising=False)
     monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_EMBED_URL", chain["url"])
     monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_EMBED_TOKEN", INBOUND)
-    state = {"row": verified_row()}
+    state = {"row": verified_row(stage=chain["stage"])}
     monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", lambda _m: ("ok", state["row"]))
+    def baseline(_model):
+        row = state["row"]
+        return "ok", row if row["stage"] == "production" else None
+
+    monkeypatch.setattr(invoke_module, "_lookup_baseline_binding", baseline)
     from model_serving_svc.main import app
 
     with TestClient(app) as client:
@@ -205,6 +211,7 @@ def test_binding_that_disagrees_with_the_served_identity_is_refused(gateway, ove
     assert any(code.startswith(marker) for code in codes), codes
 
 
+@pytest.mark.parametrize("chain", ["production"], indirect=True)
 def test_shadow_invoke_serves_through_the_same_chain(gateway, monkeypatch):
     client, _state = gateway
     monkeypatch.setattr(invoke_module, "_active_binding", lambda _m, _s: None)

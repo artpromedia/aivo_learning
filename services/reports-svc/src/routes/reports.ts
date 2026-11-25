@@ -20,7 +20,7 @@
  * lib/report-artifact-store.ts).
  */
 import type { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { learners } from "@aivo/db";
 import { catalogForScope, getReport, scopeAllows } from "../registry/index.js";
 import { resolveCallerScope } from "../scope.js";
@@ -37,18 +37,12 @@ import { FORMAT_META } from "../runners/formats.js";
 import { emitReportAudit } from "../audit.js";
 import type { ReportFormat } from "../registry/types.js";
 
-function isVerifiedRecipient(email: string, allowedDomainsKnown: Set<string>): boolean {
-  // Schedules may only target verified recipients within scope. We model
-  // verification as membership in the known-recipient set (in production this
-  // queries identity-svc for verified emails of users within scope).
-  return allowedDomainsKnown.has(email.toLowerCase());
-}
-
 export interface ReportRouteDeps {
   /** Persistence for runs/schedules/cache/quota. */
   repo: ReportsRepository;
   /** Drizzle handle for learner-tenant ownership lookup on /api/reports/request. */
-  db?: { select: (...args: never[]) => unknown };
+  db?: { select: (...args: never[]) => unknown; execute: (statement: ReturnType<typeof sql>) => Promise<unknown> };
+
 }
 
 export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps): void {
@@ -168,7 +162,8 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     // tenant in caller.allowedTenantIds (platform admins span everything).
     // Without this a district admin could request a learner-scoped report
     // for a learner in another district by passing the id in the body.
-    if (deps.db && caller.scope !== "platform") {
+    if (!deps.db) return reply.code(503).send({ error: "LEARNER_SCOPE_UNAVAILABLE" });
+    if (caller.scope !== "platform") {
       const [learner] = (await (deps.db as any)
         .select({ tenantId: learners.tenantId })
         .from(learners)
@@ -277,7 +272,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
   app.get<{ Params: { runId: string } }>("/api/reports/runs/:runId", async (request, reply) => {
     const caller = resolveCallerScope(request);
     const run = await repo.getRun(request.params.runId);
-    if (!run) return reply.code(404).send({ error: "Run not found" });
+    if (!run || run.reportId.startsWith("role.")) return reply.code(404).send({ error: "Run not found" });
     if (!canAccessRun(caller, run)) return reply.code(403).send({ error: "Forbidden" });
     return {
       runId: run.id,
@@ -303,7 +298,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     async (request, reply) => {
       const caller = resolveCallerScope(request);
       const run = await repo.getRun(request.params.runId);
-      if (!run) return reply.code(404).send({ error: "Run not found" });
+      if (!run || run.reportId.startsWith("role.")) return reply.code(404).send({ error: "Run not found" });
       if (!canAccessRun(caller, run)) return reply.code(403).send({ error: "Forbidden" });
       if (run.status !== "succeeded" || !run.artifactRef) {
         return reply.code(409).send({ error: "Run not ready" });
@@ -314,7 +309,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       } catch {
         return reply.code(500).send({ error: "ARTIFACT_UNAVAILABLE" });
       }
-      if (run.artifactChecksum && sha256Hex(buffer) !== run.artifactChecksum) {
+      if (!run.artifactChecksum || sha256Hex(buffer) !== run.artifactChecksum) {
         return reply.code(500).send({ error: "ARTIFACT_CHECKSUM_MISMATCH" });
       }
       emitReportAudit({
@@ -341,7 +336,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     if (!caller.scope) return reply.code(403).send({ error: "No reporting scope" });
     const all = await repo.listSchedules();
     const schedules = all.filter(
-      (s) => caller.scope === "platform" || s.tenantId === caller.tenantId,
+      (s) => caller.actorId && s.createdBy === caller.actorId && s.tenantId === caller.tenantId,
     );
     return { schedules };
   });
@@ -378,16 +373,30 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       return reply.code(prepared.status).send({ error: prepared.code, errors: prepared.errors });
     }
 
-    // Recipients must be verified within scope.
-    const verified = new Set(
-      (request.headers["x-verified-recipients"]
-        ? String(request.headers["x-verified-recipients"]).split(",")
-        : caller.allowedTenantIds.flatMap((t) => [`admin@${t}.example`])
-      ).map((e) => e.trim().toLowerCase()),
-    );
-    const invalid = body.recipients.filter((r) => !isVerifiedRecipient(r, verified));
-    if (invalid.length) {
-      return reply.code(400).send({ error: "UNVERIFIED_RECIPIENTS", recipients: invalid });
+    if (!deps.db || !caller.actorId || !caller.tenantId) {
+      return reply.code(503).send({ error: "RECIPIENT_AUTHORITY_UNAVAILABLE" });
+    }
+    if (!Array.isArray(body.recipients) || body.recipients.length > 64 ||
+        body.recipients.some(r => typeof r !== "string" || r.length > 254 || !r.trim())) {
+      return reply.code(422).send({ error: "INVALID_RECIPIENTS" });
+    }
+    const recipients = [...new Set(body.recipients.map(r => r.trim().toLowerCase()))];
+    // Resolve verified addresses inside the sender's *current workspace*. A role from
+    // another membership or a recipient supplied in a request header has no authority.
+    const result = await deps.db.execute(sql`
+      SELECT DISTINCT lower(u.email) AS email
+        FROM users u JOIN users sender ON sender.id = ${caller.actorId}::uuid
+        LEFT JOIN tenant_memberships m ON m.user_id = u.id AND m.tenant_id = ${caller.tenantId}::uuid
+       WHERE lower(u.email) IN (${sql.join(recipients.map(r => sql`${r}`), sql`, `)})
+         AND u.deactivated_at IS NULL AND u.email_verified IS TRUE
+         AND lower(CASE WHEN u.tenant_id = ${caller.tenantId}::uuid THEN u.role::text
+                        WHEN m.status = 'active' THEN m.role ELSE NULL END) = ${caller.role}
+         AND (${caller.scope} <> 'school' OR
+           (sender.school_id IS NOT NULL AND sender.school_id = u.school_id))
+    `) as { rows?: {email:string}[] } | {email:string}[];
+    const verified = new Set((Array.isArray(result) ? result : result.rows ?? []).map(r => r.email));
+    if (!recipients.every(r => verified.has(r))) {
+      return reply.code(422).send({ error: "UNVERIFIED_RECIPIENTS" });
     }
 
     const schedule: ReportSchedule = {
@@ -396,7 +405,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       tenantId: caller.tenantId ?? null,
       params: prepared.params,
       cron: body.cron,
-      recipients: body.recipients,
+      recipients,
       format: prepared.format,
       createdBy: caller.actorId ?? "unknown",
       createdAt: new Date().toISOString(),
@@ -418,7 +427,8 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     const caller = resolveCallerScope(request);
     const schedule = await repo.getSchedule(request.params.id);
     if (!schedule) return reply.code(404).send({ error: "Schedule not found" });
-    if (caller.scope !== "platform" && schedule.tenantId !== caller.tenantId) {
+    if (!caller.scope || !caller.actorId || schedule.createdBy !== caller.actorId ||
+        schedule.tenantId !== caller.tenantId) {
       return reply.code(403).send({ error: "Forbidden" });
     }
     await repo.deleteSchedule(schedule.id);
@@ -437,13 +447,9 @@ function canAccessRun(
   caller: ReturnType<typeof resolveCallerScope>,
   run: { tenantId: string | null; requestedBy: string; reportId: string },
 ): boolean {
-  // Role-report exports (reportId `role.*`) are the requester's own view of
-  // their learners: only the requester, in the same tenant, reaches them —
-  // never an admin scope over the tenant (routes/role-exports.ts).
-  if (run.reportId.startsWith("role.")) {
-    return run.requestedBy === caller.actorId && run.tenantId === (caller.tenantId ?? null);
-  }
+  if (!caller.scope || !caller.actorId || run.reportId.startsWith("role.")) return false;
+  const def = getReport(run.reportId);
+  if (!def || !scopeAllows(caller.scope, def.scopes)) return false;
   if (caller.scope === "platform") return true;
-  if (run.tenantId && caller.allowedTenantIds.includes(run.tenantId)) return true;
-  return run.requestedBy === caller.actorId;
+  return !!run.tenantId && caller.allowedTenantIds.includes(run.tenantId);
 }
