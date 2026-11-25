@@ -33,6 +33,7 @@ import {
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerWorkforceRuntime } from "./routes/workforce-runtime.js";
+import { registerWorkforceConfigChange } from "./routes/workforce-config-change.js";
 import { registerPlatformConfigRoutes } from "./routes/platform-config.js";
 import { registerPlatformOverviewDemoRoutes } from "./routes/platform-overview-demo.js";
 import { registerBrainAdminRoutes } from "./routes/brain-admin.js";
@@ -154,6 +155,7 @@ export async function buildApp(
   // Install before the first business route. Framework docs, CORS and metrics are registered above.
   if (observeRegistration) app.addHook("onRoute", observeRegistration);
   registerWorkforceRuntime(app, db);
+  registerWorkforceConfigChange(app, db);
   registerHealthRoutes(app, db);
   // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection
   // + deterministic platform-metrics seeds).

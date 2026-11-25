@@ -1,5 +1,6 @@
 import { requireDistrictCompliance } from "../src/routes/district-compliance.js";
 import { workforceRuntimePolicy } from "../src/routes/workforce-runtime.js";
+import { workforceConfigChange } from "../src/routes/workforce-config-change.js";
 import { auditedConfigRegistry, auditedConfigValidation } from "../src/routes/platform-config.js";
 import { auditedFlagInventory } from "../src/routes/feature-flags.js";
 import { buildApp } from "../src/index.js";
@@ -21,6 +22,7 @@ try {
       flagInventory: auditedFlagInventory,
       configRegistry: auditedConfigRegistry,
       configValidation: auditedConfigValidation,
+      configChange: workforceConfigChange,
       ...OWNER_POLICY_GUARDS,
     },
     {

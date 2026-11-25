@@ -16,6 +16,7 @@ import { requireDistrictCompliance } from "../src/routes/district-compliance.js"
 import { auditedFlagInventory } from "../src/routes/feature-flags.js";
 import { auditedConfigRegistry, auditedConfigValidation } from "../src/routes/platform-config.js";
 import { workforceRuntimePolicy } from "../src/routes/workforce-runtime.js";
+import { workforceConfigChange } from "../src/routes/workforce-config-change.js";
 
 const TENANT_A = "11111111-1111-4111-8111-111111111111";
 const TENANT_B = "22222222-2222-4222-8222-222222222222";
@@ -66,7 +67,7 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     }
   });
 
-  it("verifies all 283 mounted routes in full release mode with zero pending and zero errors", () => {
+  it("verifies all 284 mounted routes in full release mode with zero pending and zero errors", () => {
     const result = verifyRouteRegister(
       mounted,
       {
@@ -76,13 +77,14 @@ describe("admin-svc owner route policy registry and release coverage", () => {
         flagInventory: auditedFlagInventory,
         configRegistry: auditedConfigRegistry,
         configValidation: auditedConfigValidation,
+        configChange: workforceConfigChange,
         ...OWNER_POLICY_GUARDS,
       },
       { testMode: false, release: true },
     );
     assert.deepEqual(result.pending, []);
     assert.deepEqual(result.errors, []);
-    assert.equal(result.checked, 283);
+    assert.equal(result.checked, 284);
     assert.deepEqual(verifyOwnerPolicyCatalog(adminRouteReview), []);
   });
 

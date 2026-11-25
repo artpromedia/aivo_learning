@@ -17,7 +17,7 @@ type PreHandlerDisposition =
   | "platformCapability"
   | "platformPermission"
   | "dualAdmin";
-type HandlerDisposition = "flagInventory" | "configRegistry" | "configValidation" | "runtimePolicy";
+type HandlerDisposition = "flagInventory" | "configRegistry" | "configValidation" | "configChange" | "runtimePolicy";
 type GuardedDisposition = PreHandlerDisposition | HandlerDisposition;
 type Disposition = "pending" | GuardedDisposition | "probe" | "testOnly";
 type Guards = Partial<Record<GuardedDisposition, unknown>>;
@@ -36,6 +36,7 @@ const HANDLER_DISPOSITIONS = new Set<string>([
   "flagInventory",
   "configRegistry",
   "configValidation",
+  "configChange",
   "runtimePolicy",
 ]);
 

@@ -4,6 +4,7 @@ export const adminRouteReview = {
   "POST /api/staff/v1/operations/ai/holds": "runtimePolicy",
   "GET /api/staff/v1/operations/connectors": "runtimePolicy",
   "POST /api/staff/v1/operations/connectors/changes": "runtimePolicy",
+  "POST /api/staff/v1/operations/config/changes": "configChange",
   "POST /__governance/erase": "internalService",
   "POST /__governance/export": "internalService",
   "GET /admin/districts/:districtId/compliance": "districtCompliance",
