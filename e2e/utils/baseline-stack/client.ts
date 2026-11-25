@@ -50,6 +50,8 @@ export interface BaselineStack {
   recommendationUrl: string | null;
   /** Set when engagement-svc was requested (IX02 learning loop). */
   engagementUrl: string | null;
+  /** Set when identity-svc was requested (adult workspace / accept-invite). */
+  identityUrl: string | null;
   sidecarUrl: string;
   databaseUrl: string;
   internalToken: string;
@@ -94,6 +96,8 @@ export interface StartBaselineStackOptions {
   goldenJourney?: boolean;
   /** Also boot engagement-svc (IX02 learning loop, BX04 XP consumer). */
   engagement?: boolean;
+  /** Also boot identity-svc (adult workspace own-profile reads). */
+  identity?: boolean;
   /** IX02: launcher-local ai-svc HTTP double (fake generator, model
    *  "aivo-educore") — the launcher sets its own AI_SVC_URL; nothing hosted. */
   aiStub?: boolean;
@@ -125,6 +129,7 @@ export async function startBaselineStack(
     "learning",
     "recommendation",
     "engagement",
+    "identity",
   ]);
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-jwt-"));
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
@@ -166,6 +171,12 @@ export async function startBaselineStack(
       ? {
           E2E_ENGAGEMENT_PORT: String(ports.engagement),
           ENGAGEMENT_SVC_URL: `http://127.0.0.1:${ports.engagement}`,
+        }
+      : {}),
+    ...(options.identity
+      ? {
+          E2E_IDENTITY_PORT: String(ports.identity),
+          IDENTITY_SVC_URL: `http://127.0.0.1:${ports.identity}`,
         }
       : {}),
     ...(options.aiStub ? { E2E_AI_STUB: "1" } : {}),
@@ -225,6 +236,7 @@ export async function startBaselineStack(
     learningUrl: options.goldenJourney ? `http://127.0.0.1:${ports.learning}` : null,
     recommendationUrl: options.goldenJourney ? `http://127.0.0.1:${ports.recommendation}` : null,
     engagementUrl: options.engagement ? `http://127.0.0.1:${ports.engagement}` : null,
+    identityUrl: options.identity ? `http://127.0.0.1:${ports.identity}` : null,
     sidecarUrl,
     databaseUrl: DEFAULT_DATABASE_URL,
     internalToken: INTERNAL_SERVICE_TOKEN,

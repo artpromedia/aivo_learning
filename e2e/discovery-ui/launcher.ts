@@ -107,7 +107,16 @@ async function main(): Promise<void> {
   try {
     stack = await startBaselineStack({
       goldenJourney: true,
-      extraEnv: { JWT_KEY_DIR },
+      // identity-svc stays OUT of this lane on purpose: with it configured,
+      // the parent assessment's education-context projection applies the
+      // family's schooling answers ("Home", "Not currently connected") and
+      // clears learners.school_id — which the proctoring journey's seeded
+      // campus enrollment depends on. Without IDENTITY_SVC_URL the web skips
+      // that projection (service_unconfigured), as this lane always has.
+      // The human-review-approved K-12 bank: the generated discovery player's
+      // engine (reviewed_bank item mode) needs its blueprint coverage at every
+      // grade band — the 12-item v1 bank cannot serve a discovery visit.
+      extraEnv: { JWT_KEY_DIR, E2E_BANK: "v2" },
     });
     const pgBase = new URL(stack.databaseUrl);
     pgBase.pathname = "";
@@ -139,6 +148,7 @@ async function main(): Promise<void> {
         BRAIN_SVC_URL: stack.brainUrl,
         ...(stack.learningUrl ? { LEARNING_SVC_URL: stack.learningUrl } : {}),
         ...(stack.recommendationUrl ? { RECOMMENDATION_SVC_URL: stack.recommendationUrl } : {}),
+        ...(stack.identityUrl ? { IDENTITY_SVC_URL: stack.identityUrl } : {}),
         NEXT_TELEMETRY_DISABLED: "1",
         // The web app's own worker retries a held adult-instrument delivery.
         // Its shortest interval keeps the "syncing, then counted" journey
@@ -178,6 +188,7 @@ async function main(): Promise<void> {
               learningUrl: stack.learningUrl,
               recommendationUrl: stack.recommendationUrl,
               engagementUrl: stack.engagementUrl,
+              identityUrl: stack.identityUrl,
               sidecarUrl: stack.sidecarUrl,
               databaseUrl: stack.databaseUrl,
               internalToken: stack.internalToken,

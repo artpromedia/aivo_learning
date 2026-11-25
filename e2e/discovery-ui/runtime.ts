@@ -14,6 +14,7 @@ export interface DiscoveryUiRuntime {
     | "learningUrl"
     | "recommendationUrl"
     | "engagementUrl"
+    | "identityUrl"
     | "sidecarUrl"
     | "databaseUrl"
     | "internalToken"

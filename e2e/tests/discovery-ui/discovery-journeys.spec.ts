@@ -157,17 +157,70 @@ async function saveFinalScreenshot(page: Page, testInfo: TestInfo, name: string)
   await page.screenshot({ path: testInfo.outputPath(name), fullPage: true }).catch(() => undefined);
 }
 
+/**
+ * The guardian's consent, collected by the generated-discovery gate
+ * (DiscoveryLearner's consent frame — the same consentGate copy the legacy
+ * runner used). The post-consent screen is now the generated discovery
+ * WELCOME beat ("Let's find your starting point"), not the child assent:
+ * the grant mirrors synchronously through the web governance forwarder, the
+ * gate re-reads the service state and a fresh learner is `not_started`.
+ */
 async function grantConsentThroughUi(page: Page, learnerId: string, learnerName: string): Promise<void> {
   const query = new URLSearchParams({ learnerId, name: learnerName, step: "consent" });
   await page.goto(`/onboarding/baseline-adaptive?${query.toString()}`);
+  await expect(page.getByRole("heading", { name: /Your permission first/i })).toBeVisible();
   await expect(page.getByRole("checkbox").first()).toBeVisible();
   await page.getByRole("checkbox").first().check();
   await page.getByRole("button", { name: /I agree.*continue/i }).click();
-  await expect(page.getByRole("button", { name: /Yes, let's go!/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /find your starting point|Let.s explore/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Get started/i })).toBeVisible();
 }
 
+/**
+ * The fresh-learner discovery flow from the readiness page's Start CTA: the
+ * generated discovery player's welcome → theme → supports beats, then the
+ * engine's first activity (served from the frozen reviewed bank in this
+ * stack's reviewed_bank item mode). "I'm not sure" is the player's
+ * zero-measurement skip, the analogue of the legacy runner's "Skip this one".
+ */
 async function startDiscovery(page: Page): Promise<void> {
   await page.getByRole("button", { name: /Start the baseline|Start discovery/i }).click();
+  await expect(page.getByRole("heading", { name: /find your starting point|Let.s explore/i })).toBeVisible();
+  await page.getByRole("button", { name: /Get started/i }).click();
+  await expect(page.getByRole("heading", { name: /Make this visit yours|Choose what you like/i })).toBeVisible();
+  await page.getByRole("button", { name: /^Continue$/ }).click();
+  await expect(page.getByRole("heading", { name: /how to explore|Show what you notice/i })).toBeVisible();
+  await page.getByRole("button", { name: /I.m ready to begin/i }).click();
+  await expect(page.getByRole("button", { name: /I.m not sure/i })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: /Send my work/i })).toBeVisible();
+}
+
+/**
+ * The web now routes a FRESH learner into the generated discovery player and
+ * serves the legacy adaptive runner only for a session that already exists
+ * ("an existing scored session may finish on its original renderer"). The
+ * journeys that pin that legacy surface start the run through the production
+ * start route — the same assessment-svc call the runner's own Start makes —
+ * and then walk the real runner UI, which resumes THAT session.
+ */
+async function startLegacyRunByApi(family: Family, token = family.parentToken): Promise<string> {
+  const started = await fetch(`${stack.assessmentUrl}/api/baseline/${family.learnerId}/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      accessPreferences: { responseMode: "touch", readAloud: "onRequest" },
+      learnerAssent: { given: true },
+    }),
+  });
+  const body = await started.json();
+  expect(started.status, JSON.stringify(body)).toBe(200);
+  return body.sessionId as string;
+}
+
+/** Walk the legacy runner (intro → assent → access check) to its first item. */
+async function resumeLegacyDiscoveryThroughUi(page: Page, family: Family): Promise<void> {
+  const query = new URLSearchParams({ learnerId: family.learnerId, name: family.learnerName });
+  await page.goto(`/onboarding/baseline-adaptive?${query.toString()}`);
   await expect(page.getByRole("heading", { name: /turn for a gentle discovery/i })).toBeVisible();
   const introCta = page.getByRole("button", { name: /Start .*'s discovery/i });
   await expect(introCta).toBeVisible();
@@ -266,7 +319,8 @@ test("FD-2: guardian consent is granted in the real UI before discovery starts",
     await expect(principal.page.getByRole("checkbox").first()).toBeVisible();
     await principal.page.getByRole("checkbox").first().check();
     await principal.page.getByRole("button", { name: /give consent|agree|grant/i }).last().click();
-    await expect(principal.page.getByRole("button", { name: /Yes|I agree|Continue/i }).first()).toBeVisible();
+    // The post-consent screen is the generated discovery welcome beat.
+    await expect(principal.page.getByRole("button", { name: /Get started/i })).toBeVisible();
     await principal.page.goBack();
     await expect(principal.page.getByTestId("readiness-guardian-consent")).toHaveCount(0);
     await expect(principal.page.getByTestId("readiness-banner")).toHaveAttribute("data-state", "ready");
@@ -471,9 +525,12 @@ async function readyFamilyAtFirstItem(browser: Browser, label: string) {
   await grantConsentThroughUi(principal.page, family.learnerId, family.learnerName);
   await assessThroughUi(principal.page, family.learnerId);
   await stack.drainAssessmentOutbox();
-  // The start button is only offered once readiness is met.
-  await principal.page.goto(`/parent/learners/${family.learnerId}/readiness`);
-  await startDiscovery(principal.page);
+  // These journeys pin the LEGACY runner's mid-run behaviour, a surface the
+  // web now serves only for an already-existing session: start it through
+  // the production route (it enforces the same readiness gates), then walk
+  // the real runner UI, which resumes that same session.
+  await startLegacyRunByApi(family);
+  await resumeLegacyDiscoveryThroughUi(principal.page, family);
   return { family, principal };
 }
 
@@ -742,8 +799,10 @@ test("a finalize blocked by a required input that went missing names the reason,
     await grantConsentThroughUi(page, family.learnerId, family.learnerName);
     await assessThroughUi(page, family.learnerId);
     await stack.drainAssessmentOutbox();
-    await page.goto(`/parent/learners/${family.learnerId}/readiness`);
-    await startDiscovery(page);
+    // The legacy runner's finalize behaviour is pinned below, so the run is
+    // started through the production route and resumed in the real runner UI.
+    await startLegacyRunByApi(family);
+    await resumeLegacyDiscoveryThroughUi(page, family);
 
     // Mid-run the teacher is removed from the team. The run pinned the policy it started under.
     const removed = await fetch(`${stack.familyUrl}/api/learners/${family.learnerId}/team/members/${invited.id}`, {
@@ -977,7 +1036,8 @@ test("school proctoring: a linked teacher runs Discovery only while the district
     // A parent cannot grant it; the district can.
     expect((await setProctoring(family.parentToken, "permitted")).status).toBe(403);
     expect(await proctoringOnFile()).toEqual(["not_permitted"]);
-    expect((await setProctoring(districtToken, "permitted")).status).toBe(200);
+    const granted = await setProctoring(districtToken, "permitted");
+    expect(granted.status, await granted.clone().text()).toBe(200);
     expect(await proctoringOnFile()).toEqual(["permitted"]);
 
     // Permitted: the teacher's learner page offers the start, and it leads to the proctored run.
@@ -986,11 +1046,17 @@ test("school proctoring: a linked teacher runs Discovery only while the district
     await entry.getByRole("link").click();
     await expect(page).toHaveURL(new RegExp(`/discovery/${family.learnerId}`));
 
-    // Who is acting is on screen the whole time: before the run and during it.
-    const banner = page.getByTestId("proctor-attribution-banner");
-    await expect(banner).toBeVisible();
+    // A fresh learner is served the generated discovery welcome here. The
+    // legacy proctored run this journey pins is started through the
+    // production start route AS THE TEACHER (the school_proctor capability
+    // the run rows below assert), and the runner then auto-resumes it.
+    await expect(page.getByRole("heading", { name: /find your starting point/i })).toBeVisible();
     await consentAndReadinessAxe(page);
-    await enterRunner(page);
+    await startLegacyRunByApi(family, teacher.token);
+    await page.reload();
+
+    // Who is acting is on screen while the run is open.
+    const banner = page.getByTestId("proctor-attribution-banner");
     await expect(page.getByTestId("baseline-skip")).toBeVisible({ timeout: 60_000 });
     await expect(banner).toBeVisible();
 

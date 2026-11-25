@@ -71,6 +71,10 @@ const RECOMMENDATION_PORT = Number(process.env.E2E_RECOMMENDATION_PORT ?? 0);
 // lesson.completed consumer that owns the XP award), booted the same way as
 // the other golden-journey services. Optional: unset port keeps prior stacks.
 const ENGAGEMENT_PORT = Number(process.env.E2E_ENGAGEMENT_PORT ?? 0);
+// Adult-workspace extension: identity-svc joins the stack so the web adult
+// workspace (accept-invite, AC/INV screens) can confirm the signed-in
+// account's own profile. Optional: unset port keeps prior stacks.
+const IDENTITY_PORT = Number(process.env.E2E_IDENTITY_PORT ?? 0);
 // IX02 generated-content fixture: a LOCAL HTTP double of ai-svc /api/ai/generate
 // serving the eval fixture lesson under model id "aivo-educore" (the stub from
 // services/learning-svc tests, wrapping evals/fake-generator). Started BEFORE
@@ -330,6 +334,18 @@ async function main() {
     await app.listen({ port: ENGAGEMENT_PORT, host: "127.0.0.1" });
     engagementApp = app;
     console.log(`[baseline-stack] engagement-svc listening on ${ENGAGEMENT_PORT}`);
+  }
+
+  // identity-svc — the real app (legacy auth provider, no Clerk); serves the
+  // adult workspace's own-profile read (/api/users/me/profile) against the
+  // same shared database and JWT keys.
+  let identityApp: { close: () => Promise<void> } | null = null;
+  if (IDENTITY_PORT > 0) {
+    const { buildApp: buildIdentityApp } = await import(pathToFileURL(path.join(repoRoot, "services/identity-svc/src/index.ts")).href);
+    const app = await buildIdentityApp();
+    await app.listen({ port: IDENTITY_PORT, host: "127.0.0.1" });
+    identityApp = app;
+    console.log(`[baseline-stack] identity-svc listening on ${IDENTITY_PORT}`);
   }
 
   // ── durable outbox drains (invoked on demand by the spec) ─────────────────
@@ -601,6 +617,7 @@ async function main() {
         ...(LEARNING_PORT > 0 ? { learning: LEARNING_PORT } : {}),
         ...(RECOMMENDATION_PORT > 0 ? { recommendation: RECOMMENDATION_PORT } : {}),
         ...(ENGAGEMENT_PORT > 0 ? { engagement: ENGAGEMENT_PORT } : {}),
+        ...(IDENTITY_PORT > 0 ? { identity: IDENTITY_PORT } : {}),
         sidecar: SIDECAR_PORT,
       }),
   );
@@ -618,6 +635,7 @@ async function main() {
         ...(learningApp ? [learningApp.close()] : []),
         ...(recommendationApp ? [recommendationApp.close()] : []),
         ...(engagementApp ? [engagementApp.close()] : []),
+        ...(identityApp ? [identityApp.close()] : []),
       ]);
       await teardown();
     } finally {
