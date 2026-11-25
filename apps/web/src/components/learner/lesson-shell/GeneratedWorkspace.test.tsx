@@ -92,7 +92,7 @@ function stepFor(action: StudioAction, id = `step-${action}`, taskOverrides: Par
   } as unknown as ClientStep;
 }
 
-function activityStep(id: string, { skip = false, scoring = "keyed" }: { skip?: boolean; scoring?: "keyed" | "unscored" } = {}): ClientStep {
+function activityStep(id: string, { allowLearnerSkip = false, scoring = "keyed" }: { allowLearnerSkip?: boolean; scoring?: "keyed" | "unscored" } = {}): ClientStep {
   return {
     id,
     kind: "reflect",
@@ -110,7 +110,7 @@ function activityStep(id: string, { skip = false, scoring = "keyed" }: { skip?: 
         preferredMode: "type",
         keyboardOperable: true,
         scoring,
-        skip,
+        skip: allowLearnerSkip,
       },
     },
   } as unknown as ClientStep;
@@ -307,7 +307,7 @@ describe("generated lesson workspaces mounted through StepActivity", () => {
   });
 
   it("keeps activity starters editable, limits modes, and shows skip only when served", async () => {
-    const allowedStep = activityStep("activity-allowed", { skip: true, scoring: "unscored" });
+    const allowedStep = activityStep("activity-allowed", { allowLearnerSkip: true, scoring: "unscored" });
     const allowedProps = baseProps(allowedStep);
     await mountStep(allowedProps);
     const starter = screen.getByLabelText("Your work");
@@ -321,7 +321,7 @@ describe("generated lesson workspaces mounted through StepActivity", () => {
     expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
     expect(screen.getByText("Saved in your work. This step does not change your score")).toBeTruthy();
     cleanup();
-    await mountStep(baseProps(activityStep("activity-no-skip", { skip: false })));
+    await mountStep(baseProps(activityStep("activity-no-skip", { allowLearnerSkip: false })));
     expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
   });
 
