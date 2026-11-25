@@ -3,9 +3,17 @@
  *
  * Pure tests (always run): the six-domain registry and the typed
  * validate/diff helpers. DB-backed tests (skipped without DATABASE_URL):
- * GET registry envelope, dry-run validate, step-up-gated apply with
- * justification/changeRef + audited before/after diff, and rollback as a
- * NEW version with rolled_back_to.
+ * the legacy (non-workforce) plane's contract since the workforce authority
+ * landed —
+ *   - the registry read and the dry-run validate answer only live workforce
+ *     authority (legacy-register dispositions configRegistry /
+ *     configValidation): a legacy PLATFORM_ADMIN bearer is refused 403 and
+ *     served nothing; the workforce-authorized half (masked values, bounded
+ *     history, audit in the same transaction) is
+ *     workforce-config-transaction.test.ts;
+ *   - apply and rollback are RETIRED (disposition "retired"): every caller
+ *     gets 403 governed_workflow_required before step-up, validation or the
+ *     domain lookup runs, and no version / audit row is written.
  */
 import { test } from "node:test";
 import assert from "node:assert";
@@ -129,219 +137,104 @@ test("reads require a bearer token", { skip: SKIP }, async () => {
   }
 });
 
-test("GET lists the registry; validate is a dry run; unknown domain 404s", { skip: SKIP }, async () => {
+/** Version rows and apply/rollback audit rows for one domain — the writes a retired route must never make. */
+async function configWrites(db: any, domain: string): Promise<{ versions: number; audits: number }> {
+  const { sql } = await import("drizzle-orm");
+  const raw = await db.execute(sql`
+    SELECT
+      (SELECT count(*)::int FROM platform_config_versions WHERE domain = ${domain}) AS versions,
+      (SELECT count(*)::int FROM admin_audit_log
+        WHERE action IN ('PLATFORM_CONFIG_APPLIED', 'PLATFORM_CONFIG_ROLLED_BACK')
+          AND resource_id = ${domain}) AS audits`);
+  const [row] = Array.isArray(raw) ? raw : raw.rows;
+  return { versions: Number(row.versions), audits: Number(row.audits) };
+}
+
+test("registry read and dry-run validate are workforce-only: a legacy PLATFORM_ADMIN bearer is refused 403 and served nothing", { skip: SKIP }, async () => {
   const { app, db, auth } = await bootstrap();
   try {
     const res = await app.inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth });
-    assert.equal(res.statusCode, 200, res.body);
-    const { domains } = res.json() as any;
-    assert.equal(domains.length, 6);
-    for (const d of domains) {
-      assert.ok(d.key && d.label);
-      assert.ok(typeof d.version === "number");
-      assert.ok(d.values && typeof d.values === "object");
-      assert.ok(Array.isArray(d.history));
-    }
+    assert.equal(res.statusCode, 403, res.body);
+    assert.deepEqual(res.json(), { error: "forbidden" });
+    assert.equal(res.headers["cache-control"], "no-store");
 
+    const validate = await app.inject({
+      method: "POST",
+      url: "/api/admin-svc/platform-config/platform-limits/validate",
+      headers: auth,
+      payload: { values: { maxLearnersPerTenant: -5, nope: 1 } },
+    });
+    assert.equal(validate.statusCode, 403, validate.body);
+    assert.deepEqual(validate.json(), { error: "forbidden" });
+
+    // Authority is decided before the domain lookup: an unknown domain is
+    // refused the same way, so the legacy plane cannot enumerate domains.
     const unknown = await app.inject({
       method: "POST",
       url: "/api/admin-svc/platform-config/not-a-domain/validate",
       headers: auth,
       payload: { values: {} },
     });
-    assert.equal(unknown.statusCode, 404, unknown.body);
-
-    const bad = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/validate",
-      headers: auth,
-      payload: { values: { maxLearnersPerTenant: -5, nope: 1 } },
-    });
-    assert.equal(bad.statusCode, 200, bad.body);
-    assert.equal((bad.json() as any).ok, false);
-    assert.equal((bad.json() as any).errors.length, 2);
-
-    const good = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/validate",
-      headers: auth,
-      payload: { values: { maxLearnersPerTenant: 75 } },
-    });
-    assert.deepEqual(good.json(), { ok: true, errors: [] });
+    assert.equal(unknown.statusCode, 403, unknown.body);
+    assert.deepEqual(unknown.json(), { error: "forbidden" });
   } finally {
     await teardown(app, db);
   }
 });
 
-test("apply: step-up gated, justification/changeRef required, version bump audited with diff", { skip: SKIP }, async () => {
+test("apply is retired: 403 governed_workflow_required ahead of step-up, validation and the domain lookup; nothing written", { skip: SKIP }, async () => {
   const { app, db, auth, stepUp, wrongScopeStepUp } = await bootstrap();
-  const { adminAuditLog } = await import("@aivo/db");
-  const { eq, desc } = await import("drizzle-orm");
   try {
-    const before = (
-      await app.inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth })
-    )
-      .json()
-      .domains.find((d: any) => d.key === "platform-limits");
+    const before = await configWrites(db, "platform-limits");
     const payload = {
-      values: { maxLearnersPerTenant: before.values.maxLearnersPerTenant + 25 },
+      values: { maxLearnersPerTenant: 75 },
       justification: "Pilot district needs headroom",
       changeRef: "CHG-1042",
     };
-
-    // No step-up / wrong scope → 401 step_up_required, nothing written.
-    const noStepUp = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/apply",
-      headers: auth,
-      payload,
-    });
-    assert.equal(noStepUp.statusCode, 401, noStepUp.body);
-    assert.equal((noStepUp.json() as any).error, "step_up_required");
-    const wrongScope = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/apply",
-      headers: { ...auth, "x-step-up-token": wrongScopeStepUp },
-      payload,
-    });
-    assert.equal(wrongScope.statusCode, 401, wrongScope.body);
-
-    // Step-up ok but justification too short / changeRef missing → 400.
-    const shortJust = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/apply",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { ...payload, justification: "ok" },
-    });
-    assert.equal(shortJust.statusCode, 400, shortJust.body);
-    const noRef = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/apply",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { ...payload, changeRef: "" },
-    });
-    assert.equal(noRef.statusCode, 400, noRef.body);
-
-    // Invalid values fail closed even with step-up.
-    const invalid = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/apply",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { ...payload, values: { maxLearnersPerTenant: -1 } },
-    });
-    assert.equal(invalid.statusCode, 400, invalid.body);
-    assert.equal((invalid.json() as any).error, "validation_failed");
-
-    const ok = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/platform-limits/apply",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload,
-    });
-    assert.equal(ok.statusCode, 200, ok.body);
-    assert.equal((ok.json() as any).version, before.version + 1);
-
-    const after = (
-      await app.inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth })
-    )
-      .json()
-      .domains.find((d: any) => d.key === "platform-limits");
-    assert.equal(after.version, before.version + 1);
-    assert.equal(after.values.maxLearnersPerTenant, payload.values.maxLearnersPerTenant);
-    assert.ok(after.history.some((h: any) => h.version === after.version && h.changeRef === "CHG-1042"));
-
-    const [audit] = await db
-      .select()
-      .from(adminAuditLog)
-      .where(eq(adminAuditLog.action, "PLATFORM_CONFIG_APPLIED"))
-      .orderBy(desc(adminAuditLog.seq))
-      .limit(1);
-    assert.ok(audit, "apply audited");
-    const details = audit.details as any;
-    assert.equal(details.domain, "platform-limits");
-    assert.equal(details.changeRef, "CHG-1042");
-    assert.ok(
-      details.diff.some(
-        (d: any) => d.field === "maxLearnersPerTenant" && d.after === payload.values.maxLearnersPerTenant,
-      ),
-      "before/after diff recorded",
-    );
+    const attempts = [
+      // A fully formed legacy apply: platform role, fresh config:update step-up, valid body.
+      { url: "/api/admin-svc/platform-config/platform-limits/apply", headers: { ...auth, "x-step-up-token": stepUp }, payload },
+      { url: "/api/admin-svc/platform-config/platform-limits/apply", headers: auth, payload },
+      { url: "/api/admin-svc/platform-config/platform-limits/apply", headers: { ...auth, "x-step-up-token": wrongScopeStepUp }, payload },
+      {
+        url: "/api/admin-svc/platform-config/platform-limits/apply",
+        headers: { ...auth, "x-step-up-token": stepUp },
+        payload: { ...payload, values: { maxLearnersPerTenant: -1 } },
+      },
+      { url: "/api/admin-svc/platform-config/not-a-domain/apply", headers: { ...auth, "x-step-up-token": stepUp }, payload },
+      { url: "/api/admin-svc/platform-config/platform-limits/apply", headers: {}, payload },
+    ];
+    for (const attempt of attempts) {
+      const res = await app.inject({ method: "POST", ...attempt });
+      assert.equal(res.statusCode, 403, res.body);
+      assert.deepEqual(res.json(), { error: "forbidden", code: "governed_workflow_required" });
+    }
+    assert.deepEqual(await configWrites(db, "platform-limits"), before, "no version or audit row written");
   } finally {
     await teardown(app, db);
   }
 });
 
-test("rollback: NEW version with rolled_back_to, step-up gated, audited", { skip: SKIP }, async () => {
+test("rollback is retired: 403 governed_workflow_required ahead of step-up and the version lookup; nothing written", { skip: SKIP }, async () => {
   const { app, db, auth, stepUp } = await bootstrap();
-  const { adminAuditLog } = await import("@aivo/db");
-  const { eq, desc } = await import("drizzle-orm");
   try {
-    const domain = () =>
-      app
-        .inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth })
-        .then((r: any) => r.json().domains.find((d: any) => d.key === "billing-policy"));
-
-    const d0 = await domain();
-    // Two applies so there is a version to roll back to.
-    const applied1 = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/billing-policy/apply",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { values: { trialDays: 21 }, justification: "Longer pilot trials", changeRef: "CHG-2001" },
-    });
-    assert.equal(applied1.statusCode, 200, applied1.body);
-    const v1 = (applied1.json() as any).version;
-    const applied2 = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/billing-policy/apply",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { values: { trialDays: 30 }, justification: "Extended again", changeRef: "CHG-2002" },
-    });
-    assert.equal(applied2.statusCode, 200, applied2.body);
-
-    const noStepUp = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/billing-policy/rollback",
-      headers: auth,
-      payload: { toVersion: v1 },
-    });
-    assert.equal(noStepUp.statusCode, 401, noStepUp.body);
-
-    const missingVersion = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/billing-policy/rollback",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { toVersion: 99999 },
-    });
-    assert.equal(missingVersion.statusCode, 404, missingVersion.body);
-
-    const rolled = await app.inject({
-      method: "POST",
-      url: "/api/admin-svc/platform-config/billing-policy/rollback",
-      headers: { ...auth, "x-step-up-token": stepUp },
-      payload: { toVersion: v1 },
-    });
-    assert.equal(rolled.statusCode, 200, rolled.body);
-    const v3 = (rolled.json() as any).version;
-    assert.equal(v3, (applied2.json() as any).version + 1, "rollback is a NEW version");
-
-    const dAfter = await domain();
-    assert.equal(dAfter.version, v3);
-    assert.equal(dAfter.values.trialDays, 21, "values restored from the named version");
-    assert.ok(
-      dAfter.history.some((h: any) => h.version === v3 && h.rolledBackTo === v1),
-      "history names the restored version",
-    );
-    assert.ok(d0.version < v3, "history grew, never rewritten");
-
-    const [audit] = await db
-      .select()
-      .from(adminAuditLog)
-      .where(eq(adminAuditLog.action, "PLATFORM_CONFIG_ROLLED_BACK"))
-      .orderBy(desc(adminAuditLog.seq))
-      .limit(1);
-    assert.ok(audit, "rollback audited");
-    assert.equal((audit.details as any).toVersion, v1);
+    const before = await configWrites(db, "billing-policy");
+    const attempts = [
+      { headers: { ...auth, "x-step-up-token": stepUp }, payload: { toVersion: 1, justification: "Revert trial length" } },
+      { headers: auth, payload: { toVersion: 1 } },
+      { headers: { ...auth, "x-step-up-token": stepUp }, payload: { toVersion: 99999 } },
+      { headers: {}, payload: { toVersion: 1 } },
+    ];
+    for (const attempt of attempts) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/admin-svc/platform-config/billing-policy/rollback",
+        ...attempt,
+      });
+      assert.equal(res.statusCode, 403, res.body);
+      assert.deepEqual(res.json(), { error: "forbidden", code: "governed_workflow_required" });
+    }
+    assert.deepEqual(await configWrites(db, "billing-policy"), before, "no version or audit row written");
   } finally {
     await teardown(app, db);
   }

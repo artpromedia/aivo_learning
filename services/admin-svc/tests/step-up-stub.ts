@@ -40,6 +40,19 @@ export function ensureStubIdentity(): Promise<void> {
       if (p?.scope !== b.scope) return { valid: false, reason: "scope-mismatch" };
       return { valid: true, jti: p.jti, scope: p.scope };
     });
+    // identity-svc's workforce context read. Like the real route, a bearer
+    // that is not a verified workforce access token is refused 401
+    // workforce_bearer_required (so a legacy-plane PLATFORM_ADMIN token
+    // resolves to "no workforce authority", never to an outage). The stub
+    // holds no workforce sessions, so a real workforce bearer is answered
+    // as an unavailable authority rather than invented.
+    const { verifiedWorkforceBearer } = await import("@aivo/security");
+    app.get("/api/staff/v1/me", async (req: any, reply: any) => {
+      if (!(await verifiedWorkforceBearer(req.headers.authorization))) {
+        return reply.code(401).send({ error: "workforce_bearer_required" });
+      }
+      return reply.code(503).send({ error: "authority_unavailable" });
+    });
     await app.listen({ port: 0, host: "127.0.0.1" });
     // Don't keep `node --test` alive: this singleton stub is never closed,
     // so unref its listener or the process hangs at the end of the run.

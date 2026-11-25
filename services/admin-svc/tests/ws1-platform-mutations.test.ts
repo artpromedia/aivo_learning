@@ -2,7 +2,9 @@
  * Redesign addendum C2/C3/C4 (workstream WS1) — admin-svc.
  *
  * Mutations (DB-backed, real Postgres):
- *   - platform config apply/rollback, collaboration limits PUT and email
+ *   - platform config apply/rollback are retired on the legacy plane (typed
+ *     403 governed_workflow_required, nothing written);
+ *   - collaboration limits PUT and email
  *     retry return the OperationReceipt `{operationId, actor:{id,
  *     displayName}, at, result, auditStatus, auditRef}` next to their
  *     unchanged body fields; the receipt row, the hash-chained audit row and
@@ -162,153 +164,111 @@ async function auditRow(db: any, id: string) {
   return row;
 }
 
-// ── Platform config apply / rollback ──────────────────────────────────────
+// ── Platform config apply / rollback (retired) ────────────────────────────
+//
+// The workforce authority retired the legacy apply/rollback writes
+// (legacy-route-register disposition "retired"): no caller reaches the
+// operation lifecycle, so no version, audit or receipt row can be written
+// from the legacy plane.
 
-test("platform config apply returns {version, operation, receipt}; receipt row is platform-scoped and re-readable", { skip: SKIP }, async () => {
-  const { app, db, auth, operator, stepUp } = await shared_();
-  const res = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/operational/apply",
-    headers: { ...auth, "x-step-up-token": await stepUp() },
-    payload: { values: { jobRetryLimit: 4 }, justification: "Raise retries for the nightly sync", changeRef: "CHG-7001" },
+async function configWriteCounts(db: any) {
+  const { sql } = await import("drizzle-orm");
+  const raw = await db.execute(sql`
+    SELECT
+      (SELECT count(*)::int FROM platform_config_versions) AS versions,
+      (SELECT count(*)::int FROM admin_audit_log
+        WHERE action IN ('PLATFORM_CONFIG_APPLIED', 'PLATFORM_CONFIG_ROLLED_BACK')) AS audits,
+      (SELECT count(*)::int FROM operation_receipts
+        WHERE action_key IN ('platform.config.apply', 'platform.config.rollback')) AS receipts`);
+  const [row] = Array.isArray(raw) ? raw : raw.rows;
+  return { versions: Number(row.versions), audits: Number(row.audits), receipts: Number(row.receipts) };
+}
+
+test("platform config apply/rollback are retired: typed 403 governed_workflow_required, no version, audit or receipt row", { skip: SKIP }, async () => {
+  const { app, db, auth, stepUp, wrongScope } = await shared_();
+  const before = await configWriteCounts(db);
+  const attempts = [
+    {
+      url: "/api/admin-svc/platform-config/operational/apply",
+      headers: { ...auth, "x-step-up-token": await stepUp() },
+      payload: { values: { jobRetryLimit: 4 }, justification: "Raise retries for the nightly sync", changeRef: "CHG-7001" },
+    },
+    {
+      url: "/api/admin-svc/platform-config/operational/apply",
+      headers: { ...auth, "x-step-up-token": wrongScope },
+      payload: { values: { jobRetryLimit: 9 }, justification: "Should not land", changeRef: "CHG-7002" },
+    },
+    {
+      url: "/api/admin-svc/platform-config/operational/apply",
+      headers: { ...auth, "x-step-up-token": await stepUp(), "idempotency-key": `ws1-${crypto.randomUUID()}` },
+      payload: { values: { jobRetryLimit: 5 }, justification: "Idempotent apply check", changeRef: "CHG-7004" },
+    },
+    {
+      url: "/api/admin-svc/platform-config/ai-config/rollback",
+      headers: { ...auth, "x-step-up-token": await stepUp() },
+      payload: { toVersion: 1, justification: "Revert the late warning" },
+    },
+  ];
+  for (const [i, attempt] of attempts.entries()) {
+    const res = await app.inject({ method: "POST", ...attempt });
+    assert.equal(res.statusCode, 403, res.body);
+    assert.deepEqual(res.json(), { error: "forbidden", code: "governed_workflow_required" });
+    if (i === 0) capture("platform-config-apply.403-retired", res);
+  }
+  assert.deepEqual(await configWriteCounts(db), before, "nothing written");
+});
+
+// ── Platform receipt read ─────────────────────────────────────────────────
+
+test("platform receipt read: a platform-scoped receipt re-reads; unknown id is a typed 404; customer roles are refused", { skip: SKIP }, async () => {
+  const { app, db, auth, districtAuth, operator } = await shared_();
+  const { runAdminOperation } = await import("@aivo/db");
+  const { platformReceiptPath, ADMIN_SVC_SOURCE } = await import("../src/lib/operations.js");
+
+  // A platform-scoped (tenant_id NULL) operation committed through the shared
+  // lifecycle, as the live platform writers (deals, provider registry, ...)
+  // commit theirs.
+  const out = await runAdminOperation(db, {
+    actor: { id: operator.id, role: "PLATFORM_ADMIN", email: operator.email },
+    impersonator: null,
+    tenantId: null,
+    capability: "platform.receipt.fixture",
+    resourceType: "ws1_fixture",
+    resourceId: "ws1-platform-receipt",
+    sourceService: ADMIN_SVC_SOURCE,
+    reason: "Platform receipt re-read check",
+    reference: "CHG-7201",
+    receiptPath: platformReceiptPath,
+    mutate: async () => ({}),
+    audit: { action: "WS1_PLATFORM_RECEIPT_FIXTURE" },
+    receipt: () => ({
+      actionLabel: "Platform receipt fixture",
+      resourceName: "WS1 fixture",
+      diff: [{ field: "jobRetryLimit", before: "3", after: "4" }],
+    }),
   });
-  assert.equal(res.statusCode, 200, res.body);
-  capture("platform-config-apply.200", res);
-  const body = res.json() as any;
-  assert.equal(typeof body.version, "number", "existing {version} field kept");
-  assertReceipt(body.receipt, { actorId: operator.id, displayName: "Wren Operator" });
-  assert.equal(body.receipt.actionKey, "platform.config.apply");
-  assert.equal(body.receipt.reason, "Raise retries for the nightly sync");
-  assert.equal(body.receipt.reference, "CHG-7001");
-  assert.equal(body.receipt.receiptPath, `/api/admin-svc/platform/receipts/${body.receipt.operationId}`);
-  assert.equal(body.operation.receiptPath, body.receipt.receiptPath);
-  assert.equal(body.operation.persistenceStatus, "committed");
-
-  const row = await receiptRow(db, body.receipt.operationId);
+  assert.equal(out.replayed, false);
+  const operationId = (out as any).operation.operationId as string;
+  const receiptPath = `/api/admin-svc/platform/receipts/${operationId}`;
+  assert.equal((out as any).operation.receiptPath, receiptPath);
+  const row = await receiptRow(db, operationId);
   assert.equal(row.tenantId, null, "platform-scoped receipt never lands in a tenant index");
-  assert.equal(row.auditRef, body.receipt.auditRef);
-  const audit = await auditRow(db, body.receipt.auditRef);
-  assert.equal(audit.action, "PLATFORM_CONFIG_APPLIED");
-  assert.equal((audit.details as any).operationId, body.receipt.operationId);
 
-  const read = await app.inject({ method: "GET", url: body.receipt.receiptPath, headers: auth });
+  const read = await app.inject({ method: "GET", url: receiptPath, headers: auth });
   assert.equal(read.statusCode, 200, read.body);
+  assert.equal(read.headers["cache-control"], "no-store");
   capture("platform-receipt-read.200", read);
   const r = read.json() as any;
-  assert.deepEqual(r.receipt, body.receipt);
+  assertReceipt(r.receipt, { actorId: operator.id, displayName: "Wren Operator" });
+  assert.equal(r.receipt.operationId, operationId);
+  assert.equal(r.receipt.receiptPath, receiptPath);
+  assert.equal(r.receipt.reason, "Platform receipt re-read check");
+  assert.equal(r.receipt.reference, "CHG-7201");
+  assert.equal(r.receipt.auditRef, row.auditRef);
+  assert.equal(r.tenantId, null);
   assert.ok(r.readAt);
   assert.ok(r.diff.some((d: any) => d.field === "jobRetryLimit" && d.after === "4"));
-});
 
-test("platform config apply: step-up refusal is typed and writes nothing", { skip: SKIP }, async () => {
-  const { app, auth, wrongScope } = await shared_();
-  const before = (await app.inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth })).json() as any;
-  const res = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/operational/apply",
-    headers: { ...auth, "x-step-up-token": wrongScope },
-    payload: { values: { jobRetryLimit: 9 }, justification: "Should not land", changeRef: "CHG-7002" },
-  });
-  assert.equal(res.statusCode, 401, res.body);
-  capture("platform-config-apply.401-step-up", res);
-  assert.deepEqual(res.json(), {
-    error: "step_up_required",
-    code: "step_up_required",
-    scope: "config:update",
-    operation: "config.write",
-  });
-  const after_ = (await app.inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth })).json() as any;
-  const v = (b: any) => b.domains.find((d: any) => d.key === "operational").version;
-  assert.equal(v(after_), v(before));
-});
-
-test("platform config apply: an audit failure rolls the version back and answers 503", { skip: SKIP }, async () => {
-  const { app, auth, stepUp } = await shared_();
-  const version = async () =>
-    ((await app.inject({ method: "GET", url: "/api/admin-svc/platform-config", headers: auth })).json() as any)
-      .domains.find((d: any) => d.key === "operational").version;
-  const v0 = await version();
-  const res = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/operational/apply",
-    headers: { ...auth, "x-step-up-token": await stepUp() },
-    payload: { values: { jobRetryLimit: 7 }, justification: `fail please ${FAIL_MARKER}`, changeRef: "CHG-7003" },
-  });
-  assert.equal(res.statusCode, 503, res.body);
-  capture("platform-config-apply.503-audit", res);
-  assert.equal((res.json() as any).code, "temporarily_unavailable");
-  assert.equal((res.json() as any).persisted, false);
-  assert.equal(await version(), v0, "no version row survived the failed audit");
-});
-
-test("platform config apply: Idempotency-Key replays the committed response", { skip: SKIP }, async () => {
-  const { app, auth, stepUp } = await shared_();
-  const key = `ws1-${crypto.randomUUID()}`;
-  const payload = { values: { jobRetryLimit: 5 }, justification: "Idempotent apply check", changeRef: "CHG-7004" };
-  const first = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/operational/apply",
-    headers: { ...auth, "x-step-up-token": await stepUp(), "idempotency-key": key },
-    payload,
-  });
-  assert.equal(first.statusCode, 200, first.body);
-  const second = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/operational/apply",
-    headers: { ...auth, "x-step-up-token": await stepUp(), "idempotency-key": key },
-    payload,
-  });
-  assert.equal(second.statusCode, 200, second.body);
-  const a = first.json() as any;
-  const b = second.json() as any;
-  assert.equal(b.version, a.version, "no second version");
-  assert.deepEqual(b.receipt, a.receipt);
-  assert.equal(b.operation.replayed, true);
-});
-
-test("platform config rollback returns a receipt naming the restored version", { skip: SKIP }, async () => {
-  const { app, auth, operator, stepUp } = await shared_();
-  const applied = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/ai-config/apply",
-    headers: { ...auth, "x-step-up-token": await stepUp() },
-    payload: { values: { budgetWarnPct: 70 }, justification: "Warn earlier this term", changeRef: "CHG-7101" },
-  });
-  assert.equal(applied.statusCode, 200, applied.body);
-  const v1 = (applied.json() as any).version;
-  await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/ai-config/apply",
-    headers: { ...auth, "x-step-up-token": await stepUp() },
-    payload: { values: { budgetWarnPct: 90 }, justification: "Warn later again", changeRef: "CHG-7102" },
-  });
-  const res = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/ai-config/rollback",
-    headers: { ...auth, "x-step-up-token": await stepUp() },
-    payload: { toVersion: v1, justification: "Revert the late warning" },
-  });
-  assert.equal(res.statusCode, 200, res.body);
-  capture("platform-config-rollback.200", res);
-  const body = res.json() as any;
-  assertReceipt(body.receipt, { actorId: operator.id, displayName: "Wren Operator" });
-  assert.equal(body.receipt.actionKey, "platform.config.rollback");
-  assert.equal(body.receipt.reference, `rollback:v${v1}`);
-  assert.equal(body.receipt.reason, `Rollback to v${v1}: Revert the late warning`);
-
-  const missing = await app.inject({
-    method: "POST",
-    url: "/api/admin-svc/platform-config/ai-config/rollback",
-    headers: { ...auth, "x-step-up-token": await stepUp() },
-    payload: { toVersion: 999999 },
-  });
-  assert.equal(missing.statusCode, 404);
-  capture("platform-config-rollback.404", missing);
-  assert.equal((missing.json() as any).code, "version_not_found");
-});
-
-test("platform receipt read: unknown id is a typed 404; customer roles are refused", { skip: SKIP }, async () => {
-  const { app, auth, districtAuth } = await shared_();
   const missing = await app.inject({
     method: "GET",
     url: `/api/admin-svc/platform/receipts/${crypto.randomUUID()}`,
@@ -317,13 +277,16 @@ test("platform receipt read: unknown id is a typed 404; customer roles are refus
   assert.equal(missing.statusCode, 404);
   capture("platform-receipt-read.404", missing);
   assert.equal((missing.json() as any).code, "receipt_not_found");
+  // A customer role is not a platform caller: the owner route policy refuses
+  // it as platform.forbidden before the audit:read permission is consulted.
   const denied = await app.inject({
     method: "GET",
-    url: `/api/admin-svc/platform/receipts/${crypto.randomUUID()}`,
+    url: receiptPath,
     headers: districtAuth,
   });
   assert.equal(denied.statusCode, 403);
-  assert.equal((denied.json() as any).code, "permission_required");
+  assert.equal((denied.json() as any).code, "platform.forbidden");
+  assert.ok(!denied.body.includes(operationId), "nothing of the receipt is served");
 });
 
 // ── Collaboration limits PUT ──────────────────────────────────────────────

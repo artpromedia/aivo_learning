@@ -24,7 +24,8 @@
  *   - school admin → another tenant's school → school_not_in_tenant;
  *   - district admin → another tenant's school → school_not_in_tenant;
  *   - revoked assignment + stale token → assignment_revoked;
- *   - unknown role → 403; missing tenant claim → 400 invalid_scope;
+ *   - unknown role → 403; missing tenant claim → 403 tenant_claim_required
+ *     (the owner route policy refuses it before the scope resolver runs);
  *   - the OLD equality (token tenant id used AS the path school id) no
  *     longer authorizes anything.
  *
@@ -408,7 +409,8 @@ test("negative matrix: unassigned campus, cross-tenant, revoked, unknown role, m
     });
     assert.equal(teacherRes.statusCode, 403, teacherRes.body);
 
-    // Missing tenant claim.
+    // Missing tenant claim — refused by the owner route policy (typed 403)
+    // before the scope resolver runs; nothing is served.
     const { signJWT } = await import("@aivo/security");
     const noTenant = await signJWT({
       sub: ctx.actors.singleAdmin.id,
@@ -421,8 +423,8 @@ test("negative matrix: unassigned campus, cross-tenant, revoked, unknown role, m
       url: `/admin/schools/${ctx.schools.campusA.id}/overview`,
       headers: { Authorization: `Bearer ${noTenant}` },
     });
-    assert.equal(noTenantRes.statusCode, 400, noTenantRes.body);
-    assert.equal((noTenantRes.json() as any).error, "invalid_scope");
+    assert.equal(noTenantRes.statusCode, 403, noTenantRes.body);
+    assert.equal((noTenantRes.json() as any).code, "tenant_claim_required");
 
     // The OLD equality: the district tenant id used AS the path school id
     // (payload.tenantId === :schoolId) authorizes NOTHING now — the id
