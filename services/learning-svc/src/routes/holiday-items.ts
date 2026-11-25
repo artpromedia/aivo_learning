@@ -34,6 +34,7 @@ import {
   todayInTimezone,
 } from "../services/holiday-target.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -111,6 +112,10 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
     if (!(await canReadHolidayToday(db, request, learnerId, access))) {
       return reply.code(404).send({ error: "not_found" });
     }
+    // Discovery release: the learner home's holiday activities are learning;
+    // none is offered before discovery is complete (parents still manage the
+    // plan itself through family-svc).
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
     // holidayPlans flag off → the card is simply absent (plan:null) — the
     // learner home stays calm; never an error, never a dead button.
     if (!(await isTenantFlagEnabled(db, access.tenantId, "holidayPlans"))) {
@@ -196,6 +201,8 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
       const access = await requireLearnerAccess(request, reply, db, plan.learnerId, "write");
       if (!access) return;
+      // Discovery release, before the mark, its progress event and replay.
+      if (await holdUntilDiscoveryReleased(db, reply, plan.tenantId ?? access.tenantId, plan.learnerId)) return;
       if (!(await isTenantFlagEnabled(db, plan.tenantId ?? access.tenantId, "holidayPlans"))) {
         return reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
       }

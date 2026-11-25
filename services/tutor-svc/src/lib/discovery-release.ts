@@ -33,6 +33,7 @@ import { learners } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 
 const log = createLogger("tutor-svc.discovery-release");
+const LEARNER_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface DiscoveryRelease {
   managed: boolean;
@@ -77,6 +78,10 @@ export type DiscoveryHold =
  * when the caller has not already read it.
  */
 export async function discoveryHoldFor(db: any, learnerId: string, tenantId?: string | null): Promise<DiscoveryHold | null> {
+  // A learner id that is not a uuid names no learner row and no registry row
+  // (both key on uuid): a service caller planning for an opaque or synthetic
+  // id is not a learner in discovery.
+  if (typeof learnerId !== "string" || !LEARNER_UUID_RE.test(learnerId)) return null;
   try {
     let tenant = tenantId ?? null;
     if (!tenant) {

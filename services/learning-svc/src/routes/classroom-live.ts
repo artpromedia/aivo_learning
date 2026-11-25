@@ -19,6 +19,15 @@
  * Flag `classroomLiveSessions` OFF refuses new sessions, joins, groups and
  * commands; ending a session, learner break/access controls and all reads
  * keep working.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): the learner's join answers a managed learner whose discovery is
+ * not approved 409 { error: "discovery_review_required",
+ * state: "missing_brain" } before a participant row is created or moved to
+ * joined. The teacher side (sessions, commands, groups, roster, review), the
+ * learner's list of live sessions, and the presence, break, access-issue and
+ * help routes (which need a joined participant; asking for help is never
+ * held) stay open.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
@@ -60,6 +69,7 @@ import {
   type Caller,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { getRealtimeBus, subjects } from "../realtime/bus.js";
 import {
   activeCoTeacherIds,
@@ -194,9 +204,11 @@ async function sessionTeacherScope(db: any, req: FastifyRequest, reply: FastifyR
  * Learner-side gate: the signed-in learner, an ACTIVE enrollment in the
  * session's classroom (re-checked every call) and their participant row.
  */
-async function learnerScope(db: any, req: FastifyRequest, reply: FastifyReply, sessionId: string, opts: { createIfMissing?: boolean } = {}) {
+async function learnerScope(db: any, req: FastifyRequest, reply: FastifyReply, sessionId: string, opts: { createIfMissing?: boolean; discoveryGate?: boolean } = {}) {
   const self = await resolveSelfLearner(db, req, reply);
   if (!self) return null;
+  // Discovery release (join only), before the session read and any participant write.
+  if (opts.discoveryGate && (await holdUntilDiscoveryReleased(db, reply, self.tenantId, self.learnerId))) return null;
   if (!UUID_RE.test(sessionId)) {
     refuse(reply, 404, "session_not_found", "session not found");
     return null;
@@ -742,7 +754,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     const done = timeRoute("classroom", "join");
     try {
       if (!(await experienceEnabledForTenant(db, req, FLAG))) return featureDisabled(reply, "classroom");
-      const scope = await learnerScope(db, req, reply, req.params.sessionId, { createIfMissing: true });
+      const scope = await learnerScope(db, req, reply, req.params.sessionId, { createIfMissing: true, discoveryGate: true });
       if (!scope) return;
       if (scope.session.status !== "live")
         return refuse(reply, 409, "session_ended", "this class activity has ended", { recovery: { action: "continue_individually" } });

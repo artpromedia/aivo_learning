@@ -44,6 +44,7 @@ import {
 } from "@aivo/lesson-shell";
 import { emitLessonAudit } from "../lib/audit.js";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
@@ -246,6 +247,9 @@ export function registerLessonRepresentationRoutes(
     }
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, action);
     if (!access) return null;
+    // Discovery release: no representation offered, generated or applied
+    // before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return null;
     const shell = shellOf(row);
     if (!shell) {
       reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });

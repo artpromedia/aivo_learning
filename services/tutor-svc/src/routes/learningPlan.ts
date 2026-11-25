@@ -74,6 +74,7 @@ import {
   resolvePinnedCmsPack,
 } from "../lib/publishedPackCatalog.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { parseObservationRefs, resolveReceiptObservation } from "../lib/receipt-observation.js";
 import { resolveLessonRunObjective } from "../lib/lesson-run-objective.js";
@@ -858,6 +859,8 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     if (session.completedAt) return reply.code(409).send({ error: "agent session is closed" });
     const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
     if (!authedLearner) return;
+    // Discovery release (as agent open/turn/close): no plan composed before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, session.learnerId, authedLearner.tenantId)) return;
 
     try {
       // B05: POST /plan reads a body gradeBand only from a service caller;
@@ -928,6 +931,8 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     if (session.completedAt) return reply.code(409).send({ error: "agent session is closed" });
     const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
     if (!authedLearner) return;
+    // Discovery release, before the replay of a stored revision and any new version.
+    if (await holdUntilDiscoveryReleased(db, reply, session.learnerId, authedLearner.tenantId)) return;
 
     const targetSegmentId = typeof body.targetSegmentId === "string" ? body.targetSegmentId : "";
     const reason = typeof body.reason === "string" ? body.reason : "";

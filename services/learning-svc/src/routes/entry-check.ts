@@ -34,11 +34,23 @@
  *
  * Every route is learner-scoped via requireLearnerAccess — the same helper
  * the lesson-shell pause/answer routes use.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete). The entry check is a concept-level check the lesson shell
+ * consults before teaching a concept — not part of discovery (discovery is
+ * assessment-svc's discovery player, and discovery's own deferrals serve an
+ * entry LEVEL, not this check). So the offer, the session read (it serves
+ * the next task), the access check, attempts, resume and complete answer a
+ * managed learner whose discovery is not approved 409
+ * { error: "discovery_review_required", state: "missing_brain" } right after
+ * authorization — no session, task, attempt, score or evidence. Pause and
+ * skip (stopping a check) stay open.
  */
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { entryCheckAttempts, entryCheckEvidence, entryCheckSessions } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
   entryCheckPolicyFor,
@@ -148,6 +160,8 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     const { learnerId } = request.params as { learnerId: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
+    // Discovery release, before the offer (and the replay of an open session).
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
     const { domain, conceptId: rawConceptId } = (request.body ?? {}) as { domain: string; conceptId?: unknown };
     if (!domain) return reply.code(400).send({ error: "domain is required" });
     if (rawConceptId != null && typeof rawConceptId !== "string") {
@@ -222,10 +236,11 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     return reply.code(201).send({ session: publicSession(row), ...(await progressFor(db, row)) });
   });
 
-  const loadSession = async (request: any, reply: any, db: any) => {
+  const loadSession = async (request: any, reply: any, db: any, opts: { discoveryGate?: boolean } = {}) => {
     const { learnerId, sessionId } = request.params as { learnerId: string; sessionId: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId, request.method === "GET" ? "read" : "write");
     if (!access) return null;
+    if (opts.discoveryGate && (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId))) return null;
     const [row] = await db
       .select()
       .from(entryCheckSessions)
@@ -239,7 +254,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
   };
 
   app.get(`${base}/:sessionId`, async (request, reply) => {
-    const row = await loadSession(request, reply, db);
+    const row = await loadSession(request, reply, db, { discoveryGate: true });
     if (!row) return;
     const attempts = await db
       .select({
@@ -264,7 +279,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
   });
 
   app.patch(`${base}/:sessionId/access-check`, async (request, reply) => {
-    const row = await loadSession(request, reply, db);
+    const row = await loadSession(request, reply, db, { discoveryGate: true });
     if (!row) return;
     const { audio, calibratedLatencyMs } = request.body as { audio: string; calibratedLatencyMs?: number };
     if (!audio || !["ok", "failed", "declined"].includes(audio)) {
@@ -293,7 +308,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
   });
 
   app.post(`${base}/:sessionId/attempts`, async (request, reply) => {
-    const row = await loadSession(request, reply, db);
+    const row = await loadSession(request, reply, db, { discoveryGate: true });
     if (!row) return;
     if (row.status !== "active") {
       return reply.code(409).send({ error: `cannot record an attempt on a '${row.status}' session` });
@@ -419,7 +434,8 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
   // Session-state transitions — explicit handlers so every mutation's audit
   // event is visible to the audit-trail gate (a shared factory hid it).
   const transitionTo = async (request: any, reply: any, from: string[], to: string, eventType: "ENTRY_CHECK_PAUSED" | "ENTRY_CHECK_RESUMED" | "ENTRY_CHECK_SKIPPED") => {
-    const row = await loadSession(request, reply, db);
+    // Discovery release: a resume re-opens the check; pause and skip stop it.
+    const row = await loadSession(request, reply, db, { discoveryGate: to === "active" });
     if (!row) return;
     if (!from.includes(row.status)) {
       return reply.code(409).send({ error: `cannot move a '${row.status}' session to '${to}'` });
@@ -446,7 +462,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
   });
 
   app.post(`${base}/:sessionId/complete`, async (request, reply) => {
-    const row = await loadSession(request, reply, db);
+    const row = await loadSession(request, reply, db, { discoveryGate: true });
     if (!row) return;
     if (["completed", "unavailable"].includes(row.status)) {
       const evidence = await db

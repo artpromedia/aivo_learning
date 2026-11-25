@@ -23,6 +23,7 @@ import {
   findDraftSupplement,
   supplementDigest,
 } from "../src/content-packs/draft-supplements.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -57,6 +58,8 @@ function surfaceApp(served: Record<string, unknown>[][]): FastifyInstance {
     select: () => ({
       from: (table: unknown) => chain(() => (table === learners ? [{ id: LEARNER, tenantId: TENANT }] : [])),
     }),
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }),
     insert: (table: unknown) => ({
       values(v: Record<string, unknown> | Record<string, unknown>[]) {
         if (table === tutorServedSurfaces) served.push(Array.isArray(v) ? v : [v]);
@@ -77,7 +80,7 @@ function sessionApp(): FastifyInstance {
   app.addHook("onRequest", async (req) => {
     (req as any).auth = SERVICE_AUTH;
   });
-  registerTutorSessionRoutes(app, {} as any);
+  registerTutorSessionRoutes(app, { execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }) } as any);
   return app;
 }
 

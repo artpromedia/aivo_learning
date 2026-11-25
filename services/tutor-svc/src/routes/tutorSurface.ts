@@ -10,6 +10,12 @@
  * No demo fallback: if planning fails or the pack is empty the route
  * returns a 4xx/5xx so the client can surface the real failure
  * instead of injecting hardcoded beats.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): a managed learner whose discovery is not approved is answered
+ * 409 { error: "discovery_review_required", state: "missing_brain" } right
+ * after the scope gate — no plan, no beats, no served-surface row. An
+ * unreadable gate answers 503 discovery_release_unavailable.
  */
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -42,6 +48,7 @@ import {
 } from "../lib/interestLoader.js";
 import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -119,6 +126,8 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         if (!authedLearner) return;
         servedTenantId = authedLearner.tenantId;
       }
+      // Discovery release, before planning and the served-surface record.
+      if (await holdUntilDiscoveryReleased(db, reply, body.learnerId, servedTenantId)) return;
 
       // Draft (pending human review) supplements layer ONLY on the
       // server-held starter pack, and only when AIVO_DRAFT_TUTOR_CONTENT

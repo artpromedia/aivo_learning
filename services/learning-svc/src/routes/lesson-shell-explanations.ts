@@ -41,6 +41,7 @@ import { requiredKeysOf } from "../services/support-delivery.js";
 import { saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 /** Media caching: private, bounded (re-authorised at least every 5 minutes). */
@@ -89,6 +90,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerRelationshipAccess(db, request, reply, row.learnerId, READ_RELS);
     if (!access) return;
+    // Discovery release: no lesson explainer before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
     const shell = shellOf(row);
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { expanded: null, reason: "feature_off" };
@@ -184,6 +187,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerRelationshipAccess(db, request, reply, row.learnerId, READ_RELS);
     if (!access) return;
+    // Discovery release: no lesson explainer before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
     const expanded = await getExpandedExplanation(db, { lessonSessionId: sessionId, tenantId: access.tenantId, purpose, focusStepId: q.focusStepId ?? null });
     return { expanded };
   });
@@ -201,6 +206,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!row) return reply.code(404).send({ error: "not_found" });
     const access = await requireLearnerRelationshipAccess(db, request, reply, row.learnerId, READ_RELS);
     if (!access) return;
+    // Discovery release: no lesson explainer before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
 
     const [rendition] = await db.select().from(lessonExplainerRenditions).where(eq(lessonExplainerRenditions.id, renditionId));
     if (!rendition) return reply.code(404).send({ error: "not_found" });

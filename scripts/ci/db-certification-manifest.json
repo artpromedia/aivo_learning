@@ -1797,6 +1797,10 @@
         {
           "file": "tests/ls3-studio-discovery-release.integration.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/discovery-release-learning-surfaces.integration.test.ts",
+          "minCases": 3
         }
       ]
     },
@@ -2618,6 +2622,10 @@
         {
           "file": "tests/discovery-release-k-lessons.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/discovery-release-learning-surfaces.test.ts",
+          "minCases": 3
         },
         {
           "file": "tests/crd-homework-heldout-gaps.test.ts",

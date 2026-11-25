@@ -761,7 +761,8 @@ export const speechBuddySessionsSchema = {
   operationId: "speechBuddySessions",
   summary: "POST /speech-buddy/sessions",
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 502: errorResponse },
+  // 409: the discovery release hold (discovery_review_required); 503: the gate could not be read.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 409: errorResponse, 502: errorResponse, 503: errorResponse },
 } as const;
 
 export const speechBuddySessionsByIdTurnSchema = {
@@ -775,7 +776,8 @@ export const speechBuddySessionsByIdTurnSchema = {
     properties: { id: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse },
+  // 409: the discovery release hold (discovery_review_required) or profile_changed; 503: the gate could not be read.
+  response: { 200: passthroughObject, 400: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const speechBuddySessionsByIdEndSchema = {
@@ -894,7 +896,8 @@ export const tutorsByTutorKeyPlanSchema = {
     properties: { tutorKey: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse, 500: errorResponse },
+  // 409: the discovery release hold (discovery_review_required); 503: the gate could not be read.
+  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse, 409: errorResponse, 500: errorResponse, 503: errorResponse },
 } as const;
 
 // ── Wave E (S9): tutor agent session routes ─────────────────────────────────

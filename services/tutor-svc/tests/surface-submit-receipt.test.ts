@@ -20,6 +20,7 @@ import { createHash } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { learners, tutorScoringReceipts, tutorServedSurfaces, tutorSessions } from "@aivo/db";
 import { registerTutorSurfaceSubmitRoute } from "../src/routes/surfaceSubmit.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -95,6 +96,8 @@ function makeFakeDb(opts: {
         },
       };
     },
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }),
   };
 }
 

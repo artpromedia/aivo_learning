@@ -17,6 +17,10 @@
  *     strictly isolated from academic mastery, XP/recognition grants, weekly
  *     Free usage quotas, and daily completion requirements.
  *   - Immediate "Done" or declining enrichment always succeeds with zero penalty.
+ *   - Discovery release (owner decision: no learning before discovery is
+ *     complete): the offer and saved progress answer a managed learner whose
+ *     discovery is not approved 409 { error: "discovery_review_required",
+ *     state: "missing_brain" }; "Done" stays open (it always succeeds).
  */
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, lt } from "drizzle-orm";
@@ -39,6 +43,7 @@ import {
   type TodayEnrichmentOffer,
 } from "@aivo/tutor-surface-protocol";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
 import { emitLessonAudit } from "../lib/audit.js";
 
@@ -222,6 +227,7 @@ export function registerEnrichmentRoutes(app: FastifyInstance, db: any): void {
       const { learnerId } = request.params as { learnerId: string };
       const access = await requireLearnerAccess(request, reply, db, learnerId);
       if (!access) return;
+      if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
       reply.header("cache-control", "private, no-store");
 
       const query = (request.query ?? {}) as { subject?: string; civilDay?: string };
@@ -491,6 +497,7 @@ export function registerEnrichmentRoutes(app: FastifyInstance, db: any): void {
       const { learnerId, contentId } = request.params as { learnerId: string; contentId: string };
       const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
+      if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
       if (!TodayIdSchema.safeParse(contentId).success) {
         return reply.code(400).send({ error: "invalid_content_id" });
       }

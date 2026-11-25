@@ -31,6 +31,7 @@ import { and, eq } from "drizzle-orm";
 import { lessonSessions, lessonShellEvents } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
 import { extractAuth, requireLearnerAccess } from "../lib/tenant.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { shellOf } from "./lesson-shell.js";
 
 export const ENGAGEMENT_EVENTS_CONTRACT = "lesson-engagement-events.v1" as const;
@@ -199,6 +200,8 @@ export function registerLessonEngagementEventRoutes(app: FastifyInstance, db: an
       }
       const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
       if (!access) return;
+      // Discovery release: no lesson engagement recorded before discovery is complete.
+      if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
       // A learner-scope lifecycle write: service and operator principals are
       // refused outright (requireLearnerAccess already keeps writes to the
       // learner's own circle; "service" is the one write-capable principal

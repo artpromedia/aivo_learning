@@ -114,6 +114,7 @@ import {
   advanceLearningPathSchema,
 } from "./schemas.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -2571,6 +2572,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
       const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
+      // Discovery release (owner decision: no learning before discovery is
+      // complete): no learning path is opened, refreshed or advanced for a
+      // managed learner whose discovery is not approved.
+      if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
 
       // Sprint C-12 (ADR 0042) — explicit teach gate. No learning path is
       // initialised for a child whose brain profile is not approved/amended,
@@ -2640,6 +2645,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
       const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
+      if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
 
       const [path] = await db
         .select()
@@ -2698,6 +2704,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
       const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
+      if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
 
       const [path] = await db
         .select()

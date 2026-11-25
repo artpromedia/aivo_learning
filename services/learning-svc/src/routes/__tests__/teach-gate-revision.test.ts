@@ -23,6 +23,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { brainStates, learners, learningPaths, learnerAdaptiveProfiles, consents } from "@aivo/db";
+import { withUnmanagedDiscovery } from "../../../tests/helpers/discovery-release.js";
 
 const originalFetch = globalThis.fetch;
 before(() => {
@@ -121,6 +122,8 @@ function makeDb(data: StubData) {
     update() {
       return { set: () => ({ where: () => ({ returning: async () => [{ id: "lp_new" }] }) }) };
     },
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }),
   } as any;
 }
 

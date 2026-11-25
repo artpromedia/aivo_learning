@@ -44,6 +44,7 @@ import {
 import { cancelSessionRenderJobs } from "../services/explainer-render-jobs.js";
 import { logShellEvent, saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -67,6 +68,8 @@ export function registerLessonShellSupportRoutes(app: FastifyInstance, db: any):
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    // Discovery release: no support evidence on a lesson the learner may not have yet.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
     const shell = shellOf(row);
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
     if (!shell.supportLedger) {
@@ -173,6 +176,8 @@ export function registerLessonShellSupportRoutes(app: FastifyInstance, db: any):
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    // Discovery release: no support evidence on a lesson the learner may not have yet.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
     const shell = shellOf(row);
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
 

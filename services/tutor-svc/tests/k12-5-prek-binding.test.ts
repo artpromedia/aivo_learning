@@ -22,6 +22,7 @@ import { resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 import { registerTutorAvailabilityRoutes } from "../src/routes/tutorAvailability.js";
 import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
 import { isPreKBand, pickDefaultPackForBand } from "../src/content-packs/band-preference.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const DENY = { AIVO_DRAFT_TUTOR_CONTENT: "deny" } as const;
 const PREK_PACK = "math-prek-fall-2026";
@@ -184,7 +185,7 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
     app.addHook("onRequest", async (req) => {
       (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
     });
-    registerTutorSessionRoutes(app, {} as any);
+    registerTutorSessionRoutes(app, { execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }) } as any);
     try {
       const res = await app.inject({
         method: "POST",
@@ -254,7 +255,7 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
     app.addHook("onRequest", async (req) => {
       (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
     });
-    registerTutorSessionRoutes(app, {} as any);
+    registerTutorSessionRoutes(app, { execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }) } as any);
     let checked = 0;
     try {
       for (const [tutorKey, def] of listTutorDefinitions()) {
@@ -285,7 +286,7 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
     app.addHook("onRequest", async (req) => {
       (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
     });
-    registerTutorSessionRoutes(app, {} as any);
+    registerTutorSessionRoutes(app, { execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }) } as any);
     try {
       const res = await app.inject({
         method: "POST",

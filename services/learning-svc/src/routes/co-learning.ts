@@ -20,6 +20,13 @@
  * Disabling the coLearningCoach flag refuses new sessions, joins and
  * acceptances only; existing sessions can still be read, ended, exported and
  * erased, and their item effects keep applying to evidence.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): starting co-learning on a lesson (create, by the learner or an
+ * adult) and the learner accepting an adult's offer answer a managed learner
+ * whose discovery is not approved 409 { error: "discovery_review_required",
+ * state: "missing_brain" }. Everything else acts on a session those two
+ * routes made, and reads, end, export and erasure stay open.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
@@ -77,6 +84,7 @@ import {
   timeRoute,
   type Caller,
 } from "../lib/learning-experience.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
 import { CO_LEARNING_GENERIC_CUE_SET, buildCoachView, itemRootOf } from "../services/co-learning/cues.js";
 import { effectiveReviewStatus } from "../services/content-review/status.js";
@@ -353,6 +361,8 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
         const isLearner = caller.role === "LEARNER";
         const scope = await requireLearnerRelationshipAccess(db, request, reply, lesson.learnerId, isLearner ? ["self"] : ADULT_RELATIONSHIPS);
         if (!scope) return;
+        // Discovery release, before the replay and any session row.
+        if (await holdUntilDiscoveryReleased(db, reply, scope.tenantId, scope.learnerId)) return;
         if (LESSON_NOT_LIVE.has(lesson.status) || !shell) {
           return refuse(reply, 409, "lesson_session_not_live", "co-learning joins a lesson that is still in progress", { recovery: { action: "start_lesson" } });
         }
@@ -587,6 +597,8 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       if (hiddenFrom(caller, session)) return refuse(reply, 404, "co_learning_not_found", "co-learning session not found");
       const scope = await requireLearnerRelationshipAccess(db, request, reply, session!.learnerId, ["self"]);
       if (!scope) return;
+      // Discovery release: accepting coaching on a lesson is held; declining is not.
+      if (decision === "accept" && (await holdUntilDiscoveryReleased(db, reply, scope.tenantId, scope.learnerId))) return;
       session = await expireIfLapsed(session!);
       if (session.initiatedBy !== "adult") return refuse(reply, 409, "illegal_transition", "only an adult's offer to join is accepted here");
       if (session.status === (decision === "accept" ? "active" : "cancelled")) return learnerView(session, null); // replay

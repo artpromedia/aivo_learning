@@ -12,6 +12,17 @@
  * revisions, uploads, feedback, suggestions, reviews); reads, status moves to
  * paused/archived, media deletion and export keep working so a disabled
  * feature never strands a child's work.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): a managed learner whose discovery is not approved is answered
+ * 409 { error: "discovery_review_required", state: "missing_brain" }, right
+ * after authorization and before any replay or write, on every route that
+ * makes new project work — create, title/question edits and moves to an
+ * active state, milestones, artifacts, revisions, reconcile, media intents
+ * and uploads, the learner's suggestion decision — and on the tutor-context
+ * read that feeds tutor help. Reads, moves to paused/archived, media
+ * deletion, adult feedback/suggestions/rubric reviews on work already made
+ * and export stay open, so the hold never strands a child's work.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -77,6 +88,7 @@ import { checkMediaIntent, defaultMediaScanner, sniffMime, type MediaScanner } f
 import { queueMediaDeletion } from "../services/projects/media-deletion.js";
 import { listProjectWorkItems } from "../services/projects/workload.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 
 export interface ProjectRouteDeps {
   storage?: MediaStorage;
@@ -253,6 +265,9 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     req: FastifyRequest,
     context?: string | null | { learnerId?: string | null; tenantId?: string | null },
   ) => experienceEnabledForTenant(db, req, "learnerProjectsPortfolio", context);
+  /** The discovery release hold for the authorized learner (sent when true). */
+  const held = (reply: FastifyReply, scope: { tenantId: string; learnerId: string }) =>
+    holdUntilDiscoveryReleased(db, reply, scope.tenantId, scope.learnerId);
 
   // -------------------------------------------------------------------------
   // Capability matrix, templates and rubrics (declared before work starts)
@@ -296,6 +311,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       if (!(await enabled(request, request.params.learnerId))) return featureDisabled(reply, "projects");
       const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, CREATE_PROJECT_RELS);
       if (!scope) return;
+      if (await held(reply, scope)) return;
       const caller = scope.caller;
       const b: any = request.body ?? {};
       const clientRequestId = typeof b.clientRequestId === "string" && CLIENT_KEY_RE.test(b.clientRequestId) ? b.clientRequestId : null;
@@ -482,6 +498,9 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!loaded) return;
     const { row: p, scope } = loaded;
     const b: any = request.body ?? {};
+    // Discovery release: only a stop (paused/archived) is left open.
+    const stopOnly = b.title === undefined && b.drivingQuestion === undefined && (b.status === undefined || b.status === p.status || ["paused", "archived"].includes(b.status));
+    if (!stopOnly && (await held(reply, scope))) return;
     if (!Number.isInteger(b.expectedVersion)) return refuse(reply, 400, "expected_version_required", "expectedVersion is required");
     const patch: Record<string, unknown> = {};
     if (b.title !== undefined || b.drivingQuestion !== undefined) {
@@ -534,6 +553,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, CREATE_PROJECT_RELS);
     if (!loaded) return;
+    if (await held(reply, loaded.scope)) return;
     const p = loaded.row;
     const b: any = request.body ?? {};
     const title = str(b.title, 120);
@@ -563,6 +583,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!m) return refuse(reply, 404, "milestone_not_found", "not found");
     const loaded = await loadProject(db, request, reply, m.projectId, WRITE_RELS);
     if (!loaded) return;
+    if (await held(reply, loaded.scope)) return;
     const b: any = request.body ?? {};
     if (!Number.isInteger(b.expectedVersion)) return refuse(reply, 400, "expected_version_required", "expectedVersion is required");
     const patch: Record<string, unknown> = {};
@@ -613,6 +634,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, WRITE_RELS);
     if (!loaded) return;
+    if (await held(reply, loaded.scope)) return;
     const p = loaded.row;
     const b: any = request.body ?? {};
     const title = str(b.title, 120);
@@ -643,6 +665,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       if (!(await enabled(request))) return featureDisabled(reply, "projects");
       const loaded = await loadArtifact(db, request, reply, request.params.artifactId, WRITE_RELS);
       if (!loaded) return;
+      if (await held(reply, loaded.scope)) return;
       const { row: a, scope } = loaded;
       const caller = scope.caller;
       const b: any = request.body ?? {};
@@ -698,6 +721,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, WRITE_RELS);
     if (!loaded) return;
+    if (await held(reply, loaded.scope)) return;
     const { row: a, scope } = loaded;
     const caller = scope.caller;
     const b: any = request.body ?? {};
@@ -763,6 +787,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, WRITE_RELS);
     if (!loaded) return;
+    if (await held(reply, loaded.scope)) return;
     const { row: p, scope } = loaded;
     const caller = scope.caller;
     const b: any = request.body ?? {};
@@ -814,6 +839,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         if (!(await enabled(request))) return featureDisabled(reply, "projects");
         const loaded = await loadMedia(db, request, reply, request.params.mediaId, WRITE_RELS);
         if (!loaded) return;
+        if (await held(reply, loaded.scope)) return;
         const m = loaded.row;
         const body = Buffer.isBuffer(request.body) ? (request.body as Buffer) : null;
         if (!body || !body.length) return refuse(reply, 400, "media_body_required", "send the file bytes");
@@ -1018,6 +1044,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     // Only the learner decides what happens to their own work.
     const loaded = await loadSuggestion(db, request, reply, request.params.suggestionId, ["self"]);
     if (!loaded) return;
+    if (await held(reply, loaded.scope)) return;
     const { row: s, scope } = loaded;
     const caller = scope.caller;
     const b: any = request.body ?? {};
@@ -1100,6 +1127,8 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadProject(db, request, reply, request.params.projectId, READ_RELS, { allowService: true });
     if (!loaded) return;
     if (loaded.scope.relationship === "service" && loaded.scope.caller.serviceName !== "tutor-svc") return refuse(reply, 403, "service_caller_not_allowed", "tutor-svc only");
+    // Discovery release: no project context for tutor help before discovery is complete.
+    if (await held(reply, loaded.scope)) return;
     const p = loaded.row;
     const arts = await db.select().from(artifacts).where(eq(artifacts.projectId, p.id)).orderBy(asc(artifacts.createdAt));
     const heads = arts.filter((x: any) => x.headRevisionId).map((x: any) => x.headRevisionId);

@@ -47,6 +47,7 @@ import {
   wholeLearnerTopicForStep,
 } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { decideDomainReview, domainItemForClient, loadDomainItem, resolveReviewSkillBinding, servedDomainItemForClient, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
 import { bankedStimulusIssues } from "../services/banked-domain-response.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
@@ -311,6 +312,8 @@ async function emitItemBankAudit(request: FastifyRequest, eventType: string, res
   }
 }
 
+const SERVE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   // ---- Governance: item bank console -------------------------------------
 
@@ -504,6 +507,32 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       topic?: string;
     };
     if (!q.itemKey) return reply.code(400).send({ error: "itemKey_required" });
+    // Discovery release: an item served to a learner (a learner caller, or
+    // any caller naming the learner) is held until that learner's discovery
+    // is complete. The gate reads the learner in the caller's tenant; a
+    // learner outside it reads as managed (discovery_brain_gate) and is held.
+    // An authoring preview that names no learner serves no learner and
+    // stays open.
+    {
+      const auth = await extractAuth(request);
+      const role = String(auth?.role ?? "").toUpperCase();
+      const claim = (auth as { learnerId?: unknown } | null)?.learnerId;
+      const servedLearnerId =
+        typeof q.learnerId === "string" && q.learnerId.length > 0
+          ? q.learnerId
+          : role === "LEARNER"
+            ? (typeof claim === "string" ? claim : auth?.sub ?? null)
+            : null;
+      if (servedLearnerId && SERVE_UUID_RE.test(servedLearnerId)) {
+        let tenantId = typeof auth?.tenantId === "string" && auth.tenantId ? auth.tenantId : null;
+        if (!tenantId) {
+          const [row] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, servedLearnerId)).limit(1);
+          tenantId = (row?.tenantId as string | undefined) ?? null;
+        }
+        if (!tenantId) return reply.code(404).send({ error: "item_not_found" });
+        if (await holdUntilDiscoveryReleased(db, reply, tenantId, servedLearnerId)) return;
+      }
+    }
     const item = await loadDomainItem(db, q.itemKey, Number(q.version ?? "1"));
     if (!item || item.status !== "approved") return reply.code(404).send({ error: "item_not_found" });
 

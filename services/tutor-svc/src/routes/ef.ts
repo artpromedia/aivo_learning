@@ -19,6 +19,15 @@
  *          → ledger row used by best-window queries + the parent dashboard
  *   GET    /api/ef/best-window/:learnerId
  *          → { bestWindow, stats[] } (≥2 obs in bucket required to endorse)
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): the breakdown (create and read: it serves the plan and the next
+ * step prompt), step completion and the session outcome answer a managed
+ * learner whose discovery is not approved 409
+ * { error: "discovery_review_required", state: "missing_brain" } right after
+ * authorization — no breakdown replaced, no step or outcome recorded. An
+ * unreadable gate answers 503 discovery_release_unavailable. The best-window
+ * read (the parent dashboard) stays open.
  */
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
@@ -37,6 +46,7 @@ import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { loadAuthorizedLearner as sharedLoadAuthorizedLearner } from "../lib/scope.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 const logger = createLogger("tutor-svc.ef");
 
@@ -127,6 +137,8 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
       };
       const learner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
       if (!learner) return;
+      // Discovery release, before the prior breakdown is replaced.
+      if (await holdUntilDiscoveryReleased(db, reply, learner.id, learner.tenantId)) return;
 
       // The EF package's generic 4-step plan already attaches the
       // standard modality icons (read → reading, restate → auditory,
@@ -216,6 +228,7 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
       const { learnerId, taskId } = req.params;
       const learner = await loadAuthorizedLearner(db, req, reply, learnerId);
       if (!learner) return;
+      if (await holdUntilDiscoveryReleased(db, reply, learner.id, learner.tenantId)) return;
 
       const [row] = await db
         .select()
@@ -290,6 +303,7 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
       if (!breakdown) return reply.code(404).send({ error: "No breakdown" });
       const learner = await loadAuthorizedLearner(db, req, reply, breakdown.learnerId);
       if (!learner) return;
+      if (await holdUntilDiscoveryReleased(db, reply, learner.id, learner.tenantId)) return;
 
       // Reject step IDs that aren't in the persisted plan — defends
       // against junk that would otherwise pollute completion analytics.
@@ -378,6 +392,7 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
       };
       const learner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
       if (!learner) return;
+      if (await holdUntilDiscoveryReleased(db, reply, learner.id, learner.tenantId)) return;
 
       const startedAt = body.outcome.startedAt ? new Date(body.outcome.startedAt) : new Date();
       if (Number.isNaN(startedAt.getTime())) {

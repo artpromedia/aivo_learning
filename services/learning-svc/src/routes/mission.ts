@@ -37,6 +37,7 @@ import { AUTHORITATIVE_CURRICULUM_SOURCES } from "../services/instructional-targ
 import { getLearnerMissionSchema } from "./schemas.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { resolveLearningDiscoveryReadiness } from "../services/discovery-today-readiness.js";
+import { discoveryHoldFor } from "../services/discovery-release.js";
 
 /** Mission rungs (D2). Closed set; the client renders one card per rung. */
 export const MISSION_KINDS = ["continue", "homeworkFirst", "start", "chooseTutor"] as const;
@@ -678,9 +679,19 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
       learnerId,
       now,
     });
+    // Discovery release (owner decision: no learning before discovery is
+    // complete). The mission is NOT refused: it is the one read that carries
+    // the discovery projection the learner home uses to launch or resume
+    // discovery itself. A held learner (or an unreadable gate: fail closed)
+    // gets the same no-learning mission a not-yet-permitted learner gets —
+    // no resume, no due work, no recommendation, no tutor to start — and
+    // `discoveryHold` names why, with the body every held learning route
+    // answers (409 discovery_review_required, or the 503
+    // discovery_release_unavailable when the gate could not be read).
+    const discoveryHold = await discoveryHoldFor(db, tenantId, learnerId);
 
     const mission = deriveMission(
-      discovery.activeLearningPermitted
+      discovery.activeLearningPermitted && !discoveryHold
         ? {
             resume,
             due: earliestUpcomingDue(dueCandidates, now),
@@ -703,6 +714,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
       mission,
       breakMode,
       discovery: discovery.projection,
+      discoveryHold: discoveryHold ? discoveryHold.body : null,
       // Additive (C8 LearnerHome): explicit step and minutes descriptors.
       nextAction: missionNextActionDetail(mission),
       sources,

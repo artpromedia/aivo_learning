@@ -21,6 +21,7 @@ import { elaTutor } from "../src/modes/elaTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
 import { withDraftSupplements } from "../src/content-packs/draft-supplements.js";
 import { getSeededPack } from "@aivo/content-pack";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -173,7 +174,7 @@ function fakeDb(plan: TutorLearningPlanV2, store: Store): any {
       store.transactions++;
       return fn(db);
     },
-    execute: async () => [],
+    execute: withUnmanagedDiscovery(async () => [], "array"),
   };
   void selectsOnPlans;
   return db;

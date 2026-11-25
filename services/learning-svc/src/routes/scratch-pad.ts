@@ -22,6 +22,15 @@
  * AND the hash-chained audit trail; recognition can never mark a learner wrong
  * on low confidence or unavailable provider; server-held item policy protects
  * answer keys; analytics payloads carry counts only.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): create, a re-open or prompt edit (PATCH), autosave, submit,
+ * recognize and confirm answer a managed learner whose discovery is not
+ * approved 409 { error: "discovery_review_required", state: "missing_brain" }
+ * right after authorization — no session, stroke, artifact, recognition
+ * (no recognizer call), receipt or mastery observation. Loads, previews,
+ * adult feedback, exports, history and the lesson list (reads of work
+ * already made) and a stop (abandon) or adult review mark stay open.
  */
 import { FastifyInstance, FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
@@ -52,6 +61,7 @@ import {
   type ScratchPadTemplate,
 } from "@aivo/scratch-pad";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import {
   isReviewer,
   requireScratchPadAccess,
@@ -208,6 +218,7 @@ export function registerScratchPadRoutes(
     const body = (request.body ?? {}) as CreateSessionBody;
     const access = await requireScratchPadAccess(db, request, reply, body.learnerId);
     if (!access) return;
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, access.learnerId)) return;
 
     const mode = SCRATCH_PAD_MODES[body.mode as ScratchPadMode];
     if (!mode) return reply.code(400).send({ error: "unknown_mode" });
@@ -357,6 +368,9 @@ export function registerScratchPadRoutes(
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
     const { session } = loaded;
+    // Discovery release: only a stop (abandon) or the adult review mark stays open.
+    const stopOrReview = body.prompt == null && (body.status === "abandoned" || body.status === "reviewed");
+    if (!stopOrReview && (await holdUntilDiscoveryReleased(db, reply, loaded.access.tenantId, loaded.access.learnerId))) return;
 
     const patch: Record<string, unknown> = {};
     if (body.status != null) {
@@ -395,6 +409,7 @@ export function registerScratchPadRoutes(
     const { sessionId } = request.params as { sessionId: string };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
+    if (await holdUntilDiscoveryReleased(db, reply, loaded.access.tenantId, loaded.access.learnerId)) return;
     const { session } = loaded;
     if (session.status === "submitted" || session.status === "reviewed") {
       return reply.code(409).send({ error: "session_already_submitted" });
@@ -477,6 +492,8 @@ export function registerScratchPadRoutes(
     const { sessionId } = request.params as { sessionId: string };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
+    // Discovery release, before the duplicate replay and any artifact.
+    if (await holdUntilDiscoveryReleased(db, reply, loaded.access.tenantId, loaded.access.learnerId)) return;
     const { session } = loaded;
 
     if (session.status === "submitted" || session.status === "reviewed") {
@@ -686,6 +703,8 @@ export function registerScratchPadRoutes(
     };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
+    // Discovery release, before any recognizer call or replay.
+    if (await holdUntilDiscoveryReleased(db, reply, loaded.access.tenantId, loaded.access.learnerId)) return;
     const { session } = loaded;
 
     const modeDef = SCRATCH_PAD_MODES[session.mode as ScratchPadMode];
@@ -870,6 +889,8 @@ export function registerScratchPadRoutes(
     };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
+    // Discovery release, before the receipt, scoring and mastery observation.
+    if (await holdUntilDiscoveryReleased(db, reply, loaded.access.tenantId, loaded.access.learnerId)) return;
     const { session, access } = loaded;
     if (!body.recognitionId) return reply.code(400).send({ error: "recognitionId required" });
 

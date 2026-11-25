@@ -14,6 +14,13 @@
  *
  * No fallbacks: if the surface spec or response is malformed the
  * route returns 4xx so the client can surface the real failure.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): a managed learner whose discovery is not approved is answered
+ * 409 { error: "discovery_review_required", state: "missing_brain" } right
+ * after the scope gate — before the idempotent replay, scoring and any
+ * receipt. An unreadable gate answers 503 discovery_release_unavailable.
+ * The operation read (`GET …/surface-submissions/:operationId`) stays open.
  */
 
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
@@ -33,6 +40,7 @@ import {
   loadAuthorizedLearner,
   requireNamedServiceCaller,
 } from "../lib/scope.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 interface SurfaceSubmitBody {
   learnerId: string;
@@ -163,6 +171,8 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         if (!authedLearner) return;
         tenantId = authedLearner.tenantId;
       }
+      // Discovery release, before the replay, scoring and any receipt.
+      if (await holdUntilDiscoveryReleased(db, reply, body.learnerId, tenantId)) return;
       if (!body.surface || typeof body.surface !== "object" || !body.surface.id) {
         return reply.code(400).send({ error: "surface is required" });
       }

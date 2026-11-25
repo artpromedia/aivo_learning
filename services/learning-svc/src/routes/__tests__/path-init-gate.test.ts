@@ -24,6 +24,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { canTeach, brainStates, learners, learningPaths } from "@aivo/db";
+import { withUnmanagedDiscovery } from "../../../tests/helpers/discovery-release.js";
 
 // The approved path best-effort-calls brain-svc for personalized topics
 // (`fetchPersonalizedTopics`), which swallows errors and returns null. Stub
@@ -109,6 +110,8 @@ function makeDb(opts: { approvalStatus: string | null; existingPath?: boolean })
     update() {
       return { set: () => ({ where: () => ({ returning: async () => [{ id: "lp_new" }] }) }) };
     },
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => { throw new Error("unexpected execute in fixture"); }),
   } as any;
 }
 

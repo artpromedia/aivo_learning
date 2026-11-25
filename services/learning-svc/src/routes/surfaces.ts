@@ -29,6 +29,13 @@
  * capture; the GET no longer carries a key and the POST refuses to score
  * `math` (409 math_requires_attempt) so no second scoring path exists.
  * Tenant/learner access is enforced by the shared learner-access helpers.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): the task resolve, launch, answer, artifact save and both legacy
+ * learner-keyed routes answer a managed learner whose discovery is not
+ * approved 409 { error: "discovery_review_required", state: "missing_brain" }
+ * right after authorization — no attempt, score, replay or saved work. The
+ * artifact read and `/recent` (history) stay open.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { createHash, randomUUID } from "node:crypto";
@@ -58,6 +65,7 @@ import {
   validateArtifact,
 } from "../services/math-surface-artifact.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 
 export const MATH_SURFACE_CONTRACT_VERSION = "math-surface/1";
 
@@ -230,6 +238,8 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     // need a live relationship.
     const access = await requireLearnerAccessTyped(request, reply, db, q.learnerId, "write");
     if (!access) return;
+    // Discovery release: no task, no attempt before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, q.learnerId)) return;
     const body = await resolveAndOpen(request, reply, db, access, q.learnerId, MATH_SURFACE_SUBJECT);
     if (!body) return;
     return body;
@@ -252,6 +262,8 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     }
     const access = await requireLearnerAccessTyped(request, reply, db, body.learnerId, "write");
     if (!access) return;
+    // Discovery release, before the assignment read and the attempt.
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, body.learnerId)) return;
 
     const [assignment] = await db
       .select()
@@ -352,6 +364,8 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     const access = await requireLearnerAccessTyped(request, reply, db, attempt.learnerId, "write");
     if (!access) return;
     if (access.tenantId !== attempt.tenantId) return reply.code(404).send({ error: "attempt not found", code: "attempt_not_found" });
+    // Discovery release, before scoring, the idempotent replay and any write.
+    if (await holdUntilDiscoveryReleased(db, reply, attempt.tenantId, attempt.learnerId)) return;
 
     // Binding: the answer names the task id/version the learner was shown.
     if (body.taskId !== undefined && body.taskId !== attempt.taskId) {
@@ -475,6 +489,8 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     const access = await requireLearnerAccessTyped(request, reply, db, attempt.learnerId, "write");
     if (!access) return;
     if (access.tenantId !== attempt.tenantId) return reply.code(404).send({ error: "attempt not found", code: "attempt_not_found" });
+    // Discovery release: no work saved on a surface the learner may not use yet.
+    if (await holdUntilDiscoveryReleased(db, reply, attempt.tenantId, attempt.learnerId)) return;
 
     const completion = validation.artifact.complete ? "complete" : "incomplete";
     const outcome = await db.transaction(async (tx: any) => {
@@ -578,6 +594,7 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     if (!UUID_RE.test(learnerId)) return reply.code(404).send({ error: "not_found", code: "learner_not_found" });
     const access = await requireLearnerAccessTyped(request, reply, db, learnerId, "write");
     if (!access) return;
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
     const body = await resolveAndOpen(request, reply, db, access, learnerId, MATH_SURFACE_SUBJECT);
     if (!body) return;
     const task = body.task as MathSurfaceTaskPublic;
@@ -588,6 +605,7 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     const { learnerId } = request.params as { learnerId: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
+    if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, learnerId)) return;
     const body = (request.body ?? {}) as { surface?: WorkSurfaceKind; payload?: SurfacePayload };
     const surface = (["ink", "geometry", "math", "scratchpad"] as const).includes(body.surface as WorkSurfaceKind) ? (body.surface as WorkSurfaceKind) : "scratchpad";
     if (surface === "math") {

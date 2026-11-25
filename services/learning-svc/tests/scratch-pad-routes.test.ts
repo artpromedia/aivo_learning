@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { registerScratchPadRoutes } from "../src/routes/scratch-pad.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
 
 process.env.SCRATCH_PAD_LOCAL_DIR = ".data/scratch-pad-test";
@@ -83,7 +84,8 @@ function dbWithLearners() {
         select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }),
         execute: async () => {},
       }),
-    execute: async () => {},
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => {}),
   };
 }
 

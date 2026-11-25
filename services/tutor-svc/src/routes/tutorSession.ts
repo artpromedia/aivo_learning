@@ -87,6 +87,7 @@ import {
   tutorsByTutorKeyPlanSchema,
 } from "./schemas.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 interface PlanBody {
   learnerId?: string;
@@ -270,6 +271,13 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         });
       }
       body.tenantId = tenantId ?? undefined;
+      // Discovery release (owner decision: no learning before discovery is
+      // complete): no session is planned for a managed learner whose
+      // discovery is not approved — before the entitlement, consent, brain
+      // read and planner. The gate is read in the tenant the caller is scoped
+      // to (a service caller's declared x-tenant-id, else the learner row's
+      // own); a learner outside it reads as managed and is held.
+      if (await holdUntilDiscoveryReleased(db, reply, body.learnerId, tenantId)) return;
       if (!service && authedLearner) {
         // Server-side entitlement enforcement: planning a session for a
         // locked tutor must be denied even though the client may hide it.

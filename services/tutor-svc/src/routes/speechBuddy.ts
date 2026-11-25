@@ -14,6 +14,14 @@
  *
  * The HTTP endpoints exist for clients that can't use WS (dev tooling,
  * fallback path, integration tests) and emit the same set of events.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete): start, turn and the stream answer a managed learner whose
+ * discovery is not approved 409 { error: "discovery_review_required",
+ * state: "missing_brain" } (the stream: that error event, then close 4409)
+ * before the plan gate, consent, the brain read or any ai-svc call. An
+ * unreadable gate answers 503 discovery_release_unavailable (close 4503).
+ * End stays open: it stops a session and delivers no learning.
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -35,6 +43,7 @@ import {
   getSpeechBuddySessionsByIdStreamSchema,
 } from "./schemas.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import { discoveryHoldFor, holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 interface ChildJWT {
   sub: string;
@@ -186,6 +195,8 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
     async (req, reply) => {
       const user = await requireChildAuth(req, reply);
       if (!user) return;
+      // Discovery release, before the plan gate, consent and any ai-svc call.
+      if (await holdUntilDiscoveryReleased(db, reply, user.sub, user.tenantId)) return;
       const body: StartSessionBody = req.body ?? {};
       const ageBand = body.ageBand ?? user.ageBand;
       if (!isAgeBand(ageBand)) {
@@ -260,6 +271,8 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
     async (req, reply) => {
       const user = await requireChildAuth(req, reply);
       if (!user) return;
+      // Discovery release, before the brain read and the ai-svc turn.
+      if (await holdUntilDiscoveryReleased(db, reply, user.sub, user.tenantId)) return;
       const { id } = req.params;
       const body: TurnBody = req.body ?? {};
       if (typeof body.text !== "string" && typeof body.audioBase64 !== "string") {
@@ -366,6 +379,20 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       // else — we deliberately collapse both into "not found" so this
       // endpoint can't be used as an oracle for valid session ids.
       const owner = { tenantId: user.tenantId, learnerId: user.sub };
+      // Discovery release, before ai-svc is asked about the session.
+      const hold = await discoveryHoldFor(db, user.sub, user.tenantId);
+      if (hold) {
+        // @fastify/websocket 11 hands the handler the WebSocket itself (older
+        // majors wrapped it as `.socket`); the hold is sent either way.
+        const ws = ((conn as { socket?: unknown }).socket ?? conn) as { send(data: string): void; close(code: number, reason: string): void };
+        try {
+          ws.send(JSON.stringify({ type: "error", ...hold.body }));
+        } catch {
+          /* socket closed */
+        }
+        ws.close(hold.status === 409 ? 4409 : 4503, hold.status === 409 ? "discovery review required" : "discovery release unavailable");
+        return;
+      }
       try {
         await aiSvc.getSession(id, owner);
       } catch (err) {

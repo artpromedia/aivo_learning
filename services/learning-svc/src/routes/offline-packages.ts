@@ -27,6 +27,15 @@
  * (wall-clock not_after + monotonic offline window + rollback check) limits
  * use. Assessment evidence stays pending until the existing completion
  * validator accepts it against the server-held keys of the grant's session.
+ *
+ * Discovery release (owner decision: no learning before discovery is
+ * complete; downloading a lesson package for later IS delivering learning):
+ * the catalog, a new grant (its idempotent replay included), an asset
+ * download, the ready check and reconcile answer a managed learner whose
+ * discovery is not approved 409 { error: "discovery_review_required",
+ * state: "missing_brain" } before anything is issued, served or recorded.
+ * The grant list and one grant's standing (reads), contact, revoke and
+ * remove stay open: they deliver no lesson and let a device clear content.
  */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -63,6 +72,7 @@ import {
   type Caller,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit } from "../lib/audit.js";
+import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import {
   buildPackage,
@@ -504,6 +514,7 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
     if (!(await experienceEnabledForTenant(db, request, "offlineLearningPackages", learnerId))) return featureDisabled(reply, "offline");
     const scope = await requireLearnerRelationshipAccess(db, request, reply, learnerId, ["self", "guardian"]);
     if (!scope) return;
+    if (await holdUntilDiscoveryReleased(db, reply, scope.tenantId, scope.learnerId)) return;
     const requestedOccurrenceId = typeof request.query.taskOccurrenceId === "string" && request.query.taskOccurrenceId.length > 0
       ? request.query.taskOccurrenceId
       : null;
@@ -605,6 +616,8 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       if (!(await experienceEnabledForTenant(db, request, "offlineLearningPackages", String(b.learnerId ?? "")))) return featureDisabled(reply, "offline");
       const scope = await requireLearnerRelationshipAccess(db, request, reply, String(b.learnerId ?? ""), ["self", "guardian"]);
       if (!scope) return;
+      // Discovery release, before the idempotent replay and any grant.
+      if (await holdUntilDiscoveryReleased(db, reply, scope.tenantId, scope.learnerId)) return;
       if (typeof b.clientRequestId !== "string" || !CLIENT_KEY_RE.test(b.clientRequestId)) return refuse(reply, 400, "invalid_request", "clientRequestId is required", { retryable: false });
       if (typeof b.packageId !== "string" || !UUID_RE.test(b.packageId)) return refuse(reply, 400, "invalid_request", "packageId must be a uuid", { retryable: false });
       if (typeof b.deviceId !== "string" || !DEVICE_ID_RE.test(b.deviceId)) return refuse(reply, 400, "invalid_device_id", "deviceId is required", { retryable: false });
@@ -916,6 +929,7 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       ...(typeof headerDevice === "string" ? { deviceId: headerDevice } : {}),
     });
     if (!access) return;
+    if (await holdUntilDiscoveryReleased(db, reply, access.grant.tenantId, access.grant.learnerId)) return;
     const standing = await evaluateGrantStanding(db, access.grant, access.pkg);
     if (standing.status !== access.grant.status) await applyStanding(db, access.grant, standing);
     if (!standing.usable)
@@ -956,6 +970,7 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
     const b = request.body ?? {};
     const access = await grantForCaller(db, request, reply, request.params.grantId, { requireAccount: true, deviceId: b.deviceId, requireDevice: true });
     if (!access) return;
+    if (await holdUntilDiscoveryReleased(db, reply, access.grant.tenantId, access.grant.learnerId)) return;
     const { grant } = access;
     if (!Array.isArray(b.verified) || b.verified.length > 100) return refuse(reply, 400, "invalid_request", "verified must list the assets checked on the device", { retryable: false });
     const verified = (b.verified as unknown[])
@@ -1094,6 +1109,8 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       const b = request.body ?? {};
       const access = await grantForCaller(db, request, reply, request.params.grantId, { requireAccount: true, deviceId: b.deviceId, requireDevice: true });
       if (!access) return;
+      // Discovery release, before any offline evidence is accepted or replayed.
+      if (await holdUntilDiscoveryReleased(db, reply, access.grant.tenantId, access.grant.learnerId)) return;
       const parsed = validateOps(b.ops);
       if (!parsed.ok) return refuse(reply, parsed.status, parsed.code, parsed.message, { retryable: false });
       const { grant, pkg, caller } = access;
