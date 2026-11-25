@@ -367,11 +367,13 @@ test("a learner in discovery is held on every route with nothing generated or wr
   const start = await r["speech buddy start"]();
   assert.equal(start.status, 200, JSON.stringify(start.body).slice(0, 300));
   assert.ok(outbound.includes("/api/ai/speech-buddy/sessions"));
-  // The stream passes the gate: ai-svc is asked about the session (what the
-  // stream does next is the Speech Buddy suites' business).
+  // The stream passes the gate: ai-svc is asked about the session and the
+  // stream is ready (what it does next is
+  // tests/speech-buddy-stream-ws.test.ts's business).
   outbound = [];
   const reopened = await streamOpen(app, w);
   assert.notEqual(reopened.code, 4409);
+  assert.deepEqual(reopened.first, { type: "ready", sessionId: "sb-session-1" });
   assert.ok(outbound.includes("/api/ai/speech-buddy/sessions/sb-session-1"), JSON.stringify(outbound));
   // The agent plan routes pass the gate (what they answer next is their own suites' business).
   for (const label of ["agent plan", "agent replan"] as const) {

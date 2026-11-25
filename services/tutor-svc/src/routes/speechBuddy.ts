@@ -100,6 +100,49 @@ function parseInbound(raw: unknown): StreamInbound | null {
   }
 }
 
+/** A frame as `ws` 8 delivers it (`message` listener's first argument). */
+type StreamRawData = Buffer | ArrayBuffer | Buffer[];
+
+/**
+ * The part of the `ws` WebSocket the stream handler uses. @fastify/websocket
+ * 11 hands the route handler the WebSocket itself (`(socket, req)`). The
+ * workspace has no @types/ws, so the plugin's typings resolve that socket to
+ * `any` — which is how the <= 10 `conn.socket.*` shape kept compiling while
+ * every call on it failed at runtime. This interface keeps the handler typed.
+ */
+interface StreamSocket {
+  readonly readyState: number;
+  send(data: string): void;
+  close(code?: number, reason?: string): void;
+  on(event: "message", listener: (data: StreamRawData, isBinary: boolean) => void): unknown;
+  on(event: "close", listener: (code: number, reason: Buffer) => void): unknown;
+}
+
+// ws readyState values (the WebSocket spec's).
+const WS_OPEN = 1;
+const WS_CLOSING = 2;
+const WS_CLOSED = 3;
+
+/**
+ * Frames held while the stream is still checking auth, the discovery gate and
+ * session ownership (the sender is not authenticated yet): at most this many,
+ * and at most STREAM_PENDING_BYTES_MAX bytes in all. Frames past either cap
+ * are dropped unread, as every pre-`ready` frame was before.
+ */
+export const STREAM_PENDING_FRAMES_MAX = 8;
+export const STREAM_PENDING_BYTES_MAX = 1024 * 1024;
+
+function rawFrameBytes(raw: StreamRawData): number {
+  if (Array.isArray(raw)) return raw.reduce((n, b) => n + b.length, 0);
+  return raw.byteLength;
+}
+
+function rawFrameText(raw: StreamRawData): string {
+  if (Buffer.isBuffer(raw)) return raw.toString("utf-8");
+  if (Array.isArray(raw)) return Buffer.concat(raw).toString("utf-8");
+  return Buffer.from(raw).toString("utf-8");
+}
+
 // Augment Fastify's request type so `req.user` is statically known
 // once requireChildAuth has populated it.
 declare module "fastify" {
@@ -344,82 +387,44 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
   // The websocket plugin is now registered eagerly at startup, so we
   // assume it is present and let any registration error fail-fast at
   // boot rather than silently dropping the WS contract here.
+  //
+  // @fastify/websocket 11 hands the handler the `ws` WebSocket itself
+  // (`(socket, req)`); the `(connection, req)` + `connection.socket` shape
+  // belonged to majors <= 10. Its docs require listeners to be attached
+  // synchronously, before any await, or frames that arrive during the async
+  // auth / discovery / ownership checks are lost — so they are attached
+  // first, and frames that arrive before `ready` are held (at most
+  // STREAM_PENDING_FRAMES_MAX / STREAM_PENDING_BYTES_MAX, never parsed or
+  // forwarded) until the stream has passed every check, and are dropped if
+  // it does not.
   app.get<{ Params: { id: string }; Querystring: { token?: string } }>(
     "/speech-buddy/sessions/:id/stream",
     { schema: getSpeechBuddySessionsByIdStreamSchema, websocket: true },
-    async (conn, req) => {
+    async (socket: StreamSocket, req) => {
       const { id } = req.params;
       const send = (msg: Record<string, unknown>) => {
+        if (socket.readyState !== WS_OPEN) return; // closing/closed: nothing to deliver
         try {
-          conn.socket.send(JSON.stringify(msg));
+          socket.send(JSON.stringify(msg));
         } catch {
           /* socket closed */
         }
       };
-      // ── Auth & tenant check ──────────────────────────────────────────
-      const auth = req.headers.authorization;
-      const queryToken = req.query?.token;
-      const token = auth?.startsWith("Bearer ") ? auth.slice(7) : queryToken;
-      if (!token) {
-        send({ type: "error", error: "unauthorized" });
-        conn.socket.close(4401, "unauthorized");
-        return;
-      }
-      let user: ChildJWT;
-      try {
-        user = (await verifyJWT(token)) as unknown as ChildJWT;
-      } catch {
-        send({ type: "error", error: "unauthorized" });
-        conn.socket.close(4401, "unauthorized");
-        return;
-      }
-      // Validate session ownership: ai-svc enforces (tenant, learner) match
-      // via the x-aivo-tenant-id / x-aivo-learner-id headers. A 404 here
-      // means either the session doesn't exist or it belongs to someone
-      // else — we deliberately collapse both into "not found" so this
-      // endpoint can't be used as an oracle for valid session ids.
-      const owner = { tenantId: user.tenantId, learnerId: user.sub };
-      // Discovery release, before ai-svc is asked about the session.
-      const hold = await discoveryHoldFor(db, user.sub, user.tenantId);
-      if (hold) {
-        // @fastify/websocket 11 hands the handler the WebSocket itself (older
-        // majors wrapped it as `.socket`); the hold is sent either way.
-        const ws = ((conn as { socket?: unknown }).socket ?? conn) as { send(data: string): void; close(code: number, reason: string): void };
+      const close = (code?: number, reason?: string) => {
+        if (socket.readyState === WS_CLOSING || socket.readyState === WS_CLOSED) return;
         try {
-          ws.send(JSON.stringify({ type: "error", ...hold.body }));
-        } catch {
-          /* socket closed */
-        }
-        ws.close(hold.status === 409 ? 4409 : 4503, hold.status === 409 ? "discovery review required" : "discovery release unavailable");
-        return;
-      }
-      try {
-        await aiSvc.getSession(id, owner);
-      } catch (err) {
-        const e = err as { status?: number };
-        if (e?.status === 404) {
-          send({ type: "error", error: "session not found" });
-          conn.socket.close(4404, "not found");
-        } else {
-          send({ type: "error", error: "ai-svc unreachable" });
-          conn.socket.close(4503, "upstream unavailable");
-        }
-        return;
-      }
-      send({ type: "ready", sessionId: id });
-      // Register this live socket so a care-team revocation affecting this user
-      // drops it at once (the consumer invokes the drop). Keyed by the token's
-      // subject + learner so a per-learner revocation only closes the matching
-      // stream. Unregistered when the socket closes normally.
-      const unregisterLive = registerLiveChannel(user.sub, owner.learnerId, () => {
-        try {
-          send({ type: "error", error: "access_revoked" });
-          conn.socket.close(4403, "access revoked");
+          socket.close(code, reason);
         } catch {
           /* already closed */
         }
-      });
-      conn.socket.on("close", () => unregisterLive());
+      };
+
+      // ── Listeners first (synchronously, before any await) ─────────────
+      let closed = false;
+      let ready = false;
+      const pending: StreamRawData[] = [];
+      let pendingBytes = 0;
+      let unregisterLive: (() => void) | null = null;
       // Barge-in: when the child interrupts mid-buddy-TTS, the client sends
       // `{ type: "barge_in" }`. We abort the in-flight ai-svc /turn fetch
       // (cancelling planning + TTS), tell the client to stop playback, and
@@ -438,10 +443,100 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           send({ type: "tts_cancelled", reason });
         }
       };
-      conn.socket.on("message", async (raw: Buffer) => {
+      socket.on("close", () => {
+        closed = true;
+        pending.length = 0;
+        pendingBytes = 0;
+        // Cleanup: drop the live-channel registration and stop any turn the
+        // child can no longer hear.
+        unregisterLive?.();
+        unregisterLive = null;
+        if (inFlight) {
+          try {
+            inFlight.abort();
+          } catch {
+            /* noop */
+          }
+          inFlight = null;
+        }
+      });
+      // Socket errors: @fastify/websocket attaches its own `error` listener
+      // (and logs it); ws then closes the socket and the close listener above
+      // cleans up, so no error listener is needed here.
+      socket.on("message", (raw: StreamRawData) => {
+        if (closed) return;
+        if (!ready) {
+          const bytes = rawFrameBytes(raw);
+          if (pending.length < STREAM_PENDING_FRAMES_MAX && pendingBytes + bytes <= STREAM_PENDING_BYTES_MAX) {
+            pending.push(raw);
+            pendingBytes += bytes;
+          }
+          return;
+        }
+        void handleMessage(raw);
+      });
+
+      // ── Auth & tenant check ──────────────────────────────────────────
+      const auth = req.headers.authorization;
+      const queryToken = req.query?.token;
+      const token = auth?.startsWith("Bearer ") ? auth.slice(7) : queryToken;
+      if (!token) {
+        send({ type: "error", error: "unauthorized" });
+        close(4401, "unauthorized");
+        return;
+      }
+      let user: ChildJWT;
+      try {
+        user = (await verifyJWT(token)) as unknown as ChildJWT;
+      } catch {
+        send({ type: "error", error: "unauthorized" });
+        close(4401, "unauthorized");
+        return;
+      }
+      // Validate session ownership: ai-svc enforces (tenant, learner) match
+      // via the x-aivo-tenant-id / x-aivo-learner-id headers. A 404 here
+      // means either the session doesn't exist or it belongs to someone
+      // else — we deliberately collapse both into "not found" so this
+      // endpoint can't be used as an oracle for valid session ids.
+      const owner = { tenantId: user.tenantId, learnerId: user.sub };
+      // Discovery release, before ai-svc is asked about the session.
+      const hold = await discoveryHoldFor(db, user.sub, user.tenantId);
+      if (hold) {
+        send({ type: "error", ...hold.body });
+        close(hold.status === 409 ? 4409 : 4503, hold.status === 409 ? "discovery review required" : "discovery release unavailable");
+        return;
+      }
+      try {
+        await aiSvc.getSession(id, owner);
+      } catch (err) {
+        const e = err as { status?: number };
+        if (e?.status === 404) {
+          send({ type: "error", error: "session not found" });
+          close(4404, "not found");
+        } else {
+          send({ type: "error", error: "ai-svc unreachable" });
+          close(4503, "upstream unavailable");
+        }
+        return;
+      }
+      // The child left while the checks ran: the close listener has already
+      // run, so there is nothing to register or serve.
+      if (closed) return;
+      // Register this live socket so a care-team revocation affecting this user
+      // drops it at once (the consumer invokes the drop). Keyed by the token's
+      // subject + learner so a per-learner revocation only closes the matching
+      // stream. Unregistered when the socket closes.
+      unregisterLive = registerLiveChannel(user.sub, owner.learnerId, () => {
+        send({ type: "error", error: "access_revoked" });
+        close(4403, "access revoked");
+      });
+      ready = true;
+      send({ type: "ready", sessionId: id });
+
+      async function handleMessage(raw: StreamRawData): Promise<void> {
         let parsed: unknown;
         try {
-          parsed = JSON.parse(raw.toString("utf-8"));
+          parsed = JSON.parse(rawFrameText(raw));
         } catch {
           return send({ type: "error", error: "invalid json" });
         }
@@ -469,7 +564,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           send({ type: "trace", trace: turn.trace, safetyFlags: turn.safetyFlags });
           if (turn.ended) {
             send({ type: "session_ended", reason: turn.endedReason ?? undefined });
-            conn.socket.close();
+            close();
           }
         };
         if (msg.type === "barge_in") {
@@ -489,7 +584,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           if (e?.name === "AbortError" || aborted) return;
           if (String(e?.message ?? "").includes("profile_changed")) {
             send({ type: "session_ended", reason: "profile_changed" });
-            conn.socket.close();
+            close();
             return;
           }
           send({ type: "error", error: e.message ?? "turn failed" });
@@ -559,10 +654,15 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
             const e = err as { message?: string };
             send({ type: "error", error: e.message ?? "end failed" });
           } finally {
-            conn.socket.close();
+            close();
           }
         }
-      });
+      }
+
+      // Frames the child sent before `ready`, in arrival order.
+      const held = pending.splice(0);
+      pendingBytes = 0;
+      for (const raw of held) void handleMessage(raw);
     },
   );
 }
