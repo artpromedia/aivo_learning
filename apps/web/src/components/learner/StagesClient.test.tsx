@@ -116,6 +116,7 @@ vi.mock("@/lib/learner-analytics", () => ({
 const getLearner = vi.fn<(id: string) => Promise<Result<Learner | undefined>>>();
 const listLessonRuns = vi.fn<(id: string) => Promise<Result<LessonRun[]>>>();
 const listTutorsForLearner = vi.fn<(id: string) => Promise<Result<Tutor[]>>>();
+const shellRegistry = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("@/lib/api", () => ({
   getLearner: (id: string) => getLearner(id),
   listLessonRuns: (id: string) => listLessonRuns(id),
@@ -124,11 +125,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 vi.mock("@/lib/api/lesson-shell", () => ({
-  // The registry read is not what this suite is about; an honest failure here
-  // makes the catalog fall back to the entitlement list, which is the
-  // behaviour the surface already documents.
-  listLessonShellTutors: () =>
-    Promise.resolve({ status: "error", error: { code: "NETWORK", message: "no registry" } }),
+  listLessonShellTutors: () => shellRegistry.get(),
   jsonCall: () => Promise.resolve({ status: "error", error: { code: "NETWORK", message: "" } }),
   dual: () => Promise.resolve({ status: "error", error: { code: "NETWORK", message: "" } }),
 }));
@@ -260,6 +257,7 @@ beforeEach(() => {
   actOnLearnerInterest.mockReset();
   trackLearnerEvent.mockReset();
   readinessApi.get.mockReset().mockResolvedValue({ status: "ok", rows: [] });
+  shellRegistry.get.mockReset().mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "no registry" } });
 
   getLearner.mockResolvedValue({ status: "success", data: learner(1) });
   listTutorsForLearner.mockResolvedValue({
@@ -319,6 +317,31 @@ describe("the availability notice names its state by id", () => {
     expect(q("tutors-card-nova-availability-unavailable")?.textContent).toContain("We couldn't check this right now");
     expect(q("tutors-availability-notice")?.getAttribute("data-state")).toBe("unavailable");
   });
+});
+
+it("shows the paused banner, hides new tutor starts, and keeps an in-progress lesson available", async () => {
+  shellRegistry.get.mockResolvedValue({
+    status: "success",
+    data: {
+      tutors: [{ slug: "nova" }, { slug: "sage" }],
+      homework: { slug: "homework" },
+      lessonServing: { state: "paused", code: "lesson_generation_paused", retryable: true },
+    },
+  });
+  listLessonRuns.mockResolvedValue({
+    status: "success",
+    data: [
+      { ...readyRun("r0", "nova", "Comparing fractions"), status: "in_progress", startedAt: "2026-08-24T10:00:00Z" },
+      readyRun("r1", "sage", "Main idea"),
+    ],
+  });
+  await mount();
+
+  expect(q("lesson-serving-paused")?.textContent).toContain("Lessons are paused for now");
+  expect(q("lesson-serving-paused")?.textContent).toContain("Your saved work is safe.");
+  expect(host.querySelector('[data-cta-kind="continue"]')).not.toBeNull();
+  expect(q("made-for-you")).toBeNull();
+  expect(q("tutor-catalog")).toBeNull();
 });
 
 describe("readiness cards stay reachable and learner-scoped", () => {

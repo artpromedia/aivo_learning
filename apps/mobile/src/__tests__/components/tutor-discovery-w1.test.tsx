@@ -35,6 +35,7 @@ jest.mock("@mobile/AppContext", () => ({
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
 
 let mockLearner: Record<string, unknown> = {};
+let mockLessonServing: unknown = undefined;
 let mockTutors: () => Promise<unknown> = async () => ({ status: "success", data: [] });
 let mockRuns: unknown[] = [];
 const mockReadiness = jest.fn();
@@ -56,7 +57,11 @@ jest.mock("@/lib/api/lesson-shell", () => ({
       status: "success" as const,
       // Registry order deliberately differs from the entitlement list order
       // so the ordering assertion below proves the registry is authoritative.
-      data: { tutors: [{ slug: "sage" }, { slug: "nova" }, { slug: "cadence" }], homework: { slug: "homework" } },
+      data: {
+        tutors: [{ slug: "sage" }, { slug: "nova" }, { slug: "cadence" }],
+        homework: { slug: "homework" },
+        ...(mockLessonServing ? { lessonServing: mockLessonServing } : {}),
+      },
     }),
   ),
 }));
@@ -97,6 +102,7 @@ beforeEach(() => {
   mockNavigate.mockClear();
   mockIntent = null;
   mockLearner = learnerAt(1);
+  mockLessonServing = undefined;
   mockTutors = async () => ({ status: "success", data: ROSTER });
   mockRuns = [];
   mockReadiness.mockResolvedValue({ status: "ok", rows: [] });
@@ -115,6 +121,22 @@ test("Continue with… renders the real in-progress run and deep-links its tutor
       intent: expect.objectContaining({ canonicalPath: "/learner/stage/nova" }),
     }),
   );
+});
+
+test("paused lesson serving shows recovery, hides new tutor starts, and preserves Continue", async () => {
+  mockLessonServing = { state: "paused", code: "lesson_generation_paused", retryable: true };
+  mockRuns = [
+    run("r-now", "nova", "in_progress", "Comparing fractions", { startedAt: "2026-08-24T10:00:00Z" }),
+    run("r-ready", "sage", "ready", "Main idea"),
+  ];
+  render(<Tutors />);
+  await screen.findByTestId("lesson-serving-paused");
+  expect(await screen.findByText("Lessons are paused for now")).toBeTruthy();
+  expect(screen.getByText("Your saved work is safe.")).toBeTruthy();
+  expect(await screen.findByTestId("tutors-continue")).toBeTruthy();
+  expect(screen.queryByTestId("tutors-card-nova")).toBeNull();
+  expect(screen.queryByTestId("tutors-card-sage")).toBeNull();
+  expect(screen.queryByTestId("tutors-show-all")).toBeNull();
 });
 
 test("Standard profile: intent chips show, catalog is open, registry order is authoritative", async () => {
