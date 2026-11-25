@@ -106,6 +106,9 @@ jobs:
             # scopes before the merge with the front-end integration branch; rewording
             # them would force-push a shared review branch. New commits use "/".
             "feat(ai-svc,tutor-svc): enforce the homework coaching instruction and a structured coaching action (C2)"
+            # Pushed on claude/awesome-goldberg-kxfzxo by a parallel session with a
+            # comma-separated scope; rewording it would force-push the shared review branch.
+            "test(integration-svc,reports-svc): carry the suites across the workforce authority drop"
             "feat(answer-withholding,tutor-svc,ai-svc,learning-svc): one cumulative release decision ahead of every homework deliverable (C3)"
             "feat(learning-svc,tutor-svc): scoped, never-assessed practice runner for the Pixel coding workspace (CR-B)"
             "feat(learning-svc,helm,ci): generated-only lesson serving with a pause state and a certifiable llm_required candidate (C10)"
