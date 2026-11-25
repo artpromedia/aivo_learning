@@ -1,8 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
-import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
+import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
-import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { ConfigClient } from "./ConfigClient";
 
 /**
@@ -10,27 +9,27 @@ import { ConfigClient } from "./ConfigClient";
  * gap C). Splits the versioned configuration-change flow out of Settings:
  * changing how the platform behaves is never a plain form save.
  *
- * Every change: draft → server validate → diff (before/after) → justification
- * + change ref → step-up (`platform.config` scope → StepUpScope
- * "config:update") → apply or schedule → receipt + version bump; history
- * timeline with rollback-to-version (flow #12). Raw JSON is a read-only
- * inspect view, never the editing surface.
+ * Every change runs on workforce authority (staff route API064, admin-svc):
+ * draft → server dry-run validate → diff (before/after) → justification +
+ * change ref → independent review by a second system administrator → the
+ * maker verifies a fresh factor bound to the exact terms and applies them →
+ * receipt + version bump; history timeline with rollback-to-version, itself a
+ * governed change that writes a NEW version. The retired legacy apply and
+ * rollback routes are never called. Raw JSON is never the editing surface.
  *
- * Access (doc 03): super manages; devops, security and engineering read.
+ * Access: the console session decides whether the page is listed; the
+ * workforce assignment (sys + settings.edit on the platform scope) decides
+ * whether a change can be proposed. A console session without a workforce
+ * sign-in sees the sign-in state.
  */
 export default async function PlatformConfigPage() {
   const t = await getTranslations("platformB.config");
-  const session = await requireConsole("platform-config");
-  const canManage = mayManage(session, "platform-config");
+  await requireConsole("platform-config");
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        subtitle={t("subtitle")}
-        actions={canManage ? null : <ReadOnlyPill />}
-      />
-      <ConfigClient canManage={canManage} operator={operatorOf(session)} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <ConfigClient />
       <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
     </>
   );

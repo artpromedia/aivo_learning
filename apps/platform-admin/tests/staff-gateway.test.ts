@@ -32,6 +32,24 @@ test("prepare, review and release route to their owners; only the registered ver
     assert.equal(resolve("POST",p),undefined);
   assert.equal(resolve("GET",path),undefined);
 });
+test("governed configuration changes (API064) reach admin-svc; the unmounted registry read does not",async()=>{
+  const resolve=(m:string,s:string[])=>staffGatewayOwner(m,s,DECLARED_STAFF_ROUTES);
+  assert.equal(resolve("POST",["operations","config","changes"]),"ADMIN_SVC_URL");
+  assert.equal(resolve("GET",["operations","config","changes"]),undefined);
+  assert.equal(resolve("GET",["operations","config"]),undefined);
+  const change=origin+"/api/staff/v1/operations/config/changes";
+  let forwarded=false;
+  const res=await proxyStaffRequest(new Request(change,{method:"POST",headers:{origin,"content-type":"application/json",
+    "idempotency-key":"synthetic-attempt-2","x-step-up-handle":"dc1bb035-c5ba-4b26-bb48-1615f999125a"},body:'{"operation":"apply"}'}),
+  ["operations","config","changes"],{...dependencies(),resolveOwner:(key:string)=>key==="ADMIN_SVC_URL"?"https://admin.example.test":undefined,
+    async fetchOwner(target,init){
+      forwarded=true;assert.equal(target.href,"https://admin.example.test/api/staff/v1/operations/config/changes");
+      const h=new Headers(init.headers);assert.equal(h.get("authorization"),"Bearer synthetic-server-session");
+      assert.equal(h.get("idempotency-key"),"synthetic-attempt-2");assert.equal(h.get("x-step-up-handle"),"dc1bb035-c5ba-4b26-bb48-1615f999125a");
+      return Response.json({error:"approval_pending"},{status:409});
+    }});
+  assert.ok(forwarded);assert.equal(res.status,409);assert.deepEqual(await res.json(),{error:"approval_pending"});
+});
 test("the owner receives the same body and the human credential from the cookie",async()=>{
   let called=false;
   const res=await proxyStaffRequest(request(),path,{...dependencies(),async fetchOwner(target,init) {

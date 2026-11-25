@@ -185,6 +185,9 @@ export function registerWorkforceRoutes(app:FastifyInstance, readBearer: typeof 
     const items=await rows(tx,sql`SELECT a.id,a.kind,a.scope_key,a.payload_hash,a.maker_id,a.beneficiary_id,a.decision,a.consumed_at,a.expires_at,a.revision,
       (SELECT jsonb_build_object('target',v.target,'environment',v.environment,'held',v.held,'revision',v.expected_revision,'reason',v.reason)
        FROM workforce_policy_changes v WHERE v.action_id=a.id) AS runtime_policy,
+      (SELECT jsonb_build_object('domain',g.domain,'operation',g.operation,'baseVersion',g.base_version,'values',g.change_values,
+        'toVersion',g.to_version,'justification',g.justification,'changeRef',g.change_ref,'appliedVersion',g.applied_version)
+       FROM workforce_config_changes g WHERE g.action_id=a.id AND a.kind='settings') AS config_change,
       (SELECT r.payload FROM workforce_access_requests r WHERE r.action_id=a.id LIMIT 1) AS access_change,
       CASE WHEN s.id IS NOT NULL THEN jsonb_build_object('consentSnapshotId',s.id,'campaignRef',s.campaign_ref,
         'purpose',s.purpose,'channel',s.channel,'scope',s.scope_key,'recipientEndpointRef',s.endpoint_ref,

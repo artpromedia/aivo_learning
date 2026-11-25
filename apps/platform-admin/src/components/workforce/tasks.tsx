@@ -4,6 +4,7 @@ import { api, textError, type Me, type Row } from "./api";
 import type { AdditionalWorkspace } from "./console";
 import { Feedback, Fields, Loading, Table, time, useAction, useRead } from "./shared";
 import catalog from "./workflows.json";
+import { ConfigClient } from "@/app/platform/config/ConfigClient";
 
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cleanId = (value: FormDataEntryValue | null) => String(value ?? "").trim();
@@ -426,21 +427,6 @@ const ownerSpecs: Record<string, OwnerCommandSpec> = {
     buildBody: (v) => ({ audience: "staff_only", notice: cleanId(v.notice) }),
     fields: [{ key: "notice", label: "Notice text", type: "text" }],
   },
-  settings: {
-    heading: "Propose configuration change",
-    readPath: "operations/config",
-    submitLabel: "Propose reminder frequency",
-    submitPermission: "settings.edit",
-    method: "POST",
-    buildPath: () => "operations/config/changes",
-    buildBody: (v) => ({
-      settingKey: "staff.approval_reminders.frequency",
-      value: cleanId(v.frequency),
-    }),
-    fields: [
-      { key: "frequency", label: "Frequency", type: "choice", choices: ["Daily", "Weekly"] },
-    ],
-  },
   emergency: {
     heading: "Request bounded incident observation",
     submitLabel: "Request incident observation",
@@ -573,6 +559,8 @@ export const additionalWorkspaces: readonly AdditionalWorkspace[] = catalog.map(
       if (kind === "review") return <AccessReviewCampaignPanel me={me} />;
       if (kind === "evidence") return <ReviewEvidencePanel me={me} />;
       if (kind === "privacy") return <PrivacyDispositionPanel me={me} />;
+      // SYS4: the versioned registry, dry run, governed change (API064), approval and receipt.
+      if (kind === "settings") return <ConfigClient me={me} />;
       return <OwnerWorkflowPanel kind={kind} me={me} />;
     },
   };

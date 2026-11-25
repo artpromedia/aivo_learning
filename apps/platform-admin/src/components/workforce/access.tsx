@@ -13,6 +13,23 @@ import {
   useAction,
   useRead,
 } from "./shared";
+import { STAFF_CONFIG_CHANGE_PATH } from "@aivo/admin-contracts/staff-config-change";
+import { requestFromTerms, type ConfigChangeTerms } from "@/app/platform/config/config-api";
+
+/** Frozen configuration terms as scalar review fields; the reviewer sees exactly what will be written. */
+function configTermsFields(t: ConfigChangeTerms): Row {
+  return {
+    domain: t.domain,
+    operation: t.operation,
+    basedOnVersion: t.baseVersion,
+    ...(t.operation === "rollback"
+      ? { restoresVersion: t.toVersion }
+      : { changes: Object.entries(t.values ?? {}).map(([k, v]) => k + " = " + String(v)).join("; ") }),
+    justification: t.justification,
+    changeReference: t.changeRef,
+    ...(t.appliedVersion ? { appliedVersion: t.appliedVersion } : {}),
+  };
+}
 export const roleNames: Record<string, string> = {
   sys: "System administration",
   ops: "Operations",
@@ -332,6 +349,7 @@ export function Approvals({ me }: { me: Me }) {
     r &&
     (r.frozen_audience ||
       r.runtime_policy ||
+      r.config_change ||
       r.access_change ||
       refund.data?.approvalId === r.id);
   async function decide(row: Row, decision: string) {
@@ -412,6 +430,16 @@ export function Approvals({ me }: { me: Me }) {
           j.state.replaceAll("_", " ")
         );
       }
+      if (row.config_change) {
+        const res = await api(
+          STAFF_CONFIG_CHANGE_PATH,
+          "POST",
+          { ...requestFromTerms(row.config_change), approvalId: row.id },
+          { "x-step-up-handle": h, "idempotency-key": crypto.randomUUID() },
+        );
+        refresh((n) => n + 1);
+        return "Configuration version " + res.receipt?.version + " applied.";
+      }
       const p = row.runtime_policy;
       await api(
         row.kind === "modelOversight"
@@ -467,6 +495,7 @@ export function Approvals({ me }: { me: Me }) {
                 ...r.runtime_policy,
                 ...r.frozen_audience,
                 ...r.access_change,
+                ...(r.config_change ? configTermsFields(r.config_change) : {}),
                 ...(r.kind === "refunds" ? refund.data : {}),
               }}
             />

@@ -57,8 +57,14 @@ async function input(element: HTMLInputElement | HTMLTextAreaElement, value: str
   });
 }
 function response(body: unknown, status = 200) {
-  return { ok: status < 400, status, json: async () => body };
+  return { ok: status < 400, status, json: async () => body, headers: new Headers({ "content-type": "application/json" }) };
 }
+/** A workforce identity as identity-svc API001 returns it; ConfigClient reads it instead of the console session. */
+const workforceMe = {
+  staffId: "00000000-0000-4000-8000-000000000001", activeRole: "sys", permissions: ["settings.view", "settings.edit"],
+  scopeKeys: ["platform"], mfaAt: Date.now(), assignments: [], assignment: { id: "00000000-0000-4000-8000-000000000002", kind: "permanent" },
+  principal: { epoch: 1, expiresAtMs: Date.now() + 3600000, lastActiveAtMs: Date.now(), authenticatedAtMs: Date.now() },
+};
 
 describe("Batch 2 unavailable panels", () => {
   it.each(["aiGovernance", "audit", "compliance", "config", "collaborationLimits", "exports", "emails"] as const)("explains the %s backend gap and retries without inventing a source", async (screen) => {
@@ -138,20 +144,24 @@ describe("config and exports reads", () => {
   it.each(["config", "exports"] as const)("does not turn malformed %s into empty success; retry re-reads", async (screen) => {
     const fetcher = vi.fn().mockResolvedValue(response({}));
     vi.stubGlobal("fetch", fetcher);
-    const el = await mount(screen === "config" ? <ConfigClient canManage operator={operator} /> : <ExportsClient canManage role="super" operator={operator} />);
+    const el = await mount(screen === "config" ? <ConfigClient me={workforceMe} /> : <ExportsClient canManage role="super" operator={operator} />);
     const copy = screen === "config" ? messages.platformB.configWork : messages.platformB.exportsWork;
     expect(el.textContent).toContain(copy.loadFailedBody);
     expect(el.textContent).not.toContain(copy.emptyTitle);
     fetcher.mockResolvedValue(response(screen === "config" ? { domains: [] } : { jobs: [] }));
     await click("Retry", el);
     expect(el.textContent).toContain(copy.emptyTitle);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.filter(([path]) => screen === "exports" || String(path).includes("platform-config"))).toHaveLength(2);
   });
-  it("requires confirmation before applying a validated config", async () => {
+  it("requires confirmation before submitting a validated config change for review", async () => {
     const domain = { key: "synthetic", label: "Synthetic domain", version: 1, values: { timeout: "30" }, history: [] };
-    const fetcher = vi.fn().mockImplementation(async (_path, init) => response(init?.method === "POST" ? { ok: true, version: 2 } : { domains: [domain] }));
+    const pending = { state: "pending_review", approvalId: "00000000-0000-4000-8000-000000000003", actionHash: "a".repeat(64),
+      expiresAt: "2026-11-25T12:00:00.000Z", domain: "synthetic", operation: "apply", baseVersion: 1, requiredReviewerCount: 1 };
+    const fetcher = vi.fn().mockImplementation(async (path, init) => response(
+      String(path).endsWith("/validate") ? { ok: true, errors: [] } : init?.method === "POST" ? pending :
+      String(path).includes("/approvals") ? { items: [] } : { domains: [domain] }, init?.method === "POST" && !String(path).endsWith("/validate") ? 202 : 200));
     vi.stubGlobal("fetch", fetcher);
-    const el = await mount(<ConfigClient canManage operator={operator} />);
+    const el = await mount(<ConfigClient me={workforceMe} />);
     const copy = messages.platformB.configWork;
     await click(copy.draftChange);
     await input(el.querySelector("input")!, "20");
@@ -159,11 +169,16 @@ describe("config and exports reads", () => {
     const fields = el.querySelectorAll("input");
     await input(fields[1], "Synthetic justification");
     await input(fields[2], "SYNTH-1");
-    await click(copy.applyVersion.replace("{version}", "2"));
-    expect(fetcher.mock.calls.some(([path]) => String(path).endsWith("/apply"))).toBe(false);
+    await click(copy.proposeLabel);
+    const changes = () => fetcher.mock.calls.filter(([path]) => String(path) === "/api/staff/v1/operations/config/changes");
+    expect(changes()).toHaveLength(0);
     expect(document.querySelector('[role="dialog"]')!.textContent).toContain("30 → 20");
-    await click(copy.confirmLabel, document.querySelector('[role="dialog"]')!);
-    expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/apply"))).toHaveLength(1);
+    await click(copy.proposeLabel, document.querySelector('[role="dialog"]')!);
+    expect(changes()).toHaveLength(1);
+    expect(JSON.parse(changes()[0][1].body)).toEqual({ operation: "apply", domain: "synthetic", baseVersion: 1, values: { timeout: "20" },
+      justification: "Synthetic justification", changeRef: "SYNTH-1" });
+    expect(fetcher.mock.calls.some(([path]) => /platform-config\/[^/]+\/(apply|rollback)$/.test(String(path)))).toBe(false);
+    expect(el.textContent).toContain(pending.approvalId);
   });
 });
 

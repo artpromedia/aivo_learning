@@ -113,7 +113,8 @@ function accessible(me: Me, id: string, permission: string) {
           p.endsWith(".approve") ||
           p === "consentContacts.export" ||
           p === "modelOversight.edit" ||
-          p === "integrations.edit",
+          p === "integrations.edit" ||
+          p === "settings.edit",
       )
     );
   return me.permissions.includes(permission);

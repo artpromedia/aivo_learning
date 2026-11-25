@@ -1,5 +1,6 @@
 import { readWorkforceSession } from "@/lib/auth/session";
 import { WorkforceConsole } from "@/components/workforce/console";
+import { ScopedClientMessages } from "@/i18n/ScopedClientMessages";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { PlatformShell } from "@/components/shell/PlatformShell";
@@ -15,7 +16,13 @@ import { languageAnnouncements } from "@/i18n/announcements";
  */
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const workforce = await readWorkforceSession();
-  if (workforce) return <WorkforceConsole />;
+  // The workforce console hosts the configuration workspace (task-settings), so its copy ships here.
+  if (workforce)
+    return (
+      <ScopedClientMessages namespaces={["configWork", "operationReceipt"]}>
+        <WorkforceConsole />
+      </ScopedClientMessages>
+    );
   const session = await requirePlatformView();
   // getPlatformNotifications never throws: unavailability comes back as
   // { status: "unavailable" } so the bell renders the distinct unavailable

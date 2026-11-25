@@ -112,7 +112,7 @@ describe("platform-admin route-scoped German copy", () => {
   });
 
   it("renders configuration copy with its route payload", () => {
-    const html = render(<ConfigClient canManage={false} operator={operator} />, [
+    const html = render(<ConfigClient />, [
       "config",
       "configWork",
       "operationReceipt",
