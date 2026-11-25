@@ -1120,7 +1120,8 @@
         ],
         "learner-erasure-governance": [
           "tests/governance-erase-adaptive.test.ts",
-          "tests/governance-erase-tutor-agent.test.ts"
+          "tests/governance-erase-tutor-agent.test.ts",
+          "tests/r15-k-photo-erasure.test.ts"
         ],
         "strict-gate-self-test": [
           "tests/db-certification-gate.test.ts"
@@ -1297,6 +1298,10 @@
         {
           "file": "tests/governance-erase-tutor-agent.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "tests/r15-k-photo-erasure.test.ts",
+          "minCases": 1
         },
         {
           "file": "tests/hw01-homework-intake-task-text.test.ts",
@@ -2388,7 +2393,8 @@
         "k-lessons": [
           "tests/k-lessons-route.test.ts",
           "tests/k12-7-k-lessons-objective.test.ts",
-          "tests/c13-k-learner-work.test.ts"
+          "tests/c13-k-learner-work.test.ts",
+          "tests/r15-k-artifact-review-photos.test.ts"
         ],
         "c05-fencing-and-decision-races": [
           "tests/c05-fix5-external-ambiguity.test.ts",
@@ -2637,6 +2643,10 @@
         },
         {
           "file": "tests/c13-k-learner-work.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/r15-k-artifact-review-photos.test.ts",
           "minCases": 14
         },
         {

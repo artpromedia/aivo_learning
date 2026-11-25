@@ -942,7 +942,16 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // K2/K5: kindergarten lesson sessions (tutor-svc routes/kLessons.ts) — server-projected steps,
     // server-scored answers, completion receipt; try-at-home tasks for adults. The internal
     // progress feed (/api/tutor/internal/...) is service-token only and is NOT listed here.
+    // R15 / R6: the adult review of kept kindergarten artifacts (list, open by artifactRef,
+    // note / seen), the photo list and a guardian's delete, the five-minute media read the
+    // open route mints (bound to the adult who opened it), and the learner's photo capture.
+    { method: "GET", pattern: "/api/tutor/k-lessons/artifact-reads/:param" },
     { method: "GET", pattern: "/api/tutor/k-lessons/eligibility" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/learners/:param/artifacts" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/learners/:param/artifacts/open" },
+    { method: "PUT", pattern: "/api/tutor/k-lessons/learners/:param/artifacts/review" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/learners/:param/photos" },
+    { method: "DELETE", pattern: "/api/tutor/k-lessons/learners/:param/photos/:param" },
     { method: "GET", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home" },
     { method: "POST", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home/ack" },
     { method: "POST", pattern: "/api/tutor/k-lessons/open" },
@@ -952,6 +961,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/answer" },
     { method: "PUT", pattern: "/api/tutor/k-lessons/:param/steps/:param/draft" },
     { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/draft/withdraw" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/photo" },
     { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/skip" },
     { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/support-evidence" },
     // RT D02 scoring (REAL, tutor-svc routes ebd6ff6e/30a1355e): pinned idempotent submit, recovery read, adult confirmation.
