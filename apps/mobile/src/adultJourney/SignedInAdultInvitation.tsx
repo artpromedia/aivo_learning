@@ -113,7 +113,7 @@ export function SignedInAdultInvitation({
           // (auth-invite-unavailable-consumed on a replayed token).
           testID={
             state.kind === 'identity'
-              ? `auth-invite-mismatch`
+              ? 'auth-invite-mismatch'
               : state.kind === 'unavailable'
                 ? `auth-invite-unavailable-${state.reason}`
                 : `auth-invite-signed-in-${state.kind}`
