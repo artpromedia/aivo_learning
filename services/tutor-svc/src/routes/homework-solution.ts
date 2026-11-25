@@ -46,6 +46,7 @@ import type { JWTPayload } from "@aivo/security";
 import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
 import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 import { fetchBrainContextDetailed, homeworkFunctioningLevel, homeworkProfileStateOf } from "../lib/brain.js";
 import { chargeHomeworkHelperTurn, type HomeworkHelperUsageView } from "../lib/homework-helper-gate.js";
 import { buildHomeworkLearnerContext } from "../lib/homework-learner-context.js";
@@ -177,6 +178,8 @@ export function registerHomeworkSolutionRoutes(app: FastifyInstance, db: any, de
       if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this session", code: "learner_access_denied" });
       }
+      // Discovery release, before a stored reveal is returned, the meter or any generation.
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
       const completed = () => reply.code(409).send({ error: "Homework session is already completed", code: "session_already_completed" });
       if (session.endedAt) return completed();
       const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));

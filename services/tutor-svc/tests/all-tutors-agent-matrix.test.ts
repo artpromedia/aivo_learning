@@ -39,6 +39,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withDecisionTables } from "./agent-decision-fake-db.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 // ── Evidence gate (identical strategy to agent-session-route.test.ts):
 // the open route demands a current, sha-verified live-model scorecard on
@@ -284,7 +285,7 @@ function makeFakeDb(opts: {
       };
     },
     transaction: async (fn: (tx: any) => Promise<unknown>) => fn(db),
-    execute: async () => [],
+    execute: withUnmanagedDiscovery(async () => [], "array"),
   };
   return db;
 }

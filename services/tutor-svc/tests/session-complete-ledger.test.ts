@@ -2,6 +2,7 @@ import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { registerChatRoutes } from "../src/routes/chat.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 /**
  * Route-level integration test for hand-off (d): completing a live tutor
@@ -55,6 +56,8 @@ function makeFakeDb(session: Record<string, unknown> | null, captured: Captured)
         },
       };
     },
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
   };
 }
 

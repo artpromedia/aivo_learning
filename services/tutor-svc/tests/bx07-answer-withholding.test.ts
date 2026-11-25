@@ -32,6 +32,7 @@ import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 import { exportMetrics } from "@aivo/observability";
 import { LADDER_LINES } from "@aivo/answer-withholding";
 import { aiCoachingReply } from "./helpers/coaching-reply.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
@@ -112,7 +113,7 @@ function makeFakeDb(state: FakeState): any {
         },
       };
     },
-    execute: () => Promise.resolve({ rows: [] }),
+    execute: withUnmanagedDiscovery(() => Promise.resolve({ rows: [] })),
     transaction: async (fn: (tx: any) => unknown) => fn(db),
   };
   return db;

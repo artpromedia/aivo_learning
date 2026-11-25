@@ -96,6 +96,7 @@ import {
 import { buildKSummativeReviewPayload, enqueueKSummativeReview, packSubjectKey } from "../lib/k-summative-intake.js";
 import { tutorOutboxDeliveryFreshness, type TutorOutboxDeliveryFreshness } from "../lib/outbox-drain.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 import {
   LEARNER_WORK_CONTRACT_VERSION,
   kAnswerWorkSchema,
@@ -1053,7 +1054,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
    * The band resolution the agent open performs (canonical context →
    * planning band), without creating anything. Shared by eligibility and open.
    */
-  async function resolveKBand(request: FastifyRequest, reply: FastifyReply, learnerId: string, tutorKey: string) {
+  async function resolveKBand(request: FastifyRequest, reply: FastifyReply, learnerId: string, tutorKey: string, opts: { discoveryGate?: boolean } = {}) {
     const def = getTutorDefinition(tutorKey);
     if (!def) {
       reply.code(404).send({ error: `unknown tutor "${tutorKey}"` });
@@ -1066,6 +1067,9 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       reply.code(400).send({ error: "Unable to resolve tenantId for learner" });
       return null;
     }
+    // Discovery release (open only): no K lesson before discovery is
+    // complete. Eligibility is a probe that serves no lesson and stays open.
+    if (opts.discoveryGate && (await holdUntilDiscoveryReleased(db, reply, learnerId, tenantId))) return null;
     const governingLookup = await lookupGoverningProfile(db, { tenantId, learnerId });
     const governRefusal = refusalForLookup(governingLookup);
     if (governRefusal) {
@@ -1187,7 +1191,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const learnerId = typeof body.learnerId === "string" ? body.learnerId : "";
     const tutorKey = typeof body.tutorKey === "string" ? body.tutorKey : "";
     if (!learnerId || !tutorKey) return reply.code(400).send({ error: "learnerId and tutorKey required" });
-    const resolved = await resolveKBand(request, reply, learnerId, tutorKey);
+    const resolved = await resolveKBand(request, reply, learnerId, tutorKey, { discoveryGate: true });
     if (!resolved) return;
     const { def, tenantId, brainContext, brainFetch, canonical, planningBand, deliveryLevel, deliveryLevelSource } = resolved;
     if (resolved.access && !resolved.access.access.allowed) {
@@ -1417,6 +1421,9 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     }
     const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
     if (!authedLearner) return null;
+    // Discovery release for every learner-facing step route (steps, answers,
+    // drafts, skips, support evidence, completion and its replay).
+    if (await holdUntilDiscoveryReleased(db, reply, session.learnerId, session.tenantId)) return null;
     if (session.completedAt && !opts.allowClosed) {
       reply.code(409).send({ error: "session_closed" });
       return null;

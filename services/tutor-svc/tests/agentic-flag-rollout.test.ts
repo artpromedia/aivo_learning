@@ -25,6 +25,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CORPUS_PATH = path.resolve(HERE, "agent-eval/corpus.ts");
@@ -194,6 +195,8 @@ function makeAgentDb() {
     update() {
       return { set: () => ({ where: () => Promise.resolve(undefined) }) };
     },
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
   };
 }
 

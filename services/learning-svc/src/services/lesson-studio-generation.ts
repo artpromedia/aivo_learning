@@ -95,15 +95,25 @@ export const LESSON_STUDIO_SYSTEM_PROMPT_SHA256 = sha256(STUDIO_SYSTEM_PROMPT);
 
 /* ------------------------------ Wire refusals ----------------------------- */
 
-/** A refusal in the `aivo.lesson-error.v1` vocabulary, with what the body carries beyond the base fields. */
+/**
+ * The platform's discovery release hold. NOT an `aivo.lesson-error.v1` code:
+ * every learner learning surface (lesson shell, homework, studio) answers a
+ * managed learner whose discovery is not complete with the same body,
+ * 409 { error: "discovery_review_required", state: "missing_brain" }, before
+ * its own contract is consulted.
+ */
+export const DISCOVERY_REVIEW_REQUIRED = "discovery_review_required" as const;
+
+/** A refusal in the `aivo.lesson-error.v1` vocabulary (or the discovery hold), with what the body carries beyond the base fields. */
 export interface LessonStudioRefusal {
-  code: LessonErrorCode;
+  code: LessonErrorCode | typeof DISCOVERY_REVIEW_REQUIRED;
   reason?: string;
   extra?: Record<string, unknown>;
 }
 
 /** The HTTP status and the validated `aivo.lesson-error.v1` body of a refusal. */
 export function lessonStudioErrorReply(refusal: LessonStudioRefusal): { status: number; body: Record<string, unknown> } {
+  if (refusal.code === DISCOVERY_REVIEW_REQUIRED) return { status: 409, body: { error: DISCOVERY_REVIEW_REQUIRED, state: "missing_brain" } };
   const state = LESSON_ERROR_STATES[refusal.code];
   const reason = refusal.reason && /^[a-z][a-z0-9_]{0,79}$/.test(refusal.reason) ? refusal.reason : undefined;
   const body = {

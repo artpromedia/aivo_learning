@@ -36,6 +36,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { learners, tutorSessions } from "@aivo/db";
 import { LADDER_LINES, ladderStep } from "@aivo/answer-withholding";
 import { guardChildReply } from "../src/lib/answer-withholding.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const TUTOR_POSED = "Sure! Try this one: what is 6 × 7?";
 const CHILD_POSED = "What is 6 × 7?";
@@ -326,7 +327,7 @@ function makeFakeDb(state: FakeState): any {
         },
       };
     },
-    execute: () => Promise.resolve({ rows: [] }),
+    execute: withUnmanagedDiscovery(() => Promise.resolve({ rows: [] })),
     transaction: async (fn: (tx: any) => unknown) => fn(db),
   };
   return db;

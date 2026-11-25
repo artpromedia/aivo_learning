@@ -23,6 +23,7 @@ import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
 // The receiving service's own app and store.
 import { buildApp as buildProblemSessionApp } from "../../problem-session-svc/src/server.js";
 import { InMemoryProblemSessionStore } from "../../problem-session-svc/src/services/problem-session-store.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
@@ -80,7 +81,7 @@ function tutorDb() {
         };
       },
     }),
-    execute: async () => ({ rows: [] }),
+    execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
   };
   handle.transaction = async (fn: (tx: unknown) => Promise<unknown>) => fn(handle);
   return handle;

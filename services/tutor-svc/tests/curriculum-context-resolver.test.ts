@@ -60,6 +60,7 @@ import {
   SKILL_GRAPH_BREAK_CONTEXT,
   TEACHER_SYLLABUS_BREAK_CONTEXT,
 } from "./helpers/break-day-contexts.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const LEARNER_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TENANT_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -346,6 +347,8 @@ function makeDb(tables: {
     update() {
       return { set: () => ({ where: async () => undefined }) };
     },
+    // The discovery release gate reads this learner as unmanaged (no registry row).
+    execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
     transaction: async () => {
       // Audit appends run through db.transaction; emitTutorAudit swallows
       // the failure, so the fake never needs a working chain here.

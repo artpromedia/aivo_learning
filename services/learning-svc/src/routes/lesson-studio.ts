@@ -19,7 +19,13 @@
  * re-reads the consent gate (an approved brain state, a governing profile
  * whose authority is not withdrawn) and, on prepare, the entitlement and
  * weekly usage (`resolveSessionAccess`). Every refusal is one of the
- * fourteen `aivo.lesson-error.v1` codes with its status. A generation, a
+ * fourteen `aivo.lesson-error.v1` codes with its status, except the
+ * platform's discovery release hold: a managed learner whose discovery is
+ * not approved (`discovery_brain_gate`) is answered, on every learner route
+ * right after authorization and before any generation, replay, work, check
+ * or journey, 409 { error: "discovery_review_required",
+ * state: "missing_brain" } — the lesson shell's and the homework helper's
+ * body, not a lesson-error document. A generation, a
  * step key or an assignment that belongs to another learner or tenant is
  * answered exactly like one that does not exist (`generation_not_found`).
  */
@@ -40,6 +46,7 @@ import { learningRouteLog } from "../lib/route-log.js";
 import { recordLessonServingRefusal } from "../lib/metrics.js";
 import { lessonServingDecision } from "../services/lesson-script-mode.js";
 import { lessonSequenceDocument } from "../services/generated-studio-wire.js";
+import { readDiscoveryRelease, type DiscoveryRelease } from "../services/discovery-release.js";
 import type { StoredGeneratedLesson } from "../services/generated-studio-v1/index.js";
 import {
   STUDIO_HOST_KEY_CONTRACT,
@@ -51,6 +58,7 @@ import {
   type StudioPlanRecord,
 } from "../services/lesson-studio-plan.js";
 import {
+  DISCOVERY_REVIEW_REQUIRED,
   lessonStudioErrorReply,
   lessonStudioGenerationService,
   refusalForRuntimeError,
@@ -92,6 +100,17 @@ export async function authorizeStudioLearner(request: FastifyRequest, db: any, l
     if (check.unavailable) return { code: "lesson_generation_unavailable", reason: "access_check_unavailable" };
     return { code: "generation_not_found" };
   }
+  // Discovery release, as lesson-shell prepare: a managed learner whose
+  // discovery is not approved is served no studio lesson (no generation,
+  // replay, work, check or journey). A gate that cannot be read serves
+  // nothing either (the contract's retryable 503).
+  let release: DiscoveryRelease;
+  try {
+    release = await readDiscoveryRelease(db, check.access.tenantId, learnerId);
+  } catch {
+    return { code: "lesson_generation_unavailable", reason: "discovery_release_unavailable" };
+  }
+  if (release.managed && !release.active_revision_id) return { code: DISCOVERY_REVIEW_REQUIRED };
   const role = String((request as { auth?: { role?: string } }).auth?.role ?? "").toUpperCase();
   return {
     tenantId: check.access.tenantId,

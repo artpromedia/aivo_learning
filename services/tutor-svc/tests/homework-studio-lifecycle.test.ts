@@ -20,6 +20,7 @@ import Fastify from "fastify";
 import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
 import { applyQuestionCorrectionsToProblems, registerHomeworkRoutes } from "../src/routes/homework.js";
 import { aiCoachingReply } from "./helpers/coaching-reply.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const PARENT = "44444444-4444-4444-8444-444444444444";
@@ -143,7 +144,7 @@ function createHermeticHomeworkDb(seedOpts?: {
       },
     }),
     delete: () => ({ where: () => Promise.resolve() }),
-    execute: async () => ({ rows: [] }),
+    execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
   };
   db.transaction = async (fn: (tx: unknown) => Promise<unknown>) => fn(db);
   return db;

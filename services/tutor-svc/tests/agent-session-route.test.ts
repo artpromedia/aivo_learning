@@ -47,6 +47,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 // The open route is evidence-gated (PR3-P1-05): satisfy the gate for these
 // wire-contract tests with a freshly minted valid scorecard bound to the
@@ -471,7 +472,7 @@ function makeFakeDb(opts: {
     // The close claim, the C05 finalize and the audit hash chain all run
     // inside db.transaction; the fake reuses the same handle.
     transaction: async (fn: (tx: any) => Promise<unknown>) => fn(db),
-    execute: async () => [],
+    execute: withUnmanagedDiscovery(async () => [], "array"),
   };
   return db;
 }

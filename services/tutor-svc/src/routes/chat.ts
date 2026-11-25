@@ -59,6 +59,7 @@ import {
   sessionBySessionIdCoLearnSchema,
 } from "./schemas.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 const logger = createLogger("tutor-svc.chat");
 const logReplyLanguage = (event: Record<string, unknown>) => logger.info("model_response_language", event);
@@ -320,6 +321,8 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     // their own learner; service tokens, teachers, and admins still pass.
     const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
     if (!authedLearner) return;
+    // Discovery release: no tutoring session before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, learnerId, authedLearner.tenantId)) return;
 
     const tutorKey = TUTOR_SKU_TO_KEY[tutorSku];
     const tutorDefinition = tutorKey ? getTutorDefinition(tutorKey) : undefined;
@@ -519,6 +522,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       // but the caller must still own it (parent/learner/teacher/admin/service).
       const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
       if (!authedLearner) return;
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId, authedLearner.tenantId)) return;
 
       const existingMessages = (session.messages as any[]) || [];
       existingMessages.push({
@@ -843,6 +847,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
 
       const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
       if (!authedLearner) return;
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId, authedLearner.tenantId)) return;
 
       const messages = (session.messages as any[]) || [];
       const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);

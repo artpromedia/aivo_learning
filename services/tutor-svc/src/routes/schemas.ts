@@ -49,7 +49,8 @@ export const sessionStartSchema = {
   operationId: "sessionStart",
   summary: "POST /api/tutor/session/start",
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse },
+  // 409: the discovery release hold (discovery_review_required); 503: the gate could not be read.
+  response: { 200: passthroughObject, 400: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const sessionBySessionIdMessageSchema = {
@@ -77,7 +78,8 @@ export const sessionBySessionIdCompleteSchema = {
     properties: { sessionId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 404: errorResponse },
+  // 409: the discovery release hold (discovery_review_required); 503: the gate could not be read.
+  response: { 200: passthroughObject, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const getSessionsByLearnerIdSchema = {
@@ -434,8 +436,9 @@ export const getTutorsHomeworkSessionBySessionIdStateSchema = {
     properties: { sessionId: { type: "string", maxLength: 128 } },
   },
   // 503 (X30): an admin drilldown whose audit row could not be written is not
-  // served (routes/homework.ts "Audit trail unavailable").
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+  // served (routes/homework.ts "Audit trail unavailable"). 409: the discovery
+  // release hold (discovery_review_required); 503 also covers an unreadable gate.
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const patchTutorsHomeworkSessionBySessionIdStateSchema = {
@@ -645,7 +648,8 @@ export const getTutorsHomeworkSessionBySessionIdWorkSchema = {
     additionalProperties: true,
     properties: { itemNumber: { type: "string", maxLength: 64 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+  // 409: the discovery release hold (discovery_review_required).
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const putTutorsHomeworkSessionBySessionIdWorkSchema = {
@@ -973,7 +977,8 @@ export const agentSessionCloseSchema = {
     properties: { sessionId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 404: errorResponse },
+  // 409: the discovery release hold (discovery_review_required); 503: the gate could not be read.
+  response: { 200: passthroughObject, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const agentMemoriesListSchema = {

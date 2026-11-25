@@ -96,6 +96,7 @@ import {
   requestsConfirmationContract,
 } from "../lib/homework-work.js";
 import { registerHomeworkWorkRoutes } from "./homework-work.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 import {
   SOLUTION_REVEAL_CONTRACT,
   authorizedSolutionFor,
@@ -1456,6 +1457,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(learners)
         .where(eq(learners.id, learnerId));
       const uploadTenantId: string | null = uploadTenantRow?.tenantId ?? null;
+      // Discovery release: no recognition, adaptation, upload row or replay
+      // for a learner whose discovery is not complete.
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, learnerId, uploadTenantId)) return;
 
       const uploadLookup = uploadTenantId ? await lookupGoverningProfile(db, { tenantId: uploadTenantId, learnerId }) : null;
       const uploadRefusal = uploadLookup ? refusalForLookup(uploadLookup) : null;
@@ -1814,6 +1818,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(learners)
         .where(eq(learners.id, assignment.learnerId));
       const tenantId: string | null = tenantRow?.tenantId ?? null;
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, assignment.learnerId, tenantId)) return;
 
       const correctedSubject = body.subject ? normalizeSubjectKey(body.subject) : null;
       if (correctedSubject && !SUBJECT_TO_SKU[correctedSubject]) {
@@ -2457,6 +2462,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(learners)
         .where(eq(learners.id, learnerId));
       const startTenantId: string | null = learnerTenantRow?.tenantId ?? null;
+      // Discovery release, before a resume, a new session, the meter or an idempotent replay.
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, learnerId, startTenantId)) return;
       if (startTenantId) {
         const startRefusal = refusalForLookup(await lookupGoverningProfile(db, { tenantId: startTenantId, learnerId }));
         if (startRefusal) return reply.code(startRefusal.status).send(startRefusal.body);
@@ -2842,6 +2849,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // Sending a message, completing or starting a session stay owner-only.
       const access = await authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this session");
+      // The session state replays helper turns, examples and solutions: learning content.
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
 
       const [assignment] = await db
         .select()
@@ -2923,6 +2932,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this session", code: "learner_access_denied" });
       }
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
       if (session.endedAt) {
         return reply.code(409).send({
           error: "Homework session is already completed",
@@ -3105,6 +3115,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
+      // Discovery release, before the idempotent replay of a stored turn and any model call.
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
 
       if (session.endedAt) {
         return reply.code(409).send({
@@ -3938,6 +3950,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .select({ tenantId: learners.tenantId })
         .from(learners)
         .where(eq(learners.id, session.learnerId));
+      // Discovery release, before the completion replay, the evidence count and XP.
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId, hwCompleteTenant?.tenantId ?? null)) return;
       const sessionRuntimeState = ((session as { runtimeState?: unknown }).runtimeState ?? {}) as Record<string, unknown>;
       const persistedProblemSessionId =
         typeof sessionRuntimeState.problemSessionId === "string" ? sessionRuntimeState.problemSessionId : null;

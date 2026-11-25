@@ -56,6 +56,7 @@ import {
   findForbiddenField as intakeFindForbiddenField,
   parseLmsActivityEvent,
 } from "../../integration-svc/src/passback/event.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
@@ -228,7 +229,7 @@ function makeDb(opts: FakeDbOptions = {}) {
         },
       };
     },
-    execute: async () => ({ rows: [] }),
+    execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
   });
 
   const db: any = handle(committed, committedKeys, 0);

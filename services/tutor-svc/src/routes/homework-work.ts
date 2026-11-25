@@ -29,6 +29,7 @@ import type { JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { LEARNER_WORK_MAX_BYTES, learnerWorkSchema } from "@aivo/lesson-shell/client";
 import { emitTutorAudit } from "../lib/audit.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 import {
   authorizeHomeworkWorkArtifacts,
   clientRecognition,
@@ -102,6 +103,7 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
       if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, assignment.learnerId)) return;
 
       const by = homeworkActor(authUser, assignment.learnerId);
       const outcome = await confirmHomeworkQuestions(db, {
@@ -150,6 +152,7 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
       if (!session) return reply.code(404).send({ error: "Session not found" });
       const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
       if (!access.allow) return deps.sendHomeworkReadDenied(reply as FastifyReply, access, "You do not have access to this session");
+      if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
       const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
       const recognition = await loadHomeworkRecognition(db, assignment);
@@ -179,6 +182,7 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
     if (ownership !== "allowed") {
       return { done: reply.code(403).send({ error: "You do not have access to this session", code: "learner_access_denied" }) };
     }
+    if (await holdUntilDiscoveryReleased(db, reply, session.learnerId)) return { done: reply };
     if (session.endedAt) {
       return { done: reply.code(409).send({ error: "Homework session is already completed", code: "session_already_completed" }) };
     }

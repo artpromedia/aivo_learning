@@ -145,6 +145,7 @@ import {
   agentMemoryDeleteSchema,
 } from "./schemas.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
 
 const logger = createLogger("tutor-svc.agent-routes");
 
@@ -821,6 +822,8 @@ export function registerAgentSessionRoutes(
     if (!tenantId) {
       return reply.code(400).send({ error: "Unable to resolve tenantId for learner" });
     }
+    // Discovery release: no agent lesson before discovery is complete.
+    if (await holdUntilDiscoveryReleased(db, reply, learnerId, tenantId)) return;
 
     // Profile Visibility & Recap §1: the same governed-profile outcomes as
     // the lesson shell and the homework helper — withdrawn consent / a
@@ -1323,6 +1326,7 @@ export function registerAgentSessionRoutes(
 
     const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
     if (!authedLearner) return;
+    if (await holdUntilDiscoveryReleased(db, reply, learnerId, authedLearner.tenantId)) return;
 
     // Red-team G07: a voice recording rides on the AUTHENTICATED request —
     // never on a model tool call — and is validated here before any tool can
@@ -1569,6 +1573,8 @@ export function registerAgentSessionRoutes(
 
     const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
     if (!authedLearner) return;
+    // Discovery release, before the outcome and progress the close records.
+    if (await holdUntilDiscoveryReleased(db, reply, session.learnerId, authedLearner.tenantId)) return;
 
     if (session.completedAt) {
       return { status: "closed", sessionId, alreadyClosed: true };
