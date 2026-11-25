@@ -5991,6 +5991,180 @@
         }
       }
     },
+    "/api/tutor/k-lessons/learners/{learnerId}/artifacts": {
+      "get": {
+        "operationId": "listKArtifactReviewItems",
+        "summary": "Kept kindergarten drawings, recordings and photos an adult can review",
+        "tags": [
+          "KLessons"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/tutor/k-lessons/learners/{learnerId}/artifacts/open": {
+      "post": {
+        "operationId": "openKArtifact",
+        "summary": "Open one kept kindergarten artifact by artifactRef (returns a five-minute read)",
+        "tags": [
+          "KLessons"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/tutor/k-lessons/learners/{learnerId}/artifacts/review": {
+      "put": {
+        "operationId": "reviewKArtifact",
+        "summary": "Record an adult's note and seen mark on a kept kindergarten artifact (never a score)",
+        "tags": [
+          "KLessons"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/tutor/k-lessons/learners/{learnerId}/photos": {
+      "get": {
+        "operationId": "listKPhotos",
+        "summary": "The learner's kindergarten photos: metadata, retention and deletion state (adults)",
+        "tags": [
+          "KLessons"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/tutor/k-lessons/learners/{learnerId}/photos/{photoId}": {
+      "delete": {
+        "operationId": "deleteKPhoto",
+        "summary": "Delete a kindergarten photo now (guardians; idempotent)",
+        "tags": [
+          "KLessons"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "photoId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/tutor/k-lessons/artifact-reads/{token}": {
+      "get": {
+        "operationId": "readKArtifact",
+        "summary": "Stream the artifact a five-minute read token was minted for (the same adult only)",
+        "tags": [
+          "KLessons"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "token",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/tutor/k-lessons/eligibility": {
       "get": {
         "responses": {
@@ -6217,6 +6391,38 @@
     },
     "/api/tutor/k-lessons/{sessionId}/steps/{stepId}/draft/withdraw": {
       "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "sessionId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "stepId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/tutor/k-lessons/{sessionId}/steps/{stepId}/photo": {
+      "post": {
+        "operationId": "captureKLessonPhoto",
+        "summary": "Store a kindergarten photo of paper work (raw image/jpeg or image/png body; guardian k_photo_capture consent required)",
+        "tags": [
+          "KLessons"
+        ],
         "parameters": [
           {
             "schema": {
