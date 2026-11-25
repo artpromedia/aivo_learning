@@ -64,6 +64,12 @@ export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly ConsentPurp
   model_training: ["cross-tenant-model-training"],
   research_participation: ["research"],
   speech_capture: ["speech-evaluation"],
+  // R15 / R6: the guardian's permission for kindergarten photos of paper
+  // work (tutor-svc reads this consent type itself). Deliberately mapped to
+  // NO data purpose: a photo is stored privately, never personalizes, never
+  // trains and is never sent to a model. Guardian-only (not a school-official
+  // type, routes/consent/authorize.ts).
+  k_photo_capture: [],
 } as const;
 
 /**
