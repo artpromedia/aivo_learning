@@ -334,6 +334,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // the link hands off to web. ?topic is not declared: WebHandoff opens the
     // original path and does not read it.
     "teaching-preview": { mobileScreen: "web-handoff", component: "WebHandoff" },
+    // District launch teacher setup (T1-T3, web /teacher/launch/[id]): web-only
+    // setup workflow that hands off to the browser without native screens.
+    "launch/[id]": { mobileScreen: "web-handoff", component: "WebHandoff" },
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },

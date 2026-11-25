@@ -1,0 +1,166 @@
+/* Approved district workspace components. Scope styles to the web surface so
+   customer-shell menus, the school switcher, and other role dashboards keep their themes. */
+.aivo-launch {
+  --launch-text: #20203a;
+  --launch-muted: #55596e;
+  --launch-line: #dcdbea;
+  --launch-paper: #fff;
+  --launch-wash: #f5f5fb;
+  --launch-action: #5d36a7;
+  --launch-teal: #087776;
+  color: var(--launch-text);
+  background: var(--launch-wash);
+  font: inherit;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-inline-size: 100rem;
+  padding: clamp(0.75rem, 2vw, 1.75rem);
+  border-radius: 14px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.aivo-launch *, .aivo-launch *::before, .aivo-launch *::after { box-sizing: border-box; }
+.aivo-launch .launch-meta { display: flex; align-items: center; gap: .7rem; justify-content: space-between; margin: .25rem 0; font-size: .84rem; color: var(--launch-muted); }
+.aivo-launch .launch-tag { border: 1px solid var(--launch-line); padding: .15rem .5rem; background: white; border-radius: 6px; font-size: .78rem; }
+.aivo-launch h1 { margin: .45rem 0; font-size: clamp(1.8rem, 3vw, 2.55rem); line-height: 1.15; letter-spacing: -.035em; font-weight: 750; }
+.aivo-launch h2 { margin: 0 0 .7rem; font-size: 1.22rem; line-height: 1.32; font-weight: 700; }
+.aivo-launch h3 { margin: .8rem 0 .35rem; font-size: 1.03rem; font-weight: 680; }
+.aivo-launch p { margin: .45rem 0 .8rem; }
+.aivo-launch .lead, .aivo-launch .sub, .aivo-launch small { color: var(--launch-muted); }
+.aivo-launch .launch-sections { display: flex; flex-wrap: wrap; gap: .2rem .35rem; padding: .4rem; background: white; border: 1px solid var(--launch-line); border-radius: 10px; margin: 1rem 0; }
+.aivo-launch .launch-sections a { display: inline-flex; min-block-size: 2.75rem; align-items: center; padding: .4rem .75rem; border-radius: 6px; font-size: .88rem; text-decoration: none; }
+.aivo-launch .launch-sections a[aria-current="page"] { background: #eee8fa; color: #39206d; font-weight: 700; }
+.aivo-launch .card, .aivo-launch .hero, .aivo-launch .tile { min-inline-size: 0; border: 1px solid var(--launch-line); background: var(--launch-paper); border-radius: 12px; padding: clamp(.85rem, 2vw, 1.25rem); }
+.aivo-launch .card, .aivo-launch .hero { margin-block: .8rem; }
+.aivo-launch .hero { background: #eee8fa; }
+.aivo-launch .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; align-items: start; }
+.aivo-launch .tiles { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 10.25rem),1fr)); gap: .7rem; margin-block: .8rem; }
+.aivo-launch .metric { display: block; font-size: clamp(1.25rem, 2.1vw, 2.1rem); font-weight: 750; }
+.aivo-launch .eyebrow, .aivo-launch .mini { font-size: .8rem; color: var(--launch-muted); font-weight: 650; }
+.aivo-launch :is(.actions,.controls,.filters,.tabs,.panelrow) { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.aivo-launch .actions { margin-block-start: .9rem; }
+.aivo-launch .panelrow { justify-content: space-between; }
+.aivo-launch .filters { align-items: end; margin: .8rem 0; }
+.aivo-launch .fields { display: grid; gap: .25rem .8rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.aivo-launch .field, .aivo-launch .filters label { display: grid; gap: .27rem; margin-block-end: .7rem; font-weight: 640; }
+.aivo-launch .check { display: flex; gap: .55rem; align-items: center; margin-block: .6rem; }
+.aivo-launch :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { min-inline-size: 0; max-inline-size: 100%; padding: .45rem .6rem; border: 1px solid #aca7ba; border-radius: 7px; background: white; color: var(--launch-text); font: inherit; }
+.aivo-launch textarea { width: 100%; min-height: 7rem; }
+.aivo-launch :is(button,select,input:not([type=checkbox]):not([type=radio])) { min-block-size: 2.75rem; }
+.aivo-launch a { color: #533294; text-decoration: underline; text-underline-offset: .13em; }
+.aivo-launch :is(.primary,.secondary,.danger,.tab) { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .45rem .85rem; border: 1px solid #bdb4cf; border-radius: 8px; font: inherit; font-weight: 630; text-decoration: none; }
+.aivo-launch .primary { background: var(--launch-action); color: white; border-color: var(--launch-action); }
+.aivo-launch .secondary, .aivo-launch .tab { color: #44305d; background: white; }
+.aivo-launch .danger { color: #883347; background: white; border-color: #ccacb3; }
+.aivo-launch :is(button,a,summary,select):focus-visible, .aivo-launch :is(input,textarea,[tabindex]):focus-visible { outline: 3px solid #187387; outline-offset: 3px; }
+.aivo-launch button:not(:disabled), .aivo-launch summary { cursor: pointer; }
+.aivo-launch :disabled { opacity: .62; cursor: not-allowed; }
+.aivo-launch .status { display: inline-block; font-size: .82rem; font-weight: 650; border-radius: 999px; background: #eeeaf5; color: #413657; padding: .25rem .62rem; }
+.aivo-launch .ok, .aivo-launch .good { color: #17544d; background: #e0f5ee; }
+.aivo-launch .warn { color: #714c0f; background: #fff2d7; }
+.aivo-launch .bad, .aivo-launch .err { color: #843343; background: #fae8ec; }
+.aivo-launch .notice, .aivo-launch [role=alert] { border: 1px solid #c5d9df; border-radius: 9px; background: #edf5f7; padding: .7rem .85rem; margin-block: .65rem; }
+.aivo-launch .notice.warn { background: #fff5df; border-color: #ddc791; }
+.aivo-launch .notice.bad, .aivo-launch [role=alert] { background: #fae8ec; border-color: #ddbbc1; }
+.aivo-launch .empty { border: 1px dashed #bcb3d2; border-radius: 10px; padding: 1rem; }
+.aivo-launch .list { list-style: none; padding: 0; }
+.aivo-launch .li { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .6rem; padding: .65rem 0; border-block-start: 1px solid var(--launch-line); }
+.aivo-launch .grow { flex: 1; min-inline-size: 0; }
+.aivo-launch .dot { display: inline-grid; place-items: center; border-radius: 50%; inline-size: 1.5rem; block-size: 1.5rem; background: #ece9f2; }
+.aivo-launch .dot.done { background: #d6efe9; }
+.aivo-launch .tableWrap { max-inline-size: 100%; overflow-x: auto; }
+.aivo-launch table { border-collapse: collapse; inline-size: 100%; text-align: start; font-size: .9rem; }
+.aivo-launch :is(th,td) { padding: .55rem .5rem; border-block-end: 1px solid var(--launch-line); text-align: start; vertical-align: top; }
+.aivo-launch th { font-weight: 670; background: #faf9fc; }
+.aivo-launch .barrow { display: grid; grid-template-columns: 5.8rem minmax(1.5rem, 1fr) auto; gap: .4rem; align-items: center; }
+.aivo-launch .barrow i, .aivo-launch .progress > span { display:block; height:.55rem; background:#6d48aa; border-radius:4px; }
+.aivo-launch details { margin: .6rem 0; }
+.aivo-launch summary { font-weight:650; padding: .35rem 0; }
+@media (max-width: 650px) {
+  .aivo-launch { padding: .75rem; }
+  .aivo-launch .grid, .aivo-launch .fields { grid-template-columns: minmax(0,1fr); }
+  .aivo-launch .launch-sections { gap: .15rem; }
+  .aivo-launch .launch-sections a { padding: .35rem .48rem; }
+}
+@media print {
+  .aivo-launch { background: white; color: black; padding: 0; }
+  .aivo-launch :is(.launch-sections,.launch-tag,.actions,.controls,.filters,button) { display: none; }
+  .aivo-launch .card { break-inside: avoid; }
+}
+
+/* Only the signed-in LaunchPage renders this marker, after the role and campus
+   checks. Keep the global topbar, campus selector and account controls in place. */
+[data-aivo-workspace]:has(main .launch-workspace[data-launch-area]) [data-aivo-primary-rail] { display: none; }
+[data-aivo-workspace]:has(main .launch-workspace[data-launch-area]) main#main { padding-inline: 0; padding-block-end: 0; }
+.aivo-launch.launch-workspace {
+  display: grid; grid-template-columns: minmax(12rem,14.125rem) minmax(0,1fr);
+  min-height: calc(100svh - 4rem); padding: 0; border-radius: 0;
+}
+.aivo-launch .launch-rail {
+  min-width: 0; padding: 1.45rem .875rem;
+  background: white; border-inline-end: 1px solid var(--launch-line);
+  color: var(--launch-text); text-align: start;
+}
+.aivo-launch .launch-rail-brand { padding: .25rem .625rem 1rem; border-block-end: 1px solid var(--launch-line); }
+.aivo-launch .launch-rail-brand img { display: block; width: 7.1875rem; height: auto; }
+.aivo-launch .launch-role-label {
+  padding-inline: .625rem; margin: 1.4rem 0 .55rem; color: var(--launch-muted);
+  font-size: .74rem; font-weight: 740; letter-spacing: .055em; text-transform: uppercase;
+}
+.aivo-launch .launch-rail ul { list-style: none; margin: 0; padding: 0; }
+.aivo-launch .launch-rail nav a {
+  display: flex; gap: .5rem; align-items: baseline; min-height: 2.75rem;
+  padding: .6rem .625rem; color: #444058; border-radius: 7px;
+  font-weight: 570; font-size: .95rem; line-height: 1.4; text-decoration: none;
+}
+.aivo-launch .launch-rail nav a:hover { background: #f5f1fa; }
+.aivo-launch .launch-rail nav a[aria-current="page"] { background: #eee8fa; color: #39206d; font-weight: 700; }
+.aivo-launch .launch-rail-id { flex: none; min-width: 1.62rem; font-size: .68rem; font-weight: 680; color: #615574; }
+.aivo-launch .launch-account {
+  display:flex; align-items:center; gap:.5rem; margin:1.6rem .55rem 0;
+  padding-top:1rem; border-top:1px solid var(--launch-line); line-height:1.4;
+}
+.aivo-launch .launch-account strong, .aivo-launch .launch-account div > span { display:block; }
+.aivo-launch .launch-account div > span { font-size:.8rem; color:var(--launch-muted); }
+.aivo-launch .launch-avatar {
+  display:grid; place-items:center; width:2.12rem; height:2.12rem; flex:none;
+  border-radius:50%; background:#deeee9; color:#265f59; font-size:.85rem; font-weight:700;
+}
+.aivo-launch .launch-role-home { display:inline-flex; align-items:center; min-height:2.75rem; margin:.25rem .55rem 0; font-size:.84rem; font-weight:640; }
+.aivo-launch .launch-body { width:100%; min-width:0; padding:clamp(1.125rem,3.3vw,3.5rem); align-self:start; }
+.aivo-launch .launch-body > .launch-meta { margin:0 0 1.25rem; }
+.aivo-launch .launch-body > .lead { margin:0 0 1.4rem; max-width:78ch; }
+.aivo-launch .launch-body > h1 { margin:.35rem 0; }
+.aivo-launch .launch-tag { background:#eee8fa; color:#51416d; border:0; font-weight:700; }
+.aivo-launch .launch-body .hero { background:linear-gradient(116deg,#ebe4fa,#f6f1fc 68%,#e4f2ef); border-color:#ded3ec; }
+.aivo-launch .launch-phone-menu { display:none; }
+@media (max-width: 760px) {
+  .aivo-launch.launch-workspace { display:block; }
+  .aivo-launch .launch-rail { display:grid; align-items:start; grid-template-columns:auto minmax(0,1fr); gap:.65rem; padding:.75rem; border-inline-end:0; border-block-end:1px solid var(--launch-line); }
+  .aivo-launch .launch-rail-brand { border:0; align-self:start; padding:.35rem 0; }
+  .aivo-launch .launch-rail-brand img { width:clamp(4rem,15vw,6rem); }
+  .aivo-launch .launch-desktop { display:none; }
+  .aivo-launch .launch-phone-menu { display:block; min-width:0; margin:0; }
+  .aivo-launch .launch-phone-menu > summary { position:relative; display:block; min-height:2.75rem; padding:.25rem 1.8rem .25rem .65rem; border:1px solid var(--launch-line); border-radius:.5rem; background:white; }
+  .aivo-launch .launch-phone-menu > summary::-webkit-details-marker { display:none; }
+  .aivo-launch .launch-phone-menu > summary:after { content:""; position:absolute; inset-inline-end:.75rem; top:45%; width:.5rem; height:.5rem; border-inline-end:2px solid currentColor; border-block-end:2px solid currentColor; transform:rotate(45deg); }
+  .aivo-launch .launch-phone-menu[open] > summary:after { transform:rotate(225deg); }
+  .aivo-launch .launch-phone-menu summary span { display:block; font-size:.67rem; letter-spacing:.055em; text-transform:uppercase; color:var(--launch-muted); }
+  .aivo-launch .launch-phone-menu summary strong { display:block; font-size:.9rem; }
+  .aivo-launch .launch-phone-menu nav { margin-block-start:.35rem; }
+  .aivo-launch .launch-body { padding:1.05rem .85rem; }
+}
+@media print {
+  .aivo-launch.launch-workspace { display:block; }
+  .aivo-launch .launch-rail { display:none; }
+  .aivo-launch .launch-body { padding:0; }
+}
+.aivo-launch.launch-workspace { position:relative; }
+.aivo-launch .launch-skip {
+  position:absolute; z-index:1; inset-block-start:.6rem; inset-inline-start:.6rem;
+  transform:translateY(-200%); clip-path:inset(50%); width:1px; height:1px;
+}
+.aivo-launch .launch-skip:focus {
+  transform:none; clip-path:none; width:auto; height:auto; background:white;
+  color:#39206d; border-radius:.4rem; padding:.65rem;
+}

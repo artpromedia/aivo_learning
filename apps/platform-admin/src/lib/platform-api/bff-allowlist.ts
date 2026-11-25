@@ -60,6 +60,8 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "DELETE", pattern: "/api/admin-svc/curriculum/jurisdictions/:param" },
     { method: "POST", pattern: "/api/admin-svc/curriculum/jurisdictions/preview" },
     { method: "POST", pattern: "/api/admin-svc/deals" },
+    { method: "GET", pattern: "/api/admin-svc/deals/:param" },
+    { method: "GET", pattern: "/api/admin-svc/deployments/:param/readiness" },
     { method: "POST", pattern: "/api/admin-svc/deals/:param/quotes" },
     { method: "GET", pattern: "/api/admin-svc/domain-items" },
     { method: "POST", pattern: "/api/admin-svc/domain-items" },

@@ -1,3 +1,4 @@
+import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
 import { redirect } from "next/navigation";
 import { isCustomerAdminRole, parseAcademicPeriod } from "@aivo/admin-contracts";
 import { getSession } from "@/lib/auth/session";
@@ -59,6 +60,8 @@ export default async function AdminOverviewPage({
   // drawer (SPEC §12) — the truthful "why there is no score yet" record.
   return (
     <AdminDashboardShell vm={vm}>
+      {vm.role === "district_admin" && <LaunchEntry area="district" />}
+      {vm.role === "school_admin" && !!vm.scope.schoolId && <LaunchEntry area="school" school={vm.scope.schoolId} />}
       {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
     </AdminDashboardShell>
   );

@@ -24,7 +24,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
  * correct district / school dashboard. The district-login endpoint admits
  * DISTRICT_ADMIN, SCHOOL_ADMIN, SPED_LEAD, and PLATFORM_ADMIN.
  */
-export function DistrictSigninForm() {
+export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
   const t = useTranslations("auth");
   const [email, setEmail] = React.useState("");
   const [ssoError, setSsoError] = React.useState<string | null>(null);
@@ -38,7 +38,7 @@ export function DistrictSigninForm() {
 
   const onSso = async () => {
     setSsoError(null);
-    const res = await startSso(email.trim());
+    const res = await startSso(email.trim(), returnTo);
     if (!res.ok) setSsoError(res.message);
   };
 
@@ -47,6 +47,7 @@ export function DistrictSigninForm() {
       <MfaChallenge
         mfaToken={challenge.mfaToken}
         mfaMethod={challenge.mfaMethod}
+        returnTo={returnTo}
         onBack={() => setDismissedToken(challenge.mfaToken)}
       />
     );
@@ -65,6 +66,7 @@ export function DistrictSigninForm() {
 
       <form action={signInAction}>
         <input type="hidden" name="role" value="district_admin" />
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <Label htmlFor="district-email">{t("signin.email")}</Label>
         <Input
           id="district-email"

@@ -69,7 +69,9 @@ type RequestPhase = "idle" | "requesting" | "sent" | "failed";
 export function InviteUnavailable({
   reason,
   token,
+  district = false,
 }: {
+  district?: boolean;
   reason: InviteReason;
   /** The invite token from the deep link — needed to request a replacement.
    *  Never rendered, never placed in a data-* attribute. */
@@ -155,7 +157,7 @@ export function InviteUnavailable({
         )}
 
         <Link
-          href="/signin"
+          href={district ? "/signin?returnTo=%2Fadmin%2Fdistrict%2Flaunch%2Fda2" : "/signin"}
           className="mt-4 inline-block text-sm font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("returnToSignIn")}

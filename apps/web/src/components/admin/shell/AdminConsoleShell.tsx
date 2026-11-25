@@ -27,7 +27,9 @@ export async function AdminConsoleShell({
       <SkipLink />
       <AdminConsoleTopbar user={user} areaLabel={areaLabel} />
       <div className="flex">
-        <AdminRailNav role={user.role} />
+        <div className="contents" data-aivo-primary-rail>
+          <AdminRailNav role={user.role} />
+        </div>
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-10 pt-4 outline-none min-[834px]:px-6 min-[834px]:pt-5">
           <AdminSectionStateProvider>{children}</AdminSectionStateProvider>
         </main>

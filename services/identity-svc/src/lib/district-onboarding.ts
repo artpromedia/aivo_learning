@@ -1,3 +1,4 @@
+import { staffInviteUrl } from "./staff-invite-url.js";
 /**
  * Shared district-onboarding primitives.
  *
@@ -416,7 +417,7 @@ export async function inviteFirstDistrictAdmin(
     source: "platform",
   });
 
-  const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+  const inviteUrl = staffInviteUrl(args.adminRole ?? "DISTRICT_ADMIN", rawToken);
   let delivery: { inviteUrl?: string };
   try {
     delivery = await sendDistrictAdminInvite({

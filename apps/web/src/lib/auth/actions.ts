@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
+import { districtInviteReturn } from "./district-invite-link";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
 import {
   loginWithIdentity,
@@ -13,6 +14,7 @@ import {
   webauthnLoginOptions,
   webauthnLoginVerify,
   acceptIdentityInvite,
+  previewIdentityInvite,
   type LoginSurface,
   type IdentityMfaMethod,
 } from "./identity";
@@ -547,7 +549,21 @@ export async function acceptInviteWithPassword(
   const baseUrl = process.env.IDENTITY_SVC_URL;
   if (!baseUrl) return { error: "Account service is not configured. Please contact support." };
 
-  const result = await acceptIdentityInvite(baseUrl, token, password, fetch, await headers());
+  const requestHeaders = await headers();
+  // Password activation creates a new account. A verified existing session
+  // must take the existing-account path for a district invitation, even if
+  // it has no email claim or its address already matches the invitation.
+  // Read the invite role from identity-svc on submission, never from the form.
+  if (await getSession()) {
+    const preview = await previewIdentityInvite(baseUrl, token, fetch, requestHeaders);
+    if (!preview.ok) return { error: preview.error };
+    const role = preview.invite.role?.trim().toUpperCase();
+    if (!role) return { error: "AIVO could not verify this invitation. Reopen the invitation to try again." };
+    if (role === "DISTRICT_ADMIN") {
+      return { error: "You are signed in. Reopen the district invitation to review it with the invited account." };
+    }
+  }
+  const result = await acceptIdentityInvite(baseUrl, token, password, fetch, requestHeaders);
   if (!result.ok) {
     if (result.status === 409) {
       return { error: "An account already exists for this email. Please sign in instead." };
@@ -606,6 +622,7 @@ export async function acceptInviteWithPassword(
     if (result.onboarding.learnerName) qs.set("name", result.onboarding.learnerName);
     redirect(`/onboarding/assessment?${qs.toString()}`);
   }
+  if (result.rawRole?.toUpperCase() === "DISTRICT_ADMIN") redirect("/admin/district/launch/da2");
   redirect(roleHome(result.role));
 }
 
@@ -794,9 +811,9 @@ export async function clearAdultSessionForAccountSwitch() {
 export async function signOutAction(form?: unknown) {
   await clearSignedInWebSession("/api/auth/logout");
   const { privateRequestReturn } = await import("../prelearner/request-link");
-  // Carry only the private, same-origin assessment link through an explicit account switch.
   const requested = form instanceof FormData ? form.get("preparationReturn") : null;
-  const target = privateRequestReturn(requested);
+  const districtReturn = form instanceof FormData ? form.get("districtInviteReturn") : null;
+  const target = privateRequestReturn(requested) ?? districtInviteReturn(districtReturn);
   const next = target ? "?returnTo=" + encodeURIComponent(target) : "";
   // The browser clears account-scoped local drafts before the next user signs in.
   // The finisher also ends the Clerk session when that identity provider is active.

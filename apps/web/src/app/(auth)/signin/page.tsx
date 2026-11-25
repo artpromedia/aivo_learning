@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { knownDistrictReturn } from "@/lib/auth/district-invite-link";
+import { DistrictSigninForm } from "@/components/auth/DistrictSigninForm";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
@@ -35,6 +37,12 @@ export default async function SigninPage({
     redirect(invite ? `/invite/${encodeURIComponent(invite)}` : (safeReturnTo ?? roleHome(user.role)));
   }
 
+  if (!clerkWebEnabled() && safeReturnTo && knownDistrictReturn(safeReturnTo)) {
+    const t = await getTranslations("auth.district");
+    return <AuthShell aside={<AuthAside heading={t("panelHeading")} body={t("panelBody")} />}>
+      <DistrictSigninForm returnTo={safeReturnTo} />
+    </AuthShell>;
+  }
   if (!clerkWebEnabled()) {
     const t = await getTranslations("auth.adultPanel");
     return (

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader } from "@/components/primitives";
+import { ButtonLink, PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { LeadsInboxClient } from "./LeadsInboxClient";
 
@@ -24,7 +24,7 @@ export default async function LeadsInboxPage() {
   const t = await getTranslations("leads");
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={canManage ? undefined : <ReadOnlyPill />} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<>{!canManage && <ReadOnlyPill />}<ButtonLink href="/platform/leads/district-launch" variant="secondary">Signed contracts</ButtonLink></>} />
       <LeadsInboxClient
         canManage={canManage}
         operatorId={session.operatorId}

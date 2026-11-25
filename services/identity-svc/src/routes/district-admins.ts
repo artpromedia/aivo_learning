@@ -1,3 +1,4 @@
+import { staffInviteUrl } from "../lib/staff-invite-url.js";
 /**
  * Sprint 8: delegated district admin management.
  *
@@ -369,7 +370,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
         })
         .returning();
 
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+      const inviteUrl = staffInviteUrl(role, rawToken);
       await emailInvite({
         to: lowerEmail,
         name,
@@ -433,7 +434,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
         .set({ tokenHash, expiresAt })
         .where(eq(districtAdminInvites.id, id));
 
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+      const inviteUrl = staffInviteUrl(invite.role || "DISTRICT_ADMIN", rawToken);
       let schoolName: string | undefined;
       if (invite.schoolId) {
         const [school] = await db
