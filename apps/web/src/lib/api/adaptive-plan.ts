@@ -24,7 +24,7 @@ import type {
 import { apiUrl, authHeaders } from "./wire/base";
 import type { TodayTasksVM, TodayTasksV2VM } from "@aivo/tutor-surface-protocol";
 
-const PLAN_URL = "/api/learn/plan/today?resume=1";
+const PLAN_URL = "/api/learn/plan/today";
 const REVIEW_URL = "/api/learn/retention/checks";
 
 /** Error codes that mean "not wired up yet / no access", not an outage. */
@@ -93,10 +93,10 @@ function opId(): string {
     : "op-" + Date.now() + "-" + Math.random().toString(36).slice(2);
 }
 
-async function getEnvelope<T>(path: string, signal?: AbortSignal): Promise<SourceEnvelope<T>> {
+async function getEnvelope<T>(path: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<SourceEnvelope<T>> {
   try {
     const res = await fetch(apiUrl(path), {
-      headers: { accept: "application/json", ...authHeaders() },
+      headers: { accept: "application/json", ...headers, ...authHeaders() },
       // GL-F10: a caller that has moved on (a learner switch, an unmount)
       // aborts the request rather than leaving it to complete and race.
       signal,
@@ -163,9 +163,20 @@ async function postMutation<T>(path: string, payload: Record<string, unknown>, c
 type MutationSuccess = Extract<MutationResult, { ok: true }>;
 
 export const fetchTodayPlan = (signal?: AbortSignal) =>
-  // today-lesson-studio/v1 is additive and opt-in, like today-resume: only
-  // the plan READ asks for it, so earlier builds keep the shapes they parse.
-  getEnvelope<TodayPlanApiVM>(PLAN_URL + "&lessonStudio=1", signal);
+  // today-resume/v1 and today-lesson-studio/v1 are additive and opt-in: only
+  // the plan READ asks for them, so earlier builds keep the shapes they
+  // parse. The opt-ins ride the route's header form (it accepts `?resume=1`
+  // / `?lessonStudio=1` or these headers, and Vary already names them) so
+  // the READ keeps the bare canonical URL. Putting them in PLAN_URL broke
+  // both consumers of that constant: the /items/:id/start|choose mutation
+  // URLs built from it carried the query mid-path (POST
+  // /api/learn/plan/today?resume=1/items/… — a 405 off the GET-only plan
+  // route, so every Today activation failed), and the browser-edge contract
+  // mocks in e2e (`**/api/learn/plan/today`) no longer matched the read.
+  getEnvelope<TodayPlanApiVM>(PLAN_URL, signal, {
+    "x-aivo-today-resume": "1",
+    "x-aivo-today-lesson-studio": "1",
+  });
 
 export const startPlanItem = (planId: string, itemId: string, clientOpId?: string, taskOccurrenceId?: string) =>
   postMutation<{ receipt: MutationSuccess["receipt"] & { occurrenceId?: string } }>(
