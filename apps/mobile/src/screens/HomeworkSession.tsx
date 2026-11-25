@@ -259,12 +259,31 @@ function WorkspaceBody({
   const total = problems.length;
   const tutor = tutorFromSku(session?.tutorSku);
   const tutorName = tutor?.name ?? null;
+  const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
+  const discoveryRetryRef = React.useRef<() => void>(() => {});
+  const onDiscoveryGate = React.useCallback(
+    (gate: "hold" | "unavailable", retry: () => Promise<boolean>) => {
+      discoveryRetryRef.current = () => {
+        void retry().then((saved) => setDiscoveryGate(saved ? null : gate));
+      };
+      setDiscoveryGate(gate);
+    },
+    [],
+  );
+  const onSolutionDiscoveryGate = React.useCallback(
+    (gate: "hold" | "unavailable", retry: () => void) => {
+      discoveryRetryRef.current = retry;
+      setDiscoveryGate(gate);
+    },
+    [],
+  );
 
   // Shared per-item + runtimeState store (shared reducer mirror + server state sync).
   const store = useHomeworkItemProgress(learnerId, assignment.id, total, {
     sessionId: session?.sessionId,
     assignmentVersion: session?.assignmentVersion ?? 1,
     initialRuntimeState: session?.runtimeState,
+    onDiscoveryGate,
   });
 
   const [index, setIndex] = React.useState(0);
@@ -558,6 +577,13 @@ function WorkspaceBody({
       currentProblemNumber: homeworkProblemNumber(problem, questionNumber),
     });
     setThinking(false);
+    const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void sendChatTurn(visibleText, opts);
+      setMessages((m) => m.slice(0, -1));
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (res.status === "success" && res.data?.response) {
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
@@ -624,6 +650,12 @@ function WorkspaceBody({
       problemsCompleted: summary.done,
     });
     setFinishing(false);
+    const discovery = r.status === "error" ? discoveryFailure(r.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void finish();
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (r.status === "success") {
       setFinished({
         xpEarned: r.data?.xpEarned,
@@ -653,6 +685,15 @@ function WorkspaceBody({
           <Text style={s.loadingText}>{t("starting")}</Text>
         </View>
       </View>
+    );
+  }
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? () => { setDiscoveryGate(null); discoveryRetryRef.current(); } : undefined}
+      />
     );
   }
   if (startError) {

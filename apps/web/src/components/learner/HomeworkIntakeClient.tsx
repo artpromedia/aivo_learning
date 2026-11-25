@@ -28,6 +28,8 @@ import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/ho
 import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import type { HomeworkAssignment, HomeworkRecognizedQuestion } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { discoveryFailure } from "@/lib/discovery-hold";
+import { DiscoveryHoldScreen } from "./DiscoveryHoldScreen";
 import { useResult } from "@/lib/api/useResult";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { Loading } from "@/components/states/Loading";
@@ -130,6 +132,8 @@ export function HomeworkIntakeClient({
   const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
   const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
   const [recognizedQuestions, setRecognizedQuestions] = React.useState<HomeworkRecognizedQuestion[]>([]);
+  const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
+  const discoveryRetryRef = React.useRef<() => void>(() => {});
 
   const cameraRef = React.useRef<HTMLInputElement>(null);
   const galleryRef = React.useRef<HTMLInputElement>(null);
@@ -163,10 +167,17 @@ export function HomeworkIntakeClient({
     }
     if (!("getHomeworkRecognition" in api) || typeof api.getHomeworkRecognition !== "function") return;
     let cancelled = false;
-    void (async () => {
+    const read = async () => {
       try {
         const res = await api.getHomeworkRecognition(screen.assignment.id);
-        if (cancelled || res.status !== "success" || !res.data) return;
+        if (cancelled) return;
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void read();
+          setDiscoveryGate(discovery);
+          return;
+        }
+        if (res.status !== "success" || !res.data) return;
         const qs = normalizeRecognitionQuestions(res.data);
         if (qs.length > 0) {
           setRecognizedQuestions(qs);
@@ -181,7 +192,8 @@ export function HomeworkIntakeClient({
       } catch {
         // Optional unmetered preview read; workspace still shows every problem.
       }
-    })();
+    };
+    void read();
     return () => {
       cancelled = true;
     };
@@ -202,6 +214,12 @@ export function HomeworkIntakeClient({
           { imageBase64: base64, mimeType },
           { idempotencyKey },
         );
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void sendFile(file);
+          setDiscoveryGate(discovery);
+          return { kind: "capture" };
+        }
         if (res.status === "success") {
           const assignment = res.data;
           if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
@@ -292,6 +310,12 @@ export function HomeworkIntakeClient({
       ...(text.trim() ? { text: text.trim() } : {}),
     });
     setDetecting(false);
+    const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void detect(subject);
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (result.status === "success" && result.data) {
       setDetected(result.data);
       setScreen({ kind: "capture" });
@@ -346,6 +370,12 @@ export function HomeworkIntakeClient({
         },
         request.key,
       );
+      const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void applyUploadCorrection(payload, signature, isSubjectChange);
+        setDiscoveryGate(discovery);
+        return;
+      }
       if (result.status === "success") {
         const corrected = result.data;
         if (!corrected || corrected.assignmentId !== assignment.id) {
@@ -479,6 +509,12 @@ export function HomeworkIntakeClient({
         return;
       }
       const confirmed = await confirmHomeworkIntake(correction.intakeId);
+      const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void confirmUploadReview();
+        setDiscoveryGate(discovery);
+        return;
+      }
       if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
         setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
         return;
@@ -525,6 +561,12 @@ export function HomeworkIntakeClient({
       return;
     }
     const confirmed = await confirmHomeworkIntake(detected.intakeId);
+    const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void startShell();
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
       setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
       return;
@@ -582,6 +624,16 @@ export function HomeworkIntakeClient({
   const options = allOptions.slice(0, pres.maxOptions);
 
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
+
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? () => { setDiscoveryGate(null); discoveryRetryRef.current(); } : undefined}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6">

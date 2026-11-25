@@ -16,6 +16,7 @@ import { SetupChecklist, type ChecklistItemId } from "@mobile/features/activatio
 import { useSetupChecklist } from "@mobile/features/activation-v2/components/home/useSetupChecklist";
 import { useTranslations, type TFn } from "@mobile/i18n";
 import { hasGuardianConsentBlocker } from "@/lib/readiness/model";
+import { discoveryAwaitingApproval } from "@/lib/discovery-hold";
 import { navIntent } from "@mobile/routeParity";
 
 import { Avatar } from "@mobile/components/ui";
@@ -250,6 +251,10 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // then the roster heuristic if neither read supplies an answer.
       const readinessSources =
         readiness.status === "success" ? (readiness.data?.sources ?? null) : null;
+      const discoveryResultsReady = discoveryAwaitingApproval(
+        baselineReadiness.status === "success" ? baselineReadiness.data : null,
+        readinessSources,
+      );
       // D12: an unknown status keeps the fallback it had as the setup_needed
       // placeholder (only the badge changed).
       const needsBaseline = resolveNeedsBaseline(
@@ -588,6 +593,27 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             />
           </HomeMobileSection>
 
+          {discoveryResultsReady ? (
+            <Pressable
+              testID="parent-discovery-results-ready"
+              accessibilityRole="button"
+              onPress={() => navigate("discovery-review", {
+                detail: activeDetail,
+                intent: navIntent({
+                  canonicalPath: `/onboarding/brain-review?learnerId=${encodeURIComponent(active.id)}`,
+                  role: "parent",
+                  screen: "discovery-review",
+                  params: { learnerId: active.id },
+                  query: { learnerId: active.id },
+                  parentDestination: "home",
+                }),
+              })}
+              style={{ marginHorizontal: SPACE.lg, marginBottom: SPACE.md, padding: SPACE.md, borderRadius: RADIUS.lg, backgroundColor: C.white, borderWidth: 1, borderColor: C.teal }}
+            >
+              <Text style={{ color: C.ink, fontFamily: FONT.bodyBold }}>{tp("discoveryResultsReady")}</Text>
+              <Text style={{ marginTop: 4, color: C.teal, fontFamily: FONT.bodyBold }}>{tp("reviewDiscovery")}</Text>
+            </Pressable>
+          ) : null}
           <HomeMobileSection>
             <HomeSectionHeader title={th("today")} workspace />
             {dashFailed ? (

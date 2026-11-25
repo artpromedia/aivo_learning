@@ -148,6 +148,13 @@ vi.mock("@/lib/api", async () => {
     })),
   };
 });
+vi.mock("../DiscoveryHoldScreen", async () => {
+  const React = await import("react");
+  return {
+    DiscoveryHoldScreen: () =>
+      React.createElement("div", { "data-testid": "homework-discovery-hold" }, "Discovery hold"),
+  };
+});
 
 import * as api from "@/lib/api";
 import { HomeworkWorkspace, type HomeworkWorkspaceProps } from "./HomeworkWorkspace";
@@ -881,5 +888,17 @@ describe("HomeworkWorkspace", () => {
     expect(studio.textContent).toContain("Which subject is this?");
     expect(studio.textContent).toContain("Math");
     expect(model.textContent).toContain("Which part can you start?");
+  });
+
+  it("replaces Homework work and chat surfaces when an item-state write discovers a hold", async () => {
+    eventMock.mockResolvedValueOnce({
+      status: "error",
+      error: { code: "SVC_409", details: { httpStatus: 409, body: { error: "discovery_review_required" } } },
+    } as never);
+    await render();
+    await flush();
+    expect(host.querySelector('[data-testid="homework-discovery-hold"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="homework-chat-panel"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-solution-reveal"]')).toBeNull();
   });
 });

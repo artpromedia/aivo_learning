@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { discoveryFailure, isDiscoveryCheckUnavailable, isDiscoveryHold } from "./discovery-hold";
+import {
+  discoveryAwaitingApproval,
+  discoveryFailure,
+  isDiscoveryCheckUnavailable,
+  isDiscoveryHold,
+} from "./discovery-hold";
 
 describe("Discovery hold errors", () => {
   it("matches only the reviewed 409 hold body", () => {
@@ -27,5 +32,12 @@ describe("Discovery hold errors", () => {
         details: { error: "discovery_review_required" },
       }),
     ).toBe("hold");
+  });
+
+  it("requires both completed Discovery and a server approval-pending source", () => {
+    const awaitingReview = [{ type: "learner_baseline", status: "awaiting_review" }];
+    expect(discoveryAwaitingApproval({ learnerDiscovery: { state: "complete" } }, awaitingReview)).toBe(true);
+    expect(discoveryAwaitingApproval({ learnerDiscovery: { state: "in_progress" } }, awaitingReview)).toBe(false);
+    expect(discoveryAwaitingApproval({ learnerDiscovery: { state: "complete" } }, [])).toBe(false);
   });
 });

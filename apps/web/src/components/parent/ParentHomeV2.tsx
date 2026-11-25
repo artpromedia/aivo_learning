@@ -55,6 +55,7 @@ import { getAdaptiveOnboardingProjection, type AdaptiveOnboardingProjectionV1 } 
 import { SetupHomeStation } from "@/components/journey";
 import type { BrainTask, MainBrainFinding } from "@/lib/api/main-brain";
 import { useResult } from "@/lib/api/useResult";
+import { discoveryAwaitingApproval } from "@/lib/discovery-hold";
 import { cn } from "@/lib/cn";
 import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Button } from "@/components/primitives/Button";
@@ -90,6 +91,7 @@ import {
 } from "@/components/home";
 import { useParentLearners } from "./ParentLearnerContext";
 import { LearnerDetailsCard } from "./LearnerDetailsCard";
+import { DiscoveryResultsReadyCard } from "./DiscoveryResultsReadyCard";
 
 /* A brain task that still needs the parent (task-center statuses). */
 const OPEN_TASK_STATUSES = new Set(["pending", "delivered", "failed", "read"]);
@@ -218,6 +220,7 @@ function ParentHomeV2Content({
   // profile revision) — the first-run decision comes from HERE, never from
   // the IEP-derived learner.status.
   const readiness = useResult(() => api.getBrainCloneReadiness(id), [id]);
+  const discoveryReadiness = useResult(() => api.getBaselineReadiness(id), [id]);
   // The canonical onboarding projection (assessment-svc, ONE server-derived
   // stage/next-action truth) — PREFERRED source for the first-run rungs when
   // it answers; every readiness-source fallback below stays intact when it
@@ -267,6 +270,10 @@ function ParentHomeV2Content({
   // learner.status heuristic is the honest fallback — never a fabricated
   // "all done".
   const readinessSources = readiness.status === "success" ? (readiness.data?.sources ?? null) : null;
+  const discoveryResultsReady = discoveryAwaitingApproval(
+    discoveryReadiness.status === "success" ? discoveryReadiness.data : null,
+    readinessSources,
+  );
   const sourceComplete = (type: string): boolean | null => {
     if (!readinessSources) return null;
     const source = readinessSources.find((s) => s.type === type);
@@ -428,6 +435,7 @@ function ParentHomeV2Content({
       story={
         <>
           <LearnerDetailsCard learnerId={id} name={learner.firstName} />
+          {discoveryResultsReady ? <DiscoveryResultsReadyCard learnerId={id} name={learner.firstName} /> : null}
           <ProgressStoryCard
             learner={learner}
             dash={dash.data}

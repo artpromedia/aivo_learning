@@ -30,6 +30,8 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJourney";
+import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { discoveryFailure } from "@/lib/discovery-hold";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -114,6 +116,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
   const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
   const [recognizedQuestions, setRecognizedQuestions] = React.useState<HomeworkRecognizedQuestion[]>([]);
+  const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
+  const discoveryRetryRef = React.useRef<() => void>(() => {});
   /** The last picked page, retained in memory with its stable idempotencyKey for an honest retry. */
   const heldRef = React.useRef<{ base64: string; mimeType: string; idempotencyKey: string } | null>(null);
   const busyRef = React.useRef(false);
@@ -144,15 +148,26 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       return;
     }
     let alive = true;
-    void api.getHomeworkRecognition(reviewAssignmentId)
-      .then((res) => {
-        if (!alive || res.status !== "success" || !res.data) return;
+    const read = async () => {
+      try {
+        const res = await api.getHomeworkRecognition(reviewAssignmentId);
+        if (!alive) return;
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          discoveryRetryRef.current = () => void read();
+          setDiscoveryGate(discovery);
+          return;
+        }
+        if (res.status !== "success" || !res.data) return;
         const normalized = normalizeRecognitionQuestions(res.data);
         if (normalized.length > 0) {
           setRecognizedQuestions(normalized);
         }
-      })
-      .catch(() => {});
+      } catch {
+        // Optional unmetered preview read; workspace still shows every problem.
+      }
+    };
+    void read();
     return () => {
       alive = false;
     };
@@ -168,6 +183,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         { imageBase64: held.base64, mimeType: held.mimeType },
         { idempotencyKey: held.idempotencyKey },
       );
+      const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void sendImage(held.base64, held.mimeType, held.idempotencyKey);
+        setDiscoveryGate(discovery);
+        return { kind: "capture" };
+      }
       if (res.status === "success") {
         const assignment = res.data;
         if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
@@ -247,6 +268,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       ...(text.trim() ? { text: text.trim() } : {}),
     });
     setDetecting(false);
+    const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void detect(subject);
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (result.status === "success" && result.data) {
       setDetected(result.data);
       setScreen({ kind: "capture" });
@@ -294,6 +321,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         },
         request.key,
       );
+      const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void applyUploadCorrection(patch);
+        setDiscoveryGate(discovery);
+        return;
+      }
       if (result.status === "success") {
         const corrected = result.data;
         if (!corrected || corrected.assignmentId !== assignment.id) {
@@ -401,6 +434,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       // Only route directly to TutorStage when subject changed away from uploaded worksheet workspace;
       // if question wording was corrected without a missing intakeId, confirm intakeId before staging.
       const confirmed = await confirmHomeworkIntake(correction.intakeId);
+      const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void confirmUploadReview(assignment);
+        setDiscoveryGate(discovery);
+        return;
+      }
       if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
         setInlineError(errorText(confirmed.error, t("uploadError")));
         return;
@@ -457,6 +496,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     let navigated = false;
     try {
       const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void startShell();
+        setDiscoveryGate(discovery);
+        return;
+      }
       if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
         setInlineError(errorText(confirmed.error, t("uploadError")));
         return;
@@ -528,6 +573,16 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   ];
   const options = allOptions.slice(0, pres.maxOptions);
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
+
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? () => { setDiscoveryGate(null); discoveryRetryRef.current(); } : undefined}
+      />
+    );
+  }
 
   const subjectLabel = (detectedSubject: string | null | undefined): string => {
     if (!detectedSubject) return t("subjectLabelOther");

@@ -28,6 +28,7 @@ import {
 } from "@aivo/lesson-shell/client";
 import type { HomeworkSessionRuntimeState } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { discoveryFailure } from "@/lib/discovery-hold";
 
 export type HomeworkSaveStatus = "idle" | "saving" | "saved" | "device_only" | "failed";
 
@@ -105,6 +106,7 @@ export interface HomeworkProgressOptions {
   sessionId?: string;
   assignmentVersion?: number;
   initialRuntimeState?: HomeworkSessionRuntimeState;
+  onDiscoveryGate?: (gate: "hold" | "unavailable", retry: () => Promise<boolean>) => void;
 }
 
 export interface HomeworkProgressStore {
@@ -221,6 +223,23 @@ export function useHomeworkItemProgress(
           persistedRef.current = true;
           setPersisted(true);
           setSaveStatus("saved");
+        } else if (res.status === "error") {
+          const discovery = discoveryFailure(res.error);
+          if (discovery) {
+            options?.onDiscoveryGate?.(discovery, async () => {
+              const retried = await api.listHomeworkItemProgress(learnerId, assignmentId);
+              if (retried.status !== "success") return false;
+              const rows = normalizeProgressRows(retried.data as unknown).filter(
+                (r) => r.itemIndex < totalItems,
+              );
+              setRowsByIndex(new Map(rows.map((r) => [r.itemIndex, r])));
+              setHadPriorWork(hasRuntimeDrafts || rows.some((r) => r.state !== "not_seen"));
+              persistedRef.current = true;
+              setPersisted(true);
+              setSaveStatus("saved");
+              return true;
+            });
+          }
         }
       } catch (err) {
         console.warn("homework item progress hydration failed", err);
@@ -231,7 +250,7 @@ export function useHomeworkItemProgress(
     return () => {
       cancelled = true;
     };
-  }, [learnerId, assignmentId, totalItems, initialRuntimeState]);
+  }, [learnerId, assignmentId, totalItems, initialRuntimeState, options?.onDiscoveryGate]);
 
   const stateOf = React.useCallback(
     (itemIndex: number): HomeworkItemState => rowsByIndex.get(itemIndex)?.state ?? "not_seen",
@@ -261,11 +280,12 @@ export function useHomeworkItemProgress(
       });
       const clientEventId = nextClientEventId("hw-item");
       void trackWrite(async () => {
+        const payload = { type: event } as HomeworkItemEvent;
         const res = await api.sendHomeworkItemEvent(
           learnerId,
           assignmentId,
           itemIndex,
-          { type: event } as HomeworkItemEvent,
+          payload,
           hintStep,
           clientEventId,
         );
@@ -286,11 +306,25 @@ export function useHomeworkItemProgress(
           }
           return true;
         }
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          options?.onDiscoveryGate?.(discovery, async () => {
+            const retried = await api.sendHomeworkItemEvent(
+              learnerId,
+              assignmentId,
+              itemIndex,
+              payload,
+              hintStep,
+              clientEventId,
+            );
+            return retried.status === "success";
+          });
+        }
         console.warn("homework item event not persisted", event, res.error?.code);
         return false;
       });
     },
-    [learnerId, assignmentId, trackWrite],
+    [learnerId, assignmentId, trackWrite, options?.onDiscoveryGate],
   );
 
   const syncSessionState = React.useCallback(
@@ -330,21 +364,29 @@ export function useHomeworkItemProgress(
       }
       const clientEventId = nextClientEventId("hw-state");
       return trackWrite(async () => {
-        const res = await api.patchHomeworkSessionState(sessionId, {
+        const payload = {
           ...patch,
           clientRevision,
           clientEventId,
-        });
+        };
+        const res = await api.patchHomeworkSessionState(sessionId, payload);
         if (res.status === "success" && res.data?.acknowledged) {
           if (typeof res.data.revision === "number" && res.data.revision > revisionRef.current) {
             revisionRef.current = res.data.revision;
           }
           return true;
         }
+        const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+        if (discovery) {
+          options?.onDiscoveryGate?.(discovery, async () => {
+            const retried = await api.patchHomeworkSessionState(sessionId, payload);
+            return retried.status === "success" && !!retried.data?.acknowledged;
+          });
+        }
         return false;
       });
     },
-    [learnerId, assignmentId, assignmentVersion, sessionId, nextRevision, trackWrite],
+    [learnerId, assignmentId, assignmentVersion, sessionId, nextRevision, trackWrite, options?.onDiscoveryGate],
   );
 
   const flush = React.useCallback(async (): Promise<boolean> => {

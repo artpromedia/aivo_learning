@@ -6453,7 +6453,9 @@
         "dobCta": "생년월일 추가",
         "gradeCta": "학년 확인",
         "later": "나중에"
-      }
+      },
+      "discoveryResultsReady": "Discovery results are ready",
+      "reviewDiscovery": "Review results"
     },
     "learnerProfile": {
       "activeLearning": "활동 중인 학습",
@@ -6674,7 +6676,8 @@
         "empty": "지금 숙제가 없습니다",
         "note": "숙제는 가볍고 선택 사항입니다 — {name}이(가) 수업에서 한 것을 바탕으로 한 짧고 차분한 연습입니다. 부담 없어요.",
         "start": "시작",
-        "view": "보기"
+        "view": "보기",
+        "solutionViewed": "Solution viewed for question {n}"
       },
       "iep": {
         "accommodations": "활성화된 편의 지원",
@@ -36496,5 +36499,26 @@
     "keepGoing": "Keep going",
     "tryAgain": "Try again",
     "backToToday": "Back to Today"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "Show the full solution",
+    "confirmTitle": "Before you look",
+    "confirmBody": "You'll see the full solution for question {n}. It won't count toward your progress, and your grown-up can see that you looked.",
+    "showSolution": "Show solution",
+    "keepWorking": "Keep working",
+    "resumeCollapsed": "You looked at the solution for this question",
+    "collapse": "Hide solution",
+    "answer": "Answer",
+    "checkedAgainstAnswerKey": "Checked against an answer key",
+    "checkedByCalculator": "Checked by a calculator",
+    "crossChecked": "Two separate checks agreed",
+    "notChecked": "Not checked — compare it with your own work",
+    "exampleApproach": "One way to approach it — there's more than one good answer",
+    "staleRevision": "This question changed. Try the new version first.",
+    "inProgress": "Getting the solution ready…",
+    "retry": "Try again",
+    "unavailable": "We couldn't get the solution right now. Try again in a moment.",
+    "verificationRequired": "A checked solution isn't ready yet. Try again later.",
+    "readAloud": "Read aloud"
   }
 }

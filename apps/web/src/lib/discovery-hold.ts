@@ -44,3 +44,13 @@ export function discoveryFailure(
   if (isDiscoveryCheckUnavailable(status, body)) return "unavailable";
   return null;
 }
+
+export function discoveryAwaitingApproval(
+  readiness: { learnerDiscovery?: { state: string } } | null | undefined,
+  sources: ReadonlyArray<{ type: string; status: string }> | null | undefined,
+): boolean {
+  return (
+    readiness?.learnerDiscovery?.state === "complete" &&
+    !!sources?.some((source) => source.type === "learner_baseline" && source.status === "awaiting_review")
+  );
+}

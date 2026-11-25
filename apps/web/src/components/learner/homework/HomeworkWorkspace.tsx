@@ -41,10 +41,12 @@ import {
 } from "@/lib/contracts/types";
 import type { LearnerSupportProfile } from "@/components/home/contract";
 import * as api from "@/lib/api";
+import { discoveryFailure } from "@/lib/discovery-hold";
 import { cn } from "@/lib/cn";
 import { useSpeech, useSpeechRecognition } from "@/lib/useSpeech";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { EmergencyAssist } from "@/components/learner/focus/EmergencyAssist";
+import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
 import { FOCUS_RING, PRIMARY_CTA_STYLE } from "@/components/learner/lesson-shell/identity";
 import { useHomeworkItemProgress } from "./useHomeworkItemProgress";
 import { HintLadderCard } from "./HintLadderCard";
@@ -126,11 +128,30 @@ export function HomeworkWorkspace({
   const total = problems.length;
   const tutorName = tutor?.name ?? null;
   const assignmentVersion = session.assignmentVersion ?? 1;
+  const [discoveryGate, setDiscoveryGate] = React.useState<"hold" | "unavailable" | null>(null);
+  const discoveryRetryRef = React.useRef<() => void>(() => {});
+  const onDiscoveryGate = React.useCallback(
+    (gate: "hold" | "unavailable", retry: () => Promise<boolean>) => {
+      discoveryRetryRef.current = () => {
+        void retry().then((saved) => setDiscoveryGate(saved ? null : gate));
+      };
+      setDiscoveryGate(gate);
+    },
+    [],
+  );
+  const onSolutionDiscoveryGate = React.useCallback(
+    (gate: "hold" | "unavailable", retry: () => void) => {
+      discoveryRetryRef.current = retry;
+      setDiscoveryGate(gate);
+    },
+    [],
+  );
 
   const store = useHomeworkItemProgress(learnerId, assignmentId, total, {
     sessionId: session.sessionId,
     assignmentVersion,
     initialRuntimeState: session.runtimeState,
+    onDiscoveryGate,
   });
 
   const [index, setIndex] = React.useState(0);
@@ -447,6 +468,13 @@ export function HomeworkWorkspace({
       ...(requestPhase ? { studioPhase: requestPhase } : {}),
     });
     setThinking(false);
+    const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void sendChatTurn(visibleText, opts);
+      setMessages((m) => m.slice(0, -1));
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (res.status === "success" && res.data?.response) {
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
@@ -519,6 +547,12 @@ export function HomeworkWorkspace({
       problemsCompleted: summary.done,
     });
     setFinishing(false);
+    const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void finish();
+      setDiscoveryGate(discovery);
+      return;
+    }
     if (res.status === "success") {
       trackLearnerEvent("homework_practice_completed", {
         count: summary.done,
@@ -689,6 +723,16 @@ export function HomeworkWorkspace({
 
   /* ------------------------------- workspace ------------------------------ */
   const currentState = store.stateOf(index);
+
+  if (discoveryGate) {
+    return (
+      <DiscoveryHoldScreen
+        learnerId={learnerId}
+        temporary={discoveryGate === "unavailable"}
+        onRetry={discoveryGate === "unavailable" ? () => { setDiscoveryGate(null); discoveryRetryRef.current(); } : undefined}
+      />
+    );
+  }
 
   return (
     <div data-testid="homework-workspace">

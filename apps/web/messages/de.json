@@ -6410,7 +6410,9 @@
         "dobCta": "Geburtsdatum hinzufügen",
         "gradeCta": "Klassenstufe prüfen",
         "later": "Nicht jetzt"
-      }
+      },
+      "discoveryResultsReady": "Discovery results are ready",
+      "reviewDiscovery": "Review results"
     },
     "calendar": {
       "added": "Zu deinem Kalender hinzugefügt.",
@@ -6674,7 +6676,8 @@
         "empty": "Derzeit keine Hausaufgaben",
         "note": "Hausaufgaben sind leicht und freiwillig – kurze, ruhige Übungen, die auf dem aufbauen, was {name} im Unterricht gemacht hat. Kein Druck.",
         "start": "Starten",
-        "view": "Ansehen"
+        "view": "Ansehen",
+        "solutionViewed": "Solution viewed for question {n}"
       },
       "iep": {
         "accommodations": "Aktive Anpassungen",
@@ -36496,5 +36499,26 @@
     "keepGoing": "Keep going",
     "tryAgain": "Try again",
     "backToToday": "Back to Today"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "Show the full solution",
+    "confirmTitle": "Before you look",
+    "confirmBody": "You'll see the full solution for question {n}. It won't count toward your progress, and your grown-up can see that you looked.",
+    "showSolution": "Show solution",
+    "keepWorking": "Keep working",
+    "resumeCollapsed": "You looked at the solution for this question",
+    "collapse": "Hide solution",
+    "answer": "Answer",
+    "checkedAgainstAnswerKey": "Checked against an answer key",
+    "checkedByCalculator": "Checked by a calculator",
+    "crossChecked": "Two separate checks agreed",
+    "notChecked": "Not checked — compare it with your own work",
+    "exampleApproach": "One way to approach it — there's more than one good answer",
+    "staleRevision": "This question changed. Try the new version first.",
+    "inProgress": "Getting the solution ready…",
+    "retry": "Try again",
+    "unavailable": "We couldn't get the solution right now. Try again in a moment.",
+    "verificationRequired": "A checked solution isn't ready yet. Try again later.",
+    "readAloud": "Read aloud"
   }
 }

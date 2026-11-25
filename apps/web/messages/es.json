@@ -6453,7 +6453,9 @@
         "dobCta": "Añadir fecha de nacimiento",
         "gradeCta": "Revisar grado",
         "later": "Ahora no"
-      }
+      },
+      "discoveryResultsReady": "Discovery results are ready",
+      "reviewDiscovery": "Review results"
     },
     "learnerProfile": {
       "activeLearning": "Aprendizaje activo",
@@ -6674,7 +6676,8 @@
         "empty": "No hay tareas ahora mismo",
         "note": "La tarea es ligera y opcional: práctica breve y tranquila que se basa en lo que {name} hizo en clase. Sin presiones.",
         "start": "Empezar",
-        "view": "Ver"
+        "view": "Ver",
+        "solutionViewed": "Solution viewed for question {n}"
       },
       "iep": {
         "accommodations": "Adaptaciones activas",
@@ -36496,5 +36499,26 @@
     "keepGoing": "Keep going",
     "tryAgain": "Try again",
     "backToToday": "Back to Today"
+  },
+  "homeworkSolutionReveal": {
+    "showFullSolution": "Show the full solution",
+    "confirmTitle": "Before you look",
+    "confirmBody": "You'll see the full solution for question {n}. It won't count toward your progress, and your grown-up can see that you looked.",
+    "showSolution": "Show solution",
+    "keepWorking": "Keep working",
+    "resumeCollapsed": "You looked at the solution for this question",
+    "collapse": "Hide solution",
+    "answer": "Answer",
+    "checkedAgainstAnswerKey": "Checked against an answer key",
+    "checkedByCalculator": "Checked by a calculator",
+    "crossChecked": "Two separate checks agreed",
+    "notChecked": "Not checked — compare it with your own work",
+    "exampleApproach": "One way to approach it — there's more than one good answer",
+    "staleRevision": "This question changed. Try the new version first.",
+    "inProgress": "Getting the solution ready…",
+    "retry": "Try again",
+    "unavailable": "We couldn't get the solution right now. Try again in a moment.",
+    "verificationRequired": "A checked solution isn't ready yet. Try again later.",
+    "readAloud": "Read aloud"
   }
 }
