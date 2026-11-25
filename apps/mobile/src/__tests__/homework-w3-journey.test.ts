@@ -112,8 +112,14 @@ test("the en catalog carries copy for every shared ladder rung key", () => {
 
 test("HomeworkSession renders the SHARED contract — ladder, item store, profile — never per-screen rules", () => {
   const src = read("apps/mobile/src/screens/HomeworkSession.tsx");
-  // The one ladder resolver both platforms share, gated on REAL scaffolding.
-  assert.match(src, /ladderForProblem\(!!problem\?\.scaffolding\?\.trim\(\)\)/);
+  // Help is served by the tutor on both platforms (the server-backed
+  // workbench): Help sends a hint request on the chat turn, and help_opened
+  // is recorded only when the server really served a help rung, never from
+  // a client-side ladder. The web workspace follows the same rule.
+  assert.match(src, /void sendChatTurn\(t\("hintRequest"\), \{ isCheck: false \}\)/);
+  const helpRung = /else if \(res\.data\.rung === "reread" \|\| res\.data\.rung === "prompt" \|\| res\.data\.rung === "scaffold"\) \{\s*store\.send\(requestIndex, "help_opened"\);/;
+  assert.match(src, helpRung);
+  assert.match(read("apps/web/src/components/learner/homework/HomeworkWorkspace.tsx"), helpRung);
   // The SAME per-item progress store web's workspace uses (shared reducer
   // mirror + real events to the progress API, server echo adopted).
   assert.match(src, /from "@\/components\/learner\/homework\/useHomeworkItemProgress"/);
@@ -126,7 +132,7 @@ test("HomeworkSession renders the SHARED contract — ladder, item store, profil
   assert.match(src, /resolution\.profile \?\? "supported"/);
   assert.doesNotMatch(src, /functioningLevel\s*:\s*1(?!\s*\|)/);
   // Real item events for every journey move the learner really makes.
-  for (const ev of ['"opened"', '"checked"', '"help_opened"', '"marked_done"', '"saved_for_later"']) {
+  for (const ev of ['"opened"', '"checked"', '"marked_done"', '"saved_for_later"']) {
     assert.ok(src.includes(`store.send(index, ${ev}`), `HomeworkSession must send the real ${ev} event`);
   }
   // Completion posts the shared summary's REAL counts.
@@ -192,7 +198,8 @@ test("HW-01/03/06 wiring: typed task echo, current item on chat turns, gated-rep
   assert.match(intake, /testID="homework-intake-fix-question"/);
   assert.match(intake, /rejectHomeworkIntake\(detected\.intakeId\)/);
   const session = read("apps/mobile/src/screens/HomeworkSession.tsx");
-  assert.match(session, /currentProblemNumber: homeworkProblemNumber\(problem, questionNumber\)/);
+  // The item is captured when the turn starts, so a late reply never lands on another item.
+  assert.match(session, /currentProblemNumber: homeworkProblemNumber\(requestProblem, requestQuestionNumber\)/);
   const journey = read("apps/mobile/src/components/homeworkJourney.tsx");
   assert.match(journey, /m\.integrityGated/);
   assert.match(journey, /testID="homework-chat-integrity-note"/);

@@ -106,9 +106,9 @@ function asRecord(value: unknown, now: number): PendingAttempt | null {
   if (typeof rec.inputMode === "string" && rec.inputMode.length > 0) out.inputMode = rec.inputMode;
   if (typeof rec.hintsUsed === "number" && Number.isFinite(rec.hintsUsed) && rec.hintsUsed >= 0) out.hintsUsed = rec.hintsUsed;
   const work = answerRequestSchema.shape.work.safeParse(rec.work);
-  if (work.success) out.work = work.data;
+  if (work.success && work.data !== undefined) out.work = work.data;
   const studio = answerRequestSchema.shape.studio.safeParse(rec.studio);
-  if (studio.success) out.studio = studio.data;
+  if (studio.success && studio.data !== undefined) out.studio = studio.data;
   if (rec.refused === true) out.refused = true;
   const speech = rec.speech as { attemptId?: unknown; digest?: unknown } | undefined;
   if (speech && typeof speech.attemptId === "string" && typeof speech.digest === "string" && /^[0-9a-f]{64}$/.test(speech.digest)) out.speech = { attemptId: speech.attemptId, digest: speech.digest };
