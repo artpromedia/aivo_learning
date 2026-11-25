@@ -24,7 +24,7 @@ import type {
 import { apiUrl, authHeaders } from "./wire/base";
 import type { TodayTasksVM, TodayTasksV2VM } from "@aivo/tutor-surface-protocol";
 
-const PLAN_URL = "/api/learn/plan/today";
+const PLAN_URL = "/api/learn/plan/today?resume=1";
 const REVIEW_URL = "/api/learn/retention/checks";
 
 /** Error codes that mean "not wired up yet / no access", not an outage. */

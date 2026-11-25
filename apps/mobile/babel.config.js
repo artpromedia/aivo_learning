@@ -59,6 +59,9 @@ module.exports = function babelConfig(api) {
             // answer key; mobile code imports the client entry (BK-F1).
             "@aivo/lesson-shell/client": "../../packages/lesson-shell/src/client",
             "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
+            "@aivo/lesson-studio/client": "../../packages/lesson-studio/src/client",
+            "@aivo/studio-slices/core": "../../packages/studio-slices/src/core/index",
+            "@aivo/studio-slices/native": "../../packages/studio-slices/src/native/index",
             "@aivo/pedagogy": "../../packages/pedagogy/src/index",
             // Pure scoring functions; its only runtime dependency is the already-aliased intelligence contract.
             "@aivo/scoring": "../../packages/scoring/src/index",

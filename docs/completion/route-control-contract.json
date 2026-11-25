@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 392,
+        "routes": 394,
         "apis": 300,
         "controls": 735
       },
@@ -19,15 +19,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 112,
-        "registered": 112,
+        "screens": 114,
+        "registered": 114,
         "controls": 293
       }
     },
     "repo": {
-      "routes": 491,
+      "routes": 493,
       "apis": 327,
-      "screens": 112,
+      "screens": 114,
       "controls": 1805
     }
   },
@@ -3238,6 +3238,18 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/learner/studio-preview",
+          "file": "apps/web/src/app/learner/(app)/studio-preview/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
+          "route": "/learner/studio/[occurrenceId]",
+          "file": "apps/web/src/app/learner/(app)/studio/[occurrenceId]/page.tsx",
+          "persona": "learner",
+          "controls": []
         },
         {
           "route": "/learner/surfaces",
@@ -18486,6 +18498,18 @@
         {
           "screen": "Splash",
           "file": "apps/mobile/src/screens/Splash.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "StudioSequence",
+          "file": "apps/mobile/src/screens/StudioSequence.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "StudioSliceNative",
+          "file": "apps/mobile/src/screens/StudioSliceNative.tsx",
           "registered": true,
           "controls": []
         },

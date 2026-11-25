@@ -1,0 +1,711 @@
+.aivo-studio-shell,
+.aivo-workspace,
+.aivo-surface {
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+  color: #282a34;
+  min-width: 0;
+}
+.aivo-studio-shell {
+  background: #f7f8f4;
+  min-height: 100%;
+  isolation: isolate;
+}
+:is(.aivo-studio-shell, .aivo-workspace, .aivo-surface) *,
+:is(.aivo-studio-shell, .aivo-workspace, .aivo-surface) *::after,
+:is(.aivo-studio-shell, .aivo-workspace, .aivo-surface) *::before {
+  box-sizing: border-box;
+}
+:is(.aivo-studio-shell, .aivo-workspace, .aivo-surface)
+  :where(button, select, textarea, input) {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+:is(.aivo-workspace, .aivo-surface)
+  :where(h1, h2, h3, h4, p, figure, fieldset) {
+  margin: 0;
+}
+:is(.aivo-studio-shell, .aivo-workspace, .aivo-surface)
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+.aivo-order-focus {
+  outline: 3px solid #6947b4;
+  outline-offset: 3px;
+}
+.aivo-studio-shell button,
+.aivo-workspace button,
+.aivo-surface button {
+  cursor: pointer;
+}
+:is(.aivo-studio-shell, .aivo-workspace, .aivo-surface) button:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+.aivo-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.aivo-skip:focus {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: white;
+  color: #493574;
+  padding: 0.65rem;
+  z-index: 5;
+}
+.aivo-mast {
+  background: #fff;
+  border-bottom: 1px solid #d9ded8;
+}
+.aivo-mast-inner,
+.aivo-page {
+  max-width: 1470px;
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 4.6vw, 4.9rem);
+}
+.aivo-mast-inner {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2.3vw, 2.25rem);
+}
+.aivo-mast button {
+  min-height: 44px;
+  line-height: 1.2;
+  font-size: 0.94rem;
+  border: 0;
+  color: #395148;
+  background: none;
+  padding: 0.3rem 0.4rem;
+}
+.aivo-mast .aivo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  color: #273a34;
+  padding-inline: 0;
+}
+.aivo-mast nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-self: stretch;
+}
+.aivo-mast nav button {
+  position: relative;
+  font-weight: 570;
+}
+.aivo-nav-current::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  background: #65459e;
+  border-radius: 3px;
+  bottom: 0;
+  inset-inline: 0.3rem;
+}
+.aivo-mast .aivo-type-button {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #d4dcd5;
+  border-radius: 0.6rem;
+  min-height: 40px;
+  padding: 0.35rem 0.7rem;
+  color: #39473e;
+  white-space: nowrap;
+}
+.aivo-type-button span {
+  font-size: 1.05em;
+  font-family: Georgia, serif;
+  font-weight: bold;
+}
+.aivo-type-button[aria-pressed='true'] {
+  background: #efeaf7;
+  border-color: #6c529a;
+}
+.aivo-page {
+  padding-block: clamp(1.15rem, 2.5vw, 2.15rem) 3rem;
+  min-width: 0;
+}
+.aivo-crumb {
+  margin-bottom: 0.85rem;
+}
+.aivo-crumb button,
+.aivo-inline-action {
+  background: none !important;
+  border: 0 !important;
+  color: #594281 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0.35rem 0.1rem !important;
+  min-height: 42px;
+  font-size: 0.95em;
+  font-weight: 620;
+  text-align: start;
+}
+.aivo-lesson-header {
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+  border: 1px solid #d6ded7;
+  border-radius: 17px;
+  background: var(--studio-wash, #e8f1ec);
+  padding: clamp(1rem, 2vw, 1.7rem);
+  margin-bottom: 1.1rem;
+}
+.aivo-lesson-header > .aivo-studio-glyph {
+  background: white !important;
+  width: 3.75rem;
+  height: 3.75rem;
+  box-shadow: inset 0 0 0 1px #152c1910;
+}
+.aivo-lesson-header > .aivo-studio-glyph svg {
+  width: 2rem;
+  height: 2rem;
+}
+.aivo-lesson-meta {
+  font-size: 0.87em;
+  color: var(--studio-color, #365c50);
+  font-weight: 690;
+}
+.aivo-lesson-header h1 {
+  font-size: clamp(1.65rem, 3.4vw, 2.75rem);
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+  margin: 0.2rem 0 0.35rem;
+  font-weight: 690;
+  overflow-wrap: anywhere;
+}
+.aivo-lesson-header p {
+  font-size: 1.04em;
+}
+.aivo-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+  gap: 1rem;
+  align-items: start;
+}
+.aivo-work-card {
+  background: white;
+  border: 1px solid #d5dcd5;
+  border-radius: 16px;
+  padding: clamp(1rem, 2vw, 1.6rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aivo-work-card h2 {
+  font-size: 1.3em;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  font-weight: 680;
+  margin: 0 0 0.8rem;
+}
+.aivo-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid #e5e9e4;
+  padding-bottom: 0.55rem;
+}
+.aivo-card-head h2 {
+  margin: 0;
+}
+.aivo-status,
+.aivo-minor,
+.aivo-save-status,
+.aivo-help,
+.aivo-live,
+.aivo-audio-status {
+  color: #56605b;
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.aivo-material-text p + p,
+.aivo-check p + p {
+  margin-top: 0.55rem;
+}
+.aivo-material-text p {
+  white-space: pre-line;
+}
+.aivo-material-image {
+  background: #fcfbf6;
+  width: 100%;
+  max-height: 23rem;
+  object-fit: contain;
+  height: auto;
+  display: block;
+  border: 1px solid #d8e0d7;
+  border-radius: 0.8rem;
+  margin: 0 0 1rem;
+}
+.aivo-img-alt {
+  color: #435c51;
+  margin: 0.4rem 0 1rem !important;
+}
+.aivo-actions,
+.aivo-controls,
+.aivo-clips,
+.aivo-audio-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.85rem 0;
+}
+:is(.aivo-workspace, .aivo-surface) :where(button, select) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid #bfc9c2;
+  color: #31473d;
+  border-radius: 9px;
+  padding: 0.47rem 0.75rem;
+  max-width: 100%;
+  line-height: 1.35;
+  font-size: 1em;
+  font-weight: 570;
+}
+:is(.aivo-workspace, .aivo-surface) :where(button):hover:not(:disabled) {
+  background: #f5f1fa;
+}
+:is(.aivo-workspace, .aivo-surface) .aivo-primary {
+  background: #6447a7;
+  border-color: #6447a7;
+  color: #fff;
+  font-weight: 670;
+}
+:is(.aivo-workspace, .aivo-surface) .aivo-primary:hover:not(:disabled) {
+  background: #51378b;
+}
+.aivo-audio-chip svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35rem;
+  color: #3a6956;
+}
+.aivo-audio-status {
+  margin: 0.35rem 0;
+}
+.aivo-hint,
+.aivo-check,
+.aivo-error,
+.aivo-transfer {
+  border: 1px solid #d6c9e8;
+  border-radius: 11px;
+  padding: 0.8rem 0.95rem;
+  margin: 0.8rem 0;
+  background: #f5f0fb;
+  line-height: 1.5;
+}
+.aivo-hint strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #49366c;
+}
+.aivo-check[data-status='matched'],
+.aivo-check[data-status='review'] {
+  background: #edf5ee;
+  border-color: #c4d9c8;
+}
+.aivo-check[data-status='empty'],
+.aivo-error {
+  background: #fbf4e8;
+  border-color: #e5cfac;
+}
+.aivo-error button {
+  margin-top: 0.5rem;
+}
+:is(.aivo-workspace, .aivo-surface) details {
+  margin: 0.7rem 0;
+}
+.aivo-disclosure,
+.aivo-observer {
+  padding: 0.45rem 0.2rem 0.2rem;
+  border-top: 1px solid #dce2dc;
+}
+:is(.aivo-workspace, .aivo-surface) summary {
+  padding: 0.42rem 0;
+  min-height: 42px;
+  cursor: pointer;
+  color: #4f4361;
+  font-weight: 620;
+  line-height: 1.4;
+}
+.aivo-surface h3,
+.aivo-transfer h3 {
+  font-weight: 670;
+  font-size: 1.04em;
+  line-height: 1.4;
+  margin: 0 0 0.65rem;
+}
+.aivo-surface .aivo-help {
+  margin: 0.45rem 0 0.65rem;
+}
+.aivo-options,
+.aivo-field {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.7rem 0;
+}
+.aivo-field {
+  font-weight: 610;
+}
+.aivo-field select,
+.aivo-field textarea {
+  font-weight: 440;
+  color: #27372f;
+  max-width: 100%;
+  min-width: 0;
+}
+.aivo-field select {
+  justify-self: start;
+  display: block;
+}
+.aivo-field textarea {
+  font: inherit;
+  font-weight: 440;
+  padding: 0.6rem 0.7rem;
+  min-height: 3rem;
+  line-height: 1.45;
+  width: 100%;
+  display: block;
+  resize: vertical;
+  border: 1px solid #aab6ae;
+  border-radius: 9px;
+  background: #fff;
+}
+.aivo-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  min-height: 46px;
+  background: #fff;
+  border: 1px solid #c4cec6;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.aivo-choice:has(:checked) {
+  background: #f3eef9;
+  border-color: #7159a1;
+}
+.aivo-choice input {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  accent-color: #6447a7;
+}
+.aivo-sequence {
+  padding-inline-start: 1.6rem;
+}
+.aivo-sequence li,
+.aivo-counter {
+  padding: 0.6rem 0.8rem;
+  margin: 0.55rem 0;
+  border: 1px solid #d4dbd5;
+  border-radius: 10px;
+  background: #f8faf6;
+}
+.aivo-counter legend {
+  font-weight: 650;
+  padding: 0 0.2rem;
+}
+.aivo-counter output {
+  min-width: 2.1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.aivo-counter .aivo-controls {
+  margin: 0.25rem 0;
+}
+.aivo-count-dots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0.2rem;
+}
+.aivo-count-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #816aab;
+}
+.aivo-controls {
+  margin: 0.65rem 0;
+}
+.aivo-controls .aivo-field {
+  margin: 0;
+}
+.aivo-controls button[aria-pressed='true'] {
+  border-color: #7159a1;
+  background: #f1eaf8;
+  color: #53397d;
+}
+.aivo-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  background: #d6ddd7;
+  border: 1px solid #b7c3b8;
+  border-radius: 12px;
+  padding: 3px;
+  min-width: 0;
+}
+.aivo-board .aivo-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1px;
+  min-height: 48px;
+  padding: 0.28rem;
+  border: 0;
+  border-radius: 4px;
+  background: white;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-size: 0.82em;
+  line-height: 1.18;
+}
+.aivo-cell small {
+  font-size: 0.78em;
+  color: #4c6055;
+}
+.aivo-board .aivo-cell[data-filled='true'] {
+  background: #eee7f8;
+  color: #473469;
+}
+.aivo-board .aivo-cell[aria-pressed='true'] {
+  outline: 2px solid #65489c;
+  outline-offset: -2px;
+}
+.aivo-pad {
+  display: block;
+  width: 100%;
+  height: clamp(158px, 24vw, 248px);
+  border: 1px solid #b8c6bb;
+  border-radius: 12px;
+  margin: 0.55rem 0;
+  color: #624786;
+  background: repeating-linear-gradient(0deg, #fff 0, #fff 30px, #e6ebe6 31px);
+  cursor: crosshair;
+}
+.aivo-live:empty,
+.aivo-save-status:empty {
+  display: none;
+}
+.aivo-save-status {
+  min-height: 1rem;
+  margin-top: 0.75rem !important;
+}
+.aivo-transfer {
+  background: #f8f6ef;
+  border-color: #ded7c8;
+}
+.aivo-transfer h3 {
+  font-size: 1.12em;
+}
+.aivo-transfer > p {
+  margin: 0.45rem 0;
+}
+.aivo-transfer > .aivo-btn {
+  margin-top: 0.3rem;
+}
+.aivo-snapshots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.55rem;
+}
+.aivo-snapshot {
+  border: 1px solid #d6ddd6;
+  border-radius: 9px;
+  background: #fafbf8;
+  padding: 0.6rem;
+  min-width: 0;
+}
+.aivo-snapshot h4 {
+  font-size: 1em;
+}
+.aivo-snapshot ul {
+  padding-left: 1.1rem;
+}
+.aivo-snapshot svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  color: #654981;
+  background: #fff;
+  border: 1px solid #dce1db;
+}
+.aivo-lesson-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.85rem 0;
+}
+.aivo-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.aivo-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.aivo-table-wrap caption {
+  text-align: start;
+  font-weight: 650;
+  margin-bottom: 0.35rem;
+}
+.aivo-table-wrap :is(td, th) {
+  text-align: start;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid #c9d3ca;
+}
+.aivo-table-wrap thead {
+  background: #edf3ec;
+}
+.aivo-table-wrap th {
+  font-weight: 640;
+}
+.aivo-studio-shell[data-large='true'] .aivo-page {
+  font-size: 1.18rem;
+}
+.aivo-studio-shell[data-large='true']
+  .aivo-gallery-card
+  :is(strong, span > span),
+.aivo-studio-shell[data-large='true'] .aivo-gallery-grade-options button,
+.aivo-studio-shell[data-large='true'] .aivo-gallery-search,
+.aivo-studio-shell[data-large='true'] .aivo-gallery-count,
+.aivo-studio-shell[data-large='true'] .aivo-gallery-hero-copy p {
+  font-size: 1em;
+}
+@media (max-width: 780px) {
+  .aivo-bench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aivo-mast-inner {
+    flex-wrap: wrap;
+    gap: 0.15rem 0.8rem;
+    padding-block: 0.35rem;
+  }
+  .aivo-mast nav {
+    order: 3;
+    width: 100%;
+    gap: 0.7rem;
+  }
+  .aivo-mast nav button {
+    min-height: 38px;
+  }
+  .aivo-type-button {
+    margin-inline-start: auto;
+  }
+  .aivo-lesson-header {
+    gap: 0.7rem;
+  }
+}
+@media (max-width: 400px) {
+  .aivo-page,
+  .aivo-mast-inner {
+    padding-inline: 0.7rem;
+  }
+  .aivo-lesson-header > .aivo-studio-glyph {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+  .aivo-work-card {
+    padding: 0.85rem;
+  }
+  .aivo-lesson-header {
+    align-items: flex-start;
+  }
+  .aivo-board .aivo-cell {
+    font-size: 0.76em;
+  }
+  .aivo-mast nav {
+    gap: 0.3rem;
+  }
+  .aivo-mast nav button {
+    font-size: 0.83rem;
+  }
+}
+@media (forced-colors: active) {
+  .aivo-controls [aria-pressed='true'],
+  .aivo-board [aria-pressed='true'],
+  .aivo-type-button[aria-pressed='true'] {
+    outline: 2px solid ButtonText;
+  }
+  .aivo-count-dots i {
+    background: CanvasText;
+  }
+}
+.aivo-bench[data-focus='true'] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 52rem;
+}
+.aivo-focus-switch {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.65rem 0 1rem;
+  flex-wrap: wrap;
+}
+.aivo-focus-switch [aria-pressed='true'] {
+  background: #eee9f7;
+  border-color: #775aa2;
+  color: #51377a;
+}
+.aivo-access-cue {
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 3px solid #94af9e;
+  background: #f3f7f2;
+  margin: 0.7rem 0 !important;
+}
+.aivo-workspace[data-reduced-motion='true'] * {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+}
+.aivo-served-status {
+  padding: clamp(1rem, 4vw, 3rem);
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+.aivo-sequence-header {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #3a5548;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid #d6ded7;
+  padding-bottom: 0.6rem;
+}
+.aivo-sequence-header p {
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.aivo-sequence-header strong {
+  font-size: 0.92rem;
+}
+.aivo-sequence-footer {
+  background: #fff;
+  padding: 1rem;
+  border: 1px solid #d6ded7;
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+.aivo-sequence-footer .aivo-actions {
+  margin-bottom: 0;
+}

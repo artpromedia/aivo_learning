@@ -1,0 +1,296 @@
+.aivo-gallery {
+  color: #282a34;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.aivo-gallery *,
+.aivo-gallery *::before,
+.aivo-gallery *::after {
+  box-sizing: border-box;
+}
+.aivo-gallery :where(h1, h2, p, ul) {
+  margin: 0;
+}
+.aivo-gallery :where(button, input) {
+  font: inherit;
+}
+.aivo-gallery :where(input, button):focus-visible {
+  outline: 3px solid #6640ad;
+  outline-offset: 3px;
+}
+.aivo-gallery button {
+  cursor: pointer;
+}
+.aivo-gallery button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.aivo-gallery-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: clamp(164px, 15vw, 212px);
+  border-radius: 18px;
+  background-color: #1e4037;
+  padding: clamp(24px, 3vw, 44px);
+  color: white;
+}
+.aivo-gallery-hero-image {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  width: 57%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+}
+.aivo-gallery-hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #1e4037 40%,
+    #1e4037d9 49%,
+    #1e40372e 70%,
+    transparent 84%
+  );
+}
+.aivo-gallery-hero-copy {
+  width: 54%;
+}
+.aivo-gallery-hero-copy h1 {
+  color: white;
+  font-size: clamp(2.1rem, 3.5vw, 3.4rem);
+  font-weight: 670;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+.aivo-gallery-hero-copy p {
+  margin-block: 0.6rem 0;
+  color: #e5efe8;
+  line-height: 1.42;
+  font-size: 1.04rem;
+}
+
+.aivo-gallery-grades {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.95rem;
+  margin: 1.15rem 0;
+  padding: 0.65rem 0.92rem;
+  border: 1px solid #d9ded8;
+  border-radius: 13px;
+  background: #fff;
+}
+.aivo-gallery-grades h2 {
+  font-size: 0.97rem;
+  font-weight: 670;
+}
+.aivo-gallery-grade-options {
+  display: flex;
+  flex: 1 1 38rem;
+  flex-wrap: wrap;
+  gap: 0.19rem;
+}
+.aivo-gallery-grade-options button {
+  min-width: 2.6rem;
+  min-height: 44px;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #35403c;
+  background: transparent;
+  font-size: 0.93rem;
+  font-weight: 620;
+}
+.aivo-gallery-grade-options button[aria-pressed='true'] {
+  color: white;
+  background: #6145a3;
+}
+.aivo-gallery-grade-options button:not(:disabled, [aria-pressed='true']):hover {
+  background: #f1ecf7;
+}
+.aivo-gallery-searchbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin: 1.1rem 0 0.8rem;
+}
+.aivo-gallery-searchbar h2 {
+  font-size: clamp(1.22rem, 1.65vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.026em;
+}
+.aivo-gallery-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: #505956;
+}
+.aivo-gallery-search input {
+  min-height: 44px;
+  width: min(13rem, 100%);
+  border: 1px solid #a8b4ad;
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  background: white;
+  color: #282a34;
+}
+
+.aivo-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+.aivo-gallery-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: start;
+  min-height: 6.15rem;
+  padding: 1rem 0.85rem;
+  border: 1px solid #d9ded8;
+  border-radius: 13px;
+  background: white;
+  color: #282a34;
+}
+.aivo-gallery-card:hover {
+  border-color: var(--studio-accent);
+  background: #fff;
+}
+.aivo-gallery-card-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.24rem;
+  overflow-wrap: anywhere;
+}
+.aivo-gallery-card-copy > span {
+  color: var(--studio-accent);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.aivo-gallery-card-copy > strong {
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+.aivo-studio-glyph {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 0.75rem;
+}
+.aivo-studio-glyph svg {
+  display: block;
+  width: 1.65rem;
+  height: 1.65rem;
+}
+.aivo-gallery-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #d9ded8;
+  border-radius: 13px;
+  background: white;
+  padding: 1.1rem;
+}
+.aivo-gallery-empty button {
+  min-height: 44px;
+  background: #f5f0fb;
+  color: #4e367c;
+  border: 1px solid #cbbfdd;
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+}
+.aivo-gallery-count {
+  margin-top: 0.8rem;
+  color: #545c5d;
+  font-size: 0.87rem;
+}
+@media (min-width: 1080px) {
+  .aivo-gallery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .aivo-gallery-hero {
+    min-height: 150px;
+    padding: 1.1rem;
+  }
+  .aivo-gallery-hero-copy {
+    width: 73%;
+  }
+  .aivo-gallery-hero-image {
+    width: 56%;
+    object-position: 71% center;
+  }
+  .aivo-gallery-hero::after {
+    background: linear-gradient(
+      90deg,
+      #1e4037 40%,
+      #1e4037ec 52%,
+      #1e403753 75%,
+      transparent 90%
+    );
+  }
+  .aivo-gallery-search {
+    width: 100%;
+  }
+  .aivo-gallery-search input {
+    flex: 1;
+    min-width: 0;
+  }
+  .aivo-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .aivo-gallery-card {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 7.7rem;
+    padding: 0.8rem;
+    gap: 0.5rem;
+  }
+}
+@media (max-width: 280px) {
+  .aivo-gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .aivo-gallery-grade-options button[aria-pressed='true'] {
+    outline: 2px solid ButtonText;
+    outline-offset: -3px;
+  }
+}
+
+.aivo-gallery-today {
+  display: inline-block;
+  margin-top: 0.7rem;
+  min-height: 44px;
+  border: 1px solid #d6e5d9;
+  border-radius: 9px;
+  background: white;
+  color: #23483c;
+  padding: 0.4rem 0.85rem;
+  font-weight: 650;
+}

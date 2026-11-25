@@ -9,6 +9,7 @@ import { learnerDiscoveryReady } from "@/lib/readiness/model";
 import { todayCommandId } from "@/lib/today-command";
 import type { TodayHintCache } from "@/lib/today-cache";
 import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
+import { attachTodayStudioMarker, stripTodayStudioMarker } from "@/lib/studio-slices/todayLaunch";
 
 export function useTodayTasks(scope: TodayScope, labels: { lesson: string; browse: string; discovery: string; homework?: string }, navigate: (href: string, target: TodayTarget | TodayTargetV2) => void, cache?: TodayHintCache) {
   const key = todayScopeKey(scope);
@@ -75,7 +76,7 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
       }
       const payload = plan.status === "fulfilled" ? plan.value.data : null;
       const offeredV2 = payload?.todayTasksV2 ?? (payload?.todayTasks?.schemaVersion === 2 ? payload.todayTasks : undefined);
-      const v2 = TodayTasksV2Schema.safeParse(offeredV2);
+      const v2 = TodayTasksV2Schema.safeParse(stripTodayStudioMarker(offeredV2));
       if (offeredV2 !== undefined && (!v2.success || v2.data.planId !== payload?.planId || v2.data.source !== "plan")) {
         canonicalPlan.current = null;
         setWorkAttention(false);
@@ -98,7 +99,7 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
           primary: planVM.primary?.target.kind === "resume" ? planVM.primary : null, additional: [], civilDay: null, civilDayEndsAt: null, timeZone: null };
       }
       if (planVM?.civilDayEndsAt && Date.parse(planVM.civilDayEndsAt) <= Date.now()) planVM = null;
-      canonicalPlan.current = planVM && v2.success ? v2.data : null;
+      canonicalPlan.current = planVM && v2.success ? attachTodayStudioMarker(v2.data, offeredV2) : null;
       setWorkAttention(!!planVM && plan.status === "fulfilled" && plan.value.data?.workStatus === "attention");
       let missionVM = null;
       if (mission.status === "fulfilled" && mission.value.status === "success" && mission.value.data?.mission) {

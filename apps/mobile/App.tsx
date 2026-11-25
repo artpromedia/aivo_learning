@@ -111,6 +111,7 @@ import { ParentContinuity } from "@mobile/screens/ParentContinuity";
 import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
+import { StudioSequence } from "@mobile/screens/StudioSequence";
 import { Complete } from "@mobile/screens/Complete";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { EditLearner } from "@mobile/screens/EditLearner";
@@ -298,7 +299,15 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
-    case "stage": case "tutor": body = <TutorStage tutorId={stageTutor} />; break;
+    case "stage": case "tutor": {
+      if (__DEV__ && process.env.EXPO_PUBLIC_AIVO_STUDIO_PREVIEW === "1" && learnerId) {
+        const Preview = require("./src/components/StudioSlicesPreviewNative").default;
+        body = <Preview key={learnerId} learnerKey={learnerId} />;
+      } else {
+        body = <TutorStage tutorId={stageTutor} />;
+      }
+      break;
+    }
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
     case "web-handoff": body = <WebHandoff />; break;
@@ -309,6 +318,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // D01 bounded entry check (design handoff §15/§16) — consumes the
     // sessionId from the RouteIntent, same convention as review.
     case "entry-check": body = <EntryCheck />; break;
+    case "studio": body = <StudioSequence />; break;
     case "path": body = <Path />; break;
     // MOBILE-PARITY-01: the Day-One Today plan gate layers on top of the
     // EXISTING learner home (TodayGate falls back to it honestly when no

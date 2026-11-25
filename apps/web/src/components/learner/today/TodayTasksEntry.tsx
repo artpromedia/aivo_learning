@@ -15,6 +15,7 @@ import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from 
 import { browserTodayCache } from "@/lib/today-cache";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { MISSION_KIND_EVENT_ID } from "@/components/learner/home/MissionCard";
+import { useTodayStudioLaunch } from "@/lib/studio-slices/todayLaunch";
 
 export function TodayTasksEntry({ scope, holidayPlans, classroomLiveSessions, learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS }: {
   scope: TodayScope; holidayPlans?: boolean; classroomLiveSessions?: boolean; learningExperienceFlags?: LearningExperienceFlags;
@@ -24,7 +25,8 @@ export function TodayTasksEntry({ scope, holidayPlans, classroomLiveSessions, le
   const presentation = useLearnerPresentation(scope.learnerId);
   const highContrast = useMediaFlag("(prefers-contrast: more)", false);
   const home = presentation.homePresentation({ narrow: false });
-  const today = useTodayTasks(scope, { lesson: t("start"), browse: t("browse"), discovery: t("discovery"), homework: t("work") }, (href) => router.push(href), browserTodayCache);
+  const navigateToday = useTodayStudioLaunch((href) => router.push(href));
+  const today = useTodayTasks(scope, { lesson: t("start"), browse: t("browse"), discovery: t("discovery"), homework: t("work") }, navigateToday, browserTodayCache);
   const shown = useRef<string | null>(null);
   useEffect(() => {
     const task = today.vm?.primary;

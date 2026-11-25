@@ -9,6 +9,8 @@
       "@aivo/adult-journeys": ["../../packages/adult-journeys/src/index"],
       "@aivo/prelearner": ["../../packages/prelearner/src/index"],
       "@aivo/prelearner/*": ["../../packages/prelearner/src/*"],
+      "react-native": ["./node_modules/react-native"],
+      "react-native-svg": ["./node_modules/react-native-svg"],
       "@aivo/tutor-surface-protocol": ["../../packages/tutor-surface-protocol/src/index"],
       "@aivo/stage-runtime/learner/today": ["../../packages/stage-runtime/src/learner/today"],
       "@aivo/stage-runtime/learner": ["../../packages/stage-runtime/src/learner/index"],
@@ -50,6 +52,15 @@
       "@aivo/scratch-pad/*": ["../../packages/scratch-pad/src/*"],
       "@aivo/lesson-shell/client": [
         "../../packages/lesson-shell/src/client"
+      ],
+      "@aivo/lesson-studio/client": [
+        "../../packages/lesson-studio/src/client"
+      ],
+      "@aivo/studio-slices/core": [
+        "../../packages/studio-slices/src/core/index"
+      ],
+      "@aivo/studio-slices/native": [
+        "../../packages/studio-slices/src/native/index"
       ],
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
