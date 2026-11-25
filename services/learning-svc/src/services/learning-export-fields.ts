@@ -904,6 +904,13 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
   // are not exported; the photo bytes are not part of the JSON bundle.
   tutor_k_artifact_reviews: ["id", "tenantId", "learnerId", "answerId", "sessionId", "stepId", "artifactKind", "reviewerRelationship", "seen", "note", "revision", "createdAt", "updatedAt"],
   tutor_k_photos: ["id", "tenantId", "learnerId", "sessionId", "stepId", "contentType", "byteSize", "width", "height", "capturedAt", "expiresAt", "deletedAt", "deletedReason"],
+  // K2 / K5 (0401). `response` is the learner's own work (choice,
+  // placements, touch trace and, for kept work, artifact REFERENCES and the
+  // learner's interpretation, never media or a storage key), exported like
+  // domain_item_responses.response. The adult who acknowledged a
+  // try-at-home task is exported by role only, never by user id.
+  tutor_k_step_answers: ["id", "tenantId", "learnerId", "sessionId", "planId", "planVersion", "stepId", "activityId", "contentPackId", "contentPackVersion", "skillId", "phase", "interaction", "attemptNo", "result", "supported", "response", "responseDigest", "answeredAt"],
+  tutor_k_try_at_home_acks: ["id", "tenantId", "learnerId", "taskId", "outcome", "acknowledgedByRole", "acknowledgedAt"],
   tutor_sessions: [
     "id",
     "tenantId",

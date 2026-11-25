@@ -1121,7 +1121,8 @@
         "learner-erasure-governance": [
           "tests/governance-erase-adaptive.test.ts",
           "tests/governance-erase-tutor-agent.test.ts",
-          "tests/r15-k-photo-erasure.test.ts"
+          "tests/r15-k-photo-erasure.test.ts",
+          "tests/k-lesson-answers-erasure.test.ts"
         ],
         "strict-gate-self-test": [
           "tests/db-certification-gate.test.ts"
@@ -1301,6 +1302,10 @@
         },
         {
           "file": "tests/r15-k-photo-erasure.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/k-lesson-answers-erasure.test.ts",
           "minCases": 1
         },
         {

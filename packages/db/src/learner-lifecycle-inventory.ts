@@ -1365,6 +1365,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   [
+    "tutorKStepAnswers",
+    "tutor_k_step_answers",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
+    "tutorKTryAtHomeAcks",
+    "tutor_k_try_at_home_acks",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
     "tutorLearningPlans",
     "tutor_learning_plans",
     ["learner_id"],

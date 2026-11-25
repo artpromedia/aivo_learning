@@ -53,6 +53,11 @@ export const LEARNING_DATA = [
   // and drained by tutor-svc's photo sweep.
   ["tutor_k_artifact_reviews", s.tutorKArtifactReviews],
   ["tutor_k_photos", s.tutorKPhotos],
+  // K2 / K5 (0401): the learner's kindergarten step answers and the adult's
+  // try-at-home acknowledgements. Neither has a foreign key to
+  // tutor_sessions, so nothing cascades: both are erased here by learner.
+  ["tutor_k_step_answers", s.tutorKStepAnswers],
+  ["tutor_k_try_at_home_acks", s.tutorKTryAtHomeAcks],
   // LS-3 (0428): the aivo.lesson.v1 studio format. The learner's saved step
   // work, the review records and the accepted generations go before the
   // assignment record they belong to; all go before lesson_sessions. The
