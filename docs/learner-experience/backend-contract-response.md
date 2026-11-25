@@ -31,10 +31,11 @@ production or a device.
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
 | R11 secondary evidence forms | Contract and scorer merged; Grade 8 debugging (C22), Grade 10 planning (C23), Grade 11 calculus (C8) and Grade 12 statistics (C24) serve forms to clients that declare `evidence_form` | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; declare `clientCapabilities.evidence_form: true` on prepare; see R11 |
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
-| R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
+| R13 generated studio task | Merged for five of the seven actions; `model` and `observe` are served by the lesson studio (`aivo.lesson.v1`) | C9, B16–B18 | `studioTask`, contract `aivo.studio-task.v1`; sort-into-groups and build-the-model are `board` tasks with named columns (`board.groups`); see R13 |
 | R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
 | R15 kindergarten follow-ups | Merged | R15 (owner decisions A and B) | adult review item type `k_artifact` under `/api/tutor/k-lessons/learners/:learnerId/artifacts`; receipt `review: "reviewed"`; photo under guardian `k_photo_capture` consent, 90-day retention; see R15 |
 | Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
+| Homework ink | Merged | B16–B18 follow-up | `PUT`/`GET /api/tutors/homework/session/:sessionId/ink`, `homework-ink/1` strokes, an `ink` `artifactRef` for the work envelope; see "Homework ink" |
 | Homework solution reveal (owner decision) | Merged | CR-F | `solutionReveal` on reply, start, resume and state; `POST …/session/:sessionId/solution-reveal` |
 | Discovery release hold (owner decision) | Merged | discovery gate | `409 { error: "discovery_review_required", state: "missing_brain" }` on every learner learning surface (homework helper, K lessons, tutor chat, agent lessons, lesson studio, math surface, item serve, holiday items, projects, offline downloads, scratch pad, classroom join, entry checks, enrichment, learning path, lesson-shell supports/explainers/representations/engagement events, co-learning, Speech Buddy, executive-function breakdowns, surface beats/submit, tutor plans); the mission names the hold in `discoveryHold`; see "Discovery release hold" |
 
@@ -632,6 +633,84 @@ and no `sourceRef` field (`source.artifactId` identifies the page); the confirm
 body has no `questionText`, `subject` or `correctionsVersion`; and
 `uncertainSpans` is empty for the reason above.
 
+### Homework ink
+
+The learner's drawing or handwritten working on one confirmed homework
+question, kept as a learner work artifact and read back on resume. tutor-svc,
+on the web BFF allow-list and in `packages/api-client/openapi/tutor-svc.json`.
+Implementation: `services/tutor-svc/src/lib/homework-ink.ts`, the routes in
+`routes/homework-work.ts`, table `homework_work_inks` (migration 0454).
+
+**Save.** `PUT /api/tutors/homework/session/:sessionId/ink`, `Content-Type:
+application/json`:
+
+```
+{ itemNumber, questionRevision, questionId?, baseRevision,
+  ink: { contract: "homework-ink/1", width, height,
+         strokes: [{ points: [[x, y] | [x, y, t]], tool?, color?, size? }] } }
+→ 200 { saved: true, replayed, sessionId,
+        ink: { contract: "homework-ink/1", inkId,
+               artifactRef: { kind: "ink", scratchPadSessionId: inkId, artifactId: inkId, artifactRevision },
+               itemNumber, questionId, questionRevision, binding: "current" | "question_corrected",
+               revision, savedAt, contentType: "application/json",
+               byteSize, strokeCount, pointCount, width, height } }
+```
+
+- The session must be the learner's own open homework session (the learner,
+  or an adult acting for them, exactly as `PUT …/work`). The question must be
+  the item's current revision and **confirmed** (R7): an unconfirmed reading
+  is 409 `unconfirmed_question`, another revision or id 409
+  `stale_question_revision`, an item not on the assignment 422
+  `invalid_problem_number`.
+- `baseRevision` is the ink revision the client last saw (0 = none). The
+  stored revision writes the next one; a retry of the last save (same strokes,
+  same question) is a replay with `replayed: true`; anything else is 409
+  `stale_ink_revision` with `current` (the stored record). Nothing is
+  overwritten.
+- Limits: `homework-ink/1` JSON only (another body is 415
+  `ink_type_unsupported`, another media type 415 from the parser); `width`
+  and `height` 1 to 4,096; every point on the canvas; `t` (optional) 0 to
+  3,600,000 ms; `tool` one of `pen`, `pencil`, `marker`, `highlighter`,
+  `eraser`; `color` `#rrggbb`; `size` 0.25 to 64. At most 256 strokes, 1,024
+  points a stroke, 16,384 points and 256 KiB stored: 413 `ink_too_large`. A
+  body the reader cannot use is 400 `invalid_ink` with `where`.
+- Other codes: 400 `invalid_ink_request` (no `itemNumber`,
+  `questionRevision` or `baseRevision`), 403 `learner_access_denied`, 409
+  `session_already_completed`, 409 `assignment_cancelled`, 503
+  `ink_storage_unavailable` (`retryable: true`; nothing was recorded), and
+  the discovery release hold.
+
+**Read (resume).** `GET /api/tutors/homework/session/:sessionId/ink[?itemNumber=]`
+→ `{ sessionId, assignmentId, items: { [itemNumber]: { …the record above,
+ink: <the strokes as saved> } } }`. Same readers as `GET …/work`, the
+discovery hold first. An ended session's ink is still readable. When the
+stored strokes cannot be read the item has `ink: null, unavailable:
+"ink_unavailable"`. `binding: "question_corrected"` means the question was
+corrected after the ink was drawn: show it with the old question, and save
+again against the corrected, confirmed question to move it forward.
+
+**In the work envelope.** Name the ink in `PUT …/work` as an `artifact` part
+with the returned `artifactRef`. The work route authorizes it against the
+ink row: this learner and tenant, this session, this item, the current ink
+revision (an older one is 409 `work_artifact_revision_mismatch`, another
+session's 409 `work_artifact_session_mismatch`, another learner's 403
+`work_artifact_not_authorized`). Homework ink has no recognition record, so
+a reference with `recognitionId` is refused. What the learner types about it
+goes in the part's `interpretation`.
+
+**Privacy.** The strokes are stored in the scratch pad's private object store
+(`scratch-pad/<tenant>/<learner>/hw-ink-<inkId>/ink-r<revision>.json`, the
+kindergarten key scheme); no URL is ever returned. Nothing sends the strokes
+to a model or a recognizer: homework ink has no OCR step, unlike the
+worksheet photo, which is recognized only when the learner uploads it. A
+replaced revision's object is queued for deletion (`superseded`). Learner
+erasure deletes the rows and queues every object (`erasure`); the export
+lists the record without its storage key. Log lines carry ids, revisions and
+counts only. Fixtures: `FIXTURE_HOMEWORK_INK_*` in `@aivo/ui-state-contracts`.
+
+Not built: an adult review queue for homework ink, and a preview image (the
+client renders the strokes).
+
 ### Homework solution reveal (CR-F)
 
 Owner decision: the Homework Helper stays Socratic, and it can also show a full
@@ -1176,13 +1255,55 @@ Which actions are produced:
 | `order` | `put-in-order` |
 | `compose` | `explain-your-thinking` (options are the sentence frames) |
 | `sketch` | `draw-to-show` |
-| none | `sort-into-groups`, `build-the-model` |
+| `board` | `sort-into-groups`, `build-the-model` (a grouped board, below) |
 
-- **No template produces `model`, `board` or `observe` today.**
-- `sort-into-groups` has no `studioTask` because `board` has nowhere to name a
-  group, and `build-the-model` has none because `model` expects numeric
-  quantities while that template matches parts to roles. Those two steps are
-  served with `step.activity` only, on the existing Stage renderer.
+- `model` (numeric counters) and `observe` (an adult's or a partner's record
+  of an offscreen demonstration) have no lesson-shell template. They are
+  served by the lesson studio (`aivo.lesson.v1`, `lesson-studio-contract.md`),
+  whose generator emits all seven tools; its example now includes an
+  `observe` step (`hat-retell.*`).
+
+**Grouped board (B16–B18).** A `sort-into-groups` or `build-the-model` step
+carries a `board` task whose columns are named:
+
+```
+{ …, action: "board",
+  options: [{ id: "piece:<8 hex>", label }],          // the items, or the parts
+  board: { cols, rows, groups: [{ id: "group:<col>", label, col }] },
+  evidence: "review" }
+```
+
+- The groups are the sort's groups, or for a model what each part is or does.
+  A piece's id is a hash of its own label and the pieces are served in id
+  order, so neither the ids nor the order say where a piece goes, and
+  `groups` never says how many pieces a column takes. Two lessons whose items
+  are grouped differently project to the same task.
+- Respond with `{ action: "board", placements: [{ pieceId, col, row }] }`,
+  each piece once. Only the column is read; the row is free.
+- The server maps the board onto the stored scene and the keyed scorer reads
+  it against the held constraints: every piece in a column whose group takes
+  it, no column over the number it holds. Every board that keeps them is
+  right; there is no canonical board. Credit is the keyed ladder's, as for
+  `order` and every other keyed step: all pieces right is `correct` (full
+  credit unaided, half after a hint or a retry, a quarter after a modelled
+  answer); a first miss is `incorrect`, `advance: false`, with no partial
+  credit for the pieces that were right; a second miss is solved together
+  (`support`, a quarter). On a miss, `workEvidence.feedback.target` is
+  `{ kind: "item", id: <the learner's own misplaced piece> }`.
+- A board with a piece still off it is held (`incomplete_response`) and a
+  piece placed twice is held (`response_not_on_served_task`), never a miss.
+- Fixtures: `FIXTURE_STUDIO_TASK_SORT_INTO_GROUPS`,
+  `FIXTURE_STUDIO_TASK_BUILD_THE_MODEL`, `FIXTURE_STUDIO_BOARD_SUBMISSION`
+  in `@aivo/ui-state-contracts`; answer samples `studio.board.*` in
+  `packages/lesson-shell/fixtures/work-evidence-samples.json`.
+- The Stage scene of these steps (`step.scene`, for a client that does not
+  mount the studio task) is served without its key: every source's
+  `category` is `"item"`, every zone `accepts: "*"` with `capacity` equal to
+  the number of sources, and the sources are in piece-id order. Send the
+  Stage `sceneResponse.placements` in that served order; the server maps it
+  back. The solve-together reveal uses the same order.
+- A lesson stored before these projections (no `studioTask` on such a step)
+  is still served as it was stored.
 
 Field choices:
 
@@ -1322,9 +1443,10 @@ authority:
 
 What the server does with each action on a generated studio task:
 
-- A keyed `mark` or `order` is scored. A first miss returns `result:
-  "incorrect"`, `advance: false`.
-- Nothing marked, two marks, an incomplete order, the served order sent back,
+- A keyed `mark`, `order` or grouped `board` is scored. A first miss returns
+  `result: "incorrect"`, `advance: false`.
+- Nothing marked, two marks, an incomplete order, a board with a piece off it
+  or placed twice, the served order sent back,
   untouched frames, only spaces, or an id that is not on the task: `result:
   "recorded"`, `advance: false`, status `unassessed`, with `reasonCode`
   `blank_response`, `one_choice_needed`, `incomplete_response`,
@@ -1336,8 +1458,9 @@ What the server does with each action on a generated studio task:
   through `GET …/task-work`. Do not promise a review.
 - A sketch with strokes and nothing else is `practice` and moves on.
   `strokeCount` is never evidence.
-- `model` and `board` are `practice`: no template serves them and no scorer
-  reads them.
+- A grouped `board` (sort-into-groups, build-the-model; R13) is scored
+  against the held key. Any other `board`, and `model`, are `practice`: no
+  lesson-shell template serves them and no scorer reads them.
 - `observe` is `observed`, never `independent`, whatever level was chosen.
   `declined` and `not_observed` are `unassessed` and never a miss.
 - A hint, or an answer after feedback, makes a correct response `supported`.

@@ -5,7 +5,7 @@ studio screens: what the client receives, what it sends, and what each failure
 looks like. It is written for the front-end developer.
 
 - Schemas and types: `@aivo/lesson-studio/client` (zod; `packages/lesson-studio/src`).
-- Example: `packages/lesson-studio/fixtures/v1/` (42 JSON files; `index.json` lists them in order).
+- Example: `packages/lesson-studio/fixtures/v1/` (47 JSON files; `index.json` lists them in order).
 - Content discriminator of the format in the generation path: `LESSON_STUDIO_V1`.
 
 The contract is built on the ports the studio screens already call. Each
@@ -96,6 +96,9 @@ not a practice step:
 
 - `model`, `board`, `mark`, `order`: when the host's key for the assignment
   names every counter, piece, correct choice or tile of the step;
+- `model`, also: when the host's key holds `constraints` over the step's
+  counters (below). Every recorded model that keeps them all is met, so
+  several different models can each be `independent`;
 - `compose`: when the rubric names a registered constructed-response
   definition whose text or number fields match the step's fields in order;
 - never `sketch` (strokes are never evidence) and never `observe` (an adult's
@@ -106,6 +109,37 @@ not a practice step:
 Every other step's checked work is `submitted` with `adult_review_pending`.
 A hint, an earlier checked attempt on the step, or work that is not the
 saved revision never yields `independent`.
+
+**Model constraints (host key, B18).** The host-held key
+(`aivo.studio-host-key.v1`, the `scoring` body of the service-only
+assignment route; never served, never sent to a model) may carry:
+
+```
+constraints: [{ terms: [{ referent: [words], coefficient }], op: "eq" | "le" | "ge", value }]
+```
+
+- Each term names one counter of the step by one of its `referent` words,
+  the rule `quantities` uses; `coefficient` is a non-zero integer from -100
+  to 100, `value` an integer. The constraint compares the sum of
+  `coefficient × count` with `value`. At most 8 constraints of 1 to 6 terms.
+- A model is met when its counts are recorded and keep every constraint (and
+  every `quantities` entry the key also names). "The mint grew one centimetre
+  more than the basil" is `[{ terms: [{ referent: ["mint"], coefficient: 1 },
+  { referent: ["basil"], coefficient: -1 }], op: "eq", value: 1 }]`: both 4 and
+  3 and 9 and 8 are met; 3 and 3 is a revise.
+- A term that names no counter, or more than one, leaves the step with no
+  scorer: its work waits for review (`adult_review_pending`).
+- A key the empty model already keeps (every counter at 0) is refused when
+  the assignment is authorized: 400 `invalid_request`, `reason:
+  "host_key_constraints_trivial"`.
+
+**Observe in the example.** `hat-retell.sequence.json` and its two step
+deliveries serve an `order` step and an `observe` step (ceiling
+`observed`). `check.observed.request.json` / `.response.json` are the adult's
+record of what the learner did: `workReceipt.status: "supported"`,
+`reasonCode: "assisted_observation"`, `assistance: "observation"`,
+`check.status: "review"`. The learner's own report (no observer) is
+`submitted` with `adult_review_pending`. Neither is ever `independent`.
 
 ### Receipt values
 
