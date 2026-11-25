@@ -82,11 +82,12 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const availability = useEffectiveAvailability({ sessionUserId, learnerId, gradeBand }, !!learnerId && learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
   const notice = availabilityNotice(availability.result);
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
-  const shellRegistry = useData<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition } | undefined>(
-    () => listLessonShellTutors(),
-    [],
+  const shellRegistry = useData<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition; lessonServing?: { state: "paused"; code: "lesson_generation_paused"; retryable: true } } | undefined>(
+    () => listLessonShellTutors(learnerId),
+    [learnerId],
     undefined as never,
   );
+  const lessonServingPaused = shellRegistry.data?.lessonServing?.state === "paused";
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   // FX02: per-tutor level from BX04 (server-derived from progress toward grade).
   const levels = useData<TutorLevel[]>(() => api.getLearnerLevels(learnerId), [learnerId], []);
@@ -179,7 +180,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   // profile is actually known: safe_unknown and cached_safe both suppress it
   // because identity integrity is not confirmed (D0).
   const madeForYou =
-    resolution.state === "known"
+    resolution.state === "known" && !lessonServingPaused
       ? lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount)
       : [];
 
@@ -218,7 +219,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const cols = tablet ? 3 : 1;
 
   return (
-    <View style={{ gap: p.vars.gap }} testID="tutors-root">
+      <View style={{ gap: p.vars.gap }} testID="tutors-root">
       {notice && <Text accessibilityLiveRegion="polite">{ta(notice)}</Text>}
       {/* Header row · back, title, read aloud (W1 §7.3). */}
       <View style={s.headerRow}>
@@ -235,6 +236,13 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
         </Pressable>
       </View>
+
+      {lessonServingPaused ? (
+        <View testID="lesson-serving-paused" accessibilityRole="alert" style={[s.card, { borderRadius: p.vars.radius, backgroundColor: "#F0FDFA", borderColor: "#99F6E4" }]}>
+          <Text style={s.tutorName}>Lessons are paused for now</Text>
+          <Text style={s.tutorSubject}>Your saved work is safe.</Text>
+        </View>
+      ) : null}
 
       {remainingLabel ? (
         <View accessibilityRole="alert" style={[s.usageCard, { borderRadius: RADIUS.lg }]}>
@@ -340,7 +348,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           ) : null}
 
           {/* 3 · Recently visited (W1 §7.3 body §3). */}
-          {p.showRecentlyVisited && recents.length > 0 ? (
+          {!lessonServingPaused && p.showRecentlyVisited && recents.length > 0 ? (
             <View accessibilityLabel={t("recent")}>
               <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("recent")}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
@@ -364,7 +372,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           ) : null}
 
           {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
-          {p.showIntentChips ? (
+          {!lessonServingPaused && p.showIntentChips ? (
             <View accessibilityLabel={t("intentsAria")}>
               <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("intentsTitle")}</Text>
               <View style={s.chipWrap}>
@@ -387,7 +395,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           ) : null}
 
           {/* 5 · All tutors (W1 §7.3 body §5). */}
-          <View accessibilityLabel={t("allTutors")}>
+          {!lessonServingPaused ? <View accessibilityLabel={t("allTutors")}>
             <View style={s.allHead}>
               <Text style={[s.h3, { fontSize: p.vars.h3, marginBottom: 0 }]}>{t("allTutors")}</Text>
               <Text style={s.allCount}>{t("tutorCount", { count: orderedTutors.length })}</Text>
@@ -501,7 +509,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                 })}
               </View>
             )}
-          </View>
+          </View> : null}
 
           {/* Homework mode entry · never entitlement-gated (a mode, not a tutor). */}
           <Pressable onPress={() => navigate("homework")} accessibilityRole="button" testID="tutors-homework" style={s.hwEntry}>

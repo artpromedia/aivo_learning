@@ -193,7 +193,7 @@ export type PrepareResolverErrorCode =
   | "no_iep_version_in_force"
   | "profile_temporarily_unavailable";
 
-export type LessonSessionErrorCode = "prepare" | "save" | "answer" | "discovery_hold" | "discovery_unavailable" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
+export type LessonSessionErrorCode = "prepare" | "save" | "answer" | "discovery_hold" | "discovery_unavailable" | "lesson_generation_paused" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
 const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "assignment_not_found",
@@ -439,6 +439,7 @@ export interface LessonSessionView {
   /** task-support@v1 resume state: server drafts + served supports per step. */
   taskSupport: TaskSupportResumeState | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  lessonGenerationPausedResume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt?: string } | null;
   summary: SessionSummary | null;
   /** BX04 rewards echoed by the complete response; null when the echo failed. */
   rewards: LessonRewards | null;
@@ -1478,6 +1479,7 @@ export function useLessonSession(options: {
     if (r.data.taskSupport !== undefined) setTaskSupport(r.data.taskSupport ?? null);
   }, []);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
+  const [lessonGenerationPausedResume, setLessonGenerationPausedResume] = React.useState<LessonSessionView["lessonGenerationPausedResume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [rewards, setRewards] = React.useState<LessonRewards | null>(null);
   const [completionResult, setCompletionResult] = React.useState<{ accountId: string; learnerId: string; result: CompleteLessonShellResult } | null>(null);
@@ -2002,6 +2004,7 @@ export function useLessonSession(options: {
     setResumeOutcome(null);
     setSummary(null);
     setResume(null);
+    setLessonGenerationPausedResume(null);
     setPhase("idle");
     setFeedback(null);
     setReveal(null);
@@ -2090,6 +2093,7 @@ export function useLessonSession(options: {
           error?: string | { code?: string; reason?: string; currentVersion?: number; resumeUnavailable?: unknown };
           currentVersion?: number;
           resumeUnavailable?: unknown;
+          resume?: { sessionId?: unknown; stepIndex?: unknown; lessonTitle?: unknown; savedAt?: unknown };
         } | undefined;
         const nestedErr = d?.error && typeof d.error === "object" ? d.error : undefined;
         const codeCandidates = [
@@ -2105,6 +2109,24 @@ export function useLessonSession(options: {
           d?.code ??
           nestedErr?.code ??
           (typeof d?.error === "string" ? d.error : undefined);
+        if (code === "lesson_generation_paused") {
+          const pausedResume = d?.resume;
+          setLessonGenerationPausedResume(
+            typeof pausedResume?.sessionId === "string" &&
+              typeof pausedResume.stepIndex === "number" &&
+              typeof pausedResume.lessonTitle === "string"
+              ? {
+                  sessionId: pausedResume.sessionId,
+                  stepIndex: pausedResume.stepIndex,
+                  lessonTitle: pausedResume.lessonTitle,
+                  ...(typeof pausedResume.savedAt === "string" ? { savedAt: pausedResume.savedAt } : {}),
+                }
+              : null,
+          );
+          setErrorCode("lesson_generation_paused");
+          setStatus("error");
+          return;
+        }
         if (code === RESUME_UNAVAILABLE_CODE) {
           const refusal = readResumeUnavailable(d?.resumeUnavailable ?? nestedErr?.resumeUnavailable);
           if (refusal) {
@@ -3515,6 +3537,7 @@ export function useLessonSession(options: {
     planVersion,
     taskSupport,
     resume,
+    lessonGenerationPausedResume,
     summary,
     rewards,
     completionResult: completionResult?.accountId === (engagementAccountId ?? learnerId) && completionResult.learnerId === learnerId ? completionResult.result : null,

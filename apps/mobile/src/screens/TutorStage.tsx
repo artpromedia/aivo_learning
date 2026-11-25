@@ -1,6 +1,7 @@
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
 import * as React from "react";
+import { LessonPausedScreenNative } from "@mobile/components/LessonPausedScreenNative";
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
@@ -729,7 +730,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // the shared learner.lesson.session.error.* catalog, web parity.
     // D05: a 409 entry resolution gets its own banner — restart lands on the
     // server's currentVersion, never a guess.
-    if (session.resumeUnavailable) {
+    if (session.errorCode === "lesson_generation_paused") {
+      const pausedResume = session.lessonGenerationPausedResume;
+      body = (
+        <LessonPausedScreenNative
+          resume={pausedResume}
+          onResume={(sessionId) => session.start({ resumeSessionId: sessionId })}
+          onRetry={() => session.start()}
+          onBack={() => setScreen("home")}
+        />
+      );
+    } else if (session.resumeUnavailable) {
       body = (
         <View style={s.gate} testID="resume-unavailable">
           <Text style={s.gateTitle}>{tTeachingRuntime("resumeUnavailable.title")}</Text>

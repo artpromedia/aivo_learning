@@ -1,5 +1,7 @@
 "use client";
 
+import { LessonPausedScreen } from "./LessonPausedScreen";
+
 import { LearnerStageFrame } from "../stage/LearnerStageFrame";
 import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
@@ -707,6 +709,19 @@ export function LessonShellClient({
     // D05: a 409 entry resolution (assignment_changed / assignment_withdrawn)
     // is an entry error, not a generic prepare failure — the banner restarts
     // on the server's currentVersion, or explains the withdrawn assignment.
+    if (view.errorCode === "lesson_generation_paused") {
+      const pausedResume = view.lessonGenerationPausedResume;
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <LessonPausedScreen
+            resume={pausedResume}
+            onResume={(sessionId) => view.start({ resumeSessionId: sessionId })}
+            onRetry={() => view.start()}
+            onBack={() => router.push("/learner")}
+          />
+        </ShellStateRoot>
+      );
+    }
     if (view.resumeUnavailable) {
       return (
         <ShellStateRoot uiState={uiState}>
