@@ -4028,5 +4028,8 @@
       "shareSources": "स्रोत: {value}",
       "shareReportedInformation": "बताई गई जानकारी"
     }
+  },
+  "mobileStudio": {
+    "backToToday": "आज पर वापस जाओ"
   }
 }

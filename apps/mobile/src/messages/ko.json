@@ -4028,5 +4028,8 @@
       "shareSources": "출처: {value}",
       "shareReportedInformation": "보고된 정보"
     }
+  },
+  "mobileStudio": {
+    "backToToday": "오늘로 돌아가기"
   }
 }

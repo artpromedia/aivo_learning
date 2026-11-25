@@ -45,6 +45,7 @@ import {
 import { keysetEnvelope } from "./platform.js";
 import { rowsOf, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const TEMPLATE_ALIAS_RE = /^[A-Za-z0-9_.:-]{1,100}$/;
 
@@ -166,7 +167,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
   // ── Emails ─────────────────────────────────────────────────────────────
   app.get<{ Querystring: Record<string, string | undefined> }>(
     "/api/admin-svc/settings/emails",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "platform.read"))) return;
       const q = req.query ?? {};
@@ -231,7 +232,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
   // newest row in the window.
   app.get<{ Querystring: Record<string, string | undefined> }>(
     "/api/admin-svc/settings/emails/daily",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "platform.read"))) return;
       const q = req.query ?? {};
@@ -317,7 +318,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
    */
   app.post<{ Params: { id: string }; Body: { reason?: unknown; reference?: unknown } | undefined }>(
     "/api/admin-svc/settings/emails/:id/retry",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "settings.manage"))) return;
       const body = (req.body ?? {}) as { reason?: unknown; reference?: unknown };
@@ -480,7 +481,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
   // ── Webhooks ───────────────────────────────────────────────────────────
   app.get(
     "/api/admin-svc/settings/webhooks",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "platform.read");
       if (!actor) return;
@@ -525,7 +526,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
   // list route never exposes it). Platform-admin only + hash-chained audit.
   app.post<{ Body: { url?: string; events?: string | string[] } }>(
     "/api/admin-svc/settings/webhooks",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "settings.manage"))) return;
       const url = String(req.body?.url ?? "").trim();
@@ -565,7 +566,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
 
   app.patch<{ Params: { id: string }; Body: { active?: boolean } }>(
     "/api/admin-svc/settings/webhooks/:id",
-    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "settings.manage"))) return;
       const active = Boolean(req.body?.active);

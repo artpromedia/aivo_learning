@@ -27,6 +27,7 @@ import {
 import { requireCapability } from "../lib/auth.js";
 import { parseIso, rowsOf, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const CRITERIA = new Set([
   "security",
@@ -198,7 +199,7 @@ async function audit(
 export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
   app.get(
     "/api/admin-svc/security/controls",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db.select().from(securityControls).orderBy(asc(securityControls.code));
@@ -208,7 +209,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
 
   app.get<{ Params: { id: string } }>(
     "/api/admin-svc/security/controls/:id",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const { id } = req.params;
@@ -238,7 +239,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/controls",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
@@ -274,7 +275,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     Body: { title?: string; description?: string; criterion?: string; owner?: string; status?: string };
   }>(
     "/api/admin-svc/security/controls/:id",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
@@ -313,7 +314,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
 
   app.get(
     "/api/admin-svc/security/incidents",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db
@@ -333,7 +334,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
   // it out. Open counts are current state (no range). Store down → 503.
   app.get(
     "/api/admin-svc/security/incidents/summary",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const q = (req.query ?? {}) as Record<string, string | undefined>;
@@ -409,7 +410,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/incidents",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
@@ -451,7 +452,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/incidents/:id",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
@@ -500,7 +501,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
 
   app.get(
     "/api/admin-svc/security/risks",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db.select().from(securityRisks).orderBy(desc(securityRisks.createdAt));
@@ -521,7 +522,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/risks",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
@@ -575,7 +576,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/risks/:id",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
@@ -627,7 +628,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
 
   app.get(
     "/api/admin-svc/security/vendors",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db.select().from(securityVendors).orderBy(asc(securityVendors.name));
@@ -648,7 +649,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/vendors",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
@@ -696,7 +697,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/vendors/:id",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
@@ -740,7 +741,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
 
   app.get(
     "/api/admin-svc/security/vulnerabilities",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db
@@ -763,7 +764,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/vulnerabilities",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
@@ -812,7 +813,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/security/vulnerabilities/:id",
-    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;

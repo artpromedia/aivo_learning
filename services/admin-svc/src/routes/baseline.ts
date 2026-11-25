@@ -15,6 +15,7 @@ import { FastifyInstance } from "fastify";
 import { and, gte, sql } from "drizzle-orm";
 import { baselineItemResponseLogs as logs } from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 
 function windowDays(raw: unknown): number {
@@ -43,7 +44,7 @@ const BAND_TARGET: Record<string, number> = {
 export function registerBaselineRoutes(app: FastifyInstance, db: any): void {
   app.get<{ Querystring: { days?: string } }>(
     "/api/admin-svc/baseline/metrics",
-    { schema: { tags: ["baseline"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["baseline"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "ai.read"))) return;
       const days = windowDays(req.query.days);
@@ -99,7 +100,7 @@ export function registerBaselineRoutes(app: FastifyInstance, db: any): void {
 
   app.get<{ Querystring: { days?: string; minSample?: string } }>(
     "/api/admin-svc/baseline/recalibration",
-    { schema: { tags: ["baseline"], security: [{ bearerAuth: [] }] } },
+    { schema: { tags: ["baseline"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "ai.read"))) return;
       const days = windowDays(req.query.days);

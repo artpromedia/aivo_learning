@@ -29,6 +29,7 @@ import { getAdminSvcAuditLogVerifySchema } from "./schemas.js";
 import { capabilityPreHandler } from "../lib/auth.js";
 import { sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 /** Largest seq span one call verifies per table (inclusive range length). */
 export const AUDIT_VERIFY_MAX_SPAN = 100_000;
@@ -246,7 +247,7 @@ export function registerAuditVerifyRoutes(
   const tableNames = allChains.map((c) => c.table);
   app.get(
     "/api/admin-svc/audit-log/verify",
-    { schema: getAdminSvcAuditLogVerifySchema, preHandler: capabilityPreHandler("audit.read") },
+    { schema: getAdminSvcAuditLogVerifySchema, preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("audit.read")] },
     async (req, reply) => {
       // Addendum C6: fail closed (503, never a 500 or a silent "ok") and
       // stamp readAt (additive). AuthZ is the canonical `audit.read`

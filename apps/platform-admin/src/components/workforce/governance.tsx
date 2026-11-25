@@ -91,7 +91,7 @@ export function Policies({ me, model }: { me: Me; model: boolean }) {
               <option value="policy-review">Policy review</option>
             </select>
           </label>
-          <button disabled={action.busy}>Request review</button>
+          <button type="submit" disabled={action.busy}>Request review</button>
           <button type="button" onClick={() => choose(null)}>
             Cancel
           </button>
@@ -198,7 +198,7 @@ export function Audience({ me }: { me: Me }) {
             <option value="pdf">PDF</option>
           </select>
         </label>
-        <button>Preview audience</button>
+        <button type="submit">Preview audience</button>
       </form>
       <Feedback value={action} />
       {query &&
@@ -438,7 +438,7 @@ export function Audit({ me }: { me: Me }) {
                 <option value="pdf">PDF</option>
               </select>
             </label>
-            <button disabled={action.busy}>Verify and download</button>
+            <button type="submit" disabled={action.busy}>Verify and download</button>
           </form>
         </section>
       )}

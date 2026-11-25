@@ -12,8 +12,8 @@ this contract — drift means an unreviewed surface shipped.
 | apps/web | 394 | 300 | 735 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 114 (114 registered) | — | 293 |
-| **Repo** | **493 + 114 screens** | **329** | **1805** |
+| apps/mobile | 113 (113 registered) | — | 293 |
+| **Repo** | **493 + 113 screens** | **329** | **1805** |
 
 ## apps/web
 
@@ -652,7 +652,6 @@ this contract — drift means an unreviewed surface shipped.
 | SpecialNeeds | yes | getSlpDetail (next-local → web-bff)<br>getSpecialNeeds (next-local → web-bff)<br>recordSpecialNeeds (next-local → web-bff) |
 | Splash | yes | — |
 | StudioSequence | yes | — |
-| StudioSliceNative | yes | — |
 | TeacherAssignments | yes | createGradeAssignment (service → services/family-svc)<br>createGradeCategory (service → services/family-svc)<br>deleteGradeAssignment (service → services/family-svc)<br>deleteGradeCategory (service → services/family-svc)<br>getAssignmentScores (service → services/family-svc)<br>getGradePolicy (service → services/family-svc)<br>getPointsGradebook (service → services/family-svc)<br>listGradeAssignments (service → services/family-svc)<br>listGradeCategories (service → services/family-svc)<br>saveAssignmentScores (service → services/family-svc)<br>updateGradeAssignment (service → services/family-svc)<br>updateGradeCategory (service → services/family-svc) |
 | TeacherCalendar | yes | listTeacherCalendar (service → services/family-svc) |
 | TeacherGradebook | yes | getPointsGradebook (service → services/family-svc)<br>getTeacherGradebook (service → services/family-svc) |

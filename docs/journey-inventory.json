@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 114,
-        "registered": 114,
+        "screens": 113,
+        "registered": 113,
         "controls": 293
       }
     },
     "repo": {
       "routes": 493,
       "apis": 329,
-      "screens": 114,
+      "screens": 113,
       "controls": 1805
     }
   },
@@ -16690,12 +16690,6 @@
       {
         "screen": "StudioSequence",
         "file": "apps/mobile/src/screens/StudioSequence.tsx",
-        "registered": true,
-        "controls": []
-      },
-      {
-        "screen": "StudioSliceNative",
-        "file": "apps/mobile/src/screens/StudioSliceNative.tsx",
         "registered": true,
         "controls": []
       },

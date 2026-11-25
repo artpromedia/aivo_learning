@@ -31,6 +31,7 @@ import { internalServiceToken } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
 import { logAuditEvent } from "./audit.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -105,7 +106,7 @@ function toDistrictIn(body: Record<string, unknown>, id?: string) {
 
 export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): void {
   // ── List ────────────────────────────────────────────────────────────────
-  app.get("/api/admin-svc/curriculum/jurisdictions", async (req, reply) => {
+  app.get("/api/admin-svc/curriculum/jurisdictions", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
     const r = await callCurriculum("/api/curriculum/admin/districts", "GET");
     reply.status(r.status === 502 ? 502 : r.status);
@@ -113,7 +114,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
   });
 
   // ── Create ──────────────────────────────────────────────────────────────
-  app.post("/api/admin-svc/curriculum/jurisdictions", async (req, reply) => {
+  app.post("/api/admin-svc/curriculum/jurisdictions", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
@@ -138,7 +139,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
   });
 
   // ── Update ──────────────────────────────────────────────────────────────
-  app.patch("/api/admin-svc/curriculum/jurisdictions/:id", async (req, reply) => {
+  app.patch("/api/admin-svc/curriculum/jurisdictions/:id", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const { id } = req.params as { id: string };
@@ -168,7 +169,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
   });
 
   // ── Delete ──────────────────────────────────────────────────────────────
-  app.delete("/api/admin-svc/curriculum/jurisdictions/:id", async (req, reply) => {
+  app.delete("/api/admin-svc/curriculum/jurisdictions/:id", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const { id } = req.params as { id: string };
@@ -193,7 +194,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
 
   // ── Preview (resolve) ─────────────────────────────────────────────────────
   // Dry-run: what district + framework does a given location resolve to today?
-  app.post("/api/admin-svc/curriculum/jurisdictions/preview", async (req, reply) => {
+  app.post("/api/admin-svc/curriculum/jurisdictions/preview", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const country = typeof body.country === "string" ? body.country.trim().toUpperCase() : "";

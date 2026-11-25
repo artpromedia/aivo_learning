@@ -21,6 +21,7 @@ import {
   SMALL_CELL_THRESHOLD,
   suppressSmallCells,
 } from "../lib/district-adaptive-rollup.js";
+import { requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): platform operators
 // enter customer read models only via audited impersonation tokens that
@@ -42,7 +43,7 @@ export function registerDistrictAdaptiveRoutes(app: FastifyInstance, db: Databas
   app.get<{
     Params: { tenantId: string };
     Querystring: { days?: string; schoolId?: string };
-  }>("/api/admin-svc/district/:tenantId/adaptive-daily", async (req, reply) => {
+  }>("/api/admin-svc/district/:tenantId/adaptive-daily", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     const auth = req.headers.authorization;
     if (!auth?.startsWith("Bearer ")) {
       return reply.code(401).send({ error: "missing_bearer_token" });

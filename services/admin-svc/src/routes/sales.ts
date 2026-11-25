@@ -107,6 +107,7 @@ import {
   stepDelivery,
 } from "../lib/sales/fulfillment.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const PREFIX = "/api/admin-svc";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -393,7 +394,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── reads ────────────────────────────────────────────────────────────
 
-  app.get(`${PREFIX}/leads/:leadId/deals`, async (req, reply) => {
+  app.get(`${PREFIX}/leads/:leadId/deals`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.read");
     if (!user) return;
     const { leadId } = req.params as { leadId: string };
@@ -443,7 +444,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
     "all",
   ]);
 
-  app.get(`${PREFIX}/orders`, async (req, reply) => {
+  app.get(`${PREFIX}/orders`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.read");
     if (!user) return;
     const q = (req.query ?? {}) as { status?: string; cursor?: string; limit?: string };
@@ -476,7 +477,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
     }
   });
 
-  app.get(`${PREFIX}/deals/:dealId`, async (req, reply) => {
+  app.get(`${PREFIX}/deals/:dealId`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.read");
     if (!user) return;
     const { dealId } = req.params as { dealId: string };
@@ -493,7 +494,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
     }
   });
 
-  app.get(`${PREFIX}/sales/price-options`, async (req, reply) => {
+  app.get(`${PREFIX}/sales/price-options`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.read");
     if (!user) return;
     const items = priceOptions();
@@ -505,7 +506,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /deals ──────────────────────────────────────────────────────
 
-  app.post(`${PREFIX}/deals`, async (req, reply) => {
+  app.post(`${PREFIX}/deals`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.quote.create");
     if (!user) return;
     const body = isRecord(req.body) ? req.body : {};
@@ -628,7 +629,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /deals/:dealId/quotes ───────────────────────────────────────
 
-  app.post(`${PREFIX}/deals/:dealId/quotes`, async (req, reply) => {
+  app.post(`${PREFIX}/deals/:dealId/quotes`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.quote.create");
     if (!user) return;
     const { dealId } = req.params as { dealId: string };
@@ -783,7 +784,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /quotes/:quoteId/issue ──────────────────────────────────────
 
-  app.post(`${PREFIX}/quotes/:quoteId/issue`, async (req, reply) => {
+  app.post(`${PREFIX}/quotes/:quoteId/issue`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.quote.issue");
     if (!user) return;
     const { quoteId } = req.params as { quoteId: string };
@@ -924,7 +925,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /quotes/:quoteId/accept ─────────────────────────────────────
 
-  app.post(`${PREFIX}/quotes/:quoteId/accept`, async (req, reply) => {
+  app.post(`${PREFIX}/quotes/:quoteId/accept`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.order.create");
     if (!user) return;
     const { quoteId } = req.params as { quoteId: string };
@@ -1069,7 +1070,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /orders/:orderId/authorize ──────────────────────────────────
 
-  app.post(`${PREFIX}/orders/:orderId/authorize`, async (req, reply) => {
+  app.post(`${PREFIX}/orders/:orderId/authorize`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.order.authorize");
     if (!user) return;
     const { orderId } = req.params as { orderId: string };
@@ -1204,7 +1205,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /orders/:orderId/fulfillment ────────────────────────────────
 
-  app.post(`${PREFIX}/orders/:orderId/fulfillment`, async (req, reply) => {
+  app.post(`${PREFIX}/orders/:orderId/fulfillment`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.fulfillment.request");
     if (!user) return;
     const { orderId } = req.params as { orderId: string };
@@ -1422,7 +1423,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /orders/:orderId/fulfillment/retry ──────────────────────────
 
-  app.post(`${PREFIX}/orders/:orderId/fulfillment/retry`, async (req, reply) => {
+  app.post(`${PREFIX}/orders/:orderId/fulfillment/retry`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.fulfillment.retry");
     if (!user) return;
     const { orderId } = req.params as { orderId: string };
@@ -1531,7 +1532,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /deals/:dealId/close ────────────────────────────────────────
 
-  app.post(`${PREFIX}/deals/:dealId/close`, async (req, reply) => {
+  app.post(`${PREFIX}/deals/:dealId/close`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.deal.close");
     if (!user) return;
     const { dealId } = req.params as { dealId: string };
@@ -1608,7 +1609,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
 
   // ── POST /orders/:orderId/cancel ─────────────────────────────────────
 
-  app.post(`${PREFIX}/orders/:orderId/cancel`, async (req, reply) => {
+  app.post(`${PREFIX}/orders/:orderId/cancel`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
     const user = await requireCapability(req, reply, "sales.order.cancel");
     if (!user) return;
     const { orderId } = req.params as { orderId: string };
@@ -1698,7 +1699,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
   // restores them all, because they are one customer's one contract.
 
   for (const action of ["suspend", "resume"] as const) {
-    app.post(`${PREFIX}/orders/:orderId/${action}`, async (req, reply) => {
+    app.post(`${PREFIX}/orders/:orderId/${action}`, { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
       const user = await requireCapability(req, reply, "sales.order.suspend");
       if (!user) return;
       const { orderId } = req.params as { orderId: string };

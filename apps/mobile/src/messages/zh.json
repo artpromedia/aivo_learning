@@ -4028,5 +4028,8 @@
       "shareSources": "来源：{value}",
       "shareReportedInformation": "报告的信息"
     }
+  },
+  "mobileStudio": {
+    "backToToday": "返回今天"
   }
 }

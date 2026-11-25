@@ -49,6 +49,7 @@ import {
   sendUnavailable,
 } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 /** Product variant id → display name (mirrors the marketing configurator). */
 const PAD_VARIANT_NAMES: Record<string, string> = {
@@ -183,7 +184,7 @@ export function registerPadWaitlistRoutes(
     "/api/admin-svc/pad-waitlist",
     {
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingRead),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.BillingRead)],
     },
     async (req, reply) => {
       // Addendum C6 (additive): server search/filter over the sign-up rows —
@@ -490,7 +491,7 @@ export function registerPadWaitlistRoutes(
     "/api/admin-svc/pad-waitlist/reservations/:id/refund",
     {
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingManage),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.BillingManage)],
     },
     async (req, reply) => {
       return forward("refund", req, reply);
@@ -501,7 +502,7 @@ export function registerPadWaitlistRoutes(
     "/api/admin-svc/pad-waitlist/reservations/:id/reconcile",
     {
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
-      preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingManage),
+      preHandler: [requirePlatformPermissionPolicy, (req, reply) => requirePermission(req, reply, Permission.BillingManage)],
     },
     async (req, reply) => {
       return forward("reconcile", req, reply);

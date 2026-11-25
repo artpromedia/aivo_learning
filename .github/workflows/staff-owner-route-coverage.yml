@@ -51,8 +51,8 @@ jobs:
           pnpm --filter @aivo/platform-admin exec node --test --import tsx src/lib/auth/__tests__/workforce-session.node-check.ts
           pnpm --filter @aivo/platform-admin exec vitest run src/lib/auth/__tests__/workforce-credential-handoff.test.ts
           pnpm --filter @aivo/security exec node --test --import tsx tests/workforce-token-family.test.ts tests/workforce-signed-access.test.ts
-      - name: Check negative controls and feature inventory policy
-        run: pnpm --filter @aivo/admin-svc exec tsx --test tests/workforce-route-coverage.test.ts tests/workforce-flag-inventory.test.ts tests/workforce-registered-aliases.test.ts
+      - name: Check negative controls, owner route policies and feature inventory policy
+        run: pnpm --filter @aivo/admin-svc exec tsx --test tests/workforce-route-coverage.test.ts tests/workforce-flag-inventory.test.ts tests/workforce-registered-aliases.test.ts tests/workforce-owner-route-policies.test.ts
       - name: Check actual read, revocation and audit failure in a disposable database
         env:
           AIVO_EMPTY_FLAG_COVERAGE_DB: postgres://postgres:fixture@127.0.0.1:5432/workforce_flags_fixture

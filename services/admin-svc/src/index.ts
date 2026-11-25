@@ -45,7 +45,7 @@ import { registerBillingCouponRoutes } from "./routes/billing-coupons.js";
 import { registerCurriculumMappingRoutes } from "./routes/curriculum-mappings.js";
 import { registerDomainItemRoutes } from "./routes/domain-items.js";
 import { registerCollaborationLimitRoutes } from "./routes/collaboration-limits.js";
-import { registerModerationRoutes } from "./routes/moderation.js";
+import { registerModerationRoutes, registerInternalModerationRoute } from "./routes/moderation.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerApiKeyRoutes } from "./routes/api-keys.js";
 import { registerScimTokenRoutes } from "./routes/scim-tokens.js";
@@ -177,12 +177,11 @@ export async function buildApp(
     registerCurriculumMappingRoutes(platform, db);
     registerDomainItemRoutes(platform, db);
     registerCollaborationLimitRoutes(platform, db);
-    registerModerationRoutes(platform, db);
+    registerModerationRoutes(platform, db, { includeInternal: false });
     registerComplianceRoutes(platform, db);
     registerApiKeyRoutes(platform, db);
     registerEvidenceRoutes(platform, db);
     registerJobsRoutes(platform, db);
-    registerGovernanceRoutes(platform, db);
     registerFeatureFlagRoutes(platform, db);
     // AIVO Focus platform ops (Phase 19): cross-tenant Focus aggregates over
     // the READ-ONLY apps/web projections + step-up-gated release/quarantine.
@@ -304,6 +303,10 @@ export async function buildApp(
   registerBaselineRoutes(app, db);
   registerIepRoutes(app, db);
   registerSettingsRoutes(app, db);
+  // Internal machine-to-machine routes (authenticated via constant-time shared
+  // internal secrets rather than human operator JWTs).
+  registerGovernanceRoutes(app, db);
+  registerInternalModerationRoute(app, db);
   // Wire the internal-jobs route up with a handle map that is mutated
   // by `start()` once the schedulers are running. The dump path leaves
   // it empty, which is safe because the route reads `handles[jobName]`

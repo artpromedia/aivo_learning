@@ -7,6 +7,7 @@ import {
 } from "@aivo/enterprise-core";
 import { adminAuditLog, dataRequests } from "@aivo/db";
 import { eq, or, sql } from "drizzle-orm";
+import { requireInternalServicePolicy } from "../lib/owner-route-policy.js";
 
 /** Sentinel for the NOT NULL actor_email column once a subject is erased. */
 const REDACTED_EMAIL = "redacted@dsar.invalid";
@@ -14,6 +15,7 @@ const REDACTED_EMAIL = "redacted@dsar.invalid";
 export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
   registerGovernanceSubscriber(app, {
     service: "admin-svc",
+    preHandler: requireInternalServicePolicy,
 
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
       if (!db) return { counts: {}, anonymizedCounts: {} };

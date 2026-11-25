@@ -41,6 +41,7 @@ import {
   type FieldSpec,
 } from "../lib/csv-import.js";
 import { notifyTenantAdmins } from "../lib/admin-notify.js";
+import { requireDistrictAdminPolicy } from "../lib/owner-route-policy.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): bulk school/staff
 // imports are CUSTOMER mutations. Platform operators use audited
@@ -152,20 +153,20 @@ function mapTeacherRole(raw: string): "TEACHER" | "SPED_LEAD" {
 
 export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): void {
   // ── Schools ────────────────────────────────────────────────────────────────
-  app.get("/api/admin-svc/schools/import/template", async (req, reply) => {
+  app.get("/api/admin-svc/schools/import/template", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     if (!(await requireOrgAdmin(req, reply))) return;
     reply.header("content-type", "text/csv");
     return entityTemplateCsv(SCHOOL_SPECS);
   });
 
-  app.post("/api/admin-svc/schools/import/validate", async (req, reply) => {
+  app.post("/api/admin-svc/schools/import/validate", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     if (!(await requireOrgAdmin(req, reply))) return;
     const { csvText, mapping } = bodyCsv(req);
     const result = validateEntityCsv(csvText, SCHOOL_SPECS, mapping);
     return { ...result, errorReportCsv: result.issues.length ? entityErrorReportCsv(csvText, result) : null };
   });
 
-  app.post("/api/admin-svc/schools/import/run", async (req, reply) => {
+  app.post("/api/admin-svc/schools/import/run", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     const caller = await requireOrgAdmin(req, reply);
     if (!caller) return;
     const { csvText, mapping, tenantId: bodyTenant } = bodyCsv(req);
@@ -227,13 +228,13 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
   });
 
   // ── Teachers ──────────────────────────────────────────────────────────────
-  app.get("/api/admin-svc/teachers/import/template", async (req, reply) => {
+  app.get("/api/admin-svc/teachers/import/template", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     if (!(await requireOrgAdmin(req, reply))) return;
     reply.header("content-type", "text/csv");
     return entityTemplateCsv(TEACHER_SPECS);
   });
 
-  app.post("/api/admin-svc/teachers/import/validate", async (req, reply) => {
+  app.post("/api/admin-svc/teachers/import/validate", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     const caller = await requireOrgAdmin(req, reply);
     if (!caller) return;
     const rawBody = (req.body ?? {}) as { rows?: unknown; scopeId?: unknown; csvText?: unknown };
@@ -329,7 +330,7 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
     return { ...result, errorReportCsv: result.issues.length ? entityErrorReportCsv(csvText, result) : null };
   });
 
-  app.post("/api/admin-svc/teachers/import/run", async (req, reply) => {
+  app.post("/api/admin-svc/teachers/import/run", { preHandler: requireDistrictAdminPolicy }, async (req, reply) => {
     const caller = await requireOrgAdmin(req, reply);
     if (!caller) return;
     const rawBody = (req.body ?? {}) as Record<string, unknown>;

@@ -30,6 +30,7 @@ import {
 import { capabilityPreHandler } from "../lib/auth.js";
 import { sendTemporarilyUnavailable } from "../lib/operations.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const DEFAULT_EXPIRY_DAYS = 90;
 const ROTATION_GRACE_HOURS = 24;
@@ -71,7 +72,7 @@ async function logKeyAction(
 export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/api-keys",
-    { schema: getAdminSvcApiKeysSchema, preHandler: capabilityPreHandler("security.read") },
+    { schema: getAdminSvcApiKeysSchema, preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("security.read")] },
     async (req, reply) => {
       let rows: any[];
       try {
@@ -106,7 +107,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/api-keys",
     {
       schema: adminSvcApiKeysSchema,
-      preHandler: capabilityPreHandler("security.manage"),
+      preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("security.manage")],
       ...audited("admin.api_key.created", {
         entityType: "api_key",
         detailsAllowlist: ["name", "scopes", "tenantId"],
@@ -157,7 +158,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/api-keys/:id/rotate",
-    { schema: adminSvcApiKeysByIdRotateSchema, preHandler: capabilityPreHandler("security.manage") },
+    { schema: adminSvcApiKeysByIdRotateSchema, preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("security.manage")] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [existing] = await db.select().from(apiKeys).where(eq(apiKeys.id, id)).limit(1);
@@ -214,7 +215,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/api-keys/:id/revoke",
-    { schema: adminSvcApiKeysByIdRevokeSchema, preHandler: capabilityPreHandler("security.manage") },
+    { schema: adminSvcApiKeysByIdRevokeSchema, preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("security.manage")] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [existing] = await db.select().from(apiKeys).where(eq(apiKeys.id, id)).limit(1);

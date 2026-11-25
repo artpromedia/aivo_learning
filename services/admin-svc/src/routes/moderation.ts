@@ -13,6 +13,10 @@ import {
 import { logAuditEvent } from "./audit.js";
 import { capabilityPreHandler } from "../lib/auth.js";
 import {
+  requireInternalServicePolicy,
+  requirePlatformCapabilityPolicy,
+} from "../lib/owner-route-policy.js";
+import {
   UUID_RE,
   decodeKeyset,
   encodeKeyset,
@@ -48,11 +52,11 @@ async function requireInternalKey(req: any, reply: any) {
   }
 }
 
-export function registerModerationRoutes(app: FastifyInstance, db: any) {
+export function registerInternalModerationRoute(app: FastifyInstance, db: any) {
   // Internal: AI service posts flagged content here.
   app.post(
     "/api/admin-svc/internal/moderation",
-    { schema: adminSvcInternalModerationSchema, preHandler: requireInternalKey },
+    { schema: adminSvcInternalModerationSchema, preHandler: [requireInternalServicePolicy, requireInternalKey] },
     async (request, reply) => {
       const body = request.body as any;
       if (!body?.content || !body?.flagReason || !body?.contentType) {
@@ -77,6 +81,16 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
       return { id: row.id, status: "logged" };
     },
   );
+}
+
+export function registerModerationRoutes(
+  app: FastifyInstance,
+  db: any,
+  options: { includeInternal?: boolean } = {},
+) {
+  if (options.includeInternal !== false) {
+    registerInternalModerationRoute(app, db);
+  }
 
   // List with filters + pagination.
   //
@@ -88,7 +102,10 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // paging from any page. A store failure is 503, never an empty page.
   app.get(
     "/api/admin-svc/moderation",
-    { schema: getAdminSvcModerationSchema, preHandler: capabilityPreHandler("content.manage") },
+    {
+      schema: getAdminSvcModerationSchema,
+      preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("content.manage")],
+    },
     async (request, reply) => {
       const q = request.query as any;
 
@@ -231,7 +248,10 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // Single record
   app.get(
     "/api/admin-svc/moderation/:id",
-    { schema: getAdminSvcModerationByIdSchema, preHandler: capabilityPreHandler("content.manage") },
+    {
+      schema: getAdminSvcModerationByIdSchema,
+      preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("content.manage")],
+    },
     async (request, reply) => {
       const { id } = request.params as any;
       const [row] = await db
@@ -247,7 +267,10 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // Update status / review notes
   app.patch(
     "/api/admin-svc/moderation/:id",
-    { schema: patchAdminSvcModerationByIdSchema, preHandler: capabilityPreHandler("content.manage") },
+    {
+      schema: patchAdminSvcModerationByIdSchema,
+      preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("content.manage")],
+    },
     async (request, reply) => {
       const { id } = request.params as any;
       const { status, reviewNotes } = request.body as any;
@@ -286,7 +309,10 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // Aggregate stats
   app.get(
     "/api/admin-svc/moderation/stats",
-    { schema: getAdminSvcModerationStatsSchema, preHandler: capabilityPreHandler("content.manage") },
+    {
+      schema: getAdminSvcModerationStatsSchema,
+      preHandler: [requirePlatformCapabilityPolicy, capabilityPreHandler("content.manage")],
+    },
     async () => {
       const byStatus = await db.execute(sql`
       SELECT status::text AS status, COUNT(*)::int AS count

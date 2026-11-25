@@ -232,7 +232,7 @@ export function todayState(d: FieldDraft) {
     };
   return {
     action: 'Resume investigation',
-    title: revisionMade(d) ? 'Revised field notes' : 'Work in progress',
+    title: revisionMade(d) ? 'Revised field notes' : 'Investigation underway',
     prompt:
       d.phase === 'transfer'
         ? 'Return to Thursday’s readings and compare their temperatures.'

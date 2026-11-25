@@ -4028,5 +4028,8 @@
       "shareSources": "المصادر: {value}",
       "shareReportedInformation": "المعلومات المُبلَغ عنها"
     }
+  },
+  "mobileStudio": {
+    "backToToday": "العودة إلى اليوم"
   }
 }

@@ -25,6 +25,7 @@ import { sql } from "drizzle-orm";
 import { logAuditEvent } from "./audit.js";
 import { rowsOf, sendUnavailable } from "../lib/console-reads.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -79,7 +80,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   // versions). Read directly from the shared Postgres table learning-svc
   // owns (counts only — no payload or answer key is read). content.manage,
   // like every other item-bank route. Store failure → 503.
-  app.get("/api/admin-svc/domain-items/summary", async (req: FastifyRequest, reply: FastifyReply) => {
+  app.get("/api/admin-svc/domain-items/summary", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
     try {
       const rows = rowsOf<{ schema: string; status: string; n: number }>(
@@ -124,7 +125,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     }
   });
 
-  app.get("/api/admin-svc/domain-items", async (req: FastifyRequest, reply: FastifyReply) => {
+  app.get("/api/admin-svc/domain-items", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
     const qs = rawQueryString(req.url);
     const r = await callLearning(`/api/learning/domain-items${qs ? `?${qs}` : ""}`, "GET");
@@ -132,7 +133,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     return reply.send(r.json ?? { error: "upstream_error" });
   });
 
-  app.post("/api/admin-svc/domain-items", async (req: FastifyRequest, reply: FastifyReply) => {
+  app.post("/api/admin-svc/domain-items", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
     const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const r = await callLearning("/api/learning/domain-items", "POST", req.body ?? {});
@@ -151,7 +152,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   });
 
   for (const action of ["submit", "approve", "retire"] as const) {
-    app.post(`/api/admin-svc/domain-items/:id/${action}`, async (req: FastifyRequest, reply: FastifyReply) => {
+    app.post(`/api/admin-svc/domain-items/:id/${action}`, { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
       const me = await requireCapability(req, reply, "content.manage");
       if (!me) return;
       const { id } = req.params as { id: string };
@@ -170,7 +171,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     });
   }
 
-  app.get("/api/admin-svc/domain-items/:id/stats", async (req: FastifyRequest, reply: FastifyReply) => {
+  app.get("/api/admin-svc/domain-items/:id/stats", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
     const { id } = req.params as { id: string };
     const r = await callLearning(`/api/learning/domain-items/${encodeURIComponent(id)}/stats`, "GET");

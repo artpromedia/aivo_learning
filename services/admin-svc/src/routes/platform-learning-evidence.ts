@@ -35,6 +35,7 @@ import {
 } from "../lib/learning-evidence.js";
 import { readLearnerEvidenceRows } from "../lib/web-learner-evidence.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import { requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
 const TENANT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const COHORT_VALUE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -54,7 +55,7 @@ function forbidden(reply: FastifyReply): void {
 export function registerPlatformLearningEvidenceRoutes(app: FastifyInstance, db: unknown): void {
   app.get(
     "/api/admin-svc/platform/learning-evidence",
-    async (req: FastifyRequest, reply: FastifyReply) => {
+    { preHandler: requirePlatformPermissionPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
       // The namespace guard verified the JWT and stashed the payload.
       const user = (req as FastifyRequest & { user?: OperatorClaims }).user;
       if (!user?.sub || !isPlatformRole(user.role)) return forbidden(reply);

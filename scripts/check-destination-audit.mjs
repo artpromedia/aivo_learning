@@ -364,7 +364,15 @@ if (platRoutes.count < 30) {
   for (const f of files) {
     const rel = path.relative(ROOT, f).split(path.sep).join("/");
     const src = fs.readFileSync(f, "utf8").replace(/\$\{[^}]*\}/g, "__dynamic__");
-    for (const m of src.matchAll(/(?:redirect\(\s*|new URL\(\s*)["'`](\/[^"'`]*)["'`]/g)) {
+    for (const m of src.matchAll(/(?:redirect\(\s*|new URL\(\s*)["'`](\/[^"'`]*)["'`](\s*,\s*process\.env\.\w+)?/g)) {
+      // `new URL(path, process.env.*_SVC_URL)` is a server-side fetch target
+      // on ANOTHER service's origin (e.g. identity-svc's /api/staff/v1/auth/*
+      // workforce routes), never a browser redirect into this app — those
+      // paths can't resolve against platform-admin's route table by design.
+      // The base argument is harvested only when it is an env-var origin, so
+      // every real redirect (new URL("/login", resolveOrigin(req)) etc.)
+      // still lands in the audit.
+      if (m[2]) continue;
       seen += 1;
       if (!resolves(m[1], platRoutes)) {
         add("P0", "redirect-dead-destination", `platform redirect target "${m[1]}" resolves to no route`, rel);
