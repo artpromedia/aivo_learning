@@ -206,6 +206,7 @@ const REAL_EFFECT_PATTERNS = [
   /\.mutateAsync\s*\(/,
   /\baxios\s*\.\s*\w+\s*\(/,
   /\bawait\s+\w+\s*\(/,                         // any awaited call (server action / async)
+  /\bawait\s+\w+(?:\.\w+)+\s*\(/,                // any awaited member call (gateway.fulfill(), stepUp.run())
   /\bsignIn\w*\s*\(/,                           // signInWith*/signInLearner
   /\bsignOut\w*\s*\(/,
   /\binvalidate\s*\(/,                          // queryClient.invalidate
@@ -237,6 +238,24 @@ const ANY_SETSTATE_RE = /\bset[A-Z][A-Za-z0-9_]*\s*\(/;
 // Try/catch and error-state update tells us the failure path is explicit.
 const HAS_TRYCATCH_RE = /\btry\s*\{[\s\S]*?\bcatch\b/;
 const HAS_ERROR_STATE_RE = /\b(?:setError|setErrors|setSubmitError|toast\.error|catch\s*\()/;
+
+// A handler may hand its call to a same-file write hook (`const task = useWrite()`,
+// then `void task.run(() => api.save(...), ...)`). That hook, not the handler,
+// owns the failure path: the handler counts as handled only when the hook's own
+// body has a try/catch that updates state (an error or message the form shows).
+const WRAPPER_RUN_RE = /\b([A-Za-z_$][\w$]*)\s*\.\s*run\s*\(/g;
+function delegatesToHandlingHook(text, handlerBody) {
+  for (const [, name] of handlerBody.matchAll(WRAPPER_RUN_RE)) {
+    const decl = new RegExp(`\\b${name}\\s*=\\s*(use[A-Z]\\w*)\\s*\\(`).exec(text);
+    if (!decl) continue;
+    const start = text.search(new RegExp(`\\bfunction\\s+${decl[1]}\\s*\\(`));
+    if (start < 0) continue;
+    const body = text.slice(start, start + 4000);
+    const caught = /\bcatch\s*(?:\([^)]*\))?\s*\{([\s\S]*?)\}/.exec(body);
+    if (caught && /\bset[A-Z]\w*\s*\(/.test(caught[1])) return true;
+  }
+  return false;
+}
 
 // ---------------------------------------------------------------------------
 // Form discovery — find every <form ...> tag and capture:
@@ -654,7 +673,7 @@ function scanFile(file, text) {
       } else if (hasRealEffect(handlerBody)) {
         // Real effect — but is the error path handled?
         const calls = /\b(?:fetch|api\.\w+|client\.\w+|axios\.\w+|mutate|mutateAsync|await\s+\w+)\s*\(/.test(handlerBody);
-        if (calls && !HAS_TRYCATCH_RE.test(handlerBody) && !HAS_ERROR_STATE_RE.test(handlerBody)) {
+        if (calls && !HAS_TRYCATCH_RE.test(handlerBody) && !HAS_ERROR_STATE_RE.test(handlerBody) && !delegatesToHandlingHook(text, handlerBody)) {
           pushFinding(
             "P2",
             file,
