@@ -27,6 +27,7 @@ import {
   FIXTURE_EVIDENCE_EXPLAIN,
   correctAnswerFor,
   createConstructedResponseRegistry,
+  groupedBoardWireOrder,
   evidenceFormToLearnerWork,
   learnerWorkReceiptSchema,
   workEvidenceSchema,
@@ -228,16 +229,20 @@ test("manipulable model: a part resting in the wrong place gets a cue tied to th
   const lesson = modelLesson();
   const step = stepOf(lesson, "build-the-model", "practice", "c17-model-practice");
   const sessionId = await sessionAt(c.h, fam, step);
+  // As a Stage client sends it: the sources in their served (piece-id) order.
   const right = (correctAnswerFor(step) as { sceneResponse: { placements: number[] } }).sceneResponse.placements;
+  const served = groupedBoardWireOrder(step)!;
   // Swap the first two parts: both rest where they do not belong; the third is right.
   const wrong = [right[1]!, right[0]!, ...right.slice(2)];
 
   const miss = await answer(c.h, fam.learnerToken, sessionId, step, { response: { sceneResponse: { placements: wrong } } });
   const receipt = assertReceipt(miss, { status: "submitted", reasonCode: null, outcome: "accepted_attempt", counts: false });
   assert.equal(miss.body.result, "incorrect");
-  assert.deepEqual(receipt.evidence!.content, { kind: "generated_activity", id: "build-the-model@1", version: 1 });
+  // The step carries its studio task (B16), so the receipt names that served task.
+  assert.deepEqual(receipt.evidence!.content, { kind: "studio_task", id: step.studioTask!.taskId, version: 1 });
   assert.equal(receipt.evidence!.rubricId, "build-the-model@1/practice");
-  assert.deepEqual(miss.body.workEvidence.feedback.target, { kind: "source", id: "source:0" });
+  // The cue names the first misplaced part (stored order) at its served position.
+  assert.deepEqual(miss.body.workEvidence.feedback.target, { kind: "source", id: `source:${served.indexOf(Math.min(served[0]!, served[1]!))}` });
   assert.deepEqual(miss.body.workEvidence.criteria, [{ id: "keyed", outcome: "not_met" }]);
   // Nothing says where the part belongs: no role of the model, no criterion text.
   const wire = learnerFacing(miss);

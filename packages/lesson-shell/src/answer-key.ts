@@ -27,7 +27,7 @@ import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/conten
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
 import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type LessonShellState, type Step } from "./types.js";
 import { teachingWireOf, type TeachingWire } from "./teaching-runtime.js";
-import { projectActivityForClient } from "./generated-activity-contract.js";
+import { GROUPED_BOARD_TEMPLATES, groupedBoardWireOrder, groupedPlacementsToWire, maskGroupedBoardScene, projectActivityForClient } from "./generated-activity-contract.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -141,7 +141,14 @@ export function correctSceneResponse(scene: SceneSpec): SceneResponse {
  * ANY step kind — that is the priority `score.ts` gives `sceneResponse`.
  */
 export function correctAnswerFor(step: Step): RawAnswer {
-  if (step.scene) return { sceneResponse: correctSceneResponse(step.scene) };
+  if (step.scene) {
+    const sceneResponse = correctSceneResponse(step.scene);
+    // A grouped board's sources are served in piece-id order, and a client
+    // submits its placement in that order (the runtime maps it back).
+    const order = groupedBoardWireOrder(step);
+    if (order && Array.isArray(sceneResponse.placements)) return { sceneResponse: { ...sceneResponse, placements: groupedPlacementsToWire(order, sceneResponse.placements) } };
+    return { sceneResponse };
+  }
 
   switch (step.kind) {
     case "mcq":
@@ -382,7 +389,12 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
   if (choices) projected.choices = choices.map(({ correct: _correct, misconception: _misconception, ...choice }) => choice);
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, misconception: _misconception, ...subject }) => subject);
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
-  if (scene) projected.scene = { ...projectSceneForClient(scene, opts), skill: learnerSceneSkill(scene) };
+  if (scene) {
+    const clientScene = { ...projectSceneForClient(scene, opts), skill: learnerSceneSkill(scene) };
+    // A generated sort or model: the scene's categories and zone rules are
+    // the key. They stay on the server (maskGroupedBoardScene).
+    projected.scene = activity && GROUPED_BOARD_TEMPLATES.includes(activity.template.id) ? maskGroupedBoardScene(clientScene, groupedBoardWireOrder(step)) : clientScene;
+  }
   if (teaching) projected.teaching = { ...teaching, segmentId: clientTeachingSegmentId(teaching.segmentId) };
   if (activity) projected.activity = projectActivityForClient(activity);
   return projected;
@@ -431,7 +443,11 @@ export function projectStepsForClient(steps: Step[], opts: ClientProjectionOptio
 export function revealFor(step: Step): AnswerReveal | null {
   if (step.scene) {
     if (step.scene.answer.kind === "none") return null;
-    return { sceneResponse: correctSceneResponse(step.scene) };
+    const sceneResponse = correctSceneResponse(step.scene);
+    // A grouped board's sources are served in piece-id order: so is its reveal.
+    const order = groupedBoardWireOrder(step);
+    if (order && Array.isArray(sceneResponse.placements)) return { sceneResponse: { ...sceneResponse, placements: groupedPlacementsToWire(order, sceneResponse.placements) } };
+    return { sceneResponse };
   }
   switch (step.kind) {
     case "mcq":

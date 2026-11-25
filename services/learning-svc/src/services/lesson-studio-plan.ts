@@ -126,6 +126,31 @@ export interface StudioHostKey {
   sequence?: string[];
   /** Result statements the material determines. A hint or feedback that states one discloses it. */
   disclosures?: string[];
+  /**
+   * model: constraints the learner's recorded counters must keep, when more
+   * than one model is right (for example "the two counters make 10", "twice
+   * as many red as blue"). Each term names one counter with one of
+   * `referent`'s words; `op` compares the sum of `coefficient × count` with
+   * `value`. A model that keeps every constraint (and every `quantities`
+   * entry the key also names) is met; there is no single canonical model.
+   */
+  constraints?: StudioModelConstraint[];
+}
+
+/** One linear constraint over a model's counters (`aivo.studio-host-key.v1` `constraints`). */
+export interface StudioModelConstraint {
+  terms: Array<{ referent: string[]; coefficient: number }>;
+  op: "eq" | "le" | "ge";
+  value: number;
+}
+
+/**
+ * Whether a set of model constraints is kept by the empty model (every
+ * counter at 0). Such a key would credit a learner who built nothing, so it
+ * is refused when the assignment is authorized.
+ */
+export function studioConstraintsKeptByZero(constraints: readonly StudioModelConstraint[]): boolean {
+  return constraints.every((c) => (c.op === "eq" ? c.value === 0 : c.op === "le" ? 0 <= c.value : 0 >= c.value));
 }
 
 export type StudioAssignmentRow = typeof lessonStudioAssignments.$inferSelect;

@@ -32,9 +32,9 @@
 import { z } from "zod";
 import { expandedSources, expandedZones } from "@aivo/content-pack/scene-answer";
 import { evidenceFormSurfaceId, evidenceFormTag } from "./constructed-response.js";
-import { activityTemplateTag, getActivityTemplate } from "./generated-activity.js";
+import { GROUPED_BOARD_TEMPLATES, activityTemplateTag, getActivityTemplate, groupedBoardOf, groupedBoardWireOrder, groupedPlacementsFromWire } from "./generated-activity.js";
 import { LEARNER_WORK_EVIDENCE_OUTCOMES, LEARNER_WORK_RESPONSE_MODES, type LearnerWorkEvidence, type LearnerWorkResponseMode } from "./learner-work.js";
-import { STUDIO_DISPOSITIONS, STUDIO_RESPONSE_CONTRACT } from "./studio-response.js";
+import { STUDIO_DISPOSITIONS, STUDIO_RESPONSE_CONTRACT, studioScoringResponse, type StudioResponse } from "./studio-response.js";
 import type { Step } from "./types.js";
 
 export const WORK_EVIDENCE_CONTRACT_VERSION = "work-evidence/v1" as const;
@@ -197,4 +197,82 @@ export function keyedMissTarget(
     return at >= 0 && typeof order[at] === "number" ? { kind: "item", id: `item:${order[at]}` } : null;
   }
   return null;
+}
+
+/* ------------------------------ Grouped boards ----------------------------- */
+
+/**
+ * The keyed scorer's `response` for a studio response on a keyed generated
+ * activity, or null when the response does not name exactly what the scorer
+ * reads (the runtime then asks for clarification; nothing is scored as a
+ * miss):
+ *   - `mark` and `order`: the choice index or the order
+ *     (`studioScoringResponse`);
+ *   - `board` on a grouped board (sort-into-groups, build-the-model): the
+ *     scene placement the Stage sends, `placements[source] = zone`. The
+ *     piece ids are mapped back to the stored scene's sources and each
+ *     column to its zone, on the server. Every piece must be placed, once;
+ *     a board with a piece still off it is incomplete, never a miss. The row
+ *     a piece rests on is not read.
+ * The keyed scorer then reads the placement against the stored scene's
+ * constraints (each piece in a zone that accepts it, no zone over its
+ * capacity), so any board that keeps them is correct: there is no single
+ * canonical board.
+ */
+export function studioKeyedResponse(
+  step: Pick<Step, "id" | "choices" | "items" | "scene" | "activity">,
+  response: StudioResponse,
+): { choiceIndex: number } | { order: number[] } | { sceneResponse: { placements: number[] } } | null {
+  if (response.action !== "board") {
+    const optionCount = response.action === "order" ? (step.items?.length ?? 0) : (step.choices?.length ?? 0);
+    return studioScoringResponse(response, { optionCount });
+  }
+  if (!step.activity || !GROUPED_BOARD_TEMPLATES.includes(step.activity.template.id)) return null;
+  const grouped = groupedBoardOf(step);
+  if (!grouped) return null;
+  const sourceOf = new Map(grouped.pieces.map((piece) => [piece.id, piece.sourceIndex]));
+  const placements = new Array<number>(grouped.pieces.length).fill(-1);
+  for (const placement of response.placements) {
+    const source = sourceOf.get(placement.pieceId);
+    if (source === undefined || placement.col >= grouped.groups.length || placements[source] !== -1) return null;
+    placements[source] = placement.col;
+  }
+  return placements.every((zone) => zone >= 0) ? { sceneResponse: { placements } } : null;
+}
+
+/**
+ * A missed criterion's target in the ids the client holds. On a grouped
+ * board the keyed scorer names a STORED scene source (`source:<index>`):
+ *   - a studio client only knows the piece, so the target is that piece
+ *     (`item`, `piece:<8 hex>`);
+ *   - a Stage client holds the sources in served (piece-id) order, so the
+ *     target is the source at its served position.
+ * Every other target is returned as it is.
+ */
+export function studioMissTarget(step: Pick<Step, "id" | "scene" | "studioTask" | "activity">, target: WorkEvidenceTarget | null, opts: { studio?: boolean } = {}): WorkEvidenceTarget | null {
+  if (!target || target.kind !== "source") return target;
+  const order = groupedBoardWireOrder(step);
+  if (!order) return target;
+  const index = Number(/^source:(\d+)$/.exec(target.id)?.[1] ?? NaN);
+  if (opts.studio !== false && step.studioTask?.action === "board") {
+    const piece = groupedBoardOf(step)?.pieces.find((p) => p.sourceIndex === index);
+    return piece ? { kind: "item", id: piece.id } : { kind: "step", id: step.id };
+  }
+  const served = order.indexOf(index);
+  return served >= 0 ? { kind: "source", id: `source:${served}` } : { kind: "step", id: step.id };
+}
+
+/**
+ * A plain (Stage) response on a grouped-board step, with its scene
+ * placements mapped from the served source order back to the stored scene
+ * (`groupedBoardWireOrder`). Every other response is returned as it is. A
+ * placement array of the wrong length is passed on unchanged: the keyed
+ * scorer reads it as incomplete.
+ */
+export function groupedResponseFromWire<T extends Record<string, unknown>>(step: Pick<Step, "id" | "scene" | "activity">, response: T): T {
+  const order = groupedBoardWireOrder(step);
+  const scene = response.sceneResponse as { placements?: unknown } | undefined;
+  if (!order || !scene || !Array.isArray(scene.placements) || !scene.placements.every((p) => typeof p === "number")) return response;
+  const stored = groupedPlacementsFromWire(order, scene.placements as number[]);
+  return stored ? { ...response, sceneResponse: { ...scene, placements: stored } } : response;
 }

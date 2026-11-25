@@ -52,9 +52,11 @@ import {
   STUDIO_HOST_KEY_CONTRACT,
   STUDIO_TOOLS_ALL,
   resolveStudioPlan,
+  studioConstraintsKeptByZero,
   studioStepOccurrences,
   type ResolvedStudioPlan,
   type StudioAssignmentRow,
+  type StudioModelConstraint,
   type StudioPlanRecord,
 } from "../services/lesson-studio-plan.js";
 import {
@@ -208,6 +210,19 @@ const ASSIGNMENT_BODY = strict(
         choices: strict({ correct: { type: "array", minItems: 1, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } } }, ["correct"]),
         sequence: { type: "array", minItems: 2, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } },
         disclosures: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } },
+        constraints: {
+          type: "array",
+          minItems: 1,
+          maxItems: 8,
+          items: strict(
+            {
+              terms: { type: "array", minItems: 1, maxItems: 6, items: strict({ referent: { type: "array", minItems: 1, maxItems: 8, items: { type: "string", minLength: 1, maxLength: 80 } }, coefficient: { type: "integer", minimum: -100, maximum: 100, not: { const: 0 } } }, ["referent", "coefficient"]) },
+              op: { type: "string", enum: ["eq", "le", "ge"] },
+              value: { type: "integer", minimum: -10000, maximum: 10000 },
+            },
+            ["terms", "op", "value"],
+          ),
+        },
       },
     },
     plan: strict(
@@ -330,6 +345,9 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     const [learner] = await db.select({ id: learners.id, tenantId: learners.tenantId }).from(learners).where(eq(learners.id, body.learnerId)).limit(1);
     if (!learner) return sendRefusal(reply, { code: "generation_not_found" });
     if (body.plan.practiceStepIndexes?.some((i: number) => i >= body.plan.stepCount)) return sendRefusal(reply, { code: "invalid_request", reason: "plan_invalid" });
+    // A model key the empty model already keeps would credit a learner who built nothing.
+    const constraints = (body.scoring as { constraints?: StudioModelConstraint[] } | null | undefined)?.constraints;
+    if (constraints?.length && studioConstraintsKeptByZero(constraints)) return sendRefusal(reply, { code: "invalid_request", reason: "host_key_constraints_trivial" });
 
     // The rubric: a registered constructed-response definition, or the host's own criteria.
     let rubric: Record<string, unknown>;

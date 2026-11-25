@@ -175,6 +175,7 @@ import {
   isGradedStep,
   activityAllowsSkip,
   activityGuidedByDesign,
+  groupedResponseFromWire,
   hasEvidenceBinding,
   TASK_SUPPORT_KEY_SCHEMAS,
   TASK_SUPPORT_PAYLOAD_SCHEMAS,
@@ -6447,6 +6448,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // A composed response says how it was given (typed, AAC, dictated):
       // that is the attempt's input mode, on the receipt too.
       if (studioIn.response.action === "compose" && body.work.value.responseMode) body.inputMode = body.work.value.responseMode;
+    } else {
+      // B16: a generated sort or model serves its Stage sources in piece-id
+      // order (the stored order can carry the key). The placement a Stage
+      // client sends is mapped back to the stored scene here, before the
+      // input digest, so a retry digests identically.
+      const plainStep = shellData.lesson.steps.find((s) => s.id === body.stepId);
+      if (plainStep) body.response = groupedResponseFromWire(plainStep, body.response);
     }
 
     const scope = { sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug };
@@ -7419,7 +7427,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // the studio disposition are read off the receipt just built.
         const evidenceCore = withheld
           ? null
-          : evidenceOutcome ?? (evidenceRead?.kind === "score" ? scoredWorkEvidence(step, effectiveResponseForScoring, outcome) : null);
+          : evidenceOutcome ?? (evidenceRead?.kind === "score" ? scoredWorkEvidence(step, effectiveResponseForScoring, outcome, { studio: studioIn !== null }) : null);
         if (evidenceCore) verdictSnapshot.workEvidence = workEvidenceBlock(step, verdictSnapshot.workReceipt, evidenceCore, studioIn !== null);
         if (workCommit) {
           learningRouteLog.logger.info(

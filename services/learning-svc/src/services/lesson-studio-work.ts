@@ -53,7 +53,7 @@ import {
   type StudioWork,
 } from "@aivo/lesson-studio";
 import type { ServedLessonDelivery } from "./generated-studio-v1/src/core/projectServedLesson.js";
-import type { StudioHostKey } from "./lesson-studio-plan.js";
+import type { StudioHostKey, StudioModelConstraint } from "./lesson-studio-plan.js";
 
 export const STUDIO_HOST_KEY_SCORER = "aivo.studio-host-key/1" as const;
 export const STUDIO_CHECK_EVENT = "studio_check" as const;
@@ -223,6 +223,27 @@ function mapQuantities(options: ReadonlyArray<{ id: string; label: string }>, ke
   return out;
 }
 
+/** Each constraint's terms as counter ids (every term must name exactly one counter), or null. */
+function mapConstraints(options: ReadonlyArray<{ id: string; label: string }>, constraints: readonly StudioModelConstraint[]): Array<{ terms: Array<{ id: string; coefficient: number }>; op: StudioModelConstraint["op"]; value: number }> | null {
+  const out: Array<{ terms: Array<{ id: string; coefficient: number }>; op: StudioModelConstraint["op"]; value: number }> = [];
+  for (const constraint of constraints) {
+    const terms: Array<{ id: string; coefficient: number }> = [];
+    for (const term of constraint.terms) {
+      const hits = options.filter((option) => term.referent.some((word) => lower(option.label).includes(lower(word))));
+      if (hits.length !== 1) return null;
+      terms.push({ id: hits[0]!.id, coefficient: term.coefficient });
+    }
+    out.push({ terms, op: constraint.op, value: constraint.value });
+  }
+  return out;
+}
+
+/** Whether recorded counts keep one constraint. An unset counter reads as 0. */
+function keeps(constraint: { terms: Array<{ id: string; coefficient: number }>; op: StudioModelConstraint["op"]; value: number }, counts: Readonly<Record<string, number>>): boolean {
+  const total = constraint.terms.reduce((sum, term) => sum + term.coefficient * (counts[term.id] ?? 0), 0);
+  return constraint.op === "eq" ? total === constraint.value : constraint.op === "le" ? total <= constraint.value : total >= constraint.value;
+}
+
 export type StudioScore =
   | { scorer: null }
   | { scorer: string; outcome: "met" | "not_met" | "outside_rubric" };
@@ -237,9 +258,15 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
   const options = studio.options;
   switch (studio.tool) {
     case "model": {
-      const values = key ? mapQuantities(options, key) : null;
-      if (!values) return { scorer: null };
-      const met = work.recordedCounts && [...values].every(([id, value]) => (work.quantities[id] ?? 0) === value);
+      // Exact quantities, held constraints, or both. Several models can keep
+      // the constraints; each of them is met.
+      const values = key?.quantities?.length ? mapQuantities(options, key) : null;
+      const constraints = key?.constraints?.length ? mapConstraints(options, key.constraints) : null;
+      if ((key?.quantities?.length && !values) || (key?.constraints?.length && !constraints) || (!values && !constraints)) return { scorer: null };
+      const met =
+        work.recordedCounts &&
+        (!values || [...values].every(([id, value]) => (work.quantities[id] ?? 0) === value)) &&
+        (!constraints || constraints.every((constraint) => keeps(constraint, work.quantities)));
       return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
     }
     case "board": {

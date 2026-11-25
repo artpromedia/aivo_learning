@@ -441,6 +441,8 @@ export function studioResponseFacts(task: StudioTaskFacts & { board?: StudioTask
     case "board": {
       if (offBoard(response.placements)) return facts(false, false, "off_board");
       if (response.placements.some((p) => optionIds.length > 0 && !optionIds.includes(p.pieceId))) return facts(false, false, "unknown_option");
+      // A grouped board places each piece once: a piece is in one group.
+      if (task.board?.groups && !distinctIds(response.placements.map((p) => p.pieceId))) return facts(false, false, "duplicate_option");
       return facts(response.placements.length === 0, equalsStarter(), null);
     }
     case "observe": {

@@ -123,11 +123,11 @@ beforeEach(() => {
   delete process.env.AIVO_FEATURE_GENERATED_LESSONS;
 });
 
-test("template kind → studio action: nine kinds map, two do not, and an unmapped kind emits no studioTask", async () => {
+test("template kind → studio action: every kind maps, and a sort or a model is a grouped board", async () => {
   assert.deepEqual(STUDIO_ACTION_BY_TEMPLATE, {
     "choose-answer": "mark", "work-it-together": "mark", "find-the-evidence": "mark", "read-the-results": "mark", "predict-first": "mark", "look-back": "mark",
     "put-in-order": "order", "explain-your-thinking": "compose", "draw-to-show": "sketch",
-    "sort-into-groups": null, "build-the-model": null,
+    "sort-into-groups": "board", "build-the-model": "board",
   });
   // Every registered template has a decision, mapped or not.
   for (const template of ACTIVITY_TEMPLATES) assert.ok(template.id in STUDIO_ACTION_BY_TEMPLATE, template.id);
@@ -138,8 +138,19 @@ test("template kind → studio action: nine kinds map, two do not, and an unmapp
     else assert.equal(s.task?.action, action, s.where);
   }
   const produced = new Set(served.flatMap((s) => (s.task ? [s.task.action] : [])));
-  assert.deepEqual([...produced].sort(), ["compose", "mark", "order", "sketch"]);
-  assert.deepEqual(STUDIO_ACTIONS.filter((a) => !produced.has(a)), ["model", "board", "observe"], "no template maps to these three yet");
+  assert.deepEqual([...produced].sort(), ["board", "compose", "mark", "order", "sketch"]);
+  // Numeric counters and an observer's record are aivo.lesson.v1 studio tools; no lesson-shell template serves them.
+  assert.deepEqual(STUDIO_ACTIONS.filter((a) => !produced.has(a)), ["model", "observe"]);
+  for (const s of served) {
+    if (s.task?.action !== "board") continue;
+    // A grouped board names its columns, never which piece goes where.
+    assert.ok(s.task.board?.groups && s.task.board.groups.length === s.task.board.cols, s.where);
+    const content = s.stored.activity!.content;
+    const groupLabels = s.task.board.groups.map((g) => g.label).sort();
+    if (s.stored.activity!.template.id === "sort-into-groups") assert.deepEqual(groupLabels, content.groups!.map((g) => g.label).sort(), s.where);
+    else assert.deepEqual(groupLabels, content.parts!.map((p) => p.role).sort(), s.where);
+    for (const option of s.task.options) assert.match(option.id, /^piece:[0-9a-f]{8}$/, s.where);
+  }
 });
 
 test("every emitted studioTask is the wire shape, bears no key, and its option order does not encode the answer", async () => {

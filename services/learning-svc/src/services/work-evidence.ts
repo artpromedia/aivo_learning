@@ -63,8 +63,9 @@ import {
   studioObservationReading,
   studioResponseFacts,
   studioResponseShape,
+  studioKeyedResponse,
+  studioMissTarget,
   studioResponseToLearnerWork,
-  studioScoringResponse,
   studioSurfaceId,
   type ConstructedResponseDefinition,
   type ConstructedResponseRegistry,
@@ -195,13 +196,14 @@ export function studioWorkFor(step: Step, response: StudioResponse, responseMode
 /**
  * The `response` payload the answer transaction keeps and scores for a
  * studio submission. A keyed `mark` or `order` becomes the choice index or
- * the order the keyed scorer reads; everything else is a plain
- * acknowledgement, so no learner text is copied out of the work envelope.
+ * the order the keyed scorer reads, and a grouped `board` (sort-into-groups,
+ * build-the-model) the scene placement (`studioKeyedResponse`); everything
+ * else is a plain acknowledgement, so no learner text is copied out of the
+ * work envelope.
  */
 export function studioScoringInput(step: Step, response: StudioResponse): Record<string, unknown> {
   if (approvedActivityScorer(step)) {
-    const optionCount = response.action === "order" ? (step.items?.length ?? 0) : (step.choices?.length ?? 0);
-    const keyed = studioScoringResponse(response, { optionCount });
+    const keyed = studioKeyedResponse(step, response);
     if (keyed) return keyed;
   }
   return { acknowledged: true };
@@ -427,8 +429,9 @@ export function readWorkEvidence(input: WorkEvidenceInput): WorkEvidenceReading 
   if (scorer) {
     if (facts.blank) return holdOrClose(input, "blank_response", core);
     if (facts.unchangedSeed) return holdOrClose(input, "unchanged_starter", core);
-    const optionCount = studio.action === "order" ? (step.items?.length ?? 0) : (step.choices?.length ?? 0);
-    if (!studioScoringResponse(studio, { optionCount })) return holdOrClose(input, studio.action === "mark" ? "one_choice_needed" : "incomplete_response", core);
+    // A mark needs exactly one choice; an order every item; a grouped board
+    // every piece placed once. Anything less is held, never a miss.
+    if (!studioKeyedResponse(step, studio)) return holdOrClose(input, studio.action === "mark" ? "one_choice_needed" : "incomplete_response", core);
     return { kind: "score" };
   }
 
@@ -467,6 +470,13 @@ function keyedAnswerText(step: Step): { expectedAnswer: string | null; choices: 
     return { expectedAnswer: keyed.join("; ") || null, choices: step.choices.map((choice) => choice.t) };
   }
   if (step.items?.length && step.answer?.length) return { expectedAnswer: step.answer.map((index) => step.items![index]?.t ?? "").join(", "), choices: null };
+  // A grouped board: the key is which group each item or part belongs to.
+  const content = step.activity?.content;
+  if (content?.items?.length && content.groups?.length) {
+    const groupLabel = new Map(content.groups.map((group) => [group.id, group.label]));
+    return { expectedAnswer: content.items.map((item) => `${item.label}: ${groupLabel.get(item.group) ?? ""}`).join("; "), choices: null };
+  }
+  if (content?.parts?.length) return { expectedAnswer: content.parts.map((part) => `${part.label}: ${part.role}`).join("; "), choices: null };
   return { expectedAnswer: null, choices: null };
 }
 
@@ -476,13 +486,14 @@ function keyedAnswerText(step: Step): { expectedAnswer: string | null; choices: 
  * cue: the hint the ladder revealed for this miss, else the task in its
  * simplest wording, each cleared against the key.
  */
-export function scoredWorkEvidence(step: Step, response: Record<string, unknown>, outcome: { result: string; revealHint: string | null }): EvidenceCore {
+export function scoredWorkEvidence(step: Step, response: Record<string, unknown>, outcome: { result: string; revealHint: string | null }, opts: { studio?: boolean } = {}): EvidenceCore {
   const criterionId = step.activity?.rubric.criteria[0]?.id ?? "keyed";
   const rubricId = step.activity?.rubric.id ?? null;
   if (outcome.result === "correct") return { rubricId, criteria: [{ id: criterionId, outcome: "met" }], feedback: null };
   if (outcome.result !== "incorrect" && outcome.result !== "support") return { rubricId, criteria: [{ id: criterionId, outcome: "not_read" }], feedback: null };
   const candidate = outcome.revealHint ?? step.studioTask?.feedbackCue ?? step.simplePrompt ?? step.prompt;
-  const target = keyedMissTarget(step, response) ?? stepTarget(step);
+  // A grouped board's miss names the learner's own piece by the id the studio client holds.
+  const target = studioMissTarget(step, keyedMissTarget(step, response), { studio: opts.studio === true }) ?? stepTarget(step);
   return { rubricId, criteria: [{ id: criterionId, outcome: "not_met" }], feedback: { criterionId, target, cue: cueFor(step, candidate, keyedAnswerText(step)) } };
 }
 

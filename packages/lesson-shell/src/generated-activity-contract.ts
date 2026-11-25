@@ -208,6 +208,77 @@ export type StepActivity = z.infer<typeof stepActivitySchema>;
 export const ACTIVITY_SERVER_HELD_FIELDS = ["rubric", "content"] as const;
 export type ClientStepActivity = Omit<StepActivity, (typeof ACTIVITY_SERVER_HELD_FIELDS)[number]>;
 
+/** The templates whose response is a placement into named groups: the items of a sort, the parts of a model. */
+export const GROUPED_BOARD_TEMPLATES: readonly string[] = ["sort-into-groups", "build-the-model"];
+
+/**
+ * The served id of a grouped-board piece: FNV-1a (32-bit) over the piece's
+ * own label (the labels of one board are distinct). It reads nothing about
+ * the group the piece belongs to, and it does not move when a runtime
+ * re-identifies the step. An identity for content, not a secret.
+ */
+export function groupedBoardPieceId(label: string): string {
+  const value = `aivo.grouped-board.piece|${label.trim().toLowerCase().replace(/\s+/g, " ")}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `piece:${hash.toString(16).padStart(8, "0")}`;
+}
+
+/**
+ * The order a grouped-board step's scene sources are served in: wire
+ * position -> stored source index, sorted by piece id. The compiled scene
+ * lists its sources in the model's own order (a model may list a sort's
+ * items group by group, and a model's slots are a fixed rotation of its
+ * parts), so the stored order can carry the key; the served order cannot.
+ * Null when the step is not a grouped board.
+ */
+export function groupedBoardWireOrder(step: { id: string; activity?: { template: { id: string } } | null; scene?: { primitive?: string; sources?: Array<{ label: string }>; zones?: unknown[] } | null }): number[] | null {
+  if (!step.activity || !GROUPED_BOARD_TEMPLATES.includes(step.activity.template.id)) return null;
+  const sources = step.scene?.primitive === "manipulate" ? step.scene.sources : undefined;
+  if (!sources?.length || !step.scene?.zones?.length) return null;
+  const ids = sources.map((source, index) => ({ id: groupedBoardPieceId(source.label), index }));
+  return ids.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.index - b.index)).map((entry) => entry.index);
+}
+
+/** Scene placements as the client sent them (wire source order) in stored source order. Null when the length does not fit. */
+export function groupedPlacementsFromWire(order: readonly number[], wire: readonly number[]): number[] | null {
+  if (wire.length !== order.length) return null;
+  const stored = new Array<number>(order.length).fill(-1);
+  order.forEach((storedIndex, wireIndex) => {
+    stored[storedIndex] = wire[wireIndex]!;
+  });
+  return stored;
+}
+
+/** Scene placements in stored source order, as the client holds them (wire source order). */
+export function groupedPlacementsToWire(order: readonly number[], stored: readonly number[]): number[] {
+  return order.map((storedIndex) => stored[storedIndex] ?? -1);
+}
+
+/**
+ * The Stage scene of a grouped-board step as a learner client receives it.
+ * The compiled scene says, for every source, the group it belongs to
+ * (`category`) and, for every zone, which group it takes and how many
+ * (`accepts`, `capacity`), and its source order is the model's own: that is
+ * the key of the sort or the model. On the wire every source is a plain
+ * item, every zone takes any item, no zone says how many it holds, and the
+ * sources are in piece-id order (`groupedBoardWireOrder`). The client
+ * places each source in a zone; the server maps the placement back and
+ * scores it against the STORED scene.
+ */
+export function maskGroupedBoardScene<T extends { sources?: Array<{ category: string; label: string }>; zones?: Array<{ accepts: string; capacity?: number }> }>(scene: T, order: readonly number[] | null): T {
+  const count = scene.sources?.length ?? 1;
+  const sources = scene.sources ? (order && order.length === scene.sources.length ? order.map((index) => scene.sources![index]!) : scene.sources) : undefined;
+  return {
+    ...scene,
+    ...(sources ? { sources: sources.map((source) => ({ ...source, category: "item" })) } : {}),
+    ...(scene.zones ? { zones: scene.zones.map((zone) => ({ ...zone, accepts: "*", capacity: count })) } : {}),
+  };
+}
+
 /** Remove the server-held fields from an activity block. */
 export function projectActivityForClient(activity: StepActivity): ClientStepActivity {
   const { rubric: _rubric, content: _content, ...rest } = activity;
@@ -278,13 +349,27 @@ export const studioTaskV1Schema = z
     stimulus: z.array(z.string().min(1).max(600)).max(12),
     action: z.enum(STUDIO_ACTIONS),
     prompt: z.string().min(1).max(400),
-    /** items | quantities | fields | tokens | pieces | observe modes, by action. */
+    /** items | quantities | fields | tokens | pieces | observe modes, by action. A grouped board's pieces are `piece:<8 hex>`, ordered by that id. */
     options: z.array(z.object({ id: studioId, label: z.string().min(1).max(300) }).strict()).max(12),
     hints: z.array(z.string().min(1).max(400)).min(1).max(3).optional(),
     feedbackCue: z.string().min(1).max(400),
     access: z.string().min(1).max(200).optional(),
     model: z.record(z.object({ min: z.number().optional(), max: z.number().optional(), step: z.number().optional(), unit: z.string().max(20).optional() }).strict()).optional(),
-    board: z.object({ cols: z.number().int().min(1).max(12), rows: z.number().int().min(1).max(12) }).strict().optional(),
+    board: z
+      .object({
+        cols: z.number().int().min(1).max(12),
+        rows: z.number().int().min(1).max(12),
+        /**
+         * A board whose pieces are placed BY GROUP (sort-into-groups, and
+         * build-the-model, whose groups are what each part is or does):
+         * column `col` is the group `label`. Only a placement's column is
+         * read; its row is free. Never says which piece belongs where, and
+         * never how many pieces a group takes.
+         */
+        groups: z.array(z.object({ id: studioId, label: z.string().min(1).max(300), col: z.number().int().min(0).max(11) }).strict()).min(2).max(12).optional(),
+      })
+      .strict()
+      .optional(),
     /** The fresh independent check this practice leads to: another task, another prompt, another stimulus. */
     transfer: z.object({ taskId: studioId, prompt: z.string().min(1).max(400), stimulus: z.array(z.string().min(1).max(600)).max(12).optional() }).strict().optional(),
     evidence: z.enum(STUDIO_EVIDENCE),
@@ -293,4 +378,4 @@ export const studioTaskV1Schema = z
 export type StudioTaskV1 = z.infer<typeof studioTaskV1Schema>;
 
 /** Field names that must never appear anywhere inside a studio task. */
-export const STUDIO_TASK_FORBIDDEN_KEYS = ["correct", "answer", "answers", "key", "rubric", "criteria", "lookFor", "content", "masteryDelta", "reduced", "misconception", "threshold", "score"] as const;
+export const STUDIO_TASK_FORBIDDEN_KEYS = ["correct", "answer", "answers", "key", "rubric", "criteria", "lookFor", "content", "masteryDelta", "reduced", "misconception", "threshold", "score", "category", "accepts", "capacity", "role", "members"] as const;

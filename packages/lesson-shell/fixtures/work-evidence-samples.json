@@ -2105,8 +2105,8 @@
           "inputMode": "tap",
           "evidence": {
             "content": {
-              "kind": "generated_activity",
-              "id": "build-the-model@1",
+              "kind": "studio_task",
+              "id": "build-the-model.s7.a625d7d6",
               "version": 1
             },
             "rubricId": "build-the-model@1/independent_check",
@@ -2167,8 +2167,8 @@
           "inputMode": "tap",
           "evidence": {
             "content": {
-              "kind": "generated_activity",
-              "id": "build-the-model@1",
+              "kind": "studio_task",
+              "id": "build-the-model.s5.5b11dee2",
               "version": 1
             },
             "rubricId": "build-the-model@1/practice",
@@ -2197,7 +2197,7 @@
             "criterionId": "keyed",
             "target": {
               "kind": "source",
-              "id": "source:0"
+              "id": "source:1"
             },
             "cue": "Start with the part under the ground."
           }
@@ -2328,6 +2328,83 @@
         }
       }
     },
+    "studio.board.model-swapped-pair": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "b16-model-check",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "build-the-model.s7.a625d7d6",
+              "version": 1
+            },
+            "rubricId": "build-the-model@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "build-the-model@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "item",
+              "id": "piece:5d9916a2"
+            },
+            "cue": "Start with the part you can plant."
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "build-the-model.s7.a625d7d6",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "Start with the part you can plant.",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
     "studio.board.review": {
       "status": 200,
       "body": {
@@ -2385,6 +2462,309 @@
           "studio": {
             "contract": "aivo.studio-response.v1",
             "taskId": "fixture-board.c17-studio-board.00000001",
+            "version": 1,
+            "disposition": "practice",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.board.sort-check-independent": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Every one is in its group.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "b16-sort-check",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "sort-into-groups.s7.555515e4",
+              "version": 1
+            },
+            "rubricId": "sort-into-groups@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "sort-into-groups@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "sort-into-groups.s7.555515e4",
+            "version": 1,
+            "disposition": "independent",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.board.sort-incomplete-held": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "One part is not finished yet. Finish it, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "incomplete_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "b16-sort-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "incomplete_response",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "sort-into-groups.s5.d4e6d544",
+              "version": 1
+            },
+            "rubricId": "sort-into-groups@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s5:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "sort-into-groups@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "step",
+              "id": "b16-sort-practice"
+            },
+            "cue": "One part is not finished yet. Finish it, then send it again."
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "sort-into-groups.s5.d4e6d544",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "One part is not finished yet. Finish it, then send it again.",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.board.sort-misplaced-piece": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Mistakes grow brains. Try again!",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "b16-sort-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 3,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 2,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": false,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "sort-into-groups.s5.d4e6d544",
+              "version": 1
+            },
+            "rubricId": "sort-into-groups@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "sort-into-groups@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "item",
+              "id": "piece:32a4f187"
+            },
+            "cue": "Ask: does it grow?"
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "sort-into-groups.s5.d4e6d544",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "Ask: does it grow?",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.board.sort-right-after-feedback": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 5,
+        "feedback": "Every one is in its group.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "b16-sort-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 4,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 3,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "sort-into-groups.s5.d4e6d544",
+              "version": 1
+            },
+            "rubricId": "sort-into-groups@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "sort-into-groups@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "sort-into-groups.s5.d4e6d544",
             "version": 1,
             "disposition": "practice",
             "receiptId": "<receipt>"

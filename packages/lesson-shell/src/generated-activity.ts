@@ -24,6 +24,8 @@ import { stableStringify } from "./answer-receipt.js";
 import {
   ACTIVITY_PORTFOLIO_DEMANDS,
   GENERATED_ACTIVITY_CONTRACT_VERSION,
+  GROUPED_BOARD_TEMPLATES,
+  groupedBoardPieceId,
   STUDIO_TASK_CONTRACT,
   STUDIO_TASK_FORBIDDEN_KEYS,
   activityContentSchema,
@@ -837,13 +839,15 @@ export function realizeGeneratedLesson(raw: unknown, plan: LessonActivityPlan, c
 /* ------------------------------------------------------------------------ */
 
 /**
- * Template kind → studio action. Null: no faithful action exists, so the
- * step carries no `studioTask` and the client keeps its existing renderer.
- *   - sort-into-groups: items go into NAMED groups. `board` places pieces on
- *     a cols x rows grid and has nowhere to name a group;
- *   - build-the-model: parts are matched to what they do. `model` sets
- *     numeric quantities within ranges; this template has none.
- * The actions `model`, `board` and `observe` have no template yet.
+ * Template kind → studio action. Every template has one:
+ *   - sort-into-groups and build-the-model are `board` tasks whose columns
+ *     are NAMED (`board.groups`): the groups of a sort, and what each part
+ *     of a model is or does. The pieces are the items or parts. Only the
+ *     column a piece is placed in is read; the row is free, so every board
+ *     that keeps the held constraints is accepted;
+ *   - `model` (numeric counters) and `observe` (an adult's or a partner's
+ *     record of an offscreen demonstration) have no template here. They are
+ *     served by the aivo.lesson.v1 studio pipeline (`@aivo/lesson-studio`).
  */
 export const STUDIO_ACTION_BY_TEMPLATE: Readonly<Record<string, StudioAction | null>> = {
   "choose-answer": "mark",
@@ -855,9 +859,19 @@ export const STUDIO_ACTION_BY_TEMPLATE: Readonly<Record<string, StudioAction | n
   "put-in-order": "order",
   "explain-your-thinking": "compose",
   "draw-to-show": "sketch",
-  "sort-into-groups": null,
-  "build-the-model": null,
+  "sort-into-groups": "board",
+  "build-the-model": "board",
 };
+
+/**
+ * Templates whose studio projection was added after lessons were already
+ * stored under the same template version. A stored step of one of these
+ * that carries NO studioTask is a lesson realized before the projection
+ * existed: it is read as it was stored (served on the Stage renderer, with
+ * no studio task) instead of being refused. A stored studioTask on such a
+ * step is still held to exactly what this build derives.
+ */
+export const STUDIO_TASK_ADDED_LATER: readonly string[] = ["sort-into-groups", "build-the-model"];
 
 /** FNV-1a (32-bit) as 8 hex digits. An identity for content, not a secret. */
 function contentHash8(value: string): string {
@@ -910,6 +924,49 @@ function markOptions(stepId: string, choices: unknown): Array<{ id: string; labe
     .map((option) => ({ id: `option:${option.index}`, label: option.label }));
 }
 
+/** One piece of a grouped board: its served id, its label and the scene source it stands for. Server side only. */
+export interface GroupedBoardPiece {
+  id: string;
+  label: string;
+  sourceIndex: number;
+}
+
+/** One named column of a grouped board: the scene zone it stands for. */
+export interface GroupedBoardGroup {
+  id: string;
+  label: string;
+  col: number;
+}
+
+/**
+ * The pieces and named columns of a grouped board (sort-into-groups,
+ * build-the-model), read from the step's compiled scene: the sources are
+ * the pieces and the zones, in scene order, are the columns. Null when the
+ * step has no such scene.
+ *
+ * A piece id is a hash of the piece's own label, and the pieces are served
+ * ordered by that id. Neither the id nor the order reads
+ * which group a piece belongs to, so the projection cannot encode the key
+ * (a model that lists its items group by group still serves them mixed).
+ * The mapping back to the scene source is recomputed on the server from the
+ * stored step; a client never sends or receives a source index.
+ */
+export function groupedBoardOf(step: { id?: unknown; scene?: unknown }): { pieces: GroupedBoardPiece[]; groups: GroupedBoardGroup[] } | null {
+  const scene = isRecord(step.scene) ? step.scene : null;
+  if (!scene || scene.primitive !== "manipulate" || !Array.isArray(scene.sources) || !Array.isArray(scene.zones)) return null;
+  const pieces = (scene.sources as unknown[])
+    .map((source, sourceIndex) => {
+      const label = isRecord(source) ? text(source.label) : "";
+      return { id: groupedBoardPieceId(label), label, sourceIndex };
+    })
+    .filter((piece) => piece.label.length > 0)
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.sourceIndex - b.sourceIndex));
+  const groups = (scene.zones as unknown[]).map((zone, col) => ({ id: `group:${col}`, label: isRecord(zone) ? text(zone.label) : "", col }));
+  if (pieces.length < 1 || pieces.length > 12 || groups.length < 2 || groups.length > 12 || groups.some((group) => !group.label)) return null;
+  if (pieces.length !== (scene.sources as unknown[]).length || new Set(pieces.map((piece) => piece.id)).size !== pieces.length) return null;
+  return { pieces, groups };
+}
+
 function studioTaskFor(step: Raw, slot: ActivitySlot, plan: LessonActivityPlan, header: StudioHeader): StudioTaskV1 | null {
   const template = getActivityTemplate(slot.template);
   const activity = isRecord(step.activity) ? (step.activity as unknown as StepActivity) : null;
@@ -926,6 +983,13 @@ function studioTaskFor(step: Raw, slot: ActivitySlot, plan: LessonActivityPlan, 
   if (action === "mark") options = markOptions(id, step.choices);
   else if (action === "order") options = (Array.isArray(step.items) ? step.items : []).map((item, index) => ({ id: `item:${index}`, label: isRecord(item) ? text(item.t) : "" })).filter((o) => o.label);
   else if (action === "compose") options = (content.frames ?? []).map((frame, index) => ({ id: `frame-${index + 1}`, label: frame }));
+  let board: StudioTaskV1["board"] | undefined;
+  if (action === "board") {
+    const grouped = groupedBoardOf(step);
+    if (!grouped) return null;
+    options = grouped.pieces.map(({ id: pieceId, label }) => ({ id: pieceId, label }));
+    board = { cols: grouped.groups.length, rows: grouped.pieces.length, groups: grouped.groups.map(({ id: groupId, label, col }) => ({ id: groupId, label, col })) };
+  }
 
   const body: Omit<StudioTaskV1, "taskId" | "transfer"> = {
     contract: STUDIO_TASK_CONTRACT,
@@ -943,6 +1007,7 @@ function studioTaskFor(step: Raw, slot: ActivitySlot, plan: LessonActivityPlan, 
     // The task in its simplest wording. Never the success feedback.
     feedbackCue: text(step.simplePrompt) || content.describeInstead || prompt,
     ...(template.id === "draw-to-show" && content.describeInstead ? { access: content.describeInstead } : {}),
+    ...(board ? { board } : {}),
     // The ceiling: scored by the server, or kept for review (review); a
     // prediction or a reflection never counts (practice).
     evidence: template.scoring === "keyed" || template.demand === "drawing" || template.demand === "explanation" ? "review" : "practice",
@@ -954,11 +1019,11 @@ function studioTaskFor(step: Raw, slot: ActivitySlot, plan: LessonActivityPlan, 
  * The studio task of every step that has one, by step id. Supported
  * practice carries `transfer`: the fresh independent check it leads to.
  */
-export function deriveStudioTasks(steps: readonly Raw[], plan: LessonActivityPlan, header: StudioHeader): Map<string, StudioTaskV1> {
+export function deriveStudioTasks(steps: readonly Raw[], plan: LessonActivityPlan, header: StudioHeader, opts: { storedBeforeProjection?: ReadonlySet<string> } = {}): Map<string, StudioTaskV1> {
   const tasks = new Map<string, StudioTaskV1>();
   plan.slots.forEach((slot, index) => {
     const step = steps[index];
-    if (!step) return;
+    if (!step || opts.storedBeforeProjection?.has(slot.id)) return;
     const task = studioTaskFor(step, slot, plan, header);
     if (task) tasks.set(slot.id, task);
   });
@@ -1014,6 +1079,13 @@ export function studioTaskProblems(task: StudioTaskV1, step: Pick<Step, "choices
   if (task.action === "order" && step.items?.length && step.answer?.length) {
     const keyedOrder = step.answer.map((index) => normalized(step.items![index]?.t));
     if (stableStringify(task.options.map((option) => normalized(option.label))) === stableStringify(keyedOrder)) problems.push("the options are served in the keyed order");
+  }
+  if (task.action === "board" && task.board?.groups) {
+    // A grouped board's pieces are named and ordered by a hash of their own
+    // label, never by the group they belong to.
+    if (task.options.some((option) => !/^piece:[0-9a-f]{8}$/.test(option.id))) problems.push("a board piece id is not the label hash");
+    if (task.options.some((option, index) => index > 0 && task.options[index - 1]!.id > option.id)) problems.push("the board pieces are not in id order");
+    if (task.board.groups.some((group, index) => group.col !== index || group.id !== `group:${index}`)) problems.push("the board groups are not the columns in order");
   }
   if (task.transfer) {
     if (task.transfer.taskId === task.taskId) problems.push("transfer names the same task");
@@ -1144,7 +1216,17 @@ function templateProblems(step: Step, slot: ActivitySlot, template: ActivityTemp
  */
 export function checkGeneratedActivities(lesson: Pick<Lesson, "steps" | "title" | "byEnd">, plan: LessonActivityPlan, ctx: ActivityRealizeContext): string[] {
   const problems: string[] = [];
-  const studioTasks = deriveStudioTasks(lesson.steps as unknown as Raw[], plan, studioHeader(lesson, plan, ctx));
+  // A stored step of a template whose projection came later, stored with no
+  // studio task, is read as it was stored: it derives no task and leads no
+  // other step's transfer (STUDIO_TASK_ADDED_LATER).
+  const storedBeforeProjection = new Set(
+    plan.slots.flatMap((slot, index) => {
+      const step = lesson.steps[index];
+      const template = getActivityTemplate(slot.template);
+      return step && template && !step.studioTask && STUDIO_TASK_ADDED_LATER.includes(template.id) ? [slot.id] : [];
+    }),
+  );
+  const studioTasks = deriveStudioTasks(lesson.steps as unknown as Raw[], plan, studioHeader(lesson, plan, ctx), { storedBeforeProjection });
   if (lesson.steps.length !== plan.slots.length) {
     return [`lesson has ${lesson.steps.length} steps; the plan has ${plan.slots.length}`];
   }
