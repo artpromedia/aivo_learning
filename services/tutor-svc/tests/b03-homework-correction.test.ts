@@ -29,6 +29,8 @@ let closeDb: any;
 let signJWT: any;
 const realFetch = globalThis.fetch;
 let ocrCalls = 0;
+/** What the OCR stub reports as the page's subject (a test may change it). */
+let ocrDetectedSubject: Record<string, unknown> = { subject: "MATH", confidence: 0.9 };
 
 function stubFetch() {
   globalThis.fetch = (async (url: any, init?: any) => {
@@ -39,7 +41,7 @@ function stubFetch() {
         JSON.stringify({
           problems: [{ number: 1, problem_text: "What is 2 + 2?" }],
           raw_text: "What is 2 + 2?",
-          detected_subject: { subject: "MATH", confidence: 0.9 },
+          detected_subject: ocrDetectedSubject,
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -261,4 +263,45 @@ test("a duplicate UPLOAD with the same Idempotency-Key creates one assignment an
   const second = await upload(s, { "idempotency-key": "b03-up-1" });
   assert.equal(first.body.assignment.id, second.body.assignment.id, "same assignment replayed");
   assert.equal(ocrCalls, before + 1, "OCR ran exactly once");
+});
+
+test("an unresolved or low-confidence subject is stored and reported as unresolved, never as math; the learner's pick resolves it", { skip: SKIP }, async () => {
+  const s = await seed();
+  // ai-svc homework-subject-detector/2 abstains: OTHER, resolved false, a candidate.
+  ocrDetectedSubject = { subject: "OTHER", confidence: 0.25, resolved: false, candidate: "GEOGRAPHY" };
+  // An older ai-svc with no `resolved` field: a weak MATH guess below the threshold.
+  const weakOldGuess = { subject: "MATH", confidence: 0.08 };
+  try {
+    for (const detected of [ocrDetectedSubject, weakOldGuess]) {
+      ocrDetectedSubject = detected;
+      const up = await upload(s);
+      assert.equal(up.status, 200, JSON.stringify(up.body).slice(0, 300));
+      assert.equal(up.body.assignment.detectedSubject, "OTHER");
+      assert.equal(up.body.assignment.subject, "other");
+      assert.equal(up.body.assignment.subjectResolution.state, "unresolved");
+      assert.equal(up.body.assignment.subjectResolution.subjectId, null);
+      const rec = await app.inject({
+        method: "GET",
+        url: `/api/tutors/homework/${up.body.assignment.id}/recognition?version=1`,
+        headers: { authorization: `Bearer ${s.token}` },
+      });
+      assert.equal(rec.json().subject, "OTHER");
+      const { homeworkAssignmentVersions } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      const [v1] = await db
+        .select()
+        .from(homeworkAssignmentVersions)
+        .where(eq(homeworkAssignmentVersions.assignmentId, up.body.assignment.id));
+      assert.equal(v1.subject, "OTHER");
+      assert.equal(v1.tutorSku, null, "no tutor is routed for an unresolved subject");
+    }
+    ocrDetectedSubject = { subject: "OTHER", confidence: 0.25, resolved: false, candidate: "GEOGRAPHY" };
+    const up = await upload(s);
+    assert.equal(up.body.assignment.subjectResolution.candidateSubjectId, "geography");
+    const fixed = await correct(s, up.body.assignment.id, { expectedVersion: 1, subject: "GEOGRAPHY" });
+    assert.equal(fixed.status, 200, JSON.stringify(fixed.body).slice(0, 300));
+    assert.equal(fixed.body.subject, "GEOGRAPHY");
+  } finally {
+    ocrDetectedSubject = { subject: "MATH", confidence: 0.9 };
+  }
 });

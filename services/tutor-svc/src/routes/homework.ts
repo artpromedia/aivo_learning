@@ -610,6 +610,62 @@ export const SUBJECT_TO_SUBJECT_ID: Record<string, SubjectId> = {
   STUDY_SKILLS: "executive-function",
 };
 
+/** The detected subject stored when the upload does not show which subject it is. */
+export const UNRESOLVED_HOMEWORK_SUBJECT = "OTHER";
+/**
+ * The confidence below which a detection is unresolved when ai-svc does not
+ * say (`resolved` absent: an ai-svc older than homework-subject-detector/2).
+ * The same threshold ai-svc applies (RESOLVE_THRESHOLD in subject_detector.py).
+ */
+export const HOMEWORK_SUBJECT_RESOLVE_THRESHOLD = 0.5;
+
+export interface HomeworkSubjectResolution {
+  /** "unresolved": the upload did not show a subject. The client asks; it never assumes one. */
+  state: "resolved" | "unresolved";
+  /** The canonical upload subject key tutor-svc routes on, or OTHER when unresolved. */
+  detectedSubject: string;
+  /** The subject id (e.g. "geography") when resolved; null when unresolved. */
+  subjectId: SubjectId | null;
+  confidence: number | null;
+  /** When unresolved: the subject that scored highest, offered first to the learner. Never routed on. */
+  candidateSubjectId: SubjectId | null;
+}
+
+/**
+ * Reads ai-svc's `detected_subject` into a resolution. A subject is resolved
+ * only when ai-svc names a canonical subject AND says it is resolved (or,
+ * from an older ai-svc, its confidence reaches the threshold). Everything
+ * else is unresolved and stored as OTHER, so nothing downstream routes a
+ * guessed subject, and the client is told plainly that the subject is unknown.
+ */
+export function homeworkSubjectResolution(detected: unknown): HomeworkSubjectResolution {
+  const d = (detected && typeof detected === "object" ? detected : {}) as {
+    subject?: unknown;
+    confidence?: unknown;
+    resolved?: unknown;
+    candidate?: unknown;
+  };
+  const key = normalizeSubjectKey(typeof d.subject === "string" ? d.subject : "");
+  const confidence = typeof d.confidence === "number" && Number.isFinite(d.confidence) ? d.confidence : null;
+  const subjectId = SUBJECT_TO_SUBJECT_ID[key] ?? null;
+  const resolved =
+    subjectId !== null &&
+    (typeof d.resolved === "boolean"
+      ? d.resolved
+      : confidence !== null && confidence >= HOMEWORK_SUBJECT_RESOLVE_THRESHOLD);
+  if (resolved) {
+    return { state: "resolved", detectedSubject: key, subjectId, confidence, candidateSubjectId: null };
+  }
+  const candidateKey = normalizeSubjectKey(typeof d.candidate === "string" ? d.candidate : "");
+  return {
+    state: "unresolved",
+    detectedSubject: UNRESOLVED_HOMEWORK_SUBJECT,
+    subjectId: null,
+    confidence,
+    candidateSubjectId: SUBJECT_TO_SUBJECT_ID[candidateKey] ?? subjectId,
+  };
+}
+
 /**
  * HW-1 step 4: the neutral homework persona ai-svc serves when no subject
  * tutor resolves (detected "OTHER", or a subject without a tutor).
@@ -1525,7 +1581,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
 
         const ocrData: any = await ocrRes.json();
-        const detectedSubject = normalizeSubjectKey(ocrData.detected_subject?.subject || "OTHER") || "OTHER";
+        // An unresolved or low-confidence subject is stored as OTHER and
+        // reported to the client as unresolved; it is never guessed.
+        const subjectResolution = homeworkSubjectResolution(ocrData.detected_subject);
+        const detectedSubject = subjectResolution.detectedSubject;
         const requiredSku = SUBJECT_TO_SKU[detectedSubject];
         const requiredSubjectId = SUBJECT_TO_SUBJECT_ID[detectedSubject] ?? null;
 
@@ -1717,6 +1776,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             status: assignment.status,
             homeworkMode: assignment.homeworkMode,
             detectedSubject,
+            subjectResolution,
             problemCount: rawProblems.length,
             adaptedCount: adaptedProblems.length,
             createdAt: assignment.createdAt,

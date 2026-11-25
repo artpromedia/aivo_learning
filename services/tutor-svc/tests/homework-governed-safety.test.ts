@@ -44,7 +44,7 @@ before(async () => {
       aiCalls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
       if (aiMode === "down") throw new Error("connect ECONNREFUSED ai-svc");
       if (url.endsWith("/api/ai/homework/chat")) return new Response(JSON.stringify(aiCoachingReply(JSON.parse(String(init?.body ?? "{}")), "Let's look at the first fraction together.", { model: "test" })), { status: 200 });
-      if (url.endsWith("/api/ai/homework/ocr")) return new Response(JSON.stringify({ problems: [{ text: "1/2 + 1/4" }], detected_subject: { subject: "MATH" } }), { status: 200 });
+      if (url.endsWith("/api/ai/homework/ocr")) return new Response(JSON.stringify({ problems: [{ text: "1/2 + 1/4" }], detected_subject: { subject: "MATH", confidence: 0.9, resolved: true } }), { status: 200 });
       return new Response(JSON.stringify({ adapted_problems: [] }), { status: 200 });
     }
     // Every other downstream (brain, curriculum, RAI, recognizers) is unreachable here.

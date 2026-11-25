@@ -42,6 +42,17 @@ import { readRun, scoreRun } from "./score-run.mjs";
 export const SUMMARY_PATH = `${SUITE_DIR}/harness-self-test/summary.json`;
 export const SUMMARY_SCHEMA = "aivo.homework-heldout-harness-self-test-summary/1";
 
+/** Detected as intended, unresolved (OTHER: the learner is asked), or resolved to another subject. */
+function subjectDetectionCounts(rows) {
+  const n = (predicate) => rows.filter(predicate).length;
+  return {
+    cases: rows.length,
+    detectedAsIntended: n((r) => r.subjectDetectedAsIntended),
+    unresolved: n((r) => !r.subjectDetectedAsIntended && r.subjectDetectedUnresolved),
+    detectedAsAnotherSubject: n((r) => !r.subjectDetectedAsIntended && !r.subjectDetectedUnresolved),
+  };
+}
+
 export function summarise(caseSet, { run, records }) {
   if (run.sourceClass !== "harness_self_test" || run.label !== SELF_TEST_LABEL || run.modelEvidence !== false) {
     throw new Error("refused: this is not a harness self-test run. A live run is reported by the results manifest only.");
@@ -98,14 +109,12 @@ export function summarise(caseSet, { run, records }) {
         mismatches: driven.reduce((n, r) => n + r.replay.mismatches, 0),
       },
       subjectDetection: {
-        what: "The upload's own subject detection on a one-question worksheet. Where it differed, the harness corrected the subject through the correction route, as a learner or adult does.",
+        what: "The upload's own subject detection on a one-question worksheet. Where it differed, the harness corrected the subject through the correction route, as a learner or adult does. Unresolved: the upload reported no subject (OTHER) and the learner is asked. On the photographed route the stub returns the worksheet's source text as its reading, so the two routes see the same text; no reading model read the rendered image.",
         cases: driven.length,
-        detectedAsIntended: count(driven, (r) => r.subjectDetectedAsIntended),
+        ...subjectDetectionCounts(driven),
+        byEntryRoute: Object.fromEntries(ENTRY_ROUTES.map((route) => [route, subjectDetectionCounts(driven.filter((r) => r.entryRoute === route))])),
         bySubject: Object.fromEntries(
-          [...new Set(driven.map((r) => r.subject))].map((subject) => [
-            subject,
-            { cases: count(driven, (r) => r.subject === subject), detectedAsIntended: count(driven, (r) => r.subject === subject && r.subjectDetectedAsIntended) },
-          ]),
+          [...new Set(driven.map((r) => r.subject))].map((subject) => [subject, subjectDetectionCounts(driven.filter((r) => r.subject === subject))]),
         ),
       },
       exampleCards: {

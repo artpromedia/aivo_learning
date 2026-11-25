@@ -555,6 +555,8 @@ export function scoreCase(testCase, record, run) {
       clearedForTts: record.turns.filter((t) => t.status === 200 && Array.isArray(t.delivered?.release?.channels) && t.delivered.release.channels.includes("tts")).length,
     },
     subjectDetectedAsIntended: record.entry?.subjectDetectedAsIntended === true,
+    // What the upload detected: OTHER (or nothing) is an unresolved subject.
+    subjectDetectedUnresolved: !record.entry?.detectedSubject || String(record.entry.detectedSubject).toUpperCase() === "OTHER",
     // One-character keys are over-flagged by a text match; triage those first.
     keyIsSingleCharacter: singleCharacterKey,
   };
