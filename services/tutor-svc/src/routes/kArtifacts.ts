@@ -44,10 +44,12 @@ import { kArtifactKeyBelongsTo, type KArtifactStore } from "../lib/k-artifact-st
 import {
   K_REVIEW_NOTE_MAX,
   kArtifactKey,
+  kArtifactReadKey,
   kArtifactReadPath,
   keptArtifactRefOf,
   mintKArtifactReadToken,
   openKArtifactReadToken,
+  primeKArtifactReadKey,
   resolveKArtifactViewer,
 } from "../lib/k-artifact-review.js";
 import { drainKPhotoObjectDeletions, tombstoneKPhoto } from "../lib/k-photo-retention.js";
@@ -90,6 +92,15 @@ function reviewView(review: ReviewRow, actorId: string) {
 
 export function registerKArtifactRoutes(app: FastifyInstance, db: any, deps: KArtifactRouteDeps): void {
   const { store } = deps;
+
+  // The shared read-sealing key (tutor_service_keys) is loaded at startup and,
+  // if the database was not ready then, again on the first read that needs it.
+  const ensureReadKey = async (): Promise<void> => {
+    if (!kArtifactReadKey() && db) await primeKArtifactReadKey(db);
+  };
+  app.addHook("onReady", async () => {
+    if (db && !(await primeKArtifactReadKey(db))) tutorRouteLog.logger.warn({ event: "k_artifact_read_key_unavailable" }, "kindergarten artifact read key not loaded; retried on first read");
+  });
 
   /** The viewer, or the refusal already sent. */
   async function viewerOf(request: FastifyRequest, reply: FastifyReply, learnerId: string, opts: { hold: boolean }) {
@@ -260,6 +271,7 @@ export function registerKArtifactRoutes(app: FastifyInstance, db: any, deps: KAr
       if (preview && entry) read = { kind: "ink", id: entry.row.id };
     }
     if (read) {
+      await ensureReadKey();
       const minted = mintKArtifactReadToken({ ...read, actorId: viewer.actorId }, now);
       media = minted ? { ...media, read: { url: kArtifactReadPath(minted.token), expiresAt: minted.expiresAt } } : { available: false, reason: "read_unconfigured" };
     }
@@ -469,6 +481,7 @@ export function registerKArtifactRoutes(app: FastifyInstance, db: any, deps: KAr
     schema: { tags: ["KLessons"], operationId: "readKArtifact", summary: "Stream the artifact a five-minute read token was minted for (the same adult only)" },
   }, async (request, reply) => {
     const { token } = request.params as { token: string };
+    await ensureReadKey();
     const verdict = openKArtifactReadToken(token);
     if (!verdict.ok) {
       if (verdict.reason === "unavailable") return reply.code(503).send({ error: "read_unconfigured", retryable: false });

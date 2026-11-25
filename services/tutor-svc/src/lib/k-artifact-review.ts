@@ -25,6 +25,7 @@
  *     five minutes, and re-authorized when it is used.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { sql } from "drizzle-orm";
 import type { FastifyRequest } from "fastify";
 import { requireLearnerRelationship, type LearnerRelationship } from "@aivo/db";
 import { stableStringify, type LearnerWorkArtifactRef } from "@aivo/lesson-shell/client";
@@ -114,16 +115,55 @@ export interface KArtifactReadClaims {
 }
 
 let processKey: Buffer | null = null;
+/** The shared key tutor-svc keeps in `tutor_service_keys` (loaded by primeKArtifactReadKey). */
+let sharedKey: Buffer | null = null;
+
+export const K_ARTIFACT_READ_KEY_PURPOSE = "k-artifact-read:v1";
+
+type KeyDb = { execute(query: ReturnType<typeof sql>): PromiseLike<unknown> };
+const keyRows = (result: unknown): Array<{ key_bytes?: unknown }> =>
+  (Array.isArray(result) ? result : (result as { rows?: unknown[] } | null)?.rows ?? []) as Array<{ key_bytes?: unknown }>;
 
 /**
- * The sealing key: K_ARTIFACT_READ_KEY (at least 32 characters). Outside
- * production an unset key falls back to a random per-process key, so tokens
- * only work on the replica that minted them. In production an unset key
- * means no media can be read (the open route says so).
+ * Load (or, on first use, create) the shared sealing key in
+ * `tutor_service_keys`, so every replica seals and opens the same tokens
+ * without a provisioned secret. Racing replicas converge on the first row
+ * written (INSERT … ON CONFLICT DO NOTHING, then read back). Never logs the
+ * key. Returns false when the store cannot be read; the caller retries.
+ */
+export async function primeKArtifactReadKey(db: KeyDb): Promise<boolean> {
+  try {
+    await db.execute(sql`INSERT INTO tutor_service_keys (purpose, key_bytes)
+      VALUES (${K_ARTIFACT_READ_KEY_PURPOSE}, ${randomBytes(32)}) ON CONFLICT (purpose) DO NOTHING`);
+    const [row] = keyRows(await db.execute(sql`SELECT key_bytes FROM tutor_service_keys WHERE purpose = ${K_ARTIFACT_READ_KEY_PURPOSE}`));
+    const bytes = row?.key_bytes;
+    const buf = Buffer.isBuffer(bytes) ? bytes : bytes instanceof Uint8Array ? Buffer.from(bytes) : null;
+    if (!buf || buf.length !== 32) return false;
+    sharedKey = createHash("sha256").update(Buffer.concat([Buffer.from(`${K_ARTIFACT_READ_KEY_PURPOSE}:`, "utf8"), buf])).digest();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Test seam: forget the loaded shared key. */
+export function resetKArtifactReadKeyForTests(): void {
+  sharedKey = null;
+  processKey = null;
+}
+
+/**
+ * The sealing key, in order: K_ARTIFACT_READ_KEY (at least 32 characters);
+ * else the shared key tutor-svc keeps in `tutor_service_keys`
+ * (primeKArtifactReadKey, loaded at startup), which every replica shares;
+ * else, outside production only, a random per-process key. In production
+ * with neither, no media can be read (the open route says so) until the
+ * shared key loads.
  */
 export function kArtifactReadKey(env: Env = process.env): Buffer | null {
   const configured = (env.K_ARTIFACT_READ_KEY ?? "").trim();
   if (configured.length >= 32) return createHash("sha256").update(`k-artifact-read:v1:${configured}`, "utf8").digest();
+  if (sharedKey) return sharedKey;
   if (env.NODE_ENV === "production") return null;
   processKey ??= randomBytes(32);
   return processKey;

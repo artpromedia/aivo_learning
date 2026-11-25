@@ -25,7 +25,8 @@ import { mkdtemp, readFile, rm, stat, writeFile, mkdir } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import Fastify, { type FastifyInstance } from "fastify";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
+import { K_ARTIFACT_READ_KEY_PURPOSE, kArtifactReadKey, mintKArtifactReadToken, openKArtifactReadToken, primeKArtifactReadKey, resetKArtifactReadKeyForTests } from "../src/lib/k-artifact-review.js";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { manageDiscovery } from "./helpers/discovery-release.js";
 
@@ -749,5 +750,32 @@ describe("R15 / R6 kindergarten artifact review and photos (real Postgres)", { s
     await assert.rejects(store.put("scratch-pad/a/b/c/d.svg", Buffer.from("x"), "image/svg+xml"), /unsupported_content_type/);
     assert.equal(await store.get("../outside"), null);
     await store.delete("scratch-pad/a/b/c/missing.jpg");
+  });
+  it("production read key: with no K_ARTIFACT_READ_KEY, replicas share one stored key, so a read minted on one opens on another", async () => {
+    const prod = { NODE_ENV: "production" } as Record<string, string | undefined>;
+    resetKArtifactReadKeyForTests();
+    assert.equal(kArtifactReadKey(prod), null, "no key before the shared key loads");
+    assert.equal(await primeKArtifactReadKey(db), true);
+    const firstKey = kArtifactReadKey(prod);
+    assert.ok(firstKey && firstKey.length === 32);
+    const claims = { kind: "photo" as const, id: randomUUID(), actorId: randomUUID() };
+    const minted = mintKArtifactReadToken(claims, new Date(), prod);
+    assert.ok(minted);
+    // A second replica starts cold and loads the same stored key.
+    resetKArtifactReadKeyForTests();
+    assert.equal(await primeKArtifactReadKey(db), true);
+    assert.deepEqual(kArtifactReadKey(prod), firstKey);
+    const opened = openKArtifactReadToken(minted!.token, new Date(), prod);
+    assert.equal(opened.ok, true);
+    // Exactly one stored row, 32 random bytes, never the derived key itself.
+    const rows = (await db.execute(sql`SELECT key_bytes FROM tutor_service_keys WHERE purpose = ${K_ARTIFACT_READ_KEY_PURPOSE}`)) as any;
+    const list = Array.isArray(rows) ? rows : rows.rows;
+    assert.equal(list.length, 1);
+    assert.equal(Buffer.from(list[0].key_bytes).length, 32);
+    assert.notDeepEqual(Buffer.from(list[0].key_bytes), firstKey);
+    // An explicit K_ARTIFACT_READ_KEY still takes precedence.
+    const explicit = kArtifactReadKey({ ...prod, K_ARTIFACT_READ_KEY: "x".repeat(40) });
+    assert.notDeepEqual(explicit, firstKey);
+    resetKArtifactReadKeyForTests();
   });
 });
