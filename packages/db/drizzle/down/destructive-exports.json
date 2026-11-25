@@ -1,4 +1,9 @@
 {
+  "0449_k_artifact_review_photos": [
+    { "table": "tutor_k_photo_object_deletions" },
+    { "table": "tutor_k_artifact_reviews" },
+    { "table": "tutor_k_photos" }
+  ],
   "0428_lesson_studio_generations": [
     { "table": "lesson_studio_step_work" },
     { "table": "lesson_studio_reviews" },

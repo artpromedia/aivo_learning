@@ -1353,6 +1353,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   [
+    "tutorKArtifactReviews",
+    "tutor_k_artifact_reviews",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
+    "tutorKPhotos",
+    "tutor_k_photos",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
     "tutorLearningPlans",
     "tutor_learning_plans",
     ["learner_id"],
