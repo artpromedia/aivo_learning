@@ -229,7 +229,7 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     screen.unmount();
   });
 
-  it("retains the learner's work and offers both choices after draft_conflict", async () => {
+  it("retains the learner's work and offers exit until a newer draft is available", async () => {
     const step = stepFor("mark");
     const props = baseProps(step);
     props.generatedTask!.saveDraft = jest.fn(async () => ({ kind: "conflict" as const }));
@@ -237,8 +237,9 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     fireEvent.press(screen.getByRole("button", { name: "One" }));
     await waitFor(() => expect(screen.getByText("This draft changed. Choose which work to keep.")).toBeTruthy());
     expect(screen.getByRole("button", { name: "One" }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByRole("button", { name: "Use my latest" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Use saved" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Use my latest" })).toBeNull();
+    activate(screen.getByRole("button", { name: "Exit" }));
+    expect(props.onExit).toHaveBeenCalledTimes(1);
   });
 
   it("keeps activity work after draft_conflict and offers both choices", async () => {
@@ -526,9 +527,12 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     const screen = render(<SwitchScanProvider><StepActivity {...props} /></SwitchScanProvider>);
     fireEvent.press(screen.getByRole("button", { name: "One" }));
     await waitFor(() => expect(screen.getByText("This draft changed. Choose which work to keep.")).toBeTruthy());
+    const savedStudio = { taskId: "generated-mark", version: 1, revision: 7,
+      response: { action: "mark" as const, selectedIds: ["option:1"] } };
+    screen.rerender(<SwitchScanProvider><StepActivity {...props} generatedTask={{ ...props.generatedTask!, revision: 7, savedStudio }} /></SwitchScanProvider>);
     await waitFor(() => expect(screen.getByText("scanning:7")).toBeTruthy());
 
-    for (const label of ["Get a hint", "Use saved", "Use my latest", "Change my answer", "Send"]) {
+    for (const label of ["Get a hint", "Use saved", "Use my latest", "Change my answer", "Exit"]) {
       expect(screen.getByRole("button", { name: label }).props.accessibilityActions).toEqual([{ name: "activate" }]);
     }
     const surfaceAction = screen.getByRole("button", { name: "One" });
@@ -545,6 +549,169 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     expect(firstCell.props.accessibilityActions).toEqual([{ name: "activate" }]);
     activate(firstCell);
     expect(board.getByTestId("cell-A1").props.accessibilityLabel).toBe("A1, Piece");
+  });
+
+  it("saves a Studio edit once, includes changes of input mode, and submits the acknowledged revision", async () => {
+    jest.useFakeTimers();
+    const step = stepFor("mark");
+    step.activity!.responseBinding.modes = ["tap", "aac"];
+    const props = baseProps(step);
+    let finish!: (outcome: { kind: "saved"; revision: number }) => void;
+    const save = jest.fn((_input: { baseRevision: number }) =>
+      new Promise<{ kind: "saved"; revision: number }>((resolve) => { finish = resolve; }));
+    props.generatedTask!.saveDraft = save as never;
+    const view = render(<StepActivity {...props} responseMethod="tap" />);
+    const tick = () => React.act(async () => { jest.advanceTimersByTime(350); });
+    fireEvent.press(screen.getByRole("button", { name: "One" }));
+    await tick();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]![0]).toMatchObject({ baseRevision: 1, studio: { inputMode: "tap" } });
+    await React.act(async () => { finish({ kind: "saved", revision: 2 }); });
+    await tick();
+    await tick();
+    expect(save).toHaveBeenCalledTimes(1);
+
+    view.rerender(<StepActivity {...props} responseMethod="aac" />);
+    await tick();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1]![0]).toMatchObject({ baseRevision: 2, studio: { inputMode: "aac" } });
+    activate(screen.getByRole("button", { name: "Send" }));
+    expect(answerMock(props)).not.toHaveBeenCalled();
+    await React.act(async () => { finish({ kind: "saved", revision: 3 }); });
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(answerMock(props)).toHaveBeenCalledTimes(1);
+    expect(answerMock(props)).toHaveBeenCalledWith({}, "aac", { studio: expect.objectContaining({ baseRevision: 3 }) });
+    view.unmount();
+  });
+
+  it.each(["work", "mode"])("keeps a newer %s change when Send is waiting for a Studio save", async (change) => {
+    jest.useFakeTimers();
+    const step = stepFor("mark");
+    step.activity!.responseBinding.modes = ["tap", "aac"];
+    const props = baseProps(step);
+    let finish!: (result: { kind: "saved"; revision: number }) => void;
+    const save = jest.fn()
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockResolvedValue({ kind: "saved", revision: 3 });
+    props.generatedTask!.saveDraft = save;
+    const view = render(<StepActivity {...props} responseMethod="tap" />);
+    fireEvent.press(screen.getByRole("button", { name: "One" }));
+    activate(screen.getByRole("button", { name: "Send" }));
+    await React.act(async () => {});
+    expect(save).toHaveBeenCalledTimes(1);
+    if (change === "work") fireEvent.press(screen.getByRole("button", { name: "Two" }));
+    else view.rerender(<StepActivity {...props} responseMethod="aac" />);
+    await React.act(async () => { finish({ kind: "saved", revision: 2 }); });
+    expect(answerMock(props)).not.toHaveBeenCalled();
+
+    await React.act(async () => { jest.advanceTimersByTime(350); });
+    expect(save).toHaveBeenCalledTimes(2);
+    const expectedIds = change === "work" ? ["option:0", "option:1"] : ["option:0"];
+    const mode = change === "work" ? "tap" : "aac";
+    expect(save.mock.calls[1]![0]).toMatchObject({ baseRevision: 2, studio: { inputMode: mode, response: { selectedIds: expectedIds } } });
+    await React.act(async () => { activate(screen.getByRole("button", { name: "Send" })); });
+    expect(answerMock(props)).toHaveBeenCalledTimes(1);
+    expect(answerMock(props)).toHaveBeenCalledWith({}, mode, { studio: expect.objectContaining({ baseRevision: 3, response: { action: "mark", selectedIds: expectedIds } }) });
+    view.unmount();
+  });
+
+  it.each([["tap", 0], ["aac", 1]] as const)("restores saved work and writes only a changed %s input mode", async (mode, writes) => {
+    jest.useFakeTimers();
+    const step = stepFor("mark");
+    step.activity!.responseBinding.modes = ["tap", "aac"];
+    const props = baseProps(step);
+    const savedStudio = { taskId: "generated-mark", version: 1, revision: 4, response: { action: "mark" as const, selectedIds: ["option:0"] } };
+    const work = { contractVersion: "learner-work/v1" as const, disposition: "response" as const, responseMode: "tap" as const, parts: [], stimulus: null };
+    const view = render(<StepActivity {...props} responseMethod={mode} generatedTask={{ ...props.generatedTask!, revision: 4, savedStudio, work }} />);
+    await React.act(async () => { jest.advanceTimersByTime(350); });
+    expect(saveDraftMock(props)).toHaveBeenCalledTimes(writes);
+    if (writes) expect(saveDraftMock(props)).toHaveBeenCalledWith(expect.objectContaining({ baseRevision: 4, studio: expect.objectContaining({ inputMode: "aac" }) }));
+    view.unmount();
+  });
+
+  it("can retry the same Studio work after a save fails", async () => {
+    jest.useFakeTimers();
+    const props = baseProps(stepFor("mark"));
+    const save = jest.fn()
+      .mockResolvedValueOnce({ kind: "local_only" })
+      .mockResolvedValueOnce({ kind: "saved", revision: 5 });
+    props.generatedTask!.saveDraft = save;
+    const view = render(<StepActivity {...props} />);
+    fireEvent.press(screen.getByRole("button", { name: "One" }));
+    await React.act(async () => { activate(screen.getByRole("button", { name: "Send" })); });
+    expect(answerMock(props)).not.toHaveBeenCalled();
+    await React.act(async () => { activate(screen.getByRole("button", { name: "Send" })); });
+    expect(save.mock.calls.map(([request]) => request.baseRevision)).toEqual([1, 1]);
+    expect(answerMock(props)).toHaveBeenCalledWith({}, "tap", { studio: expect.objectContaining({ baseRevision: 5 }) });
+    view.unmount();
+  });
+
+  it("invalidates a pending Studio send on a changed-step refresh and starts the new binding fresh", async () => {
+    jest.useFakeTimers();
+    const step = stepFor("mark");
+    const props = baseProps(step);
+    let finish!: (result: { kind: "saved"; revision: number }) => void;
+    const save = jest.fn()
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockResolvedValue({ kind: "saved", revision: 8 });
+    props.generatedTask!.saveDraft = save;
+    const view = render(<StepActivity {...props} />);
+    fireEvent.press(screen.getByRole("button", { name: "One" }));
+    await React.act(async () => { activate(screen.getByRole("button", { name: "Send" })); });
+    expect(save).toHaveBeenCalledTimes(1);
+    const oldWork = { contractVersion: "learner-work/v1", disposition: "response", responseMode: "tap",
+      parts: [{ kind: "selection", id: "old", surfaceId: "step-mark:work", ids: ["option:0"] }], stimulus: null } as const;
+    view.rerender(<StepActivity {...props} generatedTask={{ ...props.generatedTask!, conflict: true, revision: 7, work: oldWork as never }} />);
+    await React.act(async () => { finish({ kind: "saved", revision: 2 }); });
+    expect(answerMock(props)).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("generated-studio-workspace-native")).toBeNull();
+    activate(screen.getByRole("button", { name: "Start fresh" }));
+    expect(screen.getByRole("button", { name: "One" }).props.accessibilityState.selected).toBe(false);
+    await React.act(async () => { jest.advanceTimersByTime(350); });
+    expect(save).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByRole("button", { name: "Two" }));
+    await React.act(async () => { jest.advanceTimersByTime(350); });
+    expect(save.mock.calls[1]![0]).toMatchObject({ baseRevision: 7, studio: { response: { selectedIds: ["option:1"] } } });
+    view.unmount();
+  });
+
+  it.each([
+    [false, "Use saved"], [false, "Use my latest"],
+    [true, "Use saved"], [true, "Use my latest"],
+  ] as const)("resolves a refreshed Studio conflict (transfer=%s) using %s", async (transfer, choice) => {
+    jest.useFakeTimers();
+    const step = stepFor("mark");
+    const prior = stepFor("mark", "prior", { taskId: "prior-task", transfer: { taskId: "generated-mark", prompt: "New example." } });
+    const props = baseProps(step, transfer ? {
+      lesson: { id: "lesson-1", steps: [prior, step] } as unknown as StepActivityProps["lesson"],
+      generatedTask: { ...baseProps(step).generatedTask!, revision: 3,
+        savedStudio: { taskId: "generated-mark", version: 1, revision: 3, response: { action: "mark", selectedIds: ["option:1"] } } },
+    } : {});
+    const save = jest.fn()
+      .mockResolvedValueOnce({ kind: "conflict" })
+      .mockResolvedValue({ kind: "saved", revision: 8 });
+    props.generatedTask!.saveDraft = save;
+    const view = render(<StepActivity {...props} />);
+    expect(screen.getByRole("button", { name: "Two" }).props.accessibilityState.selected).toBe(false);
+    fireEvent.press(screen.getByRole("button", { name: "One" }));
+    await React.act(async () => { jest.advanceTimersByTime(350); });
+    expect(screen.getByText("This draft changed. Choose which work to keep.")).toBeTruthy();
+    const savedStudio = { taskId: "generated-mark", version: 1, revision: 7,
+      response: { action: "mark" as const, selectedIds: ["option:1"] } };
+    view.rerender(<StepActivity {...props} generatedTask={{ ...props.generatedTask!, revision: 7, savedStudio }} />);
+    expect(screen.getByRole("button", { name: "One" }).props.accessibilityState.selected).toBe(true);
+    await React.act(async () => { activate(screen.getByRole("button", { name: choice })); });
+    await React.act(async () => { jest.advanceTimersByTime(350); });
+    if (choice === "Use saved") {
+      expect(screen.getByRole("button", { name: "Two" }).props.accessibilityState.selected).toBe(true);
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(answerMock(props)).not.toHaveBeenCalled();
+    } else {
+      expect(save).toHaveBeenCalledTimes(2);
+      expect(save.mock.calls[1]![0]).toMatchObject({ baseRevision: 7, studio: { response: { selectedIds: ["option:0"] } } });
+      expect(answerMock(props)).toHaveBeenCalledWith({}, "tap", { studio: expect.objectContaining({ baseRevision: 8 }) });
+    }
+    view.unmount();
   });
 
   it("serializes activity autosaves using each acknowledged baseRevision", async () => {

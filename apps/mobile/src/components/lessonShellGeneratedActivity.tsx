@@ -166,23 +166,48 @@ function workFromResponse(response: StudioResponse): Work {
 }
 
 export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
+  const task = props.step.studioTask!;
+  return <BoundStudioWorkspaceNative key={JSON.stringify([props.step.id, props.planVersion, task.taskId, task.version])} {...props} />;
+}
+
+function BoundStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
+  const t = useTranslations("generatedLessonWorkspace");
+  const [startedFresh, setStartedFresh] = React.useState(false);
+  const [discardedRevision, setDiscardedRevision] = React.useState<number | null>(null);
+  const remoteRevision = Math.max(props.revision, props.savedStudio?.revision ?? 0);
+  React.useLayoutEffect(() => { if (!props.conflict) setStartedFresh(false); }, [props.conflict]);
+  if (props.conflict && !startedFresh) {
+    const startFresh = () => {
+      setDiscardedRevision(remoteRevision);
+      setStartedFresh(true);
+    };
+    return <View accessibilityRole="summary">
+      <Text>{t("changedStep")}</Text>
+      {props.work ? <Text>{JSON.stringify(props.work.parts)}</Text> : null}
+      <ScanTarget onActivate={startFresh} label={t("startFresh")}><Text>{t("startFresh")}</Text></ScanTarget>
+      <ScanTarget onActivate={props.onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget>
+    </View>;
+  }
+  return <StudioEditorNative {...props} freshTransfer={!!props.freshTransfer || !!props.conflict || (discardedRevision !== null && remoteRevision <= discardedRevision)} />;
+}
+
+function StudioEditorNative(props: GeneratedWorkspaceProps) {
   const t = useTranslations("generatedLessonWorkspace");
   const { step, planVersion, revision: initialRevision, saveDraft, onAnswer, awaitingNext, onExit } = props;
   const task = step.studioTask!;
   const studio = React.useMemo(() => makeStudio(task), [task]);
+  const matchingStudio = React.useMemo(() => {
+    if (props.savedStudio?.taskId !== task.taskId || props.savedStudio.version !== task.version) return null;
+    const parsed = studioResponseSchema.safeParse(props.savedStudio.response);
+    return parsed.success ? parsed.data : null;
+  }, [props.savedStudio, task.taskId, task.version]);
   const resumed = React.useMemo(() => {
     if (props.freshTransfer) return null;
-    if (props.savedStudio?.taskId === task.taskId && props.savedStudio.version === task.version) {
-      const parsed = studioResponseSchema.safeParse(props.savedStudio.response);
-      if (parsed.success) return parsed.data;
-    }
-    return props.work ? learnerWorkToStudioResponse(task, props.work) : null;
-  }, [props.freshTransfer, props.savedStudio, props.work, task]);
+    return matchingStudio ?? (props.work ? learnerWorkToStudioResponse(task, props.work) : null);
+  }, [matchingStudio, props.freshTransfer, props.work, task]);
   const [work, setWork] = React.useState<Work>(() => resumed ? workFromResponse(resumed) : emptyWork());
-  const [revision, setRevision] = React.useState(initialRevision);
   const [busy, setBusy] = React.useState(false);
   const busyRef = React.useRef(false);
-  const [changedStep, setChangedStep] = React.useState(Boolean(props.conflict));
   const [draftConflict, setDraftConflict] = React.useState(false);
   const [chargedHint, setChargedHint] = React.useState<string | null>(null);
   const selectedMode = (step.activity?.responseBinding.modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : step.activity?.responseBinding.preferredMode ?? step.activity?.responseBinding.modes[0] ?? "tap";
@@ -191,34 +216,108 @@ export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
   const grouped = isGroupedBoard(task);
   const unsupported = (!studio && !grouped) || task.action === "model" || (!grouped && (task.action === "board" || (task.action === "sketch" && task.options.length > 0 && inputModes?.includes("manipulate"))) && !(task.board?.cols === 6 && task.board.rows === 4));
   const groupedIncomplete = grouped && Object.keys(groupedAssignment(work.cells)).length < task.options.length;
+  const remoteRevision = Math.max(initialRevision, props.savedStudio?.revision ?? 0);
+  const makeDraft = React.useCallback((response: StudioResponse, inputMode: AnswerRequest["inputMode"]) => ({
+    stepId: step.id,
+    binding: { planVersion },
+    draft: {},
+    studio: { contract: "aivo.studio-response.v1" as const, taskId: task.taskId, version: task.version, response, inputMode },
+  }), [step.id, planVersion, task.taskId, task.version]);
+  const draftFor = React.useCallback((next: Work) => unsupported || !hasWork(task.action, next) ? null
+    : makeDraft(toResponse(task, next, responseMode), responseMode), [makeDraft, responseMode, task, unsupported]);
+  const draft = React.useMemo(() => draftFor(work), [draftFor, work]);
+  const signature = draft && JSON.stringify(draft);
+  const storedMode = props.work?.responseMode ?? responseMode;
+  const storedSignatureFor = React.useCallback((response: StudioResponse | null) => {
+    if (!response || unsupported) return null;
+    const restored = workFromResponse(response);
+    return hasWork(task.action, restored) ? JSON.stringify(makeDraft(toResponse(task, restored, storedMode), storedMode)) : null;
+  }, [makeDraft, storedMode, task, unsupported]);
+  const storedSignature = React.useMemo(() => storedSignatureFor(resumed), [resumed, storedSignatureFor]);
+  // A transfer starts empty, but a later conflict can still have a current draft for this exact task.
+  const recoveryResponse = props.conflict ? null : props.savedStudio
+    ? (props.savedStudio.revision === remoteRevision ? matchingStudio : null) : resumed;
+  const accepted = React.useRef({ revision: remoteRevision, signature: storedSignature });
+  const latestSignature = React.useRef(signature);
+  React.useLayoutEffect(() => { latestSignature.current = signature; }, [signature]);
+  const saveQueue = React.useRef<Promise<void>>(Promise.resolve());
+  const conflictRef = React.useRef(false);
+  const edited = React.useRef(false);
+  const mounted = React.useRef(true);
+  const answering = React.useRef(false);
+  React.useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const editWork = (next: Work) => {
+    if (awaitingNext || answering.current) return;
+    const nextDraft = draftFor(next);
+    latestSignature.current = nextDraft && JSON.stringify(nextDraft);
+    edited.current = latestSignature.current !== accepted.current.signature;
+    setWork(next);
+  };
+  const adoptSaved = React.useCallback((response: StudioResponse | null) => {
+    const savedWork = response ? workFromResponse(response) : emptyWork();
+    accepted.current = { revision: remoteRevision, signature: storedSignatureFor(response) };
+    edited.current = false;
+    setWork(savedWork);
+  }, [remoteRevision, storedSignatureFor]);
   React.useEffect(() => {
-    if (resumed) setWork(workFromResponse(resumed));
-    setRevision(props.savedStudio?.revision ?? initialRevision);
-  }, [initialRevision, props.savedStudio?.revision, resumed]);
+    // A refreshed competing draft must leave the learner's unsaved edit on screen.
+    if (!props.freshTransfer && remoteRevision > accepted.current.revision && !edited.current && !conflictRef.current && latestSignature.current === accepted.current.signature) adoptSaved(resumed);
+  }, [adoptSaved, props.freshTransfer, remoteRevision, resumed]);
+  const persist = React.useCallback((request: NonNullable<typeof draft>) => {
+    const requestSignature = JSON.stringify(request);
+    const pending = saveQueue.current.then(async () => {
+      if (!mounted.current) return { kind: "local_only" } as const;
+      if (conflictRef.current) return { kind: "conflict" } as const;
+      if (accepted.current.signature === requestSignature) return { kind: "saved", revision: accepted.current.revision } as const;
+      const result = await saveDraft({ ...request, baseRevision: accepted.current.revision });
+      if (result.kind === "saved") {
+        accepted.current = { signature: requestSignature, revision: result.revision };
+        if (latestSignature.current === requestSignature) edited.current = false;
+      } else if (result.kind === "conflict" && mounted.current) {
+        conflictRef.current = true;
+        setDraftConflict(true);
+      }
+      return result;
+    }).catch(() => ({ kind: "local_only" } as const));
+    saveQueue.current = pending.then(() => {});
+    return pending;
+  }, [saveDraft]);
   React.useEffect(() => {
-    if (!hasWork(task.action, work) || unsupported || awaitingNext) return;
-    const timer = setTimeout(async () => {
-      const response = toResponse(task, work, responseMode);
-      const saved = await saveDraft({ stepId: step.id, binding: { planVersion }, baseRevision: revision, draft: {}, studio: { contract: "aivo.studio-response.v1", taskId: task.taskId, version: task.version, response, inputMode: responseMode } });
-      if (saved.kind === "saved") setRevision(saved.revision);
-      else if (saved.kind === "conflict") setDraftConflict(true);
-    }, 350);
+    if (!draft || awaitingNext || draftConflict || answering.current) return;
+    const timer = setTimeout(() => { void persist(draft); }, 350);
     return () => clearTimeout(timer);
-  }, [awaitingNext, planVersion, revision, saveDraft, step, task, unsupported, work]);
+  }, [awaitingNext, draft, draftConflict, persist]);
   const send = async () => {
-    if (busy || unsupported || groupedIncomplete || !hasWork(task.action, work)) return;
+    if (busyRef.current || !draft || awaitingNext || groupedIncomplete || conflictRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     try {
-      if (busyRef.current) return;
-      busyRef.current = true;
-      const response = toResponse(task, work, responseMode);
-      const saved = await saveDraft({ stepId: step.id, binding: { planVersion }, baseRevision: revision, draft: {}, studio: { contract: "aivo.studio-response.v1", taskId: task.taskId, version: task.version, response, inputMode: responseMode } });
-      if (saved.kind !== "saved") return;
-      setRevision(saved.revision);
-      await onAnswer({}, responseMode as AnswerRequest["inputMode"], { studio: { contract: "aivo.studio-response.v1", taskId: task.taskId, version: task.version, baseRevision: saved.revision, response } });
-    } finally { busyRef.current = false; setBusy(false); }
+      const saved = await persist(draft);
+      if (saved.kind !== "saved" || !mounted.current || latestSignature.current !== signature) return;
+      answering.current = true;
+      await onAnswer({}, draft.studio.inputMode, { studio: { contract: draft.studio.contract, taskId: task.taskId, version: task.version, baseRevision: saved.revision, response: draft.studio.response } });
+    } finally {
+      answering.current = false;
+      busyRef.current = false;
+      if (mounted.current) setBusy(false);
+    }
   };
-  if (changedStep) return <View accessibilityRole="summary"><Text>{t("changedStep")}</Text>{props.work ? <Text>{JSON.stringify(props.work.parts)}</Text> : null}<ScanTarget onActivate={() => { setChangedStep(false); setWork(emptyWork()); }} label={t("startFresh")}><Text>{t("startFresh")}</Text></ScanTarget><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
+  const chooseSaved = () => {
+    if (!recoveryResponse || remoteRevision <= accepted.current.revision) return;
+    adoptSaved(recoveryResponse);
+    conflictRef.current = false;
+    setDraftConflict(false);
+  };
+  const chooseLatest = () => {
+    if (!recoveryResponse || remoteRevision <= accepted.current.revision) return;
+    accepted.current = { revision: remoteRevision, signature: null };
+    conflictRef.current = false;
+    setDraftConflict(false);
+    void send();
+  };
   if (unsupported) return <View accessibilityRole="summary"><Text>{t("unsupported")}</Text>{resumed ? <Text>{t("savedWork")}</Text> : null}<ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
   return <View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
     <Text>{task.prompt}</Text>
@@ -228,15 +327,22 @@ export function GeneratedStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
     {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
       <StudioActionScanContext.Provider value={scanStudioAction}>
         {grouped
-          ? <GroupedBoardNative task={task} work={work} onChange={setWork} disabled={busy || awaitingNext} />
-          : <StudioWorkSurface studio={studio!} work={work} onChange={setWork} canObserve inputModes={inputModes as never} />}
+          ? <GroupedBoardNative task={task} work={work} onChange={editWork} disabled={busy || awaitingNext} />
+          : <StudioWorkSurface studio={studio!} work={work} onChange={editWork} canObserve inputModes={inputModes as never} />}
       </StudioActionScanContext.Provider>
-    {draftConflict ? <View><Text>{t("draftConflict")}</Text><ScanTarget onActivate={() => { if (props.savedStudio) { setWork(workFromResponse(props.savedStudio.response)); setRevision(props.savedStudio.revision); } setDraftConflict(false); }} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget><ScanTarget onActivate={() => { if (props.savedStudio) setRevision(props.savedStudio.revision); setDraftConflict(false); void send(); }} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget></View> : null}
+    {draftConflict ? <View>
+      <Text>{t("draftConflict")}</Text>
+      {recoveryResponse && remoteRevision > accepted.current.revision ? <>
+        <ScanTarget onActivate={chooseSaved} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget>
+        <ScanTarget onActivate={chooseLatest} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget>
+      </> : null}
+      <ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget>
+    </View> : null}
     {props.workReceipt?.status === "independent" ? <Text>{t("independent")}</Text> : null}
     {props.workReceipt?.status === "supported" ? <Text>{t("supported")}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
     {props.hostVerdict ? <ScanTarget onActivate={() => setWork({ ...work })} label={t("revise")}><Text>{t("revise")}</Text></ScanTarget> : null}
-    <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && !groupedIncomplete && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
+    <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && !draftConflict && !groupedIncomplete && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
   </View>;
 }
 
