@@ -3165,6 +3165,13 @@
       "when": 1795564800015,
       "tag": "0452_support_view_consent_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 452,
+      "version": "7",
+      "when": 1795564800016,
+      "tag": "0453_lesson_reserve_items",
+      "breakpoints": true
     }
   ]
 }

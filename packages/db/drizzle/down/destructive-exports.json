@@ -1,4 +1,7 @@
 {
+  "0453_lesson_reserve_items": [
+    { "table": "lesson_reserve_items" }
+  ],
   "0452_support_view_consent_requests": [
     { "table": "support_view_consent_requests" }
   ],
