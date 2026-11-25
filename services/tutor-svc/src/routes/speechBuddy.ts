@@ -17,6 +17,7 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { WebSocket } from "@fastify/websocket";
 import {
   verifyJWT,
   isSpeechBuddyEnabled,
@@ -331,14 +332,18 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
   // The websocket plugin is now registered eagerly at startup, so we
   // assume it is present and let any registration error fail-fast at
   // boot rather than silently dropping the WS contract here.
+  //
+  // @fastify/websocket v10+ passes the WebSocket itself as the first
+  // handler argument (the pre-v10 `connection.socket` wrapper is gone), so
+  // every send/close/listener below goes straight to `socket`.
   app.get<{ Params: { id: string }; Querystring: { token?: string } }>(
     "/speech-buddy/sessions/:id/stream",
     { schema: getSpeechBuddySessionsByIdStreamSchema, websocket: true },
-    async (conn, req) => {
+    async (socket: WebSocket, req) => {
       const { id } = req.params;
       const send = (msg: Record<string, unknown>) => {
         try {
-          conn.socket.send(JSON.stringify(msg));
+          socket.send(JSON.stringify(msg));
         } catch {
           /* socket closed */
         }
@@ -349,7 +354,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       const token = auth?.startsWith("Bearer ") ? auth.slice(7) : queryToken;
       if (!token) {
         send({ type: "error", error: "unauthorized" });
-        conn.socket.close(4401, "unauthorized");
+        socket.close(4401, "unauthorized");
         return;
       }
       let user: ChildJWT;
@@ -357,7 +362,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
         user = (await verifyJWT(token)) as unknown as ChildJWT;
       } catch {
         send({ type: "error", error: "unauthorized" });
-        conn.socket.close(4401, "unauthorized");
+        socket.close(4401, "unauthorized");
         return;
       }
       // Validate session ownership: ai-svc enforces (tenant, learner) match
@@ -372,10 +377,10 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
         const e = err as { status?: number };
         if (e?.status === 404) {
           send({ type: "error", error: "session not found" });
-          conn.socket.close(4404, "not found");
+          socket.close(4404, "not found");
         } else {
           send({ type: "error", error: "ai-svc unreachable" });
-          conn.socket.close(4503, "upstream unavailable");
+          socket.close(4503, "upstream unavailable");
         }
         return;
       }
@@ -387,12 +392,12 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       const unregisterLive = registerLiveChannel(user.sub, owner.learnerId, () => {
         try {
           send({ type: "error", error: "access_revoked" });
-          conn.socket.close(4403, "access revoked");
+          socket.close(4403, "access revoked");
         } catch {
           /* already closed */
         }
       });
-      conn.socket.on("close", () => unregisterLive());
+      socket.on("close", () => unregisterLive());
       // Barge-in: when the child interrupts mid-buddy-TTS, the client sends
       // `{ type: "barge_in" }`. We abort the in-flight ai-svc /turn fetch
       // (cancelling planning + TTS), tell the client to stop playback, and
@@ -411,7 +416,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           send({ type: "tts_cancelled", reason });
         }
       };
-      conn.socket.on("message", async (raw: Buffer) => {
+      socket.on("message", async (raw: Buffer) => {
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw.toString("utf-8"));
@@ -442,7 +447,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           send({ type: "trace", trace: turn.trace, safetyFlags: turn.safetyFlags });
           if (turn.ended) {
             send({ type: "session_ended", reason: turn.endedReason ?? undefined });
-            conn.socket.close();
+            socket.close();
           }
         };
         if (msg.type === "barge_in") {
@@ -462,7 +467,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           if (e?.name === "AbortError" || aborted) return;
           if (String(e?.message ?? "").includes("profile_changed")) {
             send({ type: "session_ended", reason: "profile_changed" });
-            conn.socket.close();
+            socket.close();
             return;
           }
           send({ type: "error", error: e.message ?? "turn failed" });
@@ -532,7 +537,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
             const e = err as { message?: string };
             send({ type: "error", error: e.message ?? "end failed" });
           } finally {
-            conn.socket.close();
+            socket.close();
           }
         }
       });
