@@ -27,6 +27,11 @@
  *                                           retry/dead-letter state
  *                                           advances on demand instead of
  *                                           on the 60s cron
+ *   POST /workforce-sign-in {principal}     opens a fresh workforce login
+ *                                           (workforce-sso session, workforce
+ *                                           access token, passkey step-up
+ *                                           proof) for a staff principal
+ *                                           enrolled on a support case
  *
  * Everything the specs need lands in e2e/.fullstack/runtime.json; the
  * launcher prints FULLSTACK_STACK_READY and waits for SIGTERM.
@@ -181,6 +186,10 @@ async function main() {
 
   // ── sidecar (comms outage lever + deterministic outbox drain) ────────────
   let commsMode: "ok" | "fail" = "ok";
+  // Installed once the credentials below exist (see "workforce staff authority").
+  let workforceSignIn:
+    | ((principal: string) => Promise<Record<string, string> | null>)
+    | null = null;
   const dbmod = await import("../../packages/db/src/index.js");
   const sidecarDb = dbmod.createDb(servicesDbUrl);
   const sidecar = http.createServer(async (req, res) => {
@@ -229,6 +238,15 @@ async function main() {
           log,
         });
         return send(200, stats);
+      }
+      if (url.pathname === "/workforce-sign-in" && req.method === "POST") {
+        if (!workforceSignIn) return send(503, { error: "stack not ready" });
+        let raw = "";
+        for await (const chunk of req) raw += chunk;
+        const principal = (JSON.parse(raw || "{}") as { principal?: string }).principal;
+        const login = typeof principal === "string" ? await workforceSignIn(principal) : null;
+        if (!login) return send(404, { error: "principal has no workforce enrolment" });
+        return send(200, login);
       }
       if (url.pathname.startsWith("/comms-proxy/")) {
         if (commsMode === "fail") return send(503, { error: "comms outage (certification lever)" });
@@ -409,6 +427,77 @@ async function main() {
     });
     users[key] = { ...u, bearer, cookie };
   }
+
+  // ── workforce staff authority (support view sessions) ───────────────────
+  // Staff act on customer accounts only inside a workforce case session:
+  // an enrolled workforce identity, an assignment scoped to ONE open support
+  // case, a `workforce-sso` login and a workforce access token (the shape
+  // identity-svc's exchangeWorkforceSso mints). The OIDC round trip itself
+  // needs the workforce IdP, so the harness enrols the identity and case
+  // here, and the sidecar's /workforce-sign-in opens a fresh login on demand
+  // (the 15-minute workforce idle window starts when a journey signs in,
+  // not at boot). Every later decision (case scope, viewAs ability, consent,
+  // step-up binding, read-only verification) is identity-svc's own.
+  const { enrolWorkforceCase, openWorkforceLogin } = await import(
+    "../../packages/db/src/cert-stack-helpers.js"
+  );
+  // Customer Care maps to the workforce `support` role WITHOUT viewAs
+  // (packages/security staff-migration); the support operator holds it.
+  const WORKFORCE_GRANTS: Record<string, { permissions: string[]; caseSubject: string }> = {
+    support: { permissions: ["supportCases.view", "viewAs.create", "viewAs.delete"], caseSubject: "teacherNorth" },
+    customerCare: { permissions: ["supportCases.view"], caseSubject: "teacherNorth" },
+  };
+  const certUsers = CERT_USERS as Record<string, { id: string; email: string; name: string; role: string; tenantId: string }>;
+  const workforceCases: Record<string, { caseId: string; assignmentId: string }> = {};
+  for (const [key, grant] of Object.entries(WORKFORCE_GRANTS)) {
+    const subject = certUsers[grant.caseSubject];
+    workforceCases[key] = await enrolWorkforceCase(servicesDbUrl, {
+      staffId: certUsers[key].id,
+      issuer: "https://workforce.cert.aivo.invalid",
+      workforceSubject: `cert-${key}`,
+      subjectId: subject.id,
+      tenantId: subject.tenantId,
+      permissions: grant.permissions,
+      caseTitle: "Cert: teacher cannot see a class roster",
+    });
+  }
+  const { issueStepUpToken } = await import(
+    "../../services/identity-svc/src/services/step-up.js"
+  );
+  workforceSignIn = async (key: string) => {
+    const staff = certUsers[key];
+    const enrolled = workforceCases[key];
+    if (!staff || !enrolled) return null;
+    const sid = await openWorkforceLogin(servicesDbUrl, {
+      staffId: staff.id,
+      assignmentId: enrolled.assignmentId,
+      refreshTokenHash: crypto.createHash("sha256").update(crypto.randomUUID()).digest("hex"),
+    });
+    const bearer = await signJWT(
+      {
+        sub: staff.id,
+        sid,
+        token_use: "access",
+        role: staff.role,
+        email: staff.email,
+        name: staff.name,
+        tenantId: staff.tenantId,
+        aud: "aivo:workforce",
+        workforceRealm: "workforce.v1",
+      } as any,
+      "15m",
+    );
+    // The passkey step-up proof for this login (identity-svc's own issuer;
+    // the route verifies signature, scope, role/tenant context, sid binding
+    // and single use).
+    const stepUp = await issueStepUpToken(
+      { sub: staff.id, tenantId: staff.tenantId, role: staff.role },
+      "user:impersonate",
+      "webauthn",
+      sid,
+    );
+    return { staffId: staff.id, sessionId: sid, caseId: enrolled.caseId, bearer, stepUp };
+  };
 
   const runtime = {
     startedAt: new Date().toISOString(),

@@ -59,6 +59,43 @@ export const bearerHeaders = (p: CertPrincipal): Record<string, string> => ({
   "content-type": "application/json",
 });
 
+export interface WorkforceLogin {
+  staffId: string;
+  /** The workforce login session (token `sid`). */
+  sessionId: string;
+  /** The open support case this staff member's assignment is scoped to. */
+  caseId: string;
+  /** Workforce access token (aud aivo:workforce). */
+  bearer: string;
+  /** Single-use passkey step-up proof (scope user:impersonate) for this login. */
+  stepUp: string;
+}
+
+/**
+ * Open a fresh workforce login for an enrolled staff principal (the
+ * launcher's stand-in for the workforce IdP round trip; see launcher.ts).
+ */
+export async function workforceSignIn(principal: string): Promise<WorkforceLogin> {
+  const rt = certRuntime();
+  const res = await fetch(`${rt.baseUrls.sidecar}/workforce-sign-in`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ principal }),
+  });
+  if (res.status !== 200) {
+    throw new Error(`workforce sign-in for ${principal} failed: ${res.status} ${await res.text()}`);
+  }
+  return (await res.json()) as WorkforceLogin;
+}
+
+/** Headers for a support view-session start on the workforce case. */
+export const viewSessionStartHeaders = (login: WorkforceLogin, operation: string): Record<string, string> => ({
+  authorization: `Bearer ${login.bearer}`,
+  "content-type": "application/json",
+  "x-step-up-token": login.stepUp,
+  "idempotency-key": `cert-view-${operation}-${Date.now()}`,
+});
+
 /** Append a machine-readable evidence record for the release report. */
 export function recordEvidence(kind: string, data: Record<string, unknown>): void {
   const rt = certRuntime();

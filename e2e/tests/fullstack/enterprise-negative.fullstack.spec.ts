@@ -1,5 +1,11 @@
 import { test, expect, type APIRequestContext, request as pwRequest } from "@playwright/test";
-import { bearerHeaders, certRuntime, recordEvidence } from "../../fullstack/runtime";
+import {
+  bearerHeaders,
+  certRuntime,
+  recordEvidence,
+  viewSessionStartHeaders,
+  workforceSignIn,
+} from "../../fullstack/runtime";
 
 /**
  * Enterprise release-certification journeys — NEGATIVE lane (Prompt 6,
@@ -92,35 +98,78 @@ test("stale/revoked role: a revoked campus assignment denies even though the leg
 test("invalid impersonation: customer care lacks the capability; an impersonated token cannot chain", async () => {
   const rt = certRuntime();
   const ctx = await api();
-  const care = await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate`, {
-    headers: bearerHeaders(rt.users.customerCare),
-    data: { userId: rt.users.teacherNorth.id },
+  const subject = rt.users.teacherNorth;
+  const viewSessionBody = (caseId: string) => ({
+    subject_user_id: subject.id,
+    reason: "Investigate the reported class roster problem",
+    justification_ticket_id: caseId,
+    ttl_seconds: 600,
   });
-  expect(care.status()).toBe(403);
-  const careBody = (await care.json()) as { error: string; reason?: string };
+
+  // The retired customer-token door stays shut, whoever knocks.
+  const legacy = await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate`, {
+    headers: bearerHeaders(rt.users.support),
+    data: { userId: subject.id },
+  });
+  expect(legacy.status()).toBe(410);
+  expect(((await legacy.json()) as { code: string }).code).toBe("LEGACY_IMPERSONATION_RETIRED");
+
+  // The principal has consented, so only the staff side can refuse below.
+  const consent = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/consents`, {
+    headers: bearerHeaders(subject),
+    data: { subjectUserId: subject.id, affirmed: true, expiresInSeconds: 3600 },
+  });
+  expect(consent.status(), await consent.text()).toBe(201);
+
+  // Customer care works the same kind of case from a live workforce session
+  // with a fresh step-up, but holds no view-session capability.
+  const care = await workforceSignIn("customerCare");
+  const careStart = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/start`, {
+    headers: viewSessionStartHeaders(care, "care"),
+    data: viewSessionBody(care.caseId),
+  });
+  expect(careStart.status()).toBe(403);
+  const careBody = (await careStart.json()) as { error: string; reason?: string };
+  expect(careBody.error).toBe("forbidden");
   expect(careBody.reason).toBe("missing_permission");
 
-  // A legitimate impersonation session must not be able to impersonate
-  // onward — no transitive identity laundering.
-  const started = await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate`, {
-    headers: bearerHeaders(rt.users.support),
-    data: { userId: rt.users.schoolAdminNorth.id },
+  // A legitimate view session must not be able to start another one: no
+  // transitive identity laundering.
+  const support = await workforceSignIn("support");
+  const started = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/start`, {
+    headers: viewSessionStartHeaders(support, "chain"),
+    data: viewSessionBody(support.caseId),
   });
-  expect(started.status()).toBe(200);
-  const session = (await started.json()) as { accessToken: string };
-  const chained = await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate`, {
-    headers: { authorization: `Bearer ${session.accessToken}`, "content-type": "application/json" },
-    data: { userId: rt.users.teacherNorth.id },
+  expect(started.status(), await started.text()).toBe(201);
+  const view = (await started.json()) as { token: string; session: { id: string } };
+  const chained = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/start`, {
+    headers: {
+      authorization: `Bearer ${view.token}`,
+      "content-type": "application/json",
+      "x-step-up-token": support.stepUp,
+      "idempotency-key": `cert-view-chained-${Date.now()}`,
+    },
+    data: { ...viewSessionBody(support.caseId), subject_user_id: rt.users.schoolAdminNorth.id },
   });
   expect(chained.status()).toBe(403);
   const chainedBody = (await chained.json()) as { reason?: string };
   expect(["impersonated_token", "not_platform_role"]).toContain(chainedBody.reason);
-  await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate/end`, {
-    headers: { authorization: `Bearer ${session.accessToken}` },
+
+  // Nor does the view session carry any platform authority.
+  const platformDoor = await ctx.get(`${rt.baseUrls.identity}/api/admin/tenants`, {
+    headers: { authorization: `Bearer ${view.token}` },
   });
+  expect(platformDoor.status()).toBe(403);
+
+  const ended = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/stop`, {
+    headers: { authorization: `Bearer ${view.token}` },
+  });
+  expect(ended.status(), await ended.text()).toBe(200);
   recordEvidence("negative-invalid-impersonation", {
-    careRefused: "missing_permission",
+    legacyRefused: "LEGACY_IMPERSONATION_RETIRED",
+    careRefused: careBody.reason ?? null,
     chainRefused: chainedBody.reason ?? null,
+    viewSessionId: view.session.id,
   });
   await ctx.dispose();
 });

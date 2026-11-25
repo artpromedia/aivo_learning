@@ -1,6 +1,13 @@
 import { test, expect, type APIRequestContext, request as pwRequest } from "@playwright/test";
 import path from "node:path";
-import { bearerHeaders, certRuntime, recordEvidence, type CertPrincipal } from "../../fullstack/runtime";
+import {
+  bearerHeaders,
+  certRuntime,
+  recordEvidence,
+  viewSessionStartHeaders,
+  workforceSignIn,
+  type CertPrincipal,
+} from "../../fullstack/runtime";
 
 /**
  * Enterprise release-certification journeys — POSITIVE lane (Prompt 6,
@@ -61,6 +68,15 @@ test("platform tenant management: list and rename under real capability gates", 
   expect(list.status()).toBe(200);
   const tenants = (await list.json()) as { tenants: Array<{ id: string; name: string }>; total: number };
   expect(tenants.total).toBeGreaterThanOrEqual(4);
+
+  // The same directory still serves a district admin: its own tenant only.
+  const districtView = await ctx.get(`${rt.baseUrls.identity}/api/admin/tenants?search=CERT`, {
+    headers: bearerHeaders(rt.users.districtAdminA),
+  });
+  expect(districtView.status(), await districtView.text()).toBe(200);
+  const own = (await districtView.json()) as { tenants: Array<{ id: string }>; total: number };
+  expect(own.total).toBe(1);
+  expect(own.tenants.map((t) => t.id)).toEqual([rt.tenants.districtA.id]);
 
   const target = rt.tenants.districtB;
   const rename = await ctx.put(`${rt.baseUrls.identity}/api/admin/tenants/${target.id}`, {
@@ -128,30 +144,83 @@ test("billing administration: FINANCE lists, creates and disables a coupon throu
 test("support impersonation: SUPPORT borrows a principal's scope, acts inside it, and ends the session", async () => {
   const rt = certRuntime();
   const ctx = await api();
-  const started = await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate`, {
-    headers: bearerHeaders(rt.users.support),
-    data: { userId: rt.users.schoolAdminNorth.id },
+  const subject = rt.users.teacherNorth;
+  // The legacy customer-token door stays retired: support starts a
+  // read-only view session from a workforce case session instead.
+  const support = await workforceSignIn("support");
+
+  // The principal consents to a bounded, read-only support view.
+  const consent = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/consents`, {
+    headers: bearerHeaders(subject),
+    data: { subjectUserId: subject.id, affirmed: true, expiresInSeconds: 3600 },
   });
-  expect(started.status(), await started.text()).toBe(200);
-  const session = (await started.json()) as { accessToken: string; user: { role: string } };
-  expect(session.user.role).toBe("SCHOOL_ADMIN");
+  expect(consent.status(), await consent.text()).toBe(201);
 
-  const asPrincipal = await ctx.get(
-    `${rt.baseUrls.identity}/api/school/teachers?schoolId=${rt.schools.auroraNorth.id}`,
-    { headers: { authorization: `Bearer ${session.accessToken}` } },
-  );
+  const started = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/start`, {
+    headers: viewSessionStartHeaders(support, "positive"),
+    data: {
+      subject_user_id: subject.id,
+      reason: "Investigate the reported class roster problem",
+      justification_ticket_id: support.caseId,
+      ttl_seconds: 600,
+    },
+  });
+  expect(started.status(), await started.text()).toBe(201);
+  const view = (await started.json()) as {
+    token: string;
+    session: { id: string; subjectId: string; allowWrites: boolean; consentBasis: string };
+  };
+  expect(view.session.subjectId).toBe(subject.id);
+  expect(view.session.allowWrites).toBe(false);
+  expect(view.session.consentBasis).toBe("SUBJECT_CONSENT");
+
+  // Acting inside the borrowed scope: the view-session token IS the
+  // principal on the customer plane…
+  const asPrincipal = await ctx.get(`${rt.baseUrls.identity}/api/users/me`, {
+    headers: { authorization: `Bearer ${view.token}` },
+  });
   expect(asPrincipal.status(), await asPrincipal.text()).toBe(200);
-  const staff = (await asPrincipal.json()) as { teachers: Array<{ email: string }> };
-  expect(staff.teachers.map((t) => t.email)).toContain(rt.users.teacherNorth.email);
+  const me = (await asPrincipal.json()) as { id: string; role: string; tenantId: string };
+  expect(me.id).toBe(subject.id);
+  expect(me.role).toBe("TEACHER");
+  expect(me.tenantId).toBe(subject.tenantId);
 
-  const ended = await ctx.post(`${rt.baseUrls.identity}/api/admin/impersonate/end`, {
-    headers: { authorization: `Bearer ${session.accessToken}` },
+  // …and the durable decision every service asks before serving a support
+  // bearer admits this read, inside the live workforce case, and refuses
+  // a write (view sessions are read-only).
+  const verify = (method: string) =>
+    ctx.post(`${rt.baseUrls.identity}/internal/impersonation/verify`, {
+      headers: {
+        authorization: `Bearer ${view.token}`,
+        "x-internal-key": rt.internalToken,
+        "content-type": "application/json",
+      },
+      data: { method, path: "/api/users/me", service: "identity-svc" },
+    });
+  const read = await verify("GET");
+  expect(read.status(), await read.text()).toBe(200);
+  expect(((await read.json()) as { valid: boolean; sessionId: string }).sessionId).toBe(view.session.id);
+  const write = await verify("PATCH");
+  expect(write.status()).toBe(403);
+  expect(((await write.json()) as { error: string }).error).toBe("support_read_only");
+
+  const ended = await ctx.post(`${rt.baseUrls.identity}/api/impersonation/stop`, {
+    headers: { authorization: `Bearer ${view.token}` },
   });
   expect(ended.status(), await ended.text()).toBe(200);
+  expect(((await ended.json()) as { stopped: boolean; sessionId: string }).sessionId).toBe(view.session.id);
+
+  // Ended means ended: the same token no longer passes the durable check.
+  const afterEnd = await verify("GET");
+  expect(afterEnd.status()).toBe(401);
+  expect(((await afterEnd.json()) as { error: string }).error).toBe("support_session_inactive");
   recordEvidence("support-impersonation", {
     operator: rt.users.support.id,
-    subject: rt.users.schoolAdminNorth.id,
+    subject: subject.id,
+    viewSessionId: view.session.id,
+    caseId: support.caseId,
     actedInScope: true,
+    writeRefused: true,
     ended: true,
   });
   await ctx.dispose();
