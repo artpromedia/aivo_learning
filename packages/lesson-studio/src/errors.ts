@@ -165,8 +165,22 @@ const base = <Code extends LessonErrorCode>(code: Code) => ({
 
 const timestamp = z.string().datetime({ offset: true });
 
+/**
+ * Generated-lesson reserve: subjects the learner can start now, offered on
+ * `lesson_generation_unavailable` (max 3). `nextLessonTitle` is null when only
+ * the subject's fresh path is healthy.
+ */
+export const readyTutorOfferSchema = z
+  .object({
+    tutorSlug: z.string().min(1).max(64),
+    subject: z.string().min(1).max(160),
+    nextLessonTitle: z.string().min(1).max(200).nullable(),
+  })
+  .strict();
+export type ReadyTutorOffer = z.infer<typeof readyTutorOfferSchema>;
+
 export const lessonErrorSchema = z.discriminatedUnion("code", [
-  z.object(base("lesson_generation_unavailable")).strict(),
+  z.object({ ...base("lesson_generation_unavailable"), readyTutors: z.array(readyTutorOfferSchema).max(3).optional() }).strict(),
   z.object(base("lesson_generation_paused")).strict(),
   z.object(base("lesson_generation_withheld")).strict(),
   z

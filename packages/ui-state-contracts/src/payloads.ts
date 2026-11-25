@@ -222,6 +222,54 @@ export const FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE = {
 } as const;
 
 /**
+ * 503 — generated-lesson reserve: the fresh generation failed (or missed its
+ * deadline) and no reserve lesson matched, so the explicit "preparing" state
+ * names up to three subjects that CAN start now (`readyTutors`): a subject
+ * with a ready reserve lesson (its next lesson title) or a healthy fresh path
+ * (title null). Optional: absent when none can.
+ */
+export const FIXTURE_PREPARE_UNAVAILABLE_WITH_READY_TUTORS = {
+  error: "lesson_generation_unavailable",
+  code: "lesson_generation_unavailable",
+  retryable: true,
+  state: "preparing",
+  reason: "fresh_deadline_exceeded",
+  serveState: "withheld",
+  readyTutors: [
+    { tutorSlug: "nova", subject: "Math", nextLessonTitle: "Compare fractions with the same numerator" },
+    { tutorSlug: "sage", subject: "ELA", nextLessonTitle: null },
+  ],
+} as const;
+
+/**
+ * 200 — generated-lesson reserve: a lesson generated AHEAD for this learner
+ * (same generator, gates and answer isolation as a fresh one), served because
+ * the fresh generation failed or ran past its deadline. Clients render it
+ * exactly like `serveState: "fresh"`; only adult surfaces label the
+ * provenance ("Prepared ahead (generated)", with the generated date from
+ * `servingReceipt.contentGeneratedAt`). The normal prepare body otherwise
+ * (lesson, sessionId, renderProfile, … elided here).
+ */
+export const FIXTURE_PREPARE_RESERVE_SERVED = {
+  status: "ready",
+  sessionId: "33333333-3333-4333-8333-333333333333",
+  contentSource: "generated",
+  generationMode: "llm_required",
+  serveState: "reserve",
+  servedStage: "lesson",
+  servingReceipt: {
+    origin: "reserve_generation",
+    reserveItemId: "44444444-4444-4444-8444-444444444444",
+    generationId: "55555555-5555-4555-8555-555555555555",
+    contentHash: "sha256:9f2c4e1b7a3d5f60812e4c9b7d1a3f5e6c8b0d2f4a6e8c0b2d4f6a8c0e2b4d6f",
+    contentGeneratedAt: "2026-11-23T02:14:00.000Z",
+  },
+} as const;
+
+/** Adult provenance label for a reserve serve (teacher / parent / admin lesson detail). Never shown to a learner. */
+export const RESERVE_PROVENANCE_LABEL = "Prepared ahead (generated)" as const;
+
+/**
  * 503 — C10: lesson generation is PAUSED (a deployment configured for an llm
  * mode with the incident kill switch engaged). Distinct from the "preparing"
  * 503 above: no generation was attempted, no session row exists, nothing was
@@ -368,6 +416,13 @@ export interface TutorReadinessV2 {
   } | null;
   asOf: string;
   etag: string;
+  /**
+   * Generated-lesson reserve, ADULT callers only (never on the learner's own
+   * read): school days of generated lessons ready ahead for this subject, and
+   * when the oldest was generated. Under llm_required `state` is `ready` only
+   * when the fresh path is healthy or a reserve lesson is ready.
+   */
+  reserve?: { readyDays: number; oldestCreatedAt: string | null };
 }
 
 export interface TutorReadinessEntry {

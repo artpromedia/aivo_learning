@@ -1162,6 +1162,46 @@ export interface TodayLessonBinding {
   commandId: string;
 }
 
+/**
+ * The serving receipt a prepare response carries for a reserve serve
+ * (generated-lesson reserve). `reserve_generation`: the lesson was generated
+ * ahead for this learner; no inference ran for this request.
+ */
+export interface LessonServingReceiptWire {
+  origin: "fresh_generation" | "cached_artifact" | "reserve_generation";
+  /** reserve_generation: the claimed lesson_reserve_items row. */
+  reserveItemId?: string;
+  /** The artifact's own generation id. */
+  generationId?: string;
+  contentHash?: string;
+  /** ISO time the served artifact was generated. */
+  contentGeneratedAt?: string;
+}
+
+/** A subject the learner can start now, offered beside a lesson that could not be prepared. */
+export interface ReadyTutorOffer {
+  tutorSlug: string;
+  subject: string;
+  /** The next lesson's title when a reserve lesson is ready; null when only the fresh path is healthy. */
+  nextLessonTitle: string | null;
+}
+
+/**
+ * The typed 503 a prepare answers when generation is required and no lesson
+ * could be produced in time (fresh generation failed or missed its deadline,
+ * and no matching reserve lesson was ready). `readyTutors` (max 3, optional)
+ * names subjects that can start now.
+ */
+export interface LessonGenerationUnavailableResponse {
+  error: "lesson_generation_unavailable";
+  code: "lesson_generation_unavailable";
+  retryable: true;
+  state: "preparing";
+  reason: string;
+  serveState: "withheld";
+  readyTutors?: ReadyTutorOffer[];
+}
+
 export interface PrepareLessonResponse {
   status: PrepareStatus;
   todayBinding?: TodayLessonBinding;
@@ -1379,8 +1419,20 @@ export interface PrepareLessonResponse {
    * request), `cached` (a stored generated artifact, re-checked on this
    * read) or `authored`. `withheld` is the 503 "preparing" body: nothing
    * was served. Absent from a server that predates it.
+   *
+   * `reserve`: a lesson generated AHEAD for this learner (the
+   * generated-lesson reserve), served because a fresh generation failed or
+   * ran past its deadline. Render it exactly like `fresh`: it is an ordinary
+   * generated lesson (same checks, evidence, mastery and XP rules). Only
+   * adult surfaces label its provenance ("Prepared ahead (generated)").
    */
-  serveState?: "fresh" | "cached" | "authored" | "withheld";
+  serveState?: "fresh" | "cached" | "authored" | "withheld" | "reserve";
+  /**
+   * Present on a `reserve` serve: the claimed reserve row and the item's own
+   * generation (id, content hash, when it was generated). Adult provenance
+   * only; a learner surface renders nothing from it.
+   */
+  servingReceipt?: LessonServingReceiptWire;
   /**
    * What KIND of thing was served (order CR-E): a `lesson`, or OmniEdu
    * Homework's `homework_socratic_stage` (the typed stage compiled from the

@@ -143,6 +143,19 @@ export interface Histogram {
   record(value: number, labelValues?: LabelSet): void;
 }
 
+/** A value that is SET (not accumulated): a depth, a backlog, a level. */
+export interface Gauge {
+  set(value: number, labelValues?: LabelSet): void;
+  /** Forget every label set (a full re-measurement replaces the last one). */
+  reset(): void;
+}
+
+interface GaugeState {
+  name: string;
+  labels: string[];
+  values: Map<string, number>;
+}
+
 interface CounterState {
   name: string;
   labels: string[];
@@ -160,6 +173,7 @@ interface HistogramState {
 
 const _counters: CounterState[] = [];
 const _histograms: HistogramState[] = [];
+const _gauges: GaugeState[] = [];
 
 function labelKey(labelValues: LabelSet): string {
   return JSON.stringify(labelValues, Object.keys(labelValues).sort());
@@ -172,6 +186,19 @@ export function createCounter(name: string, labels: string[] = []): Counter {
     increment(value = 1, labelValues: LabelSet = {}) {
       const key = labelKey(labelValues);
       state.counts.set(key, (state.counts.get(key) ?? 0) + value);
+    },
+  };
+}
+
+export function createGauge(name: string, labels: string[] = []): Gauge {
+  const state: GaugeState = { name, labels, values: new Map() };
+  _gauges.push(state);
+  return {
+    set(value: number, labelValues: LabelSet = {}) {
+      if (Number.isFinite(value)) state.values.set(labelKey(labelValues), value);
+    },
+    reset() {
+      state.values.clear();
     },
   };
 }
@@ -240,6 +267,17 @@ export function exportMetrics(): string {
     }
   }
 
+  for (const g of _gauges) {
+    lines.push(`# TYPE ${g.name} gauge`);
+    for (const [labelsJson, val] of g.values) {
+      const lv = JSON.parse(labelsJson) as LabelSet;
+      const labelStr = Object.entries(lv)
+        .map(([k, v]) => `${k}="${v}"`)
+        .join(",");
+      lines.push(labelStr ? `${g.name}{${labelStr}} ${val}` : `${g.name} ${val}`);
+    }
+  }
+
   return lines.join("\n");
 }
 
@@ -247,6 +285,7 @@ export function exportMetrics(): string {
 export function _resetMetrics(): void {
   _counters.length = 0;
   _histograms.length = 0;
+  _gauges.length = 0;
 }
 
 // ── Trace span helper ──────────────────────────────────────────────────────

@@ -56,6 +56,28 @@ export type StudioEvidenceCeiling = (typeof STUDIO_EVIDENCE_CEILINGS)[number];
 
 /* -------------------------------- Sequence -------------------------------- */
 
+/**
+ * Generated-lesson reserve: how a sequence got its generation. `reserve` is a
+ * lesson generated AHEAD for this learner's occurrence, served because the
+ * fresh generation failed or ran past its deadline. It is an ordinary
+ * generated lesson (same checks, evidence and journey): render it as normal.
+ * Absent from a fresh or reopened generation, and from a server that predates it.
+ */
+export const LESSON_SEQUENCE_SERVE_STATES = ["reserve"] as const;
+export const lessonSequenceServingReceiptSchema = z
+  .object({
+    origin: z.literal("reserve_generation"),
+    /** The claimed reserve row. */
+    reserveItemId: z.string().uuid(),
+    /** The item's own generation (the document's `generationId`). */
+    generationId: servedIdentifierSchema,
+    contentSha256: sha256Hex,
+    /** When the served generation was produced. */
+    contentGeneratedAt: timestamp,
+  })
+  .strict();
+export type LessonSequenceServingReceipt = z.infer<typeof lessonSequenceServingReceiptSchema>;
+
 /** `LessonSequence`: the title and the ordered step requests. Pass it to the sequence screen as it is. */
 export const lessonSequenceValueSchema = z
   .object({ title: z.string().min(1).max(200), steps: z.array(servedStepRequestSchema).min(1).max(8) })
@@ -103,10 +125,16 @@ export const lessonSequenceDocumentSchema = z
     sequence: lessonSequenceValueSchema,
     /** One entry per step, in order: what kind of step it is and its evidence ceiling. */
     stepSummaries: z.array(stepSummarySchema).min(1).max(8),
+    /** Generated-lesson reserve (optional): `reserve` when the generation was made ahead. */
+    serveState: z.enum(LESSON_SEQUENCE_SERVE_STATES).optional(),
+    /** Present with `serveState: "reserve"`: the claimed row and the item's own generation. Adult provenance only. */
+    servingReceipt: lessonSequenceServingReceiptSchema.optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {
     if (doc.stepSummaries.length !== doc.sequence.steps.length) ctx.addIssue({ code: "custom", path: ["stepSummaries"], message: "one summary per step" });
+    if (Boolean(doc.serveState) !== Boolean(doc.servingReceipt)) ctx.addIssue({ code: "custom", path: ["servingReceipt"], message: "a reserve serve carries its receipt, and only a reserve serve" });
+    if (doc.servingReceipt && doc.servingReceipt.generationId !== doc.generationId) ctx.addIssue({ code: "custom", path: ["servingReceipt", "generationId"], message: "the receipt names the document's generation" });
     doc.sequence.steps.forEach((step, index) => {
       if (step.expectedGenerationId !== doc.generationId) ctx.addIssue({ code: "custom", path: ["sequence", "steps", index, "expectedGenerationId"], message: "steps pin the document's generation" });
       if (step.assignmentId !== doc.assignment.assignmentId) ctx.addIssue({ code: "custom", path: ["sequence", "steps", index, "assignmentId"], message: "steps belong to the document's assignment" });

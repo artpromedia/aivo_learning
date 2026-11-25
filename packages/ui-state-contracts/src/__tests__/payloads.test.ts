@@ -21,6 +21,9 @@ import {
   FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER,
   FIXTURE_PREPARE_LESSON_GENERATION_PAUSED,
   FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE,
+  FIXTURE_PREPARE_UNAVAILABLE_WITH_READY_TUTORS,
+  FIXTURE_PREPARE_RESERVE_SERVED,
+  RESERVE_PROVENANCE_LABEL,
   FIXTURE_PREPARE_LESSON_GOAL,
   FIXTURE_PREPARE_OPEN_TOPIC_DAILY_CAP,
   FIXTURE_PREPARE_OPEN_TOPIC_DISABLED,
@@ -1461,5 +1464,25 @@ test("copy rule sweep (FX-backend): learner-facing fixtures carry no class claim
       assert.equal((BREAK_LEVEL_FIELDS as readonly string[]).includes(k), false, k);
       assert.ok(!/^(gradeLevel|gradeBand|deliveryBand|upcomingGradeLevel|planGradeLevel)$/.test(k), k);
     }
+  }
+});
+
+test("prepare: generated-lesson reserve — a reserve serve is an ordinary ready lesson with its own receipt; the 503 names ready tutors", () => {
+  assert.equal(FIXTURE_PREPARE_RESERVE_SERVED.status, "ready");
+  assert.equal(FIXTURE_PREPARE_RESERVE_SERVED.serveState, "reserve");
+  assert.equal(FIXTURE_PREPARE_RESERVE_SERVED.contentSource, "generated");
+  assert.deepEqual(Object.keys(FIXTURE_PREPARE_RESERVE_SERVED.servingReceipt).sort(), ["contentGeneratedAt", "contentHash", "generationId", "origin", "reserveItemId"]);
+  assert.equal(FIXTURE_PREPARE_RESERVE_SERVED.servingReceipt.origin, "reserve_generation");
+  assert.ok(!Number.isNaN(Date.parse(FIXTURE_PREPARE_RESERVE_SERVED.servingReceipt.contentGeneratedAt)));
+  assert.equal(RESERVE_PROVENANCE_LABEL, "Prepared ahead (generated)");
+
+  const r = FIXTURE_PREPARE_UNAVAILABLE_WITH_READY_TUTORS;
+  assert.equal(r.error, r.code);
+  assert.equal(PREPARE_TYPED_REPLY_STATUS[r.code], 503);
+  assert.deepEqual([r.state, r.serveState, r.retryable], ["preparing", "withheld", true]);
+  assert.ok(r.readyTutors.length >= 1 && r.readyTutors.length <= 3);
+  for (const t of r.readyTutors) {
+    assert.deepEqual(Object.keys(t).sort(), ["nextLessonTitle", "subject", "tutorSlug"]);
+    assert.ok(t.nextLessonTitle === null || typeof t.nextLessonTitle === "string");
   }
 });
