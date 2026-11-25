@@ -22,7 +22,7 @@ export function Refunds({ me }: { me: Me }) {
           }}
         >
           <Field title="Refund reference" name="ref" />
-          <button disabled={action.busy}>Find refund</button>
+          <button type="submit" disabled={action.busy}>Find refund</button>
         </form>
       </section>
       {me.permissions.includes("refunds.create") && (
@@ -79,7 +79,7 @@ export function Refunds({ me }: { me: Me }) {
               <input name="balance" type="number" min="1" step="1" required />
             </label>
             <Field title="Reason" name="reason" />
-            <button disabled={action.busy}>Verify and prepare refund</button>
+            <button type="submit" disabled={action.busy}>Verify and prepare refund</button>
           </form>
         </section>
       )}

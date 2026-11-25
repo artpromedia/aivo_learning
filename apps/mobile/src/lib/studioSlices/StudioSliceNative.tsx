@@ -1,6 +1,5 @@
 import * as React from 'react';
-import { ServedLessonScreen } from '../../../../packages/studio-slices/src/native/ServedLessonScreen';
-import { LessonSequenceScreen } from '../../../../packages/studio-slices/src/native/LessonSequenceScreen';
+import { ServedLessonScreen, LessonSequenceScreen } from '@aivo/studio-slices/native';
 import type { ComponentProps } from 'react';
 
 export type StudioSliceNativeProps = ComponentProps<typeof ServedLessonScreen>;

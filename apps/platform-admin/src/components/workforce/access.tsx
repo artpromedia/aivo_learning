@@ -117,7 +117,7 @@ export function Sessions({ me }: { me: Me }) {
               <option value="unrecognized-login">Unrecognized login</option>
             </select>
           </label>
-          <button disabled={action.busy}>Confirm end login</button>
+          <button type="submit" disabled={action.busy}>Confirm end login</button>
           <button type="button" onClick={() => select(null)}>
             Cancel
           </button>
@@ -281,7 +281,7 @@ export function Directory({ me }: { me: Me }) {
                   </>
                 )}
                 <Field title="Reason code" name="reason" />
-                <button disabled={action.busy}>Create request</button>
+                <button type="submit" disabled={action.busy}>Create request</button>
               </form>
             )}
         </section>

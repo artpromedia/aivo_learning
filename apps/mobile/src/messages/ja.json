@@ -4028,5 +4028,8 @@
       "shareSources": "情報源：{value}",
       "shareReportedInformation": "報告された情報"
     }
+  },
+  "mobileStudio": {
+    "backToToday": "今日の画面に戻る"
   }
 }

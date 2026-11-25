@@ -4,9 +4,11 @@ import { StudioStatusScreen } from "@aivo/studio-slices/native";
 import { createServedPorts } from "@aivo/studio-slices/core";
 import { createLessonStudioApi, type StudioPrepareRequest } from "@mobile/lib/studioSlices/api";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
-import { StudioSliceNativeSequence } from "./StudioSliceNative";
+import { useTranslations } from "@mobile/i18n";
+import { StudioSliceNativeSequence } from "@mobile/lib/studioSlices/StudioSliceNative";
 
 export function StudioSequence() {
+  const t = useTranslations("mobileStudio");
   const { currentUser, goBack, navigate, role } = useApp();
   const intent = useRouteIntent("studio");
   const occurrenceId = intent?.params.occurrenceId ?? "";
@@ -36,8 +38,9 @@ export function StudioSequence() {
   }, [api, attempt, assignmentId, currentUser, expectedGenerationId, occurrenceId, role]);
   React.useEffect(() => () => api.dispose(), [api]);
   const back = () => { if (!goBack()) navigate("home"); };
-  if (!currentUser || role !== "learner") return <StudioStatusScreen status="error" onBack={back} />;
-  if (sequence) return <StudioSliceNativeSequence key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel="Back to Today" />;
-  if (failure || !occurrenceId) return <StudioStatusScreen status="error" retryable={failure?.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} />;
-  return <StudioStatusScreen status="loading" onBack={back} />;
+  const backLabel = t("backToToday");
+  if (!currentUser || role !== "learner") return <StudioStatusScreen status="error" onBack={back} backLabel={backLabel} />;
+  if (sequence) return <StudioSliceNativeSequence key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel={backLabel} />;
+  if (failure || !occurrenceId) return <StudioStatusScreen status="error" retryable={failure?.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} backLabel={backLabel} />;
+  return <StudioStatusScreen status="loading" onBack={back} backLabel={backLabel} />;
 }

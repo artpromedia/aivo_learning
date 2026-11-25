@@ -82,6 +82,12 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // status transition, the screen only renders ✓/– progress.
     "entry-check/[sessionId]": { mobileScreen: "entry-check", component: "EntryCheck" },
     "studio/[occurrenceId]": { mobileScreen: "studio", component: "StudioSequence", queryKeys: ["assignmentId", "expectedGenerationId"] },
+    // Studio-slice preview harness (web /learner/studio-preview): a dev-only
+    // authoring check (the page 404s unless NODE_ENV=development AND
+    // AIVO_STUDIO_PREVIEW=1) with no native twin — same web-only handoff as
+    // teacher/teaching-preview. The served learner surface is
+    // studio/[occurrenceId] above.
+    "studio-preview": { mobileScreen: "web-handoff", component: "WebHandoff" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.

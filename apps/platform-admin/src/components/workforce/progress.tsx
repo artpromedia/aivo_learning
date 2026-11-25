@@ -42,7 +42,7 @@ export function Progress({ me }: { me: Me }) {
         </label>
         <Field title="Parent scope reference" name="parent" value="platform" />
         <Field title="Reporting month (UTC)" type="month" name="period" />
-        <button disabled={action.busy}>Open published progress</button>
+        <button type="submit" disabled={action.busy}>Open published progress</button>
       </form>
       <Feedback value={action} />
       {rows?.map((r) => (

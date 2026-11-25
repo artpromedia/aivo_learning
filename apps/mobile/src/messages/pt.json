@@ -4028,5 +4028,8 @@
       "shareSources": "Fontes: {value}",
       "shareReportedInformation": "Informações relatadas"
     }
+  },
+  "mobileStudio": {
+    "backToToday": "Voltar para Hoje"
   }
 }

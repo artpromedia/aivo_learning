@@ -340,7 +340,7 @@ export function WorkforceConsole({
           ))}
         </nav>
         <form action="/api/auth/logout" method="post">
-          <button>Sign out</button>
+          <button type="submit">Sign out</button>
         </form>
       </aside>
       <main id="wf-main" tabIndex={-1}>

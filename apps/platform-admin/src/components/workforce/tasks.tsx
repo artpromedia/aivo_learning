@@ -90,7 +90,7 @@ function AccessReviewCampaignPanel({ me }: { me: Me }) {
               Independent reviewer IDs (comma-separated UUIDs)
               <input required name="reviewers" type="text" maxLength={240} />
             </label>
-            <button disabled={action.busy}>Open certification</button>
+            <button type="submit" disabled={action.busy}>Open certification</button>
           </form>
         </section>
       )}
@@ -141,7 +141,7 @@ function AccessReviewCampaignPanel({ me }: { me: Me }) {
               Reason
               <input required name="reason" type="text" maxLength={240} />
             </label>
-            <button disabled={action.busy}>Record independent disposition</button>
+            <button type="submit" disabled={action.busy}>Record independent disposition</button>
           </form>
         </section>
       )}
@@ -197,7 +197,7 @@ function ReviewEvidencePanel({ me }: { me: Me }) {
                 <option>Documented operational need</option>
               </select>
             </label>
-            <button disabled={action.busy}>Create redacted evidence receipt</button>
+            <button type="submit" disabled={action.busy}>Create redacted evidence receipt</button>
           </form>
         ) : (
           <p>Your current assignment does not permit exporting access review evidence.</p>
@@ -284,7 +284,7 @@ function PrivacyDispositionPanel({ me }: { me: Me }) {
                 <option>Documented operational need</option>
               </select>
             </label>
-            <button disabled={action.busy}>Prepare disposition</button>
+            <button type="submit" disabled={action.busy}>Prepare disposition</button>
           </form>
         </section>
       )}
@@ -316,7 +316,7 @@ function PrivacyDispositionPanel({ me }: { me: Me }) {
               Independent approval ID
               <input required name="approvalId" type="text" maxLength={80} />
             </label>
-            <button disabled={action.busy}>Approve disposition</button>
+            <button type="submit" disabled={action.busy}>Approve disposition</button>
           </form>
         </section>
       )}
@@ -544,7 +544,7 @@ function OwnerWorkflowPanel({ kind, me }: { kind: string; me: Me }) {
                 )}
               </label>
             ))}
-            <button disabled={action.busy}>{spec.submitLabel}</button>
+            <button type="submit" disabled={action.busy}>{spec.submitLabel}</button>
           </form>
         ) : (
           <p>Your current assignment does not hold permission to submit this action.</p>
