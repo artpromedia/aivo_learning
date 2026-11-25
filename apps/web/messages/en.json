@@ -6894,6 +6894,11 @@
       }
     },
     "lesson": {
+      "servingPaused": {
+        "title": "Lessons are paused for now",
+        "savedWork": "Your saved work is safe.",
+        "resume": "Keep going with {title}"
+      },
       "workedTogether": "We worked this one together",
       "requiredSupports": {
         "label": "Your helpers for this lesson",

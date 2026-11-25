@@ -1,6 +1,7 @@
 import { View, Pressable } from "react-native";
 import { Text } from "./ApprovedType";
 import { C, FONT } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "./SwitchScan";
 
 export function LessonPausedScreenNative({
@@ -14,6 +15,7 @@ export function LessonPausedScreenNative({
   onRetry: () => void;
   onBack: () => void;
 }) {
+  const t = useTranslations();
   const button = (label: string, action: () => void, secondary = false) => (
     <ScanTarget onActivate={action} label={label} radius={16}>
       <Pressable
@@ -39,11 +41,11 @@ export function LessonPausedScreenNative({
 
   return (
     <View testID="lesson-paused-screen" accessibilityRole="alert" style={{ gap: 16, alignItems: "center", padding: 24 }}>
-      <Text style={{ color: C.ink, fontFamily: FONT.adultBold, fontSize: 22, textAlign: "center" }}>Lessons are paused for now</Text>
-      <Text style={{ color: C.muted, textAlign: "center" }}>Your saved work is safe.</Text>
-      {resume ? button(`Keep going with ${resume.lessonTitle}`, () => onResume(resume.sessionId)) : null}
-      {button("Try again", onRetry)}
-      {button("Back to Today", onBack, true)}
+      <Text style={{ color: C.ink, fontFamily: FONT.adultBold, fontSize: 22, textAlign: "center" }}>{t("learner.lesson.servingPaused.title")}</Text>
+      <Text style={{ color: C.muted, textAlign: "center" }}>{t("learner.lesson.servingPaused.savedWork")}</Text>
+      {resume ? button(t("learner.lesson.servingPaused.resume", { title: resume.lessonTitle }), () => onResume(resume.sessionId)) : null}
+      {button(t("common.actions.tryAgain"), onRetry)}
+      {button(t("learner.review.backToday"), onBack, true)}
     </View>
   );
 }

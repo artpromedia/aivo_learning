@@ -3001,6 +3001,11 @@
       }
     },
     "lesson": {
+      "servingPaused": {
+        "title": "지금은 수업이 잠시 중단되었어요",
+        "savedWork": "저장한 학습 내용은 그대로 남아 있어요.",
+        "resume": "{title} 이어서 하기"
+      },
       "workedTogether": "이 문제는 함께 풀었어",
       "requiredSupports": {
         "label": "이 수업의 도우미",

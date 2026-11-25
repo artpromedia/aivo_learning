@@ -3001,6 +3001,11 @@
       }
     },
     "lesson": {
+      "servingPaused": {
+        "title": "Les leçons sont en pause pour le moment",
+        "savedWork": "Ton travail enregistré est en sécurité.",
+        "resume": "Continue avec {title}"
+      },
       "workedTogether": "On a fait celui-ci ensemble",
       "requiredSupports": {
         "label": "Tes aides pour cette leçon",

@@ -3001,6 +3001,11 @@
       }
     },
     "lesson": {
+      "servingPaused": {
+        "title": "今はレッスンをお休みしています",
+        "savedWork": "保存した内容は残っています。",
+        "resume": "「{title}」を続ける"
+      },
       "workedTogether": "これはいっしょにといたね",
       "requiredSupports": {
         "label": "このレッスンのおてつだい",

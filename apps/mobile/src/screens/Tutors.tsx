@@ -239,8 +239,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
       {lessonServingPaused ? (
         <View testID="lesson-serving-paused" accessibilityRole="alert" style={[s.card, { borderRadius: p.vars.radius, backgroundColor: "#F0FDFA", borderColor: "#99F6E4" }]}>
-          <Text style={s.tutorName}>Lessons are paused for now</Text>
-          <Text style={s.tutorSubject}>Your saved work is safe.</Text>
+          <Text style={s.tutorName}>{tr("learner.lesson.servingPaused.title")}</Text>
+          <Text style={s.tutorSubject}>{tr("learner.lesson.servingPaused.savedWork")}</Text>
         </View>
       ) : null}
 

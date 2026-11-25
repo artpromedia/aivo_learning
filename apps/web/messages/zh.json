@@ -3001,6 +3001,11 @@
       }
     },
     "lesson": {
+      "servingPaused": {
+        "title": "课程暂时暂停",
+        "savedWork": "你已保存的学习内容不会丢失。",
+        "resume": "继续学习“{title}”"
+      },
       "workedTogether": "这道题是我们一起完成的",
       "requiredSupports": {
         "label": "这节课的小帮手",
