@@ -23,7 +23,7 @@ async function handle(req: NextRequest, ctx: {params: Promise<{segments:string[]
     },
     verifyBearer:verifiedWorkforceBearer,
     resolveOwner:key=>process.env[key],
-    fetchOwner:fetch,
+    fetchOwner:(...args:Parameters<typeof fetch>)=>fetch(...args),
   });
 }
 export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

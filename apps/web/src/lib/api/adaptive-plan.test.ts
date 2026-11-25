@@ -11,7 +11,7 @@ describe("Today plan resume read", () => {
     }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     await fetchTodayPlan(new AbortController().signal);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/learn/plan/today?resume=1");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/learn/plan/today?resume=1&lessonStudio=1");
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
   });
 });

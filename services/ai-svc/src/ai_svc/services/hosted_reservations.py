@@ -52,6 +52,12 @@ async def settle(attempt, tenant, actual):
     from sqlalchemy import text
 
     ledger = get_ledger()
+    if not isinstance(ledger, FleetBudgetLedger):
+        # In-process ledger: no durable attempt row exists to settle, so the
+        # charge is recorded the same way an unreserved completion is.
+        if tenant and actual:
+            await ledger.record(tenant, actual)
+        return actual or 0
     def commit():
         with ledger._engine.begin() as conn:
             return conn.execute(text("SELECT wf_settle_hosted(:id,:charge)"),

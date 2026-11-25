@@ -3,7 +3,9 @@
   "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). The most recently EXECUTED identity-matching run is the evidence and it is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision; a non-HOLD verdict is only consumed under the policy it was evaluated with (policy.sha256).",
   "repository": "artpromedia/aivo_learning",
   "defaults": {
-    "branches": ["main"],
+    "branches": [
+      "main"
+    ],
     "maxAgeHours": 168,
     "artifactClockSkewSeconds": 120,
     "maxRunsPerEvidence": 10
@@ -12,61 +14,158 @@
     "staging-certification": {
       "environment": "staging",
       "requiresManifest": false,
-      "evaluatorWorkflow": { "path": ".github/workflows/deploy-staging.yml", "id": 302713687, "refs": ["refs/heads/main", "refs/heads/claude/**"] },
-      "verdictArtifact": { "name": "candidate-evidence-staging-certification", "file": "staging-certification-verdict.json", "producerJob": "verify-candidate-ci" },
+      "evaluatorWorkflow": {
+        "path": ".github/workflows/deploy-staging.yml",
+        "id": 302713687,
+        "refs": [
+          "refs/heads/main",
+          "refs/heads/claude/**"
+        ]
+      },
+      "verdictArtifact": {
+        "name": "candidate-evidence-staging-certification",
+        "file": "staging-certification-verdict.json",
+        "producerJob": "verify-candidate-ci"
+      },
       "description": "Gate for stamping the staging-certified-<sha> marker: the exact SHA's CI (including the P07 real-Postgres family/IEP certification) must be green. CI never waits on staging, so requiring it here cannot deadlock."
     },
     "pre-mutation": {
       "environment": "production",
       "requiresManifest": true,
-      "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
-      "verdictArtifact": { "name": "candidate-evidence-pre-mutation", "file": "pre-mutation-verdict.json", "producerJob": "verify-candidate-evidence" },
+      "evaluatorWorkflow": {
+        "path": ".github/workflows/deploy-production.yml",
+        "id": 302713686,
+        "refs": [
+          "refs/heads/main"
+        ]
+      },
+      "verdictArtifact": {
+        "name": "candidate-evidence-pre-mutation",
+        "file": "pre-mutation-verdict.json",
+        "producerJob": "verify-candidate-evidence"
+      },
       "maxVerdictAgeHours": 4,
       "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held). Every production mutation job that waits for its own Environment approval (publish-scorecard-secret, and the deploy / deploy-backend jobs inside reusable-deploy.yml / reusable-helm-deploy.yml) re-checks this verdict AFTER that approval and refuses it when it is older than maxVerdictAgeHours (evidence can go stale or red while an approval waits)."
     },
     "post-rollout": {
       "environment": "production",
       "requiresManifest": true,
-      "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
-      "verdictArtifact": { "name": "candidate-evidence-post-rollout", "file": "post-rollout-verdict.json", "producerJob": "verify-post-rollout-evidence" },
-      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs (rolled out at most 72h ago), the deploy report (no unjustified HELD component), no other production mutation since the rollout and, for model scope, a production model-readiness audit observed after the rollout that serves the manifest's model-serving digest with every replica Ready, for exactly the COMMITTED model scope (production-release-scope.json model: release kind + required pools), together with the same run's serving-gate evidence (python -m model_serving_svc.serving_gate: GO for exactly the committed pools, for this candidate and production, one identity-verified synthetic canary per pool whose receipt pins the artifact the audit observed served). Only this phase can emit ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (emergency-partial scope) — a verified controlled installation of this exact candidate, never a production GO: the P11 production certificate is the single GO authority and consumes this verdict as one of its conditions."
+      "evaluatorWorkflow": {
+        "path": ".github/workflows/deploy-production.yml",
+        "id": 302713686,
+        "refs": [
+          "refs/heads/main"
+        ]
+      },
+      "verdictArtifact": {
+        "name": "candidate-evidence-post-rollout",
+        "file": "post-rollout-verdict.json",
+        "producerJob": "verify-post-rollout-evidence"
+      },
+      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs (rolled out at most 72h ago), the deploy report (no unjustified HELD component), no other production mutation since the rollout and, for model scope, a production model-readiness audit observed after the rollout that serves the manifest's model-serving digest with every replica Ready, for exactly the COMMITTED model scope (production-release-scope.json model: release kind + required pools), together with the same run's serving-gate evidence (python -m model_serving_svc.serving_gate: GO for exactly the committed pools, for this candidate and production, one identity-verified synthetic canary per pool whose receipt pins the artifact the audit observed served). Only this phase can emit ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (emergency-partial scope) \u2014 a verified controlled installation of this exact candidate, never a production GO: the P11 production certificate is the single GO authority and consumes this verdict as one of its conditions."
     },
     "production-migration": {
       "environment": "production",
       "requiresManifest": false,
-      "evaluatorWorkflow": { "path": ".github/workflows/migrations.yml", "id": 302784708, "refs": ["refs/heads/main"] },
-      "verdictArtifact": { "name": "candidate-evidence-production-migration", "file": "production-migration-verdict.json", "producerJob": "verify-migration-evidence" },
+      "evaluatorWorkflow": {
+        "path": ".github/workflows/migrations.yml",
+        "id": 302784708,
+        "refs": [
+          "refs/heads/main"
+        ]
+      },
+      "verdictArtifact": {
+        "name": "candidate-evidence-production-migration",
+        "file": "production-migration-verdict.json",
+        "producerJob": "verify-migration-evidence"
+      },
       "description": "Gate for applying a commit's migrations to the PRODUCTION database (migrations.yml migrate/backfill actions): that exact commit's CI (incl. the migration cycle and the P07 DB certification), Security, supply chain, build and staging deployment must be green. Schema changes never reach production from a red or unqualified commit."
     },
     "mobile-ota": {
       "environment": "mobile-production",
       "requiresManifest": false,
-      "evaluatorWorkflow": { "path": ".github/workflows/mobile.yml", "id": 300415873, "refs": ["refs/heads/main"] },
-      "verdictArtifact": { "name": "candidate-evidence-mobile-ota", "file": "mobile-ota-verdict.json", "producerJob": "verify-ota-evidence" },
+      "evaluatorWorkflow": {
+        "path": ".github/workflows/mobile.yml",
+        "id": 300415873,
+        "refs": [
+          "refs/heads/main"
+        ]
+      },
+      "verdictArtifact": {
+        "name": "candidate-evidence-mobile-ota",
+        "file": "mobile-ota-verdict.json",
+        "producerJob": "verify-ota-evidence"
+      },
       "maxVerdictAgeHours": 4,
-      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit's verified production release (post-rollout ROLLOUT_VERIFIED[_PARTIAL]) must be what production CURRENTLY runs (releaseCurrency: no later promotion or production rollback mutated production after that release's backend rollout — its backend is what the OTA talks to), and the commit must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA. publish-update re-checks this verdict after the mobile-production approval (maxVerdictAgeHours)."
+      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit's verified production release (post-rollout ROLLOUT_VERIFIED[_PARTIAL]) must be what production CURRENTLY runs (releaseCurrency: no later promotion or production rollback mutated production after that release's backend rollout \u2014 its backend is what the OTA talks to), and the commit must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA. publish-update re-checks this verdict after the mobile-production approval (maxVerdictAgeHours)."
     },
     "rollback-target": {
       "environment": "production",
       "requiresManifest": true,
-      "evaluatorWorkflow": { "path": ".github/workflows/rollback.yml", "id": 302713691, "refs": ["refs/heads/main"] },
-      "verdictArtifact": { "name": "candidate-evidence-rollback-target", "file": "rollback-target-verdict.json", "producerJob": "verify-rollback-target" },
+      "evaluatorWorkflow": {
+        "path": ".github/workflows/rollback.yml",
+        "id": 302713691,
+        "refs": [
+          "refs/heads/main"
+        ]
+      },
+      "verdictArtifact": {
+        "name": "candidate-evidence-rollback-target",
+        "file": "rollback-target-verdict.json",
+        "producerJob": "verify-rollback-target"
+      },
       "description": "Gate for the emergency re-pin of a previous release manifest into production (rollback.yml to_run_id/to_commit): the target commit's newest production installation must have ended in a verified-rollout post-rollout verdict (ROLLOUT_VERIFIED[_PARTIAL]) for byte-identical manifest bytes. It never re-checks current CI (rollback must work while evidence is red) and it can never promote a build production has not released."
     }
   },
   "components": {
-    "build": { "waivable": false, "description": "Build & Publish Artifacts: images, sealed post-image agent certification, release manifest" },
-    "staging": { "waivable": false, "description": "Deploy - Staging: the same manifest deployed, smoked, journey-certified and marker-stamped" },
-    "ci": { "waivable": false, "description": "CI verify fan-in, release gate and release-relevant integration jobs" },
-    "db-certification": { "waivable": false, "description": "P07 real-Postgres family + IEP certification attestation (zero required skips)" },
-    "security": { "waivable": false, "description": "Security & Supply-Chain fan-in" },
-    "supply-chain": { "waivable": false, "description": "Standalone gitleaks scan and SBOM signing" },
-    "e2e-api-ui": { "waivable": false, "description": "E2E (API + UI journeys)" },
-    "e2e-realinfra": { "waivable": false, "description": "E2E real-infra (NATS/JetStream) + k6" },
-    "mobile": { "waivable": true, "description": "Real Android/iOS/device certification verdicts and bound store-release evidence" },
-    "model": { "waivable": true, "description": "Model runtime qualification for the exact SHA and, after rollout, the production model-readiness audit of the committed model scope with the same run's serving-gate canary evidence" },
-    "production-rollout": { "waivable": false, "description": "This run's controlled installation, smoke, served identity and deploy report" },
-    "production-release": { "waivable": false, "description": "A verified-rollout (ROLLOUT_VERIFIED[_PARTIAL]) post-rollout verdict of an actual deploy-production run for this exact commit and manifest (rollback target / OTA)" }
+    "build": {
+      "waivable": false,
+      "description": "Build & Publish Artifacts: images, sealed post-image agent certification, release manifest"
+    },
+    "staging": {
+      "waivable": false,
+      "description": "Deploy - Staging: the same manifest deployed, smoked, journey-certified and marker-stamped"
+    },
+    "ci": {
+      "waivable": false,
+      "description": "CI verify fan-in, release gate and release-relevant integration jobs"
+    },
+    "db-certification": {
+      "waivable": false,
+      "description": "P07 real-Postgres family + IEP certification attestation (zero required skips)"
+    },
+    "security": {
+      "waivable": false,
+      "description": "Security & Supply-Chain fan-in"
+    },
+    "supply-chain": {
+      "waivable": false,
+      "description": "Standalone gitleaks scan and SBOM signing"
+    },
+    "e2e-api-ui": {
+      "waivable": false,
+      "description": "E2E (API + UI journeys)"
+    },
+    "e2e-realinfra": {
+      "waivable": false,
+      "description": "E2E real-infra (NATS/JetStream) + k6"
+    },
+    "mobile": {
+      "waivable": true,
+      "description": "Real Android/iOS/device certification verdicts and bound store-release evidence"
+    },
+    "model": {
+      "waivable": true,
+      "description": "Model runtime qualification for the exact SHA and, after rollout, the production model-readiness audit of the committed model scope with the same run's serving-gate canary evidence"
+    },
+    "production-rollout": {
+      "waivable": false,
+      "description": "This run's controlled installation, smoke, served identity and deploy report"
+    },
+    "production-release": {
+      "waivable": false,
+      "description": "A verified-rollout (ROLLOUT_VERIFIED[_PARTIAL]) post-rollout verdict of an actual deploy-production run for this exact commit and manifest (rollback target / OTA)"
+    }
   },
   "waivableGates": {
     "restore-drill": "deploy-production require_restore_drill=false (verify-restore-drill waiver)",
@@ -78,62 +177,172 @@
   },
   "postRolloutQuiescence": {
     "description": "The post-rollout verdict describes the state THIS run installed. Any other production mutation (another promotion, a rollback or a production migration) that ran or is pending after this run's backend rollout completed makes that description unreliable => HOLD; promote again instead. Runs that cannot touch production are not mutations: a run whose title names a non-production target (rollback/migrations run-name), and a watched reusable call that GitHub lists under its bare caller name because it was SKIPPED (e.g. migrate-production on the nightly migration-cycle run).",
-    "anchor": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
+    "anchor": {
+      "evidence": "production-rollout",
+      "job": "deploy-backend / deploy"
+    },
     "maxRuns": 50,
     "workflows": [
-      { "workflowPath": ".github/workflows/deploy-production.yml", "workflowId": 302713686, "mutationJobs": ["publish-scorecard-secret", "deploy / deploy", "deploy-backend / deploy"] },
-      { "workflowPath": ".github/workflows/rollback.yml", "workflowId": 302713691, "mutationJobs": ["rollback"], "nonProductionTitle": "^Rollback staging\\b" },
-      { "workflowPath": ".github/workflows/migrations.yml", "workflowId": 302784708, "mutationJobs": ["migrate-production / migrate"], "nonProductionTitle": "^Database Migrations (staging|schedule) — " }
+      {
+        "workflowPath": ".github/workflows/deploy-production.yml",
+        "workflowId": 302713686,
+        "mutationJobs": [
+          "publish-scorecard-secret",
+          "deploy / deploy",
+          "deploy-backend / deploy"
+        ]
+      },
+      {
+        "workflowPath": ".github/workflows/rollback.yml",
+        "workflowId": 302713691,
+        "mutationJobs": [
+          "rollback"
+        ],
+        "nonProductionTitle": "^Rollback staging\\b"
+      },
+      {
+        "workflowPath": ".github/workflows/migrations.yml",
+        "workflowId": 302784708,
+        "mutationJobs": [
+          "migrate-production / migrate"
+        ],
+        "nonProductionTitle": "^Database Migrations (staging|schedule) \u2014 "
+      }
     ]
   },
   "releaseCurrency": {
     "description": "mobile-ota: an OTA of commit X talks to the production backend, so X's verified release must be what production CURRENTLY runs: no promotion or production rollback mutated production (or is pending) after the accepted release run's backend rollout completed. A later promotion that HOLDs before mutating does not count; production migrations (forward-compatible expand/contract schema changes) are not watched here.",
-    "phases": ["mobile-ota"],
-    "anchor": { "evidence": "production-release", "job": "deploy-backend / deploy" },
+    "phases": [
+      "mobile-ota"
+    ],
+    "anchor": {
+      "evidence": "production-release",
+      "job": "deploy-backend / deploy"
+    },
     "maxRuns": 100,
     "workflows": [
-      { "workflowPath": ".github/workflows/deploy-production.yml", "workflowId": 302713686, "mutationJobs": ["publish-scorecard-secret", "deploy / deploy", "deploy-backend / deploy"] },
-      { "workflowPath": ".github/workflows/rollback.yml", "workflowId": 302713691, "mutationJobs": ["rollback"], "nonProductionTitle": "^Rollback staging\\b" }
+      {
+        "workflowPath": ".github/workflows/deploy-production.yml",
+        "workflowId": 302713686,
+        "mutationJobs": [
+          "publish-scorecard-secret",
+          "deploy / deploy",
+          "deploy-backend / deploy"
+        ]
+      },
+      {
+        "workflowPath": ".github/workflows/rollback.yml",
+        "workflowId": 302713691,
+        "mutationJobs": [
+          "rollback"
+        ],
+        "nonProductionTitle": "^Rollback staging\\b"
+      }
     ]
   },
   "evidence": [
     {
       "id": "build",
       "component": "build",
-      "phases": ["pre-mutation", "post-rollout", "production-migration"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout",
+        "production-migration"
+      ],
       "workflowPath": ".github/workflows/build-artifacts.yml",
       "workflowId": 302784704,
-      "events": ["push", "workflow_dispatch"],
+      "events": [
+        "push",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha",
-      "requiredJobs": ["setup", "certification-inputs", "certify / certify", "manifest"],
-      "jobPatterns": [{ "pattern": "matrix-build (*", "min": 1 }],
+      "requiredJobs": [
+        "setup",
+        "certification-inputs",
+        "certify / certify",
+        "manifest"
+      ],
+      "jobPatterns": [
+        {
+          "pattern": "matrix-build (*",
+          "min": 1
+        }
+      ],
       "artifacts": [
-        { "name": "release-manifest", "producerJob": "manifest", "file": "release-manifest.json", "content": "release-manifest", "role": "build" },
-        { "name": "agent-certification-scorecard", "producerJob": "certify / certify" }
+        {
+          "name": "release-manifest",
+          "producerJob": "manifest",
+          "file": "release-manifest.json",
+          "content": "release-manifest",
+          "role": "build"
+        },
+        {
+          "name": "agent-certification-scorecard",
+          "producerJob": "certify / certify"
+        }
       ]
     },
     {
       "id": "staging",
       "component": "staging",
-      "phases": ["pre-mutation", "post-rollout", "production-migration"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout",
+        "production-migration"
+      ],
       "workflowPath": ".github/workflows/deploy-staging.yml",
       "workflowId": 302713687,
-      "events": ["workflow_run", "workflow_dispatch"],
+      "events": [
+        "workflow_run",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha_or_artifact",
-      "shaArtifact": { "name": "release-manifest", "field": "commit" },
-      "requiredJobs": ["resolve", "verify-certification", "deploy / deploy", "deploy-backend / deploy", "smoke-backend / smoke", "journey-evidence", "certify"],
+      "shaArtifact": {
+        "name": "release-manifest",
+        "field": "commit"
+      },
+      "requiredJobs": [
+        "resolve",
+        "verify-certification",
+        "deploy / deploy",
+        "deploy-backend / deploy",
+        "smoke-backend / smoke",
+        "journey-evidence",
+        "certify"
+      ],
       "artifacts": [
-        { "name": "release-manifest", "producerJob": "verify-certification", "file": "release-manifest.json", "content": "release-manifest", "role": "staging" }
+        {
+          "name": "release-manifest",
+          "producerJob": "verify-certification",
+          "file": "release-manifest.json",
+          "content": "release-manifest",
+          "role": "staging"
+        }
       ]
     },
     {
       "id": "ci",
       "component": "ci",
-      "phases": ["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota"],
+      "phases": [
+        "staging-certification",
+        "pre-mutation",
+        "post-rollout",
+        "production-migration",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/ci.yml",
       "workflowId": 299163572,
-      "events": ["push"],
-      "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
+      "events": [
+        "push"
+      ],
+      "phaseOverrides": {
+        "staging-certification": {
+          "branches": [
+            "main",
+            "claude/**"
+          ]
+        }
+      },
       "shaBinding": "head_sha",
       "requiredJobs": [
         "verify-static",
@@ -152,28 +361,65 @@
         "ml-validate / validate",
         "real-service-journeys"
       ],
-      "jobPatterns": [{ "pattern": "python-validate (*) / validate", "min": 1 }]
+      "jobPatterns": [
+        {
+          "pattern": "python-validate (*) / validate",
+          "min": 1
+        }
+      ]
     },
     {
       "id": "db-certification",
       "component": "db-certification",
-      "phases": ["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota"],
+      "phases": [
+        "staging-certification",
+        "pre-mutation",
+        "post-rollout",
+        "production-migration",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/ci.yml",
       "workflowId": 299163572,
-      "events": ["push"],
-      "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
+      "events": [
+        "push"
+      ],
+      "phaseOverrides": {
+        "staging-certification": {
+          "branches": [
+            "main",
+            "claude/**"
+          ]
+        }
+      },
       "shaBinding": "head_sha",
-      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification-web", "db-certification-learning", "db-certification-integration", "db-certification-assessment", "db-certification-tutor", "db-certification"],
+      "requiredJobs": [
+        "db-certification-family",
+        "db-certification-iep",
+        "db-certification-web",
+        "db-certification-learning",
+        "db-certification-integration",
+        "db-certification-assessment",
+        "db-certification-tutor",
+        "db-certification"
+      ],
       "artifacts": [
         {
           "name": "db-certification-attestation",
           "producerJob": "db-certification",
           "file": "db-certification-attestation.json",
           "content": "db-certification",
-          "requiredServices": ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc", "tutor-svc"],
+          "requiredServices": [
+            "family-svc",
+            "iep-svc",
+            "web",
+            "learning-svc",
+            "integration-svc",
+            "assessment-svc",
+            "tutor-svc"
+          ],
           "floor": "trusted-manifest",
           "requiredSuites": {
-            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc, iep-svc, web, learning-svc, integration-svc, assessment-svc and tutor-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures, the transactional baseline finalize, the family view's governing revision and guardian acknowledgement, reviewed-bank serving and adequacy, K-lesson route/objective rotation, C05 fencing/decision races, homework safety/app_runtime RLS, entitlements, and agent ops/availability) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
+            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc, iep-svc, web, learning-svc, integration-svc, assessment-svc and tutor-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures, the transactional baseline finalize, the family view's governing revision and guardian acknowledgement, reviewed-bank serving and adequacy, K-lesson route/objective rotation, C05 fencing/decision races, homework safety/app_runtime RLS, entitlements, and agent ops/availability) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too \u2014 that needs code-owner review of the release policy.",
             "services": {
               "family-svc": {
                 "test/bk-f2-mastery-catalogue-fields.test.ts": 2,
@@ -528,7 +774,8 @@
                 "tests/cre-generated-only-starts.integration.test.ts": 11,
                 "tests/ls3-studio-journey.integration.test.ts": 5,
                 "tests/ls3-studio-work.integration.test.ts": 10,
-                "tests/ls3-studio-generation.integration.test.ts": 13
+                "tests/ls3-studio-generation.integration.test.ts": 13,
+                "tests/ls3-studio-today-source.integration.test.ts": 1
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,
@@ -693,102 +940,236 @@
     {
       "id": "security",
       "component": "security",
-      "phases": ["pre-mutation", "post-rollout", "production-migration", "mobile-ota"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout",
+        "production-migration",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/security.yml",
       "workflowId": 302784719,
-      "events": ["push", "schedule", "workflow_dispatch"],
+      "events": [
+        "push",
+        "schedule",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha",
-      "requiredJobs": ["gitleaks", "trivy-fs", "trivy-config", "kube-policy", "actions-security", "sbom-validate", "security-gate"]
+      "requiredJobs": [
+        "gitleaks",
+        "trivy-fs",
+        "trivy-config",
+        "kube-policy",
+        "actions-security",
+        "sbom-validate",
+        "security-gate"
+      ]
     },
     {
       "id": "gitleaks",
       "component": "supply-chain",
-      "phases": ["pre-mutation", "post-rollout", "production-migration", "mobile-ota"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout",
+        "production-migration",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/gitleaks.yml",
       "workflowId": 299515337,
-      "events": ["push"],
+      "events": [
+        "push"
+      ],
       "shaBinding": "head_sha",
-      "requiredJobs": ["scan"]
+      "requiredJobs": [
+        "scan"
+      ]
     },
     {
       "id": "sbom-sign",
       "component": "supply-chain",
-      "phases": ["pre-mutation", "post-rollout", "production-migration", "mobile-ota"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout",
+        "production-migration",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/sbom-sign.yml",
       "workflowId": 300215689,
-      "events": ["push"],
+      "events": [
+        "push"
+      ],
       "shaBinding": "head_sha",
-      "requiredJobs": ["sbom"]
+      "requiredJobs": [
+        "sbom"
+      ]
     },
     {
       "id": "e2e-api-ui",
       "component": "e2e-api-ui",
-      "phases": ["pre-mutation", "post-rollout"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout"
+      ],
       "workflowPath": ".github/workflows/e2e.yml",
       "workflowId": 299518286,
-      "events": ["push", "schedule", "workflow_dispatch"],
+      "events": [
+        "push",
+        "schedule",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha",
-      "requiredJobs": ["api-e2e", "api-lanes", "learning-loop", "lms-passback", "ix03-journeys", "authority-stacks"]
+      "requiredJobs": [
+        "api-e2e",
+        "api-lanes",
+        "learning-loop",
+        "lms-passback",
+        "ix03-journeys",
+        "authority-stacks"
+      ]
     },
     {
       "id": "e2e-realinfra",
       "component": "e2e-realinfra",
-      "phases": ["pre-mutation", "post-rollout"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout"
+      ],
       "workflowPath": ".github/workflows/e2e-realinfra.yml",
       "workflowId": 303699891,
-      "events": ["push", "schedule", "workflow_dispatch"],
+      "events": [
+        "push",
+        "schedule",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha",
-      "requiredJobs": ["realinfra"]
+      "requiredJobs": [
+        "realinfra"
+      ]
     },
     {
       "id": "mobile-device-certification",
       "component": "mobile",
-      "phases": ["pre-mutation", "post-rollout", "mobile-ota"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/mobile-e2e.yml",
       "workflowId": 323891131,
-      "events": ["schedule", "workflow_dispatch"],
+      "events": [
+        "schedule",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha_or_artifact",
-      "shaArtifact": { "name": "e2e-certification-android", "field": "sha" },
-      "negativeEvidenceTitle": "^Mobile E2E — exact-release lane: {sha}$",
-      "requiredJobs": ["plan", "seed-preflight", "android-build", "android-e2e-cert", "ios-build", "ios-e2e-cert", "mobile-e2e-verdict"],
+      "shaArtifact": {
+        "name": "e2e-certification-android",
+        "field": "sha"
+      },
+      "negativeEvidenceTitle": "^Mobile E2E \u2014 exact-release lane: {sha}$",
+      "requiredJobs": [
+        "plan",
+        "seed-preflight",
+        "android-build",
+        "android-e2e-cert",
+        "ios-build",
+        "ios-e2e-cert",
+        "mobile-e2e-verdict"
+      ],
       "jobPatterns": [
-        { "pattern": "android-e2e (shard *)", "min": 1 },
-        { "pattern": "ios-e2e (shard *)", "min": 1 },
-        { "pattern": "android-device-e2e (*)", "min": 2 },
-        { "pattern": "ios-device-e2e (*)", "min": 2 }
+        {
+          "pattern": "android-e2e (shard *)",
+          "min": 1
+        },
+        {
+          "pattern": "ios-e2e (shard *)",
+          "min": 1
+        },
+        {
+          "pattern": "android-device-e2e (*)",
+          "min": 2
+        },
+        {
+          "pattern": "ios-device-e2e (*)",
+          "min": 2
+        }
       ],
       "artifacts": [
-        { "name": "e2e-certification-android", "producerJob": "android-e2e-cert", "file": "e2e-certification-android.json", "content": "e2e-certification", "platform": "android", "suites": ["full"] },
-        { "name": "e2e-certification-ios", "producerJob": "ios-e2e-cert", "file": "e2e-certification-ios.json", "content": "e2e-certification", "platform": "ios", "suites": ["full"] }
+        {
+          "name": "e2e-certification-android",
+          "producerJob": "android-e2e-cert",
+          "file": "e2e-certification-android.json",
+          "content": "e2e-certification",
+          "platform": "android",
+          "suites": [
+            "full"
+          ]
+        },
+        {
+          "name": "e2e-certification-ios",
+          "producerJob": "ios-e2e-cert",
+          "file": "e2e-certification-ios.json",
+          "content": "e2e-certification",
+          "platform": "ios",
+          "suites": [
+            "full"
+          ]
+        }
       ]
     },
     {
       "id": "mobile-store-release",
       "component": "mobile",
-      "phases": ["pre-mutation", "post-rollout"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout"
+      ],
       "workflowPath": ".github/workflows/mobile-release.yml",
       "workflowId": 302784710,
-      "events": ["workflow_dispatch"],
+      "events": [
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha_or_artifact",
-      "shaArtifact": { "name": "mobile-release-evidence", "field": "gitSha" },
-      "negativeEvidenceTitle": "^Mobile Release production — {sha}$",
-      "subjectTitle": "^Mobile Release (?:internal|production) — {sha}$",
-      "requiredJobs": ["certification-gate", "release"],
+      "shaArtifact": {
+        "name": "mobile-release-evidence",
+        "field": "gitSha"
+      },
+      "negativeEvidenceTitle": "^Mobile Release production \u2014 {sha}$",
+      "subjectTitle": "^Mobile Release (?:internal|production) \u2014 {sha}$",
+      "requiredJobs": [
+        "certification-gate",
+        "release"
+      ],
       "artifacts": [
-        { "name": "mobile-release-evidence", "producerJob": "release", "file": "mobile-release-evidence.json", "content": "mobile-release-evidence" },
-        { "name": "release-e2e-certification", "producerJob": "certification-gate" }
+        {
+          "name": "mobile-release-evidence",
+          "producerJob": "release",
+          "file": "mobile-release-evidence.json",
+          "content": "mobile-release-evidence"
+        },
+        {
+          "name": "release-e2e-certification",
+          "producerJob": "certification-gate"
+        }
       ]
     },
     {
       "id": "model-runtime-qualification",
       "component": "model",
-      "phases": ["pre-mutation", "post-rollout"],
+      "phases": [
+        "pre-mutation",
+        "post-rollout"
+      ],
       "workflowPath": ".github/workflows/model-runtime-qualification.yml",
       "workflowId": 345023937,
-      "events": ["push", "workflow_dispatch"],
+      "events": [
+        "push",
+        "workflow_dispatch"
+      ],
       "shaBinding": "head_sha_or_artifact",
-      "shaArtifact": { "name": "model-runtime-qualification-attestation", "field": "sha" },
-      "negativeEvidenceTitle": "^model-runtime-qualification — candidate: {sha}$",
+      "shaArtifact": {
+        "name": "model-runtime-qualification-attestation",
+        "field": "sha"
+      },
+      "negativeEvidenceTitle": "^model-runtime-qualification \u2014 candidate: {sha}$",
       "requiredJobs": [
         "Resolve candidate",
         "Runtime hardening, RunPod lifecycle, cache sync (local fakes)",
@@ -797,17 +1178,26 @@
         "Candidate attestation"
       ],
       "artifacts": [
-        { "name": "model-runtime-qualification-attestation", "producerJob": "Candidate attestation", "file": "model-runtime-qualification-attestation.json", "content": "candidate-attestation" }
+        {
+          "name": "model-runtime-qualification-attestation",
+          "producerJob": "Candidate attestation",
+          "file": "model-runtime-qualification-attestation.json",
+          "content": "candidate-attestation"
+        }
       ]
     },
     {
       "id": "production-rollout",
       "component": "production-rollout",
-      "phases": ["post-rollout"],
+      "phases": [
+        "post-rollout"
+      ],
       "source": "current-run",
       "workflowPath": ".github/workflows/deploy-production.yml",
       "workflowId": 302713686,
-      "events": ["workflow_dispatch"],
+      "events": [
+        "workflow_dispatch"
+      ],
       "shaBinding": "current-run",
       "ageBasis": "newest-job",
       "maxAgeHours": 72,
@@ -821,40 +1211,85 @@
         "smoke-backend / smoke"
       ],
       "artifacts": [
-        { "name": "deploy-report-production", "producerJob": "deploy-backend / deploy", "file": "deploy-report.json", "content": "deploy-report" }
+        {
+          "name": "deploy-report-production",
+          "producerJob": "deploy-backend / deploy",
+          "file": "deploy-report.json",
+          "content": "deploy-report"
+        }
       ]
     },
     {
       "id": "model-production-readiness",
       "component": "model",
-      "phases": ["post-rollout"],
+      "phases": [
+        "post-rollout"
+      ],
       "workflowPath": ".github/workflows/model-production-readiness.yml",
       "workflowId": 364996276,
-      "events": ["workflow_dispatch"],
+      "events": [
+        "workflow_dispatch"
+      ],
       "shaBinding": "none",
-      "otherEnvironmentArtifacts": ["model-readiness-staging-{runId}"],
-      "notBefore": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
+      "otherEnvironmentArtifacts": [
+        "model-readiness-staging-{runId}"
+      ],
+      "notBefore": {
+        "evidence": "production-rollout",
+        "job": "deploy-backend / deploy"
+      },
       "maxAgeHours": 24,
-      "requiredJobs": ["audit", "serving-gate / gate"],
+      "requiredJobs": [
+        "audit",
+        "serving-gate / gate"
+      ],
       "artifacts": [
-        { "name": "model-readiness-production-{runId}", "producerJob": "audit", "file": "model-readiness.json", "content": "model-readiness", "imageComponent": "model-serving-svc" },
-        { "name": "serving-gate-production", "producerJob": "serving-gate / gate", "file": "serving-gate-evidence.json", "content": "serving-gate" }
+        {
+          "name": "model-readiness-production-{runId}",
+          "producerJob": "audit",
+          "file": "model-readiness.json",
+          "content": "model-readiness",
+          "imageComponent": "model-serving-svc"
+        },
+        {
+          "name": "serving-gate-production",
+          "producerJob": "serving-gate / gate",
+          "file": "serving-gate-evidence.json",
+          "content": "serving-gate"
+        }
       ]
     },
     {
       "id": "production-release",
       "component": "production-release",
-      "phases": ["rollback-target", "mobile-ota"],
+      "phases": [
+        "rollback-target",
+        "mobile-ota"
+      ],
       "workflowPath": ".github/workflows/deploy-production.yml",
       "workflowId": 302713686,
-      "events": ["workflow_dispatch"],
+      "events": [
+        "workflow_dispatch"
+      ],
       "shaBinding": "artifact",
-      "shaArtifact": { "name": "candidate-evidence-post-rollout", "field": "candidate.sha" },
+      "shaArtifact": {
+        "name": "candidate-evidence-post-rollout",
+        "field": "candidate.sha"
+      },
       "maxAgeHours": 2160,
       "maxRuns": 30,
-      "requiredJobs": ["deploy-backend / deploy", "verify-post-rollout-evidence", "release-metadata"],
+      "requiredJobs": [
+        "deploy-backend / deploy",
+        "verify-post-rollout-evidence",
+        "release-metadata"
+      ],
       "artifacts": [
-        { "name": "candidate-evidence-post-rollout", "producerJob": "verify-post-rollout-evidence", "file": "post-rollout-verdict.json", "content": "production-release-verdict" }
+        {
+          "name": "candidate-evidence-post-rollout",
+          "producerJob": "verify-post-rollout-evidence",
+          "file": "post-rollout-verdict.json",
+          "content": "production-release-verdict"
+        }
       ]
     }
   ]
