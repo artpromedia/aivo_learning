@@ -6696,6 +6696,25 @@
         }
       }
     },
+    "/api/comms/internal/marketing-audience-jobs/{jobId}/claim": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "jobId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/comms/public/unsubscribe": {
       "get": {
         "operationId": "getUnsubscribeConfirmation",
