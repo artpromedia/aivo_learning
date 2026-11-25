@@ -394,7 +394,24 @@ def test_shadow_control_stays_on_production_when_a_newer_canary_is_active(client
 
     model = "aivo-embed"
     production = _seed_production(client, model, version="1.4." + uuid.uuid4().hex[:6])
-    _seed_ladder(client, model, version="1.5." + uuid.uuid4().hex[:6])
+    canary_id = _seed_ladder(client, model, version="1.5." + uuid.uuid4().hex[:6])
+    # Make the canary strictly newer than the production binding: both are
+    # activated with now(), and on a fast database the two can share a
+    # timestamp, in which case the traffic lookup's tie-break prefers
+    # production and the scenario under test never arises.
+    from sqlalchemy import text as sql_text
+
+    from model_serving_svc.db import registry_query
+
+    def _activate_canary_later(session):
+        session.execute(sql_text(
+            "UPDATE model_deployment_bindings SET activated_at = ("
+            "  SELECT max(activated_at) FROM model_deployment_bindings WHERE model_id = :mid"
+            ") + interval '1 second' WHERE deployment_id = :did"
+        ), {"mid": model, "did": canary_id})
+        session.commit()
+
+    registry_query(_activate_canary_later)
     selected, newest = gateway._lookup_traffic_binding(model)
     assert selected == "ok" and newest["stage"] == "canary"
 
