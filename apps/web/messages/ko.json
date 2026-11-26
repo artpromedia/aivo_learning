@@ -17536,7 +17536,8 @@
         "school_admin": "{inviter} 님이 Aivo에서 {learner} 님의 학교 계정 관리자로 초대했습니다.",
         "district_admin": "{inviter} 님이 Aivo에서 {learner} 님의 교육구 계정 관리자로 초대했습니다.",
         "sped_lead": "{inviter} 님이 Aivo에서 {learner} 님의 특수교육 지원을 이끌도록 초대했습니다.",
-        "platform_admin": "{inviter} 님이 {learner} 님의 조직에 대한 Aivo 플랫폼 관리 역할로 초대했습니다."
+        "platform_admin": "{inviter} 님이 {learner} 님의 조직에 대한 Aivo 플랫폼 관리 역할로 초대했습니다.",
+        "community_facilitator": "{inviter}님이 배정된 Aivo 코호트의 커뮤니티 진행자로서 {learner}님을 지원하도록 초대했습니다 — 결제, 동의서 및 IEP 기록은 비공개로 유지됩니다."
       },
       "dashboardCta": "내 대시보드로 이동",
       "decline": "초대 거절",

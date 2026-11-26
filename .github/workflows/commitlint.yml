@@ -139,6 +139,8 @@ jobs:
             "CMP0: add local full-stack runner and Stage 0 Playwright verifier"
             "CMP0: record Stage 0 live verification evidence and checkpoint"
             "CMP0: record draft PR #505 in PROGRESS.md"
+            # Pushed on release/completeness with comma-joined scope; never rewrite history.
+            "fix(web,tutor,ci): CMP10 forward JWT role in BFF, guard homework UUID, allowlist audit seeder"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

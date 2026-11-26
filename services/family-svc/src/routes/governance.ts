@@ -5,6 +5,8 @@ import {
   adultJourneyAudit,
   adultJourneyInvitations,
   adultJourneyMemberships,
+  appendAudit,
+  auditEvents,
   districtGuardianRosterContacts,
   facilitatorSessionCheckins,
   familyOnboardingRequests,
@@ -258,6 +260,39 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
       .from(facilitatorSessionCheckins)
       .where(inArray(facilitatorSessionCheckins.learnerId, learnerIds));
 
+    const exportCounts = {
+      adult_guardian_contact_requests: contactRequests.length,
+      adult_journey_invitations: invitations.length,
+      adult_journey_memberships: memberships.length,
+      verified_parent_memberships: verifiedParents.length,
+      district_guardian_roster_contacts: rosterContacts.length,
+      family_onboarding_requests: onboardingRequests.length,
+      household_ownership_cases: ownershipCases.length,
+      adult_journey_audit: auditRows.length,
+      sponsor_cohort_learners: cohortMemberships.length,
+      facilitator_session_checkins: facilitatorCheckins.length,
+    };
+
+    const [exportTenantRow] =
+      tenantId && UUID_RE.test(tenantId)
+        ? [{ tenantId }]
+        : await db
+            .select({ tenantId: learners.tenantId })
+            .from(learners)
+            .where(inArray(learners.id, learnerIds))
+            .limit(1);
+    if (exportTenantRow?.tenantId) {
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: exportTenantRow.tenantId,
+        userId: null,
+        onBehalfOfId: null,
+        eventType: "GOVERNANCE_FAMILY_DSAR_EXPORT",
+        resourceType: "dsar_subject",
+        resourceId: dsarId ?? subjectId,
+        details: { subjectType, dsarId, counts: exportCounts },
+      });
+    }
+
     return reply.send({
       receiptVersion: RECEIPT_VERSION,
       ok: true,
@@ -267,18 +302,7 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
       subjectType,
       ...(tenantId !== null ? { tenantId } : {}),
       ...(dsarId !== null ? { dsarId } : {}),
-      counts: {
-        adult_guardian_contact_requests: contactRequests.length,
-        adult_journey_invitations: invitations.length,
-        adult_journey_memberships: memberships.length,
-        verified_parent_memberships: verifiedParents.length,
-        district_guardian_roster_contacts: rosterContacts.length,
-        family_onboarding_requests: onboardingRequests.length,
-        household_ownership_cases: ownershipCases.length,
-        adult_journey_audit: auditRows.length,
-        sponsor_cohort_learners: cohortMemberships.length,
-        facilitator_session_checkins: facilitatorCheckins.length,
-      },
+      counts: exportCounts,
       anonymizedCounts: {},
       bundle: {
         adultGuardianContactRequests: contactRequests,
@@ -419,6 +443,46 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
       .where(inArray(sponsorCohortLearners.learnerId, learnerIds))
       .returning({ id: sponsorCohortLearners.id });
 
+    const eraseCounts = {
+      adult_guardian_contact_requests: delRequests.length,
+      adult_journey_invitations: delInvites.length,
+      adult_journey_memberships: delMemberships.length,
+      verified_parent_memberships: delVerifiedParents.length,
+      district_guardian_roster_contacts: delRosterContacts.length,
+      family_onboarding_requests: delOnboardingRequests.length,
+      household_ownership_cases: delEmptyCases.length,
+      sponsor_cohort_learners: delCohortLearners.length,
+      facilitator_session_checkins: delFacilitatorCheckins.length,
+    };
+
+    const [eraseTenantRow] =
+      tenantId && UUID_RE.test(tenantId)
+        ? [{ tenantId }]
+        : await db
+            .select({ tenantId: learners.tenantId })
+            .from(learners)
+            .where(inArray(learners.id, learnerIds))
+            .limit(1);
+    if (eraseTenantRow?.tenantId) {
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: eraseTenantRow.tenantId,
+        userId: null,
+        onBehalfOfId: null,
+        eventType: "GOVERNANCE_FAMILY_DSAR_ERASE",
+        resourceType: "dsar_subject",
+        resourceId: dsarId ?? subjectId,
+        details: {
+          subjectType,
+          dsarId,
+          counts: eraseCounts,
+          anonymizedCounts: {
+            household_ownership_cases: trimmedCaseCount,
+            adult_journey_audit: anonAudit.length,
+          },
+        },
+      });
+    }
+
     return reply.send({
       receiptVersion: RECEIPT_VERSION,
       ok: true,
@@ -428,17 +492,7 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
       subjectType,
       ...(tenantId !== null ? { tenantId } : {}),
       ...(dsarId !== null ? { dsarId } : {}),
-      counts: {
-        adult_guardian_contact_requests: delRequests.length,
-        adult_journey_invitations: delInvites.length,
-        adult_journey_memberships: delMemberships.length,
-        verified_parent_memberships: delVerifiedParents.length,
-        district_guardian_roster_contacts: delRosterContacts.length,
-        family_onboarding_requests: delOnboardingRequests.length,
-        household_ownership_cases: delEmptyCases.length,
-        sponsor_cohort_learners: delCohortLearners.length,
-        facilitator_session_checkins: delFacilitatorCheckins.length,
-      },
+      counts: eraseCounts,
       anonymizedCounts: {
         household_ownership_cases: trimmedCaseCount,
         adult_journey_audit: anonAudit.length,

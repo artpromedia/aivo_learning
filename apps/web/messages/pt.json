@@ -17536,7 +17536,8 @@
         "school_admin": "{inviter} convidou-o a administrar a conta escolar de {learner} na Aivo.",
         "district_admin": "{inviter} convidou-o a administrar a conta do distrito de {learner} na Aivo.",
         "sped_lead": "{inviter} convidou-o a liderar o apoio de educação especial de {learner} na Aivo.",
-        "platform_admin": "{inviter} convidou-o para uma função de administração da plataforma Aivo na organização de {learner}."
+        "platform_admin": "{inviter} convidou-o para uma função de administração da plataforma Aivo na organização de {learner}.",
+        "community_facilitator": "{inviter} convidou você para apoiar {learner} como facilitador comunitário na turma atribuída no Aivo — cobrança, consentimentos e registros IEP permanecem privados."
       },
       "dashboardCta": "Ir para o meu painel",
       "decline": "Recusar convite",

@@ -2,14 +2,14 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 394,
+    "routes": 396,
     "personas": {
-      "any_authenticated": 8,
+      "any_authenticated": 9,
       "caregiver": 17,
       "district_admin": 42,
       "internal": 5,
       "learner": 32,
-      "org_admin": 10,
+      "org_admin": 11,
       "parent": 83,
       "public": 98,
       "school_admin": 18,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 29,
     "perApp": {
       "web": {
-        "routes": 394,
+        "routes": 396,
         "apis": 303,
         "controls": 749
       },
@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 118,
-        "registered": 118,
+        "screens": 119,
+        "registered": 119,
         "controls": 302
       }
     },
     "repo": {
-      "routes": 493,
+      "routes": 495,
       "apis": 332,
-      "screens": 118,
+      "screens": 119,
       "controls": 1828
     }
   },
@@ -1437,6 +1437,12 @@
       ]
     },
     {
+      "route": "/admin/sponsor/facilitators",
+      "file": "apps/web/src/app/admin/sponsor/facilitators/page.tsx",
+      "persona": "org_admin",
+      "controls": []
+    },
+    {
       "route": "/adult-workspace",
       "file": "apps/web/src/app/adult-workspace/page.tsx",
       "persona": "any_authenticated",
@@ -2451,6 +2457,12 @@
       "route": "/educators",
       "file": "apps/web/src/app/(approved-marketing)/educators/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/facilitator",
+      "file": "apps/web/src/app/facilitator/page.tsx",
+      "persona": "any_authenticated",
       "controls": []
     },
     {
@@ -15434,6 +15446,12 @@
       {
         "screen": "EntryCheck",
         "file": "apps/mobile/src/screens/EntryCheck.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "FacilitatorHome",
+        "file": "apps/mobile/src/screens/FacilitatorHome.tsx",
         "registered": true,
         "controls": []
       },

@@ -17536,7 +17536,8 @@
         "school_admin": "{inviter} 邀请你管理 {learner} 在 Aivo 的学校账户。",
         "district_admin": "{inviter} 邀请你管理 {learner} 在 Aivo 的学区账户。",
         "sped_lead": "{inviter} 邀请你在 Aivo 上负责 {learner} 的特殊教育支持。",
-        "platform_admin": "{inviter} 邀请你担任 {learner} 所属机构的 Aivo 平台管理角色。"
+        "platform_admin": "{inviter} 邀请你担任 {learner} 所属机构的 Aivo 平台管理角色。",
+        "community_facilitator": "{inviter} 邀请您作为社区辅导员在指定的 Aivo 学习小组中支持 {learner}——账单、同意书和 IEP 法律记录保持私密。"
       },
       "dashboardCta": "前往我的仪表板",
       "decline": "拒绝邀请",

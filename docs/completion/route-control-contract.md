@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 394 | 303 | 749 |
+| apps/web | 396 | 303 | 749 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 118 (118 registered) | — | 302 |
-| **Repo** | **493 + 118 screens** | **332** | **1828** |
+| apps/mobile | 119 (119 registered) | — | 302 |
+| **Repo** | **495 + 119 screens** | **332** | **1828** |
 
 ## apps/web
 
@@ -94,6 +94,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/support-cases` | school_admin | — |
 | `/admin/school/support-cases/[caseId]` | school_admin | — |
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
+| `/admin/sponsor/facilitators` | org_admin | — |
 | `/adult-workspace` | any_authenticated | — |
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
@@ -135,6 +136,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/discovery/[learnerId]` | staff | — |
 | `/district-access` | public | — |
 | `/educators` | public | — |
+| `/facilitator` | any_authenticated | — |
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |
@@ -590,6 +592,7 @@ this contract — drift means an unreviewed surface shipped.
 | CorrectionNotice | yes | — |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>getParentOnboardingContext (next-local → web-bff)<br>readBackLearnerAfterSave (next-local → web-bff)<br>updateLearner (service → services/identity-svc) |
 | EntryCheck | yes | — |
+| FacilitatorHome | yes | — |
 | FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
 | GuardianPinReset | yes | listLearnersForParent (service → services/family-svc)<br>setLearnerPin (next-local → web-bff) |

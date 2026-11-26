@@ -252,6 +252,7 @@ const INTERNAL_ROUTE_PATH_SUBSTRINGS = [
   "/internal/",                           // /api/<svc>/internal/*, /internal/jobs/*, /internal/roster/*
   "/api/comms/internal/",                 // comms-svc internal email/sms/push surfaces
   "/api/admin-svc/internal/",             // admin-svc internal moderation/jobs surfaces
+  "/__governance/",                       // data-governance-svc internal DSAR export/erase subscriber surfaces
 ];
 
 // ---------------------------------------------------------------------------

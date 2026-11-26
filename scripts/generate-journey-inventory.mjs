@@ -89,6 +89,9 @@ const SEGMENT_PERSONAS = {
   family: "parent",
   onboarding: "parent",
   caregiver: "caregiver",
+  // CMP10 Community Facilitator cohort workspace (/facilitator) — gated to
+  // community_facilitator and sponsor/district admins.
+  facilitator: "any_authenticated",
   // W5 student participation view (/student/[learnerId]/plan) — the eligible
   // student's own-plan projection, scoped to the transition-authority reads.
   student: "learner",

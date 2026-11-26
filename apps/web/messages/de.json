@@ -17536,7 +17536,8 @@
         "school_admin": "{inviter} hat Sie eingeladen, das Schulkonto von {learner} bei Aivo zu verwalten.",
         "district_admin": "{inviter} hat Sie eingeladen, das Bezirkskonto von {learner} bei Aivo zu verwalten.",
         "sped_lead": "{inviter} hat Sie eingeladen, die sonderpädagogische Förderung von {learner} bei Aivo zu leiten.",
-        "platform_admin": "{inviter} hat Sie zu einer Aivo-Plattformadministration für die Organisation von {learner} eingeladen."
+        "platform_admin": "{inviter} hat Sie zu einer Aivo-Plattformadministration für die Organisation von {learner} eingeladen.",
+        "community_facilitator": "{inviter} hat Sie eingeladen, {learner} als Community-Begleitung in der zugewiesenen Aivo-Fördergruppe zu unterstützen — Abrechnung, Einwilligungen und IEP-Unterlagen bleiben privat."
       },
       "dashboardCta": "Zu meinem Dashboard",
       "decline": "Einladung ablehnen",

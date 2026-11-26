@@ -17536,7 +17536,8 @@
         "school_admin": "دعاك {inviter} لإدارة حساب مدرسة {learner} على Aivo.",
         "district_admin": "دعاك {inviter} لإدارة حساب المنطقة التعليمية الخاص بـ {learner} على Aivo.",
         "sped_lead": "دعاك {inviter} لقيادة دعم التربية الخاصة لـ {learner} على Aivo.",
-        "platform_admin": "دعاك {inviter} لدور إدارة منصة Aivo لمؤسسة {learner}."
+        "platform_admin": "دعاك {inviter} لدور إدارة منصة Aivo لمؤسسة {learner}.",
+        "community_facilitator": "دعاك {inviter} لدعم {learner} كميسّر مجتمعي ضمن مجموعته المخصّصة على Aivo — تبقى الفوترة والموافقات وسجلات IEP خاصة."
       },
       "dashboardCta": "الانتقال إلى لوحة تحكمي",
       "decline": "رفض الدعوة",

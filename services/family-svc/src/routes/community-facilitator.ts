@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
+  appendAudit,
+  auditEvents,
   emailOutbox,
   facilitatorSessionCheckins,
   learners,
@@ -356,6 +358,16 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
         } as any)
         .returning();
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: claims.tenantId,
+        userId: claims.sub,
+        onBehalfOfId: null,
+        eventType: "FACILITATOR_CHECKIN_RECORDED",
+        resourceType: "facilitator_session_checkin",
+        resourceId: created.id,
+        details: { cohortId, learnerId, mode, needsCalmSupport },
+      });
+
       return reply.status(201).send({
         checkin: {
           id: created.id,
@@ -584,6 +596,16 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
         } as any)
         .onConflictDoNothing();
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: claims.tenantId,
+        userId: claims.sub,
+        onBehalfOfId: null,
+        eventType: "FACILITATOR_ASSIGNMENT_CREATED",
+        resourceType: "sponsor_cohort_assignment",
+        resourceId: assignment.id,
+        details: { cohortId, facilitatorUserId: facilitatorUser.id },
+      });
+
       return reply.status(201).send({
         assignment: {
           assignmentId: assignment.id,
@@ -642,6 +664,16 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
       if (!updated) {
         return reply.status(404).send({ error: "Facilitator assignment not found." });
       }
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: claims.tenantId,
+        userId: claims.sub,
+        onBehalfOfId: null,
+        eventType: "FACILITATOR_ASSIGNMENT_REVOKED",
+        resourceType: "sponsor_cohort_assignment",
+        resourceId: updated.id,
+        details: { cohortId: updated.cohortId, facilitatorUserId: updated.facilitatorUserId },
+      });
 
       return reply.send({
         ok: true,
