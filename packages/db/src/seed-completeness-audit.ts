@@ -556,6 +556,46 @@ async function seedCompletenessAudit() {
     }
   }
 
+  // 11. Optional apps/web DB mirror (for /api/auth/learner-profiles device pairing
+  //     and /signin/learner chooser when apps/web uses a separate Postgres DB).
+  const webDbUrl = process.env.WEB_DATABASE_URL;
+  let webLearnersMirrored = 0;
+  if (webDbUrl) {
+    assertNotProduction(webDbUrl);
+    const webDb = createDb(webDbUrl);
+    const hasLearnersTable = await webDb.execute(
+      sql`SELECT to_regclass('public.learners') AS reg`,
+    );
+    const regRow = Array.isArray(hasLearnersTable) ? hasLearnersTable[0] : (hasLearnersTable as any).rows?.[0];
+    if (regRow?.reg) {
+      await webDb.execute(sql`
+        INSERT INTO tenants (id, name, type, plan)
+        VALUES (${AUDIT_TENANTS.family.id}, ${AUDIT_TENANTS.family.name}, 'family', 'premium')
+        ON CONFLICT (id) DO NOTHING
+      `);
+      for (const learner of Object.values(AUDIT_LEARNERS)) {
+        const [firstName, ...rest] = learner.name.split(" ");
+        const lastName = rest.join(" ") || "Rivera";
+        const guardianCsv = `${AUDIT_USERS.parent.id},${AUDIT_USERS.secondParent.id}`;
+        await webDb.execute(sql`
+          INSERT INTO learners (
+            id, tenant_id, first_name, last_name, grade, guardian_ids,
+            stage_pin_set_at, date_of_birth, grade_source, schooling_mode, postal_code, country
+          )
+          VALUES (
+            ${learner.id}, ${learner.tenantId}, ${firstName}, ${lastName}, ${learner.gradeLevel},
+            string_to_array(${guardianCsv}, ','), now(), ${learner.dateOfBirth}::date,
+            'parent_selected', ${learner.schoolingMode}, ${learner.zipCode}, ${learner.country}
+          )
+          ON CONFLICT (id) DO UPDATE SET
+            guardian_ids = EXCLUDED.guardian_ids,
+            stage_pin_set_at = COALESCE(learners.stage_pin_set_at, now())
+        `);
+        webLearnersMirrored += 1;
+      }
+    }
+  }
+
   console.log(
     JSON.stringify(
       {
@@ -570,6 +610,7 @@ async function seedCompletenessAudit() {
         clerkSynced: Boolean(clerkSecret && clerkIssuer),
         clerkLinked,
         clerkCreated,
+        webLearnersMirrored,
       },
       null,
       2,
