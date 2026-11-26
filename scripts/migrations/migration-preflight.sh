@@ -8,10 +8,9 @@
 #   - DATABASE_URL must be present.
 #   - For production, a recent backup must be PROVEN (BACKUP_VERIFY_CMD must
 #     exist and succeed, OR a backup marker file must be present and fresh).
-#   - A Postgres ADVISORY LOCK serializes migrations cluster-wide (one runner at
-#     a time). The lock is held for the whole run and released on exit.
-#   - statement_timeout / lock_timeout are set so a migration can never wedge
-#     the DB indefinitely.
+#   - The @aivo/db migration runner holds a Postgres advisory lock while
+#     applying migrations and sets statement_timeout / lock_timeout. Overrides
+#     must provide the same guarantees themselves.
 #   - Forward-only versioned migrations ONLY. The script REFUSES to run if
 #     MIGRATION_CMD contains 'push' (e.g. prisma db push / drizzle push) while
 #     env=production. Use `prisma migrate deploy` / `drizzle-kit migrate`.
@@ -37,7 +36,7 @@
 #   ADVISORY_LOCK_KEY       (default 4242042042 — fixed bigint, shared by all runners)
 #   STATEMENT_TIMEOUT_MS    (default 300000)
 #   LOCK_TIMEOUT_MS         (default 15000)
-#   BACKUP_VERIFY_CMD       a command that exits 0 iff a recent backup exists
+#   BACKUP_VERIFY_CMD       a simple command that exits 0 iff a recent backup exists
 #   BACKUP_MARKER           path to a freshness marker file (fallback proof)
 #   BACKUP_MAX_AGE_MIN      (default 1440 = 24h) max age of the marker
 #   MIGRATION_CMD           runner for action=migrate (e.g. "pnpm prisma migrate deploy")
@@ -49,6 +48,8 @@
 #   ROLLBACK_APPROVED       must be exactly "1" for action=rollback in production
 #
 # Requires: psql, jq.
+# Command settings are whitespace-separated argv, not shell expressions.
+# Quoting, substitutions, pipelines and redirections are rejected.
 # =============================================================================
 set -euo pipefail
 
@@ -153,10 +154,8 @@ trap on_exit EXIT
 run_cmd() { # description, command-string
   local desc="$1" cmd="$2"
   [ -n "${cmd}" ] || die "${desc}: no command configured (set the matching *_CMD env var)"
-  echo ">>> ${desc}: ${cmd}"
-  # Intentional word-splitting: *_CMD is an operator-supplied command line.
-  # shellcheck disable=SC2086
-  if ! ( cd "${REPO_ROOT}" && eval ${cmd} ); then
+  echo ">>> ${desc}"
+  if ! ( cd "${REPO_ROOT}" && bash scripts/migrations/run-command.sh "${cmd}" ); then
     die "${desc} FAILED"
   fi
 }
@@ -189,8 +188,7 @@ verify_backup() {
   echo ">>> verifying recent backup (production, required)"
   if [ -n "${BACKUP_VERIFY_CMD:-}" ]; then
     echo "    using BACKUP_VERIFY_CMD"
-    # shellcheck disable=SC2086
-    if ( eval ${BACKUP_VERIFY_CMD} ); then
+    if ( cd "${REPO_ROOT}" && bash scripts/migrations/run-command.sh "${BACKUP_VERIFY_CMD}" ); then
       echo "    backup verified via BACKUP_VERIFY_CMD"
       return 0
     fi
@@ -266,7 +264,7 @@ run_rollback_locked() {
 
 # --- advisory lock + timeouts, then the migration ---------------------------
 run_migration_locked() {
-  echo ">>> acquiring advisory lock (key=${ADVISORY_LOCK_KEY}) and setting timeouts"
+  echo ">>> probing advisory lock (key=${ADVISORY_LOCK_KEY})"
   # Try to grab the lock without blocking; fail closed if another runner holds it.
   local got
   got="$("${PSQL[@]}" \
@@ -277,16 +275,13 @@ run_migration_locked() {
   if [ "${got}" != "t" ]; then
     die "another migration runner holds advisory lock ${ADVISORY_LOCK_KEY} — refusing to run concurrently"
   fi
-  echo "    advisory lock acquired"
-
-  # Ensure we always release the lock (a fresh session, since the probe session closed).
-  release_lock() {
-    "${PSQL[@]}" -c "SELECT pg_advisory_unlock(${ADVISORY_LOCK_KEY});" >/dev/null 2>&1 || true
-  }
-  trap 'release_lock; on_exit' EXIT
+  echo "    advisory lock available; the migration runner holds it during migration"
 
   guard_forward_only
-  run_cmd "migrate (forward-only)" "${MIGRATION_CMD:-}"
+  ADVISORY_LOCK_KEY="${ADVISORY_LOCK_KEY}" \
+  STATEMENT_TIMEOUT_MS="${STATEMENT_TIMEOUT_MS}" \
+  LOCK_TIMEOUT_MS="${LOCK_TIMEOUT_MS}" \
+    run_cmd "migrate (forward-only)" "${MIGRATION_CMD:-}"
 
   echo ">>> post-migration verification"
   if [ -n "${POSTMIGRATE_VERIFY_CMD:-}" ]; then
@@ -295,8 +290,6 @@ run_migration_locked() {
     check_connectivity
     echo "    (set POSTMIGRATE_VERIFY_CMD for a deeper post-migration assertion)"
   fi
-  release_lock
-  echo "    advisory lock released"
 }
 
 echo "=== migration-preflight env=${ENVIRONMENT} action=${ACTION} ==="
