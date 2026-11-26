@@ -76,17 +76,13 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   ["adminClassrooms", "admin_classrooms", ["learner_ids"], "review_required"],
-  // Adult-journey authority (0430): parent memberships, adult invitations,
-  // district guardian contacts, onboarding requests, ownership cases and their
-  // audit trail. family-svc writes them and has no governance subscriber; they
-  // hold other adults' contact details and token hashes, and the audit rows are
-  // a retention decision, like the access_invitations / learner_access_grants
-  // relationship tables and the other audit tables here. Erasure ownership is
-  // not implemented yet.
-  ["adultGuardianContactRequests", "adult_guardian_contact_requests", ["learner_id"], "review_required"],
-  ["adultJourneyAudit", "adult_journey_audit", ["learner_id"], "review_required"],
-  ["adultJourneyInvitations", "adult_journey_invitations", ["learner_id"], "review_required"],
-  ["adultJourneyMemberships", "adult_journey_memberships", ["learner_id"], "review_required"],
+  // Adult-journey authority (0430): exported (redacting token hashes & adult
+  // emails) and erased/anonymized by family-svc's /__governance subscriber
+  // (services/family-svc/src/routes/governance.ts).
+  ["adultGuardianContactRequests", "adult_guardian_contact_requests", ["learner_id"], "family-svc/export+erase"],
+  ["adultJourneyAudit", "adult_journey_audit", ["learner_id"], "family-svc/export+anonymize"],
+  ["adultJourneyInvitations", "adult_journey_invitations", ["learner_id"], "family-svc/export+erase"],
+  ["adultJourneyMemberships", "adult_journey_memberships", ["learner_id"], "family-svc/export+erase"],
   ["aiUsageLog", "ai_usage_log", ["learner_id"], "review_required"],
   [
     "appleTransactions",
@@ -357,8 +353,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
-  ["districtGuardianRosterContacts", "district_guardian_roster_contacts", ["learner_id"], "review_required"],
+  // 0430 adult-journey authority (family-svc): covered by family-svc /__governance.
+  ["districtGuardianRosterContacts", "district_guardian_roster_contacts", ["learner_id"], "family-svc/export+erase"],
   [
     "domainItemResponses",
     "domain_item_responses",
@@ -420,8 +416,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
-  ["familyOnboardingRequests", "family_onboarding_requests", ["learner_id"], "review_required"],
+  // 0430 adult-journey authority (family-svc): covered by family-svc /__governance.
+  ["familyOnboardingRequests", "family_onboarding_requests", ["learner_id"], "family-svc/export+erase"],
   [
     "familyPlanTrials",
     "family_plan_trials",
@@ -531,8 +527,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
-  ["householdOwnershipCases", "household_ownership_cases", ["learner_ids"], "review_required"],
+  // 0430 adult-journey authority (family-svc): covered by family-svc /__governance.
+  ["householdOwnershipCases", "household_ownership_cases", ["learner_ids"], "family-svc/export+erase"],
   ["iepAmendments", "iep_amendments", ["learner_id"], "review_required"],
   ["iepDocuments", "iep_documents", ["learner_id"], "review_required"],
   ["iepDrafts", "iep_drafts", ["learner_id"], "review_required"],
@@ -1483,8 +1479,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  // 0430 adult-journey authority (family-svc): see adult_guardian_contact_requests.
-  ["verifiedParentMemberships", "verified_parent_memberships", ["learner_id"], "review_required"],
+  // 0430 adult-journey authority (family-svc): covered by family-svc /__governance.
+  ["verifiedParentMemberships", "verified_parent_memberships", ["learner_id"], "family-svc/export+erase"],
   ["virtualCurrency", "virtual_currency", ["learner_id"], "review_required"],
   [
     "webAgeGateRecords",
