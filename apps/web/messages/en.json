@@ -36684,5 +36684,18 @@
     "getHint": "Get a hint",
     "noScore": "This step does not change your score",
     "supported": "Completed with support"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "Choose a learner workspace",
+      "chooseCare": "Choose a care workspace",
+      "chooseTherapy": "Choose a therapy workspace",
+      "reviewTeaching": "Review teaching workspaces and roster",
+      "schoolSupportAssignments": "My school support assignments",
+      "schoolSupportTeam": "School support team",
+      "guardianContactRequest": "Guardian contact request",
+      "familyAccessHeading": "Family access",
+      "familyAccessBody": "Choose the learner and account whose team you want to manage."
+    }
   }
 }

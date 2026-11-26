@@ -36686,5 +36686,18 @@
     "getHint": "Obtenir un indice",
     "noScore": "Cette étape ne change pas ton score",
     "supported": "Terminé avec de l’aide"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "Choisir un espace d’apprentissage",
+      "chooseCare": "Choisir un espace de garde",
+      "chooseTherapy": "Choisir un espace de thérapie",
+      "reviewTeaching": "Consulter les espaces d’enseignement et la liste",
+      "schoolSupportAssignments": "Mes affectations de soutien scolaire",
+      "schoolSupportTeam": "Équipe de soutien scolaire",
+      "guardianContactRequest": "Demande de contact avec un responsable légal",
+      "familyAccessHeading": "Accès familial",
+      "familyAccessBody": "Choisissez l’apprenant et le compte dont vous souhaitez gérer l’équipe."
+    }
   }
 }

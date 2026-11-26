@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
 import { PreparationInvites } from "@/components/prelearner/PreparationInvites";
 import { redirect } from "next/navigation";
@@ -38,7 +39,10 @@ async function resolveFirstName(session: SessionData): Promise<string | null> {
 export default async function ParentHomePage() {
   const session = await getSession();
   if (!session) redirect("/signin");
-  const firstName = await resolveFirstName(session);
+  const [firstName, tWorkspace] = await Promise.all([
+    resolveFirstName(session),
+    getTranslations("adultWorkspace.entry"),
+  ]);
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   // Role Home Framework (design_handoff_home_experience): the recomposed
   // parent home is the only composition — the legacy KPI-grid home is gone.
@@ -46,7 +50,7 @@ export default async function ParentHomePage() {
     <>
       {/* One-shot arrival note after a last-learner restore (contract 05). */}
       <ContextRestoredNote adultUserId={session.userId} />
-      <AdultWorkspaceEntry route={{ screen: "AC1" }}>Choose a learner workspace</AdultWorkspaceEntry>
+      <AdultWorkspaceEntry route={{ screen: "AC1" }}>{tWorkspace("chooseLearner")}</AdultWorkspaceEntry>
       <PreparationInvites />
       <ParentHomeV2 parentName={firstName} learningExperienceFlags={flags} />
     </>

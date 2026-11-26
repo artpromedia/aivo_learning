@@ -36686,5 +36686,18 @@
     "getHint": "ヒントをもらう",
     "noScore": "このステップは点数に関係ないよ",
     "supported": "サポートを受けてできた"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "学習者のワークスペースを選択",
+      "chooseCare": "ケアワークスペースを選択",
+      "chooseTherapy": "セラピーワークスペースを選択",
+      "reviewTeaching": "指導ワークスペースと名簿を確認",
+      "schoolSupportAssignments": "担当の学校支援割り当て",
+      "schoolSupportTeam": "学校支援チーム",
+      "guardianContactRequest": "保護者への連絡リクエスト",
+      "familyAccessHeading": "ファミリーアクセス",
+      "familyAccessBody": "チームを管理する学習者とアカウントを選択してください。"
+    }
   }
 }

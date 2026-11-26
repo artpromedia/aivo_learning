@@ -36686,5 +36686,18 @@
     "getHint": "힌트 받기",
     "noScore": "이 단계는 점수에 영향을 주지 않아요",
     "supported": "도움을 받아 완료함"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "학습자 워크스페이스 선택",
+      "chooseCare": "돌봄 워크스페이스 선택",
+      "chooseTherapy": "치료 워크스페이스 선택",
+      "reviewTeaching": "수업 워크스페이스 및 명단 검토",
+      "schoolSupportAssignments": "내 학교 지원 배정",
+      "schoolSupportTeam": "학교 지원 팀",
+      "guardianContactRequest": "보호자 연락 요청",
+      "familyAccessHeading": "가족 접근 권한",
+      "familyAccessBody": "팀을 관리할 학습자와 계정을 선택하세요."
+    }
   }
 }

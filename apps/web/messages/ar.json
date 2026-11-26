@@ -36686,5 +36686,18 @@
     "getHint": "احصل على تلميح",
     "noScore": "هذه الخطوة لا تغيّر درجتك",
     "supported": "أُنجز بمساعدة"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "اختر مساحة عمل المتعلم",
+      "chooseCare": "اختر مساحة عمل الرعاية",
+      "chooseTherapy": "اختر مساحة عمل العلاج",
+      "reviewTeaching": "مراجعة مساحات التدريس وقائمة الطلاب",
+      "schoolSupportAssignments": "مهام الدعم المدرسي الخاصة بي",
+      "schoolSupportTeam": "فريق الدعم المدرسي",
+      "guardianContactRequest": "طلب التواصل مع ولي الأمر",
+      "familyAccessHeading": "وصول العائلة",
+      "familyAccessBody": "اختر المتعلم والحساب الذي تريد إدارة فريقه."
+    }
   }
 }

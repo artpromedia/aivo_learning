@@ -36686,5 +36686,18 @@
     "getHint": "获取提示",
     "noScore": "这一步不会改变你的分数",
     "supported": "在帮助下完成"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "选择学习者工作区",
+      "chooseCare": "选择照护工作区",
+      "chooseTherapy": "选择治疗工作区",
+      "reviewTeaching": "查看教学工作区与名单",
+      "schoolSupportAssignments": "我的学校支持分配",
+      "schoolSupportTeam": "学校支持团队",
+      "guardianContactRequest": "监护人联系请求",
+      "familyAccessHeading": "家庭访问权限",
+      "familyAccessBody": "选择您要管理其团队的学习者和账户。"
+    }
   }
 }

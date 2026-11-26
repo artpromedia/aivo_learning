@@ -36686,5 +36686,18 @@
     "getHint": "संकेत लो",
     "noScore": "इस कदम से तुम्हारा स्कोर नहीं बदलता",
     "supported": "मदद के साथ पूरा किया"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "शिक्षार्थी कार्यस्थल चुनें",
+      "chooseCare": "देखभाल कार्यस्थल चुनें",
+      "chooseTherapy": "थेरेपी कार्यस्थल चुनें",
+      "reviewTeaching": "शिक्षण कार्यस्थल और सूची की समीक्षा करें",
+      "schoolSupportAssignments": "मेरे स्कूल सहायता असाइनमेंट",
+      "schoolSupportTeam": "स्कूल सहायता टीम",
+      "guardianContactRequest": "अभिभावक संपर्क अनुरोध",
+      "familyAccessHeading": "पारिवारिक पहुँच",
+      "familyAccessBody": "वह शिक्षार्थी और खाता चुनें जिसकी टीम आप प्रबंधित करना चाहते हैं।"
+    }
   }
 }

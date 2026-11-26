@@ -36686,5 +36686,18 @@
     "getHint": "Pedir uma dica",
     "noScore": "Este passo não muda sua pontuação",
     "supported": "Concluído com ajuda"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "Escolher um espaço do estudante",
+      "chooseCare": "Escolher um espaço de cuidado",
+      "chooseTherapy": "Escolher um espaço de terapia",
+      "reviewTeaching": "Revisar espaços de ensino e turma",
+      "schoolSupportAssignments": "Minhas atribuições de apoio escolar",
+      "schoolSupportTeam": "Equipe de apoio escolar",
+      "guardianContactRequest": "Solicitação de contato com responsável",
+      "familyAccessHeading": "Acesso familiar",
+      "familyAccessBody": "Escolha o estudante e a conta cuja equipe você deseja gerenciar."
+    }
   }
 }

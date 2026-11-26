@@ -36686,5 +36686,18 @@
     "getHint": "Hinweis holen",
     "noScore": "Dieser Schritt ändert deine Punktzahl nicht",
     "supported": "Mit Unterstützung geschafft"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "Lernbereich auswählen",
+      "chooseCare": "Betreuungsbereich auswählen",
+      "chooseTherapy": "Therapiebereich auswählen",
+      "reviewTeaching": "Unterrichtsbereiche und Klassenliste prüfen",
+      "schoolSupportAssignments": "Meine Schulunterstützungs-Zuweisungen",
+      "schoolSupportTeam": "Schulunterstützungsteam",
+      "guardianContactRequest": "Kontaktanfrage an Erziehungsberechtigte",
+      "familyAccessHeading": "Familienzugriff",
+      "familyAccessBody": "Wählen Sie die lernende Person und das Konto, deren Team Sie verwalten möchten."
+    }
   }
 }

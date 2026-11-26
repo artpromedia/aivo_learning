@@ -24,6 +24,7 @@ function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
 export default function TeacherStudentsPage() {
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
+  const tWorkspace = useTranslations("adultWorkspace.entry");
   const students = useResult(() => api.listStudentsForTeacher(), []);
   const roster = useResult(() => api.listTeacherRoster(), []);
   const rows = students.data ?? [];
@@ -44,7 +45,7 @@ export default function TeacherStudentsPage() {
 
   return (
     <TeacherPage>
-      <AdultWorkspaceEntry route={{ screen: "AC1", subview: "roster" }}>Choose a learner workspace</AdultWorkspaceEntry>
+      <AdultWorkspaceEntry route={{ screen: "AC1", subview: "roster" }}>{tWorkspace("chooseLearner")}</AdultWorkspaceEntry>
       <TeacherPageHeader
         title={t("title")}
         description={students.status === "success" ? t("subtitle", { count: rows.length }) : students.status === "error" ? t("errorTitle") : tc("states.loading")}
@@ -118,8 +119,8 @@ export default function TeacherStudentsPage() {
         {selected && (
           <div className="space-y-4">
             {(selectedEnrollment?.source === "classroom" || selectedEnrollment?.source === "both") && <div className="flex flex-wrap gap-2">
-              <AdultWorkspaceEntry route={{ screen: "ST1", source: "district", learnerId: selected.id }}>School support team</AdultWorkspaceEntry>
-              <AdultWorkspaceEntry route={{ screen: "INV1", source: "district", learnerId: selected.id, subview: "guardian-request" }}>Guardian contact request</AdultWorkspaceEntry>
+              <AdultWorkspaceEntry route={{ screen: "ST1", source: "district", learnerId: selected.id }}>{tWorkspace("schoolSupportTeam")}</AdultWorkspaceEntry>
+              <AdultWorkspaceEntry route={{ screen: "INV1", source: "district", learnerId: selected.id, subview: "guardian-request" }}>{tWorkspace("guardianContactRequest")}</AdultWorkspaceEntry>
             </div>}
             <dl className="grid grid-cols-2 gap-4">
               <div>
