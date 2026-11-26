@@ -1364,6 +1364,12 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false # no git operations after checkout
 
+      - name: Enable approved access flags for the completeness preview
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/completeness' && inputs.release_sha != ''
+        run: |
+          echo 'EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true' >> "$GITHUB_ENV"
+          echo 'EXPO_PUBLIC_ACTIVATION_V2=true' >> "$GITHUB_ENV"
+
       # The APK is a pure function of its inputs, and most runs do not change
       # them: the nightly certifies the commit an exact-release lane already
       # built, a re-run repeats a commit, and a change to a flow, a service or
@@ -3252,6 +3258,12 @@ jobs:
           # The exact release under test — same pin as the android jobs.
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
+
+      - name: Enable approved access flags for the completeness preview
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/completeness' && inputs.release_sha != ''
+        run: |
+          echo 'EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true' >> "$GITHUB_ENV"
+          echo 'EXPO_PUBLIC_ACTIVATION_V2=true' >> "$GITHUB_ENV"
 
       # Same reuse as android-build: the simulator app is stored under a
       # fingerprint of everything it is built from and built only when no

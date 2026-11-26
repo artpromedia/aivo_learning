@@ -35,3 +35,7 @@ Draft PR: pending the Stage 0 runtime proof. Ledger initialized. No screens have
 3. Build the release branch, deploy only to staging and verify the exact release and launch flags there. Re-run affected screen tests. Keep a release separate from unrelated working staging or green PR builds.
 4. Run a committed, repeatable tenant seed using isolated fictional identities. Capture a sign-in per role and authenticated real-data screen receipts for web, mobile, platform-admin, shop and help center, including each applicable device platform, with credentials excluded. Resolve the sponsor facilitator mapping against a real entitlement. No end-to-end proof for the combined release is recorded yet.
 5. When Stage 0 passes, open the single draft PR and update this record with its link and exact evidence. Until then, pause before the Stage 1 inventory or any product-code changes.
+
+## Native build configuration
+
+Both native build jobs now set the two approved Expo flags before binary fingerprinting for exact-release workflow dispatches on `release/completeness`. Other refs retain their configuration. The five existing binary-fingerprint tests passed and both environment-setting steps were executed locally with a temporary GitHub environment file. The stored workflow blob matched the tested file. No device result is recorded for these checks. The web, identity and staff staging settings remain pending.
