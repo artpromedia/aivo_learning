@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { and, eq, gt, sql } from 'drizzle-orm';
-import { adultRecoveryPhones as phones, appendAudit, auditEvents, emailOutbox, identityLinks, users, type Database } from '@aivo/db';
+import { adultRecoveryPhones as phones, appendAudit, auditEvents, emailOutbox, identityLinks, userRoles, users, type Database } from '@aivo/db';
 import { encryptSecret, decryptSecret, isEnterpriseAdminRole, isPlatformRole } from '@aivo/security';
 import { reverificationError } from '@clerk/backend/internal';
 import { verifyClerkSessionToken } from '../lib/clerk/verify.js';
@@ -28,7 +28,14 @@ async function actor(db: Database, req: FastifyRequest, res: FastifyReply, mutat
   if (!user || user.inactive || user.role === 'LEARNER' || isPlatformRole(user.role) || !user.email || !user.verified) {
     res.code(403).send({ error: 'verified_adult_required' }); return;
   }
-  const second = isEnterpriseAdminRole(user.role) || user.mfa === true;
+  // The phone belongs to the whole account. Apply its strongest assigned role,
+  // including a privileged secondary role in another tenant.
+  const assignments = await db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, user.id));
+  if (assignments.some(({ role }) => isPlatformRole(role))) {
+    res.code(403).send({ error: 'verified_adult_required' }); return;
+  }
+  const second = user.mfa === true || isEnterpriseAdminRole(user.role) ||
+    assignments.some(({ role }) => isEnterpriseAdminRole(role));
   if (mutate && !recentContactProof(proof.token.factorAge, second)) {
     res.code(403).send({ error: 'reverification_required', ...reverificationError({ level: second ? 'second_factor' : 'first_factor', afterMinutes: 10 }) }); return;
   }

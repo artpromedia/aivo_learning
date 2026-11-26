@@ -23,6 +23,7 @@ import {
 } from "@aivo/enterprise-core";
 import {
   users,
+  adultRecoveryPhones,
   learners,
   learnerProvisionOperations,
   notificationPushDispatches,
@@ -37,7 +38,7 @@ import {
   gradeRollovers,
   userOnboardingConfirmations,
 } from "@aivo/db";
-import { eq, or, and, inArray } from "drizzle-orm";
+import { eq, or, and, inArray, isNotNull } from "drizzle-orm";
 
 /**
  * Exportable fields per table. EXCLUDED on purpose, and why:
@@ -131,6 +132,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
       const rollovers = await db.delete(gradeRollovers).where(inArray(gradeRollovers.learnerId, [uid, ...related.map((r: any) => r.id)])).returning({ id: gradeRollovers.id });
       const confirmations = await db.delete(userOnboardingConfirmations).where(eq(userOnboardingConfirmations.userId, uid)).returning({ id: userOnboardingConfirmations.id });
 
+      const recoveryContacts = await db.delete(adultRecoveryPhones)
+        .where(eq(adultRecoveryPhones.userId, uid)).returning({ id: adultRecoveryPhones.userId });
+
       const [sess, mfa, mfaRec, webauthn, pwHistory, pwReset, adminSess, consent, user] =
         await Promise.all([
           db.delete(sessions).where(eq(sessions.userId, uid)).returning({ id: sessions.id }),
@@ -164,6 +168,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          adult_recovery_contacts: recoveryContacts.length,
           learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
           grade_rollovers: rollovers.length,
@@ -197,6 +202,10 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
         .from(userOnboardingConfirmations)
         .where(eq(userOnboardingConfirmations.userId, uid));
 
+      const recoveryContacts = await db.select({
+        ending: adultRecoveryPhones.lastFour, verifiedAt: adultRecoveryPhones.verifiedAt,
+      }).from(adultRecoveryPhones).where(and(eq(adultRecoveryPhones.userId, uid), isNotNull(adultRecoveryPhones.verifiedAt)));
+
       // PROJECTED, not select-all: the excluded columns never leave the
       // database, so they cannot reach a heap dump or a logged object
       // either. An allowlist typo throws rather than silently dropping a
@@ -222,6 +231,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          adult_recovery_contacts: recoveryContacts.length,
           learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
           grade_rollovers: rollovers.length,
@@ -232,6 +242,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           consent_records: consent.length,
         },
         bundle: {
+          adult_recovery_contacts: recoveryContacts,
           learner_provision_operations: operationRows,
           notification_push_dispatches: pushDispatches,
           grade_rollovers: rollovers,
