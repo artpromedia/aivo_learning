@@ -1,11 +1,14 @@
 import React from "react";
+import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { AccessibilityInfo, findNodeHandle, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@mobile/i18n";
 import { launchCopy } from "./launchCopy";
 import type { LaunchFrame } from "./launchState";
 
-export const LAUNCH_CANVAS = "#FBFAFE";
+// Match the compiled native splash before reading a saved workspace theme.
+const C = NATIVE_TOKENS.color;
+export const LAUNCH_CANVAS = C.launchCanvas;
 
 export function LaunchSurface({ frame, onLayout, onRetry, onSignIn }: {
   frame: Exclude<LaunchFrame, "ready">;
@@ -53,10 +56,10 @@ const s = StyleSheet.create({
   safe: { flex: 1, alignSelf: "stretch" },
   content: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: 12 },
   mark: { width: 128, height: 128 },
-  title: { fontSize: 24, fontWeight: "700", textAlign: "center", color: "#211A34" },
-  detail: { fontSize: 17, textAlign: "center", color: "#211A34" },
-  retry: { minHeight: 48, justifyContent: "center", marginTop: 12, paddingHorizontal: 24, borderRadius: 16, backgroundColor: "#7C3AED" },
-  retryText: { color: "white", fontSize: 17, fontWeight: "700", textAlign: "center" },
+  title: { fontSize: 24, fontWeight: "700", textAlign: "center", color: C.launchText },
+  detail: { fontSize: 17, textAlign: "center", color: C.launchText },
+  retry: { minHeight: 48, justifyContent: "center", marginTop: 12, paddingHorizontal: 24, borderRadius: 16, backgroundColor: C.actionBg },
+  retryText: { color: C.actionFg, fontSize: 17, fontWeight: "700", textAlign: "center" },
   secondary: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center" },
-  secondaryText: { fontSize: 17, color: "#6530BA", textAlign: "center", fontWeight: "600" },
+  secondaryText: { fontSize: 17, color: C.launchSecondaryActionText, textAlign: "center", fontWeight: "600" },
 });

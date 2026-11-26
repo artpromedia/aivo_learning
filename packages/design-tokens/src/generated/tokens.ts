@@ -165,6 +165,9 @@ export const NATIVE_TOKENS = {
     sourceOutline: "#A78BFA",
   },
   color: {
+    launchCanvas: "#FBFAFE",
+    launchText: "#211A34",
+    launchSecondaryActionText: "#6530BA",
     bg: "#F4F1FA",
     bgRadial: "#EEE9FB",
     ink: "#1C1733",
@@ -399,6 +402,9 @@ export const NATIVE_TOKENS = {
     onDarkBorder: "#FFFFFF2E",
   },
   colorWarm: {
+    launchCanvas: "#FBFAFE",
+    launchText: "#211A34",
+    launchSecondaryActionText: "#6530BA",
     bg: "#FFFAF1",
     bgRadial: "#FFFAF1",
     ink: "#143F35",
