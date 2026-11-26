@@ -68,7 +68,7 @@ export function SignInForm({
     else if (initialKey === "notAuthorized" || initialKey === "ssoNotAuthorized") problem = t("staffDenied");
     return (
       <div>
-        <h1 className="font-heading text-xl font-semibold text-ink">{t("title")}</h1>
+        <h1 className="font-heading text-xl font-semibold text-ink">{t("staffTitle")}</h1>
         <p className="mt-2 text-base text-slate-600">{t("staffSsoIntro")}</p>
         {problem && <p role="alert" className="mt-4 text-sm text-red-700">{problem}</p>}
         {ssoEnabled ? (

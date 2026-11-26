@@ -163,7 +163,7 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
     const lang = document.documentElement.lang;
     const voice = window.speechSynthesis.getVoices().find(item => item.localService && item.lang.split("-")[0].toLowerCase() === lang.split("-")[0].toLowerCase());
     if (!voice) return;
-    const message = new SpeechSynthesisUtterance(showPin ? access("pinHint") : t("subtitle"));
+    const message = new SpeechSynthesisUtterance(showPin ? access("pinHint") : profiles.length ? t("subtitle") : access("empty"));
     message.voice = voice; message.lang = lang;
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(message);
   };
@@ -221,7 +221,7 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
       </h1>
       <p className="mt-1.5 text-center text-base text-muted">{accessV2 ? (profiles.length ? (showPin ? access("pinHint") : t("subtitle")) : access("empty")) : t("subtitle")}</p>
 
-      {accessV2 && canSpeak && <div className="text-center"><button type="button" className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center font-bold text-primary" aria-label={t("subtitle")} onClick={speakInstructions}><Volume2 aria-hidden /></button></div>}
+      {accessV2 && canSpeak && <div className="text-center"><button type="button" className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center font-bold text-primary" aria-label={access("listen")} onClick={speakInstructions}><Volume2 aria-hidden /></button></div>}
       {(!accessV2 || !showPin) && <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
         {profiles.length > 0 && (
           <div

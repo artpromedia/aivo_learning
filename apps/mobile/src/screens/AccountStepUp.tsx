@@ -11,6 +11,8 @@ export function AccountStepUp({ level, onVerified, onCancel }: {
   const { session } = useSession();
   const t = useTranslations("mobile.accountEntry");
   const [method, setMethod] = React.useState<"email_code" | "totp" | "backup_code" | null>(null);
+  const [alternates, setAlternates] = React.useState<ReadonlyArray<"totp" | "backup_code">>([]);
+  const a = useTranslations("auth.mfa");
   const [code, setCode] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -26,6 +28,7 @@ export function AccountStepUp({ level, onVerified, onCancel }: {
       if (verification.status === "complete") { await onVerified(); return; }
       if (verification.status === "needs_second_factor") {
         const methods = verification.supportedSecondFactors ?? [];
+        setAlternates((["totp", "backup_code"] as const).filter(strategy => methods.some(f => f.strategy === strategy)));
         if (methods.some(f => f.strategy === "totp")) { setMethod("totp"); return; }
         if (methods.some(f => f.strategy === "backup_code")) { setMethod("backup_code"); return; }
       } else if (verification.status === "needs_first_factor") {
@@ -43,6 +46,8 @@ export function AccountStepUp({ level, onVerified, onCancel }: {
     <Text accessibilityRole="header">{t("verifyAccount")}</Text>
     {method && <MobileField label={t(method === "email_code" ? "emailProof" : method === "backup_code" ? "backupProof" : "mfaProof")}
       value={code} onChangeText={setCode} autoCapitalize="none" keyboardType={method === "backup_code" ? "default" : "number-pad"} textContentType="oneTimeCode" />}
+    {alternates.filter(next => next !== method).map(next => <MobileButton key={next} variant="outline" disabled={busy}
+      label={a(next === "totp" ? "useTotp" : "useBackup")} onPress={() => { setMethod(next); setCode(""); setMessage(""); }} />)}
     {Boolean(message) && <Text accessibilityRole="alert">{message}</Text>}
     <MobileButton label={t("continue")} disabled={busy || (!!method && !code)} onPress={() => void submit()} />
     <MobileButton label={t("back")} variant="outline" disabled={busy} onPress={onCancel} />

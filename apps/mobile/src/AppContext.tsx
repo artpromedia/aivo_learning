@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
 import { useLaunch } from "./launch/launchContext";
-import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, whenClerkReady, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { todayHintCache } from "@mobile/lib/todayCache";
 import { purgeNativeStageJournals } from "@mobile/lib/stageJournalStorage";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
@@ -99,7 +99,7 @@ export interface DetailRef {
   startAt?: "consent";
 }
 
-type LaunchSession = "pending" | "renewing" | "ready" | "storage" | "unavailable";
+type LaunchSession = "pending" | "provider" | "renewing" | "ready" | "storage" | "unavailable";
 interface AppState {
   launchSession: LaunchSession;
   launchNavigationReady: boolean;
@@ -231,6 +231,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const { attempt } = useLaunch();
   const [launchSession, setLaunchSession] = React.useState<LaunchSession>("pending");
   const sessionComplete = React.useRef(false);
+  const [providerRevision, setProviderRevision] = React.useState(0);
   const [resolvedNav, setResolvedNav] = React.useState<string | null>(null);
   const [resolvedLearner, setResolvedLearner] = React.useState<string | null>(null);
   const [authRole, setAuthRole] = React.useState<Role | null>(null);
@@ -619,7 +620,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (sessionComplete.current) return;
     let alive = true;
-    let issue: "storage" | "unavailable" | null = null;
+    let issue: "storage" | "provider" | "unavailable" | null = null;
     setLaunchSession("pending");
     restoreSession((reason) => {
       if (!alive) return;
@@ -638,7 +639,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLaunchSession("ready");
     }).catch(() => { if (alive) setLaunchSession("storage"); });
     return () => { alive = false; };
-  }, [attempt]);
+  }, [attempt, providerRevision]);
+  React.useEffect(() => {
+    if (launchSession !== "provider") return;
+    return whenClerkReady(() => setProviderRevision(revision => revision + 1));
+  }, [launchSession]);
 
   const restartSignIn = React.useCallback(() => {
     // Only a settled, failed restore can be expressly abandoned. The existing

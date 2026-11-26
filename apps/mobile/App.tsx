@@ -8,7 +8,6 @@ import { Text } from "./src/components/ApprovedType";
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
 import { loadAsync as loadFonts } from "expo-font";
-import { getNetworkStateAsync } from "expo-network";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@expo-google-fonts/quicksand";
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
@@ -134,6 +133,7 @@ import { TeacherCalendar } from "@mobile/screens/TeacherCalendar";
 import { TeacherGradebook } from "@mobile/screens/TeacherGradebook";
 import { TeacherQuizzes } from "@mobile/screens/TeacherQuizzes";
 import { TherapistHome } from "@mobile/screens/TherapistHome";
+import { WorkspaceHandoff } from "@mobile/screens/WorkspaceHandoff";
 import { RoleReports } from "@mobile/screens/RoleReports";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 import { TherapistCalendar } from "@mobile/screens/TherapistCalendar";
@@ -398,12 +398,13 @@ function RoleSwitcher() {
 /** Adult roles · professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:IncomingInvitation|null }) {
   const { role, screen, logout, setScreen, detail, intent, currentUser, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { snapshot: focus } = useFocusSession();
   const tCommon = useTranslations("common.actions");
   const [menu, setMenu] = React.useState(false);
 
   // The identity-activation and recipient grant services own different kinds of invitation.
   // Resolve the exact held credential before rendering a recipient or child context.
-  if (pendingInviteToken) {
+  if (pendingInviteToken && !focus.guardActive) {
     const held=invitation?.kind==="token" && invitation.value===pendingInviteToken ? invitation : null;
     return <ScreenBody screen="accept-invite">
       <SignedInAdultInvitation key={(currentUser?.userId??"")+"|"+role+"|"+pendingInviteToken}
@@ -664,7 +665,7 @@ function Shell() {
   React.useEffect(() => {
     if (launchSession !== "renewing" && launchSession !== "unavailable") { setNetworkOffline(false); return; }
     let live = true;
-    void getNetworkStateAsync().then(state => {
+    void import("expo-network").then(network => network.getNetworkStateAsync()).then(state => {
       if (live) setNetworkOffline(state.isConnected === false || state.isInternetReachable === false);
     }).catch(() => {});
     return () => { live = false; };
@@ -845,12 +846,19 @@ function Shell() {
       setArrival(n => n + 1);
     };
     const sub = Linking.addEventListener("url", event => deliver(event.url));
-    const detach = attachNotificationTapHandler(url => deliver(url, "push"));
+    let completeInitial!: (link: string | null) => void;
+    const notification = new Promise<string | null>(resolve => { completeInitial = resolve; });
+    const detach = attachNotificationTapHandler(url => deliver(url, "push"), completeInitial, !initialDone.current);
     if (!initialDone.current) {
       setInitialRead("pending");
-      void Linking.getInitialURL().then(url => {
+      // Current universal/app link wins over a retained notification response.
+      // Both lose to a URL or notification that arrived after subscribing.
+      void Promise.all([Linking.getInitialURL(), notification]).then(([url, push]) => {
         if (!mounted) return;
-        if (url && !inbound.current) deliver(url);
+        if (!inbound.current) {
+          if (url) deliver(url);
+          else if (push) deliver(push, "push");
+        }
         initialDone.current = true;
         setInitialRead("ready");
       }).catch(() => { if (mounted) setInitialRead("failed"); });
@@ -1105,7 +1113,7 @@ function Shell() {
           </LearnerProfileProvider>
           </NavBadgeProvider>
         )
-        : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
+        : accountEntryEnabled() && !["parent", "caregiver", "teacher", "therapist"].includes(authRole) ? <WorkspaceHandoff /> : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
     </SafeAreaView></PreparationLinkDispatch.Provider>
   );
 }

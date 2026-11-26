@@ -7,9 +7,9 @@ import { accessEntryEnabled } from "@/lib/auth/access-entry";
  * with the server-minted Clerk session JWT to identity-svc
  * POST /api/auth/clerk/accept-invite, which validates the token, enforces the
  * identity match, and adopts the invited scope server-side (the invited
- * role/tenant/school are read exclusively from the invitation record — this
- * route never sends or mutates any of them). Status + JSON come back verbatim;
- * no cookies are written here — after a 200 the UI re-runs the session
+ * role/tenant/school are read exclusively from the invitation record). V2
+ * returns a minimal receipt and clears the consumed browser invitation.
+ * After a 200 the UI re-runs the session
  * exchange (/api/auth/clerk/session) so the aivo_session cookie picks up the
  * newly granted context through the one trusted mint path.
  */
@@ -63,6 +63,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     upstream = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/auth/clerk/accept-invite`, {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
       headers: {
         authorization: `Bearer ${clerkToken}`,
         "content-type": "application/json",
@@ -100,8 +102,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       /* audit append must never break acceptance */
     }
   }
-  if (upstream.ok && contextId && accessEntryEnabled()) {
-    const receipt = JSON.parse(text || "{}") as {learnerId?: unknown};
+  if (upstream.ok && accessEntryEnabled()) {
+    let receipt: {learnerId?: unknown};
+    try {receipt = JSON.parse(text);} catch {return err("identity_temporarily_unavailable",502);}
     const response = NextResponse.json({
       ok: true, ...(typeof receipt.learnerId === "string" ? {learnerId:receipt.learnerId} : {}),
     }, {headers:{"cache-control":"no-store","referrer-policy":"no-referrer"}});

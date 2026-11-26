@@ -14,11 +14,11 @@ import { SignOutScreen } from "@/components/auth/clerk/SignOutScreen";
 export default async function SignOutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; resumeInvite?: string }>;
+  searchParams: Promise<{ returnTo?: string; resumeInvite?: string; learner?: string }>;
 }) {
-  const { returnTo, resumeInvite } = await searchParams;
+  const { returnTo, resumeInvite, learner } = await searchParams;
   const target = privateRequestReturn(returnTo) ?? districtInviteReturn(returnTo);
-  const signInHref = resumeInvite === "1" && accessEntryEnabled() ? "/invite/access" : target
+  const signInHref = learner === "1" && accessEntryEnabled() ? "/signin/learner" : resumeInvite === "1" && accessEntryEnabled() ? "/invite/access" : target
     ? "/signin?returnTo=" + encodeURIComponent(target)
     : "/signin";
   if (!clerkWebEnabled())

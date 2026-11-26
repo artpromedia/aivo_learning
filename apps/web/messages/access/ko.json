@@ -51,5 +51,13 @@
   "hidePassword": "비밀번호 숨기기",
   "inviteSetup": "로그인 설정",
   "inviteScope": "{scope}에 초대받았습니다.",
-  "acceptInvite": "초대 수락"
+  "acceptInvite": "초대 수락",
+  "listen": "안내 듣기",
+  "help": "다시 로그인하는 데 도움이 필요하신가요?",
+  "deviceSignoutTitle": "이 기기에서 로그아웃할까요?",
+  "deviceSignoutHint": "이 기기에서 계정 사용이 종료됩니다.",
+  "stay": "로그인 상태 유지",
+  "removeProfiles": "이 기기에 저장된 학습자 프로필 삭제",
+  "removedProfiles": "이 기기에서 저장된 프로필을 삭제했습니다.",
+  "pairProfiles": "저장된 학습자 프로필을 이 기기에 연결"
 }

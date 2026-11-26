@@ -20,7 +20,7 @@ type Provider = "google" | "apple" | "microsoft" | "school";
 export function AccountEntry({ plan, onLearner, initialSignup = false, invitation, onInviteAccepted, onClose }: {
   plan?: string | null; onLearner: () => void; initialSignup?: boolean;
   invitation?: { token: string; email: string; inviterName?: string | null; organizationName?: string | null; role: string };
-  onInviteAccepted?: () => void; onClose?: () => void;
+  onInviteAccepted?: (learnerId?: string, role?: string) => void; onClose?: () => void;
 }) {
   const t = useTranslations("mobile.accountEntry");
   const a = useTranslations("auth");
@@ -28,6 +28,7 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
   const recipientSetup = React.useRef(false);
+  const acceptedLearner = React.useRef<string | undefined>(undefined);
   const { getToken, signOut } = useAuth();
   const { user } = useUser();
   const { startHostedAuth } = useHostedAuth();
@@ -80,6 +81,7 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
         await signOut();
         move("invite"); setMessage(accepted.status === 403 ? t("wrongInvite") : t("inviteUnavailable")); return;
       }
+      if (typeof receipt.learnerId === "string") acceptedLearner.current = receipt.learnerId;
       setFamily(false);
     }
     move("exchange");
@@ -184,9 +186,9 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
     await finalize();
   };
   if (step === "invite-proof") return <ClerkCard title={a("mfa.title")}><AccountStepUp level="second_factor" onVerified={afterProof} onCancel={backToStart} /></ClerkCard>;
-  if (step === "exchange") return <ClerkExchange plan={plan ?? undefined} intent={family ? "family_signup" : "sign_in"} onAccepted={onInviteAccepted} onPasswordRequired={onSetup} onBackToStart={backToStart} />;
+  if (step === "exchange") return <ClerkExchange plan={plan ?? undefined} intent={family ? "family_signup" : "sign_in"} onAccepted={invitation && onInviteAccepted ? () => onInviteAccepted(acceptedLearner.current, invitation.role) : undefined} onPasswordRequired={onSetup} onBackToStart={backToStart} />;
   if (step === "mfa" && !signIn.supportedSecondFactors?.some(f => ["email_code", "totp", "backup_code"].includes(f.strategy))) {
-    return <ClerkCard title={t("mfaHelp")} onBack={backToStart}><Text>{t("mfaHelpBody")}</Text></ClerkCard>;
+    return <ClerkCard title={t("mfaHelp")} onBack={backToStart}><Text>{t("mfaHelpBody")}</Text><MobileButton label={t("entryHelp")} onPress={() => void WebBrowser.openBrowserAsync(apiUrl("/signin/recovery"))} /></ClerkCard>;
   }
   if (step === "mfa") return <ClerkMfa factors={signIn.supportedSecondFactors?.filter(f => f.strategy !== "phone_code") ?? []}
     onVerify={async (strategy, code) => {
@@ -224,6 +226,7 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
       <Text>{t("familyOnly")}</Text>{button(t("createFamily"), startFamily, false, false, "auth-create-family")}
       <MobileButton label={t("signIn")} variant="outline" onPress={backToStart} />
     </> : <>{emailField}{button(t("continue"), identify, false, false, "auth-entry-continue")}
+      <Text>{t("or")}</Text>
       {(["google", "apple", "microsoft"] as const).filter(p => methodAvailable(deviceAuthCapabilities(), p)).map(p => button(a("start." + p), () => social(p), false, true))}
       {nativePasskeys() && button(t("usePasskey"), async () => {
         const result = await signIn.passkey({ flow: "discoverable" });
@@ -231,7 +234,8 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
       }, false, true)}
       {button(t("createFamily"), startFamily, false, true, "auth-create-family")}
       <MobileButton label={a("start.learner")} variant="outline" onPress={onLearner} testID="auth-learner-mode" />
-      <Text>{t("privacy")}</Text></>)}
+      {button(t("entryHelp"), async () => { await WebBrowser.openBrowserAsync(apiUrl("/signin/recovery")); }, false, true)}
+      {button(t("privacy"), async () => { await WebBrowser.openBrowserAsync(apiUrl("/legal/privacy")); }, false, true)}</>)}
     {step === "recover" && <>{emailField}{button(t("sendCode"), () => send(true))}</>}
     {(step === "password" || step === "new-password" || step === "migration") && <>
       {step === "password" ? <Text>{address}</Text> : null}

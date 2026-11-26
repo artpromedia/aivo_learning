@@ -7,7 +7,7 @@ import { AccountEntry } from "./AccountEntry";
 import { ClerkCard } from "./ClerkAuth";
 
 type Context = NonNullable<React.ComponentProps<typeof AccountEntry>["invitation"]>;
-export function AccountInvitation({ token, onClose, onAccepted }: { token: string; onClose: () => void; onAccepted: () => void }) {
+export function AccountInvitation({ token, onClose, onAccepted }: { token: string; onClose: () => void; onAccepted: (learnerId?: string, role?: string) => void }) {
   const t = useTranslations("mobile.accountEntry");
   const [context, setContext] = React.useState<Context | null>(null);
   const [state, setState] = React.useState<"loading" | "retry" | "ended">("loading");

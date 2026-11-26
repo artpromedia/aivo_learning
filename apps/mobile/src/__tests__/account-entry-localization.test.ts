@@ -5,7 +5,7 @@ import { SUPPORTED_LOCALES, type SupportedLocale } from "../../../../packages/i1
 import { formatMessage } from "../i18n-format.ts";
 
 const catalogs = JSON.parse(readFileSync(new URL("../messages/account-entry/catalog.json", import.meta.url), "utf8")) as Record<SupportedLocale, Record<string, string>>;
-const argumentsIn = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
+const argumentsIn = (text: string) => [...text.matchAll(/\{(\w+)(?=\s*[,}])/g)].map(match => match[1]).sort();
 
 test("every supported locale owns all native account-entry messages and renders their arguments", () => {
   assert.deepEqual(Object.keys(catalogs).sort(), [...SUPPORTED_LOCALES].sort());
@@ -18,10 +18,13 @@ test("every supported locale owns all native account-entry messages and renders 
       assert.ok(source.trim(), locale + "." + key);
       const args = argumentsIn(catalogs.en[key]);
       assert.deepEqual(argumentsIn(source), args, locale + "." + key);
-      const values = Object.fromEntries(args.map(arg => [arg, "sample_" + arg]));
+      const values = Object.fromEntries(args.map(arg => [arg, arg === "minutes" ? 7 : "sample_" + arg]));
       const rendered = formatMessage(source, locale, values);
       assert.doesNotMatch(rendered, /[{}]/);
-      for (const value of Object.values(values)) assert.ok(rendered.includes(value), locale + "." + key);
+      for (const value of Object.values(values)) {
+        const expected = typeof value === "number" ? new Intl.NumberFormat(locale).format(value) : value;
+        assert.ok(rendered.includes(expected), locale + "." + key);
+      }
     }
     if (locale !== "en") assert.notEqual(catalog.neutralCode, catalogs.en.neutralCode);
   }

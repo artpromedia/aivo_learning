@@ -85,3 +85,76 @@ it("preserves real native read errors without inventing evidence of a saved sess
   await expect(restoreSession()).resolves.toBeNull();
   expect(consumePersistenceCleared()).toBe(false);
 });
+
+function seedSavedSession(expiresInSeconds: number) {
+  const user = { userId: "synthetic-parent", role: "parent", availableRoles: ["parent"] };
+  const token = tokenWithExpiry(expiresInSeconds);
+  stored.set("aivo.user", JSON.stringify(user));
+  stored.set("aivo.accessToken", token);
+  stored.set("aivo.refreshToken", "synthetic-refresh");
+  return { user, token };
+}
+
+function tokenWithExpiry(secondsFromNow: number, subject = "synthetic-parent") {
+  const payload = JSON.stringify({ sub: subject, role: "PARENT", token_use: "access", exp: Math.floor(Date.now() / 1000) + secondsFromNow });
+  return ["test", Buffer.from(payload).toString("base64url"), "fixture"].join(".");
+}
+
+it("retains an expired saved session offline and restores its user only after a successful renewal", async () => {
+  const { user, token } = seedSavedSession(-60);
+  const onIssue = jest.fn();
+  const request = jest.spyOn(global, "fetch").mockRejectedValueOnce(new TypeError("Network request failed"));
+
+  await expect(restoreSession(onIssue)).resolves.toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(onIssue.mock.calls.map(([issue]) => issue)).toEqual(["renewing", "unavailable"]);
+  expect(stored.get("aivo.accessToken")).toBe(token);
+  expect(stored.get("aivo.refreshToken")).toBe("synthetic-refresh");
+  expect(stored.get("aivo.user")).toBe(JSON.stringify(user));
+  expect(remove).not.toHaveBeenCalled();
+
+  const renewed = tokenWithExpiry(3600);
+  request.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ accessToken: renewed }) } as Response);
+  onIssue.mockClear();
+  await expect(restoreSession(onIssue)).resolves.toEqual(user);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(onIssue.mock.calls.map(([issue]) => issue)).toEqual(["renewing"]);
+  expect(stored.get("aivo.accessToken")).toBe(renewed);
+  expect(consumePersistenceCleared()).toBe(false);
+});
+
+it("leaves every credential in place when one native keychain read is locked, then restores after unlock", async () => {
+  const { user } = seedSavedSession(3600);
+  const before = new Map(stored);
+  const onIssue = jest.fn();
+  const request = jest.spyOn(global, "fetch").mockRejectedValue(new Error("Unexpected network request"));
+  read.mockImplementation(async (key: string) => {
+    if (key === "aivo.user") throw new Error("keychain locked");
+    return stored.get(key) ?? null;
+  });
+  await expect(restoreSession(onIssue)).resolves.toBeNull();
+  expect(onIssue.mock.calls).toEqual([["storage"]]);
+  expect(stored).toEqual(before);
+  expect(remove).not.toHaveBeenCalled();
+  expect(consumePersistenceCleared()).toBe(false);
+
+  read.mockImplementation(async (key: string) => stored.get(key) ?? null);
+  onIssue.mockClear();
+  await expect(restoreSession(onIssue)).resolves.toEqual(user);
+  expect(onIssue).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("withholds the saved adult profile when the retained token belongs to a different adult", async () => {
+  seedSavedSession(3600);
+  stored.set("aivo.accessToken", tokenWithExpiry(3600, "different-adult"));
+  const before = new Map(stored);
+  const onIssue = jest.fn();
+  const request = jest.spyOn(global, "fetch").mockRejectedValue(new Error("Unexpected network request"));
+  await expect(restoreSession(onIssue)).resolves.toBeNull();
+  expect(onIssue.mock.calls).toEqual([["storage"]]);
+  expect(stored).toEqual(before);
+  expect(request).not.toHaveBeenCalled();
+  expect(remove).not.toHaveBeenCalled();
+  expect(consumePersistenceCleared()).toBe(false);
+});

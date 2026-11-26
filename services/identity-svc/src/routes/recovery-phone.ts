@@ -95,7 +95,8 @@ export function registerRecoveryPhoneRoutes(app: FastifyInstance, db: Database, 
     const provider = providerForRequest();
     if (!provider) return res.code(503).send({ error: 'contact_verification_unavailable' });
     const number = req.body.phoneNumber;
-    if (await limited(db, res, 'recovery-contact-actor', user.id, 5, 900) ||
+    if (await limited(db, res, 'recovery-contact-ip', req.ip, 60, 900) ||
+        await limited(db, res, 'recovery-contact-actor', user.id, 5, 900) ||
         await limited(db, res, 'recovery-contact-destination', number, 5, 900)) return;
     const challengeId = randomUUID();
     const pending = { challengeId, pendingNumber: encryptSecret(number), pendingSession: user.sessionId,

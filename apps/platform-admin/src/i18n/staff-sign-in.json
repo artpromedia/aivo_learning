@@ -6,7 +6,8 @@
         "staffContinue": "المتابعة باستخدام حساب العمل",
         "staffSsoUnavailable": "يتعذر تسجيل الدخول بحساب العمل. حاول مجددًا أو اطلب المساعدة من فريق تقنية المعلومات. المرجع: STF-SSO.",
         "staffRetry": "حاول مجددًا",
-        "staffDenied": "لا يملك حساب العمل صلاحية دخول بوابة الموظفين. تواصل مع فريق تقنية المعلومات. المرجع: STF-ACCESS."
+        "staffDenied": "لا يملك حساب العمل صلاحية دخول بوابة الموظفين. تواصل مع فريق تقنية المعلومات. المرجع: STF-ACCESS.",
+        "staffTitle": "دخول الموظفين"
       }
     },
     "errors": {
@@ -20,7 +21,8 @@
         "staffContinue": "Mit Arbeitskonto fortfahren",
         "staffSsoUnavailable": "Die Anmeldung mit dem Arbeitskonto ist derzeit nicht möglich. Versuchen Sie es erneut oder wenden Sie sich an Ihre IT. Referenz: STF-SSO.",
         "staffRetry": "Erneut versuchen",
-        "staffDenied": "Ihr Arbeitskonto hat keinen Zugang zum Mitarbeiterportal. Wenden Sie sich an Ihre IT. Referenz: STF-ACCESS."
+        "staffDenied": "Ihr Arbeitskonto hat keinen Zugang zum Mitarbeiterportal. Wenden Sie sich an Ihre IT. Referenz: STF-ACCESS.",
+        "staffTitle": "Anmeldung für Mitarbeitende"
       }
     },
     "errors": {
@@ -34,7 +36,8 @@
         "staffContinue": "Continue with work sign-in",
         "staffSsoUnavailable": "Work sign-in is unavailable. Try again or ask your IT team for help. Reference: STF-SSO.",
         "staffRetry": "Try again",
-        "staffDenied": "Your work account does not have staff access. Contact your IT team. Reference: STF-ACCESS."
+        "staffDenied": "Your work account does not have staff access. Contact your IT team. Reference: STF-ACCESS.",
+        "staffTitle": "Staff sign-in"
       }
     },
     "errors": {
@@ -48,7 +51,8 @@
         "staffContinue": "Continuar con la cuenta de trabajo",
         "staffSsoUnavailable": "El acceso con la cuenta de trabajo no está disponible. Inténtalo de nuevo o pide ayuda al equipo de TI. Referencia: STF-SSO.",
         "staffRetry": "Volver a intentar",
-        "staffDenied": "Tu cuenta de trabajo no tiene acceso al portal del personal. Contacta con el equipo de TI. Referencia: STF-ACCESS."
+        "staffDenied": "Tu cuenta de trabajo no tiene acceso al portal del personal. Contacta con el equipo de TI. Referencia: STF-ACCESS.",
+        "staffTitle": "Acceso del personal"
       }
     },
     "errors": {
@@ -62,7 +66,8 @@
         "staffContinue": "Continuer avec le compte professionnel",
         "staffSsoUnavailable": "La connexion professionnelle est indisponible. Réessayez ou contactez votre service informatique. Référence : STF-SSO.",
         "staffRetry": "Réessayer",
-        "staffDenied": "Votre compte professionnel ne donne pas accès au portail du personnel. Contactez votre service informatique. Référence : STF-ACCESS."
+        "staffDenied": "Votre compte professionnel ne donne pas accès au portail du personnel. Contactez votre service informatique. Référence : STF-ACCESS.",
+        "staffTitle": "Connexion du personnel"
       }
     },
     "errors": {
@@ -76,7 +81,8 @@
         "staffContinue": "कार्य खाते से आगे बढ़ें",
         "staffSsoUnavailable": "कार्य खाते से अभी साइन इन नहीं हो पा रहा है। फिर कोशिश करें या अपनी आईटी टीम से मदद लें। संदर्भ: STF-SSO।",
         "staffRetry": "फिर कोशिश करें",
-        "staffDenied": "आपके कार्य खाते के पास स्टाफ़ पोर्टल खोलने की अनुमति नहीं है। अपनी आईटी टीम से संपर्क करें। संदर्भ: STF-ACCESS।"
+        "staffDenied": "आपके कार्य खाते के पास स्टाफ़ पोर्टल खोलने की अनुमति नहीं है। अपनी आईटी टीम से संपर्क करें। संदर्भ: STF-ACCESS।",
+        "staffTitle": "कर्मचारी साइन-इन"
       }
     },
     "errors": {
@@ -90,7 +96,8 @@
         "staffContinue": "業務用アカウントで続ける",
         "staffSsoUnavailable": "現在、業務用アカウントでログインできません。もう一度試すか、IT 担当者にお問い合わせください。参照番号：STF-SSO。",
         "staffRetry": "もう一度試す",
-        "staffDenied": "この業務用アカウントにはスタッフ用ポータルの利用権限がありません。IT 担当者にお問い合わせください。参照番号：STF-ACCESS。"
+        "staffDenied": "この業務用アカウントにはスタッフ用ポータルの利用権限がありません。IT 担当者にお問い合わせください。参照番号：STF-ACCESS。",
+        "staffTitle": "スタッフ用サインイン"
       }
     },
     "errors": {
@@ -104,7 +111,8 @@
         "staffContinue": "업무 계정으로 계속",
         "staffSsoUnavailable": "지금은 업무 계정으로 로그인할 수 없습니다. 다시 시도하거나 IT 팀에 도움을 요청하세요. 참조 코드: STF-SSO.",
         "staffRetry": "다시 시도",
-        "staffDenied": "이 업무 계정에는 직원 포털에 접근할 권한이 없습니다. IT 팀에 문의하세요. 참조 코드: STF-ACCESS."
+        "staffDenied": "이 업무 계정에는 직원 포털에 접근할 권한이 없습니다. IT 팀에 문의하세요. 참조 코드: STF-ACCESS.",
+        "staffTitle": "직원 로그인"
       }
     },
     "errors": {
@@ -118,7 +126,8 @@
         "staffContinue": "Continuar com a conta de trabalho",
         "staffSsoUnavailable": "O acesso com a conta de trabalho está indisponível. Tente novamente ou peça ajuda à equipe de TI. Referência: STF-SSO.",
         "staffRetry": "Tentar novamente",
-        "staffDenied": "Sua conta de trabalho não tem acesso ao portal da equipe. Entre em contato com a equipe de TI. Referência: STF-ACCESS."
+        "staffDenied": "Sua conta de trabalho não tem acesso ao portal da equipe. Entre em contato com a equipe de TI. Referência: STF-ACCESS.",
+        "staffTitle": "Acesso da equipe"
       }
     },
     "errors": {
@@ -132,7 +141,8 @@
         "staffContinue": "使用工作账号继续",
         "staffSsoUnavailable": "暂时无法使用工作账号登录。请重试或联系 IT 团队寻求帮助。参考编号：STF-SSO。",
         "staffRetry": "重试",
-        "staffDenied": "您的工作账号没有员工门户的访问权限。请联系 IT 团队。参考编号：STF-ACCESS。"
+        "staffDenied": "您的工作账号没有员工门户的访问权限。请联系 IT 团队。参考编号：STF-ACCESS。",
+        "staffTitle": "员工登录"
       }
     },
     "errors": {

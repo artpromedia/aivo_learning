@@ -51,5 +51,13 @@
   "hidePassword": "隐藏密码",
   "inviteSetup": "设置登录方式",
   "inviteScope": "你已获邀加入{scope}。",
-  "acceptInvite": "接受邀请"
+  "acceptInvite": "接受邀请",
+  "listen": "听操作说明",
+  "help": "需要帮助重新登录吗？",
+  "deviceSignoutTitle": "要退出此设备吗？",
+  "deviceSignoutHint": "你的账号将在此设备上退出登录。",
+  "stay": "保持登录",
+  "removeProfiles": "移除此设备上保存的学生档案",
+  "removedProfiles": "已从此设备移除保存的档案。",
+  "pairProfiles": "将已保存的学生档案与此设备关联"
 }

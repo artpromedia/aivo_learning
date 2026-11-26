@@ -15,6 +15,7 @@ export function CountrySelect({
   onChange,
   searchLabel,
   listLabel,
+  locale,
 }: {
   /** ISO country code, e.g. "US". */
   value: string;
@@ -23,6 +24,7 @@ export function CountrySelect({
   searchLabel: string;
   /** Localized label for the option list. */
   listLabel: string;
+  locale?: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -31,18 +33,23 @@ export function CountrySelect({
   const searchRef = React.useRef<HTMLInputElement>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
 
+  const regions = React.useMemo(() => {
+    if (!locale) return null;
+    try {return new Intl.DisplayNames(locale,{type:"region"});} catch {return null;}
+  },[locale]);
   const selected = countryByCode(value);
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return COUNTRIES;
     return COUNTRIES.filter(
       (c) =>
+        (regions?.of(c.code) ?? c.name).toLowerCase().includes(q) ||
         c.name.toLowerCase().includes(q) ||
         c.code.toLowerCase() === q ||
         `+${c.dial}`.startsWith(q) ||
         c.dial.startsWith(q.replace(/^\+/, "")),
     );
-  }, [query]);
+  }, [query, regions]);
 
   React.useEffect(() => {
     if (open) {
@@ -111,7 +118,7 @@ export function CountrySelect({
         <span aria-hidden>{selected.code}</span>
         <span className="text-muted">+{selected.dial}</span>
         <ChevronDown className="size-4 text-muted" aria-hidden />
-        <span className="sr-only">{selected.name}</span>
+        <span className="sr-only">{regions?.of(selected.code) ?? selected.name}</span>
       </button>
 
       {open && (
@@ -146,7 +153,7 @@ export function CountrySelect({
                     c.code === value && "font-extrabold",
                   )}
                 >
-                  <span className="truncate">{c.name}</span>
+                  <span className="truncate">{regions?.of(c.code) ?? c.name}</span>
                   <span className="ml-3 shrink-0 text-muted">+{c.dial}</span>
                 </button>
               </li>

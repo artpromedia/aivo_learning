@@ -19,18 +19,14 @@ import { setClerkSignOut, setClerkTokenSource } from "@mobile/auth";
  * `clerkEnabled()`), so legacy behavior is byte-identical.
  */
 export function ClerkSessionBridge() {
-  const { isLoaded, getToken, signOut } = useAuth();
+  const { isLoaded, isSignedIn, getToken, signOut } = useAuth();
 
   React.useEffect(() => {
     if (!isLoaded) return;
     setClerkTokenSource(async (opts) => {
-      try {
-        return await getToken(opts?.forceRefresh ? { skipCache: true } : undefined);
-      } catch {
-        // Treat a hook-level failure as "no Clerk session" — the auth layer's
-        // outcome mapping decides what that means for the AIVO session.
-        return null;
-      }
+      const token = await getToken(opts?.forceRefresh ? { skipCache: true } : undefined);
+      if (!token && isSignedIn) throw new Error("Session renewal unavailable");
+      return token;
     });
     setClerkSignOut(async () => {
       await signOut();
@@ -39,7 +35,7 @@ export function ClerkSessionBridge() {
       setClerkTokenSource(null);
       setClerkSignOut(null);
     };
-  }, [isLoaded, getToken, signOut]);
+  }, [isLoaded, isSignedIn, getToken, signOut]);
 
   return null;
 }

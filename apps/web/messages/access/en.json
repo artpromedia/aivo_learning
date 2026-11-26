@@ -51,5 +51,13 @@
   "hidePassword": "Hide password",
   "inviteSetup": "Set up sign-in",
   "inviteScope": "You were invited to join {scope}.",
-  "acceptInvite": "Accept invitation"
+  "acceptInvite": "Accept invitation",
+  "listen": "Hear instructions",
+  "help": "Need help getting back in?",
+  "deviceSignoutTitle": "Sign out of this device?",
+  "deviceSignoutHint": "Your account will close on this device.",
+  "stay": "Stay signed in",
+  "removeProfiles": "Remove saved learner profiles from this device",
+  "removedProfiles": "Saved profiles removed from this device.",
+  "pairProfiles": "Pair saved learner profiles with this device"
 }

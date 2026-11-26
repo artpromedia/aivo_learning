@@ -16,82 +16,217 @@ import { AuthCard } from "./AuthCard";
 import { BrandHeader } from "./BrandHeader";
 import { FocusHeading } from "./FocusHeading";
 
-type Invitation = { contextId:string; email: string; role: string; kind: "identity" | "collaboration"; inviterName?: string | null; organizationName?: string | null };
+type Invitation = {
+  contextId: string;
+  email: string;
+  role: string;
+  kind: "identity" | "collaboration";
+  inviterName?: string | null;
+  organizationName?: string | null;
+};
 type Failure = "expired" | "unknown" | "rate_limited" | "server_error";
-export function AccessInvitation({token, capabilities}: {token: string | null; capabilities: AuthCapabilities}) {
+export function AccessInvitation({
+  token,
+  capabilities,
+}: {
+  token: string | null;
+  capabilities: AuthCapabilities;
+}) {
   const t = useTranslations("auth");
   const { isSignedIn, isLoaded } = useAuth();
   const [invite, setInvite] = React.useState<Invitation | null>(null);
   const [error, setError] = React.useState<Failure | null>(null);
-  const [choice, setChoice] = React.useState<"existing"|"new"|null>(null);
+  const [choice, setChoice] = React.useState<"existing" | "new" | null>(null);
   const [acceptError, setAcceptError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [mfaRequired, setMfaRequired] = React.useState(false);
   const [accepted, setAccepted] = React.useState(false);
-  const [resourcePath, setResourcePath] = React.useState<string|null>(null);
+  const [resourcePath, setResourcePath] = React.useState<string | null>(null);
   const [retry, setRetry] = React.useState(0);
   React.useEffect(() => {
     const abort = new AbortController();
-    setError(null); setInvite(null);
-    fetch("/api/auth/invitations/context", {method:"POST",cache:"no-store",headers:{"content-type":"application/json"},
-      body:JSON.stringify(token ? {token} : {}),signal:abort.signal})
-      .then(async r => {
-        if (!r.ok) {setError(r.status === 410 ? "expired" : r.status === 404 ? "unknown" : r.status === 429 ? "rate_limited" : "server_error");return;}
+    setError(null);
+    setInvite(null);
+    fetch("/api/auth/invitations/context", {
+      method: "POST",
+      cache: "no-store",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(token ? { token } : {}),
+      signal: abort.signal,
+    })
+      .then(async (r) => {
+        if (!r.ok) {
+          setError(
+            r.status === 410
+              ? "expired"
+              : r.status === 404
+                ? "unknown"
+                : r.status === 429
+                  ? "rate_limited"
+                  : "server_error",
+          );
+          return;
+        }
         const data = await r.json();
-        if (typeof data.email !== "string" || !data.email || typeof data.contextId !== "string") {setError("server_error");return;}
+        if (typeof data.email !== "string" || !data.email || typeof data.contextId !== "string") {
+          setError("server_error");
+          return;
+        }
         setInvite(data);
-        if (token) window.history.replaceState(window.history.state,"","/invite/access");
-      }).catch(() => { if (!abort.signal.aborted) setError("server_error"); });
+        if (token) window.history.replaceState(window.history.state, "", "/invite/access");
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setError("server_error");
+      });
     return () => abort.abort();
-  },[token,retry]);
+  }, [token, retry]);
 
-  const role = invite?.role.toLowerCase();
-  const roleLabel = role && ["parent","caregiver","teacher","therapist"].includes(role) ? t(`roles.${role}`)
-    : role?.includes("admin") ? t("context.adminRole") : null;
+  const rawRole = invite?.role.toLowerCase();
+  const roleLabels: Record<string, string> = {
+    co_parent: "parent",
+    second_parent: "parent",
+    second: "parent",
+    guardian: "parent",
+    parent_invited_teacher: "teacher",
+    parent_invited_therapist: "therapist",
+  };
+  const role = rawRole && (roleLabels[rawRole] ?? rawRole);
+  const roleLabel =
+    role && ["parent", "caregiver", "teacher", "therapist"].includes(role)
+      ? t(`roles.${role}`)
+      : role?.includes("admin")
+        ? t("context.adminRole")
+        : null;
 
   async function accept() {
     if (busy || !invite) return;
-    setBusy(true); setAcceptError("");
+    setBusy(true);
+    setAcceptError("");
     try {
-      const r=await fetch("/api/auth/clerk/accept-invite",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({contextId:invite.contextId})});
-      if(r.ok) {
-        const receipt=await r.json();
-        const homeByRole:Record<string,string>={parent:"P1",guardian:"P1",second:"P2",second_parent:"P2",caregiver:"C1",teacher:"T1",parent_invited_teacher:"T1",therapist:"TH1",parent_invited_therapist:"TH1"};
-        const screen=homeByRole[invite.role.toLowerCase()];
-        if (screen && typeof receipt?.learnerId === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(receipt.learnerId)) {
-          setResourcePath("/adult-workspace?"+new URLSearchParams({screen,learnerId:receipt.learnerId,source:"family"}));
+      const r = await fetch("/api/auth/clerk/accept-invite", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ contextId: invite.contextId }),
+      });
+      if (r.ok) {
+        const receipt = await r.json();
+        const homeByRole: Record<string, string> = {
+          parent: "P1",
+          guardian: "P1",
+          second: "P2",
+          second_parent: "P2",
+          co_parent: "P2",
+          caregiver: "C1",
+          teacher: "T1",
+          parent_invited_teacher: "T1",
+          therapist: "TH1",
+          parent_invited_therapist: "TH1",
+        };
+        const screen = homeByRole[invite.role.toLowerCase()];
+        if (
+          screen &&
+          typeof receipt?.learnerId === "string" &&
+          /^[a-zA-Z0-9_-]{1,128}$/.test(receipt.learnerId)
+        ) {
+          setResourcePath(
+            "/adult-workspace?" +
+              new URLSearchParams({ screen, learnerId: receipt.learnerId, source: "family" }),
+          );
         }
-        setAccepted(true);return;
+        setAccepted(true);
+        return;
       }
       const body = await r.json().catch(() => null);
-      if (r.status === 403 && body?.error === "mfa_required") {setMfaRequired(true);return;}
-      if(r.status === 410) setError("expired");
+      if (r.status === 403 && body?.error === "mfa_required") {
+        setMfaRequired(true);
+        return;
+      }
+      if (r.status === 410) setError("expired");
       else setAcceptError(r.status === 403 ? t("invite.mismatchBody") : t("invite.error"));
-    } catch {setAcceptError(t("access.service"));} finally {setBusy(false);}
+    } catch {
+      setAcceptError(t("access.service"));
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <main className="auth-stage min-h-screen px-4 py-7">
-    <div className="mx-auto flex max-w-lg justify-end"><AuthLanguageControl /></div>
-    <div className="mx-auto mt-5 max-w-[440px] space-y-5"><BrandHeader /><AuthCard>
-      {accepted ? <ExchangeRunner invitationDestination={resourcePath} /> : mfaRequired ? <PrivilegedVerification onVerified={()=>{setMfaRequired(false);void accept();}} /> : error ? (error === "server_error" || error === "rate_limited"
-        ? <div className="space-y-4"><Banner tone="warn">{error === "rate_limited" ? t("code.rate") : t("access.service")}</Banner><Button onClick={()=>setRetry(n=>n+1)}>{t("exchange.retry")}</Button></div>
-        : <InviteUnavailable reason={error} token={null} />)
-        : !invite || !isLoaded ? <p role="status">{t("exchange.loadingTitle")}</p>
-        : choice && !isSignedIn ? <AccessEntry key={choice} capabilities={capabilities} invitedEmail={invite.email} inviteSetup={choice==="new"} />
-        : <div className="space-y-4"><FocusHeading className="font-heading text-3xl font-bold">{t("invite.title")}</FocusHeading>
-          {invite.organizationName && <p>{t("access.inviteScope",{scope:invite.organizationName})}</p>}
-          {roleLabel && <p>{roleLabel}</p>}
-          {invite.inviterName && <p className="text-muted">{invite.inviterName}</p>}
-          <p className="break-all"><bdi dir="ltr">{invite.email}</bdi></p>
-          {acceptError && <Banner tone="error">{acceptError}</Banner>}
-          {isSignedIn ? <>
-            <Button fullWidth onClick={()=>void accept()} loading={busy}>{t("access.acceptInvite")}</Button>
-            <form action={signOutAction}><input type="hidden" name="accessInviteReturn" value="1"/><Button fullWidth variant="ghost" type="submit">{t("invite.switchAccount")}</Button></form>
-          </> : <>
-            <Button fullWidth onClick={()=>setChoice("existing")}>{t("password.cta")}</Button>
-            <Button fullWidth variant="secondary" onClick={()=>setChoice("new")}>{t("access.inviteSetup")}</Button>
-          </>}
-        </div>}
-    </AuthCard></div>
-  </main>;
+  return (
+    <main className="auth-stage min-h-screen px-4 py-7">
+      <div className="mx-auto flex max-w-lg justify-end">
+        <AuthLanguageControl />
+      </div>
+      <div className="mx-auto mt-5 max-w-[440px] space-y-5">
+        <BrandHeader />
+        <AuthCard>
+          {accepted ? (
+            <ExchangeRunner invitationDestination={resourcePath} />
+          ) : mfaRequired ? (
+            <PrivilegedVerification
+              onVerified={() => {
+                setMfaRequired(false);
+                void accept();
+              }}
+            />
+          ) : error ? (
+            error === "server_error" || error === "rate_limited" ? (
+              <div className="space-y-4">
+                <Banner tone="warn">
+                  {error === "rate_limited" ? t("code.rate") : t("access.service")}
+                </Banner>
+                <Button onClick={() => setRetry((n) => n + 1)}>{t("exchange.retry")}</Button>
+              </div>
+            ) : (
+              <InviteUnavailable reason={error} token={null} />
+            )
+          ) : !invite || !isLoaded ? (
+            <p role="status">{t("exchange.loadingTitle")}</p>
+          ) : choice && !isSignedIn ? (
+            <AccessEntry
+              key={choice}
+              capabilities={capabilities}
+              invitedEmail={invite.email}
+              inviteSetup={choice === "new"}
+            />
+          ) : (
+            <div className="space-y-4">
+              <FocusHeading className="font-heading text-3xl font-bold">
+                {t("invite.title")}
+              </FocusHeading>
+              {invite.organizationName && (
+                <p>{t("access.inviteScope", { scope: invite.organizationName })}</p>
+              )}
+              {roleLabel && <p>{roleLabel}</p>}
+              {invite.inviterName && <p className="text-muted">{invite.inviterName}</p>}
+              <p className="break-all">
+                <bdi dir="ltr">{invite.email}</bdi>
+              </p>
+              {acceptError && <Banner tone="error">{acceptError}</Banner>}
+              {isSignedIn ? (
+                <>
+                  <Button fullWidth onClick={() => void accept()} loading={busy}>
+                    {t("access.acceptInvite")}
+                  </Button>
+                  <form action={signOutAction}>
+                    <input type="hidden" name="accessInviteReturn" value="1" />
+                    <Button fullWidth variant="ghost" type="submit">
+                      {t("invite.switchAccount")}
+                    </Button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <Button fullWidth onClick={() => setChoice("existing")}>
+                    {t("password.cta")}
+                  </Button>
+                  <Button fullWidth variant="secondary" onClick={() => setChoice("new")}>
+                    {t("access.inviteSetup")}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+        </AuthCard>
+      </div>
+    </main>
+  );
 }

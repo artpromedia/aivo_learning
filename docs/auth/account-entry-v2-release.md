@@ -8,7 +8,7 @@ The requested working branch `claude/awesome-goldberg-kxfzxo` was at `10d0d881db
 
 The approved launch uses the AIVO emblem on #FBFAFE. iPhone and iPad use the same logical mark size. Android uses a padded image inside its safe circle. The cold startup should reveal the first authorized destination as soon as it is usable. Warm foreground returns keep their current context. The slow message appears after 1.5 seconds. An unresolved restore can be retried. A fresh installation can enter the adult account flow directly.
 
-The [approved interactive preview](mobile-launch/approved-preview.html), [source audit, timing targets and storyboard](mobile-launch/design-review.md) and [browser preview checks](mobile-launch/preview-verification.json) record the design reviewed before implementation.
+The [login design comparison and actual React screenshots](sign-in-design-verification.md) records the measured colors, targets and typography on both baselines. The [approved interactive preview](mobile-launch/approved-preview.html), [source audit, timing targets and storyboard](mobile-launch/design-review.md) and [browser preview checks](mobile-launch/preview-verification.json) record the design reviewed before implementation.
 
 ## Deployment order and configuration
 
@@ -29,3 +29,16 @@ The contact belongs to an adult's AIVO UUID. Enrollment and replacement use a te
 The repository includes component and database tests, the approved HTML and automated native prebuild inspection. For release acceptance, run the mobile launch Maestro flows on the signed binary. Collect cold, retained warm, first-install and invitation starts on a Dynamic Island iPhone, iPad, Android 12+ phone, older Android phone and Android tablet. Measure tap to first visible frame and first usable action. Record any blank, incorrect status bar or wrong-person frame. Verify VoiceOver, TalkBack, large type, Arabic layout, reduced motion, offline retry and interrupted session recovery. Use the thresholds in the approved review as targets. Compare production builds on the same physical devices using the same scenarios.
 
 A staff IdP success, end-to-end real email and SMS delivery, invite redemption against deployed services, hosted return and passkey enrollment on supported hardware require separate staging receipts. No production data, provider settings or production deployment was changed by this work.
+
+### Local verification on this branch
+
+| Area | Evidence |
+|---|---|
+| Identity, invitation, migration and session authority | 209 tests across eleven files passed. PostgreSQL cases covered invitations, concurrent learner-PIN lockout, credential and membership checks, expiry outside UTC and revocation. Focused strict TypeScript checks passed for the changed identity, recovery-contact and governance files. |
+| Optional recovery phone | A local Clerk-signed fixture, Fastify and PostgreSQL exercised enrollment, replacement, wrong code, wrong session, replay, removal, owner notifications and audit. A separate run included the actual cookieless Next gateway over HTTP. The SMS provider was simulated. The exact SQL migration passed an isolated down/up/repeat-up check with the erasure fence present. |
+| Workforce | The targeted console suite passed 104 checks. Browser checks exercised the English and Arabic staff entry and refused password requests. Real workforce IdP and staff factor ceremonies need staging. |
+| Customer React | Tests exercised actual sign-in, invitation, account security and learner PIN components with simulated provider responses. Device-pairing tests also exercised the persistence layer. |
+| Native launch | Expo SDK 54 generated both native projects. The verification script checked the centered storyboard, status icon appearance, background, five embedded font aliases and generated image densities. The launch work passed 119 Node checks and 40 Jest checks. The full mobile TypeScript run exceeded the local memory limit. |
+| Design preview | A browser rendered 960 combinations and 2,610 frames with zero JavaScript errors. All measurements from these runs concern the HTML preview. |
+
+Native passkey availability depends on the installed platform and registered domain. The native entry presents a supported explicit passkey action. Conditional passkey autofill is unavailable in the pinned native SDK. Existing users of unsigned browser learner-profile cookies need an authenticated guardian to pair the device for V2. The current role registry has no distinct community facilitator grant. Keep those invitations in the existing review process until that authorization contract is defined.

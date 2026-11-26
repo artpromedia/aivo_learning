@@ -18,7 +18,7 @@
     "resend": "إرسال رمز آخر",
     "neutralCode": "إذا كان بإمكانك المتابعة بهذا البريد، فتحقق من صندوق الوارد للوصول إلى الرمز.",
     "familyOnly": "لوالد أو وصي يُعدّ التعلّم في المنزل. إذا تلقيت دعوة، فافتح رابطها.",
-    "privacy": "يستخدم AIVO بريدك الإلكتروني لتسجيل دخولك.",
+    "privacy": "تعرّف إلى كيفية استخدام AIVO لمعلوماتك.",
     "closed": "أُغلقت نافذة التسجيل. يمكنك المحاولة مجددًا.",
     "save": "حفظ كلمة المرور",
     "migration": "استخدمت رمزًا لتسجيل الدخول. عيّن كلمة مرور للمرة القادمة.",
@@ -83,7 +83,9 @@
     "resetLearnerPin": "إعادة تعيين رمز المتعلم",
     "pinAccess": "لا يسمح هذا الحساب بتغيير رمز هذا المتعلم.",
     "entryHelp": "هل تحتاج إلى مساعدة في استعادة الوصول؟",
-    "or": "أو"
+    "or": "أو",
+    "manageSecurity": "إدارة طرق تسجيل الدخول في المتصفح",
+    "pinLockedUntil": "اطلب المساعدة من شخص بالغ. حاول مجددًا بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}."
   },
   "de": {
     "signIn": "Bei AIVO anmelden",
@@ -104,7 +106,7 @@
     "resend": "Neuen Code senden",
     "neutralCode": "Wenn du mit dieser E-Mail-Adresse fortfahren kannst, findest du in deinem Posteingang einen Code.",
     "familyOnly": "Für Eltern und Sorgeberechtigte, die das Lernen zu Hause einrichten. Wenn du eine Einladung erhalten hast, öffne sie.",
-    "privacy": "AIVO verwendet deine E-Mail-Adresse, um dich anzumelden.",
+    "privacy": "Erfahren Sie, wie AIVO Ihre Daten verwendet.",
     "closed": "Die Registrierung wurde geschlossen. Du kannst es noch einmal versuchen.",
     "save": "Passwort speichern",
     "migration": "Du hast dich mit einem Code angemeldet. Lege für die nächste Anmeldung ein Passwort fest.",
@@ -169,7 +171,9 @@
     "resetLearnerPin": "Lern-PIN zurücksetzen",
     "pinAccess": "Mit diesem Konto kannst du die PIN dieses Lernprofils nicht ändern.",
     "entryHelp": "Brauchst du Hilfe, um wieder auf dein Konto zuzugreifen?",
-    "or": "oder"
+    "or": "oder",
+    "manageSecurity": "Anmeldemethoden im Browser verwalten",
+    "pinLockedUntil": "Bitte einen Erwachsenen um Hilfe. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal."
   },
   "en": {
     "signIn": "Sign in to AIVO",
@@ -190,7 +194,7 @@
     "resend": "Send another code",
     "neutralCode": "If you can use this email to continue, check your inbox for a code.",
     "familyOnly": "For a parent or guardian setting up learning at home. If you were invited, open your invitation.",
-    "privacy": "AIVO uses your email to sign you in.",
+    "privacy": "Read how AIVO uses your information.",
     "closed": "Sign-up was closed. You can try again.",
     "save": "Save password",
     "migration": "You signed in with a code. Set a password to use next time.",
@@ -255,7 +259,9 @@
     "resetLearnerPin": "Reset a learner PIN",
     "pinAccess": "This account cannot change that learner’s PIN.",
     "entryHelp": "Need help getting back in?",
-    "or": "or"
+    "or": "or",
+    "manageSecurity": "Manage sign-in methods in your browser",
+    "pinLockedUntil": "Ask a grown-up for help. Try again in {minutes, plural, one {# minute} other {# minutes}}."
   },
   "es": {
     "signIn": "Iniciar sesión en AIVO",
@@ -276,7 +282,7 @@
     "resend": "Enviar otro código",
     "neutralCode": "Si puedes continuar con este correo electrónico, busca el código en tu bandeja de entrada.",
     "familyOnly": "Para madres, padres o tutores que organizan el aprendizaje en casa. Si recibiste una invitación, ábrela.",
-    "privacy": "AIVO usa tu correo electrónico para iniciar sesión.",
+    "privacy": "Lee cómo usa AIVO tu información.",
     "closed": "Se cerró el registro. Puedes volver a intentarlo.",
     "save": "Guardar contraseña",
     "migration": "Iniciaste sesión con un código. Elige una contraseña para la próxima vez.",
@@ -341,7 +347,9 @@
     "resetLearnerPin": "Restablecer el PIN de un estudiante",
     "pinAccess": "Esta cuenta no puede cambiar el PIN de ese estudiante.",
     "entryHelp": "¿Necesitas ayuda para volver a entrar?",
-    "or": "o"
+    "or": "o",
+    "manageSecurity": "Administrar los métodos de inicio de sesión en el navegador",
+    "pinLockedUntil": "Pídele ayuda a un adulto. Vuelve a intentarlo en {minutes, plural, one {# minuto} other {# minutos}}."
   },
   "fr": {
     "signIn": "Se connecter à AIVO",
@@ -362,7 +370,7 @@
     "resend": "Envoyer un autre code",
     "neutralCode": "Si cette adresse e-mail vous permet de continuer, vous trouverez un code dans votre boîte de réception.",
     "familyOnly": "Ce compte est destiné aux parents ou aux responsables légaux qui organisent les apprentissages à la maison. Si vous avez reçu une invitation, ouvrez-la.",
-    "privacy": "AIVO utilise votre adresse e-mail pour vous connecter.",
+    "privacy": "Découvrez comment AIVO utilise vos informations.",
     "closed": "L’inscription a été interrompue. Vous pouvez réessayer.",
     "save": "Enregistrer le mot de passe",
     "migration": "Vous avez utilisé un code pour vous connecter. Choisissez un mot de passe pour votre prochaine connexion.",
@@ -427,7 +435,9 @@
     "resetLearnerPin": "Réinitialiser le code PIN d’un élève",
     "pinAccess": "Ce compte ne permet pas de modifier le code PIN de cet élève.",
     "entryHelp": "Besoin d’aide pour accéder à votre compte ?",
-    "or": "ou"
+    "or": "ou",
+    "manageSecurity": "Gérer les méthodes de connexion dans le navigateur",
+    "pinLockedUntil": "Demande de l’aide à un adulte. Réessaie dans {minutes, plural, one {# minute} other {# minutes}}."
   },
   "hi": {
     "signIn": "AIVO में साइन इन करें",
@@ -448,7 +458,7 @@
     "resend": "दूसरा कोड भेजें",
     "neutralCode": "अगर इस ईमेल से आगे बढ़ना संभव है, तो कोड के लिए अपना इनबॉक्स देखें।",
     "familyOnly": "यह खाता उन माता-पिता या अभिभावकों के लिए है जो घर पर पढ़ाई की व्यवस्था कर रहे हैं। अगर आपको निमंत्रण मिला है, तो उसे खोलें।",
-    "privacy": "AIVO आपको साइन इन कराने के लिए आपके ईमेल पते का इस्तेमाल करता है।",
+    "privacy": "पढ़ें कि AIVO आपकी जानकारी का उपयोग कैसे करता है।",
     "closed": "साइन अप की प्रक्रिया बंद हो गई। आप फिर कोशिश कर सकते हैं।",
     "save": "पासवर्ड सेव करें",
     "migration": "आपने कोड से साइन इन किया है। अगली बार के लिए एक पासवर्ड तय करें।",
@@ -513,7 +523,9 @@
     "resetLearnerPin": "विद्यार्थी का पिन रीसेट करें",
     "pinAccess": "इस खाते से उस विद्यार्थी का पिन नहीं बदला जा सकता।",
     "entryHelp": "खाता दोबारा खोलने में मदद चाहिए?",
-    "or": "या"
+    "or": "या",
+    "manageSecurity": "ब्राउज़र में साइन इन करने के तरीके प्रबंधित करें",
+    "pinLockedUntil": "किसी बड़े से मदद लें। {minutes, number} मिनट बाद फिर कोशिश करें।"
   },
   "ja": {
     "signIn": "AIVO にサインイン",
@@ -534,7 +546,7 @@
     "resend": "コードを再送する",
     "neutralCode": "このメールアドレスで手続きを続けられる場合は、受信トレイにコードが届きます。",
     "familyOnly": "ご家庭での学習を準備する保護者の方が対象です。招待を受けた方は、招待を開いてください。",
-    "privacy": "AIVO はログインにメールアドレスを使用します。",
+    "privacy": "AIVO による情報の利用方法を確認する",
     "closed": "登録画面が閉じられました。もう一度お試しいただけます。",
     "save": "パスワードを保存",
     "migration": "コードでログインしました。次回使うパスワードを設定してください。",
@@ -599,7 +611,9 @@
     "resetLearnerPin": "学習者の暗証番号を再設定",
     "pinAccess": "このアカウントでは、その学習者の暗証番号を変更できません。",
     "entryHelp": "アカウントに戻るためのヘルプ",
-    "or": "または"
+    "or": "または",
+    "manageSecurity": "ブラウザでログイン方法を管理",
+    "pinLockedUntil": "大人に相談してね。{minutes, number}分後にもう一度試してね。"
   },
   "ko": {
     "signIn": "AIVO에 로그인",
@@ -620,7 +634,7 @@
     "resend": "코드 다시 보내기",
     "neutralCode": "이 이메일 주소로 계속할 수 있다면 받은편지함에서 코드를 확인하세요.",
     "familyOnly": "가정에서 학습을 준비하는 부모님이나 보호자를 위한 계정입니다. 초대를 받았다면 초대장을 열어 주세요.",
-    "privacy": "AIVO는 로그인할 때 이메일 주소를 사용합니다.",
+    "privacy": "AIVO가 내 정보를 어떻게 사용하는지 알아보세요.",
     "closed": "가입 화면이 닫혔습니다. 다시 시도할 수 있습니다.",
     "save": "비밀번호 저장",
     "migration": "코드로 로그인했습니다. 다음 로그인에 사용할 비밀번호를 설정하세요.",
@@ -685,7 +699,9 @@
     "resetLearnerPin": "학습자 PIN 재설정",
     "pinAccess": "이 계정으로는 해당 학습자의 PIN을 변경할 수 없습니다.",
     "entryHelp": "계정에 다시 로그인하는 데 도움이 필요하신가요?",
-    "or": "또는"
+    "or": "또는",
+    "manageSecurity": "브라우저에서 로그인 방법 관리",
+    "pinLockedUntil": "어른에게 도움을 요청하고 {minutes, number}분 뒤에 다시 해 보세요."
   },
   "pt": {
     "signIn": "Entrar no AIVO",
@@ -706,7 +722,7 @@
     "resend": "Enviar outro código",
     "neutralCode": "Se for possível continuar com este e-mail, procure um código na sua caixa de entrada.",
     "familyOnly": "Para pais e responsáveis que estão preparando o aprendizado em casa. Se você recebeu um convite, abra-o.",
-    "privacy": "A AIVO usa seu e-mail para iniciar a sessão.",
+    "privacy": "Saiba como o AIVO usa suas informações.",
     "closed": "O cadastro foi interrompido. Você pode tentar novamente.",
     "save": "Salvar senha",
     "migration": "Você entrou com um código. Defina uma senha para usar na próxima vez.",
@@ -771,7 +787,9 @@
     "resetLearnerPin": "Redefinir o PIN de um aluno",
     "pinAccess": "Esta conta não pode alterar o PIN desse aluno.",
     "entryHelp": "Precisa de ajuda para entrar de novo?",
-    "or": "ou"
+    "or": "ou",
+    "manageSecurity": "Gerenciar os métodos de login no navegador",
+    "pinLockedUntil": "Peça ajuda a um adulto. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}."
   },
   "zh": {
     "signIn": "登录 AIVO",
@@ -792,7 +810,7 @@
     "resend": "重新发送验证码",
     "neutralCode": "如果可以使用此邮箱继续操作，请到收件箱查收验证码。",
     "familyOnly": "此账户适用于为孩子安排居家学习的家长或监护人。如果您收到了邀请，请打开邀请。",
-    "privacy": "AIVO 会使用您的电子邮箱为您登录。",
+    "privacy": "了解 AIVO 如何使用你的信息。",
     "closed": "注册已关闭。您可以重试。",
     "save": "保存密码",
     "migration": "您已使用验证码登录。请设置密码，以便下次登录。",
@@ -857,6 +875,8 @@
     "resetLearnerPin": "重置学习者 PIN 码",
     "pinAccess": "此账户无法更改该学习者的 PIN 码。",
     "entryHelp": "重新登录遇到困难？",
-    "or": "或"
+    "or": "或",
+    "manageSecurity": "在浏览器中管理登录方式",
+    "pinLockedUntil": "请找大人帮忙，{minutes, number} 分钟后再试。"
   }
 }

@@ -51,5 +51,13 @@
   "hidePassword": "Passwort ausblenden",
   "inviteSetup": "Anmeldung einrichten",
   "inviteScope": "Sie haben eine Einladung erhalten, {scope} beizutreten.",
-  "acceptInvite": "Einladung annehmen"
+  "acceptInvite": "Einladung annehmen",
+  "listen": "Anleitung anhören",
+  "help": "Brauchen Sie Hilfe, um wieder Zugang zu erhalten?",
+  "deviceSignoutTitle": "Von diesem Gerät abmelden?",
+  "deviceSignoutHint": "Ihre Sitzung auf diesem Gerät wird beendet.",
+  "stay": "Angemeldet bleiben",
+  "removeProfiles": "Gespeicherte Lernprofile von diesem Gerät entfernen",
+  "removedProfiles": "Die gespeicherten Profile wurden von diesem Gerät entfernt.",
+  "pairProfiles": "Gespeicherte Lernprofile mit diesem Gerät verbinden"
 }

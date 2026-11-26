@@ -39,7 +39,7 @@ import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { OtpInput } from "@mobile/components/auth/OtpInput";
 import { MobileButton, MobileCard, MobileField, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
-import { exchangeClerkSession, requestClerkIdentityReview, type ClerkSessionOutcome } from "@mobile/auth";
+import { exchangeClerkSession, requestClerkIdentityReview, setActiveRole, type ClerkSessionOutcome } from "@mobile/auth";
 import type { ClerkTokenSource } from "@mobile/clerkExchange";
 import { isCaptchaBlocked, mapPhoneSendError, mapSocialError, webSignupUrl } from "@mobile/clerkErrors";
 import { deviceAuthCapabilities, methodAvailable } from "@mobile/authCapabilities";
@@ -1450,12 +1450,15 @@ export function ClerkExchange({
 }) {
   const t = useTranslations("auth");
   const { getToken, signOut: clerkSignOut } = useAuth();
-  const { completeClerkSignIn } = useApp();
+  const { completeClerkSignIn, pendingDeepLink, pendingInviteToken } = useApp();
+  const roles = useTranslations("mobile.roleName");
+  const choose = useTranslations("mobile.roleSwitcher");
   type Phase =
     | { id: "loading" }
     | { id: "failed"; kind: "transient" | "rate-limited" }
     | { id: "terminal"; reason: ExchangeTerminal }
     | { id: "collision" }
+    | { id: "choose"; access: Extract<ClerkSessionOutcome, { status: "ok" }> }
     | { id: "mfa" };
   const [phase, setPhase] = React.useState<Phase>({ id: "loading" });
   const attempts = React.useRef(0);
@@ -1478,6 +1481,9 @@ export function ClerkExchange({
     if (outcome.status === "ok") {
       // Hand off EXACTLY like the legacy sign-in paths do: the context flips
       // authRole/currentUser, resets nav, and remembers the family device.
+      if (intent === "sign_in" && (outcome.user.availableRoles?.length ?? 0) > 1 && !pendingDeepLink && !pendingInviteToken) {
+        setPhase({ id: "choose", access: outcome }); return;
+      }
       onAccepted?.();
       completeClerkSignIn(outcome.user, { parentOnboarding: outcome.parentOnboarding });
       return;
@@ -1512,7 +1518,7 @@ export function ClerkExchange({
     }
     if (outcome.reason === "mfa_required") { setPhase({ id: "mfa" }); return; }
     setPhase({ id: "terminal", reason: outcome.reason });
-  }, [getToken, plan, intent, onPasswordRequired, onAccepted, completeClerkSignIn, onBackToStart]);
+  }, [getToken, plan, intent, pendingDeepLink, pendingInviteToken, onPasswordRequired, onAccepted, completeClerkSignIn, onBackToStart]);
 
   React.useEffect(() => {
     void run();
@@ -1537,6 +1543,17 @@ export function ClerkExchange({
     return () => sub.remove();
   }, [phase.id, exitToStart]);
 
+  if (phase.id === "choose") {
+    const user = phase.access.user;
+    const allowed = (user.availableRoles ?? [user.role]).filter(r => r !== "learner" && r !== "platform_admin");
+    return <ClerkCard title={choose("title")} onBack={exitToStart}>
+      {allowed.map(role => <MobileButton key={role} label={roles(role)} variant="outline" onPress={() => {
+        void setActiveRole(role, allowed).then(ok => {
+          if (ok && alive.current) { onAccepted?.(); completeClerkSignIn({ ...user, role }, { parentOnboarding: role === "parent" && phase.access.parentOnboarding }); }
+        });
+      }} />)}
+    </ClerkCard>;
+  }
   // Every phase renders inside the ONE state container (§6): Maestro cannot
   // read props, so phase identity is its own id, never a prop or copy match.
   if (phase.id === "loading") {

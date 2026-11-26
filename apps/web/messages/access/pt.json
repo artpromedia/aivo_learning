@@ -51,5 +51,13 @@
   "hidePassword": "Ocultar senha",
   "inviteSetup": "Configurar o acesso",
   "inviteScope": "Você recebeu um convite para participar de {scope}.",
-  "acceptInvite": "Aceitar convite"
+  "acceptInvite": "Aceitar convite",
+  "listen": "Ouvir as instruções",
+  "help": "Precisa de ajuda para voltar a entrar?",
+  "deviceSignoutTitle": "Sair deste dispositivo?",
+  "deviceSignoutHint": "Sua sessão será encerrada neste dispositivo.",
+  "stay": "Continuar conectado",
+  "removeProfiles": "Remover os perfis de estudantes salvos neste dispositivo",
+  "removedProfiles": "Os perfis salvos foram removidos deste dispositivo.",
+  "pairProfiles": "Vincular os perfis de estudantes salvos a este dispositivo"
 }

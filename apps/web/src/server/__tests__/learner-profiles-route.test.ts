@@ -124,6 +124,31 @@ describe("F-07 — device learner-profile registry", () => {
     expect(list.map((p) => p.id)).toContain("lp-remote");
   });
 
+  it("pairs an older registry only after an explicit scoped guardian confirmation", async () => {
+    vi.stubEnv("AIVO_AUTH_ENTRY_V2","true");
+    vi.stubEnv("AUTH_PROVIDER","dual");
+    vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY","fixture");
+    const {GET,PATCH,DELETE:forget}=await import("../../app/api/auth/learner-profiles/route");
+    const {sealSession}=await import("../../lib/auth/cookie-crypto");
+    const oldSession=currentCookie;
+    try {
+      jar = {aivo_learner_profiles:JSON.stringify(["lp-ari","unknown-legacy-candidate"])};
+      expect((await json(await GET())).data).toEqual([]);
+      currentCookie=await sealSession({userId:"lp-parent",role:"parent",tenantId:T});
+      const confirmation=await PATCH();
+      expect(confirmation.status).toBe(200);
+      threadSetCookie(confirmation,"aivo_paired_profiles");
+      currentCookie=undefined;
+      expect(((await json(await GET())).data as {id:string}[]).map(row=>row.id)).toEqual(["lp-ari"]);
+      expect((await forget()).status).toBe(403);
+      currentCookie=await sealSession({userId:"lp-parent",role:"parent",tenantId:T});
+      const removed=await forget();
+      expect(removed.status).toBe(200);
+      threadSetCookie(removed,"aivo_paired_profiles");
+      expect((await json(await GET())).data).toEqual([]);
+    } finally {currentCookie=oldSession; vi.unstubAllEnvs();}
+  });
+
   it("self-heals: a stored id that no longer resolves is pruned from the list", async () => {
     // Craft a cookie that references a deleted/invalid id alongside a good one.
     jar = { aivo_learner_profiles: JSON.stringify(["ghost-id", "lp-ari"]) };

@@ -36,7 +36,7 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
   microsoft: "oauth_microsoft",
 };
 
-export function SecurityCenter({ accessV2 = false, setupPassword = false, privileged = false }: { accessV2?: boolean; setupPassword?: boolean; privileged?: boolean } = {}) {
+export function SecurityCenter({ accessV2 = false, setupPassword = false, privileged = false, guardian = false, needsPairing = false }: { accessV2?: boolean; setupPassword?: boolean; privileged?: boolean; guardian?:boolean; needsPairing?:boolean } = {}) {
   const t = useTranslations("auth.security");
   const { user, isLoaded } = useUser();
   const [flow, setFlow] = React.useState<AddFlow>({ kind: "none" });
@@ -424,7 +424,7 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
         </div>
       )}
 
-      {accessV2 && <AccessSecurity setupPassword={setupPassword} />}
+      {accessV2 && <AccessSecurity setupPassword={setupPassword} guardian={guardian} needsPairing={needsPairing} />}
 
       <h2 className="mb-4 mt-8 border-t border-default pt-6 font-heading text-lg font-semibold text-ink">
         {t("connectHeading")}

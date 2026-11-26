@@ -18,17 +18,34 @@ import { ProviderButton, type SocialProvider } from "./ProviderButton";
 import { OtpInput } from "./OtpInput";
 import { ResendButton } from "./ResendButton";
 import { ExchangeRunner } from "./ExchangeRunner";
-import { isCredentialMismatch, isIdentifierNotFound, isOtpStrategyRefused, mapIdentifierError } from "./clerk-errors";
+import {
+  isCredentialMismatch,
+  isIdentifierNotFound,
+  isOtpStrategyRefused,
+  mapIdentifierError,
+} from "./clerk-errors";
 
 const providers = ["google", "apple", "microsoft"] as const;
-const actionClass = "inline-flex min-h-[48px] items-center justify-center px-2 font-bold text-primary focus-visible:outline-offset-2";
+const actionClass =
+  "inline-flex min-h-[48px] items-center justify-center px-2 font-bold text-primary focus-visible:outline-offset-2";
 type Step = "identifier" | "password" | "code" | "reset";
 type Purpose = "signin" | "signup" | "reset";
 type Verification = { status: string | null; createdSessionId: string | null };
 
-export function AccessEntry({ capabilities, family = false, invitedEmail, inviteSetup = false, plan, initialRecovery = false }: {
-  capabilities: AuthCapabilities; family?: boolean; invitedEmail?: string; inviteSetup?: boolean;
-  plan?: string | null; initialRecovery?: boolean;
+export function AccessEntry({
+  capabilities,
+  family = false,
+  invitedEmail,
+  inviteSetup = false,
+  plan,
+  initialRecovery = false,
+}: {
+  capabilities: AuthCapabilities;
+  family?: boolean;
+  invitedEmail?: string;
+  inviteSetup?: boolean;
+  plan?: string | null;
+  initialRecovery?: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("auth");
@@ -66,7 +83,17 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
   // Conditional mediation on the first field. Unmounting or changing methods
   // must never activate a credential from an abandoned attempt.
   React.useEffect(() => {
-    if (!ready || !signIn || !setActive || isSignedIn || registering || invitedEmail || step !== "identifier") return;
+    if (
+      !ready ||
+      !signIn ||
+      !setActive ||
+      isSignedIn ||
+      registering ||
+      invitedEmail ||
+      step !== "identifier" ||
+      !methodAvailable(capabilities, "passkey")
+    )
+      return;
     let current = true;
     async function autofill() {
       try {
@@ -77,12 +104,17 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
         if (result.status === "complete" && result.createdSessionId) {
           await setActive!({ session: result.createdSessionId });
           setExchange(true);
-        } else if (result.status === "needs_second_factor" || result.status === "needs_client_trust") router.push("/signin/verify");
-      } catch { /* Cancellation and unavailable conditional UI leave email entry usable. */ }
+        } else if (result.status === "needs_second_factor" || result.status === "needs_client_trust")
+          router.push("/signin/verify");
+      } catch {
+        /* Cancellation and unavailable conditional UI leave email entry usable. */
+      }
     }
     void autofill();
-    return () => { current = false; };
-  }, [ready, signIn, setActive, isSignedIn, registering, invitedEmail, step, router]);
+    return () => {
+      current = false;
+    };
+  }, [ready, signIn, setActive, isSignedIn, registering, invitedEmail, step, router, capabilities]);
 
   async function run(fn: () => Promise<void>, fallback: string) {
     if (!ready || busyRef.current) return;
@@ -94,7 +126,9 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
       await fn();
     } catch (e) {
       const kind = mapIdentifierError(e);
-      setError(kind === "offline" ? t("code.offline") : kind === "rate_limited" ? t("code.rate") : fallback);
+      setError(
+        kind === "offline" ? t("code.offline") : kind === "rate_limited" ? t("code.rate") : fallback,
+      );
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -117,9 +151,12 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
         attempt.current = result.id ?? null;
       } else {
         const result = await signIn.create({ identifier });
-        const factor = result.supportedFirstFactors?.find(f => f.strategy === "email_code");
+        const factor = result.supportedFirstFactors?.find((f) => f.strategy === "email_code");
         if (factor?.strategy === "email_code") {
-          await result.prepareFirstFactor({ strategy: "email_code", emailAddressId: factor.emailAddressId });
+          await result.prepareFirstFactor({
+            strategy: "email_code",
+            emailAddressId: factor.emailAddressId,
+          });
           attempt.current = result.id ?? null;
         }
       }
@@ -128,8 +165,15 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
       // unknown address or unavailable factor all advance to the same form.
       const kind = mapIdentifierError(e);
       if (kind === "offline" || kind === "rate_limited") throw e;
-      if (!(isIdentifierNotFound(e) || isOtpStrategyRefused(e) || isCredentialMismatch(e) ||
-        (e as { errors?: {code?: string}[] }).errors?.[0]?.code === "form_identifier_exists")) throw e;
+      if (
+        !(
+          isIdentifierNotFound(e) ||
+          isOtpStrategyRefused(e) ||
+          isCredentialMismatch(e) ||
+          (e as { errors?: { code?: string }[] } | null)?.errors?.[0]?.code === "form_identifier_exists"
+        )
+      )
+        throw e;
     }
     setPurpose(next);
     setStep("code");
@@ -138,24 +182,40 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
   }
 
   async function discover() {
-    if (invitedEmail) { await requestCode(registering ? "signup" : "signin"); return; }
+    if (invitedEmail) {
+      await requestCode(registering ? "signup" : "signin");
+      return;
+    }
     const response = await fetch("/api/bff/identity/api/auth/discover", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: email.trim() }), cache: "no-store",
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
+      cache: "no-store",
     });
-    if (!response.ok) { setError(response.status === 429 ? t("code.rate") : t("access.service")); return; }
+    if (!response.ok) {
+      setError(response.status === 429 ? t("code.rate") : t("access.service"));
+      return;
+    }
     const result = await response.json();
     if (result.mode === "sso") {
       const target = organizationLoginPath(result.ssoLoginUrl);
-      if (!target) { setError(t("access.service")); return; }
+      if (!target) {
+        setError(t("access.service"));
+        return;
+      }
       trackAuthEvent("auth_sso_started");
       // Discovery proves the domain belongs to an organization. Clerk starts
       // its configured enterprise connection and returns to the same exchange
       // as other adult providers; never redirect to a client-supplied host.
-      if (!signIn) {setError(t("access.service"));return;}
+      if (!signIn) {
+        setError(t("access.service"));
+        return;
+      }
       await signIn.authenticateWithRedirect({
-        strategy: "enterprise_sso", identifier: email.trim(),
-        redirectUrl: "/signin/callback/oauth", redirectUrlComplete: "/signin/callback/complete",
+        strategy: "enterprise_sso",
+        identifier: email.trim(),
+        redirectUrl: "/signin/callback/oauth",
+        redirectUrlComplete: "/signin/callback/complete",
       });
     } else if (result.mode !== "password") setError(t("access.service"));
     else if (family) await requestCode("signup");
@@ -167,95 +227,254 @@ export function AccessEntry({ capabilities, family = false, invitedEmail, invite
     e.preventDefault();
     if (!signIn || !signUp) return;
     if (step === "identifier") return run(discover, t("access.service"));
-    if (step === "password") return run(async () => {
-      try {
-        const result = await signIn.create({ identifier: email.trim(), password });
-        if (!await finish(result)) setError(t("access.noMatch"));
-      } catch (e) {
-        const kind = mapIdentifierError(e);
-        if (kind === "offline" || kind === "rate_limited") throw e;
-        setError(t("access.noMatch"));
-      }
-    }, t("access.service"));
-    if (step === "reset") return run(async () => {
-      if (!await finish(await signIn.resetPassword({ password, signOutOfOtherSessions: true }))) setError(t("access.service"));
-    }, t("access.passwordError"));
+    if (step === "password")
+      return run(async () => {
+        try {
+          const result = await signIn.create({ identifier: email.trim(), password });
+          if (!(await finish(result))) setError(t("access.noMatch"));
+        } catch (e) {
+          const kind = mapIdentifierError(e);
+          if (kind === "offline" || kind === "rate_limited") throw e;
+          setError(t("access.noMatch"));
+        }
+      }, t("access.service"));
+    if (step === "reset")
+      return run(async () => {
+        if (!(await finish(await signIn.resetPassword({ password, signOutOfOtherSessions: true }))))
+          setError(t("access.service"));
+      }, t("access.passwordError"));
     return run(async () => {
       if (!attempt.current || attempt.current !== (purpose === "signup" ? signUp.id : signIn.id)) {
         setError(t("access.badCode"));
         return;
       }
-      const result = purpose === "signup"
-        ? await signUp.attemptEmailAddressVerification({ code })
-        : await signIn.attemptFirstFactor({ strategy: purpose === "reset" ? "reset_password_email_code" : "email_code", code });
+      const result =
+        purpose === "signup"
+          ? await signUp.attemptEmailAddressVerification({ code })
+          : await signIn.attemptFirstFactor({
+              strategy: purpose === "reset" ? "reset_password_email_code" : "email_code",
+              code,
+            });
       if (purpose === "reset" && result.status === "needs_new_password") {
-        setPassword(""); setCode(""); setStep("reset"); return;
+        setPassword("");
+        setCode("");
+        setStep("reset");
+        return;
       }
-      if (!await finish(result)) setError(t("access.service"));
+      if (await finish(result)) trackAuthEvent("auth_otp_verified", { channel: "email" });
+      else setError(t("access.service"));
     }, t("access.badCode"));
   }
 
   async function social(provider: SocialProvider) {
     if (!signUp || !signIn) return;
     trackAuthEvent("auth_social_started", { provider });
-    try { sessionStorage.setItem("aivo_oauth_provider", provider); } catch { /* diagnostic hint */ }
+    try {
+      sessionStorage.setItem("aivo_oauth_provider", provider);
+    } catch {
+      /* diagnostic hint */
+    }
     const resource = family ? signUp : signIn;
-    await resource.authenticateWithRedirect({ strategy: `oauth_${provider}`, redirectUrl: "/signin/callback/oauth", redirectUrlComplete: "/signin/callback/complete" });
+    await resource.authenticateWithRedirect({
+      strategy: `oauth_${provider}`,
+      redirectUrl: "/signin/callback/oauth",
+      redirectUrlComplete: "/signin/callback/complete",
+    });
   }
 
   function changeEmail() {
-    setStep("identifier"); setError(""); setNotice(""); setPassword(""); setCode(""); attempt.current = null;
+    setStep("identifier");
+    setError("");
+    setNotice("");
+    setPassword("");
+    setCode("");
+    attempt.current = null;
   }
 
-  if (exchange || (isSignedIn && !invitedEmail)) return <ExchangeRunner plan={plan} familySignup={family} />;
-  const title = step === "identifier" ? (inviteSetup ? t("access.inviteSetup") : family ? t("access.family") : t("access.signIn"))
-    : step === "password" ? t("access.password") : step === "reset" ? t("access.reset") : t("access.codeTitle");
-  return <section data-testid="auth-entry-v2" aria-busy={busy} className="space-y-5">
-    <FocusHeading key={step} className="text-start font-heading text-3xl font-bold text-ink">{invitedEmail && registering && step === "identifier" ? t("invite.title") : title}</FocusHeading>
-    {family && step === "identifier" && <p className="text-muted">{t("access.familyHint")}</p>}
-    {step !== "identifier" && <div className="flex flex-wrap items-center justify-between gap-2">
-      <bdi className="break-all text-ink" dir="ltr">{email.trim()}</bdi>
-      {!invitedEmail && <button type="button" disabled={busy} className={actionClass} onClick={changeEmail}>{t("access.changeEmail")}</button>}
-    </div>}
-    {error && <Banner tone="error">{error}</Banner>}
-    {notice && <Banner tone="info">{notice}</Banner>}
-    <form onSubmit={submit} className="space-y-4">
-      {step === "identifier" && <div>
-        <Label htmlFor="aivo-entry-email">{t("start.emailLabel")}</Label>
-        <Input id="aivo-entry-email" name="username" autoComplete="username webauthn" type="email" dir="ltr" required
-          readOnly={!!invitedEmail} value={email} onChange={e => setEmail(e.target.value)} />
-      </div>}
-      {(step === "password" || step === "reset") && <div>
-        <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
-        <Label htmlFor="aivo-entry-password">{step === "reset" ? t("access.newPassword") : t("password.passwordLabel")}</Label>
-        <PasswordInput showLabel={t("access.showPassword")} hideLabel={t("access.hidePassword")} id="aivo-entry-password" name="password" required autoComplete={step === "reset" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} />
-      </div>}
-      {step === "code" && <>
-        <p className="text-muted">{t(purpose === "signup" ? "access.familyInbox" : purpose === "reset" ? "access.resetInbox" : "access.inbox")}</p>
-        <OtpInput value={code} onChange={setCode} disabled={busy} label={t("code.inputLabel")} />
-      </>}
-      {registering && <div id="clerk-captcha" />}
-      <Button type="submit" size="lg" shape="rounded" fullWidth loading={busy} disabled={!ready || (step === "code" && code.length !== 6)}>
-        {step === "password" ? t("password.cta") : step === "reset" ? t("access.savePassword") : t("start.continueEmail")}
-      </Button>
-    </form>
-    {step === "password" && <div className="grid">
-      <button className={actionClass} disabled={busy} onClick={() => void run(() => requestCode("reset"), t("access.service"))}>{t("signin.forgot")}</button>
-      <button className={actionClass} disabled={busy} onClick={() => void run(() => requestCode("signin"), t("access.service"))}>{t("password.emailCodeInstead")}</button>
-    </div>}
-    {step === "code" && <ResendButton seconds={30} disabled={busy} onResend={() => run(() => requestCode(purpose, true), t("access.service"))}
-      renderCountdown={s => t("code.resendIn", { time: `0:${String(s).padStart(2, "0")}` })} readyLabel={t("access.resend")} readyAnnouncement={t("code.resendReady")} />}
-    {step === "identifier" && !invitedEmail && <>
-      {providers.some(p => methodAvailable(capabilities, p)) && <div className="space-y-3">
-        <p className="text-center text-muted">{t("start.or")}</p>
-        {providers.filter(p => methodAvailable(capabilities, p)).map(p => <ProviderButton key={p} provider={p} disabled={busy || !ready}
-          className="w-full" onPress={() => void run(() => social(p), t("start.providerError"))}>{t(`start.${p}`)}</ProviderButton>)}
-      </div>}
-      <div className="grid text-center">
-        <Link className={actionClass} href={family ? "/signin?adult=1&intent=signin" : "/signup"}>{family ? t("start.haveAccount") : t("access.family")}</Link>
-        <Link className={actionClass} href="/signin/learner">{t("access.learner")}</Link>
-        <Link className={actionClass} href="/legal/privacy">{t("access.privacy")}</Link>
-      </div>
-    </>}
-  </section>;
+  if (exchange || (isSignedIn && !invitedEmail))
+    return <ExchangeRunner plan={plan} familySignup={family} />;
+  const title =
+    step === "identifier"
+      ? inviteSetup
+        ? t("access.inviteSetup")
+        : family
+          ? t("access.family")
+          : t("access.signIn")
+      : step === "password"
+        ? t("access.password")
+        : step === "reset"
+          ? t("access.reset")
+          : t("access.codeTitle");
+  const passwordInvalid =
+    Boolean(error) && (error === t("access.noMatch") || error === t("access.passwordError"));
+  const errorDescription = error ? "aivo-entry-error" : undefined;
+  return (
+    <section data-testid="auth-entry-v2" aria-busy={busy} className="space-y-5">
+      <FocusHeading key={step} className="text-start font-heading text-3xl font-bold text-ink">
+        {invitedEmail && registering && step === "identifier" ? t("invite.title") : title}
+      </FocusHeading>
+      {family && step === "identifier" && <p className="text-muted">{t("access.familyHint")}</p>}
+      {step !== "identifier" && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <bdi className="break-all text-ink" dir="ltr">
+            {email.trim()}
+          </bdi>
+          {!invitedEmail && (
+            <button type="button" disabled={busy} className={actionClass} onClick={changeEmail}>
+              {t("access.changeEmail")}
+            </button>
+          )}
+        </div>
+      )}
+      {error && (
+        <div id="aivo-entry-error">
+          <Banner tone="error">{error}</Banner>
+        </div>
+      )}
+      {notice && <Banner tone="info">{notice}</Banner>}
+      <form onSubmit={submit} className="space-y-4">
+        {step === "identifier" && (
+          <div>
+            <Label htmlFor="aivo-entry-email">{t("start.emailLabel")}</Label>
+            <Input
+              className="min-h-[48px] min-w-0"
+              containerClassName="border-muted/75"
+              aria-describedby={errorDescription}
+              id="aivo-entry-email"
+              name="username"
+              autoComplete="username webauthn"
+              type="email"
+              dir="ltr"
+              required
+              readOnly={!!invitedEmail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+        )}
+        {(step === "password" || step === "reset") && (
+          <div>
+            <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+            <Label htmlFor="aivo-entry-password">
+              {step === "reset" ? t("access.newPassword") : t("password.passwordLabel")}
+            </Label>
+            <PasswordInput
+              className="min-h-[48px] min-w-0"
+              containerClassName={passwordInvalid ? undefined : "border-muted/75"}
+              state={passwordInvalid ? "error" : "default"}
+              aria-describedby={errorDescription}
+              showLabel={t("access.showPassword")}
+              hideLabel={t("access.hidePassword")}
+              id="aivo-entry-password"
+              name="password"
+              required
+              autoComplete={step === "reset" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+        )}
+        {step === "code" && (
+          <>
+            <p className="text-muted">
+              {t(
+                purpose === "signup"
+                  ? "access.familyInbox"
+                  : purpose === "reset"
+                    ? "access.resetInbox"
+                    : "access.inbox",
+              )}
+            </p>
+            <OtpInput
+              value={code}
+              onChange={setCode}
+              error={Boolean(error) && error === t("access.badCode")}
+              disabled={busy}
+              label={t("code.inputLabel")}
+            />
+          </>
+        )}
+        {registering && <div id="clerk-captcha" />}
+        <Button
+          type="submit"
+          size="lg"
+          shape="rounded"
+          className="!min-h-12"
+          fullWidth
+          loading={busy}
+          disabled={!ready || (step === "code" && code.length !== 6)}
+        >
+          {step === "password"
+            ? t("password.cta")
+            : step === "reset"
+              ? t("access.savePassword")
+              : t("start.continueEmail")}
+        </Button>
+      </form>
+      {step === "password" && (
+        <div className="grid">
+          <button
+            className={actionClass}
+            disabled={busy}
+            onClick={() => void run(() => requestCode("reset"), t("access.service"))}
+          >
+            {t("signin.forgot")}
+          </button>
+          <button
+            className={actionClass}
+            disabled={busy}
+            onClick={() => void run(() => requestCode("signin"), t("access.service"))}
+          >
+            {t("password.emailCodeInstead")}
+          </button>
+        </div>
+      )}
+      {step === "code" && (
+        <ResendButton
+          seconds={30}
+          disabled={busy}
+          onResend={() => run(() => requestCode(purpose, true), t("access.service"))}
+          renderCountdown={(s) => t("code.resendIn", { time: `0:${String(s).padStart(2, "0")}` })}
+          readyLabel={t("access.resend")}
+          readyAnnouncement={t("code.resendReady")}
+        />
+      )}
+      {step === "identifier" && !invitedEmail && (
+        <>
+          {providers.some((p) => methodAvailable(capabilities, p)) && (
+            <div className="space-y-3">
+              <p className="text-center text-muted">{t("start.or")}</p>
+              {providers
+                .filter((p) => methodAvailable(capabilities, p))
+                .map((p) => (
+                  <ProviderButton
+                    key={p}
+                    provider={p}
+                    disabled={busy || !ready}
+                    className="w-full"
+                    onPress={() => void run(() => social(p), t("access.service"))}
+                  >
+                    {t(`start.${p}`)}
+                  </ProviderButton>
+                ))}
+            </div>
+          )}
+          <div className="grid text-center">
+            <Link className={actionClass} href={family ? "/signin?adult=1&intent=signin" : "/signup"}>
+              {family ? t("start.haveAccount") : t("access.family")}
+            </Link>
+            <Link className={actionClass} href="/signin/learner">
+              {t("access.learner")}
+            </Link>
+            <Link className={actionClass} href="/signin/recovery">
+              {t("access.help")}
+            </Link>
+            <Link className={actionClass} href="/legal/privacy">
+              {t("access.privacy")}
+            </Link>
+          </div>
+        </>
+      )}
+    </section>
+  );
 }

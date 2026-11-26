@@ -66,7 +66,7 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login({ initialView = "signin", initialPurpose = "signin", initialLearner = false, initialFamily, forceAdultEntry = false }: { initialFamily?: DeviceFamily | null; forceAdultEntry?: boolean; initialLearner?: boolean; initialView?: "signin" | "signup"; initialPurpose?: "signin" | "register" } = {}) {
-  const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, persistenceCleared, ackPersistenceCleared } = useApp();
+  const { signInLearner, signIn, verifyMfa, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, persistenceCleared, ackPersistenceCleared } = useApp();
   const t = useTranslations("mobile.pages.login");
   const ta = useTranslations("auth");
   const te = useTranslations("mobile.accountEntry");
@@ -158,10 +158,10 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
   React.useEffect(() => {
     let alive = true;
     if (initialFamily !== undefined) return;
-    loadDeviceFamily().then((f) => { if (alive) { setFamily(f); setFamilyLoaded(true); } });
+    (accountEntryEnabled() && clerkAdult ? pairedDeviceFamily() : loadDeviceFamily()).then((f) => { if (alive) { setFamily(f); setFamilyLoaded(true); } });
     void loadDeviceFamilyOutcome().then((o) => { if (alive) setFamilyOutcome(o); });
     return () => { alive = false; };
-  }, [mode, initialFamily]);
+  }, [mode, initialFamily, clerkAdult]);
   React.useEffect(() => {
     if (initialFamily !== undefined || forceAdultEntry || !accountEntryEnabled() || !clerkAdult || initialPurpose === "register" || pendingInviteToken || pendingResetToken || legacyDoor || planHint) return;
     let live = true;
@@ -177,7 +177,10 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
     if (!selectedLearner || !family) return;
     setPinError(null);
     const r = await signInLearner(family.parentId, selectedLearner.id, pin);
-    if (!r.ok) setPinError(accountEntryEnabled() ? te(r.status === 429 ? "pinLocked" : r.status === 401 ? "pinWrong" : r.status === 404 ? "pinMissing" : !r.status ? "pinOffline" : "pinRetry") : r.message);
+    if (!r.ok) {
+      if (accountEntryEnabled() && r.status === 429 && !r.mfaPending && r.retryAfterSeconds) setPinError(te("pinLockedUntil", { minutes: Math.ceil(r.retryAfterSeconds / 60) }));
+      else setPinError(accountEntryEnabled() ? te(r.status === 429 ? "pinLocked" : r.status === 401 ? "pinWrong" : r.status === 404 ? "pinMissing" : !r.status ? "pinOffline" : "pinRetry") : r.message);
+    }
   }, [selectedLearner, family, signInLearner, te]);
 
   // Pending MFA challenge from a correct-password sign-in: identity-svc holds
@@ -228,13 +231,19 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
   }, [email, submitting]);
 
   if (view === "pin" && selectedLearner) return withLanguage(
-    <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} onAdultHelp={() => { setSelectedLearner(null); setPinError(null); setView("signin"); switchMode("adult"); }} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />,
+    <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} onAdultHelp={() => { setPendingDeepLink({ segments: ["parent", "settings"], query: { tab: "security", resetPin: selectedLearner.id }, fragment: null, source: "internal_link", receivedAt: new Date().toISOString() }); setSelectedLearner(null); setPinError(null); setView("signin"); switchMode("adult"); }} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />,
     // Icon-only for the kid surface, below the exit / kid-safe header row.
     { iconOnly: true, top: 64 },
   );
   if (view === "gate" && pendingInviteToken && accountEntryEnabled() && clerkAdult) {
     const close = () => { setPendingInviteToken(null); setView("signin"); };
-    return withLanguage(<AccountInvitation key={pendingInviteToken} token={pendingInviteToken} onClose={close} onAccepted={close} />);
+    return withLanguage(<AccountInvitation key={pendingInviteToken} token={pendingInviteToken} onClose={close} onAccepted={(learnerId, grantedRole) => {
+      close();
+      if (!learnerId || !grantedRole) return;
+      const role = grantedRole.toLowerCase();
+      const segments = role === "parent" ? ["parent", "learners", learnerId] : role === "teacher" ? ["teacher", "students", learnerId, "adaptive"] : role === "therapist" ? ["therapist", "clients", learnerId, "adaptive"] : role === "caregiver" ? ["caregiver", "access"] : null;
+      if (segments) setPendingDeepLink({ segments, query: { learnerId }, fragment: null, source: "email", receivedAt: new Date().toISOString() });
+    }} />);
   }
   if (view === "gate" && pendingInviteToken) {
     return (

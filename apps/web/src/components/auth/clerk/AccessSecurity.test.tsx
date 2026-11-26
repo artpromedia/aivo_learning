@@ -47,11 +47,25 @@ describe("signed-in recovery contact", () => {
     expect(JSON.parse(options.body)).toEqual({ challengeId: "sample-challenge", code: "482611" });
     fireEvent.click(screen.getByRole("button", { name: "access.removePhone" }));
     expect(fixture.request).toHaveBeenCalledTimes(3);
-    fixture.request.mockResolvedValueOnce(ok({}));
+    fixture.request.mockResolvedValueOnce(ok({ phone: null }));
     fireEvent.click(screen.getByRole("button", { name: "access.confirmRemoval" }));
     expect(await screen.findByText("access.phoneRemoved")).toBeTruthy();
     expect(fixture.request.mock.calls[3][1].method).toBe("DELETE");
     expect(screen.queryByText(/0108/)).toBeNull();
+  });
+
+  it("offers a searchable calling code and accepts an international number outside the list", async () => {
+    fixture.request.mockResolvedValueOnce(ok({available:true,phone:null})).mockResolvedValueOnce(ok({challengeId:"example-challenge"}));
+    render(<AccessSecurity/>);
+    const number = await screen.findByLabelText("access.phoneNumber");
+    fireEvent.click(screen.getByRole("button",{name:/United States/}));
+    fireEvent.change(screen.getByLabelText("phone.searchCountries"),{target:{value:"Japan"}});
+    fireEvent.click(screen.getByRole("button",{name:/Japan/}));
+    expect((number as HTMLInputElement).value).toBe("+81");
+    fireEvent.change(number,{target:{value:"+679 321 4321"}});
+    fireEvent.click(screen.getByRole("button",{name:"access.sendVerification"}));
+    await screen.findByLabelText("security.codeLabel");
+    expect(JSON.parse(fixture.request.mock.calls[1][1].body)).toEqual({phoneNumber:"+6793214321"});
   });
 
   it("does not mark the phone verified when the proof fails", async () => {

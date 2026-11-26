@@ -87,12 +87,17 @@ function linkFromResponse(response: unknown): string | null {
  * Degrades to a no-op (returned cleanup included) when expo-notifications
  * isn't in the build — exactly like registerForPush.
  */
-export function attachNotificationTapHandler(onLink: (link: string) => void): () => void {
+export function attachNotificationTapHandler(
+  onLink: (link: string) => void,
+  onInitial: (link: string | null) => void = link => { if (link) onLink(link); },
+  readInitial = true,
+): () => void {
   let Notifications: typeof import("expo-notifications");
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     Notifications = require("expo-notifications");
   } catch {
+    onInitial(null);
     return () => {};
   }
   try {
@@ -106,18 +111,19 @@ export function attachNotificationTapHandler(onLink: (link: string) => void): ()
       }),
     });
     // Cold start: the tap that launched this process.
-    Notifications.getLastNotificationResponseAsync?.()
-      .then((resp: unknown) => {
-        const link = linkFromResponse(resp);
-        if (link) onLink(link);
-      })
-      .catch(() => {});
+    let live = true;
+    if (readInitial && Notifications.getLastNotificationResponseAsync) {
+      void Notifications.getLastNotificationResponseAsync().then((resp: unknown) => {
+        if (live) onInitial(linkFromResponse(resp));
+      }).catch(() => { if (live) onInitial(null); });
+    } else onInitial(null);
     const sub = Notifications.addNotificationResponseReceivedListener?.((resp: unknown) => {
       const link = linkFromResponse(resp);
       if (link) onLink(link);
     });
-    return () => sub?.remove?.();
+    return () => { live = false; sub?.remove?.(); };
   } catch {
+    onInitial(null);
     return () => {};
   }
 }

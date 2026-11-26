@@ -15,7 +15,7 @@ vi.mock("@clerk/nextjs/legacy", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/auth/actions", () => ({ signOutAction: vi.fn() }));
 vi.mock("@/components/auth/AuthLanguageControl", () => ({ AuthLanguageControl: () => null }));
-vi.mock("./ExchangeRunner", () => ({ ExchangeRunner: () => <p>Exchange started</p> }));
+vi.mock("./ExchangeRunner", () => ({ ExchangeRunner: ({invitationDestination}: {invitationDestination?: string}) => <p data-next={invitationDestination}>Exchange started</p> }));
 
 const invite = { contextId: "demo-context", email: "invited@example.org", role: "caregiver", kind: "collaboration", inviterName: "Robin" };
 const ok = (data: unknown) => ({ ok: true, json: async () => data });
@@ -43,10 +43,10 @@ describe("invitation access", () => {
 
   it("accepts the stored context and sends a signed-in recipient to exchange", async () => {
     fixture.signedIn = true;
-    fixture.request.mockResolvedValueOnce(ok({}));
+    fixture.request.mockResolvedValueOnce(ok({ok:true,learnerId:"learner-example"}));
     render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
     fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
-    expect(await screen.findByText("Exchange started")).toBeTruthy();
+    expect((await screen.findByText("Exchange started")).dataset.next).toBe("/adult-workspace?screen=C1&learnerId=learner-example&source=family");
     const [url, options] = fixture.request.mock.calls[1];
     expect(url).toBe("/api/auth/clerk/accept-invite");
     expect(JSON.parse(options.body)).toEqual({ contextId: invite.contextId });
@@ -54,7 +54,7 @@ describe("invitation access", () => {
 
   it("keeps a mismatched signed-in recipient out of the exchange", async () => {
     fixture.signedIn = true;
-    fixture.request.mockResolvedValueOnce({ ok: false, status: 403 });
+    fixture.request.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({error:"identity_mismatch"}) });
     render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
     fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("invite.mismatchBody"));

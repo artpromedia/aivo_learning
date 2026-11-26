@@ -6,6 +6,7 @@ import { safeSameSitePath } from "./signed-return";
 export function destinationForAccess(role: Role, preferred?: string | null): string {
   const path = safeSameSitePath(preferred);
   const section = isAdminRole(role) ? "admin" : role;
-  if (path && (path.split(/[?#]/, 1)[0] === "/" + section || path.startsWith("/" + section + "/"))) return path;
+  if (path && (path.split(/[?#]/, 1)[0] === "/" + section || path.startsWith("/" + section + "/")))
+    return path;
   return roleHome(role);
 }

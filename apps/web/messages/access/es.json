@@ -51,5 +51,13 @@
   "hidePassword": "Ocultar contraseña",
   "inviteSetup": "Configurar el inicio de sesión",
   "inviteScope": "Te han invitado a unirte a {scope}.",
-  "acceptInvite": "Aceptar invitación"
+  "acceptInvite": "Aceptar invitación",
+  "listen": "Escuchar las instrucciones",
+  "help": "¿Necesitas ayuda para volver a entrar?",
+  "deviceSignoutTitle": "¿Cerrar sesión en este dispositivo?",
+  "deviceSignoutHint": "Tu sesión se cerrará en este dispositivo.",
+  "stay": "Mantener la sesión iniciada",
+  "removeProfiles": "Eliminar los perfiles de estudiantes guardados en este dispositivo",
+  "removedProfiles": "Se han eliminado los perfiles guardados en este dispositivo.",
+  "pairProfiles": "Vincular los perfiles de estudiantes guardados con este dispositivo"
 }

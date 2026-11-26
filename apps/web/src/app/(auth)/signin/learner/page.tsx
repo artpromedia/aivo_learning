@@ -1,4 +1,6 @@
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
+import { signOutAction } from "@/lib/auth/actions";
+import { Button } from "@/components/primitives/Button";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -23,6 +25,18 @@ export default async function LearnerSigninPage() {
   // Redirecting every signed-in user bounced that parent to /parent/home, so
   // the tile never reached the screen it names.
   if (user?.role === "learner") redirect(roleHome(user.role));
+
+  if (user && accessEntryEnabled()) {
+    const t = await getTranslations("auth");
+    return <AuthShell learner><div className="space-y-4">
+      <h1 className="font-heading text-3xl font-bold">{t("access.deviceSignoutTitle")}</h1>
+      <p>{t("access.deviceSignoutHint")}</p>
+      <form action={signOutAction}><input type="hidden" name="learnerHandoff" value="1"/>
+        <Button type="submit" size="lg" fullWidth>{t("exchange.signOut")}</Button>
+      </form>
+      <Button href={roleHome(user.role)} fullWidth variant="secondary">{t("access.stay")}</Button>
+    </div></AuthShell>;
+  }
 
   const t = await getTranslations("auth.profile");
   // Real per-device learner-profile registry (F-07): the httpOnly device cookie remembers which

@@ -51,5 +51,13 @@
   "hidePassword": "パスワードを隠す",
   "inviteSetup": "サインインを設定",
   "inviteScope": "{scope} に招待されています。",
-  "acceptInvite": "招待を承諾"
+  "acceptInvite": "招待を承諾",
+  "listen": "せつめいをきく",
+  "help": "アカウントに再度アクセスするためのサポートが必要ですか？",
+  "deviceSignoutTitle": "この端末からサインアウトしますか？",
+  "deviceSignoutHint": "この端末でのセッションが終了します。",
+  "stay": "サインインしたままにする",
+  "removeProfiles": "この端末に保存された学習者プロフィールを削除",
+  "removedProfiles": "この端末に保存されていたプロフィールを削除しました。",
+  "pairProfiles": "保存された学習者プロフィールをこの端末にリンク"
 }

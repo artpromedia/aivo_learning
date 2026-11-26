@@ -51,5 +51,13 @@
   "hidePassword": "Masquer le mot de passe",
   "inviteSetup": "Configurer la connexion",
   "inviteScope": "Vous avez reçu une invitation à rejoindre {scope}.",
-  "acceptInvite": "Accepter l’invitation"
+  "acceptInvite": "Accepter l’invitation",
+  "listen": "Écouter les consignes",
+  "help": "Besoin d’aide pour retrouver l’accès à votre compte ?",
+  "deviceSignoutTitle": "Se déconnecter de cet appareil ?",
+  "deviceSignoutHint": "Votre session sera fermée sur cet appareil.",
+  "stay": "Rester connecté",
+  "removeProfiles": "Supprimer les profils d’élèves enregistrés sur cet appareil",
+  "removedProfiles": "Les profils enregistrés ont été supprimés de cet appareil.",
+  "pairProfiles": "Associer les profils d’élèves enregistrés à cet appareil"
 }

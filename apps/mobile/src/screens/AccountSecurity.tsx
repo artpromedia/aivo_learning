@@ -4,8 +4,11 @@ import { Text } from "@mobile/components/ApprovedType";
 import { MobileButton, MobileField } from "@mobile/components/mobile-foundation";
 import { useTranslations } from "@mobile/i18n";
 import { apiUrl } from "@/lib/api/wire/base";
-import { useApp } from "@mobile/AppContext";
+import * as WebBrowser from "expo-web-browser";
+import { GuardianPinReset } from "./GuardianPinReset";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { pairFamilyDevice, unpairFamilyDevice } from "@mobile/familyDevice";
+import { recoveryPhoneNumber } from "@mobile/accountEntry";
 import { AccountStepUp } from "./AccountStepUp";
 import { nativePasskeys } from "@mobile/nativePasskeys";
 
@@ -17,6 +20,12 @@ export function AccountSecurity() {
   const { getToken } = useAuth();
   const { user } = useUser();
   const { currentUser, role } = useApp();
+  const intent = useRouteIntent("settings");
+  const security = useTranslations("mobile.pages.settings");
+  const [passwordOpen,setPasswordOpen] = React.useState(false);
+  const [currentPassword,setCurrentPassword] = React.useState("");
+  const [newPassword,setNewPassword] = React.useState("");
+  const pass = useTranslations("mobile.pages.changePassword");
   const [open, setOpen] = React.useState(false);
   const [phone, setPhone] = React.useState("");
   const [code, setCode] = React.useState("");
@@ -35,7 +44,7 @@ export function AccountSecurity() {
     const response = await fetch(apiUrl("/api/mobile/recovery-contact" + suffix), {
       method: op === "read" ? "GET" : op === "remove" ? "DELETE" : "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
-      ...(op === "send" ? { body: JSON.stringify({ phoneNumber: phone.trim() }) } :
+      ...(op === "send" ? { body: JSON.stringify({ phoneNumber: recoveryPhoneNumber(phone) }) } :
         op === "confirm" && challenge ? { body: JSON.stringify({ challengeId: challenge.id, code }) } : {}),
     });
     const result = await response.json().catch(() => ({}));
@@ -65,6 +74,17 @@ export function AccountSecurity() {
     <MobileButton label={label} variant="outline" disabled={busy || disabled} onPress={() => void run(action)} />;
   if (!user || role === "learner") return null;
   return <>
+    {button(security("changePassword"), async () => { setPasswordOpen(!passwordOpen); setCurrentPassword(""); setNewPassword(""); })}
+    {passwordOpen && <>
+      {user.passwordEnabled && <MobileField label={pass("current")} secureTextEntry textContentType="password" autoComplete="current-password" value={currentPassword} onChangeText={setCurrentPassword} />}
+      <MobileField label={t("newPassword")} secureTextEntry textContentType="newPassword" autoComplete="new-password" value={newPassword} onChangeText={setNewPassword} />
+      {button(t("save"), async () => {
+        try { await user.updatePassword({ ...(user.passwordEnabled ? {currentPassword} : {}), newPassword, signOutOfOtherSessions: true }); }
+        catch { setMessage(pass("failed")); return; }
+        setCurrentPassword(""); setNewPassword(""); setPasswordOpen(false); setMessage(pass("updated"));
+      }, !newPassword || (user.passwordEnabled && !currentPassword))}
+    </>}
+    {button(t("manageSecurity"), async () => { await WebBrowser.openBrowserAsync(apiUrl("/account/security")); })}
     {button(t("recoveryPhone"), async () => { if (!open) await request("read"); setOpen(!open); })}
     {open && <>
       <Text>{t("phoneDescription")}</Text>
@@ -77,7 +97,7 @@ export function AccountSecurity() {
       </> : <>
         {available ? <>
           <MobileField label={t("intlPhone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType="telephoneNumber" placeholder="+1 202 555 0108" />
-          {button(t("sendCode"), () => request("send"), !/^\+[1-9]\d{7,14}$/.test(phone.trim()))}
+          {button(t("sendCode"), () => request("send"), !recoveryPhoneNumber(phone))}
         </> : <Text>{t("phoneUnavailable")}</Text>}
         {Boolean(ending) && button(t("removePhone"), () => request("remove"))}
       </>}
@@ -85,6 +105,7 @@ export function AccountSecurity() {
     </>}
     {nativePasskeys() && button(t("addPasskey"), async () => { await user.createPasskey(); setMessage(t("saved")); })}
     {role === "parent" && currentUser && <>
+      <GuardianPinReset parentId={currentUser.userId} requested={intent?.query.resetPin} />
       {button(t("pair"), async () => setMessage(t(await pairFamilyDevice(currentUser.userId) ? "paired" : "noProfiles")))}
       {button(t("unpair"), async () => { await unpairFamilyDevice(); setMessage(t("unpaired")); })}
     </>}
