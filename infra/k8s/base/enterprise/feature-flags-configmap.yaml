@@ -67,8 +67,6 @@ metadata:
 #     production scorecard for monitor-agent@<version> lands in
 #     model_scorecards; the deterministic monitor is the availability floor.
 data:
-  # Identity's account-entry routes follow the web and workforce rollout.
-  AIVO_AUTH_ENTRY_V2: "false"
   AIVO_FEATURE_PROBLEM_SESSION_LEDGER: "true"
   AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL: "true"
   AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2: "true"
@@ -251,4 +249,5 @@ data:
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"
   AIVO_FEATURE_EDFI_SEDM_61: "false"
-
+  # Identity's account-entry routes follow the web and workforce rollout.
+  AIVO_AUTH_ENTRY_V2: "false"
