@@ -137,4 +137,22 @@ Merged auth head `f69f4c46f0796785ad729ac3f43fe90509743752` into the release bra
 
 Wait for owner approval (`"approved"`) of `docs/qa/completeness/STAGE1-AUDIT-REPORT.md` (including decisions on `CMP10` `community_facilitator`, `CMP14` prod-gated routes, and `CMP16` non-English literacy variants). Upon approval, deliver Stage 2 clickable HTML design preview for any `Design needed` item, then execute Stage 3 Phase 1 (Blockers `CMP1`–`CMP3`) first.
 
+## Session checkpoint, November 26, 2026 (Stage 2 CMP10 Design + Stage 3 Phase 1 Blockers complete — paused for "continue")
+
+- **Stage / Phase:** Stage 2 (`CMP10` clickable design preview) + Stage 3 **Phase 1 (Blockers `CMP1`–`CMP3`) COMPLETE** and tagged `completeness-phase-1`. Paused waiting for owner `"continue"` (plus go/no-go decision on `CMP10` design).
+- **Draft PR:** [#505 — release/completeness: end-to-end product completeness audit and delivery](https://github.com/artpromedia/aivo_learning/pull/505)
+- **Merged source SHAs (unchanged):** `main` `20433c258`, `codex/auth-launch-access` `5736d281e`, `fix/lesson-prepare-compatibility` `8531f4608`.
+
+### Completed in Phase 1 (one commit per item)
+
+1. **`CMP1` (Blocker — Fixed & live-verified):** `services/identity-svc/src/routes/clerk-exchange.ts` `buildContexts()` now unions `learners.parent_id` with active/accepted `learner_parents` rows. Added DB-backed regression test in `services/identity-svc/tests/clerk-exchange.test.ts` (`PASS` against Postgres), `@aivo/identity-svc` `tsc --noEmit` clean, and live Chromium sign-in confirmed `secondParent` now lands on `/context` (no longer misrouted to `/welcome`).
+2. **`CMP2` (Blocker — Fixed & verified):** Added `suppressHydrationWarning` on root `<html>` in `apps/web/src/app/layout.tsx` (matching the pre-paint inline script that sets `document.documentElement.dataset.sensory`) and on timezone-dependent `Intl.DateTimeFormat` timestamp spans in `apps/web/src/components/admin/ui/AdminDataGrid.tsx` and `AdminStatStrip.tsx`. Verified `22/22` admin UI Vitest tests PASS and `0` pageerrors across 3 live loads + all 4 tabs on `/admin/district/scim`.
+3. **`CMP3` (Blocker — Fixed):** Removed disabled phone/SMS sign-in claims and aligned data export/account-deletion wording in `apps/mobile/store/appstore/LISTING.md` and `apps/mobile/store/playstore/LISTING.md` with shipped V2 auth and privacy behavior.
+4. **`CMP10` (Stage 2 Design Preview):** Committed clickable HTML preview at `docs/qa/completeness/designs/cmp10-community-facilitator.html` covering Facilitator Workspace (desktop + 390px mobile preview), Sponsor Admin assignment/revocation, and least-privilege RBAC/schema contract.
+
+### Exact next step
+
+Wait for owner **`continue`** to execute **Stage 3 Phase 2 (Major items `CMP4`–`CMP9`)** — starting with `CMP4` (`/assessment/[learnerId]` learner-role guard), `CMP5` (mobile `Privacy.tsx` export share sheet), `CMP6` (`/api/brain/.../ack` 501 resolution), `CMP7` (boot `assessment-svc`, `integration-svc`, `tutor-svc` and re-verify the 5 `503` web routes), `CMP8` (`adult_journey_*` lifecycle inventory), and `CMP9` (`prelearner-authority.ts` stubs) — plus confirm whether to build or defer `CMP10` (`community_facilitator`).
+
+
 
