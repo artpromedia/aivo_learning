@@ -473,7 +473,7 @@ async function linkClerkUser(
       status: "active",
       migrationSource: "migration",
       email: entry.emailNormalized || null,
-      emailVerified: entry.hasEmail && input.emailVerified,
+      emailVerified: entry.hasEmail && entry.emailVerified,
       displayName: input.name || null,
       metadata: {
         migrationRunId: ctx.runId,

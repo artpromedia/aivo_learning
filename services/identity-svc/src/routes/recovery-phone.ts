@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { and, eq, gt, sql } from 'drizzle-orm';
-import { adultRecoveryPhones as phones, appendAudit, auditEvents, emailOutbox, identityLinks, userRoles, users, type Database } from '@aivo/db';
+import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { adultRecoveryPhones as phones, appendAudit, auditEvents, districtSettings, emailOutbox, identityLinks, tenantMemberships, userRoles, users, type Database } from '@aivo/db';
 import { encryptSecret, decryptSecret, isEnterpriseAdminRole, isPlatformRole } from '@aivo/security';
 import { reverificationError } from '@clerk/backend/internal';
 import { verifyClerkSessionToken } from '../lib/clerk/verify.js';
@@ -30,12 +30,22 @@ async function actor(db: Database, req: FastifyRequest, res: FastifyReply, mutat
   }
   // The phone belongs to the whole account. Apply its strongest assigned role,
   // including a privileged secondary role in another tenant.
-  const assignments = await db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, user.id));
+  const [roles, memberships] = await Promise.all([
+    db.select({ role: userRoles.role, tenantId: userRoles.tenantId }).from(userRoles)
+      .where(eq(userRoles.userId, user.id)),
+    db.select({ role: tenantMemberships.role, tenantId: tenantMemberships.tenantId }).from(tenantMemberships)
+      .where(and(eq(tenantMemberships.userId, user.id), eq(tenantMemberships.status, 'active'))),
+  ]);
+  const assignments = [...roles, ...memberships];
   if (assignments.some(({ role }) => isPlatformRole(role))) {
     res.code(403).send({ error: 'verified_adult_required' }); return;
   }
+  const tenants = [...new Set([user.tenantId, ...assignments.map(r => r.tenantId)].filter((id): id is string => !!id))];
+  const policies = mutate && tenants.length ? await db.select({ overrides: districtSettings.featureOverrides })
+    .from(districtSettings).where(inArray(districtSettings.tenantId, tenants)) : [];
   const second = user.mfa === true || isEnterpriseAdminRole(user.role) ||
-    assignments.some(({ role }) => isEnterpriseAdminRole(role));
+    assignments.some(({ role }) => isEnterpriseAdminRole(role)) ||
+    policies.some(({ overrides }) => (overrides as { forceMfa?: boolean } | null)?.forceMfa === true);
   if (mutate && !recentContactProof(proof.token.factorAge, second)) {
     res.code(403).send({ error: 'reverification_required', ...reverificationError({ level: second ? 'second_factor' : 'first_factor', afterMinutes: 10 }) }); return;
   }

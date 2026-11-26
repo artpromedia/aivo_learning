@@ -33,7 +33,7 @@ test('provider approval binds to both the intended reference and destination', a
 
 test('enroll, replace, remove and audit a verified adult contact', { skip: !process.env.DATABASE_URL }, async (t) => {
   const Fastify = (await import('fastify')).default;
-  const { createDb, closeDb, users, identityLinks, adultRecoveryPhones, emailOutbox, auditEvents } = await import('@aivo/db');
+  const { createDb, closeDb, users, tenants, tenantMemberships, districtSettings, identityLinks, adultRecoveryPhones, emailOutbox, auditEvents } = await import('@aivo/db');
   const { eq } = await import('drizzle-orm');
   const { SignJWT } = await import('jose');
   const { registerRecoveryPhoneRoutes } = await import('../src/routes/recovery-phone.js');
@@ -89,6 +89,15 @@ test('enroll, replace, remove and audit a verified adult contact', { skip: !proc
   assert.equal((await db.select().from(adultRecoveryPhones).where(eq(adultRecoveryPhones.userId, actor))).length, 0);
   assert.equal((await db.select().from(emailOutbox).where(eq(emailOutbox.toEmail, email))).length, 3);
   assert.equal((await db.select().from(auditEvents).where(eq(auditEvents.userId, actor))).length, 3);
+  const [district] = await db.insert(tenants).values({ name: 'Account policy fixture' }).returning({ id: tenants.id });
+  await db.insert(tenantMemberships).values({ tenantId: district.id, userId: actor, role: 'SCHOOL_ADMIN' });
+  const elevated = await app.inject({ method: 'DELETE', url: root + '/phone', headers: fresh });
+  assert.equal(elevated.statusCode, 403);
+  assert.equal(elevated.json().clerk_error.metadata.reverification.level, 'second_factor');
+  assert.equal((await app.inject({ method: 'DELETE', url: root + '/phone', headers: await headers('sess_elevated', [1, 0]) })).statusCode, 200);
+  await db.update(tenantMemberships).set({role:'TEACHER'}).where(eq(tenantMemberships.userId, actor));
+  await db.insert(districtSettings).values({ tenantId: district.id, featureOverrides:{forceMfa:true} });
+  assert.equal((await app.inject({ method:'DELETE', url:root + '/phone', headers:fresh })).statusCode, 403);
   await db.update(users).set({ role: 'LEARNER' }).where(eq(users.id, actor));
   assert.equal((await app.inject({ method: 'GET', url: root, headers: fresh })).statusCode, 403);
 });

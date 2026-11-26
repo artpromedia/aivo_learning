@@ -2340,6 +2340,11 @@ test("email-first entry requires explicit signup, verified email and a separate 
       assert.equal(home.json().user.role, "PARENT");
       assert.equal(home.json().contexts.workspaces.length, 2);
       assert.equal((await accept()).json().alreadyAccepted, true);
+      const privileged = await seedInvite(db, { tenantId: district.id, inviterId: inviter.id, email, role: "SCHOOL_ADMIN" });
+      const stale = await app.inject({ method: "POST", url: "/api/auth/clerk/accept-invite",
+        headers: { authorization: `Bearer ${await signSessionToken(subject, { fva: [1, 11] })}` },
+        payload: { token: privileged.rawToken } });
+      assertRefusal(stale, 403, "mfa_required");
     } finally {
       await cleanup(db, { userIds: createdUsers, tenantIds: createdTenants });
       await teardown(app, db);
@@ -2390,6 +2395,17 @@ test("email-first customer admins need signed second factor proof and legacy reg
       assert.equal(proved.statusCode, 200, proved.body);
       const claims = decodeClaims(proved.json().accessToken);
       assert.equal(claims.acr, "aal2");
+      assert.ok(Number(claims.auth_time) <= Math.floor(Date.now() / 1000) - 60);
+      assertRefusal(await exchange(app, await signSessionToken(subject, { fva: [0, 721] })), 403, "mfa_required");
+      const { users, userRoles } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      await db.update(users).set({ role: "PARENT" }).where(eq(users.id, user.id));
+      await db.insert(userRoles).values({ userId: user.id, tenantId: tenant.id, role: "SPED_LEAD" });
+      assertRefusal(await exchange(app, await signSessionToken(subject, { fva: [0, -1] })), 403, "mfa_required");
+      const secondRole = await exchange(app, await signSessionToken(subject, { fva: [2, 1] }));
+      assert.equal(secondRole.statusCode, 200, secondRole.body);
+      assert.ok(secondRole.json().availableRoles.includes("SPED_LEAD"));
+      await db.delete(userRoles).where(eq(userRoles.userId, user.id));
       const register = async (email: string) => app.inject({ method: "POST", url: "/api/auth/register",
         payload: { role: "SCHOOL_ADMIN", email, password: "not-an-existing-password", name: "Adult" } });
       const known = await register(user.email);

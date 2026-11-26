@@ -53,6 +53,8 @@ import {
   type ClerkResolutionDeps,
 } from "../services/clerk-account-resolution.js";
 import { bootstrapClerkCollaborationInvite } from "../services/clerk-collaboration-invite.js";
+import { invitationContext } from "../lib/invitation-context.js";
+import { MFA_FRESHNESS_MS } from "../services/admin-session.js";
 import { buildWorkspaces } from "../lib/workspace-membership.js";
 import { buildAccessTokenClaims, mfaRequiredFor, mintAccessToken } from "./auth.js";
 import { signJWT, isPlatformRole } from "@aivo/security";
@@ -255,8 +257,24 @@ async function buildContexts(db: any, user: typeof users.$inferSelect, claims: a
   };
 }
 
-function hasVerifiedSecondFactor(token: VerifiedClerkToken): boolean {
-  return (token.factorAge?.[1] ?? -1) >= 0;
+function factorTime(token: VerifiedClerkToken, index: 0 | 1): number | undefined {
+  const age = token.factorAge?.[index];
+  if (age === undefined || age < 0 || token.issuedAt === undefined) return undefined;
+  return Math.min(token.issuedAt * 1000, Date.now()) - age * 60_000;
+}
+
+function hasVerifiedSecondFactor(token: VerifiedClerkToken, maximumAge = MFA_FRESHNESS_MS): boolean {
+  const time = factorTime(token, 1);
+  return time !== undefined && Date.now() - time < maximumAge;
+}
+
+function clerkSessionContext(token: VerifiedClerkToken) {
+  const mfa = authEntryV2() && hasVerifiedSecondFactor(token);
+  return {
+    sid: `clerk:${token.sessionId}`, amr: mfa ? ["clerk", "mfa"] : ["clerk"],
+    acr: mfa ? "aal2" : "aal1",
+    authTime: authEntryV2() ? factorTime(token, mfa ? 1 : 0) : Date.now(),
+  };
 }
 
 async function verifyOr401(
@@ -299,7 +317,9 @@ async function acceptCollaboration(
   }
   const recipient = await bootstrapClerkCollaborationInvite(db, rawToken, token, profile);
   if (!recipient.ok) return reply.code(recipient.status).send({ error: recipient.error });
-  const { user } = recipient;
+  // A collaboration session must resolve to the recipient's own workspace.
+  if (!recipient.user.tenantId) return reply.code(409).send({ error: "identity_review" });
+  const user = { ...recipient.user, tenantId: recipient.user.tenantId };
   if (user.deactivatedAt || user.role === "LEARNER" || isPlatformRole(user.role)) {
     return reply.code(403).send({ error: "account_unavailable" });
   }
@@ -307,15 +327,12 @@ async function acceptCollaboration(
   if (!access.allowed) return reply.code(access.status).send(tenantSessionRefusalBody());
   const gate = tenantGate(await loadTenant(db, user.tenantId));
   if (!gate.ok) return reply.code(gate.status).send({ error: gate.error });
-  if (!hasVerifiedSecondFactor(token) && await mfaRequiredFor(db, user)) {
+  if (!hasVerifiedSecondFactor(token, 10 * 60_000) && await mfaRequiredFor(db, user)) {
     return refuse(reply, 403, { error: "mfa_required" }, "mfa_required");
   }
   if (recipient.alreadyAccepted) return reply.send({ ok: true, alreadyAccepted: true, learnerId: recipient.learnerId });
 
-  const session = {
-    sid: `clerk:${token.sessionId}`, amr: hasVerifiedSecondFactor(token) ? ["clerk", "mfa"] : ["clerk"],
-    acr: hasVerifiedSecondFactor(token) ? "aal2" : "aal1", authTime: Date.now(),
-  };
+  const session = clerkSessionContext(token);
   // This bearer is for the family service. It is sent only to its configured
   // origin, only after verifying the specific recipient mailbox with Clerk.
   const assertion = await mintAccessToken(db, { ...user, email: recipient.invitedEmail }, "1m", session);
@@ -476,16 +493,9 @@ export async function registerClerkExchangeRoutes(
       // Stable session id (round 9): the Clerk SESSION id anchors the sid,
       // so re-exchanging a fresh Clerk token within the SAME Clerk session
       // keeps the same sid (step-up grants survive the re-mint) while a
-      // new Clerk login session gets a different one. Honest assurance:
-      // AIVO verified only the federation mechanism ("clerk", a
-      // conventional marker like "saml"/"oidc" — not an RFC 8176 value),
-      // so acr stays aal1 and a step-up lifts the session to AAL2.
-      const claims = await buildAccessTokenClaims(db, user as any, {
-        sid: `clerk:${token.sessionId}`,
-        amr: authEntryV2() && hasVerifiedSecondFactor(token) ? ["clerk", "mfa"] : ["clerk"],
-        acr: authEntryV2() && hasVerifiedSecondFactor(token) ? "aal2" : "aal1",
-        authTime: Date.now(),
-      });
+      // new login gets a different one. In the new flow, only signed, current
+      // Clerk second-factor evidence can raise this assertion to AAL2.
+      const claims = await buildAccessTokenClaims(db, user as any, clerkSessionContext(token));
       const accessToken = await signJWT(claims, `${ttlSeconds}s`);
       const contexts = await buildContexts(db, user, claims);
 
@@ -612,7 +622,7 @@ export async function registerClerkExchangeRoutes(
         return refuse(reply, 502, { error: "identity_temporarily_unavailable" }, "clerk_api_error");
       }
       const inviteEmail = String(invite.email).toLowerCase();
-      if (!profile.verifiedEmails.includes(inviteEmail)) {
+      if (profile.clerkUserId !== clerkToken.subject || !profile.verifiedEmails.includes(inviteEmail)) {
         // Signed into the wrong account (or the email is unverified). The
         // invitation is never mutated; the client offers switch-account or
         // add-and-verify-email, then retries.
@@ -620,7 +630,7 @@ export async function registerClerkExchangeRoutes(
         return reply.status(403).send({ error: "identity_mismatch" });
       }
 
-      if (authEntryV2() && !hasVerifiedSecondFactor(clerkToken) &&
+      if (authEntryV2() && !hasVerifiedSecondFactor(clerkToken, 10 * 60_000) &&
           await mfaRequiredFor(db, { role: invite.role, tenantId: invite.tenantId })) {
         return refuse(reply, 403, { error: "mfa_required" }, "mfa_required");
       }
@@ -668,6 +678,24 @@ export async function registerClerkExchangeRoutes(
       }
 
       const accepted = await db.transaction(async (tx: any) => {
+        if (authEntryV2()) {
+          await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${inviteEmail}, 51))`);
+          const preview = await invitationContext(tx, inviteToken);
+          if (preview.status !== 200 || !("kind" in preview.body) || preview.body.kind !== "identity") {
+            throw new InviteAbort(409, "invite_unavailable");
+          }
+          const lockedAccess = await decideTenantSessionAccess(tx, {
+            id: link?.userId ?? null, role: invite.role, tenantId: invite.tenantId,
+          }, { lock: true });
+          if (!lockedAccess.allowed) throw new InviteAbort(lockedAccess.status, lockedAccess.code);
+          if (link) {
+            const [active] = await tx.select({ id: identityLinks.id }).from(identityLinks).where(and(
+              eq(identityLinks.id, link.id), eq(identityLinks.userId, link.userId), eq(identityLinks.status, "active"),
+              eq(identityLinks.issuer, clerkToken.issuer), eq(identityLinks.externalId, clerkToken.subject),
+            )).limit(1).for("share");
+            if (!active) throw new InviteAbort(409, "identity_review");
+          }
+        }
         const claimed = await tx
           .update(districtAdminInvites)
           .set({ acceptedAt: new Date() })
@@ -687,11 +715,11 @@ export async function registerClerkExchangeRoutes(
             .select()
             .from(users)
             .where(eq(users.id, link.userId))
-            .limit(1);
+            .limit(1).for("share");
           if (!existing || existing.deactivatedAt) throw new InviteAbort(403, "account_unavailable");
           if (authEntryV2()) {
             if (isPlatformRole(existing.role) || existing.role === "LEARNER") throw new InviteAbort(403, "identity_mismatch");
-            if (!hasVerifiedSecondFactor(clerkToken) && await mfaRequiredFor(tx, existing)) throw new InviteAbort(403, "mfa_required");
+            if (!hasVerifiedSecondFactor(clerkToken, 10 * 60_000) && await mfaRequiredFor(tx, existing)) throw new InviteAbort(403, "mfa_required");
             if (existing.tenantId !== invite.tenantId) {
               await tx.insert(tenantMemberships).values({
                 userId: existing.id, tenantId: invite.tenantId, role: invite.role, grantedBy: invite.invitedBy,
@@ -712,6 +740,9 @@ export async function registerClerkExchangeRoutes(
             // The transient result is scoped to the invitation. The home role,
             // home tenant, learner records and primary school remain intact.
             user = { ...existing, tenantId: invite.tenantId, role: invite.role, schoolId: invite.schoolId ?? null };
+            if (!hasVerifiedSecondFactor(clerkToken, 10 * 60_000) && await mfaRequiredFor(tx, user)) {
+              throw new InviteAbort(403, "mfa_required");
+            }
           } else {
             const [updated] = await tx.update(users).set({
               tenantId: invite.tenantId, role: invite.role, schoolId: invite.schoolId ?? null, updatedAt: new Date(),
@@ -722,13 +753,26 @@ export async function registerClerkExchangeRoutes(
           const [pending] = await tx
             .select()
             .from(users)
-            .where(and(sql`lower(${users.email}) = ${inviteEmail}`, isNull(users.deactivatedAt)))
-            .limit(1);
+            .where(and(sql`lower(${users.email}) = ${inviteEmail}`, authEntryV2() ? undefined : isNull(users.deactivatedAt)))
+            .limit(1).for("update");
+          if (authEntryV2()) {
+            const addresses = sql.join(profile.verifiedEmails.map(email => sql`${email}`), sql`, `);
+            const collisions = await tx.execute(sql`
+              SELECT id FROM users WHERE lower(email) IN (${addresses})
+                AND id IS DISTINCT FROM ${pending?.id ?? null}::uuid
+              UNION ALL SELECT user_id FROM user_contact_methods WHERE type = 'email' AND value_normalized IN (${addresses})
+                AND user_id IS DISTINCT FROM ${pending?.id ?? null}::uuid
+              UNION ALL SELECT user_id FROM clerk_migration_ledger WHERE clerk_user_id = ${clerkToken.subject}
+              LIMIT 1`);
+            if (profile.externalId || (Array.isArray(collisions) ? collisions : collisions.rows).length) {
+              throw new InviteAbort(409, "identity_review");
+            }
+          }
           if (pending) {
             // A fresh verified mailbox cannot rebind a regular/privileged or
             // cross-tenant identity. Only activate a local, pre-provisioned
             // recipient whose invitation was issued for this same role.
-            if (authEntryV2() && (pending.role !== invite.role || pending.tenantId !== invite.tenantId ||
+            if (authEntryV2() && (pending.deactivatedAt || pending.role !== invite.role || pending.tenantId !== invite.tenantId ||
                 pending.passwordHash || pending.emailVerified || isPlatformRole(pending.role))) {
               throw new InviteAbort(409, "identity_review");
             }
@@ -841,12 +885,7 @@ export async function registerClerkExchangeRoutes(
       // caller's Clerk session, so its sid anchors here too — the client's
       // follow-up re-exchanges of the same Clerk session keep it. Same
       // honest federation-marker assurance as the exchange door.
-      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`, {
-        sid: `clerk:${clerkToken.sessionId}`,
-        amr: authEntryV2() && hasVerifiedSecondFactor(clerkToken) ? ["clerk", "mfa"] : ["clerk"],
-        acr: authEntryV2() && hasVerifiedSecondFactor(clerkToken) ? "aal2" : "aal1",
-        authTime: Date.now(),
-      });
+      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`, clerkSessionContext(clerkToken));
       return reply.send({
         ok: true,
         accessToken,

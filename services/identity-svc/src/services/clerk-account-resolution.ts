@@ -315,7 +315,7 @@ async function usersByVerifiedEmails(db: any, emails: string[]): Promise<UserRow
   const byColumn: UserRow[] = await db
     .select()
     .from(users)
-    .where(and(sql`lower(${users.email}) IN ${emails}`, isNull(users.deactivatedAt)));
+    .where(and(sql`lower(${users.email}) IN ${emails}`, authEntryV2() ? undefined : isNull(users.deactivatedAt)));
   const contactRows = await db
     .select({ userId: userContactMethods.userId })
     .from(userContactMethods)
@@ -333,7 +333,7 @@ async function usersByVerifiedEmails(db: any, emails: string[]): Promise<UserRow
       ? await db
           .select()
           .from(users)
-          .where(and(inArray(users.id, extraIds), isNull(users.deactivatedAt)))
+          .where(and(inArray(users.id, extraIds), authEntryV2() ? undefined : isNull(users.deactivatedAt)))
       : [];
   return [...byColumn, ...extra];
 }
@@ -617,7 +617,7 @@ export async function resolveClerkIdentity(
   }
 
   // 4. Unique verified-email match — PARENT only, migration flag required.
-  if (cfg.migrationEnabled && verifiedEmails.length > 0) {
+  if (!authEntryV2() && cfg.migrationEnabled && verifiedEmails.length > 0) {
     const holders = await usersByVerifiedEmails(db, verifiedEmails);
     const distinct = new Map(holders.map((u) => [u.id, u]));
     if (distinct.size > 1) {
@@ -759,11 +759,18 @@ export async function resolveClerkIdentity(
       return REVIEW_409;
     }
   }
-  if (!cfg.parentSignupEnabled || (authEntryV2() && (intent !== "family_signup" || !profile.primaryEmail))) {
+  if (!cfg.parentSignupEnabled || (authEntryV2() && (intent !== "family_signup" || !profile.primaryEmail || !verifiedEmails.includes(profile.primaryEmail)))) {
     return { ok: false, status: 403, error: "signup_disabled", reason: "signup_disabled" };
   }
   const name = displayNameFromProfile(profile);
   const bootstrapped = await db.transaction(async (tx: any) => {
+    if (authEntryV2()) {
+      // Serialize mailbox provisioning across family signup and both invitation issuers.
+      for (const email of [...new Set(verifiedEmails)].sort()) {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 51))`);
+      }
+      if ((await usersByVerifiedEmails(tx, verifiedEmails)).length) throw new BootstrapRace();
+    }
     // Same B2C family provisioning semantics as /api/auth/register — the
     // canonical PARENT path. The role is fixed server-side; nothing the
     // client sent can influence it. No learner, IEP, assessment, or
@@ -808,6 +815,7 @@ export async function resolveClerkIdentity(
       // tenant/user back by aborting; the caller re-resolves via the link.
       throw new BootstrapRace();
     }
+    if (authEntryV2()) await syncContactMethods(tx, user.id, profile);
     return { user: user as UserRow, tenantId: tenant.id as string };
   }).catch((e: unknown) => {
     if (e instanceof BootstrapRace) return null;
@@ -834,7 +842,7 @@ export async function resolveClerkIdentity(
 
   recordIdentityLinkCreated({ source: "signup", aivoUserId: bootstrapped.user.id });
   recordBootstrapParent(bootstrapped.user.id);
-  await syncContactMethods(db, bootstrapped.user.id, profile).catch(() => {});
+  if (!authEntryV2()) await syncContactMethods(db, bootstrapped.user.id, profile).catch(() => {});
   // The family/user/link are COMMITTED — a lost audit mirror line must not
   // turn this bootstrap into a 500 (the account would exist with the adult
   // stranded outside it).
