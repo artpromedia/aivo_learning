@@ -73,6 +73,22 @@ function isJwtExpired(token: string): boolean {
   }
 }
 
+/**
+ * Read the lowercase `role` claim from an already-verified identity-svc JWT so
+ * `x-aivo-active-role` matches the token's actual granted role (e.g. `nonprofit_admin`
+ * or `foundation_admin` even when web maps those roles onto the `district_admin` shell).
+ */
+function readJwtRoleClaim(token: string): string | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { role?: unknown };
+    return typeof payload.role === "string" && payload.role.trim() ? payload.role.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 function routeDenied(svc: string, method: string, segments: string[], reason: string): Response {
   // Never the body or query: the path alone (id-like segments masked) is enough to trace a caller.
   console.warn(JSON.stringify({ level: "warn", msg: "bff_route_denied", svc, method, path: normalizedPathForLog(segments), reason }));
@@ -151,7 +167,6 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   }
   if (session) {
     headers.set("x-aivo-user", session.userId);
-    headers.set("x-aivo-active-role", session.role);
     // Prefer the real identity-svc token from the session (it carries the tenant UUID); fall back
     // to minting a stand-in when (a) the session never had an access token (mock/dev), or (b) the
     // token has already expired. Identity-svc tokens are short-lived (15m) and the session itself
@@ -164,6 +179,7 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
       // ordinary one (mintServiceToken refuses it too).
       token = impersonating ? undefined : ((await mintServiceToken(session)) ?? undefined);
     }
+    headers.set("x-aivo-active-role", (token ? readJwtRoleClaim(token) : null) ?? session.role);
     if (token) headers.set("authorization", `Bearer ${token}`);
     else headers.delete("authorization");
   } else {

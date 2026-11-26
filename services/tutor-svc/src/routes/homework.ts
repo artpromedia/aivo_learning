@@ -2411,6 +2411,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!assignmentId || !learnerId) {
         return reply.code(400).send({ error: "assignmentId and learnerId required" });
       }
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(assignmentId))) {
+        return reply.code(404).send({ error: "Assignment not found" });
+      }
 
       const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);

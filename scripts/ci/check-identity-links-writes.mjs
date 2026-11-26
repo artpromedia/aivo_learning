@@ -42,6 +42,8 @@ const ALLOWED_INSERTERS = new Set([
   "services/identity-svc/scripts/clerk-migrate.ts",
   // Staging/e2e fixture control plane — never mounted in production.
   "services/identity-svc/src/routes/test-helpers.ts",
+  // Local-only completeness audit fixture seeder — refuses any non-localhost DB URL.
+  "packages/db/src/seed-completeness-audit.ts",
 ]);
 
 const SCAN_ROOTS = ["apps", "packages", "services", "scripts", "e2e", "ops", "infra"];
