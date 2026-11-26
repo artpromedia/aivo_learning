@@ -15,7 +15,7 @@ export function WorkspaceHandoff() {
   const administrative = ["district_admin", "school_admin", "sped_lead"].includes(role);
   return <MobileCard><MobileHeader title={t("unsupportedTitle")} subtitle={t("unsupportedBody")} brand />
     {administrative && <MobileButton label={t("openOnWeb")} onPress={() => void WebBrowser.openBrowserAsync(apiUrl("/admin")).catch(() => setFailed(true))} />}
-    {availableRoles.filter(r => ["parent", "teacher", "therapist", "caregiver"].includes(r)).map(r =>
+    {availableRoles.filter(r => ["parent", "teacher", "therapist", "caregiver", "community_facilitator"].includes(r)).map(r =>
       <MobileButton key={r} label={t("switchRole", { role: name(r) })} onPress={() => void switchRole(r)} variant="outline" />)}
     {failed && <Text accessibilityRole="alert">{common("tryAgain")}</Text>}
     <MobileButton label={common("signOut")} variant="outline" onPress={logout} />

@@ -134,6 +134,7 @@ import { TeacherGradebook } from "@mobile/screens/TeacherGradebook";
 import { TeacherQuizzes } from "@mobile/screens/TeacherQuizzes";
 import { TherapistHome } from "@mobile/screens/TherapistHome";
 import { WorkspaceHandoff } from "@mobile/screens/WorkspaceHandoff";
+import { FacilitatorHome } from "@mobile/screens/FacilitatorHome";
 import { RoleReports } from "@mobile/screens/RoleReports";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 import { TherapistCalendar } from "@mobile/screens/TherapistCalendar";
@@ -1113,6 +1114,7 @@ function Shell() {
           </LearnerProfileProvider>
           </NavBadgeProvider>
         )
+        : authRole === "community_facilitator" ? <FacilitatorHome />
         : accountEntryEnabled() && !["parent", "caregiver", "teacher", "therapist"].includes(authRole) ? <WorkspaceHandoff /> : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
     </SafeAreaView></PreparationLinkDispatch.Provider>
   );
