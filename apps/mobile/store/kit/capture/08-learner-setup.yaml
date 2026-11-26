@@ -1,0 +1,52 @@
+# Shot 08: learner "My Learning Setup" (always-on supports, read-aloud,
+# bigger text). Signs out the adult, signs in as Alex Review with the PIN from
+# MAESTRO_PIN_1..4 (exported by capture.sh; never commit the PIN) and opens the setup screen.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: auth-sign-out
+    commands:
+      - tapOn:
+          id: auth-sign-out
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "(Learner|I'm a learner)"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: ".*Alex.*"
+- tapOn:
+    id: auth-pin-key-${MAESTRO_PIN_1}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_PIN_2}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_PIN_3}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_PIN_4}
+- extendedWaitUntil:
+    visible:
+      id: shell-body-learner
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: nav-tab-setup
+    commands:
+      - tapOn:
+          id: nav-tab-setup
+- runFlow:
+    when:
+      notVisible:
+        id: nav-tab-setup
+    commands:
+      - tapOn:
+          id: learner-menu
+      - tapOn:
+          id: learner-setup-link
+- extendedWaitUntil:
+    visible:
+      id: setup-root
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000

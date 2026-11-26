@@ -1,0 +1,108 @@
+{
+  "note": "One entry per store screenshot, in upload order. Put raw iPhone captures in captures/phone/, iPad in captures/tablet/, Android phone in captures/android-phone/ and Android tablet in captures/android-tablet/, using the 'capture' file name. A missing capture renders a labelled PREVIEW placeholder instead, which must not be uploaded.",
+  "shots": [
+    {
+      "id": "01",
+      "capture": "01-lesson.png",
+      "title": "Learning by doing",
+      "subtitle": "Write, draw and build answers, not just tap",
+      "screen": "Learner lesson with an active workspace (drawing, number line, building or writing)",
+      "how": "Sign in as the learner Alex Review, open today's lesson, and capture a step where the learner is drawing or building an answer, with some work already on screen."
+    },
+    {
+      "id": "02",
+      "capture": "02-discovery.png",
+      "title": "Starts where your child is",
+      "subtitle": "A friendly discovery shapes every lesson",
+      "screen": "Learner discovery activity",
+      "how": "Use a learner who has not finished discovery (create a second review learner if needed) and capture an interactive discovery question."
+    },
+    {
+      "id": "03",
+      "capture": "03-homework.png",
+      "title": "Homework help that teaches",
+      "subtitle": "Guiding questions and hints, step by step",
+      "screen": "Homework session showing the learner's own steps and one coach question or hint",
+      "how": "As the learner, open Homework, upload a photo of a sample worksheet, write one step, then tap for a hint. Do not capture the full-solution view."
+    },
+    {
+      "id": "04",
+      "capture": "04-curriculum.png",
+      "title": "Matched to what's taught in class",
+      "subtitle": "Teachers and families add the curriculum",
+      "screen": "Teacher Curriculum screen with a syllabus broken into weeks",
+      "how": "Sign in as testteacher@aivolearning.com, open Curriculum, and capture a reviewed syllabus showing this week's topics."
+    },
+    {
+      "id": "05",
+      "capture": "05-progress.png",
+      "title": "Progress you can understand",
+      "subtitle": "Plain-language goals, evidence and next steps",
+      "screen": "Parent view of the learner's progress",
+      "how": "Sign in as testparent@aivolearning.com, open Alex Review's progress, and capture a screen with goals and recent work."
+    },
+    {
+      "id": "06",
+      "capture": "06-care-team.png",
+      "title": "Your whole care team, in sync",
+      "subtitle": "Parents, caregivers, teachers and therapists",
+      "screen": "Parent Care team screen listing connected adults",
+      "how": "As the parent, open More, then Care team. The review family already has a teacher, therapist and caregiver connected."
+    },
+    {
+      "id": "07",
+      "capture": "07-holiday.png",
+      "title": "Ready for the next term",
+      "subtitle": "Holiday plans keep skills fresh between terms",
+      "screen": "Holiday plan card for the learner",
+      "how": "Only use this shot if the review family's calendar shows a holiday plan during review. Otherwise delete this entry."
+    },
+    {
+      "id": "08",
+      "capture": "08-calm.png",
+      "title": "Calm, accessible and private",
+      "subtitle": "Read-aloud, PIN sign-in for kids and no ads",
+      "screen": "Learner support settings (read-aloud, reduced motion) or the learner profile picker",
+      "how": "As the learner, open the support settings, or capture the learner picker after the parent has signed in once."
+    }
+  ],
+  "sizes": [
+    {
+      "key": "ios-iphone-6_3",
+      "label": "App Store iPhone, Dynamic Island medium (REQUIRED)",
+      "w": 1206,
+      "h": 2622,
+      "layout": "phone"
+    },
+    {
+      "key": "ios-iphone-6_9",
+      "label": "App Store iPhone, Dynamic Island large (optional)",
+      "w": 1320,
+      "h": 2868,
+      "layout": "phone"
+    },
+    {
+      "key": "ios-ipad-13",
+      "label": "App Store iPad 13-inch (REQUIRED, app supports iPad)",
+      "w": 2064,
+      "h": 2752,
+      "layout": "tablet"
+    },
+    {
+      "key": "play-phone",
+      "label": "Google Play phone",
+      "w": 1080,
+      "h": 1920,
+      "layout": "phone",
+      "captures": "android-phone"
+    },
+    {
+      "key": "play-tablet-10",
+      "label": "Google Play 10-inch tablet",
+      "w": 1440,
+      "h": 2560,
+      "layout": "tablet",
+      "captures": "android-tablet"
+    }
+  ]
+}

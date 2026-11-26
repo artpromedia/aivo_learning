@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIVO Google Play feature graphic</title>
+<style>
+  @font-face { font-family: "Fredoka"; font-weight: 700; src: url("fonts/fredoka-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 700; src: url("fonts/nunito-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 800; src: url("fonts/nunito-latin-800-normal.woff2") format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1024px; height: 500px; overflow: hidden; }
+  .fg {
+    position: relative; width: 1024px; height: 500px; overflow: hidden;
+    background:
+      radial-gradient(circle at 82% 30%, rgba(255,255,255,.22) 0, rgba(255,255,255,0) 36%),
+      radial-gradient(circle at 98% 110%, rgba(6,182,212,.55) 0, rgba(6,182,212,0) 42%),
+      linear-gradient(120deg, #5B21B6 0%, #7C3AED 55%, #8B5CF6 100%);
+    font-family: "Nunito", system-ui, sans-serif; color: #fff;
+  }
+  .left { position: absolute; left: 64px; top: 58px; width: 560px; }
+  .logo { height: 70px; display: block; }
+  h1 {
+    margin-top: 34px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 700;
+    font-size: 54px; line-height: 1.05; letter-spacing: -0.01em;
+  }
+  h1 em { font-style: normal; color: #FCD34D; }
+  .chips { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .chip {
+    font-weight: 800; font-size: 19px; padding: 10px 18px; border-radius: 999px;
+    background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.35);
+  }
+  .coach { position: absolute; right: 70px; bottom: 34px; width: 300px; filter: drop-shadow(0 18px 28px rgba(30, 10, 80, .35)); }
+  .bubble {
+    position: absolute; right: 300px; top: 86px; background: #fff; color: #5B21B6;
+    font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 24px; line-height: 1.15;
+    padding: 14px 20px; border-radius: 22px; box-shadow: 0 10px 22px rgba(30,10,80,.25);
+  }
+  .bubble::after {
+    content: ""; position: absolute; right: -14px; bottom: 18px; border: 10px solid transparent;
+    border-left: 16px solid #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="fg">
+    <div class="left">
+      <img class="logo" src="brand/aivo-logo-white.png" alt="AIVO Learning">
+      <h1>Learning by doing,<br>at <em>every</em> child's pace</h1>
+      <div class="chips">
+        <span class="chip">Guided homework help</span>
+        <span class="chip">Matched to class</span>
+        <span class="chip">14 subject tutors</span>
+      </div>
+    </div>
+    <div class="bubble">Show me<br>your thinking!</div>
+    <img class="coach" src="brand/cloud-coach.png" alt="">
+  </div>
+</body>
+</html>
