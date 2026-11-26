@@ -190,6 +190,8 @@ data:
   AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
   AIVO_FEATURE_LEARNER_VOICE: "false"
+  # Enable with identity and workforce after the account-entry rehearsal.
+  AIVO_AUTH_ENTRY_V2: "false"
   # ── Marketing approval flags (apps/web/src/lib/marketing/flags.ts) ────────
   # They gate what PUBLIC pages may show: annual pricing, scholarships, the
   # pilot offer, Focus/Pad readiness, assurance statuses (SOC 2, pentest,
@@ -221,5 +223,3 @@ data:
     "trust.acr.status": "planned",
     "partners.namedRelationships.enabled": false,
     "locale.ar.published": false}
-  # Enable with identity and workforce after the account-entry rehearsal.
-  AIVO_AUTH_ENTRY_V2: "false"
