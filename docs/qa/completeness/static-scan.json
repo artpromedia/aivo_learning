@@ -1,0 +1,3339 @@
+{
+  "generatedAt": "2026-11-26T17:16:39.110Z",
+  "summary": {
+    "screensScanned": 618,
+    "screensWithHits": 141,
+    "unmountedMobileScreens": [],
+    "screenHitsByPattern": {
+      "fixture_fallback": 184,
+      "redirect_only_page": 12,
+      "explicit_stub_response": 8
+    },
+    "apiRoutesScanned": 327,
+    "apiRoutesReturning501": [
+      "apps/web /api/brain/[learnerId]/changes/[changeId]/ack"
+    ],
+    "apiRoutesWithFixtureFallback": 0,
+    "servicesScanned": 32,
+    "servicesWithStubs": [
+      {
+        "service": "admin-svc",
+        "stubs": 1,
+        "todos": 0
+      },
+      {
+        "service": "ai-svc",
+        "stubs": 14,
+        "todos": 0
+      },
+      {
+        "service": "assessment-svc",
+        "stubs": 4,
+        "todos": 0
+      },
+      {
+        "service": "billing-svc",
+        "stubs": 1,
+        "todos": 0
+      },
+      {
+        "service": "brain-svc",
+        "stubs": 1,
+        "todos": 0
+      },
+      {
+        "service": "comms-svc",
+        "stubs": 1,
+        "todos": 0
+      },
+      {
+        "service": "identity-svc",
+        "stubs": 1,
+        "todos": 0
+      },
+      {
+        "service": "learning-svc",
+        "stubs": 3,
+        "todos": 7
+      },
+      {
+        "service": "tutor-svc",
+        "stubs": 1,
+        "todos": 0
+      }
+    ]
+  },
+  "screens": [
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/activity",
+      "file": "apps/web/src/app/admin/district/activity/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/adaptive",
+      "file": "apps/web/src/app/admin/district/adaptive/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/analytics",
+      "file": "apps/web/src/app/admin/district/analytics/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/classrooms",
+      "file": "apps/web/src/app/admin/district/classrooms/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/families",
+      "file": "apps/web/src/app/admin/district/families/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/iep",
+      "file": "apps/web/src/app/admin/district/iep/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/integrations",
+      "file": "apps/web/src/app/admin/district/integrations/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/interventions",
+      "file": "apps/web/src/app/admin/district/interventions/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/learners/[id]",
+      "file": "apps/web/src/app/admin/district/learners/[id]/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/learners",
+      "file": "apps/web/src/app/admin/district/learners/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/schools/[id]",
+      "file": "apps/web/src/app/admin/district/schools/[id]/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/schools/import",
+      "file": "apps/web/src/app/admin/district/schools/import/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/components/admin/CsvBulkImport.tsx",
+          "line": 64,
+          "snippet": "/UNCONFIGURED|NETWORK|TIMEOUT|HTTP_5|MOCK_5XX/i.test(code ?? \"\")"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/schools",
+      "file": "apps/web/src/app/admin/district/schools/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/settings",
+      "file": "apps/web/src/app/admin/district/settings/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/staff/[id]",
+      "file": "apps/web/src/app/admin/district/staff/[id]/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/staff",
+      "file": "apps/web/src/app/admin/district/staff/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/teachers/import",
+      "file": "apps/web/src/app/admin/district/teachers/import/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/components/admin/CsvBulkImport.tsx",
+          "line": 64,
+          "snippet": "/UNCONFIGURED|NETWORK|TIMEOUT|HTTP_5|MOCK_5XX/i.test(code ?? \"\")"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/admin/district/usage",
+      "file": "apps/web/src/app/admin/district/usage/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/caregiver/calendar",
+      "file": "apps/web/src/app/caregiver/calendar/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/caregiver/progress",
+      "file": "apps/web/src/app/caregiver/progress/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/caregiver/resources",
+      "file": "apps/web/src/app/caregiver/resources/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/family",
+      "file": "apps/web/src/app/family/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/family/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/learner/classwork",
+      "file": "apps/web/src/app/learner/(app)/classwork/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/learner/(app)/classwork/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/learner/settings",
+      "file": "apps/web/src/app/learner/(app)/settings/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/learner/(app)/settings/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/legal/coppa",
+      "file": "apps/web/src/app/legal/coppa/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/legal/coppa/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/legal/ferpa",
+      "file": "apps/web/src/app/legal/ferpa/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/legal/ferpa/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/legal/privacy",
+      "file": "apps/web/src/app/legal/privacy/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/legal/privacy/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/legal/terms",
+      "file": "apps/web/src/app/legal/terms/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/legal/terms/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/assessment",
+      "file": "apps/web/src/app/onboarding/assessment/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/brain-review",
+      "file": "apps/web/src/app/onboarding/brain-review/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/contributors",
+      "file": "apps/web/src/app/onboarding/contributors/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/create-pin",
+      "file": "apps/web/src/app/onboarding/create-pin/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/learner/new",
+      "file": "apps/web/src/app/onboarding/learner/new/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/official-record",
+      "file": "apps/web/src/app/onboarding/official-record/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding",
+      "file": "apps/web/src/app/onboarding/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/onboarding/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/onboarding/setup",
+      "file": "apps/web/src/app/onboarding/setup/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/brain-profile",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/curriculum",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/edit",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/gradebook",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/gradebook/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/homework",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/homework/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/learning-profile",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/learning-profile/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/readiness",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/readiness/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/team",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/team/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/learners/[learnerId]/work",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/work/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent",
+      "file": "apps/web/src/app/parent/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/parent/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/portfolio",
+      "file": "apps/web/src/app/parent/portfolio/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/privacy/consent",
+      "file": "apps/web/src/app/parent/privacy/consent/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/privacy/export",
+      "file": "apps/web/src/app/parent/privacy/export/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/parent/team",
+      "file": "apps/web/src/app/parent/team/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/parent/team/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/assignments",
+      "file": "apps/web/src/app/teacher/assignments/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/calendar",
+      "file": "apps/web/src/app/teacher/calendar/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/classroom-sync/corrections",
+      "file": "apps/web/src/app/teacher/classroom-sync/corrections/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/classroom-sync",
+      "file": "apps/web/src/app/teacher/classroom-sync/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/gradebook",
+      "file": "apps/web/src/app/teacher/gradebook/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/iep",
+      "file": "apps/web/src/app/teacher/iep/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/quizzes/[id]",
+      "file": "apps/web/src/app/teacher/quizzes/[id]/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/quizzes",
+      "file": "apps/web/src/app/teacher/quizzes/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/reports",
+      "file": "apps/web/src/app/teacher/reports/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/review-queue",
+      "file": "apps/web/src/app/teacher/review-queue/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/students/[learnerId]/work",
+      "file": "apps/web/src/app/teacher/students/[learnerId]/work/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/teacher/students",
+      "file": "apps/web/src/app/teacher/students/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/therapist/caseload",
+      "file": "apps/web/src/app/therapist/caseload/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/therapist/clients",
+      "file": "apps/web/src/app/therapist/clients/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/web/src/app/therapist/clients/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/therapist/goals",
+      "file": "apps/web/src/app/therapist/goals/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/therapist/notes",
+      "file": "apps/web/src/app/therapist/notes/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/therapist/reports",
+      "file": "apps/web/src/app/therapist/reports/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/web",
+      "route_or_screen": "/therapist/sessions",
+      "file": "apps/web/src/app/therapist/sessions/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 83,
+          "snippet": "import { viaService, viaServiceWrite, fixtureFallbackEnabled } from \"./wire/transport\";"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/web/src/lib/api/index.ts",
+          "line": 178,
+          "snippet": "setTimeout(() => res({ status: \"error\", error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } }), LATENCY));"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:AccessScope",
+      "file": "apps/mobile/src/screens/AccessScope.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Badges",
+      "file": "apps/mobile/src/screens/Badges.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:BaselineReadiness",
+      "file": "apps/mobile/src/screens/BaselineReadiness.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Billing",
+      "file": "apps/mobile/src/screens/Billing.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:BrainCloneWatch",
+      "file": "apps/mobile/src/screens/BrainCloneWatch.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:BrainInsights",
+      "file": "apps/mobile/src/screens/BrainInsights.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Calm",
+      "file": "apps/mobile/src/screens/Calm.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:CareTeam",
+      "file": "apps/mobile/src/screens/CareTeam.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:CaregiverExtras",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:CaregiverHome",
+      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:CaregiverIepAdvisory",
+      "file": "apps/mobile/src/screens/CaregiverIepAdvisory.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:CaregiverTasks",
+      "file": "apps/mobile/src/screens/CaregiverTasks.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Classwork",
+      "file": "apps/mobile/src/screens/Classwork.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ClassworkItem",
+      "file": "apps/mobile/src/screens/ClassworkItem.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:EditLearner",
+      "file": "apps/mobile/src/screens/EditLearner.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Gradebook",
+      "file": "apps/mobile/src/screens/Gradebook.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:GuardianProgress",
+      "file": "apps/mobile/src/screens/GuardianProgress.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Homework",
+      "file": "apps/mobile/src/screens/Homework.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:HomeworkSession",
+      "file": "apps/mobile/src/screens/HomeworkSession.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:IepCreate",
+      "file": "apps/mobile/src/screens/IepCreate.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearnerDetail",
+      "file": "apps/mobile/src/screens/LearnerDetail.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearnerHome",
+      "file": "apps/mobile/src/screens/LearnerHome.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearnerMyWork",
+      "file": "apps/mobile/src/screens/LearnerMyWork.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearnerSessionReview",
+      "file": "apps/mobile/src/screens/LearnerSessionReview.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearnerSurfaces",
+      "file": "apps/mobile/src/screens/LearnerSurfaces.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearnerWork",
+      "file": "apps/mobile/src/screens/LearnerWork.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:LearningProfile",
+      "file": "apps/mobile/src/screens/LearningProfile.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Messages",
+      "file": "apps/mobile/src/screens/Messages.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentAdaptiveDetail",
+      "file": "apps/mobile/src/screens/ParentAdaptiveDetail.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 4,
+      "hits": [
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 21,
+          "snippet": "if (response.status === 404 || response.status === 501) {"
+        },
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 116,
+          "snippet": "if (response.status === 404 || response.status === 501) return { state: \"unavailable\" as const };"
+        },
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 121,
+          "snippet": "if (wire?.error?.code === \"SERVICE_UNCONFIGURED\" || wire?.error?.code === \"SERVICE_UNREACHABLE\" || response.status === 501 || response.statu"
+        },
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 179,
+          "snippet": "if (response.status === 404 || response.status === 501) return { state: \"unavailable\" };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentBrain",
+      "file": "apps/mobile/src/screens/ParentBrain.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentBrainProfile",
+      "file": "apps/mobile/src/screens/ParentBrainProfile.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentCalendar",
+      "file": "apps/mobile/src/screens/ParentCalendar.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentClasswork",
+      "file": "apps/mobile/src/screens/ParentClasswork.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentContinuity",
+      "file": "apps/mobile/src/screens/ParentContinuity.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentFocus",
+      "file": "apps/mobile/src/screens/ParentFocus.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentHome",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentIepFamilyActions",
+      "file": "apps/mobile/src/screens/ParentIepFamilyActions.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentIepReviewCanonical",
+      "file": "apps/mobile/src/screens/ParentIepReviewCanonical.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentNotifications",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentReports",
+      "file": "apps/mobile/src/screens/ParentReports.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ParentSessions",
+      "file": "apps/mobile/src/screens/ParentSessions.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Path",
+      "file": "apps/mobile/src/screens/Path.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Play",
+      "file": "apps/mobile/src/screens/Play.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Privacy",
+      "file": "apps/mobile/src/screens/Privacy.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Quizzes",
+      "file": "apps/mobile/src/screens/Quizzes.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:ResourceDetail",
+      "file": "apps/mobile/src/screens/ResourceDetail.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Resources",
+      "file": "apps/mobile/src/screens/Resources.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Rewards",
+      "file": "apps/mobile/src/screens/Rewards.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:RoleReports",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:SessionReview",
+      "file": "apps/mobile/src/screens/SessionReview.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Settings",
+      "file": "apps/mobile/src/screens/Settings.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:SpecialNeeds",
+      "file": "apps/mobile/src/screens/SpecialNeeds.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherAssignments",
+      "file": "apps/mobile/src/screens/TeacherAssignments.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherCalendar",
+      "file": "apps/mobile/src/screens/TeacherCalendar.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherGradebook",
+      "file": "apps/mobile/src/screens/TeacherGradebook.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherHome",
+      "file": "apps/mobile/src/screens/TeacherHome.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherIep",
+      "file": "apps/mobile/src/screens/TeacherIep.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherImplementation",
+      "file": "apps/mobile/src/screens/TeacherImplementation.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherQuizzes",
+      "file": "apps/mobile/src/screens/TeacherQuizzes.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherSyllabus",
+      "file": "apps/mobile/src/screens/TeacherSyllabus.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TeacherWeekly",
+      "file": "apps/mobile/src/screens/TeacherWeekly.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TherapistAdaptiveCare",
+      "file": "apps/mobile/src/screens/TherapistAdaptiveCare.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 4,
+      "hits": [
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 21,
+          "snippet": "if (response.status === 404 || response.status === 501) {"
+        },
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 116,
+          "snippet": "if (response.status === 404 || response.status === 501) return { state: \"unavailable\" as const };"
+        },
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 121,
+          "snippet": "if (wire?.error?.code === \"SERVICE_UNCONFIGURED\" || wire?.error?.code === \"SERVICE_UNREACHABLE\" || response.status === 501 || response.statu"
+        },
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/mobile/src/lib/api/nativeParity.ts",
+          "line": 179,
+          "snippet": "if (response.status === 404 || response.status === 501) return { state: \"unavailable\" };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TherapistCalendar",
+      "file": "apps/mobile/src/screens/TherapistCalendar.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TherapistGoals",
+      "file": "apps/mobile/src/screens/TherapistGoals.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TherapistHome",
+      "file": "apps/mobile/src/screens/TherapistHome.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TherapistNotes",
+      "file": "apps/mobile/src/screens/TherapistNotes.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TherapistSessions",
+      "file": "apps/mobile/src/screens/TherapistSessions.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TutorPreview",
+      "file": "apps/mobile/src/screens/TutorPreview.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:TutorStage",
+      "file": "apps/mobile/src/screens/TutorStage.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/mobile",
+      "route_or_screen": "mobile:Tutors",
+      "file": "apps/mobile/src/screens/Tutors.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/mobile/src/useData.ts",
+          "line": 6,
+          "snippet": "const ERR = { status: \"error\" as const, error: { code: \"MOCK_5XX\", message: \"Mock error\", ref: \"AIVO-5XX-mock\" } };"
+        }
+      ]
+    },
+    {
+      "app": "apps/platform-admin",
+      "route_or_screen": "/",
+      "file": "apps/platform-admin/src/app/page.tsx",
+      "usesTranslations": false,
+      "isUnmountedMobile": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "pattern": "redirect_only_page",
+          "severity": "info",
+          "file": "apps/platform-admin/src/app/page.tsx",
+          "line": 1,
+          "snippet": "Thin redirect page"
+        }
+      ]
+    },
+    {
+      "app": "apps/platform-admin",
+      "route_or_screen": "/platform/intel/state-gallery",
+      "file": "apps/platform-admin/src/app/platform/intel/state-gallery/page.tsx",
+      "usesTranslations": true,
+      "isUnmountedMobile": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/platform-admin/src/components/adaptive-intel/StateGallery.tsx",
+          "line": 11,
+          "snippet": "MOCK_STATE,"
+        },
+        {
+          "pattern": "fixture_fallback",
+          "severity": "minor",
+          "file": "apps/platform-admin/src/components/adaptive-intel/StateGallery.tsx",
+          "line": 101,
+          "snippet": "<GalleryChip entry={MOCK_STATE} />"
+        }
+      ]
+    }
+  ],
+  "apiRoutesWithFindings": [
+    {
+      "app": "apps/web",
+      "route": "/api/brain/[learnerId]/changes/[changeId]/ack",
+      "file": "apps/web/src/app/api/brain/[learnerId]/changes/[changeId]/ack/route.ts",
+      "returns501": true,
+      "usesFixtureFallback": false,
+      "hits": [
+        {
+          "pattern": "explicit_stub_response",
+          "severity": "major",
+          "file": "apps/web/src/app/api/brain/[learnerId]/changes/[changeId]/ack/route.ts",
+          "line": 51,
+          "snippet": "return fail(\"NOT_IMPLEMENTED\", \"Structural change records are not served yet\", 501);"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "admin-svc",
+      "filesScanned": 119,
+      "todos": 0,
+      "stubs": 1,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/admin-svc/src/routes/workforce-runtime.ts",
+          "line": 113,
+          "snippet": "LEFT JOIN workforce_runtime_policy p ON p.target=ids.target AND p.kind=${kind} AND p.environment=${env} ORDER BY ids.tar"
+        }
+      ]
+    },
+    {
+      "service": "ai-svc",
+      "filesScanned": 306,
+      "todos": 0,
+      "stubs": 14,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/ai-svc/src/ai_svc/routes/speech_buddy_dsar.py",
+          "line": 109,
+          "snippet": "status_code=501,"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_homework_coaching_contract.py",
+          "line": 4,
+          "snippet": "STUB-MODEL TESTS. Every test in this file drives the real route with a stub"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_homework_coaching_contract.py",
+          "line": 118,
+          "snippet": "\"\"\"A homework client whose STUB model serves ``replies`` in order: a"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_homework_release.py",
+          "line": 3,
+          "snippet": "FIXTURE and STUB-MODEL tests. No live model is called anywhere in this file:"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_homework_release.py",
+          "line": 116,
+          "snippet": "\"\"\"A homework client whose STUB model serves ``replies`` in order.\"\"\""
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_homework_solution.py",
+          "line": 4,
+          "snippet": "UNIT and STUB-MODEL tests. No live model is called anywhere in this file:"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_homework_solution.py",
+          "line": 294,
+          "snippet": "\"\"\"A solution client whose STUB model serves ``replies`` in order. A reply"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_lesson_shell_activity_prompt.py",
+          "line": 40,
+          "snippet": "(labelled STUB below)."
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_lesson_shell_activity_prompt.py",
+          "line": 608,
+          "snippet": "async def stub_completion(system_prompt, user_prompt, **kwargs):  # STUB, not a model"
+        },
+        {
+          "type": "stub",
+          "file": "services/ai-svc/tests/test_lesson_studio_v1.py",
+          "line": 22,
+          "snippet": "3. THE OUTCOMES, through the route with a STUB completion (no model is called"
+        }
+      ]
+    },
+    {
+      "service": "alerts-proxy-svc",
+      "filesScanned": 12,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "assessment-svc",
+      "filesScanned": 158,
+      "todos": 0,
+      "stubs": 4,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/assessment-svc/src/routes/prelearner.ts",
+          "line": 81,
+          "snippet": "unavailable: 501,"
+        },
+        {
+          "type": "stub",
+          "file": "services/assessment-svc/src/services/prelearner-authority.ts",
+          "line": 51,
+          "snippet": "/** TYPED STUB on pinned main: no general school support directory; default grants nothing. */"
+        },
+        {
+          "type": "stub",
+          "file": "services/assessment-svc/src/services/prelearner-authority.ts",
+          "line": 69,
+          "snippet": "/** TYPED STUB: requires a real SIS designation when several rostered teachers are eligible. */"
+        },
+        {
+          "type": "stub",
+          "file": "services/assessment-svc/src/services/prelearner-authority.ts",
+          "line": 73,
+          "snippet": "/** TYPED STUB for out-of-app delivery. Enqueue through an installed mail/SMS provider's durable outbox. */"
+        }
+      ]
+    },
+    {
+      "service": "audit-svc",
+      "filesScanned": 25,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "billing-svc",
+      "filesScanned": 98,
+      "todos": 0,
+      "stubs": 1,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/billing-svc/src/routes/staff-refunds.ts",
+          "line": 50,
+          "snippet": "ORDER BY p.book_key,p.tenant_id LIMIT 501`);"
+        }
+      ]
+    },
+    {
+      "service": "brain-svc",
+      "filesScanned": 133,
+      "todos": 0,
+      "stubs": 1,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/brain-svc/tests/test_ix03_lms_calendar_import.py",
+          "line": 674,
+          "snippet": "_body(events=[{**EVENTS[0], \"title\": \"x\" * 501}]),"
+        }
+      ]
+    },
+    {
+      "service": "comms-svc",
+      "filesScanned": 57,
+      "todos": 0,
+      "stubs": 1,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/comms-svc/src/lib/email-dispatch.ts",
+          "line": 87,
+          "snippet": "501, // Template not found"
+        }
+      ]
+    },
+    {
+      "service": "curriculum-svc",
+      "filesScanned": 71,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "data-governance-svc",
+      "filesScanned": 48,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "engagement-svc",
+      "filesScanned": 28,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "family-svc",
+      "filesScanned": 155,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "homework-svc",
+      "filesScanned": 26,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "i18n-svc",
+      "filesScanned": 16,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "identity-svc",
+      "filesScanned": 158,
+      "todos": 0,
+      "stubs": 1,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/identity-svc/src/services/curriculum-lookup.ts",
+          "line": 552,
+          "snippet": "\"501\": \"IA\","
+        }
+      ]
+    },
+    {
+      "service": "iep-svc",
+      "filesScanned": 106,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "integration-svc",
+      "filesScanned": 111,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "learning-svc",
+      "filesScanned": 267,
+      "todos": 7,
+      "stubs": 3,
+      "samples": [
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/grounding-gates.ts",
+          "line": 46,
+          "snippet": "* TODO(contract-import): once @aivo/aivo-intelligence-contracts ships a"
+        },
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/grounding-gates.ts",
+          "line": 76,
+          "snippet": "/** TODO(contract-import): @aivo/aivo-intelligence-contracts ValidatorVerdict. */"
+        },
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/grounding-receipt.ts",
+          "line": 13,
+          "snippet": "* TODO(contract-import): @aivo/aivo-intelligence-contracts — replace this"
+        },
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/grounding-receipt.ts",
+          "line": 33,
+          "snippet": "/** TODO(contract-import): @aivo/aivo-intelligence-contracts GroundingReceipt. */"
+        },
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/language-context.ts",
+          "line": 24,
+          "snippet": "* TODO(contract-import): once `@aivo/i18n-contract` is wired as a"
+        },
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/language-context.ts",
+          "line": 30,
+          "snippet": "* mirroring them. TODO(contract-import): @aivo/aivo-intelligence-contracts"
+        },
+        {
+          "type": "todo",
+          "file": "services/learning-svc/src/services/language-context.ts",
+          "line": 273,
+          "snippet": "/** TODO(contract-import): @aivo/aivo-intelligence-contracts LanguageContext. */"
+        },
+        {
+          "type": "stub",
+          "file": "services/learning-svc/tests/helpers/c17-fixtures.ts",
+          "line": 21,
+          "snippet": "/** STUB GENERATION: the realized lesson for a tutor, a grade and an objective. */"
+        },
+        {
+          "type": "stub",
+          "file": "services/learning-svc/tests/helpers/c9-stub-lesson.ts",
+          "line": 19,
+          "snippet": "/** STUB GENERATION: the raw lesson for a cell (the shape a model returns, before realization). */"
+        },
+        {
+          "type": "stub",
+          "file": "services/learning-svc/tests/helpers/c9-stub-lesson.ts",
+          "line": 43,
+          "snippet": "/** A generate function that returns the stub for whatever plan the request carries. STUB, not a model. */"
+        }
+      ]
+    },
+    {
+      "service": "mastery-svc",
+      "filesScanned": 63,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "math-recognizer-svc",
+      "filesScanned": 14,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "model-serving-svc",
+      "filesScanned": 119,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "problem-session-svc",
+      "filesScanned": 15,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "recommendation-svc",
+      "filesScanned": 46,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "reports-svc",
+      "filesScanned": 33,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "research-svc",
+      "filesScanned": 16,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "responsible-ai-svc",
+      "filesScanned": 32,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "science-solver-svc",
+      "filesScanned": 9,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "speech-eval-svc",
+      "filesScanned": 13,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "status-page-svc",
+      "filesScanned": 22,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "subject-brain-svc",
+      "filesScanned": 44,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "tenant-svc",
+      "filesScanned": 20,
+      "todos": 0,
+      "stubs": 0,
+      "samples": []
+    },
+    {
+      "service": "tutor-svc",
+      "filesScanned": 198,
+      "todos": 0,
+      "stubs": 1,
+      "samples": [
+        {
+          "type": "stub",
+          "file": "services/tutor-svc/tests/homework-heldout-eval/stub-model.ts",
+          "line": 22,
+          "snippet": "export const STUB_LABEL = \"HARNESS SELF-TEST — STUB MODEL — NOT MODEL EVIDENCE\";"
+        }
+      ]
+    }
+  ]
+}
