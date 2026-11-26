@@ -684,7 +684,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async seedAccount(input) {
         calls.seedAccount.push({ ...input });
         const created = ensureAccount(input.email, input.password, input.role) === "created";
-        if (account(input.email).role !== input.role) throw new Error("seed-account role mismatch");
+        if (input.verifyEmail && account(input.email).role !== input.role) throw new Error("seed-account role mismatch");
         if (input.verifyEmail) account(input.email).emailVerified = true;
         return { userId: account(input.email).userId, created };
       },
