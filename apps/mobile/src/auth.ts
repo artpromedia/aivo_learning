@@ -275,6 +275,7 @@ export function setClerkSignOut(fn: (() => Promise<void>) | null): void {
 /** How exchangeClerkSession ended, with `user` narrowed to the app's shape. */
 export type ClerkSessionOutcome =
   | { status: "ok"; user: AuthUser; parentOnboarding: boolean; isNewUser: boolean }
+  | { status: "password-required" }
   | { status: "no-clerk-session" }
   | { status: "terminal"; reason: ClerkTerminalReason }
   | { status: "collision" }
@@ -291,7 +292,7 @@ export type ClerkSessionOutcome =
  */
 export async function exchangeClerkSession(
   getClerkToken?: ClerkTokenSource,
-  opts?: { plan?: string },
+  opts?: import("@mobile/clerkExchange").ClerkExchangeOptions,
 ): Promise<ClerkSessionOutcome> {
   const source = getClerkToken ?? clerkTokenSource;
   if (!source) return { status: "no-clerk-session" };
@@ -439,7 +440,8 @@ export function consumePersistenceCleared(): boolean {
   return v;
 }
 
-export async function restoreSession(): Promise<AuthUser | null> {
+export type RestoreIssue = "storage" | "renewing" | "unavailable";
+export async function restoreSession(onIssue?: (issue: RestoreIssue) => void, isCurrent: () => boolean = () => true): Promise<AuthUser | null> {
   persistenceClearedFlag = false;
   let savedSignInExisted = false;
   try {
@@ -449,8 +451,12 @@ export async function restoreSession(): Promise<AuthUser | null> {
       SecureStore.getItemAsync(USER_KEY),
       SecureStore.getItemAsync(AUTH_PROVIDER_KEY),
     ]);
+    if (!isCurrent()) return null;
     savedSignInExisted = reads.slice(0, 3).some((read) => read.status === "fulfilled" && read.value != null);
-    if (reads.some((read) => read.status === "rejected")) throw new Error("Session storage unavailable");
+    if (reads.some((read) => read.status === "rejected")) {
+      onIssue?.("storage");
+      return null; // A locked keychain does not prove the remaining records are corrupt.
+    }
     const [tok, refreshTok, userJson, provider] = reads.map((read) => read.status === "fulfilled" ? read.value : null);
     if (!tok || !userJson) {
       if (savedSignInExisted) throw new Error("Incomplete saved session");
@@ -471,9 +477,23 @@ export async function restoreSession(): Promise<AuthUser | null> {
     // token is dead with nothing to refresh with) and every credential has
     // already been cleared — report no session, fail closed. A transient
     // "stale" keeps the session: the app comes up and retries on first use.
-    if ((await ensureFreshToken()) === "signed-out") return null;
+    if (expiresWithin(tok, 0)) onIssue?.("renewing");
+    const freshness = await ensureFreshToken();
+    if (!isCurrent()) return null;
+    if (freshness === "signed-out") return null;
+    if (freshness === "stale" && expiresWithin(tok, 0)) {
+      onIssue?.("unavailable");
+      return null;
+    }
     const available = user.availableRoles ?? [user.role];
-    const storedActive = (await SecureStore.getItemAsync(ACTIVE_ROLE_KEY)) as Role | null;
+    let storedActive: Role | null;
+    try {
+      storedActive = await SecureStore.getItemAsync(ACTIVE_ROLE_KEY) as Role | null;
+    } catch {
+      onIssue?.("storage");
+      return null;
+    }
+    if (!isCurrent()) return null;
     activeRole = storedActive && available.includes(storedActive) ? storedActive : user.role;
     return user;
   } catch {
@@ -485,6 +505,7 @@ export async function restoreSession(): Promise<AuthUser | null> {
         persistenceClearedFlag = remaining.every((value) => value == null);
       } catch { /* A reset cannot be confirmed while storage is unavailable. */ }
     }
+    if (!persistenceClearedFlag) onIssue?.("storage");
     return null;
   }
 }

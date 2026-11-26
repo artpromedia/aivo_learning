@@ -5,6 +5,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { accountEntryEnabled } from "@mobile/accountEntry";
+import { speak } from "@mobile/speak";
 import { PinPad } from "@mobile/components/PinPad";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { UnitAvatar, UnitChip, UnitNotice } from "@mobile/components/mobile-learner-auth-b";
@@ -19,8 +21,9 @@ const LOGO = require("@assets/aivo-logo-purple.png");
  *  attribute so a flow can prove WHICH child's gate opened — a gate addressed
  *  to a specific learner never falls back to roster order. `pin-gate-root` /
  *  `pin-gate-title` are additive; the historical auth-pin-* ids stay. */
-export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
+export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit, onAdultHelp }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void; onAdultHelp?: () => void }) {
   const t = useTranslations("mobile.pages.pinGate");
+  const te = useTranslations("mobile.accountEntry");
   return (
     <MobileThemeProvider tone="learner">
       <SafeAreaView edges={["left", "right", "bottom"]} style={s.wrap} testID="pin-gate-root" accessibilityValue={{ text: learnerId }}>
@@ -43,9 +46,10 @@ export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit
             </View>
             <Text style={s.title}>{t("title")}</Text>
             <Text style={s.sub}>{t("sub")}</Text>
-            <PinPad onComplete={onUnlock} />
+            <PinPad variable={accountEntryEnabled()} onComplete={onUnlock} />
             {error ? <View testID="auth-pin-error"><UnitNotice tone="danger">{error}</UnitNotice></View> : null}
-            <Text style={s.forgot}>{t("forgot")}<Text style={s.forgotStrong}>{t("askGrownUp")}</Text></Text>
+            {accountEntryEnabled() && <Pressable accessibilityRole="button" style={s.exit} onPress={() => speak(te("pinInstruction"))}><Text style={s.forgotStrong}>{te("hear")}</Text></Pressable>}
+            {accountEntryEnabled() && onAdultHelp ? <Pressable accessibilityRole="button" style={s.exit} onPress={onAdultHelp}><Text style={s.forgotStrong}>{te("adultHelp")}</Text></Pressable> : <Text style={s.forgot}>{t("forgot")}<Text style={s.forgotStrong}>{t("askGrownUp")}</Text></Text>}
           </View>
         </View>
       </SafeAreaView>

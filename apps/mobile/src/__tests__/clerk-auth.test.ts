@@ -574,3 +574,21 @@ test("familyDevice mirrors the family in memory and falls back to it", () => {
   assert.match(clearBody, /memoryFamily = null;/);
   assert.match(clearBody, /memoryOutcome = "none";/);
 });
+
+
+test("migration defers all session persistence until the provider confirms the required password", async () => {
+  const required = { ...OK_BODY, onboarding: { ...OK_BODY.onboarding, requiredActions: ["set_migrated_password"] } };
+  const { client: c, calls, store } = client([{ status: 200, body: required }, { status: 200, body: OK_BODY }]);
+  assert.deepEqual(await c.exchange(async () => "proof", { intent: "sign_in" }), { status: "password-required" });
+  assert.equal(store.map.size, 0);
+  assert.equal((await c.exchange(async () => "fresh", { intent: "sign_in" })).status, "ok");
+  assert.equal(JSON.parse(calls[0].body).intent, "sign_in");
+  assert.equal(calls[1].headers.Authorization, "Bearer fresh");
+});
+
+test("intentional family creation forwards its intent, and a missing privileged factor never installs a session", async () => {
+  const { client: c, calls, store } = client([{ status: 403, body: { error: "mfa_required" } }]);
+  assert.deepEqual(await c.exchange(async () => "proof", { intent: "family_signup" }), { status: "terminal", reason: "mfa_required" });
+  assert.deepEqual(JSON.parse(calls[0].body), { intent: "family_signup" });
+  assert.equal(store.map.size, 0);
+});

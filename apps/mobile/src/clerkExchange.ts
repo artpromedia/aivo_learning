@@ -63,6 +63,7 @@ export type ClerkTokenSource = (opts?: { forceRefresh?: boolean }) => Promise<st
 /** The 403 reasons identity-svc can refuse an exchange with (HTTP contract). */
 export type ClerkTerminalReason =
   | "unauthorized"
+  | "mfa_required"
   | "account_deactivated"
   | "tenant_suspended"
   | "tenant_legacy_only"
@@ -95,7 +96,9 @@ export type ClerkExchangeOutcome =
       parentOnboarding: boolean;
       isNewUser: boolean;
       resolution: string | null;
+
     }
+  | { status: "password-required" }
   /** The token source produced nothing — there is no Clerk session to exchange. */
   | { status: "no-clerk-session" }
   /** The server REFUSED the identity (401 twice / 403). Never retried. */
@@ -153,7 +156,13 @@ interface ExchangeResponseBody {
     state?: string;
     isNewUser?: boolean;
     resolution?: string;
+    requiredActions?: string[];
   };
+}
+
+export interface ClerkExchangeOptions {
+  plan?: string;
+  intent?: "sign_in" | "family_signup";
 }
 
 export interface ClerkExchangeClient {
@@ -163,7 +172,7 @@ export interface ClerkExchangeClient {
    * restoreSession can all fire together) share ONE in-flight request — the
    * first caller's token source and plan win.
    */
-  exchange(getClerkToken: ClerkTokenSource, opts?: { plan?: string }): Promise<ClerkExchangeOutcome>;
+  exchange(getClerkToken: ClerkTokenSource, opts?: ClerkExchangeOptions): Promise<ClerkExchangeOutcome>;
   /** Test hook: drop the in-flight guard. */
   _resetInFlight(): void;
 }
@@ -191,7 +200,7 @@ export function createClerkExchangeClient(deps: {
 }): ClerkExchangeClient {
   const { fetchFn, store, exchangeUrl } = deps;
 
-  async function attempt(clerkToken: string, plan?: string): Promise<Response> {
+  async function attempt(clerkToken: string, opts?: ClerkExchangeOptions): Promise<Response> {
     return fetchFn(exchangeUrl(), {
       method: "POST",
       headers: {
@@ -204,7 +213,7 @@ export function createClerkExchangeClient(deps: {
         // exchange) so the BFF treats us as a token-in-body client.
         "x-aivo-client": "native",
       },
-      body: JSON.stringify(plan ? { plan } : {}),
+      body: JSON.stringify(opts ?? {}),
     });
   }
 
@@ -226,7 +235,7 @@ export function createClerkExchangeClient(deps: {
 
   async function doExchange(
     getClerkToken: ClerkTokenSource,
-    opts?: { plan?: string },
+    opts?: ClerkExchangeOptions,
   ): Promise<ClerkExchangeOutcome> {
     let clerkToken: string | null;
     try {
@@ -238,7 +247,7 @@ export function createClerkExchangeClient(deps: {
 
     let res: Response;
     try {
-      res = await attempt(clerkToken, opts?.plan);
+      res = await attempt(clerkToken, opts);
     } catch {
       // Offline / DNS / timeout: transient by definition — the Clerk session
       // AND any existing AIVO session must survive for retry.
@@ -256,7 +265,7 @@ export function createClerkExchangeClient(deps: {
       }
       if (!fresh) return { status: "no-clerk-session" };
       try {
-        res = await attempt(fresh, opts?.plan);
+        res = await attempt(fresh, opts);
       } catch {
         return { status: "transient" };
       }
@@ -268,6 +277,7 @@ export function createClerkExchangeClient(deps: {
     if (res.status === 403) {
       const reason = body?.error;
       const known: ClerkTerminalReason[] = [
+        "mfa_required",
         "account_deactivated",
         "tenant_suspended",
         "tenant_legacy_only",
@@ -301,6 +311,7 @@ export function createClerkExchangeClient(deps: {
       return { status: "transient" };
     }
 
+    if (opts?.intent && body.onboarding?.requiredActions?.includes("set_migrated_password")) return { status: "password-required" };
     const role = mapIdentityRoleToMobile(rawUser.role);
     const name = typeof rawUser.name === "string" && rawUser.name.trim() ? rawUser.name.trim() : undefined;
     const user: StoredClerkUser = {

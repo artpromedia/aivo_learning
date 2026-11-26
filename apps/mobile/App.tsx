@@ -5,10 +5,10 @@ import { PreparationLinkDispatch, RequestInbox } from "@mobile/preparation/Reque
 import { requestToken } from "@mobile/preparation/requestLink";
 import { View, Pressable, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { Text } from "./src/components/ApprovedType";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
-import { StatusBar } from "expo-status-bar";
-import { useFonts } from "expo-font";
+import { loadAsync as loadFonts } from "expo-font";
+import { getNetworkStateAsync } from "expo-network";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@expo-google-fonts/quicksand";
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
@@ -31,7 +31,7 @@ import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
 import { ACTIVE_WORKSPACE_THEME, C } from "@mobile/theme";
 import { syncWorkspaceTheme } from "@mobile/workspaceThemeSync";
 import { AppProvider, useApp } from "@mobile/AppContext";
-import { takePendingLink, takePendingInviteHold } from "@mobile/pendingLink";
+import { replayPendingLink, takePendingInviteHold } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
 import { LocaleProvider, useLocale, useTranslations } from "@mobile/i18n";
 import { useAccountLocale } from "@mobile/useAccountLocale";
@@ -39,11 +39,16 @@ import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
-import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
+import { FocusDeviceAgentProvider, useFocusAgent, useFocusSession } from "@mobile/focus/FocusDeviceAgentProvider";
 import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
+import { nativePasskeys } from "@mobile/nativePasskeys";
+import { accountEntryEnabled } from "@mobile/accountEntry";
 import { ActivationEntry } from "@mobile/features/activation-v2/ActivationEntry";
-import { ActivationWelcome } from "@mobile/features/activation-v2/ActivationWelcome";
+import { LaunchCoordinator } from "@mobile/launch/LaunchCoordinator";
+import { useLaunch } from "@mobile/launch/launchContext";
+import { resolveLaunchFamily, type DeviceFamily } from "@mobile/familyDevice";
+import { evaluateFocusNavAttempt } from "@mobile/focus/focusGuard";
 import { collectBuildInfo } from "@mobile/buildInfo";
 import { Platform } from "react-native";
 import {
@@ -65,7 +70,6 @@ import { _resetLearnerAnalytics, configureLearnerAnalytics } from "@/lib/learner
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
-import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- route-parity gates (check-ux-parity, check-mobile-web-parity) require the parity component imported in App.tsx; it renders via TodayGate
 import { LearnerHome } from "@mobile/screens/LearnerHome";
@@ -426,7 +430,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
   // first activity → plans AFTER the preview. The legacy Onboarding screen
   // below stays registered and reachable; the rollback is the flag alone
   // (MIGRATION.md). Own chrome, screen-scoped boundary, same as onboarding.
-  if (role === "parent" && screen === "activation" && activationV2Enabled()) {
+  if (role === "parent" && screen === "activation" && (activationV2Enabled() || accountEntryEnabled())) {
     return (
       <ScreenBody screen={screen}>
         <ActivationEntry />
@@ -619,15 +623,55 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
 }
 
 function Shell() {
-  const { token: preparationLink, remember: setPreparationLink } = usePreparationLink();
+  const { opened, attempt, setProblem, setSignIn, destinationLayout } = useLaunch();
+  const { launchGuard, emergencyRelease } = useFocusAgent();
+  const { snapshot } = useFocusSession();
+  const { localeReady } = useLocale();
+  const { token: preparationLink, remember: setPreparationLink, readState: preparationRead } = usePreparationLink(attempt);
   const closePreparationLink = React.useCallback(()=>setPreparationLink(null),[setPreparationLink]);
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
+  const { authRole, screen, launchSession, launchNavigationReady, restartSignIn, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
   const tLogin = useTranslations("mobile.pages.login");
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
-  const [booted, setBooted] = React.useState(false);
+  type ReadState = "pending" | "ready" | "failed";
+  const [family, setFamily] = React.useState<DeviceFamily | null>(null);
+  const [familyRead, setFamilyRead] = React.useState<ReadState>("pending");
+  const [initialRead, setInitialRead] = React.useState<ReadState>("pending");
+  const [inviteRead, setInviteRead] = React.useState<ReadState>("pending");
+  const [replayedRole, setReplayedRole] = React.useState<string | null>(null);
+  const [replayFailed, setReplayFailed] = React.useState(false);
+  const [forceAdult, setForceAdult] = React.useState(false);
+  const hasSignedIn = React.useRef(false);
+  React.useEffect(() => {
+    if (authRole) { hasSignedIn.current = true; setForceAdult(false); }
+  }, [authRole]);
+  const [networkOffline, setNetworkOffline] = React.useState(false);
+  const familyDone = React.useRef(false);
+  const initialDone = React.useRef(false);
+  const inviteDone = React.useRef(false);
+  const inbound = React.useRef<{ url: string; source?: RouteIntentSource } | null>(null);
+  const [arrival, setArrival] = React.useState(0);
+  const [handledArrival, setHandledArrival] = React.useState(0);
+  React.useEffect(() => {
+    if (familyDone.current || opened || authRole) return;
+    let live = true;
+    setFamilyRead("pending");
+    void resolveLaunchFamily().then(result => {
+      if (live) { familyDone.current = true; setFamily(result); setFamilyRead("ready"); }
+    }).catch(() => { if (live) setFamilyRead("failed"); });
+    return () => { live = false; };
+  }, [attempt, opened, authRole]);
+  React.useEffect(() => {
+    if (launchSession !== "renewing" && launchSession !== "unavailable") { setNetworkOffline(false); return; }
+    let live = true;
+    void getNetworkStateAsync().then(state => {
+      if (live) setNetworkOffline(state.isConnected === false || state.isInternetReachable === false);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [launchSession, attempt]);
   const [invitation,setInvitation]=React.useState<IncomingInvitation|null>(null);
   const latestInvite=React.useRef(0);
+  const receivedIntent = React.useRef(false);
   const [guestAuth,setGuestAuth]=React.useState<"signin"|"signup"|null>(null);
   const authenticateGuest=React.useCallback((route:AdultWorkspaceRoute,mode:"signin"|"signup")=>{
     const held=pendingDeepLink?.segments[0]==="adult-workspace"?nativeWorkspaceRoute(pendingDeepLink.query):undefined;
@@ -700,6 +744,7 @@ function Shell() {
       const assessmentToken = requestToken(url);
       if (assessmentToken) {
         if (interceptNav({ kind: "deep_link", targetScreen: "discovery-preparation" })) {
+          receivedIntent.current = true;
           latestInvite.current++;
           setInvitation(null);
           setGuestAuth(null);
@@ -711,6 +756,8 @@ function Shell() {
       }
       const invitation=incomingInvitation(url);
       if(invitation) {
+        if (!interceptNav({ kind: "deep_link", targetScreen: "adult-workspace" })) return;
+        receivedIntent.current = true;
         latestInvite.current++;setGuestAuth(null);setPreparationLink(null);
         setInvitation(invitation.kind==="token"?invitation:null);
         if(invitation.kind==="token") {setPendingDeepLink(null);setPendingInviteToken(invitation.value,new Date().toISOString(),invitation.revision);return;}
@@ -747,7 +794,10 @@ function Shell() {
         return;
       }
       if (link.segments[0] === "reset-password" && link.query.token) {
-        setPendingResetToken(link.query.token);
+        if (interceptNav({ kind: "deep_link", targetScreen: "reset-password" })) {
+          receivedIntent.current = true;
+          setPendingResetToken(link.query.token);
+        }
         return;
       }
       if (link.segments[0] === "signin") {
@@ -761,6 +811,7 @@ function Shell() {
         });
         return;
       }
+      receivedIntent.current = true;
       const source: RouteIntentSource =
         sourceHint ?? (url && /^aivo:/i.test(url) ? "custom_scheme" : /^https?:/i.test(url ?? "") ? "universal_link" : "internal_link");
       if (routePath(link, authRoleRef.current, source)) {
@@ -788,34 +839,58 @@ function Shell() {
   const routeIncoming=React.useRef(handleLink);
   routeIncoming.current=handleLink;
   React.useEffect(() => {
-    let mounted=true, newerArrival=false;
-    const deliver=(url:string,source?:RouteIntentSource)=>{newerArrival=true;routeIncoming.current(url,source);};
-    const sub=Linking.addEventListener("url",event=>deliver(event.url));
-    const detach=attachNotificationTapHandler(url=>deliver(url,"push"));
-    void Linking.getInitialURL().then(url=>{if(mounted&&!newerArrival)routeIncoming.current(url);}).catch(()=>{});
-    return ()=>{mounted=false;sub.remove();detach();};
-  }, []);
+    let mounted = true;
+    const deliver = (url: string, source?: RouteIntentSource) => {
+      inbound.current = { url, source };
+      setArrival(n => n + 1);
+    };
+    const sub = Linking.addEventListener("url", event => deliver(event.url));
+    const detach = attachNotificationTapHandler(url => deliver(url, "push"));
+    if (!initialDone.current) {
+      setInitialRead("pending");
+      void Linking.getInitialURL().then(url => {
+        if (!mounted) return;
+        if (url && !inbound.current) deliver(url);
+        initialDone.current = true;
+        setInitialRead("ready");
+      }).catch(() => { if (mounted) setInitialRead("failed"); });
+    }
+    return () => { mounted = false; sub.remove(); detach(); };
+  }, [attempt]);
+
+  // Install listeners immediately. Dispatch the newest URL only after local
+  // recovery has installed its guard and older stored holds have settled.
+  React.useEffect(() => {
+    if (!inbound.current || arrival === handledArrival || launchGuard !== "ready" ||
+      inviteRead !== "ready" || preparationRead !== "ready") return;
+    const { url, source } = inbound.current;
+    routeIncoming.current(url, source);
+    setHandledArrival(arrival);
+  }, [arrival, handledArrival, launchGuard, inviteRead, preparationRead]);
 
   React.useEffect(()=>{if(!pendingInviteToken)setInvitation(null);},[pendingInviteToken]);
 
   // Rehydrate a persisted INVITE hold as soon as the shell mounts (rule R6):
   // a relaunch mid-invite (process evicted between link tap and sign-in) must
-  // reopen the gate. Single-use read; the wrapped setter re-persists it so a
-  // second relaunch still works until the TTL expires.
+  // reopen the gate. It stays durable until acceptance, dismissal or expiry,
+  // including if a retry supersedes a slow Keychain read.
   const pendingInviteTokenRef = React.useRef(pendingInviteToken);
   pendingInviteTokenRef.current = pendingInviteToken;
   React.useEffect(() => {
+    if (inviteDone.current) return;
     let alive = true;
+    setInviteRead("pending");
     const arrival=latestInvite.current;
-    void takePendingInviteHold().then((held) => {
+    void takePendingInviteHold(false).then((held) => {
       if(alive && held && arrival===latestInvite.current && !pendingInviteTokenRef.current){
         const href="https://app.aivolearning.com/accept-invite?"+new URLSearchParams({token:held.token,...(held.revision?{revision:held.revision}:{})});
         setInvitation(incomingInvitation(href));
         setPendingInviteToken(held.token,held.receivedAt,held.revision);
       }
-    });
+      if (alive) { inviteDone.current = true; setInviteRead("ready"); }
+    }).catch(() => { if (alive) setInviteRead("failed"); });
     return () => { alive = false; };
-  }, [setPendingInviteToken]);
+  }, [setPendingInviteToken, attempt]);
 
   // Apply a link that arrived pre-auth (or is being retried across a role
   // switch) once the session role DIFFERS from the one it was held under -
@@ -831,8 +906,11 @@ function Shell() {
   React.useEffect(() => {
     if (!authRole) {
       replayedPersistedFor.current = null;
+      setReplayedRole(null);
       return;
     }
+    if (launchGuard !== "ready" || initialRead !== "ready" || inviteRead !== "ready" ||
+      preparationRead !== "ready" || handledArrival !== arrival) return;
     if (pendingDeepLink && pendingDeepLink.heldWhileRole !== authRole) {
       const held = pendingDeepLink;
       setPendingDeepLink(null);
@@ -852,33 +930,42 @@ function Shell() {
       });
       return;
     }
-    if (pendingDeepLink || replayedPersistedFor.current === authRole) return;
+    if (pendingDeepLink) { setReplayedRole(authRole); return; }
+    if (replayedPersistedFor.current === authRole) return;
     replayedPersistedFor.current = authRole;
     let alive = true;
-    void takePendingLink().then((held) => {
-      if (!alive || !held) return;
+    setReplayFailed(false);
+    void replayPendingLink((held) => {
+      if (!alive) return false;
       if (pendingInviteTokenRef.current) {
         emitNavEvent("route_intent_dropped", { reason: "invite_precedence" });
-        return;
+        return true;
       }
-      if (held.heldWhileRole === authRole) return; // same-role hold: not a recovery
+      if (held.heldWhileRole === authRole) return true;
+      if (receivedIntent.current) return true;
       emitNavEvent("nav_source", { rung: "P2" });
       routePath(held, authRole, held.source, held.receivedAt);
-    });
-    return () => { alive = false; };
-  }, [authRole, pendingDeepLink, setPendingDeepLink, routePath]);
+      return true;
+    }).then(() => { if (alive) setReplayedRole(authRole); })
+      .catch(() => { if (alive) setReplayFailed(true); });
+    return () => {
+      alive = false;
+      if (replayedPersistedFor.current === authRole) replayedPersistedFor.current = null;
+    };
+  }, [authRole, pendingDeepLink, setPendingDeepLink, routePath, initialRead, inviteRead, preparationRead, handledArrival, arrival, launchGuard, attempt]);
 
   // Register for push once signed in (best-effort, degrades if the native module
   // or permission is unavailable). Notification taps deep-link via the handler above.
   React.useEffect(() => {
-    if (authRole) void registerForPush();
-  }, [authRole]);
+    if (opened && authRole) void registerForPush();
+  }, [opened, authRole]);
 
   // First-party funnel (privacy pack: docs/privacy/product-analytics.md):
   // bounded, anonymous-session, closed-vocabulary telemetry. app_opened once
   // per cold start; day-1/7/30 return marks from the local activation stamp.
   // Every call is fire-and-forget · analytics never block the product.
   React.useEffect(() => {
+    if (!opened) return;
     void (async () => {
       const info = collectBuildInfo();
       // The stored preference is the same source LocaleProvider hydrates from;
@@ -894,7 +981,7 @@ function Shell() {
       void emitReturnMarks();
       void flushProductAnalytics();
     })();
-  }, []);
+  }, [opened]);
 
   // Learner-safe analytics boundary (redesign D0): the SEPARATE learner
   // plane (closed vocabulary, no identity in payloads, SecureStore-backed
@@ -930,26 +1017,44 @@ function Shell() {
     prevAuthRole.current = authRole;
   }, [authRole]);
 
-  if (!booted) {
-    return (
-      <View style={{ flex: 1 }}>
-        <StatusBar style="light" />
-        <Splash onDone={() => setBooted(true)} />
-      </View>
-    );
-  }
-
-  if (preparationLink) return <RequestEntrySafe token={preparationLink} close={closePreparationLink}/>;
+  const readsReady = initialRead === "ready" && inviteRead === "ready" && preparationRead === "ready" &&
+    handledArrival === arrival && (!!authRole || familyRead === "ready");
+  const settledFailure = launchSession === "storage" || launchSession === "unavailable";
+  const failed = initialRead === "failed" || inviteRead === "failed" || preparationRead === "failed" ||
+    (!authRole && familyRead === "failed") || replayFailed || launchGuard === "failed";
+  const ready = launchGuard === "ready" && localeReady && launchSession === "ready" && readsReady &&
+    launchNavigationReady && (!authRole || replayedRole === authRole);
+  React.useLayoutEffect(() => {
+    if (opened) return;
+    const offline = networkOffline && (launchSession === "renewing" || launchSession === "unavailable");
+    setProblem(failed ? "failed" : offline ? "offline" : settledFailure ? "failed" : "pending");
+    if (settledFailure && readsReady && launchGuard === "ready" && !snapshot.guardActive) {
+      setSignIn(() => { setForceAdult(true); restartSignIn(); });
+    } else setSignIn(null);
+    return () => setSignIn(null);
+  }, [opened, failed, settledFailure, networkOffline, launchSession, readsReady, launchGuard, snapshot.guardActive, restartSignIn, setProblem, setSignIn]);
+  const tFocus = useTranslations("learner.focus");
+  const [releasing, setReleasing] = React.useState(false);
+  const cover = (node: React.ReactNode) => <View collapsable={false} style={{ flex: 1 }} onLayout={destinationLayout}>{node}</View>;
+  if (!opened && !ready) return null;
+  const guarded = !evaluateFocusNavAttempt({ kind: "relaunch_route", targetScreen: authRole ? screen : null }, {
+    recoveryPending: false, sessionState: snapshot.state, sessionType: snapshot.session?.sessionType ?? null,
+  }).allow;
+  if (guarded) return cover(<SafeAreaView style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+    <Text accessibilityRole="header">{tFocus("guard.title")}</Text><Text>{tFocus("guard.body")}</Text>
+    <Pressable accessibilityRole="button" disabled={releasing} style={{ minHeight: 48, justifyContent: "center" }}
+      onPress={() => { setReleasing(true); void emergencyRelease().catch(() => {}).finally(() => setReleasing(false)); }}>
+      <Text>{tFocus("emergency")}</Text>
+    </Pressable>
+  </SafeAreaView>);
+  if (preparationLink && !snapshot.guardActive) return cover(<RequestEntrySafe token={preparationLink} close={closePreparationLink}/>);
   if (!authRole) {
-    return (
+    return cover(
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
-          {/* Activation v2 (A1): a value-first welcome ahead of the auth
-              surfaces. Login itself · Clerk, legacy, learner PIN · is reused
-              verbatim behind it; flag OFF renders Login directly, unchanged. */}
           {pendingDeepLink?.segments[0]==="adult-workspace" && !pendingInviteToken && !guestAuth
             ? <GuestAdultWorkspace initial={nativeWorkspaceRoute(pendingDeepLink.query)} onAuthenticate={authenticateGuest}/>
-            : activationV2Enabled() && !pendingInviteToken && !pendingDeepLink ? <ActivationWelcome /> : <Login initialView={guestAuth??"signin"}/>}
+            : <Login initialView={guestAuth??"signin"} initialFamily={forceAdult || guestAuth ? null : hasSignedIn.current ? undefined : family} forceAdultEntry={forceAdult || !!guestAuth}/>}
         </SafeAreaView>
         {/* Sign-out lifecycle (doc 04): the scrim covers the transition while
             the local teardown runs, so nothing is tappable mid-sign-out. */}
@@ -968,7 +1073,7 @@ function Shell() {
       </View>
     );
   }
-  return (
+  return cover(
     // auth-signed-in-root: the mirror of Login.tsx's auth-signed-out-root and
     // the ONE anchor that means "this device is authenticated", whatever the
     // exchange routed to. auth-signed-in-shell names the shell CHROME, which a
@@ -1041,28 +1146,24 @@ function MaybeClerkProvider({ children }: { children: React.ReactNode }) {
   const publishableKey = clerkPublishableKey();
   if (!clerkEnabled() || !publishableKey) return <>{children}</>;
   return (
-    <ClerkProvider publishableKey={publishableKey} tokenCache={clerkTokenCache}>
+    <ClerkProvider publishableKey={publishableKey} tokenCache={clerkTokenCache} __experimental_passkeys={nativePasskeys()}>
       {children}
     </ClerkProvider>
   );
 }
 
 export default function App() {
-  React.useEffect(() => {
-    let mounted = true;
+  const mounted = React.useRef(true);
+  React.useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const onOpened = React.useCallback(() => {
     void syncWorkspaceTheme({
-      activeTheme: ACTIVE_WORKSPACE_THEME,
-      apiUrl,
-      fetcher: (url) => fetch(url),
+      activeTheme: ACTIVE_WORKSPACE_THEME, apiUrl, fetcher: (url) => fetch(url),
       storeTheme: (theme) => SecureStore.setItemAsync("aivo.workspaceTheme", theme),
-      isMounted: () => mounted,
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const [loaded] = useFonts({
+      isMounted: () => mounted.current,
+    }).catch(() => {});
+    // The rebuilt native apps embed the five warm faces. Register JS aliases
+    // and task-specific faces after first layout for classic themes/older builds.
+    void loadFonts({
     AivoBody: require("./assets/family-editorial/AivoBody.ttf"),
     AivoHeading: require("./assets/family-editorial/AivoHeading.ttf"),
     AivoLabel: require("./assets/family-editorial/AivoLabel.ttf"),
@@ -1073,19 +1174,19 @@ export default function App() {
     Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold,
     DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold,
     Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold,
-  });
-  if (!loaded) return null;
+    }).catch(() => {});
+  }, []);
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <KeyboardProvider>
         <LocaleProvider getStoredLocale={getStoredLocale} setStoredLocale={setStoredLocale}>
+          <LaunchCoordinator onOpened={onOpened}>
           <MaybeClerkProvider>
             <AppProvider>
               {/* Registers the Clerk token source + sign-out into the auth layer.
                   A child of AppProvider on purpose: React flushes child effects
                   first, so the bridge is wired BEFORE restoreSession runs. */}
               {clerkEnabled() ? <ClerkSessionBridge /> : null}
-              <StatusBar style="dark" />
               <ErrorBoundary>
                 {/* AIVO Focus ROOT DEVICE AGENT (Phase 7): mounted ABOVE the role
                     shells and BEFORE login so it survives sign-in, learner PIN,
@@ -1099,6 +1200,7 @@ export default function App() {
               </ErrorBoundary>
             </AppProvider>
           </MaybeClerkProvider>
+          </LaunchCoordinator>
         </LocaleProvider>
       </KeyboardProvider>
     </SafeAreaProvider>

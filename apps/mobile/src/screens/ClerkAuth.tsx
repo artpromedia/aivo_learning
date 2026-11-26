@@ -33,6 +33,7 @@ import {
   useSignUp,
   useSSO,
 } from "@clerk/expo";
+import { AccountStepUp } from "./AccountStepUp";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
@@ -77,13 +78,14 @@ const PHONE_RE = /^\+[0-9]{8,15}$/;
 // Shared scaffold
 // ---------------------------------------------------------------------------
 
-function ClerkCard({
+export function ClerkCard({
   title,
   sub,
   onBack,
   backLabel,
   testID,
   titleRole = "header",
+  showFooter = true,
   children,
 }: {
   title: string;
@@ -94,6 +96,7 @@ function ClerkCard({
   testID?: string;
   /** Exchange failed/terminal cards announce their title as an alert (§5). */
   titleRole?: "header" | "alert";
+  showFooter?: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("auth");
@@ -124,10 +127,10 @@ function ClerkCard({
             variant="outline"
           />
         ) : null}
-        <View style={s.secure}>
+        {showFooter && <View style={s.secure}>
           <Icon name="shield" size={14} color={C.primary} />
           <Text style={s.secureText}>{tm("secureFooter")}</Text>
-        </View>
+        </View>}
       </MobileCard>
     </KeyboardAwareScrollView>
   );
@@ -599,7 +602,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
         if (error.code === "strategy_for_user_invalid" || error.code === "form_strategy_invalid") {
           // Account exists but has no password credential (signed up via
           // code/social; migration hasn't set one) — guide to the code flow.
-          setError(t("password.noPassword"));
+          setError(t("password.noMatch"));
         } else if (error.code === "form_password_incorrect" || error.code === "form_identifier_not_found") {
           setError(t("password.noMatch"));
         } else if (error.code === "too_many_requests") {
@@ -1434,9 +1437,15 @@ type ExchangeTerminal =
 
 export function ClerkExchange({
   plan,
+  intent,
+  onPasswordRequired,
+  onAccepted,
   onBackToStart,
 }: {
   plan?: string;
+  intent?: "sign_in" | "family_signup";
+  onPasswordRequired?: () => void;
+  onAccepted?: () => void;
   onBackToStart: () => void;
 }) {
   const t = useTranslations("auth");
@@ -1446,7 +1455,8 @@ export function ClerkExchange({
     | { id: "loading" }
     | { id: "failed"; kind: "transient" | "rate-limited" }
     | { id: "terminal"; reason: ExchangeTerminal }
-    | { id: "collision" };
+    | { id: "collision" }
+    | { id: "mfa" };
   const [phase, setPhase] = React.useState<Phase>({ id: "loading" });
   const attempts = React.useRef(0);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1463,12 +1473,18 @@ export function ClerkExchange({
     setPhase({ id: "loading" });
     const source: ClerkTokenSource = (opts) =>
       getToken(opts?.forceRefresh ? { skipCache: true } : undefined);
-    const outcome: ClerkSessionOutcome = await exchangeClerkSession(source, plan ? { plan } : undefined);
+    const outcome: ClerkSessionOutcome = await exchangeClerkSession(source, { ...(plan ? { plan } : {}), ...(intent ? { intent } : {}) });
     if (!alive.current) return;
     if (outcome.status === "ok") {
       // Hand off EXACTLY like the legacy sign-in paths do: the context flips
       // authRole/currentUser, resets nav, and remembers the family device.
+      onAccepted?.();
       completeClerkSignIn(outcome.user, { parentOnboarding: outcome.parentOnboarding });
+      return;
+    }
+    if (outcome.status === "password-required") {
+      if (onPasswordRequired) onPasswordRequired();
+      else onBackToStart();
       return;
     }
     if (outcome.status === "transient") {
@@ -1494,8 +1510,9 @@ export function ClerkExchange({
       onBackToStart();
       return;
     }
+    if (outcome.reason === "mfa_required") { setPhase({ id: "mfa" }); return; }
     setPhase({ id: "terminal", reason: outcome.reason });
-  }, [getToken, plan, completeClerkSignIn, onBackToStart]);
+  }, [getToken, plan, intent, onPasswordRequired, onAccepted, completeClerkSignIn, onBackToStart]);
 
   React.useEffect(() => {
     void run();
@@ -1562,6 +1579,7 @@ export function ClerkExchange({
       </View>
     );
   }
+  if (phase.id === "mfa") return <ClerkCard title={t("mfa.title")}><AccountStepUp level="second_factor" onCancel={exitToStart} onVerified={async () => { await getToken({ skipCache: true }); await run(); }} /></ClerkCard>;
   if (phase.id === "collision") {
     // N1 · identity review (spec/08): the 409 is a HOLD, not a refusal — the
     // Clerk session is kept, a person connects the account, and the learner's

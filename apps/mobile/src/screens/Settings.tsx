@@ -1,4 +1,7 @@
 import * as React from "react";
+import { AccountSecurity } from "./AccountSecurity";
+import { accountEntryEnabled } from "@mobile/accountEntry";
+import { clerkEnabled } from "@mobile/authProvider";
 import { View, Pressable, Switch, Share, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
@@ -375,6 +378,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               </View>
               <Icon name="chevron" size={15} color={C.slateMutedLight} />
             </Pressable>
+            {accountEntryEnabled() && clerkEnabled() && role !== "learner" && <AccountSecurity />}
             <ResultState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
               {(list) => {
                 const ordered = [...list].sort(

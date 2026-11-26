@@ -1,0 +1,21 @@
+# A fresh, unexpired staging invitation. This test performs no acceptance or grant.
+appId: ${MAESTRO_APP_ID}
+name: launch-cold-invitation
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: auth-entry-continue
+    timeout: 25000
+- stopApp
+- openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
+- extendedWaitUntil:
+    visible:
+      id: auth-entry-invite
+    timeout: 30000
+- assertVisible: ${MAESTRO_COLLAB_EMAIL}
+- assertNotVisible:
+    id: auth-entry-continue
+- assertNotVisible:
+    id: shell-body-learner

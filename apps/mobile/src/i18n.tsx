@@ -101,6 +101,7 @@ export function detectDeviceLocale(): SupportedLocale {
 /* ------------------------------- locale context ------------------------------ */
 
 export interface LocaleContextValue {
+  localeReady: boolean;
   locale: SupportedLocale;
   setLocale: (locale: string) => void;
   dir: "ltr" | "rtl";
@@ -114,6 +115,7 @@ export interface LocaleContextValue {
 }
 
 const LocaleContext = createContext<LocaleContextValue>({
+  localeReady: true,
   locale: DEFAULT_LOCALE,
   setLocale: () => {},
   dir: "ltr",
@@ -232,6 +234,7 @@ export function LocaleProvider({
     () => ({
       locale,
       setLocale,
+      localeReady,
       dir: isRTL(locale) ? "rtl" : "ltr",
       layoutDirection,
       needsRestart,
@@ -239,7 +242,7 @@ export function LocaleProvider({
       supportedLocales: SUPPORTED_LOCALES,
       nativeName: (l) => LOCALE_NATIVE_NAMES[l],
     }),
-    [locale, setLocale, needsRestart, layoutDirection, awaitPersistedLocale],
+    [locale, localeReady, setLocale, needsRestart, layoutDirection, awaitPersistedLocale],
   );
 
   return (

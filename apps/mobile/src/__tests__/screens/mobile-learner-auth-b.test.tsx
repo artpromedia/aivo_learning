@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 /**
  * mobile-learner-auth-b redesign: synthetic-state renders. Every state is
@@ -33,7 +33,6 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
 
 import { Path } from "@mobile/screens/Path";
 import { PinGate } from "@mobile/screens/PinGate";
-import { Splash } from "@mobile/screens/Splash";
 import { LearnerProjects } from "@mobile/screens/LearnerProjects";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
@@ -76,16 +75,6 @@ describe("signed-out surfaces", () => {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
     expect(screen.queryByText(/\u{1F512}/u)).toBeNull();
-  });
-  it("Splash only claims preparing and keeps the timed hand-off", () => {
-    jest.useFakeTimers();
-    const onDone = jest.fn();
-    render(<Splash onDone={onDone} />);
-    expect(screen.getByTestId("auth-splash")).toBeTruthy();
-    expect(onDone).not.toHaveBeenCalled();
-    act(() => { jest.advanceTimersByTime(1900); });
-    expect(onDone).toHaveBeenCalledTimes(1);
-    jest.useRealTimers();
   });
   it("LinkRecovery without an intent offers only the way home", () => {
     render(<LinkRecovery />);
