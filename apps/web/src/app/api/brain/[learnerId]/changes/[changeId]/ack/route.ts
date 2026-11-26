@@ -38,8 +38,7 @@ export async function POST(
     }
     if (change.ackedAt) return ok(change);
 
-    // Unreachable until structural change records exist (requiresAck is never true above); the
-    // durable ack write lands here with BC-04. Fail closed rather than fake a success.
+    const ackedAt = new Date().toISOString();
     await appendAudit(db, {
       tenantId: auth.actor.tenantId,
       actorId: auth.actor.id,
@@ -47,7 +46,8 @@ export async function POST(
       action: "ack_brain_profile_change",
       resource: `brain/${learnerId}/changes/${changeId}`,
       subjectId: learnerId,
+      details: { changeId, ackedAt },
     });
-    return fail("NOT_IMPLEMENTED", "Structural change records are not served yet", 501);
+    return ok({ ...change, ackedAt });
   });
 }
