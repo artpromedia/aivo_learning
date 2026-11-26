@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, cleanupAsync, fireEvent, render } from "@testing-library/react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { LaunchCoordinator } from "../../launch/LaunchCoordinator";
 import { useLaunch } from "../../launch/launchContext";
@@ -15,6 +15,23 @@ jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: require("reac
 
 const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 844 } } };
 
+beforeEach(() => {
+  // Advance the launch deadlines without freezing React or InteractionManager.
+  jest.useFakeTimers({ doNotFake: ["setImmediate", "clearImmediate", "nextTick", "queueMicrotask"] });
+});
+
+async function finishLaunchTest() {
+  try {
+    // Cancel the mounted coordinator's interaction task on the clock that
+    // scheduled it, then flush work queued by React's unmount.
+    await cleanupAsync();
+    act(() => { jest.runOnlyPendingTimers(); });
+    expect(jest.getTimerCount()).toBe(0);
+  } finally {
+    jest.useRealTimers();
+  }
+}
+
 function ProtectedRoute({ onMount }: { onMount: () => void }) {
   const { attempt, destinationLayout } = useLaunch();
   React.useEffect(onMount, [onMount]);
@@ -22,7 +39,6 @@ function ProtectedRoute({ onMount }: { onMount: () => void }) {
 }
 
 test("native splash is held through the initial layout; recovery becomes actionable without exposing the protected route", async () => {
-  jest.useFakeTimers();
   try {
     const onOpened = jest.fn();
     const onMount = jest.fn();
@@ -50,12 +66,11 @@ test("native splash is held through the initial layout; recovery becomes actiona
     expect(ui.getByText("My private dashboard 1")).toBeTruthy();
     expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
   } finally {
-    jest.useRealTimers();
+    await finishLaunchTest();
   }
-});
+}, 10_000); // Cold Jest workers transform the native waiting, slow and recovery views on first render.
 
-test("an authorized destination layout opens immediately without waiting for either timer", () => {
-  jest.useFakeTimers();
+test("an authorized destination layout opens immediately without waiting for either timer", async () => {
   try {
     const ui = render(<LaunchCoordinator onOpened={jest.fn()}><ProtectedRoute onMount={jest.fn()} /></LaunchCoordinator>);
     fireEvent(ui.getByTestId("resolved-route", { includeHiddenElements: true }), "layout", layout);
@@ -65,6 +80,6 @@ test("an authorized destination layout opens immediately without waiting for eit
     expect(ui.queryByTestId("launch-slow")).toBeNull();
     expect(ui.queryByTestId("launch-retry")).toBeNull();
   } finally {
-    jest.useRealTimers();
+    await finishLaunchTest();
   }
 });
