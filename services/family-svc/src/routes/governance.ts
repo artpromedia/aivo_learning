@@ -6,9 +6,11 @@ import {
   adultJourneyInvitations,
   adultJourneyMemberships,
   districtGuardianRosterContacts,
+  facilitatorSessionCheckins,
   familyOnboardingRequests,
   householdOwnershipCases,
   learners,
+  sponsorCohortLearners,
   verifiedParentMemberships,
 } from "@aivo/db";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
@@ -231,6 +233,31 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
       .from(adultJourneyAudit)
       .where(inArray(adultJourneyAudit.learnerId, learnerIds));
 
+    const cohortMemberships = await db
+      .select({
+        id: sponsorCohortLearners.id,
+        cohortId: sponsorCohortLearners.cohortId,
+        learnerId: sponsorCohortLearners.learnerId,
+        approvedSupportCue: sponsorCohortLearners.approvedSupportCue,
+        status: sponsorCohortLearners.status,
+        createdAt: sponsorCohortLearners.createdAt,
+      })
+      .from(sponsorCohortLearners)
+      .where(inArray(sponsorCohortLearners.learnerId, learnerIds));
+
+    const facilitatorCheckins = await db
+      .select({
+        id: facilitatorSessionCheckins.id,
+        cohortId: facilitatorSessionCheckins.cohortId,
+        learnerId: facilitatorSessionCheckins.learnerId,
+        mode: facilitatorSessionCheckins.mode,
+        note: facilitatorSessionCheckins.note,
+        needsCalmSupport: facilitatorSessionCheckins.needsCalmSupport,
+        createdAt: facilitatorSessionCheckins.createdAt,
+      })
+      .from(facilitatorSessionCheckins)
+      .where(inArray(facilitatorSessionCheckins.learnerId, learnerIds));
+
     return reply.send({
       receiptVersion: RECEIPT_VERSION,
       ok: true,
@@ -249,6 +276,8 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
         family_onboarding_requests: onboardingRequests.length,
         household_ownership_cases: ownershipCases.length,
         adult_journey_audit: auditRows.length,
+        sponsor_cohort_learners: cohortMemberships.length,
+        facilitator_session_checkins: facilitatorCheckins.length,
       },
       anonymizedCounts: {},
       bundle: {
@@ -260,6 +289,8 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
         familyOnboardingRequests: onboardingRequests,
         householdOwnershipCases: ownershipCases,
         adultJourneyAudit: auditRows,
+        sponsorCohortLearners: cohortMemberships,
+        facilitatorSessionCheckins: facilitatorCheckins,
       },
     });
   });
@@ -378,6 +409,16 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
       .where(inArray(adultJourneyAudit.learnerId, learnerIds))
       .returning({ id: adultJourneyAudit.id });
 
+    const delFacilitatorCheckins = await db
+      .delete(facilitatorSessionCheckins)
+      .where(inArray(facilitatorSessionCheckins.learnerId, learnerIds))
+      .returning({ id: facilitatorSessionCheckins.id });
+
+    const delCohortLearners = await db
+      .delete(sponsorCohortLearners)
+      .where(inArray(sponsorCohortLearners.learnerId, learnerIds))
+      .returning({ id: sponsorCohortLearners.id });
+
     return reply.send({
       receiptVersion: RECEIPT_VERSION,
       ok: true,
@@ -395,6 +436,8 @@ export async function registerFamilyGovernanceRoutes(app: FastifyInstance): Prom
         district_guardian_roster_contacts: delRosterContacts.length,
         family_onboarding_requests: delOnboardingRequests.length,
         household_ownership_cases: delEmptyCases.length,
+        sponsor_cohort_learners: delCohortLearners.length,
+        facilitator_session_checkins: delFacilitatorCheckins.length,
       },
       anonymizedCounts: {
         household_ownership_cases: trimmedCaseCount,

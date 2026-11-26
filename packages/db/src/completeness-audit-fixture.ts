@@ -96,6 +96,7 @@ export interface AuditUser {
     | "SCHOOL_ADMIN"
     | "DISTRICT_ADMIN"
     | "NONPROFIT_ADMIN"
+    | "COMMUNITY_FACILITATOR"
     | "PLATFORM_ADMIN"
     | "SALES"
     | "MARKETING"

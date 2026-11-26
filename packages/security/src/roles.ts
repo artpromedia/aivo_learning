@@ -12,6 +12,11 @@ export enum Role {
   // tenant, but for a nonprofit / foundation sponsor tenant.
   NONPROFIT_ADMIN = "NONPROFIT_ADMIN",
   FOUNDATION_ADMIN = "FOUNDATION_ADMIN",
+  // Sponsor community facilitator (CMP10): least-privilege cohort-scoped role
+  // managed by NONPROFIT_ADMIN / FOUNDATION_ADMIN. Sees cohort summaries and
+  // logs audited non-clinical session check-ins; never accesses billing, IEP
+  // legal records, COPPA consent, or account erasure.
+  COMMUNITY_FACILITATOR = "COMMUNITY_FACILITATOR",
   SALES = "SALES",
   MARKETING = "MARKETING",
   CUSTOMER_CARE = "CUSTOMER_CARE",

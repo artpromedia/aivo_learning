@@ -291,6 +291,8 @@ test(
         family_onboarding_requests: 1,
         household_ownership_cases: 2,
         adult_journey_audit: 1,
+        sponsor_cohort_learners: 0,
+        facilitator_session_checkins: 0,
       });
 
       // 2. Erase: hard-delete learner-scoped rows, trim multi-learner ownership case, anonymize audit
@@ -319,6 +321,8 @@ test(
         district_guardian_roster_contacts: 1,
         family_onboarding_requests: 1,
         household_ownership_cases: 1,
+        sponsor_cohort_learners: 0,
+        facilitator_session_checkins: 0,
       });
       assert.deepEqual(eraseJson.anonymizedCounts, {
         household_ownership_cases: 1,

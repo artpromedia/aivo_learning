@@ -128,6 +128,15 @@ export enum Permission {
   // NO role bundle: only PLATFORM_ADMIN holds it (through `*`), matching
   // assessment-svc's REVIEWER_ROLES, which admit no other platform role.
   LearnerProfileReview = "learner:profile_review",
+  // --- Sponsor community facilitator role (CMP10). Least-privilege cohort
+  // scope: facilitators read assigned cohorts + non-clinical learner summaries,
+  // record audited session check-ins, and launch shared-device learner handoff.
+  // Management (assign/revoke) stays exclusively with sponsor/org admins.
+  FacilitatorCohortsRead = "facilitator:cohorts.read",
+  FacilitatorLearnersReadSummary = "facilitator:learners.read_summary",
+  FacilitatorCheckinsWrite = "facilitator:checkins.write",
+  FacilitatorHandoffLaunch = "facilitator:handoff.launch",
+  FacilitatorManage = "facilitator:manage",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {
@@ -161,6 +170,7 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.UserManage,
     Permission.RoleGrant,
     Permission.ReportsRead,
+    Permission.FacilitatorManage,
   ],
   [Role.SCHOOL_ADMIN]: [
     Permission.LearnerRead,
@@ -189,6 +199,7 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.UserManage,
     Permission.RoleGrant,
     Permission.ReportsRead,
+    Permission.FacilitatorManage,
   ],
   [Role.FOUNDATION_ADMIN]: [
     Permission.DistrictRead,
@@ -202,6 +213,13 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.UserManage,
     Permission.RoleGrant,
     Permission.ReportsRead,
+    Permission.FacilitatorManage,
+  ],
+  [Role.COMMUNITY_FACILITATOR]: [
+    Permission.FacilitatorCohortsRead,
+    Permission.FacilitatorLearnersReadSummary,
+    Permission.FacilitatorCheckinsWrite,
+    Permission.FacilitatorHandoffLaunch,
   ],
   // Platform-capability convergence (admin-estate Prompt 2): each grant
   // below aligns the backend baseline with the design's access matrix

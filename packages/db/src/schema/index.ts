@@ -196,3 +196,4 @@ export * from "./adult-journeys.js";
 export * from "./district-launch.js";
 
 export * from "./recovery-phone.js";
+export * from "./community-facilitator.js";

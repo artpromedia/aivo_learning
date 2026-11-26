@@ -196,6 +196,8 @@ export async function buildApp() {
   await registerWeeklyHighlightsRoutes(app);
   await registerWebHandoffRoutes(app);
   await registerFamilyGovernanceRoutes(app);
+  const { registerCommunityFacilitatorRoutes } = await import("./routes/community-facilitator.js");
+  await registerCommunityFacilitatorRoutes(app);
   // Test-only seed helpers (no-op unless FAMILY_TEST_MODE=1 outside production).
   registerTestHelperRoutes(app);
 

@@ -24,6 +24,8 @@ export const userRoleEnum = pgEnum("user_role", [
   // foundation tenant. Scoped via the tenant.
   "NONPROFIT_ADMIN",
   "FOUNDATION_ADMIN",
+  // Sponsor community facilitator (CMP10): least-privilege cohort-scoped role.
+  "COMMUNITY_FACILITATOR",
   "SALES",
   "MARKETING",
   "CUSTOMER_CARE",

@@ -416,6 +416,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0457 community facilitator (CMP10): exported & erased by family-svc /__governance.
+  ["facilitatorSessionCheckins", "facilitator_session_checkins", ["learner_id"], "family-svc/export+erase"],
   // 0430 adult-journey authority (family-svc): covered by family-svc /__governance.
   ["familyOnboardingRequests", "family_onboarding_requests", ["learner_id"], "family-svc/export+erase"],
   [
@@ -1323,6 +1325,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
+  // 0457 community facilitator (CMP10): exported & erased by family-svc /__governance.
+  ["sponsorCohortLearners", "sponsor_cohort_learners", ["learner_id"], "family-svc/export+erase"],
   [
     "standardAlignments",
     "standard_alignments",
