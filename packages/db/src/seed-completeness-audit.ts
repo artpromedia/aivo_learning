@@ -484,7 +484,8 @@ async function seedCompletenessAudit() {
       .onConflictDoNothing();
 
     // 9. Eight workforce staff identities & assignments (SSO remains gated on real IdP)
-    for (const u of Object.values(AUDIT_USERS)) {
+    const allAuditUsers: readonly AuditUser[] = Object.values(AUDIT_USERS);
+    for (const u of allAuditUsers) {
       if (!u.workforceRole) continue;
       const subject = `cmp-workforce-${u.workforceRole}`;
       await tx.execute(sql`
@@ -506,11 +507,12 @@ async function seedCompletenessAudit() {
   });
 
   // 10. Optional Clerk test-instance synchronization & identity_links
+  const allAuditUsers: readonly AuditUser[] = Object.values(AUDIT_USERS);
   let clerkLinked = 0;
   let clerkCreated = 0;
   if (clerkSecret && clerkIssuer) {
     const cleanIssuer = clerkIssuer.replace(/\/$/, "");
-    for (const u of Object.values(AUDIT_USERS)) {
+    for (const u of allAuditUsers) {
       if (!u.clerkManaged) continue;
       const synced = await ensureClerkUser(clerkSecret, u, testPassword);
       if (synced.created) clerkCreated += 1;
@@ -605,7 +607,7 @@ async function seedCompletenessAudit() {
         classrooms: Object.keys(AUDIT_CLASSROOMS).length,
         users: Object.keys(AUDIT_USERS).length,
         learners: Object.keys(AUDIT_LEARNERS).length,
-        workforceStaffRoles: Object.values(AUDIT_USERS).filter((u) => u.workforceRole).length,
+        workforceStaffRoles: allAuditUsers.filter((u) => u.workforceRole).length,
         unentitledRolesRecorded: Object.keys(AUDIT_UNENTITLED_ROLES),
         clerkSynced: Boolean(clerkSecret && clerkIssuer),
         clerkLinked,
