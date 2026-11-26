@@ -360,6 +360,17 @@ describe("success routing (journey map)", () => {
     expect(next).toBe("/invite/tok123");
   });
 
+  it("resumes only a same-site recipient review before choosing a workspace or onboarding", () => {
+    const state = { returnTo: "/accept-invite?token=recipient-token&review=recipient", invite: null };
+    expect(nextRouteForExchange(okBody({ state, availableRoles: [] }))).toBe(state.returnTo);
+    const onboarding = { state: "parent_onboarding", emailVerified: true, isNewUser: true, resolution: "bootstrap" } as const;
+    expect(nextRouteForExchange(okBody({ state, onboarding }))).toBe(state.returnTo);
+    for (const returnTo of ["/accept-invite?review=recipient", "/elsewhere?token=recipient-token&review=recipient",
+        "https://other.example/accept-invite?token=recipient-token&review=recipient"]) {
+      expect(nextRouteForExchange(okBody({ state: { returnTo }, onboarding }))).toBe("/welcome");
+    }
+  });
+
   it("parent_onboarding → /welcome, carrying the preserved plan", () => {
     expect(
       nextRouteForExchange(

@@ -617,6 +617,8 @@ jobs:
             scripts/__tests__/http-retry-policy.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs \
+            scripts/__tests__/device-family-invitation.test.mjs \
+            scripts/__tests__/device-invitation-issuer.test.mjs \
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \

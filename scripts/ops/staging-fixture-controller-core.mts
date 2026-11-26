@@ -61,6 +61,8 @@ import {
   type LeaseRecord,
   type LeaseStore,
 } from "./fixture-lease.mts";
+import { deviceFamilyInvitation, type FamilyJourneyRequest } from "./device-family-invitation.mts";
+import { ensureDeviceInvitationIssuer } from "./device-invitation-issuer.mts";
 import { canonicalEmail, deriveCollabEmail, deriveDeviceCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -930,6 +932,7 @@ export interface SubjectsRead {
  * and dark-route groups to prove all three behaviors.
  */
 export interface ControllerApi {
+  familyJourney?: FamilyJourneyRequest;
   /**
    * OPTIONAL diagnostics hook: the section (alias) this run is converging, so
    * the live transport can tag each rate-limit replay line with it. Never
@@ -1296,6 +1299,7 @@ export interface ControllerApi {
     /** REAL product preview route — identity-svc GET /api/auth/invite/:token via the BFF proxy (no fixture header) — verifies the mint. */
     previewInvite(token: string): Promise<{ ok: boolean; detail: string }>;
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
+    verifiedIssuerHolders(email: string): Promise<Array<{ userId: string; tenantId: string; role: string; deactivated: boolean }>>;
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     /**
@@ -2453,8 +2457,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const foreignPassword = nonBlank(env.E2E_STAGING_FOREIGN_PASSWORD) ?? (parentPassword ? `${parentPassword}Fx9!` : "");
   // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
   // that way, and the lease selection + grant hygiene compare against it.
-  const collabEmail = (nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
-  const collabPassword = nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
+  const deviceCredential = (key: string) => env.RESOLVED_MAESTRO_COLLAB_KIND ? nonBlank(env[key]) : undefined;
+  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
+  const collabPassword = deviceCredential("RESOLVED_MAESTRO_COLLAB_PASSWORD") ?? nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
   const pinDigits = [1, 2, 3, 4].map((d) => env[`MAESTRO_LEARNER_PIN_D${d}`] ?? "").join("");
@@ -2522,6 +2527,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    * otherwise another lane may be about to accept one.
    */
   let cleanupHeldCollaboration = false;
+  let finishDeviceLeaseRelease: (() => Promise<void>) | undefined;
   /**
    * S8: may this run rotate or revoke the collaboration invitation, given the
    * store's invite.collaboration record? A run bound to a lane (`--lane`: a
@@ -2710,7 +2716,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // cleanup runs in a fresh process, and only OUR live record counts.
         try {
           const { record } = await deps.leaseStore.read(COLLABORATION_RESOURCE);
-          cleanupHeldCollaboration = mayActOnCollaboration(record, (opts.now ?? (() => new Date()))(), null);
+          const clock = (opts.now ?? (() => new Date()))();
+          cleanupHeldCollaboration = env.RESOLVED_MAESTRO_COLLAB_KIND
+            ? !!record && record.owner === leaseOwnerId && record.tenantId === session.tenantId &&
+              leaseScope.includes(COLLABORATION_RESOURCE) && !isExpired(record, clock)
+            : mayActOnCollaboration(record, clock, null);
         } catch {
           cleanupHeldCollaboration = false; // unreadable: not proven ours, so nothing is revoked
         }
@@ -2749,83 +2759,90 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             }
           }
         }
-        // IDEMPOTENT release: a lease we never held, or already released, is a
-        // no-op success. Another lane's live lease is left strictly alone.
-        let contended = 0;
-        type ReleaseOutcomeLike = { released: boolean; reason: string; heldBy?: { owner: string }; detail?: string };
-        const describe = (outcome: ReleaseOutcomeLike): string =>
-          outcome.released
-            ? "released by this lane"
-            : outcome.reason === "not-held"
-              ? "nothing to release (already released or never acquired) — idempotent"
-              : outcome.reason === "contended"
-                ? "RELEASE FAILED: the record moved under every attempt — this lane's lease stands until it expires"
-                : outcome.reason === "store-error"
-                  ? `RELEASE FAILED (store-error: ${outcome.detail ?? "unknown"}) — this lane's lease may stand until it expires`
-                  : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`;
-        // Bounded (the store's own retry policy) and observable: a store
-        // failure is a failed release on the record, never an escaped throw.
-        const releaseSafely = async (op: () => Promise<ReleaseOutcomeLike>): Promise<ReleaseOutcomeLike> => {
-          try {
-            return await op();
-          } catch (err) {
-            return { released: false, reason: "store-error", detail: err instanceof Error ? err.message : String(err) };
-          }
-        };
-        const unreleased = (o: ReleaseOutcomeLike) => o.reason === "contended" || o.reason === "store-error";
         const manager = leaseManager;
-        for (const resource of leaseScope) {
-          if (resource === LOCALE_RESOURCE && localeUnverified) {
-            contended++;
+        const releaseOwnedResources = async () => {
+          // IDEMPOTENT release: a lease we never held, or already released, is a
+          // no-op success. Another lane's live lease is left strictly alone.
+          let contended = 0;
+          type ReleaseOutcomeLike = { released: boolean; reason: string; heldBy?: { owner: string }; detail?: string };
+          const describe = (outcome: ReleaseOutcomeLike): string =>
+            outcome.released
+              ? "released by this lane"
+              : outcome.reason === "not-held"
+                ? "nothing to release (already released or never acquired) — idempotent"
+                : outcome.reason === "contended"
+                  ? "RELEASE FAILED: the record moved under every attempt — this lane's lease stands until it expires"
+                  : outcome.reason === "store-error"
+                    ? `RELEASE FAILED (store-error: ${outcome.detail ?? "unknown"}) — this lane's lease may stand until it expires`
+                    : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`;
+          // Bounded (the store's own retry policy) and observable: a store
+          // failure is a failed release on the record, never an escaped throw.
+          const releaseSafely = async (op: () => Promise<ReleaseOutcomeLike>): Promise<ReleaseOutcomeLike> => {
+            try {
+              return await op();
+            } catch (err) {
+              return { released: false, reason: "store-error", detail: err instanceof Error ? err.message : String(err) };
+            }
+          };
+          const unreleased = (o: ReleaseOutcomeLike) => o.reason === "contended" || o.reason === "store-error";
+          for (const resource of leaseScope) {
+            if (resource === LOCALE_RESOURCE && localeUnverified) {
+              contended++;
+              leaseEntries.push({
+                resource,
+                mode: "exclusive",
+                status: "held",
+                detail: "RELEASE WITHHELD: the lease record could not be read, so the account locale was not verified canonical — the lease stands until it expires",
+              });
+              continue;
+            }
+            const outcome = await releaseSafely(() => manager.release(resource));
+            if (unreleased(outcome)) contended++;
             leaseEntries.push({
               resource,
               mode: "exclusive",
-              status: "held",
-              detail: "RELEASE WITHHELD: the lease record could not be read, so the account locale was not verified canonical — the lease stands until it expires",
+              // A lease this lane actually gave back is `released`, never
+              // `refused` — the CLI and the manifest were reporting a clean
+              // release with a ✗ and a status meaning "someone else owns it".
+              status: outcome.released ? "released" : unreleased(outcome) ? "held" : "refused",
+              detail: describe(outcome),
             });
-            continue;
           }
-          const outcome = await releaseSafely(() => manager.release(resource));
-          if (unreleased(outcome)) contended++;
-          leaseEntries.push({
-            resource,
-            mode: "exclusive",
-            // A lease this lane actually gave back is `released`, never
-            // `refused` — the CLI and the manifest were reporting a clean
-            // release with a ✗ and a status meaning "someone else owns it".
-            status: outcome.released ? "released" : unreleased(outcome) ? "held" : "refused",
-            detail: describe(outcome),
-          });
+          // Reader slots: EVERY resource the lane named shared — including one
+          // it also names exclusively. On acquisition the stronger mode wins
+          // (sharedScope drops the overlap), but a release must give back
+          // whatever this lane may still hold in EITHER mode. The gate shard's
+          // cleanup names its segment domain in both lists (it read the domain
+          // in its main phase and may have taken it at the gate); when the
+          // runner died BEFORE the gate — emulator boot failure, install
+          // failure, cancellation — only the reader slot exists, and releasing
+          // just the exclusive record left that slot standing for the full
+          // lease TTL, refusing every writer of the domain ("readers") on the
+          // next gate shard and the next run (P06 review finding).
+          const sharedRelease = [...new Set([...sharedScope, ...sharedRequested])].sort();
+          for (const resource of sharedRelease) {
+            const outcome = await releaseSafely(() => manager.releaseShared(resource));
+            if (unreleased(outcome)) contended++;
+            leaseEntries.push({
+              resource,
+              mode: "shared",
+              status: outcome.released ? "released" : unreleased(outcome) ? "held" : "refused",
+              detail: describe(outcome),
+            });
+          }
+          postcondition(
+            "lease.released",
+            contended === 0,
+            contended === 0
+              ? `release is idempotent; ${leaseScope.length} exclusive + ${sharedRelease.length} shared resource(s) reconciled`
+              : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
+          );
+        };
+        if (cleanupHeldCollaboration && env.RESOLVED_MAESTRO_COLLAB_KIND && sel("invite.collaboration_existing_account")) {
+          finishDeviceLeaseRelease = releaseOwnedResources;
+        } else {
+          await releaseOwnedResources();
         }
-        // Reader slots: EVERY resource the lane named shared — including one
-        // it also names exclusively. On acquisition the stronger mode wins
-        // (sharedScope drops the overlap), but a release must give back
-        // whatever this lane may still hold in EITHER mode. The gate shard's
-        // cleanup names its segment domain in both lists (it read the domain
-        // in its main phase and may have taken it at the gate); when the
-        // runner died BEFORE the gate — emulator boot failure, install
-        // failure, cancellation — only the reader slot exists, and releasing
-        // just the exclusive record left that slot standing for the full
-        // lease TTL, refusing every writer of the domain ("readers") on the
-        // next gate shard and the next run (P06 review finding).
-        const sharedRelease = [...new Set([...sharedScope, ...sharedRequested])].sort();
-        for (const resource of sharedRelease) {
-          const outcome = await releaseSafely(() => manager.releaseShared(resource));
-          if (unreleased(outcome)) contended++;
-          leaseEntries.push({
-            resource,
-            mode: "shared",
-            status: outcome.released ? "released" : unreleased(outcome) ? "held" : "refused",
-            detail: describe(outcome),
-          });
-        }
-        postcondition(
-          "lease.released",
-          contended === 0,
-          contended === 0
-            ? `release is idempotent; ${leaseScope.length} exclusive + ${sharedRelease.length} shared resource(s) reconciled`
-            : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
-        );
       } else {
         // Bounded wait for a HELD lease: another live run (a concurrent PR,
         // the nightly) may legitimately hold a resource for its device
@@ -4393,8 +4410,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
       const deviceRecipient = env.RESOLVED_MAESTRO_COLLAB_KIND;
       const derivedDeviceRecipient = deviceRecipient === "derived";
-      if (deviceRecipient && verb !== "cleanup") {
-        if (!collabEmail || !collabPassword || !sameAddress(env.RESOLVED_MAESTRO_COLLAB_EMAIL, collabEmail)) {
+      const skipCleanup = verb === "cleanup" && !!deps.leaseStore && !cleanupHeldCollaboration;
+      let deviceSession: Session | undefined;
+      let invitationLearnerId = collaborationId;
+      if (deviceRecipient && !skipCleanup) {
+        if (!collabEmail || !collabPassword || !sameAddress(env.RESOLVED_MAESTRO_COLLAB_EMAIL, collabEmail) ||
+            (verb !== "cleanup" && ((env.E2E_STAGING_COLLAB_EMAIL && !sameAddress(env.E2E_STAGING_COLLAB_EMAIL, collabEmail)) ||
+             (env.E2E_STAGING_COLLAB_PASSWORD && env.E2E_STAGING_COLLAB_PASSWORD !== collabPassword)))) {
           throw new Error("device recipient credentials differ from the invitation lease");
         }
         if (derivedDeviceRecipient && !sameAddress(collabEmail, deriveDeviceCollabEmail(parentEmail))) {
@@ -4407,8 +4429,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
         // Configured recipients are read-only here. Never reset their credentials,
         // change their role, or infer verification from possessing an invite.
-        const recipient = await api.family.tokenSession(collabEmail, collabPassword);
-        if (!await api.family.verifiedInvitationRecipient(recipient, collabEmail)) {
+        deviceSession = await api.family.tokenSession(collabEmail, collabPassword);
+        if (!await api.family.verifiedInvitationRecipient(deviceSession, collabEmail)) {
           throw new Error("device invitation requires a matching, verified native recipient profile; verify the configured fixture email before leasing");
         }
       } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
@@ -4424,7 +4446,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         (inv) =>
           inv.status === "PENDING" &&
           (inv.relationship ?? "caregiver") === "caregiver" &&
-          (!inv.recipientEmail || sameAddress(inv.recipientEmail, collabEmail)),
+          ((!deviceRecipient && !inv.recipientEmail) || sameAddress(inv.recipientEmail, collabEmail)),
       );
       const inTtl = (inv: InviteRecord): boolean =>
         !inv.expiresAt || Date.parse(inv.expiresAt) > now.getTime();
@@ -4454,7 +4476,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const releaseLeasedGrants = async (): Promise<void> => {
         if (!api.grants?.revoke || !collabEmail) return;
         const accepted = (await api.invites!.list(session!, collaborationId)).filter(
-          (inv) => inv.status === "ACCEPTED" && !!inv.grantId && (
+          (inv) => inv.status === "ACCEPTED" && !!inv.grantId && (!deviceRecipient || inv.relationship === "caregiver") && (
             sameAddress(inv.recipientEmail, collabEmail) ||
             (migrateFormer && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former))
           ),
@@ -4486,7 +4508,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         ...(unreleasedGrants.length > 0 ? { unreleasedGrantIds: unreleasedGrants.join(",") } : {}),
       });
 
-      const rotate = async () => {
+      const clearLegacyLease = async () => {
         // Hygiene FIRST: if a grant cannot be released the acceptance would
         // 409 anyway, and failing here leaves the previous pending lease
         // intact instead of cancelling it and then minting nothing.
@@ -4503,6 +4525,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         for (const inv of [...existing, ...previousDevicePending]) {
           await api.invites!.remove(session!, inv.id);
         }
+      };
+
+      const rotate = async () => {
+        await clearLegacyLease();
         const fresh = await api.family.createCaregiverInvite(session!, collaborationId, collabEmail);
         mintedTokenFp = fingerprint(fresh.token);
         leaseSecret("invite.collaboration_existing_account", fresh.token);
@@ -4534,7 +4560,31 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           );
         }
       }
-      if (verb === "renew" || verb === "converge") {
+      if (deviceRecipient && !skipCleanup) {
+        const journey = api.familyJourney;
+        if (!journey || !deviceSession || !api.fixtures) {
+          throw new Error("device invitation requires the verified family workspace and identity fixture APIs");
+        }
+        const source = await ensureDeviceInvitationIssuer({
+          primary: session, collaborationLearnerId: collaborationId, parentEmail, parentPassword, recipient: deviceSession, recipientEmail: collabEmail, allowCreate: mutating,
+        }, {
+          journey, holders: api.fixtures.verifiedIssuerHolders, seedAccount: api.fixtures.seedAccount,
+          tokenSession: api.family.tokenSession, verifiedProfile: api.family.verifiedInvitationRecipient,
+        });
+        invitationLearnerId = source.learnerId;
+        const mode = verb === "cleanup" ? "cleanup" : (mutating || verb === "renew") ? "rotate" : "observe";
+        // One-time legacy seat cleanup, restricted to this identity's invitation
+        // and the explicitly migrated former device fixture on the original roster learner.
+        if (mode !== "observe") await clearLegacyLease();
+        const result = await deviceFamilyInvitation(journey, { issuer: source.session, learnerId: source.learnerId },
+          deviceSession, collabEmail, mode);
+        inviteRef = result;
+        if (result?.token) {
+          mintedTokenFp = fingerprint(result.token);
+          leaseSecret("invite.collaboration_existing_account", result.token);
+        }
+        action = mode === "observe" ? "reused" : mode === "cleanup" ? "reset" : verb === "provision" ? "created" : "renewed";
+      } else if (verb === "renew" || verb === "converge") {
         // Renew/converge ALWAYS re-lease: consumed/expired/held tokens are
         // replaced with a fresh one (deterministic invitation reset).
         await rotate();
@@ -4594,14 +4644,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           alias: "invite.collaboration_existing_account",
           resolvedIds: {
             invitationId: inviteRef.id,
-            learnerId: collaborationId,
+            learnerId: invitationLearnerId,
             ...(collabEmail ? { recipientEmail: collabEmail } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
             ...hygieneIds(),
           },
-          expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true, planId: "pro" },
+          expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true,
+            ...(deviceRecipient ? { source: "family", flow: "parent-caregiver", scope: "progress", recipientVerified: true } : { planId: "pro" }) },
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
-          verification: verified(`collaboration invitation PENDING, addressed to an existing account, inside TTL${hygieneDetail()}`),
+          verification: verified((deviceRecipient
+            ? "active family invitation resolved by its verified recipient for the exact caregiver scope"
+            : "collaboration invitation PENDING, addressed to an existing account, inside TTL") + hygieneDetail()),
           action,
         };
         entries.set("invite.collaboration_existing_account", entry);
@@ -4612,6 +4665,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       put("invite.collaboration_existing_account", "reused", failedV(`collaboration-invite convergence errored: ${err instanceof Error ? err.message : String(err)}`));
     }
   }
+
+  if (finishDeviceLeaseRelease) await finishDeviceLeaseRelease();
 
   // ── invite.identity_new_account (per-suite lease via the fixture mint) ─────
   diagAlias("invite.identity_new_account");

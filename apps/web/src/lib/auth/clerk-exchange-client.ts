@@ -237,6 +237,11 @@ function mapFailure(status: number, error: string, deterministic: boolean): Mapp
 export function nextRouteForExchange(session: ExchangeSessionPayload): string {
   const invite = session.state?.invite;
   if (invite) return `/invite/${encodeURIComponent(invite)}`;
+  const returnTo = safeSameSitePath(session.state?.returnTo ?? null);
+  if (returnTo?.startsWith("/accept-invite?")) {
+    const query = new URLSearchParams(returnTo.slice("/accept-invite?".length));
+    if (query.get("review") === "recipient" && query.get("token")) return returnTo;
+  }
   if (session.onboarding.state === "parent_onboarding") {
     const plan = session.state?.plan ?? session.onboarding.plan;
     return plan ? `/welcome?plan=${encodeURIComponent(plan)}` : "/welcome";
@@ -252,7 +257,6 @@ export function nextRouteForExchange(session: ExchangeSessionPayload): string {
     learners.length > 1 ||
     schools.length > 1;
   if (ambiguous) return "/context";
-  const returnTo = safeSameSitePath(session.state?.returnTo ?? null);
   if (returnTo) return returnTo;
   return roleHome(roleFromExchange(session.user.role));
 }

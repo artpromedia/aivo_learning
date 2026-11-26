@@ -1219,9 +1219,58 @@ test("renew rotates a consumed collaboration-invite lease (fresh token minted)",
   assert.ok(Date.parse(result.manifest.lease.expiresAt) > Date.now(), "renewed lease expiry is in the future");
 });
 
+function attachVerifiedDeviceFamily(api, state) {
+  const parent = state.accounts.get(PARENT_EMAIL);
+  parent.emailVerified = true;
+  const learner = parent.learners.find(l => l.firstName === "Collab E2E");
+  const offers = [];
+  const profile = { role: "parent", source: "family", active: true, verifiedParent: true, membershipId: "parent-member",
+    learnerId: learner.id, learnerName: "Collab E2E" };
+  // This test exercises the real primary-parent source branch. Both device
+  // accounts reach the same tenant, as required by the subsequent context read.
+  const seedAccount = api.fixtures.seedAccount;
+  api.fixtures.seedAccount = async (input) => {
+    const seeded = await seedAccount(input);
+    if (input.name === "E2E Collaboration Caregiver") state.accounts.get(input.email).tenantId = parent.tenantId;
+    return seeded;
+  };
+  api.familyJourney = async (session, method, path, body) => {
+    if (path === "/contexts") return { principalId: session.userId, contexts: [profile] };
+    if (path.endsWith("/team?source=family")) return {
+      principalId: parent.userId, subject: { source: "family", learnerId: learner.id },
+      members: [{ memberPrincipalId: parent.userId, isVerifiedParent: true }], invitations: offers,
+    };
+    if (method === "POST" && path.endsWith("/invitations")) {
+      assert.equal(session.userId, parent.userId);
+      const row = { recordId: "offer-" + (offers.length + 1), revision: "1", token: "private-device-secret-" + (offers.length + 1),
+        flow: body.flow, recipientLabel: body.recipientLabel, issuerId: parent.userId, email: body.recipientEmail, status: "pending" };
+      offers.push(row);
+      assert.deepEqual(body.scopes, ["progress"]);
+      return { receipt: "created", ...row };
+    }
+    if (path === "/invitations/resolve") {
+      const row = offers.find(r => body.token ? r.token === body.token : r.recordId === body.recordId);
+      assert.equal(state.accounts.get(row.email).userId, session.userId);
+      return { kind: "family-invitation", flow: row.flow, recordId: row.recordId, revision: row.revision,
+        link: row.status === "pending" ? "active" : "withdrawn", verifiedRecipientId: session.userId,
+        subject: { source: "family", learnerId: learner.id }, scopes: [{id: "progress"}], durationLabel: "30 days", activeMembership: null };
+    }
+    const withdrawn = offers.find(r => path === "/invitations/" + r.recordId + "/withdraw");
+    if (withdrawn) {
+      assert.equal(session.userId, parent.userId);
+      assert.equal(body.revision, withdrawn.revision);
+      withdrawn.status = "withdrawn";
+      return { status: withdrawn.status };
+    }
+    throw new Error("unexpected device family request " + method + " " + path);
+  };
+  return offers;
+}
+
 test("device lease verifies the native recipient and rotates the previous derived fixture reservation", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
+  const offers = attachVerifiedDeviceFamily(api, state);
   const oldParent = state.accounts.get(COLLAB_EMAIL);
   const deviceEmail = derive(PARENT_EMAIL, "e2e-collab-caregiver");
   const env = plantedEnv({
@@ -1238,16 +1287,39 @@ test("device lease verifies the native recipient and rotates the previous derive
   assert.equal(oldParent.emailVerified, undefined);
   assert.equal(oldParent.role, "PARENT");
   assert.ok(calls.removeInvite.includes(oldPending.id));
-  assert.equal(calls.createCollab.at(-1).email, deviceEmail);
-  const renewed = await runController(...opts("renew", api, { env }));
+  assert.equal(offers.at(-1).email, deviceEmail);
+  assert.ok(!calls.createCollab.some(call => call.email === deviceEmail));
+  const leaseStore = new InMemoryLeaseStore();
+  const shard = { lane: "android-shard2", platform: "android", only: ["parent.primary", "invite.collaboration_existing_account"],
+    leaseStore, leaseResources: ["invite.collaboration"] };
+  const renewed = await runController(...opts("renew", api, { ...shard, env }));
   assert.equal(entryOf(renewed.manifest, "invite.collaboration_existing_account").verification.status, "verified");
-  assert.equal(calls.createCollab.at(-1).email, deviceEmail);
+  assert.equal(offers.at(-1).email, deviceEmail);
+  assert.ok(!calls.createCollab.some(call => call.email === deviceEmail));
+  assert.deepEqual(offers.map(row => row.status), ["withdrawn", "pending"]);
+  const cleanupEnv = { ...env, RESOLVED_MAESTRO_COLLAB_PASSWORD: env.E2E_STAGING_COLLAB_PASSWORD };
+  delete cleanupEnv.E2E_STAGING_COLLAB_EMAIL;
+  delete cleanupEnv.E2E_STAGING_COLLAB_PASSWORD;
+  const request = api.familyJourney;
+  api.familyJourney = async (actor, method, path, body) => {
+    if (path.endsWith("/withdraw")) {
+      assert.ok((await leaseStore.read("invite.collaboration")).record, "the device lease stays held during its withdrawal");
+    }
+    return request(actor, method, path, body);
+  };
+  const cleanup = await runController(...opts("cleanup", api, { ...shard, env: cleanupEnv }));
+  const cleaned = entryOf(cleanup.manifest, "invite.collaboration_existing_account").verification;
+  assert.equal(cleaned.status, "verified", cleaned.detail);
+  assert.equal(offers.at(-1).status, "withdrawn");
+  assert.equal((await leaseStore.read("invite.collaboration")).record, null);
+  assert.ok(!result.serializedManifest.includes(offers[0].token));
   assert.ok(!result.serializedManifest.includes(env.E2E_STAGING_COLLAB_PASSWORD));
 });
 
 test("migrating to the device recipient releases only the grant bound to the former fixture lease", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
+  const offers = attachVerifiedDeviceFamily(api, state);
   const oldInvitation = state.invites.find((inv) => inv.recipientEmail === COLLAB_EMAIL && inv.status === "PENDING");
   const oldRecipient = await api.family.tokenSession(COLLAB_EMAIL, `${PARENT_PW}Cb7!`);
   const grant = await api.family.acceptAccessInvitation(oldRecipient, oldInvitation.id, oldInvitation.rawToken);
@@ -1258,7 +1330,8 @@ test("migrating to the device recipient releases only the grant bound to the for
   const verification = entryOf(result.manifest, "invite.collaboration_existing_account").verification;
   assert.equal(verification.status, "verified", verification.detail);
   assert.ok(calls.revokeGrant.includes(grant.grantId));
-  assert.equal(calls.createCollab.at(-1).email, deviceEmail);
+  assert.equal(offers.at(-1).email, deviceEmail);
+  assert.ok(!calls.createCollab.some(call => call.email === deviceEmail));
 });
 
 test("configured unverified device recipient cannot receive a lease or be reseeded", async () => {

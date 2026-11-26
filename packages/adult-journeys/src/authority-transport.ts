@@ -298,6 +298,55 @@ export async function loadFamilyTeamScreen(
   }
 }
 
+const invitationIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readAuthorityInvitation(
+  req: WorkspaceRequest,
+  coordinate: { token?: string; recordId?: string },
+  signal?: AbortSignal,
+) {
+  const { token, recordId } = coordinate;
+  return req(`${base}/invitations/resolve`, {
+    method: 'POST', body: { ...(token ? { token } : {}), ...(recordId ? { recordId } : {}) }, signal,
+  });
+}
+
+type InvitationEntry =
+  | { kind: 'workspace'; id: string; revision: string }
+  | { kind: 'unavailable'; reason: 'unresolved' | 'superseded' | 'consumed' | 'expired' | 'declined' | 'withdrawn' };
+
+/** Bind a private link to the signed-in recipient before mounting its workspace. */
+export async function resolveAuthorityInvitationEntry(
+  req: WorkspaceRequest,
+  token: string,
+  principalId: string,
+  revision?: string,
+  signal?: AbortSignal,
+): Promise<InvitationEntry | null> {
+  let receipt: Json | undefined;
+  try {
+    receipt = obj(await readAuthorityInvitation(req, { token }, signal));
+  } catch (cause) {
+    const status = obj(cause)?.status;
+    if (status === 404) return null;
+    if (status === 403) return { kind: 'unavailable', reason: 'unresolved' };
+    throw cause;
+  }
+  if (
+    !receipt || !principalId || receipt.verifiedRecipientId !== principalId ||
+    (receipt.kind !== 'family-invitation' && receipt.kind !== 'guardian-contact-request') ||
+    typeof receipt.recordId !== 'string' || !invitationIdPattern.test(receipt.recordId) ||
+    typeof receipt.revision !== 'string' || !/^[0-9]{1,10}$/.test(receipt.revision)
+  ) return { kind: 'unavailable', reason: 'unresolved' };
+  const { link } = receipt;
+  if (link === 'consumed' || link === 'expired' || link === 'declined' || link === 'withdrawn') {
+    return { kind: 'unavailable', reason: link };
+  }
+  if (link !== 'active') return { kind: 'unavailable', reason: 'unresolved' };
+  if (revision && revision !== receipt.revision) return { kind: 'unavailable', reason: 'superseded' };
+  return { kind: 'workspace', id: receipt.recordId, revision: receipt.revision };
+}
+
 export async function resolveAuthorityReceipt(
   req: WorkspaceRequest,
   t: Translate,
@@ -308,18 +357,8 @@ export async function resolveAuthorityReceipt(
   signal?: AbortSignal,
 ): Promise<Outcome<Snapshot> | null> {
   try {
-    const raw = obj(
-      await req(`${base}/invitations/resolve`, {
-        method: 'POST',
-        body: {
-          ...(token ? { token } : {}),
-          ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(handle)
-            ? { recordId: handle }
-            : {}),
-        },
-        signal,
-      }),
-    );
+    const recordId = invitationIdPattern.test(handle) ? handle : undefined;
+    const raw = obj(await readAuthorityInvitation(req, { token, recordId }, signal));
     if (!raw || !str(raw.recordId) || !str(raw.revision)) return null;
     const actualRevision = String(raw.revision);
     if (route.revision && route.revision !== 'entry' && route.revision !== actualRevision) {

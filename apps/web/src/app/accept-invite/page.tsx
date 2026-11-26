@@ -60,16 +60,23 @@ export const metadata = { referrer: "no-referrer" } as const;
 export default async function AcceptInvitePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; email?: string; invite?: string; revision?: string }>;
+  searchParams: Promise<{ token?: string; email?: string; invite?: string; revision?: string; review?: string }>;
 }) {
-  const { token, email, invite, revision } = await searchParams;
-  if (token && accessEntryEnabled()) redirect("/invite/" + encodeURIComponent(token));
+  const { token, email, invite, revision, review } = await searchParams;
+  // The public context lookup cannot identify a private, recipient-bound offer.
+  // This continuation always requires the normal signed-in family service checks.
+  let recipientReview = review === "recipient" && !!token;
+  const publicEntry = accessEntryEnabled();
+  if (token && publicEntry && !recipientReview) {
+    const hint = revision ? "?" + new URLSearchParams({ revision }) : "";
+    redirect("/invite/" + encodeURIComponent(token) + hint);
+  }
   const user = await getCurrentUser();
   const teamAccept = await getTranslations("team.accept");
 
   // Case (1): password-based identity invite (staff or guardian). No prior auth.
   const baseUrl = process.env.IDENTITY_SVC_URL;
-  if (token && baseUrl) {
+  if (token && baseUrl && !recipientReview) {
     const preview = await previewIdentityInvite(baseUrl, token, fetch, await headers());
     if (preview.ok) {
       if (preview.invite.role.toUpperCase() === "DISTRICT_ADMIN") {
@@ -114,11 +121,10 @@ export default async function AcceptInvitePage({
     // falls through today: the current identity-svc answers 400 for ANY token
     // it doesn't recognise — including every valid family-svc collaboration
     // token — so treating it as terminal would break collaboration deep links.
-    // Once identity-svc ships the NOT_IDENTITY_INVITE contract, "invalid" can
-    // join the terminal set. Every other reason (unknown/expired/consumed/
-    // revoked/rate_limited/server_error) is terminal for the identity invite
-    // and renders the reason-mapped state instead of misrouting (§02.5).
-    if (reason !== "collaboration" && reason !== "invalid") {
+    // Private family offers are absent from the public identity tables. A
+    // clean miss continues only to token-scoped reads by the signed-in adult.
+    if (reason === "unknown") recipientReview = true;
+    else if (reason !== "collaboration" && reason !== "invalid") {
       return (
         <InviteGate>
           <InviteUnavailable reason={reason} token={token} />
@@ -135,6 +141,7 @@ export default async function AcceptInvitePage({
     if (email) qs.set("email", email);
     if (invite) qs.set("invite", invite);
     if (revision) qs.set("revision", revision);
+    if (recipientReview) qs.set("review", "recipient");
     const here = `/accept-invite${qs.toString() ? `?${qs.toString()}` : ""}`;
     redirect(`/signin?returnTo=${encodeURIComponent(here)}`);
   }
@@ -144,7 +151,7 @@ export default async function AcceptInvitePage({
   if (adult) {
     const homeHref = roleHome(user.role);
     return <InviteGate>{token
-      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email}/>
+      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} allowTeamFallback={!recipientReview}/>
       : invite
         ? <AdultWorkspace initial={{ screen: 'INV5', recordId: invite, ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
         // No credential and no record to open: the signed-in recipient's own

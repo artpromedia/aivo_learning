@@ -76,7 +76,8 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
   // /learner/exit. Cleared once the user interacts with the adult flow.
   const [adultRelease, setAdultRelease] = React.useState(false);
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">(initialPurpose === "register" && !(accountEntryEnabled() && clerkEnabled()) ? "signup" : clerkEnabled() ? "signin" : initialView);
+  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "invite-preview" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">(initialPurpose === "register" && !(accountEntryEnabled() && clerkEnabled()) ? "signup" : clerkEnabled() ? "signin" : initialView);
+  const openInvitePreview = React.useCallback(() => setView("invite-preview"), []);
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
   // Kept for the manual "How to accept an invitation?" helper only — the gate
   // owns every token-driven outcome now (DDR-0001).
@@ -237,7 +238,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
   );
   if (view === "gate" && pendingInviteToken && accountEntryEnabled() && clerkAdult) {
     const close = () => { setPendingInviteToken(null); setView("signin"); };
-    return withLanguage(<AccountInvitation key={pendingInviteToken} token={pendingInviteToken} onClose={close} onAccepted={(learnerId, grantedRole) => {
+    return withLanguage(<AccountInvitation key={pendingInviteToken} token={pendingInviteToken} onClose={close} onMissingContext={openInvitePreview} onAccepted={(learnerId, grantedRole) => {
       close();
       if (!learnerId || !grantedRole) return;
       const role = grantedRole.toLowerCase();
@@ -245,7 +246,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
       if (segments) setPendingDeepLink({ segments, query: { learnerId }, fragment: null, source: "email", receivedAt: new Date().toISOString() });
     }} />);
   }
-  if (view === "gate" && pendingInviteToken) {
+  if ((view === "gate" || view === "invite-preview") && pendingInviteToken) {
     return (
       // auth-signed-out-root stays on the wrapper so the existing E2E "wait
       // for mount before openLink" step keeps working (DDR-0001).
@@ -253,7 +254,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
         <InviteGate
           token={pendingInviteToken}
           onIdentityInvite={(invite) => { setInvitePreview(invite); setView("welcome"); }}
-          onSignIn={() => setView("signin")} // token stays held (P2)
+          onSignIn={() => { switchMode("adult"); setView("signin"); }} // token stays held (P2)
           onBack={() => { setPendingInviteToken(null); setView("signin"); }}
         />
         <PreAuthLanguageOverlay />
