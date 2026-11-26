@@ -152,7 +152,7 @@ export function AdminDataGrid<Row extends { id: string }>({
           </span>
         ) : null}
         {ready?.asOf ? (
-          <span className="text-xs text-muted">
+          <span suppressHydrationWarning className="text-xs text-muted">
             {t("updated", {
               date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(ready.asOf)),
             })}
