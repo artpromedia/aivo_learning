@@ -20,6 +20,7 @@ is never written to the upload folders.
 import argparse
 import asyncio
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -52,6 +53,9 @@ async def main(args) -> int:
     if args.only:
         shots = [s for s in shots if s["id"] in args.only.split(",")]
     out_root = HERE / "out"
+    if not args.only:
+        for stale in [s["key"] for s in spec["sizes"]] + ["_preview"]:
+            shutil.rmtree(out_root / stale, ignore_errors=True)
     written, previews = 0, 0
     async with async_playwright() as p:
         browser = await p.chromium.launch()
