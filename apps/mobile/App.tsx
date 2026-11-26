@@ -408,7 +408,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
     const held=invitation?.kind==="token" && invitation.value===pendingInviteToken ? invitation : null;
     return <ScreenBody screen="accept-invite">
       <SignedInAdultInvitation key={(currentUser?.userId??"")+"|"+role+"|"+pendingInviteToken}
-        token={pendingInviteToken} revision={held?.revision}
+        token={pendingInviteToken} revision={held?.revision} delivery={held}
         webHref={held?.webHref??("https://app.aivolearning.com/accept-invite?token="+encodeURIComponent(pendingInviteToken))}
         onClose={()=>setPendingInviteToken(null)}/>
     </ScreenBody>;

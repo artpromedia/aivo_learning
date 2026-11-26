@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { openBrowserAsync } from 'expo-web-browser';
 import { resolveInvitationByToken, type ResolvedInvitation } from '@/lib/api/wire/access';
+import { resolveAuthorityInvitationEntry } from '@aivo/adult-journeys';
 import { useApp } from '../AppContext';
 import { previewInvite } from '../auth';
 import { classifyResolvedInvitation } from '../inviteResolution';
@@ -11,7 +12,8 @@ import { Text } from '../components/ApprovedType';
 import { C, FONT } from '../theme';
 import { useTranslations } from '../i18n';
 import { AdultJourneyWorkspace } from './AdultJourneyWorkspace';
-import { guardianStatus } from './wire';
+import type { IncomingInvitation } from './links';
+import { guardianStatus, readWorkspaceWire } from './wire';
 
 type Decision =
   | { kind: 'checking' | 'identity' | 'retry' }
@@ -21,14 +23,18 @@ export function SignedInAdultInvitation({
   token,
   webHref,
   revision,
+  delivery,
   onClose,
 }: {
   token: string;
   webHref: string;
   revision?: string;
+  /** Each OS link delivery has a fresh identity, including when reopening the exact same URL. */
+  delivery?: IncomingInvitation | null;
   onClose: () => void;
 }) {
-  const { logout, setPendingInviteToken } = useApp();
+  const { currentUser, logout, setPendingInviteToken } = useApp();
+  const principalId = currentUser?.userId;
   const t = useTranslations('mobileAdultJourney.invitation');
   const tActions = useTranslations('common.actions');
   const tInvite = useTranslations('mobile.pages.acceptInvite');
@@ -55,6 +61,9 @@ export function SignedInAdultInvitation({
       if (['offline', 'rate_limited', 'server_error'].includes(identity.reason)) return { kind: 'retry' };
       if (['consumed', 'revoked', 'expired'].includes(identity.reason))
         return { kind: 'unavailable', reason: identity.reason };
+      if (!principalId) return { kind: 'retry' };
+      const authority = await resolveAuthorityInvitationEntry(readWorkspaceWire, token, principalId, revision, controller.signal);
+      if (authority) return authority;
       const family = await resolveInvitationByToken(token);
       if (family?.invitation?.id) {
         const state = classifyResolvedInvitation(family);
@@ -104,7 +113,7 @@ export function SignedInAdultInvitation({
       alive = false;
       controller.abort();
     };
-  }, [token, revision, reload]);
+  }, [token, revision, reload, principalId, delivery]);
   const secret = React.useMemo(
     () => (state.kind === 'workspace' ? { recordId: state.id, token } : undefined),
     [state, token],

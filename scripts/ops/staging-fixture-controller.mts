@@ -587,6 +587,20 @@ export function buildFixturesApi(
       res.body?.cancel().catch(() => {}); // fire-and-forget (see discardBody)
       return { ok: res.status === 200, detail: `HTTP ${res.status}` };
     },
+    async verifiedIssuerHolders(email) {
+      const url = new URL(routeUrl("identity-svc", "clerk-state"));
+      url.searchParams.set("email", email);
+      const result = await transport.send(url.toString(), {
+        headers: { accept: "application/json", "x-fixture-auth": fixtureAuthToken }, redirect: "manual",
+      });
+      const data = await result.json().catch(() => null) as { usersByEmail?: unknown } | null;
+      if (result.status !== 200 || !Array.isArray(data?.usersByEmail) || !data.usersByEmail.every(row =>
+        row && typeof row.userId === "string" && typeof row.tenantId === "string" &&
+        typeof row.role === "string" && typeof row.deactivated === "boolean")) {
+        throw new Error(`verified device issuer lookup failed: HTTP ${result.status}`);
+      }
+      return data.usersByEmail;
+    },
     async seedAccount(input) {
       const j = await testRoute<{ userId?: string; created?: boolean }>("identity-svc", "seed-account", input, [200, 201]);
       if (!j.userId) throw new Error("identity-svc /api/__test__/seed-account answered without a userId");
@@ -917,6 +931,14 @@ export function buildLiveApi(
   };
 
   const api: ControllerApi = {
+    async familyJourney<T>(session: Session, method: "GET" | "POST" | "DELETE", path: string, body?: unknown): Promise<T> {
+      const result = await req(method, "/api/bff/family/api/family/adult-journeys" + path, body, session, NATIVE,
+        method === "GET" ? undefined : WRITE_REPLAY.familyCreateOrConsume);
+      if (result.status !== 200 || !result.json || typeof result.json !== "object") {
+        throw new Error(`family workspace ${method} failed: HTTP ${result.status}`);
+      }
+      return result.json as T;
+    },
     diagnostics: { setAlias: (alias) => transport.setAlias(alias) },
     family: {
       async register(email, password, name, role) {

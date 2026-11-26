@@ -1,54 +1,79 @@
 'use client';
 
 import * as React from 'react';
-import { resolveInvitationByToken, type ResolvedInvitation } from '@/lib/api/wire/access';
-import { getGuardianRequestStatus } from './requests';
-import { AdultWorkspace, type WebAdultSession } from './AdultWorkspace';
+import { useTranslations } from 'next-intl';
+import { resolveAuthorityInvitationEntry } from '@aivo/adult-journeys';
 import { AcceptInviteClient } from '@/components/invite/AcceptInviteClient';
+import { InviteUnavailable } from '@/components/invite/InviteUnavailable';
+import { resolveInvitationByToken } from '@/lib/api/wire/access';
+import type { InviteReason } from '@/lib/invites/reason';
+import { AdultWorkspace, type WebAdultSession } from './AdultWorkspace';
+import { getGuardianRequestStatus, workspaceRequest } from './requests';
 
-type Resolution = { token: string; result: ResolvedInvitation | null; guardianRequestId?: string } | { token: string; failed: true };
+type Destination =
+  | { kind: 'workspace'; id: string; revision?: string; verifiedRecipient?: boolean }
+  | { kind: 'collaboration' }
+  | { kind: 'unavailable'; reason: InviteReason }
+  | { kind: 'retry' };
 
-export function ColdInvitation({ token, revision, session, homeHref, currentEmail }: {
+export function ColdInvitation({ token, revision, session, homeHref, currentEmail, allowTeamFallback = true }: {
   token: string; revision?: string; session: WebAdultSession; homeHref: string;
-  /** The signed-in account's email, for the collaboration (team) invite fallback. */
-  currentEmail?: string | null;
+  currentEmail?: string | null; allowTeamFallback?: boolean;
 }) {
-  const [resolution, setResolution] = React.useState<Resolution | null>(null);
+  const t = useTranslations('mobile.pages.inviteGate');
+  const actions = useTranslations('common.actions');
+  const [resolution, setResolution] = React.useState<{
+    token: string; principal: string; revision?: string; destination: Destination;
+  } | null>(null);
   const [attempt, setAttempt] = React.useState(0);
+  const principal = session.principalId;
+
   React.useEffect(() => {
-    let current = true;
-    resolveInvitationByToken(token).then(async result => {
-      if (result) { if (current) setResolution({ token, result }); return; }
-      let guardianRequestId: string | undefined;
-      try {
-        const status = await getGuardianRequestStatus(token);
-        if (status && typeof status === 'object' && 'requestId' in status && typeof status.requestId === 'string'
-          && 'recipientVerified' in status && status.recipientVerified === true) guardianRequestId = status.requestId;
-      } catch (error) {
-        if ((error as { status?: number }).status !== 404) throw error;
+    const controller = new AbortController();
+    async function resolve(): Promise<Destination> {
+      const authority = await resolveAuthorityInvitationEntry(workspaceRequest, token, principal, revision, controller.signal);
+      if (authority?.kind === 'workspace') return { ...authority, verifiedRecipient: true };
+      if (authority?.kind === 'unavailable') {
+        const reason = authority.reason;
+        return { kind: 'unavailable', reason: reason === 'expired' || reason === 'consumed' ? reason :
+          reason === 'declined' || reason === 'withdrawn' ? 'revoked' : 'unknown' };
       }
-      if (current) setResolution({ token, result: null, guardianRequestId });
-    }).catch(() => { if (current) setResolution({ token, failed: true }); });
-    return () => { current = false; };
-  }, [token, attempt]);
-  if (!resolution || resolution.token !== token) return <section role="status" className="mx-auto max-w-md p-6">Checking this invitation…</section>;
-  if ('failed' in resolution) return <section className="mx-auto max-w-md p-6"><h1>Invitation unavailable</h1>
-    <p role="alert">We could not check this invitation. Sign in with the invited account or try again.</p>
-    <button type="button" className="min-h-11 px-4 underline" onClick={() => { setResolution(null); setAttempt(n => n + 1); }}>Try again</button>
-    <a className="inline-flex min-h-11 items-center px-4 underline" href={homeHref}>My home</a></section>;
-  const id = resolution.result?.invitation.id ?? resolution.guardianRequestId;
-  if (!id) {
-    // Not an adult-journey invitation or guardian request: learner-team
-    // collaboration invites (teacher/caregiver/therapist, family-svc
-    // learner_teachers & co) deep-link here with their own token and match on
-    // the signed-in verified email — the collaboration surface owns those.
-    if (currentEmail) return <AcceptInviteClient token={token} inviteId={null} inviteEmail={null}
-      currentEmail={currentEmail} homeHref={homeHref}/>;
-    return <section className="mx-auto max-w-md p-6">
-      <h1>This invitation needs verification</h1>
-      <p>The service could not verify this invitation for the signed-in account. Open the original link with the invited account or ask the sender to check its status.</p>
-      <a className="inline-flex min-h-11 items-center underline" href={homeHref}>Back to my home</a></section>;
-  }
-  return <AdultWorkspace key={id} initial={{ screen: 'INV5', recordId: id, ...(revision ? { revision } : {}) }} session={session}
-    homeHref={homeHref} credential={token} resolvedId={id}/>;
+      // A legacy access grant has its own review and mutation endpoints.
+      // Its recipient-bound receipt carries no adult-workspace sponsorship.
+      const access = await resolveInvitationByToken(token);
+      if (access?.invitation?.id) return { kind: 'collaboration' };
+      try {
+        const status = await getGuardianRequestStatus(token, controller.signal);
+        if (status && typeof status === 'object' && 'recipientVerified' in status && status.recipientVerified === true
+            && 'requestId' in status && typeof status.requestId === 'string') {
+          const currentRevision = 'revision' in status && typeof status.revision === 'string' ? status.revision : undefined;
+          if (revision && currentRevision && revision !== currentRevision) return { kind: 'unavailable', reason: 'unknown' };
+          return { kind: 'workspace', id: status.requestId, revision: currentRevision ?? revision };
+        }
+      } catch (error) {
+        if ((error as { status?: number })?.status !== 404) throw error;
+      }
+      return allowTeamFallback ? { kind: 'collaboration' } : { kind: 'unavailable', reason: 'unknown' };
+    }
+    const finish = (destination: Destination) => {
+      if (!controller.signal.aborted) setResolution({ token, principal, revision, destination });
+    };
+    void resolve().then(finish, () => finish({ kind: 'retry' }));
+    return () => controller.abort();
+  }, [token, principal, revision, attempt, allowTeamFallback]);
+
+  const destination = resolution?.token === token && resolution.principal === principal && resolution.revision === revision
+    ? resolution.destination : null;
+  if (!destination) return <section role="status" className="mx-auto max-w-md p-6">{t('probing')}</section>;
+  if (destination.kind === 'retry') return <section className="mx-auto max-w-md p-6">
+    <h1>{t('serverErrorTitle')}</h1><p role="alert">{t('serverErrorBody')}</p>
+    <button type="button" className="min-h-11 px-4 underline" onClick={() => { setResolution(null); setAttempt(n => n + 1); }}>{actions('tryAgain')}</button>
+    <a className="inline-flex min-h-11 items-center px-4 underline" href={homeHref}>{actions('backToDashboard')}</a></section>;
+  if (destination.kind === 'workspace') return <AdultWorkspace key={destination.id}
+    initial={{ screen: 'INV5', recordId: destination.id, ...(destination.revision ? { revision: destination.revision } : {}) }}
+    session={destination.verifiedRecipient ? { ...session, emailVerified: true } : session}
+    homeHref={homeHref} credential={token} resolvedId={destination.id}/>;
+  if (destination.kind === 'collaboration' && currentEmail) return <AcceptInviteClient token={token}
+    inviteId={null} inviteEmail={null} currentEmail={currentEmail} homeHref={homeHref}/>;
+  return <InviteUnavailable reason={destination.kind === 'unavailable' ? destination.reason : 'unknown'} token={null}/>;
 }

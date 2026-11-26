@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
@@ -27,12 +28,15 @@ type Invitation = {
 type Failure = "expired" | "unknown" | "rate_limited" | "server_error";
 export function AccessInvitation({
   token,
+  revision,
   capabilities,
 }: {
   token: string | null;
+  revision?: string;
   capabilities: AuthCapabilities;
 }) {
   const t = useTranslations("auth");
+  const router = useRouter();
   const { isSignedIn, isLoaded } = useAuth();
   const [invite, setInvite] = React.useState<Invitation | null>(null);
   const [error, setError] = React.useState<Failure | null>(null);
@@ -55,7 +59,18 @@ export function AccessInvitation({
       signal: abort.signal,
     })
       .then(async (r) => {
+        if (abort.signal.aborted) return;
         if (!r.ok) {
+          if (r.status === 404 && token) {
+            const error = await r.json().catch(() => null);
+            if (abort.signal.aborted) return;
+            if (error?.error === "invite_invalid") {
+              const query = new URLSearchParams({ token, review: "recipient" });
+              if (revision) query.set("revision", revision);
+              router.replace("/accept-invite?" + query);
+              return;
+            }
+          }
           setError(
             r.status === 410
               ? "expired"
@@ -68,6 +83,7 @@ export function AccessInvitation({
           return;
         }
         const data = await r.json();
+        if (abort.signal.aborted) return;
         if (typeof data.email !== "string" || !data.email || typeof data.contextId !== "string") {
           setError("server_error");
           return;
@@ -79,7 +95,7 @@ export function AccessInvitation({
         if (!abort.signal.aborted) setError("server_error");
       });
     return () => abort.abort();
-  }, [token, retry]);
+  }, [token, revision, retry, router]);
 
   const rawRole = invite?.role.toLowerCase();
   const roleLabels: Record<string, string> = {
@@ -125,12 +141,13 @@ export function AccessInvitation({
         const screen = homeByRole[invite.role.toLowerCase()];
         if (
           screen &&
+          (receipt?.source === "family" || receipt?.source === "district") &&
           typeof receipt?.learnerId === "string" &&
           /^[a-zA-Z0-9_-]{1,128}$/.test(receipt.learnerId)
         ) {
           setResourcePath(
             "/adult-workspace?" +
-              new URLSearchParams({ screen, learnerId: receipt.learnerId, source: "family" }),
+              new URLSearchParams({ screen, learnerId: receipt.learnerId, source: receipt.source }),
           );
         }
         setAccepted(true);

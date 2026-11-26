@@ -15,7 +15,7 @@ export { maskEmail } from "@mobile/inviteGateModel";
 type GateState =
   | { k: "probing" }
   | { k: "identity"; invite: InvitePreview }
-  | { k: "signin"; maskedEmail: string | null }
+  | { k: "signin"; recognized: boolean }
   | { k: "unavailable"; reason: InviteReason; retryAfterSec?: number };
 
 /**
@@ -37,6 +37,7 @@ export function InviteGate({
   onBack: () => void;
 }) {
   const t = useTranslations("mobile.pages.inviteGate");
+  const tJourney = useTranslations("adultJourneys.transport");
   const [state, setState] = React.useState<GateState>({ k: "probing" });
   const [requested, setRequested] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
@@ -48,16 +49,17 @@ export function InviteGate({
       onIdentityInvite(r.invite);
       return;
     }
-    // A terminal token (malformed/unknown/expired/consumed/revoked) must not
+    // A terminal token (malformed/expired/consumed/revoked) must not
     // reappear as a gate on the next launch: settle the PERSISTED hold the
     // moment the outcome is named. The in-memory token stays for THIS gate
     // only — request-new still needs it — and dismissal drops that too.
     // Transient outcomes (offline/server error/rate limit) keep the hold so a
     // relaunch can retry. Never a global wipe: exactly one record.
-    // Identity also returns 400 for some nonidentity credentials. On that
-    // ambiguous response, sign in and resolve the exact recipient-scoped invitation.
-    if (r.reason === "collaboration" || (r.reason==="invalid" && r.status===400)) {
-      setState({ k: "signin", maskedEmail: null });
+    // Family workspace invitations are visible only to their signed-in recipient.
+    // The public identity service can return the same 404 for those and an unknown link.
+    if (r.reason === "collaboration" || (r.reason === "unknown" && r.status === 404) ||
+        (r.reason === "invalid" && r.status === 400)) {
+      setState({ k: "signin", recognized: r.reason === "collaboration" });
       return;
     }
     if (inviteHoldDisposition(r.reason) === "clear_hold") void clearPendingInviteToken();
@@ -106,10 +108,10 @@ export function InviteGate({
         ) : state.k === "signin" ? (
           <View testID="auth-invite-gate-signin">
             <View style={s.bubble}><Icon name="mail" size={22} color={C.primary} /></View>
-            <Text style={s.title} accessibilityRole="header">{t("signInTitle")}</Text>
-            <Text style={s.body}>
-              {state.maskedEmail ? t("signInBodyAddressed", { maskedEmail: state.maskedEmail }) : t("signInBody")}
+            <Text style={s.title} accessibilityRole="header">
+              {state.recognized ? t("signInTitle") : tJourney("signInToCheck")}
             </Text>
+            {state.recognized && <Text style={s.body}>{t("signInBody")}</Text>}
             <View style={s.cta}><MobileButton label={t("signInCta")} onPress={onSignIn} testID="auth-invite-gate-signin-cta" /></View>
             <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.ghost}>
               <Text style={s.ghostText}>{t("returnToSignIn")}</Text>

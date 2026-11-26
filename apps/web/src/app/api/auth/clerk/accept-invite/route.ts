@@ -103,10 +103,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
   }
   if (upstream.ok && accessEntryEnabled()) {
-    let receipt: {learnerId?: unknown};
+    let receipt: {learnerId?: unknown; source?: unknown};
     try {receipt = JSON.parse(text);} catch {return err("identity_temporarily_unavailable",502);}
     const response = NextResponse.json({
       ok: true, ...(typeof receipt.learnerId === "string" ? {learnerId:receipt.learnerId} : {}),
+      ...(receipt.source === "family" || receipt.source === "district" ? {source: receipt.source} : {}),
     }, {headers:{"cache-control":"no-store","referrer-policy":"no-referrer"}});
     response.cookies.delete("aivo_access_invitation");
     response.cookies.delete("aivo_auth_state");
