@@ -113,7 +113,7 @@
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:104"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102"
    },
    "staging": {
     "value": "true",
@@ -125,13 +125,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:159",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:157",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:159",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:157",
      "value": "false"
     }
    ]
@@ -180,13 +180,13 @@
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:235"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:233"
    },
    "staging": {
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:235"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:233"
    },
    "declaredButNotMounted": []
   },
@@ -198,25 +198,25 @@
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:214"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212"
    },
    "staging": {
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:214"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:125",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:125",
      "value": "false"
     }
    ]
@@ -229,25 +229,25 @@
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:217"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215"
    },
    "staging": {
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:217"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:128",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:128",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
      "value": "false"
     }
    ]
@@ -260,25 +260,25 @@
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:223"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:221"
    },
    "staging": {
     "value": "false",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:223"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:221"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:129",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:129",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
      "value": "false"
     }
    ]
@@ -417,13 +417,13 @@
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:86"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
    },
    "staging": {
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:86"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
    },
    "declaredButNotMounted": []
   },
@@ -525,13 +525,13 @@
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:80"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
    },
    "staging": {
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:80"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
    },
    "declaredButNotMounted": []
   },
@@ -555,13 +555,13 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:127",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:125",
      "value": "reviewed_bank"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:127",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:125",
      "value": "reviewed_bank"
     }
    ]
@@ -586,25 +586,25 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:91",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:89",
      "value": "true"
     },
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:55",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:53",
      "value": "true"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:91",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:89",
      "value": "true"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:55",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:53",
      "value": "true"
     }
    ]

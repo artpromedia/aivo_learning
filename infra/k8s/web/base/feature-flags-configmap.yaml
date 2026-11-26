@@ -42,8 +42,6 @@ data:
   # value today). Any typo parses as legacy, the fail-safe direction.
   AUTH_PROVIDER: "legacy"
   NEXT_PUBLIC_AUTH_PROVIDER: "legacy"
-  # Enable with identity and workforce after the account-entry rehearsal.
-  AIVO_AUTH_ENTRY_V2: "false"
   # SMS sign-in surface (phone method row + /signin/phone). OFF until the
   # Clerk instance has phone identification + SMS delivery configured per
   # docs/auth/clerk-sms-operations.md. Offering a phone flow the instance
@@ -223,3 +221,5 @@ data:
     "trust.acr.status": "planned",
     "partners.namedRelationships.enabled": false,
     "locale.ar.published": false}
+  # Enable with identity and workforce after the account-entry rehearsal.
+  AIVO_AUTH_ENTRY_V2: "false"
