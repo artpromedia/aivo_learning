@@ -1,0 +1,52 @@
+# Shot 06: parent Care team for Alex Review, scrolled to "On the team".
+# Run after .maestro/flows/login-parent.yaml. Phone layouts use the More sheet,
+# tablet layouts use the sidebar; both paths are tried.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: nav-tab-learners
+    commands:
+      - tapOn:
+          id: nav-tab-learners
+- runFlow:
+    when:
+      notVisible:
+        id: nav-tab-learners
+    commands:
+      - tapOn:
+          id: nav-tab-more
+      - tapOn:
+          id: more-item-learners
+- tapOn: ".*Alex Review.*"
+- extendedWaitUntil:
+    visible:
+      id: learner-detail-root
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: nav-tab-care-team
+    commands:
+      - tapOn:
+          id: nav-tab-care-team
+- runFlow:
+    when:
+      notVisible:
+        id: nav-tab-care-team
+    commands:
+      - tapOn:
+          id: nav-tab-more
+      - tapOn:
+          id: more-item-care-team
+- extendedWaitUntil:
+    visible: "Alex's care team"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "On the team"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 4000

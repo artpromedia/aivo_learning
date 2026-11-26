@@ -1,5 +1,10 @@
 # AIVO — App Store & Play Store listing assets
 
+> **Do not upload the HTML mock-ups.** The `*.html` screens and anything
+> exported from them are design references only. Store screenshots and the
+> Google Play feature graphic must come from real captures composed with the
+> kit in [`kit/`](kit/README.md) (`python compose.py --feature`).
+
 Pixel-accurate design sources for the store listings, plus a one-command exporter that
 renders them to upload-ready PNGs at each store's required native size.
 
