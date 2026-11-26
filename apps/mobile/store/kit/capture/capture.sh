@@ -37,7 +37,10 @@ else
   shot() { sleep 2; adb -s "$DEVICE" exec-out screencap -p > "$OUT/$1"; }
 fi
 run() { maestro --device "$DEVICE" test "$@" >/dev/null; }
-run "$WORK/maestro/flows/login-parent.yaml" -e MAESTRO_PARENT_EMAIL=testparent@aivolearning.com -e MAESTRO_PARENT_PASSWORD="$AIVO_REVIEW_PASSWORD"
+# Maestro reads MAESTRO_* from the environment, so secrets stay out of argv.
+export MAESTRO_PARENT_EMAIL=testparent@aivolearning.com MAESTRO_PARENT_PASSWORD="$AIVO_REVIEW_PASSWORD"
+export MAESTRO_PIN_1="${P:0:1}" MAESTRO_PIN_2="${P:1:1}" MAESTRO_PIN_3="${P:2:1}" MAESTRO_PIN_4="${P:3:1}"
+run "$WORK/maestro/flows/login-parent.yaml"
 run "$WORK/maestro/06-care-team.yaml"; shot 06-care-team.png
-run "$WORK/maestro/08-learner-setup.yaml" -e D1="${P:0:1}" -e D2="${P:1:1}" -e D3="${P:2:1}" -e D4="${P:3:1}"; shot 08-calm.png
+run "$WORK/maestro/08-learner-setup.yaml"; shot 08-calm.png
 echo "Saved to $OUT. Inspect every capture before running: python compose.py --feature"
