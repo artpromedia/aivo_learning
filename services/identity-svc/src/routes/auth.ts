@@ -123,6 +123,8 @@ import {
   verifyLearnerPinByLearnerId,
   importLearnerPinCredential,
 } from "../services/learner-pin.js";
+import { authEntryV2, customerAdminRequiresMfa } from "../lib/auth-entry.js";
+import { invitationContext } from "../lib/invitation-context.js";
 import { clerkEnabled } from "../lib/clerk/config.js";
 import { recordLegacyAuthUsage } from "../lib/clerk-observability.js";
 import {
@@ -227,6 +229,14 @@ function pgCode(err: unknown): string | undefined {
 
 async function verifyPassword(hash: string, password: string): Promise<boolean> {
   return argon2.verify(hash, password);
+}
+
+// Public negative attempts perform the same Argon2 work as an ordinary stored
+// password. The digest is a dummy credential; matching it never authenticates.
+const DUMMY_PASSWORD_DIGEST = "$argon2id$v=19$m=65536,t=3,p=4$Z2liZXJyaXNo$iGXEpMBTDYQ8G/71tF0qGjxRHEmR3gpGULcE93zUJVU";
+
+async function verifyNegativePassword(password: string): Promise<void> {
+  await verifyPassword(DUMMY_PASSWORD_DIGEST, password);
 }
 
 function hashRefreshToken(token: string): string {
@@ -687,6 +697,10 @@ function primaryAmr(provider: string | undefined): string {
 // hand-copied list this replaces had already drifted once.
 const MFA_FORCED_ROLES: string[] = [...PLATFORM_ADMIN_ROLES, "DISTRICT_ADMIN"];
 
+function roleForcesMfa(role: string): boolean {
+  return MFA_FORCED_ROLES.includes(role) || (authEntryV2() && customerAdminRequiresMfa(role));
+}
+
 /**
  * Sprint 8: districts can opt every staff account in their tenant into
  * forced MFA via `district_settings.featureOverrides.forceMfa = true`.
@@ -706,12 +720,12 @@ async function isTenantForcingMfa(db: any, tenantId: string | null | undefined):
   return !!(s?.overrides as any)?.forceMfa;
 }
 
-async function mfaRequiredFor(
+export async function mfaRequiredFor(
   db: any,
   user: { role: string; mfaEnabled?: boolean | null; tenantId?: string | null },
 ): Promise<boolean> {
   if (user.mfaEnabled) return true;
-  if (MFA_FORCED_ROLES.includes(user.role)) return true;
+  if (roleForcesMfa(user.role)) return true;
   // Tenant-wide force-MFA: applies to all non-anon users in the tenant
   // including TEACHER/THERAPIST/CAREGIVER who would otherwise be opt-in.
   return await isTenantForcingMfa(db, user.tenantId);
@@ -813,7 +827,7 @@ export async function buildAccessTokenClaims(
     // default policy refuses any purpose-carrying token; this marks the
     // genuine article.
     token_use: "access" as const,
-    availableRoles: await loadAvailableRoles(db, user.id, user.role),
+    availableRoles: await loadAvailableRoles(db, user.id, user.role, authEntryV2() ? user.tenantId ?? null : undefined),
     permissions: permissionsForCurrentRole(user.role),
     email: user.email || undefined,
     name: user.name || undefined,
@@ -864,6 +878,17 @@ export function tokenRejectionReason(
 }
 
 export async function registerAuthRoutes(app: FastifyInstance) {
+  app.addHook("onRequest", async (request, reply) => {
+    if (!authEntryV2() || request.method !== "POST") return;
+    const path = request.url.split("?", 1)[0];
+    if (clerkEnabled() && ["/api/auth/accept-invite", "/api/auth/join-organization"].includes(path)) {
+      return reply.header("cache-control", "no-store").code(403).send({ error: "verified_invitation_required" });
+    }
+    if (path === "/api/auth/admin-login" || path === "/api/auth/admin/verify-mfa" ||
+        path === "/api/auth/admin/mfa/resend" || path.startsWith("/api/auth/admin/mfa/webauthn/login/")) {
+      return reply.header("cache-control", "no-store").code(403).send({ error: "workforce_sso_required" });
+    }
+  });
   app.get("/api/auth/public-key", { schema: getAuthPublicKeySchema }, async (_req, reply) => {
     const { getPublicKeyPEM } = await import("@aivo/security");
     const pem = await getPublicKeyPEM();
@@ -896,6 +921,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       },
     },
     async (req, reply) => {
+      if (authEntryV2()) {
+        // Uniform response for every address/role. Family registration and
+        // bot protection belong to the standalone Clerk signup surface.
+        return reply.header("cache-control", "no-store").status(410).send({ error: "use_family_signup" });
+      }
       const { email: rawEmail, password, name, role } = req.body as any;
       const email = normalizeEmail(rawEmail);
       const db = (app as any).db;
@@ -1040,16 +1070,23 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
+        if (authEntryV2()) await verifyNegativePassword(password);
+        return reply.status(401).send({ error: "Invalid credentials" });
+      }
+
+      if (user.deactivatedAt && !authEntryV2()) {
+        return reply.status(403).send({ error: "Account has been deactivated. Contact support." });
+      }
+
+      const valid = authEntryV2()
+        ? await verifyPassword(user.passwordHash, password).catch(async () => { await verifyNegativePassword(password); return false; })
+        : await verifyPassword(user.passwordHash, password);
+      if (!valid) {
         return reply.status(401).send({ error: "Invalid credentials" });
       }
 
       if (user.deactivatedAt) {
         return reply.status(403).send({ error: "Account has been deactivated. Contact support." });
-      }
-
-      const valid = await verifyPassword(user.passwordHash, password);
-      if (!valid) {
-        return reply.status(401).send({ error: "Invalid credentials" });
       }
 
       if (isPlatformRole(user.role)) {
@@ -1104,7 +1141,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const mfaRequired = await mfaRequiredFor(db, user);
       if (mfaRequired) {
-        if (!user.mfaEnabled && MFA_FORCED_ROLES.includes(user.role)) {
+        if (!user.mfaEnabled && roleForcesMfa(user.role)) {
           await db.update(users).set({ mfaEnabled: true }).where(eq(users.id, user.id));
         }
         try {
@@ -1230,6 +1267,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       try {
         const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
         if (!user || !user.passwordHash) {
+          if (authEntryV2()) await verifyNegativePassword(password);
           userId = user?.id;
           outcome(user ? "no_password_hash" : "user_not_found", 401);
           return reply.status(401).send({ error: genericError });
@@ -1244,6 +1282,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // argon2 throws on a hash it cannot parse (e.g. an imported
           // non-argon2 hash). Account-specific: refuse generically, name it
           // internally.
+          if (authEntryV2()) await verifyNegativePassword(password);
           outcome("password_hash_unverifiable", 401, { errName: errorName(err) });
           return reply.status(401).send({ error: genericError });
         }
@@ -1460,7 +1499,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
+        if (authEntryV2()) await verifyNegativePassword(password);
         await emitDistrictLoginFailure(null, null, "unknown_user");
+        return reply.status(401).send({ error: genericError });
+      }
+
+      // Check credentials before any account-specific SSO hint in the new flow.
+      if (authEntryV2() && !(await verifyPassword(user.passwordHash, password).catch(async () => {
+        await verifyNegativePassword(password);
+        return false;
+      }))) {
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "bad_password");
         return reply.status(401).send({ error: genericError });
       }
 
@@ -1480,7 +1529,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
       }
 
-      const validPw = await verifyPassword(user.passwordHash, password);
+      const validPw = authEntryV2() || await verifyPassword(user.passwordHash, password);
       if (!validPw) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "bad_password");
         return reply.status(401).send({ error: genericError });
@@ -1767,7 +1816,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const googleMfaRequired = await mfaRequiredFor(db, user);
       if (googleMfaRequired && user.email) {
-        if (!user.mfaEnabled && MFA_FORCED_ROLES.includes(user.role)) {
+        if (!user.mfaEnabled && roleForcesMfa(user.role)) {
           await db.update(users).set({ mfaEnabled: true }).where(eq(users.id, user.id));
         }
         try {
@@ -2366,6 +2415,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         message: "If that email is registered, a reset link has been sent.",
       };
 
+      // Send the acknowledgement before any user-specific lookup or delivery
+      // and finish the existing work inside the request's async handler.
+      const acknowledged = authEntryV2();
+      if (acknowledged) reply.header("cache-control", "no-store").send(genericResponse);
+
       try {
         const [user] = await db
           .select()
@@ -2375,7 +2429,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
         // Always return success to avoid account enumeration
         if (!user) {
-          return genericResponse;
+          return acknowledged ? reply : genericResponse;
         }
 
         const rawToken = crypto.randomBytes(32).toString("hex");
@@ -2414,7 +2468,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         );
       }
 
-      return genericResponse;
+      return acknowledged ? reply : genericResponse;
     },
   );
 
@@ -2660,6 +2714,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         message: "If that account exists and is unverified, a verification link has been sent.",
       };
 
+      // Send the acknowledgement before any user-specific lookup or delivery
+      // and finish the existing work inside the request's async handler.
+      const acknowledged = authEntryV2();
+      if (acknowledged) reply.header("cache-control", "no-store").send(genericResponse);
+
       try {
         const [user] = await db
           .select()
@@ -2677,7 +2736,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         );
       }
 
-      return genericResponse;
+      return acknowledged ? reply : genericResponse;
     },
   );
 
@@ -2840,6 +2899,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       .send({ error: "Too many requests. Try again later." });
     return false;
   }
+
+  app.post<{ Body: {token: string} }>("/api/auth/invitations/context", {
+    schema: { body: { type: "object", additionalProperties: false, required: ["token"],
+      properties: { token: { type: "string", minLength: 16, maxLength: 512 } } } },
+  }, async (req, reply) => {
+    reply.header("cache-control", "no-store").header("referrer-policy", "no-referrer");
+    if (!authEntryV2()) return reply.code(404).send({ error: "not_found" });
+    const db = (app as any).db;
+    if (!(await enforcePublicInviteRateLimit(db, req, reply, INVITE_PREVIEW_SCOPE, {
+      hourLimit: INVITE_PREVIEW_HOUR_LIMIT, dayLimit: INVITE_PREVIEW_DAY_LIMIT,
+    }))) return reply;
+    const result = await invitationContext(db, req.body.token);
+    return reply.code(result.status).send(result.body);
+  });
 
   // GET preview — public, keyed solely by the token (no bearer).
   app.get(
@@ -4022,6 +4095,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(403).send({ error: "No active membership for the requested workspace" });
       }
       const targetRole = decision.role;
+      if (authEntryV2() && payload.acr !== "aal2" &&
+          await mfaRequiredFor(db, { role: targetRole, tenantId: targetTenantId })) {
+        return reply.status(403).send({ error: "mfa_required" });
+      }
 
       const [tenant] = await db
         .select({ id: tenants.id, name: tenants.name, status: tenants.status })
@@ -5263,7 +5340,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
       if (!user || !user.passwordHash) return reply.status(404).send({ error: "User not found" });
 
-      if (MFA_FORCED_ROLES.includes(user.role)) {
+      if (roleForcesMfa(user.role)) {
         return reply.status(403).send({ error: "MFA cannot be disabled for admin roles" });
       }
 
@@ -5319,7 +5396,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       return {
         mfaEnabled: !!user.mfaEnabled,
         mfaMethod: user.mfaMethod || "email",
-        mfaForced: MFA_FORCED_ROLES.includes(user.role),
+        mfaForced: roleForcesMfa(user.role),
         hasTotp: !!user.totpSecretEncrypted && user.mfaMethod === "totp",
         hasPasskey: webauthnCount > 0,
         webauthnCount,
@@ -5495,7 +5572,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const ctx = await requireUser(app, req, reply);
       if (!ctx) return;
       const { user, db } = ctx;
-      if (MFA_FORCED_ROLES.includes(user.role) && ADMIN_ENTERPRISE.STRONG_MFA) {
+      if (roleForcesMfa(user.role) && ADMIN_ENTERPRISE.STRONG_MFA) {
         return reply
           .status(403)
           .send({ error: "TOTP cannot be disabled for admin roles when STRONG_MFA is enforced" });

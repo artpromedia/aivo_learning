@@ -30,6 +30,7 @@ export function _resetClerkBackendClient(): void {
 
 export interface ClerkUserProfile {
   clerkUserId: string;
+  passwordEnabled?: boolean;
   /** Lowercased verified email addresses, primary first. */
   verifiedEmails: string[];
   /** E.164 verified phone numbers, primary first. */
@@ -85,6 +86,7 @@ export function profileFromClerkUser(u: User): ClerkUserProfile {
   }
   return {
     clerkUserId: u.id,
+    passwordEnabled: u.passwordEnabled,
     verifiedEmails,
     verifiedPhones,
     primaryEmail,

@@ -996,3 +996,31 @@ test("planAdoption: learners, fixtures, and deactivated users always refuse", ()
   const deactivated = planAdoption(adoptionInput({ aivoUser: { deactivated: true } }));
   assert.ok(!deactivated.ok && deactivated.reason === "user_deactivated");
 });
+
+test("email-first migration holds every unlinked adult without a verified email", () => {
+  for (const passwordHash of [ARGON2ID_DIGEST, BCRYPT_DIGEST, "scrypt$legacy", null]) {
+    const adult = baseUser({ email: null, passwordHash, verifiedPhones: ["+12025550123"] });
+    assert.equal(planUser(adult, ctx({ emailOnly: true })).plannedAction, "hold_verified_email");
+  }
+  const unverified = baseUser({ emailVerified: false });
+  assert.equal(planUser(unverified, ctx({ emailOnly: true })).plannedAction, "hold_verified_email");
+});
+
+test("migration report identifies contacts and factors to replace without unlinking existing adults", () => {
+  const adult = baseUser({ email: null, hasActiveClerkLink: true, verifiedPhones: ["+12025550123"] });
+  const linked = planUser(adult, ctx({ emailOnly: true }));
+  assert.equal(linked.plannedAction, "skip_already_linked");
+  assert.deepEqual(linked.transitionHolds, ["verified_email"]);
+  const sms = baseUser({ emailVerified: true, mfaEnabled: true, mfaMethod: "sms", hasTotpSecret: false, hasWebauthn: false });
+  assert.equal(planUser(sms, ctx({ emailOnly: true })).plannedAction, "hold_factor_transition");
+  assert.deepEqual(planUser({ ...sms, hasTotpSecret: true }, ctx({ emailOnly: true })).transitionHolds, []);
+  const both = planUser({ ...sms, email: null, hasActiveClerkLink: true }, ctx({ emailOnly: true }));
+  assert.deepEqual(buildPlanReport([both], []).totals.transitionHolds, { verifiedEmail: 1, allowedFactor: 1, both: 1, alreadyLinked: 1 });
+  const email = "chosen@example.test";
+  const alternate = planUser(baseUser({ email, emailVerified: false, verifiedContactEmails: ["backup@example.test"] }), ctx({ emailOnly: true }));
+  assert.equal(alternate.hasAlternateVerifiedEmail, true);
+  assert.equal(alternate.plannedAction, "hold_verified_email");
+  const verified = planUser(baseUser({ email, emailVerified: false, verifiedContactEmails: [email] }), ctx({ emailOnly: true }));
+  assert.equal(verified.emailVerified, true);
+  assert.deepEqual(verified.transitionHolds, []);
+});

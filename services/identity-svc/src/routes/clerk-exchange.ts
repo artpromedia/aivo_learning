@@ -30,6 +30,8 @@ import {
   learners,
   identityLinks,
   tenantMemberships,
+  userRoles,
+  assignSchoolAdmin,
   districtAdminInvites,
   auditEvents,
   appendAudit,
@@ -37,6 +39,7 @@ import {
 import { eq, and, sql, isNull, inArray } from "drizzle-orm";
 import crypto from "crypto";
 import { isPlanId } from "@aivo/billing-entitlements";
+import { authEntryV2 } from "../lib/auth-entry.js";
 import { clerkEnabled, clerkConfig } from "../lib/clerk/config.js";
 import {
   verifyClerkSessionToken,
@@ -49,8 +52,9 @@ import {
   syncContactMethods,
   type ClerkResolutionDeps,
 } from "../services/clerk-account-resolution.js";
+import { bootstrapClerkCollaborationInvite } from "../services/clerk-collaboration-invite.js";
 import { buildWorkspaces } from "../lib/workspace-membership.js";
-import { buildAccessTokenClaims, mintAccessToken } from "./auth.js";
+import { buildAccessTokenClaims, mfaRequiredFor, mintAccessToken } from "./auth.js";
 import { signJWT, isPlatformRole } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
@@ -251,6 +255,10 @@ async function buildContexts(db: any, user: typeof users.$inferSelect, claims: a
   };
 }
 
+function hasVerifiedSecondFactor(token: VerifiedClerkToken): boolean {
+  return (token.factorAge?.[1] ?? -1) >= 0;
+}
+
 async function verifyOr401(
   req: FastifyRequest,
   reply: FastifyReply,
@@ -277,6 +285,71 @@ async function verifyOr401(
   return verified.token;
 }
 
+async function acceptCollaboration(
+  db: any, rawToken: string, token: VerifiedClerkToken, deps: ClerkResolutionDeps, reply: FastifyReply,
+) {
+  const origin = process.env.FAMILY_SVC_URL;
+  if (!origin) return refuse(reply, 503, { error: "invitation_service_unavailable" }, "internal_error");
+
+  let profile;
+  try {
+    profile = await deps.fetchProfile(token.subject);
+  } catch {
+    return refuse(reply, 502, { error: "identity_temporarily_unavailable" }, "clerk_api_error");
+  }
+  const recipient = await bootstrapClerkCollaborationInvite(db, rawToken, token, profile);
+  if (!recipient.ok) return reply.code(recipient.status).send({ error: recipient.error });
+  const { user } = recipient;
+  if (user.deactivatedAt || user.role === "LEARNER" || isPlatformRole(user.role)) {
+    return reply.code(403).send({ error: "account_unavailable" });
+  }
+  const access = await decideTenantSessionAccess(db, user);
+  if (!access.allowed) return reply.code(access.status).send(tenantSessionRefusalBody());
+  const gate = tenantGate(await loadTenant(db, user.tenantId));
+  if (!gate.ok) return reply.code(gate.status).send({ error: gate.error });
+  if (!hasVerifiedSecondFactor(token) && await mfaRequiredFor(db, user)) {
+    return refuse(reply, 403, { error: "mfa_required" }, "mfa_required");
+  }
+  if (recipient.alreadyAccepted) return reply.send({ ok: true, alreadyAccepted: true, learnerId: recipient.learnerId });
+
+  const session = {
+    sid: `clerk:${token.sessionId}`, amr: hasVerifiedSecondFactor(token) ? ["clerk", "mfa"] : ["clerk"],
+    acr: hasVerifiedSecondFactor(token) ? "aal2" : "aal1", authTime: Date.now(),
+  };
+  // This bearer is for the family service. It is sent only to its configured
+  // origin, only after verifying the specific recipient mailbox with Clerk.
+  const assertion = await mintAccessToken(db, { ...user, email: recipient.invitedEmail }, "1m", session);
+  let response: Response;
+  try {
+    response = await fetch(new URL("/api/family/collaboration/accept-invite", origin), {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(8_000),
+      headers: { authorization: `Bearer ${assertion}`, "content-type": "application/json" },
+      body: JSON.stringify({ token: rawToken }),
+    });
+  } catch {
+    return refuse(reply, 503, { error: "invitation_service_unavailable" }, "internal_error");
+  }
+  if (!response.ok) {
+    const status = [403, 409, 410, 429].includes(response.status) ? response.status : 503;
+    return reply.code(status).send({ error: status === 503 ? "invitation_service_unavailable" : "invite_not_accepted" });
+  }
+  const receipt = await response.json().catch(() => null) as {accepted?: Array<{learnerId: string; role: string}>} | null;
+  const rolesForReceipt: Record<string, string> = {
+    caregiver: "CAREGIVER", parent: "PARENT", guardian: "PARENT", teacher: "TEACHER",
+    parent_invited_teacher: "TEACHER", therapist: "THERAPIST", parent_invited_therapist: "THERAPIST", district_therapist: "THERAPIST",
+  };
+  if (!receipt?.accepted?.some(item => item.learnerId === recipient.learnerId && rolesForReceipt[item.role] === recipient.role)) {
+    return reply.code(409).send({ error: "invite_not_accepted" });
+  }
+  recordInvitationAcceptance("accepted");
+  const expiresIn = aivoTokenTtlSeconds();
+  return reply.send({
+    ok: true, learnerId: recipient.learnerId, expiresIn,
+    accessToken: await mintAccessToken(db, user, `${expiresIn}s`, session),
+    user: { id: user.id, email: user.email, name: user.name, role: user.role, tenantId: user.tenantId },
+  });
+}
+
 export async function registerClerkExchangeRoutes(
   app: FastifyInstance,
   deps: ClerkResolutionDeps = { fetchProfile: fetchClerkUserProfile },
@@ -292,10 +365,12 @@ export async function registerClerkExchangeRoutes(
         tags: ["Auth"],
         body: {
           type: "object",
-          // `plan` is the ONLY accepted body field: untrusted input echoed
-          // back after validation against the canonical catalog. Roles,
-          // tenants, and Clerk user ids are never read from the body.
-          properties: { plan: { type: "string", maxLength: 32 } },
+          // A plan and an explicit family-registration intent are the only
+          // client hints used. Role, tenant and subject stay server-owned.
+          properties: {
+            plan: { type: "string", maxLength: 32 },
+            intent: { type: "string", enum: ["sign_in", "family_signup"] },
+          },
           additionalProperties: true,
         },
       },
@@ -311,7 +386,8 @@ export async function registerClerkExchangeRoutes(
       const db = (app as any).db;
 
       let faultCode: ExchangeFaultCode | null = null;
-      const outcome = await resolveClerkIdentity(db, token, req as any, deps).catch(
+      const { intent } = (req.body ?? {}) as { intent?: "sign_in" | "family_signup" };
+      const outcome = await resolveClerkIdentity(db, token, req as any, deps, intent).catch(
         (err: unknown) => {
           // Otherwise nothing anywhere names the cause: the body is deliberately
           // opaque and refuse() only records reason="internal_error", so a
@@ -393,6 +469,9 @@ export async function registerClerkExchangeRoutes(
         return refuse(reply, gate.status, { error: gate.error }, gate.reason);
       }
 
+      if (authEntryV2() && !hasVerifiedSecondFactor(token) && await mfaRequiredFor(db, user)) {
+        return refuse(reply, 403, { error: "mfa_required" }, "mfa_required");
+      }
       const ttlSeconds = aivoTokenTtlSeconds();
       // Stable session id (round 9): the Clerk SESSION id anchors the sid,
       // so re-exchanging a fresh Clerk token within the SAME Clerk session
@@ -403,8 +482,8 @@ export async function registerClerkExchangeRoutes(
       // so acr stays aal1 and a step-up lifts the session to AAL2.
       const claims = await buildAccessTokenClaims(db, user as any, {
         sid: `clerk:${token.sessionId}`,
-        amr: ["clerk"],
-        acr: "aal1",
+        amr: authEntryV2() && hasVerifiedSecondFactor(token) ? ["clerk", "mfa"] : ["clerk"],
+        acr: authEntryV2() && hasVerifiedSecondFactor(token) ? "aal2" : "aal1",
         authTime: Date.now(),
       });
       const accessToken = await signJWT(claims, `${ttlSeconds}s`);
@@ -450,6 +529,7 @@ export async function registerClerkExchangeRoutes(
           emailVerified: !!user.emailVerified,
           isNewUser: outcome.resolution === "bootstrap" || outcome.resolution === "invitation",
           resolution: outcome.resolution,
+          ...(outcome.requiredActions ? { requiredActions: outcome.requiredActions } : {}),
           ...(plan ? { plan } : {}),
         },
       });
@@ -484,15 +564,21 @@ export async function registerClerkExchangeRoutes(
         .from(districtAdminInvites)
         .where(eq(districtAdminInvites.tokenHash, tokenHash))
         .limit(1);
+      if (!invite && authEntryV2()) {
+        return acceptCollaboration(db, inviteToken, clerkToken, deps, reply);
+      }
       if (!invite || invite.revokedAt) {
         recordInvitationAcceptance("invalid");
         return reply.status(400).send({ error: "invite_invalid" });
       }
-      if (invite.acceptedAt) {
+      if (invite.acceptedAt && !authEntryV2()) {
         recordInvitationAcceptance("invalid");
         return reply.status(409).send({ error: "invite_already_accepted" });
       }
-      if (invite.expiresAt < new Date()) {
+      if (authEntryV2() && invite.declinedAt) {
+        return reply.status(410).send({ error: "invite_unavailable" });
+      }
+      if (!invite.acceptedAt && invite.expiresAt < new Date()) {
         recordInvitationAcceptance("invalid");
         return reply.status(410).send({ error: "invite_expired" });
       }
@@ -534,7 +620,12 @@ export async function registerClerkExchangeRoutes(
         return reply.status(403).send({ error: "identity_mismatch" });
       }
 
-      // Existing linked identity → join-organization semantics (move scope).
+      if (authEntryV2() && !hasVerifiedSecondFactor(clerkToken) &&
+          await mfaRequiredFor(db, { role: invite.role, tenantId: invite.tenantId })) {
+        return refuse(reply, 403, { error: "mfa_required" }, "mfa_required");
+      }
+
+      // The verified issuer and subject, never a user ID from the request, identify the recipient.
       const [link] = await db
         .select()
         .from(identityLinks)
@@ -548,6 +639,14 @@ export async function registerClerkExchangeRoutes(
         )
         .limit(1);
 
+      if (authEntryV2() && invite.acceptedAt) {
+        if (!link || link.userId !== invite.acceptedUserId) {
+          return reply.code(409).send({ error: "invite_already_accepted" });
+        }
+        // The grant might have been revoked since acceptance. Resume through
+        // the ordinary exchange, which rechecks live workspace authority.
+        return reply.send({ ok: true, alreadyAccepted: true });
+      }
       // Suspension (shared decision): acceptance mints a session in the
       // inviting tenant, so a suspended inviting workspace refuses BEFORE
       // the invitation is claimed or any account is moved or created. The
@@ -573,7 +672,11 @@ export async function registerClerkExchangeRoutes(
           .update(districtAdminInvites)
           .set({ acceptedAt: new Date() })
           .where(
-            and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)),
+            and(
+              eq(districtAdminInvites.id, invite.id), eq(districtAdminInvites.tokenHash, tokenHash),
+              isNull(districtAdminInvites.acceptedAt), isNull(districtAdminInvites.revokedAt),
+              isNull(districtAdminInvites.declinedAt), sql`${districtAdminInvites.expiresAt} > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')`,
+            ),
           )
           .returning({ id: districtAdminInvites.id });
         if (claimed.length === 0) return null;
@@ -586,19 +689,35 @@ export async function registerClerkExchangeRoutes(
             .where(eq(users.id, link.userId))
             .limit(1);
           if (!existing || existing.deactivatedAt) throw new InviteAbort(403, "account_unavailable");
-          // Adopt the invited scope — role/tenant/school come exclusively
-          // from the invite row (server data), never the request.
-          const [updated] = await tx
-            .update(users)
-            .set({
-              tenantId: invite.tenantId,
-              role: invite.role,
-              schoolId: invite.schoolId ?? null,
-              updatedAt: new Date(),
-            })
-            .where(eq(users.id, existing.id))
-            .returning();
-          user = updated;
+          if (authEntryV2()) {
+            if (isPlatformRole(existing.role) || existing.role === "LEARNER") throw new InviteAbort(403, "identity_mismatch");
+            if (!hasVerifiedSecondFactor(clerkToken) && await mfaRequiredFor(tx, existing)) throw new InviteAbort(403, "mfa_required");
+            if (existing.tenantId !== invite.tenantId) {
+              await tx.insert(tenantMemberships).values({
+                userId: existing.id, tenantId: invite.tenantId, role: invite.role, grantedBy: invite.invitedBy,
+              }).onConflictDoNothing();
+              const [membership] = await tx.select().from(tenantMemberships)
+                .where(and(eq(tenantMemberships.userId, existing.id), eq(tenantMemberships.tenantId, invite.tenantId)))
+                .limit(1);
+              if (membership?.status !== "active" || membership.role !== invite.role) throw new InviteAbort(409, "identity_review");
+            } else if (existing.role !== invite.role) {
+              await tx.insert(userRoles).values({
+                userId: existing.id, tenantId: invite.tenantId, role: invite.role,
+              }).onConflictDoNothing();
+              const [granted] = await tx.select().from(userRoles).where(and(
+                eq(userRoles.userId, existing.id), eq(userRoles.tenantId, invite.tenantId), eq(userRoles.role, invite.role),
+              )).limit(1);
+              if (!granted) throw new InviteAbort(409, "identity_review");
+            }
+            // The transient result is scoped to the invitation. The home role,
+            // home tenant, learner records and primary school remain intact.
+            user = { ...existing, tenantId: invite.tenantId, role: invite.role, schoolId: invite.schoolId ?? null };
+          } else {
+            const [updated] = await tx.update(users).set({
+              tenantId: invite.tenantId, role: invite.role, schoolId: invite.schoolId ?? null, updatedAt: new Date(),
+            }).where(eq(users.id, existing.id)).returning();
+            user = updated;
+          }
         } else {
           const [pending] = await tx
             .select()
@@ -606,6 +725,13 @@ export async function registerClerkExchangeRoutes(
             .where(and(sql`lower(${users.email}) = ${inviteEmail}`, isNull(users.deactivatedAt)))
             .limit(1);
           if (pending) {
+            // A fresh verified mailbox cannot rebind a regular/privileged or
+            // cross-tenant identity. Only activate a local, pre-provisioned
+            // recipient whose invitation was issued for this same role.
+            if (authEntryV2() && (pending.role !== invite.role || pending.tenantId !== invite.tenantId ||
+                pending.passwordHash || pending.emailVerified || isPlatformRole(pending.role))) {
+              throw new InviteAbort(409, "identity_review");
+            }
             // Pending-guardian / pre-provisioned activation.
             const [updated] = await tx
               .update(users)
@@ -652,6 +778,17 @@ export async function registerClerkExchangeRoutes(
             .onConflictDoNothing()
             .returning({ id: identityLinks.id });
           if (inserted.length === 0) throw new InviteAbort(409, "identity_review");
+        }
+        if (authEntryV2() && invite.schoolId && ["SCHOOL_ADMIN", "SPED_LEAD"].includes(invite.role)) {
+          await assignSchoolAdmin(tx, { userId: user.id, tenantId: invite.tenantId,
+            schoolId: invite.schoolId, role: invite.role, assignedBy: invite.invitedBy });
+        }
+        if (authEntryV2() && invite.role === "PARENT" && invite.learnerId) {
+          const attached = await tx.update(learners).set({ parentId: user.id }).where(and(
+            eq(learners.id, invite.learnerId), eq(learners.tenantId, invite.tenantId),
+            sql`(${learners.parentId} IS NULL OR ${learners.parentId} = ${user.id})`,
+          )).returning({ id: learners.id });
+          if (!attached.length) throw new InviteAbort(409, "identity_review");
         }
         await tx
           .update(districtAdminInvites)
@@ -706,8 +843,8 @@ export async function registerClerkExchangeRoutes(
       // honest federation-marker assurance as the exchange door.
       const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`, {
         sid: `clerk:${clerkToken.sessionId}`,
-        amr: ["clerk"],
-        acr: "aal1",
+        amr: authEntryV2() && hasVerifiedSecondFactor(clerkToken) ? ["clerk", "mfa"] : ["clerk"],
+        acr: authEntryV2() && hasVerifiedSecondFactor(clerkToken) ? "aal2" : "aal1",
         authTime: Date.now(),
       });
       return reply.send({

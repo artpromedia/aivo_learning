@@ -66,6 +66,7 @@ export type ExchangeFailureReason =
   | "tenant_suspended"
   | "tenant_legacy_only"
   | "platform_surface_required"
+  | "mfa_required"
   | "signup_disabled"
   | "rate_limited"
   | "clerk_api_error"

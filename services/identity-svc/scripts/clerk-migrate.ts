@@ -21,6 +21,7 @@
  *   - This tool never sends email or SMS. Comms run separately per
  *     docs/auth/clerk-migration-communication-plan.md.
  */
+import { authEntryV2 } from "../src/lib/auth-entry.js";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -128,27 +129,30 @@ async function loadAdults(db: Database): Promise<LoadedPopulation> {
 
   const ids = rows.map((r) => r.id);
 
-  const phoneRows = await chunkedIn(ids, (chunk) =>
+  const contactRows = await chunkedIn(ids, (chunk) =>
     db
       .select({
         userId: userContactMethods.userId,
         value: userContactMethods.valueNormalized,
+        type: userContactMethods.type,
         isPrimary: userContactMethods.isPrimary,
       })
       .from(userContactMethods)
       .where(
         and(
-          eq(userContactMethods.type, "phone"),
+          inArray(userContactMethods.type, ["email", "phone"]),
           isNotNull(userContactMethods.verifiedAt),
           inArray(userContactMethods.userId, chunk),
         ),
       ),
   );
   const phonesByUser = new Map<string, string[]>();
-  for (const p of phoneRows.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))) {
-    const list = phonesByUser.get(p.userId) ?? [];
-    list.push(p.value);
-    phonesByUser.set(p.userId, list);
+  const emailsByUser = new Map<string, string[]>();
+  for (const contact of contactRows.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))) {
+    const store = contact.type === "email" ? emailsByUser : phonesByUser;
+    const list = store.get(contact.userId) ?? [];
+    list.push(contact.value);
+    store.set(contact.userId, list);
   }
 
   const linkRows = await chunkedIn(ids, (chunk) =>
@@ -243,6 +247,7 @@ async function loadAdults(db: Database): Promise<LoadedPopulation> {
       appleId: r.appleId,
       socialLinkProviders: socialByUser.get(r.id) ?? [],
       verifiedPhones: phonesByUser.get(r.id) ?? [],
+      verifiedContactEmails: emailsByUser.get(r.id) ?? [],
       hasActiveClerkLink: activeClerkLink.has(r.id),
       ledgerStatus: (ledger?.status ?? null) as LedgerStatus | null,
       ledgerClerkUserId: ledger?.clerkUserId ?? null,
@@ -263,7 +268,7 @@ function buildPlan(population: LoadedPopulation, opts: CliOptions): {
     population.inputs.map((u) => (u.email ?? "").trim().toLowerCase()),
   );
   const duplicatePhones = findDuplicates(population.inputs.map((u) => u.verifiedPhones[0] ?? ""));
-  const ctx = { duplicateEmails, duplicatePhones, includeDeactivated: opts.includeDeactivated };
+  const ctx = { emailOnly: authEntryV2(), duplicateEmails, duplicatePhones, includeDeactivated: opts.includeDeactivated };
 
   let scoped = population.inputs;
   if (opts.user !== null) scoped = scoped.filter((u) => u.id === opts.user);
@@ -281,7 +286,7 @@ function writeReports(
   entries: PlanEntry[],
   excluded: ExcludedUser[],
 ): { jsonPath: string; csvPath: string } {
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
   const report = buildPlanReport(entries, excluded);
   const jsonPath = path.join(outDir, `clerk-migration-plan-${runId}.json`);
   const csvPath = path.join(outDir, `clerk-migration-plan-${runId}.csv`);
@@ -298,8 +303,8 @@ function writeReports(
     report,
     entries: entries.map(redactPlanEntry),
   };
-  fs.writeFileSync(jsonPath, `${JSON.stringify(payload, null, 2)}\n`);
-  fs.writeFileSync(csvPath, toCsv(PLAN_CSV_HEADERS, entries.map(planEntryCsvRow)));
+  fs.writeFileSync(jsonPath, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 });
+  fs.writeFileSync(csvPath, toCsv(PLAN_CSV_HEADERS, entries.map(planEntryCsvRow)), { mode: 0o600 });
   return { jsonPath, csvPath };
 }
 
@@ -326,6 +331,7 @@ function printSummary(entries: PlanEntry[], excluded: ExcludedUser[]): void {
   console.log(`already linked:         ${t.alreadyLinked}`);
   console.log(`potential collisions:   ${t.potentialCollisions}`);
   console.log(`sms-eligible (phone):   ${t.smsEligible}`);
+  if (authEntryV2()) console.log(`active adult transition holds: ${JSON.stringify(t.transitionHolds)}`);
   console.log(`planned actions:        ${JSON.stringify(t.byPlannedAction)}`);
   if (report.duplicates.emails.length > 0) {
     console.log("duplicate emails (masked):");
@@ -469,7 +475,12 @@ async function linkClerkUser(
       email: entry.emailNormalized || null,
       emailVerified: entry.hasEmail && input.emailVerified,
       displayName: input.name || null,
-      metadata: { migrationRunId: ctx.runId },
+      metadata: {
+        migrationRunId: ctx.runId,
+        ...(authEntryV2() && entry.hashScheme !== "none" && !entry.passwordMigratable
+          ? { passwordSetupRequired: true }
+          : {}),
+      },
     })
     .onConflictDoNothing();
   const [existing] = await ctx.db
@@ -517,6 +528,11 @@ async function applyOneUser(
   }
 
   switch (entry.plannedAction) {
+    case "hold_verified_email":
+    case "hold_factor_transition":
+      // Leave the old credential and any prior checkpoint usable. A later
+      // report can clear this hold after the adult proves the replacement.
+      return outcome(entry.plannedAction);
     case "skip_deactivated":
       await writeLedger(ctx, userId, "skipped", { lastError: "deactivated" });
       return outcome("skipped_deactivated");
@@ -580,9 +596,9 @@ async function applyOneUser(
       base.emailAddress = [entry.emailNormalized];
       // Legacy-unverified emails arrive as "reserved" so Clerk never treats an
       // address as verified unless AIVO had verified it.
-      base.emailAddressIdentificationStatus = [input.emailVerified ? "verified" : "reserved"];
+      base.emailAddressIdentificationStatus = [entry.emailVerified ? "verified" : "reserved"];
     }
-    if (entry.hasPhone) base.phoneNumber = [entry.phoneNormalized];
+    if (entry.hasPhone && !authEntryV2()) base.phoneNumber = [entry.phoneNormalized];
 
     let params: Parameters<ClerkClient["users"]["createUser"]>[0];
     if (entry.passwordMigratable && input.passwordHash !== null) {
@@ -850,7 +866,7 @@ async function runAdoption(db: Database, opts: CliOptions): Promise<void> {
       deactivated: userRow.deactivatedAt !== null,
       email: userRow.email,
       verifiedEmails: contacts.filter((c) => c.type === "email").map((c) => c.value),
-      verifiedPhones: contacts.filter((c) => c.type === "phone").map((c) => c.value),
+      verifiedPhones: authEntryV2() ? [] : contacts.filter((c) => c.type === "phone").map((c) => c.value),
       clerkLinks,
       ledger: userLedger !== undefined
         ? { status: userLedger.status as LedgerStatus, clerkUserId: userLedger.clerkUserId }

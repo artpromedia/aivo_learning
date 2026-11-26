@@ -1,3 +1,4 @@
+import { authEntryV2 } from "../lib/auth-entry.js";
 import argon2 from "argon2";
 import { scryptSync, timingSafeEqual } from "node:crypto";
 import { and, eq } from "drizzle-orm";
@@ -82,12 +83,13 @@ async function findSelectedLearner(db: any, parentUserId: string, learnerId: str
   return learner ?? null;
 }
 
-async function findCredential(db: any, learnerUserId: string) {
-  const [credential] = await db
+async function findCredential(db: any, learnerUserId: string, lock = false) {
+  const query = db
     .select()
     .from(learnerPinCredentials)
     .where(eq(learnerPinCredentials.learnerUserId, learnerUserId))
     .limit(1);
+  const [credential] = await (lock ? query.for("update") : query);
   return credential ?? null;
 }
 
@@ -178,13 +180,22 @@ async function verifyAgainstLearner(
   learner: typeof learners.$inferSelect,
   pin: string,
 ): Promise<PinVerifyResult> {
+  if (!authEntryV2()) return verifyAgainstCredential(db, learner, pin, false);
+  // Serialize both public and trusted PIN entry points against one row, so a
+  // concurrent retry cannot lose a failed attempt or undo an active lock.
+  return db.transaction((tx: any) => verifyAgainstCredential(tx, learner, pin, true));
+}
+
+async function verifyAgainstCredential(
+  db: any, learner: typeof learners.$inferSelect, pin: string, lock: boolean,
+): Promise<PinVerifyResult> {
   const [learnerUser] = await db
     .select()
     .from(users)
     .where(and(eq(users.id, learner.userId!), eq(users.role, "LEARNER")))
     .limit(1);
   if (!learnerUser) return { ok: false, status: 401, error: "Invalid learner" };
-  const credential = await findCredential(db, learner.userId!);
+  const credential = await findCredential(db, learner.userId!, lock);
   if (!credential) return { ok: false, status: 404, error: "PIN is not set for this learner" };
   if (credential.lockedUntil && new Date(credential.lockedUntil).getTime() > Date.now()) {
     return {

@@ -1,5 +1,5 @@
 import { userRoles } from "@aivo/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 /**
  * Compute the roles a user may act as (ADR 0020 — single shell, multi-role):
@@ -25,12 +25,14 @@ export async function loadAvailableRoles(
   db: any,
   userId: string,
   baseRole: string,
+  tenantId?: string | null,
 ): Promise<string[]> {
   try {
+    if (tenantId === null) return [baseRole];
     const rows = await db
       .select({ role: userRoles.role })
       .from(userRoles)
-      .where(eq(userRoles.userId, userId));
+      .where(and(eq(userRoles.userId, userId), tenantId ? eq(userRoles.tenantId, tenantId) : undefined));
     return mergeAvailableRoles(
       baseRole,
       rows.map((r: { role: string }) => r.role),

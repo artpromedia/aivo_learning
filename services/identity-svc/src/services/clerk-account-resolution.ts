@@ -33,6 +33,7 @@ import {
 import { eq, and, sql, isNull, inArray } from "drizzle-orm";
 import { isPlatformRole } from "@aivo/security";
 import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
+import { authEntryV2 } from "../lib/auth-entry.js";
 import { clerkConfig } from "../lib/clerk/config.js";
 import {
   fetchClerkUserProfile,
@@ -77,7 +78,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 type UserRow = typeof users.$inferSelect;
 
 export type ClerkResolutionOutcome =
-  | { ok: true; user: UserRow; resolution: ExchangeResolution }
+  | { ok: true; user: UserRow; resolution: ExchangeResolution; requiredActions?: ["set_migrated_password"] }
   | { ok: false; status: number; error: string; reason: ExchangeFailureReason };
 
 /** Injectable Clerk Backend API surface (tests stub this; prod uses the real client). */
@@ -243,7 +244,7 @@ export async function syncContactMethods(
       value: e,
       isPrimary: e === profile.primaryEmail,
     })),
-    ...profile.verifiedPhones.map((p) => ({
+    ...(authEntryV2() ? [] : profile.verifiedPhones).map((p) => ({
       type: "phone" as const,
       value: p,
       isPrimary: p === profile.primaryPhone,
@@ -368,6 +369,7 @@ export async function resolveClerkIdentity(
   token: VerifiedClerkToken,
   req?: { headers: Record<string, unknown>; ip?: string; id?: unknown },
   deps: ClerkResolutionDeps = { fetchProfile: fetchClerkUserProfile },
+  intent: "sign_in" | "family_signup" = "sign_in",
 ): Promise<ClerkResolutionOutcome> {
   // 1. Existing link.
   const [link] = await db
@@ -413,6 +415,17 @@ export async function resolveClerkIdentity(
       .set({ lastUsedAt: new Date(), updatedAt: new Date() })
       .where(eq(identityLinks.id, link.id))
       .catch(() => {});
+    if (authEntryV2() && link.metadata?.passwordSetupRequired === true) {
+      // Only migrated adults marked by the importer incur the provider read.
+      // A client success screen is not proof that a password now exists.
+      const profile = await deps.fetchProfile(token.subject);
+      if (profile.passwordEnabled !== true) {
+        return { ok: true, user, resolution: "linked", requiredActions: ["set_migrated_password"] };
+      }
+      await db.update(identityLinks)
+        .set({ metadata: sql`coalesce(${identityLinks.metadata}, '{}'::jsonb) - 'passwordSetupRequired'` })
+        .where(eq(identityLinks.id, link.id));
+    }
     return { ok: true, user, resolution: "linked" };
   }
 
@@ -505,7 +518,7 @@ export async function resolveClerkIdentity(
   const verifiedEmails = profile.verifiedEmails;
 
   // 3. Invitation addressed to a Clerk-verified email → create the invited user.
-  if (verifiedEmails.length > 0) {
+  if (!authEntryV2() && verifiedEmails.length > 0) {
     const invites = await db
       .select()
       .from(districtAdminInvites)
@@ -514,7 +527,7 @@ export async function resolveClerkIdentity(
           sql`lower(${districtAdminInvites.email}) IN ${verifiedEmails}`,
           isNull(districtAdminInvites.revokedAt),
           isNull(districtAdminInvites.acceptedAt),
-          sql`${districtAdminInvites.expiresAt} > now()`,
+          sql`${districtAdminInvites.expiresAt} > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')`,
         ),
       );
     if (invites.length > 1) {
@@ -643,7 +656,7 @@ export async function resolveClerkIdentity(
   }
 
   // 5. Unique verified-phone match — PARENT only, prior AIVO-verified number.
-  if (cfg.migrationEnabled && profile.verifiedPhones.length > 0) {
+  if (!authEntryV2() && cfg.migrationEnabled && profile.verifiedPhones.length > 0) {
     const holders = await usersByVerifiedPhones(db, profile.verifiedPhones);
     const distinct = new Map(holders.map((u) => [u.id, u]));
     if (distinct.size > 1) {
@@ -701,7 +714,7 @@ export async function resolveClerkIdentity(
   if (!cfg.migrationEnabled) {
     const knownByEmail = await usersByVerifiedEmails(db, verifiedEmails);
     const knownByPhone =
-      knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
+      authEntryV2() || knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
     if (knownByEmail.length > 0 || knownByPhone.length > 0) {
       // ...unless the account we just found is one WE created moments ago. A
       // concurrent first exchange for this same Clerk identity commits its
@@ -746,7 +759,7 @@ export async function resolveClerkIdentity(
       return REVIEW_409;
     }
   }
-  if (!cfg.parentSignupEnabled) {
+  if (!cfg.parentSignupEnabled || (authEntryV2() && (intent !== "family_signup" || !profile.primaryEmail))) {
     return { ok: false, status: 403, error: "signup_disabled", reason: "signup_disabled" };
   }
   const name = displayNameFromProfile(profile);

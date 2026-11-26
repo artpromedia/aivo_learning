@@ -1,4 +1,4 @@
-const CUSTOMER_ADMINS = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN", "NGO_ADMIN"]);
+const CUSTOMER_ADMINS = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]);
 
 export function customerAdminRequiresMfa(role: string): boolean {
   return CUSTOMER_ADMINS.has(role);
