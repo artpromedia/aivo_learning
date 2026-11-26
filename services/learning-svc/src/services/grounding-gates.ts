@@ -33,24 +33,18 @@ import {
   type Lesson,
   type LessonActivityPlan,
 } from "@aivo/lesson-shell";
+import type {
+  GroundingValidatorVerdict,
+  GroundingValidatorVerdictValue,
+} from "@aivo/aivo-intelligence-contracts";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-gate.js";
 import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 
 /**
- * Version pin for this gate chain. Kept as a plain exported literal (no
- * imports) so it can be read the same way LESSON_PROMPT_VERSION/
- * MODEL_POLICY_VERSION are: a bumpable identity every verdict is stamped
- * with.
- *
- * TODO(contract-import): once @aivo/aivo-intelligence-contracts ships a
- * GroundingReceipt/ValidatorVerdict shape and a policy-version registry
- * entry for it, register this version there (packages/aivo-intelligence-
- * contracts/src/policy-registry.ts POLICY_VERSION_REGISTRY) and drop the
- * local ValidatorVerdict/GateVerdict mirrors below in favor of the shared
- * contract types. Not done here: this workstream's ownership is scoped to
- * services/learning-svc + services/curriculum-svc; packages/** lands in a
- * parallel contracts workstream.
+ * Version pin for this gate chain. Kept as a plain exported literal so it can
+ * be read the same way LESSON_PROMPT_VERSION/MODEL_POLICY_VERSION are: a
+ * bumpable identity every verdict is stamped with.
  */
 // BX03 item 6 bumped /1 → /2: the scaffold-rungs HARD gate joined the set, so
 // scripts cached under /1 (no rung requirement) key differently and honestly
@@ -71,13 +65,10 @@ import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 // was never held to it; it keys differently and the cell regenerates.
 export const GROUNDING_GATES_VERSION = "grounding-gates/5";
 
-export type GateVerdict = "pass" | "fail" | "not-run";
+export type GateVerdict = GroundingValidatorVerdictValue;
 
-/** TODO(contract-import): @aivo/aivo-intelligence-contracts ValidatorVerdict. */
-export interface ValidatorVerdict {
-  validatorKey: string;
-  version: string;
-  verdict: GateVerdict;
+/** learning-svc validator verdict narrowing `note` to a non-null string. */
+export interface ValidatorVerdict extends Omit<GroundingValidatorVerdict, "note"> {
   note: string;
 }
 
