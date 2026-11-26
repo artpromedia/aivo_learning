@@ -1313,7 +1313,6 @@
       "passwordLabel": "Senha",
       "cta": "Entrar",
       "noMatch": "Esse e-mail e essa senha não conferem com nossos registros. Tente novamente ou receba um código por e-mail.",
-      "noPassword": "Esta conta entra com um código, não com senha. Envie um código para o seu e-mail — leva só alguns segundos.",
       "serviceError": "Estamos com problemas para fazer seu login neste momento. Sua conta está segura — tente novamente em alguns minutos.",
       "emailCodeInstead": "Prefiro receber um código por e-mail",
       "allOptions": "Todas as opções de login"

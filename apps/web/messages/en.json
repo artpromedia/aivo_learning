@@ -1517,7 +1517,6 @@
       "passwordLabel": "Password",
       "cta": "Sign in",
       "noMatch": "That email and password didn't match our records. Try again, or email yourself a code instead.",
-      "noPassword": "This account signs in with a code, not a password. Email yourself a code instead — it takes a few seconds.",
       "serviceError": "We're having trouble signing you in right now. Your account is safe — please try again in a few minutes.",
       "emailCodeInstead": "Email me a code instead",
       "allOptions": "All sign-in options"
