@@ -123,6 +123,22 @@ jobs:
             "feat(learning-svc,ai-svc,db): send de-identified IEP goal statements to the lesson generator and reject a lesson that reveals them (CR-E)"
             "feat(learning-svc,ai-svc,lesson-shell): serve no authored lesson under llm_required, and name homework as the Socratic stage it is (CR-E)"
             "feat(tutor-svc,ai-svc): authorized solution reveal for the Homework Helper (CR-F)"
+            # Pushed on release/completeness before PR #505 ran commitlint;
+            # rewriting them would force-push the release branch. New commits
+            # use Conventional Commits with the ledger ID in the subject.
+            "CMP0: record integrated branches, launch decisions and runtime proof requirements"
+            "CMP0: enable approved account-entry flags in exact-release mobile test builds"
+            "CMP0: record current source heads, replacement mobile run and staging access"
+            "CMP0: record the manually dispatched build and live staging dependencies"
+            "CMP0: record unconfigured staff single sign-on and staging resume criteria"
+            "CMP0: record successful build certification and the newer release revision"
+            "CMP0: record Android invitation failure and verified web configuration check"
+            "CMP0: add staging-only workforce OIDC setup instructions"
+            "CMP0: add repeatable completeness audit tenant fixture and seed script"
+            "CMP0: mirror audit learners into apps/web DB for device pairing"
+            "CMP0: add local full-stack runner and Stage 0 Playwright verifier"
+            "CMP0: record Stage 0 live verification evidence and checkpoint"
+            "CMP0: record draft PR #505 in PROGRESS.md"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
