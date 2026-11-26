@@ -48,13 +48,13 @@ export function SignOutScreen({ signInHref = "/signin" }: { signInHref?: string 
   }, [finishSignOut]);
 
   if (failure) return (
-    <main>
+    <section>
       <h1>Signing out</h1>
       <p role="alert">{failure === "storage"
         ? "Your account is signed out. Device storage could not be cleared."
         : "The account service could not finish signing you out."}</p>
       <button type="button" onClick={() => void finishSignOut()}>Retry sign-out</button>
-    </main>
+    </section>
   );
   return (
     <div className="text-center" aria-live="polite">

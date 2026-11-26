@@ -21,10 +21,10 @@ export function InnerAuthShell({
   return (
     <div className={`${styles.surface} ${learner ? styles.learner : ""} ${className ?? ""}`}>
       <div className={styles.grid}>
-        <section className={styles.card}>
+        <main id="main-content" className={styles.card}>
           {brand && <div className={styles.brand}><AivoLogo className="h-12 w-auto" /></div>}
           {children}
-        </section>
+        </main>
         {aside && <aside className={styles.aside}>{aside}</aside>}
       </div>
     </div>
