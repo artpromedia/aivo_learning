@@ -7,16 +7,18 @@ Stage 0 is in progress. Stage 1 starts after every required role has signed in a
 | Git reference | SHA integrated | Ahead of main | Behind main |
 | --- | --- | ---: | ---: |
 | main | `20433c25895af23cbf852f90e855c458256700e8` | 0 | 0 |
-| codex/auth-launch-access | `e18f0a9fb31fe7715aa1a6743993b7a043ba2168` | 14 | 0 |
+| codex/auth-launch-access | `1020271dc2b462d914d359415f8c8e7fc18260eb` | 15 | 0 |
 | fix/lesson-prepare-compatibility | `8531f4608cb17ffafc71028a6cf9cd2821c92586` | 2 | 0 |
 
-The combined application commit is `b02cefbaffe3220e7f0bd3b2a54a32748f975b66`. The release branch started at main, fast-forwarded to the auth head and then merged the lesson head. The two source diffs relative to main changed 213 and 6 paths respectively with zero overlap. Both parents are ancestors of the combined commit. Comparing the combined commit with each parent reproduced the other branch’s changed-path set. No conflicts required resolution. The live checkpoint tip is [release/completeness HEAD](https://github.com/artpromedia/aivo_learning/commits/release/completeness). Record the tip separately from the SHA installed on staging.
+The initial combined application commit was `b02cefbaffe3220e7f0bd3b2a54a32748f975b66`. The release branch started at main, fast-forwarded to the auth head and then merged the lesson head. The two source diffs relative to main changed 213 and 6 paths respectively with zero overlap. Both parents are ancestors of the combined commit. Comparing the combined commit with each parent reproduced the other branch’s changed-path set. No conflicts required resolution. The live checkpoint tip is [release/completeness HEAD](https://github.com/artpromedia/aivo_learning/commits/release/completeness). Record the tip separately from the SHA installed on staging.
 
 Draft PR: pending the Stage 0 runtime proof. Ledger initialized. No screens have been graded.
 
+The latest merged source commit on the release branch is `22ddf7a582025e55a697c2f768561df18e27bce3`. While stage preparation was in progress, the auth branch advanced to `1020271dc2b462d914d359415f8c8e7fc18260eb`. Its five changed paths matched the common ancestor in the release tree. They merged without conflicts. The 20 supplementary Node checks were rerun after verifying all seven files and dependencies still matched both source revisions. The latest launch surface still requires a real device test.
+
 ## Decisions from the owner
 
-- Use shared AIVO staging after [mobile run 45826493503 for PR #504](https://github.com/artpromedia/aivo_learning/actions/runs/45826493503) reaches a terminal state. Do not interrupt that run. A workflow run on a source branch cannot supply release-branch evidence.
+- Use shared AIVO staging after [mobile run 45826493503 for PR #504](https://github.com/artpromedia/aivo_learning/actions/runs/45826493503) reaches a terminal state. GitHub queued [a replacement mobile run 45833007660](https://github.com/artpromedia/aivo_learning/actions/runs/45833007660) when PR #504 advanced. Wait for both and avoid interrupting the active replacement. A workflow run on a source branch cannot supply release-branch evidence.
 - Launch with `AIVO_AUTH_ENTRY_V2=true`, `EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true`, and `EXPO_PUBLIC_ACTIVATION_V2=true`. This is a product decision. Actual deployed and compiled values still require verification. Mobile parent activation also activates when mobile account entry is on. Web account entry additionally needs Clerk enabled and configured. Staff account entry requires workforce SSO.
 
 ## Setup completed and evidence
@@ -39,3 +41,7 @@ Draft PR: pending the Stage 0 runtime proof. Ledger initialized. No screens have
 ## Native build configuration
 
 Both native build jobs now set the two approved Expo flags before binary fingerprinting for exact-release workflow dispatches on `release/completeness`. Other refs retain their configuration. The five existing binary-fingerprint tests passed and both environment-setting steps were executed locally with a temporary GitHub environment file. The stored workflow blob matched the tested file. No device result is recorded for these checks. The web, identity and staff staging settings remain pending.
+
+## Staging access checkpoint
+
+The connected repository session can read and update the branch, but it does not offer a manual Actions dispatch. The separate GitHub Actions browser session requires sign-in. GitHub's Google sign-in flow rejected the credential submitted through the secure form. The next operator action is to complete sign-in or choose another Google verification method in the handoff browser. No build or staging deploy was dispatched in this session. An hourly watch tracks the PR mobile runs while access is resolved. Source-branch and current-staging receipts belong to their own builds.
