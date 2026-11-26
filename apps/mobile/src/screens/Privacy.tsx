@@ -9,6 +9,7 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { WholeLearnerConsentSection } from "@mobile/components/privacy/WholeLearnerConsentSection";
+import { shareJsonExport } from "@mobile/lib/reportFile";
 import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState, ParentCard, StatusPill, ListGroup, ListGroupRow } from "@mobile/components/mobile-parent";
 
 type Policy = { name: string; desc: string; version: string };
@@ -66,7 +67,17 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
       api.grantConsent(id, parentId, "in_app_attestation", { evidenceRef: "mobile/privacy#grant" }),
     );
   const onRevoke = (id: string) => run(`revoke:${id}`, () => api.revokeConsent(id));
-  const onExport = (id: string) => run(`export:${id}`, () => api.exportLearnerData(id));
+  const onExport = (id: string) =>
+    run(`export:${id}`, async () => {
+      const res = await api.exportLearnerData(id);
+      if (res.status !== "success" || !res.data) return { status: "error" };
+      const outcome = await shareJsonExport(
+        `aivo-learner-export-${id}.json`,
+        t("cards.exportTitle"),
+        res.data,
+      );
+      return { status: outcome.ok ? "success" : "error" };
+    });
   // Activation-v2 (WS6): narrow/extend ONLY the third-party-AI scope token —
   // the base COPPA grant is untouched, so revoking partner AI never lapses
   // the learner's consent mid-flight. Server-side the replacement row drops
