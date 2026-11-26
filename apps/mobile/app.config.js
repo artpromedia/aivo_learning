@@ -7,6 +7,22 @@ const MICROPHONE_PURPOSE =
   "Aivo uses the microphone only when you press Record on a speaking question, so your spoken answer can be checked. Recordings are sent for that answer only and are not kept on this device.";
 
 module.exports = ({ config }) => {
+  if (process.env.EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2 === "true") {
+    const authDomain = process.env.EXPO_PUBLIC_CLERK_PASSKEY_DOMAIN?.trim().toLowerCase();
+    if (authDomain && !/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/.test(authDomain)) {
+      throw new Error("EXPO_PUBLIC_CLERK_PASSKEY_DOMAIN must contain a hostname.");
+    }
+    config = {
+      ...config,
+      ...(authDomain ? {
+        ios: { ...config.ios, associatedDomains: [...new Set([...(config.ios?.associatedDomains || []), "webcredentials:" + authDomain])] },
+        android: { ...config.android, intentFilters: [...(config.android?.intentFilters || []), {
+          action: "VIEW", autoVerify: true, category: ["BROWSABLE", "DEFAULT"],
+          data: [{ scheme: "https", host: authDomain, pathPrefix: "/.well-known/assetlinks.json" }],
+        }] },
+      } : {}),
+    };
+  }
   if (process.env.AIVO_SPEECH_CAPTURE_BUILD !== "1") return { ...config, extra: { ...config.extra, speechCaptureBuild: false } };
   return {
     ...config,
