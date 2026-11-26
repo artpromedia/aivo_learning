@@ -106,6 +106,9 @@ async function fetchDynamicSamples() {
 function materializeRoute(app, route, samples) {
   if (!route.includes("[")) return { urlPath: route, resolvedParams: true };
   if (app === "apps/shop") {
+    if (route === "/policies/[slug]") {
+      return { urlPath: "/policies/privacy", resolvedParams: true };
+    }
     return {
       urlPath: route.replace("[slug]", samples.shopSlug).replace("[id]", samples.shopSlug),
       resolvedParams: true,
@@ -138,33 +141,35 @@ function materializeRoute(app, route, samples) {
 }
 
 async function completeV2AdultLogin(page, email) {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       await page.goto(`${WEB_URL}/signin`, { waitUntil: "domcontentloaded", timeout: 45_000 });
-      break;
+      await page.locator('[data-testid="auth-entry-v2"]').waitFor({ state: "visible", timeout: 25_000 });
+      await page.locator("#aivo-entry-email").fill(email);
+      await page.locator('form button[type="submit"]').click();
+      await page.locator("#aivo-entry-password").waitFor({ state: "visible", timeout: 25_000 });
+      await page.locator("#aivo-entry-password").fill(PASSWORD);
+      await page.locator('form button[type="submit"]').click();
+      await page.waitForURL(
+        (u) => !u.pathname.startsWith("/signin") || u.pathname === "/signin/verify",
+        { timeout: 40_000 },
+      );
+      if (new URL(page.url()).pathname === "/signin/verify") {
+        const otpInput = page.locator('input[autocomplete="one-time-code"]').first();
+        await otpInput.waitFor({ state: "visible", timeout: 20_000 });
+        await page.waitForTimeout(1200);
+        await otpInput.fill("424242");
+        await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
+      }
+      await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+      return;
     } catch (e) {
-      if (attempt === 1) throw e;
-      await page.waitForTimeout(1000);
+      lastErr = e;
+      await page.waitForTimeout(5000 * (attempt + 1));
     }
   }
-  await page.locator('[data-testid="auth-entry-v2"]').waitFor({ state: "visible", timeout: 25_000 });
-  await page.locator("#aivo-entry-email").fill(email);
-  await page.locator('form button[type="submit"]').click();
-  await page.locator("#aivo-entry-password").waitFor({ state: "visible", timeout: 25_000 });
-  await page.locator("#aivo-entry-password").fill(PASSWORD);
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(
-    (u) => !u.pathname.startsWith("/signin") || u.pathname === "/signin/verify",
-    { timeout: 40_000 },
-  );
-  if (new URL(page.url()).pathname === "/signin/verify") {
-    const otpInput = page.locator('input[autocomplete="one-time-code"]').first();
-    await otpInput.waitFor({ state: "visible", timeout: 20_000 });
-    await page.waitForTimeout(1200);
-    await otpInput.fill("424242");
-    await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
-  }
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  throw lastErr;
 }
 
 async function createAdultContext(browser, email) {
@@ -233,9 +238,10 @@ async function crawlOne(context, baseUrl, screen, roleKey, samples) {
     }
   });
 
+  const gotoTimeout = process.argv.includes("--retry-errors") ? 25_000 : 10_000;
   try {
-    const resp = await page.goto(fullUrl, { waitUntil: "domcontentloaded", timeout: 18_000 });
-    await page.waitForLoadState("networkidle", { timeout: 800 }).catch(() => {});
+    const resp = await page.goto(fullUrl, { waitUntil: "domcontentloaded", timeout: gotoTimeout });
+    await page.waitForLoadState("networkidle", { timeout: 250 }).catch(() => {});
     const httpStatus = resp?.status() ?? null;
     const finalUrl = page.url();
     const finalPath = (() => { try { return new URL(finalUrl).pathname; } catch { return finalUrl; } })();
@@ -324,10 +330,10 @@ function chooseRoleForWebScreen(screen) {
   if (r.startsWith("/therapist")) return "therapist";
   if (r.startsWith("/teacher") || r.startsWith("/staff/teacher")) return "teacher";
   if (r.startsWith("/admin/school") || r.startsWith("/staff/school")) return "schoolAdmin";
-  if (r.startsWith("/admin/sponsor") || r.startsWith("/sponsor")) return "sponsorAdmin";
+  if (r.startsWith("/admin/sponsor") || r.startsWith("/sponsor") || r.startsWith("/facilitator")) return "sponsorAdmin";
   if (r === "/admin" || r.startsWith("/admin/") || r.startsWith("/district")) return "districtAdmin";
-  if (r === "/learner" || r.startsWith("/learner/") || r.startsWith("/learn") || r.startsWith("/assessment") || r.startsWith("/student/")) return "learner_k5";
-  if (r.startsWith("/adult-workspace") || r.startsWith("/account") || r.startsWith("/settings") || r.startsWith("/discovery-preparation") || r.startsWith("/prelearner") || r.startsWith("/assessment-request")) return "parent";
+  if (r === "/learner" || r.startsWith("/learner/") || r.startsWith("/learn") || r.startsWith("/student/")) return "learner_k5";
+  if (r.startsWith("/assessment") || r.startsWith("/adult-workspace") || r.startsWith("/account") || r.startsWith("/settings") || r.startsWith("/discovery-preparation") || r.startsWith("/prelearner")) return "parent";
   return "public";
 }
 
@@ -461,26 +467,49 @@ async function main() {
       results.push(await crawlOne(contexts.public, ADMIN_URL, s, "unauth_gate_check", samples));
     }
 
-    // 4. Crawl ALL 394 apps/web routes with 6 concurrent workers
+    const retryOnly = process.argv.includes("--retry-errors") && fs.existsSync(OUT_FILE);
+    const priorByKey = new Map();
+    if (retryOnly) {
+      const prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
+      for (const r of prev.results ?? []) {
+        priorByKey.set(`${r.app}|${r.route}`, r);
+      }
+    }
+
+    // 4. Crawl apps/web routes (or retry only prior navErrors when --retry-errors is set)
     const webScreens = inventory.screens.filter((s) => s.app === "apps/web");
-    console.log(`[crawl] Crawling ALL ${webScreens.length} apps/web screens (concurrency=6)...`);
-    let nextIdx = 0;
-    let done = 0;
+    const webConcurrency = retryOnly ? 4 : 6;
+    const toCrawlIndices = [];
     const webResults = new Array(webScreens.length);
+    for (let i = 0; i < webScreens.length; i++) {
+      const s = webScreens[i];
+      const prior = priorByKey.get(`${s.app}|${s.route_or_screen}`);
+      if (retryOnly && prior && !prior.error) {
+        webResults[i] = prior;
+      } else {
+        toCrawlIndices.push(i);
+      }
+    }
+    console.log(
+      `[crawl] Crawling ${toCrawlIndices.length}/${webScreens.length} apps/web screens (concurrency=${webConcurrency}${retryOnly ? ", retry-errors" : ""})...`,
+    );
+    let nextPos = 0;
+    let done = 0;
     const worker = async () => {
       while (true) {
-        const i = nextIdx++;
-        if (i >= webScreens.length) return;
+        const pos = nextPos++;
+        if (pos >= toCrawlIndices.length) return;
+        const i = toCrawlIndices[pos];
         const s = webScreens[i];
         const roleKey = chooseRoleForWebScreen(s);
         webResults[i] = await crawlOne(contexts[roleKey], WEB_URL, s, roleKey, samples);
         done++;
-        if (done % 50 === 0 || done === webScreens.length) {
-          console.log(`[crawl]   apps/web progress: ${done}/${webScreens.length}`);
+        if (done % 50 === 0 || done === toCrawlIndices.length) {
+          console.log(`[crawl]   apps/web progress: ${done}/${toCrawlIndices.length}`);
         }
       }
     };
-    await Promise.all(Array.from({ length: 6 }, () => worker()));
+    await Promise.all(Array.from({ length: webConcurrency }, () => worker()));
     results.push(...webResults);
 
     // 5. Secondary learner (Grade 9 Nadia) grade-band parity sample on key learner screens

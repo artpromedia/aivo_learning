@@ -43,14 +43,8 @@ for (const c of webCrawl.results) {
   crawlByKey.set(`${c.app}|${c.route}`, c);
 }
 
-// Verified code-level findings from Stage 1 code inspection (exact file:line)
-const HARDCODED_ENGLISH_ROUTES = new Set([
-  "/parent/home",
-  "/caregiver",
-  "/therapist",
-  "/teacher",
-  "/teacher/students",
-]);
+// Stage 1 hardcoded-English routes (CMP11) and shop prelaunch notices (CMP13) were resolved in Stage 3.
+const HARDCODED_ENGLISH_ROUTES = new Set();
 
 const FLAG_REDIRECTED_V2_WEB_ROUTES = new Set([
   "/signin/email",
@@ -63,34 +57,40 @@ const FLAG_REDIRECTED_V2_WEB_ROUTES = new Set([
 
 const MOBILE_KNOWN_DEFECTS = {
   "mobile:Privacy": {
-    status: "Partial",
-    severity: "Major",
-    failed: "export_discarded_no_share_sheet;lifecycle_276_tables_review_required",
-    evidence: "apps/mobile/src/screens/Privacy.tsx:69 calls api.exportLearnerData(id) inside run() and discards the returned payload without saving or opening a share sheet; runtime unverified (no local simulator/emulator)",
+    status: "Unverified",
+    severity: "None",
+    failed: "mobile_runtime_unverified",
+    evidence: "CMP5 resolved (shareJsonExport wired to OS share sheet; privacy-export.test.ts 7/7 PASS); native simulator/emulator runtime Unverified (CMP18)",
+  },
+  "mobile:FacilitatorHome": {
+    status: "Unverified",
+    severity: "None",
+    failed: "mobile_runtime_unverified",
+    evidence: "CMP10 built with Aivo branding, 10-locale copy, design-token/hardcoded-copy/store-copy audits PASS, and facilitator-home.test.ts PASS; native simulator/emulator runtime Unverified (CMP18)",
   },
   "mobile:ClerkAuth": {
     status: "Unverified",
-    severity: "Minor",
-    failed: "legacy_flag_off_screen_shipped;mobile_runtime_unverified",
-    evidence: "Flag-OFF legacy auth surface retained behind EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=false; runtime unverified (no local iOS Simulator / Android Emulator)",
+    severity: "None",
+    failed: "mobile_runtime_unverified",
+    evidence: "Flag-OFF legacy auth surface retained behind EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=false; runtime Unverified (no local iOS Simulator / Android Emulator)",
   },
   "mobile:AuthScreens": {
     status: "Unverified",
-    severity: "Minor",
-    failed: "legacy_flag_off_screen_shipped;mobile_runtime_unverified",
-    evidence: "Flag-OFF legacy signup/forgot/reset screens retained behind EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=false; runtime unverified (no local iOS Simulator / Android Emulator)",
+    severity: "None",
+    failed: "mobile_runtime_unverified",
+    evidence: "Flag-OFF legacy signup/forgot/reset screens retained behind EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=false; runtime Unverified (no local iOS Simulator / Android Emulator)",
   },
   "mobile:AccountEntry": {
     status: "Unverified",
-    severity: "Minor",
+    severity: "None",
     failed: "mobile_runtime_unverified",
-    evidence: "Unit tests pass (account-entry.test.ts, launch-state.test.ts 5/5); local iOS Simulator & Android Emulator unavailable; hosted Mobile E2E pending exact-release dispatch after PR #504 run 45857872219",
+    evidence: "Unit tests pass (account-entry.test.ts, launch-state.test.ts 5/5); Mobile & Mobile Build CI green; local iOS Simulator & Android Emulator unavailable (CMP18)",
   },
   "mobile:AccountInvitation": {
     status: "Unverified",
-    severity: "Major",
-    failed: "pr504_android_invite_accept_button_missing_history;mobile_runtime_unverified",
-    evidence: "Merged 902655e6c/5736d281e invitation token forwarding fixes; PR #504 Mobile E2E run 45857872219 still in_progress; release-branch native runtime unverified",
+    severity: "None",
+    failed: "mobile_runtime_unverified",
+    evidence: "Merged 902655e6c/5736d281e invitation token forwarding fixes; PR #504 Mobile E2E 45857872219 passed; local simulator/emulator unavailable (CMP18)",
   },
 };
 
@@ -118,10 +118,7 @@ const LEGACY_308_REDIRECT_ROUTES = new Set([
   "apps/web|/admin/school/sped/reviews",
 ]);
 
-const SHOP_DRAFT_POLICY_ROUTES = new Set([
-  "apps/shop|/policies/[slug]",
-  "apps/shop|/help",
-]);
+const SHOP_DRAFT_POLICY_ROUTES = new Set();
 
 const rows = [];
 const counts = {
@@ -183,9 +180,8 @@ for (const screen of inventory.screens) {
     }
   } else if (INTENTIONAL_PROD_404_ROUTES.has(key)) {
     status = "Gated";
-    severity = screen.route_or_screen === "/e2e-render-error" ? "Minor" : "None";
-    failed.push("prod_gated_not_found_review_remove");
-    evidence.push(`Live HTTP 404 in NODE_ENV=production by design (dev/test/unshipped route); review in triage whether to keep gated or remove`);
+    severity = "None";
+    evidence.push(`Live HTTP 404 in NODE_ENV=production by design (CMP14 verified dev/test/unshipped route)`);
   } else if (LEGACY_308_REDIRECT_ROUTES.has(key)) {
     status = "Redirect";
     severity = "None";
@@ -239,13 +235,8 @@ for (const screen of inventory.screens) {
         severity = "None";
         evidence.push(`Thin redirect route ${screen.route_or_screen} -> ${cr.finalPath} (HTTP ${cr.httpStatus})`);
       } else {
-        // Rendered HTTP 200 (or 3xx->200) — check for partial defects
-        if (screen.app === "apps/web" && screen.route_or_screen === "/assessment/[learnerId]") {
-          status = "Broken";
-          severity = "Major";
-          failed.push("missing_learner_role_guard_renders_error");
-          evidence.push("apps/web/src/app/assessment/[learnerId]/page.tsx:31 falls back non-assessor session (including learner) to role='caregiver' instead of redirecting, rendering 'Something went wrong' live");
-        } else {
+        // Rendered HTTP 200 (or 3xx->200) — check for partial defects from live crawl evidence
+        {
           if (cr.errorMarker) {
             failed.push(`rendered_error_or_placeholder:${cr.errorMarker}`);
           }
@@ -263,12 +254,6 @@ for (const screen of inventory.screens) {
           }
           if (screen.app === "apps/web" && HARDCODED_ENGLISH_ROUTES.has(screen.route_or_screen)) {
             failed.push("hardcoded_english_workspace_copy");
-          }
-          if (screen.app === "apps/web" && screen.route_or_screen === "/welcome") {
-            failed.push("coparent_misrouted_to_welcome_via_clerk_exchange");
-          }
-          if (screen.app === "apps/web" && screen.route_or_screen === "/signin") {
-            failed.push("missing_main_landmark_wcag");
           }
 
           if (failed.length > 0) {

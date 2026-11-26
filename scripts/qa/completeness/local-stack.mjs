@@ -206,7 +206,7 @@ async function main() {
       });
     }
     await Promise.all(
-      services.map(([name, , port]) => waitHttp(`http://127.0.0.1:${port}/health`, name, 90_000)),
+      services.map(([name, , port]) => waitHttp(`http://127.0.0.1:${port}/health`, name, 180_000)),
     );
   }
 

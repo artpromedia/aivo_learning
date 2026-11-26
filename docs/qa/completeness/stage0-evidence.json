@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T17:12:43.660Z",
+  "generatedAt": "2026-11-26T20:37:48.437Z",
   "flags": {
     "AIVO_AUTH_ENTRY_V2": true,
     "EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2": true,
@@ -36,10 +36,8 @@
       "ok": true,
       "authEntryV2Visible": true,
       "clientTrustVerified": true,
-      "contextChooserSeen": false,
-      "redirectedToWelcomeDefect": true,
-      "stage1FindingNote": "identity-svc clerk-exchange buildContexts queries learners.parent_id only (missing learner_parents), so co-parents receive onboarding.state=parent_onboarding and land on /welcome",
-      "initialPath": "/welcome",
+      "contextChooserSeen": true,
+      "initialPath": "/context",
       "clerkExchangeHttp": 200,
       "landedPath": "/parent/home",
       "sessionInfo": {
@@ -51,14 +49,11 @@
         "Leo",
         "David"
       ],
-      "bodyLength": 937,
+      "bodyLength": 2436,
       "serverErrors": [
-        "503 /api/bff/tutor/api/tutors/homework/learner/ca000000-0000-4000-8000-100000000101",
-        "503 /api/bff/assessment/api/assessments/baseline/ca000000-0000-4000-8000-100000000101/readiness",
-        "503 /api/bff/assessment/api/assessments/onboarding/ca000000-0000-4000-8000-100000000101/projection",
         "503 /api/bff/recommendations/api/findings/learner/ca000000-0000-4000-8000-100000000101"
       ],
-      "consoleErrorCount": 14
+      "consoleErrorCount": 7
     },
     {
       "role": "caregiver",
@@ -78,7 +73,7 @@
       "matchedDataHints": [
         "Elena"
       ],
-      "bodyLength": 349,
+      "bodyLength": 176,
       "serverErrors": [],
       "consoleErrorCount": 3
     },
@@ -101,7 +96,7 @@
         "Jordan",
         "Caseload"
       ],
-      "bodyLength": 190,
+      "bodyLength": 590,
       "serverErrors": [],
       "consoleErrorCount": 3
     },
@@ -172,7 +167,7 @@
         "Samira",
         "District"
       ],
-      "bodyLength": 2596,
+      "bodyLength": 2609,
       "serverErrors": [],
       "consoleErrorCount": 3
     },
@@ -198,9 +193,9 @@
         "District",
         "Overview"
       ],
-      "bodyLength": 2486,
+      "bodyLength": 2499,
       "serverErrors": [],
-      "consoleErrorCount": 4
+      "consoleErrorCount": 3
     }
   ],
   "learners": [
@@ -225,7 +220,7 @@
       "identityOk": true,
       "webLearnerOk": true,
       "webLandedPath": "/learner",
-      "webBodyLength": 168,
+      "webBodyLength": 547,
       "ok": true,
       "resolvedRole": null,
       "resolvedName": "Nadia Rivera"

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-26T17:16:39.110Z",
+  "generatedAt": "2026-11-26T19:25:28.516Z",
   "summary": {
-    "screensScanned": 618,
+    "screensScanned": 621,
     "screensWithHits": 141,
     "unmountedMobileScreens": [],
     "screenHitsByPattern": {
@@ -10,9 +10,7 @@
       "explicit_stub_response": 8
     },
     "apiRoutesScanned": 327,
-    "apiRoutesReturning501": [
-      "apps/web /api/brain/[learnerId]/changes/[changeId]/ack"
-    ],
+    "apiRoutesReturning501": [],
     "apiRoutesWithFixtureFallback": 0,
     "servicesScanned": 32,
     "servicesWithStubs": [
@@ -28,7 +26,7 @@
       },
       {
         "service": "assessment-svc",
-        "stubs": 4,
+        "stubs": 1,
         "todos": 0
       },
       {
@@ -54,7 +52,7 @@
       {
         "service": "learning-svc",
         "stubs": 3,
-        "todos": 7
+        "todos": 0
       },
       {
         "service": "tutor-svc",
@@ -2903,24 +2901,7 @@
       ]
     }
   ],
-  "apiRoutesWithFindings": [
-    {
-      "app": "apps/web",
-      "route": "/api/brain/[learnerId]/changes/[changeId]/ack",
-      "file": "apps/web/src/app/api/brain/[learnerId]/changes/[changeId]/ack/route.ts",
-      "returns501": true,
-      "usesFixtureFallback": false,
-      "hits": [
-        {
-          "pattern": "explicit_stub_response",
-          "severity": "major",
-          "file": "apps/web/src/app/api/brain/[learnerId]/changes/[changeId]/ack/route.ts",
-          "line": 51,
-          "snippet": "return fail(\"NOT_IMPLEMENTED\", \"Structural change records are not served yet\", 501);"
-        }
-      ]
-    }
-  ],
+  "apiRoutesWithFindings": [],
   "services": [
     {
       "service": "admin-svc",
@@ -3015,31 +2996,13 @@
       "service": "assessment-svc",
       "filesScanned": 158,
       "todos": 0,
-      "stubs": 4,
+      "stubs": 1,
       "samples": [
         {
           "type": "stub",
           "file": "services/assessment-svc/src/routes/prelearner.ts",
           "line": 81,
           "snippet": "unavailable: 501,"
-        },
-        {
-          "type": "stub",
-          "file": "services/assessment-svc/src/services/prelearner-authority.ts",
-          "line": 51,
-          "snippet": "/** TYPED STUB on pinned main: no general school support directory; default grants nothing. */"
-        },
-        {
-          "type": "stub",
-          "file": "services/assessment-svc/src/services/prelearner-authority.ts",
-          "line": 69,
-          "snippet": "/** TYPED STUB: requires a real SIS designation when several rostered teachers are eligible. */"
-        },
-        {
-          "type": "stub",
-          "file": "services/assessment-svc/src/services/prelearner-authority.ts",
-          "line": 73,
-          "snippet": "/** TYPED STUB for out-of-app delivery. Enqueue through an installed mail/SMS provider's durable outbox. */"
         }
       ]
     },
@@ -3115,7 +3078,7 @@
     },
     {
       "service": "family-svc",
-      "filesScanned": 155,
+      "filesScanned": 157,
       "todos": 0,
       "stubs": 0,
       "samples": []
@@ -3165,51 +3128,9 @@
     {
       "service": "learning-svc",
       "filesScanned": 267,
-      "todos": 7,
+      "todos": 0,
       "stubs": 3,
       "samples": [
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/grounding-gates.ts",
-          "line": 46,
-          "snippet": "* TODO(contract-import): once @aivo/aivo-intelligence-contracts ships a"
-        },
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/grounding-gates.ts",
-          "line": 76,
-          "snippet": "/** TODO(contract-import): @aivo/aivo-intelligence-contracts ValidatorVerdict. */"
-        },
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/grounding-receipt.ts",
-          "line": 13,
-          "snippet": "* TODO(contract-import): @aivo/aivo-intelligence-contracts — replace this"
-        },
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/grounding-receipt.ts",
-          "line": 33,
-          "snippet": "/** TODO(contract-import): @aivo/aivo-intelligence-contracts GroundingReceipt. */"
-        },
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/language-context.ts",
-          "line": 24,
-          "snippet": "* TODO(contract-import): once `@aivo/i18n-contract` is wired as a"
-        },
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/language-context.ts",
-          "line": 30,
-          "snippet": "* mirroring them. TODO(contract-import): @aivo/aivo-intelligence-contracts"
-        },
-        {
-          "type": "todo",
-          "file": "services/learning-svc/src/services/language-context.ts",
-          "line": 273,
-          "snippet": "/** TODO(contract-import): @aivo/aivo-intelligence-contracts LanguageContext. */"
-        },
         {
           "type": "stub",
           "file": "services/learning-svc/tests/helpers/c17-fixtures.ts",

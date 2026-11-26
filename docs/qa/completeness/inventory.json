@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-26T17:16:33.377Z",
-  "headSha": "efce02fcf772ee90dd677415a9f4c5ce46cf51ee",
+  "generatedAt": "2026-11-26T19:25:19.147Z",
+  "headSha": "f8300b23985a6d131ecc913268878167a02ef1a9",
   "counts": {
-    "totalScreens": 618,
+    "totalScreens": 621,
     "byApp": {
-      "apps/web": 394,
-      "apps/mobile": 118,
+      "apps/web": 396,
+      "apps/mobile": 119,
       "apps/platform-admin": 84,
       "apps/shop": 7,
       "apps/help-center": 15
@@ -2655,6 +2655,19 @@
     {
       "app": "apps/web",
       "platform": "web",
+      "route_or_screen": "/admin/sponsor/facilitators",
+      "file": "apps/web/src/app/admin/sponsor/facilitators/page.tsx",
+      "roles": [
+        "sponsor_admin"
+      ],
+      "journey": "sponsor_org",
+      "source_branch": "main",
+      "feature_flags": [],
+      "is_dynamic": false
+    },
+    {
+      "app": "apps/web",
+      "platform": "web",
       "route_or_screen": "/adult-workspace",
       "file": "apps/web/src/app/adult-workspace/page.tsx",
       "roles": [
@@ -3035,6 +3048,19 @@
         "learner"
       ],
       "journey": "auth_onboarding",
+      "source_branch": "main",
+      "feature_flags": [],
+      "is_dynamic": false
+    },
+    {
+      "app": "apps/web",
+      "platform": "web",
+      "route_or_screen": "/facilitator",
+      "file": "apps/web/src/app/facilitator/page.tsx",
+      "roles": [
+        "public"
+      ],
+      "journey": "marketing_public",
       "source_branch": "main",
       "feature_flags": [],
       "is_dynamic": false
@@ -5786,6 +5812,21 @@
         "learner"
       ],
       "journey": "auth_onboarding",
+      "source_branch": "main",
+      "feature_flags": [],
+      "is_dynamic": false,
+      "imported_in_app": true
+    },
+    {
+      "app": "apps/mobile",
+      "platform": "ios,android",
+      "route_or_screen": "mobile:FacilitatorHome",
+      "file": "apps/mobile/src/screens/FacilitatorHome.tsx",
+      "roles": [
+        "learner",
+        "parent"
+      ],
+      "journey": "shared_mobile",
       "source_branch": "main",
       "feature_flags": [],
       "is_dynamic": false,
@@ -10624,7 +10665,7 @@
     {
       "service": "family-svc",
       "runtime": "typescript",
-      "routeFiles": 66
+      "routeFiles": 68
     },
     {
       "service": "homework-svc",

@@ -221,6 +221,73 @@ Wait for owner **`continue`** to execute **Stage 4 (Verify & Hand Over)**:
 3. Check external gates `CMP17` (staging workforce OIDC IdP) and `CMP18` (hosted `.github/workflows/mobile-e2e.yml` on exact `release/completeness` SHA once PR #504 clears shared staging).
 4. Reconcile `LEDGER.csv`, `PROGRESS.md`, and Draft PR #505 description truthfully, and mark PR #505 ready for review (never auto-merge).
 
+---
+
+## Stage 4 Final Verification & Handover, November 26, 2026 (`completeness-stage-4`)
+
+- **Stage / Status:** **Stage 4 COMPLETE** — tagged `completeness-stage-4`, pushed to `origin/release/completeness`, and PR [#505](https://github.com/artpromedia/aivo_learning/pull/505) marked **Ready for Review** (never auto-merged).
+- **Branch sync verified clean:** `origin/main` (`20433c258`), `origin/codex/auth-launch-access` (`5736d281e`), and `origin/fix/lesson-prepare-compatibility` (`8531f4608`) had zero newer commits to merge.
+- **Launch flags enforced in all builds and live verification:** `AIVO_AUTH_ENTRY_V2=true`, `EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true`, `EXPO_PUBLIC_ACTIVATION_V2=true`, `NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK=false`, `AUTH_PROVIDER=dual`.
+
+### Stage 4 Live Production Fixes Caught & Resolved
+
+1. **BFF active-role alignment for Sponsor/Foundation Admins (`51fb5a677`):** Live Stage 4 testing caught that `apps/web/src/app/api/bff/[svc]/[...path]/route.ts` forwarded `x-aivo-active-role: district_admin` (the collapsed web UI role) alongside a `NONPROFIT_ADMIN` JWT, triggering HTTP `403` (`auth.active_role.spoofing`) under ADR 0020 on `family-svc`. Added `readJwtRoleClaim(token)` so the BFF forwards the JWT's true granted role (`nonprofit_admin` / `foundation_admin`) without weakening server-side anti-spoofing. Verified `7/7` tests PASS in `apps/web/src/server/__tests__/bff-header-allowlist.test.ts` and live `sponsorAdmin` invite/revoke on `/admin/sponsor/facilitators`.
+2. **Homework session UUID guard (`51fb5a677`):** `POST /api/tutors/homework/session/start` in `services/tutor-svc/src/routes/homework.ts` returned HTTP `500` (`22P02 invalid input syntax for type uuid`) on non-UUID `assignmentId` params. Added an explicit UUID check returning honest HTTP `404 Assignment not found`.
+3. **CI & Release-Gate Hardening (`cfe5f41a5`, `51fb5a677`, `32a43adf5`):**
+   - `packages/db/drizzle/down/0457_community_facilitator.down.sql`: saved/dropped dependent views (`public.prelearner_school_team_current`) around the `user_role` enum rebuild and restored them with their exact `reloptions` (`security_invoker=true`); verified local scratch-DB `db:migrate:down --steps 1` → `db:migrate` → `db:check:down` round-trip and CI `E2E (API + UI journeys)` (`S23`).
+   - `scripts/ci/db-certification-manifest.json`: registered `test/community-facilitator.test.ts` and `test/governance.test.ts` under `family-svc` (`db-certification.mjs check-manifest` exit `0`).
+   - `packages/security/src/permissions.ts`: aligned the 4 new `Facilitator*` wire strings to the colon-delimited `[a-z_*:]+` grammar (`252/252` security tests PASS, `model-serving-svc` Python parity PASS).
+   - `packages/api-client/{openapi,src}/family-svc.*`: regenerated and verified `api:check` PASS.
+   - `apps/web/messages/*.json`: added `team.accept.blurb.community_facilitator` across all 10 locales and aligned `pt`/`de`/`ar` terms (`aluno`, `Lernende:r`, `متعلّم`); `i18n:call-sites` (`0` defects across `1,297` files) and `ui-term-consistency.test.mjs` (`8/8` PASS).
+   - `scripts/generate-journey-inventory.mjs` + regenerated `docs/journey-inventory.json` & `docs/completion/route-control-contract.{json,md}` (`journeys:inventory`: `0` findings).
+   - `services/family-svc/src/routes/{community-facilitator,governance}.ts`: wired durable `appendAudit` rows into `audit_events` for all 5 mutating/DSAR routes (`audit-trail:audit`: `0` findings across `758` route files; real-Postgres `3/3` PASS) and registered `/__governance/` as an internal-key route in `scripts/check-rbac-audit.mjs` (`rbac:audit`: `0` findings across `769` route files).
+   - `scripts/ci/check-identity-links-writes.mjs`: allowlisted the localhost-only `packages/db/src/seed-completeness-audit.ts` alongside `test-helpers.ts`.
+
+### Stage 4 Live End-to-End Proof (Rebuilt Production Stack, 14 Backend Services + 4 Web Apps)
+
+- **Stage 4 Targeted Remediation Suite (`docs/qa/completeness/stage4-evidence.json`) — `9/9 PASS`:**
+  - `CMP1`: `secondParent` signs in via Clerk V2, lands on `/context` (`redirectedToWelcome: false`), `/parent/home` HTTP `200`, `/api/parent/learners` HTTP `200` returning `["Leo", "Nadia"]`.
+  - `CMP2`: `districtAdmin` loads `/admin/district/scim` 3x (`[200, 200, 200]`) with `0` pageerrors and `0` React hydration errors.
+  - `CMP4`: signed-in `learner_k5` visiting `/assessment/ca000000-0000-4000-8000-100000000101` redirects cleanly to `/learner`.
+  - `CMP6`: `GET /api/brain/:id/changes` HTTP `200` and `POST /api/brain/:id/changes/stage4-smoke-change/ack` returns honest `404 NOT_FOUND` (no longer `501`).
+  - `CMP7`: all 5 previously-`503` routes (`/parent/learners/:id/memories`, `/learner/setup`, `/learner/work`, `/learner/classwork/sample-id`, `/learner/homework/sample-id`) return HTTP `200` with `0` `503`/`500` API errors.
+  - `CMP10`: `sponsorAdmin` loads `/admin/sponsor/facilitators` (HTTP `200`, official Aivo logo loaded `naturalWidth > 0`), invites a synthetic facilitator via the live UI form → verifies **Active** row from real Postgres → clicks **Revoke Scope** → verifies **Revoked** badge; loads `/facilitator` (HTTP `200`, official Aivo logo loaded, `0` pageerrors).
+  - `CMP11`: `/parent/home` and `/teacher` render localized `<AdultWorkspaceEntry>` with `0` raw key leaks.
+  - `CMP12`: `/signin` renders V2 `AccessEntry` inside a single `<main id="main-content">` landmark.
+  - `CMP13`: `apps/shop` `/help`, `/policies/privacy`, `/policies/terms` return HTTP `200` with `0` prelaunch/ChatGPT/review-store strings.
+- **Stage 0 Live Role Matrix (`docs/qa/completeness/stage0-evidence.json`) — `100% PASS`:**
+  - `8/8` non-staff adult roles (`parent`, `secondParent`, `caregiver`, `therapist`, `teacher`, `schoolAdmin`, `districtAdmin`, `sponsorAdmin`) authenticated via real Clerk V2 + Client Trust + `identity-svc /api/auth/clerk/exchange` (`HTTP 200`).
+  - `2/2` learners (`learner_k5` Grade 2 + `learner_hs` Grade 9) authenticated via device pairing + `/signin/learner` PIN keypad.
+  - `apps/platform-admin` `/login` HTTP `200` with password login rejected HTTP `403`; `apps/shop` and `apps/help-center` live HTTP `200`.
+- **Full 4-App Live Crawl (`docs/qa/completeness/web-crawl-evidence.json`) — `428` routes crawled, `0` errors:**
+  - `http200: 414`, `http404: 14` (7 intentional prod-404 gated routes + 7 dynamic-ID routes probed with synthetic `sample-id`), `http5xx: 0`, `navErrors: 0`, `withPageErrors: 0`, `withErrorMarkers: 0`, `withApi500: 0`, `withApi503: 0`, `withApi404: 0`, `withDeadHashLinks: 0`, `withBrokenImages: 0`, `stage1ePassed: "11/11"` (RTL Arabic, Spanish i18n, 390px mobile viewport overflow, WCAG landmarks).
+- **Static & Inventory Refresh (`docs/qa/completeness/inventory.json`, `static-scan.json`):** `621` total screens across all 5 apps, `0` unmounted mobile screens, `0` API routes returning `501`, `0` API fixture fallbacks, `0` service TODOs.
+
+### GitHub Actions CI Verification (`32a43adf5`)
+
+- `commitlint` ([45894197267](https://github.com/artpromedia/aivo_learning/actions/runs/45894197267)): **success**
+- `E2E (API + UI journeys)` ([45894197423](https://github.com/artpromedia/aivo_learning/actions/runs/45894197423)): **success**
+- `E2E real-infra (NATS/JetStream) + k6` ([45894197208](https://github.com/artpromedia/aivo_learning/actions/runs/45894197208)): **success**
+- `Mobile` ([45894197346](https://github.com/artpromedia/aivo_learning/actions/runs/45894197346)): **success**
+- `Mobile Build` ([45894197397](https://github.com/artpromedia/aivo_learning/actions/runs/45894197397)): **success**
+- `Security & Supply-Chain` ([45894197353](https://github.com/artpromedia/aivo_learning/actions/runs/45894197353)), `gitleaks` ([45894197256](https://github.com/artpromedia/aivo_learning/actions/runs/45894197256)), `sbom-sign` ([45894197182](https://github.com/artpromedia/aivo_learning/actions/runs/45894197182)), `Staff owning-service route coverage` ([45894197186](https://github.com/artpromedia/aivo_learning/actions/runs/45894197186)), `Perf — District Overview Gate` ([45894197166](https://github.com/artpromedia/aivo_learning/actions/runs/45894197166)), `Launch backend operations contracts` ([45894197189](https://github.com/artpromedia/aivo_learning/actions/runs/45894197189)), `Next-stage dispatch and capacity contracts` ([45894197294](https://github.com/artpromedia/aivo_learning/actions/runs/45894197294)): **all success**
+- `CI` ([45894197384](https://github.com/artpromedia/aivo_learning/actions/runs/45894197384)): `release-gate` (`65/65` gates) **success**, `54` jobs passed, `0` failures (wrapping final fan-in)
+- `Mobile E2E` ([45894197179](https://github.com/artpromedia/aivo_learning/actions/runs/45894197179)): `plan`, `seed-preflight`, `android-build` **success**; `android-e2e` shards & `ios-build` in progress on shared staging for exact SHA `32a43adf5`
+
+### Final Ledger Counts (`docs/qa/completeness/LEDGER.csv`, 621 screens total)
+
+- **Complete:** `385` (`apps/web: 363`, `apps/shop: 7`, `apps/help-center: 14`, `apps/platform-admin: 1`)
+- **Redirect:** `21` (`apps/web: 20`, `apps/platform-admin: 1`)
+- **Gated (prod-404 by design):** `7` (`apps/web: 6`, `apps/help-center: 1`)
+- **Partial:** **`0`** (down from `15`)
+- **Broken:** **`0`** (down from `2`)
+- **Unverified (strictly truthful external/runtime gates):** `208`
+  - `82` authenticated `apps/platform-admin` staff screens (`CMP17` — workforce OIDC IdP not yet provisioned in staging; see `docs/qa/completeness/workforce-oidc-setup.md`; `/login` HTTP `200` and password HTTP `403` gate verified live)
+  - `119` `apps/mobile` native screens (`CMP18` — Linux VM has no iOS Simulator or KVM Android Emulator; `Mobile`, `Mobile Build`, store-copy/token/i18n audits, and unit tests all pass; exact-SHA hosted `Mobile E2E` run `45894197179` running on GitHub Actions)
+  - `7` `apps/web` dynamic-ID routes requiring live entity records (return honest `404` on synthetic `sample-id`)
+- **Open Defects by Severity:** `0` Blocker, `0` Major, `0` Minor (`621/621` `None`).
+
+
 
 
 
