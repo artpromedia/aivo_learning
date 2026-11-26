@@ -15,6 +15,7 @@ import {
   listAccessibleLearners,
   listMyInvitations,
   resolveInvitationByToken,
+  type ResolvedInvitation,
 } from '@/lib/api/wire/access';
 import { useApp } from '../AppContext';
 import { ensureFreshToken } from '../auth';
@@ -67,6 +68,7 @@ export function AdultJourneyEntry() {
 interface Props {
   initial: Route;
   secret?: { recordId: string; token: string };
+  resolvedInvitation?: ResolvedInvitation;
   onExit?: () => void;
   onSwitchAccount?: () => void;
 }
@@ -191,6 +193,7 @@ export function AdultJourneyWorkspace(props: Props) {
 function BoundWorkspace({
   initial,
   secret,
+  resolvedInvitation,
   onExit,
   onSwitchAccount,
   principalId,
@@ -202,6 +205,9 @@ function BoundWorkspace({
   const tActions = useTranslations('common.actions');
   const tJourneys = useTranslations('adultJourneys');
   const open = useOpenAdultJourney();
+  const initialInvitation = React.useRef(
+    secret && resolvedInvitation ? { token: secret.token, value: resolvedInvitation } : null,
+  );
   const port = React.useMemo(
     () =>
       createJourneyPort({
@@ -227,7 +233,14 @@ function BoundWorkspace({
         listAccessibleLearners,
         getEffectivePermissions,
         listMyInvitations,
-        resolveInvitationByToken,
+        resolveInvitationByToken: async (token) => {
+          const first = initialInvitation.current;
+          if (first && first.token === token) {
+            initialInvitation.current = null;
+            return first.value;
+          }
+          return resolveInvitationByToken(token);
+        },
         workspaceRequest: readWorkspaceWire,
         getGuardianRequestStatus: guardianStatus,
         getParentActivityFeed: (parentId, signal) => {

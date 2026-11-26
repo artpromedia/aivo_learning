@@ -109,6 +109,15 @@ test("account-mismatch and consumed recovery exist on the signed-in surface (§0
   assert.match(src, /continueInBrowser/);
 });
 
+test("the authorized invitation handoff is one-shot and later reads remain live", () => {
+  const signedIn = read("src/adultJourney/SignedInAdultInvitation.tsx");
+  const workspace = read("src/adultJourney/AdultJourneyWorkspace.tsx");
+  assert.match(signedIn, /resolvedInvitation:\s*family/);
+  assert.match(signedIn, /resolvedInvitation=\{state\.resolvedInvitation\}/);
+  assert.match(workspace, /initialInvitation\.current\s*=\s*null/);
+  assert.match(workspace, /return resolveInvitationByToken\(token\)/);
+});
+
 test("web and mobile agree on reason → copy-key maps (one taxonomy, both platforms)", () => {
   // Web's maps live in a client component the node runner can't import
   // (react/next) — extract the object literals from source instead. Both

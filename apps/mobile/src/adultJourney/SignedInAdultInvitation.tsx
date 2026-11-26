@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { openBrowserAsync } from 'expo-web-browser';
-import { resolveInvitationByToken } from '@/lib/api/wire/access';
+import { resolveInvitationByToken, type ResolvedInvitation } from '@/lib/api/wire/access';
 import { useApp } from '../AppContext';
 import { previewInvite } from '../auth';
 import { AivoWordmark } from '../components/AivoWordmark';
@@ -15,7 +15,7 @@ import { guardianStatus } from './wire';
 type Decision =
   | { kind: 'checking' | 'identity' | 'retry' }
   | { kind: 'unavailable'; reason: string }
-  | { kind: 'workspace'; id: string; revision?: string };
+  | { kind: 'workspace'; id: string; revision?: string; resolvedInvitation?: ResolvedInvitation };
 export function SignedInAdultInvitation({
   token,
   webHref,
@@ -55,7 +55,19 @@ export function SignedInAdultInvitation({
       if (['consumed', 'revoked', 'expired'].includes(identity.reason))
         return { kind: 'unavailable', reason: identity.reason };
       const family = await resolveInvitationByToken(token);
-      if (family?.invitation?.id) return { kind: 'workspace', id: family.invitation.id, revision };
+      if (family?.invitation?.id)
+        return {
+          kind: 'workspace',
+          id: family.invitation.id,
+          revision,
+          // The recipient-scoped endpoint has already authorized this exact
+          // account + token. Hand that result to the workspace for its first
+          // load instead of immediately repeating the lookup and exposing a
+          // transient/mixed-version gap between the gate and INV5. The
+          // workspace consumes this value once; acceptance and every later
+          // revalidation still go to the server.
+          resolvedInvitation: family,
+        };
       try {
         const status = (await guardianStatus(token, controller.signal)) as {
           requestId?: unknown;
@@ -100,6 +112,7 @@ export function SignedInAdultInvitation({
         <AdultJourneyWorkspace
           initial={{ screen: 'INV5', recordId: secret.recordId, revision: state.revision }}
           secret={secret}
+          resolvedInvitation={state.resolvedInvitation}
           onExit={onClose}
           onSwitchAccount={switchAccount}
         />
