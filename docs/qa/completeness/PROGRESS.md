@@ -154,5 +154,37 @@ Wait for owner approval (`"approved"`) of `docs/qa/completeness/STAGE1-AUDIT-REP
 
 Wait for owner **`continue`** to execute **Stage 3 Phase 2 (Major items `CMP4`–`CMP9`)** — starting with `CMP4` (`/assessment/[learnerId]` learner-role guard), `CMP5` (mobile `Privacy.tsx` export share sheet), `CMP6` (`/api/brain/.../ack` 501 resolution), `CMP7` (boot `assessment-svc`, `integration-svc`, `tutor-svc` and re-verify the 5 `503` web routes), `CMP8` (`adult_journey_*` lifecycle inventory), and `CMP9` (`prelearner-authority.ts` stubs) — plus confirm whether to build or defer `CMP10` (`community_facilitator`).
 
+## Session checkpoint, November 26, 2026 (Stage 3 Phase 2 Major fixes complete — paused for "continue")
+
+- **Stage / Phase:** Stage 3 **Phase 2 (Major items `CMP4`–`CMP9`) COMPLETE** and tagged `completeness-phase-2`. Paused waiting for owner **`continue`** before starting Stage 3 Phase 3 (`CMP10` Community Facilitator build + Minor/Cleanup items `CMP11`–`CMP16`).
+- **Draft PR:** [#505 — release/completeness: end-to-end product completeness audit and delivery](https://github.com/artpromedia/aivo_learning/pull/505)
+- **Merged source SHAs (unchanged):** `main` `20433c258`, `codex/auth-launch-access` `5736d281e`, `fix/lesson-prepare-compatibility` `8531f4608`.
+
+### Completed in Phase 2 (one commit per item)
+
+1. **`CMP10` Design Update (`b3e518b1b`):** Embedded the official Aivo logo (`apps/web/public/assets/aivo-logo-purple-sm.png`) into `docs/qa/completeness/designs/cmp10-community-facilitator.html` per owner direction.
+2. **`CMP4` (Major — Fixed & unit-tested, `6ad7b0c5f`):** `apps/web/src/app/assessment/[learnerId]/page.tsx` now enforces an `ASSESSOR_ROLES` guard, redirecting non-assessor sessions (including signed-in learners) to `roleHome(session.role)` instead of falling back to `"caregiver"`. Verified `3/3` unit tests PASS in `apps/web/src/app/assessment/[learnerId]/__tests__/role-guard.test.tsx`.
+3. **`CMP5` (Major — Fixed & unit-tested, `76156c326`):** Added `shareJsonExport()` in `apps/mobile/src/lib/reportFile.ts` (file write + `expo-sharing` + `Share.share` fallback) and wired `apps/mobile/src/screens/Privacy.tsx` `onExport` to share exported learner JSON instead of discarding it. Verified `7/7` tests PASS (`privacy-export.test.ts` + `report-actions.test.ts`).
+4. **`CMP6` (Major — Fixed & unit-tested, `cf45f2df4`):** Replaced HTTP `501 NOT_IMPLEMENTED` on `POST /api/brain/[learnerId]/changes/[changeId]/ack` with audited durable acknowledgement via `audit_events` and hydrated `ackedAt` in `apps/web/src/server/services/brain/changeFeed.ts`. Verified `2/2` unit tests PASS in `ack/__tests__/route.test.ts`.
+5. **`CMP7` (Major — Verified live, `61a59ce81`):** Expanded `scripts/qa/completeness/local-stack.mjs` to boot `assessment-svc:3512`, `integration-svc:3568`, and `tutor-svc:3506` (14 TS backend services + 4 web apps). Re-verified all 5 previously-`503` web routes (`/parent/learners/[learnerId]/memories`, `/learner/setup`, `/learner/work`, `/learner/classwork/[itemId]`, `/learner/homework/[assignmentId]`): all 5 returned HTTP `200` with zero `503`/`500`/`404` API errors.
+6. **`CMP8` (Major — Built & DB-verified, `0626cc84d`):** Implemented `POST /__governance/export` (redacting token hashes and adult emails) and `POST /__governance/erase` (hard-deleting learner-scoped rows, trimming multi-learner `household_ownership_cases`, and anonymizing `adult_journey_audit` in place) in `services/family-svc/src/routes/governance.ts` covering all 8 migration-0430 adult-journey tables. Registered `family-svc` in `GOVERNANCE_OWNERS` (`services/data-governance-svc/src/orchestrator/subscribers.ts`) and `adult_journey_records` in `DATA_CATALOG`, and updated all 8 dispositions in `packages/db/src/learner-lifecycle-inventory.ts`. Verified: `@aivo/db` `learner-lifecycle-inventory.test.ts` (`1/1 PASS`) + `@aivo/db` build, `@aivo/family-svc` `tsc --noEmit` + `check:openapi-coverage` (`313/374`, baseline `61`) + DB-backed `test/governance.test.ts` (`2/2 PASS` on Postgres), and `@aivo/data-governance-svc` `tsc --noEmit` + Vitest (`168/168 PASS`).
+7. **`CMP9` (Major — Fixed & unit-tested, `5b790f9e9`):** Wired `preparationPorts.externalDelivery` in `services/assessment-svc/src/services/prelearner-authority.ts` to transactionally enqueue durable rows into `email_outbox` for verified active recipients. Verified `2/2` unit tests PASS in `services/assessment-svc/tests/prelearner-external-delivery.test.ts` and `@aivo/assessment-svc` `tsc --noEmit` clean.
+
+### Updated ledger counts (618 screens total)
+
+- **Complete:** `375` (up from `367` at Stage 1; zero `Broken` screens remaining)
+- **Redirect:** `21`
+- **Gated (prod-404):** `7`
+- **Partial:** `8` (down from `15` — remaining are Phase 3 Minor items `CMP11`–`CMP13`)
+- **Broken:** `0` (down from `2`)
+- **Unverified:** `207` (82 `apps/platform-admin` staff screens gated by `CMP17` staging workforce OIDC IdP + 117 `apps/mobile` screens gated by `CMP18` hosted CI + 8 dynamic-param web routes requiring entity-specific IDs)
+
+### Exact next step
+
+Wait for owner **`continue`** to execute **Stage 3 Phase 3**:
+- **`CMP10`:** Full-stack implementation of the approved `community_facilitator` design (`packages/security`, `identity-svc`, `family-svc`, `apps/web` `/facilitator` + `/admin/sponsor/facilitators` with Aivo logo, `apps/mobile` `FacilitatorHome`, plus DSAR lifecycle inventory entries).
+- **`CMP11`–`CMP16`:** Minor & cleanup fixes (`<AdultWorkspaceEntry>` i18n across 10 locales, V2 `/signin` `<main>` landmark, `apps/shop` `<DraftPolicyNotice />` removal/gating, unused `auth.password.noPassword` key removal, 7 `learning-svc` `TODO(contract-import)` markers, and `packages/content-variants` literacy language scope documentation).
+
+
 
 
