@@ -173,6 +173,10 @@ export function typedServiceRefusalCode(details: unknown): string | null {
  */
 export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify", idempotencyKey?: string): Promise<Result<T>> {
   const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus, idempotencyKey);
+  return resolveServiceResult(viaSvc, localPath, body, method, expectedStatus);
+}
+
+async function resolveServiceResult<T>(viaSvc: Result<T>, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify"): Promise<Result<T>> {
   if (viaSvc.status === "success") return viaSvc;
   // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
   // profile_temporarily_unavailable, lesson_generation_unavailable) is the
@@ -327,7 +331,47 @@ export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeI
   );
 }
 
-export function prepareLessonShell(input: {
+function rejectsEvidenceFormCapability(error: Result<PrepareLessonResponse>["error"]): boolean {
+  const details = error?.details;
+  if (error?.code !== "SVC_400" || details?.code !== "invalid_client_capabilities" ||
+      (details.httpStatus !== undefined && details.httpStatus !== 400)) return false;
+  const issues = details.issues;
+  return Array.isArray(issues) && issues.length === 1 &&
+    issues[0]?.code === "unrecognized_keys" &&
+    Array.isArray(issues[0].path) && issues[0].path.length === 0 &&
+    Array.isArray(issues[0].keys) && issues[0].keys.length === 1 && issues[0].keys[0] === "evidence_form";
+}
+
+/** Older services can serve authored lessons. Accept their lesson content only with
+ * the source and session identity the service recorded when it prepared that lesson. */
+function verifyLegacyLesson(
+  result: Result<PrepareLessonResponse>,
+  request: { mode?: "lesson" | "homework"; resumeSessionId?: string },
+): Result<PrepareLessonResponse> {
+  const data = result.data;
+  if (result.status !== "success" || !data || !["ready", "placement_deferred", "resume"].includes(data.status)) return result;
+  const sessionId = data.status === "resume" ? data.resume?.sessionId : data.sessionId;
+  const sessionMatches = typeof sessionId === "string" && sessionId.trim().length > 0 &&
+    (request.resumeSessionId === undefined || sessionId === request.resumeSessionId) &&
+    (data.sessionId === undefined || data.sessionId === sessionId);
+  const isGenerated = (data.contentSource === "generated" || data.contentSource === "generated_reviewed") &&
+    !data.fallbackReason && (data.serveState === undefined || ["fresh", "cached", "reserve"].includes(data.serveState)) &&
+    (data.servedStage === undefined || data.servedStage === "lesson");
+  const isHomeworkStage = request.mode === "homework" && data.servedStage === "homework_socratic_stage" &&
+    data.contentSource === "authored" && data.serveState === "authored" && !data.fallbackReason;
+  if (sessionMatches && (data.status === "resume" || data.lesson) && (isGenerated || isHomeworkStage)) return result;
+  return {
+    status: "error",
+    error: {
+      code: "lesson_generation_paused",
+      message: "The lesson service could not confirm a generated lesson.",
+      ref: "AIVO-LESSON-GENERATED-SOURCE-UNCONFIRMED",
+      details: { code: "lesson_generation_paused", reason: "generated_source_unconfirmed" },
+    },
+  };
+}
+
+export async function prepareLessonShell(input: {
   learnerId: string;
   tutorSlug: string;
   mode?: "lesson" | "homework";
@@ -353,7 +397,17 @@ export function prepareLessonShell(input: {
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
   acceptsStatuses?: PrepareAcceptStatus[];
 }, idempotencyKey?: string): Promise<Result<PrepareLessonResponse>> {
-  return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input, undefined, undefined, idempotencyKey);
+  const path = "/api/bff/learning/api/learning/lesson-shell/prepare";
+  const first = await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify", idempotencyKey);
+  if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
+    return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
+  }
+  // The strict legacy schema rejected the body before a session write. Keep the
+  // capability out of this request only. The same service still owns all gates.
+  const capabilities = { ...input.clientCapabilities };
+  delete capabilities.evidence_form;
+  const second = await jsonCall<PrepareLessonResponse>(path, { ...input, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
+  return verifyLegacyLesson(second, input);
 }
 
 export interface AdaptLessonResponse {

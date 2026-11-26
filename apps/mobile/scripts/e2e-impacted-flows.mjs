@@ -86,9 +86,16 @@ export function selectorMatchesId(selector, id) {
     (id.prefix && pattern.startsWith(id.value));
 }
 
+// Metro bundles these shared API clients into the native lesson flow. They
+// expose no testIDs, so use the same two-platform smoke check as native logic.
+const SHARED_LESSON_API_FILES = new Set([
+  "apps/web/src/lib/api/lesson-shell.ts",
+  "apps/web/src/lib/api/profile-visibility.ts",
+]);
+
 function eligibleMobilePath(file) {
   const normalized = file.replaceAll("\\", "/").replace(/^\.\//, "");
-  if (!normalized.startsWith("apps/mobile/")) return false;
+  if (!normalized.startsWith("apps/mobile/") && !SHARED_LESSON_API_FILES.has(normalized)) return false;
   if (normalized.includes("/__tests__/") || /\.test\.[^/]+$/.test(normalized) || normalized.endsWith(".md")) return false;
   return true;
 }

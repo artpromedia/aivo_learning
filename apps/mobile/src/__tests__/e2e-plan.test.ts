@@ -136,6 +136,27 @@ test("docs-only and mobile-test-only PRs retain the Android smoke lane", () => {
   assert.deepEqual(p.selectedFlows.ios, []);
 });
 
+test("shared lesson API changes run the learner completion journey on both platforms", () => {
+  for (const file of ["apps/web/src/lib/api/lesson-shell.ts", "apps/web/src/lib/api/profile-visibility.ts"]) {
+    const p = plan({ event: "pull_request", changedFiles: [file] });
+    assert.equal(p.platform, "both", file);
+    for (const platform of ["android", "ios"] as const) {
+      const smoke = Object.keys(manifest({ suite: "smoke", platform }).flows);
+      assert.ok(p.selectedFlows[platform].includes("learner-lesson-complete.yaml"), platform);
+      assert.deepEqual(new Set(p.selectedFlows[platform]), new Set(smoke), platform);
+    }
+  }
+  const controls = plan({
+    event: "pull_request",
+    changedFiles: [
+      "apps/web/src/lib/api/__tests__/lesson-shell-legacy-prepare.test.ts",
+      "apps/web/src/lib/api/profile-visibility.test.ts",
+      "apps/web/src/app/layout.tsx",
+    ],
+  });
+  assert.equal(controls.platform, "android");
+});
+
 test("Login source changes select smoke and every directly matching source testID", () => {
   const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/src/screens/Login.tsx"] });
   const directFlows = flowsDirectlyMatchingSource("src/screens/Login.tsx");
