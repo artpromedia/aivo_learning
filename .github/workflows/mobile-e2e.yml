@@ -2354,7 +2354,7 @@ jobs:
           parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
           if "@" in parent_email:
               local, domain = parent_email.split("@", 1)
-              values.append(f"{local}+e2e-collab@{domain}".strip().lower())
+              values.extend(f"{local}+{tag}@{domain}".strip().lower() for tag in ("e2e-collab", "e2e-collab-caregiver"))
           parent_password = os.environ.get("SCRUB_PARENT_PASSWORD") or ""
           if parent_password:
               values.append(parent_password + "Cb7!")
@@ -3095,7 +3095,7 @@ jobs:
           parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
           if "@" in parent_email:
               local, domain = parent_email.split("@", 1)
-              values.append(f"{local}+e2e-collab@{domain}".strip().lower())
+              values.extend(f"{local}+{tag}@{domain}".strip().lower() for tag in ("e2e-collab", "e2e-collab-caregiver"))
           parent_password = os.environ.get("SCRUB_PARENT_PASSWORD") or ""
           if parent_password:
               values.append(parent_password + "Cb7!")

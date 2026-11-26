@@ -1,9 +1,15 @@
-import React from "react";
+import type { ComponentProps } from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { AccountEntry } from "../../screens/AccountEntry";
 import { PinPad } from "../../components/PinPad";
 import { AccountSecurity } from "../../screens/AccountSecurity";
 import { AccountStepUp } from "../../screens/AccountStepUp";
+
+type ClerkCardProps = ComponentProps<typeof import("../../screens/ClerkAuth").ClerkCard>;
+type ClerkExchangeProps = ComponentProps<typeof import("../../screens/ClerkAuth").ClerkExchange>;
+type OtpProps = ComponentProps<typeof import("@mobile/components/auth/OtpInput").OtpInput>;
+type ButtonProps = ComponentProps<typeof import("@mobile/components/mobile-foundation").MobileButton>;
+type FieldProps = ComponentProps<typeof import("@mobile/components/mobile-foundation").MobileField>;
 
 const mockGetToken = jest.fn(async () => "proof");
 const mockSignOut = jest.fn();
@@ -22,22 +28,33 @@ jest.mock("@/lib/api/wire/base", () => ({ apiUrl: (path: string) => path }));
 jest.mock("@mobile/authCapabilities", () => ({ deviceAuthCapabilities: () => ({}), methodAvailable: () => true }));
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key, useLocale: () => ({ locale: "en", dir: "ltr" }) }));
 jest.mock("../../screens/ClerkAuth", () => {
-  const React = require("react"), { Text, View } = require("react-native");
-  return { ClerkCard: ({ title, children, testID }: any) => <View testID={testID}><Text>{title}</Text>{children}</View>, ClerkExchange: ({ intent }: any) => <Text>{intent}</Text> };
+  const { Text, View } = require("react-native");
+  return {
+    ClerkCard: ({ title, children, testID }: ClerkCardProps) => (
+      <View testID={testID}><Text>{title}</Text>{children}</View>
+    ),
+    ClerkExchange: ({ intent }: ClerkExchangeProps) => <Text>{intent}</Text>,
+  };
 });
 jest.mock("@mobile/components/auth/OtpInput", () => {
   const { TextInput } = require("react-native");
-  return { OtpInput: ({ value, onChange }: any) => <TextInput testID="otp" value={value} onChangeText={onChange} /> };
+  return { OtpInput: ({ value, onChange }: OtpProps) => <TextInput testID="otp" value={value} onChangeText={onChange} /> };
 });
 jest.mock("@mobile/components/mobile-foundation", () => {
   const { Text, TextInput, View } = require("react-native");
-  return { MobileThemeProvider: View, MobileButton: ({ label, onPress, disabled, testID }: any) => <Text accessibilityRole="button" disabled={disabled} testID={testID} onPress={disabled ? undefined : onPress}>{label}</Text>, MobileField: (props: any) => <TextInput {...props} accessibilityLabel={props.label} /> };
+  return {
+    MobileThemeProvider: View,
+    MobileButton: ({ label, onPress, disabled, testID }: ButtonProps) => (
+      <Text accessibilityRole="button" disabled={disabled} testID={testID} onPress={disabled ? undefined : onPress}>{label}</Text>
+    ),
+    MobileField: ({ label, ...props }: FieldProps) => <TextInput {...props} accessibilityLabel={label} />,
+  };
 });
 const previousFetch = global.fetch;
 afterEach(() => { global.fetch = previousFetch; jest.clearAllMocks(); });
 
 test("email-first entry never treats an unknown sign-in as signup and keeps challenge wording neutral", async () => {
-  global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ mode: "password" }) })) as any;
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ mode: "password" }) });
   mockSignIn.emailCode.sendCode.mockResolvedValue({ error: { code: "form_identifier_not_found" } });
   const ui = render(<AccountEntry onLearner={jest.fn()} />);
   fireEvent.changeText(ui.getByTestId("auth-entry-email-input"), "+12025550123");
@@ -82,7 +99,7 @@ test.each([4, 5, 6])("learner PIN submits exactly %i digits only on Done", async
 
 
 test("failed invite acceptance retains the locked token flow and never enters the exchange", async () => {
-  global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({}) })) as any;
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
   mockSignIn.emailCode.sendCode.mockResolvedValue({}); mockSignIn.emailCode.verifyCode.mockResolvedValue({}); mockSignIn.finalize.mockResolvedValue({});
   const accepted = jest.fn();
   const ui = render(<AccountEntry onLearner={jest.fn()} invitation={{email: "invitee@example.test", role:"TEACHER", token:"opaque"}} onInviteAccepted={accepted} />);

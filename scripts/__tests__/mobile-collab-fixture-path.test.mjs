@@ -23,6 +23,7 @@ import {
   resolveCollabCredentials,
   collabEnv,
   deriveCollabEmail,
+  deriveDeviceCollabEmail,
   deriveCollabPassword,
 } from "../ci/collab-credentials.mjs";
 import {
@@ -121,12 +122,14 @@ test("an empty secret is ABSENT, not configured — the derived fallback still a
     "android",
   );
   assert.equal(r.ok, true, "unset GitHub secrets interpolate as empty strings");
-  assert.equal(r.email, deriveCollabEmail(PARENT.MAESTRO_PARENT_EMAIL));
+  assert.equal(r.email, deriveDeviceCollabEmail(PARENT.MAESTRO_PARENT_EMAIL));
   assert.equal(r.password, deriveCollabPassword(PARENT.MAESTRO_PARENT_PASSWORD));
   assert.match(r.source, /^derived:MAESTRO_PARENT_EMAIL/);
 });
 
-test("the derived identity is the one the controller has always provisioned", () => {
+test("device caregiver and shared parent fixture use distinct addresses", () => {
+  assert.equal(deriveDeviceCollabEmail("E2E@AivoLearning.com"), "e2e+e2e-collab-caregiver@aivolearning.com");
+  assert.equal(resolveCollabCredentials(PARENT, "ios").email, resolveCollabCredentials(PARENT, "android").email);
   assert.equal(deriveCollabEmail("E2E@AivoLearning.com"), "e2e+e2e-collab@aivolearning.com");
   assert.equal(deriveCollabPassword("Pw-parent-1"), "Pw-parent-1Cb7!");
 });

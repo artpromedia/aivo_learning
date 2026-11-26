@@ -4,6 +4,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { resolveInvitationByToken, type ResolvedInvitation } from '@/lib/api/wire/access';
 import { useApp } from '../AppContext';
 import { previewInvite } from '../auth';
+import { classifyResolvedInvitation } from '../inviteResolution';
 import { AivoWordmark } from '../components/AivoWordmark';
 import { MobileButton } from '../components/mobile-foundation';
 import { Text } from '../components/ApprovedType';
@@ -55,7 +56,9 @@ export function SignedInAdultInvitation({
       if (['consumed', 'revoked', 'expired'].includes(identity.reason))
         return { kind: 'unavailable', reason: identity.reason };
       const family = await resolveInvitationByToken(token);
-      if (family?.invitation?.id)
+      if (family?.invitation?.id) {
+        const state = classifyResolvedInvitation(family);
+        if (state === 'consumed' || state === 'expired') return { kind: 'unavailable', reason: state };
         return {
           kind: 'workspace',
           id: family.invitation.id,
@@ -68,6 +71,7 @@ export function SignedInAdultInvitation({
           // revalidation still go to the server.
           resolvedInvitation: family,
         };
+      }
       try {
         const status = (await guardianStatus(token, controller.signal)) as {
           requestId?: unknown;

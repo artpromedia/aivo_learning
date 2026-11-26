@@ -4,6 +4,7 @@ import { identityLinks, tenants, users } from "@aivo/db";
 import type { ClerkUserProfile } from "../lib/clerk/client.js";
 import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
 import { decideTenantSessionAccess } from "../lib/released-family.js";
+import { linkNewCollaborationRecipient } from "./clerk-account-resolution.js";
 
 type Account = typeof users.$inferSelect;
 type FamilyRole = "PARENT" | "CAREGIVER" | "THERAPIST" | "TEACHER";
@@ -132,11 +133,9 @@ export async function bootstrapClerkCollaborationInvite(
         email: invitedEmail, name: profile.firstName || invitedEmail.split("@")[0],
         tenantId: home.id, role, emailVerified: true, provisionedBy: "clerk",
       }).returning();
-      const linked = await tx.insert(identityLinks).values({
-        provider: "clerk", issuer: clerkToken.issuer, externalId: clerkToken.subject, userId: created.id,
-        tenantId: home.id, status: "active", migrationSource: "invitation", email: invitedEmail, emailVerified: true,
-      }).onConflictDoNothing().returning({ id: identityLinks.id });
-      if (!linked.length) throw new LinkRace(); // Roll back the new identity and tenant before retry.
+      if (!await linkNewCollaborationRecipient(tx, created, clerkToken, profile)) {
+        throw new LinkRace(); // Roll back this new workspace before resolving the winning identity.
+      }
       user = created;
     }
     const sourceAccess = await decideTenantSessionAccess(tx, user, { actingTenantId: seat.tenant_id, lock: true });

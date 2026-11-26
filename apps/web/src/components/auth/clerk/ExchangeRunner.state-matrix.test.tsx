@@ -175,6 +175,7 @@ const MATRIX: Array<{
   endTestId: string;
   role: "alert" | "status" | null;
   primaryLabel: string;
+  primaryDestination?: string;
   bodyText?: string[];
 }> = [
   {
@@ -277,7 +278,8 @@ const MATRIX: Array<{
     fetchCalls: 1,
     endTestId: "auth-lifecycle-deactivated",
     role: "alert",
-    primaryLabel: "Back to sign-in",
+    primaryLabel: "Contact support",
+    primaryDestination: "/contact?topic=account-access",
     bodyText: ["Nothing has been deleted", "Your learner can keep working", REF],
   },
   {
@@ -307,7 +309,8 @@ const MATRIX: Array<{
     fetchCalls: 1,
     endTestId: "auth-lifecycle-card",
     role: null,
-    primaryLabel: "Back to sign-in",
+    primaryLabel: "Contact support",
+    primaryDestination: "/contact?topic=account-access",
     bodyText: ["This account isn't available", "Nothing has been deleted"],
   },
   {
@@ -382,6 +385,11 @@ describe("never-stranded: every taxonomy row ends in navigation or an actionable
     expect(primary!.disabled).toBe(false);
     primary!.focus();
     expect(document.activeElement).toBe(primary);
+
+    if (row.primaryDestination) {
+      await act(async () => primary!.click());
+      expect(push).toHaveBeenCalledWith(row.primaryDestination);
+    }
 
     for (const text of row.bodyText ?? []) {
       expect(container.textContent).toContain(text);

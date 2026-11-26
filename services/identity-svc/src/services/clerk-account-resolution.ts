@@ -228,6 +228,41 @@ async function createLinkIdempotent(
   return null;
 }
 
+/** Link a newly provisioned collaboration recipient inside the invitation transaction. */
+export async function linkNewCollaborationRecipient(
+  tx: any,
+  recipient: UserRow,
+  token: VerifiedClerkToken,
+  profile: ClerkUserProfile,
+): Promise<boolean> {
+  const email = recipient.email?.trim().toLowerCase();
+  if (!email || !recipient.emailVerified || recipient.provisionedBy !== "clerk" || recipient.deactivatedAt ||
+      !recipient.tenantId || !["PARENT", "CAREGIVER", "TEACHER", "THERAPIST"].includes(recipient.role) ||
+      profile.clerkUserId !== token.subject ||
+      !profile.verifiedEmails.some((address) => address.trim().toLowerCase() === email)) return false;
+
+  const link = await createLinkIdempotent(tx, {
+    userId: recipient.id,
+    tenantId: recipient.tenantId,
+    token,
+    email,
+    displayName: recipient.name,
+    source: "invitation",
+  });
+  // A concurrent winner must be resolved again against the locked invitation.
+  if (!link?.created) return false;
+
+  await appendAudit(tx, "audit_events", auditEvents, {
+    tenantId: recipient.tenantId,
+    userId: recipient.id,
+    eventType: "REGISTER",
+    resourceType: "user",
+    resourceId: recipient.id,
+    details: { role: recipient.role, source: "clerk_collaboration_invitation", tenantType: "B2C_FAMILY" },
+  });
+  return true;
+}
+
 /** Upsert the verified contact-method projection for an adult. */
 export async function syncContactMethods(
   db: any,

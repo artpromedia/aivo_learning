@@ -17,17 +17,14 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { NextIntlClientProvider, type AbstractIntlMessages, type IntlError } from "next-intl";
 import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
-import enMessages from "../../messages/en.json";
+import { loadCatalog } from "@/i18n/catalog";
 
 /** Every locale catalog shipped by apps/web (packages/i18n-contract). */
 export const WEB_LOCALES = SUPPORTED_LOCALES;
 export type WebLocale = (typeof WEB_LOCALES)[number];
 
 /** Loads one locale's real catalog (lazily — each is ~1 MB). */
-export async function messagesFor(locale: WebLocale): Promise<AbstractIntlMessages> {
-  const mod = (await import(`../../messages/${locale}.json`)) as { default: AbstractIntlMessages };
-  return mod.default;
-}
+export const messagesFor = loadCatalog;
 
 export interface IntlRender {
   container: HTMLDivElement;
@@ -43,7 +40,7 @@ export async function renderWithIntl(
 ): Promise<IntlRender> {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const locale = options.locale ?? "en";
-  const messages = options.messages ?? (enMessages as unknown as AbstractIntlMessages);
+  const messages = options.messages ?? (await messagesFor(locale));
   const intlErrors: IntlError[] = [];
   const container = document.createElement("div");
   document.body.appendChild(container);

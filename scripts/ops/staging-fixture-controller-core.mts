@@ -61,7 +61,7 @@ import {
   type LeaseRecord,
   type LeaseStore,
 } from "./fixture-lease.mts";
-import { canonicalEmail, deriveCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
+import { canonicalEmail, deriveCollabEmail, deriveDeviceCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // required-state.yaml (canonical contract) — targeted subset parser
@@ -945,6 +945,8 @@ export interface ControllerApi {
     tokenSignIn(email: string, password: string): Promise<{ ok: boolean; role?: string; detail: string }>;
     /** GET users/me through the BFF — session resolves. */
     usersMe(session: Session): Promise<{ ok: boolean; detail: string }>;
+    /** The mobile INV5 gate reads the same authenticated profile. */
+    verifiedInvitationRecipient(session: Session, email: string): Promise<boolean>;
     /** GET /api/parent/learners — roster DTOs. */
     listLearners(session: Session): Promise<LearnerRecord[]>;
     /** GET /api/parent/learners/:learnerId/focus/entitlement — ordinary Focus read. */
@@ -1294,7 +1296,7 @@ export interface ControllerApi {
     /** REAL product preview route — identity-svc GET /api/auth/invite/:token via the BFF proxy (no fixture header) — verifies the mint. */
     previewInvite(token: string): Promise<{ ok: boolean; detail: string }>;
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
-    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string }): Promise<{ userId: string; created: boolean }>;
+    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     /**
      * `availableToLearner` is the route's own report of whether the learner
@@ -4343,30 +4345,28 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // POST /api/bff/family/api/access/learner/:learnerId/invite/caregiver — the
   // raw token appears ONLY in that 201 response, leaves the manifest as a
   // fingerprint, and reaches consumers only through --secrets-out.
+  const otherFixtureAddresses = [
+    // Every CONFIGURED value, not only the resolved one: both parent secrets
+    // can be set in the same job with different addresses.
+    env.E2E_STAGING_PARENT_EMAIL,
+    env.MAESTRO_PARENT_EMAIL,
+    parentEmail,
+    env.E2E_STAGING_FOREIGN_EMAIL,
+    foreignEmail,
+    env.MAESTRO_TEACHER_EMAIL,
+    teacherEmail,
+    env.MAESTRO_CAREGIVER_EMAIL,
+    parentEmail ? deriveEmail(parentEmail, "e2e-caregiver") : "",
+    env.MAESTRO_THERAPIST_EMAIL,
+    parentEmail ? deriveEmail(parentEmail, "e2e-therapist") : "",
+  ];
   if (!api.invites) {
     put("invite.collaboration_existing_account", "reused", failedV("unimplemented-api: invites list/revoke capability not wired (expected GET /api/access/learner/:learnerId/invitations + DELETE /api/access/invitations/:id via the BFF)"));
   } else if (!sel("invite.collaboration_existing_account")) {
     /* excluded by --only */
   } else if (!session || !collaborationId) {
     put("invite.collaboration_existing_account", "reused", failedV("blocked: learner.collaboration unresolved"));
-  } else if (
-    collabEmail &&
-    [
-      // Every CONFIGURED value, not only the resolved one: both parent secrets
-      // can be set in the same job with different addresses.
-      env.E2E_STAGING_PARENT_EMAIL,
-      env.MAESTRO_PARENT_EMAIL,
-      parentEmail,
-      env.E2E_STAGING_FOREIGN_EMAIL,
-      foreignEmail,
-      env.MAESTRO_TEACHER_EMAIL,
-      teacherEmail,
-      env.MAESTRO_CAREGIVER_EMAIL,
-      parentEmail ? deriveEmail(parentEmail, "e2e-caregiver") : "",
-      env.MAESTRO_THERAPIST_EMAIL,
-      parentEmail ? deriveEmail(parentEmail, "e2e-therapist") : "",
-    ].some((other) => sameAddress(other, collabEmail))
-  ) {
+  } else if (collabEmail && otherFixtureAddresses.some((other) => sameAddress(other, collabEmail))) {
     // The collaboration recipient must be its OWN identity: the lease rotates
     // this address's invitations and releases the grants those invitations
     // produced, so aliasing it onto the parent / caregiver / therapist /
@@ -4391,15 +4391,36 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           throw new Error(`learner.collaboration requires an active Pro entitlement; ordinary billing read reports ${subjects.planId} (run converge with the invite.collaboration lease)`);
         }
       }
-      // The collaboration invitee must be an EXISTING account: converge a durable
-      // derived account (register 409-tolerated) before addressing the invite.
-      if (mutating && collabEmail && collabPassword) {
+      const deviceRecipient = env.RESOLVED_MAESTRO_COLLAB_KIND;
+      const derivedDeviceRecipient = deviceRecipient === "derived";
+      if (deviceRecipient && verb !== "cleanup") {
+        if (!collabEmail || !collabPassword || !sameAddress(env.RESOLVED_MAESTRO_COLLAB_EMAIL, collabEmail)) {
+          throw new Error("device recipient credentials differ from the invitation lease");
+        }
+        if (derivedDeviceRecipient && !sameAddress(collabEmail, deriveDeviceCollabEmail(parentEmail))) {
+          throw new Error("refusing to seed a recipient outside the dedicated device fixture address");
+        }
+        if (derivedDeviceRecipient && mutating) {
+          if (!api.fixtures) throw new Error("verified device caregiver requires the staging identity fixture");
+          await api.fixtures.seedAccount({ email: collabEmail, password: collabPassword, role: "CAREGIVER",
+            name: "E2E Collaboration Caregiver", verifyEmail: true });
+        }
+        // Configured recipients are read-only here. Never reset their credentials,
+        // change their role, or infer verification from possessing an invite.
+        const recipient = await api.family.tokenSession(collabEmail, collabPassword);
+        if (!await api.family.verifiedInvitationRecipient(recipient, collabEmail)) {
+          throw new Error("device invitation requires a matching, verified native recipient profile; verify the configured fixture email before leasing");
+        }
+      } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
         await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
       }
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
       // open invitation of another relationship is never cancelled here.
-      const existing = (await api.invites.list(session, collaborationId)).filter(
+      const former = deriveCollabEmail(parentEmail);
+      const migrateFormer = derivedDeviceRecipient && !otherFixtureAddresses.some((address) => sameAddress(address, former));
+      const invitationRows = await api.invites.list(session, collaborationId);
+      const existing = invitationRows.filter(
         (inv) =>
           inv.status === "PENDING" &&
           (inv.relationship ?? "caregiver") === "caregiver" &&
@@ -4433,7 +4454,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const releaseLeasedGrants = async (): Promise<void> => {
         if (!api.grants?.revoke || !collabEmail) return;
         const accepted = (await api.invites!.list(session!, collaborationId)).filter(
-          (inv) => inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, collabEmail) && !!inv.grantId,
+          (inv) => inv.status === "ACCEPTED" && !!inv.grantId && (
+            sameAddress(inv.recipientEmail, collabEmail) ||
+            (migrateFormer && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former))
+          ),
         );
         if (accepted.length === 0) return;
         const active = new Set(
@@ -4470,7 +4494,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (unreleasedGrants.length > 0) {
           throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
         }
-        for (const inv of existing) {
+        // A failed run on the former derived PARENT can leave one pending seat
+        // reservation. Rotate it under the same exclusive lease, only on this
+        // dedicated learner and only for the previous derived address.
+        const previousDevicePending = migrateFormer ? invitationRows.filter((inv) =>
+          inv.status === "PENDING" && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former),
+        ) : [];
+        for (const inv of [...existing, ...previousDevicePending]) {
           await api.invites!.remove(session!, inv.id);
         }
         const fresh = await api.family.createCaregiverInvite(session!, collaborationId, collabEmail);

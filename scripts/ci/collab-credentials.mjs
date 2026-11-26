@@ -23,9 +23,8 @@
  *     account than the operator configured,
  *   - empty / whitespace-only values are ABSENT (an unset GitHub secret
  *     interpolates as ""; nullish coalescing would treat that as configured),
- *   - with no explicit pair, the derived fixture identity is used — the same
- *     derivation the controller has always used, so an existing deployment
- *     keeps the account it already provisioned,
+ *   - with no explicit pair, devices use the dedicated verified caregiver
+ *     fixture. Non-device callers retain their shared collaboration identity,
  *   - the recipient must be its own identity: aliasing parent / caregiver /
  *     teacher / therapist / activation would make the collaboration grant
  *     indistinguishable from the account that owns the family.
@@ -39,6 +38,7 @@ import { resolve } from "node:path";
 
 /** Local part tag of the derived collaboration address. */
 export const COLLAB_EMAIL_TAG = "e2e-collab";
+export const DEVICE_COLLAB_EMAIL_TAG = "e2e-collab-caregiver";
 /** Suffix that turns the parent password into the collaboration one. */
 export const COLLAB_PASSWORD_SUFFIX = "Cb7!";
 
@@ -52,14 +52,17 @@ export function canonicalEmail(value) {
   return (value ?? "").trim().toLowerCase();
 }
 
-export function deriveCollabEmail(parentEmail) {
+function taggedEmail(parentEmail, tag) {
   const base = (parentEmail ?? "").trim();
   if (!base) return "";
   const at = base.indexOf("@");
-  const tagged =
-    at < 0 ? `${base}+${COLLAB_EMAIL_TAG}` : `${base.slice(0, at)}+${COLLAB_EMAIL_TAG}@${base.slice(at + 1)}`;
+  const tagged = at < 0 ? `${base}+${tag}` : `${base.slice(0, at)}+${tag}@${base.slice(at + 1)}`;
   return canonicalEmail(tagged);
 }
+
+export const deriveCollabEmail = (parentEmail) => taggedEmail(parentEmail, COLLAB_EMAIL_TAG);
+/** Distinct from the shared fixture's PARENT created through public registration. */
+export const deriveDeviceCollabEmail = (parentEmail) => taggedEmail(parentEmail, DEVICE_COLLAB_EMAIL_TAG);
 
 export function deriveCollabPassword(parentPassword) {
   return present(parentPassword) ? `${parentPassword}${COLLAB_PASSWORD_SUFFIX}` : "";
@@ -153,7 +156,7 @@ export function resolveCollabCredentials(env = process.env, platform = null) {
       };
     }
     source = `derived:${parent.prefix}_EMAIL/${parent.prefix}_PASSWORD`;
-    email = deriveCollabEmail(parent.email);
+    email = platform ? deriveDeviceCollabEmail(parent.email) : deriveCollabEmail(parent.email);
     password = deriveCollabPassword(parent.password);
   }
 
@@ -206,7 +209,8 @@ if (isMain) {
     }
     appendFileSync(
       githubEnv,
-      `RESOLVED_MAESTRO_COLLAB_EMAIL=${result.email}\nRESOLVED_MAESTRO_COLLAB_PASSWORD=${result.password}\n`,
+      `RESOLVED_MAESTRO_COLLAB_EMAIL=${result.email}\nRESOLVED_MAESTRO_COLLAB_PASSWORD=${result.password}\n` +
+        (platform ? `RESOLVED_MAESTRO_COLLAB_KIND=${result.source.startsWith("derived:") ? "derived" : "configured"}\n` : ""),
     );
   }
   console.log(`Collaboration recipient resolved for ${platform ?? "shared"} from ${result.source} (value not logged).`);

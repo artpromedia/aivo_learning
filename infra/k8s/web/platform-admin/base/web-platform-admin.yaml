@@ -44,6 +44,8 @@ data:
   NODE_ENV: "production"
   PORT: "3000"
   DEPLOYMENT_MARKER: "platform-admin"
+  # Switch to workforce-only SSO after the configured IdP has been verified.
+  AIVO_AUTH_ENTRY_V2: "false"
   # Cloudflare Access enforcement is OFF until the Access application actually
   # fronts the admin host: infra/cloudflare terraform is unapplied, no
   # CF_ACCESS_AUD exists, and with enforce=true the middleware fail-closed

@@ -87,7 +87,7 @@ test("collab credentials derive from the parent identity when absent or empty", 
       MAESTRO_COLLAB_PASSWORD: undefined,
     }),
     {
-      MAESTRO_COLLAB_EMAIL: "local+e2e-collab@domain.example",
+      MAESTRO_COLLAB_EMAIL: "local+e2e-collab-caregiver@domain.example",
       MAESTRO_COLLAB_PASSWORD: "parent-passwordCb7!",
     },
   );

@@ -948,6 +948,12 @@ export function buildLiveApi(
         if (env?.status === "mfa_required") return { ok: false, detail: "account unexpectedly requires MFA" };
         return { ok: false, detail: `HTTP ${r.status}` };
       },
+      async verifiedInvitationRecipient(session, email) {
+        const r = await req("GET", "/api/bff/identity/api/users/me/profile", undefined, session, NATIVE);
+        const profile = (r.json as { profile?: { id?: string; email?: string; emailVerified?: boolean } } | null)?.profile;
+        return r.status === 200 && !!session.userId && profile?.id === session.userId &&
+          profile.emailVerified === true && profile.email?.trim().toLowerCase() === email.trim().toLowerCase();
+      },
       async usersMe(session) {
         const r = await req("GET", "/api/bff/identity/api/users/me", undefined, session, NATIVE);
         return { ok: r.status === 200, detail: `HTTP ${r.status}` };

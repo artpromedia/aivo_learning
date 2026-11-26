@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE, dirForLocale, type Locale } from "./config";
 import { EffectiveLanguageResolver } from "@aivo/i18n-contract/resolver";
 import { normalizeToSupported, readinessByLocale } from "@aivo/i18n-contract";
+import { loadCatalog } from "./catalog";
 import { countFallbacks, recordCatalogFallback } from "./fallbackTelemetry";
 
 // Re-export the locale API that server code and tests import from this module.
@@ -116,15 +117,6 @@ export function deepMerge(base: Messages, over: Messages): Messages {
     }
   }
   return out;
-}
-
-async function loadCatalog(locale: Locale): Promise<Messages> {
-  const [base, access] = await Promise.all([
-    import(`../../messages/${locale}.json`),
-    import(`../../messages/access/${locale}.json`),
-  ]);
-  const messages = base.default as Messages;
-  return { ...messages, auth: { ...(messages.auth as Messages), access: access.default } };
 }
 
 /**

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import { and, eq } from "drizzle-orm";
-import { closeDb, createDb, identityLinks, learnerCaregivers, learnerParents, learnerTeachers, learnerTherapists, learners, tenants, users } from "@aivo/db";
+import { auditEvents, closeDb, createDb, identityLinks, learnerCaregivers, learnerParents, learnerTeachers, learnerTherapists, learners, tenants, users } from "@aivo/db";
 import type { ClerkUserProfile } from "../src/lib/clerk/client";
 import type { VerifiedClerkToken } from "../src/lib/clerk/verify";
 import { bootstrapClerkCollaborationInvite as bootstrap } from "../src/services/clerk-collaboration-invite";
@@ -63,6 +63,12 @@ test("verified collaboration invitation binds only its exact role, verified reci
       }
       const links = await db.select().from(identityLinks).where(and(eq(identityLinks.externalId, subject), eq(identityLinks.issuer, token.issuer)));
       assert.equal(links.length, 1);
+      assert.equal(links[0]?.userId, first.user.id);
+      assert.equal(links[0]?.migrationSource, "invitation");
+      const registrations = await db.select().from(auditEvents).where(and(
+        eq(auditEvents.userId, first.user.id), eq(auditEvents.eventType, "REGISTER"),
+      ));
+      assert.equal(registrations.length, 1);
     }
   } finally {
     await closeDb(db);

@@ -4,6 +4,10 @@
 
 **Proof boundary.** The code establishes two different configured designs, a timer, a font gate and competing asynchronous startup work. No release build ran on a mobile device during this review. Device recordings, real launch times, visible blank frames, actual status-bar appearance, and actual mascot clipping are unverified. The HTML is an interactive design preview. The measured PNG dimensions below describe the exported design assets.
 
+## Try family registration
+
+Select **Adult sign-in** in the proposed sequence, then choose **Create a family account**. Enter a sample email address and use the displayed code `246810`. The preview proceeds to the adult’s relationship to the learner, parental consent, the optional partner AI choice, and the learner setup handoff. You can change the address, retry the code, or decline consent. The preview runs locally and discards the registration details when you return to the storyboard. Live mobile sign-up uses the configured Clerk provider and returns to the app for onboarding.
+
 ## 0 · Baseline and scope
 
 | Ref | Verified commit | UTC commit time |

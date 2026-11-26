@@ -11,5 +11,130 @@
     "source schematic and proposed sequences both play",
     "no page overflow at 320, 390, 768 or 1440 CSS pixels"
   ],
-  "javascript_errors": []
+  "javascript_errors": [],
+  "family_registration": {
+    "previewSha256": "e79e4e32e27631da444a1ab0388e0f999d1702122eed513250c0a492455a0453",
+    "runtime": "Chromium 140.0.7339.0 (Playwright, synthetic preview data)",
+    "performed": "2026-11-26T11:50:13.245784+00:00",
+    "result": "passed",
+    "profiles": [
+      {
+        "device": "iphone",
+        "viewportWidth": 1440,
+        "language": "en",
+        "textScale": "default",
+        "checks": 117,
+        "screens": [
+          "Create a family account",
+          "Verify your email",
+          "First — who's setting this up?",
+          "Your child's data, in plain words",
+          "One more choice: outside AI helpers",
+          "No problem — here's what that means",
+          "Your consent record",
+          "About your learner",
+          "Family setup paused"
+        ]
+      },
+      {
+        "device": "iphone",
+        "viewportWidth": 390,
+        "language": "en",
+        "textScale": "default",
+        "checks": 117,
+        "screens": [
+          "Create a family account",
+          "Verify your email",
+          "First — who's setting this up?",
+          "Your child's data, in plain words",
+          "One more choice: outside AI helpers",
+          "No problem — here's what that means",
+          "Your consent record",
+          "About your learner",
+          "Family setup paused"
+        ]
+      },
+      {
+        "device": "oldAndroid",
+        "viewportWidth": 360,
+        "language": "ar",
+        "textScale": "200%",
+        "checks": 137,
+        "screens": [
+          "إنشاء حساب عائلي",
+          "تحقّق من بريدك الإلكتروني",
+          "أولاً — من يقوم بهذا الإعداد؟",
+          "بيانات طفلك، بكلمات بسيطة",
+          "خيار أخير: مساعدو الذكاء الاصطناعي الخارجيون",
+          "لا بأس — إليك ما يعنيه ذلك",
+          "سجل موافقتك",
+          "عن المتعلّم",
+          "توقّف إعداد العائلة مؤقتاً"
+        ]
+      },
+      {
+        "device": "android",
+        "viewportWidth": 390,
+        "language": "ar",
+        "textScale": "default",
+        "checks": 137,
+        "screens": [
+          "إنشاء حساب عائلي",
+          "تحقّق من بريدك الإلكتروني",
+          "أولاً — من يقوم بهذا الإعداد؟",
+          "بيانات طفلك، بكلمات بسيطة",
+          "خيار أخير: مساعدو الذكاء الاصطناعي الخارجيون",
+          "لا بأس — إليك ما يعنيه ذلك",
+          "سجل موافقتك",
+          "عن المتعلّم",
+          "توقّف إعداد العائلة مؤقتاً"
+        ]
+      },
+      {
+        "device": "ipad",
+        "viewportWidth": 800,
+        "language": "en",
+        "textScale": "200%",
+        "checks": 117,
+        "screens": [
+          "Create a family account",
+          "Verify your email",
+          "First — who's setting this up?",
+          "Your child's data, in plain words",
+          "One more choice: outside AI helpers",
+          "No problem — here's what that means",
+          "Your consent record",
+          "About your learner",
+          "Family setup paused"
+        ]
+      }
+    ],
+    "checks": 625,
+    "externalRequests": [],
+    "javascriptErrors": [],
+    "coverage": [
+      "email required/invalid/error focus, prefill, edit, resend, invalid code, email verification",
+      "Arabic-Indic demo code and RTL, text enlargement, mobile/desktop layout",
+      "guardian consent gating and decline, professional pause, caregiver consent, optional partner AI on/off and acknowledgement",
+      "consent receipt and About your learner handoff, sign-in and planned storyboard navigation, no stored data or network activity"
+    ],
+    "launchMatrix": {
+      "scenarios": 960,
+      "frames": 2610,
+      "errors": [],
+      "javascriptErrors": []
+    },
+    "additionalRoutes": {
+      "result": "passed",
+      "profiles": 3,
+      "coverage": [
+        "Learner picker to adult sign-in and back to picker",
+        "Offline invitation retry retains email/intent",
+        "Session restore retry to authorized learner home",
+        "Slow sign-in and language switch",
+        "Current/proposed sequence toggle"
+      ]
+    },
+    "limitations": "The standalone mock uses an in-memory synthetic address and a displayed test code. Hosted authentication, email delivery, native binaries and a real stored consent record are outside this browser test."
+  }
 }
