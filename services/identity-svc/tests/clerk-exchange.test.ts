@@ -2422,3 +2422,75 @@ test("email-first customer admins need signed second factor proof and legacy reg
     }
   });
 });
+
+test("CMP1: co-parent linked via active learner_parents resolves family learners and stays active (not parent_onboarding)", { skip: SKIP }, async () => {
+  await withFlags({ AIVO_AUTH_ENTRY_V2: "true" }, async () => {
+    const { app, db } = await bootstrap();
+    const { learners, learnerParents } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2C_FAMILY", authProvider: "dual" });
+    const primaryParent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const coParent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const learnerUser = await seedUser(db, tenant.id, { role: "LEARNER" });
+    const learnerId = crypto.randomUUID();
+    const revokedLearnerUser = await seedUser(db, tenant.id, { role: "LEARNER" });
+    const revokedLearnerId = crypto.randomUUID();
+    const subject = newSubject();
+    await seedLink(db, { userId: coParent.id, tenantId: tenant.id, subject });
+    try {
+      await db.insert(learners).values([
+        {
+          id: learnerId,
+          tenantId: tenant.id,
+          userId: learnerUser.id,
+          parentId: primaryParent.id,
+          name: "Leo CoParentTest",
+          gradeLevel: "2",
+        } as any,
+        {
+          id: revokedLearnerId,
+          tenantId: tenant.id,
+          userId: revokedLearnerUser.id,
+          parentId: primaryParent.id,
+          name: "Revoked LearnerTest",
+          gradeLevel: "5",
+        } as any,
+      ]);
+      await db.insert(learnerParents).values([
+        {
+          tenantId: tenant.id,
+          learnerId,
+          userId: coParent.id,
+          parentEmail: coParent.email,
+          isPrimary: false,
+          source: "family_invitation",
+          status: "ACTIVE",
+        } as any,
+        {
+          tenantId: tenant.id,
+          learnerId: revokedLearnerId,
+          userId: coParent.id,
+          parentEmail: coParent.email,
+          isPrimary: false,
+          source: "family_invitation",
+          status: "REVOKED",
+        } as any,
+      ]);
+
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json();
+      assert.equal(body.onboarding.state, "active");
+      assert.deepEqual(body.contexts.learners, [{ id: learnerId, name: "Leo CoParentTest" }]);
+    } finally {
+      await db.delete(learnerParents).where(eq(learnerParents.tenantId, tenant.id));
+      await db.delete(learners).where(eq(learners.tenantId, tenant.id));
+      await cleanup(db, {
+        userIds: [primaryParent.id, coParent.id, learnerUser.id, revokedLearnerUser.id],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  });
+});
+

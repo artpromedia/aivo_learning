@@ -28,6 +28,7 @@ import {
   users,
   tenants,
   learners,
+  learnerParents,
   identityLinks,
   tenantMemberships,
   userRoles,
@@ -242,11 +243,25 @@ async function buildContexts(db: any, user: typeof users.$inferSelect, claims: a
   });
   let learnerContexts: Array<{ id: string; name: string }> | undefined;
   if (user.role === "PARENT" || (claims.availableRoles ?? []).includes("PARENT")) {
-    const rows = await db
+    const primaryRows = await db
       .select({ id: learners.id, name: learners.name })
       .from(learners)
       .where(eq(learners.parentId, user.id));
-    learnerContexts = rows;
+    const coParentRows = await db
+      .select({ id: learners.id, name: learners.name })
+      .from(learnerParents)
+      .innerJoin(learners, eq(learnerParents.learnerId, learners.id))
+      .where(
+        and(
+          eq(learnerParents.userId, user.id),
+          inArray(learnerParents.status, ["ACTIVE", "ACCEPTED"]),
+        ),
+      );
+    const byId = new Map<string, { id: string; name: string }>();
+    for (const row of [...primaryRows, ...coParentRows]) {
+      if (!byId.has(row.id)) byId.set(row.id, row);
+    }
+    learnerContexts = [...byId.values()];
   }
   return {
     workspaces,
