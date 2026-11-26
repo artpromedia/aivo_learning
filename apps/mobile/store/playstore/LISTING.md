@@ -38,11 +38,11 @@ CONNECTED PROGRESS
 FAMILY CONTROLS
 
 - Children use simple profiles with a PIN their parent sets - no child email, phone number, or password.
-- Parents manage consent, review and correct what AIVO knows, and export or delete data anytime.
+- Parents manage consent, review and correct what AIVO knows, export learner records, and request account deletion anytime in Settings.
 
 PRIVACY AND CONTROL
 
-AIVO adapts lessons using observable learning signals: practice results, chosen breaks, and supports your family approves. It never infers emotions or diagnoses. Parents review and correct everything AIVO knows, and can export or delete it anytime. AIVO does not sell learner data or use personally identifiable learner data to train third-party foundation models. Security and compliance status, including what is still in progress, is published at aivolearning.com/trust.
+AIVO adapts lessons using observable learning signals: practice results, chosen breaks, and supports your family approves. It never infers emotions or diagnoses. Parents review and correct what AIVO knows, can export learner records, and can request account deletion anytime in Settings or at app.aivolearning.com/delete-account. AIVO does not sell learner data or use personally identifiable learner data to train third-party foundation models. Security and compliance status, including what is still in progress, is published at aivolearning.com/trust.
 
 Some features require an eligible subscription or organization-provided access. Available features vary by role, plan, and region.
 
@@ -70,7 +70,7 @@ Initial Google Play release of AIVO Learning, including adaptive tutoring, learn
 
 ## Release notes — current resubmission (≤500 chars; use only if a Google Play release already exists)
 
-- New ways to sign in: email code, phone (SMS code), or Apple, Google, and Microsoft - alongside email + password
+- New ways to sign in: email code, or Apple, Google, and Microsoft - alongside email + password
 - Homework help now reads photos, pictures, and PDFs - snap it, upload it, and work through it together
 - Fixed a sign-in error some users saw; a problem on one screen no longer blocks the rest of the app
 - Reliability improvements + anonymous crash diagnostics (never linked to your identity)
