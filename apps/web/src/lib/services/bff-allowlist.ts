@@ -222,6 +222,11 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/engagement/xp/award" },
   ],
   family: [
+    { method: "GET", pattern: "/api/family/facilitator/workspace" },
+    { method: "POST", pattern: "/api/family/facilitator/checkins" },
+    { method: "GET", pattern: "/api/family/sponsor/facilitators" },
+    { method: "POST", pattern: "/api/family/sponsor/facilitators" },
+    { method: "POST", pattern: "/api/family/sponsor/facilitators/:param/revoke" },
     { method: "POST", pattern: "/api/access/caseload" },
     { method: "DELETE", pattern: "/api/access/caseload/:param" },
     { method: "POST", pattern: "/api/access/caseload/:param/reassign" },

@@ -959,7 +959,8 @@
       "caregiver": "Aidant",
       "teacher": "Enseignant·e",
       "therapist": "Thérapeute",
-      "learner": "Apprenant"
+      "learner": "Apprenant",
+      "community_facilitator": "Animateur communautaire"
     },
     "adultPanel": {
       "heading": "Nous sommes là pour aider votre apprenant à s’épanouir.",
@@ -19264,7 +19265,8 @@
       "supportCases": "Dossiers d'assistance",
       "continuity": "Continuité",
       "complianceHub": "Conformité",
-      "wholeLearnerContent": "Contenu santé et SEL"
+      "wholeLearnerContent": "Contenu santé et SEL",
+      "facilitators": "Animateurs"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -24575,6 +24577,27 @@
         "applied": "Les changements commencent à la prochaine leçon.",
         "applyFailed": "Le changement n’a pas pu être appliqué.",
         "suppressed": "Aivo ne proposera plus ceci pendant 2 semaines."
+      },
+      "facilitator": {
+        "title": "Animateur communautaire",
+        "welcome": "Bienvenue, {name}",
+        "subtitleFallback": "Espace de cohorte parrainée",
+        "loading": "Chargement de la cohorte assignée…",
+        "loadError": "Impossible de charger l’espace animateur.",
+        "saveError": "Impossible d’enregistrer la séance.",
+        "savedFor": "Suivi enregistré pour {name}.",
+        "assignedLearners": "Apprenants assignés",
+        "checkinsWeek": "Suivis (semaine)",
+        "calmSupport": "Soutien calme",
+        "checkinHeading": "Suivi : {name}",
+        "checkinHelper": "Note non clinique de présence et d’engagement (visible par le parent)",
+        "notePlaceholder": "Ex. : 20 min de lecture avec minuteur visuel.",
+        "saving": "Enregistrement…",
+        "saveCheckin": "Enregistrer le suivi audité",
+        "rosterTitle": "Liste de la cohorte assignée",
+        "emptyRoster": "Aucun apprenant n’est actuellement assigné à vos cohortes actives.",
+        "learnerSummary": "{count} suivi(s) · {cue}",
+        "checkinButton": "Suivi"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "Administrateur de la plateforme",
       "district_admin": "Administrateur du district",
       "school_admin": "Administrateur de l’établissement",
-      "sped_lead": "Responsable de l’éducation spécialisée"
+      "sped_lead": "Responsable de l’éducation spécialisée",
+      "community_facilitator": "Animateur communautaire"
     },
     "roleSwitcher": {
       "title": "Changer de rôle"

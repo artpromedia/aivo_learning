@@ -959,7 +959,8 @@
       "caregiver": "مقدّم الرعاية",
       "teacher": "معلّم",
       "therapist": "أخصائي",
-      "learner": "متعلّم"
+      "learner": "متعلّم",
+      "community_facilitator": "ميسّر مجتمعي"
     },
     "adultPanel": {
       "heading": "نحن هنا لمساعدة متعلّمك على الازدهار.",
@@ -19264,7 +19265,8 @@
       "supportCases": "حالات الدعم",
       "continuity": "طلبات الاستمرارية",
       "complianceHub": "الامتثال",
-      "wholeLearnerContent": "محتوى الصحة والتعلم الاجتماعي العاطفي"
+      "wholeLearnerContent": "محتوى الصحة والتعلم الاجتماعي العاطفي",
+      "facilitators": "الميسّرون"
     },
     "overview": {
       "activeLearners": "المتعلّمون النشطون",
@@ -24575,6 +24577,27 @@
         "applied": "تبدأ التغييرات من الدرس التالي.",
         "applyFailed": "تعذّر تطبيق التغيير.",
         "suppressed": "لن تقترح Aivo هذا مجددًا لمدة أسبوعين."
+      },
+      "facilitator": {
+        "title": "ميسّر مجتمعي",
+        "welcome": "مرحبًا، {name}",
+        "subtitleFallback": "مساحة مجموعة الرعاية",
+        "loading": "جارٍ تحميل المجموعة المخصصة…",
+        "loadError": "تعذّر تحميل مساحة الميسّر.",
+        "saveError": "تعذّر تسجيل الجلسة.",
+        "savedFor": "تم حفظ التسجيل لـ {name}.",
+        "assignedLearners": "المتعلمون المخصصون",
+        "checkinsWeek": "التسجيلات (الأسبوع)",
+        "calmSupport": "دعم الهدوء",
+        "checkinHeading": "تسجيل: {name}",
+        "checkinHelper": "ملاحظة حضور وتفاعل غير سريرية (مرئية لولي الأمر)",
+        "notePlaceholder": "مثال: أكمل 20 دقيقة قراءة باستخدام مؤقت مرئي.",
+        "saving": "جارٍ الحفظ…",
+        "saveCheckin": "حفظ التسجيل الموثّق",
+        "rosterTitle": "قائمة المجموعة المخصصة",
+        "emptyRoster": "لا يوجد متعلمون مخصصون لمجموعاتك النشطة حاليًا.",
+        "learnerSummary": "{count} تسجيل · {cue}",
+        "checkinButton": "تسجيل"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "مسؤول المنصة",
       "district_admin": "مسؤول المنطقة التعليمية",
       "school_admin": "مسؤول المدرسة",
-      "sped_lead": "مسؤول التربية الخاصة"
+      "sped_lead": "مسؤول التربية الخاصة",
+      "community_facilitator": "ميسّر مجتمعي"
     },
     "roleSwitcher": {
       "title": "تبديل الدور"

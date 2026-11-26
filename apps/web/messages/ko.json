@@ -959,7 +959,8 @@
       "caregiver": "보호자",
       "teacher": "교사",
       "therapist": "치료사",
-      "learner": "학습자"
+      "learner": "학습자",
+      "community_facilitator": "커뮤니티 퍼실리테이터"
     },
     "adultPanel": {
       "heading": "학습자가 성장할 수 있도록 함께하겠습니다.",
@@ -19264,7 +19265,8 @@
       "supportCases": "지원 사례",
       "continuity": "연속성 요청",
       "complianceHub": "규정 준수",
-      "wholeLearnerContent": "건강 및 SEL 콘텐츠"
+      "wholeLearnerContent": "건강 및 SEL 콘텐츠",
+      "facilitators": "퍼실리테이터"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -24575,6 +24577,27 @@
         "applied": "변경은 다음 수업부터 시작됩니다.",
         "applyFailed": "변경을 적용할 수 없습니다.",
         "suppressed": "Aivo는 2주 동안 이 제안을 다시 하지 않습니다."
+      },
+      "facilitator": {
+        "title": "커뮤니티 퍼실리테이터",
+        "welcome": "환영합니다, {name}님",
+        "subtitleFallback": "후원 코호트 워크스페이스",
+        "loading": "배정된 코호트를 불러오는 중…",
+        "loadError": "퍼실리테이터 워크스페이스를 불러올 수 없습니다.",
+        "saveError": "체크인을 기록할 수 없습니다.",
+        "savedFor": "{name}의 체크인이 저장되었습니다.",
+        "assignedLearners": "배정된 학습자",
+        "checkinsWeek": "주간 체크인",
+        "calmSupport": "안정 지원",
+        "checkinHeading": "체크인: {name}",
+        "checkinHelper": "비임상 출석 및 참여 메모 (보호자 공유)",
+        "notePlaceholder": "예: 시각 타이머로 20분 읽기 연습 완료.",
+        "saving": "저장 중…",
+        "saveCheckin": "감사 체크인 저장",
+        "rosterTitle": "배정된 코호트 명단",
+        "emptyRoster": "현재 활성 코호트에 배정된 학습자가 없습니다.",
+        "learnerSummary": "체크인 {count}회 · {cue}",
+        "checkinButton": "체크인"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "플랫폼 관리자",
       "district_admin": "교육구 관리자",
       "school_admin": "학교 관리자",
-      "sped_lead": "특수교육 책임자"
+      "sped_lead": "특수교육 책임자",
+      "community_facilitator": "커뮤니티 퍼실리테이터"
     },
     "roleSwitcher": {
       "title": "역할 전환"

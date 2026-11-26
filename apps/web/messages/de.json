@@ -959,7 +959,8 @@
       "caregiver": "Betreuungsperson",
       "teacher": "Lehrkraft",
       "therapist": "Therapeut:in",
-      "learner": "Lernende:r"
+      "learner": "Lernende:r",
+      "community_facilitator": "Community-Begleitung"
     },
     "adultPanel": {
       "heading": "Wir sind hier, damit Ihr Kind erfolgreich lernt.",
@@ -19264,7 +19265,8 @@
       "supportCases": "Supportfälle",
       "continuity": "Kontinuitätsanfragen",
       "complianceHub": "Regelkonformität",
-      "wholeLearnerContent": "Gesundheits- und SEL-Inhalte"
+      "wholeLearnerContent": "Gesundheits- und SEL-Inhalte",
+      "facilitators": "Begleitpersonen"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -24575,6 +24577,27 @@
         "applied": "Die Änderungen beginnen mit der nächsten Lektion.",
         "applyFailed": "Die Änderung konnte nicht umgesetzt werden.",
         "suppressed": "Aivo wird dies 2 Wochen lang nicht erneut vorschlagen."
+      },
+      "facilitator": {
+        "title": "Community-Begleitung",
+        "welcome": "Willkommen, {name}",
+        "subtitleFallback": "Fördergruppen-Bereich",
+        "loading": "Zugewiesene Gruppe wird geladen…",
+        "loadError": "Begleitbereich konnte nicht geladen werden.",
+        "saveError": "Check-in konnte nicht gespeichert werden.",
+        "savedFor": "Check-in für {name} gespeichert.",
+        "assignedLearners": "Zugewiesene Lernende",
+        "checkinsWeek": "Check-ins (Woche)",
+        "calmSupport": "Ruhe-Unterstützung",
+        "checkinHeading": "Check-in: {name}",
+        "checkinHelper": "Nicht-klinische Anwesenheits- und Beteiligungsnotiz (für Eltern sichtbar)",
+        "notePlaceholder": "z. B. 20 Min. Leseübung mit visuellem Timer abgeschlossen.",
+        "saving": "Wird gespeichert…",
+        "saveCheckin": "Protokollierten Check-in speichern",
+        "rosterTitle": "Zugewiesene Gruppenliste",
+        "emptyRoster": "Ihren aktiven Fördergruppen sind derzeit keine Lernenden zugewiesen.",
+        "learnerSummary": "{count} Check-in(s) · {cue}",
+        "checkinButton": "Check-in"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "Plattform-Administrator",
       "district_admin": "Bezirksadministrator",
       "school_admin": "Schuladministrator",
-      "sped_lead": "Leitung Sonderpädagogik"
+      "sped_lead": "Leitung Sonderpädagogik",
+      "community_facilitator": "Community-Begleitung"
     },
     "roleSwitcher": {
       "title": "Rolle wechseln"

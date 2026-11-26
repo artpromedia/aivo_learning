@@ -959,7 +959,8 @@
       "caregiver": "照护者",
       "teacher": "教师",
       "therapist": "治疗师",
-      "learner": "学习者"
+      "learner": "学习者",
+      "community_facilitator": "社区协助者"
     },
     "adultPanel": {
       "heading": "我们助力您的学习者茁壮成长。",
@@ -19264,7 +19265,8 @@
       "supportCases": "支持案例",
       "continuity": "连续性请求",
       "complianceHub": "合规",
-      "wholeLearnerContent": "健康与 SEL 内容"
+      "wholeLearnerContent": "健康与 SEL 内容",
+      "facilitators": "协助者"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -24575,6 +24577,27 @@
         "applied": "更改将从下一课开始生效。",
         "applyFailed": "无法应用此项更改。",
         "suppressed": "Aivo 在两周内不会再次提出此建议。"
+      },
+      "facilitator": {
+        "title": "社区协助者",
+        "welcome": "欢迎，{name}",
+        "subtitleFallback": "赞助小组工作区",
+        "loading": "正在加载分配的小组…",
+        "loadError": "无法加载协助者工作区。",
+        "saveError": "无法记录签到。",
+        "savedFor": "已为 {name} 保存签到。",
+        "assignedLearners": "已分配学习者",
+        "checkinsWeek": "本周签到",
+        "calmSupport": "安静支持",
+        "checkinHeading": "签到：{name}",
+        "checkinHelper": "非临床出勤与参与记录（家长可见）",
+        "notePlaceholder": "例如：使用可视计时器完成 20 分钟阅读练习。",
+        "saving": "正在保存…",
+        "saveCheckin": "保存审计签到",
+        "rosterTitle": "已分配小组名单",
+        "emptyRoster": "当前没有学习者分配到您的活跃小组。",
+        "learnerSummary": "{count} 次签到 · {cue}",
+        "checkinButton": "签到"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "平台管理员",
       "district_admin": "学区管理员",
       "school_admin": "学校管理员",
-      "sped_lead": "特殊教育负责人"
+      "sped_lead": "特殊教育负责人",
+      "community_facilitator": "社区协助者"
     },
     "roleSwitcher": {
       "title": "切换角色"

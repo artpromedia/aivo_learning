@@ -959,7 +959,8 @@
       "caregiver": "ケア提供者",
       "teacher": "教師",
       "therapist": "セラピスト",
-      "learner": "学習者"
+      "learner": "学習者",
+      "community_facilitator": "コミュニティファシリテーター"
     },
     "adultPanel": {
       "heading": "学習者の成長を、私たちがサポートします。",
@@ -19264,7 +19265,8 @@
       "supportCases": "サポートケース",
       "continuity": "継続リクエスト",
       "complianceHub": "コンプライアンス",
-      "wholeLearnerContent": "健康・SEL コンテンツ"
+      "wholeLearnerContent": "健康・SEL コンテンツ",
+      "facilitators": "ファシリテーター"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -24575,6 +24577,27 @@
         "applied": "変更は次のレッスンから始まります。",
         "applyFailed": "変更を適用できませんでした。",
         "suppressed": "Aivo は2週間、この提案を再度行いません。"
+      },
+      "facilitator": {
+        "title": "コミュニティファシリテーター",
+        "welcome": "ようこそ、{name}さん",
+        "subtitleFallback": "支援コホートワークスペース",
+        "loading": "担当コホートを読み込み中…",
+        "loadError": "ファシリテーターワークスペースを読み込めませんでした。",
+        "saveError": "チェックインを記録できませんでした。",
+        "savedFor": "{name}さんのチェックインを保存しました。",
+        "assignedLearners": "担当学習者",
+        "checkinsWeek": "今週のチェックイン",
+        "calmSupport": "落ち着き支援",
+        "checkinHeading": "チェックイン: {name}",
+        "checkinHelper": "非臨床の出席・参加メモ（保護者に共有）",
+        "notePlaceholder": "例: ビジュアルタイマーで20分の音読練習を完了。",
+        "saving": "保存中…",
+        "saveCheckin": "監査付きチェックインを保存",
+        "rosterTitle": "担当コホート名簿",
+        "emptyRoster": "現在、有効なコホートに割り当てられた学習者はいません。",
+        "learnerSummary": "{count}回チェックイン · {cue}",
+        "checkinButton": "チェックイン"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "プラットフォーム管理者",
       "district_admin": "学区管理者",
       "school_admin": "学校管理者",
-      "sped_lead": "特別支援教育リーダー"
+      "sped_lead": "特別支援教育リーダー",
+      "community_facilitator": "コミュニティファシリテーター"
     },
     "roleSwitcher": {
       "title": "役割を切り替える"

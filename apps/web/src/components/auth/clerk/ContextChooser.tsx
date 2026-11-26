@@ -87,6 +87,7 @@ export function ContextChooser({
       case "caregiver":
       case "teacher":
       case "therapist":
+      case "community_facilitator":
       case "learner":
         return tRoles(role);
       default:

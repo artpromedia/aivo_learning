@@ -1163,7 +1163,8 @@
       "caregiver": "Caregiver",
       "teacher": "Teacher",
       "therapist": "Therapist",
-      "learner": "Learner"
+      "learner": "Learner",
+      "community_facilitator": "Community Facilitator"
     },
     "adultPanel": {
       "heading": "We’re here to help your learner thrive.",
@@ -12723,7 +12724,8 @@
       "supportCases": "Support cases",
       "continuity": "Continuity requests",
       "complianceHub": "Compliance",
-      "wholeLearnerContent": "Health & SEL content"
+      "wholeLearnerContent": "Health & SEL content",
+      "facilitators": "Facilitators"
     },
     "residency": {
       "title": "Data residency",
@@ -22504,7 +22506,8 @@
       "platform_admin": "Platform admin",
       "district_admin": "District admin",
       "school_admin": "School admin",
-      "sped_lead": "Special education lead"
+      "sped_lead": "Special education lead",
+      "community_facilitator": "Community Facilitator"
     },
     "roleSwitcher": {
       "title": "Switch role"
@@ -25726,6 +25729,27 @@
         "applied": "Changes start from the next lesson.",
         "applyFailed": "The change couldn't be applied.",
         "suppressed": "Aivo won't suggest this again for 2 weeks."
+      },
+      "facilitator": {
+        "title": "Community Facilitator",
+        "welcome": "Welcome, {name}",
+        "subtitleFallback": "Sponsor Cohort Workspace",
+        "loading": "Loading assigned sponsor cohort…",
+        "loadError": "Unable to load facilitator workspace.",
+        "saveError": "Could not record check-in.",
+        "savedFor": "Check-in saved for {name}.",
+        "assignedLearners": "Assigned Learners",
+        "checkinsWeek": "Check-Ins (Week)",
+        "calmSupport": "Calm Support",
+        "checkinHeading": "Check in: {name}",
+        "checkinHelper": "Non-clinical attendance and engagement note (visible to parent)",
+        "notePlaceholder": "e.g., Completed 20 min reading practice with visual timer.",
+        "saving": "Saving…",
+        "saveCheckin": "Save Audited Check-In",
+        "rosterTitle": "Assigned Cohort Roster",
+        "emptyRoster": "No learners are currently assigned to your active sponsor cohorts.",
+        "learnerSummary": "{count} check-in(s) · {cue}",
+        "checkinButton": "Check in"
       }
     },
     "caregiverExtras": {

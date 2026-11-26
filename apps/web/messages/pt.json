@@ -959,7 +959,8 @@
       "caregiver": "Cuidador",
       "teacher": "Professor",
       "therapist": "Terapeuta",
-      "learner": "Aluno"
+      "learner": "Aluno",
+      "community_facilitator": "Facilitador comunitário"
     },
     "adultPanel": {
       "heading": "Estamos aqui para ajudar seu aluno a prosperar.",
@@ -19264,7 +19265,8 @@
       "supportCases": "Casos de apoio",
       "continuity": "Continuidade",
       "complianceHub": "Conformidade",
-      "wholeLearnerContent": "Conteúdo de saúde e SEL"
+      "wholeLearnerContent": "Conteúdo de saúde e SEL",
+      "facilitators": "Facilitadores"
     },
     "overview": {
       "activeLearners": "Alunos ativos",
@@ -24575,6 +24577,27 @@
         "applied": "As alterações começam na próxima lição.",
         "applyFailed": "Não foi possível aplicar a alteração.",
         "suppressed": "A Aivo não voltará a sugerir isto durante 2 semanas."
+      },
+      "facilitator": {
+        "title": "Facilitador comunitário",
+        "welcome": "Boas-vindas, {name}",
+        "subtitleFallback": "Espaço da turma patrocinada",
+        "loading": "Carregando turma atribuída…",
+        "loadError": "Não foi possível carregar o espaço do facilitador.",
+        "saveError": "Não foi possível registrar o acompanhamento.",
+        "savedFor": "Acompanhamento salvo para {name}.",
+        "assignedLearners": "Estudantes atribuídos",
+        "checkinsWeek": "Registros (semana)",
+        "calmSupport": "Apoio calmo",
+        "checkinHeading": "Registrar: {name}",
+        "checkinHelper": "Nota não clínica de presença e engajamento (visível ao responsável)",
+        "notePlaceholder": "Ex.: Concluiu 20 min de leitura com temporizador visual.",
+        "saving": "Salvando…",
+        "saveCheckin": "Salvar registro auditado",
+        "rosterTitle": "Lista da turma atribuída",
+        "emptyRoster": "Nenhum estudante está atribuído às suas turmas ativas no momento.",
+        "learnerSummary": "{count} registro(s) · {cue}",
+        "checkinButton": "Registrar"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "Administrador da plataforma",
       "district_admin": "Administrador do distrito",
       "school_admin": "Administrador da escola",
-      "sped_lead": "Responsável pela educação especial"
+      "sped_lead": "Responsável pela educação especial",
+      "community_facilitator": "Facilitador comunitário"
     },
     "roleSwitcher": {
       "title": "Trocar de função"

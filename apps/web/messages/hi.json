@@ -959,7 +959,8 @@
       "caregiver": "देखभालकर्ता",
       "teacher": "शिक्षक",
       "therapist": "चिकित्सक",
-      "learner": "शिक्षार्थी"
+      "learner": "शिक्षार्थी",
+      "community_facilitator": "सामुदायिक सुगमकर्ता"
     },
     "adultPanel": {
       "heading": "हम आपके शिक्षार्थी को आगे बढ़ने में मदद करने के लिए यहां हैं।",
@@ -19264,7 +19265,8 @@
       "supportCases": "सहायता मामले",
       "continuity": "निरंतरता अनुरोध",
       "complianceHub": "अनुपालन",
-      "wholeLearnerContent": "स्वास्थ्य और SEL सामग्री"
+      "wholeLearnerContent": "स्वास्थ्य और SEL सामग्री",
+      "facilitators": "सुगमकर्ता"
     },
     "overview": {
       "activeLearners": "सक्रिय शिक्षार्थी",
@@ -24575,6 +24577,27 @@
         "applied": "बदलाव अगले पाठ से शुरू होंगे।",
         "applyFailed": "बदलाव लागू नहीं किया जा सका।",
         "suppressed": "Aivo 2 सप्ताह तक यह सुझाव दोबारा नहीं देगा।"
+      },
+      "facilitator": {
+        "title": "सामुदायिक सुगमकर्ता",
+        "welcome": "स्वागत है, {name}",
+        "subtitleFallback": "प्रायोजित समूह कार्यस्थल",
+        "loading": "समूह लोड हो रहा है…",
+        "loadError": "सुगमकर्ता कार्यस्थल लोड नहीं हो सका।",
+        "saveError": "चेक-इन सहेजा नहीं जा सका।",
+        "savedFor": "{name} के लिए चेक-इन सहेजा गया।",
+        "assignedLearners": "निर्दिष्ट शिक्षार्थी",
+        "checkinsWeek": "चेक-इन (सप्ताह)",
+        "calmSupport": "शांत सहायता",
+        "checkinHeading": "चेक-इन: {name}",
+        "checkinHelper": "गैर-चिकित्सीय उपस्थिति और सहभागिता नोट (अभिभावक को दिखाई देता है)",
+        "notePlaceholder": "उदा., विजुअल टाइमर के साथ 20 मिनट पठन अभ्यास पूरा किया।",
+        "saving": "सहेजा जा रहा है…",
+        "saveCheckin": "ऑडिट किया गया चेक-इन सहेजें",
+        "rosterTitle": "निर्दिष्ट समूह सूची",
+        "emptyRoster": "वर्तमान में आपके सक्रिय समूहों में कोई शिक्षार्थी नहीं है।",
+        "learnerSummary": "{count} चेक-इन · {cue}",
+        "checkinButton": "चेक-इन"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "प्लेटफ़ॉर्म व्यवस्थापक",
       "district_admin": "ज़िला व्यवस्थापक",
       "school_admin": "विद्यालय व्यवस्थापक",
-      "sped_lead": "विशेष शिक्षा प्रमुख"
+      "sped_lead": "विशेष शिक्षा प्रमुख",
+      "community_facilitator": "सामुदायिक सुगमकर्ता"
     },
     "roleSwitcher": {
       "title": "भूमिका बदलें"

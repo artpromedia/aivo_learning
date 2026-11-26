@@ -26,6 +26,8 @@ export function roleHome(role: Role): string {
       return "/teacher";
     case "therapist":
       return "/therapist";
+    case "community_facilitator":
+      return "/facilitator";
     case "learner":
       return "/learner";
     case "platform_admin":
@@ -47,6 +49,7 @@ export function roleHome(role: Role): string {
 /** Settings/account route for a signed-in role. */
 export function roleSettings(role: Role): string {
   if (isAdminRole(role)) return "/admin/settings";
+  if (role === "community_facilitator") return "/facilitator";
   return `/${role}/settings`;
 }
 
@@ -57,6 +60,7 @@ export function roleLabelKey(role: Role): string {
     case "caregiver":
     case "teacher":
     case "therapist":
+    case "community_facilitator":
     case "learner":
       return `auth.roles.${role}`;
     case "sped_lead":

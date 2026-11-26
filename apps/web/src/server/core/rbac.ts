@@ -93,6 +93,10 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   // learner read an ARBITRARY learnerId's legacy record, not just their own
   // (see `server/__tests__/route.test.ts`'s "learner has no iep:read" case).
   learner: [P.LearnParticipate],
+  // Community facilitators hold zero legacy IEP/billing/brain/device grants;
+  // their 4 least-privilege `facilitator:*` permissions come from @aivo/security
+  // and are enforced per active cohort assignment in family-svc.
+  community_facilitator: [],
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,

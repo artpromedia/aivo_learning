@@ -959,7 +959,8 @@
       "caregiver": "Cuidador",
       "teacher": "Docente",
       "therapist": "Terapeuta",
-      "learner": "Estudiante"
+      "learner": "Estudiante",
+      "community_facilitator": "Facilitador comunitario"
     },
     "adultPanel": {
       "heading": "Estamos aquí para ayudar a tu estudiante a prosperar.",
@@ -19264,7 +19265,8 @@
       "supportCases": "Casos de apoyo",
       "continuity": "Continuidad",
       "complianceHub": "Cumplimiento normativo",
-      "wholeLearnerContent": "Contenido de salud y SEL"
+      "wholeLearnerContent": "Contenido de salud y SEL",
+      "facilitators": "Facilitadores"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -24575,6 +24577,27 @@
         "applied": "Los cambios empiezan en la próxima lección.",
         "applyFailed": "No se pudo aplicar el cambio.",
         "suppressed": "Aivo no volverá a sugerir esto durante 2 semanas."
+      },
+      "facilitator": {
+        "title": "Facilitador comunitario",
+        "welcome": "Bienvenido/a, {name}",
+        "subtitleFallback": "Espacio de cohorte patrocinada",
+        "loading": "Cargando cohorte asignada…",
+        "loadError": "No se pudo cargar el espacio del facilitador.",
+        "saveError": "No se pudo registrar la sesión.",
+        "savedFor": "Registro guardado para {name}.",
+        "assignedLearners": "Estudiantes asignados",
+        "checkinsWeek": "Registros (semana)",
+        "calmSupport": "Apoyo tranquilo",
+        "checkinHeading": "Registrar: {name}",
+        "checkinHelper": "Nota no clínica de asistencia y participación (visible para el padre/madre)",
+        "notePlaceholder": "Ej.: Completó 20 min de lectura con temporizador visual.",
+        "saving": "Guardando…",
+        "saveCheckin": "Guardar registro auditado",
+        "rosterTitle": "Lista de cohorte asignada",
+        "emptyRoster": "Actualmente no hay estudiantes asignados a tus cohortes activas.",
+        "learnerSummary": "{count} registro(s) · {cue}",
+        "checkinButton": "Registrar"
       }
     },
     "roleName": {
@@ -24586,7 +24609,8 @@
       "platform_admin": "Administrador de la plataforma",
       "district_admin": "Administrador del distrito",
       "school_admin": "Administrador del centro",
-      "sped_lead": "Responsable de educación especial"
+      "sped_lead": "Responsable de educación especial",
+      "community_facilitator": "Facilitador comunitario"
     },
     "roleSwitcher": {
       "title": "Cambiar de rol"

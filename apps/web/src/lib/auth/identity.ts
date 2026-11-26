@@ -28,6 +28,7 @@ const ROLE_MAP: Record<string, Role> = {
   // distinct `sponsor_admin` Role is desired, rbac.ts + roles.ts must add it.
   NONPROFIT_ADMIN: "district_admin",
   FOUNDATION_ADMIN: "district_admin",
+  COMMUNITY_FACILITATOR: "community_facilitator",
 };
 
 export function mapIdentityRole(role: string): Role {
