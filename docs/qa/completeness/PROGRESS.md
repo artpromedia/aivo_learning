@@ -75,3 +75,46 @@ The build and PR mobile run can finish independently. Keep the coordinated share
 [Successor mobile run](https://github.com/artpromedia/aivo_learning/actions/runs/45850253473) is for `f69f4c46f0796785ad729ac3f43fe90509743752`. Keep watching the active PR mobile lane. Neither the outgoing run nor its replacement is end-to-end evidence for the release branch.
 
 Merged auth head `f69f4c46f0796785ad729ac3f43fe90509743752` into the release branch without conflict at `610f00b4fd55b47e9b7e03b54d9e8cdb0f98e9d9`. Main and the lesson branch are unchanged from the table above. The upstream fix moves the default-off web flag ahead of the multiline ConfigMap value. On the release inputs, `node scripts/ci/verify-rendered-web-env.mjs` failed before applying the one-file correction and passed afterward: 76 web environment variables, two mounted ConfigMaps, all ten required variables present. This check verifies the repository's configuration parser; device and live sign-in verification are still open. Use a build for the updated release candidate. Shared staging rollout remains on hold.
+
+## Session checkpoint, November 26, 2026 (Stage 0 complete — local full-stack proof)
+
+- **Stage / Phase:** Stage 0 complete (ready to enter Stage 1: Inventory & Audit; no product code changes made).
+- **Branch tip prior to checkpoint:** `ec4334d6085b78ce7d8265f35a09bc017cd07fb9` on `release/completeness`.
+- **Draft PR:** pending creation immediately after pushing this checkpoint.
+
+| Git reference | SHA integrated | Notes |
+| --- | --- | --- |
+| `main` | `20433c25895af23cbf852f90e855c458256700e8` | Unchanged from prior checkpoint |
+| `codex/auth-launch-access` | `5736d281e3838a88f918da4f9ffb1979e2829bcb` | Merged `902655e6c` & `5736d281e` (mobile/web invitation token forwarding) without conflict; reran affected web/mobile/config suites (76/76 rendered env, 20/20 Node auth/launch/PIN tests, 62/62 web invite/exchange vitest, 59/59 mobile e2e-plan tests, 40/40 lesson-prepare/profile-visibility vitest) |
+| `fix/lesson-prepare-compatibility` | `8531f4608cb17ffafc71028a6cf9cd2821c92586` | Unchanged; already merged |
+
+### Policy conflicts reconciled against earlier PROGRESS.md entries
+
+1. **Workforce SSO does not block Stage 0 for non-staff roles.** Earlier entries held Stage 0 on workforce IdP setup. Per the current assignment specification, non-staff roles are verified now, exact staging-only workforce OIDC setup instructions are committed at `docs/qa/completeness/workforce-oidc-setup.md`, and all authenticated staff screens in `apps/platform-admin` are marked `Unverified` with reason `"workforce SSO not configured"` until the owner provisions a staging workforce OIDC provider. The full-stack launcher's substitute staff session is not used as evidence.
+2. **Missing `community-facilitator` entitlement is recorded as a Stage 1 finding.** Earlier line 39 asked to resolve the sponsor facilitator mapping against a real entitlement in Stage 0. Per the current assignment specification, no entitlement is invented; the gap is recorded as a Stage 1 finding.
+
+### Local environment and repeatable Stage 0 setup
+
+- **Available on this Linux x86_64 machine:** Node `v22.23.5`, `pnpm@10.26.1`, Docker `29.10.0` + Compose `v5.8.0` (PostgreSQL `postgres:16-alpine` on `127.0.0.1:55432`, Redis `redis:7-alpine` on `127.0.0.1:56379`), Playwright Chromium (`/opt/ms-playwright/chromium-1255`), `gh` CLI, Java 21, Android SDK CLI tools (`adb`/`sdkmanager`).
+- **Repeatable audit tenant seed:** `packages/db/src/completeness-audit-fixture.ts` and `packages/db/src/seed-completeness-audit.ts` (`pnpm --filter @aivo/db run db:seed:completeness`), isolated from `scripts/ops/staging-fixture-controller.mts`, using RFC 2606 synthetic accounts (`+clerk_test@example.com` for Clerk-managed accounts, zero real children's data) and verified idempotent across reruns (`4` tenants, `1` school, `1` classroom, `18` users including `8` workforce roles, `2` learners at K-5 Grade 2 and 9-12 Grade 9, `8` Clerk links, `2` web DB learner mirrors).
+- **Local full-stack runner & verifier:** `scripts/qa/completeness/local-stack.mjs` runs `11` backend services (`identity`, `family`, `learning`, `admin`, `billing`, `reports`, `engagement`, `comms`, `tenant`, `status-page`, `data-governance`) and production builds (`NODE_ENV=production`) of `apps/web`, `apps/shop`, `apps/help-center`, and `apps/platform-admin` with `AIVO_AUTH_ENTRY_V2=true`, `AUTH_PROVIDER=dual`, `NEXT_PUBLIC_AUTH_PROVIDER=dual`, and `NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK=false`.
+
+### Stage 0 live verification evidence (`docs/qa/completeness/stage0-evidence.json`)
+
+- **Non-staff adult roles (8/8 PASS via real V2 Clerk `AccessEntry` + Client Trust email OTP + `/api/auth/clerk/session` exchange):** `parent` (`/parent/home`), `secondParent` (`/parent/home` after recording a real Stage 1 defect: `services/identity-svc/src/routes/clerk-exchange.ts:245-248` queries `learners.parent_id` without `learner_parents`, causing co-parents to receive `onboarding.state = "parent_onboarding"` and redirect to `/welcome`), `caregiver` (`/caregiver`), `therapist` (`/therapist`), `teacher` (`/teacher`), `schoolAdmin` (`/admin`), `districtAdmin` (`/admin`), and `sponsorAdmin` (`/admin`).
+- **Learners (2/2 PASS):** Both `Leo Rivera` (K-5, Grade 2) and `Nadia Rivera` (9-12, Grade 9) authenticated via `identity-svc` `/api/auth/internal/learner-pin-login` (`HTTP 200`) **and** through the full browser V2 device-pairing + `/signin/learner` keypad PIN UI, landing on `/learner` with real learner data.
+- **Other web apps (3/3 PASS):**
+  - `apps/shop`: `/` HTTP 200, `/api/catalog` HTTP 200 (`15` products, `Aivo Pad` rendered).
+  - `apps/help-center`: `/` HTTP 200, `/api/search?q=pin` HTTP 200 (`1` result, real articles rendered).
+  - `apps/platform-admin`: `/login` HTTP 200 (workforce SSO gate rendered), `POST /api/auth/login` password login rejected with `HTTP 403` under `AIVO_AUTH_ENTRY_V2=true`; authenticated staff screens remain `Unverified` (`workforce SSO not configured`).
+- **Mobile (`apps/mobile`) platform coverage & gap explanation:**
+  - **iOS Simulator:** unavailable on this Linux x86_64 VM (requires macOS + Xcode).
+  - **Android Emulator:** unavailable on this VM (no `/dev/kvm` virtualization and no Android `emulator` binary or system image installed; `maestro` CLI is not installed).
+  - **EAS Workflows:** not configured in this repository (`.eas/workflows` directory and `EXPO_TOKEN` are absent; only `apps/mobile/eas.json` exists).
+  - **Hosted mobile path:** `.github/workflows/mobile-e2e.yml` builds and runs Maestro flows on hosted iOS Simulator and Android Emulator runners for exact-release workflow dispatches on `release/completeness` with `EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true` and `EXPO_PUBLIC_ACTIVATION_V2=true`. Shared staging remains untouched while PR #504 Mobile E2E run `45857872219` (`codex/auth-launch-access` `5736d281`) is still `in_progress`. Local mobile unit/contract tests (`account-entry.test.ts`, `launch-state.test.ts`, `e2e-plan.test.ts`) pass on `release/completeness`.
+
+### Exact next step
+
+1. Push Stage 0 commits to `origin/release/completeness`, open the single draft pull request into `main`, and record its link here.
+2. Execute Stage 1 (Inventory & Audit: 1a–1j) without modifying product code, populate `docs/qa/completeness/LEDGER.csv` and the Stage 1 Markdown report/triage, commit and push to `release/completeness`, and stop for owner approval (`"approved"`).
+

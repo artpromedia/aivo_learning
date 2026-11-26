@@ -1,0 +1,269 @@
+{
+  "generatedAt": "2026-11-26T17:12:43.660Z",
+  "flags": {
+    "AIVO_AUTH_ENTRY_V2": true,
+    "EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2": true,
+    "EXPO_PUBLIC_ACTIVATION_V2": true,
+    "AUTH_PROVIDER": "dual",
+    "NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK": false
+  },
+  "adultRoles": [
+    {
+      "role": "parent",
+      "email": "cmp-parent+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": true,
+      "initialPath": "/context",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/parent/home",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/parent/home"
+      },
+      "matchedDataHints": [
+        "Maya"
+      ],
+      "bodyLength": 176,
+      "serverErrors": [],
+      "consoleErrorCount": 3
+    },
+    {
+      "role": "secondParent",
+      "email": "cmp-second-parent+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "redirectedToWelcomeDefect": true,
+      "stage1FindingNote": "identity-svc clerk-exchange buildContexts queries learners.parent_id only (missing learner_parents), so co-parents receive onboarding.state=parent_onboarding and land on /welcome",
+      "initialPath": "/welcome",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/parent/home",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/parent/home"
+      },
+      "matchedDataHints": [
+        "Leo",
+        "David"
+      ],
+      "bodyLength": 937,
+      "serverErrors": [
+        "503 /api/bff/tutor/api/tutors/homework/learner/ca000000-0000-4000-8000-100000000101",
+        "503 /api/bff/assessment/api/assessments/baseline/ca000000-0000-4000-8000-100000000101/readiness",
+        "503 /api/bff/assessment/api/assessments/onboarding/ca000000-0000-4000-8000-100000000101/projection",
+        "503 /api/bff/recommendations/api/findings/learner/ca000000-0000-4000-8000-100000000101"
+      ],
+      "consoleErrorCount": 14
+    },
+    {
+      "role": "caregiver",
+      "email": "cmp-caregiver+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "initialPath": "/caregiver",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/caregiver",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/caregiver"
+      },
+      "matchedDataHints": [
+        "Elena"
+      ],
+      "bodyLength": 349,
+      "serverErrors": [],
+      "consoleErrorCount": 3
+    },
+    {
+      "role": "therapist",
+      "email": "cmp-therapist+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "initialPath": "/therapist",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/therapist",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/therapist"
+      },
+      "matchedDataHints": [
+        "Jordan",
+        "Caseload"
+      ],
+      "bodyLength": 190,
+      "serverErrors": [],
+      "consoleErrorCount": 3
+    },
+    {
+      "role": "teacher",
+      "email": "cmp-teacher+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "initialPath": "/teacher",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/teacher",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/teacher"
+      },
+      "matchedDataHints": [
+        "Leo",
+        "Hannah",
+        "Class"
+      ],
+      "bodyLength": 698,
+      "serverErrors": [],
+      "consoleErrorCount": 3
+    },
+    {
+      "role": "schoolAdmin",
+      "email": "cmp-school-admin+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "initialPath": "/admin",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/admin",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/admin"
+      },
+      "matchedDataHints": [
+        "Marcus",
+        "School"
+      ],
+      "bodyLength": 2020,
+      "serverErrors": [],
+      "consoleErrorCount": 3
+    },
+    {
+      "role": "districtAdmin",
+      "email": "cmp-district-admin+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "initialPath": "/admin",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/admin",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/admin"
+      },
+      "matchedDataHints": [
+        "Cascade Unified",
+        "Samira",
+        "District"
+      ],
+      "bodyLength": 2596,
+      "serverErrors": [],
+      "consoleErrorCount": 3
+    },
+    {
+      "role": "sponsorAdmin",
+      "email": "cmp-sponsor-admin+clerk_test@example.com",
+      "ok": true,
+      "authEntryV2Visible": true,
+      "clientTrustVerified": true,
+      "contextChooserSeen": false,
+      "initialPath": "/admin",
+      "clerkExchangeHttp": 200,
+      "landedPath": "/admin",
+      "sessionInfo": {
+        "status": 200,
+        "authenticated": true,
+        "next": "/admin"
+      },
+      "matchedDataHints": [
+        "Horizon Learning",
+        "Priya",
+        "Foundation",
+        "District",
+        "Overview"
+      ],
+      "bodyLength": 2486,
+      "serverErrors": [],
+      "consoleErrorCount": 4
+    }
+  ],
+  "learners": [
+    {
+      "key": "learner_k5",
+      "name": "Leo Rivera",
+      "gradeBand": "K-5 (Grade 2)",
+      "identityPinLoginHttp": 200,
+      "identityOk": true,
+      "webLearnerOk": true,
+      "webLandedPath": "/learner",
+      "webBodyLength": 164,
+      "ok": true,
+      "resolvedRole": null,
+      "resolvedName": "Leo Rivera"
+    },
+    {
+      "key": "learner_hs",
+      "name": "Nadia Rivera",
+      "gradeBand": "9-12 (Grade 9)",
+      "identityPinLoginHttp": 200,
+      "identityOk": true,
+      "webLearnerOk": true,
+      "webLandedPath": "/learner",
+      "webBodyLength": 168,
+      "ok": true,
+      "resolvedRole": null,
+      "resolvedName": "Nadia Rivera"
+    }
+  ],
+  "apps": {
+    "web": {
+      "ok": true
+    },
+    "platformAdmin": {
+      "app": "apps/platform-admin",
+      "loginHttp": 200,
+      "passwordLoginRejectedHttp": 403,
+      "ok": true,
+      "authenticatedStaffStatus": "Unverified (workforce SSO not configured)",
+      "bodySnippet": "Authorized Aivo platform staff only · access is monitored and audited English Staff sign-in Sign in with your Aivo work account. Work sign-in is unavailable. Try again or ask your IT team for help. Reference: STF-SSO. Tr"
+    },
+    "shop": {
+      "app": "apps/shop",
+      "homeHttp": 200,
+      "catalogApiHttp": 200,
+      "productCount": 15,
+      "hasAivoPad": true,
+      "ok": true
+    },
+    "helpCenter": {
+      "app": "apps/help-center",
+      "homeHttp": 200,
+      "searchApiHttp": 200,
+      "searchResultCount": 1,
+      "bodyLength": 6070,
+      "ok": true
+    }
+  },
+  "unentitledRoles": [
+    {
+      "role": "communityFacilitator",
+      "status": "Stage 1 finding (no community-facilitator entitlement exists yet)"
+    }
+  ]
+}
