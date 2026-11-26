@@ -185,6 +185,43 @@ Wait for owner **`continue`** to execute **Stage 3 Phase 3**:
 - **`CMP10`:** Full-stack implementation of the approved `community_facilitator` design (`packages/security`, `identity-svc`, `family-svc`, `apps/web` `/facilitator` + `/admin/sponsor/facilitators` with Aivo logo, `apps/mobile` `FacilitatorHome`, plus DSAR lifecycle inventory entries).
 - **`CMP11`–`CMP16`:** Minor & cleanup fixes (`<AdultWorkspaceEntry>` i18n across 10 locales, V2 `/signin` `<main>` landmark, `apps/shop` `<DraftPolicyNotice />` removal/gating, unused `auth.password.noPassword` key removal, 7 `learning-svc` `TODO(contract-import)` markers, and `packages/content-variants` literacy language scope documentation).
 
+## Session checkpoint, November 26, 2026 (Stage 3 Phase 3 CMP10 build & Minor fixes complete — paused for "continue")
+
+- **Stage / Phase:** Stage 3 **Phase 3 (`CMP10` Community Facilitator full-stack delivery + Minor/Cleanup `CMP11`–`CMP16`) COMPLETE** and tagged `completeness-phase-3`. Paused waiting for owner **`continue`** to start **Stage 4 (Final Merge, Full Production Rebuild & Live Re-Verification, External Gates `CMP17`/`CMP18` check, and Draft PR #505 Ready-for-Review Handover)**.
+- **Draft PR:** [#505 — release/completeness: end-to-end product completeness audit and delivery](https://github.com/artpromedia/aivo_learning/pull/505)
+- **Merged source SHAs (unchanged):** `main` `20433c258`, `codex/auth-launch-access` `5736d281e`, `fix/lesson-prepare-compatibility` `8531f4608`.
+
+### Completed in Phase 3 (one commit per item / layer)
+
+1. **`CMP11` (`2ba6a5629`):** Replaced all hardcoded English `<AdultWorkspaceEntry>` and `FamilyPanel` labels across `/parent/home`, `/caregiver`, `/therapist`, `/teacher`, `/teacher/students`, and `SettingsView.tsx` with `next-intl` `adultWorkspace.entry` keys across all 10 locales (10/10 key parity verified).
+2. **`CMP12` (`59d7a1f2b`):** Added semantic `<main id="main-content">` landmark to `AuthScreenShell` and `InnerAuthShell` (and replaced nested `<main>` in `SignOutScreen` failure state with `<section>`). Verified `3/3` tests PASS (`signout-forgets-unsaved-child.test.tsx`).
+3. **`CMP13` (`34fd05b5d`):** Gated `<DraftPolicyNotice />` behind `NEXT_PUBLIC_SHOP_PREVIEW=true` and replaced stale prelaunch/ChatGPT preview wording across `apps/shop` (`shop-policies.ts`, `help/page.tsx`, `policies/[slug]/page.tsx`, `product-detail.tsx`, `cart.tsx`) with accurate launch Stripe-hosted checkout and policy copy. Verified `@aivo/shop` `tsc --noEmit` + `25/25` tests PASS.
+4. **`CMP14` (`34301b909`):** Removed unused `auth.password.noPassword` key across all 10 `apps/web/messages/*.json` locales; confirmed `/e2e-render-error` remains actively used by `apps/help-center/e2e/a11y.spec.ts` and safely prod-404 gated in production.
+5. **`CMP15` (`dd1c0703d`):** Resolved all 7 `TODO(contract-import)` markers in `services/learning-svc/src/services/{grounding-gates,grounding-receipt,language-context}.ts` by importing canonical `GroundingOrigin`, `GroundingValidatorVerdict`, `GroundingValidatorVerdictValue`, `LanguageCapabilityState`, and `BilingualScaffoldPolicy` directly from `@aivo/aivo-intelligence-contracts`. Verified `@aivo/learning-svc` `tsc --noEmit` clean.
+6. **`CMP16` (`e94c4465c`):** Documented approved v1 launch scope (L-1 Option A English literacy target language + 10-locale UI support layer; non-English literacy deferred post-launch) in `packages/content-variants/src/server/policy.ts`. Verified `@aivo/content-variants` `198/198` tests PASS.
+7. **`CMP10` Full-Stack Community Facilitator Delivery (`a8cbc0e62`, `32d9f33f9`, `3d29dcf32`):**
+   - **RBAC + DB + Backend (`a8cbc0e62`):** Added `COMMUNITY_FACILITATOR` role and 5 least-privilege `facilitator:*` permissions in `@aivo/security` (`252/252` tests PASS); created Drizzle schema + migration `0457_community_facilitator.sql` + reversible down migration `0457_community_facilitator.down.sql` (`sponsor_cohorts`, `sponsor_cohort_assignments`, `sponsor_cohort_learners`, `facilitator_session_checkins` with `aivo_privacy_erasure_fence` triggers; `db:check:down` PASS, `learner-lifecycle-inventory.test.ts` PASS, `db:migrate` PASS, `@aivo/db` build PASS); registered `COMMUNITY_FACILITATOR` in `identity-svc` invite acceptance; built cohort-scoped facilitator workspace/check-in + Sponsor Admin invite/revoke endpoints in `services/family-svc/src/routes/community-facilitator.ts` and covered both learner tables in `services/family-svc/src/routes/governance.ts`. Verified real-Postgres `community-facilitator.test.ts` + `governance.test.ts` (`3/3 PASS`), `check:openapi-coverage` (`318/379`, baseline `61`), `@aivo/family-svc` `tsc --noEmit`, and `@aivo/identity-svc` `tsc --noEmit`.
+   - **Web (`32d9f33f9`):** Wired `community_facilitator` into `Role`, `identity.ts`, `roles.ts` (`/facilitator`), fail-closed `rbac.ts`, `ContextChooser.tsx`, `bff-allowlist.ts`, `nav-config.tsx` (`org-people` group), and all 10 `apps/web/messages/*.json` locales; built Aivo-branded `/facilitator` (`FacilitatorWorkspace.tsx`) and `/admin/sponsor/facilitators` (`SponsorFacilitatorsConsole.tsx`). Verified `FacilitatorWorkspace.test.tsx`, `auth.test.ts`, and `admin-nav-coverage.test.ts` (`14/14 PASS`) and zero `src/` TypeScript errors.
+   - **Mobile (`3d29dcf32`):** Built Aivo-branded `FacilitatorHome.tsx` (`<MobileHeader brand />`, `C.border` design tokens, 10-locale `mobile.pages.facilitator` i18n, live `family-svc` cohort/check-in endpoints), wired `App.tsx` + `WorkspaceHandoff.tsx` + `ROLE_BADGE` in `theme.ts`. Verified `facilitator-home.test.ts` + `privacy-export.test.ts` (`2/2 PASS`), `audit-design-tokens.mjs` PASS, `audit-hardcoded-copy.mjs` PASS, and `lint-store-copy.mjs` (`84/84 PASS`).
+
+### Updated ledger counts (621 screens total)
+
+- **Complete:** `385` (up from `367` at Stage 1)
+- **Redirect:** `21`
+- **Gated (prod-404):** `7`
+- **Partial:** `0` (down from `15`)
+- **Broken:** `0` (down from `2`)
+- **Unverified:** `208` (82 `apps/platform-admin` staff screens gated by `CMP17` staging workforce OIDC IdP + 118 `apps/mobile` screens gated by `CMP18` hosted CI + 8 dynamic-param web routes requiring entity-specific IDs)
+
+### Exact next step
+
+Wait for owner **`continue`** to execute **Stage 4 (Verify & Hand Over)**:
+1. Merge latest `origin/main` + source branches into `release/completeness` (if any new commits landed).
+2. Rebuild production `apps/web` and `apps/shop`, restart the 14-service local stack, and re-run full Stage 0 + Stage 1 live Playwright crawl (proving all Phase 1–3 web & shop fixes + `/facilitator` + `/admin/sponsor/facilitators` live in production builds with `NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK=false` and `AIVO_AUTH_ENTRY_V2=true`).
+3. Check external gates `CMP17` (staging workforce OIDC IdP) and `CMP18` (hosted `.github/workflows/mobile-e2e.yml` on exact `release/completeness` SHA once PR #504 clears shared staging).
+4. Reconcile `LEDGER.csv`, `PROGRESS.md`, and Draft PR #505 description truthfully, and mark PR #505 ready for review (never auto-merge).
+
+
 
 
 

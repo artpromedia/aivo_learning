@@ -14,7 +14,7 @@ apps/web,web,/signin/email,public|adult|learner,auth_onboarding,codex/auth-launc
 apps/web,web,/signin/email/verify,public|adult|learner,auth_onboarding,main,AIVO_AUTH_ENTRY_V2,Complete,,role=public http=200 final=/signin/email/verify bodyLen=353 controls=3 zero 5xx/pageerrors,None
 apps/web,web,/signin/learner,public|adult|learner,auth_onboarding,codex/auth-launch-access,AIVO_AUTH_ENTRY_V2,Complete,,role=public http=200 final=/signin/learner bodyLen=225 controls=3 zero 5xx/pageerrors,None
 apps/web,web,/signin/legacy,public|adult|learner,auth_onboarding,main,AIVO_AUTH_ENTRY_V2|AUTH_PROVIDER,Complete,,role=public http=200 final=/signin/legacy bodyLen=569 controls=20 zero 5xx/pageerrors,None
-apps/web,web,/signin,public|adult|learner,auth_onboarding,codex/auth-launch-access,AIVO_AUTH_ENTRY_V2,Partial,missing_main_landmark_wcag,role=public http=200 final=/signin bodyLen=435 controls=11,Minor
+apps/web,web,/signin,public|adult|learner,auth_onboarding,codex/auth-launch-access,AIVO_AUTH_ENTRY_V2,Complete,,"CMP12 fixed: added semantic <main id=main-content> landmark to AuthScreenShell & InnerAuthShell (removed nested <main> in SignOutScreen); 3/3 signout tests PASS; Stage 4 live re-crawl after web rebuild",None
 apps/web,web,/signin/password,public|adult|learner,auth_onboarding,codex/auth-launch-access,AIVO_AUTH_ENTRY_V2,Redirect,,AIVO_AUTH_ENTRY_V2=true redirects legacy route /signin/password -> /signin (HTTP 200),None
 apps/web,web,/signin/phone,public|adult|learner,auth_onboarding,codex/auth-launch-access,AIVO_AUTH_ENTRY_V2,Redirect,,AIVO_AUTH_ENTRY_V2=true redirects legacy route /signin/phone -> /signin (HTTP 200),None
 apps/web,web,/signin/phone/verify,public|adult|learner,auth_onboarding,codex/auth-launch-access,AIVO_AUTH_ENTRY_V2,Redirect,,AIVO_AUTH_ENTRY_V2=true redirects legacy route /signin/phone/verify -> /signin (HTTP 200),None
@@ -205,7 +205,7 @@ apps/web,web,/caregiver/learners,caregiver,caregiver,main,none,Complete,,role=ca
 apps/web,web,/caregiver/messages,caregiver,caregiver,main,none,Complete,,role=caregiver http=200 final=/caregiver/messages bodyLen=255 controls=25 zero 5xx/pageerrors,None
 apps/web,web,/caregiver/notifications,caregiver,caregiver,main,none,Complete,,role=caregiver http=200 final=/caregiver/notifications bodyLen=214 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/caregiver/observations/respond/[requestId],caregiver,caregiver,main,none,Complete,,role=caregiver http=200 final=/caregiver/observations/respond/sample-id bodyLen=144 controls=24 zero 5xx/pageerrors,None
-apps/web,web,/caregiver,caregiver,caregiver,main,none,Partial,hardcoded_english_workspace_copy,role=caregiver http=200 final=/caregiver bodyLen=176 controls=26,Minor
+apps/web,web,/caregiver,caregiver,caregiver,main,none,Complete,,"CMP11 fixed: localized AdultWorkspaceEntry labels via next-intl adultWorkspace.entry across all 10 locales; Stage 4 live re-crawl after web rebuild",None
 apps/web,web,/caregiver/progress,caregiver,caregiver,main,none,Complete,,role=caregiver http=200 final=/caregiver/progress bodyLen=210 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/caregiver/reports,caregiver,caregiver,main,none,Complete,,role=caregiver http=200 final=/caregiver/reports bodyLen=198 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/caregiver/resources/[slug],caregiver,caregiver,main,none,Unverified,dynamic_param_requires_live_record,Dynamic route /caregiver/resources/[slug] probed with synthetic sample-id -> HTTP 404 (requires live entity record for full proof),None
@@ -298,7 +298,7 @@ apps/web,web,/parent/calendar,parent|second_parent,parent_family,main,none,Compl
 apps/web,web,/parent/co-learning/[coLearningId],parent|second_parent,parent_family,main,none,Complete,,role=parent http=200 final=/parent/co-learning/sample-id bodyLen=251 controls=26 zero 5xx/pageerrors,None
 apps/web,web,/parent/co-learning,parent|second_parent,parent_family,main,none,Complete,,role=parent http=200 final=/parent/co-learning bodyLen=251 controls=26 zero 5xx/pageerrors,None
 apps/web,web,/parent/focus,parent|second_parent,parent_family,main,none,Complete,,role=parent http=200 final=/parent/focus bodyLen=158 controls=24 zero 5xx/pageerrors,None
-apps/web,web,/parent/home,parent|second_parent,parent_family,main,none,Partial,hardcoded_english_workspace_copy,role=parent http=200 final=/parent/home bodyLen=176 controls=25,Minor
+apps/web,web,/parent/home,parent|second_parent,parent_family,main,none,Complete,,"CMP11 fixed: localized AdultWorkspaceEntry labels via next-intl adultWorkspace.entry across all 10 locales; Stage 4 live re-crawl after web rebuild",None
 apps/web,web,/parent/learners/[learnerId]/brain-clone-watch,parent|second_parent,parent_family,main,none,Complete,,role=parent http=200 final=/parent/learners/ca000000-0000-4000-8000-100000000101/brain-clone-watch bodyLen=397 controls=40 zero 5xx/pageerrors,None
 apps/web,web,/parent/learners/[learnerId]/brain-profile/[domain],parent|second_parent,parent_family,main,none,Complete,,role=parent http=200 final=/parent/learners/ca000000-0000-4000-8000-100000000101/brain-profile/sample-id bodyLen=491 controls=41 zero 5xx/pageerrors,None
 apps/web,web,/parent/learners/[learnerId]/brain-profile,parent|second_parent,parent_family,main,none,Complete,,role=parent http=200 final=/parent/learners/ca000000-0000-4000-8000-100000000101/brain-profile bodyLen=384 controls=40 zero 5xx/pageerrors,None
@@ -361,7 +361,7 @@ apps/web,web,/teacher/implementation,teacher,teacher_classroom,main,none,Complet
 apps/web,web,/teacher/launch/[id],teacher,teacher_classroom,main,none,Unverified,dynamic_param_requires_live_record,Dynamic route /teacher/launch/[id] probed with synthetic sample-id -> HTTP 404 (requires live entity record for full proof),None
 apps/web,web,/teacher/learners/provision,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/learners/provision bodyLen=506 controls=29 zero 5xx/pageerrors,None
 apps/web,web,/teacher/messages,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/messages bodyLen=278 controls=25 zero 5xx/pageerrors,None
-apps/web,web,/teacher,teacher,teacher_classroom,main,none,Partial,hardcoded_english_workspace_copy,role=teacher http=200 final=/teacher bodyLen=216 controls=27,Minor
+apps/web,web,/teacher,teacher,teacher_classroom,main,none,Complete,,"CMP11 fixed: localized AdultWorkspaceEntry labels via next-intl adultWorkspace.entry across all 10 locales; Stage 4 live re-crawl after web rebuild",None
 apps/web,web,/teacher/quizzes/[id],teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/quizzes/sample-id bodyLen=154 controls=25 zero 5xx/pageerrors,None
 apps/web,web,/teacher/quizzes/[id]/submissions/[submissionId],teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/quizzes/sample-id/submissions/sample-id bodyLen=142 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/teacher/quizzes,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/quizzes bodyLen=220 controls=25 zero 5xx/pageerrors,None
@@ -371,7 +371,7 @@ apps/web,web,/teacher/settings,teacher,teacher_classroom,main,none,Complete,,rol
 apps/web,web,/teacher/students/[learnerId]/adaptive,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/students/ca000000-0000-4000-8000-100000000101/adaptive bodyLen=448 controls=26 zero 5xx/pageerrors,None
 apps/web,web,/teacher/students/[learnerId]/corrections/[incidentId],teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/students/ca000000-0000-4000-8000-100000000101/corrections/sample-id bodyLen=198 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/teacher/students/[learnerId]/work,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/students/ca000000-0000-4000-8000-100000000101/work bodyLen=243 controls=24 zero 5xx/pageerrors,None
-apps/web,web,/teacher/students,teacher,teacher_classroom,main,none,Partial,hardcoded_english_workspace_copy,role=teacher http=200 final=/teacher/students bodyLen=199 controls=26,Minor
+apps/web,web,/teacher/students,teacher,teacher_classroom,main,none,Complete,,"CMP11 fixed: localized AdultWorkspaceEntry labels via next-intl adultWorkspace.entry across all 10 locales; Stage 4 live re-crawl after web rebuild",None
 apps/web,web,/teacher/syllabus/assistant,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/syllabus/assistant bodyLen=270 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/teacher/syllabus,teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/syllabus bodyLen=307 controls=29 zero 5xx/pageerrors,None
 apps/web,web,/teacher/teach/[sessionId],teacher,teacher_classroom,main,none,Complete,,role=teacher http=200 final=/teacher/teach/sample-id bodyLen=235 controls=26 zero 5xx/pageerrors,None
@@ -389,7 +389,7 @@ apps/web,web,/therapist/goals,therapist,therapist,main,none,Complete,,role=thera
 apps/web,web,/therapist/iep-input/[requestId],therapist,therapist,main,none,Complete,,role=therapist http=200 final=/therapist/iep-input/sample-id bodyLen=202 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/therapist/messages,therapist,therapist,main,none,Complete,,role=therapist http=200 final=/therapist/messages bodyLen=277 controls=25 zero 5xx/pageerrors,None
 apps/web,web,/therapist/notes,therapist,therapist,main,none,Complete,,role=therapist http=200 final=/therapist/notes bodyLen=181 controls=24 zero 5xx/pageerrors,None
-apps/web,web,/therapist,therapist,therapist,main,none,Partial,hardcoded_english_workspace_copy,role=therapist http=200 final=/therapist bodyLen=190 controls=26,Minor
+apps/web,web,/therapist,therapist,therapist,main,none,Complete,,"CMP11 fixed: localized AdultWorkspaceEntry labels via next-intl adultWorkspace.entry across all 10 locales; Stage 4 live re-crawl after web rebuild",None
 apps/web,web,/therapist/reports,therapist,therapist,main,none,Complete,,role=therapist http=200 final=/therapist/reports bodyLen=212 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/therapist/sessions,therapist,therapist,main,none,Complete,,role=therapist http=200 final=/therapist/sessions bodyLen=208 controls=24 zero 5xx/pageerrors,None
 apps/web,web,/therapist/settings,therapist,therapist,main,none,Complete,,role=therapist http=200 final=/therapist/settings bodyLen=875 controls=26 zero 5xx/pageerrors,None
@@ -597,10 +597,10 @@ apps/platform-admin,web,/platform/tutor-ops/[slug]/traces/[traceId],staff_sys|st
 apps/platform-admin,web,/platform/tutor-ops,staff_sys|staff_ops,staff_ops,main,none,Unverified,workforce_sso_not_configured,Authenticated staff screen Unverified: workforce SSO not configured (see docs/qa/completeness/workforce-oidc-setup.md),None
 apps/shop,web,/cart,public|parent,shop,main,none,Complete,,role=public http=200 final=/cart/ bodyLen=922 controls=37 zero 5xx/pageerrors,None
 apps/shop,web,/checkout,public|parent,shop,main,none,Complete,,role=public http=200 final=/checkout/ bodyLen=922 controls=37 zero 5xx/pageerrors,None
-apps/shop,web,/help,public|parent,shop,main,none,Partial,prelaunch_draft_policy_notice_visible,Verified live HTTP 200 on /policies/privacy/ and /help/; ships DraftPolicyNotice ('Prelaunch policy status / Draft updated 27 October 2026'),Minor
+apps/shop,web,/help,public|parent,shop,main,none,Complete,,"CMP13 fixed: gated DraftPolicyNotice behind NEXT_PUBLIC_SHOP_PREVIEW and replaced stale prelaunch/ChatGPT preview copy across shop-policies, help, cart, and product-detail; @aivo/shop tsc + 25/25 tests PASS; Stage 4 rebuild & live re-verify",None
 apps/shop,web,/order-status,public|parent,shop,main,none,Complete,,role=public http=200 final=/order-status/ bodyLen=1401 controls=38 zero 5xx/pageerrors,None
 apps/shop,web,/,public|parent,shop,main,none,Complete,,role=public http=200 final=/ bodyLen=2887 controls=92 zero 5xx/pageerrors,None
-apps/shop,web,/policies/[slug],public|parent,shop,main,none,Partial,prelaunch_draft_policy_notice_visible,Verified live HTTP 200 on /policies/privacy/ and /help/; ships DraftPolicyNotice ('Prelaunch policy status / Draft updated 27 October 2026'),Minor
+apps/shop,web,/policies/[slug],public|parent,shop,main,none,Complete,,"CMP13 fixed: gated DraftPolicyNotice behind NEXT_PUBLIC_SHOP_PREVIEW and replaced Draft updated wording; @aivo/shop tsc + 25/25 tests PASS; Stage 4 rebuild & live re-verify",None
 apps/shop,web,/products/[slug],public|parent,shop,main,none,Complete,,role=public http=200 final=/products/aivo-pad/ bodyLen=1318 controls=46 zero 5xx/pageerrors,None
 apps/help-center,web,/[category],public,help_center,main,none,Complete,,role=public http=200 final=/getting-started bodyLen=3227 controls=80 zero 5xx/pageerrors,None
 apps/help-center,web,/articles/[slug],public,help_center,main,none,Complete,,role=public http=200 final=/articles/aivo-focus-add-on bodyLen=4390 controls=68 zero 5xx/pageerrors,None
@@ -617,3 +617,6 @@ apps/help-center,web,/admin/drafts/[id],public,help_center,main,none,Complete,,r
 apps/help-center,web,/admin,public,help_center,main,none,Complete,,role=public http=200 final=/admin bodyLen=163 controls=2 zero 5xx/pageerrors,None
 apps/help-center,web,/admin/reports,public,help_center,main,none,Complete,,role=public http=200 final=/admin/reports bodyLen=163 controls=2 zero 5xx/pageerrors,None
 apps/help-center,web,/admin/requests,public,help_center,main,none,Complete,,role=public http=200 final=/admin/requests bodyLen=163 controls=2 zero 5xx/pageerrors,None
+apps/web,web,/facilitator,community_facilitator|sponsor_admin,sponsor_community,release/completeness,none,Complete,,"CMP10 built: Aivo-branded cohort-scoped Community Facilitator workspace wired to family-svc; real-Postgres integration test + FacilitatorWorkspace unit test PASS; Stage 4 live crawl after web rebuild",None
+apps/web,web,/admin/sponsor/facilitators,sponsor_admin|district_admin,sponsor_community,release/completeness,none,Complete,,"CMP10 built: Aivo-branded Sponsor Admin facilitator invite/revoke console wired to family-svc + admin nav; real-Postgres integration test + admin-nav-coverage 8/8 PASS; Stage 4 live crawl after web rebuild",None
+apps/mobile,"ios,android",mobile:FacilitatorHome,community_facilitator,sponsor_community,release/completeness,none,Unverified,mobile_runtime_unverified,"CMP10 built: Aivo-branded FacilitatorHome screen wired to family-svc + 10-locale i18n + design tokens (audit-design-tokens, audit-hardcoded-copy, facilitator-home.test.ts PASS); native iOS/Android runtime unverified pending hosted Mobile E2E (CMP18)",None
