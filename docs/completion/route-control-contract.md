@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 394 | 300 | 749 |
+| apps/web | 394 | 303 | 749 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 113 (113 registered) | — | 296 |
-| **Repo** | **493 + 113 screens** | **329** | **1822** |
+| apps/mobile | 118 (118 registered) | — | 302 |
+| **Repo** | **493 + 118 screens** | **332** | **1828** |
 
 ## apps/web
 
@@ -563,6 +563,10 @@ this contract — drift means an unreviewed surface shipped.
 | Screen | Registered | Controls (wire → store) |
 |---|---|---|
 | AccessScope | yes | — |
+| AccountEntry | yes | — |
+| AccountInvitation | yes | — |
+| AccountSecurity | yes | listLearnersForParent (service → services/family-svc)<br>setLearnerPin (next-local → web-bff) |
+| AccountStepUp | yes | — |
 | AdultJourneyWorkspace | yes | — |
 | Assessment | yes | — |
 | AuthScreens | yes | — |
@@ -588,6 +592,7 @@ this contract — drift means an unreviewed surface shipped.
 | EntryCheck | yes | — |
 | FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
+| GuardianPinReset | yes | listLearnersForParent (service → services/family-svc)<br>setLearnerPin (next-local → web-bff) |
 | GuardianProgress | yes | getMasteryMap (service → services/family-svc) |
 | Homework | yes | confirmHomeworkQuestions (service → services/tutor-svc)<br>getHomeworkArtifact (service → services/tutor-svc)<br>getHomeworkRecognition (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
 | HomeworkSession | yes | completeHomeworkSession (service → services/tutor-svc)<br>confirmHomeworkQuestions (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
@@ -647,10 +652,9 @@ this contract — drift means an unreviewed surface shipped.
 | Rewards | yes | — |
 | RoleReports | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>getTeacherReportData (service → services/family-svc)<br>getTeacherReportKpis (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>listTeacherReports (service → services/family-svc)<br>listTherapistReports (service → services/family-svc) |
 | SessionReview | yes | — |
-| Settings | yes | cancelAccountDeletionRequest (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>requestAccountDeletion (next-local → web-bff)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
+| Settings | yes | cancelAccountDeletionRequest (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>requestAccountDeletion (next-local → web-bff)<br>setLearnerPin (next-local → web-bff)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | SignedInAdultInvitation | yes | — |
 | SpecialNeeds | yes | getSlpDetail (next-local → web-bff)<br>getSpecialNeeds (next-local → web-bff)<br>recordSpecialNeeds (next-local → web-bff) |
-| Splash | yes | — |
 | StudioSequence | yes | — |
 | TeacherAssignments | yes | createGradeAssignment (service → services/family-svc)<br>createGradeCategory (service → services/family-svc)<br>deleteGradeAssignment (service → services/family-svc)<br>deleteGradeCategory (service → services/family-svc)<br>getAssignmentScores (service → services/family-svc)<br>getGradePolicy (service → services/family-svc)<br>getPointsGradebook (service → services/family-svc)<br>listGradeAssignments (service → services/family-svc)<br>listGradeCategories (service → services/family-svc)<br>saveAssignmentScores (service → services/family-svc)<br>updateGradeAssignment (service → services/family-svc)<br>updateGradeCategory (service → services/family-svc) |
 | TeacherCalendar | yes | listTeacherCalendar (service → services/family-svc) |
@@ -675,3 +679,4 @@ this contract — drift means an unreviewed surface shipped.
 | Tutors | yes | getLearner (service → services/family-svc)<br>getLearnerLevels (service → services/engagement-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | WebHandoff | yes | createWebHandoff (next-local → web-bff)<br>getWebHandoff (next-local → web-bff) |
 | WelcomeAccept | yes | — |
+| WorkspaceHandoff | yes | — |

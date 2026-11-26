@@ -2,6 +2,7 @@
 // authenticates the actor and owns every write and grant decision.
 import { authProviderMode } from "@/lib/auth/provider-mode";
 import { clientIpFromHeaders } from "@/lib/client-ip";
+import { buildUpstreamUrl, serviceBaseUrl } from "@/lib/services/registry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,8 +27,15 @@ async function forward(req: Request, context: Params) {
   if (!target || process.env.AIVO_AUTH_ENTRY_V2 !== "true" || authProviderMode() === "legacy") {
     return failure("unavailable", 404);
   }
-  const origin = process.env.IDENTITY_SVC_URL;
+  const origin = serviceBaseUrl("identity");
   if (!origin) return failure("unavailable", 503);
+  return requireIdentityAccess(req, target, buildUpstreamUrl(origin, target.split("/"), ""));
+}
+
+// The fixed target is selected above. Protected operations send the native
+// session proof to the identity service for authentication and authorization.
+// An invitation preview sends only its token for recipient-scoped validation.
+async function requireIdentityAccess(req: Request, target: string, upstreamUrl: string) {
   const proof = req.headers.get("authorization");
   const headers = new Headers();
   if (target !== "/api/auth/invitations/context") {
@@ -52,7 +60,7 @@ async function forward(req: Request, context: Params) {
     } catch { return failure("invalid_input", 400); }
   }
   try {
-    const upstream = await fetch(origin.replace(/\/+$/, "") + target, {
+    const upstream = await fetch(upstreamUrl, {
       method: req.method, headers, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000),
     });
     const outgoing = new Headers(privateHeaders);

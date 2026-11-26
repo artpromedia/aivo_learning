@@ -20,6 +20,7 @@ const ok = (data: unknown) => ({ ok: true, json: async () => data });
 
 beforeEach(() => {
   fixture.request.mockReset();
+  fixture.user.updatePassword.mockReset();
   fixture.user.getSessions.mockReset().mockResolvedValue([]);
   vi.stubGlobal("fetch", fixture.request);
 });
@@ -35,7 +36,38 @@ async function startChallenge() {
   fireEvent.change(code, { target: { value: "482611" } });
 }
 
+describe("signed-in password update", () => {
+  it.each(["rejected", "unconfirmed"])("shows the localized failure when the update is %s", async (outcome) => {
+    if (outcome === "rejected") fixture.user.updatePassword.mockRejectedValueOnce(new Error("unavailable"));
+    else fixture.user.updatePassword.mockResolvedValueOnce({});
+    fixture.request.mockResolvedValue(ok({ available: false, phone: null }));
+    render(<AccessSecurity />);
+    const field = screen.getByLabelText<HTMLInputElement>("access.newPassword");
+    fireEvent.change(field, { target: { value: "example-updated-password" } });
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "access.savePassword" });
+    fireEvent.click(save);
+
+    expect((await screen.findByRole("alert")).textContent).toContain("reset.error");
+    expect(screen.queryByText("reset.successTitle")).toBeNull();
+    expect(field.value).toBe("example-updated-password");
+    expect(save.disabled).toBe(false);
+  });
+});
+
 describe("signed-in recovery contact", () => {
+  it("keeps the number editable when no verification challenge is returned", async () => {
+    fixture.request.mockResolvedValueOnce(ok({ available: true, phone: null })).mockResolvedValueOnce(ok({}));
+    render(<AccessSecurity />);
+    const number = await screen.findByLabelText<HTMLInputElement>("access.phoneNumber");
+    fireEvent.change(number, { target: { value: "+12025550108" } });
+    fireEvent.click(screen.getByRole("button", { name: "access.sendVerification" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("access.service");
+    expect(number.value).toBe("+12025550108");
+    expect(screen.queryByLabelText("security.codeLabel")).toBeNull();
+    expect(screen.queryByText("access.phoneVerified")).toBeNull();
+  });
+
   it("requires confirmation before showing the verified number or removing it", async () => {
     await startChallenge();
     expect(screen.queryByText("access.phoneVerified")).toBeNull();

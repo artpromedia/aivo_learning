@@ -2,27 +2,34 @@ import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { clientIpFromHeaders } from "@/lib/client-ip";
+import { buildUpstreamUrl, serviceBaseUrl } from "@/lib/services/registry";
 
 const privacy = { "cache-control": "no-store", "referrer-policy": "no-referrer" };
+// The identity service validates the single-use invitation and its recipient
+// scope before releasing context. This route never grants a membership.
+async function requireInvitationContext(base: string, token: string, ip: string) {
+  return fetch(buildUpstreamUrl(base, ["api", "auth", "invitations", "context"], ""), {
+    method: "POST",
+    cache: "no-store",
+    redirect: "error",
+    headers: { "content-type": "application/json", ...(ip !== "unknown" ? { "x-forwarded-for": ip } : {}) },
+    body: JSON.stringify({ token }),
+    signal: AbortSignal.timeout(10000),
+  });
+}
+
 export async function POST(req: NextRequest) {
   if (!accessEntryEnabled())
     return NextResponse.json({ error: "unavailable" }, { status: 404, headers: privacy });
   const body = await req.json().catch(() => null);
   const token = body?.token ?? req.cookies.get("aivo_access_invitation")?.value;
-  if (typeof token !== "string" || !token || token.length > 512)
+  if (typeof token !== "string" || token.length < 16 || token.length > 512)
     return NextResponse.json({ error: "invalid" }, { status: 404, headers: privacy });
-  const base = process.env.IDENTITY_SVC_URL;
+  const base = serviceBaseUrl("identity");
   if (!base) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: privacy });
   try {
     const ip = clientIpFromHeaders(req.headers);
-    const result = await fetch(base.replace(/\/+$/, "") + "/api/auth/invitations/context", {
-      method: "POST",
-      cache: "no-store",
-      redirect: "error",
-      headers: { "content-type": "application/json", ...(ip ? { "x-forwarded-for": ip } : {}) },
-      body: JSON.stringify({ token }),
-      signal: AbortSignal.timeout(10000),
-    });
+    const result = await requireInvitationContext(base, token, ip);
     const data = await result.json();
     const contextId = createHash("sha256").update(token).digest("hex");
     const response = NextResponse.json(result.ok ? { ...data, contextId } : data, {

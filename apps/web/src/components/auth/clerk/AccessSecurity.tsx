@@ -117,7 +117,7 @@ export function AccessSecurity({
     await device.revoke();
     return true;
   });
-  const perform = async (fn: () => Promise<void>) => {
+  const perform = async (fn: () => Promise<void>, failureMessage = t("access.service")) => {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -125,7 +125,7 @@ export function AccessSecurity({
     try {
       await fn();
     } catch {
-      setError(t("access.service"));
+      setError(failureMessage);
     } finally {
       setBusy(false);
     }
@@ -139,7 +139,10 @@ export function AccessSecurity({
         onSubmit={(e) => {
           e.preventDefault();
           void perform(async () => {
-            if (!(await savePassword())) return;
+            if (!(await savePassword())) {
+              setError(t("reset.error"));
+              return;
+            }
             setCurrent("");
             setPassword("");
             if (setupPassword) {
@@ -148,7 +151,7 @@ export function AccessSecurity({
             }
             setNotice(t("reset.successTitle"));
             setRefresh((v) => v + 1);
-          });
+          }, t("reset.error"));
         }}
       >
         {setupPassword ? (
@@ -205,16 +208,16 @@ export function AccessSecurity({
                   e.preventDefault();
                   void perform(async () => {
                     const result = await updateContact(challenge ? "confirm" : "start");
-                    if (challenge) {
-                      if (!result?.phone?.ending) throw Error("proof");
+                    if (challenge && result?.phone?.ending) {
                       setContact({ ...contact, phone: result.phone });
                       setChallenge(null);
                       setNumber("");
                       setCode("");
                       setNotice(t("access.phoneVerified"));
-                    } else {
-                      if (!result?.challengeId) throw Error("challenge");
+                    } else if (!challenge && result?.challengeId) {
                       setChallenge(result.challengeId);
+                    } else {
+                      setError(t("access.service"));
                     }
                   });
                 }}

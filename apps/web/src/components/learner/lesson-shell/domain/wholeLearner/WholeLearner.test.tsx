@@ -252,7 +252,7 @@ describe("whole-learner surface contracts", () => {
     await user.click(r.container.querySelector('[data-whole-choice="25"]')!);
     await user.click(save(r.container));
     expect(respond).toHaveBeenLastCalledWith({ selected: [25] });
-    await user.click(within(r.container).getByRole("button", { name: /Remove.*item 1/ }));
+    await user.click(within(r.container).getByRole("button", { name: /^0,25\s+\$ entfernen, Element 1$/u }));
     await user.click(save(r.container));
     expect(respond).toHaveBeenLastCalledWith({ selected: [] });
   });

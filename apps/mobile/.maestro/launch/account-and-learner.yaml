@@ -1,6 +1,6 @@
 # Run on a disposable release-build test device. The parent must be provisioned in
 # the Clerk test instance with its actual AIVO learner linked to the same household.
-appId: ${MAESTRO_APP_ID}
+appId: com.aivo.mobile
 name: launch-adult-family-and-learner
 ---
 - launchApp:

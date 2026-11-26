@@ -1,5 +1,5 @@
 # A fresh, unexpired staging invitation. This test performs no acceptance or grant.
-appId: ${MAESTRO_APP_ID}
+appId: com.aivo.mobile
 name: launch-cold-invitation
 ---
 - launchApp:

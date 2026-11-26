@@ -101,7 +101,11 @@ export function registerRecoveryPhoneRoutes(app: FastifyInstance, db: Database, 
     const challengeId = randomUUID();
     const pending = { challengeId, pendingNumber: encryptSecret(number), pendingSession: user.sessionId,
       expiresAt: new Date(Date.now() + 600_000), providerReference: null };
-    await db.insert(phones).values({ userId: user.id, ...pending }).onConflictDoUpdate({ target: phones.userId, set: pending });
+    await db.transaction(async (tx) => {
+      await tx.insert(phones).values({ userId: user.id, ...pending }).onConflictDoUpdate({ target: phones.userId, set: pending });
+      await appendAudit(tx, 'audit_events', auditEvents, { userId: user.id, tenantId: user.tenantId,
+        eventType: 'recovery_contact_challenge_requested', resourceType: 'account_recovery_contact' });
+    });
     let reference: string | null;
     try { reference = await provider.start(number); } catch { return res.code(503).send({ error: 'contact_verification_unavailable' }); }
     if (!reference) return res.code(422).send({ error: 'cannot_verify_number' });
@@ -149,10 +153,11 @@ export function registerRecoveryPhoneRoutes(app: FastifyInstance, db: Database, 
     if (!user) return;
     await db.transaction(async (tx) => {
       const [removed] = await tx.delete(phones).where(eq(phones.userId, user.id)).returning({ verifiedAt: phones.verifiedAt });
-      if (removed?.verifiedAt) {
+      if (removed) {
         await appendAudit(tx, 'audit_events', auditEvents, { userId: user.id, tenantId: user.tenantId,
-          eventType: 'recovery_contact_removed', resourceType: 'account_recovery_contact' });
-        await tx.insert(emailOutbox).values(emailNotice(user, true));
+          eventType: removed.verifiedAt ? 'recovery_contact_removed' : 'recovery_contact_challenge_canceled',
+          resourceType: 'account_recovery_contact' });
+        if (removed.verifiedAt) await tx.insert(emailOutbox).values(emailNotice(user, true));
       }
     });
     return { phone: null };

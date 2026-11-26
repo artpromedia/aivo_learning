@@ -2945,6 +2945,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       hourLimit: INVITE_PREVIEW_HOUR_LIMIT, dayLimit: INVITE_PREVIEW_DAY_LIMIT,
     }))) return reply;
     const result = await invitationContext(db, req.body.token);
+    if (result.status === 200 && "auditTenantId" in result) {
+      // The bearer authorizes a pre-session disclosure. There is no signed-in
+      // actor. Keep the secret, contact details and learner out of this receipt.
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: result.auditTenantId,
+        eventType: "invitation_context_viewed",
+        resourceType: "invitation",
+      });
+    }
     return reply.code(result.status).send(result.body);
   });
 

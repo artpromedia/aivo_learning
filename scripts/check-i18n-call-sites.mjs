@@ -50,13 +50,25 @@ const SURFACES = [
     name: "mobile",
     dir: "apps/mobile/src",
     catalog: "apps/web/messages/en.json",
-    overlay: "apps/mobile/src/messages/en.json",
+    access: "apps/mobile/src/messages/account-entry/catalog.json",
+    compose(base, accountEntry) {
+      const overlay = readCatalog("apps/mobile/src/messages/en.json");
+      return mergeCatalog(base, { ...overlay, mobile: { ...overlay.mobile, accountEntry } });
+    },
   },
-  { name: "web", dir: "apps/web/src", catalog: "apps/web/messages/en.json" },
+  {
+    name: "web",
+    dir: "apps/web/src",
+    catalog: "apps/web/messages/en.json",
+    access: "apps/web/messages/access/{locale}.json",
+    compose: (base, access) => ({ ...base, auth: { ...base.auth, access } }),
+  },
   {
     name: "platform-admin",
     dir: "apps/platform-admin/src",
     catalog: "apps/platform-admin/messages/en.json",
+    access: "apps/platform-admin/src/i18n/staff-sign-in.json",
+    compose: mergeCatalog,
   },
 ];
 
@@ -170,6 +182,10 @@ export function messageArgs(message) {
 }
 
 /* ------------------------------ catalog access ------------------------------ */
+
+function readCatalog(file) {
+  return JSON.parse(readFileSync(join(ROOT, file), "utf8"));
+}
 
 function lookup(catalog, path) {
   return path.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), catalog);
@@ -911,20 +927,49 @@ export function checkSource({ src, file, catalog, bounded = [], surfaceDir }) {
   return findings;
 }
 
+// The access catalogs ship separately from the base language packs. Compare
+// their actual locale entries before runtime English fallback can fill a gap.
+function checkAccessMessages(source, translated, path, report) {
+  if (isPlainObject(source)) {
+    for (const [key, value] of Object.entries(source)) {
+      checkAccessMessages(value, translated?.[key], path ? `${path}.${key}` : key, report);
+    }
+    return;
+  }
+  if (typeof translated !== "string" || !translated.trim()) {
+    report(path, "MISSING_KEY", "a nonempty translated message is required");
+    return;
+  }
+  try {
+    const expected = messageArgs(source).sort();
+    const actual = messageArgs(translated).sort();
+    if (expected.length !== actual.length || expected.some((name, i) => name !== actual[i])) {
+      report(path, "ARGUMENT_MISMATCH", `expected [${expected}], found [${actual}]`);
+    }
+  } catch (error) {
+    report(path, "MALFORMED_MESSAGE", error.message);
+  }
+}
+
 function run() {
   const findings = [];
   const bounded = [];
   let files = 0;
+  const { supportedLocales } = readCatalog("packages/i18n-contract/locales.json");
   for (const surface of SURFACES) {
-    let catalog;
-    try {
-      catalog = JSON.parse(readFileSync(join(ROOT, surface.catalog), "utf8"));
-      if (surface.overlay) {
-        catalog = mergeCatalog(catalog, JSON.parse(readFileSync(join(ROOT, surface.overlay), "utf8")));
-      }
-    } catch {
-      continue;
+    const localeFile = (locale) => surface.access.replace("{locale}", locale);
+    const bundled = surface.access.includes("{locale}") ? null : readCatalog(surface.access);
+    const fragment = (locale) => bundled ? bundled[locale] : readCatalog(localeFile(locale));
+    const english = fragment("en");
+    if (!isPlainObject(english) || Object.keys(english).length === 0) {
+      throw new Error(`Missing English access catalog in ${localeFile("en")}`);
     }
+    for (const locale of supportedLocales) {
+      checkAccessMessages(english, fragment(locale), "", (path, code, detail) => {
+        findings.push({ file: localeFile(locale), line: 1, path, code, detail: `${locale}: ${detail}` });
+      });
+    }
+    const catalog = surface.compose(readCatalog(surface.catalog), english);
     for (const file of walk(join(ROOT, surface.dir))) {
       const src = readFileSync(file, "utf8");
       if (!src.includes("useTranslations")) continue;
@@ -1059,6 +1104,22 @@ function selfTest() {
   ];
 
   let failures = 0;
+  const accessDefects = [];
+  checkAccessMessages(
+    { prompt: "Hello {name}", status: { ready: "Ready", missing: "Missing", malformed: "Hello {name}" } },
+    { prompt: "Bonjour {user}", status: { ready: "Prêt", malformed: "Bonjour {name" } },
+    "",
+    (key, code) => accessDefects.push(`${key} ${code}`),
+  );
+  const expectedAccessDefects = [
+    "prompt ARGUMENT_MISMATCH",
+    "status.missing MISSING_KEY",
+    "status.malformed MALFORMED_MESSAGE",
+  ];
+  if (JSON.stringify(accessDefects) !== JSON.stringify(expectedAccessDefects)) {
+    console.error(" FAIL localized access catalog mutations", accessDefects);
+    failures++;
+  }
   for (const [name, src, expected, fixtureCatalog = catalog] of cases) {
     const found = checkSource({ src, file: "fixture.tsx", catalog: fixtureCatalog });
     const hit = found.some((f) => f.code === expected);

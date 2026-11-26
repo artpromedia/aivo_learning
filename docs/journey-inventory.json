@@ -25,7 +25,7 @@
     "perApp": {
       "web": {
         "routes": 394,
-        "apis": 300,
+        "apis": 303,
         "controls": 749
       },
       "platform-admin": {
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 113,
-        "registered": 113,
-        "controls": 296
+        "screens": 118,
+        "registered": 118,
+        "controls": 302
       }
     },
     "repo": {
       "routes": 493,
-      "apis": 329,
-      "screens": 113,
-      "controls": 1822
+      "apis": 332,
+      "screens": 118,
+      "controls": 1828
     }
   },
   "routes": [
@@ -14872,6 +14872,43 @@
         "controls": []
       },
       {
+        "screen": "AccountEntry",
+        "file": "apps/mobile/src/screens/AccountEntry.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "AccountInvitation",
+        "file": "apps/mobile/src/screens/AccountInvitation.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "AccountSecurity",
+        "file": "apps/mobile/src/screens/AccountSecurity.tsx",
+        "registered": true,
+        "controls": [
+          {
+            "name": "listLearnersForParent",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
+          },
+          {
+            "name": "setLearnerPin",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/pin"
+          }
+        ]
+      },
+      {
+        "screen": "AccountStepUp",
+        "file": "apps/mobile/src/screens/AccountStepUp.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
         "screen": "AdultJourneyWorkspace",
         "file": "apps/mobile/src/screens/AdultJourneyWorkspace.tsx",
         "registered": true,
@@ -15422,6 +15459,25 @@
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs"
+          }
+        ]
+      },
+      {
+        "screen": "GuardianPinReset",
+        "file": "apps/mobile/src/screens/GuardianPinReset.tsx",
+        "registered": true,
+        "controls": [
+          {
+            "name": "listLearnersForParent",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
+          },
+          {
+            "name": "setLearnerPin",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/pin"
           }
         ]
       },
@@ -16724,6 +16780,12 @@
             "path": "/api/billing/invoices/${encodeURIComponent(tid)}"
           },
           {
+            "name": "listLearnersForParent",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
+          },
+          {
             "name": "listPlans",
             "wire": "service",
             "store": "services/billing-svc",
@@ -16740,6 +16802,12 @@
             "wire": "next-local",
             "store": "web-bff",
             "path": "/api/account/deletion-request"
+          },
+          {
+            "name": "setLearnerPin",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/pin"
           },
           {
             "name": "signOutAllSessions",
@@ -16797,12 +16865,6 @@
             "path": "/api/learn/special-needs/${encodeURIComponent(learnerId)}"
           }
         ]
-      },
-      {
-        "screen": "Splash",
-        "file": "apps/mobile/src/screens/Splash.tsx",
-        "registered": true,
-        "controls": []
       },
       {
         "screen": "StudioSequence",
@@ -17375,6 +17437,12 @@
       {
         "screen": "WelcomeAccept",
         "file": "apps/mobile/src/screens/WelcomeAccept.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "WorkspaceHandoff",
+        "file": "apps/mobile/src/screens/WorkspaceHandoff.tsx",
         "registered": true,
         "controls": []
       }

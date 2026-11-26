@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { getSession } from "@/lib/auth/session";
 import { clientIpFromHeaders } from "@/lib/client-ip";
+import { buildUpstreamUrl, serviceBaseUrl } from "@/lib/services/registry";
 
 type Context = { params: Promise<{ operation?: string[] }> };
 const methods: Record<string, string[]> = {
@@ -20,7 +21,7 @@ async function forward(req: NextRequest, context: Context) {
   if (!session || session.role === "learner" || session.provider !== "clerk") {
     return NextResponse.json({ error: "unauthorized" }, { status: 401, headers });
   }
-  const base = process.env.IDENTITY_SVC_URL;
+  const base = serviceBaseUrl("identity");
   if (!base) return NextResponse.json({ error: "unavailable" }, { status: 503, headers });
   try {
     const state = await auth();
@@ -28,7 +29,7 @@ async function forward(req: NextRequest, context: Context) {
     if (!token) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers });
     const ip = clientIpFromHeaders(req.headers);
     const response = await fetch(
-      base.replace(/\/+$/, "") + "/api/account/recovery-contact" + (op ? "/" + op : ""),
+      buildUpstreamUrl(base, ["api", "account", "recovery-contact", ...op.split("/")], ""),
       {
         method: req.method,
         cache: "no-store",

@@ -47,7 +47,8 @@ export async function invitationContext(db: any, token: string) {
   }
   if (!row.email) return { status: 409, body: { error: "invite_email_required" } };
   return {
-    status: 200,
+    status: 200 as const,
+    auditTenantId: row.tenant_id as string | null,
     body: {
       kind: row.kind, email: row.email, role: row.role, inviterName: row.inviter_name ?? null,
       organizationName: row.organization_name ?? null, methods: ["email_code"],

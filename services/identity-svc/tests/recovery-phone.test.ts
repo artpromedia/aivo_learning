@@ -88,7 +88,20 @@ test('enroll, replace, remove and audit a verified adult contact', { skip: !proc
   assert.equal((await app.inject({ method: 'DELETE', url: root + '/phone', headers: fresh })).json().phone, null);
   assert.equal((await db.select().from(adultRecoveryPhones).where(eq(adultRecoveryPhones.userId, actor))).length, 0);
   assert.equal((await db.select().from(emailOutbox).where(eq(emailOutbox.toEmail, email))).length, 3);
-  assert.equal((await db.select().from(auditEvents).where(eq(auditEvents.userId, actor))).length, 3);
+  await start(number);
+  assert.equal((await app.inject({ method: 'DELETE', url: root + '/phone', headers: fresh })).json().phone, null);
+  assert.equal((await db.select().from(emailOutbox).where(eq(emailOutbox.toEmail, email))).length, 3);
+  const receipts = await db.select().from(auditEvents).where(eq(auditEvents.userId, actor));
+  assert.deepEqual(receipts.map(r => r.eventType).sort(), [
+    'recovery_contact_challenge_canceled', 'recovery_contact_challenge_requested',
+    'recovery_contact_challenge_requested', 'recovery_contact_challenge_requested', 'recovery_contact_removed',
+    'recovery_contact_verified', 'recovery_contact_verified',
+  ]);
+  for (const receipt of receipts) {
+    assert.equal(receipt.resourceType, 'account_recovery_contact');
+    assert.equal(receipt.resourceId, null);
+    assert.deepEqual(receipt.details, {});
+  }
   const [district] = await db.insert(tenants).values({ name: 'Account policy fixture' }).returning({ id: tenants.id });
   await db.insert(tenantMemberships).values({ tenantId: district.id, userId: actor, role: 'SCHOOL_ADMIN' });
   const elevated = await app.inject({ method: 'DELETE', url: root + '/phone', headers: fresh });
