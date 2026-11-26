@@ -91,6 +91,7 @@ import {
 import { registerDistrictTenantScope } from "./hooks/require-district-admin.js";
 import { assertClerkBootConfig, clerkEnabled } from "./lib/clerk/config.js";
 import { clerkSchemaGate } from "./lib/clerk/schema-readiness.js";
+import { registerRecoveryPhoneRoutes } from "./routes/recovery-phone.js";
 import { registerClerkExchangeRoutes } from "./routes/clerk-exchange.js";
 import { registerClerkReviewRoutes } from "./routes/clerk-review.js";
 import { registerClerkWebhookRoutes } from "./routes/clerk-webhooks.js";
@@ -471,6 +472,7 @@ export async function buildApp() {
   // (503) while AUTH_PROVIDER=legacy; learner PIN and every legacy route
   // above are untouched by these registrations.
   await registerClerkExchangeRoutes(app);
+  registerRecoveryPhoneRoutes(app, db);
   await registerClerkReviewRoutes(app);
   await registerClerkWebhookRoutes(app);
   await registerUserRoutes(app);

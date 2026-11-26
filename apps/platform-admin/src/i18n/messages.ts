@@ -6,6 +6,7 @@
  * per-key fallback — a missing or empty translation renders the source string,
  * never a bare key or a runtime error.
  */
+import staffSignIn from "./staff-sign-in.json";
 import { DEFAULT_LOCALE, type SupportedLocale } from "@aivo/i18n-contract";
 
 export type Messages = Record<string, unknown>;
@@ -27,11 +28,12 @@ export function deepMerge(base: Messages, over: Messages): Messages {
 
 /** Load a locale's UI messages, deep-merged over English. */
 export async function loadMessages(locale: SupportedLocale): Promise<Messages> {
-  const en = (await import("../../messages/en.json")).default as Messages;
+  const en = deepMerge((await import("../../messages/en.json")).default as Messages, staffSignIn.en);
   if (locale === DEFAULT_LOCALE) return en;
   try {
     const translated = (await import(`../../messages/${locale}.json`)).default as Messages;
-    return deepMerge(en, translated);
+    const staffMessages = (staffSignIn as Record<string, Messages>)[locale] ?? {};
+    return deepMerge(deepMerge(en, translated), staffMessages);
   } catch {
     return en;
   }

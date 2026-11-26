@@ -18,10 +18,12 @@ export function SignInForm({
   next,
   initialError,
   ssoEnabled = false,
+  ssoOnly = false,
 }: {
   next?: string;
   initialError?: string;
   ssoEnabled?: boolean;
+  ssoOnly?: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("auth.signIn");
@@ -60,8 +62,28 @@ export function SignInForm({
     window.location.href = `/api/auth/sso/start${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   }
 
+  if (ssoOnly) {
+    let problem = initialKey ? tErrors(initialKey) : null;
+    if (!ssoEnabled || initialKey === "ssoUnavailable") problem = t("staffSsoUnavailable");
+    else if (initialKey === "notAuthorized" || initialKey === "ssoNotAuthorized") problem = t("staffDenied");
+    return (
+      <div>
+        <h1 className="font-heading text-xl font-semibold text-ink">{t("title")}</h1>
+        <p className="mt-2 text-base text-slate-600">{t("staffSsoIntro")}</p>
+        {problem && <p role="alert" className="mt-4 text-sm text-red-700">{problem}</p>}
+        {ssoEnabled ? (
+          <Button onClick={sso} disabled={busy} className="mt-5 min-h-12 w-full">
+            {t("staffContinue")}
+          </Button>
+        ) : (
+          <Button onClick={() => router.refresh()} className="mt-5 min-h-12 w-full">{t("staffRetry")}</Button>
+        )}
+      </div>
+    );
+  }
+
   const inputCls =
-    "w-full h-[46px] rounded-xl border border-plane-200 bg-white px-3.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+    "w-full min-h-12 rounded-xl border border-plane-200 bg-white px-3.5 text-base text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
   return (
     <div>
@@ -103,8 +125,8 @@ export function SignInForm({
             <span className="text-sm font-bold text-slate-700">{t("passwordLabel")}</span>
           </div>
           <div className="relative">
-            <input type={showPw ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
-            <button type="button" onClick={() => setShowPw((s) => !s)} aria-label={t("togglePassword")} className="absolute end-1.5 top-1/2 flex h-[34px] w-[34px] -translate-y-1/2 items-center justify-center text-slate-500">
+            <input type={showPw ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls + " pe-14"} />
+            <button type="button" onClick={() => setShowPw((s) => !s)} aria-label={t("togglePassword")} aria-pressed={showPw} className="absolute end-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center text-slate-500">
               {showPw ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
             </button>
           </div>

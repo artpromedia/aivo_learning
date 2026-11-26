@@ -34,6 +34,7 @@ const SSO_ENV = {
   PLATFORM_SSO_CLIENT_ID: "client",
   PLATFORM_SSO_JWKS_URL: "https://idp.example/jwks",
   PLATFORM_SSO_ISSUER: "https://idp.example",
+  WORKFORCE_PHISHING_RESISTANT_ACR: "fixture:phishing-resistant",
   JWT_PRIVATE_KEY: "pem",
   JWT_PUBLIC_KEY: "pem",
   INTERNAL_SERVICE_KEY: "k",
@@ -48,6 +49,7 @@ beforeEach(() => {
   }
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const [k, v] of Object.entries(saved)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
@@ -58,7 +60,7 @@ async function renderLogin(searchParams: { error?: string } = {}): Promise<strin
   const messages = (await loadMessages("en")) as ComponentProps<typeof NextIntlClientProvider>["messages"];
   const page = (await LoginPage({ searchParams: Promise.resolve(searchParams) })) as ReactElement;
   return renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
       {page}
     </NextIntlClientProvider>,
   );
@@ -81,6 +83,34 @@ describe("platformSsoConfigured", () => {
 });
 
 describe("/login SSO availability", () => {
+  it.each(["ar", "de", "en", "es", "fr", "hi", "ja", "ko", "pt", "zh"] as const)(
+    "loads staff entry and recovery messages with the existing %s catalog", async (locale) => {
+      const messages = await loadMessages(locale);
+      const auth = messages.auth as { signIn: Record<string, string> };
+      expect(auth.signIn.staffContinue).toBeTruthy();
+      expect(auth.signIn.staffSsoUnavailable).toContain("STF-SSO");
+      if (locale !== "en") expect(auth.signIn.staffContinue).not.toBe("Continue with work sign-in");
+    },
+  );
+
+  it("uses only workforce sign-in when the rollout is enabled", async () => {
+    Object.assign(process.env, SSO_ENV);
+    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    const html = await renderLogin();
+    expect(html).toContain("Continue with work sign-in");
+    expect(html).not.toContain('type="password"');
+    expect(html).not.toContain('type="email"');
+  });
+
+  it("offers retry rather than a password when required SSO is unavailable", async () => {
+    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    const html = await renderLogin({ error: "sso_unavailable" });
+    expect(html).toContain("STF-SSO");
+    expect(html).toContain("Try again");
+    expect(html).not.toContain('type="password"');
+    expect(html).not.toContain("work email instead");
+  });
+
   it("unconfigured SSO: button omitted and explained", async () => {
     const html = await renderLogin();
     expect(html).not.toContain('data-testid="pa-sso-button"');

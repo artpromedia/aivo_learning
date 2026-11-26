@@ -54,6 +54,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -84,6 +85,19 @@ function lastLog(): Record<string, unknown> {
 }
 
 describe("POST /api/auth/login — envelope contract", () => {
+  it("requires workforce SSO before parsing or sending a password when the rollout is enabled", async () => {
+    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    const r = req();
+    const parse = vi.spyOn(r, "json");
+    const { res, body } = await call(r);
+    expectEnvelope(res, body);
+    expect(res.status).toBe(403);
+    expect(body.error).toBe("STAFF_SSO_REQUIRED");
+    expect(parse).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(writePlatformSession).not.toHaveBeenCalled();
+  });
+
   it("identity 401 → 401 INVALID_CREDENTIALS (generic, same as unknown account)", async () => {
     fetchMock.mockResolvedValueOnce(upstream({ error: "Invalid credentials" }, 401));
     const { res, body } = await call();

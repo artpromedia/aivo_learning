@@ -70,6 +70,8 @@ export interface VerifiedClerkToken {
   remainingSeconds: number;
   /** azp claim when present. */
   authorizedParty: string | null;
+  /** Signed age in minutes of the first and second factor, when supplied by Clerk. */
+  factorAge?: readonly [number, number];
 }
 
 export type ClerkVerifyFailure =
@@ -147,6 +149,9 @@ export async function verifyClerkSessionToken(token: string): Promise<ClerkVerif
       issuer: iss,
       expiresAt: exp,
       remainingSeconds: remaining,
+      ...(Array.isArray(payload.fva) && payload.fva.length === 2 &&
+        payload.fva.every((age: unknown) => typeof age === "number" && Number.isSafeInteger(age))
+        ? { factorAge: [payload.fva[0], payload.fva[1]] as const } : {}),
       authorizedParty: typeof payload.azp === "string" ? payload.azp : null,
     },
   };

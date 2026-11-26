@@ -166,7 +166,7 @@ export function MfaForm({
     <div>
       <button
         onClick={() => router.push("/login")}
-        className="mb-[18px] inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
+        className="mb-3 inline-flex min-h-12 items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
       >
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
       </button>
@@ -228,7 +228,7 @@ export function MfaForm({
         </div>
       ) : null}
 
-      <div className="mt-[18px] flex items-center justify-between">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3">
         {method === "email" && !useRecovery ? (
           <button
             disabled={busy || blocked || resend > 0}
@@ -247,7 +247,7 @@ export function MfaForm({
                 1000,
               );
             }}
-            className="text-xs font-semibold text-slate-500 disabled:opacity-60"
+            className="min-h-12 text-start text-sm font-semibold text-slate-600 disabled:opacity-60"
           >
             {resend > 0 ? t("resendIn", { seconds: resend }) : t("resendPrompt")}
           </button>
@@ -261,7 +261,7 @@ export function MfaForm({
             setUseRecovery((v) => !v);
             setError(null);
           }}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-600"
+          className="inline-flex min-h-12 items-center gap-1 text-start text-sm font-semibold text-slate-600 hover:text-slate-700"
         >
           <KeyRound className="h-3.5 w-3.5" />
           {useRecovery ? (method === "webauthn" ? t("backToPasskey") : t("backToCode")) : t("useRecovery")}
