@@ -37,8 +37,6 @@ import {
   staffAssignments,
   schoolAdminAssignments,
   subscriptions,
-  identityLinks,
-  userContactMethods,
 } from "./schema/index.js";
 import {
   AUDIT_CLASSROOMS,
@@ -71,8 +69,8 @@ function assertNotProduction(databaseUrl: string, clerkSecret?: string, clerkIss
   ) {
     throw new Error("Refusing to seed a production database URL.");
   }
-  if (clerkSecret && clerkSecret.startsWith("sk_live_")) {
-    throw new Error("Refusing to run with a live Clerk secret key (sk_live_*).");
+  if (clerkSecret && !clerkSecret.startsWith("sk_test_")) {
+    throw new Error("Clerk fixture provisioning requires a test-instance key.");
   }
   if (clerkIssuer && /(^https?:\/\/)?clerk\.aivolearning\.com(\/|$)/i.test(clerkIssuer)) {
     throw new Error("Refusing to run against production Clerk issuer.");
@@ -80,7 +78,7 @@ function assertNotProduction(databaseUrl: string, clerkSecret?: string, clerkIss
 }
 
 interface ClerkUserSummary {
-  id: string;
+  external_id?: string | null;
   email_addresses?: Array<{ id: string; email_address: string }>;
 }
 
@@ -88,7 +86,7 @@ async function ensureClerkUser(
   clerkSecret: string,
   user: AuditUser,
   password: string,
-): Promise<{ clerkUserId: string; emailIdentifierId: string | null; created: boolean }> {
+): Promise<boolean> {
   const headers = {
     Authorization: `Bearer ${clerkSecret}`,
     "Content-Type": "application/json",
@@ -105,24 +103,13 @@ async function ensureClerkUser(
       (e) => e.email_address.toLowerCase() === user.email.toLowerCase(),
     ),
   );
-  if (found) {
-    // Ensure password and external_id are synced to the test password and AIVO UUID
-    const patchRes = await fetch(`https://api.clerk.com/v1/users/${found.id}`, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({
-        external_id: user.id,
-        password,
-        skip_password_checks: true,
-      }),
-    });
-    if (!patchRes.ok) {
-      throw new Error(`Clerk update failed for ${user.email}: HTTP ${patchRes.status}`);
+  if (existing.length > 0) {
+    if (existing.length !== 1 || !found || (found.external_id && found.external_id !== user.id)) {
+      throw new Error("Clerk fixture lookup returned a conflicting identity.");
     }
-    const emailRow = found.email_addresses?.find(
-      (e) => e.email_address.toLowerCase() === user.email.toLowerCase(),
-    );
-    return { clerkUserId: found.id, emailIdentifierId: emailRow?.id ?? null, created: false };
+    // Existing accounts retain their credentials and ownership. Only the
+    // authenticated exchange or invitation acceptance may establish a link.
+    return false;
   }
 
   const [firstName, ...rest] = user.name.split(" ");
@@ -135,22 +122,14 @@ async function ensureClerkUser(
       first_name: firstName,
       last_name: lastName,
       password,
-      external_id: user.id,
       skip_password_checks: true,
       skip_password_requirement: false,
     }),
   });
   if (!createRes.ok) {
-    const errText = await createRes.text().catch(() => "");
-    throw new Error(
-      `Clerk create failed for ${user.email}: HTTP ${createRes.status} (${errText.slice(0, 160)})`,
-    );
+    throw new Error(`Clerk fixture creation failed: HTTP ${createRes.status}`);
   }
-  const created = (await createRes.json()) as ClerkUserSummary;
-  const emailRow = created.email_addresses?.find(
-    (e) => e.email_address.toLowerCase() === user.email.toLowerCase(),
-  );
-  return { clerkUserId: created.id, emailIdentifierId: emailRow?.id ?? null, created: true };
+  return true;
 }
 
 async function seedCompletenessAudit() {
@@ -229,7 +208,7 @@ async function seedCompletenessAudit() {
 
     // 3. Users (all non-staff + 8 staff roles)
     for (const u of Object.values(AUDIT_USERS)) {
-      await tx
+      const [seededUser] = await tx
         .insert(users)
         .values({
           id: u.id,
@@ -244,13 +223,14 @@ async function seedCompletenessAudit() {
         .onConflictDoUpdate({
           target: users.id,
           set: {
-            email: u.email,
             passwordHash,
-            emailVerified: true,
-            deactivatedAt: null,
             updatedAt: now,
           } as any,
-        });
+          setWhere: sql`${users.tenantId} = ${u.tenantId} AND ${users.email} = ${u.email}
+            AND ${users.role} = ${u.role} AND ${users.deactivatedAt} IS NULL`,
+        })
+        .returning({ id: users.id });
+      if (!seededUser) throw new Error("Conflicting or inactive audit fixture user.");
     }
 
     // 4. School admin durable assignment + teacher staff assignment
@@ -506,55 +486,16 @@ async function seedCompletenessAudit() {
     }
   });
 
-  // 10. Optional Clerk test-instance synchronization & identity_links
+  // Provision test-provider accounts only. A real Clerk session must use
+  // /api/auth/clerk/exchange or /api/auth/clerk/accept-invite. Privileged
+  // accounts require the normal invitation, SSO, or operator migration.
   const allAuditUsers: readonly AuditUser[] = Object.values(AUDIT_USERS);
-  let clerkLinked = 0;
   let clerkCreated = 0;
   if (clerkSecret && clerkIssuer) {
-    const cleanIssuer = clerkIssuer.replace(/\/$/, "");
     for (const u of allAuditUsers) {
-      if (!u.clerkManaged) continue;
-      const synced = await ensureClerkUser(clerkSecret, u, testPassword);
-      if (synced.created) clerkCreated += 1;
-      await db
-        .insert(identityLinks)
-        .values({
-          userId: u.id,
-          tenantId: u.tenantId,
-          provider: "clerk",
-          issuer: cleanIssuer,
-          externalId: synced.clerkUserId,
-          status: "active",
-          migrationSource: "manual",
-          email: u.email,
-          emailVerified: true,
-          displayName: u.name,
-        } as any)
-        .onConflictDoUpdate({
-          target: [identityLinks.userId, identityLinks.provider],
-          set: {
-            issuer: cleanIssuer,
-            externalId: synced.clerkUserId,
-            status: "active",
-            email: u.email,
-            emailVerified: true,
-            updatedAt: now,
-          } as any,
-        });
-
-      await db
-        .insert(userContactMethods)
-        .values({
-          userId: u.id,
-          type: "email",
-          valueNormalized: u.email.toLowerCase(),
-          verifiedAt: now,
-          isPrimary: true,
-          clerkIdentifierId: synced.emailIdentifierId,
-          source: "clerk",
-        } as any)
-        .onConflictDoNothing();
-      clerkLinked += 1;
+      if (u.clerkManaged && await ensureClerkUser(clerkSecret, u, testPassword)) {
+        clerkCreated += 1;
+      }
     }
   }
 
@@ -609,8 +550,7 @@ async function seedCompletenessAudit() {
         learners: Object.keys(AUDIT_LEARNERS).length,
         workforceStaffRoles: allAuditUsers.filter((u) => u.workforceRole).length,
         unentitledRolesRecorded: Object.keys(AUDIT_UNENTITLED_ROLES),
-        clerkSynced: Boolean(clerkSecret && clerkIssuer),
-        clerkLinked,
+        clerkProvisioningEnabled: Boolean(clerkSecret && clerkIssuer),
         clerkCreated,
         webLearnersMirrored,
       },
