@@ -119,6 +119,10 @@
           "minCases": 2
         },
         {
+          "file": "test/b16-continuity-destinations.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "test/badge-counters.test.ts",
           "minCases": 2
         },
@@ -227,6 +231,10 @@
           "minCases": 3
         },
         {
+          "file": "test/community-facilitator.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/contribution-versions.test.ts",
           "minCases": 4
         },
@@ -239,20 +247,32 @@
           "minCases": 7
         },
         {
-          "file": "test/curriculum-legacy-reconcile.test.ts",
-          "minCases": 1
+          "file": "test/curriculum-effective-sources.test.ts",
+          "minCases": 10
         },
         {
           "file": "test/curriculum-exact-revision.test.ts",
           "minCases": 14
         },
         {
-          "file": "test/curriculum-effective-sources.test.ts",
-          "minCases": 10
+          "file": "test/curriculum-legacy-reconcile.test.ts",
+          "minCases": 1
         },
         {
           "file": "test/curriculum-publication-atomic.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/d10-co-parent-roster.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/d13-curriculum-versions-archived.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/d2-calendar-month.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/d2-highlights-handoffs.test.ts",
@@ -289,6 +309,18 @@
         {
           "file": "test/full-chain-invite-flows.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "test/fx08-holiday-review.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/fx08-teacher-holiday-summary.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/governance.test.ts",
+          "minCases": 2
         },
         {
           "file": "test/guardian-and-pin-help.test.ts",
@@ -355,6 +387,14 @@
           "minCases": 5
         },
         {
+          "file": "test/learner-quiz-accepted-link.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/learner-quiz-list-take-agreement.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "test/learner-quizzes.test.ts",
           "minCases": 1
         },
@@ -373,6 +413,10 @@
         {
           "file": "test/learner-team-seats.test.ts",
           "minCases": 11
+        },
+        {
+          "file": "test/learner-voice-states.test.ts",
+          "minCases": 5
         },
         {
           "file": "test/legacy-invite-preview.test.ts",
@@ -431,20 +475,16 @@
           "minCases": 7
         },
         {
+          "file": "test/quiz-submission-integrity.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/quiz-submit-learner-binding.test.ts",
           "minCases": 6
         },
         {
-          "file": "test/learner-quiz-list-take-agreement.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "test/learner-quiz-accepted-link.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "test/x35-resolve-learner-row-id-rls.test.ts",
-          "minCases": 2
+          "file": "test/recognition-stamps.test.ts",
+          "minCases": 8
         },
         {
           "file": "test/recommendations-honest.test.ts",
@@ -461,10 +501,6 @@
         {
           "file": "test/reports-live-timestamps.test.ts",
           "minCases": 1
-        },
-        {
-          "file": "test/recognition-stamps.test.ts",
-          "minCases": 8
         },
         {
           "file": "test/revocation-tombstones.test.ts",
@@ -551,6 +587,10 @@
           "minCases": 2
         },
         {
+          "file": "test/teacher-quiz-question-builder.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/teacher-quiz-submission-review.test.ts",
           "minCases": 1
         },
@@ -591,6 +631,10 @@
           "minCases": 28
         },
         {
+          "file": "test/tutor-consent-verify.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "test/tutor-entitlement-unlock.test.ts",
           "minCases": 5
         },
@@ -607,6 +651,10 @@
           "minCases": 14
         },
         {
+          "file": "test/weekly-plans-guardian.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/weekly-plans-hardening.test.ts",
           "minCases": 8
         },
@@ -615,56 +663,8 @@
           "minCases": 6
         },
         {
-          "file": "test/ws5-mobile.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "test/tutor-consent-verify.test.ts",
-          "minCases": 7
-        },
-        {
           "file": "test/whole-learner-consents.test.ts",
           "minCases": 13
-        },
-        {
-          "file": "test/b16-continuity-destinations.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "test/learner-voice-states.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "test/quiz-submission-integrity.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "test/teacher-quiz-question-builder.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "test/weekly-plans-guardian.test.ts",
-          "minCases": 6
-        },
-        {
-          "file": "test/d2-calendar-month.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "test/d10-co-parent-roster.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "test/d13-curriculum-versions-archived.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "test/fx08-holiday-review.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "test/fx08-teacher-holiday-summary.test.ts",
-          "minCases": 1
         },
         {
           "file": "test/ws2-learner-voice-and-speech-consent.test.ts",
@@ -673,6 +673,14 @@
         {
           "file": "test/ws2-planning-assistant-and-will-teach.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/ws5-mobile.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/x35-resolve-learner-row-id-rls.test.ts",
+          "minCases": 2
         }
       ]
     },

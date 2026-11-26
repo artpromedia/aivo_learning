@@ -24586,7 +24586,7 @@
         "loadError": "تعذّر تحميل مساحة الميسّر.",
         "saveError": "تعذّر تسجيل الجلسة.",
         "savedFor": "تم حفظ التسجيل لـ {name}.",
-        "assignedLearners": "المتعلمون المخصصون",
+        "assignedLearners": "المتعلّمون المخصصون",
         "checkinsWeek": "التسجيلات (الأسبوع)",
         "calmSupport": "دعم الهدوء",
         "checkinHeading": "تسجيل: {name}",
@@ -24595,7 +24595,7 @@
         "saving": "جارٍ الحفظ…",
         "saveCheckin": "حفظ التسجيل الموثّق",
         "rosterTitle": "قائمة المجموعة المخصصة",
-        "emptyRoster": "لا يوجد متعلمون مخصصون لمجموعاتك النشطة حاليًا.",
+        "emptyRoster": "لا يوجد متعلّمون مخصصون لمجموعاتك النشطة حاليًا.",
         "learnerSummary": "{count} تسجيل · {cue}",
         "checkinButton": "تسجيل"
       }
@@ -36712,7 +36712,7 @@
   },
   "adultWorkspace": {
     "entry": {
-      "chooseLearner": "اختر مساحة عمل المتعلم",
+      "chooseLearner": "اختر مساحة عمل المتعلّم",
       "chooseCare": "اختر مساحة عمل الرعاية",
       "chooseTherapy": "اختر مساحة عمل العلاج",
       "reviewTeaching": "مراجعة مساحات التدريس وقائمة الطلاب",
@@ -36720,7 +36720,7 @@
       "schoolSupportTeam": "فريق الدعم المدرسي",
       "guardianContactRequest": "طلب التواصل مع ولي الأمر",
       "familyAccessHeading": "وصول العائلة",
-      "familyAccessBody": "اختر المتعلم والحساب الذي تريد إدارة فريقه."
+      "familyAccessBody": "اختر المتعلّم والحساب الذي تريد إدارة فريقه."
     }
   }
 }

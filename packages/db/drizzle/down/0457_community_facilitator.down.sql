@@ -39,6 +39,9 @@ DECLARE
   rec record;
   cnt bigint;
   def_expr text;
+  saved_views jsonb := '[]'::jsonb;
+  v jsonb;
+  opts_clause text;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_type t JOIN pg_enum e ON e.enumtypid = t.oid
@@ -60,6 +63,30 @@ BEGIN
       RAISE EXCEPTION 'cannot roll back enum user_role: % row(s) in %.% still use removed value(s) COMMUNITY_FACILITATOR', cnt, rec.tbl, rec.col;
     END IF;
   END LOOP;
+
+  -- Save and drop views that reference columns of type user_role (e.g. prelearner_school_team_current)
+  -- because PostgreSQL forbids ALTER COLUMN TYPE on a column referenced by a view.
+  FOR rec IN
+    SELECT DISTINCT n.nspname AS sch, vcls.relname AS vname,
+           pg_get_viewdef(vcls.oid, true) AS vdef,
+           vcls.reloptions AS vopts
+    FROM pg_depend d
+    JOIN pg_rewrite r ON r.oid = d.objid
+    JOIN pg_class vcls ON vcls.oid = r.ev_class AND vcls.relkind = 'v'
+    JOIN pg_namespace n ON n.oid = vcls.relnamespace
+    JOIN pg_attribute a ON a.attrelid = d.refobjid AND a.attnum = d.refobjsubid
+    JOIN pg_type t ON t.oid = a.atttypid
+    WHERE t.typname = 'user_role'
+  LOOP
+    saved_views := saved_views || jsonb_build_array(jsonb_build_object(
+      'sch', rec.sch,
+      'vname', rec.vname,
+      'vdef', rec.vdef,
+      'vopts', COALESCE(array_to_string(rec.vopts, ', '), '')
+    ));
+    EXECUTE format('DROP VIEW %I.%I', rec.sch, rec.vname);
+  END LOOP;
+
   ALTER TYPE "user_role" RENAME TO "user_role__down_old";
   CREATE TYPE "user_role" AS ENUM ('PARENT', 'LEARNER', 'TEACHER', 'CAREGIVER', 'THERAPIST', 'PLATFORM_ADMIN', 'DISTRICT_ADMIN', 'SALES', 'MARKETING', 'CUSTOMER_CARE', 'SUPPORT', 'FINANCE', 'DEVOPS', 'SPED_LEAD', 'SCHOOL_ADMIN', 'ENGINEERING', 'NONPROFIT_ADMIN', 'FOUNDATION_ADMIN', 'SECURITY');
   FOR rec IN
@@ -83,5 +110,12 @@ BEGIN
     END IF;
   END LOOP;
   DROP TYPE "user_role__down_old";
+
+  -- Restore saved views with their exact original reloptions (e.g. security_invoker = true).
+  FOR v IN SELECT * FROM jsonb_array_elements(saved_views)
+  LOOP
+    opts_clause := CASE WHEN (v->>'vopts') <> '' THEN ' WITH (' || (v->>'vopts') || ')' ELSE '' END;
+    EXECUTE format('CREATE VIEW %I.%I%s AS %s', v->>'sch', v->>'vname', opts_clause, v->>'vdef');
+  END LOOP;
 END
 $enum_rebuild$;

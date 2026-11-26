@@ -24586,7 +24586,7 @@
         "loadError": "Não foi possível carregar o espaço do facilitador.",
         "saveError": "Não foi possível registrar o acompanhamento.",
         "savedFor": "Acompanhamento salvo para {name}.",
-        "assignedLearners": "Estudantes atribuídos",
+        "assignedLearners": "Alunos atribuídos",
         "checkinsWeek": "Registros (semana)",
         "calmSupport": "Apoio calmo",
         "checkinHeading": "Registrar: {name}",
@@ -24595,7 +24595,7 @@
         "saving": "Salvando…",
         "saveCheckin": "Salvar registro auditado",
         "rosterTitle": "Lista da turma atribuída",
-        "emptyRoster": "Nenhum estudante está atribuído às suas turmas ativas no momento.",
+        "emptyRoster": "Nenhum aluno está atribuído às suas turmas ativas no momento.",
         "learnerSummary": "{count} registro(s) · {cue}",
         "checkinButton": "Registrar"
       }
@@ -36712,7 +36712,7 @@
   },
   "adultWorkspace": {
     "entry": {
-      "chooseLearner": "Escolher um espaço do estudante",
+      "chooseLearner": "Escolher um espaço do aluno",
       "chooseCare": "Escolher um espaço de cuidado",
       "chooseTherapy": "Escolher um espaço de terapia",
       "reviewTeaching": "Revisar espaços de ensino e turma",
@@ -36720,7 +36720,7 @@
       "schoolSupportTeam": "Equipe de apoio escolar",
       "guardianContactRequest": "Solicitação de contato com responsável",
       "familyAccessHeading": "Acesso familiar",
-      "familyAccessBody": "Escolha o estudante e a conta cuja equipe você deseja gerenciar."
+      "familyAccessBody": "Escolha o aluno e a conta cuja equipe você deseja gerenciar."
     }
   }
 }

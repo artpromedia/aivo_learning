@@ -132,10 +132,10 @@ export enum Permission {
   // scope: facilitators read assigned cohorts + non-clinical learner summaries,
   // record audited session check-ins, and launch shared-device learner handoff.
   // Management (assign/revoke) stays exclusively with sponsor/org admins.
-  FacilitatorCohortsRead = "facilitator:cohorts.read",
-  FacilitatorLearnersReadSummary = "facilitator:learners.read_summary",
-  FacilitatorCheckinsWrite = "facilitator:checkins.write",
-  FacilitatorHandoffLaunch = "facilitator:handoff.launch",
+  FacilitatorCohortsRead = "facilitator:cohorts:read",
+  FacilitatorLearnersReadSummary = "facilitator:learners:read_summary",
+  FacilitatorCheckinsWrite = "facilitator:checkins:write",
+  FacilitatorHandoffLaunch = "facilitator:handoff:launch",
   FacilitatorManage = "facilitator:manage",
 }
 
