@@ -80,7 +80,7 @@ Merged auth head `f69f4c46f0796785ad729ac3f43fe90509743752` into the release bra
 
 - **Stage / Phase:** Stage 0 complete (ready to enter Stage 1: Inventory & Audit; no product code changes made).
 - **Branch tip prior to checkpoint:** `ec4334d6085b78ce7d8265f35a09bc017cd07fb9` on `release/completeness`.
-- **Draft PR:** pending creation immediately after pushing this checkpoint.
+- **Draft PR:** [#505 — release/completeness: end-to-end product completeness audit and delivery](https://github.com/artpromedia/aivo_learning/pull/505) (opened as Draft upon Stage 0 pass).
 
 | Git reference | SHA integrated | Notes |
 | --- | --- | --- |
