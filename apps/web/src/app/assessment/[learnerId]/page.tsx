@@ -25,12 +25,11 @@ export default async function InviteeAssessmentPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/signin");
+  if (!ASSESSOR_ROLES.has(session.role)) redirect(roleHome(session.role));
   const { learnerId } = await params;
   const sp = await searchParams;
   const name = typeof sp.name === "string" && sp.name ? sp.name : "your learner";
-  const role: AssessorRole = ASSESSOR_ROLES.has(session.role)
-    ? (session.role as AssessorRole)
-    : "caregiver";
+  const role = session.role as AssessorRole;
 
   return <AssessmentInvitee learnerId={learnerId} name={name} role={role} home={roleHome(session.role)} />;
 }
