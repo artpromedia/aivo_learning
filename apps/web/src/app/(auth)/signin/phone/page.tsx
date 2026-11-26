@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
@@ -11,6 +12,7 @@ import { PhoneEntry } from "@/components/auth/clerk/PhoneEntry";
  * never reach a phone flow the environment does not certify.
  */
 export default async function SigninPhonePage() {
+  if (accessEntryEnabled()) redirect("/signin?adult=1");
   if (!clerkWebEnabled() || serverAuthCapabilities().methods.phone_code !== "available") {
     redirect("/signin");
   }

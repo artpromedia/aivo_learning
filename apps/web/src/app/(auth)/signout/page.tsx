@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { districtInviteReturn } from "@/lib/auth/district-invite-link";
 import { privateRequestReturn } from "@/lib/prelearner/request-link";
 import { LegacyPreparationSignout } from "@/components/prelearner/LegacyPreparationSignout";
@@ -13,11 +14,11 @@ import { SignOutScreen } from "@/components/auth/clerk/SignOutScreen";
 export default async function SignOutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string }>;
+  searchParams: Promise<{ returnTo?: string; resumeInvite?: string }>;
 }) {
-  const { returnTo } = await searchParams;
+  const { returnTo, resumeInvite } = await searchParams;
   const target = privateRequestReturn(returnTo) ?? districtInviteReturn(returnTo);
-  const signInHref = target
+  const signInHref = resumeInvite === "1" && accessEntryEnabled() ? "/invite/access" : target
     ? "/signin?returnTo=" + encodeURIComponent(target)
     : "/signin";
   if (!clerkWebEnabled())

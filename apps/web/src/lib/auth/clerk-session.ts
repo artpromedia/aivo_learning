@@ -45,6 +45,7 @@ export interface ClerkExchangeSuccess {
   };
   onboarding: {
     state: "parent_onboarding" | "active";
+    requiredActions?: string[];
     emailVerified: boolean;
     isNewUser: boolean;
     resolution: string;
@@ -142,7 +143,7 @@ export function clerkSessionMaxAgeSeconds(expiresIn: number): number {
 export async function exchangeClerkToken(
   baseUrl: string,
   clerkToken: string,
-  body: { plan?: string; requestId?: string } = {},
+  body: { plan?: string; requestId?: string; intent?: "family_signup" | "sign_in" } = {},
   fetchImpl: typeof fetch = fetch,
 ): Promise<ClerkExchangeResult> {
   let res: Response;
@@ -157,7 +158,7 @@ export async function exchangeClerkToken(
         // both tiers' logs for this exchange.
         ...(body.requestId ? { "x-request-id": body.requestId } : {}),
       },
-      body: JSON.stringify(body.plan ? { plan: body.plan } : {}),
+      body: JSON.stringify({ ...(body.plan ? { plan: body.plan } : {}), ...(body.intent ? { intent: body.intent } : {}) }),
       cache: "no-store",
     });
   } catch {

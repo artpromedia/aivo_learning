@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { authProviderMode } from "@/lib/auth/provider-mode";
@@ -12,6 +13,7 @@ export default async function ResetPasswordPage({
 }) {
   // Clerk rollout (ADR 0022 Phase 6): password recovery is replaced by the
   // unified start's code flows. Legacy mode keeps this page fully working.
+  if (accessEntryEnabled()) redirect("/signin?adult=1&recovery=1");
   if (authProviderMode() !== "legacy") redirect("/signin");
   const { token } = await searchParams;
   const t = await getTranslations("auth.adultPanel");

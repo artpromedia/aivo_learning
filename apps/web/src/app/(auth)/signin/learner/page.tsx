@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -40,8 +41,8 @@ export default async function LearnerSigninPage() {
       <div className="mb-5 flex justify-center">
         <AivoLogo className="h-[46px] w-auto" />
       </div>
-      <AuthAdultLearnerToggle active="learner" />
-      <LearnerProfileForm profiles={profiles} />
+      {!accessEntryEnabled() && <AuthAdultLearnerToggle active="learner" />}
+      <LearnerProfileForm profiles={profiles} accessV2={accessEntryEnabled()} />
     </AuthShell>
   );
 }

@@ -1,3 +1,7 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
+import { AccessEntry } from "@/components/auth/clerk/AccessEntry";
+import { readCookieIds, resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
+import { getDb } from "@/server/db/client";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { knownDistrictReturn } from "@/lib/auth/district-invite-link";
@@ -23,9 +27,9 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 export default async function SigninPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; plan?: string; invite?: string; error?: string }>;
+  searchParams: Promise<{ returnTo?: string; plan?: string; invite?: string; error?: string; intent?: string; adult?: string; recovery?: string }>;
 }) {
-  const { returnTo, invite } = await searchParams;
+  const { returnTo, invite, intent, adult, recovery, plan } = await searchParams;
   // Only honour same-site absolute paths (no open redirects).
   const safeReturnTo =
     returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : undefined;
@@ -37,6 +41,15 @@ export default async function SigninPage({
     redirect(invite ? `/invite/${encodeURIComponent(invite)}` : (safeReturnTo ?? roleHome(user.role)));
   }
 
+  if (accessEntryEnabled()) {
+    if (invite) redirect(`/invite/${encodeURIComponent(invite)}`);
+    const isFamily = intent === "signup";
+    if (!isFamily && !adult && !recovery && !returnTo && !plan && (await readCookieIds()).length) {
+      const { profiles } = await resolveDeviceProfiles(await getDb());
+      if (profiles.length) redirect("/signin/learner");
+    }
+    return <AuthScreenShell><AccessEntry family={isFamily} plan={plan} initialRecovery={recovery === "1"} capabilities={serverAuthCapabilities()} /></AuthScreenShell>;
+  }
   if (!clerkWebEnabled() && safeReturnTo && knownDistrictReturn(safeReturnTo)) {
     const t = await getTranslations("auth.district");
     return <AuthShell aside={<AuthAside heading={t("panelHeading")} body={t("panelBody")} />}>

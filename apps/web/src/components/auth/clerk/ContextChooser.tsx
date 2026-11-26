@@ -18,6 +18,7 @@ import { documentNavigation } from "@/lib/auth/document-navigation";
 import { Banner } from "./Banner";
 import { ContextOption, type ContextTint } from "./ContextOption";
 import { FocusHeading } from "./FocusHeading";
+import { destinationForAccess } from "@/lib/auth/access-destination";
 import { StatusCard } from "./StatusCard";
 
 export interface ChooserWorkspace {
@@ -47,6 +48,8 @@ export function ContextChooser({
   schools,
   adultUserId,
   activeTenantId,
+  accessV2 = false,
+  preferred = null,
 }: {
   workspaces: ChooserWorkspace[];
   learners: ChooserLearner[];
@@ -56,8 +59,11 @@ export function ContextChooser({
   adultUserId: string;
   /** Active tenant recorded alongside the remembered learner (IDs only). */
   activeTenantId: string | null;
+  accessV2?: boolean;
+  preferred?: string | null;
 }) {
   const t = useTranslations("auth.context");
+  const access = useTranslations("auth.access");
   const tRoles = useTranslations("auth.roles");
   const router = useRouter();
   const [switching, setSwitching] = React.useState<string | null>(null);
@@ -69,8 +75,8 @@ export function ContextChooser({
         tone="info"
         icon={<Hourglass className="size-8" aria-hidden />}
         title={t("pendingTitle")}
-        body={t("pendingBody")}
-        primary={{ label: t("pendingCta"), onPress: () => router.push("/signout") }}
+        body={accessV2 ? access("useInvite") : t("pendingBody")}
+        primary={accessV2 ? { label: access("contactSupport"), onPress: () => router.push("/contact?topic=access") } : { label: t("pendingCta"), onPress: () => router.push("/signout") }}
       />
     );
   }
@@ -98,7 +104,7 @@ export function ContextChooser({
     clearContextMemory(adultUserId);
     if (ws.current) {
       // Full document load out of the auth surface (see WelcomeScreen).
-      documentNavigation.replace(roleHome(ws.role));
+      documentNavigation.replace(accessV2 ? destinationForAccess(ws.role, preferred) : roleHome(ws.role));
       return;
     }
     setSwitching(ws.tenantId);
@@ -118,7 +124,7 @@ export function ContextChooser({
       const role = (body.data?.role ?? ws.role) as Role;
       // The BFF just swapped the session cookie: a fresh document request
       // evaluates it and ships the full app catalog.
-      documentNavigation.replace(roleHome(role));
+      documentNavigation.replace(accessV2 ? destinationForAccess(role, preferred) : roleHome(role));
     } catch {
       setSwitchError(true);
     } finally {

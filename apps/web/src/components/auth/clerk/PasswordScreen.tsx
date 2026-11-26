@@ -21,7 +21,7 @@ import { FocusHeading } from "./FocusHeading";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { clerkErrorCode, isCredentialMismatch, isSessionAlreadyActive, mapIdentifierError } from "./clerk-errors";
 
-type PasswordError = "no_match" | "no_password" | "rate_limited" | "offline" | "service";
+type PasswordError = "no_match" | "rate_limited" | "offline" | "service";
 
 export function PasswordScreen() {
   const t = useTranslations("auth.password");
@@ -68,10 +68,7 @@ export function PasswordScreen() {
     } catch (err) {
       const code = clerkErrorCode(err);
       if (code === "strategy_for_user_invalid" || code === "form_strategy_invalid") {
-        // The account exists but has no password credential (signed up via
-        // code/social; migration hasn't set one). Guide to the code flow
-        // instead of surfacing a generic service error.
-        setError("no_password");
+        setError("no_match");
       } else if (isCredentialMismatch(err)) {
         setError("no_match");
       } else if (isSessionAlreadyActive(err)) {
@@ -98,14 +95,12 @@ export function PasswordScreen() {
 
       {error && (
         <Banner
-          tone={error === "no_password" ? "info" : error === "rate_limited" ? "warn" : "error"}
+          tone={error === "rate_limited" ? "warn" : "error"}
           className="mt-4"
         >
           {error === "no_match"
             ? t("noMatch")
-            : error === "no_password"
-              ? t("noPassword")
-              : error === "rate_limited"
+            : error === "rate_limited"
                 ? tCode("rate")
                 : error === "offline"
                   ? tCode("offline")

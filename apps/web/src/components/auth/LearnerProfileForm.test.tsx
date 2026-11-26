@@ -441,3 +441,18 @@ describe("LearnerProfileForm: no hardcoded English", () => {
     expect(readableText(host)).not.toContain("—");
   });
 });
+
+describe("approved learner PIN entry", () => {
+  it.each(["4826", "48261", "482610"])("waits for Done before submitting a %s sample PIN", async pin => {
+    render(<LearnerProfileForm profiles={PROFILES} accessV2 />);
+    act(() => radios()[1].click());
+    typePin(pin);
+    expect(signIn).not.toHaveBeenCalled();
+    expect(submitButton().textContent).toContain("auth.access.done");
+    await submitForm();
+    expect(signIn).toHaveBeenCalledTimes(1);
+    const data = signIn.mock.calls[0][0];
+    expect(data.get("learnerId")).toBe(PROFILES[1].id);
+    expect(data.get("pin")).toBe(pin);
+  });
+});

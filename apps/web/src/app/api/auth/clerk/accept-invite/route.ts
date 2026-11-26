@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 /**
  * Invitation acceptance bridge (ADR 0022 Phase 6, design contract screen F).
  *
@@ -41,13 +43,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!clerkToken) return err("unauthorized", 401);
 
   let token: string | null = null;
+  let contextId: unknown;
   try {
-    const body = (await req.json()) as { token?: unknown } | null;
+    const body = (await req.json()) as { token?: unknown; contextId?: unknown } | null;
+    contextId = body?.contextId;
     if (body && typeof body.token === "string" && body.token.trim().length > 0) {
       token = body.token.trim();
     }
   } catch {
     /* fall through to invite_invalid */
+  }
+  if (!token && accessEntryEnabled()) {
+    token = req.cookies.get("aivo_access_invitation")?.value ?? null;
+    if (!token || contextId !== createHash("sha256").update(token).digest("hex")) return err("invitation_changed", 409);
   }
   if (!token) return err("invite_invalid", 400);
 
@@ -92,8 +100,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       /* audit append must never break acceptance */
     }
   }
-  return new NextResponse(text.length > 0 ? text : JSON.stringify({}), {
+  if (upstream.ok && contextId && accessEntryEnabled()) {
+    const receipt = JSON.parse(text || "{}") as {learnerId?: unknown};
+    const response = NextResponse.json({
+      ok: true, ...(typeof receipt.learnerId === "string" ? {learnerId:receipt.learnerId} : {}),
+    }, {headers:{"cache-control":"no-store","referrer-policy":"no-referrer"}});
+    response.cookies.delete("aivo_access_invitation");
+    response.cookies.delete("aivo_auth_state");
+    return response;
+  }
+  const response = new NextResponse(text.length > 0 ? text : JSON.stringify({}), {
     status: upstream.status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", "referrer-policy": "no-referrer" },
   });
+  return response;
 }

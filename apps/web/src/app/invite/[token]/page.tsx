@@ -1,3 +1,6 @@
+import { AccessInvitation } from "@/components/auth/clerk/AccessInvitation";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
+import { serverAuthCapabilities } from "@/lib/auth/provider-mode";
 import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -7,12 +10,15 @@ import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
 import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { InviteAccept } from "@/components/auth/clerk/InviteAccept";
 
+export const metadata = { referrer: "no-referrer" } as const;
+
 export default async function AcceptInvitePage({
   params,
 }: {
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
+  if (accessEntryEnabled()) return <AccessInvitation token={token === "access" ? null : token} capabilities={serverAuthCapabilities()} />;
   const session = await getSession();
 
   if (!session) {

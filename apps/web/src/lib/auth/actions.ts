@@ -813,6 +813,8 @@ export async function signOutAction(form?: unknown) {
   const { privateRequestReturn } = await import("../prelearner/request-link");
   const requested = form instanceof FormData ? form.get("preparationReturn") : null;
   const districtReturn = form instanceof FormData ? form.get("districtInviteReturn") : null;
+  const accessInvite = form instanceof FormData && form.get("accessInviteReturn") === "1";
+  if (accessInvite) redirect("/signout?resumeInvite=1");
   const target = privateRequestReturn(requested) ?? districtInviteReturn(districtReturn);
   const next = target ? "?returnTo=" + encodeURIComponent(target) : "";
   // The browser clears account-scoped local drafts before the next user signs in.

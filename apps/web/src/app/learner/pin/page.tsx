@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import styles from "@/app/learner/inner-pages.module.css";
 import { getTranslations } from "next-intl/server";
@@ -25,6 +26,7 @@ export const dynamic = "force-dynamic";
  * has signed in yet.
  */
 export default async function LearnerPinPage() {
+  if (accessEntryEnabled()) redirect("/signin/learner");
   const user = await getCurrentUser();
   if (user) redirect(roleHome(user.role));
 

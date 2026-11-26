@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 /**
  * PasswordScreen (design contract screen P) error mapping:
- *   • an account with NO password credential (strategy_for_user_invalid) gets
- *     the guide-to-code banner, not a generic service error;
+ *   • an account with NO password credential (strategy_for_user_invalid) gets the neutral mismatch message;
  *   • wrong password stays on the enumeration-safe no-match copy;
  *   • unknown failures use the method-neutral password service copy — never
  *     the code-verify screen's "trouble checking codes" line.
@@ -118,10 +117,11 @@ describe("PasswordScreen device trust", () => {
 });
 
 describe("PasswordScreen error mapping", () => {
-  it("maps a password-less account to the guide-to-code banner", async () => {
+  it("maps a password-less account to the same error as a wrong password", async () => {
     signInCreate.mockRejectedValue(clerkApiError("strategy_for_user_invalid"));
     await renderAndSubmit();
-    expect(container.textContent).toContain("This account signs in with a code, not a password.");
+    expect(container.textContent).toContain("didn't match our records");
+    expect(container.textContent).not.toContain("This account signs in with a code");
     expect(container.textContent).not.toContain("trouble checking codes");
   });
 

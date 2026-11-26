@@ -28,14 +28,14 @@ const OPTIONS = [
   { key: "support", href: "/contact", icon: LifeBuoy, method: "support" },
 ] as const;
 
-export function RecoveryScreen({ capabilities }: { capabilities?: AuthCapabilities }) {
+export function RecoveryScreen({ capabilities, emailOnly = false }: { capabilities?: AuthCapabilities; emailOnly?: boolean }) {
   const t = useTranslations("auth.recovery");
   const tLearner = useTranslations("auth.learner");
   const caps = capabilities ?? defaultAuthCapabilities();
   // The SMS door only exists where the phone capability is certified —
   // offering it against an instance with no phone_code strands the user on
   // the exact dead-end this screen exists to prevent.
-  const options = OPTIONS.filter(({ key }) => key !== "sms" || methodAvailable(caps, "phone_code"));
+  const options = OPTIONS.filter(({ key }) => key !== "sms" || (!emailOnly && methodAvailable(caps, "phone_code")));
 
   return (
     <div data-testid="auth-recovery-menu">
@@ -48,7 +48,7 @@ export function RecoveryScreen({ capabilities }: { capabilities?: AuthCapabiliti
         {options.map(({ key, href, icon: Icon, method }) => (
           <li key={key}>
             <Link
-              href={href}
+              href={emailOnly && key === "email" ? "/signin?adult=1&recovery=1" : href}
               onClick={() => trackAuthEvent("auth_recovery_method_selected", { method })}
               className="flex min-h-[64px] items-center gap-3.5 rounded-input border-[1.5px] border-default bg-card px-4 py-3 transition-colors hover:border-primary-light hover:bg-primary/5"
             >

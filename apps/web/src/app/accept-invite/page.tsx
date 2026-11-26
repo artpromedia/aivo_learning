@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -62,6 +63,7 @@ export default async function AcceptInvitePage({
   searchParams: Promise<{ token?: string; email?: string; invite?: string; revision?: string }>;
 }) {
   const { token, email, invite, revision } = await searchParams;
+  if (token && accessEntryEnabled()) redirect("/invite/" + encodeURIComponent(token));
   const user = await getCurrentUser();
   const teamAccept = await getTranslations("team.accept");
 

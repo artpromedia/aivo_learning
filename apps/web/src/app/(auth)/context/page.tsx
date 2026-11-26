@@ -1,3 +1,5 @@
+import { safeSameSitePath } from "@/lib/auth/signed-return";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
@@ -19,7 +21,8 @@ import {
  * on this screen trusts client input. One unambiguous context auto-continues
  * to the role home; zero roles renders access-pending.
  */
-export default async function ContextPage() {
+export default async function ContextPage({searchParams}: {searchParams?: Promise<{continue?: string}>} = {}) {
+  const preferred = safeSameSitePath((await searchParams)?.continue);
   const session = await getSession();
   if (!session) redirect("/signin");
   if (!clerkWebEnabled() || session.provider !== "clerk") {
@@ -67,7 +70,7 @@ export default async function ContextPage() {
 
   return (
     <AuthScreenShell>
-      <ContextChooser
+      <ContextChooser accessV2={accessEntryEnabled()} preferred={preferred}
         workspaces={workspaces}
         learners={learners}
         accessPending={accessPending}

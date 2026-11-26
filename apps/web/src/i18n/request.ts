@@ -118,6 +118,15 @@ export function deepMerge(base: Messages, over: Messages): Messages {
   return out;
 }
 
+async function loadCatalog(locale: Locale): Promise<Messages> {
+  const [base, access] = await Promise.all([
+    import(`../../messages/${locale}.json`),
+    import(`../../messages/access/${locale}.json`),
+  ]);
+  const messages = base.default as Messages;
+  return { ...messages, auth: { ...(messages.auth as Messages), access: access.default } };
+}
+
 /**
  * Load a locale's messages, deep-merged over English so a partial translation
  * gracefully falls back to the source string instead of throwing.
@@ -130,11 +139,11 @@ export function deepMerge(base: Messages, over: Messages): Messages {
  * supported locale, never evidence that the journey is translated.
  */
 export async function loadMessages(locale: Locale): Promise<Messages> {
-  const en = (await import("../../messages/en.json")).default as Messages;
+  const en = await loadCatalog(defaultLocale);
   if (locale === defaultLocale) return en;
   let translated: Messages;
   try {
-    translated = (await import(`../../messages/${locale}.json`)).default as Messages;
+    translated = await loadCatalog(locale);
   } catch {
     // No catalog for this locale: every key still resolves, in English. For a
     // SUPPORTED locale this is always unexpected, so it is reported as its own
