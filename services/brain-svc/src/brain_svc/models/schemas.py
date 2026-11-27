@@ -71,6 +71,8 @@ class BrainCloneRequest(BaseModel):
     # finalised IEP's accommodations, loaded by `hydrate_clone_request`.
     baseline_placement: dict | None = None
     iep_accommodations: list[str] = []
+    # J4 / S3 — liked interest slugs from learner_interest_signals (polarity +1).
+    interest_signals: list[str] = []
 
 class BrainStateResponse(BaseModel):
     id: str

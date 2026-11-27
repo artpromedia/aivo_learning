@@ -97,3 +97,27 @@ def test_parent_adjustment_note_is_folded_into_the_rebuild():
     _fold_evidence_supports(request, [], xai)
     assert xai["parent_adjustment"] == {"note": "She reads better with larger text."}
     assert "Parent adjustment note" in xai["rai_compliance"]["data_sources"]
+
+
+def test_the_brain_carries_parent_reported_interests_and_interest_signals():
+    from brain_svc.services.clone_pipeline import _build_interests
+
+    handlers = [
+        *NON_VERBAL_LEARNER[:1],
+        ("FROM parent_assessments", _R({
+            "id": "pa_2", "communication_mode": "verbal", "device_interaction": "independent",
+            "response_method": "touch", "attention_span": "typical", "diagnoses": "[]",
+            "responses": '{"interests.interests": {"v": ["Soccer", "Dinosaurs"]}}',
+        })),
+        ("FROM learner_interest_signals", _R(rows=[{"slug": "soccer"}, {"slug": "minecraft"}])),
+    ]
+    request = BrainCloneRequest(learner_id="lrn_2", tenant_id="t_1")
+    loaded = hydrate_clone_request(_db(handlers), request)
+    assert "interest_signals" in loaded
+    assert request.interest_signals == ["soccer", "minecraft"]
+    assert _build_interests(request.parent_assessment_data, request.interest_signals) == [
+        {"label": "Soccer", "source": "parent_assessment"},
+        {"label": "Dinosaurs", "source": "parent_assessment"},
+        {"label": "minecraft", "source": "interest_signal"},
+    ]
+    assert _build_interests(None, []) == []

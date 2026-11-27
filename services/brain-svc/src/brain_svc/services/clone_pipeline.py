@@ -522,6 +522,39 @@ def _build_iep_profile(parent_data, functioning_level: str, accommodations: list
     }
 
 
+_INTEREST_KEYS = ("interests.interests", "interests", "strengths.INT-01", "preferredThemes")
+
+
+def _cell(value):
+    if isinstance(value, dict) and ("v" in value or "k" in value):
+        return value.get("v")
+    return value
+
+
+def _build_interests(parent_data, signals: list[str]) -> list[dict]:
+    """J4 / S3 — the brain carries the child's interests with their source:
+    the parent report's interest answer, then caregiver/self interest signals."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    responses = getattr(parent_data, "responses", None) or {}
+    for key in _INTEREST_KEYS:
+        value = _cell(responses.get(key))
+        if isinstance(value, str):
+            value = [value]
+        if isinstance(value, list) and value:
+            for item in value:
+                label = str(item).strip()
+                if label and label.lower() not in seen and label != "Prefer not to say":
+                    seen.add(label.lower())
+                    out.append({"label": label, "source": "parent_assessment"})
+            break
+    for slug in signals:
+        if slug.lower() not in seen:
+            seen.add(slug.lower())
+            out.append({"label": slug, "source": "interest_signal"})
+    return out[:12]
+
+
 def _build_sensory_profile(parent_data) -> dict:
     """P6 — backfill a sensory profile from intake signals (attention, communication, device, and any
     sensory-tagged questionnaire responses) instead of leaving it empty."""
@@ -740,6 +773,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             "source": functioning_level_source,
             "master_brain_version": master_version,  # P3 lineage (None until the master store is seeded)
             **({"baseline": request.baseline_placement} if request.baseline_placement else {}),
+            "interests": _build_interests(request.parent_assessment_data, request.interest_signals),
         },
         "iep_profile": _build_iep_profile(request.parent_assessment_data, functioning_level, active_accommodations),
         "sensory_profile": _build_sensory_profile(request.parent_assessment_data),

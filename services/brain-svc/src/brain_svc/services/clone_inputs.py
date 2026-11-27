@@ -160,4 +160,16 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
                 request.functioning_level = str(recommended)
             loaded.append("iep_profile")
 
+    if not request.interest_signals:
+        rows = db.execute(
+            text(
+                """SELECT DISTINCT slug FROM learner_interest_signals
+                   WHERE learner_id = :lid AND polarity > 0 ORDER BY slug LIMIT 12"""
+            ),
+            {"lid": lid},
+        ).mappings().all()
+        request.interest_signals = [str(r["slug"]) for r in rows if r.get("slug")]
+        if request.interest_signals:
+            loaded.append("interest_signals")
+
     return loaded
