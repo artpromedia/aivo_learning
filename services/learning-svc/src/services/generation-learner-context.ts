@@ -633,3 +633,12 @@ export function createLearnerContextResolver(db: unknown, input: LearnerContextR
     });
   };
 }
+
+/**
+ * S13: the learner's functioning level as a studio support line (the vendored
+ * model kit's context has no field for it). STANDARD or unknown adds nothing.
+ */
+export function functioningLevelSupports(level: string | undefined): string[] {
+  if (!level || level === "STANDARD") return [];
+  return [`Learner functioning level: ${level}. Design every step for how this learner responds.`];
+}

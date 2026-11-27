@@ -51,6 +51,7 @@ import {
   type NextSkillChoice,
   type SkillSequencerDecision,
 } from "./skill-sequencer.js";
+import { skillIdsInStrand } from "./applied-variations.js";
 import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.js";
 import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan } from "./foundation-plan.js";
 import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
@@ -175,6 +176,12 @@ export interface PlanAdaptiveLessonInput {
    * the target. The sequencer's focus becomes the state's NEXT standard.
    */
   stateOrder?: StateOrder | null;
+  /**
+   * D-08: an approved `narrower_scope` variation's skill strand. With no
+   * published or intake focus, the walk focuses on this subject's skills in
+   * that strand (a skill's sub-domain or its standard-code domain).
+   */
+  scopeSkillStrand?: string | null;
 }
 
 export interface ConceptTargetInput {
@@ -767,6 +774,10 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   // state's NEXT standard; the window and BX06 path/bridge rules unchanged.
   let focusSets = canonicalFocusSets(canonical);
   let stateFocus: StateStandardFocus | null = null;
+  if (!concept && !intakeTarget && input.scopeSkillStrand && !focusSets.focusSkillIds && !focusSets.focusStandardCodes) {
+    const strandSkills = skillIdsInStrand(input.subject, input.scopeSkillStrand);
+    if (strandSkills.size > 0) focusSets = { focusSkillIds: strandSkills };
+  }
   if (!concept && !intakeTarget && !preview && input.stateOrder && !focusSets.focusSkillIds && !focusSets.focusStandardCodes) {
     stateFocus = selectStateStandardFocus(input.stateOrder, input.subject, input.masteredSkillIds);
     if (stateFocus) focusSets = { focusStandardCodes: new Set(stateFocus.crosswalkCodes) };

@@ -3430,6 +3430,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // when the ZIP tier won and nothing published shaped the target.
           previewWindow: holidayLaunch ? null : targetBundle.previewWindow,
           stateOrder: holidayLaunch ? null : targetBundle.stateOrder,
+          scopeSkillStrand: appliedVariation?.kind === "narrower_scope" ? appliedVariation.skillStrand : null,
           schoolingMode:
             (targetBundle.provenance.schoolingMode as
               | "in_school"

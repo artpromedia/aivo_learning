@@ -10,6 +10,8 @@
  *     render flags.
  * Supports recorded with any variation turn on their render flags too.
  */
+import { graphsForSubject } from "./serving-subject-graphs.js";
+
 export type AppliedVariationKind = "smaller_step" | "later_start" | "narrower_scope" | "same_level_with_supports";
 
 export interface ActiveAppliedVariation {
@@ -120,4 +122,24 @@ export function renderProfileWithAppliedVariation<T extends object | null | unde
   if (!variation || variation.renderFlags.length === 0) return profile;
   const on = Object.fromEntries(variation.renderFlags.map((f) => [f, true]));
   return { ...(profile ?? {}), ...on } as T;
+}
+
+const strandToken = (value: string): string => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+/**
+ * D-08: the subject's graph skills in a named strand — the skill's sub-domain
+ * (e.g. "fractions") or a dotted segment of its id (e.g. "NF" in
+ * "ccss-math.3.NF.A.1"). Empty when nothing matches, so the walk is unchanged.
+ */
+export function skillIdsInStrand(subject: string, strand: string): Set<string> {
+  const want = strandToken(strand);
+  const out = new Set<string>();
+  if (!want) return out;
+  for (const g of graphsForSubject(subject)) {
+    for (const sk of g.skills) {
+      const subDomain = sk.subDomain ? strandToken(sk.subDomain) : null;
+      if (subDomain === want || sk.id.split(".").some((part) => strandToken(part) === want)) out.add(sk.id);
+    }
+  }
+  return out;
 }
