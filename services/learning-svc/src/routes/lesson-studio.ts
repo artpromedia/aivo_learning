@@ -644,7 +644,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         requiredAccommodations: runPlan.requiredAccommodations,
         contentModel: result.stored.modelVersion ?? null,
       });
-      if (!gate.ok || !gate.envelope) {
+      if (!gate.ok) {
         learningRouteLog.logger.warn(
           {
             event: "lesson_studio_prepare_envelope_gate_failed",
