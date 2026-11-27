@@ -770,6 +770,52 @@
           "runbook": "infra/backup/restore-verify-cronjob.yaml"
         }
       ]
+    },
+    {
+      "name": "explainer-render-worker",
+      "kind": "node-service",
+      "required": false,
+      "image": "aivo-explainer-render-worker",
+      "source": "services/learning-svc",
+      "workspace": "@aivo/learning-svc",
+      "dockerfile": "docker/Dockerfile.explainer-render-worker",
+      "buildArgs": {},
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "explainer-render-worker",
+      "ingressHost": null
+    },
+    {
+      "name": "media-worker",
+      "kind": "python-service",
+      "required": false,
+      "image": "aivo-media-worker",
+      "source": "ml/runtime",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.media-worker",
+      "buildArgs": {},
+      "port": 8091,
+      "health": "/healthz",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "media-worker",
+      "ingressHost": null,
+      "deployPrerequisites": [
+        {
+          "kind": "secret",
+          "name": "aivo-media-worker-auth",
+          "reason": "Operator-provisioned AIVO_MEDIA_RUNTIME_TOKEN hop secret (>= 32 bytes, never committed)",
+          "runbook": "docs/runbooks/staging-platform-works.md"
+        },
+        {
+          "kind": "configmap",
+          "name": "aivo-media-worker-bundle",
+          "reason": "Verified offline media bundle manifest digest (AIVO_MEDIA_ARTIFACT_DIGEST)",
+          "runbook": "docs/runbooks/staging-platform-works.md"
+        }
+      ]
     }
   ]
 }

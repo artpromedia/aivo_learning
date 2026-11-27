@@ -23,3 +23,6 @@
 
 env:
   AIVO_BASELINE_ITEM_MODE: "reviewed_bank"
+  # staging: platform works (INFRA-0 / WS1 / T0)
+  AIVO_DELIVERY_POLICY: "2"
+  AIVO_TEST_BRIDGE_ENABLED: "true"

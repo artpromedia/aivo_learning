@@ -1,0 +1,60 @@
+# Staging synthetic persona reset CronJob (INFRA-0 item 5).
+# Restores synthetic personas P1-P5 nightly (06:00 UTC) and can be triggered on
+# demand before acceptance runs via:
+#   kubectl -n aivo-staging create job --from=cronjob/staging-persona-reset persona-reset-manual
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: staging-persona-reset
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/name: staging-persona-reset
+    app.kubernetes.io/part-of: aivo-platform
+    app.kubernetes.io/environment: staging
+spec:
+  schedule: "0 6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: staging-persona-reset
+            app.kubernetes.io/environment: staging
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: persona-reset
+              image: ghcr.io/artpromedia/aivo-learning-svc:staging
+              imagePullPolicy: IfNotPresent
+              command: ["node", "scripts/ops/seed-staging-personas.mjs", "--reset"]
+              env:
+                - name: STAGING_BASE_URL
+                  value: "https://staging.aivolearning.com"
+                - name: FIXTURE_AUTH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: aivo-common-env
+                      key: FIXTURE_AUTH_TOKEN
+                      optional: false
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "256Mi"

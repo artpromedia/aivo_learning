@@ -166,8 +166,14 @@ jobs:
           mkdir -p artifacts
           pnpm --filter @aivo/learning-svc exec tsx ../../scripts/evals/review-agent-calibration.ts --self-test | tee artifacts/ws9-calibration-report.json
 
-      - name: Verify public claims registry honesty gate
+      - name: Verify public claims registry honesty gate (includes .jsx & flag-backed claims)
         run: node scripts/check-public-claims.mjs
+
+      - name: Run INFRA-0 staging config & persona manifest gates
+        run: |
+          node scripts/ci/check-learning-svc-lesson-mode.mjs
+          node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
+          node scripts/ops/seed-staging-personas.mjs --self-test
 
       - name: Upload WS9 calibration sensitivity report
         if: always()
@@ -176,3 +182,72 @@ jobs:
           name: ws9-calibration-report
           path: artifacts/ws9-calibration-report.json
           if-no-files-found: ignore
+
+  wiring-gate:
+    name: wiring-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Verify wiring gate self-test and unit suite
+        run: |
+          node scripts/ci/check-wiring-gate.mjs --self-test
+          node --test scripts/ci/__tests__/check-wiring-gate.test.mjs
+
+      - name: Enforce Rule 7 wiring gate on new exports under packages/*/src and services/*/src
+        run: |
+          BASE_REF="${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}"
+          if [ "$BASE_REF" = "0000000000000000000000000000000000000000" ]; then
+            BASE_REF="HEAD~1"
+          fi
+          node scripts/ci/check-wiring-gate.mjs --base "$BASE_REF"
+
+  ls5-studio-matrix:
+    name: ls5-studio-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Studio contract packages
+        run: pnpm --filter @aivo/lesson-studio^... --filter @aivo/lesson-shell^... run build
+
+      - name: Run LS5 Studio contract & renderer matrix checks
+        run: |
+          pnpm --filter @aivo/lesson-studio exec vitest run tests/ws5-lesson-envelope-contract.test.ts
+          pnpm --filter @aivo/lesson-shell exec vitest run tests/story-and-game.test.ts
+
+      - name: Run live LS5 Studio matrix against staging (workflow_dispatch or staging deploy)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN || secrets.FIXTURE_AUTH_TOKEN }}
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright test tests/teaching-studio-journey.ui.spec.ts
