@@ -95,12 +95,12 @@ jobs:
 
       - name: Record WS8 gate status summary
         run: |
-          {
-            echo "### Adaptive Persona Release Gate (WS8)"
-            echo "- WS1-WS9 in-repo contract suites: **passed**"
-            echo "- WS8 Playwright spec typecheck, guards, and collection: **passed**"
-            echo '- Live staging E2E (`adaptive-persona-staging-e2e`): gated to `workflow_dispatch` until `release/*` and owned model bindings are deployed to staging.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ### Adaptive Persona Release Gate (WS8)
+          - WS1-WS9 in-repo contract suites: **passed**
+          - WS8 Playwright spec typecheck, guards, and collection: **passed**
+          - Live staging E2E (`adaptive-persona-staging-e2e`): gated to `workflow_dispatch` until `release/*` and owned model bindings are deployed to staging.
+          EOF
 
   adaptive-persona-staging-e2e:
     name: adaptive-persona-staging-e2e
