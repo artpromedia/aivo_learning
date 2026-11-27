@@ -208,3 +208,27 @@ test("the ai-svc reviewer client refuses an answer from a model outside its conf
   assert.equal(bodies[0].tenantId, "tenant-a");
   assert.equal(bodies[0].stage, "adversarial_probes");
 });
+
+test("bridge-generated content clears the family check only under the staging bridge override, and says so", async () => {
+  const keys = ["AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY", "AIVO_TEST_BRIDGE_ENABLED", "AIVO_LESSON_SCRIPT_MODE", "NODE_ENV"] as const;
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  try {
+    Object.assign(process.env, { AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY: "true", AIVO_TEST_BRIDGE_ENABLED: "true", AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge", NODE_ENV: "staging" });
+    const db = fakeDb();
+    const passed = await gateServedShellLesson(db, { ...base, lesson: lesson(), contentModel: "claude-sonnet-4-5", reviewerClient: reviewer() });
+    assert.equal(passed.ok, true, JSON.stringify(!passed.ok && passed.failedGates));
+    assert.equal(passed.envelope!.gateReceipts!.reviewVerdict?.bridgeSameFamilyOverride, true);
+    assert.equal((db.rows[0]!.verdict as { bridgeSameFamilyOverride?: boolean }).bridgeSameFamilyOverride, true);
+
+    // Production never honours it, even with every flag on; the cached bridge verdict is not reused.
+    process.env.NODE_ENV = "production";
+    const refused = await gateServedShellLesson(db, { ...base, lesson: lesson(), contentModel: "claude-sonnet-4-5", reviewerClient: reviewer() });
+    assert.equal(refused.ok, false);
+    assert.ok(!refused.ok && refused.failedGates.includes("redteam-review"));
+  } finally {
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  }
+});

@@ -28,6 +28,12 @@ env:
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_FEATURE_GENERATED_LESSONS: "true"
   AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"
+  # Defect #11: the unified envelope gate (WS4 + readability/grounding + WS9)
+  # on the served lesson-shell envelope, failing closed. Phase 1 bridge only:
+  # the Anthropic reviewer may clear the same-family check (verdicts carry
+  # bridgeSameFamilyOverride); production keeps strict independence.
+  AIVO_UNIFIED_ENVELOPE_GATES: "true"
+  AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY: "true"
   AIVO_FEATURE_LESSON_EXPLAINERS: "true"
   AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "true"
   AIVO_LESSON_EXPLAINER_MODE: "deterministic_video"

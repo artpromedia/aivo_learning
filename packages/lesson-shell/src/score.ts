@@ -38,6 +38,7 @@ import {
   type NumeralLocaleContext,
   type SceneResponse,
 } from "@aivo/content-pack/scene-answer";
+import { checkSubjectResponse } from "@aivo/scoring";
 import type { Choice, Step } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
@@ -358,6 +359,43 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   const step: Step = { ...input.step, ...effectiveScaffolds(input.step) };
   const fullDelta =
     step.masteryDelta ?? (step.isCheck ? DEFAULT_DELTA + 4 : DEFAULT_DELTA);
+
+  // LS2: a typed or spoken constructed answer read by its subject-native
+  // checker gets a real verdict and feedback about this work (what is right,
+  // the first fix, one hint). A wrong answer can be revised; a revision that
+  // gets there is credited (half, like any helped answer).
+  const constructed = answer.text ?? answer.transcript;
+  if (step.subjectCheck && typeof constructed === "string" && constructed.trim()) {
+    const checked = checkSubjectResponse(step.subjectCheck, constructed);
+    const said = [checked.feedback.right, checked.feedback.fix].filter(Boolean).join(" ");
+    if (checked.outcome === "met") {
+      const credit = input.answerExposed ? 0.25 : hintsUsed > 0 || priorAttempts > 0 ? 0.5 : 1;
+      return {
+        result: "correct",
+        ...(input.answerExposed ? { creditBasis: "shown" as const } : {}),
+        masteryDelta: Math.round(fullDelta * credit),
+        starsDelta: 1,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: true,
+        feedback: step.feedbackRight ?? checked.feedback.right ?? pick(ENCOURAGE, step.id),
+      };
+    }
+    if (checked.outcome === "outside_rubric") {
+      // Unreadable to the checker: a supportive retry, never a verdict.
+      return { result: "accepted", masteryDelta: 0, starsDelta: 0, revealHint: checked.feedback.hint, revealAnotherWay: null, advance: false, feedback: said || pick(TRY_AGAIN, step.id) };
+    }
+    return {
+      result: "incorrect",
+      masteryDelta: 0,
+      starsDelta: 0,
+      revealHint: checked.feedback.hint ?? step.hints[0] ?? null,
+      revealAnotherWay: priorAttempts > 0 ? (step.anotherWay ?? null) : null,
+      advance: priorAttempts >= 2,
+      feedback: said || pick(TRY_AGAIN, step.id),
+      ...(checked.misconception ? { misconceptionId: checked.misconception } : {}),
+    };
+  }
 
   // A transcript, a confirmation tap and token overlap cannot establish
   // semantic/pronunciation correctness. Qualified item-bank scoring remains

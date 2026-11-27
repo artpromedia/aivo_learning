@@ -24,6 +24,7 @@ import {
 import type { GeneratedLesson, GeneratedStep, GeneratedTool } from "./generated-studio-v1/model-kit/validate.js";
 import type { StudioReviewInput } from "./lesson-studio-review.js";
 import {
+  bridgeSameFamilyOverrideAllowed,
   computeLessonDigest,
   runRedteamReviewPipeline,
   verifyRedteamVerdict,
@@ -132,8 +133,10 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
     .from(redteamReviewVerdicts)
     .where(and(eq(redteamReviewVerdicts.tenantId, input.tenantId), eq(redteamReviewVerdicts.lessonDigest, lessonDigest)))
     .limit(1);
-  if (cached && verifyRedteamVerdict(cached.verdict as RedteamReviewVerdict)) {
-    return cached.verdict as RedteamReviewVerdict;
+  const cachedVerdict = cached?.verdict as RedteamReviewVerdict | undefined;
+  // A bridge-override verdict is reusable only while the override still holds here.
+  if (cachedVerdict && verifyRedteamVerdict(cachedVerdict) && (!cachedVerdict.bridgeSameFamilyOverride || bridgeSameFamilyOverrideAllowed())) {
+    return cachedVerdict;
   }
   const studioInput: StudioReviewInput = {
     plan: {
@@ -169,6 +172,7 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
       expectedAnswerKey: review.expected,
+      allowBridgeSameFamily: true,
     });
   } catch (error) {
     // Independence violations throw before any review: no verdict exists.
@@ -260,6 +264,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       reviewerModelFamily: verdict.reviewerModelFamily,
       generatorModelFamily: verdict.generatorModelFamily,
       passed: verdict.outcome === "passed",
+      ...(verdict.bridgeSameFamilyOverride ? { bridgeSameFamilyOverride: true } : {}),
     };
   };
   try {

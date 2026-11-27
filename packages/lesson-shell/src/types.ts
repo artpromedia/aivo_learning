@@ -41,6 +41,7 @@ import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } fr
 import { taskUnderstandingSchema } from "./task-support/understanding.js";
 import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
 import { teachingSegmentSchema } from "./teaching-segment.js";
+import type { SubjectCheckSpec } from "@aivo/scoring";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -466,6 +467,15 @@ export const stepSchema = z.object({
    * the reply written for each. The scene analogue of a choice's
    * `misconception`; stripped from the wire (a listed value is not the key).
    */
+  /**
+   * LS2, SERVER-HELD: the subject-native checker (`@aivo/scoring`
+   * subject-checker/1) that scores a typed or spoken constructed answer —
+   * math equivalence, CER, text evidence, code output, a phrase. Stripped
+   * from the wire like every other key.
+   */
+  subjectCheck: z
+    .custom<SubjectCheckSpec>((v) => typeof v === "object" && v !== null && typeof (v as { kind?: unknown }).kind === "string")
+    .optional(),
   responseMisconceptions: z
     .array(z.object({ value: z.union([z.number(), z.string()]), id: z.string().min(1), feedback: z.string().min(1) }))
     .max(8)

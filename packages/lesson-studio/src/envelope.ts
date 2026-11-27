@@ -155,6 +155,8 @@ export const lessonEnvelopeReviewVerdictSchema = z.object({
   reviewerModelFamily: z.string().min(1),
   generatorModelFamily: z.string().min(1),
   passed: z.boolean(),
+  /** Phase 1 staging test bridge: a same-family reviewer cleared this verdict. Never a Phase 2 certification. */
+  bridgeSameFamilyOverride: z.boolean().optional(),
 });
 export type LessonEnvelopeReviewVerdict = z.infer<typeof lessonEnvelopeReviewVerdictSchema>;
 
