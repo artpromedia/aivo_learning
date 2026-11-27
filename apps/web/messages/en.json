@@ -783,9 +783,9 @@
     },
     "status": {
       "certified": "Certified",
-      "certifiedDescription": "Ready for menus, lessons, messages and tests.",
-      "lessonsOnly": "Lessons only",
-      "lessonsOnlyDescription": "Ready for menus and messages. Lessons and tests are currently served in English.",
+      "certifiedDescription": "Menus and messages are available. Lessons and assessments are currently in English.",
+      "lessonsOnly": "Menus and messages",
+      "lessonsOnlyDescription": "Menus and messages are available. Lessons and assessments are currently in English.",
       "beingAdded": "Being added",
       "beingAddedDescription": "We are still preparing this language.",
       "unavailableForOrg": "Not available for your school yet",
@@ -1202,7 +1202,17 @@
       "schoolBadgeSubmit": "Sign in with badge",
       "schoolBadgeCancel": "Use PIN instead",
       "schoolBadgeInvalid": "That school badge did not work. Ask your teacher for a fresh badge.",
-      "schoolBadgeUnavailable": "School badge sign-in is unavailable right now. Try again soon."
+      "schoolBadgeUnavailable": "School badge sign-in is unavailable right now. Try again soon.",
+      "existingPinToggle": "Use my learner ID and PIN",
+      "learnerIdLabel": "Learner sign-in ID",
+      "learnerIdHint": "A parent can find this ID in your learner profile.",
+      "existingPinCancel": "Back to saved profiles",
+      "duplicateLearner": "A learner with these details already has a profile in your family.",
+      "useExistingProfile": "Sign in to the existing profile",
+      "scanBadge": "Scan a badge photo",
+      "unreadableBadge": "We couldn’t read that QR code. Try another photo or enter the code from your teacher.",
+      "createDifferentLearner": "These are different learners. Create a separate profile.",
+      "sharedDeviceHint": "Use your learner ID and PIN, or a badge from your teacher."
     },
     "admin": {
       "badge": "Admin",
@@ -3464,7 +3474,7 @@
         "custom": "Custom"
       },
       "trustTitle": "Reports you can trust",
-      "trustBody": "Every number is read from real learning data and aligned to {learner}’s IEP goals — starting points for planning, never grades.",
+      "trustBody": "These reports show recorded learning activity for {learner}. IEP reports show the evidence recorded for individual goals.",
       "kpis": {
         "mastery": "Overall mastery",
         "lessons": "Lessons completed",
@@ -3794,7 +3804,7 @@
         "choosePlan": "Choose your plan",
         "choosePlanSub": "Upgrades apply right away; downgrades take effect next cycle.",
         "monthly": "Monthly",
-        "yearly": "Yearly · save 20%",
+        "yearly": "Yearly",
         "current": "Current",
         "currentPlanBtn": "Current plan",
         "upgradeBtn": "Switch to this plan",
@@ -3819,8 +3829,8 @@
           "Found another tool",
           "Taking a break"
         ],
-        "whatYouLose": "What you’ll lose:",
-        "whatYouLoseBody": "additional subject tutors, Homework Helper, IEP progress reports, and care-team collaboration for {learner} after the period ends.",
+        "whatYouLose": "After the paid period ends",
+        "whatYouLoseBody": "Paid features for {learner} end, including additional tutors, Homework Helper and IEP reports. Your family keeps the learner’s saved progress.",
         "keepPlan": "Keep my plan",
         "confirmCancel": "Confirm cancellation",
         "cancelledTitle": "Your subscription is cancelled",
@@ -6322,7 +6332,7 @@
       "surfacesTitle": "Draw & Solve",
       "surfacesBody": "Ink, shapes, number lines, and a scratchpad.",
       "supportTitle": "Learning Support",
-      "supportBody": "Reading help, speech practice, focus, and feelings.",
+      "supportBody": "Find reading tools, focus supports and a place to take a break.",
       "mission": {
         "continue": "Keep going",
         "start": "Start {title}",
@@ -7111,7 +7121,7 @@
       "completeQueuedBody": "You're offline. Your finished lesson is saved on this device and will sync when you're back online.",
       "completeRefusedBody": "We couldn't finish this lesson. Head back to your world and start a new one.",
       "completeDeferredBody": "Your answers reached us. We couldn't finish saving this lesson yet, so we'll finish it for you. You can keep learning.",
-      "offlineBanner": "📡 No internet right now. Reconnect to load lessons and save your progress.",
+      "offlineBanner": "No internet connection. Reconnect to load a lesson and save your progress.",
       "completeConfidence": "How it felt: {start} → {end}",
       "hearItFirst": "Hear it first",
       "aacTitle": "Quick words (AAC)",
@@ -11755,6 +11765,36 @@
         "conflict": "This assignment changed since you opened it. Reload and try again.",
         "notFound": "This assignment is no longer available.",
         "generic": "The change could not be saved. Try again."
+      },
+      "create": {
+        "open": "Assign adaptive skill",
+        "close": "Close",
+        "submit": "Create adaptive assignment",
+        "success": "Adaptive assignment created",
+        "subject": "Subject",
+        "search": "Search skills or standards",
+        "skill": "Curriculum skill",
+        "chooseSkill": "Choose a skill",
+        "standard": "Standard",
+        "skillOnly": "Use the selected skill",
+        "title": "Assignment title (optional)",
+        "due": "Due date (optional)",
+        "classroom": "Class",
+        "chooseClass": "Choose a class",
+        "target": "Assign to",
+        "class": "Entire class",
+        "group": "Instructional group",
+        "learner": "Individual learner",
+        "chooseGroup": "Choose a group",
+        "chooseLearner": "Choose a learner",
+        "emptyTargets": "No eligible recipients in this class.",
+        "noSkills": "No matching curriculum skills.",
+        "loadError": "Could not load assignment options.",
+        "math": "Mathematics",
+        "ela": "Reading and writing",
+        "science": "Science",
+        "socialStudies": "Social studies",
+        "selectMembers": "Select group members from this class"
       }
     },
     "reviewQueue": {
@@ -16232,7 +16272,7 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Adaptive AI Learning & Personalized Learner Support",
-      "description": "Aivo builds a private Virtual Brain for every learner and 14 AI tutors that adapt in real time — with IEP-aligned progress for families, teachers, and schools. Start free.",
+      "description": "Start with a learner profile, explore subject tutors and follow your child’s progress. Paid family plans include IEP progress reports.",
       "keywords": "adaptive learning, personalized education, AI tutor, special education software, IEP goal tracking, COPPA, FERPA, WCAG 2.2 AA, learning platform"
     },
     "nav": {
@@ -16307,7 +16347,7 @@
         "tutors": "Subject guides that adjust to your learner",
         "teams": "Share progress with teachers and therapists",
         "insights": "Progress summaries adults can act on",
-        "iepSupport": "Practice and records aligned to IEP goals",
+        "iepSupport": "IEP goals, observations and progress reports",
         "focus": "Attention and pacing support add-on",
         "aivoPad": "A learning tablet made for Aivo",
         "whyAivo": "What makes Aivo different"
@@ -16396,7 +16436,7 @@
         {
           "emoji": "📘",
           "title": "For Teachers",
-          "body": "A teaching assistant for your classroom that helps track IEP goals and learning progress.",
+          "body": "Teachers can track IEP goals and review recorded learning activity.",
           "href": "/for-schools"
         },
         {
@@ -16426,7 +16466,7 @@
       "errSubscribe": "We couldn’t subscribe you. Please try again."
     },
     "footer": {
-      "tagline": "Every learner understood. Every lesson adapted. Every adult aligned.",
+      "tagline": "Learning support for children, families and educators.",
       "platform": "Platform",
       "solutions": "Solutions",
       "company": "Company",
@@ -16513,7 +16553,7 @@
         "emoji": "🗣️",
         "color": "#EC4899",
         "bg": "#FCE7F3",
-        "desc": "Practices sounds and language at a comfortable pace."
+        "desc": "Communication tutor in the catalog. Live speech recording is currently unavailable."
       },
       {
         "name": "Harmony",
@@ -16521,7 +16561,7 @@
         "emoji": "💜",
         "color": "#8B5CF6",
         "bg": "#F3EEFE",
-        "desc": "Names feelings and builds calm, confident self-regulation."
+        "desc": "Social-emotional tutor in the catalog. Its curriculum is currently unavailable."
       },
       {
         "name": "Atlas",
@@ -16583,14 +16623,14 @@
     "how": {
       "meta": {
         "title": "How Aivo Works — Adaptive AI Learning & Learner Support",
-        "description": "See how Aivo turns one short assessment into a private Virtual Brain, adapts 14 AI tutors in real time, and keeps families, teachers, and districts aligned with IEP-ready progress — privately and securely.",
+        "description": "See how families set up a learner profile, choose from available practice and review progress.",
         "keywords": "adaptive learning platform, personalized education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "How it works",
       "hero": {
         "eyebrow": "How it works",
-        "title": "One assessment. A Virtual Brain. A learning experience that adapts to every child.",
-        "sub": "Aivo builds a private model of how each learner learns, then lets 14 AI tutors teach to it — adapting pace, modality, and sensory load in real time, with IEP-aligned progress everyone can see.",
+        "title": "From a learner profile to the first practice session",
+        "sub": "Start with an assessment, try practice from our lesson library and review progress with the adults supporting your child.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Talk to our team",
@@ -16614,7 +16654,7 @@
           },
           {
             "label": "AI tutors",
-            "note": "Real-time adaptation"
+            "note": "Subject practice"
           },
           {
             "label": "Progress",
@@ -16625,11 +16665,11 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is Aivo and how does it work?",
-        "a": "Aivo is an adaptive AI learning platform built for learners who benefit from personalized, sensory-aware instruction. A parent or teacher completes a short, calm assessment. Aivo uses it to build a Virtual Brain — a living model of how a child learns best — and 14 subject tutors adapt their pacing, examples, and sensory presentation to that profile in real time. Progress is mapped to IEP-style goals and shared with families, teachers, and schools. Learner data is never used to train third-party AI models.",
+        "a": "Aivo uses an assessment to establish a starting point. Learners practice with authored lessons and choose from the available supports. Families can review learning activity and track IEP goals with their team.",
         "facts": [
           "Built for learners with diverse learning profiles",
           "14 subject tutors plus a Cloud Coach",
-          "Adapts pace, modality, and sensory load live",
+          "Authored lessons with learner controls",
           "IEP-aligned goals and progress monitoring",
           "COPPA- and FERPA-aligned; no ad tracking"
         ]
@@ -16670,14 +16710,14 @@
           },
           {
             "title": "The child learns with a tutor",
-            "body": "Cloud Coach and 14 subject tutors teach to the Virtual Brain, adapting examples, pacing, and breaks in real time — no timers, no pressure.",
+            "body": "Learners work through prepared activities with a subject tutor and can pause for a break.",
             "detail": "Sensory-friendly modes reduce visual noise and motion, while human oversight, content filtering, and prompt minimization keep the experience safe.",
             "outcome": "Real-time, personalized teaching"
           },
           {
             "title": "Everyone sees progress",
             "body": "Clear dashboards and IEP-aligned goals keep families, teachers, and schools in sync on what is working — and what to try next.",
-            "detail": "Progress monitoring maps to measurable goals, so reviews and reporting are grounded in evidence rather than guesswork.",
+            "detail": "Your team can review the evidence recorded for a goal before a meeting.",
             "outcome": "Shared, IEP-ready insight"
           }
         ]
@@ -16688,11 +16728,11 @@
         "items": [
           {
             "title": "The Virtual Brain",
-            "body": "A per-learner model that captures how a child learns and tunes every session to it."
+            "body": "A private profile records the learner’s strengths and support preferences."
           },
           {
             "title": "14 adaptive tutors",
-            "body": "Subject specialists that adjust pacing, examples, and modality to the learner in real time."
+            "body": "Subject tutors offer guided practice from the lesson library."
           },
           {
             "title": "Sensory-aware design",
@@ -16722,7 +16762,7 @@
           },
           {
             "title": "Used to personalize",
-            "body": "Those signals power the learner's Virtual Brain and the tutors' real-time adaptation."
+            "body": "These records help families and educators understand the learner’s starting point and recent practice."
           },
           {
             "title": "Kept private",
@@ -16813,7 +16853,7 @@
           },
           {
             "q": "How does Aivo personalize learning?",
-            "a": "Aivo's 14 subject tutors teach to the Virtual Brain, adjusting difficulty, pacing, examples, modality, and sensory presentation in real time. There are no timers or time pressure, and sensory-friendly modes reduce visual noise and motion."
+            "a": "The assessment helps identify a starting point in the lesson library. Learners can use the available reading and sensory controls during practice."
           },
           {
             "q": "Is Aivo suitable for learners with sensory or pacing needs?",
@@ -16853,14 +16893,14 @@
     "tutorsPage": {
       "meta": {
         "title": "Meet the Aivo AI Tutors — 14 Adaptive Subject Guides",
-        "description": "Explore Aivo's 14 AI tutors — from Nova for math to Sage for reading. Each teaches to your child's Virtual Brain, adapting pace, examples, and sensory load, with IEP-aligned progress.",
+        "description": "Explore Aivo’s subject tutors and the kinds of practice they offer. Available tutors depend on your plan.",
         "keywords": "AI tutors, adaptive tutoring, math tutor, reading tutor, science tutor, special education, personalized learning, adaptive tutoring"
       },
       "breadcrumb": "AI tutors",
       "hero": {
         "eyebrow": "AI tutors",
         "title": "Fourteen patient tutors. One for every subject.",
-        "sub": "Each Aivo tutor knows its domain and teaches to your child's Virtual Brain — adapting examples, pace, and sensory load in real time. No rushing, always kind.",
+        "sub": "Explore the subject tutors that guide learners through activities in our lesson library.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
@@ -16870,10 +16910,10 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are Aivo's AI tutors?",
-        "a": "Aivo's AI tutors are 14 subject specialists across our curriculum catalog — math, reading, writing, science, social studies, coding, communication practice (when enabled), geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
+        "a": "Aivo’s catalog includes 14 subject tutors and a Cloud Coach. Your plan determines which tutors you can use. Learners practice with authored lessons in English. Live speech recording is currently unavailable.",
         "facts": [
           "14 subject tutors, plus a Cloud Coach",
-          "Adapt pace, examples, and sensory load live",
+          "Practice from the lesson library",
           "Share one private Virtual Brain",
           "No timers and no time pressure",
           "IEP-aligned progress for grown-ups"
@@ -16884,12 +16924,12 @@
         "sub": "One team, one shared understanding of your learner.",
         "items": [
           {
-            "title": "They teach to the Virtual Brain",
-            "body": "Every tutor reads the same private learner model, so a strength in one subject informs support in another."
+            "title": "A shared learner profile",
+            "body": "The profile brings together the learner’s starting point and recorded progress."
           },
           {
-            "title": "They adapt in real time",
-            "body": "Pace, examples, modality, and sensory load adjust to the moment — never a fixed script."
+            "title": "Guided practice",
+            "body": "Learners can work through prepared examples and use the supports available in that activity."
           },
           {
             "title": "They keep it calm",
@@ -16897,7 +16937,7 @@
           },
           {
             "title": "They report to grown-ups",
-            "body": "Progress rolls up into plain-language dashboards and IEP-aligned goals."
+            "body": "Adults can review activity. IEP reports show evidence recorded against specific goals."
           }
         ]
       },
@@ -16911,7 +16951,7 @@
         "items": [
           {
             "q": "How many AI tutors does Aivo have?",
-            "a": "Aivo has 14 subject tutors across our subject catalog — mathematics, reading, writing, science, social studies, coding, communication practice (when enabled), geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
+            "a": "The catalog includes 14 tutors across subjects such as math, reading, science, history and art. The tutors available depend on your plan. Lessons are currently in English."
           },
           {
             "q": "Can my child work with more than one tutor?",
@@ -16927,7 +16967,7 @@
           },
           {
             "q": "Do the tutors support IEP goals?",
-            "a": "Yes. Learning with any tutor maps to IEP-style goals, so progress is measurable and easy to share at reviews."
+            "a": "The team can record evidence against an IEP goal and review it in a progress report. Lessons come from the existing library."
           }
         ]
       },
@@ -16994,7 +17034,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How does Aivo help my child?",
-        "a": "Aivo builds a private Virtual Brain — a model of how your child learns best — and 14 patient AI tutors teach to it, adapting pace, examples, and sensory load in real time. There are no timers and no pressure, a Calm Space is always one tap away, and you follow real progress in plain language, aligned to your child's IEP goals. Your child's data is never sold or used to train outside AI models.",
+        "a": "Aivo gives your child a learner profile and guided practice from a library of authored lessons. You can follow learning activity, use the available sensory controls and review IEP reports on paid family plans.",
         "facts": [
           "A calm, low-distraction space with no time pressure",
           "Tutors adapt to your child's pace and interests",
@@ -17013,7 +17053,7 @@
           },
           {
             "title": "Patient AI tutors",
-            "body": "14 subject tutors that never rush, never judge, and always adapt."
+            "body": "Subject tutors guide your child through practice. The tutors available depend on your plan."
           },
           {
             "title": "A calm space, always",
@@ -17093,7 +17133,7 @@
           },
           {
             "q": "How is this different from a regular learning app?",
-            "a": "Aivo builds a private model of how your child learns and adapts every session to it, with sensory-friendly design and IEP-aligned progress — not one-size-fits-all lessons."
+            "a": "Families can review their child’s profile, follow progress and choose the available supports. Practice uses existing lessons in English."
           }
         ]
       },
@@ -17109,13 +17149,13 @@
     "schools": {
       "meta": {
         "title": "Aivo for Schools & Districts — Special Education Software at Scale",
-        "description": "Aivo helps districts deliver IEP-aligned, neuro-affirming learning at scale — with SSO and rostering, role-based admin, COPPA/FERPA alignment, and a SOC 2 program in progress.",
+        "description": "Explore learner profiles, IEP goal tracking, staff sign-in, class rostering and reporting for schools.",
         "keywords": "special education software, district edtech, IEP software, FERPA-aware learning platform, SSO rostering, MTSS, school districts"
       },
       "breadcrumb": "For schools",
       "hero": {
         "eyebrow": "For schools & districts",
-        "title": "Scalable, aligned support for every IEP",
+        "title": "Learning support and IEP records for schools",
         "sub": "Give every learner a personalized, neuro-affirming experience — and give your teams the rostering, controls, and reporting a district rollout requires.",
         "ctaPrimary": "Talk to our team",
         "ctaPrimaryHref": "/contact",
@@ -17140,9 +17180,9 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How does Aivo work for schools and districts?",
-        "a": "Aivo gives every student a private Virtual Brain and 14 adaptive tutors that personalize learning and map to IEP goals, while administrators get centralized provisioning, SSO and class rostering, role-based dashboards, and progress reporting. Aivo operates as a school official under FERPA, aligns with COPPA, and offers a District Agreement and Data Processing Addendum. Student data is never sold or used to train third-party AI models.",
+        "a": "Schools can provision accounts, roster classes and give staff access to learner profiles and progress reports. Staff can track IEP goals and review the evidence recorded for each goal.",
         "facts": [
-          "Personalized, IEP-aligned learning for every student",
+          "Learner profiles and IEP goal tracking",
           "SSO and class rostering for district identity systems",
           "Role-based admin for districts, schools, and teachers",
           "COPPA- and FERPA-aligned; DPA available",
@@ -17158,8 +17198,8 @@
             "body": "Provision schools, admins, and seats centrally with SSO and rostering."
           },
           {
-            "title": "IEP-aligned by default",
-            "body": "Differentiate for every learner and track goal attainment across classes."
+            "title": "IEP goal tracking",
+            "body": "Review goals and the observations recorded for each learner."
           },
           {
             "title": "Role-based dashboards",
@@ -17267,14 +17307,14 @@
     "districts": {
       "meta": {
         "title": "Aivo for Districts — Special Education at Scale, Securely",
-        "description": "Aivo helps districts deliver IEP-aligned, neuro-affirming learning across every school — with central provisioning, SSO and rostering, role-based reporting, COPPA/FERPA alignment, and a DPA.",
+        "description": "Explore district provisioning, staff sign-in, rostering, progress reports and IEP goal tracking across schools.",
         "keywords": "school district edtech, special education at scale, district IEP software, FERPA DPA, SSO rostering district, MTSS platform"
       },
       "breadcrumb": "For districts",
       "hero": {
         "eyebrow": "For districts",
         "title": "Special education that scales across every school",
-        "sub": "Give every school the same adaptive, IEP-aligned experience — and give your central team the provisioning, controls, security, and reporting a district-wide rollout demands.",
+        "sub": "Manage accounts and school rosters, and give authorized staff access to learner progress and IEP records.",
         "ctaPrimary": "Talk to our team",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "How Aivo works",
@@ -17299,7 +17339,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How does Aivo work for a whole district?",
-        "a": "Aivo gives every student in the district a private Virtual Brain and 14 adaptive tutors that personalize learning and map to IEP goals, while a central team provisions schools, admins, and seats from one console. It connects to district identity and rostering, offers role-based dashboards and cross-school reporting, and is governed by a District Agreement and DPA — with COPPA and FERPA alignment and no third-party model training on student data.",
+        "a": "District administrators can provision schools and accounts, work with roster data and review reports across schools. Authorized teams can track learner goals and the evidence recorded for them.",
         "facts": [
           "Central provisioning across every school",
           "SSO and automated class rostering",
@@ -17334,7 +17374,7 @@
           },
           {
             "title": "Neuro-affirming for all",
-            "body": "Calm, sensory-aware, IEP-aligned learning for every student in the district."
+            "body": "Schools can offer sensory-aware practice and keep records of IEP goals."
           }
         ]
       },
@@ -17362,7 +17402,7 @@
           },
           {
             "title": "Data governance",
-            "body": "Clear retention, de-identification, US hosting disclosures, and sub-processor practices."
+            "body": "Review retention, de-identification, US hosting and subprocessor disclosures."
           },
           {
             "title": "AI you can trust",
@@ -17398,7 +17438,7 @@
           },
           {
             "q": "Where does student data live, and who can see it?",
-            "a": "Student data is encrypted in transit and at rest, never sold, and never used to train third-party AI models. Role-based access controls visibility, and residency, retention, and sub-processors are documented in the Trust Center."
+            "a": "Access to student records depends on each person’s role. The Trust Center describes US hosting, data retention and subprocessors."
           },
           {
             "q": "What reporting do district leaders get?",
@@ -17425,7 +17465,7 @@
     },
     "specialEducation": {
       "meta": {
-        "title": "Aivo for Special Education — IEP-Aligned, Neuro-Affirming Learning",
+        "title": "Aivo for Special Education: Learning Supports and IEP Records",
         "description": "Aivo is built for special education: a private Virtual Brain per learner, sensory-aware adaptive tutors, IEP-aligned goals and progress monitoring, and evidence ready for IEP meetings.",
         "keywords": "special education software, IEP goal tracking, individualized learning, accommodations, progress monitoring, sensory-friendly instruction"
       },
@@ -17433,12 +17473,12 @@
       "hero": {
         "eyebrow": "Special education",
         "title": "Built for special education, not adapted for it",
-        "sub": "Aivo is designed for individualized learning support from the ground up — sensory-aware, IEP-aligned, and calm by default — so every student gets pacing that fits how they learn.",
+        "sub": "Learners can use reading and sensory supports during practice. Their teams can track IEP goals and record observations.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Built for all functioning levels · IEP-aligned · WCAG 2.2 AA",
+        "trust": "Sensory controls · IEP goal tracking · Accessibility target: WCAG 2.2 AA",
         "panelTitle": "Why special educators choose Aivo",
         "highlights": [
           {
@@ -17458,7 +17498,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How does Aivo support special education?",
-        "a": "Aivo builds a private Virtual Brain for each learner and adapts pace, examples, modality, and sensory load in real time across functioning levels. Learning maps to IEP-style goals with progress monitoring, so case managers and teachers have measurable evidence for reviews. It supports accommodations like text-to-speech and reduced visual load, runs with human oversight, and never uses student data to train third-party AI models.",
+        "a": "Learners practice with prepared lessons and available reading and sensory supports. Case managers and teachers can review goals, observations and recorded evidence ahead of IEP meetings.",
         "facts": [
           "Designed for all functioning levels",
           "IEP-aligned goals with progress monitoring",
@@ -17477,7 +17517,7 @@
           },
           {
             "title": "IEP-aligned goals",
-            "body": "Map learning to the goals a student already has and track attainment."
+            "body": "Record evidence for existing goals and review progress with the team."
           },
           {
             "title": "Sensory-aware design",
@@ -17541,7 +17581,7 @@
         "items": [
           {
             "q": "Do students need a diagnosis or IEP to use Aivo?",
-            "a": "No. Aivo helps any learner who benefits from a calmer, more personalized approach — a diagnosis or IEP is not required, though Aivo aligns to them when they exist."
+            "a": "No. Learners can use the available supports with or without a diagnosis or an IEP."
           },
           {
             "q": "What functioning levels does Aivo support?",
@@ -17553,7 +17593,7 @@
           },
           {
             "q": "How does Aivo help at IEP meetings?",
-            "a": "Learning maps to IEP-style goals with progress monitoring, producing measurable, plain-language evidence you can review and export for meetings."
+            "a": "Teams can record observations for a goal and review dated evidence in a report for an IEP meeting."
           },
           {
             "q": "Can therapists and related-service providers take part?",
@@ -17576,20 +17616,20 @@
     },
     "iepIntegration": {
       "meta": {
-        "title": "IEP Integration — Align Learning to Goals & Automate Progress",
+        "title": "IEP goals, observations and progress reports",
         "description": "Aivo tracks IEP goals alongside daily learning progress — turning recorded evidence into structured reports your team can review, export, and share.",
         "keywords": "IEP integration, IEP goal alignment, progress monitoring, IEP data, special education reporting, IEP meeting evidence"
       },
       "breadcrumb": "IEP integration",
       "hero": {
         "eyebrow": "IEP integration",
-        "title": "Turn everyday learning into IEP evidence",
-        "sub": "Aivo maps each session to your student's IEP goals and monitors progress automatically — so reviews and reporting are grounded in measurable evidence, not guesswork.",
+        "title": "Review progress on your student’s IEP goals",
+        "sub": "Review the evidence your team has recorded for each goal, and bring a progress report to your next IEP meeting.",
         "ctaPrimary": "Talk to our team",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "How Aivo works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "IEP-aligned goals · Automatic progress monitoring · Exportable evidence",
+        "trust": "Recorded goals · Dated observations · Exportable reports",
         "panelTitle": "Why teams choose Aivo for IEPs",
         "highlights": [
           {
@@ -17597,7 +17637,7 @@
             "label": "import or add IEP goals"
           },
           {
-            "value": "Auto",
+            "value": "Track",
             "label": "progress monitoring"
           },
           {
@@ -17609,13 +17649,13 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How does Aivo integrate with IEPs?",
-        "a": "Aivo lets families and schools align learning to IEP-style goals — import existing goals or add them — then maps each tutor session to those goals and monitors progress automatically. The result is measurable, plain-language evidence the whole team can review and export for IEP meetings and reporting, while parents and educators stay in control.",
+        "a": "Families and schools can import or add goals, record observations and review evidence linked to a goal. Reports bring those records together for IEP meetings. Learners practice with lessons from the existing library.",
         "facts": [
           "Import or add IEP-style goals",
-          "Every session maps to goals",
-          "Automatic progress monitoring",
+          "Evidence linked to individual goals",
+          "Dated progress records",
           "Plain-language, exportable evidence",
-          "Shared with the whole care team"
+          "Access for authorized team members"
         ]
       },
       "features": {
@@ -17624,11 +17664,11 @@
         "items": [
           {
             "title": "Goal alignment",
-            "body": "Import existing IEP goals or add new ones, and tie learning to each."
+            "body": "Import or add the goals your team wants to track."
           },
           {
-            "title": "Automatic progress monitoring",
-            "body": "Every session contributes measurable data toward the relevant goals."
+            "title": "Progress monitoring",
+            "body": "Review recorded measurements and observations for each goal."
           },
           {
             "title": "Evidence for reviews",
@@ -17636,7 +17676,7 @@
           },
           {
             "title": "Team collaboration",
-            "body": "Families, teachers, and therapists see the same goals and progress."
+            "body": "Access depends on each person’s role and permissions."
           },
           {
             "title": "Accommodations honored",
@@ -17656,11 +17696,11 @@
         "items": [
           {
             "title": "Measurable goals",
-            "body": "Learning maps to specific, measurable IEP-style goals."
+            "body": "Track the goals already documented in your student’s plan."
           },
           {
             "title": "Transparent tracking",
-            "body": "See how each session contributes to progress, in plain language."
+            "body": "Read the dated observations and measurements recorded for a goal."
           },
           {
             "title": "Exportable records",
@@ -17692,11 +17732,11 @@
         "items": [
           {
             "q": "Can I import our existing IEP goals?",
-            "a": "Yes. You can import existing IEP-style goals or add new ones, and Aivo ties learning to each goal."
+            "a": "Yes. You can import existing goals or enter the goals your team wants to track."
           },
           {
             "q": "How is progress measured?",
-            "a": "Each tutor session contributes measurable data toward the relevant goals, which Aivo monitors automatically and summarizes in plain language."
+            "a": "Progress reports summarize the measurements and observations recorded for the goal. Your team can review dates and identify where more evidence is needed."
           },
           {
             "q": "Can I export evidence for IEP meetings?",
@@ -17717,7 +17757,7 @@
         ]
       },
       "cta": {
-        "title": "Make every session count toward the plan",
+        "title": "Review your student’s IEP goals",
         "body": "Talk to our team about IEP integration, or start free and align goals today.",
         "primary": "Talk to our team",
         "primaryHref": "/contact",
@@ -17760,7 +17800,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is the Aivo platform?",
-        "a": "Aivo is an adaptive AI learning platform built for personalized student support. It builds a private Virtual Brain for each child, then lets 14 subject tutors teach to it — adapting pace, examples, modality, and sensory load in real time. Learning maps to IEP-style goals with plain-language dashboards for families and educators, and the AI runs with human oversight and no third-party model training.",
+        "a": "Aivo brings together a private learner profile, subject tutors and a library of prepared lessons. Families and educators can follow learning activity and review the evidence recorded for IEP goals.",
         "facts": [
           "A private Virtual Brain per learner",
           "14 adaptive subject tutors",
@@ -17775,11 +17815,11 @@
         "items": [
           {
             "title": "The Virtual Brain",
-            "body": "A per-learner model that captures how a child learns and tunes every session to it."
+            "body": "A private profile records learning strengths and support preferences."
           },
           {
             "title": "14 adaptive tutors",
-            "body": "Subject specialists that adjust pacing, examples, and modality to the learner in real time."
+            "body": "Subject tutors guide practice using the available lessons and supports."
           },
           {
             "title": "Sensory-aware design",
@@ -17787,7 +17827,7 @@
           },
           {
             "title": "IEP-aligned goals",
-            "body": "Map learning to measurable goals and monitor progress against the child's plan."
+            "body": "Record evidence for individual IEP goals and review progress with your team."
           },
           {
             "title": "Insight dashboards",
@@ -17843,7 +17883,7 @@
         "items": [
           {
             "q": "What subjects does Aivo cover?",
-            "a": "Aivo has 14 subject tutors spanning math, reading, writing, science, social studies, coding, communication practice (when enabled), geography, music, physical education, world languages, engineering, executive function, life skills, and art."
+            "a": "The catalog includes 14 tutors across subjects such as math, reading, science and art. The tutors available depend on your plan. Lessons are currently in English."
           },
           {
             "q": "Who is Aivo for?",
@@ -17878,8 +17918,8 @@
     },
     "focus": {
       "meta": {
-        "title": "Aivo Focus — Distraction-Free Aivo Learning",
-        "description": "Aivo Focus is an optional per-learner add-on that keeps Aivo lessons, homework, and quizzes front and center on your child's devices. Honest, device-aware protection — works with Free, Pro, and Premium, and the Aivo Pad includes it.",
+        "title": "Aivo Focus availability",
+        "description": "Check the availability of Aivo Focus and find the family plans offered today.",
         "keywords": "Aivo Focus, focus mode, distraction-free learning, learning focus add-on, screen pinning, Screen Time shield, Aivo Pad"
       },
       "breadcrumb": "Aivo Focus",
@@ -18029,15 +18069,15 @@
     },
     "virtualBrain": {
       "meta": {
-        "title": "The Virtual Brain — How Aivo Personalizes Every Session",
-        "description": "The Virtual Brain is Aivo's private, per-learner model of how a child learns best. See how it's built, how it adapts pace and sensory load in real time, and how it stays private.",
+        "title": "The Virtual Brain: Your learner’s profile",
+        "description": "Learn how an assessment and recorded practice inform your child’s private learner profile.",
         "keywords": "Virtual Brain, adaptive learning model, personalized learning AI, learner profile, individualized personalization, privacy"
       },
       "breadcrumb": "The Virtual Brain",
       "hero": {
         "eyebrow": "The Virtual Brain",
         "title": "A private model of how your child learns best",
-        "sub": "The Virtual Brain is the heart of Aivo — a living profile of each learner's pace, modalities, and sensory comfort that every tutor teaches to, and that stays private to the learner and their guardians.",
+        "sub": "The Virtual Brain records your learner’s starting point, progress and support preferences. You can review the profile with the people authorized to support them.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
@@ -18062,7 +18102,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is the Virtual Brain?",
-        "a": "The Virtual Brain is Aivo's private, per-learner model of how a child learns best — their pace, preferred modalities, and sensory comfort. It's built from a short assessment and a gentle baseline, updates continuously as the learner works, and is the profile every one of Aivo's 14 tutors teaches to. It tunes difficulty, pacing, modality, and sensory presentation in real time, and learner data is never sold or used to train third-party AI models.",
+        "a": "The Virtual Brain is a private learner profile. An assessment helps establish a starting point. The profile brings together learning records and support preferences for your family to review.",
         "facts": [
           "A living, per-learner model",
           "Built from assessment + baseline",
@@ -18084,8 +18124,8 @@
             "body": "Captures pace, preferred modalities, and sensory comfort across subjects."
           },
           {
-            "title": "Adapts in real time",
-            "body": "Tunes difficulty, pacing, modality, and sensory load to the moment."
+            "title": "A starting point for practice",
+            "body": "Assessment results help identify where a learner can begin in the lesson library."
           },
           {
             "title": "Learns continuously",
@@ -18144,8 +18184,8 @@
         "sub": "What families and educators ask most.",
         "items": [
           {
-            "q": "Is the Virtual Brain the same as a \"Brain Clone\"?",
-            "a": "Yes — Brain Clone was an earlier name you may still see in older materials. The product name is Virtual Brain: Aivo's governed, per-learner profile that your family reviews, corrects, exports, and can delete."
+            "q": "Can our family review the learner profile?",
+            "a": "Yes. Your family can review, correct, export or request deletion of the learner profile."
           },
           {
             "q": "What data does the Virtual Brain use?",
@@ -18188,7 +18228,7 @@
       "hero": {
         "eyebrow": "Functioning levels",
         "title": "Learning that meets every student where they are",
-        "sub": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects.",
+        "sub": "Learners can use available reading and sensory supports while working through authored activities.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
@@ -18213,10 +18253,10 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are functioning levels in Aivo?",
-        "a": "Aivo tailors the experience to each learner instead of assuming one default. Lessons adapt to how each child communicates and learns, tuning difficulty, pace, modality, and sensory load. A starting point is not a label: the Virtual Brain keeps adjusting as the learner grows. We are expanding support across grades and subjects.",
+        "a": "An assessment helps identify a starting point for practice. Learners work through prepared activities and can use the supports available in each one. Your team can track accommodations and IEP goals separately.",
         "facts": [
-          "Adapts to how each child communicates",
-          "Tunes difficulty, pace, and modality",
+          "Practice from the lesson library",
+          "Reading and sensory supports",
           "Adjusts sensory load per learner",
           "A starting point, not a fixed label",
           "Always IEP-aligned"
@@ -18248,7 +18288,7 @@
           },
           {
             "title": "Always IEP-aligned",
-            "body": "Every level maps to the student's goals and accommodations."
+            "body": "Keep a record of goals and accommodations for the team to review."
           }
         ]
       },
@@ -18296,7 +18336,7 @@
         "items": [
           {
             "q": "What functioning levels does Aivo support?",
-            "a": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects."
+            "a": "The learner’s assessment helps identify a starting point in the existing lesson library. The available supports vary by activity."
           },
           {
             "q": "Is a functioning level a permanent label?",
@@ -18312,7 +18352,7 @@
           },
           {
             "q": "Do levels work with IEP goals?",
-            "a": "Yes. Adaptation across levels maps to IEP-style goals and accommodations, so the support fits the student's plan."
+            "a": "The team can track goals and accommodations alongside learning activity and review the evidence recorded for each goal."
           },
           {
             "q": "Can the level change over time?",
@@ -18962,7 +19002,7 @@
           },
           {
             "heading": "Your controls",
-            "body": "Export, delete, and consent controls are available to families; districts get DPAs, US hosting documentation, and admin audit logs."
+            "body": "Families can manage consent and request exports or deletion. Districts can review their data processing agreement, US hosting documentation and administrative audit logs."
           }
         ]
       }
@@ -19014,7 +19054,7 @@
         "summary": "Spark is Aivo's science tutor. It turns questions into hands-on, visual investigations that make concepts click.",
         "adapts": [
           "Leads with visuals, models, and simple experiments",
-          "Connects lessons to the learner's real-world interests",
+          "Uses examples from everyday science",
           "Checks understanding with low-pressure prediction prompts"
         ],
         "focus": [
@@ -19035,7 +19075,7 @@
         "adapts": [
           "Frames events as stories with clear cause and effect",
           "Uses visual timelines to organize when things happened",
-          "Ties history to themes a learner already cares about"
+          "Explores events and themes from history"
         ],
         "focus": [
           "Timelines",
@@ -19070,10 +19110,10 @@
       },
       "echo": {
         "subject": "Speech",
-        "tagline": "Sounds and language, at a comfortable pace.",
-        "summary": "Echo is Aivo's speech and language tutor. It practices sounds, words, and communication gently and repetitively, never rushing.",
+        "tagline": "Communication tutor in the catalog",
+        "summary": "Echo is listed in the tutor catalog for communication. Live speech recording and scoring are currently unavailable.",
         "adapts": [
-          "Models sounds slowly with visual mouth cues",
+          "Families can discuss a word or sound together",
           "Repeats and reinforces without pressure",
           "Celebrates effort over perfection"
         ],
@@ -19085,7 +19125,7 @@
         ],
         "example": {
           "prompt": "The 'r' sound is hard.",
-          "reply": "It's a tricky one — lots of people practice it for a while. Let's try it together slowly, and we'll go at whatever speed feels right for you."
+          "reply": "You can ask a grown-up to try that sound with you. I can’t listen to or score your pronunciation here."
         }
       },
       "harmony": {
@@ -19114,7 +19154,7 @@
         "summary": "Atlas is Aivo's geography tutor. It explores places, maps, and cultures with rich visuals and a sense of wonder.",
         "adapts": [
           "Anchors learning in maps and imagery",
-          "Connects places to a learner's interests and family roots",
+          "Uses maps and examples from around the world",
           "Builds spatial understanding step by step"
         ],
         "focus": [
@@ -19264,21 +19304,21 @@
         "dismiss": "Dismiss announcement"
       },
       "hero": {
-        "eyebrow": "Aivo Hardware",
+        "eyebrow": "Hardware preview",
         "tagline": "A calmer, more personal way to learn.",
-        "support": "Designed for focused, sensory-aware study, Aivo Pad combines supportive hardware, adaptive learning tools, and the Aivo Learning Suite in one calm experience.",
+        "support": "Aivo Pad is a planned learning tablet. The preview shows the proposed design. Join the free waitlist to hear when pricing and availability are announced.",
         "availability": "Waitlist open",
         "colorLabel": "Color",
         "chooseColor": "Choose a color",
         "selectColor": "Select color {name}",
         "viewSpecs": "View specifications",
-        "trustDeposit": "Free to join the waitlist (refundable {amount} deposits are currently paused).",
+        "trustDeposit": "The waitlist is free. Optional refundable deposits start at {amount} when reservations are open.",
         "trustFree": "No payment required to join the waitlist.",
         "depositLine": "Optional: reserve today with a refundable deposit from {amount} for priority access when ordering opens.",
         "depositCta": "Reserve with deposit →",
         "mock": {
           "greeting": "Hi Jay! Ready for reading?",
-          "lockPill": "Lesson Lock on",
+          "lockPill": "Device preview",
           "step": "Step 2 of 6 · Word blends",
           "note": "Everything else can wait. Right now it's just you and the lesson."
         }
@@ -19543,7 +19583,7 @@
               },
               {
                 "k": "Focus",
-                "v": "Distraction-management and Brain Break tools"
+                "v": "Planned focus controls for managed devices"
               }
             ]
           },
@@ -19868,11 +19908,11 @@
       "teaser": {
         "eyebrow": "Introducing Aivo Pad",
         "title": "Built for learning, not distractions",
-        "sub": "Our dedicated learning tablet opens into Aivo and stays there. Lesson Lock keeps every other app out of reach until the session is done.",
+        "sub": "Aivo Pad is a planned learning tablet. Join the free waitlist for updates on price and availability.",
         "cta": "Meet the Aivo Pad",
-        "point1": "Lesson Lock until the session completes",
-        "point2": "Teacher & parent override passcode",
-        "point3": "Free waitlist open · optional refundable deposit"
+        "point1": "Learning tablet in development",
+        "point2": "Get updates on pricing and availability",
+        "point3": "Free waitlist"
       }
     },
     "cta": {
@@ -19936,7 +19976,7 @@
       "hero": {
         "eyebrow": "Sensory-aware adaptive learning and learner support",
         "headline": "Homework help that starts where your child gets stuck.",
-        "body": "Step-by-step Homework Helper, adapted daily lessons, and clear IEP progress updates so you and your child's care team stay aligned.",
+        "body": "Step-by-step Homework Helper, lessons from our library and IEP progress reports on eligible family plans.",
         "card": {
           "title": "Today's plan for Maya",
           "subtitle": "From her Learner Profile · updated after every session",
@@ -20022,7 +20062,7 @@
             "chatbot": "Answers, not instruction",
             "practice": "Fixed sequences",
             "singleSubject": "Within one subject",
-            "aivo": "Every lesson adapts: pace, modality, supports"
+            "aivo": "Starting points and supports for authored lessons"
           },
           "alignment": {
             "label": "Adult alignment",
@@ -20088,9 +20128,9 @@
           "trial": "Plan details are shown before you choose.",
           "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout ships end-to-end.",
           "inclusions": {
-            "free": "{tutors} tutors · {minutes} active minutes a week · 1 parent account",
+            "free": "{tutors} tutors · {minutes} active minutes a week · parent access",
             "pro": "Reading + math, plus {selectable} subjects you choose · unlimited time · care team of {seats}",
-            "premium": "All {tutors} tutors, every subject incl. speech & SEL · larger care team"
+            "premium": "Access to the {tutors}-tutor catalog · larger care team"
           },
           "heading": "One plan per learner. More savings as your family grows.",
           "headingNoDiscount": "One plan per learner. Add as many learners as you like.",
@@ -20293,7 +20333,7 @@
         "title": "Learning that keeps adapting, with adults in the loop",
         "adapt": {
           "title": "It keeps adapting",
-          "body": "Every session updates the profile, so tomorrow's practice fits where your child actually is, with breaks and resume built in."
+          "body": "Review recent practice in the learner profile. Your child can take a break and return to the activity."
         },
         "loop": {
           "title": "You stay in the loop",
@@ -20355,7 +20395,7 @@
         "sections": [
           {
             "title": "It starts with understanding, not content",
-            "body": "Every Aivo journey begins with the Aivo Adaptive Learner Profile: a governed record of how your learner works best, built from a baseline session and refined by every lesson. Tutors adapt to the profile; the profile never stops learning.",
+            "body": "The learner profile brings together assessment results, activity records and support preferences for your family to review.",
             "items": [
               {
                 "title": "Aivo Adaptive Learner Profile",
@@ -20363,7 +20403,7 @@
               },
               {
                 "title": "Aivo Tutors",
-                "body": "Fourteen specialists that adapt each lesson to the profile in real time, one subject at a time."
+                "body": "Subject tutors guide learners through prepared practice activities."
               }
             ]
           },
@@ -20486,7 +20526,7 @@
           },
           {
             "title": "How tutors use it",
-            "body": "Each session opens from the profile: the tutor picks up pace, modality, and the last stopping point, adapts the lesson live, and writes honest observations back. The profile gets more useful with every session, and it moves with the learner across subjects."
+            "body": "The profile shows the learner’s starting point, recent practice and support preferences. Families can use it to discuss what to try next."
           }
         ],
         "faq": {
@@ -20896,7 +20936,7 @@
         "hero": {
           "eyebrow": "Why Aivo",
           "title": "Built for the learners conventional instruction misses",
-          "lede": "Every learner understood. Every lesson adapted. Every adult aligned. That is the whole company in three sentences, and this page is what they mean."
+          "lede": "Aivo brings together practice, learner profiles and shared progress records for the adults supporting a child."
         },
         "sections": [
           {
@@ -20965,7 +21005,7 @@
             "items": [
               {
                 "title": "A learner who is understood",
-                "body": "The Learner Profile captures how your child works best and adapts every session to it."
+                "body": "The learner profile records your child’s strengths and support preferences."
               },
               {
                 "title": "Progress you can trust",
@@ -20986,7 +21026,7 @@
       "iepNeurodiverse": {
         "meta": {
           "title": "Aivo for IEP and support families | Aivo Learning",
-          "description": "Daily practice aligned to your child's IEP goals, honest progress documentation, and every adult on the same page. Free to start."
+          "description": "Track your child’s IEP goals, review dated observations and prepare for team meetings."
         },
         "breadcrumb": "IEP & family support",
         "hero": {
@@ -20998,7 +21038,7 @@
         "sections": [
           {
             "title": "Between meetings is where progress lives",
-            "body": "An IEP meeting happens a few times a year; learning happens every day. Aivo fills the space between: goal-aligned practice, observations that accumulate with dates and context, and summaries the whole team can read before the next meeting.",
+            "body": "Between IEP meetings, your team can record observations with dates and context. Review them together before your next meeting.",
             "items": [
               {
                 "title": "Goal-aligned daily sessions",
@@ -21367,7 +21407,7 @@
               },
               {
                 "title": "Special education & MTSS",
-                "body": "Goal-aligned practice and documentation that serves IEP teams and tiered support models."
+                "body": "IEP goals, observations and progress records for authorized teams."
               },
               {
                 "title": "Providers & advocacy organizations",
@@ -21498,13 +21538,13 @@
       "specialEducation": {
         "meta": {
           "title": "Aivo for special education & MTSS | Aivo Learning",
-          "description": "Goal-aligned daily practice, documentation that writes itself, and honest progress evidence for IEP teams and tiered support models."
+          "description": "Track IEP goals, record observations and review progress evidence with your team."
         },
         "breadcrumb": "Special education & MTSS",
         "hero": {
           "eyebrow": "Special education & MTSS",
           "title": "The daily layer your IEP and MTSS work has been missing",
-          "lede": "Aivo aligns daily adaptive practice to IEP goals and tier interventions, and turns the practice into dated, organized documentation your team can stand behind."
+          "lede": "Aivo keeps IEP goals and dated observations together so your team can review the evidence before a meeting."
         },
         "sections": [
           {
@@ -21551,7 +21591,7 @@
         "hero": {
           "eyebrow": "Providers & advocacy organizations",
           "title": "Extend your impact into the days between visits",
-          "lede": "Your session is an hour; learning is every day. Aivo carries your goals into daily adaptive practice and brings honest observations back to you."
+          "lede": "Record your observations and review the evidence your team has linked to a learner’s goals."
         },
         "sections": [
           {
@@ -22350,12 +22390,12 @@
         "areas": [
           {
             "title": "Adaptive instruction",
-            "body": "Sessions adapt pace, modality, and difficulty to the individual learner profile in real time.",
+            "body": "Learners work through authored lessons with the controls available for each activity.",
             "level": "capability"
           },
           {
             "title": "IEP-aligned practice",
-            "body": "Daily practice maps to active IEP goals with dated progress documentation.",
+            "body": "IEP reports show the dated evidence recorded for individual goals.",
             "level": "capability"
           },
           {
@@ -22395,7 +22435,7 @@
         "pro": {
           "for": "For focused growth",
           "points": [
-            "Goal-aligned IEP practice and documentation",
+            "Monthly parent IEP progress report",
             "Full reporting with export"
           ]
         },
@@ -22421,7 +22461,7 @@
           "Works with Free, Pro, and Premium",
           "Changes no learning content — no new tutors, subjects, or minutes",
           "One subscription covers the learner's linked personal devices",
-          "Aivo Pad includes Focus on the Pad — nothing extra to buy",
+          "Device support varies by operating system and enrollment.",
           "Enterprise: included when your school or district's contract provides it",
           "Start with Aivo Free, then explore paid family plans when you want more options.",
           "Cancel anytime, independently of the base plan"
@@ -24036,7 +24076,7 @@
         "waitingBody": "Finish checkout in your browser, then come back here. Payment not confirmed yet — it can take a minute after you pay; your plan updates the moment it's active.",
         "checkAgain": "Check again",
         "backToPlans": "Back to plans",
-        "trialNote": "Trial — ends {date}. You won't be charged before then.",
+        "trialNote": "Trial ends {date}. Review your plan in billing for its renewal terms.",
         "learnersLoadFailed": "Couldn't load your learners — tap to retry.",
         "addLearnerFirst": "Plans are per learner — add a learner before starting a plan.",
         "planFor": "This plan is for",

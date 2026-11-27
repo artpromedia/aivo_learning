@@ -27,3 +27,19 @@ test("trial_ending day wording: today / tomorrow", () => {
   assert.match(renderTemplate("trial_ending", { daysLeft: 0 }).subject, /today/);
   assert.match(renderTemplate("trial_ending", { daysLeft: 1 }).subject, /tomorrow/);
 });
+
+test("ending a trial preserves saved progress without promising a charge or refund", () => {
+  const reminder = renderTemplate("trial_ending", { daysLeft: 1 });
+  for (const body of [reminder.html, reminder.text]) {
+    assert.match(body, /saved progress stays with your account/i);
+    assert.doesNotMatch(body, /money-back guarantee|first charge|Brain Clone/i);
+  }
+});
+
+test("the conversion notice confirms plan activation without asserting payment", () => {
+  const notice = renderTemplate("trial_converted", { planLabel: "Pro" });
+  for (const body of [notice.html, notice.text]) {
+    assert.match(body, /subscription is now active/i);
+    assert.doesNotMatch(body, /first charge|you (have been|were) charged/i);
+  }
+});

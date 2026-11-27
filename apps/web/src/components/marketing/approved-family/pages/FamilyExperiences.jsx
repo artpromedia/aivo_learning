@@ -126,7 +126,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
             <h2>{"Inside the pilot"}</h2>
             <p className={"lead"}>
               {
-                "Explore six cases selected from 47 de-identified Virtual Brain profiles. They span all five learning pathways and three grade bands. The charts use modeled data calibrated to pilot summaries."
+                "Explore six cases selected from 47 de-identified Virtual Brain profiles. They span all five learning pathways and three grade bands. The charts use modeled data calibrated to pilot summaries. They illustrate historical cases. Current lessons are in English, and live speech assessment is unavailable."
               }
             </p>
             <div className={"pilot-browser"}>
@@ -2750,7 +2750,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
             <h2>{"Parents on learning at home"}</h2>
             <p className={"lead"}>
               {
-                "These six parents describe their own experiences. Each account stands separately from the modeled cases above."
+                "These six parents describe their own experiences. These historical accounts describe the pilot. See the current tutor catalog for the practice available today."
               }
             </p>
             <div className={"storygrid pilot-voices"}>

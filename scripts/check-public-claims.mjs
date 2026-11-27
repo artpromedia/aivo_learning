@@ -108,6 +108,7 @@ const TARGET_GLOBS = [
   "apps/web/src/components/onboarding",
   "apps/web/src/app/parent/billing",
   "apps/web/src/components/parent/billing",
+  "apps/web/src/components/parent/LearnerPlanManager.tsx",
   "apps/web/src/lib/billing",
   "apps/web/src/lib/seo.ts",
   "apps/web/src/lib/app-stores.ts",
@@ -383,7 +384,7 @@ const files = TARGET_GLOBS.flatMap(listFiles).filter(
 // Every other rule (prohibited wordings, SOC 2, emotion claims, learner caps,
 // trial drift) applies to every namespace — an authenticated surface must not
 // overclaim either.
-const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer.", "onboarding.", "auth.", "parent.billing."];
+const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer.", "onboarding.", "auth.", "parent.billing.", "billing."];
 
 function messagePublicPaths(raw) {
   // Returns the set of raw line numbers whose string value lives under a

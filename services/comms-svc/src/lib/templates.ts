@@ -704,15 +704,15 @@ function renderTrialEnding(data: TemplateData) {
   const html = simpleArchetype({
     subject: `Your AIVO free trial ends ${whenText}`,
     heading: `Your free trial ends ${esc(whenText)}`,
-    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} free trial ends <b style="color:#0F172A;">${esc(whenText)}</b> (${esc(trialEndDate)}). To keep your learner's personalized tutors, Virtual Brain, and progress without interruption, add a plan before it ends.`,
-    notice: { tone: "neutral", html: `✓&nbsp;&nbsp;Personalized AI tutors &nbsp;&nbsp; ✓&nbsp;&nbsp;Virtual Brain &nbsp;&nbsp; ✓&nbsp;&nbsp;Saved progress` },
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} free trial ends <b style="color:#0F172A;">${esc(whenText)}</b> (${esc(trialEndDate)}). Your learner’s saved progress stays with your account. To keep using paid features, review your plan options.`,
+    notice: { tone: "neutral", html: `Your trial ending does not delete your learner’s progress.` },
     cta: renewalUrl ? { href: esc(renewalUrl), label: "Choose a plan" } : undefined,
-    footerLines: ["If you've already added a plan, you can ignore this email. Paid plans include a 30-day money-back guarantee."],
+    footerLines: ["If you have already chosen a paid plan, you can review its terms in your billing settings."],
   });
   return {
     subject: `Your AIVO free trial ends ${whenText}`,
     html,
-    text: `Your AIVO Learning free trial ends ${whenText} (${trialEndDate}). Add a plan to keep your learner's tutors and progress${renewalUrl ? `: ${renewalUrl}` : "."}`,
+    text: `Your AIVO Learning free trial ends ${whenText} (${trialEndDate}). Your learner’s saved progress stays with your account. Review your plan options${renewalUrl ? `: ${renewalUrl}` : "."}`,
   };
 }
 
@@ -1033,7 +1033,7 @@ function renderRenewalReminder(data: TemplateData) {
     subheading: `Hi ${esc(name)} — your ${BRAND_NAME} subscription renews on <b style="color:#0F172A;">${esc(renewalDate)}</b>. No action is needed if your plan and payment details are up to date.`,
     notice: {
       tone: "neutral",
-      html: `✓&nbsp;&nbsp;Personalized AI tutors &nbsp;&nbsp; ✓&nbsp;&nbsp;Virtual Brain &nbsp;&nbsp; ✓&nbsp;&nbsp;Saved progress`,
+      html: `Your trial ending does not delete your learner’s progress.`,
     },
     cta: renewalUrl ? { href: escUrl(renewalUrl), label: "Review your plan" } : undefined,
     footerLines: [

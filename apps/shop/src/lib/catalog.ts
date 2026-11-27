@@ -1,15 +1,14 @@
-import productMedia from './product-media.json';
+import productMedia from './product-media.json' with { type: 'json' };
 export const currency = 'USD';
 export const palettes = [
   { id: 'navy-sage', name: 'Navy & Sage', hex: '#273a4c', accent: '#a6b49a' },
   { id: 'ocean-teal', name: 'Ocean & Teal', hex: '#397eaa', accent: '#39a5ad' },
   { id: 'lilac-rose', name: 'Lilac & Rose', hex: '#a792c7', accent: '#deb0bf' },
 ];
-export type Category = 'All' | 'Aivo Pad' | 'Comfort & Walking' | 'Backpacks' | 'Art & Writing';
+export type Category = 'All' | 'Comfort & Walking' | 'Backpacks' | 'Art & Writing';
 export type Product = { id: string; slug: string; name: string; category: Category; price: number; subtitle: string; description: string; image: string; gallery?: string; triple?: boolean; colourImages?:Record<string,string[]>; tag?: string; sizes: string[]; features: string[] };
 const image = (name: string) => `/images/${name}.webp`;
 const definitions: Product[] = [
- {id:'pad',slug:'aivo-pad',name:'Aivo Pad',category:'Aivo Pad',price:29900,subtitle:'A space for their next discovery.',description:'Meet the Aivo Pad. A dedicated companion for your child’s learning routine, at home and on the go.',image:image('AIVO_Pad_Navy_Sage_Hero'),gallery:image('AIVO_Pad_Three_Colourways'),tag:'Meet Aivo Pad',sizes:['Standard'],features:['Explore the Aivo learning experience','Coordinate with the rest of the Aivo range','Choose a colour that feels like them']},
  {id:'vest',slug:'comfort-vest',name:'Comfort Vest',category:'Comfort & Walking',price:7900,subtitle:'Comfort for everyday moments.',description:'A wearable addition to your child’s daily routine. Explore the Aivo colourways and choose the fit that works for your family.',image:image('AIVO_Comfort_Vest_Three_Colourways'),triple:true,sizes:['S','M','L'],features:['Navy & Sage, Ocean & Teal, or Lilac & Rose','Choose a fit using the final production size chart','Follow the supplied wear and care instructions']},
  {id:'vest-connect',slug:'comfort-connect-vest',name:'Comfort Connect Vest',category:'Comfort & Walking',price:19900,subtitle:'The Connect edition of Aivo comfort.',description:'Explore the Connect edition of the Aivo Comfort Vest. Review the included components and compatibility before choosing your vest.',image:image('AIVO_Comfort_Vest_Three_Colourways'),triple:true,sizes:['S','M','L'],features:['Connect edition','Three coordinated colourways','Check the supplied setup and care guide']},
  {id:'harness',slug:'walking-harness',name:'Walking Harness',category:'Comfort & Walking',price:12900,subtitle:'For supervised walks together.',description:'Aivo’s walking range for children and their caregivers. Correct fit, intended use, and caregiver supervision are essential.',image:image('AIVO_Walking_Harness_Three_Colourways'),triple:true,sizes:['S','M','L'],features:['For supervised walking only','Check the fit against the supplied guide','Not for lifting, suspension, or vehicle restraint']},
@@ -27,7 +26,7 @@ const definitions: Product[] = [
 ];
 const media:Record<string,Record<string,{src:string}[]>>=productMedia;
 export const products:Product[]=definitions.map(p=>({...p,image:media[p.id]['navy-sage'][0].src,gallery:undefined,triple:false,colourImages:Object.fromEntries(palettes.map(c=>[c.id,media[p.id][c.id].map(v=>v.src)]))}));
-export const categories: Category[] = ['All','Aivo Pad','Comfort & Walking','Backpacks','Art & Writing'];
+export const categories: Category[] = ['All','Comfort & Walking','Backpacks','Art & Writing'];
 export const money = (cents: number) => new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits: cents%100 ? 2 : 0}).format(cents/100);
 export const getProduct = (slug: string) => products.find(p => p.slug === slug);
 export const variantId = (id: string, color: number, size: string) => `${id}:${color}:${size}`;
