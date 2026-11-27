@@ -1,3 +1,9 @@
+---
+status: current
+owner: model-program
+last_verified: 2026-11-27
+---
+
 # Anthropic Fallback Retirement Plan (WS3)
 
 ## 1. Policy Summary

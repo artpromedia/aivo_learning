@@ -1,3 +1,9 @@
+---
+status: current
+owner: engineering-platform
+last_verified: 2026-11-27
+---
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/assets/aivo-logo-white.png">
@@ -10,10 +16,10 @@
 <p align="center"><strong>Neurodiverse-first adaptive learning platform: multi-source assessment evidence, a governed per-learner learning brain, structured adaptive lessons in 14 specialized tutor shells, family and care-team collaboration, a Living IEP workflow, and enterprise administration — on web and mobile.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/ci.yml"><img src="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status on main"></a>
-  <a href="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/e2e.yml"><img src="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E workflow status on main"></a>
-  <a href="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/build-artifacts.yml"><img src="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/build-artifacts.yml/badge.svg?branch=main" alt="Build and publish artifacts workflow status on main"></a>
-  <a href="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/security.yml"><img src="https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/security.yml/badge.svg?branch=main" alt="Security and supply-chain workflow status on main"></a>
+  <a href="https://github.com/artpromedia/aivo_learning/actions/workflows/ci.yml"><img src="https://github.com/artpromedia/aivo_learning/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status on main"></a>
+  <a href="https://github.com/artpromedia/aivo_learning/actions/workflows/e2e.yml"><img src="https://github.com/artpromedia/aivo_learning/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E workflow status on main"></a>
+  <a href="https://github.com/artpromedia/aivo_learning/actions/workflows/build-artifacts.yml"><img src="https://github.com/artpromedia/aivo_learning/actions/workflows/build-artifacts.yml/badge.svg?branch=main" alt="Build and publish artifacts workflow status on main"></a>
+  <a href="https://github.com/artpromedia/aivo_learning/actions/workflows/security.yml"><img src="https://github.com/artpromedia/aivo_learning/actions/workflows/security.yml/badge.svg?branch=main" alt="Security and supply-chain workflow status on main"></a>
 </p>
 
 AIVO Learning builds an evidence-backed picture of how each learner actually learns — from an adaptive baseline plus parent, caregiver, teacher, and therapist input — and uses it to shape structured, sensory-aware lessons delivered by specialized AI tutors. Progress evidence flows back into the learner's profile and, where an IEP applies, into a governed review workflow.
@@ -85,10 +91,11 @@ Implementation depth varies by area; the generated inventories and readiness rep
 | Web super-app | Learners, parents, caregivers, teachers, therapists, school/district admins, staff | [`apps/web`](apps/web) | The main product: learning, family, care-team, staff IEP, and organization admin surfaces plus the BFF API layer |
 | Mobile super-app | Learner, parent, caregiver, teacher, therapist | [`apps/mobile`](apps/mobile) | Expo/React Native app sharing the web BFF API and canonical contracts |
 | Help Center | Customers and support users | [`apps/help-center`](apps/help-center) | Independently deployable support site (`help.aivolearning.com`) |
+| Shop / hardware storefront | Families and districts | [`apps/shop`](apps/shop) | Hardware storefront app (Aivo Pad deposits remain flag-gated off in production) |
 | Platform Admin | Authorized internal operators only | [`apps/platform-admin`](apps/platform-admin) | Internal control plane (`admin.aivolearning.com`): tenants, impersonation, billing ops, feature flags, security, compliance |
 | District and school administration | Organization administrators, SPED leads | `apps/web` under `/admin/district/**` and `/admin/school/**` | Customer-facing enterprise administration, deliberately separate from Platform Admin |
 
-The current generated inventory ([docs/journey-inventory.json](docs/journey-inventory.json)) records **177 routes and 460 controls across 12 personas** in the web app (public, parent, learner, caregiver, teacher, therapist, staff, school admin, district admin, org admin, authenticated, internal). Platform Admin routes are inventoried separately in [docs/admin/platform-admin-route-inventory.json](docs/admin/platform-admin-route-inventory.json).
+The current generated inventory ([docs/journey-inventory.json](docs/journey-inventory.json)) records **396 routes and 749 controls** in the web app. Platform Admin routes are inventoried separately in [docs/admin/platform-admin-route-inventory.json](docs/admin/platform-admin-route-inventory.json).
 
 **Platform Admin is physically and logically separate** from customer-facing organization administration: its own Next.js app, session cookie, role set, container image, deployment pipeline, and network protections, with disjoint role lists enforced in [`packages/security`](packages/security). See [docs/admin/platform-admin-separation.md](docs/admin/platform-admin-separation.md).
 
@@ -100,15 +107,16 @@ flowchart TB
         WEB["apps/web"]
         MOB["apps/mobile"]
         HELP["apps/help-center"]
+        SHOP["apps/shop"]
         PADM["apps/platform-admin"]
     end
     subgraph BFF["Next.js BFF layer in apps/web"]
         RH["Route handlers under /api plus a single per-service proxy seam"]
     end
-    subgraph Services["30 backend services: Fastify 5 and FastAPI"]
+    subgraph Services["32 service directories: Fastify 5 and FastAPI"]
         IDT["Identity, tenancy, family, admin"]
         LRN["Learning, curriculum, mastery, assessment, homework, engagement"]
-        AIS["AI, brain, tutor, subject solvers, speech, recommendations"]
+        AIS["AI, brain, tutor, model-serving, subject solvers, speech, recommendations"]
         BIZ["Billing, comms, integrations, i18n"]
         GOV["Audit, data governance, responsible AI, reports, research, status, alerts"]
     end
@@ -148,40 +156,30 @@ How the pieces fit:
 | Path | Contents |
 | --- | --- |
 | [`apps/web`](apps/web) | Next.js 15 super-app: all role surfaces, marketing pages, BFF route handlers, in-process PGlite dev backend |
-| [`apps/mobile`](apps/mobile) | Expo SDK 52 / React Native app (npm-managed, outside the pnpm workspace) |
+| [`apps/mobile`](apps/mobile) | Expo SDK 54 / React Native 0.81 app (npm-managed, outside the pnpm workspace) |
 | [`apps/help-center`](apps/help-center) | Standalone Next.js support site |
+| [`apps/shop`](apps/shop) | Hardware storefront app |
 | [`apps/platform-admin`](apps/platform-admin) | Isolated internal control plane (Next.js) |
-| [`services`](services) | 30 backend services: 26 Fastify (TypeScript) and 4 FastAPI (Python) |
-| [`packages`](packages) | 43 shared `@aivo/*` packages: contracts, registries, domain engines, UI/design, platform tooling |
+| [`services`](services) | 32 backend service directories (Fastify TypeScript and FastAPI Python; see [`ci/components.json`](ci/components.json) for the 38 deployable components) |
+| [`packages`](packages) | 73 shared `@aivo/*` packages: contracts, registries, domain engines, UI/design, platform tooling |
 | [`infra`](infra) | Helm chart, Kustomize overlays, Terraform (cluster, secrets, storage), Cloudflare Access, monitoring, backup |
 | [`ci`](ci) | [`components.json`](ci/components.json) deployment inventory and its schema |
 | [`scripts`](scripts) | Dev stack, environment checks, release auditors, CI gates, migration tooling |
 | [`e2e`](e2e) | Standalone Playwright suite (API, browser UI, staging journey evidence) |
-| [`docs`](docs) | ADRs, product/architecture docs, DevOps runbooks, generated inventories |
+| [`docs`](docs) | Canonical index ([`docs/README.md`](docs/README.md)), ADRs, product/architecture docs, DevOps runbooks, generated inventories |
 
 Note: `release/release-manifest.json` is a CI-generated artifact (produced by `scripts/ci/build-release-manifest.mjs` during builds), not a committed file.
 
 <details>
-<summary>Deployable component categories (from <code>ci/components.json</code> — 34 components)</summary>
+<summary>Deployable component categories (from <code>ci/components.json</code> — 38 components)</summary>
 
-The inventory declares 26 `node-service`, 4 `python-service` (`ai-svc`, `brain-svc`, `curriculum-svc`, `mastery-svc`), 3 `webapp` (`web-learner`, `web-help-center`, `web-platform-admin`), and 1 `mobile` (EAS-delivered, excluded from the image matrix). Rough service families:
-
-- **Identity and tenancy** — `identity-svc`, `tenant-svc`, `family-svc`, `admin-svc`
-- **Learning and curriculum** — `learning-svc`, `curriculum-svc`, `mastery-svc`, `assessment-svc`, `homework-svc`, `problem-session-svc`, `engagement-svc`
-- **AI and tutoring** — `ai-svc`, `brain-svc`, `tutor-svc`, `subject-brain-svc`, `math-recognizer-svc`, `science-solver-svc`, `speech-eval-svc`, `recommendation-svc`
-- **Commerce and communication** — `billing-svc`, `comms-svc`, `integration-svc`, `i18n-svc`
-- **Operations and governance** — `alerts-proxy-svc`, `status-page-svc`, `reports-svc`, `audit-svc`, `data-governance-svc`, `responsible-ai-svc`, `research-svc`
-
-`ci/components.json` is the source of truth — do not maintain a separate service list in workflows or docs.
+[`ci/components.json`](ci/components.json) is the sole source of truth for deployable services, webapps, and mobile targets — do not maintain a parallel service list in workflows or docs.
 </details>
 
 <details>
-<summary>Shared package categories (43 packages)</summary>
+<summary>Shared package categories (73 packages)</summary>
 
-- **Contracts and registries** — `security`, `i18n-contract`, `state-contract`, `accessibility-contract`, `nav-registry`, `billing-entitlements`, `content-pack`, `events`, `item-bank`, `skill-graphs`, `tutor-surface-protocol`, `tutor-sdk`
-- **Domain engines** — `lesson-shell`, `stage-engine`, `stage-runtime`, `adaptive-baseline`, `pedagogy`, `scoring`, `scratch-pad`, `aac-bridge`, `executive-function`, `special-interest-engine`, `tutor-runtime`, `entitlement-runtime`, `scheduling`, `learner-import`, `level-transforms`
-- **UI and design** — `design-tokens`, `brand`, `stage-ui`, `identity-display`
-- **Platform and tooling** — `db`, `enterprise-core`, `sso`, `api-client`, `audit-client`, `observability`, `otel-bootstrap`, `ops-alerts`, `rate-limit`, `feature-flags`
+See [`packages/`](packages) for the full list of 73 `@aivo/*` packages spanning contracts/registries, domain engines, UI/design, and platform tooling.
 </details>
 
 ## Source-of-truth contracts
@@ -210,11 +208,11 @@ Update the canonical source; never create a parallel registry. CI gates diff sev
 | Runtime | Node.js | 22 ([`.nvmrc`](.nvmrc): 22.22.1; engines `>=22`) |
 | Package manager | pnpm (via Corepack) | 10.26.1 |
 | Monorepo | Turborepo | ^2.5.0 |
-| Language | TypeScript | ^5.7 (workspace), ~5.3.3 (mobile) |
-| Web apps | Next.js / React | ^15.5.0 / ^19.0.0 (`web`, `help-center`, `platform-admin`) |
-| Mobile | Expo / React Native / React | ~52.0.0 / 0.76.9 / 18.3.1 |
-| Node services | Fastify | 5.x (26 services) |
-| Python services | FastAPI on Python 3.12 | >=0.121.0 (4 services) |
+| Language | TypeScript | ^5.7 (workspace), ~5.9.2 (mobile) |
+| Web apps | Next.js / React | ^15.5.28 / ^19.0.0 (`web`, `help-center`, `platform-admin`) |
+| Mobile | Expo / React Native / React | ~54.0.37 / 0.81.5 / 19.1.0 |
+| Node services | Fastify | 5.x |
+| Python services | FastAPI on Python 3.12 | >=0.121.0 |
 | Database | PostgreSQL | 16 (CloudNativePG in cluster) |
 | ORM / migrations | Drizzle ORM / drizzle-kit | ^0.45.2 / ^0.30.5 in `packages/db` |
 | Local web dev store | PGlite | ^0.2.17 (in-process, dev only) |
@@ -223,7 +221,7 @@ Update the canonical source; never create a parallel registry. CI gates diff sev
 | Testing | Vitest, Playwright, Jest/jest-expo, `node --test`, pytest | per package manifests |
 | Orchestration | Kubernetes (k3s), Helm, Kustomize | chart [`infra/helm/aivo-service`](infra/helm/aivo-service); kubectl 1.30 / kustomize 5.6 pinned in CI |
 | Registry | GHCR | `ghcr.io/artpromedia`, immutable `sha-<commit>` tags |
-| CI/CD | GitHub Actions | 35 workflows in [`.github/workflows`](.github/workflows) |
+| CI/CD | GitHub Actions | 85 workflows in [`.github/workflows`](.github/workflows) |
 | Edge controls | Cloudflare Zero Trust Access (Terraform) | [`infra/cloudflare`](infra/cloudflare) |
 | Mobile delivery | EAS build/update | [`apps/mobile/eas.json`](apps/mobile/eas.json) |
 
@@ -243,8 +241,8 @@ The fastest web startup requires none of the optional items.
 Verified default path (web app, zero infrastructure):
 
 ```bash
-git clone git@github.com:artpromedia/AIVO-LEARNING-ENTERPRISE-READY.git
-cd AIVO-LEARNING-ENTERPRISE-READY
+git clone git@github.com:artpromedia/aivo_learning.git
+cd aivo_learning
 corepack enable && corepack prepare pnpm@10.26.1 --activate
 pnpm install --frozen-lockfile
 pnpm web:dev
@@ -253,7 +251,7 @@ pnpm web:dev
 Open **http://localhost:3000**. In this mode:
 
 - **PGlite** (in-process Postgres) backs the web app because `DATABASE_URL` is unset; data lives in `apps/web/.aivo-data/` and demo data seeds on first run. A tested guard blocks this path in staging/production.
-- **Deterministic AI fallbacks** apply because no `ANTHROPIC_API_KEY` is set — the brain, tutors, and IEP drafter run grounded, deterministic logic instead of calling a model.
+- **Deterministic AI fallbacks** apply because `AI_SVC_URL` is unset — the embedded web brain (`apps/web/src/server/brain/llm.ts`), tutors, and IEP drafter run grounded, deterministic logic instead of calling `ai-svc` (no vendor API key is used directly in `apps/web`).
 - Stripe, Postmark/Twilio, Redis, NATS, object storage, and the backend microservices are **not** active; BFF routes needing an unconfigured service return an explicit 503 and the surface falls back to the in-process backend.
 - These fallbacks are **development behavior, not production architecture** — production runs real Postgres, real services, and configured AI providers.
 
@@ -339,7 +337,7 @@ Rules:
 
 ## Database and migrations
 
-[`packages/db`](packages/db) (`@aivo/db`) owns the canonical Drizzle schema (93 schema files), migrations, seeds, and tenancy helpers (`withTenantContext` for Postgres RLS). Migrations live in two trees — the drizzle-kit journal (`packages/db/drizzle/`) and hand-written SQL (`packages/db/migrations/`) — and **every migration must have a reviewed down migration** (`down/*.down.sql`), generated and checked by `packages/db/scripts/generate-down-migrations.mjs`. The web BFF additionally owns its in-process schema under `apps/web/src/server/db/`.
+[`packages/db`](packages/db) (`@aivo/db`) owns the canonical Drizzle schema (177 schema files), migrations, seeds, and tenancy helpers (`withTenantContext` for Postgres RLS). Migrations live in two trees — the drizzle-kit journal (`packages/db/drizzle/`) and hand-written SQL (`packages/db/migrations/`) — and **every migration must have a reviewed down migration** (`down/*.down.sql`), generated and checked by `packages/db/scripts/generate-down-migrations.mjs`. The web BFF additionally owns its in-process schema under `apps/web/src/server/db/`.
 
 ```bash
 pnpm --filter @aivo/db db:migrate            # apply migrations (requires DATABASE_URL)
@@ -361,18 +359,19 @@ The [Database Migrations workflow](.github/workflows/migrations.yml) is a blocki
 | Web app dev server | `pnpm web:dev` |
 | All workspace dev tasks | `pnpm dev` |
 | Build / lint / typecheck / unit tests | `pnpm build` · `pnpm lint` · `pnpm typecheck` · `pnpm test` |
-| Full release gate (38 auditors) | `pnpm release:gate` |
+| Full release gate (66 auditors) | `pnpm release:gate` |
 | Readiness reports | `pnpm readiness:report` · `pnpm readiness:ops-report` |
 | Environment validation | `pnpm env:check:dev` (also `:staging`, `:production`) |
 | Migration checks | `pnpm db:check:down` · `pnpm db:verify:reversibility` |
 | Journey inventory (check / regenerate) | `pnpm journeys:inventory` · `pnpm journeys:inventory:write` |
 | Localization audit | `pnpm i18n:audit` (strict: `pnpm i18n:audit:strict`) |
+| Documentation hygiene audit | `pnpm audit:doc-hygiene` |
 | Design-system gate | `pnpm ci:design-system` |
 | Admin-boundary gate | `pnpm admin:separation` |
 | Mobile/web parity | `pnpm check:mobile-web-parity` · `pnpm mobile:parity:strict` |
 | Production surface audit | `pnpm prod:surface-contract` |
 
-The full set (about 90 scripts) is in [`package.json`](package.json).
+The full set (270+ root scripts) is in [`package.json`](package.json).
 
 ## Testing and release gates
 
@@ -384,14 +383,14 @@ The [CI workflow](.github/workflows/ci.yml) runs on every push: migration cycle,
 pnpm release:gate
 ```
 
-is the strict repository-level release-readiness command: it self-tests the gate engine, then runs **38 auditors** ([`scripts/run-all-audits.mjs`](scripts/run-all-audits.mjs)) covering — among others — no placeholder or "coming soon" surfaces, no production fixture or demo data, no fabricated read fallbacks, no persistence stubs, no route/RBAC/audit-trail drift, mobile parity, localization, adaptive-learning invariants, and port contracts. It is zero-tolerance: any P0–P3 finding fails the gate, with no allowlist or waiver mechanism, and evidence is written to `.sweep/`.
+is the strict repository-level release-readiness command: it self-tests the gate engine, then runs **66 auditors** ([`scripts/run-all-audits.mjs`](scripts/run-all-audits.mjs)) covering — among others — no placeholder or "coming soon" surfaces, no production fixture or demo data, no fabricated read fallbacks, no persistence stubs, no route/RBAC/audit-trail drift, mobile parity, localization, documentation hygiene, adaptive-learning invariants, and port contracts. It is zero-tolerance: any P0–P3 finding fails the gate, with no allowlist or waiver mechanism, and evidence is written to `.sweep/`.
 
-Current pass/fail state for any commit is visible in [GitHub Actions](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions); this document makes no standing claim that a given SHA is green.
+Current pass/fail state for any commit is visible in [GitHub Actions](https://github.com/artpromedia/aivo_learning/actions); this document makes no standing claim that a given SHA is green.
 
 ## Design system, accessibility, and localization
 
 - **Design tokens** — [`packages/design-tokens`](packages/design-tokens): `tokens.json` compiles to committed CSS custom properties (web) and typed objects (mobile); CI fails if committed outputs drift from the source.
-- **Navigation** — [`packages/nav-registry`](packages/nav-registry): one typed list of 57 destinations across the five end-user roles drives the web sidebar/rail/bottom nav and the native tabs, with parity audits.
+- **Navigation** — [`packages/nav-registry`](packages/nav-registry): one typed list of 68 destinations across the end-user roles drives the web sidebar/rail/bottom nav and the native tabs, with parity audits.
 - **States** — [`packages/state-contract`](packages/state-contract): the 22-state taxonomy (loading, empty, permission, offline, conflict, …) shared by web, mobile, analytics, and tests.
 - **Identity display** — [`packages/identity-display`](packages/identity-display): consistent name/initials rendering and fallbacks.
 - **Accessibility** — [`packages/accessibility-contract`](packages/accessibility-contract): one per-learner profile (17 preferences spanning reading, audio, pacing, input) including AAC input methods with scan/dwell timing, consumed by both learner interfaces. The platform targets **WCAG 2.2 AA** with automated checks in CI ([docs/phase3/A11Y.md](docs/phase3/A11Y.md)); screen and workflow coverage varies by current implementation, and no formal certification is claimed here.
@@ -453,6 +452,8 @@ House rules the gates enforce: implement features **end to end** — no stubs, p
 
 ## Documentation map
 
+Start at the **[Canonical Documentation Index (`docs/README.md`)](docs/README.md)**, which maps every topic to its single current doc and explains how to read archived snapshots from `git show docs-archive-2026-11-27:<path>`.
+
 - **Product and adaptive learning** — [tutor registry](docs/tutor-registry.md) · [adaptive tutor lesson shell](docs/adaptive-tutor-lesson-shell.md) · [homework tutor flow](docs/homework-tutor-flow.md) · [ADR 0003 (bounded agents)](docs/adr/0003-bounded-agents-for-structured-adaptive-lessons.md) · [ADR 0008 (check–adapt–reteach)](docs/adr/0008-deterministic-check-adapt-reteach.md)
 - **Learning brain** — [brain → tutor adaptation](docs/learning-brain-tutor-adaptation.md) · [brain clone state machine](docs/brain-clone-state-machine.md) · [profile provenance](docs/brain-profile-provenance.md) · [ADR 0009](docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md)
 - **IEP** — [ADR 0010](docs/adr/0010-automated-iep-lifecycle.md) · [ADR 0007](docs/adr/0007-canonical-iep-and-therapist-data.md) · [caregiver/therapist series](docs/caregiver-therapist)
@@ -489,7 +490,7 @@ Documents under `docs/phase*/`, `docs/admin-review/`, and dated audit reports ar
 
 This README intentionally makes no standing claim about current health. To assess a commit:
 
-- **[GitHub Actions](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions)** — CI, E2E, migrations, and deploy runs per SHA.
+- **[GitHub Actions](https://github.com/artpromedia/aivo_learning/actions)** — CI, E2E, migrations, and deploy runs per SHA.
 - **Release-gate evidence** — the `release-gate-report` artifact on CI runs, or `pnpm release:gate` locally.
 - **Readiness reports** — `pnpm readiness:report` / `pnpm readiness:ops-report` and [docs/production-readiness/](docs/production-readiness).
 - **Generated inventories** — [journey inventory](docs/journey-inventory.json), [component inventory](ci/components.json).

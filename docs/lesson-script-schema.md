@@ -1,8 +1,13 @@
+---
+status: current
+owner: learning-platform
+last_verified: 2026-11-27
+---
+
 # Lesson Script Schema
 
 Field-by-field reference for the `Lesson`/`Step` contract the shell renders, its validation invariants, and template-store versioning.
 
-> Date: 2026-07-03 · Branch: `claude/adaptive-lesson-shell-tutors-3ufoab`
 > Code: `packages/lesson-shell/src/types.ts` (Zod schemas) · templates: `packages/lesson-shell/src/templates/` · audits: `packages/lesson-shell/tests/templates.test.ts`
 > Companions: [lesson-selection-composition](./lesson-selection-composition.md) · [tutor-session-state-machine](./tutor-session-state-machine.md) · design source: handoff `specs/03 §1`
 
@@ -52,7 +57,7 @@ The shell is a **renderer** for these scripts; the client never invents pedagogy
 
 ### Stage / kind semantics
 
-Ten `STEP_KINDS`; scoring behavior per kind is in [tutor-session-state-machine](./tutor-session-state-machine.md):
+Sixteen `STEP_KINDS` (`packages/lesson-shell/src/types.ts`); scoring behavior per kind is in [tutor-session-state-machine](./tutor-session-state-machine.md):
 
 | Kind | Stage home | Scored? | Renders as |
 |---|---|---|---|
@@ -66,6 +71,12 @@ Ten `STEP_KINDS`; scoring behavior per kind is in [tutor-session-state-machine](
 | `order` | practice | graded | Tap-to-place sequence (never drag-only) |
 | `reflect` | reflect | accepted | Reflection chips |
 | `exit` | reflect | graded **iff** it has a `correct` choice; otherwise a confidence check-in | Exit ticket |
+| `manipulate` | guided / practice / show | graded | Concrete manipulative scene (`SceneSpec v1` in `@aivo/content-pack`, drag/tap into zones) |
+| `ink` | guided / practice / show | graded | Full-stage ink canvas / handwriting answer (`InkAssessor`) |
+| `move` | ready / practice | accepted | Learner-paced movement counter (real jumps, never a timer) |
+| `pads` | practice / show | graded | Rhythm pads (hear the beat, echo it back) |
+| `story` | learn / practice | accepted / branching | Narrative story episode beat (read/listen, optional branching prompt) |
+| `game` | practice / show | graded | Structured deterministic game challenge round (scored via keyed choice/order/scene) |
 
 The six stages and their roadmap labels are described in [adaptive-tutor-lesson-shell](./adaptive-tutor-lesson-shell.md) §Six-stage lesson model.
 

@@ -1,3 +1,9 @@
+---
+status: current
+owner: ai-platform
+last_verified: 2026-11-27
+---
+
 # speech-eval-svc
 
 Lightweight Fastify service that evaluates learner voice recordings:
@@ -30,14 +36,16 @@ Fields:
 }
 ```
 
-`degraded: true` is returned whenever mock scores are used (see below).
+`degraded: true` is returned only in explicit non-production `mock` mode (see below).
 
 ## Feature flag
 
-| `SPEECH_EVAL_MODE` | Behaviour                                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `mock` (default)   | Returns deterministic mock scores with `degraded: true`. No Whisper or cloud ASR required. Use this until real hosting is provisioned. |
-| `live`             | Transcribes through the configured ASR provider (below) and scores against `targetText`; refuses (503, no fabricated scores) when it is unavailable. |
+`SPEECH_EVAL_MODE` **never defaults to `mock`** and **refuses `mock` in production/staging** (fail-closed):
+
+| `SPEECH_EVAL_MODE` | Behaviour |
+| --- | --- |
+| `live` (default) | Transcribes through the configured ASR provider (below) and scores against `targetText`; refuses (503, no fabricated scores) when unavailable. |
+| `mock` (dev/test only) | Explicit local development opt-in returning deterministic mock scores with `degraded: true`. Refused in production/staging. |
 
 ## ASR provider (live mode)
 

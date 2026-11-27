@@ -1,3 +1,9 @@
+---
+status: current
+owner: mobile-team
+last_verified: 2026-11-27
+---
+
 # AIVO Mobile — super-app (phone + tablet)
 
 A single, role-gated React Native / Expo app (learner · parent · teacher ·
@@ -8,8 +14,9 @@ caregiver · therapist) per ADR 0020, recreating `designs/MobileApp.dc.html`
   **nav sheet** (the "More" menu).
 - **Tablet** (`width ≥ 900`) → landscape **nav rail** + top bar + roomier panes.
 
-The role switcher above the device chrome is a demo affordance (Phase 1 has no
-real mobile auth); in production the signed-in user's role drives the shell.
+Real authentication drives the shell: adults sign in through Clerk (`dual` mode
+in `eas.json`, with legacy fallback via deep link) and learners sign in via
+profile + server-verified PIN (`POST /api/auth/pin-login`).
 
 ## Reuses the web contract — one source of truth
 
@@ -20,7 +27,7 @@ app uses:
 | alias        | resolves to            | purpose                                  |
 | ------------ | ---------------------- | ---------------------------------------- |
 | `@/*`        | `../../apps/web/src/*` | `lib/api`, `lib/contracts`, `useResult`  |
-| `@messages`  | `../../apps/web/messages` | the `en.json` i18n catalog            |
+| `@messages`  | `../../apps/web/messages` | the 10-locale i18n catalog (`en`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `ar`, `hi`) |
 | `@assets`    | `../../apps/web/public/assets` | shared mascot / logo images       |
 | `@mobile/*`  | `./src/*`              | this app's own code                      |
 
@@ -109,11 +116,10 @@ byte-identical in every mode. Two build-time env vars control it (both read in
 | `EXPO_PUBLIC_AUTH_PROVIDER` | `legacy` \| `dual` \| `clerk` | Anything else (typo/unset) = `legacy`. `dual`/`clerk` render the Clerk adult flow (`src/screens/ClerkAuth.tsx`); in `dual` the classic password card stays reachable via the `aivo://signin?method=legacy` deep-link door. |
 | `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | `pk_test_…` / `pk_live_…` | Clerk **publishable** key (public by design). Non-`pk_` values are refused and the app runs as legacy. The Clerk **secret** key (`sk_…`) must never appear anywhere in this app. |
 
-`eas.json` ships `legacy` + a `pk_test_placeholder` for development/preview;
-the **production** profile deliberately omits the key — the real `pk_live_…`
-comes from an EAS environment variable of the same name (dashboard-managed,
-never committed). Flipping production to `dual`/`clerk` is a reviewed
-`eas.json` change at rollout time.
+`eas.json` configures `EXPO_PUBLIC_AUTH_PROVIDER: "dual"` on the production
+profile, while omitting the live Clerk publishable key from Git — the real
+`pk_live_…` value comes from an EAS environment variable of the same name
+(dashboard-managed, never committed).
 
 How a Clerk session works here (`src/auth.ts` + `src/clerkExchange.ts`):
 

@@ -1,3 +1,9 @@
+---
+status: current
+owner: integrations-team
+last_verified: 2026-11-27
+---
+
 # LMS Enablement & 1EdTech LTI 1.3 Certification Checklist (PR2)
 
 > **Production flag posture (unchanged):**

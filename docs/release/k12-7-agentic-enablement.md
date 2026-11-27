@@ -1,3 +1,9 @@
+---
+status: current
+owner: ai-platform
+last_verified: 2026-11-27
+---
+
 # K12-7 · Agentic Tutor Surface Enablement
 
 This document records the enablement of the agentic tutor surface across `staging`
@@ -95,12 +101,20 @@ client gate in the path, and states what remains owner-controlled.
     `AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"`, and
     `AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"` (`anthropic/claude-opus-5`
     in staging, `anthropic/claude-sonnet-4-6` in production).
-  - High-impact IEP tasks never enter the Anthropic fallback.
+  - High-impact IEP tasks and lesson-script generation never enter the Anthropic fallback.
+  - Boot-time viability guard (`assert_anthropic_fallback_boot_viable()` in
+    `services/ai-svc/src/ai_svc/services/anthropic_fallback.py`, wired into
+    `services/ai-svc/src/ai_svc/main.py`): in production/staging, if the owned
+    model plane has zero live learner traffic bindings and
+    `AIVO_ANTHROPIC_FALLBACK_ENABLED=true` while `AIVO_ANTHROPIC_FALLBACK_TENANTS`
+    is unset/empty, `ai-svc` refuses to boot so tutoring is never deployed without
+    any serving model.
   - Eligible text requests wait up to the 5 s owned timeout, then check:
     1. `AIVO_AI_KILL_SWITCH` (`services/ai-svc/src/ai_svc/services/ai_kill_switch.py`) —
        if engaged, every model call is aborted (`ai_kill_switch_engaged`).
-    2. Tenant allowlist (`AIVO_ANTHROPIC_FALLBACK_TENANTS` — all non-empty
-       tenants allowed when unset; restrictable per tenant in Helm/env).
+    2. Tenant allowlist (`AIVO_ANTHROPIC_FALLBACK_TENANTS` — **fails closed when
+       unset**, denying every tenant until explicitly allowlisted; additionally
+       blocked for cutover tenants and past the serving-ceiling preflight).
     3. **Per-learner third-party AI consent** (`has_third_party_ai_permission(tenant_id,
        learner_ref)` in `services/ai-svc/src/ai_svc/services/third_party_ai_permission.py`),
        which queries `consents` (`status = 'active' AND revoked_at IS NULL` with
