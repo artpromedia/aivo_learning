@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import type { AnswerRequest, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
+import { useTranslations } from "next-intl";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+import type { AnswerResponse, AnswerRequest, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { StepVisualView } from "./StepVisualView";
 
@@ -15,7 +17,7 @@ export interface StoryStepPanelProps {
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: AnswerRequest["inputMode"],
-  ) => void;
+  ) => Promise<AnswerResponse | AnswerNotSent | null>;
   onReadAloud?: (text: string) => void;
 }
 
@@ -35,15 +37,17 @@ export function StoryStepPanel({
   onReadAloud,
 }: StoryStepPanelProps) {
   const [retellText, setRetellText] = React.useState("");
-  const [submitted, setSubmitted] = React.useState(false);
+  const t = useTranslations("storyRetell");
+  const [submitting, setSubmitting] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
     setRetellText("");
-    setSubmitted(false);
+    setFailed(false);
   }, [step.id]);
 
   const beat = step.storyBeat;
-  const title = beat?.episodeTitle ?? step.title ?? "Story Scene";
+  const title = beat?.episodeTitle ?? step.title ?? t("title");
   const paragraphs = beat?.paragraphs?.length
     ? beat.paragraphs
     : step.prompt
@@ -52,12 +56,20 @@ export function StoryStepPanel({
   const hasChoices = Array.isArray(step.choices) && step.choices.length > 0;
   const fullNarration = [title, ...paragraphs, beat?.choicePrompt ?? ""].filter(Boolean).join(" ");
 
-  function handleRetellSubmit(e: React.FormEvent) {
+  async function handleRetellSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = retellText.trim();
-    if (!cleaned || awaitingNext) return;
-    setSubmitted(true);
-    onAnswer({ acknowledged: true, text: cleaned, storyRetell: cleaned }, "type");
+    if (cleaned.length < 2 || awaitingNext || submitting) return;
+    setSubmitting(true);
+    setFailed(false);
+    try {
+      const verdict = await onAnswer({ acknowledged: true, text: cleaned, storyRetell: cleaned }, "type");
+      if (!isAnswerNotSent(verdict)) setFailed(verdict === null);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -84,7 +96,7 @@ export function StoryStepPanel({
             onClick={() => onReadAloud(fullNarration)}
             className="rounded-lg border border-default bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-card"
           >
-            Read aloud
+            {t("readAloud")}
           </button>
         ) : null}
       </div>
@@ -116,12 +128,12 @@ export function StoryStepPanel({
           tutor={tutor}
           largeText={largeText}
           reducedOn={reducedChoices}
-          onPick={(choiceIndex) => onAnswer({ choiceIndex }, pickMode)}
+          onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       ) : (
         <form onSubmit={handleRetellSubmit} className="space-y-2.5">
           <label htmlFor={`story-retell-${step.id}`} className="block text-sm font-semibold text-ink">
-            In one sentence, what happened in this part of the story?
+            {t("prompt")}
           </label>
           <textarea
             id={`story-retell-${step.id}`}
@@ -129,17 +141,18 @@ export function StoryStepPanel({
             rows={2}
             value={retellText}
             onChange={(e) => setRetellText(e.target.value)}
-            disabled={awaitingNext || submitted}
-            placeholder="Type your retell or key clue from the story…"
+            disabled={awaitingNext || submitting}
+            placeholder={t("placeholder")}
             className="w-full rounded-xl border border-default bg-surface px-3 py-2 text-sm text-ink"
           />
+          {failed && <p role="alert">{t("failed")}</p>}
           <button
             type="submit"
             data-testid="story-retell-submit"
-            disabled={awaitingNext || submitted || retellText.trim().length < 2}
+            disabled={awaitingNext || submitting || retellText.trim().length < 2}
             className="rounded-xl bg-action px-4 py-2 text-sm font-bold text-[var(--action-fg)] disabled:opacity-40"
           >
-            {submitted ? "Saved" : "Share my retell"}
+            {t(awaitingNext ? "saved" : submitting ? "sending" : "submit")}
           </button>
         </form>
       )}

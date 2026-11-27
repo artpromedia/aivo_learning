@@ -3225,7 +3225,19 @@
         "start": "Start",
         "view": "View",
         "empty": "No homework right now",
-        "solutionViewed": "Solution viewed for question {n}"
+        "solutionViewed": "Solution viewed for question {n}",
+        "uploadComplete": "Completed practice",
+        "uploadProgress": "In progress",
+        "uploadReady": "Ready",
+        "uploadProcessing": "Processing",
+        "uploadFailed": "Needs a clearer photo",
+        "partialError": "Some homework records couldn’t load right now.",
+        "uploadsLabel": "Uploaded homework worksheets",
+        "uploadsHeading": "Uploaded Homework & Guided Worksheets",
+        "assisted": "Assisted practice · excluded from independent mastery",
+        "subjectHomework": "{subject} homework",
+        "guidedQuestions": "Questions: {count} · Guided tutor practice",
+        "runsLabel": "Tutor Lesson & Practice Runs"
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
@@ -12616,7 +12628,10 @@
         "district_admin": "{inviter} invited you to administer {learner}’s district account on Aivo.",
         "sped_lead": "{inviter} invited you to lead special education support for {learner} on Aivo.",
         "platform_admin": "{inviter} invited you to an Aivo platform administration role for {learner}’s organization.",
-        "community_facilitator": "{inviter} invited you to support {learner} as a community facilitator in their assigned Aivo cohort — billing, consents, and IEP legal records stay private."
+        "community_facilitator": "{inviter} invited you to support {learner} as a community facilitator in their assigned Aivo cohort — billing, consents, and IEP legal records stay private.",
+        "counselor": "Support the learner’s school well-being and coordinate with their team.",
+        "paraprofessional": "Provide day-to-day learning support as part of the school team.",
+        "case_manager": "Coordinate the learner’s plan and follow up with their team."
       },
       "actionError": "We couldn't complete that. Please try again.",
       "revokedTitle": "Invitation no longer available",
@@ -36968,6 +36983,94 @@
     "forbidden": "You can view this recommendation. Another authorized adult must decide it.",
     "retry": "Reload recommendations",
     "select": "Select a response",
-    "offline": "Connect to review difficulty recommendations."
+    "offline": "Connect to review difficulty recommendations.",
+    "narrower_scope": "Limit the change to one subject or skill",
+    "slower_pace": "Use a slower pace",
+    "extra_scaffolding": "Add guided examples",
+    "modality_preference": "Read instructions aloud",
+    "skillStrand": "Subject or skill strand",
+    "approvalStands": "The original approval stays in effect.",
+    "followUpResponses": "Recorded follow-up declines",
+    "recordFollowUp": "Record a follow-up decline"
+  },
+  "storyRetell": {
+    "title": "Story scene",
+    "readAloud": "Read aloud",
+    "prompt": "In one sentence, what happened in this part of the story?",
+    "placeholder": "Type your retell or key clue from the story…",
+    "failed": "We couldn’t confirm your response. Try again.",
+    "saved": "Saved",
+    "sending": "Sending…",
+    "submit": "Share my retell"
+  },
+  "brainNarration": {
+    "learner": "your learner",
+    "stage": "Step {index} of 7. {title}.",
+    "pending": "Not started yet.",
+    "progress": "This is in progress.",
+    "basedOn": "based on {sources}",
+    "replayAdded": "{items} have been added for {name}.",
+    "adding": "Adding {items} for {name}.",
+    "added": "{items} added for {name}.",
+    "opening": "On the left is the Aivo Main Brain—the shared teaching foundation used by every Aivo tutor. On the right is {name}’s Learning Brain, which begins as a dim outline and gains its own colors and connections as Aivo personalizes the foundation. Information moves from left to right: Aivo synthesizes a learning profile for {name} from the evidence you authorized and adjusts it to fit. {name}’s Learning Brain becomes visibly distinct—this is an educational learning profile, not a copy of a biological brain.",
+    "replay": "This replay explains how the profile was built. Read each step below.",
+    "live": "Aivo is building the profile now. Steps update as each one is reached.",
+    "evidence": "Source: {sources}.",
+    "confidence": "Confidence: {confidence}.",
+    "moreEvidence": "Aivo needs more evidence here.",
+    "textVersion": "Text version",
+    "stages": {
+      "gathering_input": {
+        "title": "Gathering trusted input",
+        "caption": "We're bringing together the information that helps AIVO understand how {name} learns."
+      },
+      "checking_evidence": {
+        "title": "Checking and organizing evidence",
+        "caption": "AIVO is separating observed results, family input, educator input, documented supports, and areas that still need more evidence."
+      },
+      "finding_strengths": {
+        "title": "Finding strengths and starting points",
+        "caption": "First, AIVO identifies what {name} already does well and where each subject should begin."
+      },
+      "adding_supports": {
+        "title": "Adding learning supports",
+        "caption": "Now AIVO is adding the supports that can make learning easier to access."
+      },
+      "calibrating_tutors": {
+        "title": "Calibrating the tutors",
+        "caption": "Each AIVO tutor is learning how to teach {name} in a way that fits the same personalized profile."
+      },
+      "creating_brain": {
+        "title": "Creating the personalized brain",
+        "caption": "{name}'s AIVO learning brain is taking shape with its own colors and connections."
+      },
+      "review_approval": {
+        "title": "Review and approve",
+        "caption": "Review what AIVO learned and how it will change lessons before approving it."
+      }
+    },
+    "sources": {
+      "parent_report": "Parent assessment",
+      "caregiver_report": "Caregiver report",
+      "teacher_report": "Teacher report",
+      "therapist_report": "Therapist recommendation",
+      "learner_baseline": "Baseline observation",
+      "lesson_observation": "Lesson observation",
+      "iep_document": "IEP",
+      "support_plan": "Support plan",
+      "accessibility_preference": "Accessibility preferences",
+      "curriculum_context": "Curriculum context",
+      "system_inference": "Aivo inference"
+    },
+    "confidenceLevel": {
+      "high": "high",
+      "medium": "medium",
+      "low": "low",
+      "needs_more_evidence": "needs more evidence"
+    }
+  },
+  "studioAccess": {
+    "switch1": "Scanning moves by itself. Press Space or Enter to select.",
+    "switch2": "Press the Right Arrow to move and Space or Enter to select."
   }
 }

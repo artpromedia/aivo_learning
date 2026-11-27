@@ -17,6 +17,7 @@
  * §4 next steps, §5 governance (doc 02 page structure).
  */
 
+import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, ShieldCheck } from "lucide-react";
@@ -183,6 +184,8 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
 
 export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const router = useRouter();
+  const locale = useLocale();
+  const narration = useTranslations("brainNarration");
   const { toast } = useToast();
   const reducedMotion = usePrefersReducedMotion();
 
@@ -208,7 +211,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const [adjustNote, setAdjustNote] = React.useState("");
   const [adjustSaving, setAdjustSaving] = React.useState(false);
 
-  const firstName = learner.data?.firstName ?? "Your learner";
+  const firstName = learner.data?.firstName ?? narration("learner");
   const label = learnerLabel(firstName);
   const profile = brain.data;
   const ready = readiness.data;
@@ -238,9 +241,10 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       mode,
       decisions,
       visualSignature: signature,
+      localization: { locale, translate: narration },
       live: mode === "live" ? { status, failed } : undefined,
     });
-  }, [profile, ready, firstName, mode, signature, status, failed]);
+  }, [profile, ready, firstName, mode, signature, status, failed, locale, narration]);
 
   // LIVE: poll the durable status; advance is driven by the backend, never a timer.
   React.useEffect(() => {
@@ -456,7 +460,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
     .slice(0, 3)
     .map((labelText, i) => ({ category: currentStage.decisions[i]?.category ?? "strengths", label: labelText }));
 
-  const fullText = textAlternative({ learnerFirstName: firstName, mode, stages: storyboard.stages });
+  const fullText = textAlternative({ learnerFirstName: firstName, mode, stages: storyboard.stages, localization: { locale, translate: narration } });
 
   const approve = async () => {
     setApproving(true);
@@ -490,7 +494,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4"
+      data-testid="brain-clone-watch" data-watch-mode={mode} data-brain-status={status}>
       {/* §1 hero */}
       <BrainCloneHero
         learnerFirstName={firstName}
@@ -527,7 +532,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       {/* text alternative for the whole sequence */}
       {showText && (
         <Card padding="md">
-          <div className="mb-1  font-extrabold uppercase tracking-wide text-muted">Text version</div>
+          <div className="mb-1  font-extrabold uppercase tracking-wide text-muted">{narration("textVersion")}</div>
           <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-muted-strong">{fullText}</pre>
         </Card>
       )}

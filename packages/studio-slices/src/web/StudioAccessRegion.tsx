@@ -21,8 +21,9 @@ function visible(control: HTMLElement) {
   return true;
 }
 
-export function StudioAccessRegion({ children, scan, delay = 1000 }: {
+export function StudioAccessRegion({ children, scan, delay = 1000, scanInstructions }: {
   children: React.ReactNode; scan?: 'switch_1' | 'switch_2'; delay?: number;
+  scanInstructions?: { switch_1: string; switch_2: string };
 }) {
   const parentScan = React.useContext(StepAccessContext);
   const root = React.useRef<HTMLDivElement>(null);
@@ -99,5 +100,5 @@ export function StudioAccessRegion({ children, scan, delay = 1000 }: {
       if (highlighted) delete highlighted.dataset.scanHighlighted;
     };
   }, [method, delay, parentScan]);
-  return <StepAccessContext.Provider value={setRequired}><div ref={root} style={{ display: 'contents' }} data-studio-access="" data-switch-method={method}>{children}</div></StepAccessContext.Provider>;
+  return <StepAccessContext.Provider value={setRequired}><div ref={root} style={{ display: 'contents' }} data-studio-access="" data-switch-method={method}>{method && !parentScan && scanInstructions && <span className="sr-only" role="status">{scanInstructions[method]}</span>}{children}</div></StepAccessContext.Provider>;
 }

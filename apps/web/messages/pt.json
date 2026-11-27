@@ -998,7 +998,17 @@
       "schoolBadgeSubmit": "Entrar com crachá",
       "schoolBadgeCancel": "Usar PIN em vez disso",
       "schoolBadgeInvalid": "Esse crachá escolar não funcionou. Peça um novo ao seu professor.",
-      "schoolBadgeUnavailable": "O acesso por crachá escolar está indisponível no momento. Tente novamente em breve."
+      "schoolBadgeUnavailable": "O acesso por crachá escolar está indisponível no momento. Tente novamente em breve.",
+      "existingPinToggle": "Usar meu ID de aluno e PIN",
+      "learnerIdLabel": "ID de login do aluno",
+      "learnerIdHint": "Um pai pode encontrar esse ID no seu perfil de aluno.",
+      "existingPinCancel": "Voltar aos perfis salvos",
+      "duplicateLearner": "Um aluno com esses dados já possui um perfil na sua família.",
+      "useExistingProfile": "Faça login no perfil existente",
+      "scanBadge": "Digitalize uma foto de crachá",
+      "unreadableBadge": "Não conseguimos ler aquele código QR. Experimente outra foto ou digite o código do seu professor.",
+      "createDifferentLearner": "Estes são alunos diferentes. Crie um perfil separado.",
+      "sharedDeviceHint": "Use seu ID de aluno e PIN ou um crachá do seu professor."
     },
     "admin": {
       "badge": "Administrador",
@@ -6761,7 +6771,19 @@
         "note": "A lição de casa é leve e opcional — uma prática curta e tranquila que dá continuidade ao que {name} fez na aula. Sem pressão.",
         "start": "Começar",
         "view": "Ver",
-        "solutionViewed": "Solução vista na questão {n}"
+        "solutionViewed": "Solução vista na questão {n}",
+        "uploadComplete": "Prática concluída",
+        "uploadProgress": "Em andamento",
+        "uploadReady": "Preparar",
+        "uploadProcessing": "Processamento",
+        "uploadFailed": "Precisa de uma foto mais nítida",
+        "partialError": "Alguns registros de trabalhos de casa não puderam ser carregados no momento.",
+        "uploadsLabel": "Planilhas de lição de casa enviadas",
+        "uploadsHeading": "Lição de casa e planilhas guiadas carregadas",
+        "assisted": "Prática assistida · excluída do domínio independente",
+        "subjectHomework": "Lição de casa {subject}",
+        "guidedQuestions": "Perguntas: {count} · Prática guiada do tutor",
+        "runsLabel": "Aulas e exercícios práticos do tutor"
       },
       "iep": {
         "accommodations": "Acomodações ativas",
@@ -6951,6 +6973,21 @@
           "learner": "aluno",
           "staff": "equipe"
         }
+      },
+      "start": {
+        "open": "Nova mensagem",
+        "heading": "Mensagem sobre {learner}",
+        "recipient": "Enviar para",
+        "choose": "Escolha um membro da equipe de atendimento",
+        "learner": "Escolha o aluno a quem esta mensagem se refere.",
+        "subject": "Assunto",
+        "body": "Mensagem",
+        "loading": "Carregando sua equipe de atendimento…",
+        "none": "Nenhum membro da equipe de atendimento está disponível para enviar mensagens sobre este aluno.",
+        "loadError": "Sua equipe de atendimento não pôde ser carregada.",
+        "failed": "A mensagem não pôde ser confirmada. Revise o destinatário e tente novamente.",
+        "sending": "Enviando…",
+        "sent": "Sua mensagem foi enviada."
       }
     },
     "notifications": {
@@ -7122,6 +7159,32 @@
           "substance_use": "Álcool, tabaco e drogas",
           "personal_safety_abuse_prevention": "Segurança pessoal"
         }
+      },
+      "childDeletion": {
+        "reviewOwnership": "A equipe de privacidade está verificando quais registros sua família controla.",
+        "reviewIdentity": "A equipe de privacidade está verificando a identidade antes de confirmar a exclusão.",
+        "reviewApproval": "A solicitação está aguardando um revisor autorizado.",
+        "reviewRecords": "A exclusão aguarda confirmação dos sistemas ou dispositivos que contêm esses registros.",
+        "reviewBilling": "O provedor de cobrança ainda não confirmou a alteração da assinatura.",
+        "reviewLegal": "Uma retenção legal exige que alguns registros sejam mantidos.",
+        "schoolRetention": "Os registros controlados pela escola permanecem com a escola ou distrito.",
+        "title": "Excluir os dados familiares de um aluno",
+        "impact": "Selecione a criança cujos dados gerenciados pela família você deseja apagar. Sua conta e outras crianças permanecem ativas. Os registros controlados por uma escola ou distrito permanecem com a escola. Você pode retirar uma solicitação pendente durante o período de espera de 30 dias.",
+        "billing": "Para assinaturas adquiridas pela Apple ou Google, use a loja que cobra para interromper a renovação. Verifique sua página de faturamento familiar para outras assinaturas.",
+        "refresh": "Atualizar status da solicitação",
+        "error": "Não foi possível concluir esta ação. Verifique sua conexão e tente novamente.",
+        "choose": "Escolha um aluno",
+        "confirm": "Para solicitar a exclusão de {name}, digite DELETE.",
+        "request": "Solicitar exclusão deste aluno",
+        "record": "Solicitar {id}",
+        "receipt": "Recibo: {id}",
+        "withdraw": "Solicitação de retirada",
+        "eligible": "O apagamento pode começar em {date}.",
+        "pending": "Aguardando o término do período de carência.",
+        "processing": "A solicitação está sendo processada.",
+        "held": "A solicitação está em espera. Os requisitos de retenção podem atrasar o apagamento.",
+        "completed": "A solicitação está concluída. Os registros controlados pela escola podem permanecer.",
+        "cancelled": "O pedido foi retirado."
       }
     },
     "recommendations": {
@@ -11160,6 +11223,36 @@
         "conflict": "Esta tarefa mudou desde que você a abriu. Recarregue e tente novamente.",
         "notFound": "Esta tarefa não está mais disponível.",
         "generic": "Não foi possível salvar a alteração. Tente novamente."
+      },
+      "create": {
+        "open": "Atribuir habilidade adaptativa",
+        "close": "Fechar",
+        "submit": "Criar atribuição adaptativa",
+        "success": "Atribuição adaptativa criada",
+        "subject": "Assunto",
+        "search": "Habilidades ou padrões de pesquisa",
+        "skill": "Habilidade curricular",
+        "chooseSkill": "Escolha uma habilidade",
+        "standard": "Padrão",
+        "skillOnly": "Use a habilidade selecionada",
+        "title": "Título da tarefa (opcional)",
+        "due": "Data de vencimento (opcional)",
+        "classroom": "Aula",
+        "chooseClass": "Escolha uma aula",
+        "target": "Atribuir a",
+        "class": "Turma inteira",
+        "group": "Grupo instrucional",
+        "learner": "Aluno individual",
+        "chooseGroup": "Escolha um grupo",
+        "chooseLearner": "Escolha um aluno",
+        "emptyTargets": "Nenhum destinatário elegível nesta classe.",
+        "noSkills": "Nenhuma habilidade curricular correspondente.",
+        "loadError": "Não foi possível carregar as opções de atribuição.",
+        "math": "Matemática",
+        "ela": "Ler e escrever",
+        "science": "Ciência",
+        "socialStudies": "Estudos sociais",
+        "selectMembers": "Selecione os membros do grupo desta turma"
       }
     },
     "reviewQueue": {
@@ -17546,7 +17639,10 @@
         "district_admin": "{inviter} convidou-o a administrar a conta do distrito de {learner} na Aivo.",
         "sped_lead": "{inviter} convidou-o a liderar o apoio de educação especial de {learner} na Aivo.",
         "platform_admin": "{inviter} convidou-o para uma função de administração da plataforma Aivo na organização de {learner}.",
-        "community_facilitator": "{inviter} convidou você para apoiar {learner} como facilitador comunitário na turma atribuída no Aivo — cobrança, consentimentos e registros IEP permanecem privados."
+        "community_facilitator": "{inviter} convidou você para apoiar {learner} como facilitador comunitário na turma atribuída no Aivo — cobrança, consentimentos e registros IEP permanecem privados.",
+        "counselor": "Apoie o bem-estar escolar do aluno e coordene com sua equipe.",
+        "paraprofessional": "Fornecer suporte de aprendizagem no dia a dia como parte da equipe da escola.",
+        "case_manager": "Coordene o plano do aluno e faça o acompanhamento com sua equipe."
       },
       "dashboardCta": "Ir para o meu painel",
       "decline": "Recusar convite",
@@ -26214,7 +26310,11 @@
       "done": {
         "body": "{count} itens foram importados como rascunho. Agora segue para a equipe revisar, concordar e assinar — ainda não está ativo.",
         "open": "Abrir o rascunho de IEP",
-        "title": "Rascunho de IEP criado"
+        "title": "Rascunho de IEP criado",
+        "privateTitle": "Seu rascunho privado foi salvo",
+        "privateBody": "Somente você pode ver este rascunho. Compartilhe os itens revisados ​​se quiser que sua equipe escolar os considere.",
+        "share": "Compartilhar itens avaliados com minha escola",
+        "shared": "Itens revisados ​​​​compartilhados com a equipe da sua escola"
       },
       "errors": {
         "empty": "Adicione primeiro algum texto do IEP.",
@@ -26240,7 +26340,11 @@
         "pending": "{count} para revisar",
         "rejected": "{count} rejeitados",
         "finishBlocked": "{count, plural, one {# item ainda precisa de decisão} other {# itens ainda precisam de decisão}}",
-        "finishNoAccepted": "Aceite pelo menos um item antes de adicionar este documento."
+        "finishNoAccepted": "Aceite pelo menos um item antes de adicionar este documento.",
+        "savePrivate": "Salvar meu rascunho familiar",
+        "confirmSchedule": "Confirme o cronograma em relação ao documento",
+        "documentDate": "Data de revisão anual mostrada no documento",
+        "verifiedMinutes": "Minutos semanais confirmados a partir da programação documentada para {service}"
       },
       "source": {
         "title": "Documento de origem",
@@ -26789,7 +26893,15 @@
         "successNoMakeup": "Sessão registrada. Nenhuma obrigação de reposição foi criada para esta entrega.",
         "errorBootTitle": "Não foi possível carregar seu espaço de trabalho de serviços",
         "errorUnreachable": "Não foi possível acessar o sistema canônico de IEP.",
-        "errorLogGeneric": "Não foi possível registrar esta sessão."
+        "errorLogGeneric": "Não foi possível registrar esta sessão.",
+        "loadingServices": "Carregando prescrições atribuídas…",
+        "notEnabled": "Seu distrito não ativou o registro do serviço IEP.",
+        "retry": "Tentar novamente",
+        "prescribed": "Minutos {minutes} prescritos",
+        "localDateTime": "Insira a data e hora local usando AAAA-MM-DD HH:mm.",
+        "goalOption": "Meta {number} abordada",
+        "makeupFor": "Marque a sessão agendada para {date}",
+        "receipt": "Recibo {id}"
       },
       "receipt": {
         "id": "Recibo",
@@ -26943,6 +27055,23 @@
       "announceUnavailable": "Ajuda para escrever indisponível. Continue escrevendo manualmente.",
       "announceInserted": "Texto sugerido inserido no seu rascunho. Nada foi enviado.",
       "announceRestored": "Seu texto anterior foi restaurado."
+    },
+    "familyTools": {
+      "label": "Ações do IEP familiar",
+      "upload": "Importe um IEP para um rascunho privado",
+      "request": "Envie ou acompanhe uma solicitação para a equipe do IEP"
+    },
+    "familyNoticeReceipt": {
+      "issuedDate": "Emitido {date}",
+      "purpose": "Confirme o recebimento somente se você recebeu este documento. Sua decisão sobre os serviços do IEP é separada.",
+      "rights": "Recebi este aviso de salvaguardas processuais (direitos dos pais).",
+      "pwn": "Recebi este aviso prévio por escrito.",
+      "recorded": "Seu recibo está registrado.",
+      "error": "Não foi possível confirmar seu recebimento. Por favor, tente novamente.",
+      "signatureIntent": "Estou assinando minha própria linha para esta versão do IEP.",
+      "consentLink": "Revise as decisões de consentimento",
+      "signatureLink": "Revise sua assinatura",
+      "noticesLink": "Reconhecer os direitos dos pais ou aviso prévio por escrito"
     }
   },
   "staffIep": {
@@ -27870,7 +27999,9 @@
       "kind_review_started": "Análise iniciada",
       "kind_staff_response": "A escola respondeu",
       "kind_closed": "Encerrada",
-      "kind_other": "Atualização"
+      "kind_other": "Atualização",
+      "adoptReviewed": "Adicionar itens revisados ​​ao rascunho escolar",
+      "adoptionResult": "Novos itens {imported} adicionados. Os serviços {services} precisam de um provedor, duração da sessão e frequência no rascunho."
     }
   },
   "integrations": {
@@ -30342,7 +30473,10 @@
         "deniedTitle": "Você não pode ver estes relatórios",
         "deniedBody": "Os relatórios estão disponíveis para o pai, a mãe ou o responsável do aluno. Se você acha que isso é um engano, entre em contato com a escola.",
         "offline": "Você está offline. Os relatórios serão carregados quando você voltar a ficar online.",
-        "openOnWeb": "Para ler ou baixar um relatório completo, abra Relatórios de progresso no site para famílias."
+        "openOnWeb": "Para ler ou baixar um relatório completo, abra Relatórios de progresso no site para famílias.",
+        "serviceMinutes": "{service}: minutos de serviço {minutes} entregues",
+        "unnamedService": "Serviço IEP",
+        "viewedOn": "Visualizado {date}"
       }
     }
   },
@@ -34039,7 +34173,14 @@
         "scheduling": "Agendando…",
         "confirm": "Cancelar no fim do período",
         "restoreNote": "Sem taxas nem cobrança proporcional. Você pode restaurar o plano de {name} até {date} e nada muda.",
-        "periodEndsFallback": "o fim do período"
+        "periodEndsFallback": "o fim do período",
+        "records": "O cancelamento mantém o progresso salvo e os dados familiares do aluno. Os recursos pagos terminam quando o período de cobertura termina. Você pode solicitar a exclusão de dados separadamente em Privacidade."
+      },
+      "downgrade": {
+        "title": "Mudar para Profissional",
+        "impact": "O Pro altera o acesso do professor do aluno, o subsídio para ajudante de lição de casa e vagas na equipe de atendimento. Sua conta, trabalho anterior e progresso são mantidos. Revise o preço e quando ele entrará em vigor antes de confirmar com seu provedor de cobrança.",
+        "review": "Revise a mudança para Pro",
+        "unavailable": "Não foi possível abrir uma mudança de plano. Verifique o provedor de faturamento mostrado para este aluno e tente novamente."
       }
     },
     "addLearner": {
@@ -36771,5 +36912,167 @@
       "familyAccessHeading": "Acesso familiar",
       "familyAccessBody": "Escolha o aluno e a conta cuja equipe você deseja gerenciar."
     }
+  },
+  "subjectResponse": {
+    "math_equivalence": "Sua resposta matemática",
+    "science_cer": "Sua afirmação, evidência e raciocínio",
+    "ela_evidence": "Sua resposta e evidências do texto",
+    "code_output": "Saída do programa, uma linha por vez",
+    "rhythm_pattern": "Seu padrão (1 para uma batida, 0 para uma pausa)",
+    "language_acceptance": "Sua frase",
+    "beat": "Adicionar batida",
+    "rest": "Adicionar descanso",
+    "undo": "Desfaça a última batida ou descanse",
+    "submit": "Confira meu trabalho"
+  },
+  "firstLessonSetup": {
+    "later": "Detalhes opcionais que você pode adicionar após a primeira lição"
+  },
+  "familyVoucher": {
+    "title": "Use um voucher de patrocinador",
+    "code": "Código do voucher do patrocinador",
+    "redeem": "Resgatar voucher",
+    "privacyTitle": "O que seu patrocinador vê",
+    "privacy": "Seu patrocinador vê os totais para grupos de cinco ou mais. Sua família é proprietária da conta e dos dados do seu filho. Trabalho individual, registros IEP e bate-papos privados permanecem privados.",
+    "consented": "Você concordou em compartilhar um resumo do progresso não clínico com {name}. Os registros do IEP, os perfis sensoriais e os bate-papos privados permanecem privados.",
+    "coverage": "Patrocinado por {name} ({tier})",
+    "choose": "Escolha a criança que este voucher abrange",
+    "add": "Adicionar um filho",
+    "reload": "Tente novamente",
+    "attest": "Eu atendo aos requisitos de elegibilidade para este voucher.",
+    "waitlist": "{name} colocou esta criança na lista de espera na posição {position}.",
+    "failed": "Não foi possível resgatar este voucher. Verifique o código e tente novamente.",
+    "organization": "sua organização",
+    "unlimited": "Ilimitado",
+    "seats": "Lugares incluídos: pais {parent}, cuidadores {caregiver}, terapeutas {therapist} e professores {teacher}.",
+    "term": "A cobertura passa por {date}. Se terminar, sua família mantém seus dados de aprendizagem e continua no Aivo Free."
+  },
+  "practiceCoach": {
+    "feedback": "Feedback sobre seu trabalho",
+    "pause": "Reserve um momento para analisar as escolhas. Você pode tentar novamente quando estiver pronto.",
+    "effort": "Você começou. Escolha uma parte para trabalhar a seguir.",
+    "revised": "Sua mudança funcionou. Compare com sua primeira tentativa.",
+    "revise": "Revise minha resposta",
+    "hint": "Dica: {hint}",
+    "optional": "Você gostaria de explicar seu pensamento? Você pode pular isso.",
+    "write": "Escrever",
+    "voice": "Ditar",
+    "aac": "Usar símbolos",
+    "reflection": "Minha explicação",
+    "dictate": "Com este campo selecionado, use o controle de ditado do teclado ou o atalho de digitação por voz do seu dispositivo. Você pode editar as palavras antes de mantê-las.",
+    "keep": "Continue para esta etapa",
+    "myNote": "Minha explicação: {note}",
+    "noticed": "Percebi",
+    "changed": "eu mudei",
+    "compared": "eu comparei",
+    "checked": "eu verifiquei"
+  },
+  "difficultyReview": {
+    "title": "Revisão de dificuldade",
+    "level": "Nível de instrução: {from} a {to}",
+    "accept": "Aprovar a alteração proposta",
+    "decline": "Recusar a mudança",
+    "smallerStep": "Dê um passo menor",
+    "slowerPacing": "Mantenha esse nível e diminua o ritmo",
+    "extraExamples": "Mantenha este nível e adicione exemplos resolvidos",
+    "note": "Contexto opcional para a equipe assistencial",
+    "choice": "Escolha uma resposta",
+    "submit": "Decisão recorde",
+    "busy": "Salvando decisão…",
+    "saved": "Sua decisão foi registrada.",
+    "failed": "A decisão não pôde ser confirmada. Tente novamente.",
+    "closed": "Outro adulto já respondeu ou o perfil do aluno mudou. Atualize para ver a recomendação atual.",
+    "forbidden": "Você pode ver esta recomendação. Outro adulto autorizado deve decidir.",
+    "retry": "Recarregar recomendações",
+    "select": "Selecione uma resposta",
+    "offline": "Conecte-se para revisar recomendações de dificuldade.",
+    "narrower_scope": "Limite a mudança a um assunto ou habilidade",
+    "slower_pace": "Use um ritmo mais lento",
+    "extra_scaffolding": "Adicione exemplos guiados",
+    "modality_preference": "Leia as instruções em voz alta",
+    "skillStrand": "Assunto ou vertente de habilidade",
+    "approvalStands": "A aprovação original permanece em vigor.",
+    "followUpResponses": "Quedas de acompanhamento registradas",
+    "recordFollowUp": "Registre uma recusa de acompanhamento"
+  },
+  "storyRetell": {
+    "title": "Cena da história",
+    "readAloud": "Ler em voz alta",
+    "prompt": "Em uma frase, o que aconteceu nesta parte da história?",
+    "placeholder": "Digite sua recontagem ou pista principal da história…",
+    "failed": "Não foi possível confirmar sua resposta. Tente novamente.",
+    "saved": "Salvo",
+    "sending": "Enviando…",
+    "submit": "Compartilhe minha recontagem"
+  },
+  "brainNarration": {
+    "learner": "seu aluno",
+    "stage": "Etapa {index} de 7. {title}.",
+    "pending": "Ainda não comecei.",
+    "progress": "Isso está em andamento.",
+    "basedOn": "baseado em {sources}",
+    "replayAdded": "{items} foram adicionados para {name}.",
+    "adding": "Adicionando {items} para {name}.",
+    "added": "{items} adicionado para {name}.",
+    "opening": "À esquerda está o Aivo Main Brain – a base de ensino compartilhada usada por todos os tutores da Aivo. À direita está o Learning Brain do {name}, que começa como um contorno escuro e ganha suas próprias cores e conexões à medida que Aivo personaliza a base. As informações se movem da esquerda para a direita: Aivo sintetiza um perfil de aprendizagem para {name} a partir da evidência que você autorizou e ajusta-a para se adequar. O Cérebro de Aprendizagem do {name} torna-se visivelmente distinto – este é um perfil de aprendizagem educacional, não uma cópia de um cérebro biológico.",
+    "replay": "Esta repetição explica como o perfil foi construído. Leia cada passo abaixo.",
+    "live": "Aivo está construindo o perfil agora. As etapas são atualizadas à medida que cada uma é alcançada.",
+    "evidence": "Fonte: {sources}.",
+    "confidence": "Confiança: {confidence}.",
+    "moreEvidence": "Aivo precisa de mais evidências aqui.",
+    "textVersion": "Versão de texto",
+    "stages": {
+      "gathering_input": {
+        "title": "Reunindo informações confiáveis",
+        "caption": "Estamos reunindo informações que ajudam a Aivo a entender como {name} aprende."
+      },
+      "checking_evidence": {
+        "title": "Verificando e organizando evidências",
+        "caption": "A Aivo distingue resultados observados, contribuições da família e de educadores, apoios documentados e pontos que precisam de mais evidências."
+      },
+      "finding_strengths": {
+        "title": "Identificando pontos fortes e pontos de partida",
+        "caption": "Primeiro, a Aivo identifica o que {name} já faz bem e por onde começar em cada matéria."
+      },
+      "adding_supports": {
+        "title": "Adicionando apoios à aprendizagem",
+        "caption": "A Aivo acrescenta apoios que facilitam o acesso à aprendizagem."
+      },
+      "calibrating_tutors": {
+        "title": "Ajustando os tutores",
+        "caption": "Cada tutor da Aivo adapta seu ensino ao perfil personalizado de {name}."
+      },
+      "creating_brain": {
+        "title": "Criando o cérebro personalizado",
+        "caption": "O cérebro de aprendizagem de {name} ganha forma com suas próprias cores e conexões."
+      },
+      "review_approval": {
+        "title": "Revisar e aprovar",
+        "caption": "Antes de aprovar, revise o que a Aivo aprendeu e como as aulas vão mudar."
+      }
+    },
+    "sources": {
+      "parent_report": "Avaliação da família",
+      "caregiver_report": "Relato da pessoa cuidadora",
+      "teacher_report": "Relato docente",
+      "therapist_report": "Recomendação do terapeuta",
+      "learner_baseline": "Observação na avaliação inicial",
+      "lesson_observation": "Observação durante as aulas",
+      "iep_document": "Plano educacional individualizado",
+      "support_plan": "Plano de apoio",
+      "accessibility_preference": "Preferências de acessibilidade",
+      "curriculum_context": "Contexto curricular",
+      "system_inference": "Inferência da Aivo"
+    },
+    "confidenceLevel": {
+      "high": "alto",
+      "medium": "médio",
+      "low": "baixo",
+      "needs_more_evidence": "precisa de mais evidências"
+    }
+  },
+  "studioAccess": {
+    "switch1": "A varredura avança automaticamente. Pressione Espaço ou Enter para selecionar.",
+    "switch2": "Pressione a seta direita para avançar e Espaço ou Enter para selecionar."
   }
 }

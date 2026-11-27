@@ -85,8 +85,8 @@ export async function verifyHomework(p: Page, learner: string, id: string) {
   await p.goto(`/parent/learners/${encodeURIComponent(learner)}/homework`);
   const row = p.getByTestId(`parent-uploaded-homework-${id}`);
   await row.locator('button[aria-expanded="false"]').click();
-  const review = p.getByRole("region").filter({ hasText: /14\s*\+\s*9/ });
-  await expect(review).toContainText(/minutes|minutos/i);
+  const review = row.getByRole("region").filter({ hasText: /14\s*\+\s*9/ });
+  await expect(review).toContainText(/(?:minutes| minutos)[^·]*·\s*\d+(?:[.,]\d+)?\s*$/im);
   await expect(review.locator("ul li").first()).toBeVisible();
   await expect(review).toContainText(/no solution was shown|no se (mostró|reveló)|not shown/i);
   await button(review, /photo|foto/i).click();

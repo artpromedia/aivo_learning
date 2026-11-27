@@ -16,7 +16,7 @@ export function SponsorVoucher({ learnerId, refresh, initialCode }: { learnerId:
       disabled={v.busy || !!v.receipt} onChange={event => v.edit(event.target.value)} /></label>
     {v.required && <label className="block"><input type="checkbox" checked={v.attested} disabled={v.busy}
       onChange={event => v.setAttested(event.target.checked)} /> {v.prompt || t("attest")}</label>}
-    {!v.receipt && <button className="min-h-11 rounded-lg bg-primary px-4 font-bold text-white" disabled={disabled}>{t("redeem")}</button>}
+    {!v.receipt && <button type="submit" className="min-h-11 rounded-lg bg-primary px-4 font-bold text-white" disabled={disabled}>{t("redeem")}</button>}
     {message && <p role="status">{message}</p>}
   </form>;
 }

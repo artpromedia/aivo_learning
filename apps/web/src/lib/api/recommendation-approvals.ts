@@ -34,13 +34,27 @@ export type ProfileRecommendationStatus =
 export type RecommendationDecisionScope = "family_b2c" | "school_governed";
 
 /** Wire shape of recommendation-svc's ProfileRecommendation (services/recommendation-svc/src/services/types.ts). */
+export interface DifficultyFollowUp {
+  actorId: string;
+  actorRole: string;
+  responseType: "decline";
+  context: { freeText: string | null };
+  recordedAt: string;
+  approvalStood: true;
+}
+
+export function difficultyApprovalStands(status?: ProfileRecommendationStatus) {
+  return status === "APPROVED" || status === "AMENDED" || status === "APPLIED";
+}
+
 export interface ProfileRecommendation {
   id: string;
   learnerId: string;
   type: string; // e.g. "delivery_level_change" | "rebaseline_request"
   title: string;
   /** Present on a D3 difficulty decision; derived from the viewer's verified relationship. */
-  difficultyDecision?: { canDecide: boolean; rule: string };
+  difficultyDecision?: { canDecide: boolean; canRecordFollowUp?: boolean; rule: string };
+  followUpResponses?: DifficultyFollowUp[];
   parentSummary: string;
   /** Teacher projection of the same candidate; only sent to teacher relationships. */
   teacherSummary?: string | null;
@@ -117,13 +131,14 @@ function recommendationsUnavailable<T>(): Result<T> {
 /** Pending (parent-approval-gated) candidates for one learner, newest first. */
 export async function listPendingProfileRecommendations(
   learnerId: string,
+  includeDifficultyFollowUps = false,
 ): Promise<Result<ProfileRecommendation[]>> {
   const r = await viaService<
     { recommendations?: ProfileRecommendation[] },
     ProfileRecommendation[]
   >(
     SVC,
-    `/api/recommendations/learner/${encodeURIComponent(learnerId)}?status=PENDING`,
+    `/api/recommendations/learner/${encodeURIComponent(learnerId)}?${includeDifficultyFollowUps ? "includeDifficultyFollowUps=true" : "status=PENDING"}`,
     (w) => (Array.isArray(w?.recommendations) ? w.recommendations : []),
     // Fixture fallback (dev/demo runs only) keeps the historic empty list.
     () => ok<ProfileRecommendation[]>([]),
@@ -254,6 +269,10 @@ export const difficultyVariations = {
   smallerStep: { kind: "smaller_step", presentationStep: "half_band" },
   slowerPacing: { kind: "same_level_with_supports", addedSupports: ["slower_pacing"] },
   extraExamples: { kind: "same_level_with_supports", addedSupports: ["extra_worked_examples"] },
+  narrower_scope: { kind: "narrower_scope" },
+  slower_pace: { kind: "same_level_with_supports", addedSupports: ["slower_pacing"] },
+  extra_scaffolding: { kind: "same_level_with_supports", addedSupports: ["extra_worked_examples"] },
+  modality_preference: { kind: "same_level_with_supports", addedSupports: ["read_aloud_emphasis"] },
 } as const;
 
 export type DifficultyChoice = "accept" | "decline" | keyof typeof difficultyVariations;
@@ -264,14 +283,24 @@ export function decideDifficulty(
   id: string,
   choice: DifficultyChoice,
   note: string,
+  skillStrand?: string,
 ): Promise<Result<ProfileRecommendation | null>> {
   const context = note.trim() ? { freeText: note.trim() } : undefined;
   const varies = choice !== "accept" && choice !== "decline";
-  return viaServiceWrite<{ recommendation?: ProfileRecommendation }, ProfileRecommendation | null>(
+  const variation = varies
+    ? { ...difficultyVariations[choice], ...(choice === "narrower_scope" ? { skillStrand } : {}) }
+    : undefined;
+  return viaServiceWrite<{
+    recommendation?: ProfileRecommendation;
+    approvalStands?: boolean;
+    followUpResponses?: DifficultyFollowUp[];
+  }, ProfileRecommendation | null>(
     SVC,
     `/api/recommendations/${encodeURIComponent(id)}/${varies ? "amend" : choice}`,
-    { method: "POST", body: { ...(varies ? { variation: difficultyVariations[choice] } : {}), ...(context ? { context } : {}) } },
-    (wire) => wire?.recommendation ?? null,
+    { method: "POST", body: { ...(variation ? { variation } : {}), ...(context ? { context } : {}) } },
+    (wire) => wire?.recommendation
+      ? { ...wire.recommendation, ...(wire.approvalStands && { followUpResponses: wire.followUpResponses }) }
+      : null,
     () => ok<ProfileRecommendation | null>(null),
   );
 }

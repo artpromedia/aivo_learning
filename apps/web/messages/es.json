@@ -6825,7 +6825,19 @@
         "note": "La tarea es ligera y opcional: práctica breve y tranquila que se basa en lo que {name} hizo en clase. Sin presiones.",
         "start": "Empezar",
         "view": "Ver",
-        "solutionViewed": "Solución vista en la pregunta {n}"
+        "solutionViewed": "Solución vista en la pregunta {n}",
+        "uploadComplete": "Práctica completada",
+        "uploadProgress": "En curso",
+        "uploadReady": "Listo",
+        "uploadProcessing": "Procesando",
+        "uploadFailed": "Se necesita una foto más clara",
+        "partialError": "No se pudieron cargar algunos registros de tareas.",
+        "uploadsLabel": "Hojas de tareas subidas",
+        "uploadsHeading": "Tareas subidas y hojas de práctica guiada",
+        "assisted": "Práctica con ayuda · excluida del dominio independiente",
+        "subjectHomework": "Tarea de {subject}",
+        "guidedQuestions": "Preguntas: {count} · Práctica guiada con tutor",
+        "runsLabel": "Sesiones de lecciones y práctica con tutor"
       },
       "iep": {
         "accommodations": "Adaptaciones activas",
@@ -17681,7 +17693,10 @@
         "district_admin": "{inviter} te ha invitado a administrar la cuenta del distrito de {learner} en Aivo.",
         "sped_lead": "{inviter} te ha invitado a dirigir el apoyo de educación especial de {learner} en Aivo.",
         "platform_admin": "{inviter} te ha invitado a un puesto de administración de la plataforma Aivo en la organización de {learner}.",
-        "community_facilitator": "{inviter} te invitó a apoyar a {learner} como facilitador comunitario en su cohorte asignada de Aivo — la facturación, los consentimientos y los registros IEP permanecen privados."
+        "community_facilitator": "{inviter} te invitó a apoyar a {learner} como facilitador comunitario en su cohorte asignada de Aivo — la facturación, los consentimientos y los registros IEP permanecen privados.",
+        "counselor": "Apoya el bienestar escolar del estudiante y coordina con su equipo.",
+        "paraprofessional": "Brinda apoyo diario al aprendizaje como parte del equipo escolar.",
+        "case_manager": "Coordina el plan del estudiante y realiza el seguimiento con su equipo."
       },
       "dashboardCta": "Ir a mi panel",
       "decline": "Rechazar invitación",
@@ -36970,6 +36985,94 @@
     "forbidden": "Puede ver esta recomendación. Otro adulto autorizado debe tomar la decisión.",
     "retry": "Volver a cargar las recomendaciones",
     "select": "Seleccione una respuesta",
-    "offline": "Conéctese para revisar las recomendaciones de dificultad."
+    "offline": "Conéctese para revisar las recomendaciones de dificultad.",
+    "narrower_scope": "Limitar el cambio a una materia o habilidad",
+    "slower_pace": "Avanzar más despacio",
+    "extra_scaffolding": "Añadir ejemplos guiados",
+    "modality_preference": "Leer las instrucciones en voz alta",
+    "skillStrand": "Materia o área de habilidad",
+    "approvalStands": "La aprobación original sigue vigente.",
+    "followUpResponses": "Rechazos posteriores registrados",
+    "recordFollowUp": "Registrar un rechazo posterior"
+  },
+  "storyRetell": {
+    "title": "Escena de la historia",
+    "readAloud": "Leer en voz alta",
+    "prompt": "En una frase, ¿qué pasó en esta parte de la historia?",
+    "placeholder": "Escribe tu resumen o una pista clave de la historia…",
+    "failed": "No pudimos confirmar tu respuesta. Inténtalo de nuevo.",
+    "saved": "Guardado",
+    "sending": "Enviando…",
+    "submit": "Compartir mi resumen"
+  },
+  "brainNarration": {
+    "learner": "tu estudiante",
+    "stage": "Paso {index} de 7. {title}.",
+    "pending": "Aún no ha comenzado.",
+    "progress": "Está en curso.",
+    "basedOn": "a partir de {sources}",
+    "replayAdded": "{items}: se añadieron al perfil de {name}.",
+    "adding": "Añadiendo {items} al perfil de {name}.",
+    "added": "{items}: añadido al perfil de {name}.",
+    "opening": "A la izquierda está el Cerebro Principal de Aivo, la base de enseñanza que comparten todos sus tutores. A la derecha está el Cerebro de Aprendizaje de {name}. Al principio se ve como una silueta tenue y, a medida que Aivo personaliza la base, adquiere sus propios colores y conexiones. La información va de izquierda a derecha: Aivo crea y adapta un perfil de aprendizaje para {name} a partir de la evidencia que autorizaste. El Cerebro de Aprendizaje de {name} se distingue cada vez más. Es un perfil educativo, no una copia de un cerebro biológico.",
+    "replay": "Esta repetición explica cómo se creó el perfil. Lee cada paso a continuación.",
+    "live": "Aivo está creando el perfil. Los pasos se actualizan conforme avanza.",
+    "evidence": "Fuente: {sources}.",
+    "confidence": "Nivel de confianza: {confidence}.",
+    "moreEvidence": "Aivo necesita más evidencia en esta área.",
+    "textVersion": "Versión en texto",
+    "stages": {
+      "gathering_input": {
+        "title": "Reuniendo información de confianza",
+        "caption": "Reunimos la información que ayuda a Aivo a entender cómo aprende {name}."
+      },
+      "checking_evidence": {
+        "title": "Revisando y organizando la evidencia",
+        "caption": "Aivo distingue los resultados observados, la información de las familias y docentes, los apoyos documentados y las áreas que requieren más evidencia."
+      },
+      "finding_strengths": {
+        "title": "Identificando fortalezas y puntos de partida",
+        "caption": "Primero, Aivo identifica lo que {name} ya hace bien y por dónde empezar en cada materia."
+      },
+      "adding_supports": {
+        "title": "Añadiendo apoyos para el aprendizaje",
+        "caption": "Aivo añade apoyos que facilitan el acceso al aprendizaje."
+      },
+      "calibrating_tutors": {
+        "title": "Ajustando los tutores",
+        "caption": "Cada tutor de Aivo adapta su enseñanza al perfil personalizado de {name}."
+      },
+      "creating_brain": {
+        "title": "Creando el cerebro personalizado",
+        "caption": "El cerebro de aprendizaje de {name} toma forma con sus propios colores y conexiones."
+      },
+      "review_approval": {
+        "title": "Revisar y aprobar",
+        "caption": "Antes de aprobar, revisa lo que aprendió Aivo y cómo cambiarán las lecciones."
+      }
+    },
+    "sources": {
+      "parent_report": "Evaluación de la familia",
+      "caregiver_report": "Informe de la persona cuidadora",
+      "teacher_report": "Informe docente",
+      "therapist_report": "Recomendación del terapeuta",
+      "learner_baseline": "Observación de la evaluación inicial",
+      "lesson_observation": "Observación durante las lecciones",
+      "iep_document": "IEP",
+      "support_plan": "Plan de apoyo",
+      "accessibility_preference": "Preferencias de accesibilidad",
+      "curriculum_context": "Contexto curricular",
+      "system_inference": "Inferencia de Aivo"
+    },
+    "confidenceLevel": {
+      "high": "alto",
+      "medium": "medio",
+      "low": "bajo",
+      "needs_more_evidence": "requiere más evidencia"
+    }
+  },
+  "studioAccess": {
+    "switch1": "El barrido avanza automáticamente. Pulsa Espacio o Intro para seleccionar.",
+    "switch2": "Pulsa la flecha derecha para avanzar y Espacio o Intro para seleccionar."
   }
 }

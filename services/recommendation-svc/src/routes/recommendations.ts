@@ -446,10 +446,19 @@ export function registerRecommendationRoutes(
         resolutions.set(rec.tenantId, resolution);
       }
       const rule = await resolution;
-      const canDecide = rec.status === "PENDING" && !rec.safety.affectsIEP &&
+      const canRespond = !rec.safety.affectsIEP &&
         !(rec.decisionScope === "school_governed" && role === "parent") &&
         authorizeDifficultyApproval({ actorRole: role, activeRelationships: scope.relationships, resolution: rule }).allowed;
-      return { ...projected, difficultyDecision: { canDecide, rule: rule.rule } };
+      const approved = rec.status === "APPROVED" || rec.status === "AMENDED" || rec.status === "APPLIED";
+      return {
+        ...projected,
+        difficultyDecision: {
+          canDecide: rec.status === "PENDING" && canRespond,
+          ...(approved && { canRecordFollowUp: canRespond }),
+          rule: rule.rule,
+        },
+        ...(approved && canRespond && { followUpResponses: await listFollowUpResponses(rec.id, rec.tenantId) }),
+      };
     }));
   }
 
@@ -467,14 +476,19 @@ export function registerRecommendationRoutes(
     return followUpResponses.length > 0 ? { ...projected, followUpResponses } : projected;
   });
 
-  app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
+  app.get<{ Params: { learnerId: string }; Querystring: { status?: string; includeDifficultyFollowUps?: string } }>(
     "/api/recommendations/learner/:learnerId",
     async (request, reply) => {
       const scope = await requireAdultLearnerScope(request, reply, request.params.learnerId);
       if (!scope) return;
       const all = await store.listByLearner(request.params.learnerId);
       const status = request.query?.status;
-      const filtered = status ? all.filter((r) => r.status === status) : all;
+      const filtered = request.query?.includeDifficultyFollowUps === "true"
+        ? all.filter(r => r.status === "PENDING" || (
+          r.type === "delivery_level_change" && !isPlacementConsentRecommendation(r) &&
+          (r.status === "APPROVED" || r.status === "AMENDED" || r.status === "APPLIED")
+        ))
+        : status ? all.filter(r => r.status === status) : all;
       filtered.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       return {
         recommendations: await projectAdultRead(filtered, request.enterpriseContext!.actorRole!, scope),

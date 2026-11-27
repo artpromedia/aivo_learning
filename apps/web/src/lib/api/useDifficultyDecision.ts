@@ -1,5 +1,5 @@
 import * as React from "react";
-import { decideDifficulty, decisionConflict, type DifficultyChoice, type ProfileRecommendation } from "./recommendation-approvals";
+import { decideDifficulty, decisionConflict, difficultyApprovalStands, type DifficultyFollowUp, type DifficultyChoice, type ProfileRecommendation } from "./recommendation-approvals";
 
 export const difficultyChoices: readonly DifficultyChoice[] = ["accept", "smallerStep", "slowerPacing", "extraExamples", "decline"];
 
@@ -15,24 +15,35 @@ type State = "idle" | "busy" | "saved" | "closed" | "forbidden" | "failed";
 
 /** Shared by the web and native controls. A confirmed response must describe
  * the same learner and recommendation, including after a retry. */
-export function useDifficultyDecision(rec: Pick<ProfileRecommendation, "id" | "learnerId" | "difficultyDecision">) {
+export function useDifficultyDecision(rec: Pick<ProfileRecommendation, "id" | "learnerId" | "difficultyDecision" | "status" | "followUpResponses">) {
   const [choice, setChoice] = React.useState<DifficultyChoice | "">("");
   const [note, setNote] = React.useState("");
   const [state, setState] = React.useState<State>("idle");
+  const [skillStrand, setSkillStrand] = React.useState("");
+  const [savedFollowUps, setSavedFollowUps] = React.useState<DifficultyFollowUp[]>();
+  const followUps = savedFollowUps ?? rec.followUpResponses ?? [];
+  const postApproval = difficultyApprovalStands(rec.status);
+  const allowed = postApproval ? rec.difficultyDecision?.canRecordFollowUp : rec.difficultyDecision?.canDecide;
   const writing = React.useRef(false);
 
   async function submit() {
-    if (!rec.difficultyDecision?.canDecide || !choice || writing.current || ["saved", "closed", "forbidden"].includes(state)) return;
+    const decision = postApproval ? "decline" : choice;
+    if (!allowed || !decision || writing.current || ["saved", "closed", "forbidden"].includes(state)) return;
+    if (decision === "narrower_scope" && !skillStrand.trim()) return;
     writing.current = true;
     setState("busy");
     try {
-      const result = await decideDifficulty(rec.id, choice, note);
+      const result = await decideDifficulty(rec.id, decision, note, skillStrand.trim());
       if (result.status === "success") {
         const saved = result.data;
-        const expected = choice === "decline" ? ["DECLINED"]
-          : choice === "accept" ? ["APPROVED", "APPLIED"] : ["AMENDED", "APPLIED"];
+        const expected = decision === "decline" ? ["DECLINED"]
+          : decision === "accept" ? ["APPROVED", "APPLIED"] : ["AMENDED", "APPLIED"];
+        const recordedFollowUps = saved?.followUpResponses;
+        const recordedDecline = decision === "decline" && difficultyApprovalStands(saved?.status) &&
+          recordedFollowUps?.some(row => row.responseType === "decline" && row.approvalStood);
         const confirmed = saved?.id === rec.id && saved.learnerId === rec.learnerId &&
-          expected.includes(saved.status);
+          (recordedDecline || (!postApproval && expected.includes(saved.status)));
+        if (confirmed && recordedDecline) setSavedFollowUps(recordedFollowUps);
         setState(confirmed ? "saved" : "failed");
       } else if (decisionConflict(result)) {
         setState("closed");
@@ -45,5 +56,5 @@ export function useDifficultyDecision(rec: Pick<ProfileRecommendation, "id" | "l
       writing.current = false;
     }
   }
-  return { choice, setChoice, note, setNote, state, submit };
+  return { choice, setChoice, note, setNote, skillStrand, setSkillStrand, followUps, postApproval, allowed, state, submit };
 }

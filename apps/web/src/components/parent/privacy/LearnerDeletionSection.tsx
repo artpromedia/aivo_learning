@@ -12,6 +12,7 @@ export function LearnerDeletionSection() {
   const locale = useLocale();
   const { learners, status, reload } = useParentLearners();
   const { history, busy, failed, submit, reasonFor } = useLearnerDeletion();
+  const [formError, setFormError] = React.useState(false);
   const [selected, setSelected] = React.useState("");
   const [confirmation, setConfirmation] = React.useState("");
   const records = history.data ?? [];
@@ -46,8 +47,15 @@ export function LearnerDeletionSection() {
       </ul>}
       {candidates.length > 0 && <form className="space-y-2" onSubmit={async (event) => {
         event.preventDefault();
-        if (child && confirmation === "DELETE" && await submit(child.id, confirmation)) {
-          setSelected(""); setConfirmation("");
+        if (!child || confirmation !== "DELETE") return;
+        setFormError(false);
+        try {
+          if (await submit(child.id, confirmation)) {
+            setSelected("");
+            setConfirmation("");
+          }
+        } catch {
+          setFormError(true);
         }
       }}>
         <Label htmlFor="deletion-learner">{t("choose")}</Label>
@@ -63,6 +71,6 @@ export function LearnerDeletionSection() {
         </>}
       </form>}
     </>}
-    {failed && <p role="alert">{t("error")}</p>}
+    {(failed || formError) && <p role="alert">{t("error")}</p>}
   </section>;
 }

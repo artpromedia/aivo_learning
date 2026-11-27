@@ -83,6 +83,7 @@ export default defineConfig({
     baseURL,
     extraHTTPHeaders: { "content-type": "application/json" },
     trace: "retain-on-failure",
+    video: "retain-on-failure",
   },
   projects: [
     // Non-browser project: specs use the APIRequestContext only.

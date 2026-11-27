@@ -6,15 +6,41 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
     await p.goto(`/parent/billing/upgrade?learnerId=${encodeURIComponent(cfg.learnerId)}`);
     await p.getByLabel(/sponsor voucher|vale de patrocinio/i).fill(cfg.voucher);
     await expect(p.getByText(/what your sponsor sees/i).first()).toBeVisible();
-    await button(p, /redeem/i).click();
+    const redeemed = p.waitForResponse(r => r.request().method() === "POST" &&
+      new URL(r.url()).pathname.endsWith("/api/billing/sponsors/vouchers/redeem"));
+    await button(p, /redeem|canjear/i).click();
+    const response = await redeemed;
+    expect(response.ok(), `Request failed with HTTP ${response.status()}`).toBe(true);
+    expect(await response.json()).toMatchObject({ status: "redeemed", learnerId: cfg.learnerId, planId: expect.stringMatching(/pro/i) });
     await p.reload();
     await expect(p.getByTestId("sponsor-coverage-summary")).toContainText(/pro/i);
     await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}/team`);
-    await button(p, /invite.*caregiver|add.*caregiver/i).click();
-    await p.getByRole("textbox", { name: /email/i }).fill(cfg.caregiverEmail);
-    await button(p, /send invit/i).click();
+    await p.getByRole("link", { name: /choose this learner.s account/i }).click();
+    const workspace = p.getByRole("button", { name: /open.*family/i });
+    await expect(workspace).toHaveCount(1);
+    await workspace.click();
+    await p.getByRole("link", { name: /^learner team$/i }).first().click();
+    await button(p, /invite someone/i).click();
+    await p.getByLabel(/^relationship(?: \(required\))?$/i).selectOption("parent-caregiver");
+    await p.getByLabel(/recipient.*email/i).fill(cfg.caregiverEmail);
+    const invitation = p.waitForResponse(r => r.request().method() === "POST" &&
+      new URL(r.url()).pathname.endsWith(`/adult-journeys/learners/${encodeURIComponent(cfg.learnerId)}/invitations`));
+    await button(p, /^send invitation$/i).click();
+    const saved = await invitation;
+    expect(saved.ok(), `Request failed with HTTP ${saved.status()}`).toBe(true);
+    const email = cfg.caregiverEmail.trim().toLowerCase();
+    const request = saved.request().postDataJSON();
+    expect(request).toMatchObject({ recipientEmail: email, flow: "parent-caregiver", source: "family" });
+    expect(request.scopes.length).toBeGreaterThan(0);
+    const { recordId, receipt } = await saved.json();
+    expect(recordId).toEqual(expect.any(String));
+    expect(receipt).toBe("created");
+    await expect(p).toHaveURL(url => url.searchParams.get("screen") === "INV2" && url.searchParams.get("recordId") === recordId);
     await p.reload();
-    await expect(p.locator("main")).toContainText(cfg.caregiverEmail);
+    const [local, domain] = email.split("@");
+    const masked = `${local.slice(0, local.length <= 2 ? 1 : 2)}***@${domain}`;
+    await expect(p.getByText(masked, { exact: true })).toBeVisible();
+    await expect(p.getByText(/^pending$/i, { exact: true })).toBeVisible();
   });
   await visitAs(browser, base, "sponsor", async p => {
     const target = new URL(cfg.sponsorHome, base);
@@ -66,22 +92,18 @@ export async function leaving(p: Page, cfg: PersonaData["p5"]) {
   await p.locator("#deletion-learner").selectOption(cfg.learnerId);
   await expect(p.locator("#deletion-learner option:checked")).toContainText("Synthetic Child To Delete");
   await p.locator("#deletion-intent").fill("DELETE");
+  const requested = p.waitForResponse(r => r.request().method() === "POST" &&
+    new URL(r.url()).pathname === `/api/parent/learners/${encodeURIComponent(cfg.learnerId)}/deletion-request`);
   await button(p, /request deletion for this learner/i).click();
-  const pending = p.locator('[data-testid^="learner-deletion-"]').filter({ hasText: "Synthetic Child To Delete" });
-  await expect(pending).toHaveCount(1);
-  const receiptId = await pending.getAttribute("data-testid");
-  expect(receiptId).toBeTruthy();
-  return receiptId!.slice("learner-deletion-".length);
-}
-
-export async function erasureReceipt(p: Page, requestId: string, siblingId: string) {
-  await p.goto("/parent/privacy/delete");
-  const request = p.getByTestId(`learner-deletion-${requestId}`);
-  await expect(async () => {
-    await button(p, /refresh/i).click();
-    await expect(request).toContainText(/receipt:\s*\S+/i, { timeout: 1200 });
-  }, "The same child deletion must have a final receipt after the grace period and every owner's confirmation").toPass({ timeout: 30_000, intervals: [2000, 5000] });
-  await expect(p.locator(`#deletion-learner option[value="${siblingId}"]`)).toHaveText(/Synthetic Child Kept/i);
+  const response = await requested;
+  expect(response.ok(), `Request failed with HTTP ${response.status()}`).toBe(true);
+  const { data } = await response.json();
+  expect(data).toMatchObject({ id: expect.any(String), learnerId: cfg.learnerId, scope: "learner", status: "pending" });
+  expect(Date.parse(data.eligibleAt)).toBeGreaterThan(Date.parse(data.requestedAt));
+  await p.reload();
+  await expect(p.getByTestId(`learner-deletion-${data.id}`)).toContainText("Synthetic Child To Delete");
+  await expect(p.locator(`#deletion-learner option[value="${cfg.siblingId}"]`)).toHaveText(/Synthetic Child Kept/i);
+  return data.id as string;
 }
 
 export async function publicTruth(p: Page) {

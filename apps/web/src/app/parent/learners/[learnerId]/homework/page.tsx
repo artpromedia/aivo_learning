@@ -22,9 +22,28 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
-import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
+import { type HomeworkStudioDomainKey, resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { HomeworkReviewButton } from "@/components/shared/HomeworkOversightReview";
 import { ParentHomeworkSolutionHistory } from "@/components/parent/ParentHomeworkSolutionHistory";
+
+const HOMEWORK_SUBJECT_MESSAGES: Record<HomeworkStudioDomainKey, string> = {
+  math: "math",
+  reading: "ela",
+  writing: "ela",
+  science: "science",
+  history: "history",
+  geography: "geography",
+  coding: "coding",
+  engineering: "stem",
+  art: "creative",
+  music: "music",
+  speech: "speech",
+  world_languages: "languages",
+  sel: "sel",
+  pe_health: "pe",
+  life_skills: "life_skills",
+  executive_function: "lifeSkills",
+};
 
 export default function HomeworkTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -71,17 +90,17 @@ export default function HomeworkTab() {
   const uploadStatusLabel = (status: HomeworkAssignment["status"]): string => {
     switch (status) {
       case "COMPLETED":
-        return "Completed practice";
+        return t("uploadComplete");
       case "IN_PROGRESS":
-        return "In progress";
+        return t("uploadProgress");
       case "READY":
-        return "Ready";
+        return t("uploadReady");
       case "PROCESSING":
-        return "Processing";
+        return t("uploadProcessing");
       case "FAILED":
-        return "Needs clearer photo";
+        return t("uploadFailed");
       default:
-        return "Ready";
+        return t("uploadReady");
     }
   };
 
@@ -98,7 +117,7 @@ export default function HomeworkTab() {
           role="status"
           className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-card border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900"
         >
-          <span>Some homework records couldn&apos;t load right now.</span>
+          <span>{t("partialError")}</span>
           <Button
             variant="secondary"
             size="sm"
@@ -117,13 +136,13 @@ export default function HomeworkTab() {
       ) : (
         <div className="flex flex-col gap-6">
           {uploadedAssignments.length > 0 && (
-            <section aria-label="Uploaded homework worksheets" data-testid="parent-uploaded-homework-list">
+            <section aria-label={t("uploadsLabel")} data-testid="parent-uploaded-homework-list">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">
-                  Uploaded Homework & Guided Worksheets
+                  {t("uploadsHeading")}
                 </h2>
                 <span className="rounded-chip border border-subtle bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted-strong">
-                  Assisted practice · never inflated as independent mastery
+                  {t("assisted")}
                 </span>
               </div>
               <ul className="flex flex-col gap-2">
@@ -144,10 +163,10 @@ export default function HomeworkTab() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-bold text-ink">
-                          {domain.label} Homework
+                          {t("subjectHomework", { subject: ts(HOMEWORK_SUBJECT_MESSAGES[domain.domainKey]) })}
                         </div>
                         <div className="text-xs text-muted">
-                          {a.problemCount} {a.problemCount === 1 ? "question" : "questions"} · Guided tutor practice
+                          {t("guidedQuestions", { count: a.problemCount })}
                         </div>
                         <ParentHomeworkSolutionHistory reveals={a.solutionReveals} />
                       </div>
@@ -174,10 +193,10 @@ export default function HomeworkTab() {
           )}
 
           {rows.length > 0 && (
-            <section aria-label="Tutor lesson runs">
+            <section aria-label={t("runsLabel")}>
               {uploadedAssignments.length > 0 && (
                 <h2 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-muted-strong">
-                  Tutor Lesson & Practice Runs
+                  {t("runsLabel")}
                 </h2>
               )}
               <ul className="flex flex-col gap-2">
@@ -189,7 +208,7 @@ export default function HomeworkTab() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-bold text-ink">{r.title}</div>
                       <div className="text-xs text-muted">
-                        {t.has(r.subject) || ts.has?.(r.subject) ? ts(r.subject) : r.subject}
+                        {ts.has(r.subject) ? ts(r.subject) : r.subject}
                       </div>
                     </div>
                     <span
@@ -202,7 +221,7 @@ export default function HomeworkTab() {
                             : "border-default bg-surface text-muted-strong",
                       )}
                     >
-                      {r.status.replace("_", " ")}
+                      {r.status === "completed" ? t("uploadComplete") : r.status === "in_progress" ? t("uploadProgress") : t("uploadReady")}
                     </span>
                     <Button variant="secondary" size="sm" href={pinGateHref(r)}>
                       {cta(r.status)}

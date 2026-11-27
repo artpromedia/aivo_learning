@@ -97,7 +97,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
 
   // Stay pending until the learner id resolves — never emit /learner/?status=… .
   const recs = useResult<ProfileRecommendation[]>(
-    () => listPendingProfileRecommendations(learnerId),
+    () => listPendingProfileRecommendations(learnerId, true),
     [learnerId],
     { enabled: Boolean(learnerId), identity: learnerId },
   );

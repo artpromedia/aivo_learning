@@ -998,7 +998,17 @@
       "schoolBadgeSubmit": "使用徽章登录",
       "schoolBadgeCancel": "改用 PIN 码",
       "schoolBadgeInvalid": "该校园徽章无效，请向老师索取新的徽章。",
-      "schoolBadgeUnavailable": "校园徽章登录暂时不可用，请稍后重试。"
+      "schoolBadgeUnavailable": "校园徽章登录暂时不可用，请稍后重试。",
+      "existingPinToggle": "使用我的学员 ID 和 PIN",
+      "learnerIdLabel": "学员登录 ID",
+      "learnerIdHint": "家长可以在您的学习者个人资料中找到此 ID。",
+      "existingPinCancel": "返回保存的配置文件",
+      "duplicateLearner": "具有这些详细信息的学习者已在您的家庭中拥有个人资料。",
+      "useExistingProfile": "登录现有的个人资料",
+      "scanBadge": "扫描徽章照片",
+      "unreadableBadge": "我们无法读取该二维码。尝试另一张照片或输入老师提供的代码。",
+      "createDifferentLearner": "这些是不同的学习者。创建一个单独的配置文件。",
+      "sharedDeviceHint": "使用您的学员 ID 和 PIN 码，或老师颁发的徽章。"
     },
     "admin": {
       "badge": "管理员",
@@ -6761,7 +6771,19 @@
         "note": "作业轻松且可选——是基于 {name} 课堂内容的简短、平和的练习。没有压力。",
         "start": "开始",
         "view": "查看",
-        "solutionViewed": "已查看第 {n} 题的解答"
+        "solutionViewed": "已查看第 {n} 题的解答",
+        "uploadComplete": "已完成练习",
+        "uploadProgress": "进行中",
+        "uploadReady": "准备好",
+        "uploadProcessing": "加工",
+        "uploadFailed": "需要一张更清晰的照片",
+        "partialError": "一些作业记录现在无法加载。",
+        "uploadsLabel": "上传的作业表",
+        "uploadsHeading": "上传的作业和指导工作表",
+        "assisted": "辅助练习·排除在独立掌握之外",
+        "subjectHomework": "{subject}作业",
+        "guidedQuestions": "问题：{count}·指导导师练习",
+        "runsLabel": "导师课程和练习"
       },
       "iep": {
         "accommodations": "生效中的支持措施",
@@ -6951,6 +6973,21 @@
           "learner": "学习者",
           "staff": "工作人员"
         }
+      },
+      "start": {
+        "open": "新消息",
+        "heading": "关于 {learner} 的留言",
+        "recipient": "发送至",
+        "choose": "选择一名护理团队成员",
+        "learner": "选择此消息所涉及的学习者。",
+        "subject": "主题",
+        "body": "信息",
+        "loading": "正在加载您的护理团队...",
+        "none": "没有护理团队成员可以发送有关该学习者的消息。",
+        "loadError": "无法加载您的护理团队。",
+        "failed": "该消息无法得到证实。检查收件人并重试。",
+        "sending": "正在发送...",
+        "sent": "您的消息已发送。"
       }
     },
     "notifications": {
@@ -7122,6 +7159,32 @@
           "substance_use": "酒精、烟草和毒品",
           "personal_safety_abuse_prevention": "人身安全"
         }
+      },
+      "childDeletion": {
+        "reviewOwnership": "隐私团队正在检查您的家庭控制哪些记录。",
+        "reviewIdentity": "隐私团队正在确认删除之前验证身份。",
+        "reviewApproval": "该请求正在等待授权审阅者。",
+        "reviewRecords": "删除正在等待保存这些记录的系统或设备的确认。",
+        "reviewBilling": "计费提供商尚未确认订阅更改。",
+        "reviewLegal": "合法保留需要保留一些记录。",
+        "schoolRetention": "学校控制的记录保留在学校或学区。",
+        "title": "删除一名学习者的家庭数据",
+        "impact": "选择您想要删除其家庭管理数据的孩子。您的帐户和其他孩子保持活跃状态​​。由学校或学区控制的记录由学校保留。您可以在 30 天的等待期内撤回待处理的请求。",
+        "billing": "对于通过 Apple 或 Google 购买的订阅，请使用向您收费的商店停止续订。检查您的家庭账单页面是否有其他订阅。",
+        "refresh": "刷新请求状态",
+        "error": "我们无法完成此操作。检查您的连接并重试。",
+        "choose": "选择学习者",
+        "confirm": "要请求删除 {name}，请键入 DELETE。",
+        "request": "请求删除该学习者",
+        "record": "请求 {id}",
+        "receipt": "收据：{id}",
+        "withdraw": "提款请求",
+        "eligible": "擦除可以从 {date} 开始。",
+        "pending": "等待宽限期结束。",
+        "processing": "正在处理该请求。",
+        "held": "该请求已被搁置。保留要求可能会延迟擦除。",
+        "completed": "请求已完成。学校控制的记录可能会保留。",
+        "cancelled": "该请求已被撤回。"
       }
     },
     "recommendations": {
@@ -11160,6 +11223,36 @@
         "conflict": "此作业在打开后已被更改。请重新加载后再试。",
         "notFound": "此作业已不可用。",
         "generic": "未能保存更改。请重试。"
+      },
+      "create": {
+        "open": "分配适应性技能",
+        "close": "关闭",
+        "submit": "创建自适应作业",
+        "success": "创建自适应作业",
+        "subject": "主题",
+        "search": "搜索技巧或标准",
+        "skill": "课程技能",
+        "chooseSkill": "选择技能",
+        "standard": "标准",
+        "skillOnly": "使用所选技能",
+        "title": "作业标题（可选）",
+        "due": "截止日期（可选）",
+        "classroom": "班级",
+        "chooseClass": "选择班级",
+        "target": "分配给",
+        "class": "全班",
+        "group": "指导组",
+        "learner": "个人学习者",
+        "chooseGroup": "选择一个组",
+        "chooseLearner": "选择学习者",
+        "emptyTargets": "此类中没有符合条件的收件人。",
+        "noSkills": "没有匹配的课程技能。",
+        "loadError": "无法加载分配选项。",
+        "math": "数学",
+        "ela": "阅读和写作",
+        "science": "科学",
+        "socialStudies": "社会研究",
+        "selectMembers": "从该班级中选择小组成员"
       }
     },
     "reviewQueue": {
@@ -17546,7 +17639,10 @@
         "district_admin": "{inviter} 邀请你管理 {learner} 在 Aivo 的学区账户。",
         "sped_lead": "{inviter} 邀请你在 Aivo 上负责 {learner} 的特殊教育支持。",
         "platform_admin": "{inviter} 邀请你担任 {learner} 所属机构的 Aivo 平台管理角色。",
-        "community_facilitator": "{inviter} 邀请您作为社区辅导员在指定的 Aivo 学习小组中支持 {learner}——账单、同意书和 IEP 法律记录保持私密。"
+        "community_facilitator": "{inviter} 邀请您作为社区辅导员在指定的 Aivo 学习小组中支持 {learner}——账单、同意书和 IEP 法律记录保持私密。",
+        "counselor": "支持学习者的学校福祉并与他们的团队协调。",
+        "paraprofessional": "作为学校团队的一部分提供日常学习支持。",
+        "case_manager": "协调学习者的计划并与他们的团队跟进。"
       },
       "dashboardCta": "前往我的仪表板",
       "decline": "拒绝邀请",
@@ -26214,7 +26310,11 @@
       "done": {
         "body": "已将 {count} 个条目导入为草稿。现将交由团队进行审核、确认和签字——尚未生效。",
         "open": "打开 IEP 草稿",
-        "title": "已创建 IEP 草稿"
+        "title": "已创建 IEP 草稿",
+        "privateTitle": "您的私人草稿已保存",
+        "privateBody": "只有您可以看到此草稿。如果您希望您的学校团队考虑已审核的项目，请分享这些项目。",
+        "share": "与我的学校分享已审核的项目",
+        "shared": "与您的学校团队共享的已审核项目"
       },
       "errors": {
         "empty": "请先添加一些 IEP 文本。",
@@ -26240,7 +26340,11 @@
         "pending": "待审核 {count} 个",
         "rejected": "已拒绝 {count} 个",
         "finishBlocked": "{count, plural, other {还有 # 个条目等待你的决定}}",
-        "finishNoAccepted": "请至少接受一个条目，然后再添加这份材料。"
+        "finishNoAccepted": "请至少接受一个条目，然后再添加这份材料。",
+        "savePrivate": "保存我的家庭草稿",
+        "confirmSchedule": "根据文件确认时间表",
+        "documentDate": "文件中显示的年度审核日期",
+        "verifiedMinutes": "根据 {service} 记录的时间表确认的每周分钟数"
       },
       "source": {
         "title": "源文档",
@@ -26789,7 +26893,15 @@
         "successNoMakeup": "服务已记录。此次服务未产生补课义务。",
         "errorBootTitle": "无法加载您的服务工作台",
         "errorUnreachable": "无法连接到规范化 IEP 系统。",
-        "errorLogGeneric": "无法记录此次服务。"
+        "errorLogGeneric": "无法记录此次服务。",
+        "loadingServices": "正在加载分配的处方...",
+        "notEnabled": "您所在的学区尚未启用 IEP 服务日志记录。",
+        "retry": "重试",
+        "prescribed": "规定 {minutes} 分钟",
+        "localDateTime": "使用 YYYY-MM-DD HH:mm 输入本地日期和时间。",
+        "goalOption": "解决目标 {number}",
+        "makeupFor": "补上安排在 {date} 的会议",
+        "receipt": "收据{id}"
       },
       "receipt": {
         "id": "回执",
@@ -26943,6 +27055,23 @@
       "announceUnavailable": "写作辅助不可用，请继续手动撰写。",
       "announceInserted": "已将建议措辞插入草稿，尚未发送任何内容。",
       "announceRestored": "已恢复您之前的措辞。"
+    },
+    "familyTools": {
+      "label": "家庭个别化教育计划行动",
+      "upload": "将 IEP 导入私人草稿",
+      "request": "向 IEP 团队发送或跟踪请求"
+    },
+    "familyNoticeReceipt": {
+      "issuedDate": "已发出{date}",
+      "purpose": "仅当您收到此文件时才确认收到。您对 IEP 服务的决定是单独的。",
+      "rights": "我收到了这份程序保障通知（家长权利）。",
+      "pwn": "我收到了这份事先书面通知。",
+      "recorded": "您的收据已被记录。",
+      "error": "无法确认您的收据。请再试一次。",
+      "signatureIntent": "我正在为该版本的 IEP 签署自己的路线。",
+      "consentLink": "审查同意决定",
+      "signatureLink": "检查您的签名",
+      "noticesLink": "承认家长权利或事先书面通知"
     }
   },
   "staffIep": {
@@ -27870,7 +27999,9 @@
       "kind_review_started": "已开始审核",
       "kind_staff_response": "学校已回复",
       "kind_closed": "已关闭",
-      "kind_other": "更新"
+      "kind_other": "更新",
+      "adoptReviewed": "将审阅的项目添加到学校草稿中",
+      "adoptionResult": "添加了 {imported} 新物品。 {services} 服务需要草稿中的提供商、会话持续时间和频率。"
     }
   },
   "integrations": {
@@ -30342,7 +30473,10 @@
         "deniedTitle": "您无法查看这些报告",
         "deniedBody": "报告可供该学习者的家长或监护人查看。如果您认为这有误，请联系学校。",
         "offline": "您处于离线状态。恢复联网后会加载报告。",
-        "openOnWeb": "要阅读或下载完整报告，请在家庭网站上打开“进展报告”。"
+        "openOnWeb": "要阅读或下载完整报告，请在家庭网站上打开“进展报告”。",
+        "serviceMinutes": "{service}：已发送 {minutes} 服务分钟数",
+        "unnamedService": "个别化教育计划服务",
+        "viewedOn": "已浏览 {date}"
       }
     }
   },
@@ -34039,7 +34173,14 @@
         "scheduling": "正在安排…",
         "confirm": "在周期结束时取消",
         "restoreNote": "无任何费用，不按比例收取部分月费。您可以在 {date} 之前恢复 {name} 的套餐，一切保持不变。",
-        "periodEndsFallback": "周期结束"
+        "periodEndsFallback": "周期结束",
+        "records": "取消会保留该学习者保存的进度和家庭数据。当覆盖期结束时，付费功能也随之结束。您可以在隐私中单独请求删除数据。"
+      },
+      "downgrade": {
+        "title": "切换到专业版",
+        "impact": "专业版可更改学习者的导师访问权限、家庭作业助手津贴和护理团队席位。他们的账户、之前的工作和进度都会被保留。在与您的计费提供商确认之前，请查看价格及其生效时间。",
+        "review": "查看切换到专业版的情况",
+        "unavailable": "我们无法更改计划。检查为该学习者显示的计费提供商，然后重试。"
       }
     },
     "addLearner": {
@@ -36771,5 +36912,167 @@
       "familyAccessHeading": "家庭访问权限",
       "familyAccessBody": "选择您要管理其团队的学习者和账户。"
     }
+  },
+  "subjectResponse": {
+    "math_equivalence": "你的数学答案",
+    "science_cer": "你的主张、证据和推理",
+    "ela_evidence": "你的答案和文中的证据",
+    "code_output": "程序输出，一次一行",
+    "rhythm_pattern": "您的模式（1 为节拍，0 为休息）",
+    "language_acceptance": "你的这句话",
+    "beat": "添加节拍",
+    "rest": "添加休息",
+    "undo": "撤消最后一个节拍或休息",
+    "submit": "检查我的工作"
+  },
+  "firstLessonSetup": {
+    "later": "您可以在第一节课后添加可选详细信息"
+  },
+  "familyVoucher": {
+    "title": "使用赞助商优惠券",
+    "code": "赞助商优惠券代码",
+    "redeem": "兑换优惠券",
+    "privacyTitle": "你的赞助商看到了什么",
+    "privacy": "您的赞助商会看到五人或五人以上团体的总计。您的家人拥有您孩子的帐户和数据。个人工作、IEP 记录和私人聊天均保持私密。",
+    "consented": "您同意与 {name} 分享非临床进展摘要。 IEP 记录、感官档案和私人聊天均保持私密。",
+    "coverage": "由 {name} ({tier}) 赞助",
+    "choose": "选择此优惠券涵盖的儿童",
+    "add": "添加一个孩子",
+    "reload": "再试一次",
+    "attest": "我符合此优惠券的资格要求。",
+    "waitlist": "{name} 已将此孩子置于等候名单中的位置 {position}。",
+    "failed": "我们无法兑换此优惠券。检查代码并重试。",
+    "organization": "你的组织",
+    "unlimited": "无限",
+    "seats": "包含地点：{parent} 家长、{caregiver} 照顾者、{therapist} 治疗师和 {teacher} 教师。",
+    "term": "覆盖范围贯穿{date}。如果结束，您的家人会保留其学习数据并继续使用 Aivo Free。"
+  },
+  "practiceCoach": {
+    "feedback": "对你的工作的反馈",
+    "pause": "花点时间看看这些选择。准备好后您可以再试一次。",
+    "effort": "你已经开始了。选择接下来要处理的一个部分。",
+    "revised": "你的改变奏效了。与您的第一次尝试进行比较。",
+    "revise": "修改我的答案",
+    "hint": "提示：{hint}",
+    "optional": "您愿意解释一下您的想法吗？你可以跳过这个。",
+    "write": "写",
+    "voice": "听写",
+    "aac": "使用符号",
+    "reflection": "我的解释",
+    "dictate": "选择此字段后，使用键盘的听写控件或设备的语音输入快捷方式。您可以在保留单词之前对其进行编辑。",
+    "keep": "保留此步骤",
+    "myNote": "我的解释：{note}",
+    "noticed": "我注意到",
+    "changed": "我改变了",
+    "compared": "我比较了",
+    "checked": "我查了一下"
+  },
+  "difficultyReview": {
+    "title": "难度审核",
+    "level": "教学级别：{from} 至 {to}",
+    "accept": "批准拟议的变更",
+    "decline": "拒绝变更",
+    "smallerStep": "迈出更小的一步",
+    "slowerPacing": "保持这个水平并放慢速度",
+    "extraExamples": "保持这个水平并添加工作示例",
+    "note": "护理团队的可选背景",
+    "choice": "选择一个回应",
+    "submit": "记录决定",
+    "busy": "保存决定...",
+    "saved": "您的决定已被记录。",
+    "failed": "该决定无法得到证实。再试一次。",
+    "closed": "另一位成人已做出回应或学习者的个人资料已更改。重新加载以查看当前推荐。",
+    "forbidden": "您可以查看此推荐。另一名获得授权的成年人必须做出决定。",
+    "retry": "重新加载建议",
+    "select": "选择一个回复",
+    "offline": "连接以查看难度建议。",
+    "narrower_scope": "将更改限制为某一主题或技能",
+    "slower_pace": "使用较慢的节奏",
+    "extra_scaffolding": "添加指导示例",
+    "modality_preference": "大声朗读说明",
+    "skillStrand": "主题或技能链",
+    "approvalStands": "原批准继续有效。",
+    "followUpResponses": "记录的后续下降",
+    "recordFollowUp": "录得后续跌幅"
+  },
+  "storyRetell": {
+    "title": "故事场景",
+    "readAloud": "大声朗读",
+    "prompt": "一句话简介：这部分故事发生了什么？",
+    "placeholder": "输入故事中的复述或关键线索……",
+    "failed": "我们无法确认您的回复。再试一次。",
+    "saved": "已保存",
+    "sending": "正在发送...",
+    "submit": "分享我的复述"
+  },
+  "brainNarration": {
+    "learner": "你的学习者",
+    "stage": "7. {title} 的步骤 {index}。",
+    "pending": "还没开始。",
+    "progress": "这正在进行中。",
+    "basedOn": "基于{sources}",
+    "replayAdded": "{name} 已添加 {items}。",
+    "adding": "为 {name} 添加 {items}。",
+    "added": "为 {name} 添加了 {items}。",
+    "opening": "左边是Aivo主脑——每个Aivo导师使用的共享教学基础。右边是 {name} 的学习大脑，一开始是一个昏暗的轮廓，随着 Aivo 个性化基础，它获得了自己的颜色和连接。信息从左向右移动：Aivo 根据您授权的证据合成 {name} 的学习资料，并对其进行调整以适应。 {name} 的学习大脑变得明显不同——这是一个教育学习档案，而不是生物大脑的副本。",
+    "replay": "此重播解释了配置文件是如何构建的。阅读下面的每个步骤。",
+    "live": "Aivo 现在正在构建配置文件。当到达每一个步骤时，步骤就会更新。",
+    "evidence": "来源：{sources}。",
+    "confidence": "置信度：{confidence}。",
+    "moreEvidence": "艾沃在这里需要更多证据。",
+    "textVersion": "文字版",
+    "stages": {
+      "gathering_input": {
+        "title": "收集可信信息",
+        "caption": "我们正在汇集有助于 Aivo 了解{name}如何学习的信息。"
+      },
+      "checking_evidence": {
+        "title": "核查并整理证据",
+        "caption": "Aivo 将观察结果、家庭和教师提供的信息、记录在案的支持，以及仍需补充证据的领域区分开来。"
+      },
+      "finding_strengths": {
+        "title": "确定优势和学习起点",
+        "caption": "Aivo 先确定{name}已经擅长什么，以及每门学科应从哪里开始。"
+      },
+      "adding_supports": {
+        "title": "添加学习支持",
+        "caption": "Aivo 正在添加能降低学习障碍的支持。"
+      },
+      "calibrating_tutors": {
+        "title": "调整辅导方式",
+        "caption": "每位 Aivo 导师都根据{name}的个性化档案调整教学。"
+      },
+      "creating_brain": {
+        "title": "创建个性化学习大脑",
+        "caption": "{name}的学习大脑逐渐形成，呈现自己的颜色和连接。"
+      },
+      "review_approval": {
+        "title": "审阅并批准",
+        "caption": "批准前，请查看 Aivo 了解到的信息及其对课程的影响。"
+      }
+    },
+    "sources": {
+      "parent_report": "家庭评估",
+      "caregiver_report": "照护者报告",
+      "teacher_report": "教师报告",
+      "therapist_report": "治疗师建议",
+      "learner_baseline": "初始评估观察",
+      "lesson_observation": "课堂观察",
+      "iep_document": "个别化教育计划",
+      "support_plan": "支持计划",
+      "accessibility_preference": "无障碍偏好",
+      "curriculum_context": "课程背景",
+      "system_inference": "Aivo 推断"
+    },
+    "confidenceLevel": {
+      "high": "高",
+      "medium": "中",
+      "low": "低",
+      "needs_more_evidence": "需要更多证据"
+    }
+  },
+  "studioAccess": {
+    "switch1": "扫描会自动前进。按空格键或回车键选择。",
+    "switch2": "按右方向键前进，按空格键或回车键选择。"
   }
 }

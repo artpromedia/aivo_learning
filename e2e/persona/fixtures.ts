@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContext, type Page, type Locator } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page, type Locator } from "@playwright/test";
 
 type Actor = "p1Parent" | "p1Learner" | "p1Teacher" | "p1Caregiver" | "district" | "school" | "teacher" | "spedLead" | "therapist" | "districtGuardian" | "districtApprover" | "p4" | "p3Parent" | "sponsor" | "p5Parent";
 type Session = Awaited<ReturnType<BrowserContext["storageState"]>>;
@@ -17,7 +17,7 @@ export interface PersonaData {
   p2: { learnerId: string; schoolName: string; districtInvite: string; newPassword: string; rosterCsv: string; teacherEmail: string; teacherPassword: string; emailCode: string; assignment: { classroomId: string; skillCode: string; standard: string; learnerId: string; subject: string }; badge: string; goal: string; meetingId: string; prescriptionId: string };
   p3: { learnerId: string; caregiverEmail: string; voucher: string; sponsorHome: string };
   p4: { stageLesson: string; lesson: string; scanSequence: string[] };
-  p5: { learnerId: string; siblingId: string; deletionRequestId?: string };
+  p5: { learnerId: string; siblingId: string };
 }
 function assertFixtureHost(baseURL: string) {
   const url = new URL(baseURL);
@@ -34,8 +34,20 @@ export function fixtures(baseURL: string): PersonaData {
 export async function visitAs(browser: Browser, baseURL: string, actor: Actor, run: (page: Page) => Promise<void>) {
   const session = fixtures(baseURL).actors[actor];
   if (!session?.cookies?.length) throw Error(`Missing UI sign-in state for ${actor}`);
-  const context = await browser.newContext({ baseURL, storageState: session });
-  try { await run(await context.newPage()); } finally { await context.close(); }
+  const info = test.info();
+  const context = await browser.newContext({
+    baseURL,
+    storageState: session,
+    recordVideo: { dir: info.outputPath("actor-videos") },
+  });
+  const page = await context.newPage();
+  try {
+    await run(page);
+  } finally {
+    await context.close();
+    const video = page.video();
+    if (video) await info.attach(`${actor}-video`, { path: await video.path(), contentType: "video/webm" });
+  }
 }
 export const button = (p: Page | Locator, name: RegExp) => p.getByRole("button", { name });
 export async function enterWork(p: Page, work: Work) {

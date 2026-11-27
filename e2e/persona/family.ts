@@ -51,7 +51,13 @@ export async function signupAndAssess(page: Page, cfg: PersonaData["p1"]) {
   }
   await page.getByRole("checkbox").first().check();
   await submit.click();
-  await expect(page.getByTestId("role-assessment-sync-status")).toBeVisible();
+  const sync = page.getByTestId("role-assessment-sync-status");
+  const checkSync = page.getByTestId("role-assessment-check-sync");
+  await expect(sync).toBeVisible();
+  await expect.poll(async () => {
+    if (await checkSync.isVisible() && await checkSync.isEnabled()) await checkSync.click();
+    return sync.getAttribute("data-sync-status");
+  }, { timeout: 60_000, intervals: [1000, 2500] }).toBe("synced");
   await page.goto(`/parent/learners/${learner}/learning-profile`);
   await expect(page.locator("main")).toContainText(/soccer|fútbol/i);
   await expect(page.locator("main")).toContainText(/standard|estándar/i);

@@ -2,6 +2,7 @@
 import { StudioPracticeCoach } from "@aivo/studio-slices/core";
 import { PracticeCoach } from "../PracticeCoach";
 import * as React from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { StudioAccessRegion, StudioCommunicationContext } from '@aivo/studio-slices/web/access';
 import type { StudioCommunicationSymbol } from '@aivo/aac-bridge/studio-symbols';
 import { apiUrl, authHeaders } from '@/lib/api/wire/base';
@@ -10,6 +11,8 @@ import { useLearnerAccessibilityProfile } from '@/hooks/useLearnerReadingPrefs';
 export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = false }: {
   children: React.ReactNode; learnerId?: string; scan?: 'switch_1' | 'switch_2'; delay?: number; aac?: boolean;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("studioAccess");
   const [board, setBoard] = React.useState<{ owner: string; locale: string; symbols: StudioCommunicationSymbol[] } | null>(null);
   React.useEffect(() => {
     if (!learnerId) return;
@@ -28,9 +31,9 @@ export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = fa
   }, [learnerId]);
   const value = React.useMemo(() => ({
     saved: board && board.owner === learnerId ? board.symbols : [],
-    locale: board && board.owner === learnerId ? board.locale : 'en', aac,
-  }), [board, learnerId, aac]);
-  return <StudioPracticeCoach.Provider value={PracticeCoach}><StudioCommunicationContext.Provider value={value}><StudioAccessRegion scan={scan} delay={delay}>{children}</StudioAccessRegion></StudioCommunicationContext.Provider></StudioPracticeCoach.Provider>;
+    locale: board && board.owner === learnerId ? board.locale : locale, aac,
+  }), [board, learnerId, aac, locale]);
+  return <StudioPracticeCoach.Provider value={PracticeCoach}><StudioCommunicationContext.Provider value={value}><StudioAccessRegion scan={scan} delay={delay} scanInstructions={{ switch_1: t("switch1"), switch_2: t("switch2") }}>{children}</StudioAccessRegion></StudioCommunicationContext.Provider></StudioPracticeCoach.Provider>;
 }
 
 /** Independent Studio route; the stage supplies its already-resolved profile. */

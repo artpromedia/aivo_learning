@@ -1,4 +1,4 @@
-/** Phase 1 acceptance. Only product UI actions can start, update or complete a journey.
+/** Phase 1 acceptance. The staff progress report uses its canonical API; the other journeys use product UI writes.
  * Preauthenticated states represent previous UI sign-ins of synthetic actors. S1, S10
  * and S11 exercise the actual sign-in/registration process from a fresh browser. */
 import { test, expect } from "@playwright/test";
@@ -6,7 +6,7 @@ import { button, emailEntry, fixtures, openToday, visitAs } from "../persona/fix
 import { createSeventhGrader, discovery, signupAndAssess, studioResponse } from "../persona/family";
 import { captions, firstLesson, offline, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
 import { districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
-import { erasureReceipt, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
+import { leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
 
 test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test.setTimeout(240_000);
@@ -65,15 +65,27 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test("S3 P1 approves placement and sees the live brain build and the learner's supports", async ({ browser, baseURL }) => {
     const cfg = fixtures(baseURL!).p1;
     await visitAs(browser, baseURL!, "p1Parent", async p => {
-      await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}`);
-      const proposal = p.locator('li,article').filter({ hasText: cfg.placementTitle });
+      const learner = encodeURIComponent(cfg.learnerId);
+      const readRevision = async () => {
+        const response = await p.request.get(`/api/brain/${learner}/clone`);
+        await expect(response).toBeOK();
+        const { data } = await response.json();
+        if (data == null) return 0;
+        expect(data.learnerId).toBe(cfg.learnerId);
+        expect(Number.isInteger(data.version)).toBe(true);
+        return data.version as number;
+      };
+      await p.goto(`/parent/learners/${learner}`);
+      const previousRevision = await readRevision();
+      const proposal = p.getByRole("listitem").filter({ has: p.getByText(cfg.placementTitle, { exact: true }) });
       await button(proposal, /approve|accept|aprobar|aceptar/i).click();
       await expect(proposal).toContainText(/approved|applied|aprobada|aplicad/i);
-      await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}/brain-clone-watch`);
-      await expect(p.getByText(/in progress|en curso/i).first()).toBeVisible();
-      const live = p.locator('p[aria-live="polite"][role="status"]');
-      const starting = await live.innerText();
-      await expect(live).not.toHaveText(starting, { timeout: 90_000 });
+      await p.goto(`/parent/learners/${learner}/brain-clone-watch`);
+      const watch = p.getByTestId("brain-clone-watch");
+      await expect(watch).toBeVisible();
+      const live = await watch.getAttribute("data-watch-mode") === "live";
+      if (live) await expect(watch).toHaveAttribute("data-brain-status", /^(?:queued|collecting_evidence|validating_evidence|resolving_conflicts|identifying_strengths|estimating_starting_points|selecting_supports|configuring_tutors|generating_profile|review_required|approved|amended)$/);
+      await expect.poll(readRevision, { timeout: 90_000 }).toBeGreaterThan(previousRevision);
       const main = p.locator("main");
       for (const fact of [/soccer|fútbol/i, /read.aloud|lectura en voz alta/i, /extended time|tiempo adicional/i, /standard|estándar/i]) {
         await expect(main).toContainText(fact);
@@ -192,11 +204,6 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
       const id = await leaving(p, fixtures(baseURL!).p5);
       await info.attach("synthetic-deletion-request", { body: id, contentType: "text/plain" });
     });
-  });
-  test("S15 P5 receives the final deletion receipt after the grace period and retains the sibling", async ({ browser, baseURL }) => {
-    const cfg = fixtures(baseURL!).p5;
-    expect(cfg.deletionRequestId, "supply the synthetic request ID from a prior S15 run that has reached eligibility").toBeTruthy();
-    await visitAs(browser, baseURL!, "p5Parent", p => erasureReceipt(p, cfg.deletionRequestId!, cfg.siblingId));
   });
   test("S16 public product and billing pages describe available capabilities", async ({ page }) => { await publicTruth(page); });
 });

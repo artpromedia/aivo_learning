@@ -7,7 +7,7 @@ import { DifficultyDecisionForm } from "./DifficultyDecisionForm";
 
 const { write } = vi.hoisted(() => ({ write: vi.fn() }));
 vi.mock("@/lib/api/wire/transport", () => ({ viaServiceWrite: write }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string, values?: { from: string; to: string }) =>
+vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => (key: string, values?: { from: string; to: string }) =>
   values ? `${values.from} to ${values.to}` : key }));
 
 const recommendation: ProfileRecommendation = {
@@ -59,4 +59,35 @@ it("does not confirm an approval when the server reports a decline", async () =>
   fireEvent.click(screen.getByRole("button", { name: "submit" }));
   await screen.findByRole("alert");
   expect(screen.queryByText("saved")).toBeNull();
+});
+
+it("records a follow-up decline while displaying the standing approval", async () => {
+  const approved = {
+    ...recommendation,
+    status: "APPLIED" as const,
+    difficultyDecision: { canDecide: false, canRecordFollowUp: true, rule: "district_teacher_or_parent" },
+  };
+  const followUp = {
+    actorId: "parent-1",
+    actorRole: "parent",
+    responseType: "decline",
+    context: { freeText: "Review the pacing after the next lesson." },
+    recordedAt: "2026-10-02T12:00:00Z",
+    approvalStood: true,
+  };
+  write.mockImplementation((_service, _path, _request, map) => Promise.resolve({
+    status: "success",
+    data: map({ recommendation: approved, approvalStands: true, followUpResponses: [followUp] }),
+  }));
+
+  render(<DifficultyDecisionForm recommendation={approved} reload={() => {}} />);
+  expect(screen.queryByRole("combobox")).toBeNull();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: followUp.context.freeText } });
+  fireEvent.click(screen.getByRole("button", { name: "recordFollowUp" }));
+  expect(await screen.findByText(followUp.context.freeText)).toBeTruthy();
+  expect(screen.getByText("approvalStands")).toBeTruthy();
+  expect(write.mock.calls[0]?.slice(0, 3)).toEqual([
+    "recommendations", "/api/recommendations/rec-1/decline",
+    { method: "POST", body: { context: { freeText: followUp.context.freeText } } },
+  ]);
 });

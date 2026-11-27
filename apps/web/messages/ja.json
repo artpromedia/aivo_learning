@@ -998,7 +998,17 @@
       "schoolBadgeSubmit": "バッジでサインイン",
       "schoolBadgeCancel": "代わりに PIN を使う",
       "schoolBadgeInvalid": "その学校バッジは使えませんでした。先生に新しいバッジをもらってください。",
-      "schoolBadgeUnavailable": "学校バッジでのサインインは現在利用できません。しばらくしてからお試しください。"
+      "schoolBadgeUnavailable": "学校バッジでのサインインは現在利用できません。しばらくしてからお試しください。",
+      "existingPinToggle": "学習者 ID と PIN を使用する",
+      "learnerIdLabel": "学習者のサインイン ID",
+      "learnerIdHint": "保護者は、学習者プロフィールでこの ID を見つけることができます。",
+      "existingPinCancel": "保存したプロファイルに戻る",
+      "duplicateLearner": "これらの詳細を備えた学習者は、すでに家族の中にプロフィールを持っています。",
+      "useExistingProfile": "既存のプロファイルにサインインする",
+      "scanBadge": "バッジの写真をスキャンする",
+      "unreadableBadge": "その QR コードを読み取ることができませんでした。別の写真を試すか、教師からのコードを入力してください。",
+      "createDifferentLearner": "これらは異なる学習者です。別のプロファイルを作成します。",
+      "sharedDeviceHint": "学習者 ID と PIN、または教師からのバッジを使用します。"
     },
     "admin": {
       "badge": "管理者",
@@ -6761,7 +6771,19 @@
         "note": "宿題は軽く任意です — {name}さんが授業で取り組んだことを土台にした、短く穏やかな練習です。プレッシャーはありません。",
         "start": "開始",
         "view": "表示",
-        "solutionViewed": "問題{n}の解答を見ました"
+        "solutionViewed": "問題{n}の解答を見ました",
+        "uploadComplete": "練習終了",
+        "uploadProgress": "進行中",
+        "uploadReady": "準備ができて",
+        "uploadProcessing": "処理",
+        "uploadFailed": "より鮮明な写真が必要です",
+        "partialError": "一部の宿題記録は現在読み込めません。",
+        "uploadsLabel": "宿題ワークシートをアップロードしました",
+        "uploadsHeading": "アップロードされた宿題とガイド付きワークシート",
+        "assisted": "支援された練習 · 独立した習得から除外される",
+        "subjectHomework": "{subject}の宿題",
+        "guidedQuestions": "質問: {count} · ガイド付き家庭教師の練習",
+        "runsLabel": "家庭教師のレッスンと練習走行"
       },
       "iep": {
         "accommodations": "有効な配慮",
@@ -6951,6 +6973,21 @@
           "learner": "学習者",
           "staff": "スタッフ"
         }
+      },
+      "start": {
+        "open": "新しいメッセージ",
+        "heading": "{learner} に関するメッセージ",
+        "recipient": "送信先",
+        "choose": "ケアチームのメンバーを選択する",
+        "learner": "このメッセージの対象となる学習者を選択してください。",
+        "subject": "主題",
+        "body": "メッセージ",
+        "loading": "ケアチームをロード中…",
+        "none": "この学習者についてメッセージを送信できるケアチーム メンバーはいません。",
+        "loadError": "あなたのケアチームをロードできませんでした。",
+        "failed": "メッセージは確認できませんでした。受信者を確認して、再試行してください。",
+        "sending": "送信中…",
+        "sent": "あなたのメッセージは送信されました。"
       }
     },
     "notifications": {
@@ -7122,6 +7159,32 @@
           "substance_use": "アルコール・たばこ・薬物",
           "personal_safety_abuse_prevention": "身の安全"
         }
+      },
+      "childDeletion": {
+        "reviewOwnership": "プライバシー チームは、家族が管理している記録を確認しています。",
+        "reviewIdentity": "プライバシー チームは削除を確認する前に身元を確認しています。",
+        "reviewApproval": "リクエストは承認されたレビュー担当者を待っています。",
+        "reviewRecords": "削除は、これらのレコードを保持するシステムまたはデバイスからの確認を待っています。",
+        "reviewBilling": "請求プロバイダーはまだサブスクリプションの変更を確認していません。",
+        "reviewLegal": "訴訟ホールドでは、いくつかの記録を保持する必要があります。",
+        "schoolRetention": "学校が管理する記録は学校または学区に残ります。",
+        "title": "1 人の学習者の家族データを削除する",
+        "impact": "家族が管理しているデータを消去したい子供を選択します。あなたのアカウントと他の子供たちはアクティブなままです。学校または学区が管理する記録は学校に残ります。 30 日間の待機期間中は、保留中のリクエストを取り下げることができます。",
+        "billing": "Apple または Google を通じて購入したサブスクリプションの場合、更新を停止するには請求を行ったストアを使用してください。他のサブスクリプションについては、家族の請求ページを確認してください。",
+        "refresh": "リフレッシュリクエストのステータス",
+        "error": "このアクションを完了できませんでした。接続を確認して、もう一度試してください。",
+        "choose": "学習者を選択してください",
+        "confirm": "{name} の削除をリクエストするには、「DELETE」と入力します。",
+        "request": "この学習者の削除をリクエストする",
+        "record": "リクエスト {id}",
+        "receipt": "受信: {id}",
+        "withdraw": "出金リクエスト",
+        "eligible": "消去は {date} から開始できます。",
+        "pending": "猶予期間が終了するのを待っています。",
+        "processing": "リクエストは処理中です。",
+        "held": "リクエストは保留中です。保持要件により消去が遅れる可能性があります。",
+        "completed": "リクエストは完了です。学校が管理する記録が残る場合があります。",
+        "cancelled": "リクエストは取り下げられました。"
       }
     },
     "recommendations": {
@@ -11160,6 +11223,36 @@
         "conflict": "この課題は開いた後に変更されました。再読み込みしてからやり直してください。",
         "notFound": "この課題は利用できなくなりました。",
         "generic": "変更を保存できませんでした。もう一度お試しください。"
+      },
+      "create": {
+        "open": "適応スキルを割り当てる",
+        "close": "近い",
+        "submit": "適応型割り当ての作成",
+        "success": "アダプティブ割り当てが作成されました",
+        "subject": "主題",
+        "search": "検索スキルまたは基準",
+        "skill": "カリキュラムスキル",
+        "chooseSkill": "スキルを選択してください",
+        "standard": "標準",
+        "skillOnly": "選択したスキルを使用する",
+        "title": "課題のタイトル (オプション)",
+        "due": "期限（オプション）",
+        "classroom": "クラス",
+        "chooseClass": "クラスを選択してください",
+        "target": "に割り当てる",
+        "class": "クラス全体",
+        "group": "指導グループ",
+        "learner": "個人学習者",
+        "chooseGroup": "グループを選択してください",
+        "chooseLearner": "学習者を選択してください",
+        "emptyTargets": "このクラスには資格のある受信者がいません。",
+        "noSkills": "一致するカリキュラムのスキルがありません。",
+        "loadError": "割り当てオプションをロードできませんでした。",
+        "math": "数学",
+        "ela": "読み書き",
+        "science": "科学",
+        "socialStudies": "社会科",
+        "selectMembers": "このクラスからグループ メンバーを選択します"
       }
     },
     "reviewQueue": {
@@ -17546,7 +17639,10 @@
         "district_admin": "{inviter} さんがあなたを Aivo の {learner} さんの学区アカウント管理に招待しました。",
         "sped_lead": "{inviter} さんがあなたを Aivo の {learner} さんの特別支援教育の担当に招待しました。",
         "platform_admin": "{inviter} さんがあなたを {learner} さんの組織の Aivo プラットフォーム管理者に招待しました。",
-        "community_facilitator": "{inviter}さんが、担当するAivoコホートのコミュニティ・ファシリテーターとして{learner}さんの学習支援にあなたを招待しました — 請求・同意・IEP記録は非公開のままです。"
+        "community_facilitator": "{inviter}さんが、担当するAivoコホートのコミュニティ・ファシリテーターとして{learner}さんの学習支援にあなたを招待しました — 請求・同意・IEP記録は非公開のままです。",
+        "counselor": "学習者の学校生活をサポートし、チームと連携します。",
+        "paraprofessional": "学校チームの一員として日々の学習サポートを提供します。",
+        "case_manager": "学習者の計画を調整し、チームとフォローアップします。"
       },
       "dashboardCta": "マイダッシュボードへ",
       "decline": "招待を辞退",
@@ -26214,7 +26310,11 @@
       "done": {
         "body": "{count}件の項目がドラフトとしてインポートされました。これからチームによるレビュー、合意、署名へと進みます — まだ有効にはなっていません。",
         "open": "ドラフトIEPを開く",
-        "title": "ドラフトIEPを作成しました"
+        "title": "ドラフトIEPを作成しました",
+        "privateTitle": "プライベートの下書きが保存されました",
+        "privateBody": "このドラフトはあなただけが見ることができます。学校のチームに検討してもらいたい場合は、レビューしたアイテムを共有します。",
+        "share": "レビューされたアイテムを学校と共有する",
+        "shared": "学校のチームと共有されたレビュー済みアイテム"
       },
       "errors": {
         "empty": "まずIEPのテキストを追加してください。",
@@ -26240,7 +26340,11 @@
         "pending": "{count}件をレビュー",
         "rejected": "{count}件却下済み",
         "finishBlocked": "{count, plural, other {あと # 件、判断が必要です}}",
-        "finishNoAccepted": "この書類を追加する前に、少なくとも 1 件を承認してください。"
+        "finishNoAccepted": "この書類を追加する前に、少なくとも 1 件を承認してください。",
+        "savePrivate": "家族の下書きを保存する",
+        "confirmSchedule": "書類と照らし合わせてスケジュールを確認する",
+        "documentDate": "文書に記載されている年次レビュー日",
+        "verifiedMinutes": "{service} の文書化されたスケジュールから確認された週ごとの分"
       },
       "source": {
         "title": "元の文書",
@@ -26789,7 +26893,15 @@
         "successNoMakeup": "セッションを記録しました。この実施について振替義務は発生しませんでした。",
         "errorBootTitle": "サービスワークスペースを読み込めませんでした",
         "errorUnreachable": "標準化IEPシステムに接続できませんでした。",
-        "errorLogGeneric": "このセッションを記録できませんでした。"
+        "errorLogGeneric": "このセッションを記録できませんでした。",
+        "loadingServices": "割り当てられた処方箋を読み込んでいます…",
+        "notEnabled": "あなたの地区では IEP サービスのログ記録が有効になっていません。",
+        "retry": "リトライ",
+        "prescribed": "{minutes}分規定",
+        "localDateTime": "YYYY-MM-DD HH:mm を使用して現地の日付と時刻を入力します。",
+        "goalOption": "目標 {number} を達成",
+        "makeupFor": "{date}にスケジュールされたセッションを補います",
+        "receipt": "領収書{id}"
       },
       "receipt": {
         "id": "受領証",
@@ -26943,6 +27055,23 @@
       "announceUnavailable": "文章作成サポートは利用できません。手動で入力を続けてください。",
       "announceInserted": "提案された表現を下書きに挿入しました。まだ送信されていません。",
       "announceRestored": "以前の表現に戻しました。"
+    },
+    "familyTools": {
+      "label": "家族の IEP アクション",
+      "upload": "IEP をプライベート ドラフトにインポートする",
+      "request": "IEP チームにリクエストを送信または追跡する"
+    },
+    "familyNoticeReceipt": {
+      "issuedDate": "{date} を発行",
+      "purpose": "この文書を受け取った場合にのみ、受領を確認してください。 IEP サービスに関する決定は別途行います。",
+      "rights": "私はこの手続き上の保護措置通知 (親の権利) を受け取りました。",
+      "pwn": "私はこの事前の書面による通知を受け取りました。",
+      "recorded": "領収書は記録されます。",
+      "error": "領収書が確認できませんでした。もう一度試してください。",
+      "signatureIntent": "私は、IEP のこのバージョンに対して独自の回線に署名しています。",
+      "consentLink": "同意の決定を確認する",
+      "signatureLink": "署名を確認してください",
+      "noticesLink": "親の権利を認めるか、事前に書面による通知をする"
     }
   },
   "staffIep": {
@@ -27870,7 +27999,9 @@
       "kind_review_started": "確認開始",
       "kind_staff_response": "学校が回答",
       "kind_closed": "終了",
-      "kind_other": "更新"
+      "kind_other": "更新",
+      "adoptReviewed": "レビュー済みの項目を学校のドラフトに追加する",
+      "adoptionResult": "{imported} に新しいアイテムが追加されました。 {services} サービスには、ドラフトでプロバイダー、セッション期間、および頻度が必要です。"
     }
   },
   "integrations": {
@@ -30342,7 +30473,10 @@
         "deniedTitle": "これらの報告は表示できません",
         "deniedBody": "報告は、学習者の保護者の方がご覧になれます。間違いだと思われる場合は、学校にお問い合わせください。",
         "offline": "オフラインです。オンラインに戻ると、報告が読み込まれます。",
-        "openOnWeb": "報告の全文を読む、またはダウンロードするには、ご家族向けウェブサイトで「進捗報告」を開いてください。"
+        "openOnWeb": "報告の全文を読む、またはダウンロードするには、ご家族向けウェブサイトで「進捗報告」を開いてください。",
+        "serviceMinutes": "{service}: {minutes} サービス分が配信されました",
+        "unnamedService": "IEPサービス",
+        "viewedOn": "{date}を閲覧しました"
       }
     }
   },
@@ -34039,7 +34173,14 @@
         "scheduling": "予約しています…",
         "confirm": "期間終了時に解約",
         "restoreNote": "手数料や日割り請求はありません。{date} までなら {name} のプランを復元でき、何も変わりません。",
-        "periodEndsFallback": "期間終了"
+        "periodEndsFallback": "期間終了",
+        "records": "キャンセルすると、この学習者の保存された進行状況と家族のデータは保持されます。有料機能は保証期間が終了すると終了します。データ削除はプライバシーで個別にリクエストできます。"
+      },
+      "downgrade": {
+        "title": "プロに切り替える",
+        "impact": "プロは、学習者の家庭教師へのアクセス、宿題ヘルパーの手当、ケアチームの座席を変更します。彼らのアカウント、以前の作業、進捗状況は保存されます。請求プロバイダーに確認する前に、価格とその適用時期を確認してください。",
+        "review": "Pro への切り替えを確認する",
+        "unavailable": "プラン変更を開くことができませんでした。この学習者に表示されている請求プロバイダーを確認して、もう一度試してください。"
       }
     },
     "addLearner": {
@@ -36771,5 +36912,167 @@
       "familyAccessHeading": "ファミリーアクセス",
       "familyAccessBody": "チームを管理する学習者とアカウントを選択してください。"
     }
+  },
+  "subjectResponse": {
+    "math_equivalence": "あなたの数学的答え",
+    "science_cer": "あなたの主張、証拠、推論",
+    "ela_evidence": "あなたの答えと本文からの証拠",
+    "code_output": "プログラム出力、一度に 1 行",
+    "rhythm_pattern": "あなたのパターン (1 拍、0 で休符)",
+    "language_acceptance": "あなたのフレーズ",
+    "beat": "ビートを追加する",
+    "rest": "休息を追加する",
+    "undo": "最後の拍または休符を元に戻す",
+    "submit": "私の仕事をチェックしてください"
+  },
+  "firstLessonSetup": {
+    "later": "最初のレッスン後に追加できるオプションの詳細"
+  },
+  "familyVoucher": {
+    "title": "スポンサークーポンを利用する",
+    "code": "スポンサークーポンコード",
+    "redeem": "バウチャーを引き換える",
+    "privacyTitle": "スポンサーが見ているもの",
+    "privacy": "スポンサーには 5 人以上のグループの合計が表示されます。お子様のアカウントとデータはご家族が所有しています。個人の作業、IEP 記録、プライベート チャットは非公開のままです。",
+    "consented": "非臨床進捗状況の概要を {name} と共有することに同意しました。 IEP 記録、感覚プロファイル、プライベート チャットは非公開のままです。",
+    "coverage": "{name} ({tier}) が後援",
+    "choose": "このバウチャーが対象とするお子様を選択してください",
+    "add": "子を追加する",
+    "reload": "もう一度やり直してください",
+    "attest": "私はこのバウチャーの資格要件を満たしています。",
+    "waitlist": "{name} は、この子を {position} の位置の待機リストに入れました。",
+    "failed": "このバウチャーを引き換えることはできませんでした。コードを確認して、再試行してください。",
+    "organization": "あなたの組織",
+    "unlimited": "無制限",
+    "seats": "含まれる場所: {parent} の保護者、{caregiver} の介護者、{therapist} のセラピスト、および {teacher} の教師。",
+    "term": "対象範囲は{date}までです。終了しても、ご家族は学習データを保持し、Aivo Freeを継続します。"
+  },
+  "practiceCoach": {
+    "feedback": "あなたの仕事に対するフィードバック",
+    "pause": "選択肢を見てみましょう。準備ができたら、もう一度試すことができます。",
+    "effort": "スタートを切りました。次に取り組むパーツを 1 つ選択してください。",
+    "revised": "あなたの変更はうまくいきました。最初の試みと比較してください。",
+    "revise": "私の答えを修正してください",
+    "hint": "ヒント: {hint}",
+    "optional": "あなたの考えを説明してみませんか？これはスキップできます。",
+    "write": "書く",
+    "voice": "口述する",
+    "aac": "記号を使用する",
+    "reflection": "私の説明",
+    "dictate": "このフィールドを選択した状態で、キーボードのディクテーション コントロールまたはデバイスの音声入力ショートカットを使用します。単語を保存する前に編集できます。",
+    "keep": "このステップのために保持します",
+    "myNote": "私の説明: {note}",
+    "noticed": "私は気づきました",
+    "changed": "私は変わりました",
+    "compared": "比べてみた",
+    "checked": "確認しました"
+  },
+  "difficultyReview": {
+    "title": "難易度レビュー",
+    "level": "指導レベル: {from} ～ {to}",
+    "accept": "提案された変更を承認する",
+    "decline": "変更を拒否する",
+    "smallerStep": "小さな一歩を踏み出す",
+    "slowerPacing": "このレベルを維持してペースを落とします",
+    "extraExamples": "このレベルを維持し、実際に動作する例を追加します",
+    "note": "ケアチームのオプションのコンテキスト",
+    "choice": "応答を選択してください",
+    "submit": "記録判定",
+    "busy": "保存決定…",
+    "saved": "あなたの決定は記録されました。",
+    "failed": "決定は確認できなかった。もう一度やり直してください。",
+    "closed": "別の大人がすでに応答したか、学習者のプロフィールが変更されました。現在の推奨事項を表示するには、再読み込みしてください。",
+    "forbidden": "この推奨事項を表示できます。別の権限のある大人がそれを決定する必要があります。",
+    "retry": "推奨事項をリロードする",
+    "select": "応答を選択してください",
+    "offline": "接続して難易度の推奨事項を確認してください。",
+    "narrower_scope": "変更を 1 つの科目またはスキルに限定する",
+    "slower_pace": "より遅いペースで使用してください",
+    "extra_scaffolding": "ガイド付きサンプルを追加する",
+    "modality_preference": "指示を読み上げる",
+    "skillStrand": "主題またはスキルの要素",
+    "approvalStands": "元の承認は引き続き有効です。",
+    "followUpResponses": "フォローアップ拒否の記録",
+    "recordFollowUp": "フォローアップの拒否を記録する"
+  },
+  "storyRetell": {
+    "title": "ストーリーシーン",
+    "readAloud": "声に出して読む",
+    "prompt": "物語のこの部分で何が起こったのかを一文で言います。",
+    "placeholder": "ストーリーの再話や重要な手がかりを入力してください…",
+    "failed": "あなたの返答を確認できませんでした。もう一度やり直してください。",
+    "saved": "保存されました",
+    "sending": "送信中…",
+    "submit": "私のリテルを共有する"
+  },
+  "brainNarration": {
+    "learner": "あなたの学習者",
+    "stage": "ステップ {index}/7。{title}。",
+    "pending": "まだ始まっていません。",
+    "progress": "これは進行中です。",
+    "basedOn": "{sources}に基づく",
+    "replayAdded": "{name} に {items} が追加されました。",
+    "adding": "{name} に {items} を追加します。",
+    "added": "{items} が {name} に追加されました。",
+    "opening": "左側は Aivo Main Brain です。これは、すべての Aivo 講師が使用する共有の教育基盤です。右側は {name} の Learning Brain です。これは薄暗い輪郭として始まり、Aivo が基礎をパーソナライズするにつれて独自の色とつながりを獲得します。情報は左から右に移動します。Aivo は、承認された証拠から {name} の学習プロファイルを合成し、適合するように調整します。 {name} の学習脳は目に見えて明確になります。これは教育的な学習プロファイルであり、生物学的な脳のコピーではありません。",
+    "replay": "このリプレイでは、プロファイルがどのように構築されたかを説明します。以下の各ステップをお読みください。",
+    "live": "Aivo は現在プロフィールを作成中です。ステップに到達するたびにステップが更新されます。",
+    "evidence": "出典: {sources}。",
+    "confidence": "自信: {confidence}。",
+    "moreEvidence": "アイヴォにはここでさらなる証拠が必要だ。",
+    "textVersion": "テキスト版",
+    "stages": {
+      "gathering_input": {
+        "title": "信頼できる情報を集める",
+        "caption": "Aivo が{name}の学び方を理解するための情報を集めています。"
+      },
+      "checking_evidence": {
+        "title": "根拠を確認して整理する",
+        "caption": "Aivo は観察結果、家庭や教育者の意見、記録された支援、追加の根拠が必要な分野を整理しています。"
+      },
+      "finding_strengths": {
+        "title": "得意なことと学習の出発点を見つける",
+        "caption": "最初に、Aivo は{name}がすでに得意なことと、各教科をどこから始めるかを確認します。"
+      },
+      "adding_supports": {
+        "title": "学習支援を追加する",
+        "caption": "学びやすくするための支援を Aivo が追加しています。"
+      },
+      "calibrating_tutors": {
+        "title": "チューターの教え方を調整する",
+        "caption": "各 Aivo チューターは{name}の個別プロフィールに合わせて教え方を調整します。"
+      },
+      "creating_brain": {
+        "title": "個別の学習ブレインを作成する",
+        "caption": "{name}の学習ブレインが独自の色とつながりを備えながら形になっていきます。"
+      },
+      "review_approval": {
+        "title": "確認して承認する",
+        "caption": "承認する前に、Aivo が把握した内容とレッスンの変更点をご確認ください。"
+      }
+    },
+    "sources": {
+      "parent_report": "家庭からの評価",
+      "caregiver_report": "介護者からの報告",
+      "teacher_report": "教員からの報告",
+      "therapist_report": "セラピストの推奨",
+      "learner_baseline": "初期評価での観察",
+      "lesson_observation": "レッスン中の観察",
+      "iep_document": "個別教育計画",
+      "support_plan": "支援計画",
+      "accessibility_preference": "アクセシビリティ設定",
+      "curriculum_context": "カリキュラムの背景",
+      "system_inference": "Aivo による推定"
+    },
+    "confidenceLevel": {
+      "high": "高い",
+      "medium": "中程度",
+      "low": "低い",
+      "needs_more_evidence": "追加の根拠が必要"
+    }
+  },
+  "studioAccess": {
+    "switch1": "スキャンは自動で進みます。スペースキーまたは Enter キーで選択します。",
+    "switch2": "右矢印キーで進み、スペースキーまたは Enter キーで選択します。"
   }
 }

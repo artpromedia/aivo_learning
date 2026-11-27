@@ -67,9 +67,10 @@ export async function schoolBadge(p: Page, badge: string) {
 export async function iepLifecycle(browser: Browser, base: string, district: PersonaData["p2"]) {
   const learner = encodeURIComponent(district.learnerId);
   let goalId = "";
+  let planId = "";
+  let reportId = "";
   const goal = district.goal + " " + Date.now();
-  // The fixture supplies a draft, scheduled meeting and service prescription. All human
-  // decisions, worksheets, provider entry and report reads happen below through their role UIs.
+  // The fixture supplies a draft, scheduled meeting and service prescription.
   await visitAs(browser, base, "teacher", async p => {
     await p.goto(`/staff/iep/${learner}/edit`);
     await button(p, /^goals$/i).click();
@@ -102,7 +103,11 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
     await expect(p.locator("[data-consent-row]").filter({ hasText: /granted/i })).toBeVisible();
   });
   await visitAs(browser, base, "spedLead", async p => {
+    const evaluated = p.waitForResponse(r => r.request().method() === "POST" &&
+      /\/api\/iep-canonical\/plans\/[^/]+\/activate$/.test(new URL(r.url()).pathname));
     await p.goto(`/staff/iep/${learner}/activate`);
+    planId = new URL((await evaluated).url()).pathname.split("/").at(-2)!;
+    expect(planId).toBeTruthy();
     await button(p, /review activation/i).click();
     await p.locator("section[aria-labelledby=activation-review]").getByRole("button", { name: /^activate/i }).click();
     await expect(p.getByText(/plan (is )?active|activated|in force/i).first()).toBeVisible();
@@ -117,10 +122,32 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
     await p.locator("form").filter({ has: p.locator("#pw-rx") }).locator('button[type="submit"]').click();
     await expect(p.getByRole("status").filter({ hasText: /ID: / })).toBeVisible();
   });
+  await visitAs(browser, base, "spedLead", async p => {
+    const prefix = "/api/iep-canonical";
+    const progress = await p.request.get(`${prefix}/goals/${encodeURIComponent(goalId)}/progress`);
+    await expect(progress).toBeOK();
+    const today = new Date().toISOString().slice(0, 10);
+    const options = { headers: { origin: new URL(base).origin } };
+    const draft = await p.request.post(`${prefix}/plans/${planId}/progress-reports`, {
+      ...options,
+      data: {
+        reportingPeriod: { start: today, end: today, label: "Synthetic district progress" },
+        goals: [{ goalId, narrative: goal }],
+      },
+    });
+    await expect(draft).toBeOK();
+    reportId = (await draft.json()).id;
+    expect(reportId).toBeTruthy();
+    const release = await p.request.post(`${prefix}/progress-reports/${reportId}/release`, {
+      ...options, data: { deliveryMethod: "portal" },
+    });
+    await expect(release).toBeOK();
+    expect(await release.json()).toMatchObject({ id: reportId, learnerId: district.learnerId, deliveryMethod: "portal" });
+  });
   await visitAs(browser, base, "districtGuardian", async p => {
     await p.goto(`/family/${learner}/reports`);
-    await p.locator("[data-view-report]").first().click();
-    const report = p.getByRole("region", { name: "Viewed progress report" });
+    await p.locator(`[data-view-report="${reportId}"]`).click();
+    const report = p.locator(`[data-viewed-report="${reportId}"]`);
     await expect(report).toContainText(goal);
     await expect(report).toContainText(/24\s*min/i);
   });

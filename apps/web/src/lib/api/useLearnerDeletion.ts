@@ -16,7 +16,11 @@ export function useLearnerDeletion() {
       const result = confirmation === undefined
         ? await cancelLearnerDeletion(learnerId)
         : await requestLearnerDeletion(learnerId, confirmation);
-      if (result.status !== "success") { setFailed(true); return false; }
+      if (result.status !== "success" || result.data?.learnerId !== learnerId ||
+          result.data.scope !== "learner" || result.data.status !== (confirmation === undefined ? "cancelled" : "pending")) {
+        setFailed(true);
+        return false;
+      }
       history.reload();
       return true;
     } catch {

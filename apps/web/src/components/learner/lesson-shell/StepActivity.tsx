@@ -568,7 +568,7 @@ export function StepActivity({
           reducedChoices={!!renderProfile?.reducedChoices}
           awaitingNext={awaitingNext}
           pickMode={pickMode}
-          onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
+          onAnswer={onAnswer}
           onReadAloud={speak ? (text) => speak(text) : undefined}
         />
       );
