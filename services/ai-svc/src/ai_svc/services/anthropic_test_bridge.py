@@ -106,11 +106,19 @@ class TestBridgeUnavailable(TestBridgeError):
 class TestBridgeRefusal(TestBridgeError):
     """Model stopped with stop_reason='refusal'."""
 
-    def __init__(self, *, model: str, category: str | None, request_id: str | None = None):
+    def __init__(
+        self,
+        *,
+        model: str,
+        category: str | None,
+        request_id: str | None = None,
+        cost_cents: int = 0,
+    ):
         super().__init__(f"test_bridge_refusal:{category or 'unknown'}")
         self.model = model
         self.category = category or "unknown"
         self.request_id = request_id
+        self.cost_cents = max(0, int(cost_cents))
 
 
 class TestBridgeDegraded(TestBridgeError):
@@ -518,6 +526,39 @@ def _extract_text_from_message(message: Any) -> str:
     return "".join(parts)
 
 
+async def _check_fleet_cap(tenant_id: str, cap_cents: int) -> None:
+    """Enforce the bridge daily spend cap against the shared Postgres FleetBudgetLedger across pods."""
+    from .budget_caps import FleetBudgetLedger, get_ledger
+
+    ledger = get_ledger()
+    if not isinstance(ledger, FleetBudgetLedger):
+        return
+    try:
+        snapshot = await ledger.status(tenant_id)
+    except Exception:
+        logger.warning(
+            "test_bridge: fleet budget lookup failed; falling back to pod-local ledger",
+            exc_info=True,
+        )
+        return
+    fleet_spent = int(snapshot.get("spend_cents", 0) or 0)
+    if fleet_spent >= cap_cents:
+        logger.error(
+            json.dumps(
+                {
+                    "event": "test_bridge_cost_cap_exceeded",
+                    "alert": True,
+                    "scope": "fleet",
+                    "tenant_id": tenant_id,
+                    "spend_cents": fleet_spent,
+                    "daily_cap_cents": cap_cents,
+                    "day": snapshot.get("day") or datetime.now(UTC).strftime("%Y-%m-%d"),
+                }
+            )
+        )
+        raise TestBridgeDegraded("test_bridge_daily_cap_exceeded", tenant_id=tenant_id)
+
+
 async def invoke_test_bridge(
     *,
     config: TestBridgeConfig,
@@ -546,6 +587,7 @@ async def invoke_test_bridge(
         raise TestBridgeDegraded("test_bridge_kill_switch_active", tenant_id=tenant_id)
 
     _METRICS.check_cap(tenant_id, config.daily_cap_cents)
+    await _check_fleet_cap(tenant_id, config.daily_cap_cents)
 
     kwargs = _build_request_kwargs(
         config=config,
@@ -658,7 +700,12 @@ async def invoke_test_bridge(
                 }
             )
         )
-        raise TestBridgeRefusal(model=model, category=category, request_id=request_id)
+        raise TestBridgeRefusal(
+            model=model,
+            category=category,
+            request_id=request_id,
+            cost_cents=cost_cents,
+        )
 
     content = _extract_text_from_message(message)
     _METRICS.record_success(

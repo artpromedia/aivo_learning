@@ -1,5 +1,9 @@
 import { dataGovernanceRouteLog } from "../lib/route-log.js";
-import { advanceFamilyDeletion, alertFamilyDeletionDeadline } from "./family-deletion-queue.js";
+import {
+  advanceFamilyDeletion,
+  alertFamilyDeletionDeadline,
+  resolveStagingDeletionFastPath,
+} from "./family-deletion-queue.js";
 function boundedSetting(raw: string | undefined, fallback: number, min: number, max: number) {
   const value = Number(raw);
   return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
@@ -14,6 +18,17 @@ export function familyWorkerSchedule(env = process.env) {
 export function startFamilyDeletionWorker(db: any) {
   const schedule = familyWorkerSchedule();
   if (!schedule.enabled) return;
+  const fastPath = resolveStagingDeletionFastPath();
+  if (fastPath) {
+    dataGovernanceRouteLog.logger.info(
+      {
+        event: "staging_deletion_fast_path_active",
+        graceSeconds: fastPath.graceSeconds,
+        syntheticTenantCount: fastPath.tenantIds.length,
+      },
+      "Family deletion worker running with staging-only synthetic tenant grace override",
+    );
+  }
   let running: Promise<void> | null = null;
   const tick = () => {
     if (!running)

@@ -1620,6 +1620,9 @@ async def _anthropic_test_bridge_completion(
             attempted=[*attempted, {"model": model, "outcome": exc.reason}]
         ) from None
     except TestBridgeRefusal as exc:
+        refusal_cost_cents = int(getattr(exc, "cost_cents", 0) or 0)
+        if refusal_cost_cents > 0:
+            await get_ledger().record(tenant_id, refusal_cost_cents)
         route = [*attempted, {"model": model, "outcome": "test_bridge_refused"}]
         receipt_id = emit_routing_receipt(
             tenant_id=tenant_id,
@@ -1630,7 +1633,7 @@ async def _anthropic_test_bridge_completion(
             response_content="",
             prompt_tokens=0,
             completion_tokens=0,
-            cost_cents=0,
+            cost_cents=refusal_cost_cents,
             cache_hit=False,
             prompt_version=prompt_version,
             served_pool="hosted-fallback",

@@ -48,6 +48,44 @@ async function cancelDeletionBilling(row: any): Promise<BillingReceipt> {
   return { requestId: row.id, status: body.status, stores: body.stores };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/**
+ * S15 staging-only deletion grace fast-path.
+ *
+ * Production is HARD-LOCKED to the 30-day grace window regardless of env vars.
+ * In non-production (staging/test) only, when `AIVO_STAGING_DELETION_GRACE_SECONDS`
+ * is explicitly set (0..2592000) and synthetic tenant UUIDs are allow-listed via
+ * `AIVO_STAGING_DELETION_FAST_PATH_TENANTS` (or `AIVO_TEST_BRIDGE_TENANTS`),
+ * those synthetic tenants may advance past the grace hold inside a single
+ * staging acceptance run while every non-listed tenant keeps the 30-day hold.
+ */
+export function resolveStagingDeletionFastPath(
+  env: Record<string, string | undefined> = process.env,
+): { graceSeconds: number; tenantIds: string[] } | null {
+  const nodeEnv = String(env.NODE_ENV ?? "").trim().toLowerCase();
+  const deployEnv = String(env.AIVO_DEPLOY_ENV ?? "").trim().toLowerCase();
+  if (nodeEnv === "production" || deployEnv === "production") return null;
+  const rawSeconds = env.AIVO_STAGING_DELETION_GRACE_SECONDS;
+  if (rawSeconds === undefined || rawSeconds.trim() === "") return null;
+  const graceSeconds = Number(rawSeconds);
+  if (!Number.isInteger(graceSeconds) || graceSeconds < 0 || graceSeconds > 2_592_000) {
+    return null;
+  }
+  const rawTenants =
+    env.AIVO_STAGING_DELETION_FAST_PATH_TENANTS ?? env.AIVO_TEST_BRIDGE_TENANTS ?? "";
+  const tenantIds = [
+    ...new Set(
+      rawTenants
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => UUID_RE.test(s)),
+    ),
+  ];
+  if (tenantIds.length === 0) return null;
+  return { graceSeconds, tenantIds };
+}
+
 /** A family request may represent several subjects. Each has an independent DSAR:
  * the established workflow verifies identity, approval, fresh operator step-up,
  * scoped storage purge and owner receipts. Never accept a partial execution job. */
@@ -55,11 +93,18 @@ export async function advanceFamilyDeletion(
   db: any,
   cancelBilling = cancelDeletionBilling,
 ): Promise<boolean> {
+  const fastPath = resolveStagingDeletionFastPath();
+  const graceCondition = fastPath
+    ? sql`(requested_at + interval '30 days' <= now() OR (tenant_id::text IN (${sql.join(
+        fastPath.tenantIds.map((t) => sql`${t}`),
+        sql`, `,
+      )}) AND requested_at + (${fastPath.graceSeconds} * interval '1 second') <= now()))`
+    : sql`requested_at + interval '30 days' <= now()`;
   return db.transaction(async (tx: any) => {
     const [request] = rows(
       await tx.execute(sql`SELECT * FROM account_deletion_requests
       WHERE status IN ('pending','held','processing') AND scope IN ('learner','account')
-        AND requested_at + interval '30 days' <= now() AND next_check_at <= now()
+        AND ${graceCondition} AND next_check_at <= now()
       ORDER BY next_check_at,requested_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`),
     );
     if (!request) return false;
