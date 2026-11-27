@@ -498,6 +498,7 @@ import {
   LESSON_PLAN_UNAVAILABLE_REASON,
   NO_GENERATED_LESSON_REASON,
   generationOwnsLessonStart,
+  effectiveLessonScriptModeForTenant,
   lessonScriptMode,
   lessonServingDecision,
   type LessonScriptMode,
@@ -3116,7 +3117,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     /** B01: the empty-authored-cell path already resolved its certified/
      * generated serve; the normal generation branch below must not run. */
     let emptyCellGenerated = false;
-    const scriptMode = lessonScriptMode();
+    const scriptMode = effectiveLessonScriptModeForTenant(tenantId);
     /**
      * CR-E: under llm_required a concept request with a bundle is answered
      * with a GENERATED lesson for the concept's target, grounded in the
@@ -3124,7 +3125,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
      * lesson template, its prerequisite bridge lessons and its prerequisite
      * teaching steps are not served.
      */
-    const conceptLessonGenerated = conceptBundle !== null && mode === "lesson" && scriptMode === "llm_required";
+    const conceptLessonGenerated =
+      conceptBundle !== null &&
+      mode === "lesson" &&
+      (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
     let servedGraphSkillIds: string[] = [];
@@ -4455,8 +4459,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // is cached by the resolver as an artifact; it is never swapped into a
         // session opened from the reserve.
         let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
+        const usesDeadlineAndReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
         if (!((scriptMode === "llm_preferred" && authoredBound) || certified)) {
-          if (scriptMode === "llm_required" && mode === "lesson") {
+          if (usesDeadlineAndReserve && mode === "lesson") {
             const deadlineMs = lessonFreshDeadlineMs();
             const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger), deadlineMs);
             if (raced.timedOut) {
@@ -4477,7 +4482,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             generated = await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
           }
         }
-        if (generated && generated.outcome === "failed" && scriptMode === "llm_required") {
+        if (generated && generated.outcome === "failed" && usesDeadlineAndReserve) {
           // A fresh lesson could not be produced in time: claim a reserve
           // lesson made ahead for exactly this plan and profile (one winner).
           try {
@@ -4495,7 +4500,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }
           }
         }
-        if (scriptMode === "llm_required" && !reserveFillRequest && !certified) {
+        if (usesDeadlineAndReserve && !reserveFillRequest && !certified) {
           reserveRefill = { ...reserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve" };
         }
         if (scriptMode === "llm_preferred" && authoredBound) {

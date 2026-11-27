@@ -55,12 +55,26 @@ Hard structural invariants enforced in code (`services/ai-svc/src/ai_svc/service
   2. Set `AIVO_ANTHROPIC_FALLBACK_ENABLED: "false"` in `values-staging-ai-svc.yaml`, verify staging soak, then flip in `values-production-ai-svc.yaml`.
   3. Remove `ANTHROPIC_API_KEY` from runtime pod secrets (keep only in isolated offline eval CI if still used for agent-eval comparison).
 
+## 3. Interim Anthropic Test Bridge (Decision D7 / Prompt T0)
+
+Until owned Qwen and Omni-Edu roles reach live serving, an explicit, tenant-scoped **interim Anthropic test bridge** (`services/ai-svc/src/ai_svc/services/anthropic_test_bridge.py`, runbook `docs/runbooks/test-bridge.md`) allows staging and allow-listed synthetic/pilot tenants to exercise all model-backed surfaces end to end (tutoring, Homework Helper including photo OCR, lesson generation, leveling variants, and red-team review calibration) via the official `anthropic` Python SDK Messages API (`claude-opus-5-5` default, `inference_geo="us"`, adaptive thinking with per-role `output_config.effort`, server-side refusal fallback, and zero sampling parameters).
+
+Retirement invariants shared with the legacy fallback:
+
+1. **Separate, explicit scope:** controlled by `AIVO_TEST_BRIDGE_ENABLED` and `AIVO_TEST_BRIDGE_TENANTS` (Vault-injected). Empty tenant list fails closed (denies every tenant).
+2. **Per-tenant cutover:** `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` immediately returns a tenant to owned serving without affecting other test tenants.
+3. **Purpose isolation:** lesson generation and leveling are enabled **only** for active bridge tenants under `AIVO_LESSON_SCRIPT_MODE=llm_test_bridge`; non-bridge tenants keep `is_lesson_generation_purpose` unconditionally excluded and serve authored lessons only.
+4. **No silent bypasses:** every bridge request with learner context requires `learner_ref` and passes `has_third_party_ai_permission` with no bypass; every artifact is labelled `provider="anthropic"`, `model=<id>`, `served_by="test_bridge"`.
+5. **Global kill switch & daily cap:** `AIVO_TEST_BRIDGE_KILL_SWITCH=true` or exceeding `AIVO_TEST_BRIDGE_DAILY_CAP_CENTS` degrades cleanly to deterministic fallback / reserve / authored with a structured alert log.
+6. **Full retirement:** once owned roles complete Phase 2 cutover, empty `AIVO_TEST_BRIDGE_TENANTS`, set `AIVO_TEST_BRIDGE_ENABLED=false`, and switch `AIVO_LESSON_SCRIPT_MODE` to certified `llm_required`.
+
 ---
 
-## 3. Verification Commands
+## 4. Verification Commands
 
 ```bash
-PYTHONPATH=services/ai-svc/src /home/antigravity/.venv-ai-svc/bin/pytest \
+PYTHONPATH=services/ai-svc/src pytest \
   services/ai-svc/tests/test_anthropic_fallback.py \
+  services/ai-svc/tests/test_anthropic_test_bridge.py \
   services/ai-svc/tests/test_ws3_model_serving_path.py -v
 ```

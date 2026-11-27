@@ -1,0 +1,83 @@
+{
+  "uid": "aivo-test-bridge-ops",
+  "title": "AIVO Interim Anthropic Test Bridge (T0)",
+  "tags": ["aivo", "ai-svc", "test-bridge", "redteam-phase1"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Test Bridge Traffic by Tenant & Role",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, role) (rate(ai_svc_test_bridge_requests_total[5m]))",
+          "legendFormat": "{{tenant_id}} / {{role}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Test Bridge Spend per Tenant (USD cents / 24h)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (tenant_id) (increase(ai_svc_test_bridge_spend_cents_total[24h]))",
+          "legendFormat": "{{tenant_id}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Test Bridge Refusals by Tenant & Category",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, stop_details_category) (rate(ai_svc_test_bridge_refusals_total[5m]))",
+          "legendFormat": "{{tenant_id}} ({{stop_details_category}})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Test Bridge Errors & Degradations (Cap / Kill Switch)",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, error_type) (rate(ai_svc_test_bridge_errors_total[5m]))",
+          "legendFormat": "{{tenant_id}} / {{error_type}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Lesson Reserve Depth (Min per Learner)",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "min(learning_svc_lesson_reserve_depth)",
+          "legendFormat": "min reserve depth"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Deletion SLA Pending Requests Older Than 24h",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "sum(data_governance_deletion_requests_overdue_total)",
+          "legendFormat": "overdue deletions"
+        }
+      ]
+    }
+  ]
+}

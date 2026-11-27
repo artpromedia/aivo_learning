@@ -423,6 +423,9 @@ class OCRRequest(BaseModel):
     # service (tutor-svc). Required whenever the request reaches the vision
     # model (image / image-only PDF); pasted text needs none.
     tenant_id: str | None = Field(default=None, max_length=128)
+    # Prompt T0: learner identifier for per-learner third-party consent when
+    # the tenant uses the interim Anthropic test bridge for photo reading.
+    learner_id: str | None = Field(default=None, max_length=128)
 
 
 class AdaptRequest(BaseModel):
@@ -652,6 +655,7 @@ async def homework_ocr(body: OCRRequest):
             text_input=body.text_input,
             mime_type=body.mime_type,
             tenant_id=body.tenant_id,
+            learner_ref=body.learner_id,
         )
         return result.to_dict()
     except TenantBudgetRequired as e:

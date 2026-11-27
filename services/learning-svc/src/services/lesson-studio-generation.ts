@@ -63,7 +63,13 @@ import type { GeneratedLesson } from "./generated-studio-v1/model-kit/validate.j
 import { systemPrompt as STUDIO_SYSTEM_PROMPT } from "./generated-studio-v1/model-kit/prompt.js";
 import { generateLessonStudioTurn, type LessonStudioBlock } from "./content-generator.js";
 import { buildLessonServingDecisionReceipt, type LessonServingDecisionReceipt } from "./lesson-serving-receipt.js";
-import { lessonServingDecision, type EnvSource, type LessonServingDecision } from "./lesson-script-mode.js";
+import {
+  isTestBridgeTenant,
+  lessonScriptMode,
+  lessonServingDecision,
+  type EnvSource,
+  type LessonServingDecision,
+} from "./lesson-script-mode.js";
 import {
   LESSON_STUDIO_AUTOMATED_REVIEWER,
   LESSON_STUDIO_REVIEW_NOT_JUDGED,
@@ -178,16 +184,44 @@ function prodLike(env: EnvSource): boolean {
  * Reopening a generation that was already accepted is not generation and is
  * not refused here.
  */
-export function lessonStudioCertification(env: EnvSource = process.env as EnvSource): { generate: true } | { generate: false; reason: "studio_prompt_not_certified" } {
-  return prodLike(env) ? { generate: false, reason: "studio_prompt_not_certified" } : { generate: true };
+export interface LessonStudioCertificationOptions {
+  tenantId?: string | null;
+  certificationRecord?: {
+    kind?: string | null;
+    servedBy?: string | null;
+  } | null;
 }
 
-/** The serving gate for a FRESH studio generation (C10). Null = generate. */
-export function studioServingRefusal(decision: LessonServingDecision, env: EnvSource = process.env as EnvSource): LessonStudioRefusal | null {
+export function lessonStudioCertification(
+  env: EnvSource = process.env as EnvSource,
+  options?: LessonStudioCertificationOptions,
+): { generate: true; servedBy?: "test_bridge" } | { generate: false; reason: "studio_prompt_not_certified" } {
+  if (!prodLike(env)) return { generate: true };
+  // Prompt T0 item 4: accept a test_bridge certification record (or active
+  // llm_test_bridge mode) for explicitly allow-listed bridge tenants ONLY.
+  const bridgeTenant = isTestBridgeTenant(options?.tenantId, env);
+  const recordIsTestBridge =
+    options?.certificationRecord?.kind === "test_bridge" ||
+    options?.certificationRecord?.servedBy === "test_bridge";
+  if (bridgeTenant && (lessonScriptMode(env) === "llm_test_bridge" || recordIsTestBridge)) {
+    return { generate: true, servedBy: "test_bridge" };
+  }
+  return { generate: false, reason: "studio_prompt_not_certified" };
+}
+
+/** The serving gate for a FRESH studio generation (C10 + Prompt T0). Null = generate. */
+export function studioServingRefusal(
+  decision: LessonServingDecision,
+  env: EnvSource = process.env as EnvSource,
+  options?: LessonStudioCertificationOptions,
+): LessonStudioRefusal | null {
   if (decision.state === "paused") return { code: "lesson_generation_paused", reason: "generation_paused" };
   // There is no authored equivalent of a generated studio lesson: an authored_only deployment has nothing to serve.
   if (decision.state === "authored_only") return { code: "lesson_generation_unavailable", reason: "authored_only_no_studio_equivalent" };
-  const cert = lessonStudioCertification(env);
+  if (decision.state === "llm_test_bridge" && !isTestBridgeTenant(options?.tenantId, env)) {
+    return { code: "lesson_generation_unavailable", reason: "authored_only_no_studio_equivalent" };
+  }
+  const cert = lessonStudioCertification(env, options);
   if (!cert.generate) return { code: "lesson_generation_unavailable", reason: cert.reason };
   return null;
 }

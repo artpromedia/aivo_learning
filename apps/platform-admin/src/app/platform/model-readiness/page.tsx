@@ -27,11 +27,22 @@ export default async function ModelReadinessPage() {
   await requireConsole("model-readiness");
   const source = await readModelReadinessSource();
 
+  const testBridgeActive = ["1", "true", "yes", "on"].includes(
+    String(process.env.AIVO_TEST_BRIDGE_ENABLED ?? "").trim().toLowerCase(),
+  );
+
   return (
     <>
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
+        actions={
+          testBridgeActive ? (
+            <Badge tone="warn" data-testid="test-bridge-active-badge">
+              Test model
+            </Badge>
+          ) : undefined
+        }
       />
       <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
       <StatStrip
@@ -64,7 +75,14 @@ async function ModelMatrix({ rows }: { rows: ModelReadinessRow[] }) {
           <Card key={row.modelId}>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="font-mono text-sm font-semibold text-slate-800">{row.modelId}</div>
+                <div className="flex items-center gap-2">
+                  <div className="font-mono text-sm font-semibold text-slate-800">{row.modelId}</div>
+                  {row.servedBy === "test_bridge" ? (
+                    <Badge tone="warn" data-testid="row-test-model-badge">
+                      Test model
+                    </Badge>
+                  ) : null}
+                </div>
                 {row.observed === null ? (
                   <p className="mt-1 text-sm text-slate-500">
                     {t("neverDeployedDetail")}

@@ -77,17 +77,37 @@ async def self_hosted_completion(
     structured: dict[str, Any] = (
         {"response_format": response_format} if response_format is not None else {}
     )
-    return await generate_completion_self_hosted(
-        system_prompt=system_prompt,
-        user_prompt=user_prompt,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        model_chain=chain,
-        tenant_id=tenant_id,
-        prompt_version=prompt_version,
-        routing=routing,
-        **structured,
-    )
+    try:
+        return await generate_completion_self_hosted(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            model_chain=chain,
+            tenant_id=tenant_id,
+            prompt_version=prompt_version,
+            routing=routing,
+            **structured,
+        )
+    except SelfHostedUnavailable:
+        from ..services.anthropic_test_bridge import test_bridge_config
+        from ..services.llm_gateway import generate_completion as _gateway_generate
+
+        bridge_cfg = test_bridge_config()
+        if bridge_cfg is None or not bridge_cfg.allows(tenant_id) or routing is None:
+            raise
+        return await _gateway_generate(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            model_chain=chain,
+            tenant_id=tenant_id,
+            prompt_version=prompt_version,
+            routing=routing,
+            purpose="homework",
+            **structured,
+        )
 
 
 # The module-level name the adapter calls (and tests stub): self-hosted only.
