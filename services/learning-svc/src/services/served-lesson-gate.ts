@@ -232,6 +232,20 @@ export interface ServedLessonGateInput {
   certificationId?: string | null;
   contentModel?: string | null;
   reviewerClient?: RedteamReviewerModelClient;
+  /** The learner's access context, for the participation gate's AAC/switch rule. */
+  accessClass?: string | null;
+  functioningLevel?: string | null;
+  switchAccess?: boolean;
+}
+
+const AAC_FIRST_LEVELS: ReadonlySet<string> = new Set(["NON_VERBAL", "PRE_SYMBOLIC"]);
+
+function aacFirstLearner(input: ServedLessonGateInput): boolean {
+  return (
+    input.accessClass === "aac_first" ||
+    input.switchAccess === true ||
+    AAC_FIRST_LEVELS.has(String(input.functioningLevel ?? "").toUpperCase())
+  );
 }
 
 export type ServedLessonGateResult =
@@ -283,7 +297,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
-      extraChecks: [participationGateCheck(input.lesson, { reducedChoices: input.renderProfile?.reducedChoices === true })],
+      extraChecks: [participationGateCheck(input.lesson, {
+          reducedChoices: input.renderProfile?.reducedChoices === true,
+          aacFirst: aacFirstLearner(input),
+        })],
     });
     return result.ok
       ? { ok: true, envelope: result.envelope }

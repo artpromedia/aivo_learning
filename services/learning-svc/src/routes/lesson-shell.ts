@@ -6359,6 +6359,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .digest("hex"),
         requiredAccommodations,
         renderProfile: envelopeRenderProfileOf(servedRenderProfile),
+        accessClass: adaptivePlan ? classifyAccessPlan(adaptivePlan.accessPlan) : null,
+        functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
+        switchAccess: (servedRenderProfile as { switchScan?: boolean } | null | undefined)?.switchScan === true,
         certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
         contentModel: provenance.contentModel,
       });

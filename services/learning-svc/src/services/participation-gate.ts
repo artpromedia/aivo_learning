@@ -20,10 +20,24 @@ const SELECTION_KINDS: ReadonlySet<string> = new Set(["mcq", "guided", "checkin"
 const ASSESSED_STAGES: ReadonlySet<string> = new Set(["guided", "practice", "show"]);
 
 /** The participation problems of a lesson-shell lesson (empty: it passes). */
-function participationProblems(lesson: Pick<Lesson, "steps">, opts: { reducedChoices?: boolean } = {}): string[] {
+export interface ParticipationContext {
+  reducedChoices?: boolean;
+  /**
+   * The learner responds by AAC symbol grid, switch scanning or another
+   * assisted selection (aac_first access plan, NON_VERBAL / PRE_SYMBOLIC
+   * functioning level, or switch scanning on). Their accommodated plans swap
+   * production steps for selections on purpose, so an interactive selection
+   * counts as participation; pacing and the 2-option minimum still apply.
+   */
+  aacFirst?: boolean;
+}
+
+function participationProblems(lesson: Pick<Lesson, "steps">, opts: ParticipationContext = {}): string[] {
   const problems: string[] = [];
   const assessed = lesson.steps.filter((step) => ASSESSED_STAGES.has(step.stage) && !PASSIVE_KINDS.has(step.kind));
-  const production = assessed.filter((step) => PRODUCTION_KINDS.has(step.kind)).length;
+  const participates = (step: Lesson["steps"][number]) =>
+    PRODUCTION_KINDS.has(step.kind) || (opts.aacFirst === true && SELECTION_KINDS.has(step.kind) && (step.choices?.length ?? 0) > 0);
+  const production = assessed.filter(participates).length;
   if (assessed.length > 0 && production / assessed.length < PARTICIPATION_MIN_PRODUCTION_RATIO) {
     problems.push(`production steps ${production}/${assessed.length} below ${PARTICIPATION_MIN_PRODUCTION_RATIO * 100}%`);
   }
@@ -36,10 +50,10 @@ function participationProblems(lesson: Pick<Lesson, "steps">, opts: { reducedCho
     }
   }
   const active = lesson.steps.filter((step) => !PASSIVE_KINDS.has(step.kind) && step.stage !== "reflect");
-  if (active.length > 0 && active.every((step) => SELECTION_KINDS.has(step.kind))) {
+  if (!opts.aacFirst && active.length > 0 && active.every((step) => SELECTION_KINDS.has(step.kind))) {
     problems.push("lesson is only teach + multiple choice");
   }
-  const minOptions = opts.reducedChoices ? 2 : 3;
+  const minOptions = opts.reducedChoices || opts.aacFirst ? 2 : 3;
   for (const step of lesson.steps) {
     const choices = step.choices ?? [];
     if (choices.some((c) => c.correct === true) && choices.length < minOptions) {
@@ -50,11 +64,17 @@ function participationProblems(lesson: Pick<Lesson, "steps">, opts: { reducedCho
 }
 
 /** The participation gate as an envelope gate check. */
-export function participationGateCheck(lesson: Pick<Lesson, "steps">, opts: { reducedChoices?: boolean } = {}): LessonEnvelopeGateCheck {
+export function participationGateCheck(lesson: Pick<Lesson, "steps">, opts: ParticipationContext = {}): LessonEnvelopeGateCheck {
   const problems = participationProblems(lesson, opts);
   return problems.length
     ? { gateId: "participation", status: "failed", note: problems.join("; ").slice(0, 500) }
-    : { gateId: "participation", status: "passed", note: "production, pacing and choice-count rules met" };
+    : {
+        gateId: "participation",
+        status: "passed",
+        note: opts.aacFirst
+          ? "AAC/switch selections counted as participation; pacing and choice-count rules met"
+          : "production, pacing and choice-count rules met",
+      };
 }
 
 const STUDIO_PRODUCTION_TOOLS: ReadonlySet<string> = new Set(["order", "model", "compose", "sketch", "board"]);
