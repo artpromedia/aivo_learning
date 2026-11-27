@@ -53,6 +53,22 @@ import {
   postAdminSchoolsClassroomRosterSchema,
 } from "./schemas.js";
 import { adminRouteLog } from "../lib/route-log.js";
+import type { SyncClassroomTeacherLinksResult } from "@aivo/db";
+
+type TeacherLinkRejection = SyncClassroomTeacherLinksResult["rejected"][number];
+
+/**
+ * D-25: ids a roster write could not link (not a UUID, not found, inactive,
+ * ineligible role) are logged here, recorded in the operation's audit
+ * details and returned to the caller as `teacherLinkRejected`.
+ */
+function reportTeacherLinkRejections(
+  rejected: TeacherLinkRejection[],
+  where: { tenantId: string; classroomId: string; operation: "update" | "delete" | "roster" },
+): void {
+  if (rejected.length === 0) return;
+  adminRouteLog.logger.warn({ ...where, rejected }, "classroom roster could not link some members");
+}
 import { requireSchoolAdminPolicy } from "../lib/owner-route-policy.js";
 
 export type { Classroom };
@@ -416,6 +432,7 @@ export function registerClassroomRoutes(
       }
 
       try {
+        let teacherLinkRejected: TeacherLinkRejection[] = [];
         const out = await runAdminOperation<{ before: Classroom; after: Classroom }>(db, {
           ...operationActors(ctx.payload),
           tenantId: ctx.tenantId,
@@ -450,14 +467,15 @@ export function registerClassroomRoutes(
             await txStore.replace(current);
             if (teacherIds !== undefined && !(store instanceof InMemoryClassroomStore)) {
               const removedTeacherIds = before.teacherIds.filter((tid) => !current.teacherIds.includes(tid));
-              await syncClassroomTeacherLinks(tx, {
+              teacherLinkRejected = (await syncClassroomTeacherLinks(tx, {
                 tenantId: ctx.tenantId,
                 actorUserId: ctx.payload.sub,
                 currentTeacherIds: [...current.teacherIds, ...current.coTeacherIds],
                 currentLearnerIds: current.learnerIds,
                 removedTeacherIds,
                 source: "classroom",
-              });
+              })).rejected;
+              reportTeacherLinkRejections(teacherLinkRejected, { tenantId: ctx.tenantId, classroomId: id, operation: "update" });
             }
             return { before, after: current };
           },
@@ -466,6 +484,7 @@ export function registerClassroomRoutes(
             details: {
               before: { name: before.name, grade: before.grade },
               after: { name: after.name, grade: after.grade },
+              ...(teacherLinkRejected.length ? { teacherLinkRejected } : {}),
             },
           }),
           receipt: ({ before, after }) => ({
@@ -481,11 +500,11 @@ export function registerClassroomRoutes(
           idempotency: {
             route: "admin.classrooms.update",
             key: idempotencyKeyFrom(req),
-            response: ({ after }, operation) => ({ status: 200, body: { ...after, operation } }),
+            response: ({ after }, operation) => ({ status: 200, body: { ...after, teacherLinkRejected, operation } }),
           },
         });
         if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
-        return { ...out.result.after, operation: out.operation };
+        return { ...out.result.after, teacherLinkRejected, operation: out.operation };
       } catch (err) {
         if (err instanceof OperationConflictError) return sendConflict(reply, err);
         throw err;
@@ -510,6 +529,7 @@ export function registerClassroomRoutes(
       }
 
       try {
+        let teacherLinkRejected: TeacherLinkRejection[] = [];
         const out = await runAdminOperation<Classroom>(db, {
           ...operationActors(ctx.payload),
           tenantId: ctx.tenantId,
@@ -528,7 +548,7 @@ export function registerClassroomRoutes(
             }
             await txStore.remove(id);
             if (!(store instanceof InMemoryClassroomStore)) {
-              await syncClassroomTeacherLinks(tx, {
+              teacherLinkRejected = (await syncClassroomTeacherLinks(tx, {
                 tenantId: ctx.tenantId,
                 actorUserId: ctx.payload.sub,
                 currentTeacherIds: [],
@@ -536,20 +556,24 @@ export function registerClassroomRoutes(
                 removedTeacherIds: [...current.teacherIds, ...current.coTeacherIds],
                 removedLearnerIds: current.learnerIds,
                 source: "classroom",
-              });
+              })).rejected;
+              reportTeacherLinkRejections(teacherLinkRejected, { tenantId: ctx.tenantId, classroomId: id, operation: "delete" });
             }
             return current;
           },
-          audit: (c) => ({ action: "classroom_deleted", details: { name: c.name } }),
+          audit: (c) => ({
+            action: "classroom_deleted",
+            details: { name: c.name, ...(teacherLinkRejected.length ? { teacherLinkRejected } : {}) },
+          }),
           receipt: (c) => ({ actionLabel: "Delete classroom", resourceName: c.name }),
           idempotency: {
             route: "admin.classrooms.delete",
             key: idempotencyKeyFrom(req),
-            response: (_c, operation) => ({ status: 200, body: { ok: true, id, operation } }),
+            response: (_c, operation) => ({ status: 200, body: { ok: true, id, teacherLinkRejected, operation } }),
           },
         });
         if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
-        return { ok: true, id, operation: out.operation };
+        return { ok: true, id, teacherLinkRejected, operation: out.operation };
       } catch (err) {
         if (err instanceof OperationConflictError) return sendConflict(reply, err);
         throw err;
@@ -604,6 +628,7 @@ export function registerClassroomRoutes(
       }
 
       try {
+        let teacherLinkRejected: TeacherLinkRejection[] = [];
         const out = await runAdminOperation<Classroom>(db, {
           ...operationActors(ctx.payload),
           tenantId: ctx.tenantId,
@@ -633,7 +658,7 @@ export function registerClassroomRoutes(
             current.updatedAt = new Date().toISOString();
             await txStore.replace(current);
             if (!(store instanceof InMemoryClassroomStore)) {
-              await syncClassroomTeacherLinks(tx, {
+              teacherLinkRejected = (await syncClassroomTeacherLinks(tx, {
                 tenantId: ctx.tenantId,
                 actorUserId: ctx.payload.sub,
                 currentTeacherIds: [...current.teacherIds, ...current.coTeacherIds],
@@ -641,7 +666,8 @@ export function registerClassroomRoutes(
                 removedTeacherIds: removeCoTeacherIds,
                 removedLearnerIds: removeLearnerIds,
                 source: "classroom",
-              });
+              })).rejected;
+              reportTeacherLinkRejections(teacherLinkRejected, { tenantId: ctx.tenantId, classroomId: id, operation: "roster" });
             }
             return current;
           },
@@ -654,6 +680,7 @@ export function registerClassroomRoutes(
               removeCoTeacherIds,
               learnerCount: c.learnerIds.length,
               coTeacherCount: c.coTeacherIds.length,
+              ...(teacherLinkRejected.length ? { teacherLinkRejected } : {}),
             },
           }),
           receipt: (c) => ({ actionLabel: "Update classroom roster", resourceName: c.name }),
@@ -670,6 +697,7 @@ export function registerClassroomRoutes(
                   coTeacherIds: c.coTeacherIds,
                   updatedAt: c.updatedAt,
                 },
+                teacherLinkRejected,
                 operation,
               },
             }),
@@ -685,6 +713,7 @@ export function registerClassroomRoutes(
             coTeacherIds: c.coTeacherIds,
             updatedAt: c.updatedAt,
           },
+          teacherLinkRejected,
           operation: out.operation,
         };
       } catch (err) {

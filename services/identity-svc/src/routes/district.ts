@@ -2115,22 +2115,33 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .insert(classrooms)
           .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId: teacherId ?? null, capacity })
           .returning();
+        let rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
         if (teacherId && rosterLearners.length > 0) {
-          await syncClassroomTeacherLinks(tx, {
-            tenantId: school.tenantId,
-            actorUserId: req.user.sub,
-            currentTeacherIds: [String(teacherId)],
-            currentLearnerIds: rosterLearners,
-            source: "district",
-          });
+          rejected = (
+            await syncClassroomTeacherLinks(tx, {
+              tenantId: school.tenantId,
+              actorUserId: req.user.sub,
+              currentTeacherIds: [String(teacherId)],
+              currentLearnerIds: rosterLearners,
+              source: "district",
+            })
+          ).rejected;
         }
-        return created;
+        return { created, rejected };
       };
 
-      const classroom =
+      const { created: classroom, rejected: teacherLinkRejected } =
         typeof db.transaction === "function"
           ? await db.transaction(createAndSync)
           : await createAndSync(db);
+      // D-25: ids the link sync could not use are logged, recorded in the
+      // activity log and returned, never dropped.
+      if (teacherLinkRejected.length > 0) {
+        identityRouteLog.logger.warn(
+          { tenantId: req.tenantId, classroomId: classroom.id, rejected: teacherLinkRejected },
+          "district classroom roster could not link some members",
+        );
+      }
 
       await logActivity(
         db,
@@ -2140,9 +2151,15 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         req.user.name || req.user.email,
         "classroom",
         classroom.id,
-        { name, schoolId, teacherId: teacherId ?? null, learnerCount: rosterLearners.length },
+        {
+          name,
+          schoolId,
+          teacherId: teacherId ?? null,
+          learnerCount: rosterLearners.length,
+          ...(teacherLinkRejected.length ? { teacherLinkRejected } : {}),
+        },
       );
-      return { classroom };
+      return { classroom, teacherLinkRejected };
     },
   );
 

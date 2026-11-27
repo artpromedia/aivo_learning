@@ -34,7 +34,7 @@ These are the vendors that process service data on our behalf. We give schools a
 | Provider | Service | Data processed | Data subjects | Region | Retention | AI training |
 |---|---|---|---|---|---|---|
 | Amazon Web Services, Inc. | Cloud hosting and storage | All service data (encrypted) | Learners, parents, staff | United States (us-east-1, us-west-2) | Life of contract plus 30-day deletion | Not used for AI |
-| Anthropic, PBC | AI lesson generation and tutor dialogue | Pseudonymized lesson context, no learner names | Learners (pseudonymized) | United States | Zero-retention API terms | Training prohibited by contract |
+| Anthropic, PBC | Tutor dialogue and Homework Helper (consent-gated; not used for lesson generation) | Pseudonymized lesson context, no learner names | Learners (pseudonymized) | United States | Zero-retention API terms | Training prohibited by contract |
 | Stripe, Inc. | Payment processing | Payment details, billing contact | Parents, districts | United States | Per financial regulation | Not used for AI |
 | Twilio Inc. (SendGrid) | Transactional email (pending activation) | Email address, message content | Parents, staff | United States | 30 days of logs | Not used for AI |
 | Functional Software, Inc. (Sentry) | Error monitoring | Diagnostics with personal information scrubbed before send | None (pseudonymous) | United States | 90 days | Not used for AI |

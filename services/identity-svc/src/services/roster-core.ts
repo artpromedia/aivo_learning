@@ -641,6 +641,7 @@ export async function applyClassGroupMembers(
   const applied: string[] = [];
   const unknown: string[] = [];
   const enrolledLearnerIds: string[] = [];
+  const ineligible: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
   let teacherSet = false;
 
   for (const userId of memberUserIds) {
@@ -675,6 +676,14 @@ export async function applyClassGroupMembers(
       enrolledLearnerIds.push(learnerRow.id);
       continue;
     }
+    // Only a teaching or school-support role may staff a class (D-25): any
+    // other member (a parent, say) is reported, never made teacher of record.
+    const { validateClassroomTeacher } = await import("@aivo/db");
+    const eligible = await validateClassroomTeacher(db, tenantId, u.id);
+    if (!eligible.ok) {
+      ineligible.push({ kind: "teacher", id: u.id, reason: eligible.reason });
+      continue;
+    }
     if (!teacherSet) {
       await db
         .update(classrooms)
@@ -705,7 +714,7 @@ export async function applyClassGroupMembers(
   }
 
   // J2.1 / D-12: link this classroom's teachers to this classroom's learners only.
-  const rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
+  const rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [...ineligible];
   const teacherIds = [...new Set([...applied, ...(classroom.teacherId && !teacherSet ? [classroom.teacherId] : [])])];
   if (teacherIds.length > 0) {
     const classLearnerIds = await activeClassroomLearnerIds(db, classroom.id);
