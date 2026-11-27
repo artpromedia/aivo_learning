@@ -267,7 +267,7 @@ export const TUTOR_REGISTRY: readonly TutorFacts[] = [
   { key: "chrono", name: "Chrono", domain: "Social Studies", emoji: "🏛️", colorVar: "var(--tutor-chrono)" },
   { key: "pixel", name: "Pixel", domain: "Coding & Computational Thinking", emoji: "💻", colorVar: "var(--tutor-pixel)" },
   { key: "echo", name: "Echo", domain: "Speech", emoji: "🗣️", colorVar: "var(--tutor-echo)" },
-  { key: "harmony", name: "Harmony", domain: "Social-Emotional Learning", emoji: "💜", colorVar: "var(--tutor-harmony)" },
+  { key: "harmony", name: "Harmony", domain: "Wellbeing & Reflection (preview)", emoji: "💜", colorVar: "var(--tutor-harmony)" },
   { key: "atlas", name: "Atlas", domain: "Geography & World Cultures", emoji: "🌍", colorVar: "var(--tutor-atlas)" },
   { key: "cadence", name: "Cadence", domain: "Music & Rhythm", emoji: "🎵", colorVar: "var(--tutor-cadence)" },
   { key: "vigor", name: "Vigor", domain: "Physical Education", emoji: "🏃", colorVar: "var(--tutor-vigor)" },

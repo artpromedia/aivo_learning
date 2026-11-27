@@ -548,3 +548,31 @@ def test_production_and_staging_values_enable_priced_fallback_without_embedded_k
         assert allowlisted and allowlisted.allows("demo") is True
         assert allowlisted.allows("demo", purpose="lesson_generation") is False
 
+
+def test_pr1_b1_boot_guard_refuses_empty_tenants_when_no_owned_binding_exists():
+    from ai_svc.services.anthropic_fallback import assert_anthropic_fallback_boot_viable
+
+    base = {
+        "AIVO_ANTHROPIC_FALLBACK_ENABLED": "true",
+        "AIVO_ANTHROPIC_FALLBACK_MODEL": MODEL,
+        "ANTHROPIC_API_KEY": "test-secret",
+    }
+    # Fails fast at boot when tenants are empty and MODEL_PROGRAM_TRUTH activeTrafficBindings=0
+    with pytest.raises(RuntimeError, match="release blocker B1"):
+        assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, base)
+
+    # Boots cleanly once explicit pilot tenants are injected
+    cfg = assert_anthropic_fallback_boot_viable(
+        gateway.COST_PER_1K_TOKENS,
+        {**base, "AIVO_ANTHROPIC_FALLBACK_TENANTS": "pilot-tenant-1"},
+    )
+    assert cfg is not None and cfg.allows("pilot-tenant-1") is True
+
+    # Boots cleanly once an owned model traffic binding is active
+    cfg_owned = assert_anthropic_fallback_boot_viable(
+        gateway.COST_PER_1K_TOKENS,
+        {**base, "AIVO_OWNED_TRAFFIC_BINDINGS": "aivo-tutor"},
+    )
+    assert cfg_owned is not None and cfg_owned.allows("any") is False
+
+

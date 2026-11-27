@@ -785,7 +785,7 @@
       "certified": "Certified",
       "certifiedDescription": "Ready for menus, lessons, messages and tests.",
       "lessonsOnly": "Lessons only",
-      "lessonsOnlyDescription": "Ready for menus, lessons and messages. Tests stay in a certified language.",
+      "lessonsOnlyDescription": "Ready for menus and messages. Lessons and tests are currently served in English.",
       "beingAdded": "Being added",
       "beingAddedDescription": "We are still preparing this language.",
       "unavailableForOrg": "Not available for your school yet",
@@ -3796,7 +3796,7 @@
           "Taking a break"
         ],
         "whatYouLose": "What you’ll lose:",
-        "whatYouLoseBody": "personalized AI lessons, IEP progress tracking, care-team collaboration, and {learner}’s learning history after the period ends.",
+        "whatYouLoseBody": "additional subject tutors, Homework Helper, IEP progress reports, and care-team collaboration for {learner} after the period ends.",
         "keepPlan": "Keep my plan",
         "confirmCancel": "Confirm cancellation",
         "cancelledTitle": "Your subscription is cancelled",
@@ -7061,7 +7061,7 @@
       "completeQueuedBody": "You're offline. Your finished lesson is saved on this device and will sync when you're back online.",
       "completeRefusedBody": "We couldn't finish this lesson. Head back to your world and start a new one.",
       "completeDeferredBody": "Your answers reached us. We couldn't finish saving this lesson yet, so we'll finish it for you. You can keep learning.",
-      "offlineBanner": "📡 No internet, your saved lesson still works. Progress syncs when you're back online.",
+      "offlineBanner": "📡 No internet right now. Reconnect to load lessons and save your progress.",
       "completeConfidence": "How it felt: {start} → {end}",
       "hearItFirst": "Hear it first",
       "aacTitle": "Quick words (AAC)",
@@ -16327,7 +16327,7 @@
       "features": [
         "Explains concepts in multiple ways until it clicks",
         "Offers sensory breaks the learner can choose at any time",
-        "Connects math and reading to special interests (like trains or dinosaurs!)"
+        "Connects math and reading practice to everyday examples"
       ],
       "cta": "Meet all our AI characters",
       "bubble": "You’re doing great! ☀️ Want to take a small brain break?"
@@ -16346,7 +16346,7 @@
         {
           "emoji": "📘",
           "title": "For Teachers",
-          "body": "A magical teaching assistant for your inclusive classroom. Automatically differentiate instruction for every IEP.",
+          "body": "A teaching assistant for your classroom that helps track IEP goals and learning progress.",
           "href": "/for-schools"
         },
         {
@@ -16820,7 +16820,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are Aivo's AI tutors?",
-        "a": "Aivo's AI tutors are 14 subject specialists across our curriculum catalog — math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
+        "a": "Aivo's AI tutors are 14 subject specialists across our curriculum catalog — math, reading, writing, science, social studies, coding, communication practice (when enabled), geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
         "facts": [
           "14 subject tutors, plus a Cloud Coach",
           "Adapt pace, examples, and sensory load live",
@@ -16861,7 +16861,7 @@
         "items": [
           {
             "q": "How many AI tutors does Aivo have?",
-            "a": "Aivo has 14 subject tutors across our subject catalog — mathematics, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
+            "a": "Aivo has 14 subject tutors across our subject catalog — mathematics, reading, writing, science, social studies, coding, communication practice (when enabled), geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
           },
           {
             "q": "Can my child work with more than one tutor?",
@@ -17312,7 +17312,7 @@
           },
           {
             "title": "Data governance",
-            "body": "Clear retention, de-identification, residency options, and sub-processor practices."
+            "body": "Clear retention, de-identification, US hosting disclosures, and sub-processor practices."
           },
           {
             "title": "AI you can trust",
@@ -17527,7 +17527,7 @@
     "iepIntegration": {
       "meta": {
         "title": "IEP Integration — Align Learning to Goals & Automate Progress",
-        "description": "Aivo aligns every session to IEP goals and monitors progress automatically — turning daily learning into measurable evidence your team can use at reviews, with exports and team collaboration.",
+        "description": "Aivo tracks IEP goals alongside daily learning progress — turning recorded evidence into structured reports your team can review, export, and share.",
         "keywords": "IEP integration, IEP goal alignment, progress monitoring, IEP data, special education reporting, IEP meeting evidence"
       },
       "breadcrumb": "IEP integration",
@@ -17793,7 +17793,7 @@
         "items": [
           {
             "q": "What subjects does Aivo cover?",
-            "a": "Aivo has 14 subject tutors spanning math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art."
+            "a": "Aivo has 14 subject tutors spanning math, reading, writing, science, social studies, coding, communication practice (when enabled), geography, music, physical education, world languages, engineering, executive function, life skills, and art."
           },
           {
             "q": "Who is Aivo for?",
@@ -18912,7 +18912,7 @@
           },
           {
             "heading": "Your controls",
-            "body": "Export, delete, and consent controls are available to families; districts get DPAs, data-residency assurances, and admin audit logs."
+            "body": "Export, delete, and consent controls are available to families; districts get DPAs, US hosting documentation, and admin audit logs."
           }
         ]
       }
@@ -19222,7 +19222,7 @@
         "chooseColor": "Choose a color",
         "selectColor": "Select color {name}",
         "viewSpecs": "View specifications",
-        "trustDeposit": "Free to join — or reserve with a refundable {amount} deposit.",
+        "trustDeposit": "Free to join the waitlist (refundable {amount} deposits are currently paused).",
         "trustFree": "No payment required to join the waitlist.",
         "depositLine": "Optional: reserve today with a refundable deposit from {amount} for priority access when ordering opens.",
         "depositCta": "Reserve with deposit →",
@@ -19535,7 +19535,7 @@
           ],
           "note": "Charger, cable, and documentation will be confirmed before launch."
         },
-        "depositLink": "Or reserve with a refundable {amount} deposit →",
+        "depositLink": "Waitlist only — {amount} deposits are currently paused",
         "estimateDisclaimer": "Expected pricing and availability are subject to change before launch. Waitlist members will receive final details before reservations or purchases are confirmed.",
         "schools": {
           "title": "Schools & districts",
@@ -19804,7 +19804,7 @@
         },
         "upsell": {
           "text": "Want priority when ordering opens?",
-          "cta": "Reserve with a refundable deposit →"
+          "cta": "Join the waitlist →"
         },
         "empty": {
           "title": "Looking for the Aivo Pad waitlist?",

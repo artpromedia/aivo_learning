@@ -126,7 +126,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
             <h2>{"Inside the pilot"}</h2>
             <p className={"lead"}>
               {
-                "Explore six cases selected from 47 de-identified digital twins. They span all five learning pathways and three grade bands. The charts use modeled data calibrated to pilot summaries."
+                "Explore six cases selected from 47 de-identified Virtual Brain profiles. They span all five learning pathways and three grade bands. The charts use modeled data calibrated to pilot summaries."
               }
             </p>
             <div className={"pilot-browser"}>
@@ -160,7 +160,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <span className={"file-profile"}>
                         {"Dyslexia & Reading SLD"}
                       </span>{" "}
-                      <span className={"file-grade"}>{"Grades 6–8"}</span>{" "}
+                      <span className={"file-grade"}>{"Middle school"}</span>{" "}
                       <span className={"file-id"}>{"LRN-5BB6"}</span>
                       <span
                         className={"file-chevron"}
@@ -176,7 +176,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <div className={"pilot-top"}>
                         <div className={"pilot-chips"}>
                           <span>{"Dyslexia & Reading SLD"}</span>
-                          <span>{"Grades 6–8"}</span>
+                          <span>{"Middle school"}</span>
                           <span>{"Modeled pilot data"}</span>
                         </div>
                         <h3>{"Case LRN-5BB6"}</h3>
@@ -373,7 +373,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                   fill={"var(--ink)"}
                                   fontSize={"11.5"}
                                 >
-                                  {"Speech fluency"}
+                                  {"Oral expression (illustrative)"}
                                 </text>
                               </svg>
                             </div>
@@ -423,7 +423,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 ></b>
                               </div>
                               <div className={"pilot-bar"}>
-                                <span>{"Speech fluency"}</span>
+                                <span>{"Oral expression (illustrative)"}</span>
                                 <i
                                   style={{ width: "43.2%" }}
                                   title={"Baseline 43.2"}
@@ -467,7 +467,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                     <td>{"62.3"}</td>
                                   </tr>
                                   <tr>
-                                    <th scope={"row"}>{"Speech fluency"}</th>
+                                    <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                     <td>{"43.2"}</td>
                                     <td>{"68.2"}</td>
                                   </tr>
@@ -532,7 +532,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <span className={"file-profile"}>
                         {"Autism Spectrum & Sensory (ASD)"}
                       </span>{" "}
-                      <span className={"file-grade"}>{"Grades 3–5"}</span>{" "}
+                      <span className={"file-grade"}>{"Elementary"}</span>{" "}
                       <span className={"file-id"}>{"LRN-3D07"}</span>
                       <span
                         className={"file-chevron"}
@@ -548,7 +548,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <div className={"pilot-top"}>
                         <div className={"pilot-chips"}>
                           <span>{"Autism Spectrum & Sensory (ASD)"}</span>
-                          <span>{"Grades 3–5"}</span>
+                          <span>{"Elementary"}</span>
                           <span>{"Modeled pilot data"}</span>
                         </div>
                         <h3>{"Case LRN-3D07"}</h3>
@@ -745,7 +745,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                   fill={"var(--ink)"}
                                   fontSize={"11.5"}
                                 >
-                                  {"Speech fluency"}
+                                  {"Oral expression (illustrative)"}
                                 </text>
                               </svg>
                             </div>
@@ -795,7 +795,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 ></b>
                               </div>
                               <div className={"pilot-bar"}>
-                                <span>{"Speech fluency"}</span>
+                                <span>{"Oral expression (illustrative)"}</span>
                                 <i
                                   style={{ width: "30.3%" }}
                                   title={"Baseline 30.3"}
@@ -839,7 +839,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                     <td>{"52.5"}</td>
                                   </tr>
                                   <tr>
-                                    <th scope={"row"}>{"Speech fluency"}</th>
+                                    <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                     <td>{"30.3"}</td>
                                     <td>{"52.5"}</td>
                                   </tr>
@@ -905,7 +905,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                         {"Speech-Language & Dyscalculia SLD"}
                       </span>{" "}
                       <span className={"file-grade"}>
-                        {"Grades 3–8 (Multi-Grade)"}
+                        {"Multi-stage"}
                       </span>{" "}
                       <span className={"file-id"}>{"LRN-857B"}</span>
                       <span
@@ -922,7 +922,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <div className={"pilot-top"}>
                         <div className={"pilot-chips"}>
                           <span>{"Speech-Language & Dyscalculia SLD"}</span>
-                          <span>{"Grades 3–8 (Multi-Grade)"}</span>
+                          <span>{"Multi-stage"}</span>
                           <span>{"Modeled pilot data"}</span>
                         </div>
                         <h3>{"Case LRN-857B"}</h3>
@@ -1119,7 +1119,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                   fill={"var(--ink)"}
                                   fontSize={"11.5"}
                                 >
-                                  {"Speech fluency"}
+                                  {"Oral expression (illustrative)"}
                                 </text>
                               </svg>
                             </div>
@@ -1169,7 +1169,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 ></b>
                               </div>
                               <div className={"pilot-bar"}>
-                                <span>{"Speech fluency"}</span>
+                                <span>{"Oral expression (illustrative)"}</span>
                                 <i
                                   style={{ width: "43%" }}
                                   title={"Baseline 43"}
@@ -1213,7 +1213,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                     <td>{"55.5"}</td>
                                   </tr>
                                   <tr>
-                                    <th scope={"row"}>{"Speech fluency"}</th>
+                                    <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                     <td>{"43"}</td>
                                     <td>{"50.1"}</td>
                                   </tr>
@@ -1278,7 +1278,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <span className={"file-profile"}>
                         {"Dyslexia & Reading SLD"}
                       </span>{" "}
-                      <span className={"file-grade"}>{"Grades 3–5"}</span>{" "}
+                      <span className={"file-grade"}>{"Elementary"}</span>{" "}
                       <span className={"file-id"}>{"LRN-AF63"}</span>
                       <span
                         className={"file-chevron"}
@@ -1294,7 +1294,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <div className={"pilot-top"}>
                         <div className={"pilot-chips"}>
                           <span>{"Dyslexia & Reading SLD"}</span>
-                          <span>{"Grades 3–5"}</span>
+                          <span>{"Elementary"}</span>
                           <span>{"Modeled pilot data"}</span>
                         </div>
                         <h3>{"Case LRN-AF63"}</h3>
@@ -1491,7 +1491,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                   fill={"var(--ink)"}
                                   fontSize={"11.5"}
                                 >
-                                  {"Speech fluency"}
+                                  {"Oral expression (illustrative)"}
                                 </text>
                               </svg>
                             </div>
@@ -1541,7 +1541,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 ></b>
                               </div>
                               <div className={"pilot-bar"}>
-                                <span>{"Speech fluency"}</span>
+                                <span>{"Oral expression (illustrative)"}</span>
                                 <i
                                   style={{ width: "41.9%" }}
                                   title={"Baseline 41.9"}
@@ -1585,7 +1585,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                     <td>{"64.8"}</td>
                                   </tr>
                                   <tr>
-                                    <th scope={"row"}>{"Speech fluency"}</th>
+                                    <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                     <td>{"41.9"}</td>
                                     <td>{"61.4"}</td>
                                   </tr>
@@ -1650,7 +1650,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <span className={"file-profile"}>
                         {"ADHD & Executive Function"}
                       </span>{" "}
-                      <span className={"file-grade"}>{"Grades 6–8"}</span>{" "}
+                      <span className={"file-grade"}>{"Middle school"}</span>{" "}
                       <span className={"file-id"}>{"LRN-F5B2"}</span>
                       <span
                         className={"file-chevron"}
@@ -1666,13 +1666,13 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <div className={"pilot-top"}>
                         <div className={"pilot-chips"}>
                           <span>{"ADHD & Executive Function"}</span>
-                          <span>{"Grades 6–8"}</span>
+                          <span>{"Middle school"}</span>
                           <span>{"Modeled pilot data"}</span>
                         </div>
                         <h3>{"Case LRN-F5B2"}</h3>
                         <p>
                           {
-                            "Learning supports: 6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback."
+                            "Learning supports: 6-minute guided micro-sprints, cognitive load pacing & immediate mastery feedback."
                           }
                         </p>
                       </div>
@@ -1863,7 +1863,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                   fill={"var(--ink)"}
                                   fontSize={"11.5"}
                                 >
-                                  {"Speech fluency"}
+                                  {"Oral expression (illustrative)"}
                                 </text>
                               </svg>
                             </div>
@@ -1913,7 +1913,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 ></b>
                               </div>
                               <div className={"pilot-bar"}>
-                                <span>{"Speech fluency"}</span>
+                                <span>{"Oral expression (illustrative)"}</span>
                                 <i
                                   style={{ width: "47.8%" }}
                                   title={"Baseline 47.8"}
@@ -1957,7 +1957,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                     <td>{"58.3"}</td>
                                   </tr>
                                   <tr>
-                                    <th scope={"row"}>{"Speech fluency"}</th>
+                                    <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                     <td>{"47.8"}</td>
                                     <td>{"61.2"}</td>
                                   </tr>
@@ -2023,7 +2023,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                         {"Bilingual / ELL Academic Transfer"}
                       </span>{" "}
                       <span className={"file-grade"}>
-                        {"Grades 3–8 (Multi-Grade)"}
+                        {"Multi-stage"}
                       </span>{" "}
                       <span className={"file-id"}>{"LRN-3133"}</span>
                       <span
@@ -2040,7 +2040,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                       <div className={"pilot-top"}>
                         <div className={"pilot-chips"}>
                           <span>{"Bilingual / ELL Academic Transfer"}</span>
-                          <span>{"Grades 3–8 (Multi-Grade)"}</span>
+                          <span>{"Multi-stage"}</span>
                           <span>{"Modeled pilot data"}</span>
                         </div>
                         <h3>{"Case LRN-3133"}</h3>
@@ -2237,7 +2237,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                   fill={"var(--ink)"}
                                   fontSize={"11.5"}
                                 >
-                                  {"Speech fluency"}
+                                  {"Oral expression (illustrative)"}
                                 </text>
                               </svg>
                             </div>
@@ -2287,7 +2287,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 ></b>
                               </div>
                               <div className={"pilot-bar"}>
-                                <span>{"Speech fluency"}</span>
+                                <span>{"Oral expression (illustrative)"}</span>
                                 <i
                                   style={{ width: "41.7%" }}
                                   title={"Baseline 41.7"}
@@ -2331,7 +2331,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                     <td>{"65.8"}</td>
                                   </tr>
                                   <tr>
-                                    <th scope={"row"}>{"Speech fluency"}</th>
+                                    <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                     <td>{"41.7"}</td>
                                     <td>{"63.9"}</td>
                                   </tr>
@@ -2398,13 +2398,13 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                   <div className={"pilot-top"}>
                     <div className={"pilot-chips"}>
                       <span>{"Cohort overview"}</span>
-                      <span>{"Grades 3–8"}</span>
+                      <span>{"Elementary & Middle"}</span>
                       <span>{"Modeled pilot data"}</span>
                     </div>
                     <h3>{"The cohort across 12 weeks"}</h3>
                     <p>
                       {
-                        "This reporting model summarizes all 47 digital twins across five learning areas. The values below are cohort means."
+                        "This reporting model summarizes all 47 Virtual Brain profiles across five learning areas. The values below are cohort means."
                       }
                     </p>
                   </div>
@@ -2595,7 +2595,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               fill={"var(--ink)"}
                               fontSize={"11.5"}
                             >
-                              {"Speech fluency"}
+                              {"Oral expression (illustrative)"}
                             </text>
                           </svg>
                         </div>
@@ -2645,7 +2645,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                             ></b>
                           </div>
                           <div className={"pilot-bar"}>
-                            <span>{"Speech fluency"}</span>
+                            <span>{"Oral expression (illustrative)"}</span>
                             <i
                               style={{ width: "42.5%" }}
                               title={"Baseline 42.5"}
@@ -2689,7 +2689,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                                 <td>{"62.9"}</td>
                               </tr>
                               <tr>
-                                <th scope={"row"}>{"Speech fluency"}</th>
+                                <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                                 <td>{"42.5"}</td>
                                 <td>{"62.8"}</td>
                               </tr>
@@ -2953,7 +2953,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                         <td>{"62.9"}</td>
                       </tr>
                       <tr>
-                        <th scope={"row"}>{"Speech fluency"}</th>
+                        <th scope={"row"}>{"Oral expression (illustrative)"}</th>
                         <td>{"42.5"}</td>
                         <td>{"62.8"}</td>
                       </tr>

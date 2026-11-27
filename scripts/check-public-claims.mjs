@@ -69,6 +69,7 @@ import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-cove
 import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
 import { blankSourceComments } from "./release/source-comments.mjs";
 import { blankSourceBindingBrackets } from "./release/source-bindings.mjs";
+import { loadProductionFlags, scanFlagBackedClaims } from "./release/flag-backed-claims.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -92,6 +93,7 @@ const SCRIPT_NAME = "check-public-claims";
 // A release-mode run never overwrites the per-change findings the release gate reads.
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}${RELEASE ? ".release" : ""}.json`);
 const REGISTRY_FILE = path.join(ROOT, "packages/public-claims-registry/src/records.json");
+const PROD_FLAGS = loadProductionFlags(ROOT);
 
 /* ------------------------------ Targets ------------------------------- */
 
@@ -99,6 +101,7 @@ const TARGET_GLOBS = [
   "apps/web/src/content/legal",
   "apps/web/messages",
   "apps/web/src/app/(marketing)",
+  "apps/web/src/app/(approved-marketing)",
   "apps/web/src/components/marketing",
   "apps/web/src/app/onboarding",
   "apps/web/src/app/(auth)/signup",
@@ -108,15 +111,18 @@ const TARGET_GLOBS = [
   "apps/web/src/lib/billing",
   "apps/web/src/lib/seo.ts",
   "apps/web/src/lib/app-stores.ts",
+  "apps/shop/src",
   "apps/help-center/src/content",
   "apps/help-center/messages",
   "apps/mobile/store",
+  "apps/mobile/src/messages",
   "packages/mobile-store-contract/src",
+  "services/comms-svc/src/lib/templates.ts",
   "docs/enterprise/admin-guide.md",
   "docs/enterprise/README.md",
 ];
 
-const TARGET_EXTS = new Set([".md", ".json", ".ts", ".tsx", ".html"]);
+const TARGET_EXTS = new Set([".md", ".json", ".ts", ".tsx", ".js", ".jsx", ".html"]);
 
 // Structural exclusions only — never used to hide a real public-claim defect.
 const EXCLUDE_SUBSTRINGS = [
@@ -419,16 +425,17 @@ for (const file of files) {
   // exactly the comments — never a string, template or regex literal, JSX
   // attribute or JSX text that merely contains "//" or "/*" — and whatever
   // remains on a line, including copy after a `{/* … */}`, is judged.
-  const isSource = /\.(ts|tsx)$/.test(file);
-  const codeLines = isSource ? blankSourceComments(raw, { jsx: file.endsWith(".tsx") }).split("\n") : null;
-  const draftLines = isSource ? blankSourceBindingBrackets(raw, { jsx: file.endsWith(".tsx") }).split("\n") : null;
+  const isSource = /\.(ts|tsx|js|jsx)$/.test(file);
+  const isJsx = /\.(tsx|jsx)$/.test(file);
+  const codeLines = isSource ? blankSourceComments(raw, { jsx: isJsx }).split("\n") : null;
+  const draftLines = isSource ? blankSourceBindingBrackets(raw, { jsx: isJsx }).split("\n") : null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const norm = normalize(line);
     const lineNo = i + 1;
     const inPublicScope = publicLines === null || publicLines.has(lineNo);
-    // The line without its comments (ts/tsx) — the text the launch-scope rules judge.
+    // The line without its comments (ts/tsx/js/jsx) — the text the launch-scope rules judge.
     const launchText = isSource ? (codeLines[i] ?? "") : line;
 
     // Draft markers apply everywhere in public content.
@@ -483,9 +490,9 @@ for (const file of files) {
     }
 
     // Affirmative certification language outside approved renderings.
-    // Pure code comments in ts/tsx are not rendered prose; every other rule
+    // Pure code comments in ts/tsx/js/jsx are not rendered prose; every other rule
     // still applies to them (TODO markers, prohibited wordings).
-    const isCodeComment = /\.(ts|tsx)$/.test(file) && /^\s*(\/\/|\/?\*)/.test(line);
+    const isCodeComment = /\.(ts|tsx|js|jsx)$/.test(file) && /^\s*(\/\/|\/?\*)/.test(line);
     if (
       inPublicScope &&
       CERT_WORD_RE.test(norm) &&
@@ -509,6 +516,13 @@ for (const file of files) {
       for (const w of WITHDRAWN_PATTERNS) {
         const m = w.re.exec(normalize(launchText));
         if (m) add(fileRel, lineNo, "P1", `claim ${w.id} is withdrawn in docs/release/launch-coverage-matrix.json but its phrase "${m[0]}" is still in public copy — narrow the copy, or advertise (register) the claim again`, line.trim());
+      }
+      // Flag-backed capability claims (PR1 / B2 / B7): fail when public copy
+      // makes a positive claim whose required production flags are OFF.
+      if (!denial && !approvedSentence && Object.keys(PROD_FLAGS).length > 0) {
+        for (const ff of scanFlagBackedClaims(normalize(launchText), PROD_FLAGS)) {
+          add(fileRel, lineNo, ff.severity, ff.message, line.trim());
+        }
       }
     }
 

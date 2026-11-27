@@ -132,9 +132,88 @@ def anthropic_fallback_config(
     )
 
 
+def _active_owned_traffic_bindings(
+    env: Mapping[str, str],
+    truth_path: str | None = None,
+) -> int:
+    """Return the number of active owned traffic bindings.
+
+    Reads an explicit runtime override ``AIVO_OWNED_TRAFFIC_BINDINGS`` (CSV of
+    bound roles) if set; otherwise inspects ``MODEL_PROGRAM_TRUTH.json``
+    ``activeTrafficBindings`` (defaults fail-closed to 0 when unreadable).
+    """
+    explicit = _parse_csv_set(env.get("AIVO_OWNED_TRAFFIC_BINDINGS", ""))
+    if explicit:
+        return len(explicit)
+    import json
+    from pathlib import Path
+
+    candidates: list[Path] = []
+    if truth_path:
+        candidates.append(Path(truth_path))
+    else:
+        here = Path(__file__).resolve()
+        for parent in here.parents:
+            cand = parent / "docs" / "aivo-model-program" / "MODEL_PROGRAM_TRUTH.json"
+            if cand.is_file():
+                candidates.append(cand)
+                break
+    for path in candidates:
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        raw = doc.get("activeTrafficBindings")
+        if isinstance(raw, int) and not isinstance(raw, bool):
+            return max(0, raw)
+        serving = doc.get("servingPlane")
+        if isinstance(serving, dict) and isinstance(serving.get("activeTrafficBindings"), int):
+            return max(0, int(serving["activeTrafficBindings"]))
+    return 0
+
+
+def assert_anthropic_fallback_boot_viable(
+    priced_models: Mapping,
+    env: Mapping[str, str] | None = None,
+    *,
+    truth_path: str | None = None,
+) -> AnthropicFallbackConfig | None:
+    """PR1 / B1 boot guard: refuse to boot into a zero-model tutoring state.
+
+    When ``AIVO_ANTHROPIC_FALLBACK_ENABLED`` is true, an empty
+    ``AIVO_ANTHROPIC_FALLBACK_TENANTS`` allow-list denies every tenant by
+    design (fail-closed). If zero owned traffic bindings are active, deploying
+    that configuration would silently cut off every live tutoring turn and fall
+    back to deterministic text. Refuse to boot with an actionable operator
+    message naming the two valid resolutions:
+      1. Inject explicit allow-listed tenant IDs via
+         ``AIVO_ANTHROPIC_FALLBACK_TENANTS`` (from Vault / cluster secrets), OR
+      2. Activate an owned model traffic binding and set
+         ``AIVO_ANTHROPIC_FALLBACK_ENABLED=false``.
+    """
+    e = os.environ if env is None else env
+    cfg = anthropic_fallback_config(priced_models, e)
+    if cfg is None:
+        return None
+    if not cfg.tenants and _active_owned_traffic_bindings(e, truth_path=truth_path) == 0:
+        raise RuntimeError(
+            "ai-svc refused to boot (release blocker B1): "
+            "AIVO_ANTHROPIC_FALLBACK_ENABLED=true with empty "
+            "AIVO_ANTHROPIC_FALLBACK_TENANTS and activeTrafficBindings=0 "
+            "(no owned model has a live traffic binding). Every tutoring turn "
+            "would be denied by the fail-closed tenant allow-list and drop to "
+            "deterministic fallback. Operator decision required: either "
+            "populate AIVO_ANTHROPIC_FALLBACK_TENANTS from the secret store "
+            "with explicit pilot/demo tenant IDs, OR bind an owned serving "
+            "role and set AIVO_ANTHROPIC_FALLBACK_ENABLED=false."
+        )
+    return cfg
+
+
 __all__ = [
     "EXCLUDED_FALLBACK_PURPOSES",
     "AnthropicFallbackConfig",
     "anthropic_fallback_config",
+    "assert_anthropic_fallback_boot_viable",
     "is_lesson_generation_purpose",
 ]

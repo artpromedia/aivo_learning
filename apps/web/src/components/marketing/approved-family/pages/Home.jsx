@@ -104,7 +104,7 @@ export default function Home({ languagePicker, mobileAppLinks, footerAppLinks, h
         <section className={"wrap wide hero"}>
           <div>
             <p className={"ey"}>
-              {"Adaptive learning for neurodiverse Pre-K–12 learners"}
+              {"Adaptive learning tailored to each learner"}
             </p>
             <h1>
               {"Learning that starts "}
@@ -215,7 +215,7 @@ export default function Home({ languagePicker, mobileAppLinks, footerAppLinks, h
                 aria-selected={"false"}
                 tabIndex={"-1"}
               >
-                {"Grades 3–5"}
+                {"Elementary"}
               </button>
               <button
                 role={"tab"}
@@ -224,7 +224,7 @@ export default function Home({ languagePicker, mobileAppLinks, footerAppLinks, h
                 aria-selected={"false"}
                 tabIndex={"-1"}
               >
-                {"Grades 6–8"}
+                {"Middle school"}
               </button>
               <button
                 role={"tab"}
@@ -233,7 +233,7 @@ export default function Home({ languagePicker, mobileAppLinks, footerAppLinks, h
                 aria-selected={"false"}
                 tabIndex={"-1"}
               >
-                {"Grades 9–12"}
+                {"High school"}
               </button>
             </div>
             <div

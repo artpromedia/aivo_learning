@@ -9,6 +9,7 @@ Hard structural invariants enforced in code (`services/ai-svc/src/ai_svc/service
 1. **Explicit tenant allow-list required (`AIVO_ANTHROPIC_FALLBACK_TENANTS`):**
    - An unset or empty `AIVO_ANTHROPIC_FALLBACK_TENANTS` means **NO tenant is eligible** (`AnthropicFallbackConfig.allows()` returns `False`).
    - Wildcards are never supported.
+   - **Boot-time release blocker guard (PR1 / B1):** `assert_anthropic_fallback_boot_viable()` refuses to boot `ai-svc` whenever `AIVO_ANTHROPIC_FALLBACK_ENABLED=true`, `AIVO_ANTHROPIC_FALLBACK_TENANTS` is empty, and `activeTrafficBindings == 0` (no owned model binding exists). Before deploying `release/completeness`, operators **must** either inject explicit pilot/demo tenant IDs via the cluster secret store into `AIVO_ANTHROPIC_FALLBACK_TENANTS`, OR activate an owned model traffic binding and set `AIVO_ANTHROPIC_FALLBACK_ENABLED=false`.
 2. **Per-tenant cutover (`AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS`):**
    - Any tenant listed in `AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS` is **immediately excluded** from Anthropic fallback even if it still appears in `AIVO_ANTHROPIC_FALLBACK_TENANTS`.
    - Allows safe, atomic, reversible per-tenant retirement as each tenant moves onto an owned canary role.

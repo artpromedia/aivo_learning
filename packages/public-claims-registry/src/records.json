@@ -1383,8 +1383,8 @@
         "help_center",
         "in_product"
       ],
-      "status": "verified",
-      "publicText": "Generated lessons, variants, and video clips are checked before serving by an automated red-team review agent running an independent model family, backed by ongoing weekly educator audit sampling. Automated agent review is not per-lesson human educator review.",
+      "status": "evidence_pending",
+      "publicText": "",
       "prohibitedAlternatives": [
         "educator-reviewed",
         "educator-reviewed lessons",
@@ -1394,9 +1394,7 @@
         "reviewed by educators before every lesson"
       ],
       "owner": "ai-governance",
-      "approvers": [
-        "adr-0028-2026-11-27"
-      ],
+      "approvers": [],
       "evidenceRefs": [
         "repo:docs/adr/0028-automated-redteam-review-agent.md",
         "repo:services/learning-svc/src/services/redteam-review-agent.ts",
@@ -1404,24 +1402,17 @@
         "repo:scripts/evals/review-agent-calibration.ts"
       ],
       "evidenceType": "code_control",
-      "affirmation": "internally_tested",
+      "affirmation": "planned",
       "independentValidator": null,
       "effectiveAt": "2026-11-27",
-      "verifiedAt": "2026-11-27",
+      "verifiedAt": null,
       "expiresAt": null,
       "nextReviewAt": "2027-02-27",
       "locales": [
         "en"
       ],
-      "localizedText": {
-        "en": [
-          "automated red-team review agent",
-          "checked by an independent automated review agent",
-          "automated review with weekly educator audit sampling",
-          "not per-lesson human educator review"
-        ]
-      },
-      "disclosure": "Automated red-team review uses a reviewer model family independent of the lesson generator and fails closed when unavailable; educators calibrate the rubric and audit a weekly sample (at least 1%, minimum 20 lessons per week).",
+      "localizedText": {},
+      "disclosure": "Planned — do not claim publicly until runRedteamReviewPipeline runs on the live lesson-serving path with generated lessons and video clips enabled in production, backed by a deployed AIVO_REDTEAM_VERDICT_SECRET and weekly educator audit sampling.",
       "reportAvailability": "none",
       "sourceSha": "eae6867eb7a69398dfbdf2fd8e22fc132239017d"
     }

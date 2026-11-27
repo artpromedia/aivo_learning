@@ -10,7 +10,7 @@ const PATH = "/family-experiences";
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Family experiences — Aivo Learning";
   const description =
-    "Illustrative pilot records and accounts from participating parents about how Aivo supports neurodiverse Pre-K–12 learners at home.";
+    "Illustrative pilot records and accounts from participating parents about how Aivo supports learners at home.";
   return {
     title: { absolute: title },
     description,

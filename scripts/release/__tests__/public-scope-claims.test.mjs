@@ -375,6 +375,37 @@ describe("comments are skipped exactly — never a string, JSX text or copy afte
     const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": src } }));
     assert.equal(code, 0, JSON.stringify(report.findings));
   });
+
+  test("PR1 / B7: planted false claim in a live .jsx marketing page (Pricing.jsx) FAILS the gate", () => {
+    const plantedJsx = [
+      "import React from 'react';",
+      "export default function Pricing() {",
+      '  return <main><p>{"Includes personalized AI lessons and every curriculum for all grades."}</p></main>;',
+      "}",
+      "",
+    ].join("\n");
+    const flagsYaml = [
+      "apiVersion: v1",
+      "kind: ConfigMap",
+      "data:",
+      '  AIVO_FEATURE_GENERATED_LESSONS: "false"',
+      '  AIVO_LESSON_SCRIPT_MODE: "authored_only"',
+      "",
+    ].join("\n");
+    const { code, report } = runGate(
+      fixtureRoot({
+        plant: {
+          "apps/web/src/components/marketing/approved-family/pages/Pricing.jsx": plantedJsx,
+          "infra/k8s/base/enterprise/feature-flags-configmap.yaml": flagsYaml,
+        },
+      }),
+    );
+    assert.equal(code, 1, "gate must fail on planted false claim in Pricing.jsx");
+    assert.ok(
+      report.findings.some((f) => f.file.endsWith("Pricing.jsx") && /flag-backed claim "generated-ai-lessons"/.test(f.message)),
+      JSON.stringify(report.findings),
+    );
+  });
 });
 
 describe("the real repository", () => {

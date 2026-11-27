@@ -29,6 +29,7 @@ import {
   reviewAndRegenerateWithAgent,
   reviewGeneratedVideoClip,
   runRedteamReviewPipeline,
+  signRedteamVerdict,
   verifyRedteamVerdict,
   type AdversarialProbeOutput,
   type IndependentSolveOutput,
@@ -1087,5 +1088,35 @@ describe("WS9 Calibration Suite & Sensitivity / Revision Gate", () => {
     assert.equal(revChanged.requiresRerun, true);
     assert.equal(revChanged.rerunReason, "reviewer_revision_changed");
     assert.equal(revChanged.enabledDimensions.length, 0);
+  });
+
+  it("PR1 / B3: fails closed in production/staging when AIVO_REDTEAM_VERDICT_SECRET is unset (no hard-coded secret)", () => {
+    const unsigned = {
+      verdictId: "rtv_0123456789abcdef0123456789abcdef",
+      lessonDigest: "a".repeat(64),
+      outcome: "pass" as const,
+      failureReasons: [],
+      generatorModelId: "aivo-tutor",
+      generatorModelFamily: "qwen",
+      reviewerModelId: "aivo-reviewer-gemma",
+      reviewerModelFamily: "gemma",
+      reviewerRevision: "rev-1",
+      rubricVersion: "ws9.v1",
+      reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
+      decidedAt: "2026-11-27T00:00:00.000Z",
+    };
+    const prodEnv = { NODE_ENV: "production" } as NodeJS.ProcessEnv;
+    assert.throws(
+      () => signRedteamVerdict(unsigned, undefined, prodEnv),
+      /AIVO_REDTEAM_VERDICT_SECRET is required in production\/staging/,
+    );
+    assert.equal(
+      verifyRedteamVerdict({ ...unsigned, verdictSignature: "b".repeat(64) }, undefined, prodEnv),
+      false,
+    );
+    // With an explicit production secret configured, signing and verification succeed
+    const withSecret = { NODE_ENV: "production", AIVO_REDTEAM_VERDICT_SECRET: "real-prod-secret-32-chars-minimum" } as NodeJS.ProcessEnv;
+    const sig = signRedteamVerdict(unsigned, undefined, withSecret);
+    assert.equal(verifyRedteamVerdict({ ...unsigned, verdictSignature: sig }, undefined, withSecret), true);
   });
 });

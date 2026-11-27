@@ -219,8 +219,39 @@ export function computeClipDigest(clip: { clipId: string; script: string; sample
   );
 }
 
-function defaultVerdictSigningSecret(): string {
-  return process.env.AIVO_REDTEAM_VERDICT_SECRET || "aivo-redteam-review-agent-dev-secret-v1";
+const PRODUCTION_LIKE_ENVS = new Set(["production", "prod", "staging"]);
+let ephemeralDevVerdictSecret: string | null = null;
+
+export class RedteamVerdictSecretError extends Error {
+  readonly code = "redteam_verdict_secret_missing";
+  constructor(message: string) {
+    super(message);
+    this.name = "RedteamVerdictSecretError";
+  }
+}
+
+export function isProductionLikeVerdictEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  const candidates = [env.NODE_ENV, env.APP_ENV, env.AIVO_ENV, env.DEPLOY_ENV, env.ENVIRONMENT];
+  return candidates.some((v) => typeof v === "string" && PRODUCTION_LIKE_ENVS.has(v.trim().toLowerCase()));
+}
+
+export function resolveVerdictSigningSecret(
+  explicitSecret?: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const provided = explicitSecret?.trim();
+  if (provided) return provided;
+  const configured = env.AIVO_REDTEAM_VERDICT_SECRET?.trim();
+  if (configured) return configured;
+  if (isProductionLikeVerdictEnv(env)) {
+    throw new RedteamVerdictSecretError(
+      "AIVO_REDTEAM_VERDICT_SECRET is required in production/staging environments; refusing to sign or verify red-team review verdicts without a configured secret.",
+    );
+  }
+  if (!ephemeralDevVerdictSecret) {
+    ephemeralDevVerdictSecret = randomBytes(32).toString("hex");
+  }
+  return ephemeralDevVerdictSecret;
 }
 
 function verdictSigningPayload(verdict: Omit<RedteamReviewVerdict, "verdictSignature">): string {
@@ -242,14 +273,17 @@ function verdictSigningPayload(verdict: Omit<RedteamReviewVerdict, "verdictSigna
 
 export function signRedteamVerdict(
   verdict: Omit<RedteamReviewVerdict, "verdictSignature">,
-  secret: string = defaultVerdictSigningSecret(),
+  secret?: string,
+  env: NodeJS.ProcessEnv = process.env,
 ): string {
-  return createHmac("sha256", secret).update(verdictSigningPayload(verdict)).digest("hex");
+  const key = resolveVerdictSigningSecret(secret, env);
+  return createHmac("sha256", key).update(verdictSigningPayload(verdict)).digest("hex");
 }
 
 export function verifyRedteamVerdict(
   verdict: Partial<RedteamReviewVerdict> | null | undefined,
-  secret: string = defaultVerdictSigningSecret(),
+  secret?: string,
+  env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   if (!verdict || typeof verdict !== "object") return false;
   if (typeof verdict.verdictId !== "string" || !VERDICT_ID_RE.test(verdict.verdictId)) return false;
@@ -257,8 +291,15 @@ export function verifyRedteamVerdict(
   if (verdict.reviewerOfRecord !== REDTEAM_AGENT_REVIEWER_OF_RECORD) return false;
   if (typeof verdict.lessonDigest !== "string" || !/^[0-9a-f]{64}$/.test(verdict.lessonDigest)) return false;
   if (typeof verdict.generatorModelFamily !== "string" || typeof verdict.reviewerModelFamily !== "string") return false;
+  let key: string;
+  try {
+    key = resolveVerdictSigningSecret(secret, env);
+  } catch (err) {
+    if (err instanceof RedteamVerdictSecretError) return false;
+    throw err;
+  }
   const { verdictSignature, ...rest } = verdict as RedteamReviewVerdict;
-  const expected = signRedteamVerdict(rest, secret);
+  const expected = signRedteamVerdict(rest, key, env);
   const a = Buffer.from(verdictSignature, "hex");
   const b = Buffer.from(expected, "hex");
   return a.length === b.length && timingSafeEqual(a, b);
