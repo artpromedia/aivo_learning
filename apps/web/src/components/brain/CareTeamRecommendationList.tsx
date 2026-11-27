@@ -27,6 +27,7 @@
  * outage (RECOMMENDATIONS_UNAVAILABLE) renders the honest card.
  */
 import * as React from "react";
+import { DifficultyDecisionForm } from "./DifficultyDecisionForm";
 import { useTranslations } from "next-intl";
 import { Check, CloudOff, Eye, Landmark, Lightbulb, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -132,10 +133,9 @@ export function CareTeamRecommendationList({
         <Lightbulb className="h-4 w-4" aria-hidden />
         {t("title")}
       </h2>
-      {/* No decision power here — say so instead of hiding buttons silently. */}
-      <p className="mt-1 text-xs text-muted-faint">
+      {(!items.some(row => row.difficultyDecision?.canDecide) || audience === "therapist") && <p className="mt-1 text-xs text-muted-faint">
         {audience === "caregiver" ? t("noteCaregiver") : t("noteTherapist")}
-      </p>
+      </p>}
       <ul className="mt-3 flex flex-col gap-2.5">
         {items.map((rec) => {
           const receipt = receiptFor(rec.id);
@@ -158,6 +158,7 @@ export function CareTeamRecommendationList({
                 <p className="mt-1.5 text-xs font-bold text-slate-600">{t("schoolGovernedBody")}</p>
               )}
 
+              {audience === "caregiver" && rec.difficultyDecision && <DifficultyDecisionForm recommendation={rec} reload={recs.reload} />}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <ReceiptButton
                   done={receipt.seen}

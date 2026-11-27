@@ -31,6 +31,7 @@
  * null (the teacher surface is embedded).
  */
 import * as React from "react";
+import { DifficultyDecisionForm } from "./DifficultyDecisionForm";
 import { useTranslations } from "next-intl";
 import { Check, CloudOff, Lightbulb, X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -158,7 +159,8 @@ export function TeacherRecommendationDecisions({
                 <ConfidencePhrase confidence={rec.confidence} />
               </div>
 
-              {!outcome && (
+              {rec.difficultyDecision && <DifficultyDecisionForm recommendation={rec} reload={recs.reload} />}
+              {!rec.difficultyDecision && !outcome && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <button
                     type="button"

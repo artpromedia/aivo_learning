@@ -6951,6 +6951,21 @@
           "learner": "estudiante",
           "staff": "personal"
         }
+      },
+      "start": {
+        "open": "Nuevo mensaje",
+        "heading": "Mensaje sobre {learner}",
+        "recipient": "Para",
+        "choose": "Elige a alguien del equipo de apoyo",
+        "learner": "Elige al estudiante sobre quien quieres escribir.",
+        "subject": "Asunto",
+        "body": "Mensaje",
+        "loading": "Cargando tu equipo de apoyo…",
+        "none": "No hay integrantes del equipo de apoyo disponibles para recibir mensajes sobre este estudiante.",
+        "loadError": "No se pudo cargar tu equipo de apoyo.",
+        "failed": "No se pudo confirmar el envío. Revisa el destinatario e inténtalo de nuevo.",
+        "sending": "Enviando…",
+        "sent": "Se envió tu mensaje."
       }
     },
     "notifications": {
@@ -36771,5 +36786,25 @@
       "familyAccessHeading": "Acceso familiar",
       "familyAccessBody": "Elige el estudiante y la cuenta cuyo equipo deseas administrar."
     }
+  },
+  "difficultyReview": {
+    "title": "Revisar la dificultad",
+    "level": "Nivel de instrucción: de {from} a {to}",
+    "accept": "Aprobar el cambio propuesto",
+    "decline": "Rechazar el cambio",
+    "smallerStep": "Avanzar con un paso más pequeño",
+    "slowerPacing": "Mantener este nivel y reducir el ritmo",
+    "extraExamples": "Mantener este nivel y añadir ejemplos resueltos",
+    "note": "Contexto opcional para el equipo de apoyo",
+    "choice": "Elija una respuesta",
+    "submit": "Registrar decisión",
+    "busy": "Guardando la decisión…",
+    "saved": "Se registró su decisión.",
+    "failed": "No se pudo confirmar la decisión. Vuelva a intentarlo.",
+    "closed": "Otro adulto ya respondió o el perfil del estudiante cambió. Actualice para ver la recomendación vigente.",
+    "forbidden": "Puede ver esta recomendación. Otro adulto autorizado debe tomar la decisión.",
+    "retry": "Volver a cargar las recomendaciones",
+    "select": "Seleccione una respuesta",
+    "offline": "Conéctese para revisar las recomendaciones de dificultad."
   }
 }

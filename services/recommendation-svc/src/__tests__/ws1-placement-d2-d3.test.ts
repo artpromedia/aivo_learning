@@ -379,6 +379,38 @@ describe("WS1.6 (D3): enrollment matrix × role, variations, context, conflicts,
     });
   }
 
+  it("returns the viewer’s D3 rights on list and detail and applies an authorized variation", async () => {
+    const store = new InMemoryRecommendationStore();
+    store.seed(makeDifficultyRec({ tenantId: "family" }));
+    const app = await buildTestApp({
+      store,
+      tenantEnrollments: { family: { tenantId: "family", tenantType: "B2C_FAMILY" } },
+      relationshipsByActor: { designated: ["caregiver"], guardian: ["guardian"], assigned: ["teacher"] },
+    });
+    try {
+      for (const [actor, role, canDecide] of [["designated", "caregiver", true], ["guardian", "parent", true], ["assigned", "teacher", false]] as const) {
+        const headers = { "x-actor-id": actor, "x-actor-role": role, "x-tenant-id": "family" };
+        const list = await app.inject({ method: "GET", url: "/api/recommendations/learner/learner-7?status=PENDING", headers });
+        expect(list.statusCode).toBe(200);
+        const decision = { rule: "family_or_sponsored_parent_or_caregiver", canDecide };
+        expect(list.json().recommendations[0].difficultyDecision).toEqual(decision);
+        const detail = await app.inject({ method: "GET", url: "/api/recommendations/rec-diff-1", headers });
+        expect(detail.json().difficultyDecision).toEqual(decision);
+      }
+      const outsider = await app.inject({ method: "GET", url: "/api/recommendations/rec-diff-1", headers: { "x-actor-id": "revoked", "x-actor-role": "caregiver" } });
+      expect(outsider.statusCode).toBe(403);
+      const variation = { kind: "same_level_with_supports", addedSupports: ["slower_pacing"] };
+      const response = await app.inject({ method: "POST", url: "/api/recommendations/rec-diff-1/amend",
+        headers: { "x-actor-id": "designated", "x-actor-role": "caregiver", "x-tenant-id": "family" },
+        payload: { variation, context: { freeText: "Please leave time to reread." } } });
+      expect(response.statusCode).toBe(200);
+      expect(response.json().recommendation.amendedValue).toMatchObject({ to: "4", structuredSupports: ["slower_pacing"] });
+      expect(JSON.stringify(response.json().recommendation.amendedValue)).not.toContain("reread");
+    } finally {
+      await app.close();
+    }
+  });
+
   it("refuses an unassigned teacher in a district enrollment", async () => {
     const resolution = await resolveDifficultyApprovers("learner-1", "tenant-district-1", {
       loadTenantEnrollment: async () => ({

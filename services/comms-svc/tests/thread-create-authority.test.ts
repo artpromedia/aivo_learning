@@ -108,3 +108,42 @@ test("a recipient NOT on the care team is refused", { skip: SKIP }, async () => 
   await h.teardown();
   await h.app.close();
 });
+
+test("a guardian can discover, start and retry a conversation only with a permitted adult for this learner", { skip: SKIP }, async (t) => {
+  const h = await seed();
+  t.after(async () => { await h.app.close(); await h.teardown(); });
+  const { learnerCaregivers, messages } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const path = `/api/comms/learners/${h.learnerId}`;
+  const recipients = (token: string) => h.app.inject({
+    method: "GET", url: path + "/recipients", headers: { authorization: `Bearer ${token}` },
+  });
+  const start = (token: string, recipient = h.caregiverId, body = "Please bring the reading notes.") => h.app.inject({
+    method: "POST", url: path + "/threads", headers: { authorization: `Bearer ${token}` },
+    payload: { subject: "Reading notes", body, participantUserIds: [recipient], operationKey: "thread.s6-test-retry-1234" },
+  });
+
+  const listed = await recipients(h.parentToken);
+  assert.equal(listed.statusCode, 200, listed.body);
+  assert.deepEqual(listed.json().recipients, [{ userId: h.caregiverId, name: "Caregiver", role: "caregiver" }]);
+  assert.equal((await recipients(h.caregiverToken)).statusCode, 403);
+  assert.equal((await recipients(h.strangerToken)).statusCode, 403);
+  assert.equal((await start(h.caregiverToken, h.parentId)).statusCode, 403);
+  assert.equal((await start(h.parentToken, h.strangerId)).statusCode, 403);
+
+  const [first, retry] = await Promise.all([start(h.parentToken), start(h.parentToken)]);
+  assert.equal(first.statusCode, 201, first.body);
+  assert.equal(retry.statusCode, 201, retry.body);
+  assert.deepEqual(retry.json(), first.json());
+  const { threadId } = first.json();
+  const delivered = await h.db.select().from(messages).where(eq(messages.threadId, threadId));
+  assert.equal(delivered.length, 1);
+  assert.equal(delivered[0]!.body, "Please bring the reading notes.");
+  const inbox = await h.app.inject({ method: "GET", url: "/api/comms/threads", headers: { authorization: `Bearer ${h.caregiverToken}` } });
+  assert.ok(inbox.json().threads.some((thread: { id: string }) => thread.id === threadId));
+  assert.equal((await start(h.parentToken, h.caregiverId, "Different message")).statusCode, 409);
+
+  await h.db.update(learnerCaregivers).set({ status: "REVOKED", revokedAt: new Date() }).where(eq(learnerCaregivers.learnerId, h.learnerId));
+  assert.deepEqual((await recipients(h.parentToken)).json().recipients, []);
+  assert.equal((await start(h.parentToken)).statusCode, 403, "a stale selection cannot send or replay after revocation");
+});

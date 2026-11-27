@@ -39,6 +39,8 @@ export interface ProfileRecommendation {
   learnerId: string;
   type: string; // e.g. "delivery_level_change" | "rebaseline_request"
   title: string;
+  /** Present on a D3 difficulty decision; derived from the viewer's verified relationship. */
+  difficultyDecision?: { canDecide: boolean; rule: string };
   parentSummary: string;
   /** Teacher projection of the same candidate; only sent to teacher relationships. */
   teacherSummary?: string | null;
@@ -244,6 +246,32 @@ export function amendProfileRecommendation(
     `/api/recommendations/${encodeURIComponent(recommendationId)}/amend`,
     { method: "POST", body: { amendedValue } },
     (w) => w?.recommendation ?? null,
+    () => ok<ProfileRecommendation | null>(null),
+  );
+}
+
+export const difficultyVariations = {
+  smallerStep: { kind: "smaller_step", presentationStep: "half_band" },
+  slowerPacing: { kind: "same_level_with_supports", addedSupports: ["slower_pacing"] },
+  extraExamples: { kind: "same_level_with_supports", addedSupports: ["extra_worked_examples"] },
+} as const;
+
+export type DifficultyChoice = "accept" | "decline" | keyof typeof difficultyVariations;
+
+/** Context accompanies the decision for adult review; only the structured
+ * variation is eligible to change lesson generation. */
+export function decideDifficulty(
+  id: string,
+  choice: DifficultyChoice,
+  note: string,
+): Promise<Result<ProfileRecommendation | null>> {
+  const context = note.trim() ? { freeText: note.trim() } : undefined;
+  const varies = choice !== "accept" && choice !== "decline";
+  return viaServiceWrite<{ recommendation?: ProfileRecommendation }, ProfileRecommendation | null>(
+    SVC,
+    `/api/recommendations/${encodeURIComponent(id)}/${varies ? "amend" : choice}`,
+    { method: "POST", body: { ...(varies ? { variation: difficultyVariations[choice] } : {}), ...(context ? { context } : {}) } },
+    (wire) => wire?.recommendation ?? null,
     () => ok<ProfileRecommendation | null>(null),
   );
 }

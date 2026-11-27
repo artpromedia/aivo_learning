@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, cleanup } from "@testing-libra
 
 const mockList = jest.fn();
 const mockDecide = jest.fn();
+const mockDifficulty = jest.fn();
 const mockAmend = jest.fn();
 const mockDismiss = jest.fn();
 const mockEngagements = jest.fn();
@@ -18,6 +19,7 @@ jest.mock("@mobile/components/LearnerPicker", () => ({
 }));
 jest.mock("@/lib/api/recommendation-approvals", () => ({
   listPendingProfileRecommendations: (...args: unknown[]) => mockList(...args),
+  decideDifficulty: (...args: unknown[]) => mockDifficulty(...args),
   decideProfileRecommendation: (...args: unknown[]) => mockDecide(...args),
   amendProfileRecommendation: (...args: unknown[]) => mockAmend(...args),
   dismissProfileRecommendationForNow: (...args: unknown[]) => mockDismiss(...args),
@@ -142,3 +144,16 @@ test("history renders only matching server engagements", async () => {
 });
 test.each([ok([]), error("SVC_503")])("empty or failed history never invents entries", async response => { mockEngagements.mockResolvedValue(response); await detail(); await waitFor(() => expect(mockEngagements).toHaveBeenCalled()); expect(screen.queryByTestId("suggestions-history")).toBeNull(); });
 test("detail content also rejects malformed id", async () => { render(<SuggestionDetailContent learnerId="learner-1" id="bad/id" />); expect(screen.getByTestId("suggestions-notFound")).toBeTruthy(); });
+
+
+test("a D3 recommendation submits the selected variation and context through the governed decision writer", async () => {
+  const difficulty = { ...row, proposedValue: { from: "4", to: "5" }, difficultyDecision: { canDecide: true, rule: "family_or_sponsored_parent_or_caregiver" } };
+  mockList.mockResolvedValue(ok([difficulty]));
+  mockDifficulty.mockResolvedValue(ok({ ...difficulty, status: "AMENDED" }));
+  await detail();
+  fireEvent.press(screen.getByRole("radio", { name: "extraExamples" }));
+  fireEvent.changeText(screen.getByLabelText("note"), "More time to read");
+  fireEvent.press(screen.getByTestId("difficulty-submit"));
+  expect(await screen.findByText("saved")).toBeTruthy();
+  expect(mockDifficulty).toHaveBeenCalledWith("rec-1", "extraExamples", "More time to read");
+});

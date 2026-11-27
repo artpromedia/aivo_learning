@@ -1,4 +1,5 @@
 import * as React from "react";
+import { DifficultyDecision } from "@mobile/components/DifficultyDecision";
 import { View } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -109,6 +110,11 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
     {suppressionActive(receipt) ? <Text testID="suggestions-suppressed" style={s.text}>{t("suppressed")}</Text> : null}{history}{back}
   </View>;
   if (!row) return null;
+  if (row.difficultyDecision) return <View testID="suggestions-detail" style={s.stack}>
+    <Text style={s.heading}>{row.title}</Text><Text style={s.text}>{row.parentSummary}</Text>
+    <DifficultyDecision key={row.id} row={row} offline={connection.offline} reload={reload} />
+    {history}{back}
+  </View>;
   const status: string = row.status;
   const terminal = state && !["failed", "unknownAck"].includes(state);
   const blocked = row.safety.affectsIEP ? "iep" : row.decisionScope === "school_governed" ? "school" : status === "EXPIRED" ? "expired" : status !== "PENDING" ? "notFound" : null;

@@ -341,12 +341,37 @@ export function registerRecommendationRoutes(
     return false;
   }
 
+  async function projectAdultRead(
+    recommendations: ProfileRecommendation[],
+    role: TenantRole,
+    scope: { relationship: LearnerRelationship; relationships: LearnerRelationship[] },
+  ) {
+    // Lists may contain several recommendations for one enrollment. Resolve
+    // its policy once for this request; every write rechecks the relationship.
+    const resolutions = new Map<string, ReturnType<typeof resolveDifficultyApprovers>>();
+    return Promise.all(recommendations.map(async (rec) => {
+      const projected = projectForRelationship(rec, scope.relationship);
+      if (rec.type !== "delivery_level_change" || isPlacementConsentRecommendation(rec)) return projected;
+      let resolution = resolutions.get(rec.tenantId);
+      if (!resolution) {
+        resolution = resolveDifficultyApprovers(rec.learnerId, rec.tenantId, { db, loadTenantEnrollment });
+        resolutions.set(rec.tenantId, resolution);
+      }
+      const rule = await resolution;
+      const canDecide = rec.status === "PENDING" && !rec.safety.affectsIEP &&
+        !(rec.decisionScope === "school_governed" && role === "parent") &&
+        authorizeDifficultyApproval({ actorRole: role, activeRelationships: scope.relationships, resolution: rule }).allowed;
+      return { ...projected, difficultyDecision: { canDecide, rule: rule.rule } };
+    }));
+  }
+
   app.get<{ Params: { id: string } }>("/api/recommendations/:id", async (request, reply) => {
     const recommendation = await store.get(request.params.id);
     if (!recommendation) return reply.code(404).send({ error: "Not found" });
     const scope = await requireAdultLearnerScope(request, reply, recommendation.learnerId);
     if (!scope) return;
-    return projectForRelationship(recommendation, scope.relationship);
+    const [projected] = await projectAdultRead([recommendation], request.enterpriseContext!.actorRole!, scope);
+    return projected;
   });
 
   app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
@@ -359,7 +384,7 @@ export function registerRecommendationRoutes(
       const filtered = status ? all.filter((r) => r.status === status) : all;
       filtered.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       return {
-        recommendations: filtered.map((r) => projectForRelationship(r, scope.relationship)),
+        recommendations: await projectAdultRead(filtered, request.enterpriseContext!.actorRole!, scope),
       };
     },
   );

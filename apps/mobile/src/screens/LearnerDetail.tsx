@@ -22,6 +22,7 @@ import { CurriculumTab } from "@mobile/components/CurriculumTab";
 import { PinGate } from "@mobile/screens/PinGate";
 import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
+import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
 import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesCard";
@@ -267,6 +268,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       ) : <OptionalReadPanel status={eng.status} error={eng.error} onRetry={eng.reload} />}
                       {/* K4: Kindergarten progress (renders only for a K learner; web parent overview parity). */}
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
+                      {role === "teacher" && id ? <DifficultyInbox key={id} learnerId={id} role="teacher" /> : null}
                       {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
@@ -281,6 +283,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                     <>
                       {role === "parent" || role === "teacher" ? <AdultStampComposer learnerId={id} /> : null}
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
+                      {role === "teacher" && id ? <DifficultyInbox key={id} learnerId={id} role="teacher" /> : null}
                       {prog.data ? <ProgressStandards prog={prog.data} /> :
                         mas.status === "success" ? <Progress mas={mas.data} /> : <OptionalReadPanel status={mas.status} error={mas.error} onRetry={mas.reload} />}
                       {prog.status === "error" && !prog.data ? <OptionalReadPanel status={prog.status} error={prog.error} onRetry={prog.reload} /> : null}

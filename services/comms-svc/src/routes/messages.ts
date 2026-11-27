@@ -37,7 +37,8 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, gt, inArray, lte, ne, sql } from "drizzle-orm";
-import { idempotencyKeys, learners, messageThreads, messageThreadParticipants, messages, users } from "@aivo/db";
+import { caseloadAssignments, idempotencyKeys, learnerAccessGrants, learnerCaregivers, learnerParents,
+  learners, learnerTeachers, learnerTherapists, messageThreads, messageThreadParticipants, messages, users } from "@aivo/db";
 import { createHash } from "node:crypto";
 import {
   verifyJWT,
@@ -70,6 +71,8 @@ import {
 } from "../lib/recipients.js";
 import {
   listThreadsSchema,
+  parentRecipientsSchema,
+  startParentThreadSchema,
   createThreadSchema,
   listThreadMessagesSchema,
   sendThreadMessageSchema,
@@ -420,7 +423,39 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
   });
 
   // --- start a thread ----------------------------------------------------
-  app.post("/api/comms/threads", { schema: createThreadSchema, preHandler: requireAuth }, async (req, reply) => {
+  // A parent can select another adult only after both seats permit messaging
+  // about this learner. Use linked users rather than scanning a tenant directory.
+  app.get("/api/comms/learners/:learnerId/recipients", { schema: parentRecipientsSchema, preHandler: requireAuth }, async (req, reply) => {
+    const actor = (req as any).user;
+    const { learnerId } = req.params as { learnerId: string };
+    if (!isTenantContextId(actor.sub) || !isTenantContextId(actor.tenantId)) return reply.code(403).send({ error: "guardian_required" });
+    const recipients = await inThreadContext(db, actor.tenantId, actor.sub, async (tx) => {
+      const guardian = await resolveMessagingAuthority(tx, learnerId, actor.sub);
+      if (guardian.state !== "current" || !guardian.relationships.includes("guardian")) return null;
+      const candidates = await tx.select({ userId: users.id, name: users.name }).from(users)
+        .where(and(eq(users.tenantId, actor.tenantId), ne(users.id, actor.sub), inArray(users.id, sql`(
+          select ${learners.parentId} from ${learners} where ${learners.id} = ${learnerId}
+          union select ${learnerParents.userId} from ${learnerParents} where ${learnerParents.learnerId} = ${learnerId}
+          union select ${learnerAccessGrants.userId} from ${learnerAccessGrants} where ${learnerAccessGrants.learnerId} = ${learnerId}
+          union select ${learnerTeachers.teacherUserId} from ${learnerTeachers} where ${learnerTeachers.learnerId} = ${learnerId}
+          union select ${learnerTherapists.therapistUserId} from ${learnerTherapists} where ${learnerTherapists.learnerId} = ${learnerId}
+          union select ${learnerCaregivers.caregiverUserId} from ${learnerCaregivers} where ${learnerCaregivers.learnerId} = ${learnerId}
+          union select ${caseloadAssignments.therapistUserId} from ${caseloadAssignments} where ${caseloadAssignments.learnerId} = ${learnerId}
+        )`))).orderBy(asc(users.name), asc(users.id));
+      const allowed: Array<{ userId: string; name: string; role: MessagingRelationship }> = [];
+      for (const person of candidates) {
+        const authority = await resolveMessagingAuthority(tx, learnerId, person.userId);
+        if (authority.state !== "current" || !messagingActionAllowed(authority, guardian.relationships)) continue;
+        const role = authority.relationships.find((relationship) => relationship !== "self");
+        if (role && person.name?.trim()) allowed.push({ userId: person.userId, name: person.name, role });
+      }
+      return allowed;
+    });
+    if (!recipients) return reply.code(403).send({ error: "guardian_required" });
+    return { recipients };
+  });
+
+  async function createThread(req: FastifyRequest, reply: FastifyReply) {
     const user = (req as any).user;
     const body = (req.body as any) || {};
     const subject = typeof body.subject === "string" ? body.subject.trim().slice(0, 200) : "";
@@ -428,7 +463,8 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       ? body.participantUserIds.filter((x: unknown) => typeof x === "string")
       : [];
     const firstBody = typeof body.body === "string" ? body.body.trim() : "";
-    const learnerId = typeof body.learnerId === "string" ? body.learnerId : null;
+    const parentLearnerId = (req.params as { learnerId?: string }).learnerId;
+    const learnerId = parentLearnerId ?? (typeof body.learnerId === "string" ? body.learnerId : null);
     if (!subject || participants.length === 0) {
       return reply.code(400).send({ error: "subject and participantUserIds are required" });
     }
@@ -517,10 +553,19 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
             },
           };
         }
+        if (parentLearnerId) {
+          if (!creator.relationships.includes("guardian") || recipients.length !== 1) {
+            return { status: 403, body: { error: "guardian_and_adult_recipient_required" } };
+          }
+          // A recipient must be able to see the created thread in their own inbox.
+          const [person] = await tx.select({ id: users.id }).from(users)
+            .where(and(eq(users.id, recipients[0]!), eq(users.tenantId, user.tenantId))).limit(1);
+          if (!person) return { status: 403, body: { error: "recipient_not_on_care_team" } };
+        }
         const authorities = new Map<string, Extract<MessagingAuthority, { state: "current" }>>();
         for (const id of recipients) {
           const r = await resolveMessagingAuthority(tx, learnerId, id, { lock: true });
-          if (r.state !== "current") {
+          if (r.state !== "current" || (parentLearnerId && !r.relationships.some((rel) => rel !== "self"))) {
             return {
               status: 403,
               body: {
@@ -566,8 +611,30 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         }
         // The learner's tenant, recorded on the thread so every later
         // authority check runs in that context (0291; see lib/recipients.ts).
+        if (parentLearnerId) {
+          const operationKey = body.operationKey as string;
+          const route = `parent-thread:${user.sub}`;
+          const digest = createHash("sha256").update(JSON.stringify([learnerId, recipients, subject, firstBody])).digest("hex");
+          // Identical retries serialize after seat validation. Only the receipt id
+          // is cached, never the message text. The first write and receipt commit together.
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${[user.tenantId, route, operationKey].join("|")}, 0))`);
+          const keyWhere = and(eq(idempotencyKeys.tenantId, user.tenantId), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, operationKey));
+          const [prior] = await tx.select().from(idempotencyKeys).where(keyWhere);
+          if (prior && new Date(prior.expiresAt).getTime() > Date.now()) {
+            return prior.responseBody?.digest === digest
+              ? { status: 201, receipt: { threadId: prior.responseBody.threadId } }
+              : { status: 409, body: { error: "idempotency_key_reused" } };
+          }
+          if (prior) await tx.delete(idempotencyKeys).where(keyWhere);
+          const created = await insertThread(tx, row.tenantId as string);
+          await tx.insert(idempotencyKeys).values({ tenantId: user.tenantId, route, idempotencyKey: operationKey,
+            responseBody: { digest, threadId: created.thread.id }, responseStatus: 201,
+            expiresAt: new Date(Date.now() + IDEMPOTENCY_TTL_MS) });
+          return { status: 201, created };
+        }
         return { status: 201, created: await insertThread(tx, row.tenantId as string) };
       });
+      if (decision.receipt) return reply.code(201).send(decision.receipt);
       if (decision.status !== 201 || !decision.created) {
         return reply.code(decision.status as 403).send(decision.body);
       }
@@ -602,6 +669,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         hasFirstMessage: Boolean(firstMessage),
       },
     });
+    if (parentLearnerId) return reply.code(201).send({ threadId: thread.id });
     return reply.code(201).send({
       thread: {
         id: thread.id,
@@ -611,7 +679,9 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       },
       message: firstMessage,
     });
-  });
+  }
+  app.post("/api/comms/threads", { schema: createThreadSchema, preHandler: requireAuth }, createThread);
+  app.post("/api/comms/learners/:learnerId/threads", { schema: startParentThreadSchema, preHandler: requireAuth }, createThread);
 
   // --- messages in a thread ---------------------------------------------
   app.get(

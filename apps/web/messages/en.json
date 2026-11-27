@@ -3437,6 +3437,21 @@
           "learner": "learner",
           "staff": "staff"
         }
+      },
+      "start": {
+        "open": "New message",
+        "heading": "Message about {learner}",
+        "recipient": "Send to",
+        "choose": "Choose a care-team member",
+        "learner": "Choose the learner this message is about.",
+        "subject": "Subject",
+        "body": "Message",
+        "loading": "Loading your care team…",
+        "none": "No care-team members are available to message about this learner.",
+        "loadError": "Your care team could not be loaded.",
+        "failed": "The message could not be confirmed. Review the recipient and try again.",
+        "sending": "Sending…",
+        "sent": "Your message was sent."
       }
     },
     "reports": {
@@ -36769,5 +36784,25 @@
       "familyAccessHeading": "Family access",
       "familyAccessBody": "Choose the learner and account whose team you want to manage."
     }
+  },
+  "difficultyReview": {
+    "title": "Difficulty review",
+    "level": "Instructional level: {from} to {to}",
+    "accept": "Approve the proposed change",
+    "decline": "Decline the change",
+    "smallerStep": "Take a smaller step",
+    "slowerPacing": "Keep this level and slow the pace",
+    "extraExamples": "Keep this level and add worked examples",
+    "note": "Optional context for the care team",
+    "choice": "Choose a response",
+    "submit": "Record decision",
+    "busy": "Saving decision…",
+    "saved": "Your decision was recorded.",
+    "failed": "The decision could not be confirmed. Try again.",
+    "closed": "Another adult has already responded or the learner’s profile has changed. Reload to see the current recommendation.",
+    "forbidden": "You can view this recommendation. Another authorized adult must decide it.",
+    "retry": "Reload recommendations",
+    "select": "Select a response",
+    "offline": "Connect to review difficulty recommendations."
   }
 }

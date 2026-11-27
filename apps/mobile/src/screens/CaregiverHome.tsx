@@ -1,4 +1,5 @@
 import * as React from "react";
+import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, ART, SPACE } from "@mobile/theme";
@@ -393,6 +394,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
 
       {learnerId && permsReady ? (
         <>
+          {can("caregiver.recommendations.view") ? <DifficultyInbox key={learnerId} learnerId={learnerId} role="caregiver" /> : null}
           {/* Scope chip (audit C1): ONE quiet pill naming what IS shared,
               built from the REAL granted keys — the permanent amber banner
               is gone (this screen models no suspended/revoked state; a
