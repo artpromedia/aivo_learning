@@ -1,4 +1,4 @@
-import { HomeworkReviewButton } from "@mobile/components/HomeworkOversightReview";
+import { HomeworkReviewButton, TeacherHomeworkReviews } from "@mobile/components/HomeworkOversightReview";
 import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 import * as React from "react";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
@@ -23,7 +23,6 @@ import { CurriculumTab } from "@mobile/components/CurriculumTab";
 import { PinGate } from "@mobile/screens/PinGate";
 import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
-import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
 import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
@@ -131,10 +130,6 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const prog = useData<LearnerProgress | null>(() => api.getLearnerProgress(id), [id], null);
   const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
   const team = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
-  // Web parity (/parent/learners/[learnerId]/homework): the learner profile reads
-  // both recent lesson runs and uploaded homework worksheets.
-  const runs = useData<LessonRun[]>(() => api.listLessonRuns(id), [id], []);
-  const homeworkUploads = useData<HomeworkAssignment[]>(() => api.listHomework(id), [id], []);
   // Web parity (brain-profile tab): Learning Brain review status + revision + the recorded
   // profile-change feed render on the brain tab — same reads as the web page.
   const brainReadiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
@@ -285,11 +280,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                     <>
                       {role === "parent" || role === "teacher" ? <AdultStampComposer learnerId={id} /> : null}
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
-                      {role === "teacher" && id ? <DifficultyInbox key={id} learnerId={id} role="teacher" /> : null}
                       {prog.data ? <ProgressStandards prog={prog.data} /> :
                         mas.status === "success" ? <Progress mas={mas.data} /> : <OptionalReadPanel status={mas.status} error={mas.error} onRetry={mas.reload} />}
                       {prog.status === "error" && !prog.data ? <OptionalReadPanel status={prog.status} error={prog.error} onRetry={prog.reload} /> : null}
-                      <RecentLessons runs={runs} />
+                      <RecentLessons key={id} learnerId={id} />
                     </>
                   ) :
                   // GEN-ED Curriculum hub (web /parent/learners/[id]/curriculum
@@ -317,12 +311,9 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   // [id]/homework parity, P-15): learner identity pinned
                   // through the in-place PIN handoff — never the first child.
                   tab === "homework" ? (
-                    <>
-                    {homeworkUploads.status !== "success" && <OptionalReadPanel status={homeworkUploads.status} error={homeworkUploads.error} onRetry={homeworkUploads.reload} />}
-                    {runs.status !== "success" && <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />}
-                    {(homeworkUploads.status === "success" || runs.status === "success") &&
-                      <HomeworkTab runs={runs.status === "success" ? (runs.data ?? []) : []} uploads={homeworkUploads.status === "success" ? (homeworkUploads.data ?? []) : []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />}
-                    </>
+                    role === "teacher"
+                      ? <TeacherHomeworkReviews key={id} learnerId={id} />
+                      : <HomeworkHistory key={id} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
                   ) :
                   // REAL gradebook rows (P-16), same read model as web.
                   tab === "gradebook" ? (
@@ -685,7 +676,8 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
 }
 
 /** Recent lesson history (listLessonRuns) — web parity for the progress view. */
-function RecentLessons({ runs }: { runs: { status: "loading" | "error" | "success"; data?: LessonRun[]; error?: { code?: string | number; message?: string }; reload: () => void } }) {
+function RecentLessons({ learnerId }: { learnerId: string }) {
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const t = useTranslations("mobile.pages.learnerDetail");
   if (runs.status !== "success") return <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />;
   const list = runs.data ?? [];
@@ -853,6 +845,23 @@ const Row = ({ k, v, last }: { k: string; v: string; last?: boolean }) => (
   </View>
 );
 
+/** Family history includes lesson runs as well as uploaded worksheets. */
+function HomeworkHistory({ learnerId, learnerName, requestedRunId }: {
+  learnerId: string;
+  learnerName: string;
+  requestedRunId: string | null;
+}) {
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  const uploads = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  return <>
+    {uploads.status !== "success" && <OptionalReadPanel status={uploads.status} error={uploads.error} onRetry={uploads.reload} />}
+    {runs.status !== "success" && <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />}
+    {(uploads.status === "success" || runs.status === "success") &&
+      <HomeworkTab runs={runs.data ?? []} uploads={uploads.data ?? []} learnerId={learnerId}
+        learnerName={learnerName} requestedRunId={requestedRunId} />}
+  </>;
+}
+
 /**
  * Homework history (web /parent/learners/[id]/homework parity) with the
  * learner-pinned PIN handoff (P-15): Start/Continue on a run opens PIN entry
@@ -947,7 +956,7 @@ function HomeworkTab({
                     <Text style={s.teamEmail} numberOfLines={1}>{subText}</Text>
                   </View>
                   <Tag label={tagLabel} tone={tagTone} /></View>
-                  {role === "parent" || role === "teacher" ? (
+                  {role === "parent" ? (
                     <HomeworkReviewButton assignmentId={hw.id} />
                   ) : null}
                 </View>

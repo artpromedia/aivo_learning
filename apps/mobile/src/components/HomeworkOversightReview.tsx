@@ -6,6 +6,10 @@ import { api, useResult } from "@mobile/shared";
 import { useLocale } from "@mobile/i18n";
 import { getHomeworkOversight, setHomeworkTeacherSharing, homeworkBalanceLabel, homeworkPhotoUri, homeworkReviewLabels } from "@/lib/api/homework-oversight";
 
+function reviewError(code: string | undefined, labels: ReturnType<typeof homeworkReviewLabels>) {
+  return code === "learner_access_denied" || code?.includes("403") ? labels.denied : labels.failure;
+}
+
 function WorksheetPhoto({ assignmentId }: { assignmentId: string }) {
   const { locale } = useLocale();
   const labels = homeworkReviewLabels(locale);
@@ -16,7 +20,7 @@ function WorksheetPhoto({ assignmentId }: { assignmentId: string }) {
   return <Image source={{ uri }} accessible accessibilityLabel={labels.photo} resizeMode="contain" style={{ width: "100%", height: 240 }} />;
 }
 
-function Review({ assignmentId }: { assignmentId: string }) {
+function Review({ assignmentId, readOnly }: { assignmentId: string; readOnly: boolean }) {
   const { locale } = useLocale();
   const labels = homeworkReviewLabels(locale);
   const result = useResult(() => getHomeworkOversight(assignmentId), [assignmentId]);
@@ -37,7 +41,7 @@ function Review({ assignmentId }: { assignmentId: string }) {
     }
   }
   if (result.status === "loading") return <Text>{labels.loading}</Text>;
-  if (result.status === "error" || !result.data) return <View><Text accessibilityRole="alert">{labels.failure}</Text><Pressable accessibilityRole="button" onPress={result.reload}><Text>{labels.retry}</Text></Pressable></View>;
+  if (result.status === "error" || !result.data) return <View><Text accessibilityRole="alert">{reviewError(result.error?.code, labels)}</Text><Pressable accessibilityRole="button" onPress={result.reload}><Text>{labels.retry}</Text></Pressable></View>;
   const data = result.data;
   return <View style={{ gap: 8 }}>
     <Text>{labels.uploaded} · {new Date(data.createdAt).toLocaleDateString(locale)}</Text>
@@ -52,14 +56,38 @@ function Review({ assignmentId }: { assignmentId: string }) {
       {session.hints.length ? session.hints.map((hint, i) => <Text key={i}>{hint.item && `${hint.item}. `}{hint.text}</Text>) : <Text>{labels.noHints}</Text>}
       <Text>{session.solutionReveals > 0 ? labels.shown : labels.withheld}</Text>
     </View>)}
-    {data.balance && <Pressable accessibilityRole="button" disabled={saving || result.isFetching} onPress={() => void changeSharing(!data.sharedWithTeachers)} style={{ minHeight: 44, justifyContent: "center" }}><Text>{data.sharedWithTeachers ? labels.revoke : labels.share}</Text></Pressable>}
+    {!readOnly && data.balance && <Pressable accessibilityRole="button" disabled={saving || result.isFetching} onPress={() => void changeSharing(!data.sharedWithTeachers)} style={{ minHeight: 44, justifyContent: "center" }}><Text>{data.sharedWithTeachers ? labels.revoke : labels.share}</Text></Pressable>}
     {saveFailed && <Text accessibilityRole="alert">{labels.shareFailed}</Text>}
-    {data.balance && <Text>{labels.minutes} · {homeworkBalanceLabel(data.balance, locale)}</Text>}
+    {!readOnly && data.balance && <Text>{labels.minutes} · {homeworkBalanceLabel(data.balance, locale)}</Text>}
   </View>;
 }
 
-export function HomeworkReviewButton({ assignmentId }: { assignmentId: string }) {
+export function HomeworkReviewButton({ assignmentId, readOnly = false }: { assignmentId: string; readOnly?: boolean }) {
   const { locale } = useLocale();
   const [open, setOpen] = React.useState(false);
-  return <View style={{ gap: 8 }}><Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ minHeight: 44, justifyContent: "center" }}><Text>{homeworkReviewLabels(locale).title}</Text></Pressable>{open && <Review key={assignmentId} assignmentId={assignmentId} />}</View>;
+  return <View style={{ gap: 8 }}><Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ minHeight: 44, justifyContent: "center" }}><Text>{homeworkReviewLabels(locale).title}</Text></Pressable>{open && <Review key={assignmentId} assignmentId={assignmentId} readOnly={readOnly} />}</View>;
+}
+
+export function TeacherHomeworkReviews({ learnerId }: { learnerId: string }) {
+  const { locale } = useLocale();
+  const labels = homeworkReviewLabels(locale);
+  const result = useResult(() => api.listHomework(learnerId), [learnerId], { identity: learnerId });
+  return (
+    <View style={{ gap: 12 }}>
+      <Text accessibilityRole="header">{labels.sharedHomework}</Text>
+      {result.status === "loading" ? <Text>{labels.loading}</Text> : result.status === "error" || !Array.isArray(result.data) ? (
+        <View>
+          <Text accessibilityRole="alert">{reviewError(result.error?.code, labels)}</Text>
+          <Pressable accessibilityRole="button" onPress={result.reload} style={{ minHeight: 44, justifyContent: "center" }}>
+            <Text>{labels.retry}</Text>
+          </Pressable>
+        </View>
+      ) : result.data.length ? result.data.map(row => (
+        <View key={row.id} style={{ gap: 4 }}>
+          <Text>{row.subject} · {new Date(row.createdAt).toLocaleDateString(locale)}</Text>
+          <HomeworkReviewButton assignmentId={row.id} readOnly />
+        </View>
+      )) : <Text>{labels.noSharedHomework}</Text>}
+    </View>
+  );
 }
