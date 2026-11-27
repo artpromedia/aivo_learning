@@ -26,6 +26,7 @@ jobs:
   adaptive-persona-release-gate:
     name: adaptive-persona-release-gate
     runs-on: ubuntu-latest
+    environment: staging
     timeout-minutes: 30
     steps:
       - name: Checkout repository
@@ -52,8 +53,8 @@ jobs:
       - name: Run WS8 Adaptive Persona Release Gate
         working-directory: e2e
         env:
-          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_E2E_BASE_URL || 'http://127.0.0.1:3000' }}
-          E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN }}
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN || secrets.FIXTURE_AUTH_TOKEN }}
         run: npx playwright test --config=playwright.adaptive-persona.config.ts
 
       - name: Upload WS8 release gate evidence
