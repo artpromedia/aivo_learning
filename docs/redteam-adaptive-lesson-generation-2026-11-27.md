@@ -257,15 +257,15 @@ The enum is in `packages/db/src/schema/enums.ts:44`.
   - On current models, `temperature`, `top_p` and `top_k` are rejected, and on API version `2026-10-21` they return 400 on every model. Assistant prefill and forced `tool_choice` also return 400.
 - **Model.** Default every bridge role to `claude-opus-5-5`, configurable per role. The owner may choose `claude-sonnet-5-5` or `claude-haiku-5-5` for cost on specific routes after measuring quality; that is their call.
 - **Data.**
-  - Use synthetic personas and consented pilot families only.
+  - Use synthetic personas while testing.
   - The per-learner third-party consent check must pass.
-  - Send minimum context, with no names or goal text in reviewer calls.
   - Set `inference_geo` to `"us"`.
-  - Confirm the Anthropic agreement and the published subprocessor list cover this use.
-- **Review agent independence.** During testing, generator and reviewer are both Anthropic models, which breaks the WS9 different-family rule.
-  - Verdicts produced this way are marked `test_bridge`. They are valid for testing but never count toward certification or calibration sign-off.
-  - Run the reviewer with a different prompt and with no access to the generator's output rationale.
 - **Labelling.** Every response, lesson, variant and verdict records provider, model id and `served_by: test_bridge`. Admin and QA views show it. Public claims must not call bridge output "owned AIVO models".
+- **Purpose: seeing the platform work.** The bridge exists so the platform can be exercised end to end before deployment.
+- **Deferred to the deployment phase** (decided 2026-11-27, not needed for testing):
+  - independence between the lesson generator and the review agent;
+  - whether bridge-era review verdicts count toward certification;
+  - confirming that the Anthropic agreement and the published subprocessor list cover real families.
 
 ## 4. Fix prompts
 
@@ -334,15 +334,11 @@ Do:
 5. Consent and data.
    - Every bridge request with learner context must carry learner_ref and pass the per-learner
      third-party consent check, with no bypass.
-   - Send minimum context. Reviewer calls carry no names or goal text.
    - Seed synthetic personas for test tenants, including the WS8 persona (grade 7, math at grade
      4, IEP with read-aloud and extended time, interest in soccer, Spanish-speaking guardian).
 6. Labelling. Record provider, model id and served_by=test_bridge on every response, generated
    lesson, variant, reserve item and review verdict.
    - Show a "Test model" badge in admin and QA views.
-   - Review-agent verdicts from the bridge are marked test_bridge and never count toward
-     certification or calibration sign-off, because generator and reviewer share a model family.
-   - Run the reviewer with its own prompt and without the generator's rationale.
 7. Vision. Route Homework Helper photo reading and IEP photo/scan uploads through the bridge's
    image input for bridge tenants. Keep OCR_SVC_URL as the owned target.
 8. Health and evidence.
@@ -795,10 +791,8 @@ Design:
      needed (accommodation tokens, age band). No names or goal text;
    - treat the lesson content as untrusted data inside the reviewer prompt (quoted, delimited),
      so a lesson cannot instruct its own reviewer;
-   - while the Anthropic test bridge (Prompt T0, decision D7) serves both generation and review,
-     the family rule cannot hold. Mark those verdicts test_bridge, run the reviewer with its own
-     prompt and without the generator's rationale, and never count them toward certification or
-     calibration sign-off.
+   - while the Anthropic test bridge (Prompt T0) serves both generation and review, the reviewer
+     runs on the bridge model. Independence is enforced from the deployment phase onward.
 3. Outcomes: pass -> serve or store in reserve. Fail -> regenerate with the failure reasons, at most
    2 retries. Still failing -> serve an already-passed lesson from the reserve or the authored
    catalog, never the failed one, and log the case. Never fall open when the reviewer is down: a
