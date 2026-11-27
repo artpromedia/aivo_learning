@@ -165,12 +165,15 @@ export function DiscoveryReview({
   reportId,
   legacy,
   assessmentHref,
+  approvedHref,
 }: {
   learnerId: string;
   sessionId?: string;
   reportId?: string;
   legacy?: React.ReactNode;
   assessmentHref: string;
+  /** J4: where an approval continues — the Virtual Brain build in onboarding. */
+  approvedHref?: string;
 }) {
   const client = React.useMemo(
     () => browserDiscoveryClient(learnerId),
@@ -209,6 +212,12 @@ export function DiscoveryReview({
     },
     [],
   );
+  const approving = React.useRef(false);
+  React.useEffect(() => {
+    if (!approving.current || state === undefined) return;
+    approving.current = false;
+    if (approvedHref && state.status === "ready") window.location.assign(approvedHref);
+  }, [state, approvedHref]);
   const refresh = React.useCallback(
     () => load(() => client.report(sessionId, reportId)),
     [load, client, sessionId, reportId],
@@ -394,6 +403,7 @@ export function DiscoveryReview({
                 const version = report.profileVersion;
                 if (version === null || accepted !== revisionKey) return;
                 setAccepted("");
+                approving.current = true;
                 void load(() =>
                   client.approve({
                     reportId: report.id,

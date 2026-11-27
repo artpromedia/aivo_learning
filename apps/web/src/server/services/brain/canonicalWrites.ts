@@ -165,3 +165,24 @@ export async function canonicalRequestRebuild(learnerId: string): Promise<Canoni
   const body = (await res.json().catch(() => ({}))) as { approval_status?: string; status?: string };
   return { requested: true, status: body.approval_status ?? body.status ?? null };
 }
+
+/**
+ * J4: the latest brain-svc clone-job status — the live build state
+ * (queued, generating_profile, failed, …). null when brain-svc is
+ * unconfigured or unreachable; readiness then falls back to approval state.
+ */
+export async function fetchLatestCloneJobStatus(learnerId: string): Promise<string | null> {
+  const base = serviceBaseUrl("brain");
+  if (!base) return null;
+  try {
+    const token = await bearerToken("clone");
+    const res = await fetch(buildUpstreamUrl(base, ["api", "brain", learnerId, "clone-jobs"], ""), {
+      headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => ({}))) as { job?: { status?: unknown } };
+    return typeof body.job?.status === "string" ? body.job.status : null;
+  } catch {
+    return null;
+  }
+}

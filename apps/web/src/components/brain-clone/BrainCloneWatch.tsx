@@ -486,7 +486,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   };
 
   return (
-    <main className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4">
       {/* §1 hero */}
       <BrainCloneHero
         learnerFirstName={firstName}
@@ -735,7 +735,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
           className="min-h-[80px] w-full rounded-input border border-default bg-card px-3.5 py-2.5 text-base text-ink outline-none transition-shadow placeholder:text-muted focus:border-action focus:ring-4 focus:ring-action/15"
         />
       </Modal>
-    </main>
+    </div>
   );
 }
 

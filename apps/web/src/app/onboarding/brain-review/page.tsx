@@ -471,5 +471,5 @@ export default function BrainReviewPage() {
   const sessionId = params.get("sessionId") || undefined;
   if(!learnerId) return <p role="status">Choose a learner to open their assessment results.</p>;
   const reportId = params.get("reportId") || undefined;
-  return <DiscoveryReview key={JSON.stringify([learnerId,sessionId,reportId])} reportId={reportId} learnerId={learnerId} sessionId={sessionId} assessmentHref={"/onboarding/baseline-adaptive?learnerId="+encodeURIComponent(learnerId)} legacy={<LegacyBrainReviewPage/>}/>;
+  return <DiscoveryReview key={JSON.stringify([learnerId,sessionId,reportId])} reportId={reportId} learnerId={learnerId} sessionId={sessionId} assessmentHref={"/onboarding/baseline-adaptive?learnerId="+encodeURIComponent(learnerId)} approvedHref={"/onboarding/brain-build?learnerId="+encodeURIComponent(learnerId)+learnerNameParam(params.get("name"))} legacy={<LegacyBrainReviewPage/>}/>;
 }
