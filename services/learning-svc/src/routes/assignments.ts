@@ -1,12 +1,13 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { resolveLearnerAccess, teacherAssignmentVersions, teacherLessonAssignments, users } from "@aivo/db";
+import { resolveLearnerAccess, teacherAssignmentVersions, teacherLessonAssignments, users, withTenantContext, type TenantTransaction } from "@aivo/db";
 import { checkLearnerAccess, requireLearnerAccess } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { callerOf, experienceEnabledForTenant, UUID_RE } from "../lib/learning-experience.js";
-import { learnersInCallerClasses } from "../services/classroom/authority.js";
+import { learnersInCallerClasses, listTeacherClassrooms } from "../services/classroom/authority.js";
 import { learningRouteLog } from "../lib/route-log.js";
-import { getSkillCatalogue } from "../services/skill-catalogue.js";
+import { assignmentSkills, assignmentObjective } from "../services/teacher-assignment-objective.js";
+import { assignmentClassTargets, assignmentRecipients } from "../services/teacher-assignment-targets.js";
 
 /**
  * D05 + PR2 teacher assignments — versioned objectives (v1 written at create;
@@ -25,6 +26,7 @@ interface CreateBody {
   learnerIds?: string[];
   classroomId?: string | null;
   groupId?: string | null;
+  targetType?: "class" | "group" | "learner";
   skillCode?: string | null;
   standardCode?: string | null;
   priorityObjective?: boolean;
@@ -144,6 +146,10 @@ async function teacherAuth(request: any, reply: any, db: any) {
     reply.code(401).send({ error: "Authentication required" });
     return null;
   }
+  if (String(auth.role).toUpperCase() !== "TEACHER") {
+    reply.code(403).send({ error: "teacher_required" });
+    return null;
+  }
   // Verified JWT tenant only — a client x-tenant-id header is never authority.
   const tenantId = typeof auth?.tenantId === "string" && auth.tenantId ? auth.tenantId : null;
   if (!tenantId) {
@@ -151,6 +157,14 @@ async function teacherAuth(request: any, reply: any, db: any) {
     return null;
   }
   return { teacherId, tenantId };
+}
+
+// Classroom and assignment tables were introduced under different RLS policies.
+function withTeacherAssignmentScope<T>(db: any, auth: { teacherId: string; tenantId: string }, work: (tx: TenantTransaction) => Promise<T>) {
+  return withTenantContext(db, auth.tenantId, async tx => {
+    await tx.execute(sql`select set_config('app.current_tenant', ${auth.tenantId}, true)`);
+    return work(tx);
+  }, { userId: auth.teacherId });
 }
 
 export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
@@ -167,15 +181,13 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
     const search = (query.q ?? "").trim().toLowerCase();
     const limit = Math.max(1, Math.min(100, Number.parseInt(query.limit ?? "50", 10) || 50));
 
-    const catalogue = getSkillCatalogue();
-    const filtered = catalogue.skills
+    const filtered = assignmentSkills(subjectFilter)
       .filter((s) => {
-        if (subjectFilter && String(s.subject ?? "").toLowerCase() !== subjectFilter) return false;
         if (gradeBandFilter && String(s.gradeBand ?? "").toLowerCase() !== gradeBandFilter) return false;
         if (search) {
           const hay = [
             s.id,
-            s.label,
+            s.title,
             s.subject,
             s.subDomain,
             ...s.frameworkRefs.flatMap((ref) => [ref.framework, ref.code, ref.label]),
@@ -190,13 +202,27 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
       .slice(0, limit)
       .map((s) => ({
         skillCode: s.id,
-        label: s.label,
+        label: s.title,
         subject: s.subject,
         subDomain: s.subDomain ?? null,
         gradeBand: s.gradeBand ?? null,
         frameworkRefs: s.frameworkRefs.map((ref) => `${ref.framework}:${ref.code}`),
       }));
     return { skills: filtered, total: filtered.length };
+  });
+
+  app.get("/api/learning/teacher/assignment-targets", async (request, reply) => {
+    const auth = await teacherAuth(request, reply, db);
+    if (!auth) return;
+    const caller = callerOf(request)!;
+    const { classroomId } = request.query as { classroomId?: string };
+    if (classroomId && !UUID_RE.test(classroomId)) return reply.code(400).send({ error: "invalid_classroom_id" });
+    const targets = await withTeacherAssignmentScope(db, auth, async tx => {
+      if (classroomId) return assignmentClassTargets(tx, caller, classroomId);
+      const classes = await listTeacherClassrooms(tx, caller);
+      return { classes: classes.map(({ id, name }) => ({ id, name })) };
+    });
+    return targets ?? reply.code(404).send({ error: "classroom_not_found" });
   });
 
   /**
@@ -246,7 +272,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
   app.get("/api/learning/assignments", async (request, reply) => {
     const auth = await teacherAuth(request, reply, db);
     if (!auth) return;
-    const rows = await db
+    const rows = await withTeacherAssignmentScope(db, auth, async tx => tx
       .select()
       .from(teacherLessonAssignments)
       .where(
@@ -256,7 +282,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
         ),
       )
       .orderBy(desc(teacherLessonAssignments.createdAt))
-      .limit(100);
+      .limit(100));
     return rows.map(rowView);
   });
 
@@ -269,87 +295,99 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
     if (!title || !subject) {
       return reply.code(400).send({ error: "title and subject required" });
     }
-    const requestedLearnerIds = Array.isArray(body.learnerIds) ? [...new Set(body.learnerIds.map(String))] : [];
-    let unverifiedLearnerIds: string[] = [];
-    if (requestedLearnerIds.length > 0) {
-      const refused = await refusedAssignees(request, db, requestedLearnerIds);
-      if (refused.length > 0 && !(await rosterEnforced(db, request, auth.tenantId))) {
-        unverifiedLearnerIds = refused;
-        learningRouteLog.logger.warn(
-          { event: "learning.assignment_unverified_learners", count: refused.length },
-          "assignment names learners without a verified teacher relationship (audit mode)",
-        );
-      } else if (refused.length > 0) {
-        return reply.code(403).send({
-          error: "learners_not_authorized",
-          code: "learners_not_authorized",
-          message: "you can only assign learners you teach",
-          refusedLearnerIds: refused,
-        });
+    const result = await withTeacherAssignmentScope(db, auth, async tx => {
+      let requestedLearnerIds = Array.isArray(body.learnerIds) ? [...new Set(body.learnerIds.map(String))] : [];
+      const adaptive = Boolean(body.skillCode || body.standardCode || body.priorityObjective || body.targetType);
+      const objective = adaptive ? assignmentObjective(subject, body.skillCode, body.standardCode) : null;
+      if (adaptive && !objective) return { status: 400, body: { error: "invalid_graph_objective" } };
+      if (adaptive && (body.targetType || body.classroomId || body.groupId)) {
+        if (typeof body.classroomId !== "string" || !UUID_RE.test(body.classroomId))
+          return { status: 400, body: { error: "invalid_classroom_id" } };
+        const options = await assignmentClassTargets(tx, callerOf(request)!, body.classroomId);
+        if (!options) return { status: 404, body: { error: "classroom_not_found" } };
+        requestedLearnerIds = assignmentRecipients(options, body.targetType ?? (body.groupId ? "group" : "class"),
+          body.groupId, requestedLearnerIds);
       }
-    }
-    const dueAt = body.dueAt ? new Date(body.dueAt) : null;
-    // PR2: Attach structured curriculum standard/skill priority-objective
-    // metadata so the adaptive lesson planner prioritizes the teacher's target
-    // while still leveling presentation per learner's functional level.
-    const baseSnapshot = body.objectiveSnapshot && typeof body.objectiveSnapshot === "object"
-      ? { ...body.objectiveSnapshot }
-      : {};
-    if (body.skillCode) baseSnapshot.skillCode = body.skillCode.trim();
-    if (body.standardCode) baseSnapshot.standardCode = body.standardCode.trim();
-    if (body.classroomId) baseSnapshot.classroomId = body.classroomId.trim();
-    if (body.groupId) baseSnapshot.groupId = body.groupId.trim();
-    if (body.skillCode || body.standardCode || body.priorityObjective) {
-      baseSnapshot.priorityObjective = true;
-      baseSnapshot.adaptiveLeveling = "per_learner";
-    }
-    const mergedObjectiveSnapshot =
-      Object.keys(baseSnapshot).length > 0 ? baseSnapshot : (body.objectiveSnapshot ?? null);
+      if (adaptive && !requestedLearnerIds.length) return { status: 400, body: { error: "assignment_target_required" } };
+      let unverifiedLearnerIds: string[] = [];
+      if (requestedLearnerIds.length > 0) {
+        const refused = await refusedAssignees(request, tx, requestedLearnerIds);
+        if (!adaptive && refused.length > 0 && !(await rosterEnforced(tx, request, auth.tenantId))) {
+          unverifiedLearnerIds = refused;
+          learningRouteLog.logger.warn(
+            { event: "learning.assignment_unverified_learners", count: refused.length },
+            "assignment names learners without a verified teacher relationship (audit mode)",
+          );
+        } else if (refused.length > 0) {
+          return { status: 403, body: {
+            error: "learners_not_authorized",
+            code: "learners_not_authorized",
+            message: "you can only assign learners you teach",
+            refusedLearnerIds: refused,
+          } };
+        }
+      }
+      const dueAt = body.dueAt ? new Date(body.dueAt) : null;
+      if (dueAt && !Number.isFinite(dueAt.getTime())) return { status: 400, body: { error: "invalid_due_date" } };
+      // PR2: Attach structured curriculum standard/skill priority-objective
+      // metadata so the adaptive lesson planner prioritizes the teacher's target
+      // while still leveling presentation per learner's functional level.
+      const baseSnapshot = body.objectiveSnapshot && typeof body.objectiveSnapshot === "object"
+        ? { ...body.objectiveSnapshot }
+        : {};
+      if (objective) Object.assign(baseSnapshot, objective);
+      if (body.classroomId) baseSnapshot.classroomId = body.classroomId;
+      if (body.groupId) baseSnapshot.groupId = body.groupId;
+      if (body.targetType) baseSnapshot.targetType = body.targetType;
+      const mergedObjectiveSnapshot =
+        Object.keys(baseSnapshot).length > 0 ? baseSnapshot : (body.objectiveSnapshot ?? null);
 
-    const [inserted] = await db
-      .insert(teacherLessonAssignments)
-      .values({
-        tenantId: auth.tenantId,
-        teacherId: auth.teacherId,
-        title,
-        subject,
-        status: "active",
-        dueDate: body.dueDate ?? null,
-        dueAt,
-        dueTz: body.dueTz ?? null,
-        objectiveSnapshot: mergedObjectiveSnapshot,
-        version: 1,
-        learnerIds: requestedLearnerIds,
-      })
-      .returning();
-    // Version ledger: v1 is written at create and is immutable thereafter.
-    await db.insert(teacherAssignmentVersions).values({
-      assignmentId: inserted.id,
-      version: 1,
-      objectiveSnapshot: inserted.objectiveSnapshot ?? {},
-      dueAt: inserted.dueAt,
-      dueTz: inserted.dueTz,
-      changeReason: null,
-      changedBy: auth.teacherId,
-    });
-    await emitLessonAudit({
-      db,
-      request,
-      eventType: "TEACHER_ASSIGNMENT_CREATED",
-      tenantId: auth.tenantId,
-      learnerId: "",
-      sessionId: inserted.id,
-      details: {
+      const [inserted] = await tx
+        .insert(teacherLessonAssignments)
+        .values({
+          tenantId: auth.tenantId,
+          teacherId: auth.teacherId,
+          title,
+          subject,
+          status: "active",
+          dueDate: body.dueDate ?? null,
+          dueAt,
+          dueTz: body.dueTz ?? null,
+          objectiveSnapshot: mergedObjectiveSnapshot,
+          version: 1,
+          learnerIds: requestedLearnerIds,
+        })
+        .returning();
+      // Version ledger: v1 is written at create and is immutable thereafter.
+      await tx.insert(teacherAssignmentVersions).values({
         assignmentId: inserted.id,
-        teacherId: auth.teacherId,
-        title,
-        subject,
         version: 1,
-        learnerCount: Array.isArray(inserted.learnerIds) ? inserted.learnerIds.length : 0,
-        ...(unverifiedLearnerIds.length ? { rosterPolicy: "audit", unverifiedLearnerIds } : {}),
-      },
+        objectiveSnapshot: inserted.objectiveSnapshot ?? {},
+        dueAt: inserted.dueAt,
+        dueTz: inserted.dueTz,
+        changeReason: null,
+        changedBy: auth.teacherId,
+      });
+      await emitLessonAudit({
+        db: tx,
+        request,
+        eventType: "TEACHER_ASSIGNMENT_CREATED",
+        tenantId: auth.tenantId,
+        learnerId: "",
+        sessionId: inserted.id,
+        details: {
+          assignmentId: inserted.id,
+          teacherId: auth.teacherId,
+          title,
+          subject,
+          version: 1,
+          learnerCount: Array.isArray(inserted.learnerIds) ? inserted.learnerIds.length : 0,
+          ...(unverifiedLearnerIds.length ? { rosterPolicy: "audit", unverifiedLearnerIds } : {}),
+        },
+      });
+      return { status: 201, body: rowView(inserted) };
     });
-    return reply.code(201).send(rowView(inserted));
+    return reply.code(result.status).send(result.body);
   });
 
   app.get("/api/learning/assignments/:assignmentId", async (request, reply) => {

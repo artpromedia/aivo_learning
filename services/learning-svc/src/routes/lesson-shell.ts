@@ -18,6 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
+import { assignmentPlannerTarget } from "../services/teacher-assignment-objective.js";
 import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -3326,44 +3327,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           );
         }
         const gapSkillIds = new Set([...prerequisiteEvidence].filter(([, st]) => st === "gap").map(([id]) => id));
-        // D-7: when a teacher-assigned start names verified graph skill ids and
-        // no higher-precedence target (holiday, published canonical, concept,
-        // intake, open-topic) is set, steer the planner when teacherAlignment is on.
+        // An explicitly assigned, reviewed graph objective takes priority on its own launch.
+        // The teacher-alignment policy and the learner’s delivery level still govern the lesson.
         let assignmentCanonicalTarget: Parameters<typeof planAdaptiveLesson>[0]["canonicalCurriculumTarget"] = null;
-        if (
-          assignmentEntry?.entrySource === "teacher_assigned" &&
-          !holidayLaunch &&
-          !targetBundle.canonicalForPlanner &&
-          !conceptTarget &&
-          !intakeObjectiveSkillId &&
-          !openTopicText
-        ) {
+        if (assignmentEntry?.entrySource === "teacher_assigned" && !holidayLaunch && !conceptTarget &&
+          !intakeObjectiveSkillId && !openTopicText) {
           const teacherPolicy = await readTeacherAlignmentPolicy(db, { tenantId, learnerId });
-          const obj = (assignmentEntry.objective ?? {}) as Record<string, unknown>;
-          const rawSkillIds = Array.isArray(obj.skillIds)
-            ? (obj.skillIds as unknown[]).filter((s): s is string => typeof s === "string" && s.length > 0)
-            : [];
-          const subjectGraph = walkGraphFor(identity.subject);
-          const matchedSkillIds = rawSkillIds.filter((id) => subjectGraph.has(id));
-          assignmentSteeringMeta = {
-            teacherAlignment: teacherPolicy.teacherAlignment,
-            matchedSkillIds,
-          };
-          if (teacherPolicy.teacherAlignment !== "off" && matchedSkillIds.length > 0) {
-            assignmentCanonicalTarget = {
-              curriculumVersionId: assignmentEntry.assignmentId ?? "teacher_assignment",
-              unitId: null,
-              unitTitle: null,
-              objectiveId: assignmentEntry.assignmentId,
-              objectiveText: typeof obj.objectiveText === "string" ? obj.objectiveText : null,
-              standardCodes: typeof obj.standardCode === "string" && obj.standardCode ? [obj.standardCode] : [],
-              framework: null,
-              gradeTarget: typeof obj.targetGrade === "string" && obj.targetGrade ? obj.targetGrade : (learnerRow.gradeLevel ?? null),
-              sourceType: "teacher_uploaded_plan",
-              skillRefs: matchedSkillIds,
-              mappingStatus: "confirmed",
-              unboundReason: null,
-            };
+          const bound = assignmentPlannerTarget({
+            subject: identity.subject, snapshot: assignmentEntry.objective ?? {}, assignmentId: assignmentEntry.assignmentId,
+            grade: learnerRow.gradeLevel ?? null, teacherAlignment: teacherPolicy.teacherAlignment,
+            hasPublishedTarget: Boolean(targetBundle.canonicalForPlanner),
+          });
+          if (bound) {
+            assignmentSteeringMeta = { teacherAlignment: teacherPolicy.teacherAlignment, matchedSkillIds: bound.matchedSkillIds };
+            assignmentCanonicalTarget = bound.target;
           }
         }
         const planInput: Parameters<typeof planAdaptiveLesson>[0] = {

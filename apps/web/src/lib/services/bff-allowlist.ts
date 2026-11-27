@@ -748,6 +748,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/assignments/:param/withdraw" },
     { method: "POST", pattern: "/api/learning/assignments/:param/withdraw" },
     { method: "GET", pattern: "/api/learning/skills/picker" },
+    { method: "GET", pattern: "/api/learning/teacher/assignment-targets" },
     { method: "GET", pattern: "/api/learning/teacher/classes/:param/mastery-groups" },
     { method: "GET", pattern: "/api/learning/classes/:param/groups" },
     { method: "POST", pattern: "/api/learning/classes/:param/groups" },

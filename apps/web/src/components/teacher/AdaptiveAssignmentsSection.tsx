@@ -14,11 +14,12 @@ import {
   createAssignment,
   getAssignment,
   listSkillsForAssignmentPicker,
+  listAssignmentClasses,
+  listAssignmentRecipients,
   listTeacherAssignments,
   patchAssignment,
   withdrawAssignment,
   type AssignmentDetail,
-  type AssignmentSkillOption,
   type LearnerAssignment,
 } from "@/lib/api/lesson-shell";
 import { useResult } from "@/lib/api/useResult";
@@ -198,150 +199,307 @@ function CreateAdaptiveAssignmentForm({
   onCreated: () => void;
   onCancel: () => void;
 }) {
+  const t = useTranslations("teacher.adaptiveAssignments");
   const { toast } = useToast();
   const [subject, setSubject] = React.useState("math");
   const [query, setQuery] = React.useState("");
-  const [skills, setSkills] = React.useState<AssignmentSkillOption[]>([]);
-  const [selectedSkill, setSelectedSkill] = React.useState("");
+  const [skillId, setSkillId] = React.useState("");
+  const [standard, setStandard] = React.useState("");
+  const [classroomId, setClassroomId] = React.useState("");
+  const [target, setTarget] = React.useState<"class" | "group" | "learner">("class");
+  const [groupId, setGroupId] = React.useState("");
+  const [memberIds, setMemberIds] = React.useState<string[]>([]);
   const [title, setTitle] = React.useState("");
   const [dueAt, setDueAt] = React.useState("");
-  const [learnerIdsCsv, setLearnerIdsCsv] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const classes = useResult(() => listAssignmentClasses(), []);
+  const skills = useResult(
+    () => listSkillsForAssignmentPicker({ subject, q: query, limit: 50 }),
+    [subject, query],
+    { identity: [subject, query] },
+  );
+  const recipients = useResult(() => listAssignmentRecipients(classroomId), [classroomId], {
+    enabled: Boolean(classroomId),
+    identity: classroomId,
+  });
+  const chosen = skills.data?.skills.find((s) => s.skillCode === skillId);
+  const learners = recipients.data?.learners ?? [];
+  const groups = recipients.data?.groups ?? [];
+  const validMembers = memberIds.filter((id) => learners.some((learner) => learner.id === id));
+  const validTarget =
+    target === "class"
+      ? learners.length > 0
+      : target === "learner"
+        ? validMembers.length === 1
+        : groupId
+          ? groups.some((group) => group.id === groupId)
+          : validMembers.length > 1;
+  const resetTarget = () => {
+    setGroupId("");
+    setMemberIds([]);
+  };
+  const resetSkill = () => {
+    setSkillId("");
+    setStandard("");
+  };
 
-  React.useEffect(() => {
-    let active = true;
-    void listSkillsForAssignmentPicker({ subject, q: query || undefined, limit: 25 }).then((res) => {
-      if (!active) return;
-      if (res.status === "success" && res.data) {
-        setSkills(res.data.skills);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [subject, query]);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const chosen = skills.find((s) => s.skillCode === selectedSkill);
-    const finalTitle = title.trim() || (chosen ? `Practice: ${chosen.label}` : "");
-    if (!finalTitle) return;
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (
+      busy ||
+      !chosen ||
+      !classroomId ||
+      !validTarget ||
+      recipients.status !== "success" ||
+      skills.status !== "success"
+    )
+      return;
     setBusy(true);
-    const learnerIds = learnerIdsCsv
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const res = await createAssignment({
-      title: finalTitle,
-      subject,
-      skillCode: chosen?.skillCode || selectedSkill || undefined,
-      standardCode: chosen?.frameworkRefs[0] || undefined,
-      priorityObjective: true,
-      learnerIds: learnerIds.length > 0 ? learnerIds : undefined,
-      dueAt: dueAt ? new Date(dueAt).toISOString() : null,
-    });
-    setBusy(false);
-    if (res.status === "success") {
-      toast("Adaptive assignment created", { tone: "success" });
-      onCreated();
-    } else {
-      toast(res.error?.message || "Could not create assignment", { tone: "error" });
+    try {
+      const result = await createAssignment({
+        title: title.trim() || chosen.label,
+        subject,
+        skillCode: chosen.skillCode,
+        standardCode: standard || undefined,
+        priorityObjective: true,
+        classroomId,
+        targetType: target,
+        groupId: target === "group" && groupId ? groupId : undefined,
+        learnerIds:
+          target === "learner" || (target === "group" && !groupId) ? validMembers : undefined,
+        dueAt: dueAt ? new Date(dueAt).toISOString() : null,
+      });
+      if (result.status === "success") {
+        toast(t("create.success"), { tone: "success" });
+        onCreated();
+      } else toast(t(mutationErrorKey(result.error?.code)), { tone: "error" });
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
     <form
-      onSubmit={(e) => void submit(e)}
+      onSubmit={submit}
       data-testid="create-adaptive-assignment-form"
-      className="mt-3 flex flex-col gap-3 rounded-md border border-default bg-card p-4"
+      className="mt-3 grid gap-3 rounded-md border border-default bg-card p-4 sm:grid-cols-2"
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs font-bold text-ink">
-          Subject
-          <select
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            className={`mt-1 w-full ${TEACHER_INPUT}`}
-          >
-            <option value="math">Mathematics</option>
-            <option value="ela">Reading &amp; Writing</option>
-            <option value="science">Science</option>
-            <option value="social_studies">Social Studies</option>
-          </select>
-        </label>
-        <label className="text-xs font-bold text-ink">
-          Filter standards / skills
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. fractions, 4.NF.A.2"
-            className={`mt-1 w-full ${TEACHER_INPUT}`}
-          />
-        </label>
-      </div>
-      <label className="text-xs font-bold text-ink">
-        Curriculum skill / standard (adaptive planner levels per learner)
+      <label>
+        {t("create.subject")}
         <select
-          value={selectedSkill}
-          onChange={(e) => setSelectedSkill(e.target.value)}
-          className={`mt-1 w-full ${TEACHER_INPUT}`}
+          data-testid="adaptive-subject"
+          value={subject}
+          onChange={(e) => {
+            setSubject(e.target.value);
+            resetSkill();
+          }}
+          className={TEACHER_INPUT}
         >
-          <option value="">Choose a skill from the curriculum graph…</option>
-          {skills.map((s) => (
-            <option key={s.skillCode} value={s.skillCode}>
-              {s.label} ({s.skillCode}
-              {s.frameworkRefs[0] ? ` · ${s.frameworkRefs[0]}` : ""})
+          {[
+            ["math", "math"],
+            ["ela", "ela"],
+            ["science", "science"],
+            ["social_studies", "socialStudies"],
+          ].map(([id, key]) => (
+            <option key={id} value={id}>
+              {t(`create.${key}`)}
             </option>
           ))}
         </select>
       </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs font-bold text-ink">
-          Assignment title
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Defaults to selected skill"
-            className={`mt-1 w-full ${TEACHER_INPUT}`}
-          />
-        </label>
-        <label className="text-xs font-bold text-ink">
-          Due date (optional)
-          <input
-            type="date"
-            value={dueAt}
-            onChange={(e) => setDueAt(e.target.value)}
-            className={`mt-1 w-full ${TEACHER_INPUT}`}
-          />
-        </label>
-      </div>
-      <label className="text-xs font-bold text-ink">
-        Target learner IDs (optional, comma-separated)
+      <label>
+        {t("create.search")}
         <input
-          type="text"
-          value={learnerIdsCsv}
-          onChange={(e) => setLearnerIdsCsv(e.target.value)}
-          placeholder="Leave blank or enter rostered learner IDs"
-          className={`mt-1 w-full ${TEACHER_INPUT}`}
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            resetSkill();
+          }}
+          className={TEACHER_INPUT}
         />
       </label>
-      <div className="flex items-center gap-2">
+      <label>
+        {t("create.skill")}
+        <select
+          required
+          data-testid="adaptive-skill"
+          value={skillId}
+          onChange={(e) => {
+            setSkillId(e.target.value);
+            setStandard("");
+          }}
+          className={TEACHER_INPUT}
+        >
+          <option value="">{t("create.chooseSkill")}</option>
+          {(skills.data?.skills ?? []).map((skill) => (
+            <option key={skill.skillCode} value={skill.skillCode}>
+              {skill.label} · {skill.skillCode}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t("create.standard")}
+        <select
+          data-testid="adaptive-standard"
+          value={standard}
+          onChange={(e) => setStandard(e.target.value)}
+          disabled={!chosen}
+          className={TEACHER_INPUT}
+        >
+          <option value="">{t("create.skillOnly")}</option>
+          {chosen?.frameworkRefs.map((ref) => (
+            <option key={ref} value={ref}>
+              {ref}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t("create.classroom")}
+        <select
+          required
+          data-testid="adaptive-classroom"
+          value={classroomId}
+          onChange={(e) => {
+            setClassroomId(e.target.value);
+            resetTarget();
+          }}
+          className={TEACHER_INPUT}
+        >
+          <option value="">{t("create.chooseClass")}</option>
+          {classes.data?.classes.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t("create.target")}
+        <select
+          data-testid="adaptive-target-type"
+          value={target}
+          onChange={(e) => {
+            setTarget(e.target.value as typeof target);
+            resetTarget();
+          }}
+          className={TEACHER_INPUT}
+        >
+          {(["class", "group", "learner"] as const).map((kind) => (
+            <option key={kind} value={kind}>
+              {t(`create.${kind}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {target === "learner" && (
+        <label>
+          {t("create.learner")}
+          <select
+            required
+            data-testid="adaptive-learner"
+            value={memberIds[0] ?? ""}
+            onChange={(e) => setMemberIds([e.target.value])}
+            className={TEACHER_INPUT}
+          >
+            <option value="">{t("create.chooseLearner")}</option>
+            {learners.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {target === "group" && (
+        <label>
+          {t("create.group")}
+          <select
+            data-testid="adaptive-group"
+            value={groupId}
+            onChange={(e) => {
+              setGroupId(e.target.value);
+              setMemberIds([]);
+            }}
+            className={TEACHER_INPUT}
+          >
+            <option value="">{t("create.selectMembers")}</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {target === "group" && !groupId && (
+        <fieldset>
+          <legend>{t("create.selectMembers")}</legend>
+          {learners.map((l) => (
+            <label key={l.id} className="block">
+              <input
+                type="checkbox"
+                checked={memberIds.includes(l.id)}
+                onChange={(e) => {
+                  const checked = e.currentTarget.checked;
+                  setMemberIds((previous) =>
+                    checked ? [...previous, l.id] : previous.filter((id) => id !== l.id),
+                  );
+                }}
+              />{" "}
+              {l.name}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <label>
+        {t("create.title")}
+        <input value={title} onChange={(e) => setTitle(e.target.value)} className={TEACHER_INPUT} />
+      </label>
+      <label>
+        {t("create.due")}
+        <input
+          type="date"
+          value={dueAt}
+          onChange={(e) => setDueAt(e.target.value)}
+          className={TEACHER_INPUT}
+        />
+      </label>
+      {(classes.status === "error" ||
+        skills.status === "error" ||
+        (classroomId && recipients.status === "error")) && (
+        <p role="alert">{t("create.loadError")}</p>
+      )}
+      {skills.status === "success" && !skills.data?.skills.length && (
+        <p role="status">{t("create.noSkills")}</p>
+      )}
+      {classroomId && recipients.status === "success" && !learners.length && (
+        <p role="status">{t("create.emptyTargets")}</p>
+      )}
+      <div className="flex items-center gap-2 sm:col-span-2">
         <button
           type="submit"
-          disabled={busy || (!title.trim() && !selectedSkill)}
+          disabled={
+            busy ||
+            !chosen ||
+            !validTarget ||
+            !classroomId ||
+            recipients.status !== "success" ||
+            skills.status !== "success"
+          }
           data-testid="submit-adaptive-assignment"
-          className={`rounded-sm bg-action px-4 py-1.5 text-xs font-bold text-white disabled:opacity-50 ${FOCUS}`}
+          className={`rounded-sm bg-action px-4 py-2 text-sm font-bold text-white disabled:opacity-50 ${FOCUS}`}
         >
-          Create adaptive assignment
+          {t("create.submit")}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className={`rounded-sm border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 ${FOCUS}`}
+          className={`rounded-sm px-3 py-2 text-sm font-bold ${FOCUS}`}
         >
-          Cancel
+          {t("cancel")}
         </button>
       </div>
     </form>
@@ -364,7 +522,7 @@ export function AdaptiveAssignmentsSection() {
           data-testid="open-create-adaptive-assignment"
           className={`rounded-sm bg-action px-3 py-1.5 text-xs font-bold text-white ${FOCUS}`}
         >
-          {creating ? "Close" : "Assign adaptive skill"}
+          {creating ? t("create.close") : t("create.open")}
         </button>
       </div>
       {creating ? (
