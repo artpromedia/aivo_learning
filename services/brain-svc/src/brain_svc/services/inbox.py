@@ -71,6 +71,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from brain_svc.models.database import bind_tenant
+
 logger = logging.getLogger("brain-svc.inbox")
 
 COMMAND_TYPES: frozenset[str] = frozenset(
@@ -936,6 +938,9 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
     if existing:
         return existing
     own_id = str(uuid.uuid4())
+    # RLS: the envelope's (validated) tenant scopes this adjudication; a
+    # foreign tenant's brain row is then invisible as well as refused.
+    bind_tenant(db, env["tenantId"])
 
     try:
         brain = (

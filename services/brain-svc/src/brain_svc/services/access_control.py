@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from brain_svc.auth import AuthClaims
+from brain_svc.models.database import bind_tenant
 
 
 def _verify_same_tenant(db: Session, auth: AuthClaims, learner_id: str) -> None:
@@ -28,10 +29,26 @@ def _verify_same_tenant(db: Session, auth: AuthClaims, learner_id: str) -> None:
         raise HTTPException(status_code=403, detail="Not authorized for this learner")
 
 
+def _bind_learner_tenant(db: Session, learner_id: str) -> None:
+    """Scope the rest of the request to the learner's tenant (RLS)."""
+    if not isinstance(db, Session):
+        return
+    try:
+        row = db.execute(
+            text("SELECT tenant_id FROM learners WHERE id = :lid"), {"lid": learner_id}
+        ).first()
+    except Exception:  # unit-test doubles without a learners table
+        return
+    if row is not None and row[0] is not None:
+        bind_tenant(db, str(row[0]))
+
+
 def verify_learner_access(db: Session, auth: AuthClaims, learner_id: str):
     if auth.role in ("admin", "service", "PLATFORM_ADMIN"):
+        _bind_learner_tenant(db, learner_id)
         return
     _verify_same_tenant(db, auth, learner_id)
+    _bind_learner_tenant(db, learner_id)
     if auth.role == "PARENT":
         learner = db.execute(
             text("SELECT parent_id FROM learners WHERE id = :lid"), {"lid": learner_id}

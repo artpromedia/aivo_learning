@@ -268,8 +268,11 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     function must not raise for business outcomes — only for infrastructure
     errors, which the caller converts into a retry/failed transition.
     """
+    from brain_svc.models.database import bind_tenant
     from brain_svc.models.schemas import BrainCloneRequest
     from brain_svc.services.clone_inputs import hydrate_clone_request
+
+    bind_tenant(db, job.get("tenant_id"))
     from brain_svc.services.clone_pipeline import (
         GENERATOR_VERSION,
         clone_brain,

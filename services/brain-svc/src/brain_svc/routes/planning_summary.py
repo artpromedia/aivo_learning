@@ -18,7 +18,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from brain_svc.auth import AuthClaims, require_auth
-from brain_svc.models.database import get_db
+from brain_svc.models.database import bind_tenant, get_db
 from brain_svc.routes.pacing import _holiday_curriculum_inputs
 from brain_svc.services.access_control import safe_json_parse
 
@@ -106,6 +106,7 @@ async def get_planning_summary(
     ).mappings().first()
     if not learner:
         raise HTTPException(status_code=404, detail="Learner not found")
+    bind_tenant(db, learner["tenant_id"])
 
     brain = db.execute(
         text(

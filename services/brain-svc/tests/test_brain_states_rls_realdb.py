@@ -120,3 +120,24 @@ def test_the_table_owner_is_unaffected_until_force(tenants):
             {"a": tenants["l1"], "b": tenants["l2"]},
         ).scalar()
     assert n == 2
+
+
+def test_bind_tenant_scopes_every_later_transaction_of_the_session(tenants):
+    from sqlalchemy.orm import sessionmaker
+
+    from brain_svc.models.database import bind_tenant
+
+    db = sessionmaker(bind=engine)()
+    try:
+        db.execute(text(f"SET LOCAL ROLE {ROLE}"))
+        bind_tenant(db, tenants["t1"])
+        pair = {"a": tenants["l1"], "b": tenants["l2"]}
+        sql = text("SELECT learner_id::text FROM brain_states WHERE learner_id IN (:a, :b)")
+        assert set(db.execute(sql, pair).scalars()) == {tenants["l1"]}
+        db.commit()
+        # A new transaction on the same session is re-scoped, not unscoped.
+        db.execute(text(f"SET LOCAL ROLE {ROLE}"))
+        assert set(db.execute(sql, pair).scalars()) == {tenants["l1"]}
+    finally:
+        db.rollback()
+        db.close()
