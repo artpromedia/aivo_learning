@@ -4077,6 +4077,7 @@
       "openFromRoster": "Öffnen Sie den Lernenden aus Ihrer Familien- oder Klassenliste.",
       "reportChanged": "Dieser Bericht hat sich geändert. Öffnen Sie die aktuellen Ergebnisse des Lernenden erneut.",
       "approvalRecorded": "Freigabe für diese Profilversion erfasst.",
+      "watchBrainBuild": "Den Aufbau von {name}s virtuellem Gehirn ansehen",
       "correctionSaved": "Ihre Korrektur ist gespeichert. Überprüfen Sie die neue Profilversion, bevor Sie sie freigeben.",
       "reopenBeforeSharing": "Öffnen Sie die aktuellen Ergebnisse erneut, bevor Sie sie teilen.",
       "shareTitle": "Aivo Entdeckungs-Ergebnisse",

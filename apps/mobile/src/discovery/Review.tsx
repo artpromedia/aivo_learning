@@ -195,7 +195,7 @@ function Reader({
   const [confirm, setConfirm] = React.useState(false);
   const [repeat, setRepeat] = React.useState(false);
   const [run, setRun] = React.useState(false);
-  const { role, setScreen } = useApp();
+  const { role, setScreen, navigate } = useApp();
   const t = useTranslations("mobileDiscovery.review");
   const live = React.useRef(false),
     seq = React.useRef(0),
@@ -566,6 +566,17 @@ function Reader({
               act={() => setRepeat(true)}
             />
           ))}
+        {state.status === "ready" && !frozen && role === "parent" && (
+          <Button
+            label={t("watchBrainBuild", { name: report.learnerName })}
+            disabled={busy}
+            act={() =>
+              navigate("brain-clone-watch", {
+                detail: { kind: "learner", id: learnerId, title: report.learnerName },
+              })
+            }
+          />
+        )}
         <Button
           label={t("refreshResults")}
           disabled={busy}

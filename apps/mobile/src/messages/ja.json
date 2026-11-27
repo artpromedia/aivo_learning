@@ -4077,6 +4077,7 @@
       "openFromRoster": "ご家族またはクラス名簿から学習者を開いてください。",
       "reportChanged": "このレポートは変更されました。学習者の現在の結果を開き直してください。",
       "approvalRecorded": "このプロフィールバージョンの承認を記録しました。",
+      "watchBrainBuild": "{name}さんのバーチャルブレインの作成を見る",
       "correctionSaved": "訂正を保存しました。承認する前に、新しいプロフィールバージョンを確認してください。",
       "reopenBeforeSharing": "共有する前に、現在の結果を開き直してください。",
       "shareTitle": "Aivoディスカバリーの結果",

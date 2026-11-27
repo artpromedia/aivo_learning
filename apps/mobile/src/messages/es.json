@@ -4077,6 +4077,7 @@
       "openFromRoster": "Abre al estudiante desde tu lista familiar o de clase.",
       "reportChanged": "Este informe cambió. Vuelve a abrir los resultados actuales del estudiante.",
       "approvalRecorded": "Aprobación registrada para esta versión del perfil.",
+      "watchBrainBuild": "Ver cómo se construye el Cerebro Virtual de {name}",
       "correctionSaved": "Tu corrección está guardada. Revisa la nueva versión del perfil antes de aprobarla.",
       "reopenBeforeSharing": "Vuelve a abrir los resultados actuales antes de compartir.",
       "shareTitle": "Resultados del descubrimiento de Aivo",
