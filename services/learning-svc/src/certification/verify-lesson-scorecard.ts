@@ -250,7 +250,7 @@ export function collectLessonCertificationErrors(
 export interface LessonBootVerifyResult {
   /** Effective mode this process will serve with. */
   mode: LessonScriptMode;
-  certification: "not-required" | "verified" | "forced-authored-only";
+  certification: "not-required" | "verified" | "test-bridge" | "forced-authored-only";
   errors: string[];
 }
 
@@ -260,7 +260,10 @@ export interface LessonBootVerifyResult {
  *      throws, dev warns + authored_only);
  *   2. nothing may be generated (authored_only, or an llm mode paused by
  *      the kill switch) → no scorecard required;
- *   3. llm_required (and llm_preferred in dev) → the sealed-scorecard
+ *   3. llm_test_bridge (Prompt T0) → allowed in staging and production ONLY
+ *      when AIVO_TEST_BRIDGE_ENABLED=true and AIVO_TEST_BRIDGE_TENANTS has at
+ *      least one active tenant (non-bridge tenants still serve authored_only);
+ *   4. llm_required (and llm_preferred in dev) → the sealed-scorecard
  *      contract above.
  *      Violation: production/staging throws LessonCertificationBootError;
  *      dev logs and forces AIVO_LESSON_SCRIPT_MODE=authored_only in-process.
@@ -273,6 +276,12 @@ export function verifyLessonScorecardBoot(
   const mode = assertLessonScriptModeBoot(env, log);
   if (mode === "authored_only") {
     return { mode, certification: "not-required", errors: [] };
+  }
+  if (mode === "llm_test_bridge") {
+    log(
+      "[lesson-certification] mode=llm_test_bridge active — bridge-allowlisted tenants generate via interim test bridge; all other tenants serve authored_only",
+    );
+    return { mode, certification: "test-bridge", errors: [] };
   }
 
   const errors = collectLessonCertificationErrors(env, readFile);

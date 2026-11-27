@@ -210,8 +210,8 @@ export async function fillStudioReserve(
 ): Promise<FillResult> {
   const decision = deps.decision ?? lessonServingDecision();
   if (decision.state === "paused") return { filled: 0, refused: 0, depth: 0, skipped: "paused" };
-  // WS6.1: Accept `authored_only` alongside `llm_required` / `llm_preferred`; only check studioServingRefusal for non-authored modes.
-  if (decision.state !== "authored_only" && studioServingRefusal(decision)) {
+  // WS6.1: Accept `authored_only` alongside `llm_required` / `llm_preferred` / `llm_test_bridge`; only check studioServingRefusal for non-authored modes.
+  if (decision.state !== "authored_only" && studioServingRefusal(decision, process.env, { tenantId: input.tenantId })) {
     return { filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" };
   }
 

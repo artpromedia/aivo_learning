@@ -435,8 +435,14 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           }
         }
       } else {
-        // Images (mobile camera scans) go through the OCR provider ONLY.
-        const ocr = await ocrExtractText(fileBuffer, fileMimetype || "application/octet-stream");
+        // Images (mobile camera scans) go through the OCR provider (or the T0
+        // test bridge for allow-listed bridge tenants when OCR_SVC_URL is absent).
+        const ocr = await ocrExtractText(
+          fileBuffer,
+          fileMimetype || "application/octet-stream",
+          fetch,
+          { tenantId: learner.tenantId ?? null, learnerId: learner.id },
+        );
         if (ocr.ok) {
           documentText = ocr.text.replace(/\r\n/g, "\n");
           extractionStatus = "complete";

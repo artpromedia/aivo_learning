@@ -66,7 +66,13 @@ export const GENERATED_LESSONS_KILL_ENV = killSwitchEnvVar("generatedLessons");
 /** Optional label of the isolated candidate this process belongs to (receipts only; it selects nothing). */
 export const LESSON_CANDIDATE_ID_ENV = "AIVO_LESSON_CANDIDATE_ID";
 
-export const LESSON_SCRIPT_MODES = ["llm_required", "llm_preferred", "authored_only"] as const;
+/** Interim Anthropic test bridge env keys (Prompt T0 / D7). */
+const TEST_BRIDGE_ENABLED_ENV = "AIVO_TEST_BRIDGE_ENABLED";
+const TEST_BRIDGE_TENANTS_ENV = "AIVO_TEST_BRIDGE_TENANTS";
+const TEST_BRIDGE_CUTOVER_TENANTS_ENV = "AIVO_TEST_BRIDGE_CUTOVER_TENANTS";
+const TEST_BRIDGE_KILL_SWITCH_ENV = "AIVO_TEST_BRIDGE_KILL_SWITCH";
+
+export const LESSON_SCRIPT_MODES = ["llm_required", "llm_preferred", "llm_test_bridge", "authored_only"] as const;
 export type LessonScriptMode = (typeof LESSON_SCRIPT_MODES)[number];
 
 /** The mode every deployment is headed for (product-owner direction). */
@@ -74,6 +80,7 @@ export const LESSON_SERVING_TARGET_MODE = "llm_required" as const satisfies Less
 /** The modes production/staging may be configured with. `llm_preferred` is not one. */
 export const DEPLOYABLE_LESSON_SCRIPT_MODES = [
   "llm_required",
+  "llm_test_bridge",
   "authored_only",
 ] as const satisfies readonly LessonScriptMode[];
 
@@ -85,6 +92,7 @@ export const LESSON_GENERATION_PAUSED_CODE = "lesson_generation_paused";
 export const LESSON_GENERATION_PAUSED_REASON = "generation_paused";
 
 const FALSY = new Set(["0", "false", "no", "off", ""]);
+const TRUTHY = new Set(["1", "true", "yes", "on"]);
 
 export type EnvSource = Record<string, string | undefined>;
 
@@ -92,6 +100,42 @@ function defaultEnv(): EnvSource {
   return typeof process !== "undefined" && process?.env
     ? (process.env as EnvSource)
     : {};
+}
+
+function parseCsvSet(raw: string | undefined): Set<string> {
+  if (!raw) return new Set();
+  return new Set(
+    raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean),
+  );
+}
+
+/** Active (allow-listed and not cut over) test-bridge tenants. Empty when disabled or killed. */
+function activeTestBridgeTenants(env: EnvSource = defaultEnv()): Set<string> {
+  const enabledRaw = String(env[TEST_BRIDGE_ENABLED_ENV] ?? "").trim().toLowerCase();
+  if (!TRUTHY.has(enabledRaw)) return new Set();
+  const killedRaw = String(env[TEST_BRIDGE_KILL_SWITCH_ENV] ?? "").trim().toLowerCase();
+  if (TRUTHY.has(killedRaw)) return new Set();
+  const tenants = parseCsvSet(env[TEST_BRIDGE_TENANTS_ENV]);
+  const cutover = parseCsvSet(env[TEST_BRIDGE_CUTOVER_TENANTS_ENV]);
+  for (const id of cutover) tenants.delete(id);
+  return tenants;
+}
+
+/** True when `tenantId` is explicitly allow-listed for the interim test bridge and not cut over. */
+export function isTestBridgeTenant(
+  tenantId: string | null | undefined,
+  env: EnvSource = defaultEnv(),
+): boolean {
+  if (!tenantId || !tenantId.trim()) return false;
+  return activeTestBridgeTenants(env).has(tenantId.trim());
+}
+
+/** True when the interim test bridge is enabled and has at least one active tenant. */
+function hasActiveTestBridgeTenants(env: EnvSource = defaultEnv()): boolean {
+  return activeTestBridgeTenants(env).size > 0;
 }
 
 export type ParsedLessonScriptMode =
@@ -151,6 +195,21 @@ export function lessonScriptMode(env: EnvSource = defaultEnv()): LessonScriptMod
   if (generatedLessonsKillSwitchEngaged(env)) return "authored_only";
   const parsed = parseLessonScriptMode(env);
   return parsed.ok ? parsed.mode : "authored_only";
+}
+
+/**
+ * Resolve the effective lesson script mode for one tenant (Prompt T0 item 4).
+ * Under `llm_test_bridge`, explicitly allow-listed test-bridge tenants generate
+ * through ai-svc (falling back to reserve, then authored), while every other
+ * tenant receives `authored_only` with zero Anthropic traffic.
+ */
+export function effectiveLessonScriptModeForTenant(
+  tenantId: string | null | undefined,
+  env: EnvSource = defaultEnv(),
+): LessonScriptMode {
+  const mode = lessonScriptMode(env);
+  if (mode !== "llm_test_bridge") return mode;
+  return isTestBridgeTenant(tenantId, env) ? "llm_test_bridge" : "authored_only";
 }
 
 /**
@@ -311,6 +370,12 @@ export function describeLessonServing(decision: LessonServingDecision): string {
         "lesson serving: llm_required — a generated lesson, or a typed unavailable state (never an authored substitute). " +
         "Homework mode is the dedicated Socratic stage, not a lesson, and is not governed by this mode."
       );
+    case "llm_test_bridge":
+      return (
+        "lesson serving: llm_test_bridge — interim Anthropic test bridge (D7 / Prompt T0). " +
+        "Allow-listed bridge tenants generate through ai-svc (falling back to reserve, then authored); " +
+        "every non-bridge tenant receives authored templates with zero Anthropic traffic."
+      );
     case "llm_preferred":
       return (
         "lesson serving: llm_preferred — DEVELOPMENT/TEST ONLY (authored fallback on generation failure); " +
@@ -343,6 +408,9 @@ function isProdLike(env: EnvSource): boolean {
  *   - llm_preferred: production/staging → throws LessonScriptModeBootError.
  *     The authored fallback is not a deployable learner mode, with or without
  *     the kill switch; dev and tests may still use it.
+ *   - llm_test_bridge: production/staging → requires AIVO_TEST_BRIDGE_ENABLED=true
+ *     and at least one active tenant in AIVO_TEST_BRIDGE_TENANTS (minus cutover),
+ *     failing closed otherwise.
  * Returns the GENERATION GATE mode (kill switch applied): `authored_only`
  * when nothing may be generated. Under a configured llm mode that is a
  * PAUSE, not authored serving — the log line says which.
@@ -373,6 +441,13 @@ export function assertLessonScriptModeBoot(
         `Deployable values: ${DEPLOYABLE_LESSON_SCRIPT_MODES.join(" | ")}. Use ${LESSON_SERVING_TARGET_MODE} ` +
         "(a generated lesson or an honest typed unavailable state), or keep authored_only while the " +
         "deployment is pending certification.",
+    );
+  }
+  if (parsed.mode === "llm_test_bridge" && isProdLike(env) && !hasActiveTestBridgeTenants(env)) {
+    throw new LessonScriptModeBootError(
+      `learning-svc refusing to boot: ${LESSON_SCRIPT_MODE_ENV}=llm_test_bridge requires ` +
+        `${TEST_BRIDGE_ENABLED_ENV}=true and a non-empty ${TEST_BRIDGE_TENANTS_ENV} list (from Vault) ` +
+        "in production/staging.",
     );
   }
   const killSwitch = generatedLessonsKillSwitchSource(env);
