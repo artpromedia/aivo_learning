@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Customer workspace redesign — Parent, Teacher, Caregiver, School Admin, District Admin
 
 Status: phase 1 (visual system + shell + homes + admin dashboard primitives).

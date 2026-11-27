@@ -69,7 +69,7 @@ import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-cove
 import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
 import { blankSourceComments } from "./release/source-comments.mjs";
 import { blankSourceBindingBrackets } from "./release/source-bindings.mjs";
-import { loadProductionFlags, scanFlagBackedClaims } from "./release/flag-backed-claims.mjs";
+import { isGatedSurface, loadProductionFlags, scanFlagBackedClaims } from "./release/flag-backed-claims.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -119,6 +119,7 @@ const TARGET_GLOBS = [
   "apps/mobile/src/messages",
   "packages/mobile-store-contract/src",
   "services/comms-svc/src/lib/templates.ts",
+  "services/comms-svc/src/routes",
   "docs/enterprise/admin-guide.md",
   "docs/enterprise/README.md",
 ];
@@ -525,7 +526,7 @@ for (const file of files) {
       }
       // Flag-backed capability claims (PR1 / B2 / B7): fail when public copy
       // makes a positive claim whose required production flags are OFF.
-      if (!denial && !approvedSentence && Object.keys(PROD_FLAGS).length > 0) {
+      if (!denial && !approvedSentence && Object.keys(PROD_FLAGS).length > 0 && !isGatedSurface(fileRel, line)) {
         for (const ff of scanFlagBackedClaims(normalize(launchText), PROD_FLAGS)) {
           add(fileRel, lineNo, ff.severity, ff.message, line.trim());
         }

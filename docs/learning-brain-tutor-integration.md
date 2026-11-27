@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Learning Brain → Tutor Integration
 
 How the learner's learning brain, baseline, and support plan shape every tutor session — canonical reference. The adaptation-model deep-dive lives in [learning-brain-tutor-adaptation](./learning-brain-tutor-adaptation.md); planner consumption in [lesson-planning-model](./lesson-planning-model.md).

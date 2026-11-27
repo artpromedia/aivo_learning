@@ -14,6 +14,9 @@ import path from "node:path";
 
 const ENTERPRISE_FLAGS_REL = "infra/k8s/base/enterprise/feature-flags-configmap.yaml";
 const PROD_LEARNING_VALUES_REL = "infra/helm/aivo-service/values-production-learning-svc.yaml";
+// The web app (marketing, parent and learner pages) reads its own flag
+// ConfigMap; the production web overlay patches no AIVO_FEATURE_* keys.
+const WEB_FLAGS_REL = "infra/k8s/web/base/feature-flags-configmap.yaml";
 
 /**
  * Parse simple `KEY: "value"` / `KEY: value` YAML lines from our ConfigMap and
@@ -36,10 +39,20 @@ export function parseYamlKeyValues(text) {
  */
 export function loadProductionFlags(root) {
   const flags = {};
+  // Production learning-svc values override the shared enterprise ConfigMap.
   for (const relPath of [ENTERPRISE_FLAGS_REL, PROD_LEARNING_VALUES_REL]) {
     const abs = path.join(root, relPath);
     if (!fs.existsSync(abs)) continue;
     Object.assign(flags, parseYamlKeyValues(fs.readFileSync(abs, "utf8")));
+  }
+  // The web ConfigMap governs the pages that carry public copy. Where it and
+  // the backend disagree, the stricter value wins: a claim is backed only when
+  // every surface that serves it has the feature on.
+  const webAbs = path.join(root, WEB_FLAGS_REL);
+  if (fs.existsSync(webAbs)) {
+    for (const [key, value] of Object.entries(parseYamlKeyValues(fs.readFileSync(webAbs, "utf8")))) {
+      if (!(key in flags) || (flags[key] === "true" && value !== "true")) flags[key] = value;
+    }
   }
   return flags;
 }
@@ -63,6 +76,8 @@ export const FLAG_BACKED_CLAIMS = [
       /\bpersonalized AI lessons\b/i,
       /\bAI-generated lessons\b/i,
       /\bcustom AI lessons\b/i,
+      /\bAI[- ]personali[sz]ed lessons?\b/i,
+      /\blessons? (?:generated|created|written|built) (?:just |uniquely |specifically )?for (?:your child|each (?:child|learner|student)|every (?:child|learner|student))\b/i,
     ],
   },
   {
@@ -99,6 +114,9 @@ export const FLAG_BACKED_CLAIMS = [
     patterns: [
       /\bno internet,\s*your saved lesson still works\b/i,
       /\boffline lessons? (?:work|available|included)\b/i,
+      /\b(?:works?|learn(?:s|ing)?|lessons?|practice)\s+(?:fully\s+|completely\s+)?offline\b/i,
+      /\bno (?:internet|wi-?fi|connection) (?:needed|required)\b/i,
+      /\bwithout (?:an? )?(?:internet|wi-?fi) connection\b/i,
     ],
   },
   {
@@ -132,6 +150,8 @@ export const FLAG_BACKED_CLAIMS = [
     patterns: [
       /\bmultimodal micro-sprints\b/i,
       /\bAI-generated video lessons?\b/i,
+      /\b(?:generated|personali[sz]ed|narrated|animated) (?:explainer )?videos?\b/i,
+      /\bvideo lessons?\b/i,
     ],
   },
   {
@@ -144,6 +164,8 @@ export const FLAG_BACKED_CLAIMS = [
     patterns: [
       /\breserve with a refundable\b/i,
       /\bworks with every Aivo plan\b/i,
+      /\bAIVO Pad (?:already )?includes Focus\b/i,
+      /\bAIVO Pad\b[^.\n]{0,40}\b(?:ships|shipping|order now|pre-?order|deposit)\b/i,
     ],
   },
   {
@@ -169,6 +191,34 @@ export const FLAG_BACKED_CLAIMS = [
     ],
   },
 ];
+
+/**
+ * Copy that matches a flag-backed pattern but renders ONLY behind the same
+ * production gate the claim needs. Each entry names the file, the exact text
+ * it carries and the code that gates it, so a reviewer can check the gate.
+ * Never add copy here that a visitor can reach while the flags are off.
+ */
+export const GATED_SURFACE_ALLOWLIST = [
+  {
+    file: "apps/web/messages/en.json",
+    text: "The Aivo Pad includes Focus on the Pad at no extra charge",
+    gate: "marketing.focus.answer.a — rendered only when focusFeatureLive() is true (apps/web/src/app/(marketing)/focus/page.tsx); otherwise the page says Focus is not available",
+  },
+  {
+    file: "apps/web/messages/en.json",
+    text: "Aivo Pad includes Focus",
+    gate: "parent.focus.entitlement.padIncludedNote — rendered only for a learner with a Pad (padIncluded || hasPadDevice) in FocusEntitlementCard.tsx / FocusAddonCard.tsx",
+  },
+  {
+    file: "apps/web/messages/en.json",
+    text: "Aivo Pad reservation deposit",
+    gate: "marketing.aivoPad.reserve.payment.itemName — the deposit step renders only when AIVO_PAD_CONFIG.depositEnabled (Focus + managed-Android flags on and NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED=true; apps/web/src/lib/aivo-pad.ts)",
+  },
+];
+
+export function isGatedSurface(fileRel, line) {
+  return GATED_SURFACE_ALLOWLIST.some((e) => e.file === fileRel && line.includes(e.text));
+}
 
 /**
  * Evaluate which required flags are unmet in the loaded production flags map.

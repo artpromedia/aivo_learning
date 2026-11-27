@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Teacher Calibration Review Packets Index (224 Grade × Subject Cells)
 
 > **Status**: `draft_pending_review` — **0** real human educator reviews recorded. No agent or synthetic test fixture may attest as a qualified educator.

@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Agentic Tutor — Production Stub Audit
 
 Every stub, placeholder, canned response, or no-op found in the production tutor paths, and what happened to it. Sweep scope: `apps/web` learner stage + lesson-shell BFF, `packages/lesson-shell`, `packages/tutor-runtime`, `packages/stage-runtime`, `packages/tutor-surface-protocol`, `packages/entitlement-runtime`, `services/learning-svc`, `services/tutor-svc`, `services/ai-svc`, `services/homework-svc`. Patterns swept: `stub`, `mock`, `fake`, `placeholder`, `sample`, `demo`, `TODO`, `FIXME`, `not implemented`, `coming soon`, `Introduction to Mathematics`, `Say or tap what stood out`, `return []`, `return null`, hardcoded/canned tutor responses.

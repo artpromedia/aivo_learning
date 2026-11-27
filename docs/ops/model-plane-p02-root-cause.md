@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Model plane in staging and production — root cause, fix, and run package (P02)
 
 **Status (2026-09-23): code-complete in this change; NOT deployed, NOT measured, NOT

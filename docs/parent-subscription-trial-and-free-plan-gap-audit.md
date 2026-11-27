@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Parent subscription, 30-day trial, and Free-package gap audit
 
 This is the definitive gap audit for the parent subscription / trial / Free-package remediation, dated 2026-07-03. Scope: the full parent journey — signup plan selection, Stripe Checkout and the 30-day trial, consented auto-conversion, cancellation and plan change, the Free package (2 tutors / 60 min-week), server-side tutor gating and usage metering, lifecycle notifications, dashboard billing surfaces, DB schema, and test/CI infrastructure. Method: a pre-remediation static inventory (86 production-relevant findings across 8 areas) was taken as the row inventory; each finding was cross-checked against the remediation branch (`dd74ad3..HEAD`, 12 commits), the five new reference docs (`docs/subscription-package-catalog.md`, `docs/payment-provider-trial-integration.md`, `docs/subscription-webhook-idempotency.md`, `docs/free-package-tutor-entitlement.md`, `docs/tutor-usage-metering.md`), and direct code spot-checks; verification ran DB-backed suites, drift tests, all release gates, and live HTTP QA. Headline root cause: the Free package was always modeled correctly in `PLAN_CATALOG` and the pure resolver, but every tutor-svc enforcement path used the legacy tenant-level SKU gate that denies tenants with no subscription row — and in the canonical model, no row *is* Free — while no session path ever fed the usage ledger; Free families therefore got zero tutors, and the 60-minute weekly quota was unlimited yet invisible.

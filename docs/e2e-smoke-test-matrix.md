@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # AIVO Platform — E2E Smoke Test Matrix
 
 > **Update (2026-07-01, verification pass):** the per-flow statuses below reflect the *original* sweep. A subsequent adversarial re-audit + fix pass (branch `claude/aivo-production-readiness-8iwsok`) closed the P0/P1s that gated several rows — notably: Subscription checkout (real Stripe-event webhook + base-plan activation), Provision learner (bulk-import seat cap), the auth-integrity row (help-center signed-cookie propagation), the tutor/homework rows (learning brain now actually loaded + adapted), and the IEP district-compliance FERPA leak. See the "Verification-driven remediation" section at the top of `docs/e2e-platform-production-readiness-gap-report.md` for the authoritative current state and the residual documented gaps. Rows citing F-01/F-02/F-33/F-34 as blockers are superseded there.

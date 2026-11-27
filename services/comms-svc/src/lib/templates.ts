@@ -261,7 +261,7 @@ function renderWelcome(data: TemplateData) {
     "Add your child's profile",
     "Complete the parent assessment",
     "Watch as AIVO builds a personalized Virtual Brain",
-    "Start learning with 14 AI tutors",
+    "Start learning with your AIVO tutors",
   ]
     .map(
       (label, i) =>
@@ -1057,6 +1057,8 @@ function renderRenewalReminder(data: TemplateData) {
 // addons.ts header forbids independent price literals).
 
 function renderFocusAddonPurchased(data: TemplateData) {
+  // Only a learner who actually has an AIVO Pad hears about Focus on the Pad.
+  const hasPad = data.learnerHasAivoPad === true;
   const name = (data.name as string) || "there";
   const learnerName = (data.learnerName as string) || "your learner";
   const renewalDate = formatDateLong(data.currentPeriodEnd, "your next billing date");
@@ -1073,7 +1075,7 @@ function renderFocusAddonPurchased(data: TemplateData) {
     emoji: "🎯",
     emojiBg: "#ECFDF5",
     heading: `AIVO Focus is active for ${esc(learnerName)}`,
-    subheading: `Hi ${esc(name)} — your <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> is now active${priceLine ? ` at <b style="color:#0F172A;">${esc(priceLine)}</b>` : ""}. One subscription covers ${esc(learnerName)}'s linked personal devices, and the AIVO Pad already includes Focus on the Pad.`,
+    subheading: `Hi ${esc(name)} — your <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> is now active${priceLine ? ` at <b style="color:#0F172A;">${esc(priceLine)}</b>` : ""}. One subscription covers ${esc(learnerName)}'s linked personal devices${hasPad ? ", and Focus is included on their AIVO Pad" : ""}.`,
     notice: {
       tone: "neutral",
       html: `Focus changes no learning content — ${esc(learnerName)}'s tutors, subjects, and minutes stay exactly the same. It renews on <b>${esc(renewalDate)}</b>, and you can cancel anytime, independently of your base plan.`,
@@ -1083,11 +1085,13 @@ function renderFocusAddonPurchased(data: TemplateData) {
   return {
     subject,
     html,
-    text: `Your AIVO Focus add-on for ${learnerName} is now active${priceLine ? ` at ${priceLine}` : ""}. One subscription covers ${learnerName}'s linked personal devices, and the AIVO Pad already includes Focus on the Pad.\n\nFocus changes no learning content — ${learnerName}'s tutors, subjects, and minutes stay exactly the same. It renews on ${renewalDate}, and you can cancel anytime, independently of your base plan.${manageBillingLink ? `\n\nManage Focus: ${manageBillingLink}` : ""}`,
+    text: `Your AIVO Focus add-on for ${learnerName} is now active${priceLine ? ` at ${priceLine}` : ""}. One subscription covers ${learnerName}'s linked personal devices${hasPad ? ", and Focus is included on their AIVO Pad" : ""}.\n\nFocus changes no learning content — ${learnerName}'s tutors, subjects, and minutes stay exactly the same. It renews on ${renewalDate}, and you can cancel anytime, independently of your base plan.${manageBillingLink ? `\n\nManage Focus: ${manageBillingLink}` : ""}`,
   };
 }
 
 function renderFocusAddonCancelScheduled(data: TemplateData) {
+  // Only a learner who actually has an AIVO Pad hears about Focus on the Pad.
+  const hasPad = data.learnerHasAivoPad === true;
   const name = (data.name as string) || "there";
   const learnerName = (data.learnerName as string) || "your learner";
   const effective = formatDateLong(data.effectiveAt, "the end of your billing period");
@@ -1099,7 +1103,7 @@ function renderFocusAddonCancelScheduled(data: TemplateData) {
     subheading: `Hi ${esc(name)} — we've scheduled the <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> to cancel. Focus stays on until <b style="color:#0F172A;">${esc(effective)}</b>.`,
     notice: {
       tone: "info",
-      html: `${esc(learnerName)}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes. If ${esc(learnerName)} uses an AIVO Pad, Focus stays included on the Pad.`,
+      html: `${esc(learnerName)}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes.${hasPad ? ` Focus stays included on ${esc(learnerName)}'s AIVO Pad.` : ""}`,
     },
     bodyHtml: `<div style="text-align:center;">Changed your mind? You can resume Focus anytime before ${esc(effective)} and nothing will be interrupted.</div>`,
     cta: manageBillingLink ? { href: escUrl(manageBillingLink), label: "Resume Focus" } : undefined,
@@ -1107,7 +1111,7 @@ function renderFocusAddonCancelScheduled(data: TemplateData) {
   return {
     subject,
     html,
-    text: `Your AIVO Focus cancellation for ${learnerName} is confirmed. Focus stays on until ${effective}.\n\n${learnerName}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes. If ${learnerName} uses an AIVO Pad, Focus stays included on the Pad.\n\nYou can resume Focus anytime before that date${manageBillingLink ? `: ${manageBillingLink}` : "."}`,
+    text: `Your AIVO Focus cancellation for ${learnerName} is confirmed. Focus stays on until ${effective}.\n\n${learnerName}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes.${hasPad ? ` Focus stays included on ${learnerName}'s AIVO Pad.` : ""}\n\nYou can resume Focus anytime before that date${manageBillingLink ? `: ${manageBillingLink}` : "."}`,
   };
 }
 

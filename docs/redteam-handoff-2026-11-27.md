@@ -234,8 +234,10 @@ AI/ML:
    with Infrastructure. Scenario: unblocks all.
 2. J4 (docs/redteam-journeys-district-sponsor-parent-iep-2026-11-27.md): the Virtual Brain worker
    loads the real evidence. One brain writer, FORCE RLS on brain_states. Placement consent (D2):
-   the finalizer creates a recommendation; probes use the same consent. Learners without a parent
-   are approvable by the district approver. Observational baseline for PRE_SYMBOLIC learners.
+   the finalizer creates a recommendation; probes use the same consent; only a parent approves a
+   placement change, in every enrollment type. Learners without a parent are brain-approvable by
+   the district approver (placement stays put until a parent consents). Observational baseline
+   for PRE_SYMBOLIC learners.
    Scenario: S2, S3, S11.
 3. WS1 (adaptive report): wire the existing D2 builder and D3 approver rule (inject
    loadTenantEnrollment in recommendation-svc server.ts), grade-aware mastery, and ramp from the

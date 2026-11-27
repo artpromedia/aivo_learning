@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Agentic Tutor Runtime — Gap Audit
 
 Architecture-level audit of the Adaptive Agentic Lesson Runtime against the target design (frontend lesson shell → BFF contract → backend lesson runtime → agentic AI orchestration + learning models). Complements the line-level [stub audit](./agentic-tutor-stub-audit.md).

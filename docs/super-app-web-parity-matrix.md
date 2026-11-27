@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Super-app ↔ web parity matrix
 
 Audit of the Aivo **super-app** (`apps/mobile`, Expo 52 / React Native 0.76) against

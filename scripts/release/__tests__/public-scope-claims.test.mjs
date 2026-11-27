@@ -440,3 +440,40 @@ describe("the real repository", () => {
     assert.deepEqual(report.launchScopeUnqualified, []);
   });
 });
+
+describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claims", () => {
+  // Flag-backed checks need the production flag files in the fixture.
+  const prodFlags = () => ({
+    "infra/k8s/base/enterprise/feature-flags-configmap.yaml": readFileSync(join(ROOT, "infra/k8s/base/enterprise/feature-flags-configmap.yaml"), "utf8"),
+    "infra/helm/aivo-service/values-production-learning-svc.yaml": readFileSync(join(ROOT, "infra/helm/aivo-service/values-production-learning-svc.yaml"), "utf8"),
+  });
+  const JSX_PAGE = "apps/web/src/components/marketing/approved-family/pages/Probe.jsx";
+
+  test("a prohibited claim in a live marketing .jsx page FAILS", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { [JSX_PAGE]: 'export const P = () => <p>Aivo is SOC 2 certified.</p>;\n' } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.file === JSX_PAGE && /SOC 2/.test(f.message)), JSON.stringify(report.findings));
+  });
+
+  test("email copy in a comms-svc route file is scanned", () => {
+    const route = "services/comms-svc/src/routes/probe-notifications.ts";
+    const { code, report } = runGate(fixtureRoot({ plant: { [route]: 'export const body = "Every lesson is reviewed by a certified teacher.";\n' } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.file === route), JSON.stringify(report.findings));
+  });
+
+  test("a reworded offline claim FAILS while offline packages are off in production", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { ...prodFlags(), [JSX_PAGE]: "export const P = () => <p>Lessons work fully offline.</p>;\n" } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => /offline-learning-packages/.test(f.message)), JSON.stringify(report.findings));
+  });
+
+  test("an ungated 'Aivo Pad includes Focus' FAILS; the same copy on a listed gated surface passes", () => {
+    const help = "apps/help-center/src/content/articles/probe.ts";
+    const ungated = runGate(fixtureRoot({ plant: { ...prodFlags(), [help]: 'export const a = "The Aivo Pad includes Focus on the Pad at no extra charge.";\n' } }));
+    assert.equal(ungated.code, 1);
+    assert.ok(ungated.report.findings.some((f) => f.file === help && /focus-addon-and-pad-deposits/.test(f.message)));
+    const gated = runGate(fixtureRoot({ plant: { ...prodFlags(), "apps/web/messages/en.json": messages({ focus: { answer: { a: "The Aivo Pad includes Focus on the Pad at no extra charge." } } }) } }));
+    assert.ok(!gated.report.findings.some((f) => /focus-addon-and-pad-deposits/.test(f.message)), JSON.stringify(gated.report.findings));
+  });
+});

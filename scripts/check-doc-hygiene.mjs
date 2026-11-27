@@ -14,6 +14,10 @@
  *      120 days (status `record` never expires on age).
  *   5. Fails (P1) if any `status: current` governed doc contains a broken
  *      relative repo link (outside fenced code blocks).
+ *   6. Reads docs/doc-hygiene/doc-status-registry.json: the status of docs kept
+ *      in place WITHOUT editing them (CI, scripts or code read them). Fails (P0)
+ *      if docs/README.md links a registry-archived doc, and (P1) if the registry
+ *      lists a path that does not exist or gives one path two statuses.
  *
  * Runs a deterministic in-memory self-test every invocation (or standalone via
  * `--self-test`) so the detector cannot silently weaken.
@@ -111,6 +115,30 @@ export function evaluateDocHygiene({ root, nowMs, readFile, exists }) {
     return { findings, checkedFiles: 0 };
   }
 
+  // Status registry for docs kept in place without front-matter edits.
+  const registryRel = "docs/doc-hygiene/doc-status-registry.json";
+  const registryAbs = path.join(root, registryRel);
+  const registryStatus = new Map();
+  if (exists(registryAbs)) {
+    let registry = null;
+    try {
+      registry = JSON.parse(readFile(registryAbs));
+    } catch (err) {
+      add(registryRel, 1, "P1", `Doc status registry is not valid JSON: ${err.message}`, "");
+    }
+    for (const status of ["archived", "record"]) {
+      for (const rel of registry?.[status] ?? []) {
+        if (registryStatus.has(rel)) {
+          add(registryRel, 1, "P1", `Doc status registry gives "${rel}" two statuses`, rel);
+        }
+        registryStatus.set(rel, status);
+        if (!exists(path.join(root, rel))) {
+          add(registryRel, 1, "P1", `Doc status registry lists missing path "${rel}"`, rel);
+        }
+      }
+    }
+  }
+
   const indexText = readFile(indexAbs);
   const indexLinks = extractRelativeLinks(indexText);
 
@@ -123,6 +151,10 @@ export function evaluateDocHygiene({ root, nowMs, readFile, exists }) {
     const relPath = path.relative(root, resolved).replace(/\\/g, "/");
     if (!exists(resolved)) {
       add(indexRel, link.line, "P0", `docs/README.md links to missing target "${link.target}"`, link.raw);
+      continue;
+    }
+    if (registryStatus.get(relPath) === "archived") {
+      add(indexRel, link.line, "P0", `docs/README.md must not link to archived doc "${relPath}" (doc status registry)`, relPath);
       continue;
     }
     if (relPath.endsWith(".md")) {
@@ -261,6 +293,19 @@ export function runSelfTest() {
     errors.push("failed to detect missing YAML front-matter");
   }
 
+  // 6. Registry: an archived doc linked from the index, and a missing registry path
+  const reg = runCase("registry", {
+    "docs/README.md": "---\nstatus: current\nowner: platform\nlast_verified: 2026-11-27\n---\n- [Old](./old-plan.md)\n",
+    "docs/old-plan.md": "# Old plan with no front-matter\n",
+    "docs/doc-hygiene/doc-status-registry.json": JSON.stringify({ archived: ["docs/old-plan.md", "docs/gone.md"], record: [] }),
+  });
+  if (!reg.findings.some((f) => f.severity === "P0" && f.message.includes("doc status registry"))) {
+    errors.push("failed to detect a registry-archived doc linked from docs/README.md");
+  }
+  if (!reg.findings.some((f) => f.severity === "P1" && f.message.includes("lists missing path"))) {
+    errors.push("failed to detect a registry entry for a missing path");
+  }
+
   return errors;
 }
 
@@ -280,7 +325,7 @@ function main() {
     process.exit(1);
   }
   if (selfTestOnly) {
-    if (!quiet) console.log(`[${SCRIPT_NAME}] self-test PASS (5/5 planted cases verified)`);
+    if (!quiet) console.log(`[${SCRIPT_NAME}] self-test PASS (6/6 planted cases verified)`);
     process.exit(0);
   }
 

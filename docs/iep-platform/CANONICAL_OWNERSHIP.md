@@ -86,7 +86,7 @@ services/iep-svc/src/
 ## Write-path law (CI-gated)
 
 1. Only iep-svc constructs writes to `sped_*` tables
-   (`scripts/ci/check-iep-canonical-writer.mjs`).
+   (`scripts/check-iep-canonical-plane.mjs`, run as `pnpm iep:canonical`).
 2. Legacy IEP write routes flip to typed `410` (naming the canonical
    replacement) under the per-tenant cutover flag — apps/web
    (`assertLegacyIepWritesAllowed`) AND assessment-svc

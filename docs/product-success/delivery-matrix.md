@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Delivery matrix
 
 Status vocabulary (strictly separate): `IMPLEMENTED` (code merged on the branch) · `VERIFIED LOCALLY/CI` (executed acceptance cases, listed in [verification-report.md](verification-report.md)) · `VERIFIED IN STAGING` · `OPERATIONALLY QUALIFIED` · `HOLD (<dependency>)`. Producer: `backend` (Claude) / `frontend` (Devin) / `external`.

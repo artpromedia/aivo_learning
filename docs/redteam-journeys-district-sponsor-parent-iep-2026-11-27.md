@@ -407,8 +407,11 @@ Do:
    security migration and run every access in tenant context.
 3. Placement consent (D2): finalize stores the v1 and v2 projections and creates a placement
    recommendation instead of applying it silently. Placement probes go through the same consent.
-   Approvers follow D3 (district: teacher or parent; family/sponsored: parent or caregiver).
-   Learners without a parent are approvable by their district approver.
+   Only a parent can approve a placement change, in every enrollment type (D2; owner decision
+   confirmed 2026-11-27). Do not apply the D3 difficulty-change rule to placement. A learner
+   with no parent on record keeps their current placement, and district staff see "parent
+   consent needed" with a way to invite the parent. Brain approval is separate: a learner
+   without a parent is brain-approvable by their district approver (S11).
 4. Compare the parent report with the baseline result, and show any disagreement to the approver.
 5. Baseline access: an observational route for PRE_SYMBOLIC learners at every grade; real switch
    scanning on web and mobile; read-aloud seeded from the access profile.
