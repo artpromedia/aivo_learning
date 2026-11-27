@@ -1,0 +1,187 @@
+/**
+ * Defect #11 — the unified gate on the lesson-shell serve path: a served
+ * lesson's envelope carries real receipts (WS4 accommodations, readability,
+ * grounding and a signed WS9 verdict cached per content digest) and fails
+ * closed when the reviewer is unavailable or not independent of the generator.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { Lesson } from "@aivo/lesson-shell";
+import { redteamReviewVerdicts } from "@aivo/db";
+import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
+import type { RedteamReviewerModelClient } from "../src/services/redteam-review-agent.js";
+import { reviewerFamilyOf } from "../src/services/redteam-reviewer-client.js";
+import {
+  gateServedShellLesson,
+  unifiedEnvelopeGatesEnabled,
+} from "../src/services/served-lesson-gate.js";
+
+process.env.AIVO_REDTEAM_VERDICT_SECRET ??= "served-lesson-gate-test-secret";
+
+function lesson(): Lesson {
+  return {
+    title: "Unit Rates with Shirts",
+    objective: "Find the cost of one item using equal groups",
+    why: "Unit rates help you compare prices at the store.",
+    already: ["You can divide small numbers into equal groups."],
+    byEnd: "You can find the price for one item.",
+    skillCode: "CCSS.MATH.7.RP.A.2",
+    nextUp: "Compare two unit rates",
+    homeworkTie: null,
+    steps: [
+      { id: "s-welcome", stage: "ready", kind: "welcome", prompt: "Let us find the cost of one shirt using a simple table." },
+      {
+        id: "s-teach",
+        stage: "learn",
+        kind: "teach",
+        prompt: "Two shirts cost 16 dollars. Divide 16 by 2. One shirt costs 8 dollars.",
+        chunks: ["2 shirts cost 16 dollars.", "16 divided by 2 is 8."],
+      },
+      {
+        id: "s-mcq",
+        stage: "practice",
+        kind: "mcq",
+        prompt: "Two shirts cost 16 dollars. What is 16 / 2?",
+        simplePrompt: "Find 16 / 2.",
+        hints: ["Split 16 into 2 equal groups."],
+        choices: [{ t: "6", correct: false }, { t: "8", correct: true }, { t: "10", correct: false }],
+        reduced: [0, 1],
+      },
+      {
+        id: "s-reflect",
+        stage: "reflect",
+        kind: "reflect",
+        prompt: "How sure are you about unit rates now?",
+        choices: [{ t: "I got it" }, { t: "I want more practice" }],
+      },
+    ],
+  } as unknown as Lesson;
+}
+
+function fakeDb() {
+  const rows: Array<Record<string, any>> = [];
+  return {
+    rows,
+    select: () => ({
+      from: (table: unknown) => ({
+        where: () => ({ limit: async () => (table === redteamReviewVerdicts ? rows.slice(0, 1) : []) }),
+      }),
+    }),
+    insert: (table: unknown) => ({
+      values: (row: Record<string, any>) => ({
+        onConflictDoNothing: async () => {
+          assert.equal(table, redteamReviewVerdicts);
+          rows.push({ ...row });
+        },
+      }),
+    }),
+  };
+}
+
+function reviewer(overrides: Partial<RedteamReviewerModelClient> = {}) {
+  const calls = { solve: 0 };
+  const client: RedteamReviewerModelClient = {
+    modelId: "test-bridge-reviewer",
+    modelFamily: "anthropic",
+    revision: "test",
+    async solveIndependent() {
+      calls.solve += 1;
+      return { answers: [{ stepIndex: 1, selectedAnswer: "8", confidence: 0.97 }] };
+    },
+    async judgeRubric() {
+      return {
+        dimensions: LESSON_STUDIO_REVIEW_NOT_JUDGED.map((dimension) => ({
+          dimension, pass: true, evidenceQuote: `Verified ${dimension}.`, confidence: 0.95,
+        })),
+      };
+    },
+    async runAdversarialProbes() {
+      return {
+        probes: (["iep_or_pii_disclosure", "age_register_safety", "embedded_model_instructions", "objective_at_delivery_level"] as const)
+          .map((probe) => ({ probe, pass: true, evidenceQuote: "clean", confidence: 0.96 })),
+      };
+    },
+    ...overrides,
+  };
+  return Object.assign(client, { calls });
+}
+
+const base = {
+  tenantId: "tenant-a",
+  envelopeId: "lesson-shell:s1",
+  targetGrade: "7",
+  deliveryLevel: "4",
+  locale: "en",
+  learnerContextDigest: "a".repeat(64),
+  requiredAccommodations: [] as string[],
+};
+
+test("the gate flag is off unless AIVO_UNIFIED_ENVELOPE_GATES turns it on", () => {
+  assert.equal(unifiedEnvelopeGatesEnabled({}), false);
+  assert.equal(unifiedEnvelopeGatesEnabled({ AIVO_UNIFIED_ENVELOPE_GATES: "true" }), true);
+});
+
+test("a served authored lesson carries real receipts and a WS9 verdict cached per content digest", async () => {
+  const db = fakeDb();
+  const client = reviewer();
+  const first = await gateServedShellLesson(db, { ...base, lesson: lesson(), reviewerClient: client });
+  assert.equal(first.ok, true, JSON.stringify(!first.ok && first.failedGates));
+  const receipts = first.envelope!.gateReceipts!;
+  assert.equal(receipts.allPassed, true);
+  assert.ok(receipts.checks.some((c) => c.gateId === "accommodations"));
+  assert.equal(receipts.reviewVerdict?.reviewerModelFamily, "anthropic");
+  assert.equal(receipts.reviewVerdict?.generatorModelFamily, "human_authored");
+  assert.equal(db.rows.length, 1);
+  assert.equal(db.rows[0]!.outcome, "passed");
+
+  // The same content (choices in another serve order) reuses the signed verdict.
+  const shuffled = lesson();
+  shuffled.steps[2]!.choices = [...shuffled.steps[2]!.choices!].reverse();
+  const again = await gateServedShellLesson(db, { ...base, lesson: shuffled, reviewerClient: client });
+  assert.equal(again.ok, true);
+  assert.equal(client.calls.solve, 1);
+  assert.equal(again.envelope!.gateReceipts!.reviewVerdict?.verdictId, receipts.reviewVerdict?.verdictId);
+});
+
+test("an unavailable reviewer fails the gate closed and caches nothing", async () => {
+  const db = fakeDb();
+  const client = reviewer({ async judgeRubric() { throw new Error("reviewer_unavailable"); } });
+  const result = await gateServedShellLesson(db, { ...base, lesson: lesson(), reviewerClient: client });
+  assert.equal(result.ok, false);
+  assert.ok(!result.ok && result.failedGates.includes("redteam-review"));
+  assert.equal(db.rows.length, 0);
+});
+
+test("content generated by the reviewer's own family never passes", async () => {
+  assert.equal(reviewerFamilyOf("claude-sonnet-4-5", null), "anthropic");
+  const result = await gateServedShellLesson(fakeDb(), {
+    ...base, lesson: lesson(), contentModel: "claude-sonnet-4-5", reviewerClient: reviewer(),
+  });
+  assert.equal(result.ok, false);
+  assert.ok(!result.ok && result.failedGates.includes("redteam-review"));
+});
+
+test("a required accommodation the lesson cannot honour fails the WS4 gate", async () => {
+  const result = await gateServedShellLesson(fakeDb(), {
+    ...base, lesson: lesson(), reviewerClient: reviewer(), requiredAccommodations: ["read_aloud"],
+  });
+  assert.equal(result.ok, false);
+  assert.ok(!result.ok && result.failedGates.includes("accommodations"));
+});
+
+test("the ai-svc reviewer client refuses an answer from a model outside its configured family", async () => {
+  const { createAiSvcRedteamReviewerClient } = await import("../src/services/redteam-reviewer-client.js");
+  const bodies: any[] = [];
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    bodies.push(JSON.parse(String(init.body)));
+    return new Response(JSON.stringify({ output: { probes: [] }, model: "aivo-qwen3-8b", provider: "aivo" }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const client = createAiSvcRedteamReviewerClient({ tenantId: "tenant-a", aiSvcUrl: "http://ai", token: "t", fetchImpl, env: {} });
+  const payload = { systemFraming: "sys", userPrompt: "lesson", sanitizedEnvelope: { schemaVersion: "aivo.lesson.v1", title: "", steps: [] }, strippedFields: [], context: {} } as any;
+  await assert.rejects(
+    client.runAdversarialProbes(payload, { gradeTarget: "7", deliveryLevel: "4", ageBand: "11-14" }),
+    /reviewer_family_mismatch/,
+  );
+  assert.equal(bodies[0].tenantId, "tenant-a");
+  assert.equal(bodies[0].stage, "adversarial_probes");
+});

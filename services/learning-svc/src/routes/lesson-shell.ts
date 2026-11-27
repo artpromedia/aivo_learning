@@ -26,6 +26,8 @@ import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
+import type { LessonEnvelope } from "@aivo/lesson-studio";
+import { gateServedShellLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -562,6 +564,12 @@ const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 /** choice-shuffle/v1 is on unless `LESSON_CHOICE_SHUFFLE=off` (an operator kill switch). */
 export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return (env.LESSON_CHOICE_SHUFFLE ?? "").trim().toLowerCase() !== "off";
+}
+
+/** The envelope render flags this serve's render profile turns on (the keys both contracts share). */
+function envelopeRenderProfileOf(profile: Record<string, unknown> | null | undefined): Partial<Record<string, boolean>> {
+  const keys = ["readAloudAuto", "largeText", "reducedChoices", "chunking", "extraWaitTime", "highContrast", "reducedMotion", "simplifiedCopy", "visualsFirst"];
+  return Object.fromEntries(keys.filter((k) => typeof profile?.[k] === "boolean").map((k) => [k, profile![k] as boolean]));
 }
 
 /** The seed for steps a session adds mid-lesson: the serve's own, or (for a session prepared before the shuffle) the session id. */
@@ -6332,6 +6340,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       whyLessonPanelEnabled: await isTenantFlagEnabled(db, tenantId, "whyLessonPanel"),
     });
 
+    // Defect #11: behind AIVO_UNIFIED_ENVELOPE_GATES the served lesson runs the
+    // unified gate (readability, grounding, WS4 accommodations, disclosure and
+    // a real WS9 verdict) and travels as the stamped envelope; a failed gate
+    // refuses the serve instead of rendering unverified content.
+    let servedEnvelope: LessonEnvelope | null = null;
+    if (unifiedEnvelopeGatesEnabled()) {
+      const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
+      const gate = await gateServedShellLesson(db, {
+        tenantId,
+        lesson: composed.lesson,
+        envelopeId: `lesson-shell:${session.id}`,
+        targetGrade: String(gradeTarget),
+        deliveryLevel: String(adaptivePlan?.accessPlan.readingDemand ?? gradeTarget),
+        locale: wholeLearnerSessionLocale(composed.lesson, (session as any)?.qualityGateResult) ?? "en",
+        learnerContextDigest: createHash("sha256")
+          .update(stableStringify({ learnerId, revision: approvedRevision?.id ?? null, requiredAccommodations }))
+          .digest("hex"),
+        requiredAccommodations,
+        renderProfile: envelopeRenderProfileOf(servedRenderProfile),
+        certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
+        contentModel: provenance.contentModel,
+      });
+      if (!gate.ok) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_envelope_gate_failed", learnerId, tutorSlug, failedGates: gate.failedGates },
+          "served lesson failed the unified envelope gate; refusing to serve",
+        );
+        await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, session.id));
+        return reply.code(503).send({
+          error: "lesson_gate_failed",
+          code: "lesson_gate_failed",
+          retryable: true,
+          failedGates: gate.failedGates,
+        });
+      }
+      servedEnvelope = gate.envelope;
+    }
+
     // Onboarding decision 5: the same served lesson, labelled honestly — the
     // bank cannot measure the enrolled grade yet, so nothing here is a
     // placement and the baseline is asked for again once it can.
@@ -6341,6 +6387,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
       ...teachingWireForLesson(shellState, composed.lesson),
       sessionId: session.id,
+      ...(servedEnvelope ? { envelope: servedEnvelope } : {}),
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
       // ever receives the projection (A06). Same rule on resume and GET.

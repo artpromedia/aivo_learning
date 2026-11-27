@@ -1,4 +1,7 @@
 {
+  "0467_redteam_review_verdicts": [
+    { "table": "redteam_review_verdicts" }
+  ],
   "0454_homework_work_inks": [
     { "table": "homework_work_inks" }
   ],
