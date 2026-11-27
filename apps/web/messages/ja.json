@@ -24929,6 +24929,37 @@
     },
     "errors": {
       "generic": "問題が発生しました。もう一度お試しください。"
+    },
+    "mediaActivity": {
+      "pause": "Pause",
+      "playVideo": "Play video",
+      "playAudio": "Play audio",
+      "pauseVideoA11y": "Pause video",
+      "pauseAudioA11y": "Pause audio",
+      "finished": "Finished",
+      "done": "Done",
+      "markFinishedA11y": "Mark media finished",
+      "unavailableFallback": "Media is unavailable right now. Open the transcript below to continue.",
+      "visualDescriptionLabel": "Visual description: {description}",
+      "captionsAlwaysOn": "Captions: Always On",
+      "captionsOn": "Captions: On",
+      "captionsOff": "Captions: Off",
+      "turnCaptionsOffA11y": "Turn captions off",
+      "turnCaptionsOnA11y": "Turn captions on",
+      "hideTranscript": "Hide transcript",
+      "showTranscript": "Show transcript",
+      "transcriptA11y": "Transcript"
+    },
+    "learningStudio": {
+      "refusedTitle": "Lesson cannot be opened right now",
+      "refusedBody": "This lesson did not pass required safety and quality verification receipts.",
+      "backToToday": "Back to Today",
+      "back": "Back",
+      "readAloud": "Read Aloud",
+      "extraWaitTime": "Take your time. There is no countdown rush on this step.",
+      "previous": "Previous",
+      "nextStep": "Next Step",
+      "finishLesson": "Finish Lesson"
     }
   },
   "homeworkHelper": {

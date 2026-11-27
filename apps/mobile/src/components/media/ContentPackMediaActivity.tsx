@@ -12,6 +12,7 @@
 import * as React from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "../ApprovedType";
+import { useTranslations } from "@mobile/i18n";
 import { C, RADIUS } from "@mobile/theme";
 
 /** Structural slice of `@aivo/content-pack` Asset (aivo-mobile has no direct package dep). */
@@ -101,6 +102,7 @@ export function ContentPackMediaActivity({
   onComplete,
   onEvent,
 }: ContentPackMediaActivityNativeProps) {
+  const t = useTranslations("mobile.mediaActivity");
   const resolved = React.useMemo(
     () => resolveNativeMediaAssets(activity, assets),
     [activity, assets],
@@ -164,7 +166,15 @@ export function ContentPackMediaActivity({
             <View style={s.controlsRow}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={playing ? `Pause ${activity.type}` : `Play ${activity.type}`}
+                accessibilityLabel={
+                  playing
+                    ? activity.type === "video"
+                      ? t("pauseVideoA11y")
+                      : t("pauseAudioA11y")
+                    : activity.type === "video"
+                      ? t("playVideo")
+                      : t("playAudio")
+                }
                 accessibilityState={{ selected: playing }}
                 onPress={() => {
                   const next = !playing;
@@ -178,18 +188,18 @@ export function ContentPackMediaActivity({
                 testID="content-pack-media-play-toggle"
               >
                 <Text style={s.primaryBtnText}>
-                  {playing ? "Pause" : activity.type === "video" ? "Play video" : "Play audio"}
+                  {playing ? t("pause") : activity.type === "video" ? t("playVideo") : t("playAudio")}
                 </Text>
               </Pressable>
 
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Mark media finished"
+                accessibilityLabel={t("markFinishedA11y")}
                 onPress={handleComplete}
                 style={s.secondaryBtn}
                 testID="content-pack-media-finish"
               >
-                <Text style={s.secondaryBtnText}>{completed ? "Finished" : "Done"}</Text>
+                <Text style={s.secondaryBtnText}>{completed ? t("finished") : t("done")}</Text>
               </Pressable>
             </View>
           )}
@@ -212,14 +222,14 @@ export function ContentPackMediaActivity({
           testID="content-pack-media-fallback-native"
         >
           <Text style={s.fallbackText}>
-            {mediaError ?? "Media is unavailable right now. Open the transcript below to continue."}
+            {mediaError ?? t("unavailableFallback")}
           </Text>
         </View>
       )}
 
       {resolved.visualDescription ? (
         <Text style={s.altText} testID="content-pack-media-alt-native">
-          Visual description: {resolved.visualDescription}
+          {t("visualDescriptionLabel", { description: resolved.visualDescription })}
         </Text>
       ) : null}
 
@@ -227,7 +237,7 @@ export function ContentPackMediaActivity({
         <Pressable
           disabled={forceSubtitles}
           accessibilityRole="button"
-          accessibilityLabel={effectiveCaptionsOn ? "Turn captions off" : "Turn captions on"}
+          accessibilityLabel={effectiveCaptionsOn ? t("turnCaptionsOffA11y") : t("turnCaptionsOnA11y")}
           accessibilityState={{ checked: effectiveCaptionsOn, disabled: forceSubtitles }}
           onPress={() => {
             if (forceSubtitles) return;
@@ -245,16 +255,16 @@ export function ContentPackMediaActivity({
         >
           <Text style={s.secondaryBtnText}>
             {forceSubtitles
-              ? "Captions: Always On"
+              ? t("captionsAlwaysOn")
               : effectiveCaptionsOn
-                ? "Captions: On"
-                : "Captions: Off"}
+                ? t("captionsOn")
+                : t("captionsOff")}
           </Text>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={transcriptOpen ? "Hide transcript" : "Show transcript"}
+          accessibilityLabel={transcriptOpen ? t("hideTranscript") : t("showTranscript")}
           accessibilityState={{ expanded: transcriptOpen }}
           onPress={() => {
             setTranscriptOpen((prev) => {
@@ -270,7 +280,7 @@ export function ContentPackMediaActivity({
           testID="content-pack-media-transcript-toggle"
         >
           <Text style={s.secondaryBtnText}>
-            {transcriptOpen ? "Hide transcript" : "Show transcript"}
+            {transcriptOpen ? t("hideTranscript") : t("showTranscript")}
           </Text>
         </Pressable>
       </View>
@@ -278,7 +288,7 @@ export function ContentPackMediaActivity({
       {transcriptOpen ? (
         <ScrollView
           style={s.transcriptBox}
-          accessibilityLabel="Transcript"
+          accessibilityLabel={t("transcriptA11y")}
           testID="content-pack-media-transcript-native"
         >
           <Text style={s.transcriptText}>{resolved.transcriptText}</Text>
@@ -290,25 +300,25 @@ export function ContentPackMediaActivity({
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.white,
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
-    borderColor: C.border ?? "#E2E8F0",
+    borderColor: C.border,
     padding: 16,
     gap: 12,
   },
   title: {
     fontSize: 18,
     fontWeight: "700",
-    color: C.ink ?? "#0F172A",
+    color: C.ink,
   },
   prompt: {
     fontSize: 14,
-    color: C.muted ?? "#334155",
+    color: C.muted,
   },
   playerBox: {
     borderRadius: RADIUS.md,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: C.slateSurface,
     padding: 12,
     gap: 10,
   },
@@ -323,26 +333,26 @@ const s = StyleSheet.create({
     gap: 8,
   },
   primaryBtn: {
-    backgroundColor: "#4C1D95",
+    backgroundColor: C.primaryDeeper,
     borderRadius: RADIUS.md,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
   primaryBtnText: {
-    color: "#FFFFFF",
+    color: C.white,
     fontSize: 14,
     fontWeight: "700",
   },
   secondaryBtn: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.white,
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: C.slateBorderStrong,
     borderRadius: RADIUS.md,
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
   secondaryBtnText: {
-    color: "#0F172A",
+    color: C.slateInk,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -350,47 +360,47 @@ const s = StyleSheet.create({
     opacity: 0.6,
   },
   captionsBar: {
-    backgroundColor: "#0F172A",
+    backgroundColor: C.slateInk,
     borderRadius: RADIUS.sm,
     padding: 10,
     gap: 4,
   },
   captionsMeta: {
-    color: "#CBD5E1",
+    color: C.onDarkTextSoft,
     fontSize: 11,
     fontWeight: "700",
   },
   captionsText: {
-    color: "#FFFFFF",
+    color: C.onDarkText,
     fontSize: 14,
     lineHeight: 20,
   },
   fallbackBox: {
-    backgroundColor: C.stateDegradedBg ?? "#FEF3C7",
+    backgroundColor: C.stateDegradedBg,
     borderRadius: RADIUS.md,
     padding: 12,
   },
   fallbackText: {
-    color: C.stateDegradedFg ?? "#92400E",
+    color: C.stateDegradedFg,
     fontSize: 13,
     fontWeight: "600",
   },
   altText: {
     fontSize: 12,
-    color: "#475569",
+    color: C.slateInkMid,
   },
   transcriptBox: {
     maxHeight: 180,
     borderRadius: RADIUS.md,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: C.slateSurface,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: C.slateBorder,
     padding: 12,
   },
   transcriptText: {
     fontSize: 14,
     lineHeight: 21,
-    color: "#1E293B",
+    color: C.slateInkDeep,
   },
 });
 
