@@ -379,10 +379,12 @@ describe("requireComplianceAuthority", () => {
 });
 
 describe("requireDistrictScope", () => {
-  it("allows DISTRICT_ADMIN and PLATFORM_ADMIN, denies everyone else", () => {
+  it("allows DISTRICT_ADMIN and PLATFORM_ADMIN, denies everyone else including sponsor roles (J1.4)", () => {
     expect(requireDistrictScope({ sub: ACTOR_ID, role: "DISTRICT_ADMIN" }, "district-1").allow).toBe(true);
     expect(requireDistrictScope({ sub: ACTOR_ID, role: "PLATFORM_ADMIN" }, "district-1").allow).toBe(true);
     expect(requireDistrictScope({ sub: ACTOR_ID, role: "TEACHER" }, "district-1").allow).toBe(false);
+    expect(requireDistrictScope({ sub: ACTOR_ID, role: "FOUNDATION_ADMIN" }, "district-1").allow).toBe(false);
+    expect(requireDistrictScope({ sub: ACTOR_ID, role: "NONPROFIT_ADMIN" }, "district-1").allow).toBe(false);
   });
 
   it("denies without a districtId", () => {
@@ -403,8 +405,11 @@ describe("requireDurableSchoolScope", () => {
     expect(unassigned.reason).toBe("no_active_relationship");
   });
 
-  it("denies a bare teacher role and a missing schoolId", async () => {
+  it("denies a bare teacher role, sponsor roles (J1.4), and a missing schoolId", async () => {
+    const own = fakeDb({ schoolRows: [{ id: SCHOOL, tenantId: TENANT_ID }] });
     expect((await requireDurableSchoolScope(fakeDb(), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "TEACHER" }, SCHOOL, { sensitivity: "aggregate" })).allow).toBe(false);
+    expect((await requireDurableSchoolScope(own, { sub: ACTOR_ID, tenantId: TENANT_ID, role: "FOUNDATION_ADMIN" }, SCHOOL, { sensitivity: "aggregate" })).allow).toBe(false);
+    expect((await requireDurableSchoolScope(own, { sub: ACTOR_ID, tenantId: TENANT_ID, role: "NONPROFIT_ADMIN" }, SCHOOL, { sensitivity: "identified", supportReason: "grant check" })).allow).toBe(false);
     expect((await requireDurableSchoolScope(fakeDb(), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "SPED_LEAD" }, "", { sensitivity: "aggregate" })).reason).toBe("invalid_input");
   });
 

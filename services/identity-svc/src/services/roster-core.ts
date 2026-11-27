@@ -360,6 +360,21 @@ export async function createRosterLearner(
       curriculumAlignment: alignmentWithEnrolledGrade(null, input.gradeLevel ?? null),
     } as any)
     .returning();
+  // J1.2: Rostered B2B learners automatically claim a seat from the tenant's
+  // locked seat pool and receive their per-learner contract plan assignment.
+  const { claimEnterpriseSeatForLearner } = await import("../lib/enterprise-seat-claim.js");
+  const seatClaim = await claimEnterpriseSeatForLearner(tx, {
+    tenantId: input.tenantId,
+    learnerId: learner.id,
+    accountOwnerId: placeholderParent.id,
+    schoolId: input.schoolId ?? null,
+  });
+  if (!seatClaim.ok) {
+    const err = new Error(seatClaim.error) as Error & { code?: string; status?: number };
+    err.code = seatClaim.code;
+    err.status = 409;
+    throw err;
+  }
   return { user, learner };
 }
 

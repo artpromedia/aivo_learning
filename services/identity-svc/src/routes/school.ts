@@ -1379,6 +1379,29 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           .catch(() => {});
       }
 
+      // J1.2: Assign the school-provisioned learner to the district's seat pool
+      // and write their per-learner contract plan assignment.
+      try {
+        const { claimEnterpriseSeatForLearner } = await import("../lib/enterprise-seat-claim.js");
+        const claimed = await claimEnterpriseSeatForLearner(db, {
+          tenantId: req.tenantId,
+          learnerId: learner.id,
+          accountOwnerId: placeholderParent.id,
+          schoolId: school.id,
+          assignedBy: req.user?.sub ?? null,
+        });
+        if (!claimed.ok) {
+          return reply.status(409).send({
+            error: claimed.error,
+            code: claimed.code,
+            seatLimit: claimed.total,
+            currentSeats: claimed.used,
+          });
+        }
+      } catch (seatErr) {
+        logger.warn("school learner seat claim failed", { err: String(seatErr), learnerId: learner.id });
+      }
+
       try {
         await appendAudit(db, "admin_audit_log", adminAuditLog, {
           tenantId: req.tenantId,

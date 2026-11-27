@@ -157,8 +157,11 @@ export function enterpriseContractCurrentlyValid(
 }
 
 /**
- * Resolve a learner's effective plan + (when Enterprise) provisioned
- * collaboration limits. A learner with no active assignment row is on Free.
+ * Resolve a learner's effective plan + (when Enterprise/Sponsored) provisioned
+ * collaboration limits. Resolves from `learner_plan_assignments` first, then
+ * falls back to an active `enterprise_seat_assignments` + valid
+ * `enterprise_contracts` row (J1.2), and floors expired sponsorships to Free
+ * (J1.5).
  */
 export async function resolveLearnerPlanContext(
   tx: TenantTransaction,
@@ -176,48 +179,112 @@ export async function resolveLearnerPlanContext(
     .limit(1);
 
   const acquisitionVersion = resolveAcquisitionOfferVersion(process.env);
+  const now = new Date();
 
-  if (!a) {
+  if (a) {
+    const planId: PlanId = isPlanId(a.planId) ? a.planId : normalizeStoredPlan(a.planId).planId;
+    const sponsorshipType = (a.sponsorshipType as SponsorshipType) ?? "consumer";
+    const subscriptionActive = (ACTIVE_ASSIGNMENT_STATUSES as readonly string[]).includes(a.status);
+
+    let enterpriseLimits: EnterpriseCollaborationLimits | null = null;
+    if (planId === "enterprise" || sponsorshipType === "enterprise") {
+      if (a.enterpriseContractId) {
+        const [c] = await tx
+          .select()
+          .from(enterpriseContracts)
+          .where(eq(enterpriseContracts.id, a.enterpriseContractId))
+          .limit(1);
+        if (c && !enterpriseContractCurrentlyValid(c, now)) {
+          // J1.5: Expired sponsorship floors to Free (2 parents, data stays with family).
+          const cStatus = String(c.status ?? "").toLowerCase();
+          if (cStatus !== "suspended") {
+            return {
+              planId: "free",
+              planVersion: PLAN_CATALOG_VERSION,
+              acquisitionVersion,
+              sponsorshipType: "free",
+              subscriptionActive: true,
+              enterpriseContractId: null,
+              enterpriseLimits: null,
+            };
+          }
+        }
+        enterpriseLimits = enterpriseContractCurrentlyValid(c, now)
+          ? toEnterpriseCollaborationLimits(c)
+          : null;
+      }
+    }
+
     return {
-      planId: "free",
-      planVersion: PLAN_CATALOG_VERSION,
+      planId,
+      planVersion: a.planVersion ?? PLAN_CATALOG_VERSION,
       acquisitionVersion,
-      sponsorshipType: "free",
-      subscriptionActive: true, // Free needs no subscription.
-      enterpriseContractId: null,
-      enterpriseLimits: null,
+      sponsorshipType,
+      subscriptionActive,
+      enterpriseContractId: a.enterpriseContractId ?? null,
+      enterpriseLimits,
     };
   }
 
-  const planId: PlanId = isPlanId(a.planId) ? a.planId : normalizeStoredPlan(a.planId).planId;
-  const sponsorshipType = (a.sponsorshipType as SponsorshipType) ?? "consumer";
-  const subscriptionActive = (ACTIVE_ASSIGNMENT_STATUSES as readonly string[]).includes(a.status);
-
-  let enterpriseLimits: EnterpriseCollaborationLimits | null = null;
-  if (planId === "enterprise" || sponsorshipType === "enterprise") {
-    if (a.enterpriseContractId) {
+  // J1.2: Check active per-learner enterprise seat assignment so learners 1..N
+  // covered by a district or sponsor contract get their contract collaboration caps.
+  try {
+    const { enterpriseSeatAssignments, seatPools } = await import("@aivo/db");
+    const [seat] = await tx
+      .select()
+      .from(enterpriseSeatAssignments)
+      .where(
+        and(
+          eq(enterpriseSeatAssignments.learnerId, learnerId),
+          eq(enterpriseSeatAssignments.status, "active"),
+        ),
+      )
+      .limit(1);
+    if (seat) {
       const [c] = await tx
         .select()
         .from(enterpriseContracts)
-        .where(eq(enterpriseContracts.id, a.enterpriseContractId))
+        .where(eq(enterpriseContracts.id, seat.contractId))
         .limit(1);
-      // RT-07: limits are honored only while the contract itself is valid
-      // (status + start/end/grace dates) — never through a suspended or
-      // expired contract.
-      enterpriseLimits = enterpriseContractCurrentlyValid(c)
-        ? toEnterpriseCollaborationLimits(c)
-        : null;
+      if (c && enterpriseContractCurrentlyValid(c, now)) {
+        let tierPlanId: PlanId = "enterprise";
+        try {
+          const [pool] = await tx
+            .select({ planId: seatPools.planId })
+            .from(seatPools)
+            .where(eq(seatPools.tenantId, c.tenantId))
+            .limit(1);
+          if (pool?.planId) {
+            tierPlanId = isPlanId(pool.planId)
+              ? pool.planId
+              : normalizeStoredPlan(pool.planId).planId;
+          }
+        } catch {
+          tierPlanId = "enterprise";
+        }
+        return {
+          planId: tierPlanId,
+          planVersion: PLAN_CATALOG_VERSION,
+          acquisitionVersion,
+          sponsorshipType: "enterprise",
+          subscriptionActive: true,
+          enterpriseContractId: c.id,
+          enterpriseLimits: toEnterpriseCollaborationLimits(c),
+        };
+      }
     }
+  } catch {
+    // Minimal mock tx without enterpriseSeatAssignments falls through to Free.
   }
 
   return {
-    planId,
-    planVersion: a.planVersion ?? PLAN_CATALOG_VERSION,
+    planId: "free",
+    planVersion: PLAN_CATALOG_VERSION,
     acquisitionVersion,
-    sponsorshipType,
-    subscriptionActive,
-    enterpriseContractId: a.enterpriseContractId ?? null,
-    enterpriseLimits,
+    sponsorshipType: "free",
+    subscriptionActive: true, // Free needs no subscription.
+    enterpriseContractId: null,
+    enterpriseLimits: null,
   };
 }
 

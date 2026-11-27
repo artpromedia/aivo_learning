@@ -323,8 +323,8 @@ test("Enterprise contract restriction denies out-of-package tutors and routes to
   assert.equal(r.recommendedPlanId, null); // never consumer checkout
 });
 
-test("expired enterprise contract denies access", () => {
-  const r = resolveLearnerTutorAccess({
+test("expired enterprise contract floors to Free on core subjects while suspended contracts deny (J1.5)", () => {
+  const expiredCore = resolveLearnerTutorAccess({
     tutorKey: "nova",
     subjectId: "math",
     requestedAt: NOW,
@@ -338,7 +338,28 @@ test("expired enterprise contract denies access", () => {
       allowedTutors: null,
     },
   });
-  assert.equal(r.allowed, false);
+  assert.equal(expiredCore.allowed, true);
+  assert.equal(expiredCore.planId, "free");
+  assert.equal(expiredCore.sponsorshipType, "free");
+  assert.equal(expiredCore.downgradedFromPlanId, "enterprise");
+  assert.equal(expiredCore.usageLimited, true);
+
+  const suspended = resolveLearnerTutorAccess({
+    tutorKey: "nova",
+    subjectId: "math",
+    requestedAt: NOW,
+    storedPlan: "enterprise",
+    subscriptionStatus: "active",
+    selectedSubjects: [],
+    enterpriseContract: {
+      contractId: "c1",
+      status: "suspended",
+      allowedSubjects: null,
+      allowedTutors: null,
+    },
+  });
+  assert.equal(suspended.allowed, false);
+  assert.equal(suspended.denialReason, "enterprise_contract_restriction");
 });
 
 // ── inactive subscription ───────────────────────────────────────────────────

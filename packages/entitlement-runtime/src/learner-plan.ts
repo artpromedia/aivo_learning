@@ -35,13 +35,17 @@
 import { and, desc, eq } from "drizzle-orm";
 import {
   effectiveLearnerPlanAssignments as learnerPlanAssignments,
+  enterpriseContracts,
+  enterpriseSeatAssignments,
   learnerSubjectSelections,
   learners,
+  seatPools,
   subscriptions,
   tenants,
 } from "@aivo/db";
 import {
   isSubjectId,
+  normalizeStoredPlan,
   normalizeSubscriptionStatus,
   tenantRowGrant,
   PLAN_CATALOG,
@@ -51,6 +55,62 @@ import {
 } from "@aivo/billing-entitlements";
 
 const ACTIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"];
+
+function isAssignmentExpiredAt(
+  assignment: {
+    status?: string | null;
+    sponsorshipType?: string | null;
+    currentPeriodEnd?: Date | string | null;
+    graceEndsAt?: Date | string | null;
+  },
+  now: Date,
+): boolean {
+  if (assignment.sponsorshipType !== "enterprise") return false;
+  const status = String(assignment.status ?? "").trim().toLowerCase();
+  if (status === "expired" || status === "suspended") return true;
+  const graceEnd = assignment.graceEndsAt ? new Date(assignment.graceEndsAt).getTime() : null;
+  if (graceEnd != null && Number.isFinite(graceEnd)) {
+    return graceEnd <= now.getTime();
+  }
+  const periodEnd = assignment.currentPeriodEnd ? new Date(assignment.currentPeriodEnd).getTime() : null;
+  if (periodEnd != null && Number.isFinite(periodEnd)) {
+    return periodEnd <= now.getTime();
+  }
+  return false;
+}
+
+function isContractLiveAt(
+  contract: {
+    status?: string | null;
+    startsAt?: Date | string | null;
+    endsAt?: Date | string | null;
+    graceEndsAt?: Date | string | null;
+  },
+  now: Date,
+): { live: boolean; status: string } {
+  const rawStatus = String(contract.status ?? "active").trim().toLowerCase();
+  if (rawStatus === "suspended" || rawStatus === "expired") {
+    return { live: false, status: rawStatus };
+  }
+  if (contract.startsAt && new Date(contract.startsAt).getTime() > now.getTime()) {
+    return { live: false, status: "pending" };
+  }
+  const endsAt = contract.endsAt ? new Date(contract.endsAt).getTime() : null;
+  const graceEndsAt = contract.graceEndsAt ? new Date(contract.graceEndsAt).getTime() : null;
+  if (endsAt != null && Number.isFinite(endsAt) && endsAt <= now.getTime()) {
+    if (graceEndsAt != null && Number.isFinite(graceEndsAt) && graceEndsAt > now.getTime()) {
+      return { live: true, status: "grace" };
+    }
+    return { live: false, status: "expired" };
+  }
+  if (rawStatus === "grace") {
+    if (graceEndsAt != null && Number.isFinite(graceEndsAt) && graceEndsAt <= now.getTime()) {
+      return { live: false, status: "expired" };
+    }
+    return { live: true, status: "grace" };
+  }
+  return { live: true, status: rawStatus === "pilot" ? "trialing" : "active" };
+}
 
 export interface EffectivePlan {
   planId: PlanId;
@@ -103,12 +163,75 @@ async function loadActiveSelections(db: any, learnerId: string): Promise<Subject
   return out;
 }
 
+async function loadActiveEnterpriseSeatPlan(
+  db: any,
+  learnerId: string,
+  selectedSubjects: SubjectId[],
+  now: Date,
+): Promise<EffectivePlan | null> {
+  let seat: any;
+  try {
+    [seat] = await db
+      .select()
+      .from(enterpriseSeatAssignments)
+      .where(
+        and(
+          eq(enterpriseSeatAssignments.learnerId, learnerId),
+          eq(enterpriseSeatAssignments.status, "active"),
+        ),
+      )
+      .orderBy(desc(enterpriseSeatAssignments.assignedAt))
+      .limit(1);
+  } catch {
+    return null;
+  }
+  if (!seat) return null;
+
+  const [contract] = await db
+    .select()
+    .from(enterpriseContracts)
+    .where(eq(enterpriseContracts.id, seat.contractId))
+    .limit(1);
+  if (!contract) return null;
+
+  const validity = isContractLiveAt(contract, now);
+  if (!validity.live) return null;
+
+  let poolPlanId: string | null = null;
+  try {
+    const [pool] = await db
+      .select({ planId: seatPools.planId })
+      .from(seatPools)
+      .where(eq(seatPools.tenantId, contract.tenantId))
+      .limit(1);
+    poolPlanId = pool?.planId ?? null;
+  } catch {
+    poolPlanId = null;
+  }
+
+  const norm = normalizeStoredPlan(poolPlanId ?? "enterprise");
+  return {
+    planId: norm.planId,
+    planVersion: PLAN_CATALOG[norm.planId].version,
+    storedPlan: poolPlanId ?? norm.planId,
+    status: validity.status,
+    sponsorshipType: "enterprise",
+    selectedSubjects,
+    source: "assignment",
+    enterpriseContractId: contract.id,
+    currentPeriodStart: contract.startsAt ?? null,
+    effectiveAt: seat.assignedAt ?? seat.createdAt ?? null,
+  };
+}
+
 /**
- * The learner's effective plan: per-learner assignment, else the tenant
- * subscription (grandfathered all-access), else Free.
+ * The learner's effective plan: per-learner assignment (including active
+ * enterprise seat assignments), else the tenant subscription (grandfathered
+ * single-learner fallback), else Free.
  *
  * `now` is the instant access is decided for (the session's `requestedAt`):
- * a tenant row whose period ended before it grants nothing paid.
+ * a tenant row or sponsored assignment whose period + grace ended before it
+ * floors to Free.
  */
 export async function loadLearnerPlan(
   db: any,
@@ -125,26 +248,32 @@ export async function loadLearnerPlan(
     .orderBy(desc(learnerPlanAssignments.createdAt))
     .limit(1);
   if (assignment && ACTIVE_ASSIGNMENT_STATUSES.includes(assignment.status)) {
-    return {
-      planId: assignment.planId as PlanId,
-      planVersion: assignment.planVersion,
-      storedPlan: assignment.planId,
-      status: assignment.status,
-      sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
-      selectedSubjects,
-      source: "assignment",
-      enterpriseContractId: assignment.enterpriseContractId ?? null,
-      currentPeriodStart: assignment.currentPeriodStart ?? null,
-      effectiveAt: assignment.effectiveAt ?? assignment.createdAt ?? null,
-    };
+    if (!isAssignmentExpiredAt(assignment, now)) {
+      return {
+        planId: assignment.planId as PlanId,
+        planVersion: assignment.planVersion,
+        storedPlan: assignment.planId,
+        status: assignment.status,
+        sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
+        selectedSubjects,
+        source: "assignment",
+        enterpriseContractId: assignment.enterpriseContractId ?? null,
+        currentPeriodStart: assignment.currentPeriodStart ?? null,
+        effectiveAt: assignment.effectiveAt ?? assignment.createdAt ?? null,
+      };
+    }
   }
 
-  // Tenant fallback (legacy/grandfathered) — but never in a way that lets
-  // ONE subscription cover TWO learners. Subscriptions are strictly per
-  // learner, so the fallback only applies while sharing is structurally
-  // impossible: 0 learner rows for the tenant (district/pilot rosters that
-  // live elsewhere), or exactly 1 and it is this learner. With 2+ learners,
-  // unassigned learners resolve to Free instead of sharing one payment.
+  // J1.2: Active per-learner enterprise seat assignment (district or sponsor
+  // contract). Covers any number of learners (1..N) without ever falling back
+  // to the 1-learner tenant heuristic.
+  const seatPlan = await loadActiveEnterpriseSeatPlan(db, learnerId, selectedSubjects, now);
+  if (seatPlan) return seatPlan;
+
+  // Tenant fallback (legacy/grandfathered) — never lets ONE consumer
+  // subscription cover TWO learners. Subscriptions are strictly per learner,
+  // so the fallback only applies while sharing is structurally impossible:
+  // 0 learner rows for the tenant, or exactly 1 and it is this learner.
   // Mirrors billing-svc's loadLearnerEffectivePlan — keep the two in sync.
   if (tenantId) {
     const tenantLearners = await db
@@ -172,8 +301,7 @@ export async function loadLearnerPlan(
         .where(eq(tenants.id, tenantId))
         .limit(1);
       // The SHARED reading of a tenant row: read-time period-end expiry, and
-      // an ended sponsorship on a FAMILY tenant grants nothing (the child
-      // falls through to Free below).
+      // an ended sponsorship floors to Free for every tenant type (J1.5).
       const grant = tenantRowGrant(sub, tenant?.type ?? null, now);
       if (grant) {
         return {

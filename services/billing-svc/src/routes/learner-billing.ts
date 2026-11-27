@@ -305,6 +305,78 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
       });
       const def = planDefinitionForOffer(eff.planId, offer.version);
       const terms = isConsumerPlanId(eff.planId) ? offerTermsFor(eff.planId, offer.version) : null;
+
+      let collaborationLimits = def.collaborationLimits;
+      let sponsor: {
+        name: string;
+        contractId: string | null;
+        tierDisplayName: string;
+        termEndsAt: string | null;
+        whatSponsorSees: "aggregate_only" | "consented_summary";
+        dataOwnership: "family";
+      } | null = null;
+
+      if (eff.sponsorshipType === "enterprise") {
+        let sponsorName = "Sponsoring Organization";
+        let termEndsAt: string | null = eff.currentPeriodEnd?.toISOString?.() ?? null;
+        let whatSponsorSees: "aggregate_only" | "consented_summary" = "aggregate_only";
+        try {
+          const { enterpriseContracts, tenants, learners: learnersTable } = await import("@aivo/db");
+          if (eff.enterpriseContractId) {
+            const [c] = await db
+              .select()
+              .from(enterpriseContracts)
+              .where(eq(enterpriseContracts.id, eff.enterpriseContractId))
+              .limit(1);
+            if (c) {
+              if (c.organizationName) sponsorName = c.organizationName;
+              else if (c.tenantId) {
+                const [st] = await db
+                  .select({ name: tenants.name })
+                  .from(tenants)
+                  .where(eq(tenants.id, c.tenantId))
+                  .limit(1);
+                if (st?.name) sponsorName = st.name;
+              }
+              if (c.endsAt) termEndsAt = new Date(c.endsAt).toISOString();
+              if (c.collaborationLimitsProvisioned) {
+                collaborationLimits = {
+                  parent: c.parentsPerLearner ?? def.collaborationLimits.parent,
+                  caregiver: c.caregiversPerLearner ?? def.collaborationLimits.caregiver,
+                  therapist:
+                    c.parentInvitedTherapistsPerLearner ?? def.collaborationLimits.therapist,
+                  teacher: c.parentInvitedTeachersPerLearner ?? def.collaborationLimits.teacher,
+                };
+              }
+            }
+          } else if (scope.learner.tenantId) {
+            const [st] = await db
+              .select({ name: tenants.name })
+              .from(tenants)
+              .where(eq(tenants.id, scope.learner.tenantId))
+              .limit(1);
+            if (st?.name) sponsorName = st.name;
+          }
+          const [lRow] = await db
+            .select({ supportPreferences: learnersTable.supportPreferences })
+            .from(learnersTable)
+            .where(eq(learnersTable.id, scope.learner.id))
+            .limit(1);
+          const consentObj = (lRow?.supportPreferences as any)?.sponsorDataConsent;
+          if (consentObj?.granted === true) whatSponsorSees = "consented_summary";
+        } catch {
+          // Keep safe aggregate-only defaults if auxiliary lookup fails.
+        }
+        sponsor = {
+          name: sponsorName,
+          contractId: eff.enterpriseContractId,
+          tierDisplayName: def.displayName,
+          termEndsAt,
+          whatSponsorSees,
+          dataOwnership: "family",
+        };
+      }
+
       return {
         learnerId: eff.learnerId,
         planId: eff.planId,
@@ -315,15 +387,19 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
         // apply and the row is listed for reconciliation.
         needsReconciliation: offer.needsReconciliation,
         displayName: def.displayName,
-        priceLabel: displayPriceForOffer(eff.planId, offer.version),
-        amountCents: def.amountCents,
-        collaborationLimits: def.collaborationLimits,
+        priceLabel:
+          eff.sponsorshipType === "enterprise"
+            ? `Sponsored by ${sponsor?.name ?? "your organization"}`
+            : displayPriceForOffer(eff.planId, offer.version),
+        amountCents: eff.sponsorshipType === "enterprise" ? 0 : def.amountCents,
+        collaborationLimits,
         homeworkHelper: terms?.homeworkHelper ?? null,
         parentIepReport: terms?.parentIepReport ?? null,
         // Whether THIS viewer may change the plan (a second parent may not).
         canManagePlan: canManagePlan(scope.role, eff),
         viewerRole: scope.role,
         sponsorshipType: eff.sponsorshipType,
+        sponsor,
         isFamilyTrial: eff.isFamilyTrial === true,
         status: eff.status,
         source: eff.source,
@@ -584,4 +660,95 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
       confirmationRoute: result.confirmationRoute,
     });
   });
+
+  // ── J1.4: "What your sponsor sees" + per-family child-level sharing consent ──
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/billing/learners/:learnerId/sponsor-privacy",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const { learners: learnersTable } = await import("@aivo/db");
+      const [row] = await db
+        .select({ supportPreferences: learnersTable.supportPreferences })
+        .from(learnersTable)
+        .where(eq(learnersTable.id, scope.learner.id))
+        .limit(1);
+      const consent = (row?.supportPreferences as any)?.sponsorDataConsent ?? null;
+      const shareChildSummary = consent?.granted === true;
+      return {
+        learnerId: scope.learner.id,
+        dataOwnership: "family",
+        defaultPosture: "aggregate_only",
+        shareChildSummary,
+        updatedAt: consent?.updatedAt ?? null,
+        updatedBy: consent?.updatedBy ?? null,
+        whatSponsorSees: shareChildSummary
+          ? [
+              "Active learning minutes and attendance summary for this child",
+              "High-level subject progress indicators (non-clinical)",
+            ]
+          : [
+              "Only de-identified cohort aggregates with small-cell suppression (groups smaller than 5 are hidden)",
+              "Seat activation status (active vs. dormant)",
+            ],
+        whatSponsorNeverSees: [
+          "IEP documents, disability labels, or special-education legal records",
+          "Sensory or clinical profiles",
+          "Private tutor chats, homework photos, or family messages",
+        ],
+      };
+    },
+  );
+
+  app.put<{ Params: { learnerId: string }; Body: { shareChildSummary?: boolean } }>(
+    "/api/billing/learners/:learnerId/sponsor-privacy",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      if (scope.role !== "parent" && scope.role !== "admin") {
+        return reply
+          .code(403)
+          .send({ error: "Only the learner's guardian may change sponsor data sharing consent." });
+      }
+      const shareChildSummary = Boolean(req.body?.shareChildSummary === true);
+      const now = new Date();
+      const { learners: learnersTable } = await import("@aivo/db");
+      const [row] = await db
+        .select({ supportPreferences: learnersTable.supportPreferences })
+        .from(learnersTable)
+        .where(eq(learnersTable.id, scope.learner.id))
+        .limit(1);
+      const prefs =
+        row?.supportPreferences && typeof row.supportPreferences === "object"
+          ? { ...(row.supportPreferences as Record<string, unknown>) }
+          : {};
+      prefs.sponsorDataConsent = {
+        granted: shareChildSummary,
+        updatedAt: now.toISOString(),
+        updatedBy: scope.user.sub,
+      };
+      await db
+        .update(learnersTable)
+        .set({ supportPreferences: prefs, updatedAt: now })
+        .where(eq(learnersTable.id, scope.learner.id));
+
+      await emitBillingAudit(db, log, {
+        eventType: shareChildSummary
+          ? "learner.sponsor_sharing_consented"
+          : "learner.sponsor_sharing_revoked",
+        tenantId: scope.learner.tenantId,
+        userId: scope.user.sub,
+        resourceId: scope.learner.id,
+        details: { shareChildSummary },
+      });
+
+      return {
+        ok: true,
+        learnerId: scope.learner.id,
+        shareChildSummary,
+        whatSponsorSees: shareChildSummary ? "consented_summary" : "aggregate_only",
+        updatedAt: now.toISOString(),
+      };
+    },
+  );
 }

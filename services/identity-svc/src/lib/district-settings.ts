@@ -230,6 +230,11 @@ export interface DistrictSettingsView {
  * explicit true all mean OFF (aggregate-first district reporting) — the
  * same semantics the settings view reports.
  */
+export function isSponsorOrgTenantType(tenantType: string | null | undefined): boolean {
+  const t = String(tenantType ?? "").trim().toUpperCase();
+  return t === "B2B_FOUNDATION" || t === "B2B_NONPROFIT";
+}
+
 export function isPerLearnerDrilldownEnabled(featureOverrides: unknown): boolean {
   if (!featureOverrides || typeof featureOverrides !== "object") return false;
   const overrides = featureOverrides as Record<string, unknown>;
@@ -292,12 +297,11 @@ export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSet
   }));
 
   // --- Privacy: per-learner drill-down. Default OFF (aggregate-first district
-  //     reporting); only an explicitly stored override changes it, and a
-  //     truthy-but-non-boolean value still normalizes through asBool. ---
-  const hasDrilldownOverride = Object.prototype.hasOwnProperty.call(
-    featureOverrides,
-    PER_LEARNER_DRILLDOWN_KEY,
-  );
+  //     reporting). For sponsor orgs (B2B_FOUNDATION, B2B_NONPROFIT), self-enable
+  //     is forbidden (J1.4) — child-level sharing requires per-family consent. ---
+  const sponsorOrg = isSponsorOrgTenantType(tenant?.type);
+  const hasDrilldownOverride =
+    !sponsorOrg && Object.prototype.hasOwnProperty.call(featureOverrides, PER_LEARNER_DRILLDOWN_KEY);
   const privacy: DistrictSettingsView["privacy"] = {
     perLearnerDrilldownEnabled: hasDrilldownOverride
       ? asBool(featureOverrides[PER_LEARNER_DRILLDOWN_KEY], false)

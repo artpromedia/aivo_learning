@@ -123,9 +123,15 @@ export function registerInternalSalesTenantRoutes(app: FastifyInstance, dbOverri
       .from(districtAdminInvites)
       .where(and(eq(districtAdminInvites.tenantId, outcome.tenant.id), isNull(districtAdminInvites.revokedAt)))
       .limit(1);
-    let invite: { id: string; email: string; expiresAt: Date | string; delivery: string };
+    let invite: { id: string; email: string; expiresAt: Date | string; delivery: string; role?: string };
+    const firstAdminRole =
+      outcome.tenant.type === "B2B_FOUNDATION"
+        ? "FOUNDATION_ADMIN"
+        : outcome.tenant.type === "B2B_NONPROFIT"
+          ? "NONPROFIT_ADMIN"
+          : "DISTRICT_ADMIN";
     if (openInvite) {
-      invite = { ...openInvite, delivery: "existing" };
+      invite = { ...openInvite, delivery: "existing", role: firstAdminRole };
     } else {
       try {
         const r = await inviteFirstDistrictAdmin(db, {
@@ -135,13 +141,14 @@ export function registerInternalSalesTenantRoutes(app: FastifyInstance, dbOverri
           actor,
           clientIp: null,
           userAgent: null,
+          adminRole: firstAdminRole,
         });
-        invite = { ...r.invite, delivery: r.delivery.inviteUrl ? "dev_mode" : "sent" };
+        invite = { ...r.invite, delivery: r.delivery.inviteUrl ? "dev_mode" : "sent", role: firstAdminRole };
       } catch (err) {
         if (!(err instanceof DistrictInviteDeliveryError)) throw err;
         // The invite row is persisted; the console's resend route
         // (POST /api/admin/district-invites/:id/resend) re-delivers it.
-        invite = { ...err.invite, delivery: "failed" };
+        invite = { ...err.invite, delivery: "failed", role: firstAdminRole };
       }
     }
     return {

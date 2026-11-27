@@ -675,33 +675,24 @@ export async function registerUserRoutes(app: FastifyInstance) {
         //     (NULL = unlimited); one seat maps to one learner.
         // We read the tenant licensing tier inside the handler instead of
         // caching so a tier upgrade takes effect on the next request.
-        const [tenantRow] = await db
-          .select({
-            type: tenants.type,
-            licensingTier: tenants.licensingTier,
-            seatLimit: tenants.seatLimit,
-          })
-          .from(tenants)
-          .where(eq(tenants.id, tenantId))
-          .limit(1);
-        const tier =
-          tenantRow?.licensingTier ||
-          (tenantRow?.type === "B2C_FAMILY" ? "B2C_PARENT_PAY" : "B2B_SEAT_LICENSED");
-        if (tier === "B2B_SEAT_LICENSED" && typeof tenantRow?.seatLimit === "number") {
-          // A learner released from the district (left / graduated) no
-          // longer holds a seat (round 2 / R): only unreleased learners count.
-          const tenantLearners = await db
-            .select({ id: learners.id })
-            .from(learners)
-            .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
-          if (tenantLearners.length >= tenantRow.seatLimit) {
-            return reply.status(409).send({
-              error: "Seat limit reached for this district plan.",
-              licensingTier: tier,
-              seatLimit: tenantRow.seatLimit,
-              currentSeats: tenantLearners.length,
-            });
-          }
+        // J1.1: One seat model — B2B_SEAT_LICENSED tenants enforce capacity
+        // against the locked `seat_pools` row (not lock-free `tenants.seat_limit`).
+        // B2C_FAMILY tenants remain strictly per-learner with unlimited children.
+        const { checkTenantSeatCapacityLocked, claimEnterpriseSeatForLearner } = await import(
+          "../lib/enterprise-seat-claim.js"
+        );
+        const capCheck =
+          typeof db.transaction === "function"
+            ? await db.transaction((tx: any) => checkTenantSeatCapacityLocked(tx, tenantId))
+            : await checkTenantSeatCapacityLocked(db, tenantId);
+        if (!capCheck.ok) {
+          return reply.status(409).send({
+            error: capCheck.error,
+            code: capCheck.code,
+            licensingTier: "B2B_SEAT_LICENSED",
+            seatLimit: capCheck.total,
+            currentSeats: capCheck.used,
+          });
         }
 
         // PR2: Duplicate-learner check — prevent shared-device/new-device flows
@@ -802,6 +793,25 @@ export async function registerUserRoutes(app: FastifyInstance) {
               ),
             })
             .returning();
+
+        // J1.2: Bind B2B learners to their organization's seat pool + contract
+        // plan assignment atomically (skipped cleanly for B2C_FAMILY tenants).
+        const seatClaim = await claimEnterpriseSeatForLearner(db, {
+          tenantId,
+          learnerId: learner.id,
+          accountOwnerId: parentUserId,
+          schoolId: schoolMeta?.id ?? null,
+          assignedBy: user?.sub ?? null,
+        });
+        if (!seatClaim.ok) {
+          return reply.status(409).send({
+            error: seatClaim.error,
+            code: seatClaim.code,
+            licensingTier: "B2B_SEAT_LICENSED",
+            seatLimit: seatClaim.total,
+            currentSeats: seatClaim.used,
+          });
+        }
 
 
         if (body.preferredLanguage) {

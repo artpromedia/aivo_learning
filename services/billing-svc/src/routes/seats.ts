@@ -112,11 +112,20 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
   return user;
 }
 
+import {
+  assignLearnerEnterpriseSeat,
+  reassignLearnerEnterpriseSeat,
+  reviewSeatRequest,
+  revokeLearnerEnterpriseSeat,
+} from "../lib/enterprise-seats.js";
+import { resolveServiceIdentity } from "@aivo/security";
+
 function isPlatform(user: JWTPayload): boolean {
   return user.role === "PLATFORM_ADMIN" || user.role === "platform_admin";
 }
-function isDistrict(user: JWTPayload): boolean {
-  return user.role === "DISTRICT_ADMIN" || user.role === "district_admin";
+function isDistrictOrSponsorAdmin(user: JWTPayload): boolean {
+  const r = String(user.role ?? "").toUpperCase();
+  return r === "DISTRICT_ADMIN" || r === "FOUNDATION_ADMIN" || r === "NONPROFIT_ADMIN";
 }
 
 /** Read access: platform sees any tenant; everyone else only their own. */
@@ -126,13 +135,13 @@ function ensureOwnTenant(user: JWTPayload, tenantId: string, reply: FastifyReply
   return false;
 }
 
-/** Allocate access: platform, or the owning district admin. */
+/** Allocate access: platform, or the owning district / foundation / nonprofit admin (J1.3). */
 function ensureAllocator(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
   if (isPlatform(user)) return true;
-  if (isDistrict(user) && user.tenantId === tenantId) return true;
+  if (isDistrictOrSponsorAdmin(user) && user.tenantId === tenantId) return true;
   reply
     .status(403)
-    .send({ error: "Only platform or the owning district admin may allocate seats" });
+    .send({ error: "Only platform or the owning organization admin may allocate seats" });
   return false;
 }
 
@@ -789,4 +798,183 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       return { status: "changed", tenantId, plan: planId, previousPlan };
     },
   );
+
+  // ── J1.1 / J1.2: Per-learner seat assignment (row-locked pool + plan assignment) ──
+  app.post("/api/billing/:tenantId/seats/assign", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    const { tenantId } = request.params as { tenantId: string };
+    if (!ensureAllocator(user, tenantId, reply)) return;
+    const body = (request.body ?? {}) as {
+      learnerId?: string;
+      learnerTenantId?: string | null;
+      accountOwnerId?: string | null;
+      schoolId?: string | null;
+      planId?: "pro" | "premium" | "enterprise";
+    };
+    if (!body.learnerId) {
+      return reply.code(400).send({ error: "learnerId is required", code: "invalid_learner_id" });
+    }
+    const res = await assignLearnerEnterpriseSeat(db, {
+      sponsorTenantId: tenantId,
+      learnerId: body.learnerId,
+      learnerTenantId: body.learnerTenantId ?? null,
+      accountOwnerId: body.accountOwnerId ?? null,
+      schoolId: body.schoolId ?? null,
+      assignedBy: user.sub,
+      planId: body.planId,
+    });
+    if (!res.ok) {
+      const status =
+        res.code === "seat_pool_exhausted" || res.code === "contract_inactive"
+          ? 409
+          : res.code === "learner_not_found" || res.code === "seat_pool_not_found"
+            ? 404
+            : 400;
+      return reply.code(status).send(res);
+    }
+    return reply.code(res.idempotent ? 200 : 201).send(res);
+  });
+
+  // ── J1.2: Internal S2S per-learner seat assignment (for identity-svc rostering) ──
+  app.post("/api/billing/internal/seats/:tenantId/assign", async (request, reply) => {
+    const service = resolveServiceIdentity(request.headers as Record<string, unknown>, {
+      audience: "billing-svc",
+    });
+    if (service.kind !== "service") {
+      return reply.code(401).send({ error: "service_identity_required", code: "service_identity_required" });
+    }
+    const { tenantId } = request.params as { tenantId: string };
+    const body = (request.body ?? {}) as {
+      learnerId?: string;
+      learnerTenantId?: string | null;
+      accountOwnerId?: string | null;
+      schoolId?: string | null;
+      assignedBy?: string | null;
+      planId?: "pro" | "premium" | "enterprise";
+    };
+    if (!body.learnerId) {
+      return reply.code(400).send({ error: "learnerId is required", code: "invalid_learner_id" });
+    }
+    const res = await assignLearnerEnterpriseSeat(db, {
+      sponsorTenantId: tenantId,
+      learnerId: body.learnerId,
+      learnerTenantId: body.learnerTenantId ?? null,
+      accountOwnerId: body.accountOwnerId ?? null,
+      schoolId: body.schoolId ?? null,
+      assignedBy: body.assignedBy ?? null,
+      planId: body.planId,
+    });
+    if (!res.ok) {
+      const status =
+        res.code === "seat_pool_exhausted" || res.code === "contract_inactive"
+          ? 409
+          : res.code === "learner_not_found" || res.code === "seat_pool_not_found"
+            ? 404
+            : 400;
+      return reply.code(status).send(res);
+    }
+    return reply.code(res.idempotent ? 200 : 201).send(res);
+  });
+
+  // ── J1.3: Revoke a learner's seat (floors learner to Free; family keeps data) ──
+  app.post("/api/billing/:tenantId/seats/revoke", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    const { tenantId } = request.params as { tenantId: string };
+    if (!ensureAllocator(user, tenantId, reply)) return;
+    const body = (request.body ?? {}) as { learnerId?: string; reason?: string };
+    if (!body.learnerId) {
+      return reply.code(400).send({ error: "learnerId is required", code: "invalid_learner_id" });
+    }
+    const res = await revokeLearnerEnterpriseSeat(db, {
+      sponsorTenantId: tenantId,
+      learnerId: body.learnerId,
+      revokedBy: user.sub,
+      reason: body.reason ?? null,
+    });
+    if (!res.ok) return reply.code(404).send(res);
+    return res;
+  });
+
+  // ── J1.3: Atomically reassign a seat from one learner to another ───────────────
+  app.post("/api/billing/:tenantId/seats/reassign", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    const { tenantId } = request.params as { tenantId: string };
+    if (!ensureAllocator(user, tenantId, reply)) return;
+    const body = (request.body ?? {}) as {
+      fromLearnerId?: string;
+      toLearnerId?: string;
+      toLearnerTenantId?: string | null;
+      toAccountOwnerId?: string | null;
+      schoolId?: string | null;
+      planId?: "pro" | "premium" | "enterprise";
+      reason?: string;
+    };
+    if (!body.fromLearnerId || !body.toLearnerId) {
+      return reply
+        .code(400)
+        .send({ error: "fromLearnerId and toLearnerId are required", code: "invalid_reassign_input" });
+    }
+    const res = await reassignLearnerEnterpriseSeat(db, {
+      sponsorTenantId: tenantId,
+      fromLearnerId: body.fromLearnerId,
+      toLearnerId: body.toLearnerId,
+      toLearnerTenantId: body.toLearnerTenantId ?? null,
+      toAccountOwnerId: body.toAccountOwnerId ?? null,
+      schoolId: body.schoolId ?? null,
+      actorId: user.sub,
+      planId: body.planId,
+      reason: body.reason ?? null,
+    });
+    if (!res.ok) {
+      const status = res.code === "seat_pool_exhausted" || res.code === "contract_inactive" ? 409 : 404;
+      return reply.code(status).send(res);
+    }
+    return res;
+  });
+
+  // ── J1.1: Approve / deny a pending seat-expansion request (platform admin) ────
+  app.post("/api/billing/:tenantId/seat-requests/:requestId/approve", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    if (!isPlatform(user)) {
+      return reply.code(403).send({ error: "Only platform admins may approve seat requests" });
+    }
+    const { tenantId, requestId } = request.params as { tenantId: string; requestId: string };
+    const body = (request.body ?? {}) as { resolutionNotes?: string };
+    const res = await reviewSeatRequest(db, {
+      tenantId,
+      requestId,
+      decision: "approve",
+      actorId: user.sub,
+      resolutionNotes: body.resolutionNotes ?? null,
+    });
+    if (!res.ok) {
+      return reply.code(res.code === "request_not_found" ? 404 : 409).send(res);
+    }
+    return res;
+  });
+
+  app.post("/api/billing/:tenantId/seat-requests/:requestId/deny", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    if (!isPlatform(user)) {
+      return reply.code(403).send({ error: "Only platform admins may deny seat requests" });
+    }
+    const { tenantId, requestId } = request.params as { tenantId: string; requestId: string };
+    const body = (request.body ?? {}) as { resolutionNotes?: string };
+    const res = await reviewSeatRequest(db, {
+      tenantId,
+      requestId,
+      decision: "deny",
+      actorId: user.sub,
+      resolutionNotes: body.resolutionNotes ?? null,
+    });
+    if (!res.ok) {
+      return reply.code(res.code === "request_not_found" ? 404 : 409).send(res);
+    }
+    return res;
+  });
 }

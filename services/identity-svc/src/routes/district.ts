@@ -74,7 +74,12 @@ import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
-import { buildDistrictSettings, isPerLearnerDrilldownEnabled } from "../lib/district-settings.js";
+import {
+  buildDistrictSettings,
+  isPerLearnerDrilldownEnabled,
+  isSponsorOrgTenantType,
+  PER_LEARNER_DRILLDOWN_KEY,
+} from "../lib/district-settings.js";
 import { parseJurisdictionInput } from "../lib/whole-learner-jurisdiction.js";
 import { evaluateBrandPalette } from "@aivo/brand";
 import {
@@ -914,15 +919,25 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     { schema: getDistrictLearnersByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
-      // Per-learner drill-down is a tenant privacy setting, default OFF
-      // (design §7). Enforced here — not only in the console UI — so a
-      // direct API call cannot bypass the aggregate-first policy.
-      const [settingsRow] = await db
-        .select({ featureOverrides: districtSettings.featureOverrides })
-        .from(districtSettings)
-        .where(eq(districtSettings.tenantId, req.tenantId))
-        .limit(1);
-      if (!isPerLearnerDrilldownEnabled(settingsRow?.featureOverrides)) {
+      const [[settingsRow], [tenantRow]] = await Promise.all([
+        db
+          .select({ featureOverrides: districtSettings.featureOverrides })
+          .from(districtSettings)
+          .where(eq(districtSettings.tenantId, req.tenantId))
+          .limit(1),
+        db
+          .select({ type: tenants.type })
+          .from(tenants)
+          .where(eq(tenants.id, req.tenantId))
+          .limit(1),
+      ]);
+      const callerRole = String(req.user?.role ?? "").toUpperCase();
+      const isSponsorContext =
+        isSponsorOrgTenantType(tenantRow?.type) ||
+        callerRole === "FOUNDATION_ADMIN" ||
+        callerRole === "NONPROFIT_ADMIN";
+
+      if (!isSponsorContext && !isPerLearnerDrilldownEnabled(settingsRow?.featureOverrides)) {
         return reply.status(403).send({ error: "per_learner_drilldown_disabled" });
       }
       const { id } = req.params as { id: string };
@@ -932,6 +947,40 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(and(eq(learners.id, id), districtLearner(req.tenantId)))
         .limit(1);
       if (!learner) return sendDistrictLearnerMiss(db, req, reply, id);
+
+      if (isSponsorContext) {
+        // J1.4: Sponsor organizations are aggregate-only by default. Child-level
+        // visibility requires explicit per-family consent, is audited, and NEVER
+        // includes IEP records, sensory profiles, or clinical interventions.
+        const consent = (learner.supportPreferences as any)?.sponsorDataConsent;
+        if (consent?.granted !== true) {
+          return reply.status(403).send({
+            error: "sponsor_family_consent_required",
+            detail:
+              "Sponsor organizations are aggregate-only unless the learner's family has granted explicit per-family sharing consent.",
+          });
+        }
+        await auditDistrictRead(
+          db,
+          "district_learners_view",
+          req,
+          { type: "learner", id: learner.id },
+          {
+            sponsorConsentedView: true,
+            consentUpdatedAt: consent.updatedAt ?? null,
+            privacyMode: "consented_summary",
+          },
+        );
+        return {
+          learner: presentLearner(learner, { includeDateOfBirth: false }),
+          parent: null,
+          school: null,
+          sensoryProfile: null,
+          ieps: [],
+          interventions: [],
+          privacyNotice: "consented_non_clinical_summary",
+        };
+      }
 
       const [parent] = await db
         .select({ id: users.id, name: users.name, email: users.email })
@@ -2124,9 +2173,37 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
       });
 
+      const [seatPoolRow] = await db
+        .select()
+        .from(seatPools)
+        .where(eq(seatPools.tenantId, tid))
+        .limit(1);
+      const authoritativeLearnerLimit = seatPoolRow
+        ? Number(seatPoolRow.total)
+        : Number(tenant?.seatLimit ?? limits.learners ?? 0) || 200;
+      const authoritativeLearnerUsed = seatPoolRow
+        ? Math.max(Number(seatPoolRow.used ?? 0), Number(learnerCount.count))
+        : Number(learnerCount.count);
+      const learnerLimitSource = seatPoolRow
+        ? "seat_pool"
+        : tenant?.seatLimit != null
+          ? "tenant_display"
+          : limits.learners
+            ? "configured"
+            : "default";
+
       return {
         users: { used: userCount.count, limit: limits.users || 500 },
-        learners: { used: learnerCount.count, limit: limits.learners || 200 },
+        learners: { used: authoritativeLearnerUsed, limit: authoritativeLearnerLimit },
+        seats: seatPoolRow
+          ? {
+              total: Number(seatPoolRow.total),
+              allocated: Number(seatPoolRow.allocated ?? 0),
+              used: authoritativeLearnerUsed,
+              remaining: Math.max(0, Number(seatPoolRow.total) - authoritativeLearnerUsed),
+              source: "seat_pool",
+            }
+          : null,
         teachers: { used: teacherCount.count, limit: limits.teachers || 50 },
         schools: { used: schoolCount.count, limit: limits.schools || 10 },
         aiCalls: { used: Number(aiCallCount.count), limit: limits.aiCalls || 10000, period: "monthly" },
@@ -2134,7 +2211,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         // Real stored-content size (curriculum uploads + IEP documents),
         // tenant-scoped, in MB — computed from actual rows, not fabricated.
         storage: { usedMb: storageUsedMb, limitMb: limits.storageMb || 10240 },
-        plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
+        plan: seatPoolRow?.planId || (tenant?.settings as any)?.subscription?.plan || "Enterprise",
         // C5 (additive): every count above is a live SQL aggregate, so the
         // source is as fresh as the read. `limitsSource` names which limits
         // were configured on the tenant and which are the built-in defaults
@@ -2142,13 +2219,20 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         readAt: readAt.toISOString(),
         sourceAsOf: readAt.toISOString(),
         monthWindowStart: monthStart.toISOString(),
-        limitsSource: Object.fromEntries(
-          ["users", "learners", "teachers", "schools", "aiCalls", "tutorSessions", "storageMb"].map((k) => [
-            k,
-            limits[k] ? "configured" : "default",
-          ]),
-        ),
-        planSource: (tenant?.settings as any)?.subscription?.plan ? "configured" : "default",
+        limitsSource: {
+          ...Object.fromEntries(
+            ["users", "teachers", "schools", "aiCalls", "tutorSessions", "storageMb"].map((k) => [
+              k,
+              limits[k] ? "configured" : "default",
+            ]),
+          ),
+          learners: learnerLimitSource,
+        },
+        planSource: seatPoolRow?.planId
+          ? "seat_pool"
+          : (tenant?.settings as any)?.subscription?.plan
+            ? "configured"
+            : "default",
       };
     }),
   );
@@ -2301,6 +2385,32 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
             detail:
               "Sensitive health & SEL content is configured under the district's whole-learner policy (two-person approval), not a feature override.",
           });
+        }
+        // J1.4: Sponsor organizations (B2B_FOUNDATION, B2B_NONPROFIT) cannot
+        // self-enable per-learner drill-down; child-level visibility requires
+        // explicit per-family consent.
+        if (
+          Object.prototype.hasOwnProperty.call(incoming, PER_LEARNER_DRILLDOWN_KEY) &&
+          isPerLearnerDrilldownEnabled({ [PER_LEARNER_DRILLDOWN_KEY]: incoming[PER_LEARNER_DRILLDOWN_KEY] })
+        ) {
+          const [tenantTypeRow] = await db
+            .select({ type: tenants.type })
+            .from(tenants)
+            .where(eq(tenants.id, tid))
+            .limit(1);
+          const callerRole = String(req.user?.role ?? "").toUpperCase();
+          if (
+            isSponsorOrgTenantType(tenantTypeRow?.type) ||
+            callerRole === "FOUNDATION_ADMIN" ||
+            callerRole === "NONPROFIT_ADMIN"
+          ) {
+            return reply.status(403).send({
+              error: "sponsor_drilldown_forbidden",
+              keys: [PER_LEARNER_DRILLDOWN_KEY],
+              detail:
+                "Sponsor organizations are aggregate-only by default. Per-learner visibility requires explicit per-family consent.",
+            });
+          }
         }
         const next: Record<string, unknown> = { ...incoming };
         for (const key of PLATFORM_GOVERNED_OVERRIDE_KEYS) {
@@ -2926,20 +3036,36 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(districtLearner(tid));
       const total = Number(totalRow.count) || 1;
 
+      const [tenantRow] = await db
+        .select({ type: tenants.type })
+        .from(tenants)
+        .where(eq(tenants.id, tid))
+        .limit(1);
+      const callerRole = String(req.user?.role ?? "").toUpperCase();
+      const isSponsor =
+        isSponsorOrgTenantType(tenantRow?.type) ||
+        callerRole === "FOUNDATION_ADMIN" ||
+        callerRole === "NONPROFIT_ADMIN";
+
       const MIN_COHORT_CELL_SIZE = 5;
+      const totalCount = Number(totalRow.count);
+      const suppressTotal = isSponsor && totalCount > 0 && totalCount < MIN_COHORT_CELL_SIZE;
       return {
         cohorts: flCounts.map((c: any) => {
           const n = Number(c.count);
           const smallCell = n > 0 && n < MIN_COHORT_CELL_SIZE;
+          const suppressed = isSponsor && smallCell;
           return {
             level: c.level,
-            count: n,
-            pct: Math.round((n / total) * 100),
+            count: suppressed ? null : n,
+            pct: suppressed ? null : Math.round((n / total) * 100),
             smallCell,
+            suppressed,
             suppressionReason: smallCell ? "below_min_cell_size" : null,
           };
         }),
-        total: Number(totalRow.count),
+        total: suppressTotal ? null : totalCount,
+        suppressed: suppressTotal,
         minCellSize: MIN_COHORT_CELL_SIZE,
         metricDefinition: {
           version: "district-cohorts.v2",
@@ -3451,12 +3577,18 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .send({ error: "requestedSeats must be an integer between 1 and 100000" });
       }
       const tid = req.tenantId;
-      const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tid)).limit(1);
+      const [[tenant], [poolRow]] = await Promise.all([
+        db.select().from(tenants).where(eq(tenants.id, tid)).limit(1),
+        db.select().from(seatPools).where(eq(seatPools.tenantId, tid)).limit(1),
+      ]);
       const limits = (tenant?.settings as any)?.subscription?.limits || {};
-      const currentSeats = Number(limits.users) || 0;
+      // J1.1: Compare against the authoritative seat_pools.total (never staff limits.users).
+      const currentSeats = poolRow
+        ? Number(poolRow.total ?? 0)
+        : Number(tenant?.seatLimit ?? limits.learners ?? 0);
       if (requested <= currentSeats) {
         return reply.status(400).send({
-          error: `Requested seats (${requested}) must exceed current allocation (${currentSeats})`,
+          error: `Requested seats (${requested}) must exceed current pool capacity (${currentSeats})`,
         });
       }
       const [row] = await db

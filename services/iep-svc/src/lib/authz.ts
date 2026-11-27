@@ -479,7 +479,9 @@ export function requireDistrictScope(claims: AuthClaims, districtId: string): Au
   if (!claims.sub) return deny("unauthenticated");
   if (!districtId) return deny("invalid_input");
   const role = (claims.role ?? "").toUpperCase();
-  const allowed = role === "DISTRICT_ADMIN" || role === "NONPROFIT_ADMIN" || role === "FOUNDATION_ADMIN";
+  // J1.4: sponsor-org admins (FOUNDATION_ADMIN, NONPROFIT_ADMIN) never hold
+  // IEP scope — sponsors are aggregate-only and cannot read IEP records.
+  const allowed = role === "DISTRICT_ADMIN";
   const platform = role === "PLATFORM_ADMIN";
   if (!allowed && !platform) return deny("no_active_relationship");
   return {
@@ -544,7 +546,9 @@ export async function requireDurableSchoolScope(
     return { allow: true, relationship, relationships: [relationship], reason: "granted", tenantId: claims.tenantId };
   }
 
-  if (role === "DISTRICT_ADMIN" || role === "PLATFORM_ADMIN" || role === "NONPROFIT_ADMIN" || role === "FOUNDATION_ADMIN") {
+  // J1.4: sponsor-org roles (FOUNDATION_ADMIN, NONPROFIT_ADMIN) are excluded
+  // from IEP school scope — sponsors are aggregate-only and never read IEPs.
+  if (role === "DISTRICT_ADMIN" || role === "PLATFORM_ADMIN") {
     const platform = role === "PLATFORM_ADMIN";
     if (!platform && !claims.tenantId) return deny("unauthenticated");
     const [school] = await db

@@ -142,8 +142,8 @@ const TENANT_ROWS: ReadonlyArray<{
   { plan: "premium", stripeStatus: "trialing", periodEnd: 20 * DAY, covered: true, access: "premium" },
   { plan: "premium", stripeStatus: "trialing", periodEnd: -2 * DAY, covered: false, access: "free" },
   { plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, covered: true, access: "enterprise" },
-  { plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, covered: false, access: "denied" },
-  { plan: "district", stripeStatus: "ACTIVE", periodEnd: -1, covered: false, access: "denied" },
+  { plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, covered: false, access: "free" },
+  { plan: "district", stripeStatus: "ACTIVE", periodEnd: -1, covered: false, access: "free" },
   { plan: "district", stripeStatus: "active", periodEnd: null, covered: true, access: "enterprise" },
 ];
 
@@ -173,12 +173,10 @@ test("a stored tenant row means the same thing to Free activation and to tutor a
 
 /*
  * What an ENDED sponsorship means, and what an explicit Free choice means
- * (h4, P05 verifier finding). The rows above are read as an organization's
- * rows: an ended contract denies. For a FAMILY tenant an ended sponsorship
- * row grants nothing, so the child resolves as having no billing record
- * (Free). Otherwise, aligning the entitlement runtime with the period-end
- * rule would lock a family on an ended pilot out of all learning, although
- * its parent explicitly chose Free.
+ * (J1.5 universal Free expiry floor). An ended sponsorship row grants nothing
+ * paid for EVERY tenant type (family, district, school, nonprofit, foundation),
+ * so the learner floors to Free (Sage + Nova, 60 min/week, data stays with
+ * the family) instead of being locked out of learning.
  */
 
 test("isFamilyTenantType: only B2C_FAMILY (trimmed, any case); unknown is not a family", () => {
@@ -188,7 +186,7 @@ test("isFamilyTenantType: only B2C_FAMILY (trimmed, any case); unknown is not a 
   }
 });
 
-/** tenantType, stored row → the grant, written by hand (null = grants nothing). */
+/** tenantType, stored row → the grant, written by hand (null = grants nothing, floors to Free). */
 const GRANTS: ReadonlyArray<{
   tenantType: string | null;
   plan: string;
@@ -196,18 +194,17 @@ const GRANTS: ReadonlyArray<{
   periodEnd: number | null;
   grant: { planId: string; status: string; sponsorshipType: string } | null;
 }> = [
-  // A family's ENDED sponsorship grants nothing: past its period end, or stored as ended.
+  // An ENDED sponsorship grants nothing paid and floors to Free for EVERY tenant type (J1.5).
   { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "ACTIVE", periodEnd: -2 * DAY, grant: null },
   { tenantType: "B2C_FAMILY", plan: "district", stripeStatus: "active", periodEnd: -1, grant: null },
   { tenantType: "B2C_FAMILY", plan: "school", stripeStatus: "active", periodEnd: -DAY, grant: null },
   { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "expired", periodEnd: 20 * DAY, grant: null },
   { tenantType: " b2c_family ", plan: "enterprise", stripeStatus: " EXPIRED ", periodEnd: null, grant: null },
-  // An organization's ended sponsorship keeps governing (the resolver denies).
-  { tenantType: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
-  { tenantType: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
-  { tenantType: "B2B_NONPROFIT", plan: "enterprise", stripeStatus: "active", periodEnd: -DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
-  // An unknown tenant type changes nothing about what is served.
-  { tenantType: null, plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
+  { tenantType: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -DAY, grant: null },
+  { tenantType: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, grant: null },
+  { tenantType: "B2B_NONPROFIT", plan: "enterprise", stripeStatus: "active", periodEnd: -DAY, grant: null },
+  { tenantType: "B2B_FOUNDATION", plan: "enterprise", stripeStatus: "active", periodEnd: -DAY, grant: null },
+  { tenantType: null, plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, grant: null },
   // A LIVE sponsorship is granted on every tenant type, a family's included.
   { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, grant: { planId: "enterprise", status: "active", sponsorshipType: "enterprise" } },
   { tenantType: "B2C_FAMILY", plan: "district", stripeStatus: "ACTIVE", periodEnd: null, grant: { planId: "enterprise", status: "active", sponsorshipType: "enterprise" } },
@@ -219,7 +216,7 @@ const GRANTS: ReadonlyArray<{
   { tenantType: "B2C_FAMILY", plan: "free", stripeStatus: "active", periodEnd: null, grant: { planId: "free", status: "active", sponsorshipType: "free" } },
 ];
 
-test("tenantRowGrant: an ended sponsorship grants a family's child nothing; an organization's keeps governing", () => {
+test("tenantRowGrant: an ended sponsorship floors to Free for every tenant type (J1.5)", () => {
   for (const row of GRANTS) {
     const label = `${JSON.stringify(row.tenantType)} ${row.plan}/${JSON.stringify(row.stripeStatus)}/${row.periodEnd === null ? "no end" : `${row.periodEnd}ms`}`;
     const grant = tenantRowGrant(
@@ -228,7 +225,7 @@ test("tenantRowGrant: an ended sponsorship grants a family's child nothing; an o
       NOW,
     );
     if (row.grant === null) {
-      assert.equal(grant, null, `${label}: grants nothing`);
+      assert.equal(grant, null, `${label}: grants nothing (floors to Free)`);
     } else {
       assert.ok(grant, `${label}: grants ${row.grant.planId}`);
       assert.equal(grant.planId, row.grant.planId, `${label}: plan`);
@@ -257,12 +254,12 @@ const CHOICES: ReadonlyArray<{
   { plan: { source: "assignment", planId: "premium", storedPlan: "premium", status: "past_due", sponsorshipType: "consumer" }, choice: "covered", served: "premium" },
   { plan: { source: "tenant", planId: "enterprise", storedPlan: "enterprise", status: "active", sponsorshipType: "enterprise" }, choice: "covered", served: "enterprise" },
   { plan: { source: "assignment", planId: "enterprise", storedPlan: "enterprise", status: "active", sponsorshipType: "enterprise", enterpriseContractId: "c-1" }, choice: "covered", served: "enterprise" },
-  // An organization's ended sponsorship: denied, so Free is NOT what this learner gets.
-  { plan: { source: "tenant", planId: "enterprise", storedPlan: "district", status: "expired", sponsorshipType: "enterprise" }, choice: "sponsorship_ended", served: "denied" },
-  { plan: { source: "tenant", planId: "enterprise", storedPlan: "enterprise", status: " EXPIRED ", sponsorshipType: "enterprise" }, choice: "sponsorship_ended", served: "denied" },
+  // J1.5: an ended sponsorship floors to Free for every tenant type.
+  { plan: { source: "tenant", planId: "enterprise", storedPlan: "district", status: "expired", sponsorshipType: "enterprise" }, choice: "free", served: "free" },
+  { plan: { source: "tenant", planId: "enterprise", storedPlan: "enterprise", status: " EXPIRED ", sponsorshipType: "enterprise" }, choice: "free", served: "free" },
 ];
 
-test("freeChoiceFor: 'free' exactly when the resolver serves Free; an organization's ended sponsorship is never 'free'", () => {
+test("freeChoiceFor: 'free' whenever the resolver serves Free, including ended sponsorships (J1.5)", () => {
   for (const row of CHOICES) {
     const label = `${row.plan.source} ${row.plan.storedPlan}/${JSON.stringify(row.plan.status)}`;
     assert.equal(freeChoiceFor(row.plan), row.choice, `${label}: Free choice`);
@@ -278,20 +275,16 @@ test("freeChoiceFor: 'free' exactly when the resolver serves Free; an organizati
   }
 });
 
-test("a family's ended sponsorship, read end to end: no grant, so the child is Free and the Free choice is true", () => {
-  for (const [plan, stripeStatus, periodEnd] of [
-    ["enterprise", "ACTIVE", -2 * DAY],
-    ["district", "active", -1],
-  ] as const) {
-    const row = { plan, stripeStatus, currentPeriodEnd: at(periodEnd) };
-    // The loaders resolve a learner with no applicable record as `none` (Free).
-    assert.equal(tenantRowGrant(row, "B2C_FAMILY", NOW), null);
-    const none = { source: "none" as const, planId: "free", storedPlan: null, status: "active", sponsorshipType: "free" as const };
-    assert.equal(freeChoiceFor(none), "free");
-
-    // The same row on a district tenant: an expired contract that denies, and a refused Free choice.
-    const org = tenantRowGrant(row, "B2B_DISTRICT", NOW);
-    assert.ok(org);
-    assert.equal(freeChoiceFor({ source: "tenant", ...org }), "sponsorship_ended");
+test("an ended sponsorship floors to Free end to end on family, district, school, nonprofit, and foundation tenants (J1.5)", () => {
+  for (const tenantType of ["B2C_FAMILY", "B2B_DISTRICT", "B2B_SCHOOL", "B2B_NONPROFIT", "B2B_FOUNDATION"] as const) {
+    for (const [plan, stripeStatus, periodEnd] of [
+      ["enterprise", "ACTIVE", -2 * DAY],
+      ["district", "active", -1],
+    ] as const) {
+      const row = { plan, stripeStatus, currentPeriodEnd: at(periodEnd) };
+      assert.equal(tenantRowGrant(row, tenantType, NOW), null, `${tenantType} ${plan}`);
+      const none = { source: "none" as const, planId: "free", storedPlan: null, status: "active", sponsorshipType: "free" as const };
+      assert.equal(freeChoiceFor(none), "free", `${tenantType} ${plan}`);
+    }
   }
 });

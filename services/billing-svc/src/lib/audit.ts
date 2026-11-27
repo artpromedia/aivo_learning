@@ -44,6 +44,14 @@ export type BillingAuditEventType =
   | "billing.seats.allocation_inconsistent"
   // RT-08: a commercially authorized sales order minted the pool capacity.
   | "billing.seats.pool_provisioned"
+  // J1: per-learner enterprise/sponsor seat lifecycle, seat requests & vouchers.
+  | "billing.seats.learner_assigned"
+  | "billing.seats.learner_revoked"
+  | "billing.seat_request.approved"
+  | "billing.seat_request.denied"
+  | "billing.sponsor.vouchers_issued"
+  | "billing.sponsor.voucher_redeemed"
+  | "billing.sponsor.renewal_requested"
   | "billing.overage"
   | "billing.coupon.created"
   | "billing.coupon.disabled"
@@ -97,6 +105,8 @@ export type BillingAuditEventType =
   | "learner.plan_assigned"
   | "learner.plan_upgraded"
   | "learner.plan_downgrade_scheduled"
+  | "learner.sponsor_sharing_consented"
+  | "learner.sponsor_sharing_revoked"
   // A paid assignment's unregistered plan_version was restamped from its
   // purchase record (routes/offers.ts reconciliation backfill).
   | "learner.plan_version_reconciled"

@@ -30,6 +30,7 @@ const ANY_OBJECT_RESPONSE = {
   401: { type: "object", additionalProperties: true },
   403: { type: "object", additionalProperties: true },
   404: { type: "object", additionalProperties: true },
+  410: { type: "object", additionalProperties: true },
 };
 
 function firstNameOnly(fullName: string): string {
@@ -573,7 +574,34 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
             .returning()
         )[0];
 
-      // Enqueue durable invitation email in email_outbox (V2 email-first sign-in).
+      // J1.6: Mint a real hashed single-use activation token in
+      // `district_admin_invites` (role = COMMUNITY_FACILITATOR) so the invited
+      // facilitator can actually activate their account and sign in.
+      const cryptoMod = await import("node:crypto");
+      const { districtAdminInvites } = await import("@aivo/db");
+      const rawActivationToken = cryptoMod.randomBytes(32).toString("base64url");
+      const activationTokenHash = cryptoMod
+        .createHash("sha256")
+        .update(rawActivationToken)
+        .digest("hex");
+      const inviteExpiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000);
+      await db.insert(districtAdminInvites).values({
+        tenantId: claims.tenantId,
+        email,
+        name: facilitatorUser.name,
+        role: "COMMUNITY_FACILITATOR",
+        invitedBy: claims.sub,
+        tokenHash: activationTokenHash,
+        expiresAt: inviteExpiresAt,
+      });
+      const webBase = (
+        process.env.WEB_BASE_URL ??
+        process.env.WEB_APP_URL ??
+        "https://app.aivolearning.com"
+      ).replace(/\/$/, "");
+      const activationUrl = `${webBase}/accept-invite?token=${encodeURIComponent(rawActivationToken)}&role=COMMUNITY_FACILITATOR`;
+
+      // Enqueue durable invitation email in email_outbox with the real activation link.
       await db
         .insert(emailOutbox)
         .values({
@@ -589,7 +617,8 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
             cohortName,
             facilitatorName: facilitatorUser.name,
             invitedBy: claims.sub,
-            signInPath: "/signin",
+            activationUrl,
+            signInPath: `/accept-invite?token=${encodeURIComponent(rawActivationToken)}`,
           },
           tag: "community_facilitator_invite",
           status: "pending",
@@ -615,6 +644,8 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
           facilitatorName: facilitatorUser.name,
           facilitatorEmail: facilitatorUser.email,
           status: assignment.status,
+          activationExpiresAt: inviteExpiresAt.toISOString(),
+          ...(process.env.NODE_ENV !== "production" ? { activationUrl } : {}),
           createdAt:
             assignment.createdAt instanceof Date
               ? assignment.createdAt.toISOString()
@@ -681,6 +712,255 @@ export async function registerCommunityFacilitatorRoutes(app: FastifyInstance): 
         status: updated.status,
         revokedAt: updated.revokedAt instanceof Date ? updated.revokedAt.toISOString() : now.toISOString(),
       });
+    },
+  );
+
+  // ── 6. J1.6: Activate Community Facilitator Invite Token ─────────────────
+  app.post(
+    "/api/family/facilitator/activate",
+    { schema: { response: ANY_OBJECT_RESPONSE } },
+    async (req, reply) => {
+      const body = (req.body ?? {}) as { token?: string; name?: string };
+      const rawToken = String(body.token ?? "").trim();
+      if (!rawToken) {
+        return reply.status(400).send({ error: "activation token is required" });
+      }
+      const cryptoMod = await import("node:crypto");
+      const { districtAdminInvites } = await import("@aivo/db");
+      const { isNull } = await import("drizzle-orm");
+      const tokenHash = cryptoMod.createHash("sha256").update(rawToken).digest("hex");
+      const now = new Date();
+
+      const [invite] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(
+          and(
+            eq(districtAdminInvites.tokenHash, tokenHash),
+            eq(districtAdminInvites.role, "COMMUNITY_FACILITATOR"),
+            isNull(districtAdminInvites.acceptedAt),
+            isNull(districtAdminInvites.revokedAt),
+          ),
+        )
+        .limit(1);
+
+      if (!invite) {
+        return reply.status(404).send({ error: "invite_invalid_or_used" });
+      }
+      if (invite.expiresAt && new Date(invite.expiresAt).getTime() <= now.getTime()) {
+        return reply.status(410).send({ error: "invite_expired" });
+      }
+
+      const [user] = await db
+        .update(users)
+        .set({
+          emailVerified: true,
+          ...(body.name?.trim() ? { name: body.name.trim() } : {}),
+          updatedAt: now,
+        } as any)
+        .where(
+          and(
+            eq(users.tenantId, invite.tenantId),
+            sql`lower(${users.email}) = ${String(invite.email).toLowerCase()}`,
+          ),
+        )
+        .returning({ id: users.id, email: users.email, name: users.name, role: users.role });
+
+      if (!user) {
+        return reply.status(404).send({ error: "facilitator_user_not_found" });
+      }
+
+      await db
+        .update(districtAdminInvites)
+        .set({ acceptedAt: now })
+        .where(eq(districtAdminInvites.id, invite.id));
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: invite.tenantId,
+        userId: user.id,
+        onBehalfOfId: null,
+        eventType: "FACILITATOR_ACCOUNT_ACTIVATED",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { inviteId: invite.id },
+      });
+
+      return reply.send({
+        ok: true,
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        activatedAt: now.toISOString(),
+      });
+    },
+  );
+
+  // ── 7. J1.6: Sponsor Admin Cohort Learner Enrolment & Removal ────────────
+  app.post(
+    "/api/family/sponsor/cohorts/:cohortId/learners",
+    { schema: { response: ANY_OBJECT_RESPONSE } },
+    async (req, reply) => {
+      const claims = await authenticateRequest(req, reply);
+      if (!claims) return;
+      if (!SPONSOR_ADMIN_ROLES.has(claims.role)) {
+        return reply.status(403).send({
+          error: "forbidden",
+          message: "Only sponsor or organization admins can enrol learners into cohorts.",
+        });
+      }
+      const { cohortId } = (req.params ?? {}) as { cohortId?: string };
+      const body = (req.body ?? {}) as { learnerId?: string; approvedSupportCue?: string };
+      if (!isUuid(cohortId) || !isUuid(body.learnerId)) {
+        return reply.status(400).send({ error: "valid cohortId and learnerId are required" });
+      }
+
+      const [cohort] = await db
+        .select({ id: sponsorCohorts.id })
+        .from(sponsorCohorts)
+        .where(
+          and(
+            eq(sponsorCohorts.id, cohortId),
+            eq(sponsorCohorts.tenantId, claims.tenantId),
+            eq(sponsorCohorts.status, "active"),
+          ),
+        )
+        .limit(1);
+      if (!cohort) {
+        return reply.status(404).send({ error: "Cohort not found in your organization." });
+      }
+
+      // Verify learner belongs to this tenant OR holds an active sponsored seat under this tenant.
+      const { enterpriseContracts, enterpriseSeatAssignments } = await import("@aivo/db");
+      const [directLearner] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, body.learnerId))
+        .limit(1);
+      if (!directLearner) {
+        return reply.status(404).send({ error: "Learner not found." });
+      }
+      let eligible = directLearner.tenantId === claims.tenantId;
+      if (!eligible) {
+        const [seat] = await db
+          .select({ id: enterpriseSeatAssignments.id })
+          .from(enterpriseSeatAssignments)
+          .innerJoin(enterpriseContracts, eq(enterpriseSeatAssignments.contractId, enterpriseContracts.id))
+          .where(
+            and(
+              eq(enterpriseContracts.tenantId, claims.tenantId),
+              eq(enterpriseSeatAssignments.learnerId, body.learnerId),
+              eq(enterpriseSeatAssignments.status, "active"),
+            ),
+          )
+          .limit(1);
+        eligible = Boolean(seat);
+      }
+      if (!eligible) {
+        return reply.status(403).send({
+          error: "learner_not_sponsored",
+          message: "Learner must hold an active seat under your organization to join a cohort.",
+        });
+      }
+
+      const supportCue = String(body.approvedSupportCue ?? "").trim().slice(0, 240);
+      const now = new Date();
+      const [existing] = await db
+        .select()
+        .from(sponsorCohortLearners)
+        .where(
+          and(
+            eq(sponsorCohortLearners.tenantId, claims.tenantId),
+            eq(sponsorCohortLearners.cohortId, cohortId),
+            eq(sponsorCohortLearners.learnerId, body.learnerId),
+          ),
+        )
+        .limit(1);
+
+      let enrollment: any;
+      if (existing) {
+        [enrollment] = await db
+          .update(sponsorCohortLearners)
+          .set({
+            status: "active",
+            ...(supportCue ? { approvedSupportCue: supportCue } : {}),
+            updatedAt: now,
+          } as any)
+          .where(eq(sponsorCohortLearners.id, existing.id))
+          .returning();
+      } else {
+        [enrollment] = await db
+          .insert(sponsorCohortLearners)
+          .values({
+            tenantId: claims.tenantId,
+            cohortId,
+            learnerId: body.learnerId,
+            approvedSupportCue: supportCue || "Standard encouragement",
+            status: "active",
+          } as any)
+          .returning();
+      }
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: claims.tenantId,
+        userId: claims.sub,
+        onBehalfOfId: null,
+        eventType: "COHORT_LEARNER_ENROLLED",
+        resourceType: "sponsor_cohort_learner",
+        resourceId: enrollment.id,
+        details: { cohortId, learnerId: body.learnerId },
+      });
+
+      return reply.status(existing ? 200 : 201).send({
+        ok: true,
+        enrollment: {
+          id: enrollment.id,
+          cohortId: enrollment.cohortId,
+          learnerId: enrollment.learnerId,
+          status: enrollment.status,
+          approvedSupportCue: enrollment.approvedSupportCue,
+        },
+      });
+    },
+  );
+
+  app.delete(
+    "/api/family/sponsor/cohorts/:cohortId/learners/:learnerId",
+    { schema: { response: ANY_OBJECT_RESPONSE } },
+    async (req, reply) => {
+      const claims = await authenticateRequest(req, reply);
+      if (!claims) return;
+      if (!SPONSOR_ADMIN_ROLES.has(claims.role)) {
+        return reply.status(403).send({ error: "forbidden" });
+      }
+      const { cohortId, learnerId } = (req.params ?? {}) as { cohortId?: string; learnerId?: string };
+      if (!isUuid(cohortId) || !isUuid(learnerId)) {
+        return reply.status(400).send({ error: "valid cohortId and learnerId are required" });
+      }
+      const now = new Date();
+      const [removed] = await db
+        .update(sponsorCohortLearners)
+        .set({ status: "removed", updatedAt: now } as any)
+        .where(
+          and(
+            eq(sponsorCohortLearners.tenantId, claims.tenantId),
+            eq(sponsorCohortLearners.cohortId, cohortId),
+            eq(sponsorCohortLearners.learnerId, learnerId),
+          ),
+        )
+        .returning();
+      if (!removed) return reply.status(404).send({ error: "Enrollment not found." });
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: claims.tenantId,
+        userId: claims.sub,
+        onBehalfOfId: null,
+        eventType: "COHORT_LEARNER_REMOVED",
+        resourceType: "sponsor_cohort_learner",
+        resourceId: removed.id,
+        details: { cohortId, learnerId },
+      });
+      return reply.send({ ok: true, cohortId, learnerId, status: "removed" });
     },
   );
 }

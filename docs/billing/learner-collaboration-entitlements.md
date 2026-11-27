@@ -260,3 +260,11 @@ expiration — see
 | Seat counting + transactional enforcement | `services/family-svc/src/lib/collaboration-seats.ts` |
 | API | `services/family-svc/src/routes/learner-team.ts` |
 | Tests | `packages/billing-entitlements/tests/collaboration-entitlements.test.ts`, `services/family-svc/test/learner-team-seats.test.ts` |
+
+## 11. Enterprise & Sponsor Seat Pools, Vouchers, Privacy, and Expiry Floor (J1)
+
+- **One seat model (`seat_pools`):** District, school, foundation, and nonprofit contracts own one authoritative `seat_pools` row locked with `FOR UPDATE` on every learner assignment, revocation, reassignment, and seat-request approval. `tenants.seat_limit` and `settings.subscription.limits` are derived display fields only.
+- **Per-learner contract assignments:** Assigning or rostering any B2B learner (SIS, CSV, district/school provisioning, or sponsor voucher redemption) writes both `enterprise_seat_assignments` and `learner_plan_assignments` (`enterpriseContractId`, tier `planId`, `sponsorshipType = 'enterprise'`) so every learner (1..N) resolves to the contract's plan and collaboration caps across `@aivo/entitlement-runtime`, `billing-svc`, and `family-svc`.
+- **Sponsor vouchers & family data ownership:** `FOUNDATION_ADMIN` and `NONPROFIT_ADMIN` are minted by sales tenant provisioning and may allocate seats and issue single-use voucher codes/links (with optional eligibility attestation and waitlist when full). Redeeming a voucher keeps or creates the family's own `B2C_FAMILY` account so learner data remains owned by the family.
+- **Sponsor privacy:** Sponsor tenants are aggregate-only by default with small-cell suppression (`n < 5` suppressed). Sponsor admins cannot self-enable `perLearnerDrilldown` and hold no IEP scope in `iep-svc`. Child-level sharing requires explicit per-family consent surfaced as "What your sponsor sees" and logged on every read.
+- **Sponsorship expiry floor:** 60 / 30 / 7-day notices are enqueued for both sponsor and covered families before term end, followed by any configured grace window, and then a universal floor to **Aivo Free** for every tenant type while all learner data remains with the family.

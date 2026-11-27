@@ -1119,6 +1119,14 @@ export interface LearnerPlanInfo {
   priceLabel: string;
   amountCents?: number | null;
   sponsorshipType: "free" | "consumer" | "enterprise";
+  sponsor?: {
+    name: string;
+    contractId: string | null;
+    tierDisplayName: string;
+    termEndsAt: string | null;
+    whatSponsorSees: "aggregate_only" | "consented_summary";
+    dataOwnership: "family";
+  } | null;
   status: string;
   source: "assignment" | "tenant" | "none";
   cancelAtPeriodEnd: boolean;
