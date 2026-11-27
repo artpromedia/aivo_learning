@@ -115,6 +115,7 @@ import {
   applyReadAloudSuppression,
   freezeAndServeInstance,
   hashPayload,
+  isObservationalLearner,
   prepareItemServing,
   presentationAccessPlan,
   type PreparedServing,
@@ -1073,7 +1074,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // session completes immediately as observational, placement is the
       // honest PreK interim (delivery at K, every subject not_measured), and
       // lessons can start straight away.
-      if (parseGrade(bankParams.gradeBand) === PREK_GRADE) {
+      // J4: a PRE_SYMBOLIC learner at ANY grade takes the same observational
+      // route — never scored multiple choice — placed at the enrolled grade
+      // with every subject not measured.
+      const observationalPathway =
+        parseGrade(bankParams.gradeBand) === PREK_GRADE
+          ? ("prek" as const)
+          : isObservationalLearner(learner)
+            ? ("pre_symbolic" as const)
+            : null;
+      if (observationalPathway) {
         const prekAccess = prepared
           ? await scopedStartAccess(db, learner, prepared.receipts)
           : await resolveStartAccessContext(db, learner, { log: assessmentRouteLog.logger });
@@ -1087,6 +1097,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           accessContext: prekAccessContext,
           request: req,
           log: assessmentRouteLog.logger,
+          pathway: observationalPathway,
         });
         return reply.send(prek);
       }

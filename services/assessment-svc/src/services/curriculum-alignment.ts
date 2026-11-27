@@ -561,6 +561,52 @@ export function buildPrekObservationalAlignmentPatch(opts: {
   return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
 }
 
+/**
+ * J4 — the observational placement for a PRE_SYMBOLIC learner at any grade.
+ * No scored item is served, so no subject is measured: delivery is the
+ * enrolled grade, every academic subject `not_measured`, labelled
+ * `pre_symbolic_observational` (never `baseline_theta`). The team's
+ * observations, not a θ, inform the level from here.
+ */
+export function buildPreSymbolicObservationalAlignmentPatch(opts: {
+  currentAlignment: unknown;
+  enrolledBand: GradeBand;
+  now?: Date;
+}): AlignmentPatch {
+  const base: Record<string, unknown> =
+    opts.currentAlignment && typeof opts.currentAlignment === "object"
+      ? { ...(opts.currentAlignment as Record<string, unknown>) }
+      : {};
+  const now = (opts.now ?? new Date()).toISOString();
+  const gradeBand = opts.enrolledBand;
+  const statuses: Record<string, SubjectPlacementStatus> = {};
+  const levels: Record<string, GradeBand> = {};
+  for (const key of ACADEMIC_PLACEMENT_SUBJECT_KEYS) {
+    statuses[key] = "not_measured";
+    levels[key] = gradeBand;
+  }
+  for (const key of IGNORED_DELIVERY_LEVEL_KEYS) statuses[key] = "not_measured";
+  const source = "pre_symbolic_observational";
+  const alignment: Record<string, unknown> = {
+    ...base,
+    grade_band: gradeBand,
+    delivery_level: gradeBand,
+    delivery_level_source: source,
+    delivery_level_updated_at: now,
+    delivery_levels: {
+      ...(base.delivery_levels && typeof base.delivery_levels === "object"
+        ? (base.delivery_levels as Record<string, unknown>)
+        : {}),
+      ...levels,
+    },
+    delivery_levels_status: statuses,
+    delivery_levels_source: source,
+    delivery_levels_updated_at: now,
+    observational_placement: { pathway: "pre_symbolic", recordedAt: now },
+  };
+  return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
+}
+
 export async function applyBaselineDeliveryLevel(
   dbLike: DbLike,
   log: LogLike,
