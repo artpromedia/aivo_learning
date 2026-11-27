@@ -178,7 +178,7 @@ function responseFor(task: StudioTaskV1, work: Work, mode: string): StudioRespon
       : task.action === "model"
         ? { action: "model", values: Object.fromEntries(Object.keys(task.model ?? {}).map((id) => [id, work.recordedCounts ? work.quantities[id] ?? null : null])) }
         : task.action === "compose"
-          ? { action: "compose", fields: work.fields, inputMode: mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed" }
+          ? { action: "compose", fields: work.fields, ...(work.aacSymbols && { aacSymbols: work.aacSymbols }), inputMode: mode === "aac" || Object.values(work.aacSymbols ?? {}).some(sequence => sequence.length > 0) ? "aac" : mode === "voice" ? "dictated" : "typed" }
           : task.action === "sketch"
             ? { action: "sketch", strokeCount: work.strokes.length, placements: placements.map(({ id, col, row }) => ({ tokenId: id, col, row })), description: work.description }
             : task.action === "board"
@@ -202,7 +202,7 @@ function workFor(task: StudioTaskV1, response: StudioResponse): Work {
       work.recordedCounts = true;
       for (const [id, value] of Object.entries(response.values)) if (typeof value === "number") work.quantities[id] = value;
       break;
-    case "compose": work.fields = { ...response.fields }; break;
+    case "compose": work.fields = { ...response.fields }; work.aacSymbols = response.aacSymbols; break;
     case "sketch":
       work.strokes = Array.from({ length: response.strokeCount }, () => []);
       work.description = response.description;

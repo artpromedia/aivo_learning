@@ -1645,6 +1645,9 @@ importers:
 
   packages/studio-slices:
     dependencies:
+      '@aivo/aac-bridge':
+        specifier: workspace:*
+        version: link:../aac-bridge
       '@aivo/lesson-studio':
         specifier: workspace:*
         version: link:../lesson-studio

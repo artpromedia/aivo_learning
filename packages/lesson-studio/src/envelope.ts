@@ -352,3 +352,14 @@ export function resolveEnvelopeStepChoices(
   }
   return choices;
 }
+
+/** Enforce an untimed presentation before handing an approved envelope to any tool renderer. */
+export function applyLessonEnvelopeTiming(envelope: LessonEnvelope): LessonEnvelope {
+  if (!envelope.renderProfile.extraWaitTime &&
+      !envelope.accommodationsApplied.some(item => /^(extended[_ -]?time|extra[_ -]?wait[_ -]?time)$/i.test(item.token))) return envelope;
+  return {
+    ...envelope,
+    renderProfile: { ...envelope.renderProfile, extraWaitTime: true },
+    steps: envelope.steps.map(step => ({ ...step, timerPolicy: { timed: false, disabled: true } })),
+  };
+}

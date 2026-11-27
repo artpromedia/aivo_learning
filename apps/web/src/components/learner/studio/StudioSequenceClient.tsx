@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { ProfiledStudioAccess } from "./StudioLearnerAccess";
 import { useRouter } from "next/navigation";
 import { LessonSequenceScreen, StudioStatusScreen, type LessonSequence } from "@aivo/studio-slices/web";
 import { createServedPorts } from "@aivo/studio-slices/core";
@@ -11,9 +12,10 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
-  const [sequence, setSequence] = useState<LessonSequence | null>(null);
+  const [prepared, setSequence] = useState<{ scope: string; sequence: LessonSequence } | null>(null);
   const [failure, setFailure] = useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const scope = JSON.stringify([learnerId, tenantId, assignmentId ?? "", occurrenceId]);
+  const sequence = prepared?.scope === scope ? prepared.sequence : null;
   const scopedApi = useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
   const api = scopedApi.api;
   const ports = useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
@@ -25,7 +27,7 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
       ? { learnerId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
       : { learnerId, taskOccurrenceId: occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) };
     void api.prepare(request, controller.signal).then((document) => {
-      if (!controller.signal.aborted) setSequence(document.sequence);
+      if (!controller.signal.aborted) setSequence({ scope, sequence: document.sequence });
     }).catch((error) => {
       if (!controller.signal.aborted) {
         const code = (error as { code?: string })?.code;
@@ -37,10 +39,10 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
       }
     });
     return () => controller.abort();
-  }, [api, attempt, assignmentId, expectedGenerationId, learnerId, occurrenceId]);
+  }, [api, attempt, assignmentId, expectedGenerationId, learnerId, occurrenceId, scope]);
   useEffect(() => () => api.dispose(), [api]);
   const back = () => router.push("/learner");
-  if (sequence) return <LessonSequenceScreen key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel="Back to Today" />;
+  if (sequence) return <ProfiledStudioAccess key={scope} learnerId={learnerId}><LessonSequenceScreen key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel="Back to Today" /></ProfiledStudioAccess>;
   if (failure?.hold) return <DiscoveryHoldScreen learnerId={learnerId} />;
   if (failure?.unavailable) return <DiscoveryHoldScreen learnerId={learnerId} temporary onRetry={() => setAttempt((n) => n + 1)} />;
   if (failure) return <StudioStatusScreen status="error" retryable={failure.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} />;

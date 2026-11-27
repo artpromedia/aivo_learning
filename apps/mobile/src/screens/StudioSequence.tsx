@@ -5,10 +5,13 @@ import { createServedPorts } from "@aivo/studio-slices/core";
 import { createLessonStudioApi, type StudioPrepareRequest } from "@mobile/lib/studioSlices/api";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useStudioAudio } from "./useStudioAudio";
+import { StudioAccess } from "@mobile/lib/studioSlices/StudioAccess";
 import { StudioSliceNativeSequence } from "@mobile/lib/studioSlices/StudioSliceNative";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 
 export function StudioSequence() {
+  const audio = useStudioAudio();
   const t = useTranslations("mobileStudio");
   const { currentUser, goBack, navigate, role } = useApp();
   const intent = useRouteIntent("studio");
@@ -47,10 +50,10 @@ export function StudioSequence() {
   React.useEffect(() => () => api.dispose(), [api]);
   const back = () => { if (!goBack()) navigate("home"); };
   const backLabel = t("backToToday");
-  if (!currentUser || role !== "learner") return <StudioStatusScreen status="error" onBack={back} backLabel={backLabel} />;
+  if (!currentUser || role !== "learner") return <StudioStatusScreen status="error" onBack={back} backLabel={backLabel} /></StudioAccess>;
   if (failure?.hold) return <DiscoveryHoldScreen learnerId={currentUser.userId} />;
   if (failure?.unavailable) return <DiscoveryHoldScreen learnerId={currentUser.userId} temporary onRetry={() => setAttempt((n) => n + 1)} />;
-  if (sequence) return <StudioSliceNativeSequence key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel={backLabel} />;
+  if (sequence) return <StudioAccess learnerId={currentUser.userId}><StudioSliceNativeSequence {...audio} key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel={backLabel} /></StudioAccess>;
   if (failure || !occurrenceId) return <StudioStatusScreen status="error" retryable={failure?.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} backLabel={backLabel} />;
   return <StudioStatusScreen status="loading" onBack={back} backLabel={backLabel} />;
 }

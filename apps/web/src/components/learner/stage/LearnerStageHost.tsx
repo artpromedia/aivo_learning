@@ -71,8 +71,9 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one automatic read per served problem revision
   }, [refKey, media]);
   const speechStep = snapshot?.workspace.kind === "speech";
+  const aacText = React.useRef<string | null>(null);
   const dictated = React.useRef<string | null>(null);
-  React.useEffect(() => { dictated.current = null; }, [refKey]);
+  React.useEffect(() => { dictated.current = null; aacText.current = null; }, [refKey]);
   const [capabilities, setCapabilities] = React.useState<StageSpeechCapabilities | null>(null);
   React.useEffect(() => {
     if (!speechStep || !consented) return;
@@ -89,8 +90,11 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const policy = snapshot ? resolveCapturePolicy({ organizationEnabled: consented, consented, online: authority.online, engineSupported: media.port.capabilities(snapshot.locale).capture, workspace: snapshot.workspace, servedLocale: snapshot.locale, serviceLocales: capabilities?.languages ?? null, purpose: "assessed-speech", policyVersion: capabilities?.policyVersion ?? null }) : null;
   const capture = snapshot?.workspace.kind === "speech" && policy ? <StageSpeechCapture capture={media.capture} stage={snapshot.ref} policy={policy} surfaceId={snapshot.workspace.surfaceId} minimumTarget={frame.minimumTarget} onEvidence={(submission) => { void presentation.submitSpeech(submission).then((sent) => { if (!sent) media.capture.release(submission.commandId); }); }} /> : null;
-  const alternatives = snapshot?.workspace.kind === "speech" ? <StageSpeechAlternatives key={refKey} stage={snapshot.ref} surfaceId={snapshot.workspace.surfaceId} locale={snapshot.locale} draft={state.draft} consented={consented} disabled={pending || next} minimumTarget={frame.minimumTarget} onDraft={presentation.updateDraft} dictatedRef={dictated} /> : null;
-  const submitDraft = () => presentation.submit(state.draft?.kind === "text" && dictated.current !== null && state.draft.value.trim() === dictated.current.trim() ? "voice" : "type");
+  const alternatives = snapshot?.workspace.kind === "speech" ? <StageSpeechAlternatives key={refKey} stage={snapshot.ref} surfaceId={snapshot.workspace.surfaceId} locale={snapshot.locale} draft={state.draft} consented={consented} disabled={pending || next} minimumTarget={frame.minimumTarget} onDraft={presentation.updateDraft} dictatedRef={dictated} aacRef={aacText} /> : null;
+  const submitDraft = () => {
+    const text = state.draft?.kind === "text" ? state.draft.value.trim() : undefined;
+    return presentation.submit(text && text === aacText.current ? "aac" : text && text === dictated.current?.trim() ? "voice" : "type");
+  };
   const companion = snapshot ? <CompanionGuidance text={state.outcome ? ta("guidanceAfter") : state.phase === "paused" ? ta("guidancePaused") : ta("guidance")} allowedActions={snapshot.allowedActions}
     onRepeat={permitted && guidance[0] ? () => { recordStageRead(guidance[0].segment.captionText); media.audio.play(snapshot.ref, guidance[0], { explicit: true, ...playContext }); } : undefined}
     onShow={() => frame.onEvent({ type: "HELP_REQUESTED", actionId: "companion-show" })}

@@ -25,7 +25,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
+import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
+import { useAACTarget } from "@aivo/aac-bridge";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
@@ -150,13 +151,13 @@ const MODALITY_NAME_KEYS = {
  * wrappers are `display: contents`, so the DOM gains the hooks without any
  * layout change; the ids are invisible semantic anchors, never copy.
  */
-function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; children: React.ReactNode }) {
+function ShellStateRoot({ uiState, children, access }: { uiState: LessonShellUiState; children: React.ReactNode; access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> }) {
   return (
     <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
       {/* The surface's single write-only live region (doc 06). */}
       <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
       <div data-testid={`lesson-root-${uiState}`} className="contents">
-        {children}
+        <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
       </div>
     </div>
   );
@@ -636,6 +637,12 @@ export function LessonShellClient({
         : null,
   };
   const uiState = deriveLessonShellUiState(sessionSnapshot);
+  const access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> = {
+    learnerId,
+    aac: !!a11yProfile?.aacEnabled || shellPresentation.showAacStrip || view.responseMethod === "aac",
+    scan: aacScanEnabled ? (aacMethod === "switch_2" ? "switch_2" : "switch_1") : undefined,
+    delay: a11yProfile?.aacScanDelayMs,
+  };
   if (view.errorCode === "discovery_hold" || view.errorCode === "discovery_unavailable") {
     return (
       <DiscoveryHoldScreen
@@ -683,7 +690,7 @@ export function LessonShellClient({
   }
   if (view.status === "loading") {
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
         <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
         <h2 className="mt-4 font-heading  font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
@@ -712,7 +719,7 @@ export function LessonShellClient({
     if (view.errorCode === "lesson_generation_paused") {
       const pausedResume = view.lessonGenerationPausedResume;
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <LessonPausedScreen
             resume={pausedResume}
             onResume={(sessionId) => view.start({ resumeSessionId: sessionId })}
@@ -724,7 +731,7 @@ export function LessonShellClient({
     }
     if (view.resumeUnavailable) {
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <div className="mx-auto max-w-md px-5 py-16 text-center" data-testid="resume-unavailable">
             <h2 className="font-heading text-xl font-extrabold text-ink">{tTeachingRuntime("resumeUnavailable.title")}</h2>
             <p className="mt-3 text-sm font-semibold leading-relaxed text-muted">
@@ -743,7 +750,7 @@ export function LessonShellClient({
     }
     if (view.entryError) {
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <div className="mx-auto max-w-md px-4 py-16">
             <AssignmentChangedBanner
               error={view.entryError}
@@ -763,7 +770,7 @@ export function LessonShellClient({
     }
     if (!view.online) {
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <LessonStateScreen
             register={outcomeRegister}
             state="offline"
@@ -785,7 +792,7 @@ export function LessonShellClient({
         view.errorCode === "profile_temporarily_unavailable"
       ) {
         return (
-          <ShellStateRoot uiState={uiState}>
+          <ShellStateRoot uiState={uiState} access={access}>
             <LessonStateScreen
               register={outcomeRegister}
               state={view.errorCode === "profile_temporarily_unavailable" ? "tutor_unavailable" : "empty_curriculum"}
@@ -799,7 +806,7 @@ export function LessonShellClient({
         );
       }
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <div className="mx-auto max-w-md px-4 py-16 text-center">
             <p role="alert" className="font-semibold text-ink">
               {t(`session.resolverError.${view.errorCode}`)}
@@ -816,7 +823,7 @@ export function LessonShellClient({
       );
     }
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.gateRetry} />
         </div>
@@ -836,7 +843,7 @@ export function LessonShellClient({
       return <DiscoveryHoldScreen learnerId={learnerId} />;
     }
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <LessonStateScreen
           register={outcomeRegister}
           state={view.systemState}
@@ -866,7 +873,7 @@ export function LessonShellClient({
     // The designed resume gate card (spec §2), same strings, same start
     // flows (Keep going resumes the saved session, Start fresh replaces it).
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <LessonStateScreen
           register={outcomeRegister}
           state="resume"
@@ -889,7 +896,7 @@ export function LessonShellClient({
 
   if (view.status === "saving") {
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <div className="grid place-items-center px-4 py-24">
           <Loading label={t("completeSaving")} />
         </div>
@@ -901,7 +908,7 @@ export function LessonShellClient({
     // The completion write failed, be honest instead of celebrating. Offline,
     // the banner explains why; the hook retries on its own when we're back.
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         {offlineBanner}
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState
@@ -929,7 +936,7 @@ export function LessonShellClient({
       );
     }
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         {stageEnabled ? <CompletionCeremony accountId={scoringActor?.actorId ?? learnerId} learnerId={learnerId} sessionId={view.sessionId ?? ""} result={view.completionResult} /> : <CompleteOverlay
           summary={view.summary}
           tutor={tutor}
@@ -977,7 +984,7 @@ export function LessonShellClient({
   // cause-and-effect screen (one tile + Help/Break; motion budget zero).
   if (shellPresentation.bespokePreSymbolic) {
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <PreSymbolicLesson
           tutor={tutor}
           speak={(text) => view.readAloud(text)}
@@ -1014,7 +1021,7 @@ export function LessonShellClient({
   // by design: no crossfade needed, reduced-motion-safe by construction.
   const visualsLead = stepVisualsFirst(step, rp);
   const minutesLeft =
-    view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
+    !rp?.extraWaitTime && view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
       ? Math.max(1, Math.ceil(view.usage.remainingSeconds / 60))
       : null;
   // Registry-driven meter label (spec §2): the identity payload carries
@@ -1617,21 +1624,7 @@ export function LessonShellClient({
   ) : null;
 
   return (
-    // AAC scan root (WS5): when the learner's prefs enable switch scanning,
-    // every registered target inside the shell (choices, "Next") joins ONE
-    // scan cycle: Space/Enter (the standard single-switch key mapping)
-    // activates the highlighted control, ArrowRight advances in 2-switch
-    // step-scan (autoScan off so the highlight never drifts between presses).
-    // With aacEnabled false the provider renders children untouched.
-    <ShellStateRoot uiState={uiState}>
-    <AACTargetProvider
-      enabled={aacScanEnabled}
-      inputMethod={aacMethod}
-      scanDelayMs={a11yProfile?.aacScanDelayMs}
-      autoScan={aacMethod !== "switch_2"}
-      highlightStyle="glow"
-    >
-      <AACScanRoot activateKey={[" ", "Enter"]}>
+    <ShellStateRoot uiState={uiState} access={access}>
     <div
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
@@ -1662,7 +1655,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1676,7 +1669,7 @@ export function LessonShellClient({
         exiting={exiting}
         soundMuted={sound.muted}
         onToggleSound={sound.toggle}
-        focusSession={focusSession}
+        focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime}
       />
       <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
@@ -1937,8 +1930,6 @@ export function LessonShellClient({
         </div>
       )}
     </div>
-      </AACScanRoot>
-    </AACTargetProvider>
     </ShellStateRoot>
   );
 }

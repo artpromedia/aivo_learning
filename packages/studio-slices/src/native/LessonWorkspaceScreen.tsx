@@ -19,6 +19,7 @@ import { studioAppearance, gradeLabel } from '../core/appearance';
 import { nativeAssets } from '../reference/nativeAssets';
 import { instrumentFor } from '../reference/special';
 import { StudioInstrument } from './StudioInstrument';
+import { StudioPresentationObserver, StudioSymbolField } from './StudioSymbolField';
 import { InkPreview, StudioWorkSurface } from './StudioWorkSurface';
 import { StudioGlyph } from './StudioLibraryScreen';
 import { Action, Field, Notice, ink, muted, ui } from './StudioUI';
@@ -170,7 +171,7 @@ function NativeAudio({
     <View style={ui.stack}>
       <View style={ui.row}>
         {clips.map((clip, i) => (
-          <Action key={i} onPress={() => void play(clip)}>
+          <Action key={i} testID={clip.label === "Hear this part" ? "studio-read-material" : undefined} onPress={() => void play(clip)}>
             {clip.label}
           </Action>
         ))}
@@ -306,7 +307,7 @@ function Transfer({
       <NativeAudio
         {...audioProps}
         clips={[
-          ...(presentation?.readAloud && audioProps.speak
+          ...(audioProps.speak
             ? [
                 {
                   label: 'Hear the fresh direction',
@@ -326,11 +327,13 @@ function Transfer({
         ))}
       </View>
       {mode === 'text' ? (
-        <Field
-          label="My fresh response"
-          value={s.transferText}
-          onChange={view.setTransferText}
-        />
+        presentation?.inputModes.includes('aac') ? <StudioSymbolField
+          label="My fresh response" value={s.transferText} selected={work.aacSymbols?.transferText}
+          options={studio.options} allowTyping={presentation.inputModes.includes('type') || presentation.inputModes.includes('dictate')}
+          onChange={(text, symbols) => {
+            view.setTransferText(text);
+            view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, transferText: symbols } });
+          }} /> : <Field label="My fresh response" value={s.transferText} onChange={view.setTransferText} />
       ) : (
         <StudioWorkSurface
           key={mode}
@@ -529,8 +532,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                 key={pages.page}
                 {...audioProps}
                 clips={[
-                  ...(!presentation ||
-                  (presentation.readAloud && audioProps.speak)
+                  ...(audioProps.speak
                     ? [
                         {
                           label: presentation
@@ -547,7 +549,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                         },
                       ]
                     : []),
-                  ...(presentation?.readAloud && audioProps.speak
+                  ...(audioProps.speak
                     ? [
                         {
                           label: 'Hear the direction',
@@ -559,7 +561,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                   ...(studio.audio || []),
                 ]}
               />
-              {presentation?.readAloud && !audioProps.speak && (
+              {!audioProps.speak && (
                 <Text style={ui.small}>
                   Read-aloud is unavailable on this device. A partner can read
                   the material with you.
@@ -578,7 +580,9 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                   </Action>
                 )}
               </View>
-              {session.hintUsed && <Notice>{studio.hint}</Notice>}
+              {session.hintUsed && <><Notice>{studio.hint}</Notice>
+                {audioProps.speak && <NativeAudio {...audioProps} clips={[{ label: 'Hear the hint', text: studio.hint, language: 'en' }]} />}
+              </>}
               {(presentation || showAccess) && (
                 <Text style={ui.small}>{studio.access}</Text>
               )}
@@ -599,7 +603,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
               )}
               {ready && (
                 <>
-                  {presentation?.readAloud && audioProps.speak && (
+                  {audioProps.speak && (
                     <NativeAudio
                       {...audioProps}
                       clips={[
@@ -626,7 +630,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                     <Action
                       primary
                       disabled={busy}
-                      onPress={() => void view.check()}
+                      testID="studio-check-work" onPress={() => void view.check()}
                     >
                       {busy
                         ? 'Checking…'
@@ -731,9 +735,9 @@ function Workspace(props: LessonWorkspaceScreenProps) {
   );
 }
 export function LessonWorkspaceScreen(props: LessonWorkspaceScreenProps) {
-  return (
-    <Workspace key={draftKey(props.learnerKey, props.studio)} {...props} />
-  );
+  const Observer = React.useContext(StudioPresentationObserver);
+  const activity = <Workspace key={draftKey(props.learnerKey, props.studio)} {...props} />;
+  return Observer ? <Observer presentation={props.presentation}>{activity}</Observer> : activity;
 }
 const sStyles = StyleSheet.create({
   fresh: {

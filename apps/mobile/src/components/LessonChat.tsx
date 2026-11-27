@@ -40,7 +40,7 @@ import { Text, TextInput } from "./ApprovedType";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { api } from "@mobile/shared";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 
 export interface LessonChatProps {
@@ -222,7 +222,7 @@ export function LessonChat({
   }
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}><ScanModalScope>
       <View style={s.sheetWrap}>
         {/* Tap-outside scrim. Deliberately NOT a scan target: it duplicates the
             header's ✕ (which is one), and a full-screen invisible target in the
@@ -233,7 +233,7 @@ export function LessonChat({
           accessibilityRole="button"
           accessibilityLabel={t("a11y.closeChat")}
         />
-        <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("chatTitle", { tutor: tutor.name })}>
+        <View style={s.sheet} accessibilityViewIsModal onAccessibilityEscape={onClose} accessibilityLabel={t("chatTitle", { tutor: tutor.name })}>
           <View style={s.sheetHandle} />
           {body}
           {/* The Modal window occludes the app-root scan bar — host the
@@ -242,7 +242,7 @@ export function LessonChat({
           <ScanControlBar inline />
         </View>
       </View>
-    </Modal>
+    </ScanModalScope></Modal>
   );
 }
 

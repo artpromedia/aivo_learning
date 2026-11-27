@@ -11,6 +11,7 @@ import Svg, { Path } from 'react-native-svg';
 import type { Option, Point, SurfaceProps, Work } from '../core/types';
 import { Action, Field, Notice, StudioActionScanContext, ink, plum, rule, ui } from './StudioUI';
 
+import { StudioSymbolField } from './StudioSymbolField';
 import type { ResponseMode } from '../core/servedLesson';
 import {
   inkAllowed,
@@ -419,6 +420,17 @@ export function StudioWorkSurface({
   const [status, setStatus] = useState('');
   useEffect(() => setStatus(''), [studio.id, studio.version]);
   const update = (patch: Partial<Work>) => onChange({ ...work, ...patch });
+  const responseField = (id: string, label: string, value: string, description = false) => {
+    const write = (text: string, symbols?: Option[]) => onChange({
+      ...work,
+      ...(description ? { description: text } : { fields: { ...work.fields, [id]: text } }),
+      ...(symbols ? { aacSymbols: { ...work.aacSymbols, [id]: symbols } } : {}),
+    });
+    return inputModes?.includes('aac')
+      ? <StudioSymbolField key={id} label={label} value={value} selected={work.aacSymbols?.[id]} options={studio.options}
+          maxLength={description ? 2000 : 4000} allowTyping={inputModes.includes('type') || inputModes.includes('dictate')} onChange={write} />
+      : <Field key={id} label={label} value={value} onChange={text => write(text, work.aacSymbols?.[id] ? [] : undefined)} />;
+  };
   switch (studio.tool) {
     case 'mark':
       return (
@@ -578,16 +590,7 @@ export function StudioWorkSurface({
     case 'compose':
       return (
         <View style={ui.stack}>
-          {studio.options.map((o) => (
-            <Field
-              key={o.id}
-              label={o.label}
-              value={work.fields[o.id] || ''}
-              onChange={(v) =>
-                update({ fields: { ...work.fields, [o.id]: v } })
-              }
-            />
-          ))}
+          {studio.options.map(o => responseField(o.id, o.label, work.fields[o.id] || ''))}
         </View>
       );
     case 'board':
@@ -605,11 +608,7 @@ export function StudioWorkSurface({
             <Board studio={studio} work={work} onChange={onChange} />
           )}
           {writingAllowed(inputModes) && (
-            <Field
-              label="Describe what you made, or direct the work in words"
-              value={work.description}
-              onChange={(description) => update({ description })}
-            />
+            responseField('description', 'Describe what you made, or direct the work in words', work.description, true)
           )}
         </View>
       );
@@ -620,13 +619,7 @@ export function StudioWorkSurface({
             Try the activity away from the screen. You or a partner can add a
             report or leave it unobserved.
           </Text>
-          <Field
-            label="What I tried or directed (optional)"
-            value={work.fields.learnerReport || ''}
-            onChange={(v) =>
-              update({ fields: { ...work.fields, learnerReport: v } })
-            }
-          />
+          {responseField('learnerReport', 'What I tried or directed (optional)', work.fields.learnerReport || '')}
           {canObserve && (
             <>
               <View style={ui.row}>

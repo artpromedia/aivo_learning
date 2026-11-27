@@ -53,6 +53,9 @@ const workShape = {
    * `transferSketchDescription`.
    */
   fields: z.record(z.string().min(1).max(512), freeText(4000)).refine((value) => Object.keys(value).length <= 16, { message: "too many fields" }),
+  aacSymbols: z.record(z.string().min(1).max(512), z.array(
+    z.object({ id: z.string().min(1).max(512), label: z.string().min(1).max(128) }).strict(),
+  ).max(64)).refine(value => Object.keys(value).length <= 16, { message: "too many AAC fields" }).optional(),
   /** sketch: strokes of normalized points (0 to 1 on each axis). */
   strokes: z
     .array(z.array(pointSchema).max(STUDIO_WORK_MAX_POINTS_PER_STROKE))

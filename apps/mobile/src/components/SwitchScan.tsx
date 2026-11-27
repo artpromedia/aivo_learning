@@ -7,10 +7,10 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
 import { useTranslations } from "@mobile/i18n";
 
-interface Target { id: string; fn: () => void; label?: string }
+interface Target { id: string; fn: () => void; label?: string; scope?: string }
 interface ScanCtx {
   enabled: boolean;
-  register: (id: string, fn: () => void, label?: string) => () => void;
+  register: (id: string, fn: () => void, label?: string, scope?: string) => () => void;
   activeId: string | null;
 }
 const Ctx = React.createContext<ScanCtx | null>(null);
@@ -28,13 +28,26 @@ interface ScanBarCtx {
   /** 1-based highlighted position; 0 when nothing is registered. */
   index: number;
   total: number;
+  label?: string;
   select: () => void;
   next: () => void;
 }
 const BarCtx = React.createContext<ScanBarCtx | null>(null);
 
+const ModalScope = React.createContext<string | undefined>(undefined);
+const OpenModal = React.createContext<((id: string) => () => void) | null>(null);
+
+/** A native modal is a separate accessibility window. Constrain AIVO's own
+ * scanner to that same window and resume underlying controls on dismissal. */
+export function ScanModalScope({ children, visible = true }: { children: React.ReactNode; visible?: boolean }) {
+  const id = React.useId();
+  const enter = React.useContext(OpenModal);
+  React.useLayoutEffect(() => { if (visible) return enter?.(id); }, [visible, enter, id]);
+  return <ModalScope.Provider value={id}>{children}</ModalScope.Provider>;
+}
+
 /** Session-scoped enable line into the provider (see useRenderProfileSwitchScan). */
-const SessionScanCtx = React.createContext<((on: boolean) => void) | null>(null);
+const SessionScanCtx = React.createContext<(() => () => void) | null>(null);
 
 /**
  * Brain render-profile enable source (design §5): a lesson session whose
@@ -48,9 +61,7 @@ const SessionScanCtx = React.createContext<((on: boolean) => void) | null>(null)
 export function useRenderProfileSwitchScan(on: boolean): void {
   const set = React.useContext(SessionScanCtx);
   React.useEffect(() => {
-    if (!set) return;
-    set(on);
-    return () => set(false);
+    if (on) return set?.();
   }, [on, set]);
 }
 
@@ -63,22 +74,33 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   const { scanning: profileScanning, audioFirst, scanDelayMs } = useLearnerProfile();
   // Render-profile flag from the ACTIVE lesson session (design §5): either the
   // learner's synced preference or the session's Brain-driven flag enables.
-  const [sessionScan, setSessionScan] = React.useState(false);
-  const scanning = profileScanning || sessionScan;
+  const [scanRequests, setScanRequests] = React.useState(0);
+  const requestSessionScan = React.useCallback(() => {
+    setScanRequests(count => count + 1);
+    return () => setScanRequests(count => count - 1);
+  }, []);
+  const scanning = profileScanning || scanRequests > 0;
   const targets = React.useRef<Target[]>([]);
-  const [order, setOrder] = React.useState<string[]>([]);
+  const [allTargets, setAllTargets] = React.useState<Pick<Target, "id" | "scope">[]>([]);
+  const [modals, setModals] = React.useState<string[]>([]);
+  const scope = modals[modals.length - 1];
+  const order = React.useMemo(() => allTargets.filter(t => t.scope === scope).map(t => t.id), [allTargets, scope]);
+  const enterModal = React.useCallback((id: string) => {
+    setModals(open => [...open, id]);
+    return () => setModals(open => open.filter(value => value !== id));
+  }, []);
   const [idx, setIdx] = React.useState(0);
 
-  const register = React.useCallback((id: string, fn: () => void, label?: string) => {
-    targets.current = [...targets.current, { id, fn, label }];
-    setOrder((o) => [...o, id]);
+  const register = React.useCallback((id: string, fn: () => void, label?: string, scope?: string) => {
+    targets.current = [...targets.current, { id, fn, label, scope }];
+    setAllTargets(o => [...o, { id, scope }]);
     return () => {
       targets.current = targets.current.filter((t) => t.id !== id);
-      setOrder((o) => o.filter((x) => x !== id));
+      setAllTargets(o => o.filter(x => x.id !== id));
     };
   }, []);
 
-  React.useEffect(() => { setIdx(0); }, [scanning]);
+  React.useEffect(() => { setIdx(0); }, [scanning, scope]);
 
   React.useEffect(() => {
     if (!scanning || order.length === 0) return;
@@ -126,16 +148,17 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
       scanning,
       index: order.length ? (idx % order.length) + 1 : 0,
       total: order.length,
+      label: targets.current.find(target => target.id === activeId)?.label,
       select,
       next,
     }),
-    [scanning, order.length, idx, select, next],
+    [scanning, order, idx, select, next, activeId],
   );
 
   return (
     <Ctx.Provider value={{ enabled: scanning, register, activeId }}>
       <BarCtx.Provider value={barValue}>
-        <SessionScanCtx.Provider value={setSessionScan}>{children}</SessionScanCtx.Provider>
+        <OpenModal.Provider value={enterModal}><SessionScanCtx.Provider value={requestSessionScan}>{children}</SessionScanCtx.Provider></OpenModal.Provider>
         {/* The root bar — unchanged behavior outside modals (absolute, above
             the app content). Renders nothing while scanning is off. */}
         <ScanControlBar />
@@ -164,10 +187,10 @@ export function ScanControlBar({ inline }: { inline?: boolean }) {
     <View style={[s.bar, inline ? s.barInline : s.barFloat]} accessibilityRole="toolbar">
       <View style={{ flex: 1 }}>
         <Text style={s.barTitle}>{t("scanning", { index: bar.index, total: bar.total })}</Text>
-        <Text style={s.barHint}>{t("hint")}</Text>
+        <Text testID="switch-scan-current" accessibilityLabel={bar.label} style={s.barHint}>{bar.label || t("hint")}</Text>
       </View>
-      <Pressable onPress={bar.next} accessibilityRole="button" accessibilityLabel={t("scanNextA11y")} style={s.nextBtn}><Text style={s.nextText}>{t("next")}</Text></Pressable>
-      <Pressable onPress={bar.select} accessibilityRole="button" accessibilityLabel={t("selectA11y")} style={s.selectBtn}><Text style={s.selectText}>{`● ${t("select")}`}</Text></Pressable>
+      <Pressable testID="switch-scan-next" onPress={bar.next} accessibilityRole="button" accessibilityLabel={t("scanNextA11y")} style={s.nextBtn}><Text style={s.nextText}>{t("next")}</Text></Pressable>
+      <Pressable testID="switch-scan-select" onPress={bar.select} accessibilityRole="button" accessibilityLabel={t("selectA11y")} style={s.selectBtn}><Text style={s.selectText}>{`● ${t("select")}`}</Text></Pressable>
     </View>
   );
 }
@@ -199,6 +222,7 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
   const child = asChild ? React.Children.only(children) as React.ReactElement<PressableProps> : null;
   const targetEnabled = enabled && !child?.props.disabled && !child?.props.accessibilityState?.disabled;
   const ctx = React.useContext(Ctx);
+  const scope = React.useContext(ModalScope);
   const scanEnabled = ctx?.enabled;
   const register = ctx?.register;
   const id = React.useRef("scan-" + Math.random().toString(36).slice(2)).current;
@@ -206,8 +230,8 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
 
   React.useEffect(() => {
     if (!scanEnabled || !targetEnabled) return;
-    return register?.(id, () => fnRef.current(), label);
-  }, [scanEnabled, register, id, targetEnabled, label]);
+    return register?.(id, () => fnRef.current(), label, scope);
+  }, [scanEnabled, register, id, targetEnabled, label, scope]);
 
   const active = ctx?.enabled && targetEnabled && ctx.activeId === id;
   const activate = React.useCallback(() => fnRef.current(), []);

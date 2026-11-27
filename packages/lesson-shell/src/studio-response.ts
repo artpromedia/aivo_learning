@@ -91,7 +91,7 @@ export const studioResponseSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("mark"), selectedIds: z.array(responseId).max(12) }).strict(),
   z.object({ action: z.literal("order"), orderedIds: z.array(responseId).max(12) }).strict(),
   z.object({ action: z.literal("model"), values: boundedRecord(z.number().finite().min(-1_000_000).max(1_000_000).nullable()) }).strict(),
-  z.object({ action: z.literal("compose"), fields: composeFields, inputMode: z.enum(STUDIO_COMPOSE_INPUT_MODES) }).strict(),
+  z.object({ action: z.literal("compose"), fields: composeFields, aacSymbols: z.record(responseId, z.array(z.object({ id: z.string().min(1).max(512), label: z.string().min(1).max(128) }).strict()).max(64)).refine(value => Object.keys(value).length <= STUDIO_COMPOSE_MAX_FIELDS).optional(), inputMode: z.enum(STUDIO_COMPOSE_INPUT_MODES) }).strict(),
   z
     .object({
       action: z.literal("sketch"),

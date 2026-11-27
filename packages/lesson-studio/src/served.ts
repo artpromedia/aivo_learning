@@ -105,6 +105,9 @@ export const lessonPresentationSchema = z
   .object({
     /** Source blocks per visible chunk. */
     chunkSize: z.number().int().min(1).max(100),
+    functioningLevel: z.enum(["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]).optional(),
+    switchScan: z.boolean().optional(),
+    extraWaitTime: z.boolean().optional(),
     readAloud: z.boolean(),
     reducedMotion: z.boolean(),
     focusMode: z.boolean(),

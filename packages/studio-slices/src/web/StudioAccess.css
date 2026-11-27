@@ -1,0 +1,5 @@
+.aivo-communication-board { display: grid; gap: .6rem; margin-block: .75rem; }
+.aivo-communication-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: .4rem; }
+.aivo-communication-tiles button { display: grid; place-content: center; justify-items: center; min-block-size: 3rem; padding: .4rem; border: 1px solid currentColor; border-radius: .4rem; }
+.aivo-communication-tiles button span { font-size: 1.4rem; }
+[data-scan-highlighted="true"] { outline: 4px solid #3249a8 !important; outline-offset: 2px; box-shadow: 0 0 0 6px white; }

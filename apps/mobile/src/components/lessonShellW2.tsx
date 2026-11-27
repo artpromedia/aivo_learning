@@ -49,7 +49,7 @@ import type {
 import type { LessonSessionView } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
-import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { useTranslations } from "@mobile/i18n";
 
@@ -525,7 +525,7 @@ export function SupportSheet({
   const finalRung = hintCount > 0 && rung >= totalRungs;
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}><ScanModalScope>
       <View style={w.sheetWrap}>
         {/* The scrim is the leave-without-choosing path, scannable too. */}
         <ScanTarget onActivate={onClose} label={t("closeAria")} radius={0} style={{ flex: 1 }}>
@@ -539,7 +539,7 @@ export function SupportSheet({
               paddingBottom: Math.max(insets?.bottom ?? 0, 22),
             },
           ]}
-          accessibilityViewIsModal
+          accessibilityViewIsModal onAccessibilityEscape={onClose}
           accessibilityLabel={t("label")}
           testID="lesson-support-sheet"
         >
@@ -651,7 +651,7 @@ export function SupportSheet({
           <ScanControlBar inline />
         </View>
       </View>
-    </Modal>
+    </ScanModalScope></Modal>
   );
 }
 
@@ -733,7 +733,7 @@ export function ResponseMethodSheet({
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}><ScanModalScope>
       <View style={w.sheetWrap}>
         <ScanTarget onActivate={onClose} label={t("close")} radius={0} style={{ flex: 1 }}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} testID="lesson-method-scrim" />
@@ -746,7 +746,7 @@ export function ResponseMethodSheet({
               paddingBottom: Math.max(insets?.bottom ?? 0, 22),
             },
           ]}
-          accessibilityViewIsModal
+          accessibilityViewIsModal onAccessibilityEscape={onClose}
           accessibilityLabel={t("title")}
           testID="lesson-method-sheet"
         >
@@ -824,7 +824,7 @@ export function ResponseMethodSheet({
           <ScanControlBar inline />
         </View>
       </View>
-    </Modal>
+    </ScanModalScope></Modal>
   );
 }
 

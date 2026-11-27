@@ -176,6 +176,9 @@ function effectivePresentation(plan: TrustedLessonPlan): LessonPresentation {
     plan.presentation;
   return {
     chunkSize,
+    ...(plan.presentation.functioningLevel ? { functioningLevel: plan.presentation.functioningLevel } : {}),
+    ...(plan.presentation.switchScan !== undefined ? { switchScan: plan.presentation.switchScan } : {}),
+    ...(plan.presentation.extraWaitTime !== undefined ? { extraWaitTime: plan.presentation.extraWaitTime } : {}),
     readAloud,
     reducedMotion,
     focusMode,

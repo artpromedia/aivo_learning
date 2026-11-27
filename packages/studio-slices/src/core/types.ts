@@ -67,6 +67,8 @@ export interface Studio {
 }
 export type Point = { x: number; y: number }; // normalized 0–1
 export interface Work {
+  /** Ordered AAC tiles used to construct text, keyed by response field. */
+  aacSymbols?: Record<string, { id: string; label: string }[]>;
   sourceMarks?: {
     sourceIndex: number;
     start: number;

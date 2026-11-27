@@ -235,13 +235,14 @@ export interface StudioPresentationFacts {
  * accepts. Null when no mode is left (the learner's approved route is not
  * one this rubric takes as evidence).
  */
-export function studioPresentationFor(input: { access: AccessPlan; accommodations: readonly string[]; rubricModes: readonly StudioResponseMode[]; plan: Pick<StudioPlanRecord, "allowedTools" | "maxChoices"> }): StudioPresentationFacts | null {
+export function studioPresentationFor(input: { functioningLevel?: TrustedLessonPlan["presentation"]["functioningLevel"]; access: AccessPlan; accommodations: readonly string[]; rubricModes: readonly StudioResponseMode[]; plan: Pick<StudioPlanRecord, "allowedTools" | "maxChoices"> }): StudioPresentationFacts | null {
   const tokens = input.accommodations.map((token) => token.toLowerCase());
   const has = (pattern: RegExp) => tokens.some((token) => pattern.test(token));
   const modes = new Set<StudioResponseMode>(MODES_FOR_RESPONSE[input.access.responseMode] ?? MODES_FOR_RESPONSE.typing);
   if (has(/dictat|speech_to_text|voice/)) modes.add("dictate");
   if (has(/scribe|partner/)) modes.add("partner");
   if (has(/\baac\b|aac_/)) modes.add("aac");
+  if (input.functioningLevel === "NON_VERBAL") modes.add("aac");
   const inputModes = STUDIO_RESPONSE_MODES.filter((mode) => modes.has(mode) && input.rubricModes.includes(mode));
   if (inputModes.length === 0) return null;
   const markAllowed = input.plan.allowedTools.includes("mark");
@@ -256,6 +257,9 @@ export function studioPresentationFor(input: { access: AccessPlan; accommodation
   return {
     presentation: {
       chunkSize,
+      ...(input.functioningLevel ? { functioningLevel: input.functioningLevel } : {}),
+      ...(access.responseMode === "switch" || has(/(?:^|_)switch(?:_|$)/) ? { switchScan: true } : {}),
+      ...(has(/^(extended[_ -]?time|extra[_ -]?wait[_ -]?time|additional[_ -]?time)$/i) ? { extraWaitTime: true } : {}),
       readAloud: access.audioSupport || has(/read_?aloud|text_to_speech|tts/),
       reducedMotion: has(/reduced_?motion|motion/),
       focusMode: has(/focus|distraction/) || access.breakPolicy === "frequent",
@@ -654,7 +658,9 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     scaffoldRung: 1,
   });
   const access = applyRequiredSupportFloor(rawAccess, governed.earlySupports);
-  const presentation = studioPresentationFor({ access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
+  const reportedLevel = (brainRow.functioningLevelProfile as { level?: unknown } | null)?.level;
+  const approvedLevel = (["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const).find(level => level === reportedLevel);
+  const presentation = studioPresentationFor({ functioningLevel: approvedLevel, access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
   if (!presentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
 
   const learnerPiiDenylist = extractLearnerPiiDenylist({
