@@ -6,7 +6,7 @@
  * Surfaces BOTH:
  *  1. Uploaded worksheet / photo / text homework assignments (`api.listHomework(learnerId)`)
  *     from `tutor-svc`, labeled truthfully as assisted homework practice (not independent
- *     mastery), with PIN-gate handoff directly to `/learner/homework/[assignmentId]`.
+ *     mastery), with read-only review under the parent session.
  *  2. Assigned / lesson-shell runs (`api.listLessonRuns(learnerId)`).
  */
 import * as React from "react";
@@ -23,6 +23,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
+import { HomeworkReviewButton } from "@/components/shared/HomeworkOversightReview";
 import { ParentHomeworkSolutionHistory } from "@/components/parent/ParentHomeworkSolutionHistory";
 
 export default function HomeworkTab() {
@@ -64,13 +65,6 @@ export default function HomeworkTab() {
     if (learner.data?.firstName) qs.set("name", learner.data.firstName);
     qs.set("run", r.id);
     qs.set("returnTo", r.status === "completed" ? "/learner" : `/learner/stage/${r.tutorId}`);
-    return `/onboarding/pin-gate?${qs.toString()}`;
-  };
-
-  const uploadPinGateHref = (a: HomeworkAssignment) => {
-    const qs = new URLSearchParams({ learnerId });
-    if (learner.data?.firstName) qs.set("name", learner.data.firstName);
-    qs.set("returnTo", `/learner/homework/${encodeURIComponent(a.id)}`);
     return `/onboarding/pin-gate?${qs.toString()}`;
   };
 
@@ -139,18 +133,11 @@ export default function HomeworkTab() {
                     detectedSubject: a.detectedSubject ?? null,
                   });
                   const statusBadgeText = uploadStatusLabel(a.status);
-                  const canOpenUpload = a.status !== "FAILED" && a.status !== "PROCESSING";
-                  const actionLabel =
-                    a.status === "COMPLETED"
-                      ? t("view")
-                      : a.status === "IN_PROGRESS"
-                        ? t("continue")
-                        : t("start");
                   return (
                     <li
                       key={a.id}
                       data-testid={`parent-uploaded-homework-${a.id}`}
-                      className="flex flex-wrap items-center gap-3 rounded-card border border-default bg-card px-4 py-3 sm:flex-nowrap sm:gap-4"
+                      className="flex flex-wrap items-center gap-3 rounded-card border border-default bg-card px-4 py-3 sm:gap-4"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-md border border-subtle bg-surface">
                         <FileText className="size-[18px] text-action" aria-hidden />
@@ -178,11 +165,7 @@ export default function HomeworkTab() {
                       >
                         {statusBadgeText}
                       </span>
-                      {canOpenUpload && (
-                        <Button variant="secondary" size="sm" href={uploadPinGateHref(a)}>
-                          {actionLabel}
-                        </Button>
-                      )}
+                      <HomeworkReviewButton assignmentId={a.id} />
                     </li>
                   );
                 })}
@@ -199,7 +182,7 @@ export default function HomeworkTab() {
               )}
               <ul className="flex flex-col gap-2">
                 {rows.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-card border border-default bg-card px-4 py-3 sm:flex-nowrap sm:gap-4">
+                  <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-card border border-default bg-card px-4 py-3 sm:gap-4">
                     <span className="grid size-10 shrink-0 place-items-center rounded-md border border-subtle bg-surface">
                       <BookOpen className="size-[18px] text-action" aria-hidden />
                     </span>

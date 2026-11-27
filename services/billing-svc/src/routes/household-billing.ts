@@ -20,6 +20,7 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { registerDeletionBilling } from "./deletion-billing.js";
 import { adminScopeAllows } from "../lib/tenant-scope.js";
 import { requireBillingSupportReason } from "../lib/support-read.js";
 import {
@@ -31,10 +32,10 @@ import {
   resolveServiceIdentity,
   type ServiceIdentity,
 } from "@aivo/security";
-import { eq, desc } from "drizzle-orm";
-import { learnerSubscriptions, learnerPlanAssignments, subscriptions } from "@aivo/db";
+import { and, eq, desc } from "drizzle-orm";
+import { learnerSubscriptions, learnerPlanAssignments, learners, subscriptions } from "@aivo/db";
 import {
-  isPlanId,
+  isPlanId, normalizeStoredPlan,
   isSelfServePlan,
   isHouseholdBillingInterval,
   type SelfServePlanId,
@@ -58,6 +59,8 @@ import {
 } from "../lib/household-billing.js";
 import {
   cancelStripeSubscriptionAtPeriodEnd,
+  getStripe, callerReturnUrl, acquisitionOfferVersion, assertStripePriceMatchesOffer,
+  getPriceIdForPlanInterval, STRIPE_METADATA_LEARNER_KEY, STRIPE_METADATA_HOUSEHOLD_KEY, STRIPE_METADATA_TENANT_KEY,
   createHouseholdLearnerCheckoutSession,
   HouseholdDiscountNotRepresentableError,
   StripeNotConfiguredError,
@@ -202,6 +205,39 @@ async function scopeHouseholdLearner(
   return { user, learner, household, isAdmin };
 }
 
+/** Resolve older checkouts that predate household learner subscriptions. */
+async function legacyDowngradeTarget(db: any, scope: BillingScope) {
+  const { learner, household } = scope;
+  if (!learner.tenantId) return null;
+  const [assignment] = await db.select().from(learnerPlanAssignments)
+    .where(eq(learnerPlanAssignments.learnerId, learner.id)).orderBy(desc(learnerPlanAssignments.createdAt)).limit(1);
+  if (assignment) {
+    if (assignment.tenantId !== learner.tenantId || assignment.accountOwnerId !== household.accountOwnerId ||
+        assignment.planId !== "premium" || assignment.sponsorshipType !== "consumer" ||
+        !["active", "trialing"].includes(assignment.status) || assignment.cancelAtPeriodEnd ||
+        !assignment.subscriptionId) return null;
+  } else {
+    const roster = await db.select({ id: learners.id, districtReleasedAt: learners.districtReleasedAt })
+      .from(learners).where(eq(learners.tenantId, learner.tenantId)).limit(2);
+    if (roster.length !== 1 || roster[0].id !== learner.id || roster[0].districtReleasedAt) return null;
+  }
+  const owned = await db.select().from(subscriptions).where(and(
+    eq(subscriptions.tenantId, learner.tenantId), eq(subscriptions.userId, household.accountOwnerId),
+  ));
+  const paid = owned.filter((row: typeof subscriptions.$inferSelect) =>
+    (!assignment || row.id === assignment.subscriptionId) && row.provider === "stripe" &&
+    ["premium", "family", "single"].includes(String(row.plan).toLowerCase()) &&
+    ["active", "trialing"].includes(String(row.stripeStatus ?? row.status).toLowerCase()) &&
+    !row.cancelAtPeriodEnd && row.stripeSubscriptionId);
+  if (paid.length !== 1) return null;
+  return {
+    planId: normalizeStoredPlan(paid[0].plan).planId, fundingSource: "consumer", status: "active",
+    provider: "stripe", providerSubscriptionId: paid[0].stripeSubscriptionId,
+    providerSubscriptionItemId: assignment?.subscriptionItemId ?? null, customerId: paid[0].stripeCustomerId,
+    cancelAtPeriodEnd: false, billingInterval: null,
+  };
+}
+
 function sendHouseholdError(err: unknown, reply: FastifyReply): boolean {
   if (err instanceof HouseholdBillingError) {
     reply.status(err.httpStatus).send({ error: err.message, code: err.code });
@@ -211,6 +247,7 @@ function sendHouseholdError(err: unknown, reply: FastifyReply): boolean {
 }
 
 export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): void {
+  registerDeletionBilling(app, db);
   // ── household summary ─────────────────────────────────────────────────────
   // Two registrations, one contract. The literal `/mine/summary` route
   // resolves (and lazily creates) the authenticated parent's OWN household —
@@ -687,6 +724,67 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       ) ?? null
     );
   };
+
+  // Stripe shows the exact prorated amount and obtains confirmation on the selected
+  // subscription item. The existing subscription.updated webhook reconciles access.
+  app.post<{ Params: { learnerId: string } }>(
+    "/api/billing/learners/:learnerId/downgrade",
+    async (req, reply) => {
+      const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      if (scope.user.role !== "PARENT" || scope.user.sub !== scope.household.accountOwnerId) {
+        return reply.code(403).send({ code: "BILLING_OWNER_REQUIRED" });
+      }
+      const household = await findLiveSubscription(scope.learner.id, scope.household.id);
+      const live = household ?? await legacyDowngradeTarget(db, scope);
+      if (!live || live.planId !== "premium" || live.fundingSource !== "consumer" ||
+          live.cancelAtPeriodEnd || !["active", "trialing"].includes(live.status)) {
+        return reply.code(409).send({ code: "PLAN_CHANGE_UNAVAILABLE" });
+      }
+      if (live.provider !== "stripe" || !live.providerSubscriptionId || (household && !live.providerSubscriptionItemId)) {
+        return reply.code(409).send({ code: "PROVIDER_MANAGED" });
+      }
+      try {
+        const stripe = getStripe();
+        const sub = await stripe.subscriptions.retrieve(live.providerSubscriptionId);
+        // The provider and the older webhook projector both expect a single plan
+        // item. A multi-item or quantity-based contract requires billing review.
+        const [item] = sub.items.data;
+        const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        const owner = sub.metadata?.userId;
+        const tenant = sub.metadata?.[STRIPE_METADATA_TENANT_KEY];
+        const child = sub.metadata?.[STRIPE_METADATA_LEARNER_KEY];
+        const householdId = sub.metadata?.[STRIPE_METADATA_HOUSEHOLD_KEY];
+        const recurring = item?.price?.recurring;
+        const interval = household ? live.billingInterval
+          : recurring?.interval_count === 1 && recurring.interval === "month" ? "monthly"
+          : recurring?.interval_count === 1 && recurring.interval === "year" ? "annual" : null;
+        if ((owner && owner !== scope.household.accountOwnerId) || (tenant && tenant !== scope.learner.tenantId) ||
+            (child && child !== scope.learner.id) || (householdId && householdId !== scope.household.id) ||
+            (household && (!child || !householdId)) || (!household && live.customerId && customer !== live.customerId) ||
+            sub.items.has_more || sub.items.data.length !== 1 || !item || item.quantity !== 1 ||
+            (live.providerSubscriptionItemId && item.id !== live.providerSubscriptionItemId) ||
+            sub.cancel_at_period_end || !["active", "trialing"].includes(sub.status) || !isHouseholdBillingInterval(interval)) {
+          return reply.code(409).send({ code: "PROVIDER_STATE_CHANGED" });
+        }
+        const offerVersion = acquisitionOfferVersion();
+        const price = getPriceIdForPlanInterval("pro", interval, offerVersion);
+        await assertStripePriceMatchesOffer({ priceId: price, plan: "pro", interval, offerVersion });
+        const returnUrl = callerReturnUrl(undefined, "portal_return");
+        const session = await stripe.billingPortal.sessions.create({
+          customer, return_url: returnUrl,
+          flow_data: {
+            type: "subscription_update_confirm",
+            subscription_update_confirm: { subscription: sub.id, items: [{ id: item.id, price, quantity: 1 }] },
+            after_completion: { type: "redirect", redirect: { return_url: returnUrl } },
+          },
+        });
+        return { portalUrl: session.url };
+      } catch {
+        return reply.code(503).send({ code: "BILLING_PROVIDER_UNAVAILABLE" });
+      }
+    },
+  );
 
   app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
     "/api/billing/learners/:learnerId/cancel",

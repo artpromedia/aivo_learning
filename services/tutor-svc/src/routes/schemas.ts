@@ -352,6 +352,19 @@ export const getTutorsHomeworkArtifactSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
+export const getTutorsHomeworkOversightSchema = {
+  ...getTutorsHomeworkArtifactSchema,
+  operationId: "getTutorsHomeworkOversight",
+  summary: "GET /api/tutors/homework/:assignmentId/oversight",
+} as const;
+
+export const patchTutorsHomeworkSharingSchema = {
+  ...getTutorsHomeworkArtifactSchema,
+  operationId: "patchTutorsHomeworkSharing",
+  summary: "PATCH /api/tutors/homework/:assignmentId/teacher-sharing",
+  body: { type: "object", additionalProperties: false, required: ["shared"], properties: { shared: { type: "boolean" } } },
+} as const;
+
 export const tutorsHomeworkCancelSchema = {
   tags: ["Tutor"],
   operationId: "tutorsHomeworkCancel",

@@ -42,6 +42,7 @@ export function LearnerPlanManager({
   tenantId?: string;
   targetPlan?: "pro" | "premium";
 }) {
+  const td = useTranslations("billing.household.downgrade");
   const tf = useTranslations("billing.familyTrial");
   const locale = useLocale();
   const plan = useResult(() => api.getLearnerPlan(learnerId), [learnerId]);
@@ -181,6 +182,24 @@ export function LearnerPlanManager({
           data={subjects.data}
           onSaved={() => subjects.reload()}
         />
+      )}
+
+      {canManage && !hasSeparateCoverage && p.planId === "premium" && !p.isFamilyTrial && !p.cancelAtPeriodEnd && (
+        <Card padding="lg">
+          <h2 className="font-heading text-base font-bold text-ink">{td("title")}</h2>
+          <p className="my-2 text-sm text-muted">{td("impact")}</p>
+          <Button disabled={checkoutBusy !== null} onClick={async () => {
+            setCheckoutBusy("pro"); setCheckoutError(null);
+            const result = await api.reviewLearnerDowngrade(learnerId);
+            if (result.status === "success" && result.data?.portalUrl) {
+              window.location.assign(result.data.portalUrl);
+              return;
+            }
+            setCheckoutBusy(null);
+            setCheckoutError(td("unavailable"));
+          }}>{td("review")}</Button>
+          {checkoutError && <p role="alert">{checkoutError}</p>}
+        </Card>
       )}
 
       {upgradeTargets.length > 0 && tenantId && canManage && (

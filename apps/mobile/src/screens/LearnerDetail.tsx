@@ -1,3 +1,4 @@
+import { HomeworkReviewButton } from "@mobile/components/HomeworkOversightReview";
 import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 import * as React from "react";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
@@ -25,6 +26,7 @@ import { initialsFor } from "@mobile/presentation";
 import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
+import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
 import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesCard";
 import { ParentPressable as Pressable, KpiGrid, KpiTile, ParentResultBoundary, ParentResultPanel, resultState, ParentCard, StatusPill } from "@mobile/components/mobile-parent";
 import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
@@ -315,8 +317,12 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   // [id]/homework parity, P-15): learner identity pinned
                   // through the in-place PIN handoff — never the first child.
                   tab === "homework" ? (
-                    runs.status !== "success" && homeworkUploads.status !== "success" ? <OptionalReadPanel status={runs.status} error={runs.error} onRetry={() => { runs.reload(); homeworkUploads.reload(); }} /> :
-                      <HomeworkTab runs={runs.status === "success" ? (runs.data ?? []) : []} uploads={homeworkUploads.status === "success" ? (homeworkUploads.data ?? []) : []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
+                    <>
+                    {homeworkUploads.status !== "success" && <OptionalReadPanel status={homeworkUploads.status} error={homeworkUploads.error} onRetry={homeworkUploads.reload} />}
+                    {runs.status !== "success" && <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />}
+                    {(homeworkUploads.status === "success" || runs.status === "success") &&
+                      <HomeworkTab runs={runs.status === "success" ? (runs.data ?? []) : []} uploads={homeworkUploads.status === "success" ? (homeworkUploads.data ?? []) : []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />}
+                    </>
                   ) :
                   // REAL gradebook rows (P-16), same read model as web.
                   tab === "gradebook" ? (
@@ -872,31 +878,19 @@ function HomeworkTab({
   const t = useTranslations("mobile.pages.learnerDetail");
   const th = useTranslations("parent.learnerProfile.homework");
   const tHw = useTranslations("learner.lesson.homework");
-  const [pinFor, setPinFor] = React.useState<{ kind: "run"; run: LessonRun } | { kind: "upload"; assignmentId: string } | null>(null);
+  const [pinFor, setPinFor] = React.useState<{ kind: "run"; run: LessonRun } | null>(null);
   const [pinError, setPinError] = React.useState<string | null>(null);
 
   const visibleUploads = uploads.filter((u) => u.status !== "CANCELLED");
   const cta = (status: string) => (status === "completed" ? th("view") : status === "in_progress" ? th("continue") : th("start"));
 
-  const unlock = async (target: { kind: "run"; run: LessonRun } | { kind: "upload"; assignmentId: string }, pin: string) => {
+  const unlock = async (target: { kind: "run"; run: LessonRun }, pin: string) => {
     if (!currentUser) return;
     setPinError(null);
     // Exact learner, never substituted: the PIN is verified server-side for
     // THIS learnerId under THIS parent's account.
     const res = await signInLearner(currentUser.userId, learnerId, pin);
     if (res.ok) {
-      if (target.kind === "upload") {
-        navigate("homework-session", {
-          intent: navIntent({
-            canonicalPath: `/learner/homework/${target.assignmentId}`,
-            role: "learner",
-            screen: "homework-session",
-            params: { assignmentId: target.assignmentId },
-            parentDestination: "homework",
-          }),
-        });
-        return;
-      }
       // Signed in as the learner: land on the run's context — the tutor stage
       // for an open run; the learner home for a completed one.
       if (target.run.status === "completed") navigate("home", { mode: "reset" });
@@ -938,35 +932,24 @@ function HomeworkTab({
                 hw.status === "COMPLETED" ? t("done") : hw.status === "IN_PROGRESS" ? t("active") : t("ready");
               const tagTone =
                 hw.status === "COMPLETED" ? "ok" : hw.status === "IN_PROGRESS" ? "info" : "warn";
-              const ctaText =
-                hw.status === "COMPLETED" ? th("view") : hw.status === "IN_PROGRESS" ? th("continue") : th("start");
-              const canOpen = hw.status !== "FAILED" && hw.status !== "PROCESSING";
               return (
                 <View
                   key={hw.id}
                   testID={`learner-detail-uploaded-homework-${hw.id}`}
                   style={[
-                    s.teamRow,
+                    { gap: 8, paddingVertical: 10 },
                     (i < visibleUploads.length - 1 || runs.length > 0) && s.kvDivider,
                   ]}
-                  accessibilityLabel={`${titleText} — ${tagLabel}`}
+
                 >
-                  <View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={s.teamRow}><View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.teamName} numberOfLines={1}>{titleText}</Text>
                     <Text style={s.teamEmail} numberOfLines={1}>{subText}</Text>
                   </View>
-                  {role === "parent" && canOpen ? (
-                    <Pressable
-                      onPress={() => { setPinError(null); setPinFor({ kind: "upload", assignmentId: hw.id }); }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${ctaText}: ${titleText}`}
-                      style={s.runCta}
-                    >
-                      <Text style={s.runCtaText}>{ctaText}</Text>
-                    </Pressable>
-                  ) : (
-                    <Tag label={tagLabel} tone={tagTone} />
-                  )}
+                  <Tag label={tagLabel} tone={tagTone} /></View>
+                  {role === "parent" || role === "teacher" ? (
+                    <HomeworkReviewButton assignmentId={hw.id} />
+                  ) : null}
                 </View>
               );
             })}

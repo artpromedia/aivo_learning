@@ -66,3 +66,10 @@ Run `npx playwright test --config homework-safety/playwright.config.ts` from `e2
 | `AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS` on the test tutor-svc | `true` |
 
 The browser sends the same question through the assignment page twice. The fixture interrupts the selected learner's first evaluation and forwards the retry to the evaluator. The check verifies that the page preserves the question, offers a retry, and displays the checked reply after recovery.
+
+
+## Family and teacher review of uploaded homework
+
+A parent can open **Review homework** from the learner’s Homework tab on web or mobile. The review displays the assignment date, recognized question text, the original photo when available, the hints delivered in each session, and whether the learner viewed a solution. Parents can also see the time left on the current monthly allowance. Opening the review uses the adult’s existing session and does not start a tutoring session or charge time.
+
+Each uploaded worksheet starts private. Its parent can choose **Share this worksheet and its hints with linked teachers** and withdraw sharing from the same review. A linked teacher can then open the worksheet from **Students → Work** on web or the student’s Homework tab on mobile. Tutor-svc checks both the live teacher relationship and the worksheet setting when serving the list, question, photo or session. The family’s plan balance remains visible only to the parent. Sharing changes and the corresponding audit receipt commit together.

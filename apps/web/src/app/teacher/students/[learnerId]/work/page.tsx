@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { ScratchPadHistory } from "@/lib/contracts/types";
+import { TeacherHomeworkReviews } from "@/components/shared/HomeworkOversightReview";
 import { ScratchPadWorkReview } from "@/components/shared/ScratchPadWorkReview";
 
 export default function TeacherStudentWorkPage() {
@@ -25,6 +26,7 @@ export default function TeacherStudentWorkPage() {
     <TeacherSurface className="max-w-4xl space-y-5">
       <TeacherPageHeader title={t("title")} description={t("teacherIntro")} />
       <TeacherSection><ScratchPadWorkReview learnerId={learnerId} result={history} /></TeacherSection>
+      <TeacherSection><TeacherHomeworkReviews learnerId={learnerId} /></TeacherSection>
     </TeacherSurface>
   );
 }

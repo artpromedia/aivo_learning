@@ -90,6 +90,8 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const t = useTranslations("mobile.pages.billing");
   const tf = useTranslations("billing.familyTrial");
+  const td = useTranslations("billing.household.downgrade");
+  const th = useTranslations("billing.household.cancelModal");
   const foundation = useTranslations("mobileFoundation");
   const errorText = useErrorText();
   const tr = useTranslations("mobile.components.recovery");
@@ -863,6 +865,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
           Billing Portal (external-checkout builds only), apple → StoreKit
           manage sheet, google → Play subscription center. A Play build with a
           web-purchased sub names aivolearning.com — never a Stripe URL. */}
+      {switchable(activePlan) ? <Text style={s.webHint}>{th("records")}</Text> : null}
       {switchable(activePlan) ? (
         origin === "apple" || origin === "google" || EXTERNAL_CHECKOUT_ENABLED ? (
           <View style={{ marginTop: 10 }}>
@@ -1216,6 +1219,22 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
             {p!.cancelAtPeriodEnd ? (
               <Text style={s.cancelNote}>{t("cancelNote", { date: periodEnd ?? t("currentPeriodFallback") })}</Text>
             ) : null}
+            {learner && p!.planId === "premium" && p!.sponsorshipType === "consumer" &&
+              p!.canManagePlan && !p!.isFamilyTrial && !p!.cancelAtPeriodEnd && (
+                <View style={{ marginTop: 12 }}>
+                  <Text style={s.webHint}>{td("impact")}</Text>
+                  {EXTERNAL_CHECKOUT_ENABLED ? <MobileButton variant="outline" label={td("review")}
+                    disabled={portalBusy} onPress={async () => {
+                      setPortalBusy(true);
+                      try {
+                        const result = await api.reviewLearnerDowngrade(learner.id);
+                        if (result.status !== "success" || !result.data?.portalUrl) setActionError(td("unavailable"));
+                        else await Linking.openURL(result.data.portalUrl);
+                      } catch { setActionError(td("unavailable")); }
+                      finally { setPortalBusy(false); }
+                    }} /> : <Text style={s.webHint}>{t("manageOnWebNamed")}</Text>}
+                </View>
+              )}
             {p!.sponsorshipType === "enterprise" ? (
               <Text style={s.orgNote}>{t("orgNote")}</Text>
             ) : null}

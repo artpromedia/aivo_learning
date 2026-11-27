@@ -33950,6 +33950,12 @@
       "viewBilling": "Ver facturación"
     },
     "household": {
+      "downgrade": {
+        "title": "Cambiar al plan Pro",
+        "impact": "Pro cambia el acceso a tutores, el tiempo del asistente de tareas y los puestos del equipo de apoyo. La cuenta, los trabajos anteriores y el progreso se conservan. Revisa el precio y la fecha de aplicación antes de confirmar con tu proveedor de pagos.",
+        "review": "Revisar el cambio a Pro",
+        "unavailable": "No pudimos abrir el cambio de plan. Revisa qué proveedor gestiona la suscripción de este estudiante y vuelve a intentarlo."
+      },
       "loading": "Cargando la facturación del hogar…",
       "tryAgain": "Intentar de nuevo",
       "getHelp": "Obtener ayuda",
@@ -34032,6 +34038,7 @@
         "confirming": "Confirmando…"
       },
       "cancelModal": {
+        "records": "Al cancelar, se conservan el progreso del estudiante y los datos de la familia. Las funciones de pago terminan al finalizar la cobertura. Puedes solicitar el borrado de datos por separado en Privacidad.",
         "failed": "No pudimos programar la cancelación. Inténtalo de nuevo.",
         "title": "¿Cancelar la suscripción de {name}?",
         "loading": "Comprobando el impacto en tu hogar…",

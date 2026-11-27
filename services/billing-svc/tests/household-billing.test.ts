@@ -1925,3 +1925,112 @@ test("migration dry-run maps each paid assignment to one LearnerSubscription and
   assert.ok(gfHouse.learners.every((l) => l.newAmountCents === l.oldAmountCents));
   assert.ok(gfHouse.learners.every((l) => l.grandfathered));
 });
+
+test("a downgrade opens a confirmation for only this learner's subscription item", async (t) => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.maya)!.planId = "premium";
+  const app = await householdApp(db);
+  t.after(() => app.close());
+  const prior = {
+    price: process.env.STRIPE_PRICE_PRO, trial: process.env.STRIPE_PRICE_PRO_TRIAL30,
+    url: process.env.STRIPE_CUSTOMER_PORTAL_RETURN_URL,
+  };
+  process.env.STRIPE_PRICE_PRO = "price_pro_selected";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_selected_trial";
+  process.env.STRIPE_CUSTOMER_PORTAL_RETURN_URL = "https://billing.example.test/parent/billing";
+  t.after(() => {
+    for (const [key, val] of Object.entries({ STRIPE_PRICE_PRO: prior.price, STRIPE_PRICE_PRO_TRIAL30: prior.trial, STRIPE_CUSTOMER_PORTAL_RETURN_URL: prior.url })) {
+      if (val === undefined) delete process.env[key]; else process.env[key] = val;
+    }
+  });
+  let referencedLearner = L.maya;
+  const flows: any[] = [];
+  setStripeClientForTests({
+    subscriptions: { retrieve: async (id: string) => ({
+      id, customer: "cus_owner", status: "active", items: { data: [{ id: "si_01", quantity: 1,
+        price: { recurring: { interval: "month", interval_count: 1 } } }] },
+      metadata: id === "sub_legacy" ? {} : { aivo_learner_id: referencedLearner, aivo_household_id: HOUSEHOLD },
+    }) },
+    billingPortal: { sessions: { create: async (p: any) => { flows.push(p); return { url: "https://billing.stripe.test/confirm" }; } } },
+  });
+  const send = () => app.inject({ method: "POST", url: `/api/billing/learners/${L.maya}/downgrade`,
+    headers: { authorization: `Bearer ${parentToken}` }, payload: {} });
+  assert.equal((await send()).statusCode, 200);
+  assert.equal(flows[0].flow_data.subscription_update_confirm.subscription, "sub_01");
+  assert.equal(flows[0].flow_data.subscription_update_confirm.items[0].id, "si_01");
+  assert.equal(db.rows(learnerSubscriptions)[0].planId, "premium", "confirmation and webhook are required");
+  referencedLearner = L.leo;
+  assert.equal((await send()).statusCode, 409);
+  assert.equal(flows.length, 1, "a stale provider binding cannot open another learner's subscription");
+  db.seed(learnerSubscriptions, []);
+  db.seed(subscriptions, [{ id: "legacy", tenantId: TENANT, userId: OWNER, plan: "family",
+    provider: "stripe", stripeStatus: "active", stripeSubscriptionId: "sub_legacy", stripeCustomerId: "cus_owner" }]);
+  assert.equal((await send()).statusCode, 409, "an unassigned tenant plan with siblings is ambiguous");
+  db.seed(learners, [{ id: L.maya, tenantId: TENANT, parentId: OWNER, name: "Maya" }]);
+  const grandfathered = await send();
+  assert.equal(grandfathered.statusCode, 200, grandfathered.body);
+  assert.equal(flows[1].flow_data.subscription_update_confirm.subscription, "sub_legacy");
+});
+
+test("erasure stops only the selected Stripe item and preserves the sibling on retry", async (t) => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  const app = await householdApp(db); t.after(() => app.close());
+  const active = new Set(["si_01", "si_02"]);
+  const stopped: string[] = [];
+  setStripeClientForTests({
+    subscriptions: { retrieve: async () => ({ id: "sub_01", status: "active", metadata: {},
+      items: { has_more: false, data: [...active].map((id) => ({ id, quantity: 1 })) } }) },
+    subscriptionItems: {
+      del: async (id: string) => { active.delete(id); stopped.push(id); return { deleted: true }; },
+      retrieve: async () => { throw Object.assign(new Error("absent"), { code: "resource_missing" }); },
+    },
+  });
+  const payload = { tenantId: TENANT, requesterId: OWNER, learnerId: L.maya, requestId: "erasure-001" };
+  const call = (serviceName: string) => app.inject({ method: "POST", url: "/api/billing/internal/learner-deletion/cancel",
+    headers: internalServiceHeaders({ serviceName, audience: "billing-svc", tenantId: TENANT }), payload });
+  assert.equal((await call("family-svc")).statusCode, 403);
+  for (let i = 0; i < 2; i++) {
+    const res = await call("data-governance-svc");
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual(res.json(), { status: "cancelled", stores: [], requestId: "erasure-001" });
+  }
+  assert.deepEqual(stopped, ["si_01"]);
+  assert.deepEqual([...active], ["si_02"]);
+});
+
+test("account erasure combines an owned legacy Stripe plan and store notice without cancelling the store", async (t) => {
+  const db = makeHouseholdDb();
+  db.seed(subscriptions, [
+    { id: "one", tenantId: TENANT, userId: OWNER, plan: "family", provider: "stripe", stripeStatus: "active", stripeSubscriptionId: "sub_owner" },
+    { id: "two", tenantId: TENANT, userId: OWNER, plan: "pro", provider: "apple", stripeStatus: "active" },
+    { id: "three", tenantId: TENANT, userId: "other", plan: "premium", provider: "stripe", stripeStatus: "active", stripeSubscriptionId: "sub_other" },
+  ]);
+  const stopped: string[] = [];
+  setStripeClientForTests({ subscriptions: {
+    retrieve: async (id: string) => ({ id, metadata: {}, status: "active" }),
+    cancel: async (id: string) => { stopped.push(id); return { id, status: "canceled" }; },
+  } });
+  const app = await householdApp(db); t.after(() => app.close());
+  const res = await app.inject({ method: "POST", url: "/api/billing/internal/learner-deletion/cancel",
+    headers: internalServiceHeaders({ serviceName: "data-governance-svc", audience: "billing-svc", tenantId: TENANT }),
+    payload: { tenantId: TENANT, requesterId: OWNER, learnerId: null, requestId: "erasure-002" } });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.deepEqual(res.json(), { status: "store_managed", stores: ["apple"], requestId: "erasure-002" });
+  assert.deepEqual(stopped, ["sub_owner"]);
+});
+
+test("an ambiguous pre-household charge is held for review before child erasure", async (t) => {
+  const db = makeHouseholdDb();
+  seedLearnerRows(db);
+  db.seed(subscriptions, [{ id: "legacy", tenantId: TENANT, userId: OWNER, plan: "family",
+    provider: "stripe", stripeStatus: "active", stripeSubscriptionId: "sub_legacy" }]);
+  const app = await householdApp(db); t.after(() => app.close());
+  setStripeClientForTests({ subscriptions: { retrieve: async () => ({ metadata: {} }) } });
+  const res = await app.inject({ method: "POST", url: "/api/billing/internal/learner-deletion/cancel",
+    headers: internalServiceHeaders({ serviceName: "data-governance-svc", audience: "billing-svc", tenantId: TENANT }),
+    payload: { tenantId: TENANT, requesterId: OWNER, learnerId: L.maya, requestId: "erasure-003" } });
+  assert.equal(res.statusCode, 409, res.body);
+  assert.equal(res.json().code, "BILLING_REVIEW_REQUIRED");
+});

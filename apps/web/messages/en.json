@@ -33948,6 +33948,12 @@
       "viewBilling": "View billing"
     },
     "household": {
+      "downgrade": {
+        "title": "Switch to Pro",
+        "impact": "Pro changes your learner’s tutor access, Homework Helper allowance and care-team seats. Their account, previous work and progress are kept. Review the price and when it takes effect before confirming with your billing provider.",
+        "review": "Review switch to Pro",
+        "unavailable": "We couldn’t open a plan change. Check the billing provider shown for this learner and try again."
+      },
       "loading": "Loading household billing…",
       "tryAgain": "Try again",
       "getHelp": "Get help",
@@ -34030,6 +34036,7 @@
         "confirming": "Confirming…"
       },
       "cancelModal": {
+        "records": "Cancellation keeps this learner’s saved progress and family data. Paid features end when the coverage period ends. You can request data deletion separately in Privacy.",
         "failed": "Couldn't schedule the cancellation. Please try again.",
         "title": "Cancel {name}'s subscription?",
         "loading": "Checking the impact on your household…",

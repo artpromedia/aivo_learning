@@ -2,7 +2,7 @@
 
 import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent, TeacherRosterEntry } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -11,12 +11,14 @@ import { Modal } from "@/components/primitives/Modal";
 import { ErrorState } from "@/components/states/ErrorState";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
+import { homeworkReviewLabels } from "@/lib/api/homework-oversight";
 import { AttentionReason, MasteryBar, MasteryChip } from "@/components/teacher/MasteryChip";
 import { ClassOversightExceptions } from "@/components/oversight/ClassOversightExceptions";
 import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEntryCard";
 import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TeacherChip, TEACHER_PRIMARY_BUTTON, TEACHER_COMPACT_BUTTON, TEACHER_MODAL, TEACHER_TABLE_WRAP, TEACHER_TH, TEACHER_TD } from "@/components/teacher/ui/TeacherPage";
 
 function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
+  const review = homeworkReviewLabels(useLocale());
   const t = useTranslations("teacher.students");
   return <TeacherChip>{t(`sources.${source}`)}</TeacherChip>;
 }
@@ -122,6 +124,7 @@ export default function TeacherStudentsPage() {
               <AdultWorkspaceEntry route={{ screen: "ST1", source: "district", learnerId: selected.id }}>{tWorkspace("schoolSupportTeam")}</AdultWorkspaceEntry>
               <AdultWorkspaceEntry route={{ screen: "INV1", source: "district", learnerId: selected.id, subview: "guardian-request" }}>{tWorkspace("guardianContactRequest")}</AdultWorkspaceEntry>
             </div>}
+            <Link className={TEACHER_COMPACT_BUTTON} href={`/teacher/students/${encodeURIComponent(selected.id)}/work`}>{review.title}</Link>
             <dl className="grid grid-cols-2 gap-4">
               <div>
                 <dt className="mb-1 text-xs font-bold text-ink-2">{t("colIep")}</dt>

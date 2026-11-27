@@ -1131,7 +1131,7 @@ export const getEngagementState = (id: ID) =>
 export const listHomework = (learnerId: ID) =>
   viaService<{ assignments: HomeworkAssignment[] }, HomeworkAssignment[]>(
     "tutor", `/api/tutors/homework/learner/${encodeURIComponent(learnerId)}`,
-    (w) => w.assignments ?? [], () => ok<HomeworkAssignment[]>([]));
+    (w) => w.assignments, () => unavailable<HomeworkAssignment[]>("TUTOR_SERVICE_UNCONFIGURED", "Homework could not be loaded.", "AIVO-TUTOR-503"));
 /** Create a homework assignment from a photo (base64) or typed text → tutor-svc OCR/adapt. */
 export const uploadHomework = (
   learnerId: ID,
@@ -3003,6 +3003,12 @@ export const getLearnerCancellationPreview = (learnerId: ID): Promise<Result<Lea
     () => unavailable<LearnerCancellationPreview>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
 
 /** Schedule the learner's subscription to end at period end (provider-confirmed). */
+export const reviewLearnerDowngrade = (learnerId: ID) =>
+  viaServiceWrite<{ portalUrl: string }, { portalUrl: string }>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/downgrade`,
+    { method: "POST", body: {} }, (wire) => wire,
+    () => unavailable("BILLING_SERVICE_UNCONFIGURED", "Billing is unavailable.", "AIVO-HOUSEHOLD-503"));
+
 export const cancelHouseholdLearnerSubscription = (
   learnerId: ID,
 ): Promise<Result<{ status: string; cancelAtPeriodEnd: boolean; effectiveAt?: string | null }>> =>

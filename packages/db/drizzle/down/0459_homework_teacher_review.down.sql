@@ -1,0 +1,1 @@
+ALTER TABLE homework_assignments DROP COLUMN teacher_review_shared_at;

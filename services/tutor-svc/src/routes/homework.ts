@@ -1,7 +1,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createHash } from "node:crypto";
-import { eq, and, desc, inArray, sql } from "drizzle-orm";
+import { eq, and, desc, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   homeworkArtifacts,
   homeworkAssignments,
@@ -15,6 +15,7 @@ import {
   users,
   districtLearnerFilter,
   authorizeLearnerRead,
+  resolveTeacherLink,
   CAREGIVER_ASSIGNMENTS_READ,
   isTenantContextId,
   withTenantContext,
@@ -141,6 +142,7 @@ import {
 } from "../lib/entitlements.js";
 import {
   heartbeatUsageForLessonSession,
+  readHomeworkHelperBalance,
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { getTutorKeyForTutorSku, isTutorSku, type SubjectId } from "@aivo/billing-entitlements";
@@ -157,6 +159,8 @@ import {
   tutorsHomeworkCorrectionSchema,
   getTutorsHomeworkRecognitionSchema,
   getTutorsHomeworkArtifactSchema,
+  getTutorsHomeworkOversightSchema,
+  patchTutorsHomeworkSharingSchema,
   tutorsHomeworkCancelSchema,
   getTutorsHomeworkLearnerByLearnerIdSchema,
   getTutorsHomeworkByAssignmentIdSchema,
@@ -939,6 +943,7 @@ async function authorizeHomeworkLearnerRead(
   learnerId: string,
   authUser: JWTPayload,
   request: FastifyRequest,
+  assignmentId: string | null,
 ): Promise<HomeworkReadDecision> {
   const role = String(authUser.role ?? "");
   if (role === "PLATFORM_ADMIN" || role === "DISTRICT_ADMIN") {
@@ -948,6 +953,21 @@ async function authorizeHomeworkLearnerRead(
     return ownership === "audit_unavailable"
       ? { allow: false, reason: null, auditUnavailable: true }
       : { allow: false, reason: null };
+  }
+  if (role.toUpperCase() === "TEACHER") {
+    try {
+      const link = await resolveTeacherLink(db, { sub: authUser.sub, tenantId: String(authUser.tenantId ?? "") }, learnerId);
+      if (!link.allow) return { allow: false, reason: link.reason };
+      // The list filters in SQL. A direct read must independently check the
+      // selected assignment, including artifact, session-state and ink reads.
+      if (assignmentId === null) return { allow: true };
+      const [shared] = await db.select({ id: homeworkAssignments.id }).from(homeworkAssignments).where(and(
+        eq(homeworkAssignments.id, assignmentId), eq(homeworkAssignments.learnerId, learnerId), isNotNull(homeworkAssignments.teacherReviewSharedAt),
+      )).limit(1);
+      return shared ? { allow: true } : { allow: false, reason: "homework_family_access_required" };
+    } catch {
+      return { allow: false, reason: "authorization_unavailable" };
+    }
   }
   if ((await verifyLearnerOwnership(db, learnerId, authUser, request)) === "allowed") return { allow: true };
   try {
@@ -1003,6 +1023,9 @@ function sendHomeworkReadDenied(reply: FastifyReply, access: HomeworkReadDecisio
   // X30: an admitted admin read that could not be audited is not a denial
   // of authority; it is the audited read being unavailable.
   if (!access.allow && access.auditUnavailable) return sendAuditUnavailable(reply);
+  if (!access.allow && access.reason === "authorization_unavailable") {
+    return reply.code(503).send({ error: "Homework access could not be checked", code: "authorization_unavailable", retryable: true });
+  }
   return reply.code(403).send({
     error,
     code: "learner_access_denied",
@@ -2190,7 +2213,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request, assignment.id);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
       const wanted = typeof version === "number" ? version : (assignment.currentVersion ?? 1);
       const row = await loadAssignmentVersion(db, assignment, wanted);
@@ -2279,7 +2302,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request, assignment.id);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
       if (!assignment.artifactId) return reply.code(404).send({ error: "No uploaded artifact for this assignment" });
       const [artifact] = await db
@@ -2352,13 +2375,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
 
-      const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request, null);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
 
       const assignments = await db
         .select()
         .from(homeworkAssignments)
-        .where(eq(homeworkAssignments.learnerId, learnerId))
+        .where(and(eq(homeworkAssignments.learnerId, learnerId),
+          String(authUser.role).toUpperCase() === "TEACHER" ? isNotNull(homeworkAssignments.teacherReviewSharedAt) : undefined))
         .orderBy(desc(homeworkAssignments.createdAt))
         .limit(20);
       const reveals = await homeworkSolutionRevealSummaries(db, learnerId, assignments.map((a: any) => a.id));
@@ -2382,6 +2406,88 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  app.patch("/api/tutors/homework/:assignmentId/teacher-sharing", { schema: patchTutorsHomeworkSharingSchema }, async (request, reply) => {
+    const user = await extractAuth(request);
+    if (!user) return reply.code(401).send({ error: "Authentication required" });
+    if (!["PARENT", "GUARDIAN"].includes(String(user.role).toUpperCase())) return reply.code(403).send({ error: "Parent access is required" });
+    const { assignmentId } = request.params as { assignmentId: string };
+    const { shared } = request.body as { shared: boolean };
+    return db.transaction(async (tx: any) => {
+      const [record] = await tx.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, assignmentId)).for("update");
+      if (!record) return reply.code(404).send({ error: "Assignment not found" });
+      const owner = await authorizeLearnerRead(tx, { sub: user.sub, tenantId: user.tenantId, role: "PARENT" }, record.learnerId, { actions: [], allowTeacher: false });
+      if (!owner.allow || owner.via !== "owner") {
+        return sendHomeworkReadDenied(reply, { allow: false, reason: owner.allow ? null : owner.reason }, "Parent access is required");
+      }
+      if (Boolean(record.teacherReviewSharedAt) !== shared) {
+        await tx.update(homeworkAssignments).set({ teacherReviewSharedAt: shared ? new Date() : null }).where(eq(homeworkAssignments.id, assignmentId));
+        await emitTutorAudit({ db: tx, request, eventType: "TUTOR_HOMEWORK_SHARING_CHANGED", learnerId: record.learnerId,
+          tenantId: isTenantContextId(user.tenantId) ? user.tenantId : null, resourceType: "homework_assignment",
+          sessionId: assignmentId, details: { shared, actorId: user.sub }, strict: true });
+      }
+      return { assignmentId, sharedWithTeachers: shared };
+    });
+  });
+
+  app.get("/api/tutors/homework/:assignmentId/oversight", { schema: getTutorsHomeworkOversightSchema }, async (request, reply) => {
+    const user = await extractAuth(request);
+    if (!user) return reply.code(401).send({ error: "Authentication required" });
+    const role = String(user.role).toUpperCase();
+    if (role !== "PARENT" && role !== "GUARDIAN" && role !== "TEACHER") {
+      return reply.code(403).send({ error: "A parent or teacher account is required" });
+    }
+    const { assignmentId } = request.params as { assignmentId: string };
+    const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, assignmentId));
+    if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
+    const { learnerId } = assignment;
+    if (role === "TEACHER") {
+      const access = await authorizeHomeworkLearnerRead(db, learnerId, user, request, assignmentId);
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "The family has not shared this homework");
+    } else {
+      const owner = await authorizeLearnerRead(db, {
+        sub: user.sub, role: "PARENT", tenantId: String(user.tenantId ?? ""),
+      }, learnerId, { actions: [], allowTeacher: false });
+      if (!owner.allow || owner.via !== "owner") {
+        return sendHomeworkReadDenied(reply, { allow: false, reason: owner.allow ? null : owner.reason }, "Parent access is required");
+      }
+    }
+    const rows = await db.select().from(homeworkSessions)
+      .where(and(eq(homeworkSessions.homeworkAssignmentId, assignmentId), eq(homeworkSessions.learnerId, learnerId)))
+      .orderBy(desc(homeworkSessions.startedAt));
+    const locale = await loadInstructionLanguage(db, learnerId);
+    const { resolveItem } = homeworkReleaseItems(assignment);
+    const sessions = rows.map((row: typeof homeworkSessions.$inferSelect) => {
+      const { messages } = releaseTranscriptView(row.messages, { assignmentId, sessionId: row.id, resolveItem, locale });
+      const hints = messages.flatMap((candidate) => {
+        if (!candidate || typeof candidate !== "object") return [];
+        const turn = candidate as Record<string, unknown>;
+        return turn.role === "assistant" && turn.safetyRoute !== true && typeof turn.content === "string"
+          ? [{ text: turn.content, item: turn.problemNumber == null ? null : String(turn.problemNumber) }]
+          : [];
+      });
+      return { id: row.id, startedAt: row.startedAt, hints, solutionReveals: solutionRevealSummary([row], null).length };
+    });
+    const rawProblems: unknown[] = Array.isArray(assignment.extractedProblems) && assignment.extractedProblems.length
+      ? assignment.extractedProblems : Array.isArray(assignment.adaptedProblems) ? assignment.adaptedProblems : [];
+    const problems = rawProblems.map((problem, index) => normalizeHomeworkProblem(problem, index + 1).text).filter(Boolean);
+    if (!problems.length && assignment.extractedText) problems.push(assignment.extractedText);
+    // The family's plan and monthly use are private. A teacher sees only the worksheet and help.
+    let balance = null;
+    if (role !== "TEACHER") {
+      const [learner] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId));
+      if (!learner) return reply.code(404).send({ error: "Learner not found" });
+      try {
+        const usage = await readHomeworkHelperBalance(db, { learnerId, tenantId: learner.tenantId });
+        balance = { state: usage.state, remainingSeconds: usage.remainingSeconds };
+      } catch {
+        logger.error("Homework review could not read its monthly balance");
+        return reply.code(503).send({ error: "Homework balance could not be loaded", code: "homework_balance_unavailable", retryable: true });
+      }
+    }
+    reply.header("Cache-Control", "private, no-store");
+    return { assignmentId, sharedWithTeachers: Boolean(assignment.teacherReviewSharedAt), createdAt: assignment.createdAt, hasPhoto: Boolean(assignment.artifactId), problems, sessions, balance };
+  });
+
   app.get(
     "/api/tutors/homework/:assignmentId",
     { schema: getTutorsHomeworkByAssignmentIdSchema },
@@ -2399,7 +2505,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request, assignment.id);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
 
       return {
@@ -2873,7 +2979,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       // READ (decision 3, workstream G): the same decision as the list.
       // Sending a message, completing or starting a session stay owner-only.
-      const access = await authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request, session.homeworkAssignmentId);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this session");
       // The session state replays helper turns, examples and solutions: learning content.
       if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;

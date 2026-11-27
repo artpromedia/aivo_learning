@@ -73,7 +73,7 @@ export interface HomeworkWorkRouteDeps {
     authUser: JWTPayload,
     request: FastifyRequest,
   ): Promise<"allowed" | "denied" | "audit_unavailable">;
-  authorizeHomeworkLearnerRead(db: any, learnerId: string, authUser: JWTPayload, request: FastifyRequest): Promise<ReadDecision>;
+  authorizeHomeworkLearnerRead(db: any, learnerId: string, authUser: JWTPayload, request: FastifyRequest, assignmentId: string): Promise<ReadDecision>;
   sendHomeworkReadDenied(reply: FastifyReply, access: ReadDecision, error: string): unknown;
   sendAuditUnavailable(reply: FastifyReply): unknown;
   /** The version row values of an upload that predates version rows (or null). */
@@ -160,7 +160,7 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
       const { itemNumber } = (request.query ?? {}) as { itemNumber?: string };
       const [session] = await db.select().from(homeworkSessions).where(eq(homeworkSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
-      const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request, session.homeworkAssignmentId);
       if (!access.allow) return deps.sendHomeworkReadDenied(reply as FastifyReply, access, "You do not have access to this session");
       if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
       const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
@@ -317,7 +317,7 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
       const { itemNumber } = (request.query ?? {}) as { itemNumber?: string };
       const [session] = await db.select().from(homeworkSessions).where(eq(homeworkSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
-      const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request, session.homeworkAssignmentId);
       if (!access.allow) return deps.sendHomeworkReadDenied(reply as FastifyReply, access, "You do not have access to this session");
       if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
       const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));

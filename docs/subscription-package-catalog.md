@@ -34,6 +34,12 @@ Legacy stored plans normalize (`normalizeStoredPlan`): `family`/`single` → pre
 - **`apps/web`** — depends on `@aivo/billing-entitlements` directly; the local catalog wrappers re-export the package.
 - **`apps/help-center`** — `PLAN_REGISTRY` is drift-tested against `PLAN_CATALOG`.
 
+### Downgrade and cancellation
+
+A billing parent can open **Parent → Billing → Change plan** for a consumer Premium learner and choose **Review switch to Pro**. For a Stripe subscription, billing-svc verifies the payer, selected learner, subscription item and billing interval before opening Stripe’s confirmation page. Older subscriptions qualify when an assignment or the tenant’s sole learner identifies the child. Stripe shows the price and effective terms. The subscription webhook updates Aivo after confirmation. The billing portal must allow this product/price switch. Store purchases use the owning store’s management flow.
+
+Cancellation displays the end of paid access and keeps the learner’s history. To erase family-owned data, parents use **Privacy → Delete data**. The erasure worker requests cancellation of the affected Stripe subscriptions or learner-specific items. Apple and Google renewals need action in the owning store. A provider outage or an ambiguous billing record requires reconciliation before the worker reports completion.
+
 ## Changing a plan
 
 Edit [`packages/billing-entitlements/src/plans.ts`](../packages/billing-entitlements/src/plans.ts) (and bump `PLAN_CATALOG_VERSION` when economics or inclusions change — the version is stamped onto `learner_plan_assignments` so history stays interpretable), update the corresponding Stripe Prices if amounts changed, and run the drift tests (`pricing-catalog-drift.test.ts` and help-center registry drift checks). Plan configuration is **not** admin-editable at runtime by design.
