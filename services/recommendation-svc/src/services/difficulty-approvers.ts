@@ -202,6 +202,52 @@ export function resolveDifficultyApproversForTenant(args: {
   };
 }
 
+/**
+ * WS1.6 (D3): read the tenant's enrollment metadata (type + sponsorship) from
+ * `tenants`. Null when the tenant is missing or unreadable — callers fail
+ * closed to parent-only.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function loadTenantEnrollmentFromDb(db: any, tenantId: string): Promise<TenantEnrollmentInfo | null> {
+  try {
+    const [row] = await db
+      .select({
+        id: tenants.id,
+        type: tenants.type,
+        settings: tenants.settings,
+      })
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1);
+    if (row) {
+      const settings =
+        row.settings && typeof row.settings === "object"
+          ? (row.settings as Record<string, unknown>)
+          : {};
+      const sponsorshipRaw =
+        typeof settings.sponsorshipType === "string"
+          ? settings.sponsorshipType
+          : typeof settings.sponsorship_type === "string"
+            ? settings.sponsorship_type
+            : null;
+      const sponsorshipType: EnrollmentSponsorshipType =
+        sponsorshipRaw === "enterprise" ||
+        sponsorshipRaw === "consumer" ||
+        sponsorshipRaw === "free"
+          ? sponsorshipRaw
+          : null;
+      return {
+        tenantId: String(row.id),
+        tenantType: (row.type as EnrollmentTenantType) ?? "B2C_FAMILY",
+        sponsorshipType,
+      };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export interface ResolveDifficultyApproversDeps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db?: any;
@@ -226,42 +272,7 @@ export async function resolveDifficultyApprovers(
   if (deps.loadTenantEnrollment) {
     tenantInfo = await deps.loadTenantEnrollment(tenantId);
   } else if (deps.db) {
-    try {
-      const [row] = await deps.db
-        .select({
-          id: tenants.id,
-          type: tenants.type,
-          settings: tenants.settings,
-        })
-        .from(tenants)
-        .where(eq(tenants.id, tenantId))
-        .limit(1);
-      if (row) {
-        const settings =
-          row.settings && typeof row.settings === "object"
-            ? (row.settings as Record<string, unknown>)
-            : {};
-        const sponsorshipRaw =
-          typeof settings.sponsorshipType === "string"
-            ? settings.sponsorshipType
-            : typeof settings.sponsorship_type === "string"
-              ? settings.sponsorship_type
-              : null;
-        const sponsorshipType: EnrollmentSponsorshipType =
-          sponsorshipRaw === "enterprise" ||
-          sponsorshipRaw === "consumer" ||
-          sponsorshipRaw === "free"
-            ? sponsorshipRaw
-            : null;
-        tenantInfo = {
-          tenantId: String(row.id),
-          tenantType: (row.type as EnrollmentTenantType) ?? "B2C_FAMILY",
-          sponsorshipType,
-        };
-      }
-    } catch {
-      tenantInfo = null;
-    }
+    tenantInfo = await loadTenantEnrollmentFromDb(deps.db, tenantId);
   }
 
   // Fail closed toward parent-only when tenant metadata cannot be verified

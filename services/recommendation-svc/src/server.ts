@@ -24,6 +24,7 @@ import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-st
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
 import { createObservationConsumer } from "./services/observation-consumer.js";
 import { dedupeAgainstPending } from "./services/progression-candidates.js";
+import { loadTenantEnrollmentFromDb } from "./services/difficulty-approvers.js";
 import { notifyCareTeamOfPending } from "./services/recommendation-notifier.js";
 import { retryFailedNotificationDeliveriesOnce } from "./services/notification-retry.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
@@ -106,7 +107,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   if (store) {
     const profiles = new ProfileStore();
-    registerRecommendationRoutes(app, { store, profiles, db });
+    registerRecommendationRoutes(app, {
+      store,
+      profiles,
+      db,
+      // WS1.6 (D3): every delivery-level decision resolves its approvers from
+      // the tenant's enrollment, not only D2 placement consent.
+      ...(db ? { loadTenantEnrollment: (tenantId: string) => loadTenantEnrollmentFromDb(db, tenantId) } : {}),
+    });
     registerCandidateRoutes(app, {
       store,
       db,
