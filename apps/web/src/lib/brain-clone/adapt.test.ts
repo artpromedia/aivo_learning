@@ -62,3 +62,39 @@ describe("brain-clone profile adapter", () => {
     expect(sb.stages.find((s) => s.id === "adding_supports")!.decisions.length).toBeGreaterThan(0);
   });
 });
+
+describe("J4 real provenance", () => {
+  const base = {
+    learnerId: "l",
+    tutorPersona: "Coach",
+    sensory: { pattern: "Balanced", sensitivities: [] },
+    attention: { focusWindowMin: 20, breakStyle: "Short break", movementHelps: false },
+    comfort: { reading: "building", math: "building" },
+    modalities: [],
+    supports: ["visual timer"],
+    motivators: ["space"],
+    superpowers: ["space"],
+    supportAreas: [],
+  };
+  const sourcesOf = (ds: ReturnType<typeof profileToDecisions>, id: string) =>
+    ds.find((d) => d.id === id)!.provenance.sources.map((s) => s.source);
+
+  it("cites the baseline only when it is complete", () => {
+    const without = profileToDecisions(base, { completeSources: ["parent_report"] });
+    expect(sourcesOf(without, "start_math")).toEqual(["parent_report"]);
+    expect(sourcesOf(without, "strength_space")).toEqual(["parent_report"]);
+    const withBaseline = profileToDecisions(base, { completeSources: ["parent_report", "learner_baseline"] });
+    expect(sourcesOf(withBaseline, "start_math")).toEqual(["learner_baseline"]);
+  });
+
+  it("an unreported parent topic is shown as an AIVO inference, not a parent report", () => {
+    const ds = profileToDecisions(
+      { ...base, evidence: { sensoryReported: false, energyReported: false, interestsReported: true, guideChosen: false } },
+      { completeSources: ["parent_report"] },
+    );
+    expect(sourcesOf(ds, "sensory_profile")).toEqual(["system_inference"]);
+    expect(sourcesOf(ds, "attention_pacing")).toEqual(["system_inference"]);
+    expect(ds.find((d) => d.id === "sensory_profile")!.provenance.isInference).toBe(true);
+    expect(sourcesOf(ds, "motivation")).toEqual(["parent_report"]);
+  });
+});

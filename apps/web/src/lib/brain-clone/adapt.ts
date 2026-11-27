@@ -14,7 +14,7 @@
  */
 
 import { buildProvenance, evidence } from "./provenance";
-import { type Decision, type EvidenceRef, type ProfileCategory } from "./types";
+import { type Decision, type EvidenceRef, type ProfileCategory, type SourceType } from "./types";
 
 /** Minimal structural view of the stored profile (compatible with contracts BrainProfile). */
 export interface ProfileLike {
@@ -28,11 +28,39 @@ export interface ProfileLike {
   motivators: string[];
   superpowers: string[];
   supportAreas: string[];
+  /** Which parts rest on real parent answers (contracts BrainProfile.evidence). */
+  evidence?: { sensoryReported: boolean; energyReported: boolean; interestsReported: boolean; guideChosen: boolean };
 }
 
 export interface AdaptOptions {
   /** An IEP/support-plan document is on file → supports may cite it. */
   hasIep?: boolean;
+  /**
+   * J4: the evidence sources that are actually complete (readiness). When
+   * given, a card cites only sources that exist; a card with none left is
+   * shown as an AIVO inference.
+   */
+  completeSources?: readonly SourceType[];
+}
+
+type ParentTopic = "sensory" | "energy" | "interests" | "general";
+
+/** Keep only the sources that really exist for this learner (J4 real provenance). */
+function cite(p: ProfileLike, opts: AdaptOptions, topic: ParentTopic, types: SourceType[]): EvidenceRef[] {
+  const reported =
+    topic === "sensory"
+      ? p.evidence?.sensoryReported
+      : topic === "energy"
+        ? p.evidence?.energyReported
+        : topic === "interests"
+          ? p.evidence?.interestsReported
+          : undefined;
+  const kept = types.filter((t) =>
+    t === "parent_report"
+      ? reported !== false
+      : !opts.completeSources || opts.completeSources.includes(t),
+  );
+  return (kept.length ? kept : (["system_inference"] as SourceType[])).map((t) => evidence(t));
 }
 
 /** Classify a free-text support label into a profile category (strengths-first, access-oriented). */
@@ -67,7 +95,6 @@ function supportEffects(category: ProfileCategory, label: string): string[] {
  */
 export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Decision[] {
   const decisions: Decision[] = [];
-  const baselineParent: EvidenceRef[] = [evidence("learner_baseline"), evidence("parent_report")];
 
   // Strengths (strengths-first; prompt §6 Stage 3).
   for (const sp of p.superpowers) {
@@ -77,7 +104,7 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
       title: `${cap(sp)} strength`,
       summary: `AIVO will build on this strength: ${sp}.`,
       whatChanges: [`Lead with ${sp} where it helps engagement`],
-      provenance: buildProvenance(baselineParent),
+      provenance: buildProvenance(cite(p, opts, "interests", ["learner_baseline", "parent_report"])),
     });
   }
 
@@ -88,7 +115,7 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
     title: "Reading starting point",
     summary: `Reading begins at a ${p.comfort.reading} level so lessons feel achievable.`,
     whatChanges: ["Start reading where success is likely", "Adjust as AIVO sees more evidence"],
-    provenance: buildProvenance([evidence("learner_baseline")]),
+    provenance: buildProvenance(cite(p, opts, "general", ["learner_baseline", "parent_report"]).filter((e, _i, all) => all.length === 1 || e.source !== "parent_report")),
   });
   decisions.push({
     id: "start_math",
@@ -96,14 +123,13 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
     title: "Math starting point",
     summary: `Math begins at a ${p.comfort.math} level so lessons feel achievable.`,
     whatChanges: ["Start math where success is likely", "Adjust as AIVO sees more evidence"],
-    provenance: buildProvenance([evidence("learner_baseline")]),
+    provenance: buildProvenance(cite(p, opts, "general", ["learner_baseline", "parent_report"]).filter((e, _i, all) => all.length === 1 || e.source !== "parent_report")),
   });
 
   // Supports (prompt §6 Stage 4).
   for (const sup of p.supports) {
     const category = classifySupport(sup);
-    const sources: EvidenceRef[] = [evidence("parent_report")];
-    if (opts.hasIep) sources.push(evidence("iep_document"));
+    const sources = cite(p, opts, "general", opts.hasIep ? ["parent_report", "iep_document"] : ["parent_report"]);
     decisions.push({
       id: `support_${slug(sup)}`,
       category,
@@ -121,7 +147,7 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
     title: "Sensory presentation tuned",
     summary: `${cap(p.sensory.pattern)} presentation, easing ${list(p.sensory.sensitivities)}.`,
     whatChanges: ["Tune visuals, sound, and motion to comfort", "Offer sensory breaks"],
-    provenance: buildProvenance([evidence("parent_report"), evidence("learner_baseline")]),
+    provenance: buildProvenance(cite(p, opts, "sensory", ["parent_report"])),
   });
   decisions.push({
     id: "attention_pacing",
@@ -129,7 +155,7 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
     title: "Pacing set to focus windows",
     summary: `About ${p.attention.focusWindowMin} minutes of focus with ${p.attention.breakStyle} breaks.`,
     whatChanges: [`Keep segments near ${p.attention.focusWindowMin} minutes`, "Offer breaks before fatigue"],
-    provenance: buildProvenance([evidence("parent_report")]),
+    provenance: buildProvenance(cite(p, opts, "energy", ["parent_report"])),
   });
 
   // Motivation.
@@ -140,7 +166,7 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
       title: "Motivational themes set",
       summary: `Lessons lean on ${list(p.motivators)}.`,
       whatChanges: [`Theme activities around ${list(p.motivators)}`],
-      provenance: buildProvenance([evidence("parent_report")]),
+      provenance: buildProvenance(cite(p, opts, "interests", ["parent_report"])),
     });
   }
 

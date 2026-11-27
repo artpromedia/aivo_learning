@@ -139,7 +139,8 @@ export default function BrainProfileTab() {
     readiness.data?.status ??
     (b.status === "approved" ? "approved" : b.status === "pending_review" ? "review_required" : "ready_to_build");
   const hasIep = readiness.data?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false;
-  const allDecisions = profileToDecisions(b, { hasIep });
+  const completeSources = readiness.data?.sources.filter((s) => s.status === "complete").map((s) => s.type);
+  const allDecisions = profileToDecisions(b, { hasIep, completeSources });
   const topInsights = orderDecisions(allDecisions).filter(
     (d) => !d.provenance.needsMoreEvidence,
   );

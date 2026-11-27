@@ -231,6 +231,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
     // BrainProfile is structurally compatible with ProfileLike (MasteryLevel ⊆ string).
     const decisions: Decision[] = profileToDecisions(profile, {
       hasIep: ready?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false,
+      completeSources: ready?.sources.filter((s) => s.status === "complete").map((s) => s.type),
     });
     return buildStoryboard({
       learnerFirstName: firstName,
