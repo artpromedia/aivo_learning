@@ -35,6 +35,7 @@ import { and, eq, gte, inArray } from "drizzle-orm";
 import { caregiverObservations, iepGoals, learners, roleTaskRequests } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { isIepCanonicalCutoverEnabled } from "../lib/iep-cutover.js";
 import {
   authorizeLearnerRead,
   sendLearnerReadDenied,
@@ -307,6 +308,17 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
         String(row.learnerId),
       );
       if (!receiving.allow) return sendLearnerReadDenied(reply, receiving);
+
+      if (row.kind === "iep_input_requested" && await isIepCanonicalCutoverEnabled(String(row.tenantId))) {
+        // iep-svc checks the recipient and closes this exact request in the same
+        // transaction as submission. A goal in an older store cannot close it.
+        return reply.code(409).send({
+          error: "canonical_contribution_required",
+          detail: "Submit a provider contribution linked to this task to complete the request.",
+          canonical: `/api/iep/learners/${row.learnerId}/provider-contributions`,
+          taskRequestId: row.id,
+        });
+      }
 
       // B12: completion must reference the REAL domain contribution it
       // claims — a bare status flip cannot succeed.

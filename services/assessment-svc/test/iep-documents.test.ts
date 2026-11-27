@@ -294,6 +294,18 @@ test("a guardian's private upload keeps the source and review owner-only and can
   } finally { await closeAll(); }
 });
 
+async function seedFamilyErasure(client: any, fx: Fixture) {
+  const dsar = crypto.randomUUID(), request = crypto.randomUUID();
+  await client`UPDATE tenants SET type='B2C_FAMILY' WHERE id=${fx.tenantId}`;
+  await client`INSERT INTO dsar_requests(id,tenant_id,type,subject_id,subject_type,status,identity_verified)
+    VALUES (${dsar},${fx.tenantId},'erasure',${fx.learnerId},'learner','fulfilling',true)`;
+  await client`INSERT INTO account_deletion_requests(id,user_id,tenant_id,learner_id,scope,status,billing_receipt)
+    VALUES (${request},${fx.parentId},${fx.tenantId},${fx.learnerId},'learner','processing','{}')`;
+  await client`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,dsar_id)
+    VALUES (${request},${fx.learnerId},'learner',${dsar})`;
+  return dsar;
+}
+
 test("erasure removes an attachment's bytes and metadata only for its bound tenant and learner", { skip: SKIP }, async () => {
   try {
     await freshDataDir();
@@ -323,14 +335,8 @@ test("erasure removes an attachment's bytes and metadata only for its bound tena
     assert.deepEqual(await readIepDocumentObject(document.storageKey), file.data);
     // A real family dispatch also checks whether the school has taken control of the copy.
     const client = db.$client;
-    const dsar = crypto.randomUUID(), request = crypto.randomUUID(), shared = crypto.randomUUID();
-    await client`UPDATE tenants SET type='B2C_FAMILY' WHERE id=${fx.tenantId}`;
-    await client`INSERT INTO dsar_requests(id,tenant_id,type,subject_id,subject_type,status,identity_verified)
-      VALUES (${dsar},${fx.tenantId},'erasure',${fx.learnerId},'learner','fulfilling',true)`;
-    await client`INSERT INTO account_deletion_requests(id,user_id,tenant_id,learner_id,scope,status,billing_receipt)
-      VALUES (${request},${fx.parentId},${fx.tenantId},${fx.learnerId},'learner','processing','{}')`;
-    await client`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,dsar_id)
-      VALUES (${request},${fx.learnerId},'learner',${dsar})`;
+    const dsar = await seedFamilyErasure(client, fx);
+    const shared = crypto.randomUUID();
     await client`INSERT INTO sped_family_requests(id,tenant_id,district_id,school_id,learner_id,plan_id,reference,requester_person_id,requester_relationship,topic,concern,client_request_id)
       VALUES (${shared},${fx.tenantId},${fx.tenantId},${crypto.randomUUID()},${fx.learnerId},${crypto.randomUUID()},${shared.slice(0,16)},${fx.parentId},'guardian','other','Evidence',${shared})`;
     await client`INSERT INTO sped_family_request_events(tenant_id,request_id,seq,kind,actor_person_id,actor_side,to_state,evidence_refs)
@@ -346,6 +352,117 @@ test("erasure removes an attachment's bytes and metadata only for its bound tena
     await assert.rejects(() => readIepDocumentObject(document.storageKey), { code: "ENOENT" });
     assert.equal((await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, id))).length, 0);
   } finally { await closeAll(); }
+});
+
+// Opt in with DATABASE_URL and AIVO_TEST_IEP_S3_{ENDPOINT,BUCKET,ACCESS_KEY_ID,SECRET_ACCESS_KEY}.
+// The bucket must already have versioning enabled on a disposable loopback S3 server.
+// From services/assessment-svc: node --import tsx --test --test-name-pattern='versioned S3' test/iep-documents.test.ts
+test("versioned S3 erasure purges all child attachment versions and preserves the sibling's copies", {
+  skip: !process.env.AIVO_TEST_IEP_S3_ENDPOINT,
+}, async () => {
+  assert.ok(process.env.DATABASE_URL, "Set DATABASE_URL to the migrated assessment test database");
+  const endpoint = new URL(process.env.AIVO_TEST_IEP_S3_ENDPOINT!);
+  assert.ok(["http:", "https:"].includes(endpoint.protocol)
+    && ["127.0.0.1", "[::1]", "localhost"].includes(endpoint.hostname)
+    && !endpoint.username && !endpoint.password && endpoint.pathname === "/" && !endpoint.search && !endpoint.hash,
+  "AIVO_TEST_IEP_S3_ENDPOINT must name a local disposable S3 server");
+  const bucket = process.env.AIVO_TEST_IEP_S3_BUCKET;
+  const accessKeyId = process.env.AIVO_TEST_IEP_S3_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.AIVO_TEST_IEP_S3_SECRET_ACCESS_KEY;
+  assert.ok(bucket && accessKeyId && secretAccessKey, "Set the local versioned bucket and its test access keys");
+
+  const { S3Client, GetBucketVersioningCommand, ListObjectVersionsCommand, DeleteObjectCommand } =
+    await import("@aws-sdk/client-s3");
+  const { putIepDocumentObject, readIepDocumentObject, resetIepDocumentS3Client } =
+    await import("../src/lib/iep-document-storage.js");
+  const client = new S3Client({ endpoint: endpoint.origin, region: "us-east-1", forcePathStyle: true,
+    credentials: { accessKeyId, secretAccessKey } });
+  const keys: string[] = [];
+  async function versions(key: string) {
+    const page = await client.send(new ListObjectVersionsCommand({ Bucket: bucket, Prefix: key }));
+    assert.ok(!page.IsTruncated, "Each generated key has at most three physical entries");
+    const exactIds = (entries: { Key?: string; VersionId?: string }[] = []) =>
+      entries.filter(entry => entry.Key === key).map(entry => {
+        assert.ok(entry.VersionId && entry.VersionId !== "null");
+        return entry.VersionId;
+      }).sort();
+    return { versions: exactIds(page.Versions), markers: exactIds(page.DeleteMarkers) };
+  }
+
+  const env = { IEP_DOCS_S3_ENDPOINT: endpoint.origin, IEP_DOCS_S3_BUCKET: bucket,
+    IEP_DOCS_S3_ACCESS_KEY_ID: accessKeyId, IEP_DOCS_S3_SECRET_ACCESS_KEY: secretAccessKey,
+    IEP_DOCS_S3_REGION: "us-east-1", IEP_DOCS_S3_FORCE_PATH_STYLE: "true", IEP_DOCS_S3_SSE: "none" };
+  const previous = Object.keys(env).map(key => [key, process.env[key]] as const);
+  try {
+    assert.equal((await client.send(new GetBucketVersioningCommand({ Bucket: bucket }))).Status, "Enabled");
+    for (const [key, value] of Object.entries(env)) setEnv(key, value);
+    resetIepDocumentS3Client();
+    setEnv("IEP_AV_REQUIRED", "true");
+    setEnv("CLAMAV_HOST", "127.0.0.1");
+    setEnv("CLAMAV_PORT", String(await startClamd("ok")));
+    const { app, db } = await bootstrap();
+    const fx = await seed(db);
+    const { users, learners, iepSourceDocuments } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [login] = await db.insert(users).values({ tenantId: fx.tenantId, role: "LEARNER",
+      name: "Synthetic sibling", email: `sibling-${crypto.randomUUID()}@test.local` }).returning({ id: users.id });
+    const [sibling] = await db.insert(learners).values({
+      tenantId: fx.tenantId, userId: login.id, parentId: fx.parentId, name: "Synthetic sibling", gradeLevel: "3",
+    }).returning({ id: learners.id });
+
+    async function attachment(learnerId: string) {
+      const body = Buffer.from(`Synthetic family attachment for ${learnerId}`);
+      const response = await upload(app, fx.parentToken, { ...fx, learnerId },
+        { filename: "synthetic.txt", contentType: "text/plain", data: body }, { purpose: "family_request_attachment" });
+      assert.equal(response.statusCode, 200, response.body);
+      const id = response.json().document.id;
+      const [document] = await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, id));
+      const key = document.storageKey;
+      keys.push(key);
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+      await putIepDocumentObject(key, body, "text/plain");
+      const before = await versions(key);
+      assert.equal(before.versions.length, 2);
+      assert.equal(before.markers.length, 1);
+      return { id, key, body, before };
+    }
+    const childDoc = await attachment(fx.learnerId);
+    const siblingDoc = await attachment(sibling.id);
+    const dsarId = await seedFamilyErasure(db.$client, fx);
+    const governance = (await import("fastify")).default();
+    (governance as any).db = db;
+    (await import("../src/routes/governance.js")).registerAssessmentGovernanceRoutes(governance);
+    closers.push(() => governance.close());
+    const { internalSenderSecret } = await import("@aivo/security/internal-service-token");
+    const result = await governance.inject({ method: "POST", url: "/__governance/erase",
+      headers: { "x-internal-key": internalSenderSecret("INTERNAL_SERVICE_KEY") },
+      payload: { tenantId: fx.tenantId, subjectType: "learner", subjectId: fx.learnerId, dsarId } });
+    assert.equal(result.statusCode, 200, result.body);
+    const receipt = result.json();
+    assert.equal(receipt.ok, true, result.body);
+    assert.equal(receipt.dsarId, dsarId);
+    assert.equal(receipt.subjectId, fx.learnerId);
+    assert.equal(receipt.counts.iep_source_documents, 1);
+    assert.deepEqual(await versions(childDoc.key), { versions: [], markers: [] });
+    assert.deepEqual(await versions(siblingDoc.key), siblingDoc.before);
+    assert.deepEqual(await readIepDocumentObject(siblingDoc.key), siblingDoc.body);
+    assert.equal((await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, childDoc.id))).length, 0);
+    assert.equal((await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, siblingDoc.id))).length, 1);
+  } finally {
+    try {
+      for (const Key of keys) {
+        const current = await versions(Key);
+        for (const VersionId of [...current.versions, ...current.markers]) {
+          await client.send(new DeleteObjectCommand({ Bucket: bucket, Key, VersionId }));
+        }
+      }
+    } finally {
+      client.destroy();
+      resetIepDocumentS3Client();
+      for (const [key, value] of previous) setEnv(key, value);
+      await closeAll();
+    }
+  }
 });
 
 test("structural rejections: magic-byte spoof, encrypted PDF, active-content PDF, oversize", { skip: SKIP }, async () => {

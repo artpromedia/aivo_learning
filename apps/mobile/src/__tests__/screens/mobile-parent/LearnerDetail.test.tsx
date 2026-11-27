@@ -89,16 +89,13 @@ test("opens teacher homework for the learner selected from the roster", async ()
   mockDetail = mockSetDetail.mock.calls[0][0];
   roster.unmount();
 
-  const detailReads = () => {
-    const reads = populatedReads();
-    reads[0] = { ...reads[0], data: { id: selected.id, firstName: "Leah", lastName: "M.", status: "active" } };
-    for (const read of reads) mockUseData.mockImplementationOnce(() => read);
-  };
-  detailReads();
+  mockUseData.mockImplementation((_load, _deps, initial) => ({
+    status: "success", reload,
+    data: initial === undefined ? { id: selected.id, firstName: "Leah", lastName: "M.", status: "active" } : initial,
+  }));
   mockListHomework.mockResolvedValue({ status: "success", data: [{ id: "math-work", subject: "Selected learner homework", createdAt: "2026-10-10" }] });
   render(<LearnerDetail />);
   expect(screen.getByTestId("learner-detail-root").props.accessibilityValue.text).toBe(selected.id);
-  detailReads();
   fireEvent.press(screen.getByTestId("learner-detail-tab-homework"));
   expect(await screen.findByText(/Selected learner homework/)).toBeTruthy();
   expect(mockListHomework).toHaveBeenCalledWith(selected.id);

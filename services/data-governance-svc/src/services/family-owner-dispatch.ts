@@ -41,7 +41,7 @@ export async function dispatchInternalOwner(
   const pending = { service: owner, ok: false, counts: {}, retryable: true, error: "owner_dispatch_pending" };
   if (!task) return pending;
   const endpoint = process.env[owner.replaceAll("-", "_").toUpperCase() + "_URL"];
-  const result = endpoint
+  const result: SubscriberResult = endpoint
     ? await httpGovernanceFetch({ name: owner, baseUrl: endpoint }, "/__governance/erase", body)
     : { ...pending, error: "owner_endpoint_unconfigured" };
   const cumulative = { ...result };

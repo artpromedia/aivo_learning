@@ -5,6 +5,7 @@ import {
   spedAccommodations,
   spedAssistiveTechnology,
   spedGoals,
+  spedIepVersions,
   spedProgressReports,
   withTenantContext,
   type Database,
@@ -23,6 +24,7 @@ export async function canonicalFamilyIep(
   claims: AuthUser,
   learnerId: string,
   view: FamilyIepView = "goals",
+  authorizeCanonical?: () => Promise<void>,
 ) {
   const [learner] = await runScoped(db, claims, (tx) =>
     tx.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId)),
@@ -31,6 +33,7 @@ export async function canonicalFamilyIep(
     throw Object.assign(new Error("Cannot select this learner's IEP workspace"), { statusCode: 503 });
   const tenantId = learner.tenantId;
   if (!(await isIepCanonicalCutoverEnabled(tenantId))) return null;
+  await authorizeCanonical?.();
   return withTenantContext(db, tenantId, async (tx) => {
     const active = await loadEffectiveIepVersion(tx, { tenantId, learnerId });
     const version =
@@ -44,6 +47,12 @@ export async function canonicalFamilyIep(
       eq(spedProgressReports.learnerId, learnerId),
       isNotNull(spedProgressReports.releasedAt),
     );
+    const reportVersion = and(
+      eq(spedIepVersions.id, spedProgressReports.versionId),
+      eq(spedIepVersions.planId, spedProgressReports.planId),
+      eq(spedIepVersions.tenantId, tenantId),
+      eq(spedIepVersions.learnerId, learnerId),
+    );
     const newest = [
       desc(spedProgressReports.reportingPeriodEnd),
       desc(spedProgressReports.releasedAt),
@@ -56,6 +65,7 @@ export async function canonicalFamilyIep(
             .select({
               id: spedProgressReports.id,
               versionId: spedProgressReports.versionId,
+              planId: spedProgressReports.planId,
               goals: spedProgressReports.goals,
               label: spedProgressReports.reportingPeriodLabel,
               releasedAt: spedProgressReports.releasedAt,
@@ -63,13 +73,14 @@ export async function canonicalFamilyIep(
               ends: spedProgressReports.reportingPeriodEnd,
             })
             .from(spedProgressReports)
+            .innerJoin(spedIepVersions, reportVersion)
             .where(
               and(released, !wantReport && version ? eq(spedProgressReports.versionId, version.id) : undefined),
             )
             .orderBy(...newest)
             .limit(1)
         : [];
-    const goalRows = (versionId: string) =>
+    const goalRows = (planId: string, versionId: string) =>
       tx
         .select({
           id: spedGoals.id,
@@ -89,11 +100,12 @@ export async function canonicalFamilyIep(
           and(
             eq(spedGoals.tenantId, tenantId),
             eq(spedGoals.learnerId, learnerId),
+            eq(spedGoals.planId, planId),
             eq(spedGoals.versionId, versionId),
           ),
         )
         .orderBy(desc(spedGoals.createdAt), spedGoals.id);
-    const current = version ? await goalRows(version.id) : [];
+    const current = version ? await goalRows(version.planId, version.id) : [];
     const releasedByGoal = new Map<string, ReportEntry>();
     if (latest && latest.versionId === version?.id)
       for (const entry of latest.goals as ReportEntry[]) releasedByGoal.set(entry.goalId, entry);
@@ -114,6 +126,7 @@ export async function canonicalFamilyIep(
             and(
               eq(spedAccommodations.tenantId, tenantId),
               eq(spedAccommodations.learnerId, learnerId),
+              eq(spedAccommodations.planId, version.planId),
               eq(spedAccommodations.versionId, version.id),
             ),
           ),
@@ -124,6 +137,7 @@ export async function canonicalFamilyIep(
             and(
               eq(spedAssistiveTechnology.tenantId, tenantId),
               eq(spedAssistiveTechnology.learnerId, learnerId),
+              eq(spedAssistiveTechnology.planId, version.planId),
               eq(spedAssistiveTechnology.versionId, version.id),
             ),
           ),
@@ -143,7 +157,7 @@ export async function canonicalFamilyIep(
       };
     }
     const releasedGoals =
-      wantReport && latest && latest.versionId !== version?.id ? await goalRows(latest.versionId) : current;
+      wantReport && latest && latest.versionId !== version?.id ? await goalRows(latest.planId, latest.versionId) : current;
     const byId = new Map(releasedGoals.map((g) => [g.id, g]));
     const report =
       wantReport && latest
@@ -176,6 +190,7 @@ export async function canonicalFamilyIep(
               releasedAt: spedProgressReports.releasedAt,
             })
             .from(spedProgressReports)
+            .innerJoin(spedIepVersions, reportVersion)
             .where(released)
             .orderBy(...newest)
         : [];
@@ -187,6 +202,7 @@ export async function canonicalFamilyIep(
       uploadedAt: r.releasedAt,
       fileUrl: `/api/iep-canonical/progress-reports/${r.id}/download`,
     }));
-    return { goals, profile, report, documents };
+    const goalProgressReleasedAt = latest && latest.versionId === version?.id ? latest.releasedAt : null;
+    return { goals, profile, report, documents, goalProgressReleasedAt };
   });
 }

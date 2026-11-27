@@ -383,6 +383,15 @@ export const enrollLearnerSchema = {
   },
 } as const;
 
+const exportedIepRecords = {
+  type: "object",
+  required: ["profile", "goals"],
+  properties: {
+    profile: { ...passthroughObject, nullable: true },
+    goals: passthroughArray,
+  },
+} as const;
+
 export const getDataExportByLearnerIdSchema = {
   tags: ["Family"],
   operationId: "getDataExportByLearnerId",
@@ -393,14 +402,59 @@ export const getDataExportByLearnerIdSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: {
+    200: {
+      ...passthroughObject,
+      required: ["iep"],
+      properties: {
+        iep: {
+          ...exportedIepRecords,
+          properties: {
+            ...exportedIepRecords.properties,
+            legacyHistory: {
+              ...exportedIepRecords,
+              description: "Previously exported legacy IEP records retained for portability after canonical cutover.",
+            },
+          },
+        },
+      },
+    },
+    401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse,
+  },
 } as const;
 
 export const getIepGoalsSchema = {
   tags: ["Family"],
   operationId: "getIepGoals",
   summary: "GET /api/family/iep-goals",
-  response: { 200: passthroughObject },
+  response: {
+    200: {
+      type: "object",
+      required: ["goals"],
+      properties: {
+        goals: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "learnerId", "title", "progressPct", "status"],
+            properties: {
+              id: { type: "string" },
+              learnerId: { type: "string" },
+              title: { type: "string" },
+              progressPct: {
+                type: "number",
+                nullable: true,
+                description: "Recorded percentage, or null when unmeasured.",
+              },
+              targetDate: { type: "string" },
+              status: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    503: errorResponse,
+  },
 } as const;
 
 export const getTherapyGoalsSchema = {
@@ -1121,7 +1175,7 @@ export const getLearnersByLearnerIdReportsSchema = {
   operationId: "getLearnersByLearnerIdReports",
   summary: "GET /api/family/learners/:learnerId/reports",
   params: learnerIdParam,
-  response: { 200: passthroughArray, 403: errorResponse },
+  response: { 200: passthroughArray, 403: errorResponse, 503: errorResponse },
 } as const;
 
 // Learner-scoped guardian gradebook (ADR 0015 / P-16): the teacher-graded
@@ -1200,7 +1254,7 @@ export const getLearnersByLearnerIdDetailSchema = {
   operationId: "getLearnersByLearnerIdDetail",
   summary: "GET /api/family/learners/:learnerId/detail",
   params: learnerIdParam,
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const getLearnersByLearnerIdLessonRunsSchema = {

@@ -46,6 +46,8 @@ async function bootstrap() {
   const { initKeys } = await import("@aivo/security");
   const { registerParentIepReportRoutes } = await import("../src/routes/parent-iep-reports.js");
   const { registerIepRoutes } = await import("../src/routes/iep.js");
+  const { registerFamilyGoalsRoutes } = await import("../src/routes/family-goals.js");
+  const { registerDataExportRoutes } = await import("../src/routes/data-export.js");
   const { registerReportsRecsRoutes } = await import("../src/routes/reports-recs.js");
   await initKeys();
   const { db, teardown } = await provisionTestDatabase();
@@ -53,7 +55,9 @@ async function bootstrap() {
   (app as any).db = db;
   await registerParentIepReportRoutes(app);
   await registerIepRoutes(app);
+  await registerFamilyGoalsRoutes(app);
   await registerReportsRecsRoutes(app);
+  await registerDataExportRoutes(app);
   await app.ready();
   _realTeardown = async () => {
     await app.close();
@@ -749,14 +753,30 @@ test("cut-over family reads resolve active goals and old links, and expose only 
   const { app, db } = await bootstrap();
   sell(NEW);
   const fam = await setupFamily(db, { planId: "premium", goals: 1 });
-  const { spedIepPlans, spedIepVersions, spedGoals, spedProgressReports } = await import("@aivo/db");
+  const { iepProfiles, spedIepPlans, spedIepVersions, spedGoals, spedProgressReports } = await import("@aivo/db");
   const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
   __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
   t.after(() => __setIepCutoverLoaderForTests(null));
+  const reports = () => get(app, fam.token, `/api/family/learners/${fam.learnerId}/reports`);
+  const detail = () => get(app, fam.token, `/api/family/learners/${fam.learnerId}/detail`);
+  const exportUrl = `/api/family/data-export/${fam.learnerId}`;
+  const portable = () => get(app, fam.token, exportUrl);
+  const [legacyProfile] = await db.insert(iepProfiles).values({ learnerId: fam.learnerId, placement: "Legacy placement" }).returning();
+  const first = await portable();
+  assert.equal(first.statusCode, 200, first.body);
+  assert.equal((await detail()).json().hasIep, false);
+  assert.equal(first.json().iep.profile, null, "an empty canonical workspace has no current plan");
+  assert.deepEqual(first.json().iep.goals, []);
+  assert.equal(first.json().iep.legacyHistory.profile.id, legacyProfile.id);
+  assert.equal(first.json().iep.legacyHistory.goals[0].id, fam.goalIds[0]);
+  assert.equal((await reports()).json().some((r: { type: string }) => r.type === "iep"), false);
+  const unrelated = await setupFamily(db);
+  assert.equal((await get(app, unrelated.token, exportUrl)).statusCode, 403);
   const scope = { tenantId: fam.tenantId, learnerId: fam.learnerId, districtId: fam.tenantId, schoolId: crypto.randomUUID() };
   const [plan] = await db.insert(spedIepPlans).values({ ...scope, lifecycleState: "active" }).returning();
   const [version] = await db.insert(spedIepVersions).values({ ...scope, planId: plan.id, versionNumber: 1,
     state: "active", reason: "initial", activatedAt: new Date("2025-01-01"), contentHash: "live" }).returning();
+  assert.equal((await detail()).json().hasIep, true, "the active plan exists even before recording goals");
   const base = { ...scope, planId: plan.id, versionId: version.id };
   const [goal] = await db.insert(spedGoals).values({ ...base, domain: "motor", statement: "Throw a ball overhead",
     sourceTable: "iep_goals", sourceId: fam.goalIds[0], baselineStatement: "One throw", targetStatement: "Three throws" }).returning();
@@ -781,8 +801,142 @@ test("cut-over family reads resolve active goals and old links, and expose only 
   assert.equal(report.json().goals[0].evidence,"Shared with the family");
   assert.doesNotMatch(report.body,/Unreleased clinical note|privateDetail|internal/);
   assert.equal((await route("documents")).json()[0].fileUrl,`/api/iep-canonical/progress-reports/${released.id}/download`);
+  const list = await reports();
+  assert.equal(list.statusCode, 200, list.body);
+  const entry = list.json().find((r: { type: string }) => r.type === "iep");
+  assert.equal(entry.sourceAsOf, released.releasedAt.toISOString());
+  assert.match(entry.domainLines[0], /Throw a ball overhead.*on track/);
+  assert.doesNotMatch(list.body, /read a grade-level passage|Unreleased clinical note/);
+  const exported = await portable();
+  assert.equal(exported.statusCode, 200, exported.body);
+  assert.match(exported.headers["content-disposition"], /attachment/);
+  const { legacyHistory, ...current } = exported.json().iep;
+  assert.equal(current.profile.id, version.id);
+  assert.equal(current.goals[0].id, goal.id);
+  assert.equal(current.goals[0].narrative, "Shared with the family");
+  assert.doesNotMatch(JSON.stringify(current), /Legacy placement|read a grade-level passage|Unreleased clinical note|privateDetail/);
+  assert.deepEqual(legacyHistory, first.json().iep.legacyHistory);
   __setIepCutoverLoaderForTests(async () => { throw new Error("offline"); });
   assert.equal((await route("goals")).statusCode,503);
+  assert.equal((await reports()).statusCode,503);
+  assert.equal((await detail()).statusCode,503);
+  assert.equal((await portable()).statusCode,503);
   __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
   assert.equal((await route("goals/"+fam.goalIds[0])).json().id,fam.goalIds[0]);
+  assert.match((await reports()).body, /read a grade-level passage/);
+  assert.deepEqual((await portable()).json().iep, legacyHistory);
+  assert.equal((await detail()).json().hasIep, true);
 });
+
+test(
+  "the aggregate IEP goal list follows each authorized learner's cutover and preserves independent therapy goals",
+  { skip: SKIP },
+  async (t) => {
+    const { app, db } = await bootstrap();
+    const { learnerParents, spedIepPlans, spedIepVersions, spedGoals, therapyGoals } = await import(
+      "@aivo/db"
+    );
+    const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+    t.after(() => __setIepCutoverLoaderForTests(null));
+    sell(NEW);
+    const first = await setupFamily(db, { planId: "premium", goals: 1 });
+    const second = await setupFamily(db, { goals: 1 });
+    // The same adult is an accepted second parent in a separate family workspace.
+    await db
+      .insert(learnerParents)
+      .values({
+        tenantId: second.tenantId,
+        learnerId: second.learnerId,
+        userId: first.parentId,
+        parentEmail: "fixture@aggregate.test",
+        isPrimary: false,
+        source: "family_invitation",
+        status: "ACTIVE",
+      });
+    const stranger = await setupFamily(db, { goals: 1 });
+    const scope = {
+      tenantId: first.tenantId,
+      learnerId: first.learnerId,
+      districtId: first.tenantId,
+      schoolId: crypto.randomUUID(),
+    };
+    const [plan] = await db
+      .insert(spedIepPlans)
+      .values({ ...scope, lifecycleState: "active" })
+      .returning();
+    const active = {
+      ...scope,
+      planId: plan.id,
+      versionNumber: 1,
+      state: "active",
+      reason: "initial",
+      activatedAt: new Date("2025-01-01"),
+      contentHash: "aggregate-active",
+    };
+    const [version] = await db.insert(spedIepVersions).values(active).returning();
+    const [draft] = await db
+      .insert(spedIepVersions)
+      .values({
+        ...active,
+        versionNumber: 2,
+        state: "draft",
+        activatedAt: null,
+        contentHash: "aggregate-draft",
+      })
+      .returning();
+    const goals = {
+      ...scope,
+      planId: plan.id,
+      versionId: version.id,
+      domain: "reading",
+      baselineStatement: "2 words",
+      targetStatement: "5 words",
+    };
+    const [published] = await db
+      .insert(spedGoals)
+      .values({ ...goals, statement: "Read five words independently" })
+      .returning();
+    await db.insert(spedGoals).values({ ...goals, versionId: draft.id, statement: "Private draft goal" });
+    const [otherPlan] = await db.insert(spedIepPlans).values({ ...scope, lifecycleState: "draft" }).returning();
+    await db.insert(spedGoals).values({ ...goals, planId: otherPlan.id, statement: "Mismatched plan record" });
+    await db
+      .insert(therapyGoals)
+      .values({
+        tenantId: first.tenantId,
+        learnerId: first.learnerId,
+        goalText: "Family therapy goal",
+        status: "active",
+      });
+    const aggregate = () => get(app, first.token, "/api/family/iep-goals");
+    __setIepCutoverLoaderForTests(async (tenantId) => ({ iepCanonicalCutover: tenantId === first.tenantId }));
+    const result = await aggregate();
+    assert.equal(result.statusCode, 200, result.body);
+    const list = result.json().goals;
+    assert.deepEqual(list.map((g: { id: string }) => g.id).sort(), [published.id, second.goalIds[0]].sort());
+    assert.deepEqual(
+      list.find((g: { id: string }) => g.id === published.id),
+      {
+        id: published.id,
+        learnerId: first.learnerId,
+        title: "Read five words independently",
+        progressPct: null,
+        status: "active",
+      },
+    );
+    assert.equal(list.find((g: { id: string }) => g.id === second.goalIds[0]).progressPct, 30);
+    assert.doesNotMatch(result.body, /Private draft goal|Mismatched plan record/);
+    const detail = await get(app, first.token, `/api/family/iep/${first.learnerId}/goals`);
+    assert.equal(detail.statusCode, 200, detail.body);
+    assert.deepEqual(detail.json().map((g: { id: string }) => g.id), [published.id]);
+    assert.ok(!list.some((g: { learnerId: string }) => g.learnerId === stranger.learnerId));
+    __setIepCutoverLoaderForTests(async () => {
+      throw new Error("Identity unavailable");
+    });
+    const unavailable = await aggregate();
+    assert.equal(unavailable.statusCode, 503, unavailable.body);
+    assert.equal(unavailable.json().goals, undefined);
+    const therapy = await get(app, first.token, "/api/family/therapy-goals");
+    assert.equal(therapy.statusCode, 200, therapy.body);
+    assert.equal(therapy.json().goals[0].title, "Family therapy goal");
+  },
+);

@@ -15,7 +15,7 @@
  * per learner on top). A 300-learner roster was 1200+ sequential statements
  * per request, and nothing capped the response.
  *
- * This module replaces that with SEVEN flat statements regardless of roster
+ * This module replaces that with bounded statements per tenant regardless of roster
  * size: three link reads (the teacher's canonical teacher grants, the legacy
  * invite links, the classroom enrollments), one learner read (ordered +
  * capped in SQL), one brain state read, and two GROUP BY aggregates. The
@@ -37,10 +37,11 @@ import {
   brainStates,
   classroomEnrollments,
   classrooms,
-  iepGoals,
   learners,
+  runPrincipalScoped,
   lessonSessions,
 } from "@aivo/db";
+import { rosterIepSummaries } from "./roster-iep.js";
 import { listTeacherLearnerIds } from "./policy.js";
 import {
   insufficientEvidence,
@@ -91,6 +92,8 @@ export interface RosterLearnerFacts {
   source: RosterSource;
   mastery: MasteryMeasurement;
   goalsCount: number;
+  hasIep?: boolean;
+  iepReviewDate?: Date | null;
   /** Latest real lesson session, or null when the learner has never started. */
   lastActiveAt: string | null;
 }
@@ -108,7 +111,7 @@ export interface RosterFacts {
 }
 
 /**
- * Load every roster fact in seven flat statements.
+ * Load roster facts in bounded queries per tenant.
  *
  * `teacher` is the caller's claims (`sub` + `tenantId`); a bare user id is
  * accepted for the roster's own unit tests and resolves without a tenant
@@ -143,16 +146,17 @@ export async function loadRosterFacts(
 
   // 3. Learners, ORDERED AND CAPPED IN SQL. Requesting one more row than the
   // cap is how truncation is detected rather than assumed.
-  const learnerRows = await db
+  const learnerRows = await runPrincipalScoped(db, { ...user, role: "TEACHER" }, tx => tx
     .select({
       id: learners.id,
       name: learners.name,
+      tenantId: learners.tenantId,
       gradeLevel: learners.gradeLevel,
     })
     .from(learners)
     .where(inArray(learners.id, [...allIds]))
     .orderBy(asc(learners.name), asc(learners.id))
-    .limit(ROSTER_SCAN_LIMIT + 1);
+    .limit(ROSTER_SCAN_LIMIT + 1));
 
   const truncated = learnerRows.length > ROSTER_SCAN_LIMIT;
   const scoped = truncated ? learnerRows.slice(0, ROSTER_SCAN_LIMIT) : learnerRows;
@@ -163,7 +167,7 @@ export async function loadRosterFacts(
   // and session reads are COUNT/MAX in the database — the loop pulled every
   // IEP goal row and re-sorted every session per learner just to get a count
   // and a maximum.
-  const [brainRows, goalRows, sessionRows] = await Promise.all([
+  const [brainRows, iepByLearner, sessionRows] = await Promise.all([
     db
       .select({
         learnerId: brainStates.learnerId,
@@ -172,11 +176,7 @@ export async function loadRosterFacts(
       })
       .from(brainStates)
       .where(inArray(brainStates.learnerId, ids)),
-    db
-      .select({ learnerId: iepGoals.learnerId, goals: sql<number>`count(*)::int` })
-      .from(iepGoals)
-      .where(inArray(iepGoals.learnerId, ids))
-      .groupBy(iepGoals.learnerId),
+    rosterIepSummaries(db, scoped, now),
     db
       .select({
         learnerId: lessonSessions.learnerId,
@@ -197,9 +197,6 @@ export async function loadRosterFacts(
       brainByLearner.set(row.learnerId, { masteryLevels: row.masteryLevels, updatedAt: at });
     }
   }
-  const goalsByLearner = new Map<string, number>(
-    (goalRows as any[]).map((r) => [r.learnerId, Number(r.goals) || 0]),
-  );
   const lastActiveByLearner = new Map<string, string | null>(
     (sessionRows as any[]).map((r) => {
       const at = r.lastStartedAt ? new Date(r.lastStartedAt) : null;
@@ -218,7 +215,9 @@ export async function loadRosterFacts(
       mastery: brain
         ? measureMastery(brain.masteryLevels, brain.updatedAt, now)
         : insufficientEvidence(),
-      goalsCount: goalsByLearner.get(row.id) ?? 0,
+      goalsCount: iepByLearner.get(row.id)?.goals ?? 0,
+      hasIep: iepByLearner.get(row.id)?.hasIep ?? false,
+      iepReviewDate: iepByLearner.get(row.id)?.reviewDate ?? null,
       lastActiveAt: lastActiveByLearner.get(row.id) ?? null,
     };
   });

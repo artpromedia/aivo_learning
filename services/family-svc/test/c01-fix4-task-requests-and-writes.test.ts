@@ -226,6 +226,31 @@ test("task-request completion: an ended relationship cannot complete; the canoni
   }
 });
 
+test("cutover requires the canonical submission to complete an IEP input task", { skip: SKIP }, async () => {
+  const { db, fx, app } = await bootstrap();
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  const { iepGoals, roleTaskRequests } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const therapist = fx.principals.caseloadTherapist;
+  const id = await seedRequestTo(db, fx, "iep_input_requested", await subOf(therapist.token));
+  const [goal] = await db.insert(iepGoals).values({
+    learnerId: fx.learnerId, goalText: "Legacy task input", domain: "Speech",
+  }).returning();
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
+  try {
+    const response = await post(app, `/api/family/task-requests/${id}/complete`, therapist.token, {
+      evidence: { kind: "iep_goal", id: goal.id },
+    });
+    assert.equal(response.statusCode, 409, response.body);
+    assert.equal(response.json().error, "canonical_contribution_required");
+    assert.equal(response.json().taskRequestId, id);
+    const [task] = await db.select().from(roleTaskRequests).where(eq(roleTaskRequests.id, id));
+    assert.equal(task.status, "REQUESTED");
+  } finally {
+    __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
+  }
+});
+
 test("lookup failure fails CLOSED on the task-request inbox and the task feed", { skip: SKIP }, async () => {
   const { db, fx } = await bootstrap();
   // A request addressed to each viewer, so the surface has a card to decide.

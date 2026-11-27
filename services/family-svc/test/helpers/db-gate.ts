@@ -11,6 +11,12 @@
  * 35805408452 (job 107004991344) reported 375 family cases as `# SKIP` and
  * still went green; under the certification env that outcome is impossible.
  */
+import { __setIepCutoverLoaderForTests } from "../../src/lib/iep-cutover.js";
+
+// Most DB fixtures seed the legacy IEP store without starting identity-svc.
+// Cutover tests explicitly install their enabled/outage decisions.
+if (!process.env.IDENTITY_SVC_URL) __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
+
 export const DB_CERTIFICATION_REQUIRED = process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1";
 
 /**

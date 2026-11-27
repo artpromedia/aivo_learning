@@ -32,6 +32,8 @@ import {
   patchLearnersByLearnerIdAssessmentSectionSchema,
   getLearnersByLearnerIdActivitySchema,
 } from "./schemas.js";
+import { rosterIepSummaries } from "../lib/roster-iep.js";
+import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
 import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
@@ -137,12 +139,13 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       supportSummary?: string;
       domainLines: string[];
     }> = [];
-    // The join through `learners` (and the learners read inside
-    // discovery_brain_gate) is RLS-bound on the production app_runtime role,
-    // so this read must run in the caller's tenant/user context — on the
-    // bare pool the learner row is invisible, the gate reports the learner
-    // as managed-with-no-release, and the progress entry silently vanishes.
-    const [brain] = await runScoped(db, read.claims, (tx) =>
+    // The relationship policy authorizes this learner. Their workspace can
+    // differ from the caregiver's own tenant, which cannot read their brain.
+    const [workspace] = await runScoped(db, read.claims, (tx) =>
+      tx.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId)).limit(1),
+    );
+    if (!workspace) return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+    const [brain] = await runScoped(db, { ...read.claims, tenantId: workspace.tenantId }, (tx) =>
       tx
         .select({
           id: brainStates.id,
@@ -221,7 +224,8 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
           domainLines.length > 0 ? domainLines : ["No domain mastery readings recorded yet."],
       });
     }
-    const goals = can.iep
+    const canonical = can.iep ? await canonicalFamilyIep(db, read.claims, learnerId) : null;
+    const goals = canonical?.goals ?? (can.iep
       ? await db
           .select({
             id: iepGoals.id,
@@ -233,11 +237,11 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
           })
           .from(iepGoals)
           .where(eq(iepGoals.learnerId, learnerId))
-      : [];
+      : []);
     if (goals.length) {
       const newest = goals.reduce<Date | null>(
         (acc, g) => (g.updatedAt && (!acc || g.updatedAt > acc) ? g.updatedAt : acc),
-        null,
+        canonical?.goalProgressReleasedAt ?? null,
       );
       const asOf = asIso(newest);
       const domainLines = goals.map((g) => {
@@ -245,7 +249,9 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         const progressLabel =
           typeof g.currentProgress === "number" && Number.isFinite(g.currentProgress)
             ? `${Math.round(g.currentProgress)}%`
-            : "progress unrecorded";
+            : "progressStatus" in g && typeof g.progressStatus === "string"
+              ? g.progressStatus.replaceAll("_", " ")
+              : "progress unrecorded";
         return `${domainPrefix}${g.goalText ?? "Goal"} — ${progressLabel}${g.status ? ` (${g.status})` : ""}`;
       });
       reports.push({
@@ -256,7 +262,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         generatedAt: asOf,
         sourceAsOf: asOf,
         derivedLive: true,
-        datasetVersion: `family-iep.v2:${asOf}`,
+        datasetVersion: `${canonical ? "family-iep.canonical.v1" : "family-iep.v2"}:${asOf}`,
         summary: `${goals.length} active/recorded IEP goal(s) on file.`,
         currentSummary: `Data as of ${asOf}.`,
         domainLines,
@@ -459,6 +465,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       tx
         .select({
           id: learners.id,
+          tenantId: learners.tenantId,
           name: learners.name,
           dateOfBirth: learners.dateOfBirth,
           gradeLevel: learners.gradeLevel,
@@ -477,9 +484,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       if (via === "platform_admin") return reply.code(404).send({ error: "Not found" });
       return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
     }
-    const goals = can.hasIep
-      ? await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
-      : [];
+    const iep = can.hasIep ? await rosterIepSummaries(db, [lr]) : null;
     const [streak] = await db.select().from(learnerStreaks).where(eq(learnerStreaks.learnerId, learnerId)).limit(1);
     const name = (lr.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
     const [firstName, ...rest] = name.split(/\s+/);
@@ -498,7 +503,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         ? { functioningLevel: FUNCTIONING_LEVEL_NUM[lr.functioningLevel ?? "STANDARD"] ?? 1 }
         : {}),
       status: "active", streakDays: streak?.currentStreak ?? 0,
-      ...(can.hasIep ? { hasIep: goals.length > 0 } : {}),
+      ...(iep ? { hasIep: iep.get(learnerId)?.hasIep ?? false } : {}),
       guardianIds: lr.parentId ? [lr.parentId] : [],
     };
   });

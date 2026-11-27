@@ -1,7 +1,8 @@
 import { RoleTaskInputError } from "../lib/role-task-page.js";
 import { FastifyInstance, FastifyRequest } from "fastify";
 import { asc, eq, and, gte, inArray, lt, desc, sql } from "drizzle-orm";
-import { learners, brainStates, iepGoals, learnerTherapists, therapyGoals, therapySessionNoteEntries, therapySessions } from "@aivo/db";
+import { rosterIepSummaries } from "../lib/roster-iep.js";
+import { learners, brainStates, iepGoals, runPrincipalScoped, learnerTherapists, therapyGoals, therapySessionNoteEntries, therapySessions } from "@aivo/db";
 import { readIdempotencyKey, runReceipted, sendReceipted, ReceiptedConflict } from "../lib/mobile-receipt.js";
 import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
 import {
@@ -235,19 +236,19 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     if (learnerIds.length === 0) return { rows: [], truncated: false, linkedTotal: 0, tiersFor };
 
     // Learners, ordered and CAPPED in SQL; one extra row detects truncation.
-    const learnerRows = await db
+    const learnerRows = await runPrincipalScoped(db, claims, tx => tx
       .select({ id: learners.id, name: learners.name, tenantId: learners.tenantId })
       .from(learners)
       .where(inArray(learners.id, learnerIds))
       .orderBy(asc(learners.name), asc(learners.id))
-      .limit(ROSTER_SCAN_LIMIT + 1);
+      .limit(ROSTER_SCAN_LIMIT + 1));
     const truncated = learnerRows.length > ROSTER_SCAN_LIMIT;
     const scoped = truncated ? learnerRows.slice(0, ROSTER_SCAN_LIMIT) : learnerRows;
     const ids = scoped.map((r) => String(r.id));
     if (ids.length === 0) return { rows: [], truncated, linkedTotal: learnerIds.length, tiersFor };
 
     const now = new Date();
-    const [brainRows, goalCountRows, therapyGoalRows, lastSessionRows, todayRows] =
+    const [brainRows, iepByLearner, therapyGoalRows, lastSessionRows, todayRows] =
       await Promise.all([
         db
           .select({
@@ -257,11 +258,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
           })
           .from(brainStates)
           .where(inArray(brainStates.learnerId, ids)),
-        db
-          .select({ learnerId: iepGoals.learnerId, goals: sql<number>`count(*)::int` })
-          .from(iepGoals)
-          .where(inArray(iepGoals.learnerId, ids))
-          .groupBy(iepGoals.learnerId),
+        rosterIepSummaries(db, scoped.filter(learner => tiersFor(learner.id).iep), now),
         db
           .select({
             learnerId: therapyGoals.learnerId,
@@ -304,9 +301,6 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
         brainByLearner.set(String(row.learnerId), { masteryLevels: row.masteryLevels, updatedAt: at });
       }
     }
-    const goalsByLearner = new Map<string, number>(
-      (goalCountRows as any[]).map((r) => [String(r.learnerId), Number(r.goals) || 0]),
-    );
     // Latest therapy-goal domain per learner (flat read, reduced here —
     // caseloads are tens, goals per learner a handful).
     const focusByLearner = new Map<string, { domain: string | null; at: number }>();
@@ -353,7 +347,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
         ? measureMastery(brain.masteryLevels, brain.updatedAt, now)
         : insufficientEvidence();
       const measured = mastery.value !== null;
-      const goalsCount = goalsByLearner.get(String(learner.id)) ?? 0;
+      const iep = iepByLearner.get(String(learner.id));
       const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
       const lastAt = lastByLearner.get(String(learner.id)) ?? null;
       const todaySessions = tiers.sessions ? (todayByLearner.get(String(learner.id)) ?? []) : [];
@@ -372,7 +366,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
         // implying a focus nobody recorded. Projected only when the reader's
         // authority covers the therapy goals (THERAPY_GOALS_READ tier).
         ...(tiers.goals ? { focus: focusByLearner.get(String(learner.id))?.domain ?? null } : {}),
-        ...(tiers.iep ? { hasIep: goalsCount > 0, goalsCount } : {}),
+        ...(tiers.iep ? { hasIep: iep?.hasIep ?? false, goalsCount: iep?.goals ?? 0 } : {}),
         ...(tiers.mastery
           ? {
               masteryPct: measured ? Math.round(mastery.value!) : null,

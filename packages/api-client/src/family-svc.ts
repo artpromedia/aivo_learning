@@ -25421,6 +25421,19 @@ export interface operations {
                     };
                 };
             };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
     };
     postLearnersByLearnerIdReportsRequest: {
@@ -25578,6 +25591,19 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -26326,6 +26352,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        iep: {
+                            profile: {
+                                [key: string]: unknown;
+                            } | null;
+                            goals: {
+                                [key: string]: unknown;
+                            }[];
+                            /** @description Previously exported legacy IEP records retained for portability after canonical cutover. */
+                            legacyHistory?: {
+                                profile: {
+                                    [key: string]: unknown;
+                                } | null;
+                                goals: {
+                                    [key: string]: unknown;
+                                }[];
+                            };
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -26358,6 +26402,19 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -32311,6 +32368,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        goals: {
+                            id: string;
+                            learnerId: string;
+                            title: string;
+                            /** @description Recorded percentage, or null when unmeasured. */
+                            progressPct: number | null;
+                            targetDate?: string;
+                            status: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
                         [key: string]: unknown;
                     };
                 };

@@ -5,6 +5,8 @@ import {
   type ExistingInvitee,
 } from "../lib/invite-eligibility.js";
 import { FastifyInstance } from "fastify";
+import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
+import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 import { emailLogHash, matchesLegacyInternalSecret } from "@aivo/security";
 import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
@@ -109,6 +111,32 @@ import {
   collaborationInviteResendSchema,
   collaborationInviteRevokeSchema,
 } from "./schemas.js";
+
+const unavailableIep = {
+  error: "IEP data is temporarily unavailable",
+  code: "iep_read_unavailable",
+  retryable: true,
+};
+
+/** Keep unrelated progress and therapy fields available on a confirmed plan denial. */
+async function collaborationIep(
+  db: Parameters<typeof canonicalFamilyIep>[0],
+  claims: AuthUser,
+  learnerId: string,
+  via: string,
+) {
+  const withheld = Symbol("IEP entitlement denied");
+  try {
+    return await canonicalFamilyIep(db, claims, learnerId, "profile", async () => {
+      const denial = await familyIepAccessDenial(db, claims, learnerId, via);
+      if (denial?.retryable) throw new Error("IEP entitlement unavailable");
+      if (denial) throw withheld;
+    });
+  } catch (error) {
+    if (error === withheld) return "withheld" as const;
+    return "unavailable" as const;
+  }
+}
 
 const INVITE_TTL_HOURS = 72;
 
@@ -1338,6 +1366,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
       if (brain.length === 0) return { brainState: null };
 
+      const canonical = await collaborationIep(db, claims, learnerId, decision.via);
+      if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
       const state = brain[0];
       // ADR 0042 §5 — a teacher (not the parent) reading a child's profile is a
       // FERPA cross-role disclosure. Record it (append-only, queryable).
@@ -1356,11 +1386,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       return {
         brainState: {
           masteryLevels: state.masteryLevels,
-          activeAccommodations: state.activeAccommodations,
+          ...(canonical === "withheld" ? {} : {
+            activeAccommodations: canonical ? canonical.profile?.accommodations ?? [] : state.activeAccommodations,
+          }),
           curriculumAlignment: state.curriculumAlignment,
           activeTutors: state.activeTutors,
           version: state.version,
         },
+        ...(canonical === "withheld" ? { withheld: ["activeAccommodations"] } : {}),
         readOnly: true,
       };
     },
@@ -1388,6 +1421,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
       if (brain.length === 0) return { summary: null };
 
+      const canonical = tiered.extras.accommodations
+        ? await collaborationIep(db, claims, learnerId, tiered.decision.via)
+        : "withheld";
+      if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
       // ADR 0042 §5 — a caregiver (not the parent) reading a child's profile
       // summary is a FERPA cross-role disclosure.
       if (!isParent) {
@@ -1420,12 +1457,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         summary: {
           overallMastery: avgMastery,
           subjectCount: subjects.length,
-          ...(tiered.extras.accommodations
-            ? { activeAccommodationCount: ((state.activeAccommodations as unknown[]) || []).length }
-            : {}),
+          ...(canonical === "withheld" ? {} : {
+            activeAccommodationCount: canonical
+              ? canonical.profile?.accommodations.length ?? 0
+              : ((state.activeAccommodations as unknown[]) || []).length,
+          }),
           activeTutorCount: ((state.activeTutors as unknown[]) || []).length,
         },
-        ...(tiered.extras.accommodations ? {} : { withheld: ["activeAccommodationCount"] }),
+        ...(canonical === "withheld" ? { withheld: ["activeAccommodationCount"] } : {}),
         readOnly: true,
       };
     },
@@ -1460,14 +1499,22 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
-      const goals = tiered.extras.iepGoals
-        ? await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
-        : null;
+      const canonical = await collaborationIep(db, claims, learnerId, tiered.decision.via);
+      if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
+      let goals = null;
+      if (tiered.extras.iepGoals && canonical !== "withheld") {
+        goals = canonical ? canonical.goals.map((g) => ({
+          id: g.id, learnerId: g.learnerId, iepProfileId: g.iepProfileId,
+          goalText: g.goalText, domain: g.domain, baseline: g.baseline, targetCriteria: g.targetCriteria,
+          currentProgress: g.currentProgress, status: g.status, createdAt: g.createdAt, updatedAt: g.updatedAt,
+        })) : await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      }
       const tGoals = tiered.extras.therapyGoals
         ? await db.select().from(therapyGoals).where(eq(therapyGoals.learnerId, learnerId))
         : null;
       const withheld = [
-        ...(tiered.extras.iepGoals ? [] : ["iepGoals"]),
+        ...(canonical === "withheld" ? ["iepProfile", "activeAccommodations"] : []),
+        ...(goals ? [] : ["iepGoals"]),
         ...(tiered.extras.therapyGoals ? [] : ["therapyGoals"]),
       ];
 
@@ -1488,14 +1535,28 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       }
 
       const state = brain[0] || null;
+      let profile: unknown = state?.iepProfile;
+      if (canonical && canonical !== "withheld") {
+        profile = canonical.profile ? {
+          source: canonical.profile.source,
+          accommodations: canonical.profile.accommodations,
+          ...(goals ? { goals: goals.map((goal) => goal.goalText) } : {}),
+        } : null;
+      } else if (!goals && profile && typeof profile === "object" && !Array.isArray(profile)) {
+        // The legacy snapshot can embed goals even when the separate goal tier is withheld.
+        const { goals: _goals, ...permitted } = profile as Record<string, unknown>;
+        profile = permitted;
+      }
 
       return {
         brainState: state
           ? {
               functioningLevelProfile: state.functioningLevelProfile,
-              iepProfile: state.iepProfile,
+              ...(canonical === "withheld" ? {} : {
+                iepProfile: profile,
+                activeAccommodations: canonical ? canonical.profile?.accommodations ?? [] : state.activeAccommodations,
+              }),
               sensoryProfile: state.sensoryProfile,
-              activeAccommodations: state.activeAccommodations,
               disabilitySignals: state.disabilitySignals,
               version: state.version,
             }
