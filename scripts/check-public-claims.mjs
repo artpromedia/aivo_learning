@@ -413,6 +413,13 @@ function messagePublicPaths(raw) {
   return publicLines;
 }
 
+const sentenceLength = (t) => (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(t) ? 15 : 40);
+const APPROVED_TEXTS_NORM = APPROVED_TEXTS.filter(Boolean).map((t) => normalize(t));
+const APPROVED_SENTENCES_NORM = APPROVED_TEXTS
+  .filter((t) => t && t.length >= sentenceLength(t))
+  .map((t) => normalize(t));
+const SOC2_APPROVED_NORM = SOC2_APPROVED.filter(Boolean).map((t) => normalize(t));
+
 for (const file of files) {
   const fileRel = rel(file);
   const isProse = file.endsWith(".md") || file.endsWith(".html");
@@ -437,10 +444,11 @@ for (const file of files) {
     const inPublicScope = publicLines === null || publicLines.has(lineNo);
     // The line without its comments (ts/tsx/js/jsx) — the text the launch-scope rules judge.
     const launchText = isSource ? (codeLines[i] ?? "") : line;
+    const draftNorm = isSource ? normalize(draftLines?.[i] ?? line) : norm;
 
     // Draft markers apply everywhere in public content.
     for (const [re, label] of DRAFT_MARKERS) {
-      if (re.test(normalize(draftLines?.[i] ?? line))) add(fileRel, lineNo, "P0", `draft marker in public content: ${label}`, line.trim());
+      if (re.test(draftNorm)) add(fileRel, lineNo, "P0", `draft marker in public content: ${label}`, line.trim());
     }
     if (isProse) {
       for (const [re, label] of PROSE_DRAFT_MARKERS) {
@@ -448,15 +456,12 @@ for (const file of files) {
       }
     }
 
-    const approved = APPROVED_TEXTS.some((t) => t && norm.includes(normalize(t)));
+    const approved = APPROVED_TEXTS_NORM.some((t) => norm.includes(t));
     // Only a full-sentence approved rendering exempts a line from
     // prohibited-term scanning; short vocabulary matches ("Virtual Brain",
     // "TLS") must never grant a blanket pass. CJK/Hangul sentences carry far
     // more information per character, so their sentence threshold is lower.
-    const sentenceLength = (t) => (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(t) ? 15 : 40);
-    const approvedSentence = APPROVED_TEXTS.some(
-      (t) => t && t.length >= sentenceLength(t) && norm.includes(normalize(t)),
-    );
+    const approvedSentence = APPROVED_SENTENCES_NORM.some((t) => norm.includes(t));
     const denial = DENIAL_RE.test(norm);
 
     // Prohibited wordings from the registry. A line carrying an exact
@@ -473,7 +478,7 @@ for (const file of files) {
 
     // SOC 2 wording must be registry-approved or an explicit denial.
     if (SOC2_RE.test(norm) && !denial) {
-      const ok = SOC2_APPROVED.some((t) => t && norm.includes(normalize(t)));
+      const ok = SOC2_APPROVED_NORM.some((t) => norm.includes(t));
       if (!ok) add(fileRel, lineNo, "P0", "SOC 2 wording is not a registry-approved rendering", line.trim());
     }
 

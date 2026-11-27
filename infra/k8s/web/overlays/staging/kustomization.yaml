@@ -83,10 +83,30 @@ patches:
       # already reaches the pod via aivo-common-env (aivo-staging/internal-auth).
       - { op: replace, path: /data/WEB_TEST_MODE, value: "1" }
       - { op: replace, path: /data/AIVO_DEPLOY_ENV, value: "staging" }
-      # Focus master rollout gate ON for staging only: the journey-evidence
-      # strict-lock lane must start real browser Focus sessions (base stays
-      # "false"; production rollout follows docs/focus/rollout.md).
-      - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "true" }
+      # =========================================================================
+      # staging: platform works — Phase 1 red-team acceptance profile (INFRA-0)
+      # =========================================================================
+      # Enables all verified staging capabilities for S1-S16 while keeping
+      # production base/overlay flags unchanged. Focus remains OFF unless
+      # device testing is explicitly scheduled.
+      - { op: add, path: /data/NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_GENERATED_LESSONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LESSON_EXPLAINERS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_IEP_CANONICAL_CUTOVER, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_SCORED_LESSONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_VOICE, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LTI_13, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS, value: "true" }
+      # Focus flags explicitly OFF in Phase 1 unless device testing is scheduled.
+      - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "false" }
       # Marketing approval flags for STAGING — this environment's explicit
       # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
       # owner, and legal sign-off for trust.* / named partners; see

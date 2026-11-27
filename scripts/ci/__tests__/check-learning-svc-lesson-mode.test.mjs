@@ -43,24 +43,30 @@ const sharedLayer = (environment) => ({ file: `values-${environment}.yaml`, text
 const WIRED = ["lessonScorecard:", "  enabled: true", "  secretName: lesson-eval-scorecard"];
 const FLAG_ON = ['  AIVO_FEATURE_GENERATED_LESSONS: "true"'];
 
-test("the committed staging and production values pin authored_only, reported as pending certification with target llm_required", () => {
+test("the committed staging values pin llm_test_bridge (INFRA-0/T0) and production pins authored_only (unchanged)", () => {
   const results = checkAllEnvironments();
   assert.deepEqual(results.map((r) => r.environment), ["staging", "production"]);
   assert.deepEqual(ENVIRONMENTS, ["staging", "production"]);
-  for (const result of results) {
-    assert.deepEqual(result.findings, [], JSON.stringify(result.findings, null, 2));
-    assert.equal(result.resolved, PENDING_CERTIFICATION_MODE);
-    assert.equal(result.source, serviceValuesRel(result.environment));
-    assert.equal(result.status, "pending_certification");
-    assert.equal(result.target, "llm_required");
-    const line = describeResult(result);
-    assert.match(line, /PENDING CERTIFICATION/);
-    assert.match(line, /target llm_required/);
-  }
+  const [staging, production] = results;
+
+  assert.deepEqual(staging.findings, [], JSON.stringify(staging.findings, null, 2));
+  assert.equal(staging.resolved, "llm_test_bridge");
+  assert.equal(staging.source, serviceValuesRel("staging"));
+  assert.equal(staging.status, "test_bridge");
+  assert.match(describeResult(staging), /TEST BRIDGE/);
+
+  assert.deepEqual(production.findings, [], JSON.stringify(production.findings, null, 2));
+  assert.equal(production.resolved, PENDING_CERTIFICATION_MODE);
+  assert.equal(production.source, serviceValuesRel("production"));
+  assert.equal(production.status, "pending_certification");
+  assert.equal(production.target, "llm_required");
+  const prodLine = describeResult(production);
+  assert.match(prodLine, /PENDING CERTIFICATION/);
+  assert.match(prodLine, /target llm_required/);
 });
 
-test("exactly two values are allowed", () => {
-  assert.deepEqual(ALLOWED_MODES, ["authored_only", "llm_required"]);
+test("exactly three deployable values are allowed (authored_only, llm_test_bridge, llm_required)", () => {
+  assert.deepEqual(ALLOWED_MODES, ["authored_only", "llm_test_bridge", "llm_required"]);
   assert.equal(TARGET_MODE, "llm_required");
 });
 
