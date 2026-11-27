@@ -46,7 +46,7 @@ export const lessonAuthoredFallbackTotal = createCounter("lesson_authored_fallba
 ]);
 
 /** A legacy authored serve that passed the participation gate only on the advisory ratio rule, by tutor and source. */
-export const lessonParticipationAdvisoryTotal = createCounter("lesson_participation_advisory_total", [
+const lessonParticipationAdvisoryTotal = createCounter("lesson_participation_advisory_total", [
   "tutor",
   "content_source",
 ]);

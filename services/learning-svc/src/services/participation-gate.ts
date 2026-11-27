@@ -40,7 +40,7 @@ export interface ParticipationContext {
   authoredLegacy?: boolean;
 }
 
-export const AUTHORED_LEGACY_ADVISORY = "advisory_authored_legacy";
+const AUTHORED_LEGACY_ADVISORY = "advisory_authored_legacy";
 
 interface ParticipationProblem {
   text: string;

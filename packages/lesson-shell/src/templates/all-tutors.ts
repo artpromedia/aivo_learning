@@ -80,6 +80,34 @@ function itemStep(
   });
 }
 
+/** LS4: a second production step for the core acceptance tutors, so the entry lesson meets the 40% rule. */
+const ALL_TUTORS_EXTRA_ORDER: Partial<Record<string, Pick<Step, "prompt" | "simplePrompt" | "items" | "answer" | "hints" | "feedbackRight">>> = {
+  nova: {
+    prompt: "Count on: tap the numbers from 1 to 5.",
+    simplePrompt: "Tap 1, 2, 3, 4, 5.",
+    items: [{ t: "3" }, { t: "1" }, { t: "5" }, { t: "2" }, { t: "4" }],
+    answer: [1, 3, 0, 4, 2],
+    hints: ["Which number comes first when you count?", "1, 2, 3, 4, 5."],
+    feedbackRight: "1, 2, 3, 4, 5. You counted all the way!",
+  },
+  sage: {
+    prompt: "Build a new word: tap the sounds of sat in order.",
+    simplePrompt: "Tap s, then a, then t.",
+    items: [{ t: "a" }, { t: "t" }, { t: "s" }],
+    answer: [2, 0, 1],
+    hints: ["Say it slowly: sss… aaa… t.", "First sound first: sss."],
+    feedbackRight: "s-a-t, sat! It starts just like sun.",
+  },
+  spark: {
+    prompt: "Test like a scientist: tap the steps in order.",
+    simplePrompt: "Scientist steps, in order.",
+    items: [{ t: "Test it in water" }, { t: "Guess: sink or float?" }, { t: "Say what happened" }],
+    answer: [1, 0, 2],
+    hints: ["Scientists guess before they test.", "Guess, test, then say what happened."],
+    feedbackRight: "Guess, test, tell. Just like a real scientist.",
+  },
+};
+
 function buildTemplate(content: AllTutorsLessonContent): LessonTemplate {
   const slug = content.tutor;
   const scene = getSeedScene(content.sceneId);
@@ -129,6 +157,9 @@ function buildTemplate(content: AllTutorsLessonContent): LessonTemplate {
     }),
     itemStep(`at3-${slug}`, "guided", content.guided),
     practice,
+    ...(ALL_TUTORS_EXTRA_ORDER[slug]
+      ? [stepSchema.parse({ id: `at4o-${slug}`, stage: "practice", kind: "order", ...ALL_TUTORS_EXTRA_ORDER[slug], masteryDelta: 8 })]
+      : []),
     itemStep(`at5-${slug}`, "show", content.show),
     stepSchema.parse({
       id: `at6-${slug}`,

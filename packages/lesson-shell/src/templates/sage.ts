@@ -144,6 +144,16 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
           brainWhy: "Using a word is how it moves into YOUR vocabulary.",
         },
         {
+          id: "s5b", stage: "practice", kind: "order",
+          prompt: "Be a word detective: tap the steps in order.",
+          simplePrompt: "Detective steps, in order.",
+          items: [{ t: "Guess what the word means" }, { t: "Find the clue words nearby" }, { t: "Read the whole sentence" }, { t: "Check your guess in the sentence" }],
+          answer: [2,  1,  0,  3],
+          hints: ["Start by reading everything around the word.", "Read, find the clue, guess, then check."],
+          feedbackRight: "Read, clue, guess, check. That is how detectives solve new words.",
+          masteryDelta: 10,
+        },
+        {
           id: "s7", stage: "show", kind: "mcq",
           prompt: "Show what you know: \"The soup was scalding, so Leo waited for it to cool.\" Scalding means…",
           simplePrompt: "Leo waited for the soup to cool. \"Scalding\" means…",
@@ -300,6 +310,16 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
           feedbackRight: "You found the “because” in the text and said it your way. Strong reading.",
           masteryDelta: 10,
           brainWhy: "Saying it in your own words is how reading turns into thinking.",
+        },
+        {
+          id: "s5b", stage: "practice", kind: "order",
+          prompt: "Answer a why question: tap the steps in order.",
+          simplePrompt: "Steps for a why question.",
+          items: [{ t: "Say the reason in your own words" }, { t: "Find the signal word because" }, { t: "Read the sentence again" }],
+          answer: [2,  1,  0],
+          hints: ["Go back to the story first.", "Read again, find because, then say the reason."],
+          feedbackRight: "Read, find the signal, say the reason. That is how readers answer why.",
+          masteryDelta: 10,
         },
         {
           id: "s7", stage: "show", kind: "mcq",

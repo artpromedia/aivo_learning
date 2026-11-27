@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { AUTHORED_LEGACY_ADVISORY, participationGateCheck } from "../src/services/participation-gate.js";
+import { participationGateCheck } from "../src/services/participation-gate.js";
 
 const mcq = (id: string, stage: string, n = 2) => ({
   id,
@@ -54,7 +54,7 @@ test("legacy authored content: the ratio rules are advisory and stamped, pacing 
   assert.equal(participationGateCheck(mcqOnly).status, "failed");
   const authored = participationGateCheck(mcqOnly, { authoredLegacy: true });
   assert.equal(authored.status, "passed");
-  assert.ok(authored.note!.startsWith(AUTHORED_LEGACY_ADVISORY), authored.note);
+  assert.ok(authored.note!.startsWith("advisory_authored_legacy"), authored.note);
   assert.match(authored.note!, /below 40%/);
   const twoOptions = { steps: [mcq("s3", "guided", 2), mcq("s4", "practice")] } as never;
   const blocked = participationGateCheck(twoOptions, { authoredLegacy: true });
