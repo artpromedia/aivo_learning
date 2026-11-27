@@ -990,7 +990,15 @@
         "title": "Tu veux qu'un adulte t'aide ?",
         "body": "Un adulte peut te faire un nouveau PIN. Rien n'est perdu et ton travail est en sécurité.",
         "cta": "Un adulte peut se connecter ici"
-      }
+      },
+      "schoolBadgeToggle": "Use school badge",
+      "schoolBadgeTitle": "Sign in with your school badge",
+      "schoolBadgePlaceholder": "Scan or paste your badge code",
+      "schoolBadgeLabel": "School badge code",
+      "schoolBadgeSubmit": "Sign in with badge",
+      "schoolBadgeCancel": "Use PIN instead",
+      "schoolBadgeInvalid": "That school badge did not work. Ask your teacher for a fresh badge.",
+      "schoolBadgeUnavailable": "School badge sign-in is unavailable right now. Try again soon."
     },
     "admin": {
       "badge": "Administrateur",

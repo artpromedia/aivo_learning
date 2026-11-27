@@ -990,7 +990,15 @@
         "title": "किसी बड़े की मदद चाहिए?",
         "body": "कोई बड़ा तुम्हारे लिए नया PIN बना सकता है। कुछ भी खोता नहीं और तुम्हारा काम सुरक्षित है।",
         "cta": "बड़े यहाँ साइन इन कर सकते हैं"
-      }
+      },
+      "schoolBadgeToggle": "Use school badge",
+      "schoolBadgeTitle": "Sign in with your school badge",
+      "schoolBadgePlaceholder": "Scan or paste your badge code",
+      "schoolBadgeLabel": "School badge code",
+      "schoolBadgeSubmit": "Sign in with badge",
+      "schoolBadgeCancel": "Use PIN instead",
+      "schoolBadgeInvalid": "That school badge did not work. Ask your teacher for a fresh badge.",
+      "schoolBadgeUnavailable": "School badge sign-in is unavailable right now. Try again soon."
     },
     "admin": {
       "badge": "व्यवस्थापक",

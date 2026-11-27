@@ -6,11 +6,14 @@ import { emitLessonAudit } from "../lib/audit.js";
 import { callerOf, experienceEnabledForTenant, UUID_RE } from "../lib/learning-experience.js";
 import { learnersInCallerClasses } from "../services/classroom/authority.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { getSkillCatalogue } from "../services/skill-catalogue.js";
 
 /**
- * D05 teacher assignments — versioned objectives (v1 written at create;
+ * D05 + PR2 teacher assignments — versioned objectives (v1 written at create;
  * edits create a new version row, prior attempts stay bound to their
- * version), withdraw (idempotent), learner-scoped reads.
+ * version), withdraw (idempotent), learner-scoped reads, curriculum skill/
+ * standard picker, and class mastery small-group recommendations (decoupled
+ * from CLASSROOM_LIVE_SESSIONS).
  */
 
 interface CreateBody {
@@ -20,7 +23,51 @@ interface CreateBody {
   dueAt?: string | null;
   dueTz?: string | null;
   learnerIds?: string[];
+  classroomId?: string | null;
+  groupId?: string | null;
+  skillCode?: string | null;
+  standardCode?: string | null;
+  priorityObjective?: boolean;
   objectiveSnapshot?: Record<string, unknown> | null;
+}
+
+export interface MasteryGroupMember {
+  learnerId: string;
+  name: string;
+  masteryScore: number | null;
+}
+
+export interface SuggestedMasteryGroups {
+  needsReteach: MasteryGroupMember[];
+  corePractice: MasteryGroupMember[];
+  extension: MasteryGroupMember[];
+  unassessed: MasteryGroupMember[];
+}
+
+/**
+ * Pure small-group suggestion classifier for a class mastery dashboard (PR2).
+ * Decoupled from CLASSROOM_LIVE_SESSIONS so every teacher can form adaptive
+ * intervention/practice/extension groups from recorded mastery scores.
+ */
+export function buildSuggestedMasteryGroups(
+  members: readonly MasteryGroupMember[],
+): SuggestedMasteryGroups {
+  const needsReteach: MasteryGroupMember[] = [];
+  const corePractice: MasteryGroupMember[] = [];
+  const extension: MasteryGroupMember[] = [];
+  const unassessed: MasteryGroupMember[] = [];
+  for (const m of members) {
+    if (m.masteryScore == null || !Number.isFinite(m.masteryScore)) {
+      unassessed.push(m);
+    } else if (m.masteryScore < 0.6) {
+      needsReteach.push(m);
+    } else if (m.masteryScore < 0.85) {
+      corePractice.push(m);
+    } else {
+      extension.push(m);
+    }
+  }
+  return { needsReteach, corePractice, extension, unassessed };
 }
 
 interface PatchBody {
@@ -107,6 +154,95 @@ async function teacherAuth(request: any, reply: any, db: any) {
 }
 
 export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
+  /**
+   * PR2: Curriculum graph skill/standard picker for teacher adaptive assignment
+   * creation. Decoupled from CLASSROOM_LIVE_SESSIONS.
+   */
+  app.get("/api/learning/skills/picker", async (request, reply) => {
+    const auth = await teacherAuth(request, reply, db);
+    if (!auth) return;
+    const query = (request.query as Record<string, string | undefined>) || {};
+    const subjectFilter = (query.subject ?? "").trim().toLowerCase();
+    const gradeBandFilter = (query.gradeBand ?? "").trim().toLowerCase();
+    const search = (query.q ?? "").trim().toLowerCase();
+    const limit = Math.max(1, Math.min(100, Number.parseInt(query.limit ?? "50", 10) || 50));
+
+    const catalogue = getSkillCatalogue();
+    const filtered = catalogue.skills
+      .filter((s) => {
+        if (subjectFilter && String(s.subject ?? "").toLowerCase() !== subjectFilter) return false;
+        if (gradeBandFilter && String(s.gradeBand ?? "").toLowerCase() !== gradeBandFilter) return false;
+        if (search) {
+          const hay = [
+            s.id,
+            s.label,
+            s.subject,
+            s.subDomain,
+            ...s.frameworkRefs.flatMap((ref) => [ref.framework, ref.code, ref.label]),
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      })
+      .slice(0, limit)
+      .map((s) => ({
+        skillCode: s.id,
+        label: s.label,
+        subject: s.subject,
+        subDomain: s.subDomain ?? null,
+        gradeBand: s.gradeBand ?? null,
+        frameworkRefs: s.frameworkRefs.map((ref) => `${ref.framework}:${ref.code}`),
+      }));
+    return { skills: filtered, total: filtered.length };
+  });
+
+  /**
+   * PR2: Class mastery summary & suggested small groups (needs_reteach,
+   * core_practice, extension, unassessed). Decoupled from CLASSROOM_LIVE_SESSIONS.
+   */
+  app.get("/api/learning/teacher/classes/:classroomId/mastery-groups", async (request, reply) => {
+    const auth = await teacherAuth(request, reply, db);
+    if (!auth) return;
+    const classroomId = String((request.params as any)?.classroomId ?? "").trim();
+    if (!UUID_RE.test(classroomId)) {
+      return reply.code(400).send({ error: "invalid_classroom_id" });
+    }
+    const subject = String(((request.query as any)?.subject ?? "")).trim();
+    const rows = await db.execute(sql`
+      SELECT
+        ce.learner_id AS "learnerId",
+        COALESCE(u.name, 'Learner') AS "name",
+        AVG(m.mastery_score)::float AS "masteryScore"
+      FROM classroom_enrollments ce
+      JOIN classrooms c ON c.id = ce.classroom_id
+      LEFT JOIN learners l ON l.id = ce.learner_id
+      LEFT JOIN users u ON u.id = l.user_id
+      LEFT JOIN skill_mastery m
+        ON m.learner_id = ce.learner_id
+        AND (${subject} = '' OR lower(m.subject) = lower(${subject}))
+      WHERE ce.classroom_id = ${classroomId}::uuid
+        AND c.tenant_id = ${auth.tenantId}::uuid
+        AND ce.status = 'active'
+      GROUP BY ce.learner_id, u.name
+      ORDER BY COALESCE(u.name, 'Learner') ASC
+    `);
+    const list: MasteryGroupMember[] = ((rows as any)?.rows ?? rows ?? []).map((r: any) => ({
+      learnerId: String(r.learnerId),
+      name: String(r.name ?? "Learner"),
+      masteryScore: r.masteryScore == null ? null : Number(r.masteryScore),
+    }));
+    const groups = buildSuggestedMasteryGroups(list);
+    return {
+      classroomId,
+      subject: subject || null,
+      totalLearners: list.length,
+      groups,
+    };
+  });
+
   app.get("/api/learning/assignments", async (request, reply) => {
     const auth = await teacherAuth(request, reply, db);
     if (!auth) return;
@@ -153,6 +289,23 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
       }
     }
     const dueAt = body.dueAt ? new Date(body.dueAt) : null;
+    // PR2: Attach structured curriculum standard/skill priority-objective
+    // metadata so the adaptive lesson planner prioritizes the teacher's target
+    // while still leveling presentation per learner's functional level.
+    const baseSnapshot = body.objectiveSnapshot && typeof body.objectiveSnapshot === "object"
+      ? { ...body.objectiveSnapshot }
+      : {};
+    if (body.skillCode) baseSnapshot.skillCode = body.skillCode.trim();
+    if (body.standardCode) baseSnapshot.standardCode = body.standardCode.trim();
+    if (body.classroomId) baseSnapshot.classroomId = body.classroomId.trim();
+    if (body.groupId) baseSnapshot.groupId = body.groupId.trim();
+    if (body.skillCode || body.standardCode || body.priorityObjective) {
+      baseSnapshot.priorityObjective = true;
+      baseSnapshot.adaptiveLeveling = "per_learner";
+    }
+    const mergedObjectiveSnapshot =
+      Object.keys(baseSnapshot).length > 0 ? baseSnapshot : (body.objectiveSnapshot ?? null);
+
     const [inserted] = await db
       .insert(teacherLessonAssignments)
       .values({
@@ -164,7 +317,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
         dueDate: body.dueDate ?? null,
         dueAt,
         dueTz: body.dueTz ?? null,
-        objectiveSnapshot: body.objectiveSnapshot ?? null,
+        objectiveSnapshot: mergedObjectiveSnapshot,
         version: 1,
         learnerIds: requestedLearnerIds,
       })

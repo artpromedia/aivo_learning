@@ -11,11 +11,14 @@ import * as React from "react";
 import { TEACHER_INPUT } from "@/components/teacher/ui/TeacherPage";
 import { useFormatter, useTranslations } from "next-intl";
 import {
+  createAssignment,
   getAssignment,
+  listSkillsForAssignmentPicker,
   listTeacherAssignments,
   patchAssignment,
   withdrawAssignment,
   type AssignmentDetail,
+  type AssignmentSkillOption,
   type LearnerAssignment,
 } from "@/lib/api/lesson-shell";
 import { useResult } from "@/lib/api/useResult";
@@ -188,27 +191,200 @@ function Row({
   );
 }
 
+function CreateAdaptiveAssignmentForm({
+  onCreated,
+  onCancel,
+}: {
+  onCreated: () => void;
+  onCancel: () => void;
+}) {
+  const { toast } = useToast();
+  const [subject, setSubject] = React.useState("math");
+  const [query, setQuery] = React.useState("");
+  const [skills, setSkills] = React.useState<AssignmentSkillOption[]>([]);
+  const [selectedSkill, setSelectedSkill] = React.useState("");
+  const [title, setTitle] = React.useState("");
+  const [dueAt, setDueAt] = React.useState("");
+  const [learnerIdsCsv, setLearnerIdsCsv] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+    void listSkillsForAssignmentPicker({ subject, q: query || undefined, limit: 25 }).then((res) => {
+      if (!active) return;
+      if (res.status === "success" && res.data) {
+        setSkills(res.data.skills);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [subject, query]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const chosen = skills.find((s) => s.skillCode === selectedSkill);
+    const finalTitle = title.trim() || (chosen ? `Practice: ${chosen.label}` : "");
+    if (!finalTitle) return;
+    setBusy(true);
+    const learnerIds = learnerIdsCsv
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const res = await createAssignment({
+      title: finalTitle,
+      subject,
+      skillCode: chosen?.skillCode || selectedSkill || undefined,
+      standardCode: chosen?.frameworkRefs[0] || undefined,
+      priorityObjective: true,
+      learnerIds: learnerIds.length > 0 ? learnerIds : undefined,
+      dueAt: dueAt ? new Date(dueAt).toISOString() : null,
+    });
+    setBusy(false);
+    if (res.status === "success") {
+      toast("Adaptive assignment created", { tone: "success" });
+      onCreated();
+    } else {
+      toast(res.error?.message || "Could not create assignment", { tone: "error" });
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => void submit(e)}
+      data-testid="create-adaptive-assignment-form"
+      className="mt-3 flex flex-col gap-3 rounded-md border border-default bg-card p-4"
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-xs font-bold text-ink">
+          Subject
+          <select
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            className={`mt-1 w-full ${TEACHER_INPUT}`}
+          >
+            <option value="math">Mathematics</option>
+            <option value="ela">Reading &amp; Writing</option>
+            <option value="science">Science</option>
+            <option value="social_studies">Social Studies</option>
+          </select>
+        </label>
+        <label className="text-xs font-bold text-ink">
+          Filter standards / skills
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="e.g. fractions, 4.NF.A.2"
+            className={`mt-1 w-full ${TEACHER_INPUT}`}
+          />
+        </label>
+      </div>
+      <label className="text-xs font-bold text-ink">
+        Curriculum skill / standard (adaptive planner levels per learner)
+        <select
+          value={selectedSkill}
+          onChange={(e) => setSelectedSkill(e.target.value)}
+          className={`mt-1 w-full ${TEACHER_INPUT}`}
+        >
+          <option value="">Choose a skill from the curriculum graph…</option>
+          {skills.map((s) => (
+            <option key={s.skillCode} value={s.skillCode}>
+              {s.label} ({s.skillCode}
+              {s.frameworkRefs[0] ? ` · ${s.frameworkRefs[0]}` : ""})
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-xs font-bold text-ink">
+          Assignment title
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Defaults to selected skill"
+            className={`mt-1 w-full ${TEACHER_INPUT}`}
+          />
+        </label>
+        <label className="text-xs font-bold text-ink">
+          Due date (optional)
+          <input
+            type="date"
+            value={dueAt}
+            onChange={(e) => setDueAt(e.target.value)}
+            className={`mt-1 w-full ${TEACHER_INPUT}`}
+          />
+        </label>
+      </div>
+      <label className="text-xs font-bold text-ink">
+        Target learner IDs (optional, comma-separated)
+        <input
+          type="text"
+          value={learnerIdsCsv}
+          onChange={(e) => setLearnerIdsCsv(e.target.value)}
+          placeholder="Leave blank or enter rostered learner IDs"
+          className={`mt-1 w-full ${TEACHER_INPUT}`}
+        />
+      </label>
+      <div className="flex items-center gap-2">
+        <button
+          type="submit"
+          disabled={busy || (!title.trim() && !selectedSkill)}
+          data-testid="submit-adaptive-assignment"
+          className={`rounded-sm bg-action px-4 py-1.5 text-xs font-bold text-white disabled:opacity-50 ${FOCUS}`}
+        >
+          Create adaptive assignment
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className={`rounded-sm border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 ${FOCUS}`}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function AdaptiveAssignmentsSection() {
   const t = useTranslations("teacher.adaptiveAssignments");
   const list = useResult(() => listTeacherAssignments(), []);
+  const [creating, setCreating] = React.useState(false);
   const items = list.data ?? [];
-  if (list.status === "success" && items.length === 0) {
-    return (
-      <section aria-label={t("section")} className="mt-8">
-        <h2 className="text-base font-bold text-ink">{t("section")}</h2>
-        <p className="mt-1 text-sm text-ink-2">{t("empty")}</p>
-      </section>
-    );
-  }
-  if (items.length === 0) return null;
+
   return (
     <section aria-label={t("section")} className="mt-8" data-testid="adaptive-assignments">
-      <h2 className="text-base font-bold text-ink">{t("section")}</h2>
-      <ul className="mt-2 flex flex-col gap-2">
-        {items.map((a) => (
-          <Row key={a.id} a={a} onChanged={list.reload} />
-        ))}
-      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-bold text-ink">{t("section")}</h2>
+        <button
+          type="button"
+          onClick={() => setCreating((v) => !v)}
+          data-testid="open-create-adaptive-assignment"
+          className={`rounded-sm bg-action px-3 py-1.5 text-xs font-bold text-white ${FOCUS}`}
+        >
+          {creating ? "Close" : "Assign adaptive skill"}
+        </button>
+      </div>
+      {creating ? (
+        <CreateAdaptiveAssignmentForm
+          onCreated={() => {
+            setCreating(false);
+            list.reload();
+          }}
+          onCancel={() => setCreating(false)}
+        />
+      ) : null}
+      {items.length === 0 ? (
+        list.status === "success" ? <p className="mt-2 text-sm text-ink-2">{t("empty")}</p> : null
+      ) : (
+        <ul className="mt-2 flex flex-col gap-2">
+          {items.map((a) => (
+            <Row key={a.id} a={a} onChanged={list.reload} />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

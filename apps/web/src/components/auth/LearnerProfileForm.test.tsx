@@ -49,8 +49,10 @@ vi.mock("next/link", () => ({
 }));
 
 const signIn = vi.fn<(fd: FormData) => Promise<{ ok: false; error: string } | void>>();
+const signInBadge = vi.fn<(fd: FormData) => Promise<{ ok: false; error: "invalid_badge" | "unavailable" } | void>>();
 vi.mock("@/lib/auth/actions", () => ({
   signInLearner: (fd: FormData) => signIn(fd),
+  signInLearnerWithBadge: (fd: FormData) => signInBadge(fd),
 }));
 
 import {

@@ -304,6 +304,86 @@ export function listTeacherAssignments(): Promise<Result<LearnerAssignment[]>> {
   return dual<LearnerAssignment[]>("/api/learning/assignments", "/api/assignments");
 }
 
+export interface CreateAdaptiveAssignmentInput {
+  title: string;
+  subject: string;
+  skillCode?: string;
+  standardCode?: string;
+  classroomId?: string;
+  groupId?: string;
+  learnerIds?: string[];
+  dueAt?: string | null;
+  dueTz?: string | null;
+  priorityObjective?: boolean;
+  objectiveSnapshot?: Record<string, unknown>;
+}
+
+/** PR2: Create a standards-/skill-aligned adaptive assignment (decoupled from CLASSROOM_LIVE_SESSIONS). */
+export function createAssignment(
+  body: CreateAdaptiveAssignmentInput,
+): Promise<Result<LearnerAssignment>> {
+  return dual<LearnerAssignment>(
+    "/api/learning/assignments",
+    "/api/assignments",
+    body,
+    "POST",
+  );
+}
+
+export interface AssignmentSkillOption {
+  skillCode: string;
+  label: string;
+  subject: string;
+  subDomain: string | null;
+  gradeBand: string | null;
+  frameworkRefs: string[];
+}
+
+export function listSkillsForAssignmentPicker(params?: {
+  subject?: string;
+  gradeBand?: string;
+  q?: string;
+  limit?: number;
+}): Promise<Result<{ skills: AssignmentSkillOption[]; total: number }>> {
+  const qs = new URLSearchParams();
+  if (params?.subject) qs.set("subject", params.subject);
+  if (params?.gradeBand) qs.set("gradeBand", params.gradeBand);
+  if (params?.q) qs.set("q", params.q);
+  if (params?.limit) qs.set("limit", String(params.limit));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return dual<{ skills: AssignmentSkillOption[]; total: number }>(
+    `/api/learning/skills/picker${suffix}`,
+    `/api/learning/skills/picker${suffix}`,
+  );
+}
+
+export interface ClassMasteryGroupMember {
+  learnerId: string;
+  name: string;
+  masteryScore: number | null;
+}
+
+export interface ClassMasteryGroupsResponse {
+  classroomId: string;
+  subject: string | null;
+  totalLearners: number;
+  groups: {
+    needsReteach: ClassMasteryGroupMember[];
+    corePractice: ClassMasteryGroupMember[];
+    extension: ClassMasteryGroupMember[];
+    unassessed: ClassMasteryGroupMember[];
+  };
+}
+
+export function getClassMasteryGroups(
+  classroomId: string,
+  subject?: string,
+): Promise<Result<ClassMasteryGroupsResponse>> {
+  const qs = subject ? `?subject=${encodeURIComponent(subject)}` : "";
+  const url = `/api/learning/teacher/classes/${encodeURIComponent(classroomId)}/mastery-groups${qs}`;
+  return dual<ClassMasteryGroupsResponse>(url, url);
+}
+
 export function listLearnerAssignments(learnerId: string): Promise<Result<LearnerAssignment[]>> {
   return dual<LearnerAssignment[]>(
     `/api/learning/learners/${encodeURIComponent(learnerId)}/assignments`,

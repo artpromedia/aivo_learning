@@ -35,9 +35,19 @@ import {
   type OidcRpConfig,
 } from "../services/oidc-rp.js";
 import { identityRouteLog } from "../lib/route-log.js";
+import { resolveRosteredLearnerForSso } from "../services/learner-sso.js";
 
-/** OIDC JIT provisioning is restricted to non-platform district roles. */
-const OIDC_PROVISIONABLE_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "THERAPIST"]);
+/**
+ * Roles allowed to sign in via district OIDC SSO.
+ * Staff roles may JIT-provision; LEARNER is strictly rostered-only (never JIT-created).
+ */
+const OIDC_PROVISIONABLE_ROLES = new Set([
+  "DISTRICT_ADMIN",
+  "TEACHER",
+  "CAREGIVER",
+  "THERAPIST",
+  "LEARNER",
+]);
 
 const TX_COOKIE = "oidc_rp_tx";
 const TX_TTL = "10m";
@@ -242,14 +252,37 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
 
       const externalId = (typeof claims.sub === "string" && claims.sub) || email;
 
-      // Find-or-provision, ALWAYS scoped by tenant (an IdP for tenant A must
-      // never be able to assert an email that exists in tenant B).
-      const [existing] = await db
-        .select()
-        .from(users)
-        .where(and(eq(users.email, email), eq(users.tenantId, tenant.id)))
-        .limit(1);
-      let user: any = existing;
+      let user: any = null;
+      if (role === "LEARNER") {
+        // PR2: District learners sign in ONLY when matched to a rostered record
+        // in this tenant — never JIT-create a learner from an IdP assertion.
+        const rostered = await resolveRosteredLearnerForSso(db, {
+          tenantId: tenant.id,
+          email,
+          externalId,
+          provider: "oidc",
+        });
+        if (!rostered.matched) {
+          identityRouteLog.logger.warn(
+            { slug, emailHash: emailLogHash(email), code: rostered.code },
+            "OIDC learner sign-in refused: learner not rostered",
+          );
+          return reply.status(403).send({
+            error: rostered.code,
+            message: rostered.message,
+          });
+        }
+        user = rostered.user;
+      } else {
+        // Find-or-provision, ALWAYS scoped by tenant (an IdP for tenant A must
+        // never be able to assert an email that exists in tenant B).
+        const [existing] = await db
+          .select()
+          .from(users)
+          .where(and(eq(users.email, email), eq(users.tenantId, tenant.id)))
+          .limit(1);
+        user = existing;
+      }
       // Before any JIT provisioning or session: a deactivated account, a
       // stored platform role (the same boundary SAML ACS, district-login and
       // the Clerk exchange enforce), then tenant suspension (round 2), each
@@ -352,7 +385,8 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
         maxAge: Math.floor(ttlMs / 1000),
       });
       await setSurfaceCookie(reply, user.role);
-      return reply.redirect(tx.returnTo || "/dashboard/district");
+      const defaultTarget = user.role === "LEARNER" ? "/learner" : "/dashboard/district";
+      return reply.redirect(tx.returnTo || defaultTarget);
     },
   );
 }

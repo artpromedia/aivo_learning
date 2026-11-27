@@ -755,6 +755,63 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
 }
 
 /**
+ * Shared-device district learner sign-in via a teacher-issued revocable QR or
+ * badge token (PR2). Always delegates verification to identity-svc so revoked
+ * badges, released learners, and cross-tenant tokens fail closed.
+ */
+export async function signInLearnerWithBadge(
+  formData: FormData,
+): Promise<{ ok: false; error: "invalid_badge" | "unavailable" } | void> {
+  const rawToken = String(formData.get("badgeToken") ?? "").trim();
+  const returnToField = formData.get("returnTo");
+  const returnTo = safeLearnerReturnTo(typeof returnToField === "string" ? returnToField : null);
+  if (!rawToken) {
+    return { ok: false, error: "invalid_badge" };
+  }
+
+  const baseUrl = process.env.IDENTITY_SVC_URL?.replace(/\/+$/, "");
+  if (!baseUrl) {
+    return { ok: false, error: "unavailable" };
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${baseUrl}/api/auth/learner-badge/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ badgeToken: rawToken }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch {
+    return { ok: false, error: "unavailable" };
+  }
+
+  if (res.status === 401 || res.status === 403 || res.status === 400) {
+    return { ok: false, error: "invalid_badge" };
+  }
+  if (!res.ok) {
+    return { ok: false, error: "unavailable" };
+  }
+
+  const body = (await res.json().catch(() => null)) as {
+    user?: { id?: string; tenantId?: string; firstName?: string; name?: string };
+    learner?: { id?: string; firstName?: string };
+  } | null;
+  const learnerId = body?.learner?.id || body?.user?.id;
+  if (!learnerId) {
+    return { ok: false, error: "unavailable" };
+  }
+
+  await setSession(learnerId, "learner", {
+    ...(body?.user?.tenantId ? { tenantId: body.user.tenantId } : {}),
+    ...(body?.learner?.firstName || body?.user?.firstName || body?.user?.name
+      ? { name: body.learner?.firstName || body.user?.firstName || body.user?.name }
+      : {}),
+  });
+  redirect(returnTo);
+}
+
+/**
  * Best-effort, never-throwing audit of a failed learner PIN login. Runs only
  * when the learner row (and therefore the tenant) is known, so the event lands
  * on the correct per-tenant hash chain. The PIN itself is never passed in, and

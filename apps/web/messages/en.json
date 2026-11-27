@@ -1194,7 +1194,15 @@
         "title": "Want a grown-up to help?",
         "body": "A grown-up can make you a new PIN. Nothing is lost and your work is safe.",
         "cta": "A grown-up can sign in here"
-      }
+      },
+      "schoolBadgeToggle": "Use school badge",
+      "schoolBadgeTitle": "Sign in with your school badge",
+      "schoolBadgePlaceholder": "Scan or paste your badge code",
+      "schoolBadgeLabel": "School badge code",
+      "schoolBadgeSubmit": "Sign in with badge",
+      "schoolBadgeCancel": "Use PIN instead",
+      "schoolBadgeInvalid": "That school badge did not work. Ask your teacher for a fresh badge.",
+      "schoolBadgeUnavailable": "School badge sign-in is unavailable right now. Try again soon."
     },
     "admin": {
       "badge": "Admin",

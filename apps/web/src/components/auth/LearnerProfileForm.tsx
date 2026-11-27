@@ -35,7 +35,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Bird, Cat, Check, Cloud, Delete, Dog, Fish, Flower2, Moon, Plus, Rabbit, Snail, Star, Sun, Turtle, Volume2 } from "lucide-react";
-import { signInLearner } from "@/lib/auth/actions";
+import { signInLearner, signInLearnerWithBadge } from "@/lib/auth/actions";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
 import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-analytics";
@@ -295,10 +295,15 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
             add-learner onboarding step, and say so honestly below. It sits
             OUTSIDE the radiogroup: it is a link to somewhere else, not one of
             the people who could be learning. */}
-        {(!accessV2 || profiles.length === 0) && <Link href="/signin?returnTo=/onboarding/learner/new" className={ADD_PROFILE}>
-          <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
-          <span className="text-sm font-bold">{t("addProfile")}</span>
-        </Link>}
+        {(!accessV2 || profiles.length === 0) && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <SchoolBadgeSignInToggle />
+            <Link href="/signin?returnTo=/onboarding/learner/new" className={ADD_PROFILE}>
+              <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
+              <span className="text-sm font-bold">{t("addProfile")}</span>
+            </Link>
+          </div>
+        )}
       </div>}
       {!accessV2 && <p className="mx-auto mt-3 max-w-[430px] text-center text-sm font-semibold text-muted">{t("addProfileNote")}</p>}
 
@@ -429,5 +434,107 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * Shared-device school badge sign-in toggle (PR2). Lets a rostered student
+ * sign in with a teacher-issued revocable QR or badge code without creating a
+ * new learner record. All strings come from auth.profile i18n keys.
+ */
+function SchoolBadgeSignInToggle() {
+  const t = useTranslations("auth.profile");
+  const [open, setOpen] = React.useState(false);
+  const [badgeCode, setBadgeCode] = React.useState("");
+  const [badgeErr, setBadgeErr] = React.useState<"invalid_badge" | "unavailable" | null>(null);
+  const [pending, setPending] = React.useState(false);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBadgeErr(null);
+    const trimmed = badgeCode.trim();
+    if (!trimmed) {
+      setBadgeErr("invalid_badge");
+      return;
+    }
+    setPending(true);
+    try {
+      const fd = new FormData();
+      fd.set("badgeToken", trimmed);
+      const res = await signInLearnerWithBadge(fd);
+      if (res && !res.ok) {
+        setBadgeErr(res.error);
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        data-testid="school-badge-toggle"
+        onClick={() => {
+          setBadgeErr(null);
+          setOpen(true);
+        }}
+        className={ADD_PROFILE}
+      >
+        <span className="text-sm font-bold">{t("schoolBadgeToggle")}</span>
+      </button>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      data-testid="school-badge-form"
+      className="mt-2 flex w-full max-w-[430px] flex-col gap-2 rounded-lg border border-default bg-surface p-3"
+    >
+      <label htmlFor="learner-school-badge-input" className="text-sm font-bold text-ink">
+        {t("schoolBadgeTitle")}
+      </label>
+      <input
+        id="learner-school-badge-input"
+        name="badgeToken"
+        type="text"
+        autoComplete="off"
+        value={badgeCode}
+        onChange={(e) => {
+          setBadgeCode(e.target.value);
+          setBadgeErr(null);
+        }}
+        placeholder={t("schoolBadgePlaceholder")}
+        aria-label={t("schoolBadgeLabel")}
+        className={cn(
+          "min-h-[44px] w-full rounded-md border border-default bg-card px-3 text-sm text-ink",
+          FOCUS_RING,
+        )}
+      />
+      <div role="alert">
+        {badgeErr && (
+          <p className="text-xs font-bold text-red-600">
+            {badgeErr === "unavailable" ? t("schoolBadgeUnavailable") : t("schoolBadgeInvalid")}
+          </p>
+        )}
+      </div>
+      <div className="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setBadgeCode("");
+            setBadgeErr(null);
+          }}
+          className={cn("min-h-[44px] rounded-pill px-4 text-xs font-bold text-muted hover:text-ink", FOCUS_RING)}
+        >
+          {t("schoolBadgeCancel")}
+        </button>
+        <Button type="submit" size="sm" disabled={pending} loading={pending}>
+          {t("schoolBadgeSubmit")}
+        </Button>
+      </div>
+    </form>
   );
 }

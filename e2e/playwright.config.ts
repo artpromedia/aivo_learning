@@ -117,9 +117,10 @@ export default defineConfig({
         /tests[\\/]investor-case-study[\\/]/,
         /public-enquiry-platform-lead\.e2e\.spec\.ts$/,
         /iep-canonical\.e2e\.spec\.ts/,
-        // WS8 adaptive-persona release gate runs exclusively against live staging
-        // via playwright.adaptive-persona.config.ts (adaptive-persona-release-gate.yml).
+        // WS8 adaptive-persona & PR2 district-adoption release gates run
+        // exclusively against live staging via their dedicated configs.
         /adaptive-persona\.spec\.ts$/,
+        /district-learner-adoption\.spec\.ts$/,
       ],
     },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the

@@ -69,6 +69,7 @@ import { registerRosteringRoutes } from "./routes/rostering.js";
 import { registerSsoRoutes } from "./routes/sso.js";
 import { registerOrgSsoRoutes } from "./routes/org-sso.js";
 import { registerOidcRpRoutes } from "./routes/oidc-rp.js";
+import { registerLearnerSsoRoutes } from "./routes/learner-sso.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { registerInternalRosterRoutes } from "./routes/internal-roster.js";
@@ -533,6 +534,7 @@ export async function buildApp() {
   // requireDistrictAdmin preHandler instead of the tenant-scope hook.
   await registerOrgSsoRoutes(app);
   await registerOidcRpRoutes(app);
+  await registerLearnerSsoRoutes(app);
   await registerAccountLinkRoutes(app);
   await registerFeatureFlagRoutes(app);
   await registerScimRoutes(app);

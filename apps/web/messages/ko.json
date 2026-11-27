@@ -990,7 +990,15 @@
         "title": "어른의 도움이 필요한가요?",
         "body": "어른이 새 PIN을 만들어 줄 수 있어요. 사라지는 것은 없고, 한 일은 모두 안전해요.",
         "cta": "어른은 여기서 로그인할 수 있어요"
-      }
+      },
+      "schoolBadgeToggle": "Use school badge",
+      "schoolBadgeTitle": "Sign in with your school badge",
+      "schoolBadgePlaceholder": "Scan or paste your badge code",
+      "schoolBadgeLabel": "School badge code",
+      "schoolBadgeSubmit": "Sign in with badge",
+      "schoolBadgeCancel": "Use PIN instead",
+      "schoolBadgeInvalid": "That school badge did not work. Ask your teacher for a fresh badge.",
+      "schoolBadgeUnavailable": "School badge sign-in is unavailable right now. Try again soon."
     },
     "admin": {
       "badge": "관리자",

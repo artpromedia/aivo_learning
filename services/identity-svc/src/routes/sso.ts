@@ -51,9 +51,19 @@ import {
   ssoSamlBySlugSloSchema,
 } from "./schemas.js";
 import { identityRouteLog } from "../lib/route-log.js";
+import { resolveRosteredLearnerForSso } from "../services/learner-sso.js";
 
-/** SAML JIT provisioning is restricted to non-platform district roles. */
-const SAML_PROVISIONABLE_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "THERAPIST"]);
+/**
+ * Roles allowed to sign in via district SAML SSO.
+ * Staff roles may JIT-provision; LEARNER is strictly rostered-only (never JIT-created).
+ */
+const SAML_PROVISIONABLE_ROLES = new Set([
+  "DISTRICT_ADMIN",
+  "TEACHER",
+  "CAREGIVER",
+  "THERAPIST",
+  "LEARNER",
+]);
 
 function publicBaseUrl(req: any): string {
   const fromEnv = process.env.IDENTITY_PUBLIC_URL;
@@ -251,32 +261,55 @@ export async function registerSsoRoutes(app: FastifyInstance) {
 
     const externalId = (profile.nameID as string) || email;
 
-    // Find-or-provision — ALWAYS scope by tenant. Looking up by email
-    // alone would let a malicious IdP for tenant A assert an email that
-    // happens to exist in tenant B and receive that user's session.
-    const [existing] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.email, email), eq(users.tenantId, tenant.id)))
-      .limit(1);
-    let user: any = existing;
-    if (!user) {
-      // Defense in depth: refuse if the email is already provisioned in
-      // any *other* tenant. Cross-tenant email collisions need an admin
-      // to resolve manually rather than auto-provisioning a duplicate.
-      const [collision] = await db
-        .select({ id: users.id, tenantId: users.tenantId })
-        .from(users)
-        .where(eq(users.email, email))
-        .limit(1);
-      if (collision && collision.tenantId !== tenant.id) {
+    let user: any = null;
+    if (role === "LEARNER") {
+      // PR2: District learners sign in ONLY when matched to a rostered record
+      // in this tenant — never JIT-create a learner from an IdP assertion.
+      const rostered = await resolveRosteredLearnerForSso(db, {
+        tenantId: tenant.id,
+        email,
+        externalId,
+        provider: "saml",
+      });
+      if (!rostered.matched) {
         identityRouteLog.logger.warn(
-          { slug, emailHash: emailLogHash(email), otherTenant: collision.tenantId },
-          "SAML JIT rejected: email belongs to a different tenant",
+          { slug, emailHash: emailLogHash(email), code: rostered.code },
+          "SAML learner sign-in refused: learner not rostered",
         );
-        return reply.status(409).send({
-          error: "This email is already registered with a different organization. Contact support.",
+        return reply.status(403).send({
+          error: rostered.code,
+          message: rostered.message,
         });
+      }
+      user = rostered.user;
+    } else {
+      // Find-or-provision — ALWAYS scope by tenant. Looking up by email
+      // alone would let a malicious IdP for tenant A assert an email that
+      // happens to exist in tenant B and receive that user's session.
+      const [existing] = await db
+        .select()
+        .from(users)
+        .where(and(eq(users.email, email), eq(users.tenantId, tenant.id)))
+        .limit(1);
+      user = existing;
+      if (!user) {
+        // Defense in depth: refuse if the email is already provisioned in
+        // any *other* tenant. Cross-tenant email collisions need an admin
+        // to resolve manually rather than auto-provisioning a duplicate.
+        const [collision] = await db
+          .select({ id: users.id, tenantId: users.tenantId })
+          .from(users)
+          .where(eq(users.email, email))
+          .limit(1);
+        if (collision && collision.tenantId !== tenant.id) {
+          identityRouteLog.logger.warn(
+            { slug, emailHash: emailLogHash(email), otherTenant: collision.tenantId },
+            "SAML JIT rejected: email belongs to a different tenant",
+          );
+          return reply.status(409).send({
+            error: "This email is already registered with a different organization. Contact support.",
+          });
+        }
       }
     }
     // Before any JIT provisioning or session: a deactivated account, a
@@ -382,7 +415,8 @@ export async function registerSsoRoutes(app: FastifyInstance) {
     // getAuthorizeUrlAsync as the `RelayState`). node-saml puts it on the
     // result as `RelayState` when present.
     const body = req.body as any;
-    const returnTo = (body?.RelayState as string) || "/dashboard/district";
+    const defaultTarget = user.role === "LEARNER" ? "/learner" : "/dashboard/district";
+    const returnTo = (body?.RelayState as string) || defaultTarget;
     return reply.redirect(returnTo);
   });
 

@@ -704,6 +704,42 @@ export async function registerUserRoutes(app: FastifyInstance) {
           }
         }
 
+        // PR2: Duplicate-learner check — prevent shared-device/new-device flows
+        // from silently creating duplicate profiles for the same child in a
+        // tenant. Callers may pass `allowDuplicate: true` to override explicitly.
+        if ((body as any).allowDuplicate !== true && typeof body.name === "string" && body.name.trim()) {
+          const normalizedName = body.name.trim().toLowerCase();
+          const candidateRows = await db
+            .select({
+              id: learners.id,
+              name: learners.name,
+              gradeLevel: learners.gradeLevel,
+              dateOfBirth: learners.dateOfBirth,
+            })
+            .from(learners)
+            .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
+          const reqDob = typeof (body as any).dateOfBirth === "string" ? (body as any).dateOfBirth.trim() : "";
+          const reqGrade = (body as any).gradeLevel != null ? String((body as any).gradeLevel).trim() : "";
+          const dup = candidateRows.find((r: any) => {
+            if (String(r.name ?? "").trim().toLowerCase() !== normalizedName) return false;
+            if (reqDob && r.dateOfBirth) {
+              return String(r.dateOfBirth).slice(0, 10) === reqDob.slice(0, 10);
+            }
+            if (reqGrade && r.gradeLevel != null) {
+              return String(r.gradeLevel).trim() === reqGrade;
+            }
+            return false;
+          });
+          if (dup) {
+            return reply.status(409).send({
+              error:
+                "A learner profile with this name and grade or birth date already exists in this account. Sign in to the existing profile instead of creating a duplicate.",
+              code: "duplicate_learner",
+              existingLearnerId: dup.id,
+            });
+          }
+        }
+
         const [learnerUser] = await db
           .insert(users)
           .values({
