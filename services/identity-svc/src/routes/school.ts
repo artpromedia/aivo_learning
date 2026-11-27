@@ -463,7 +463,11 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       const school = await resolveSchool(req, reply);
       if (!school) return;
 
-      const { email, name } = (req.body || {}) as { email?: string; name?: string };
+      const { email, name, role: requestedRole } = (req.body || {}) as {
+        email?: string;
+        name?: string;
+        role?: string;
+      };
       const lowerEmail = (email || "").trim().toLowerCase();
       const displayName = (name || "").trim();
       if (!EMAIL_RE.test(lowerEmail)) {
@@ -473,13 +477,30 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "name is required" });
       }
 
+      const SCHOOL_STAFF_ROLES = [
+        "TEACHER",
+        "THERAPIST",
+        "CAREGIVER",
+        "SPED_LEAD",
+        "COUNSELOR",
+        "PARAPROFESSIONAL",
+        "CASE_MANAGER",
+      ] as const;
+      const inviteRole = requestedRole ? String(requestedRole).trim().toUpperCase() : "TEACHER";
+      if (!SCHOOL_STAFF_ROLES.includes(inviteRole as (typeof SCHOOL_STAFF_ROLES)[number])) {
+        return reply.status(400).send({
+          error: `Invalid role. Allowed: ${SCHOOL_STAFF_ROLES.join(", ")}`,
+          code: "invalid_staff_role",
+        });
+      }
+
       // Durable per-admin + per-tenant invite throttle (counts the attempt).
       if (!(await enforceInviteRateLimit(db, reply, req.user.sub, req.tenantId))) return;
 
       const rawToken = crypto.randomBytes(32).toString("base64url");
       const tokenHash = hashInviteToken(rawToken);
       const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
-      const inviteUrl = inviteUrlFor(rawToken);
+      const inviteUrl = `${inviteUrlFor(rawToken)}&role=${encodeURIComponent(inviteRole.toLowerCase())}`;
 
       // Durable-operation lifecycle (admin-estate Prompt 4): the invite row,
       // its hash-chained audit row, the operation receipt AND the outbox row
@@ -531,7 +552,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                 tenantId: req.tenantId,
                 email: lowerEmail,
                 name: displayName,
-                role: "TEACHER",
+                role: inviteRole as any,
                 schoolId: school.id,
                 invitedBy: req.user.sub,
                 tokenHash,
@@ -542,33 +563,27 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           },
           resourceIdOf: (invite) => invite.id,
           audit: {
-            action: "teacher.invited",
-            details: { email: lowerEmail, name: displayName },
+            action: "staff.invited",
+            details: { email: lowerEmail, name: displayName, role: inviteRole },
           },
           deliveries: (invite) => [
             {
               eventType: INVITE_EMAIL_EVENT,
               audience: "comms-svc",
-              // The RAW URL lives here (and nowhere durable else) because a
-              // retried delivery cannot rebuild it from the stored hash;
-              // scrubbed from the row once delivered. Never in the receipt,
-              // audit details, or idempotency snapshot.
               payload: {
                 inviteId: invite.id,
                 to: lowerEmail,
                 name: displayName,
+                role: inviteRole,
                 schoolName: school.name,
                 inviteUrl,
               },
             },
           ],
-          receipt: () => ({ actionLabel: "Invite teacher" }),
+          receipt: () => ({ actionLabel: `Invite ${inviteRole.toLowerCase().replace(/_/g, " ")}` }),
           idempotency: {
             route: "identity.school.teacher-invite",
             key: idempotencyKeyFrom(req),
-            // Replays deliberately EXCLUDE inviteUrl — the raw secret is
-            // handed out exactly once, in the fresh response; a later copy
-            // goes through the link endpoint, which rotates the token.
             response: (invite, operation, receipt) => ({
               status: 200,
               body: {
@@ -576,7 +591,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                   id: invite.id,
                   email: lowerEmail,
                   name: displayName,
-                  role: "TEACHER",
+                  role: inviteRole,
                   schoolId: school.id,
                   expiresAt,
                 },
@@ -600,7 +615,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             id: out.result.id,
             email: lowerEmail,
             name: displayName,
-            role: "TEACHER",
+            role: inviteRole,
             schoolId: school.id,
             expiresAt,
           },

@@ -18,6 +18,10 @@ export const userRoleEnum = pgEnum("user_role", [
   // managers, monitors draft pipeline, has sign-off authority below
   // the district level. Scoped via users.school_id.
   "SPED_LEAD",
+  // School support & caseload staff roles (Prompt J2): caseload-scoped only.
+  "COUNSELOR",
+  "PARAPROFESSIONAL",
+  "CASE_MANAGER",
   // Sponsor-org admins (§12.3). A NONPROFIT_ADMIN / FOUNDATION_ADMIN administers
   // a sponsoring organization's seats, sub-orgs, staff, and sponsored learners —
   // the same scope a DISTRICT_ADMIN holds over its tenant, but for a nonprofit /

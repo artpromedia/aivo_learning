@@ -185,6 +185,9 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.ReportsRead,
   ],
   [Role.SPED_LEAD]: [Permission.SchoolRead, Permission.LearnerRead, Permission.ReportsRead],
+  [Role.COUNSELOR]: [Permission.LearnerRead, Permission.ReportsRead],
+  [Role.PARAPROFESSIONAL]: [Permission.ClassRead, Permission.LearnerRead],
+  [Role.CASE_MANAGER]: [Permission.LearnerRead, Permission.ReportsRead],
   // Sponsor-org admins administer their org exactly as a district admin does
   // its district (seats, sub-orgs/schools, staff, sponsored learners).
   [Role.NONPROFIT_ADMIN]: [

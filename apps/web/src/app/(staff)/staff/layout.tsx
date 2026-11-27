@@ -17,7 +17,7 @@ import { RoleDenied } from "@/components/shell/RoleDenied";
  * team membership server-side (`services/iep-svc/src/routes/team.ts`).
  */
 export default async function StaffCaseManagerLayout({ children }: { children: React.ReactNode }) {
-  const { user, allowed } = await requireRole(["teacher", "therapist"]);
+  const { user, allowed } = await requireRole(["teacher", "therapist", "case_manager", "counselor"]);
   if (!allowed) return <RoleDenied user={user} />;
   return <>{children}</>;
 }

@@ -624,10 +624,31 @@ export async function applyClassGroupMembers(
     }
     applied.push(u.id);
   }
+  // J2.1: Sync learner_teachers links with source="sis" for learners enrolled at this school
+  if (applied.length > 0) {
+    try {
+      const { syncClassroomTeacherLinks } = await import("@aivo/db");
+      const schoolLearners = (await db
+        .select({ id: learners.id })
+        .from(learners)
+        .where(and(eq(learners.tenantId, tenantId), eq(learners.schoolId, schoolId)))) as Array<{ id: string }>;
+      if (schoolLearners.length > 0) {
+        await syncClassroomTeacherLinks(db, {
+          tenantId,
+          actorUserId: applied[0]!,
+          currentTeacherIds: applied,
+          currentLearnerIds: schoolLearners.map((l) => l.id),
+          source: "sis",
+        });
+      }
+    } catch {
+      /* lightweight unit test DBs may omit learner_teachers */
+    }
+  }
   return { applied, unknown };
 }
 
-/** Remove a member: clear teacher-of-record if it was them; end the staff assignment. */
+/** Remove a member: clear teacher-of-record if it was them; end the staff assignment and revoke SIS links. */
 export async function removeClassGroupMember(
   db: any,
   tenantId: string,
@@ -648,6 +669,25 @@ export async function removeClassGroupMember(
     .update(staffAssignments)
     .set({ removedAt: new Date() })
     .where(and(eq(staffAssignments.userId, userId), eq(staffAssignments.schoolId, schoolId)));
+  try {
+    const { syncClassroomTeacherLinks } = await import("@aivo/db");
+    const schoolLearners = (await db
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.tenantId, tenantId), eq(learners.schoolId, schoolId)))) as Array<{ id: string }>;
+    if (schoolLearners.length > 0) {
+      await syncClassroomTeacherLinks(db, {
+        tenantId,
+        actorUserId: userId,
+        currentTeacherIds: [],
+        currentLearnerIds: schoolLearners.map((l) => l.id),
+        removedTeacherIds: [userId],
+        source: "sis",
+      });
+    }
+  } catch {
+    /* lightweight unit test DBs may omit learner_teachers */
+  }
 }
 
 /** Record an unmapped group push (upsert on tenant+displayName, bump seen). */

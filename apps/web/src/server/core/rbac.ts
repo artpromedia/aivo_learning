@@ -77,6 +77,9 @@ const P = CanonicalPermission;
 const ROLE_PERMS: Record<Role, Permission[]> = {
   teacher: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
   therapist: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  counselor: [P.IepRead, P.ProgressRead, P.BrainRead, P.AuditWrite],
+  paraprofessional: [P.ProgressRead, P.BrainRead, P.LearnParticipate],
+  case_manager: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.AuditWrite],
   caregiver: [P.IepRead, P.ProgressRead, P.BrainRead, P.LearnParticipate, P.AuditWrite],
   // The parent is the billing owner of a consumer/family tenant: plan
   // selection, trial checkout, cancel/resume, and card management are theirs

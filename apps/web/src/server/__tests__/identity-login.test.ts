@@ -14,13 +14,16 @@ import {
 } from "@/lib/auth/identity";
 
 describe("mapIdentityRole", () => {
-  it("maps UPPERCASE identity roles to the frontend Role union", () => {
+  it("maps UPPERCASE identity roles including J2 staff roles to the frontend Role union", () => {
     expect(mapIdentityRole("PARENT")).toBe("parent");
     expect(mapIdentityRole("DISTRICT_ADMIN")).toBe("district_admin");
     expect(mapIdentityRole("LEARNER")).toBe("learner");
+    expect(mapIdentityRole("COUNSELOR")).toBe("counselor");
+    expect(mapIdentityRole("PARAPROFESSIONAL")).toBe("paraprofessional");
+    expect(mapIdentityRole("CASE_MANAGER")).toBe("case_manager");
   });
-  it("falls back to parent for unknown roles", () => {
-    expect(mapIdentityRole("WHO_KNOWS")).toBe("parent");
+  it("fails closed with an explanation for unknown roles instead of defaulting to parent", () => {
+    expect(() => mapIdentityRole("WHO_KNOWS")).toThrow(/not enabled for this workspace/i);
   });
 });
 

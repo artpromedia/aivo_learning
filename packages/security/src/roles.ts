@@ -8,6 +8,10 @@ export enum Role {
   DISTRICT_ADMIN = "DISTRICT_ADMIN",
   SCHOOL_ADMIN = "SCHOOL_ADMIN",
   SPED_LEAD = "SPED_LEAD",
+  // Caseload-scoped school support roles (Prompt J2)
+  COUNSELOR = "COUNSELOR",
+  PARAPROFESSIONAL = "PARAPROFESSIONAL",
+  CASE_MANAGER = "CASE_MANAGER",
   // Sponsor-org admins (§12.3): same scope a DISTRICT_ADMIN holds over its
   // tenant, but for a nonprofit / foundation sponsor tenant.
   NONPROFIT_ADMIN = "NONPROFIT_ADMIN",

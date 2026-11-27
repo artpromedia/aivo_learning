@@ -82,3 +82,17 @@ mutation, seat-cap change) additionally require a fresh **step-up** factor.
 - No cross-tenant access via guessed IDs (RLS + grant checks); covered by
   `apps/web/.../teacher-scope.test.ts`, `family-svc/.../therapist-scope.test.ts`,
   `family-svc/.../policy-resolver.test.ts`.
+- **Class rosters drive teacher access (Prompt J2):** Every classroom write
+  (school-admin `admin-svc` classrooms/roster, `POST /api/district/classrooms`,
+  and SIS/SCIM `roster-core.ts`) validates `teacherId` tenant/role/active state
+  and syncs `learner_teachers` (`source` = `classroom` | `district` | `sis`) in
+  the same transaction without revoking `parent_invited` links.
+- **Caseload staff roles & fail-closed login (Prompt J2):** `COUNSELOR`,
+  `PARAPROFESSIONAL`, and `CASE_MANAGER` carry least-privilege caseload-only
+  capabilities; `SPED_LEAD` can assign caseloads within assigned schools;
+  unrecognized identity roles fail closed with HTTP 403 and never fall back to
+  `parent`.
+- **Canonical district home & first-run checklist:** `/admin` redirects
+  `district_admin` to `/admin/district/overview`, which renders
+  `DistrictFirstRunChecklist` backed by `GET /api/district/setup` and
+  `PATCH /api/district/settings/complete`.

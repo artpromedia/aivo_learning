@@ -6,6 +6,7 @@ import { buildCustomerAdminDashboard } from "@/lib/admin-dashboard/build-dashboa
 import { AdminDashboardShell } from "@/components/admin/dashboard/AdminDashboardShell";
 import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
 import { ContentCertificationCard } from "./ContentCertificationCard";
+import { DistrictFirstRunChecklist } from "@/components/admin/DistrictFirstRunChecklist";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function DistrictOverviewPage({
   if (vm.role !== "district_admin") redirect("/admin");
   return (
     <AdminDashboardShell vm={vm}>
+      <DistrictFirstRunChecklist />
       <LaunchEntry area="district" />
       <ContentCertificationCard />
       {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}

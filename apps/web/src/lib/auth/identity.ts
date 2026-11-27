@@ -13,35 +13,36 @@ const ROLE_MAP: Record<string, Role> = {
   CAREGIVER: "caregiver",
   TEACHER: "teacher",
   THERAPIST: "therapist",
+  COUNSELOR: "counselor",
+  PARAPROFESSIONAL: "paraprofessional",
+  CASE_MANAGER: "case_manager",
   LEARNER: "learner",
   PLATFORM_ADMIN: "platform_admin",
   DISTRICT_ADMIN: "district_admin",
   SCHOOL_ADMIN: "school_admin",
   SPED_LEAD: "sped_lead",
-  // Sponsor-org admins (NGO / nonprofit / foundation, §12). They fund learners
-  // like a district and operate the same tenant-scoped admin surfaces, so they
-  // resolve to the district-admin web role: ADMIN-tier permissions (ALL in
-  // ROLE_PERMS), isAdmin/isAdminRole true, and district admin routing. This is
-  // what lets a provisioned sponsor admin obtain a real admin session on login
-  // without introducing a new Role member that ROLE_PERMS/roleHomePath (owned
-  // by another workstream) would have to enumerate. See remainingConcerns: if a
-  // distinct `sponsor_admin` Role is desired, rbac.ts + roles.ts must add it.
   NONPROFIT_ADMIN: "district_admin",
   FOUNDATION_ADMIN: "district_admin",
   COMMUNITY_FACILITATOR: "community_facilitator",
 };
 
+/**
+ * Prompt J2.2: Unknown roles fail closed with a clear explanation and NEVER
+ * silently default to `"parent"`.
+ */
 export function mapIdentityRole(role: string): Role {
-  return ROLE_MAP[role] ?? "parent";
+  const mapped = ROLE_MAP[role];
+  if (!mapped) {
+    throw new Error(
+      `Your account role ("${role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+    );
+  }
+  return mapped;
 }
 
 /**
- * Strict variant for TOKEN-derived actors (the cookieless Bearer path): maps
- * only the canonical identity-svc role enum and returns null for anything
- * else. The login flow's parent default is right for interactive sign-in but
- * wrong for authorization — an internal platform role (SALES, SUPPORT, …)
- * presenting its token to this BFF must NOT inherit the parent permission
- * baseline; it stays un-mapped and fails `can()` closed instead.
+ * Strict variant returning null for unrecognized roles so login/MFA/token
+ * handlers can return a clean 403 error message without throwing.
  */
 export function mapIdentityRoleStrict(role: string): Role | null {
   return ROLE_MAP[role] ?? null;
@@ -226,12 +227,20 @@ export async function loginWithIdentity(
   if (!body.user || !body.accessToken) {
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
   }
+  const mappedRole = mapIdentityRoleStrict(body.user.role);
+  if (!mappedRole) {
+    return {
+      ok: false,
+      status: 403,
+      error: `Your account role ("${body.user.role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+    };
+  }
   const permissions = extractTokenPermissions(body.accessToken);
   const schoolScope = extractSchoolScopeClaims(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
-    role: mapIdentityRole(body.user.role),
+    role: mappedRole,
     rawRole: body.user.role,
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
@@ -382,12 +391,20 @@ function mapMfaVerifySuccess(body: {
   if (!body.user || !body.accessToken) {
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
   }
+  const mappedRole = mapIdentityRoleStrict(body.user.role);
+  if (!mappedRole) {
+    return {
+      ok: false,
+      status: 403,
+      error: `Your account role ("${body.user.role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+    };
+  }
   const permissions = extractTokenPermissions(body.accessToken);
   const schoolScope = extractSchoolScopeClaims(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
-    role: mapIdentityRole(body.user.role),
+    role: mappedRole,
     rawRole: body.user.role,
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
@@ -692,12 +709,20 @@ export async function acceptIdentityInvite(
       ...(typeof body?.minLength === "number" ? { minLength: body.minLength } : {}),
     };
   }
+  const mappedRole = mapIdentityRoleStrict(body.user.role);
+  if (!mappedRole) {
+    return {
+      ok: false,
+      status: 403,
+      error: `Your account role ("${body.user.role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+    };
+  }
   const permissions = extractTokenPermissions(body.accessToken);
   const schoolScope = extractSchoolScopeClaims(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
-    role: mapIdentityRole(body.user.role),
+    role: mappedRole,
     rawRole: body.user.role,
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,

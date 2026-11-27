@@ -434,7 +434,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
               and(
                 eq(users.tenantId, tid),
                 isNull(users.deactivatedAt),
-                sql`${users.role} = ANY(ARRAY['DISTRICT_ADMIN','SCHOOL_ADMIN','TEACHER','THERAPIST','CAREGIVER']::user_role[])`,
+                sql`${users.role} = ANY(ARRAY['DISTRICT_ADMIN','SCHOOL_ADMIN','SPED_LEAD','TEACHER','THERAPIST','CAREGIVER','COUNSELOR','PARAPROFESSIONAL','CASE_MANAGER']::user_role[])`,
               ),
             ),
           db.select({ count: count() }).from(learners).where(districtLearner(tid)),
@@ -464,6 +464,18 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const ssoReviewed = Boolean(
         ssoConfig.enabled || ssoConfig.reviewedAt || tenantSettings.ssoReviewedAt,
       );
+      const rosteringReady = Boolean(
+        Number(learnerCount?.count || 0) > 0 || tenantSettings.rosteringConfiguredAt,
+      );
+      const dataAgreementReady = Boolean(
+        tenantSettings.dpaAcceptedAt || tenantSettings.dataAgreementSignedAt,
+      );
+      const seatsReady = Boolean(
+        Number(tenant.seatLimit ?? 0) > 0 || tenantSettings.seatsProvisionedAt,
+      );
+      const learnerCredentialsReady = Boolean(
+        ssoConfig.enabled || tenantSettings.learnerBadgesEnabled !== false,
+      );
 
       return {
         district: { id: tenant.id, name: tenant.name },
@@ -480,6 +492,10 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           staff: staffReady,
           branding: brandingReady,
           sso: ssoReviewed,
+          rostering: rosteringReady,
+          dataAgreement: dataAgreementReady,
+          seats: seatsReady,
+          learnerCredentials: learnerCredentialsReady,
         },
       };
     },
@@ -1276,9 +1292,19 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       if (!displayName)
         return reply.status(400).send({ error: "Name is required" });
 
-      // District admins provision school staff: teachers/therapists/caregivers
-      // AND the school-leadership roles (school admin, SPED lead). §24.
-      const allowedRoles = ["TEACHER", "THERAPIST", "CAREGIVER", "SCHOOL_ADMIN", "SPED_LEAD"];
+      // District admins provision school staff: teachers/therapists/caregivers,
+      // school-leadership roles (school admin, SPED lead), and support roles
+      // (counselor, paraprofessional, case manager). §24 + J2.2.
+      const allowedRoles = [
+        "TEACHER",
+        "THERAPIST",
+        "CAREGIVER",
+        "SCHOOL_ADMIN",
+        "SPED_LEAD",
+        "COUNSELOR",
+        "PARAPROFESSIONAL",
+        "CASE_MANAGER",
+      ];
       if (!allowedRoles.includes(role))
         return reply
           .status(400)
@@ -1291,8 +1317,6 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
 
       // Reject if a user already exists in this tenant for the email —
       // the invite flow MUST NOT silently overwrite an existing identity.
-      // Scoping the lookup to the tenant lets the same address exist in
-      // another district (legacy temp-password code didn't enforce this).
       const [existing] = await db
         .select({ id: users.id })
         .from(users)
@@ -1300,9 +1324,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .limit(1);
       if (existing) return reply.status(409).send({ error: "Email already in use" });
 
-      // Reject if there's already an OPEN (not accepted, not revoked,
-      // not expired) invite for this email in this tenant. Prevents an
-      // admin from spamming a recipient with multiple competing tokens.
+      // Reject if there's already an OPEN invite for this email in this tenant.
       const [openInvite] = await db
         .select({ id: districtAdminInvites.id })
         .from(districtAdminInvites)
@@ -1321,11 +1343,8 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .status(409)
           .send({ error: "An invite is already pending for this email." });
 
-      // Resolve school name early so the email body can name the school
-      // and the audit row can record an honest (tenant-scoped) schoolId.
-      // A bogus schoolId from another tenant is silently dropped (we
-      // record null) — the cross-tenant case shouldn't 500, and the
-      // tenant guard in the WHERE clause is what's authoritative.
+      // J2.3: Validate schoolId strictly against this tenant — never silently
+      // drop a bogus or cross-tenant schoolId to null.
       let resolvedSchoolId: string | null = null;
       let schoolName: string | undefined;
       if (assignSchoolId) {
@@ -1334,21 +1353,20 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .from(schools)
           .where(and(eq(schools.id, assignSchoolId), eq(schools.tenantId, tid)))
           .limit(1);
-        if (schoolExists) {
-          resolvedSchoolId = schoolExists.id;
-          schoolName = schoolExists.name;
+        if (!schoolExists) {
+          return reply.status(400).send({
+            error: "Invalid schoolId for this district",
+            code: "invalid_school_id",
+          });
         }
+        resolvedSchoolId = schoolExists.id;
+        schoolName = schoolExists.name;
       }
 
       const rawToken = crypto.randomBytes(32).toString("base64url");
       const tokenHash = hashStaffInviteToken(rawToken);
       const expiresAt = new Date(Date.now() + STAFF_INVITE_TTL_HOURS * 3600 * 1000);
 
-      // C2: the invite row, its hash-chained `staff.invited` audit row and
-      // the operation receipt commit together (an audit failure rolls the
-      // invite back — the audit used to be best-effort). The email below is
-      // still sent in-request and reported in `emailDelivery`; it is not an
-      // outbox delivery, so the receipt's deliveryStatus is "none".
       const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
       const op = await runAdminOperation<any>(db, {
         ...districtOperationActors(req.user),
@@ -1381,29 +1399,29 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           action: "staff.invited",
           details: { email: lowerEmail, name: displayName, role, schoolId: resolvedSchoolId },
         },
-        receipt: () => ({ actionLabel: "Invite staff member" }),
+        receipt: () => ({ actionLabel: `Invite ${String(role).toLowerCase().replace(/_/g, " ")}` }),
       });
       if (op.replayed) return reply.status(op.status).send(op.body);
       const invite = op.result;
       const receipt = toOperationReceiptWire(op.receipt, names);
 
-      // Email the invite link (NEVER the raw token in any persisted log).
-      // Failure to send is non-fatal: the invite row is durable and an
-      // admin can issue a "resend" later by mailing the same URL again.
-      // The raw token is only in this in-memory variable; we never log it.
+      // J2.3: Per-role invite URL and comms template payload so therapists,
+      // SPED leads, counselors, case managers, and paraprofessionals receive
+      // role-specific copy & landing instead of the generic teacher template.
       const internalKey = process.env.INTERNAL_SERVICE_KEY || DEV_INTERNAL_KEY;
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
-      // Use the role-appropriate template; both share the {to,name,schoolName,
-      // inviteUrl} shape. Acceptance is the same token-hashed accept-invite flow.
-      const commsPath =
-        role === "SCHOOL_ADMIN"
-          ? "/api/comms/internal/school-admin-invite"
-          : "/api/comms/internal/teacher-invite";
-      // Track the real delivery outcome. comms-svc returns 401 on a key
-      // mismatch and 500 on a send failure, and fetch does NOT throw on a
-      // non-2xx status — so we must inspect res.ok. A failure is non-fatal (the
-      // invite row is durable and resendable) but must NOT be reported as
-      // "sent": we record it durably and surface it to the admin.
+      const roleSlug = String(role).toLowerCase();
+      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}&role=${encodeURIComponent(roleSlug)}`;
+      const ROLE_COMMS_PATH: Record<string, string> = {
+        SCHOOL_ADMIN: "/api/comms/internal/school-admin-invite",
+        SPED_LEAD: "/api/comms/internal/staff-invite",
+        THERAPIST: "/api/comms/internal/staff-invite",
+        COUNSELOR: "/api/comms/internal/staff-invite",
+        PARAPROFESSIONAL: "/api/comms/internal/staff-invite",
+        CASE_MANAGER: "/api/comms/internal/staff-invite",
+        CAREGIVER: "/api/comms/internal/staff-invite",
+        TEACHER: "/api/comms/internal/teacher-invite",
+      };
+      const commsPath = ROLE_COMMS_PATH[role] ?? "/api/comms/internal/staff-invite";
       let emailDelivery: { status: "sent" | "failed"; reason?: string } = { status: "sent" };
       try {
         const res = await fetch(`${COMMS_SVC_URL}${commsPath}`, {
@@ -1412,6 +1430,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           body: JSON.stringify({
             to: lowerEmail,
             name: displayName,
+            role,
             schoolName,
             inviteUrl,
           }),
@@ -2064,7 +2083,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/classrooms",
     { schema: districtClassroomsSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      const { schoolId, name, gradeLevel, subject, teacherId, capacity } = req.body as any;
+      const { schoolId, name, gradeLevel, subject, teacherId, capacity, learnerIds } = req.body as any;
       if (!schoolId || !name)
         return reply.status(400).send({ error: "School and name are required" });
 
@@ -2075,10 +2094,44 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .limit(1);
       if (!school) return reply.status(404).send({ error: "School not found in your district" });
 
-      const [classroom] = await db
-        .insert(classrooms)
-        .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId, capacity })
-        .returning();
+      const { validateClassroomTeacher, syncClassroomTeacherLinks } = await import("@aivo/db");
+      if (teacherId) {
+        const teacherCheck = await validateClassroomTeacher(db, req.tenantId, String(teacherId));
+        if (!teacherCheck.ok) {
+          return reply.status(400).send({
+            error: "Invalid teacherId for this district",
+            code: "invalid_teacher_id",
+            reason: teacherCheck.reason,
+          });
+        }
+      }
+
+      const rosterLearners = Array.isArray(learnerIds)
+        ? learnerIds.filter((id: unknown): id is string => typeof id === "string" && id.trim().length > 0)
+        : [];
+
+      const createAndSync = async (tx: any) => {
+        const [created] = await tx
+          .insert(classrooms)
+          .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId: teacherId ?? null, capacity })
+          .returning();
+        if (teacherId && rosterLearners.length > 0) {
+          await syncClassroomTeacherLinks(tx, {
+            tenantId: school.tenantId,
+            actorUserId: req.user.sub,
+            currentTeacherIds: [String(teacherId)],
+            currentLearnerIds: rosterLearners,
+            source: "district",
+          });
+        }
+        return created;
+      };
+
+      const classroom =
+        typeof db.transaction === "function"
+          ? await db.transaction(createAndSync)
+          : await createAndSync(db);
+
       await logActivity(
         db,
         req.tenantId,
@@ -2087,7 +2140,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         req.user.name || req.user.email,
         "classroom",
         classroom.id,
-        { name, schoolId },
+        { name, schoolId, teacherId: teacherId ?? null, learnerCount: rosterLearners.length },
       );
       return { classroom };
     },

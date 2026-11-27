@@ -398,10 +398,13 @@ export async function acceptAccessInvitation(
       const relationship = locked.relationship as RelationshipKind;
       const permissionKeys = Array.isArray(locked.permissions) ? (locked.permissions as string[]) : [];
 
-      // An old district invitation cannot become a family profile grant.
-      // Current school staff access is provisioned against the verified school directory.
+      // J2.3: District-issued therapist / caseload invitations may be accepted by
+      // an authenticated user belonging to the SAME tenant (cross-tenant invites
+      // still fail closed).
       if (locked.invitationSource === "district" || locked.relationship === "district_therapist") {
-        return { ok: false as const, reason: "parent_authorization_required" as const };
+        if (locked.tenantId !== tenantId) {
+          return { ok: false as const, reason: "parent_authorization_required" as const };
+        }
       }
 
       const [g] = await tx
@@ -1569,8 +1572,13 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   app.post("/api/access/caseload", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    if (claims.role !== "district_admin" && claims.role !== "school_admin" && claims.role !== "platform_admin") {
-      return reply.code(403).send({ error: "Only district admins may assign caseloads" });
+    if (
+      claims.role !== "district_admin" &&
+      claims.role !== "school_admin" &&
+      claims.role !== "sped_lead" &&
+      claims.role !== "platform_admin"
+    ) {
+      return reply.code(403).send({ error: "Only district admins, school admins, or SPED leads may assign caseloads" });
     }
     const body = (request.body ?? {}) as CaseloadAssignBody;
     if (!isUuid(body.therapistUserId) || !isUuid(body.learnerId) || !isUuid(body.organizationId)) {
@@ -1578,8 +1586,8 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     }
     // RT-06: organizational authority is validated server-side — the learner
     // must belong to the admin's own tenant, the claimed organization must BE
-    // that tenant, and a school admin must hold an active assignment to the
-    // learner's school. A role claim plus arbitrary ids never crosses a
+    // that tenant, and a school admin or SPED lead must hold an active assignment
+    // to the learner's school. A role claim plus arbitrary ids never crosses a
     // district boundary.
     const [targetLearner] = await db
       .select({ id: learners.id, tenantId: learners.tenantId, schoolId: learners.schoolId })
@@ -1597,7 +1605,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
           code: "scope.organization_mismatch",
         });
       }
-      if (claims.role === "school_admin") {
+      if (claims.role === "school_admin" || claims.role === "sped_lead") {
         const { hasSchoolAssignment } = await import("@aivo/db");
         const assigned =
           !!targetLearner.schoolId &&
@@ -1605,6 +1613,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
             "SCHOOL_ADMIN",
             "SPED_LEAD",
             "school_admin",
+            "sped_lead",
           ]));
         if (!assigned) {
           return reply.code(403).send({

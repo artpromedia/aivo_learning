@@ -19,7 +19,14 @@
  * learner/staff lookups via the tenant + campus filters.
  */
 import type { FastifyInstance } from "fastify";
-import { learners, users, campusLearnerFilter, runAdminOperation } from "@aivo/db";
+import {
+  learners,
+  users,
+  campusLearnerFilter,
+  runAdminOperation,
+  syncClassroomTeacherLinks,
+  validateClassroomTeacher,
+} from "@aivo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
 import {
@@ -220,6 +227,20 @@ export function registerClassroomRoutes(
         return reply.code(400).send({ error: "name is required" });
       }
 
+      if (Array.isArray(teacherIds) && teacherIds.length > 0 && !(store instanceof InMemoryClassroomStore)) {
+        for (const tid of teacherIds) {
+          const check = await validateClassroomTeacher(db, ctx.tenantId, tid);
+          if (!check.ok) {
+            return reply.code(400).send({
+              error: "Invalid teacherId for this district",
+              code: "invalid_teacher_id",
+              teacherId: tid,
+              reason: check.reason,
+            });
+          }
+        }
+      }
+
       const requestedAt = new Date();
       const now = requestedAt.toISOString();
       const classroom: Classroom = {
@@ -380,6 +401,20 @@ export function registerClassroomRoutes(
 
       const { name, grade, teacherIds, expectedUpdatedAt } = req.body ?? {};
 
+      if (Array.isArray(teacherIds) && teacherIds.length > 0 && !(store instanceof InMemoryClassroomStore)) {
+        for (const tid of teacherIds) {
+          const check = await validateClassroomTeacher(db, ctx.tenantId, tid);
+          if (!check.ok) {
+            return reply.code(400).send({
+              error: "Invalid teacherId for this district",
+              code: "invalid_teacher_id",
+              teacherId: tid,
+              reason: check.reason,
+            });
+          }
+        }
+      }
+
       try {
         const out = await runAdminOperation<{ before: Classroom; after: Classroom }>(db, {
           ...operationActors(ctx.payload),
@@ -407,12 +442,23 @@ export function registerClassroomRoutes(
                 current: { name: current.name, grade: current.grade, teacherIds: current.teacherIds },
               });
             }
-            const before = { ...current };
+            const before = { ...current, teacherIds: [...current.teacherIds] };
             if (name !== undefined) current.name = name;
             if (grade !== undefined) current.grade = grade;
             if (teacherIds !== undefined) current.teacherIds = teacherIds;
             current.updatedAt = new Date().toISOString();
             await txStore.replace(current);
+            if (teacherIds !== undefined && !(store instanceof InMemoryClassroomStore)) {
+              const removedTeacherIds = before.teacherIds.filter((tid) => !current.teacherIds.includes(tid));
+              await syncClassroomTeacherLinks(tx, {
+                tenantId: ctx.tenantId,
+                actorUserId: ctx.payload.sub,
+                currentTeacherIds: [...current.teacherIds, ...current.coTeacherIds],
+                currentLearnerIds: current.learnerIds,
+                removedTeacherIds,
+                source: "classroom",
+              });
+            }
             return { before, after: current };
           },
           audit: ({ before, after }) => ({
@@ -481,6 +527,17 @@ export function registerClassroomRoutes(
               throw new OperationConflictError("classroom_deleted_concurrently", { id });
             }
             await txStore.remove(id);
+            if (!(store instanceof InMemoryClassroomStore)) {
+              await syncClassroomTeacherLinks(tx, {
+                tenantId: ctx.tenantId,
+                actorUserId: ctx.payload.sub,
+                currentTeacherIds: [],
+                currentLearnerIds: [],
+                removedTeacherIds: [...current.teacherIds, ...current.coTeacherIds],
+                removedLearnerIds: current.learnerIds,
+                source: "classroom",
+              });
+            }
             return current;
           },
           audit: (c) => ({ action: "classroom_deleted", details: { name: c.name } }),
@@ -532,6 +589,20 @@ export function registerClassroomRoutes(
         removeCoTeacherIds = [],
       } = req.body ?? {};
 
+      if (addCoTeacherIds.length > 0 && !(store instanceof InMemoryClassroomStore)) {
+        for (const tid of addCoTeacherIds) {
+          const check = await validateClassroomTeacher(db, ctx.tenantId, tid);
+          if (!check.ok) {
+            return reply.code(400).send({
+              error: "Invalid co-teacher id for this district",
+              code: "invalid_teacher_id",
+              teacherId: tid,
+              reason: check.reason,
+            });
+          }
+        }
+      }
+
       try {
         const out = await runAdminOperation<Classroom>(db, {
           ...operationActors(ctx.payload),
@@ -561,6 +632,17 @@ export function registerClassroomRoutes(
             ];
             current.updatedAt = new Date().toISOString();
             await txStore.replace(current);
+            if (!(store instanceof InMemoryClassroomStore)) {
+              await syncClassroomTeacherLinks(tx, {
+                tenantId: ctx.tenantId,
+                actorUserId: ctx.payload.sub,
+                currentTeacherIds: [...current.teacherIds, ...current.coTeacherIds],
+                currentLearnerIds: current.learnerIds,
+                removedTeacherIds: removeCoTeacherIds,
+                removedLearnerIds: removeLearnerIds,
+                source: "classroom",
+              });
+            }
             return current;
           },
           audit: (c) => ({
