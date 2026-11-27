@@ -155,11 +155,28 @@ Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply 
 
 The enum is in `packages/db/src/schema/enums.ts:44`.
 
-**Defaults adopted for cases the rule does not cover (change them if they are wrong):**
+**Further D3 rules (confirmed 2026-11-27):**
 
 - **Scope of the rule.** It governs difficulty step-ups and step-downs only. A placement change from the corrected baseline (D2) still needs parent consent in every enrollment type.
 - **Assignment.** "Teacher" means a teacher with an active assignment to this learner, not any teacher in the district. "Caregiver" means one with an active designation for this learner. Therapists, administrators and facilitators can see a recommendation when their role already grants access, but cannot approve.
-- **Conflicts.** The first valid decision applies. A parent can reverse any decision at any time in every enrollment type, and the reversal applies automatically.
+- **Three responses.** Each approver can do one of three things, and can attach context to any of them:
+  - **Approve.** The recommendation applies as proposed.
+  - **Approve with variation.** The approver keeps the direction of the change but adjusts it within limits:
+    - a smaller step: part of a band, applied as a presentation-level or scaffold change rather than a band change;
+    - a later start: after a date, or after N more lessons;
+    - a narrower scope: one subject or skill strand instead of all;
+    - the same level with added supports.
+
+    A variation can never be larger than the recommended step. It can never move in the opposite direction, and it can never exceed the stretch limit (at most one band above enrolled). Anything outside these limits is refused with a reason.
+  - **Decline.** The learner stays at the current level.
+- **Conflicts.** The first decision applies.
+  - If someone has already approved, with or without variation, a later decline does not undo it. The decline and its context are recorded and shown to the other approvers.
+  - If the first response is a decline, the recommendation closes and the learner stays at the current level. Later approvals of that closed recommendation are refused, and the system may raise a new recommendation when fresh evidence arrives.
+  - No role has a veto.
+- **Context.** What an approver writes is shown to the other approvers and stored in the audit log.
+  - It is never passed verbatim to a lesson-generating or review model, because it is free text that can carry personal details or instructions.
+  - If context should shape lessons, the approver picks from structured options (for example "more visual support" or "shorter sessions"). Only those structured values reach generation.
+  - Free text is screened and length-limited, and it is subject to the tenant's retention rules.
 - **Learners in two contexts.** For a learner with a district enrollment and a family subscription, the tenant whose lessons are being adjusted decides which rule applies.
 
 **Red-team notes on these decisions:**
@@ -267,13 +284,26 @@ Do:
      designated caregiver can approve.
    Resolve the rule from the tenant whose lessons are being adjusted, through one function
    (e.g. resolveDifficultyApprovers(learnerId, tenantId)), never inline at call sites. The first
-   valid approval applies automatically. A parent can reverse any decision, and the reversal
-   applies automatically. Other roles can view per their existing access but cannot approve.
+   decision applies. Each approver can approve, approve with variation (smaller step, later start,
+   narrower scope, or same level with added supports; never larger than recommended, never in the
+   opposite direction, never beyond the stretch limit; refuse with a reason otherwise), or
+   decline, and can attach context to any response. If someone has already approved, a later
+   decline is recorded but does not undo it. If the first response is a decline, the
+   recommendation closes and later approvals of it are refused. No role has a veto. Store context
+   in the audit log and show it to other approvers. Never pass free-text context to any
+   model; offer structured context options, and only those values reach generation. Other roles
+   can view per their existing access but cannot approve.
    Enforce visibility and approval through the existing role and relationship checks, so a
    teacher or caregiver acts only on learners they are actively assigned or designated to.
-   Record the approver's role and the rule that allowed it in the audit log. Add tests for each
-   enrollment type x role (allowed and refused), for an unassigned teacher (refused), for a parent
-   reversal, and for a learner with both district and family enrollment. This rule covers
+   Record the approver's role, the response type, any variation, the context and the rule that
+   allowed it in the audit log. Add tests for:
+   - each enrollment type x role, allowed and refused;
+   - an unassigned teacher, refused;
+   - each variation type, plus an out-of-bounds variation, refused;
+   - approve-then-decline: the approval stands;
+   - decline-first: closed, and a later approval is refused;
+   - free-text context never appearing in a model request;
+   - a learner with both district and family enrollment. This rule covers
    difficulty changes only; D2 placement changes stay parent-only.
 7. Verify whether finalize commits when applyBaselineDeliveryLevel returns write_failed
    (services/assessment-svc/src/services/curriculum-alignment.ts ≈ 672). If it does, make it
@@ -568,7 +598,9 @@ Assert in order:
    - district enrollment: the assigned teacher approves;
    - family subscription: a designated caregiver approves.
    Each time, the next lesson steps presentation up one level. An unassigned teacher's approval is
-   refused.
+   refused. A later decline from the parent is recorded and does not undo the approval. A third run
+   approves with variation (narrower scope: math only, later start: after 2 lessons). The change
+   applies to math only, starting at the third lesson.
 5. With the model down and the network cut, three personalised lessons open from the reserve.
 6. A narrated slideshow video with captions plays, and one agent-approved generated clip plays inside a scene.
 7. Every lesson-generation request was served by an owned role (Qwen or Omni-Edu), and no
