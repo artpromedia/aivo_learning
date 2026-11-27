@@ -22,6 +22,8 @@ import { WelcomeCard } from "./WelcomeCard";
 import { EvidenceFormActivity } from "./EvidenceFormActivity";
 import { GeneratedActivityWorkspace } from "./GeneratedActivityWorkspace";
 import { GeneratedStudioWorkspace } from "./GeneratedStudioWorkspace";
+import { StoryStepPanel } from "./StoryStepPanel";
+import { GameStepPanel } from "./GameStepPanel";
 
 const CodeGrid = dynamic(() => import("../stage/CodeGrid").then((module) => module.CodeGrid), { ssr: false });
 const InkPanel = dynamic(() => import("../stage/InkPanel").then((module) => module.InkPanel), { ssr: false });
@@ -549,6 +551,31 @@ export function StepActivity({
           tutor={tutor}
           awaitingNext={awaitingNext}
           largeText={largeText}
+          onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
+        />
+      );
+    case "story":
+      return (
+        <StoryStepPanel
+          step={step}
+          tutor={tutor}
+          largeText={largeText}
+          reducedChoices={!!renderProfile?.reducedChoices}
+          awaitingNext={awaitingNext}
+          pickMode={pickMode}
+          onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
+          onReadAloud={speak ? (text) => speak(text) : undefined}
+        />
+      );
+    case "game":
+      return (
+        <GameStepPanel
+          step={step}
+          tutor={tutor}
+          largeText={largeText}
+          reducedChoices={!!renderProfile?.reducedChoices}
+          awaitingNext={awaitingNext}
+          pickMode={pickMode}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
         />
       );

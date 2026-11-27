@@ -33,6 +33,7 @@ import {
   studioStepKeySchema,
 } from "./served.js";
 import { studioCheckSchema, studioSessionSchema, studioSubmittedWorkSchema, type StudioCheckStatus } from "./work.js";
+import { lessonEnvelopeSchema } from "./envelope.js";
 
 export const LESSON_SEQUENCE_CONTRACT = "aivo.lesson-sequence.v1" as const;
 export const LESSON_DELIVERY_CONTRACT = "aivo.lesson-delivery.v1" as const;
@@ -129,6 +130,8 @@ export const lessonSequenceDocumentSchema = z
     serveState: z.enum(LESSON_SEQUENCE_SERVE_STATES).optional(),
     /** Present with `serveState: "reserve"`: the claimed row and the item's own generation. Adult provenance only. */
     servingReceipt: lessonSequenceServingReceiptSchema.optional(),
+    /** Optional canonical `aivo.lesson-envelope.v1` stamped by the server gate runner for unified LearningStudioHost rendering. */
+    envelope: lessonEnvelopeSchema.optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {

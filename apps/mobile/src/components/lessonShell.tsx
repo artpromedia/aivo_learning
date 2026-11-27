@@ -50,6 +50,7 @@ import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 import { GeneratedActivityWorkspaceNative, GeneratedStudioWorkspaceNative, type GeneratedWorkspaceProps } from "@mobile/components/lessonShellGeneratedActivity";
+import { StoryStepPanelNative, GameStepPanelNative } from "@mobile/components/StoryAndGameStepPanelsNative";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -489,6 +490,31 @@ export function StepActivity(rawProps: StepActivityProps) {
         );
       }
       return <SceneFallbackCard {...props} />;
+    case "story":
+      return (
+        <StoryStepPanelNative
+          step={step}
+          tutor={props.tutor}
+          largeText={Boolean(props.renderProfile?.largeText)}
+          reducedChoices={Boolean(props.renderProfile?.reducedChoices)}
+          awaitingNext={props.awaitingNext}
+          pickMode={responseInputMode(props.responseMethod)}
+          onAnswer={(response, inputMode) => void props.onAnswer(response, inputMode)}
+          onReadAloud={(text) => speak(text)}
+        />
+      );
+    case "game":
+      return (
+        <GameStepPanelNative
+          step={step}
+          tutor={props.tutor}
+          largeText={Boolean(props.renderProfile?.largeText)}
+          reducedChoices={Boolean(props.renderProfile?.reducedChoices)}
+          awaitingNext={props.awaitingNext}
+          pickMode={responseInputMode(props.responseMethod)}
+          onAnswer={(response, inputMode) => void props.onAnswer(response, inputMode)}
+        />
+      );
     default:
       return <UnknownActivityCard {...props} surface="step" kind={stepKind} />;
   }

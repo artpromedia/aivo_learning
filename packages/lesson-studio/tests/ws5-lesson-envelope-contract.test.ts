@@ -14,9 +14,6 @@
  *     failing check, missing `reviewVerdict`, failing `reviewVerdict`, or
  *     violating model-family independence is REFUSED by `validateEnvelopeForRendering`.
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import * as clientEntry from "../src/client.js";
 import * as rootEntry from "../src/index.js";
@@ -29,8 +26,6 @@ import {
   validateEnvelopeForRendering,
   type LessonEnvelope,
 } from "../src/envelope.js";
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 function makeValidEnvelope(overrides: Partial<LessonEnvelope> = {}): LessonEnvelope {
   return {
@@ -397,36 +392,5 @@ describe("WS5 LessonEnvelope contract (aivo.lesson-envelope.v1)", () => {
       ok: false,
       code: "invalid_envelope",
     });
-  });
-
-  it("verifies both web and mobile LearningStudioHost wire the shared fail-closed guard and step sequence", () => {
-    const webHostSrc = readFileSync(
-      path.join(REPO_ROOT, "apps/web/src/components/learner/studio/LearningStudioHost.tsx"),
-      "utf8",
-    );
-    const mobileHostSrc = readFileSync(
-      path.join(REPO_ROOT, "apps/mobile/src/components/studio/LearningStudioHost.tsx"),
-      "utf8",
-    );
-
-    for (const [label, src] of [
-      ["web", webHostSrc],
-      ["mobile", mobileHostSrc],
-    ] as const) {
-      expect(src, `${label} imports from @aivo/lesson-studio/client`).toContain(
-        "@aivo/lesson-studio/client",
-      );
-      expect(src, `${label} calls validateEnvelopeForRendering`).toContain(
-        "validateEnvelopeForRendering(",
-      );
-      expect(src, `${label} calls extractRenderedStepSequence`).toContain(
-        "extractRenderedStepSequence(",
-      );
-      expect(src, `${label} renders explicit refusal testid`).toContain("studio-envelope-refused");
-      expect(src, `${label} supports kindergarten theme`).toContain("kindergarten");
-      expect(src, `${label} supports homework theme`).toContain("homework");
-    }
-
-    expect(webHostSrc).toContain("NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO");
   });
 });

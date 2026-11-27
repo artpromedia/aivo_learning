@@ -5,13 +5,14 @@ import { LessonSequenceScreen, StudioStatusScreen, type LessonSequence } from "@
 import { createServedPorts } from "@aivo/studio-slices/core";
 import { createLessonStudioApi, type StudioPrepareRequest } from "@/lib/studio-slices/api";
 import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
+import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "./LearningStudioHost";
 
 export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assignmentId, expectedGenerationId }: {
   learnerId: string; tenantId: string; occurrenceId: string; assignmentId?: string; expectedGenerationId?: string;
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
-  const [sequence, setSequence] = useState<LessonSequence | null>(null);
+  const [prepared, setPrepared] = useState<{ sequence: LessonSequence; envelope?: unknown } | null>(null);
   const [failure, setFailure] = useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const scope = JSON.stringify([learnerId, tenantId, assignmentId ?? "", occurrenceId]);
   const scopedApi = useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
@@ -19,13 +20,18 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
   const ports = useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
   useEffect(() => {
     const controller = new AbortController();
-    setSequence(null);
+    setPrepared(null);
     setFailure(null);
     const request: StudioPrepareRequest = assignmentId
       ? { learnerId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
       : { learnerId, taskOccurrenceId: occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) };
     void api.prepare(request, controller.signal).then((document) => {
-      if (!controller.signal.aborted) setSequence(document.sequence);
+      if (!controller.signal.aborted) {
+        setPrepared({
+          sequence: document.sequence,
+          envelope: (document as { envelope?: unknown }).envelope,
+        });
+      }
     }).catch((error) => {
       if (!controller.signal.aborted) {
         const code = (error as { code?: string })?.code;
@@ -40,7 +46,29 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
   }, [api, attempt, assignmentId, expectedGenerationId, learnerId, occurrenceId]);
   useEffect(() => () => api.dispose(), [api]);
   const back = () => router.push("/learner");
-  if (sequence) return <LessonSequenceScreen key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel="Back to Today" />;
+  if (prepared) {
+    const legacyScreen = (
+      <LessonSequenceScreen
+        key={`${scope}:${attempt}`}
+        sequence={prepared.sequence}
+        host={ports.host}
+        ports={ports.ports}
+        journey={ports.journey}
+        onBack={back}
+        backLabel="Back to Today"
+      />
+    );
+    return (
+      <LearningStudioHost
+        enabled={isUnifiedLearningStudioEnabled()}
+        envelope={prepared.envelope}
+        delegateNavigation
+        onBack={back}
+        fallback={legacyScreen}
+        renderStep={() => legacyScreen}
+      />
+    );
+  }
   if (failure?.hold) return <DiscoveryHoldScreen learnerId={learnerId} />;
   if (failure?.unavailable) return <DiscoveryHoldScreen learnerId={learnerId} temporary onRetry={() => setAttempt((n) => n + 1)} />;
   if (failure) return <StudioStatusScreen status="error" retryable={failure.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} />;

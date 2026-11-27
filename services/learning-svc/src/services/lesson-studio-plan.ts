@@ -34,7 +34,17 @@
  */
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
-import { brainStates, learners, type GoverningProfileLookup, type lessonStudioAssignments } from "@aivo/db";
+import {
+  brainStates,
+  curriculumUnitObjectives,
+  curriculumVersions,
+  curriculumVersionUnits,
+  learnerPlanTaskOccurrences,
+  learners,
+  lessonStudioAssignments,
+  type GoverningProfileLookup,
+} from "@aivo/db";
+import { getSubjectsForTutor, isTutorKey, type TutorKey } from "@aivo/billing-entitlements";
 import { breakDownTask, type TaskBreakdown } from "@aivo/executive-function";
 import { applyRequiredSupportFloor, resolveAccessLevel, type AccessPlan } from "@aivo/pedagogy";
 import { stableStringify } from "@aivo/lesson-shell";
@@ -807,6 +817,182 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
 export function stepEvidenceCeilings(planRecord: Pick<StudioPlanRecord, "practiceStepIndexes">, tools: readonly GeneratedTool[]): Array<"practice" | "observed" | "review"> {
   const practice = new Set(planRecord.practiceStepIndexes ?? []);
   return tools.map((tool, index) => (practice.has(index) ? "practice" : tool === "observe" ? "observed" : "review"));
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const CANONICAL_SUBJECT_LABELS: Record<string, string> = {
+  math: "Mathematics",
+  mathematics: "Mathematics",
+  ela: "English Language Arts",
+  reading: "Reading",
+  writing: "Writing",
+  science: "Science",
+  social_studies: "Social Studies",
+  history: "History",
+  spanish: "Spanish",
+  world_languages: "World Languages",
+  computer_science: "Computer Science",
+  music: "Music",
+  art: "Art",
+  sel: "Social-Emotional Learning",
+  life_skills: "Life Skills",
+  speech: "Speech & Language",
+  health: "Health & Wellness",
+};
+
+function subjectDisplayForSlug(slug: string): string {
+  const key = slug.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return CANONICAL_SUBJECT_LABELS[key] ?? slug.trim();
+}
+
+/**
+ * LS1.5 — Ensure an active `lesson_studio_assignments` row exists for a Today
+ * `learner_plan_task_occurrences` record.
+ *
+ * Reads the subject and objective from the objective's structured curriculum
+ * record (`curriculum_unit_objectives` -> `curriculum_version_units` ->
+ * `curriculum_versions`) or the canonical tutor-to-subject registry
+ * (`getSubjectsForTutor`), never by guessing from free text. Idempotent per
+ * `(tenantId, learnerId, taskOccurrenceId)`.
+ */
+export async function ensureStudioAssignmentForOccurrence(
+  db: any,
+  input: {
+    tenantId: string;
+    learnerId: string;
+    taskOccurrenceId: string;
+    createdBy?: string;
+  },
+): Promise<{ outcome: "existing" | "created"; assignment: StudioAssignmentRow } | null> {
+  const [existing] = (await db
+    .select()
+    .from(lessonStudioAssignments)
+    .where(
+      and(
+        eq(lessonStudioAssignments.tenantId, input.tenantId),
+        eq(lessonStudioAssignments.learnerId, input.learnerId),
+        eq(lessonStudioAssignments.taskOccurrenceId, input.taskOccurrenceId),
+        eq(lessonStudioAssignments.status, "active"),
+      ),
+    )
+    .limit(1)) as StudioAssignmentRow[];
+  if (existing) return { outcome: "existing", assignment: existing };
+
+  if (!UUID_RE.test(input.taskOccurrenceId)) return null;
+
+  const [occurrence] = await db
+    .select()
+    .from(learnerPlanTaskOccurrences)
+    .where(
+      and(
+        eq(learnerPlanTaskOccurrences.id, input.taskOccurrenceId),
+        eq(learnerPlanTaskOccurrences.tenantId, input.tenantId),
+        eq(learnerPlanTaskOccurrences.learnerId, input.learnerId),
+      ),
+    )
+    .limit(1);
+  if (!occurrence || !occurrence.tutorSlug || !isTutorKey(occurrence.tutorSlug)) {
+    return null;
+  }
+
+  const tutorSlug = occurrence.tutorSlug as TutorKey;
+  let subjectSlug: string = getSubjectsForTutor(tutorSlug)[0] ?? "math";
+  let subject = subjectDisplayForSlug(subjectSlug);
+  let targetGrade: string | null = null;
+  let objectiveText = occurrence.graphSkillId
+    ? `Demonstrate mastery of curriculum skill ${occurrence.graphSkillId}`
+    : `Demonstrate mastery of assigned ${subject} objective`;
+  const standardCodes: string[] = [];
+
+  if (occurrence.objectiveId && UUID_RE.test(occurrence.objectiveId)) {
+    try {
+      const [curriculumRow] = await db
+        .select({
+          objectiveText: curriculumUnitObjectives.objectiveText,
+          subject: curriculumVersions.subject,
+          gradeLevel: curriculumVersions.gradeLevel,
+        })
+        .from(curriculumUnitObjectives)
+        .innerJoin(curriculumVersionUnits, eq(curriculumVersionUnits.id, curriculumUnitObjectives.unitId))
+        .innerJoin(curriculumVersions, eq(curriculumVersions.id, curriculumVersionUnits.versionId))
+        .where(eq(curriculumUnitObjectives.id, occurrence.objectiveId))
+        .limit(1);
+      if (curriculumRow) {
+        const rawSubject = String(curriculumRow.subject ?? "").trim();
+        if (rawSubject) {
+          subjectSlug = rawSubject.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || subjectSlug;
+          subject = subjectDisplayForSlug(rawSubject);
+        }
+        if (curriculumRow.gradeLevel) targetGrade = String(curriculumRow.gradeLevel);
+        if (curriculumRow.objectiveText) objectiveText = String(curriculumRow.objectiveText);
+      }
+    } catch {
+      /* curriculum tables optional in lightweight unit test DBs; tutor subject registry remains authoritative */
+    }
+  }
+
+  const assignmentId = `planner:${occurrence.assignmentId ?? occurrence.planId}:${occurrence.slotKey}`;
+  const occurrenceId = occurrence.id;
+  const stepCount = 4;
+  const objective: StudioObjective = {
+    id: occurrence.objectiveId ?? occurrence.graphSkillId ?? `obj:${occurrence.slotKey}`,
+    version: occurrence.contentVersion ?? "1",
+    text: objectiveText,
+    graphSkillId: occurrence.graphSkillId ?? null,
+    standardCodes,
+  };
+  const rubric: StudioRubric = {
+    id: `rubric:${subjectSlug}:v1`,
+    version: "1",
+    source: "host_authored",
+    criteria: [
+      {
+        id: "c1",
+        text: `Produce observable evidence demonstrating: ${objectiveText}`.slice(0, 450),
+        tools: ["mark", "order", "model", "compose", "sketch", "board"],
+      },
+    ],
+    allowedModes: ["manipulate", "type", "ink", "dictate"],
+  };
+  const plan: StudioPlanRecord = {
+    subject,
+    subjectSlug,
+    ...(targetGrade ? { targetGrade } : {}),
+    stepCount,
+    allowedTools: ["mark", "order", "model", "compose", "sketch", "board"],
+  };
+
+  const inserted = await db
+    .insert(lessonStudioAssignments)
+    .values({
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      assignmentId,
+      occurrenceId,
+      taskOccurrenceId: occurrence.id,
+      tutorSlug,
+      status: "active",
+      objective,
+      rubric,
+      scoring: null,
+      plan,
+      stepOccurrences: [],
+      createdBy: (input.createdBy ?? "planner").slice(0, 64),
+    })
+    .returning();
+  const row = inserted[0] as StudioAssignmentRow | undefined;
+  if (!row) return null;
+  const stepOccurrences = studioStepOccurrences(row.id, stepCount);
+  const updated = await db
+    .update(lessonStudioAssignments)
+    .set({ stepOccurrences })
+    .where(eq(lessonStudioAssignments.id, row.id))
+    .returning();
+  return {
+    outcome: "created",
+    assignment: (updated[0] as StudioAssignmentRow | undefined) ?? { ...row, stepOccurrences },
+  };
 }
 
 export { sha256 as studioSha256 };

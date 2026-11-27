@@ -7,6 +7,7 @@ import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { StudioSliceNativeSequence } from "@mobile/lib/studioSlices/StudioSliceNative";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "@mobile/components/studio/LearningStudioHost";
 
 export function StudioSequence() {
   const t = useTranslations("mobileStudio");
@@ -19,19 +20,24 @@ export function StudioSequence() {
   const scopedApi = React.useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
   const api = scopedApi.api;
   const [attempt, setAttempt] = React.useState(0);
-  const [sequence, setSequence] = React.useState<LessonSequence | null>(null);
+  const [prepared, setPrepared] = React.useState<{ sequence: LessonSequence; envelope?: unknown } | null>(null);
   const [failure, setFailure] = React.useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const ports = React.useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
   React.useEffect(() => {
     if (!currentUser || role !== "learner" || !occurrenceId) return;
     const controller = new AbortController();
-    setSequence(null);
+    setPrepared(null);
     setFailure(null);
     const request: StudioPrepareRequest = assignmentId
       ? { learnerId: currentUser.userId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
       : { learnerId: currentUser.userId, taskOccurrenceId: occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) };
     void api.prepare(request, controller.signal).then((document) => {
-      if (!controller.signal.aborted) setSequence(document.sequence);
+      if (!controller.signal.aborted) {
+        setPrepared({
+          sequence: document.sequence,
+          envelope: (document as { envelope?: unknown }).envelope,
+        });
+      }
     }).catch((error) => {
       if (!controller.signal.aborted) {
         const code = (error as { code?: string })?.code;
@@ -50,7 +56,29 @@ export function StudioSequence() {
   if (!currentUser || role !== "learner") return <StudioStatusScreen status="error" onBack={back} backLabel={backLabel} />;
   if (failure?.hold) return <DiscoveryHoldScreen learnerId={currentUser.userId} />;
   if (failure?.unavailable) return <DiscoveryHoldScreen learnerId={currentUser.userId} temporary onRetry={() => setAttempt((n) => n + 1)} />;
-  if (sequence) return <StudioSliceNativeSequence key={`${scope}:${attempt}`} sequence={sequence} host={ports.host} ports={ports.ports} journey={ports.journey} onBack={back} backLabel={backLabel} />;
+  if (prepared) {
+    const legacyScreen = (
+      <StudioSliceNativeSequence
+        key={`${scope}:${attempt}`}
+        sequence={prepared.sequence}
+        host={ports.host}
+        ports={ports.ports}
+        journey={ports.journey}
+        onBack={back}
+        backLabel={backLabel}
+      />
+    );
+    return (
+      <LearningStudioHost
+        enabled={isUnifiedLearningStudioEnabled()}
+        envelope={prepared.envelope}
+        delegateNavigation
+        onBack={back}
+        fallback={legacyScreen}
+        renderStep={() => legacyScreen}
+      />
+    );
+  }
   if (failure || !occurrenceId) return <StudioStatusScreen status="error" retryable={failure?.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} backLabel={backLabel} />;
   return <StudioStatusScreen status="loading" onBack={back} backLabel={backLabel} />;
 }

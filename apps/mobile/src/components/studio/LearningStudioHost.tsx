@@ -1,5 +1,5 @@
 /**
- * WS5 — Unified Mobile Learning Studio Host (`aivo.lesson-envelope.v1`).
+ * WS5 / LS1 — Unified Mobile Learning Studio Host (`aivo.lesson-envelope.v1`).
  *
  * Mirrors the web `LearningStudioHost` contract 1:1 on React Native:
  *  - Calls `validateEnvelopeForRendering(envelope)` FIRST; any envelope
@@ -9,14 +9,16 @@
  *  - Derives the ordered step sequence solely through
  *    `extractRenderedStepSequence(envelope)` so mobile and web render the
  *    exact same step sequence.
- *  - Supports `standard`, `kindergarten` (KStage), and `homework` themes inside
- *    this single native host rather than separate hosts.
- *  - Supports gradual rollout behind `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`
- *    / `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO` or an explicit `enabled` prop
- *    without deleting `TutorStage`, `StudioSequence`, or `HomeworkSession`.
+ *  - Renders interactive native workspaces for every step kind & tool (`mark`,
+ *    `order`, `model`, `board`, `compose`, `sketch`, `observe`, `instruments`,
+ *    `story`, `game`, `welcome`, `teach`, `mcq`, `guided`, `exit`, `reflect`)
+ *    or delegates to existing live hosts via `renderStep`.
+ *  - Keeps `"Next Step"` / `"Finish Lesson"` disabled until the active step has
+ *    a recorded submission or an allowed skip with a recorded reason.
+ *  - Locks uncompleted future step pills so learners cannot jump ahead.
  */
 import * as React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import {
   extractRenderedStepSequence,
   resolveEnvelopeStepChoices,
@@ -50,7 +52,10 @@ export interface LearningStudioStepRenderContext {
   totalSteps: number;
   choices: LessonEnvelopeChoice[];
   selectedChoiceId: string | null;
+  isSubmitted: boolean;
+  submission: Record<string, unknown> | null;
   onSelectChoice: (choiceId: string) => void;
+  onSubmitStep: (submission: Record<string, unknown>) => void;
   onReadAloud?: (text: string, audioSrc?: string) => void;
 }
 
@@ -63,10 +68,18 @@ export interface LearningStudioHostProps {
   fallback?: React.ReactNode;
   /** Optional custom step renderer to delegate to existing native step views. */
   renderStep?: (context: LearningStudioStepRenderContext) => React.ReactNode;
+  /** When `true`, `renderStep` owns step-to-step navigation inside the verified guard. */
+  delegateNavigation?: boolean;
   /** Initial active step index (defaults to 0). */
   initialStepIndex?: number;
+  /** Permit learner to skip a step after providing a recorded reason. */
+  allowSkip?: boolean;
   /** Called when the learner selects a choice on a step. */
   onSelectChoice?: (stepId: string, choiceId: string) => void;
+  /** Called when the learner submits work on a step. */
+  onStepSubmit?: (stepId: string, submission: Record<string, unknown>) => void;
+  /** Called when the learner skips an allowed step with a recorded reason. */
+  onSkipStep?: (stepId: string, reason: string) => void;
   /** Called when the learner completes a step. */
   onStepComplete?: (stepId: string, stepIndex: number) => void;
   /** Called when the learner finishes the last step in the envelope. */
@@ -111,13 +124,579 @@ const NATIVE_THEME_CONFIG: Record<LessonEnvelopeTheme, NativeThemeStyle> = {
   },
 };
 
+function resolveEffectiveTool(step: LessonEnvelopeStep): string {
+  const metaTool = typeof step.metadata?.tool === "string" ? step.metadata.tool.toLowerCase().trim() : "";
+  if (metaTool) return metaTool;
+  return step.kind.toLowerCase().trim();
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+}
+
+interface DefaultNativeWorkspaceProps {
+  step: LessonEnvelopeStep;
+  theme: LessonEnvelopeTheme;
+  choices: LessonEnvelopeChoice[];
+  selectedChoiceId: string | null;
+  promptFontSize: number;
+  isSubmitted: boolean;
+  onSelectChoice: (choiceId: string) => void;
+  onSubmit: (submission: Record<string, unknown>) => void;
+}
+
+function DefaultNativeWorkspace({
+  step,
+  theme,
+  choices,
+  selectedChoiceId,
+  promptFontSize,
+  isSubmitted,
+  onSelectChoice,
+  onSubmit,
+}: DefaultNativeWorkspaceProps) {
+  const tool = resolveEffectiveTool(step);
+  const meta = (step.metadata ?? {}) as Record<string, unknown>;
+
+  const initialOrderItems = React.useMemo(() => {
+    const fromMeta = stringArray(meta.tiles ?? meta.items ?? meta.options);
+    return fromMeta.length > 0 ? fromMeta : choices.map((c) => c.label);
+  }, [meta.tiles, meta.items, meta.options, choices]);
+  const [orderedItems, setOrderedItems] = React.useState<string[]>(initialOrderItems);
+
+  const counterLabels = React.useMemo(() => {
+    const fromMeta = stringArray(meta.counters ?? meta.options);
+    if (fromMeta.length > 0) return fromMeta;
+    if (choices.length > 0) return choices.map((c) => c.label);
+    return ["Units"];
+  }, [meta.counters, meta.options, choices]);
+  const [counters, setCounters] = React.useState<Record<string, number>>(() =>
+    Object.fromEntries(counterLabels.map((label) => [label, 0])),
+  );
+
+  const boardPieces = React.useMemo(() => {
+    const fromMeta = stringArray(meta.pieces ?? meta.options);
+    if (fromMeta.length > 0) return fromMeta;
+    if (choices.length > 0) return choices.map((c) => c.label);
+    return ["Marker"];
+  }, [meta.pieces, meta.options, choices]);
+  const [activePiece, setActivePiece] = React.useState<string>(boardPieces[0] ?? "Marker");
+  const [boardCells, setBoardCells] = React.useState<Record<string, string>>({});
+
+  const composeFields = React.useMemo(() => {
+    const fromMeta = stringArray(meta.fields ?? meta.options);
+    return fromMeta.length > 0 ? fromMeta : ["Your response"];
+  }, [meta.fields, meta.options]);
+  const [fieldValues, setFieldValues] = React.useState<Record<string, string>>({});
+  const [selectedTokens, setSelectedTokens] = React.useState<string[]>([]);
+  const [measurement, setMeasurement] = React.useState("");
+  const [gameAttempts, setGameAttempts] = React.useState(0);
+
+  React.useEffect(() => {
+    setOrderedItems(initialOrderItems);
+    setCounters(Object.fromEntries(counterLabels.map((label) => [label, 0])));
+    setActivePiece(boardPieces[0] ?? "Marker");
+    setBoardCells({});
+    setFieldValues({});
+    setSelectedTokens([]);
+    setMeasurement("");
+    setGameAttempts(0);
+  }, [step.id, initialOrderItems, counterLabels, boardPieces]);
+
+  if (tool === "welcome" || tool === "teach") {
+    return (
+      <View testID="studio-workspace-acknowledge" style={styles.workspaceBox}>
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          onPress={() => onSubmit({ kind: tool, acknowledged: true })}
+          style={styles.submitButton}
+        >
+          <Text style={styles.submitButtonText}>
+            {isSubmitted ? "Recorded — ready to continue" : tool === "welcome" ? "Start lesson" : "I understand — continue"}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "story") {
+    const storyBeat = (meta.storyBeat ?? {}) as {
+      episodeTitle?: string;
+      narrator?: string;
+      paragraphs?: string[];
+      choicePrompt?: string;
+    };
+    const paragraphs = Array.isArray(storyBeat.paragraphs) ? storyBeat.paragraphs : [];
+    const retell = fieldValues.retell ?? "";
+    return (
+      <View testID="studio-workspace-story" style={styles.workspaceBox}>
+        {storyBeat.narrator ? <Text style={styles.themeBadge}>{storyBeat.narrator}</Text> : null}
+        {storyBeat.episodeTitle ? <Text style={styles.subHeading}>{storyBeat.episodeTitle}</Text> : null}
+        {paragraphs.map((p, idx) => (
+          <Text key={`${step.id}-story-p-${idx}`} style={[styles.promptText, { fontSize: promptFontSize }]}>
+            {p}
+          </Text>
+        ))}
+        {storyBeat.choicePrompt ? <Text style={styles.subHeading}>{storyBeat.choicePrompt}</Text> : null}
+        {choices.length > 0 ? (
+          <View style={styles.choicesList}>
+            {choices.map((choice) => {
+              const selected = selectedChoiceId === choice.id;
+              return (
+                <Pressable
+                  key={choice.id}
+                  testID={`studio-choice-${choice.id}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => onSelectChoice(choice.id)}
+                  style={[styles.choiceButton, selected && styles.choiceButtonSelected]}
+                >
+                  <Text style={[styles.choiceText, { fontSize: promptFontSize }, selected && styles.choiceTextSelected]}>
+                    {choice.emoji ? `${choice.emoji} ` : ""}
+                    {choice.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+            <Pressable
+              testID="studio-submit-step-button"
+              accessibilityRole="button"
+              disabled={!selectedChoiceId}
+              onPress={() => selectedChoiceId && onSubmit({ kind: "story", choiceId: selectedChoiceId })}
+              style={[styles.submitButton, !selectedChoiceId && styles.buttonDisabled]}
+            >
+              <Text style={styles.submitButtonText}>
+                {isSubmitted ? "Story choice submitted" : "Submit story choice"}
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.workspaceBox}>
+            <TextInput
+              testID="studio-story-retell-input"
+              value={retell}
+              onChangeText={(value) => setFieldValues((prev) => ({ ...prev, retell: value }))}
+              placeholder="Retell what happened in this scene..."
+              style={styles.textInput}
+            />
+            <Pressable
+              testID="studio-submit-step-button"
+              accessibilityRole="button"
+              disabled={retell.trim().length < 2}
+              onPress={() => onSubmit({ kind: "story", retell: retell.trim() })}
+              style={[styles.submitButton, retell.trim().length < 2 && styles.buttonDisabled]}
+            >
+              <Text style={styles.submitButtonText}>
+                {isSubmitted ? "Retell saved" : "Submit retell"}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    );
+  }
+
+  if (tool === "game") {
+    const gameRound = (meta.gameRound ?? {}) as {
+      roundNumber?: number;
+      totalRounds?: number;
+      mechanic?: string;
+      goalLabel?: string;
+      rules?: string[];
+    };
+    return (
+      <View testID="studio-workspace-game" style={styles.workspaceBox}>
+        <Text style={styles.themeBadge}>
+          {gameRound.roundNumber ? `Round ${gameRound.roundNumber} of ${gameRound.totalRounds ?? 1}` : "Practice Game"} · Moves played: {gameAttempts}
+        </Text>
+        {gameRound.goalLabel ? <Text style={styles.subHeading}>{gameRound.goalLabel}</Text> : null}
+        {Array.isArray(gameRound.rules) &&
+          gameRound.rules.map((rule, idx) => (
+            <Text key={`${step.id}-rule-${idx}`} style={styles.chunkItem}>
+              • {rule}
+            </Text>
+          ))}
+        <View testID="studio-step-choices" style={styles.choicesList}>
+          {choices.map((choice) => {
+            const selected = selectedChoiceId === choice.id;
+            return (
+              <Pressable
+                key={choice.id}
+                testID={`studio-choice-${choice.id}`}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                onPress={() => onSelectChoice(choice.id)}
+                style={[styles.choiceButton, selected && styles.choiceButtonSelected]}
+              >
+                <Text style={[styles.choiceText, { fontSize: promptFontSize }, selected && styles.choiceTextSelected]}>
+                  {choice.emoji ? `${choice.emoji} ` : ""}
+                  {choice.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={!selectedChoiceId}
+          onPress={() => {
+            if (!selectedChoiceId) return;
+            const nextAttempts = gameAttempts + 1;
+            setGameAttempts(nextAttempts);
+            onSubmit({
+              kind: "game",
+              choiceId: selectedChoiceId,
+              mechanic: gameRound.mechanic ?? "match_pair",
+              attemptCount: nextAttempts,
+            });
+          }}
+          style={[styles.submitButton, !selectedChoiceId && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Move recorded" : "Play move"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "order") {
+    const moveItem = (index: number, delta: -1 | 1) => {
+      const target = index + delta;
+      if (target < 0 || target >= orderedItems.length) return;
+      setOrderedItems((prev) => {
+        const next = [...prev];
+        [next[index], next[target]] = [next[target]!, next[index]!];
+        return next;
+      });
+    };
+    return (
+      <View testID="studio-workspace-order" style={styles.workspaceBox}>
+        {orderedItems.map((item, idx) => (
+          <View key={`${step.id}-ord-${idx}-${item}`} style={styles.rowItem}>
+            <Text style={[styles.choiceText, { flex: 1, fontSize: promptFontSize }]}>
+              {idx + 1}. {item}
+            </Text>
+            <Pressable
+              testID={`studio-order-up-${idx}`}
+              disabled={idx === 0}
+              onPress={() => moveItem(idx, -1)}
+              style={[styles.smallBtn, idx === 0 && styles.buttonDisabled]}
+            >
+              <Text style={styles.smallBtnText}>Up</Text>
+            </Pressable>
+            <Pressable
+              testID={`studio-order-down-${idx}`}
+              disabled={idx === orderedItems.length - 1}
+              onPress={() => moveItem(idx, 1)}
+              style={[styles.smallBtn, idx === orderedItems.length - 1 && styles.buttonDisabled]}
+            >
+              <Text style={styles.smallBtnText}>Down</Text>
+            </Pressable>
+          </View>
+        ))}
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={orderedItems.length === 0}
+          onPress={() => onSubmit({ kind: "order", orderedItems })}
+          style={[styles.submitButton, orderedItems.length === 0 && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Order submitted" : "Submit order"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "model") {
+    return (
+      <View testID="studio-workspace-model" style={styles.workspaceBox}>
+        {counterLabels.map((label) => (
+          <View key={`${step.id}-counter-${label}`} style={styles.rowItem}>
+            <Text style={[styles.choiceText, { flex: 1 }]}>{label}</Text>
+            <Pressable
+              testID={`studio-model-dec-${label}`}
+              onPress={() => setCounters((prev) => ({ ...prev, [label]: Math.max(0, (prev[label] ?? 0) - 1) }))}
+              style={styles.smallBtn}
+            >
+              <Text style={styles.smallBtnText}>-</Text>
+            </Pressable>
+            <Text testID={`studio-model-val-${label}`} style={styles.counterVal}>
+              {counters[label] ?? 0}
+            </Text>
+            <Pressable
+              testID={`studio-model-inc-${label}`}
+              onPress={() => setCounters((prev) => ({ ...prev, [label]: Math.min(100, (prev[label] ?? 0) + 1) }))}
+              style={styles.smallBtn}
+            >
+              <Text style={styles.smallBtnText}>+</Text>
+            </Pressable>
+          </View>
+        ))}
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          onPress={() => onSubmit({ kind: "model", counters })}
+          style={styles.submitButton}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Model submitted" : "Submit model"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "board") {
+    const toggleCell = (cellKey: string) => {
+      setBoardCells((prev) => {
+        if (prev[cellKey]) {
+          const next = { ...prev };
+          delete next[cellKey];
+          return next;
+        }
+        return { ...prev, [cellKey]: activePiece };
+      });
+    };
+    return (
+      <View testID="studio-workspace-board" style={styles.workspaceBox}>
+        <View style={styles.stepPillRow}>
+          {boardPieces.map((piece) => (
+            <Pressable
+              key={piece}
+              onPress={() => setActivePiece(piece)}
+              style={[styles.stepPill, activePiece === piece && styles.stepPillActive]}
+            >
+              <Text style={[styles.stepPillText, activePiece === piece && styles.stepPillTextActive]}>{piece}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={styles.boardGrid}>
+          {Array.from({ length: 24 }, (_, idx) => {
+            const row = Math.floor(idx / 6) + 1;
+            const col = (idx % 6) + 1;
+            const key = `r${row}c${col}`;
+            const placed = boardCells[key];
+            return (
+              <Pressable
+                key={key}
+                testID={`studio-board-cell-${key}`}
+                onPress={() => toggleCell(key)}
+                style={[styles.boardCell, placed && styles.choiceButtonSelected]}
+              >
+                <Text style={styles.smallBtnText}>{placed ? placed.slice(0, 4) : `${row},${col}`}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={Object.keys(boardCells).length === 0}
+          onPress={() => onSubmit({ kind: "board", boardCells })}
+          style={[styles.submitButton, Object.keys(boardCells).length === 0 && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Board submitted" : "Submit board"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "sketch") {
+    const tokens = stringArray(meta.tokens ?? meta.options);
+    const description = fieldValues.sketchDescription ?? "";
+    const toggleToken = (token: string) => {
+      setSelectedTokens((prev) => (prev.includes(token) ? prev.filter((t) => t !== token) : [...prev, token]));
+    };
+    const canSubmit = selectedTokens.length > 0 || description.trim().length >= 2;
+    return (
+      <View testID="studio-workspace-sketch" style={styles.workspaceBox}>
+        <View style={styles.stepPillRow}>
+          {tokens.map((token) => {
+            const active = selectedTokens.includes(token);
+            return (
+              <Pressable
+                key={token}
+                testID={`studio-sketch-token-${token}`}
+                onPress={() => toggleToken(token)}
+                style={[styles.stepPill, active && styles.stepPillActive]}
+              >
+                <Text style={[styles.stepPillText, active && styles.stepPillTextActive]}>{token}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <TextInput
+          testID="studio-sketch-description"
+          value={description}
+          onChangeText={(value) => setFieldValues((prev) => ({ ...prev, sketchDescription: value }))}
+          placeholder="Label or describe your diagram..."
+          style={styles.textInput}
+        />
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={!canSubmit}
+          onPress={() => onSubmit({ kind: "sketch", tokens: selectedTokens, description: description.trim() })}
+          style={[styles.submitButton, !canSubmit && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Sketch submitted" : "Submit sketch"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "observe") {
+    const actions = stringArray(meta.actions ?? meta.options);
+    const note = fieldValues.observation ?? "";
+    const toggleAction = (action: string) => {
+      setSelectedTokens((prev) => (prev.includes(action) ? prev.filter((a) => a !== action) : [...prev, action]));
+    };
+    const canSubmit = selectedTokens.length > 0 || note.trim().length >= 2;
+    return (
+      <View testID="studio-workspace-observe" style={styles.workspaceBox}>
+        {actions.map((action, idx) => {
+          const active = selectedTokens.includes(action);
+          return (
+            <Pressable
+              key={`${step.id}-obs-${idx}`}
+              testID={`studio-observe-check-${idx}`}
+              onPress={() => toggleAction(action)}
+              style={[styles.choiceButton, active && styles.choiceButtonSelected]}
+            >
+              <Text style={styles.choiceText}>{active ? "[x] " : "[ ] "}{action}</Text>
+            </Pressable>
+          );
+        })}
+        <TextInput
+          testID="studio-observe-note"
+          value={note}
+          onChangeText={(value) => setFieldValues((prev) => ({ ...prev, observation: value }))}
+          placeholder="Record what you demonstrated or observed..."
+          style={styles.textInput}
+        />
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={!canSubmit}
+          onPress={() => onSubmit({ kind: "observe", observations: selectedTokens, note: note.trim() })}
+          style={[styles.submitButton, !canSubmit && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Observation recorded" : "Record observation"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "instruments") {
+    const instrumentName = typeof meta.instrumentRef === "string" ? meta.instrumentRef : "Lab Instrument";
+    return (
+      <View testID="studio-workspace-instruments" style={styles.workspaceBox}>
+        <Text style={styles.themeBadge}>Instrument: {instrumentName}</Text>
+        <TextInput
+          testID="studio-instrument-input"
+          value={measurement}
+          onChangeText={setMeasurement}
+          placeholder="Enter measurement or reading with units..."
+          style={styles.textInput}
+        />
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={measurement.trim().length < 1}
+          onPress={() => onSubmit({ kind: "instruments", instrumentRef: instrumentName, measurement: measurement.trim() })}
+          style={[styles.submitButton, measurement.trim().length < 1 && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Reading recorded" : "Record reading"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (tool === "compose" || tool === "speak" || choices.length === 0) {
+    const allFilled = composeFields.some((label) => (fieldValues[label] ?? "").trim().length >= 2);
+    return (
+      <View testID="studio-workspace-compose" style={styles.workspaceBox}>
+        {composeFields.map((label, idx) => (
+          <View key={`${step.id}-field-${idx}`} style={{ gap: 4 }}>
+            <Text style={styles.subHeading}>{label}</Text>
+            <TextInput
+              testID={`studio-compose-input-${idx}`}
+              value={fieldValues[label] ?? ""}
+              onChangeText={(value) => setFieldValues((prev) => ({ ...prev, [label]: value }))}
+              style={styles.textInput}
+            />
+          </View>
+        ))}
+        <Pressable
+          testID="studio-submit-step-button"
+          accessibilityRole="button"
+          disabled={!allFilled}
+          onPress={() => onSubmit({ kind: tool, fields: fieldValues })}
+          style={[styles.submitButton, !allFilled && styles.buttonDisabled]}
+        >
+          <Text style={styles.submitButtonText}>{isSubmitted ? "Response submitted" : "Submit response"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View testID="studio-workspace-mark" style={styles.workspaceBox}>
+      <View testID="studio-step-choices" style={styles.choicesList}>
+        {choices.map((choice) => {
+          const selected = selectedChoiceId === choice.id;
+          return (
+            <Pressable
+              key={choice.id}
+              testID={`studio-choice-${choice.id}`}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              onPress={() => onSelectChoice(choice.id)}
+              style={[
+                styles.choiceButton,
+                theme === "kindergarten" && styles.choiceButtonKindergarten,
+                selected && styles.choiceButtonSelected,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.choiceText,
+                  { fontSize: promptFontSize },
+                  selected && styles.choiceTextSelected,
+                ]}
+              >
+                {choice.emoji ? `${choice.emoji} ` : ""}
+                {choice.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Pressable
+        testID="studio-submit-step-button"
+        accessibilityRole="button"
+        disabled={!selectedChoiceId}
+        onPress={() => selectedChoiceId && onSubmit({ kind: tool, choiceId: selectedChoiceId })}
+        style={[styles.submitButton, !selectedChoiceId && styles.buttonDisabled]}
+      >
+        <Text style={styles.submitButtonText}>{isSubmitted ? "Answer submitted" : "Submit answer"}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 export function LearningStudioHost({
   envelope,
   enabled = true,
   fallback = null,
   renderStep,
+  delegateNavigation = false,
   initialStepIndex = 0,
+  allowSkip = false,
   onSelectChoice,
+  onStepSubmit,
+  onSkipStep,
   onStepComplete,
   onComplete,
   onReadAloud,
@@ -135,10 +714,18 @@ export function LearningStudioHost({
 
   const [stepIndex, setStepIndex] = React.useState(initialStepIndex);
   const [selectedChoices, setSelectedChoices] = React.useState<Record<string, string>>({});
+  const [submittedSteps, setSubmittedSteps] = React.useState<Record<string, Record<string, unknown>>>({});
+  const [skippedSteps, setSkippedSteps] = React.useState<Record<string, string>>({});
+  const [skipOpen, setSkipOpen] = React.useState(false);
+  const [skipReason, setSkipReason] = React.useState("");
 
   React.useEffect(() => {
     setStepIndex(initialStepIndex);
     setSelectedChoices({});
+    setSubmittedSteps({});
+    setSkippedSteps({});
+    setSkipOpen(false);
+    setSkipReason("");
   }, [initialStepIndex, validation.ok ? validation.envelope.envelopeId : "refused"]);
 
   if (!enabled) {
@@ -180,6 +767,19 @@ export function LearningStudioHost({
   const themeConfig = NATIVE_THEME_CONFIG[validEnvelope.theme];
   const profile = validEnvelope.renderProfile;
 
+  const isStepResolved = (stepId: string) =>
+    Boolean(submittedSteps[stepId] || skippedSteps[stepId]);
+
+  let maxUnlockedIndex = Math.max(0, Math.min(initialStepIndex, sequence.length - 1));
+  for (let i = 0; i < sequence.length; i++) {
+    if (i <= maxUnlockedIndex && isStepResolved(sequence[i]!.id)) {
+      maxUnlockedIndex = Math.min(sequence.length - 1, Math.max(maxUnlockedIndex, i + 1));
+    }
+  }
+
+  const canAdvance = isStepResolved(activeStep.id);
+  const stepAllowsSkip = allowSkip || activeStep.metadata?.allowSkip === true;
+
   const promptFontSize = profile.largeText ? 22 : 16;
   const stepAudioSrc =
     typeof activeStep.readAloud === "object" && activeStep.readAloud !== null
@@ -195,8 +795,26 @@ export function LearningStudioHost({
     onSelectChoice?.(activeStep.id, choiceId);
   };
 
+  const handleSubmitStep = (submission: Record<string, unknown>) => {
+    setSubmittedSteps((prev) => ({ ...prev, [activeStep.id]: submission }));
+    setSkipOpen(false);
+    onStepSubmit?.(activeStep.id, submission);
+  };
+
+  const handleConfirmSkip = () => {
+    const cleaned = skipReason.trim();
+    if (cleaned.length < 3) return;
+    setSkippedSteps((prev) => ({ ...prev, [activeStep.id]: cleaned }));
+    setSkipOpen(false);
+    setSkipReason("");
+    onSkipStep?.(activeStep.id, cleaned);
+  };
+
   const handleAdvance = () => {
+    if (!canAdvance) return;
     onStepComplete?.(activeStep.id, safeIndex);
+    setSkipOpen(false);
+    setSkipReason("");
     if (safeIndex + 1 < sequence.length) {
       setStepIndex(safeIndex + 1);
     } else {
@@ -205,7 +823,10 @@ export function LearningStudioHost({
   };
 
   const handleBackStep = () => {
-    if (safeIndex > 0) setStepIndex(safeIndex - 1);
+    if (safeIndex > 0) {
+      setSkipOpen(false);
+      setStepIndex(safeIndex - 1);
+    }
   };
 
   const renderContext: LearningStudioStepRenderContext = {
@@ -216,9 +837,56 @@ export function LearningStudioHost({
     totalSteps: sequence.length,
     choices: activeChoices,
     selectedChoiceId: selectedChoices[activeStep.id] ?? null,
+    isSubmitted: Boolean(submittedSteps[activeStep.id]),
+    submission: submittedSteps[activeStep.id] ?? null,
     onSelectChoice: handleSelectChoice,
+    onSubmitStep: handleSubmitStep,
     onReadAloud,
   };
+
+  const renderMedia = () =>
+    activeStep.media?.length ? (
+      <View testID="studio-step-media" style={styles.mediaBox}>
+        {activeStep.media.map((item) =>
+          item.kind === "video" || item.kind === "explainer" || item.kind === "audio" ? (
+            <ContentPackMediaActivity
+              key={item.id}
+              activity={{
+                id: item.id,
+                type: item.kind === "audio" ? "audio" : "video",
+                title: item.alt ?? (item.kind === "audio" ? "Lesson audio" : "Lesson video"),
+                prompt: item.transcript ?? item.alt ?? "",
+                stimulus: item.transcript,
+                assetRefs: item.captionsSrc ? [item.id, `${item.id}-captions`] : [item.id],
+              }}
+              assets={[
+                {
+                  id: item.id,
+                  kind: item.kind === "audio" ? "audio" : "video",
+                  src: item.src,
+                  alt: item.alt,
+                },
+                ...(item.captionsSrc
+                  ? [
+                      {
+                        id: `${item.id}-captions`,
+                        kind: "captions" as const,
+                        src: item.captionsSrc,
+                        label: "Captions",
+                        default: true,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          ) : (
+            <Text key={item.id} style={styles.mediaCaption}>
+              [{item.kind}] {item.alt ?? item.transcript ?? item.src}
+            </Text>
+          ),
+        )}
+      </View>
+    ) : null;
 
   return (
     <ScrollView
@@ -247,24 +915,35 @@ export function LearningStudioHost({
         </View>
       </View>
 
-      <View testID="studio-step-sequence" style={styles.stepPillRow}>
-        {sequence.map((item, idx) => {
-          const isActive = idx === safeIndex;
-          return (
-            <Pressable
-              key={item.id}
-              testID={`studio-step-pill-${item.id}`}
-              accessibilityRole="button"
-              onPress={() => setStepIndex(idx)}
-              style={[styles.stepPill, isActive && styles.stepPillActive]}
-            >
-              <Text style={[styles.stepPillText, isActive && styles.stepPillTextActive]}>
-                {idx + 1}. {item.stage} ({item.kind})
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {!delegateNavigation ? (
+        <View testID="studio-step-sequence" style={styles.stepPillRow}>
+          {sequence.map((item, idx) => {
+            const isActive = idx === safeIndex;
+            const isReachable = idx <= maxUnlockedIndex;
+            return (
+              <Pressable
+                key={item.id}
+                testID={`studio-step-pill-${item.id}`}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !isReachable }}
+                disabled={!isReachable}
+                onPress={() => {
+                  if (isReachable) setStepIndex(idx);
+                }}
+                style={[
+                  styles.stepPill,
+                  isActive && styles.stepPillActive,
+                  !isReachable && styles.buttonDisabled,
+                ]}
+              >
+                <Text style={[styles.stepPillText, isActive && styles.stepPillTextActive]}>
+                  {idx + 1}. {item.stage} ({item.kind})
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
 
       <View
         testID={`studio-step-${activeDescriptor.id}`}
@@ -280,48 +959,7 @@ export function LearningStudioHost({
           renderStep(renderContext)
         ) : (
           <>
-            {profile.visualsFirst && activeStep.media?.length ? (
-              <View testID="studio-step-media" style={styles.mediaBox}>
-                {activeStep.media.map((item) =>
-                  item.kind === "video" || item.kind === "explainer" || item.kind === "audio" ? (
-                    <ContentPackMediaActivity
-                      key={item.id}
-                      activity={{
-                        id: item.id,
-                        type: item.kind === "audio" ? "audio" : "video",
-                        title: item.alt ?? (item.kind === "audio" ? "Lesson audio" : "Lesson video"),
-                        prompt: item.transcript ?? item.alt ?? "",
-                        stimulus: item.transcript,
-                        assetRefs: item.captionsSrc ? [item.id, `${item.id}-captions`] : [item.id],
-                      }}
-                      assets={[
-                        {
-                          id: item.id,
-                          kind: item.kind === "audio" ? "audio" : "video",
-                          src: item.src,
-                          alt: item.alt,
-                        },
-                        ...(item.captionsSrc
-                          ? [
-                              {
-                                id: `${item.id}-captions`,
-                                kind: "captions" as const,
-                                src: item.captionsSrc,
-                                label: "Captions",
-                                default: true,
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-                  ) : (
-                    <Text key={item.id} style={styles.mediaCaption}>
-                      [{item.kind}] {item.alt ?? item.transcript ?? item.src}
-                    </Text>
-                  ),
-                )}
-              </View>
-            ) : null}
+            {profile.visualsFirst ? renderMedia() : null}
 
             <View style={styles.promptRow}>
               <Text
@@ -342,48 +980,7 @@ export function LearningStudioHost({
               ) : null}
             </View>
 
-            {!profile.visualsFirst && activeStep.media?.length ? (
-              <View testID="studio-step-media" style={styles.mediaBox}>
-                {activeStep.media.map((item) =>
-                  item.kind === "video" || item.kind === "explainer" || item.kind === "audio" ? (
-                    <ContentPackMediaActivity
-                      key={item.id}
-                      activity={{
-                        id: item.id,
-                        type: item.kind === "audio" ? "audio" : "video",
-                        title: item.alt ?? (item.kind === "audio" ? "Lesson audio" : "Lesson video"),
-                        prompt: item.transcript ?? item.alt ?? "",
-                        stimulus: item.transcript,
-                        assetRefs: item.captionsSrc ? [item.id, `${item.id}-captions`] : [item.id],
-                      }}
-                      assets={[
-                        {
-                          id: item.id,
-                          kind: item.kind === "audio" ? "audio" : "video",
-                          src: item.src,
-                          alt: item.alt,
-                        },
-                        ...(item.captionsSrc
-                          ? [
-                              {
-                                id: `${item.id}-captions`,
-                                kind: "captions" as const,
-                                src: item.captionsSrc,
-                                label: "Captions",
-                                default: true,
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-                  ) : (
-                    <Text key={item.id} style={styles.mediaCaption}>
-                      [{item.kind}] {item.alt ?? item.transcript ?? item.src}
-                    </Text>
-                  ),
-                )}
-              </View>
-            ) : null}
+            {!profile.visualsFirst ? renderMedia() : null}
 
             {profile.chunking && stepChunks.length > 0 ? (
               <View testID="studio-step-chunks" style={styles.chunksBox}>
@@ -395,36 +992,53 @@ export function LearningStudioHost({
               </View>
             ) : null}
 
-            {activeChoices.length > 0 ? (
-              <View testID="studio-step-choices" style={styles.choicesList}>
-                {activeChoices.map((choice) => {
-                  const selected = selectedChoices[activeStep.id] === choice.id;
-                  return (
+            <DefaultNativeWorkspace
+              step={activeStep}
+              theme={validEnvelope.theme}
+              choices={activeChoices}
+              selectedChoiceId={selectedChoices[activeStep.id] ?? null}
+              promptFontSize={promptFontSize}
+              isSubmitted={Boolean(submittedSteps[activeStep.id])}
+              onSelectChoice={handleSelectChoice}
+              onSubmit={handleSubmitStep}
+            />
+
+            {skippedSteps[activeStep.id] ? (
+              <Text testID="studio-step-skipped-banner" style={styles.extraWaitText}>
+                Step skipped ({skippedSteps[activeStep.id]})
+              </Text>
+            ) : null}
+
+            {stepAllowsSkip && !canAdvance ? (
+              <View style={styles.workspaceBox}>
+                {!skipOpen ? (
+                  <Pressable
+                    testID="studio-skip-step-button"
+                    accessibilityRole="button"
+                    onPress={() => setSkipOpen(true)}
+                  >
+                    <Text style={styles.skipLink}>Skip this step (requires reason)</Text>
+                  </Pressable>
+                ) : (
+                  <View style={styles.workspaceBox}>
+                    <TextInput
+                      testID="studio-skip-reason-input"
+                      value={skipReason}
+                      onChangeText={setSkipReason}
+                      placeholder="Why are you skipping this step?"
+                      style={styles.textInput}
+                    />
                     <Pressable
-                      key={choice.id}
-                      testID={`studio-choice-${choice.id}`}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected }}
-                      onPress={() => handleSelectChoice(choice.id)}
-                      style={[
-                        styles.choiceButton,
-                        validEnvelope.theme === "kindergarten" && styles.choiceButtonKindergarten,
-                        selected && styles.choiceButtonSelected,
-                      ]}
+                      testID="studio-confirm-skip-button"
+                      accessibilityRole="button"
+                      disabled={skipReason.trim().length < 3}
+                      onPress={handleConfirmSkip}
+                      style={[styles.secondaryButton, skipReason.trim().length < 3 && styles.buttonDisabled]}
                     >
-                      <Text
-                        style={[
-                          styles.choiceText,
-                          { fontSize: promptFontSize },
-                          selected && styles.choiceTextSelected,
-                        ]}
-                      >
-                        {choice.emoji ? `${choice.emoji} ` : ""}
-                        {choice.label}
-                      </Text>
+                      <Text style={styles.secondaryButtonText}>Record skip</Text>
                     </Pressable>
-                  );
-                })}
+                  </View>
+                )}
               </View>
             ) : null}
 
@@ -437,26 +1051,34 @@ export function LearningStudioHost({
         )}
       </View>
 
-      <View style={styles.footerRow}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={safeIndex === 0}
-          onPress={handleBackStep}
-          style={[styles.secondaryButton, safeIndex === 0 && styles.buttonDisabled]}
-        >
-          <Text style={styles.secondaryButtonText}>{t("previous")}</Text>
-        </Pressable>
-        <Pressable
-          testID="studio-next-step-button"
-          accessibilityRole="button"
-          onPress={handleAdvance}
-          style={[styles.primaryButton, { backgroundColor: themeConfig.accentBg }]}
-        >
-          <Text style={styles.primaryButtonText}>
-            {safeIndex + 1 < sequence.length ? t("nextStep") : t("finishLesson")}
-          </Text>
-        </Pressable>
-      </View>
+      {!delegateNavigation ? (
+        <View style={styles.footerRow}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={safeIndex === 0}
+            onPress={handleBackStep}
+            style={[styles.secondaryButton, safeIndex === 0 && styles.buttonDisabled]}
+          >
+            <Text style={styles.secondaryButtonText}>{t("previous")}</Text>
+          </Pressable>
+          <Pressable
+            testID="studio-next-step-button"
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canAdvance }}
+            disabled={!canAdvance}
+            onPress={handleAdvance}
+            style={[
+              styles.primaryButton,
+              { backgroundColor: themeConfig.accentBg },
+              !canAdvance && styles.buttonDisabled,
+            ]}
+          >
+            <Text style={styles.primaryButtonText}>
+              {safeIndex + 1 < sequence.length ? t("nextStep") : t("finishLesson")}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
@@ -481,18 +1103,30 @@ const styles = StyleSheet.create({
   stepCard: { backgroundColor: C.white, borderRadius: 16, padding: 18, gap: 14 },
   promptRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 10 },
   promptText: { flex: 1, color: C.slateInk },
+  subHeading: { fontSize: 15, fontWeight: "700", color: C.slateInk },
   readAloudButton: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: C.slateSurface, borderWidth: 1, borderColor: C.slateBorderStrong },
   readAloudButtonText: { fontSize: 12, fontWeight: "600", color: C.slateInk },
   mediaBox: { padding: 10, borderRadius: 10, backgroundColor: C.slateSurface, borderWidth: 1, borderColor: C.slateBorder, gap: 6 },
   mediaCaption: { fontSize: 13, color: C.slateInkMid },
   chunksBox: { gap: 4 },
   chunkItem: { fontSize: 14, color: C.slateInk2 },
+  workspaceBox: { gap: 10 },
   choicesList: { gap: 10 },
   choiceButton: { padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.slateBorderStrong, backgroundColor: C.white },
   choiceButtonKindergarten: { paddingVertical: 18, borderRadius: 18 },
   choiceButtonSelected: { borderColor: C.primary, backgroundColor: C.primaryWash },
   choiceText: { fontWeight: "500", color: C.slateInk },
   choiceTextSelected: { color: C.primaryDark, fontWeight: "700" },
+  rowItem: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: C.slateBorder },
+  smallBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: C.slateBorderStrong, backgroundColor: C.slateSurface },
+  smallBtnText: { fontSize: 12, fontWeight: "600", color: C.slateInk },
+  counterVal: { minWidth: 28, textAlign: "center", fontWeight: "700", color: C.slateInk },
+  boardGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  boardCell: { width: "15%", minHeight: 36, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: C.slateBorderStrong, backgroundColor: C.slateSurface },
+  textInput: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: C.slateBorderStrong, backgroundColor: C.slateSurface, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: C.slateInk },
+  submitButton: { alignSelf: "flex-start", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, backgroundColor: C.primary },
+  submitButtonText: { fontSize: 14, fontWeight: "700", color: C.white },
+  skipLink: { fontSize: 12, fontWeight: "600", color: C.slateInkMid, textDecorationLine: "underline" },
   extraWaitText: { fontSize: 12, color: C.slateInkMid },
   footerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: 4 },
   secondaryButton: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.slateBorderStrong, backgroundColor: C.white },

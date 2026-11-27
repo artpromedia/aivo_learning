@@ -32,7 +32,8 @@
  * are content-free and are kept in the generation's provenance.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { and, eq, sql } from "drizzle-orm";
 import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lessonStudioReviews } from "@aivo/db";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
@@ -184,29 +185,156 @@ function prodLike(env: EnvSource): boolean {
  * Reopening a generation that was already accepted is not generation and is
  * not refused here.
  */
+export interface StudioCertificationRecord {
+  schemaVersion?: string;
+  status?: string;
+  kind?: string | null;
+  servedBy?: string | null;
+  promptVersion?: string;
+  reviewPolicyVersion?: string;
+  modelRoles?: {
+    generator?: { modelId?: string; family?: string };
+    reviewer?: { modelId?: string; family?: string };
+  };
+  ws9Calibration?: { passed?: boolean; precision?: number; recall?: number };
+  ls5Gate?: { passed?: boolean; matrixVersion?: string };
+  sealedAt?: string;
+  expiresAt?: string;
+  signature?: string;
+}
+
 export interface LessonStudioCertificationOptions {
   tenantId?: string | null;
-  certificationRecord?: {
-    kind?: string | null;
-    servedBy?: string | null;
-  } | null;
+  now?: Date;
+  certificationRecord?: StudioCertificationRecord | null;
+}
+
+function canonicalSortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalSortKeys);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const next = (value as Record<string, unknown>)[key];
+      if (next !== undefined) out[key] = canonicalSortKeys(next);
+    }
+    return out;
+  }
+  return value;
+}
+
+function computeStudioCertificationSignature(
+  record: StudioCertificationRecord,
+  secret: string,
+): string {
+  const { signature: _sig, ...unsigned } = record;
+  const canonical = JSON.stringify(canonicalSortKeys(unsigned));
+  const digest = createHmac("sha256", secret).update(canonical).digest("hex");
+  return `hmac-sha256:${digest}`;
+}
+
+function loadStudioCertificationRecord(
+  env: EnvSource,
+  options?: LessonStudioCertificationOptions,
+): StudioCertificationRecord | null {
+  if (options?.certificationRecord) return options.certificationRecord;
+  const certPath = env.LESSON_STUDIO_CERTIFICATION_PATH?.trim();
+  if (!certPath) return null;
+  try {
+    const raw = readFileSync(certPath, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as StudioCertificationRecord)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function verifySignedStudioCertification(
+  record: StudioCertificationRecord,
+  env: EnvSource,
+  now: Date,
+): { ok: true } | { ok: false; detail: string } {
+  if (record.schemaVersion !== "aivo.studio-certification.v1") {
+    return { ok: false, detail: "unsupported_schema_version" };
+  }
+  if (record.status !== "certified") {
+    return { ok: false, detail: "status_not_certified" };
+  }
+  if (record.promptVersion !== LESSON_STUDIO_SYSTEM_PROMPT_SHA256) {
+    return { ok: false, detail: "prompt_sha_mismatch" };
+  }
+  if (record.reviewPolicyVersion !== LESSON_STUDIO_REVIEW_POLICY_VERSION) {
+    return { ok: false, detail: "review_policy_mismatch" };
+  }
+  const genFamily = record.modelRoles?.generator?.family?.trim().toLowerCase() ?? "";
+  const revFamily = record.modelRoles?.reviewer?.family?.trim().toLowerCase() ?? "";
+  if (!genFamily || !revFamily || genFamily === revFamily) {
+    return { ok: false, detail: "reviewer_not_independent" };
+  }
+  if (record.ws9Calibration?.passed !== true) {
+    return { ok: false, detail: "ws9_calibration_failed" };
+  }
+  if (record.ls5Gate?.passed !== true) {
+    return { ok: false, detail: "ls5_gate_failed" };
+  }
+  const sealedMs = Date.parse(record.sealedAt ?? "");
+  const expiresMs = Date.parse(record.expiresAt ?? "");
+  const nowMs = now.getTime();
+  if (!Number.isFinite(sealedMs) || !Number.isFinite(expiresMs)) {
+    return { ok: false, detail: "invalid_timestamps" };
+  }
+  if (sealedMs > nowMs + 5 * 60_000) {
+    return { ok: false, detail: "sealed_in_future" };
+  }
+  if (expiresMs <= nowMs) {
+    return { ok: false, detail: "certification_expired" };
+  }
+  const secret =
+    env.AIVO_STUDIO_CERTIFICATION_SECRET?.trim() ||
+    env.AIVO_REDTEAM_VERDICT_SECRET?.trim() ||
+    "";
+  if (!secret) {
+    return { ok: false, detail: "certification_secret_missing" };
+  }
+  const provided = record.signature?.trim() ?? "";
+  const expected = computeStudioCertificationSignature(record, secret);
+  if (provided.length !== expected.length) {
+    return { ok: false, detail: "signature_invalid" };
+  }
+  const validSig = timingSafeEqual(Buffer.from(provided, "utf8"), Buffer.from(expected, "utf8"));
+  if (!validSig) {
+    return { ok: false, detail: "signature_invalid" };
+  }
+  return { ok: true };
 }
 
 export function lessonStudioCertification(
   env: EnvSource = process.env as EnvSource,
   options?: LessonStudioCertificationOptions,
-): { generate: true; servedBy?: "test_bridge" } | { generate: false; reason: "studio_prompt_not_certified" } {
+):
+  | { generate: true; servedBy?: "test_bridge" | "certified" }
+  | { generate: false; reason: "studio_prompt_not_certified"; detail?: string } {
   if (!prodLike(env)) return { generate: true };
   // Prompt T0 item 4: accept a test_bridge certification record (or active
   // llm_test_bridge mode) for explicitly allow-listed bridge tenants ONLY.
   const bridgeTenant = isTestBridgeTenant(options?.tenantId, env);
+  const record = loadStudioCertificationRecord(env, options);
   const recordIsTestBridge =
-    options?.certificationRecord?.kind === "test_bridge" ||
-    options?.certificationRecord?.servedBy === "test_bridge";
+    record?.kind === "test_bridge" || record?.servedBy === "test_bridge";
   if (bridgeTenant && (lessonScriptMode(env) === "llm_test_bridge" || recordIsTestBridge)) {
     return { generate: true, servedBy: "test_bridge" };
   }
-  return { generate: false, reason: "studio_prompt_not_certified" };
+  // LS1.4: Verify a signed, non-stale studio certification record with
+  // matching prompt SHA, independent model roles, WS9 calibration & LS5 gate.
+  if (record && !recordIsTestBridge) {
+    const verdict = verifySignedStudioCertification(record, env, options?.now ?? new Date());
+    if (verdict.ok) {
+      return { generate: true, servedBy: "certified" };
+    }
+    return { generate: false, reason: "studio_prompt_not_certified", detail: verdict.detail };
+  }
+  return { generate: false, reason: "studio_prompt_not_certified", detail: "certification_missing" };
 }
 
 /** The serving gate for a FRESH studio generation (C10 + Prompt T0). Null = generate. */

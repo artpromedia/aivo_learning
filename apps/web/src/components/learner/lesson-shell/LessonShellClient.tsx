@@ -80,6 +80,7 @@ import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
+import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "../studio/LearningStudioHost";
 import { LearnerStageWorkspace } from "../stage/LearnerStageWorkspace";
 import { StepVisualView } from "./StepVisualView";
 import { WorkedModelView } from "./WorkedModelView";
@@ -1429,77 +1430,92 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
-          <StepActivity
-            key={`${view.sessionId}:${step.id}`}
-            step={step}
-            learnerAgeBand={presentationHandle.ageBand}
-            lesson={lesson}
-            renderProfile={rp}
-            tutor={tutor}
-            phase={view.phase}
-            awaitingNext={view.awaitingNext}
-            reveal={view.reveal}
-            onAnswer={view.answer}
-            homeworkTask={step.homework ? {
-              planVersion: view.planVersion ?? 0,
-              work: view.taskSupport?.drafts[step.id]?.work,
-              revision: view.taskSupport?.drafts[step.id]?.revision,
-              attemptWork: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
-              attemptRevision: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
-              attemptSubmitted: !!view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
-              errorCode: view.attemptSync?.phase === "failed" ? view.attemptSync.code : null,
-              current: view.attemptSync?.phase === "failed" && view.attemptSync.code === "stale_work_revision" ? view.homeworkRefusalCurrent : null,
-            } : undefined}
-            evidenceFormTask={step.evidenceForm ? {
-              planVersion: view.planVersion ?? 0,
-              work: view.taskSupport?.drafts[step.id]?.work,
-              revision: view.taskSupport?.drafts[step.id]?.revision,
-              readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
-              saveDraft: view.saveTaskDraft,
-            } : undefined}
-            generatedTask={step.studioTask || step.activity ? {
-              planVersion: view.planVersion ?? 0,
-              work: view.taskSupport?.drafts[step.id]?.work,
-              revision: view.taskSupport?.drafts[step.id]?.revision ?? 0,
-              savedStudio: (view.taskSupport as unknown as { studio?: Record<string, import("./GeneratedStudioWorkspace").GeneratedStudioSaved> } | null)?.studio?.[step.id],
-              conflict: view.taskSupport?.work?.[step.id]?.status === "conflict",
-              workReceipt: view.taskSupport?.work?.[step.id],
-              saveDraft: view.saveTaskDraft,
-            } : undefined}
-            onNext={view.next}
-            onExit={() => void handleExit()}
-            onVoiceUnsupported={handleVoiceUnsupported}
-            realSpeechCapture={realSpeechCapture}
-            soundCount={sound.count}
-            soundNote={sound.note}
-            onHearModel={step.micSeed ? () => {
-              modelSpeechStartedRef.current = true;
-              const target = speechTargetOf(step, view.targetLanguage);
-              view.readAloud(step.micSeed!, { scope: "stimulus", lang: target?.lang });
-            } : undefined}
-            soundCue={sound.cue}
-            speak={(text, opts) => view.readAloud(text, opts)}
-            onLearnerEvent={view.stageEvent}
-            onStuck={view.stuck}
-            explainerSlot={welcomeExplainerSlot}
-            responseMethod={view.responseMethod}
-            placementDeferred={view.placementDeferral?.state === "deferred"}
-            sessionId={view.sessionId}
-            turnId={step.id}
-            online={view.online}
-            hostVerdict={view.lastAnswer}
-            onDiscardUnverified={view.discardAttempt}
-            hostUnavailable={attemptUnavailable}
-            hostPending={attemptPending}
-            teachingInterest={effectiveTeachingInterest}
-            hidePicturePicker={serverRealizedTeaching}
-            teaching={view.teaching}
-            onTeachingEvent={view.teachingEvent}
-            reducedMotion={reducedMotion}
-            preservedStageDraft={preservedStageDraft}
-          />
-        )}
+        {view.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (() => {
+          const stepActivityNode = (
+            <StepActivity
+              key={`${view.sessionId}:${step.id}`}
+              step={step}
+              learnerAgeBand={presentationHandle.ageBand}
+              lesson={lesson}
+              renderProfile={rp}
+              tutor={tutor}
+              phase={view.phase}
+              awaitingNext={view.awaitingNext}
+              reveal={view.reveal}
+              onAnswer={view.answer}
+              homeworkTask={step.homework ? {
+                planVersion: view.planVersion ?? 0,
+                work: view.taskSupport?.drafts[step.id]?.work,
+                revision: view.taskSupport?.drafts[step.id]?.revision,
+                attemptWork: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+                attemptRevision: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+                attemptSubmitted: !!view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+                errorCode: view.attemptSync?.phase === "failed" ? view.attemptSync.code : null,
+                current: view.attemptSync?.phase === "failed" && view.attemptSync.code === "stale_work_revision" ? view.homeworkRefusalCurrent : null,
+              } : undefined}
+              evidenceFormTask={step.evidenceForm ? {
+                planVersion: view.planVersion ?? 0,
+                work: view.taskSupport?.drafts[step.id]?.work,
+                revision: view.taskSupport?.drafts[step.id]?.revision,
+                readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
+                saveDraft: view.saveTaskDraft,
+              } : undefined}
+              generatedTask={step.studioTask || step.activity ? {
+                planVersion: view.planVersion ?? 0,
+                work: view.taskSupport?.drafts[step.id]?.work,
+                revision: view.taskSupport?.drafts[step.id]?.revision ?? 0,
+                savedStudio: (view.taskSupport as unknown as { studio?: Record<string, import("./GeneratedStudioWorkspace").GeneratedStudioSaved> } | null)?.studio?.[step.id],
+                conflict: view.taskSupport?.work?.[step.id]?.status === "conflict",
+                workReceipt: view.taskSupport?.work?.[step.id],
+                saveDraft: view.saveTaskDraft,
+              } : undefined}
+              onNext={view.next}
+              onExit={() => void handleExit()}
+              onVoiceUnsupported={handleVoiceUnsupported}
+              realSpeechCapture={realSpeechCapture}
+              soundCount={sound.count}
+              soundNote={sound.note}
+              onHearModel={step.micSeed ? () => {
+                modelSpeechStartedRef.current = true;
+                const target = speechTargetOf(step, view.targetLanguage);
+                view.readAloud(step.micSeed!, { scope: "stimulus", lang: target?.lang });
+              } : undefined}
+              soundCue={sound.cue}
+              speak={(text, opts) => view.readAloud(text, opts)}
+              onLearnerEvent={view.stageEvent}
+              onStuck={view.stuck}
+              explainerSlot={welcomeExplainerSlot}
+              responseMethod={view.responseMethod}
+              placementDeferred={view.placementDeferral?.state === "deferred"}
+              sessionId={view.sessionId}
+              turnId={step.id}
+              online={view.online}
+              hostVerdict={view.lastAnswer}
+              onDiscardUnverified={view.discardAttempt}
+              hostUnavailable={attemptUnavailable}
+              hostPending={attemptPending}
+              teachingInterest={effectiveTeachingInterest}
+              hidePicturePicker={serverRealizedTeaching}
+              teaching={view.teaching}
+              onTeachingEvent={view.teachingEvent}
+              reducedMotion={reducedMotion}
+              preservedStageDraft={preservedStageDraft}
+            />
+          );
+          const serverEnvelope =
+            (view as unknown as { envelope?: unknown }).envelope ??
+            (lesson as unknown as { envelope?: unknown }).envelope;
+          return (
+            <LearningStudioHost
+              enabled={isUnifiedLearningStudioEnabled() && serverEnvelope !== undefined}
+              envelope={serverEnvelope}
+              delegateNavigation
+              onBack={() => void handleExit()}
+              fallback={stepActivityNode}
+              renderStep={() => stepActivityNode}
+            />
+          );
+        })()}
       </div>
 
       {/* D01 §1 / C04: the attempt's sync state — saved / awaiting check /

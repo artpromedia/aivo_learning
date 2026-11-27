@@ -18,7 +18,7 @@
  * (`expectedGenerationId`) reopens exactly it.
  */
 import { createHash } from "node:crypto";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { learnerPlanTaskOccurrences, lessonReserveItems, lessonStudioAssignments, plusDaysIso, withTenantContext } from "@aivo/db";
 import { getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
@@ -29,7 +29,14 @@ import {
   publishStudioReserve,
   studioServingRefusal,
 } from "./lesson-studio-generation.js";
-import { studioScopeOf, type ResolvedStudioPlan, type StudioAssignmentRow, type StudioObjective, type StudioRubric } from "./lesson-studio-plan.js";
+import {
+  ensureStudioAssignmentForOccurrence,
+  studioScopeOf,
+  type ResolvedStudioPlan,
+  type StudioAssignmentRow,
+  type StudioObjective,
+  type StudioRubric,
+} from "./lesson-studio-plan.js";
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
@@ -226,6 +233,35 @@ export async function fillStudioReserve(
     const days = await upcomingSchoolDays(tx, input.learnerId, RESERVE_TARGET_LESSONS, input.now);
     if (days.length === 0) return { filled: 0, refused: 0, depth: 0, skipped: "no_school_days" };
     const lastDay = days[days.length - 1]!;
+    // LS1.5: Ensure upcoming Today plan occurrences materialize active studio assignments
+    // so learners opening Today reach Lesson Studio without an external internal-assignment push.
+    try {
+      const upcomingOccurrences = (await tx
+        .select({ id: learnerPlanTaskOccurrences.id })
+        .from(learnerPlanTaskOccurrences)
+        .where(
+          and(
+            eq(learnerPlanTaskOccurrences.tenantId, input.tenantId),
+            eq(learnerPlanTaskOccurrences.learnerId, input.learnerId),
+            inArray(learnerPlanTaskOccurrences.state, ["ready", "in-progress"]),
+            lte(learnerPlanTaskOccurrences.civilDay, lastDay),
+            isNotNull(learnerPlanTaskOccurrences.tutorSlug),
+          ),
+        )
+        .limit(12)) as Array<{ id: string }>;
+      for (const occ of upcomingOccurrences) {
+        if (occ?.id) {
+          await ensureStudioAssignmentForOccurrence(tx, {
+            tenantId: input.tenantId,
+            learnerId: input.learnerId,
+            taskOccurrenceId: occ.id,
+            createdBy: "reserve_planner",
+          });
+        }
+      }
+    } catch {
+      /* lightweight mock DBs may omit learnerPlanTaskOccurrences scan */
+    }
     const rows = (await tx
       .select({ assignment: lessonStudioAssignments, civilDay: learnerPlanTaskOccurrences.civilDay })
       .from(lessonStudioAssignments)

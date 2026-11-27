@@ -90,6 +90,7 @@ import {
   type AacKind,
 } from "@mobile/components/lessonShell";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "@mobile/components/studio/LearningStudioHost";
 import {
   deriveSessionChipState,
   LessonShellHeader,
@@ -1174,74 +1175,89 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {session.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
-      <StepActivity
-        key={`${session.sessionId}:${step.id}`}
-        learnerStageV1={stageEnabled}
-        step={step}
-        learnerAgeBand={resolution.ageBand}
-        hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
-        lesson={session.lesson}
-        renderProfile={session.renderProfile}
-        tutor={shellTutor}
-        phase={session.phase}
-        awaitingNext={session.awaitingNext}
-        // The SERVER's solve-together reveal for this verdict (A06): the
-        // machine keeps it per step and clears it on advance; the wire
-        // lesson carries no key, and nothing here fabricates one.
-        reveal={session.reveal}
-        onAnswer={session.answer}
-        homeworkTask={step.homework ? {
-          planVersion: session.planVersion ?? 0,
-          work: session.taskSupport?.drafts[step.id]?.work,
-          revision: session.taskSupport?.drafts[step.id]?.revision,
-          attemptWork: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
-          attemptRevision: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
-          attemptSubmitted: !!session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
-          errorCode: session.attemptSync?.phase === "failed" ? session.attemptSync.code : null,
-          current: session.attemptSync?.phase === "failed" && session.attemptSync.code === "stale_work_revision" ? session.homeworkRefusalCurrent : null,
-        } : undefined}
-        evidenceFormTask={step.evidenceForm ? {
-          planVersion: session.planVersion ?? 0,
-          work: session.taskSupport?.drafts[step.id]?.work,
-          revision: session.taskSupport?.drafts[step.id]?.revision,
-          readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
-          saveDraft: session.saveTaskDraft,
-        } : undefined}
-        generatedTask={step.studioTask || step.activity ? {
-          planVersion: session.planVersion ?? 0,
-          work: session.taskSupport?.drafts[step.id]?.work,
-          revision: session.taskSupport?.drafts[step.id]?.revision ?? 0,
-          savedStudio: (session.taskSupport as unknown as { studio?: Record<string, { taskId: string; version: number; revision: number; response: import("@aivo/lesson-shell/client").StudioResponse }> } | null)?.studio?.[step.id],
-          conflict: session.taskSupport?.work?.[step.id]?.status === "conflict",
-          workReceipt: session.taskSupport?.work?.[step.id],
-          saveDraft: session.saveTaskDraft,
-        } : undefined}
-        responseMethod={session.responseMethod}
-        onNext={session.next}
-        onExit={exitAndSave}
-        onVoiceUnsupported={session.voiceFallback}
-        onLearnerEvent={session.stageEvent}
-        onStuck={session.stuck}
-        explainerSlot={explainerSlot}
-        lessonGoal={session.lessonGoal}
-        curriculumSource={session.curriculumContext?.source ?? null}
-        promptInCard={!promptCard}
-        online={!offline}
-        hostVerdict={session.lastAnswer}
-        onDiscardUnverified={session.discardAttempt}
-        hostUnavailable={attemptUnavailable}
-        hostPending={attemptPending}
-        responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
-        speechTargetLanguage={session.targetLanguage}
-        sessionId={session.sessionId}
-        planVersion={session.planVersion}
-        learnerId={learnerId}
-        teachingInterest={teachingInterest}
-        teaching={session.teaching}
-        onTeachingEvent={session.teachingEvent}
-      />
-      )}
+      {session.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (() => {
+        const stepActivityNode = (
+          <StepActivity
+            key={`${session.sessionId}:${step.id}`}
+            learnerStageV1={stageEnabled}
+            step={step}
+            learnerAgeBand={resolution.ageBand}
+            hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
+            lesson={session.lesson}
+            renderProfile={session.renderProfile}
+            tutor={shellTutor}
+            phase={session.phase}
+            awaitingNext={session.awaitingNext}
+            // The SERVER's solve-together reveal for this verdict (A06): the
+            // machine keeps it per step and clears it on advance; the wire
+            // lesson carries no key, and nothing here fabricates one.
+            reveal={session.reveal}
+            onAnswer={session.answer}
+            homeworkTask={step.homework ? {
+              planVersion: session.planVersion ?? 0,
+              work: session.taskSupport?.drafts[step.id]?.work,
+              revision: session.taskSupport?.drafts[step.id]?.revision,
+              attemptWork: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+              attemptRevision: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+              attemptSubmitted: !!session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+              errorCode: session.attemptSync?.phase === "failed" ? session.attemptSync.code : null,
+              current: session.attemptSync?.phase === "failed" && session.attemptSync.code === "stale_work_revision" ? session.homeworkRefusalCurrent : null,
+            } : undefined}
+            evidenceFormTask={step.evidenceForm ? {
+              planVersion: session.planVersion ?? 0,
+              work: session.taskSupport?.drafts[step.id]?.work,
+              revision: session.taskSupport?.drafts[step.id]?.revision,
+              readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
+              saveDraft: session.saveTaskDraft,
+            } : undefined}
+            generatedTask={step.studioTask || step.activity ? {
+              planVersion: session.planVersion ?? 0,
+              work: session.taskSupport?.drafts[step.id]?.work,
+              revision: session.taskSupport?.drafts[step.id]?.revision ?? 0,
+              savedStudio: (session.taskSupport as unknown as { studio?: Record<string, { taskId: string; version: number; revision: number; response: import("@aivo/lesson-shell/client").StudioResponse }> } | null)?.studio?.[step.id],
+              conflict: session.taskSupport?.work?.[step.id]?.status === "conflict",
+              workReceipt: session.taskSupport?.work?.[step.id],
+              saveDraft: session.saveTaskDraft,
+            } : undefined}
+            responseMethod={session.responseMethod}
+            onNext={session.next}
+            onExit={exitAndSave}
+            onVoiceUnsupported={session.voiceFallback}
+            onLearnerEvent={session.stageEvent}
+            onStuck={session.stuck}
+            explainerSlot={explainerSlot}
+            lessonGoal={session.lessonGoal}
+            curriculumSource={session.curriculumContext?.source ?? null}
+            promptInCard={!promptCard}
+            online={!offline}
+            hostVerdict={session.lastAnswer}
+            onDiscardUnverified={session.discardAttempt}
+            hostUnavailable={attemptUnavailable}
+            hostPending={attemptPending}
+            responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
+            speechTargetLanguage={session.targetLanguage}
+            sessionId={session.sessionId}
+            planVersion={session.planVersion}
+            learnerId={learnerId}
+            teachingInterest={teachingInterest}
+            teaching={session.teaching}
+            onTeachingEvent={session.teachingEvent}
+          />
+        );
+        const serverEnvelope =
+          (session as unknown as { envelope?: unknown }).envelope ??
+          (session.lesson as unknown as { envelope?: unknown }).envelope;
+        return (
+          <LearningStudioHost
+            enabled={isUnifiedLearningStudioEnabled() && serverEnvelope !== undefined}
+            envelope={serverEnvelope}
+            delegateNavigation
+            onBack={exitAndSave}
+            fallback={stepActivityNode}
+            renderStep={() => stepActivityNode}
+          />
+        );
+      })()}
       </>
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
