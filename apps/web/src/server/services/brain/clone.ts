@@ -87,7 +87,7 @@ export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: stri
   // the local row is never advanced ahead of the canonical store). The local
   // update below then only MIRRORS review state for the UI.
   if (brainCanonicalWritesEnabled()) {
-    await canonicalRequestRebuild(learnerId);
+    await canonicalRequestRebuild(learnerId, (note ?? "").trim().slice(0, 2000) || undefined);
   }
 
   const parentNote = (note ?? "").trim().slice(0, 2000) || undefined;

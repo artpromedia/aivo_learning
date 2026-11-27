@@ -139,19 +139,22 @@ export interface CanonicalCloneResult {
  * durable clone-job worker enforces; the rebuilt brain is born
  * pending_parent_review, so the teach gate closes until a human re-approves.
  */
-export async function canonicalRequestRebuild(learnerId: string): Promise<CanonicalCloneResult> {
+export async function canonicalRequestRebuild(learnerId: string, note?: string): Promise<CanonicalCloneResult> {
   const base = brainBase("clone");
   const token = await bearerToken("clone");
+  // J4 "Adjust details": a parent note rebuilds the brain under review with
+  // the note folded in (brain-svc /adjust); it stays pending approval.
+  const path = note ? ["api", "brain", learnerId, "adjust"] : ["api", "brain", "clone"];
   let res: Response;
   try {
-    res = await fetch(buildUpstreamUrl(base, ["api", "brain", "clone"], ""), {
+    res = await fetch(buildUpstreamUrl(base, path, ""), {
       method: "POST",
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
         accept: "application/json",
       },
-      body: JSON.stringify({ learner_id: learnerId }),
+      body: JSON.stringify(note ? { note } : { learner_id: learnerId }),
     });
   } catch {
     throw new CanonicalBrainWriteError("clone", "unreachable");

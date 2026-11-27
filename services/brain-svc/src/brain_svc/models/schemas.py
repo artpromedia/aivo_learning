@@ -55,6 +55,8 @@ class BrainCloneRequest(BaseModel):
     iep_profile_id: str | None = None
     discovery_results: DiscoveryResults | None = None
     parent_assessment_data: ParentAssessmentData | None = None
+    # J4 "Adjust details": the parent's note, folded into the rebuild under review.
+    parent_adjustment_note: str | None = None
     # ADR 0009 §6 — the PRIMARY clone input: a human-approved
     # learner-adaptive-profile revision (id + version + pinned evidence
     # bundle). When present, the clone records it on brain_states and folds
@@ -111,6 +113,10 @@ class ParentModification(BaseModel):
     parent_value: float | str | bool | None = None
     parent_note: str | None = None
     modified_at: str | None = None
+
+class BrainAdjustRequest(BaseModel):
+    note: str
+
 
 class BrainApproveRequest(BaseModel):
     parent_notes: str | None = None

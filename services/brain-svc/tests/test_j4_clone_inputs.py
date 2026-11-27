@@ -89,3 +89,11 @@ def test_no_evidence_loads_nothing():
     request = BrainCloneRequest(learner_id="lrn_1", tenant_id="t_1")
     assert hydrate_clone_request(_db([]), request) == []
     assert request.functioning_level == "STANDARD"
+
+
+def test_parent_adjustment_note_is_folded_into_the_rebuild():
+    request = BrainCloneRequest(learner_id="lrn_1", parent_adjustment_note="She reads better with larger text.")
+    xai = {"rai_compliance": {"data_sources": []}}
+    _fold_evidence_supports(request, [], xai)
+    assert xai["parent_adjustment"] == {"note": "She reads better with larger text."}
+    assert "Parent adjustment note" in xai["rai_compliance"]["data_sources"]

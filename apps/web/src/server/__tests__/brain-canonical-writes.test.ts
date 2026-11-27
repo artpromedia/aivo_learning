@@ -154,6 +154,20 @@ describe("flag ON — brain-svc is the authoritative writer", () => {
     expect(after?.approvalStatus).toBe(before?.approvalStatus);
   });
 
+  it("an Adjust-details note goes to brain-svc /adjust so the rebuild under review uses it", async () => {
+    process.env[FLAG] = "1";
+    process.env[BRAIN_URL] = "http://brain.internal:8010";
+    const { calls } = stubFetch((url) => {
+      if (url.includes("/api/brain/liam/adjust")) {
+        return new Response(JSON.stringify({ detail: "Brain already approved" }), { status: 409 });
+      }
+      return new Response("{}", { status: 200 });
+    });
+    await expect(regenerateBrainClone(db, parent, "liam", "Larger text please")).rejects.toThrow(CanonicalBrainWriteError);
+    expect(calls.some((u) => u.includes("/api/brain/liam/adjust"))).toBe(true);
+    expect(calls.some((u) => u.includes("/api/brain/clone"))).toBe(false);
+  });
+
   it("flag on without BRAIN_SVC_URL is a hard misconfiguration, never a silent fallback", async () => {
     process.env[FLAG] = "1";
     delete process.env[BRAIN_URL];

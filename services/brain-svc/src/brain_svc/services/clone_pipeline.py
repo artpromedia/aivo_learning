@@ -634,6 +634,9 @@ def _fold_evidence_supports(request: BrainCloneRequest, accommodations: list, xa
     if request.baseline_placement:
         sources.append("Baseline placement (theta and per-subject results)")
         xai_explanation["baseline_placement"] = request.baseline_placement
+    if request.parent_adjustment_note:
+        sources.append("Parent adjustment note")
+        xai_explanation["parent_adjustment"] = {"note": request.parent_adjustment_note}
     return accommodations
 
 
@@ -979,15 +982,17 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
         "learning_profile_revision_id": request.learning_profile_revision_id,
         "learning_profile_version": request.learning_profile_version,
         "bundle_snapshot_id": request.bundle_snapshot_id,
+        **({"parent_adjustment_note": request.parent_adjustment_note} if request.parent_adjustment_note else {}),
     }
     snapshot_id = str(uuid.uuid4())
     db.execute(
         text(
             """INSERT INTO brain_state_snapshots
                 (id, brain_state_id, learner_id, version, trigger, snapshot, created_at)
-               VALUES (:id, :bsid, :lid, :v, 'rebuild_new_evidence', :snap, :now)"""
+               VALUES (:id, :bsid, :lid, :v, :trigger, :snap, :now)"""
         ),
         {
+            "trigger": "parent_adjustment" if request.parent_adjustment_note else "rebuild_new_evidence",
             "id": snapshot_id,
             "bsid": existing["id"],
             "lid": request.learner_id,

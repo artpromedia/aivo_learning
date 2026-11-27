@@ -25,6 +25,7 @@ from brain_svc.contracts.change_contract import (
 from brain_svc.internal_secret import internal_sender_secret
 from brain_svc.models.database import get_db
 from brain_svc.models.schemas import (
+    BrainAdjustRequest,
     BrainAmendRequest,
     BrainApproveRequest,
     BrainCloneRequest,
@@ -41,7 +42,11 @@ from brain_svc.services.clone_job_worker import (
     recheck_learner_jobs,
     run_worker_pass,
 )
-from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
+from brain_svc.services.clone_pipeline import (
+    SEED_TEMPLATES,
+    clone_brain,
+    rebuild_brain_from_new_evidence,
+)
 from brain_svc.services.master_brain import (
     apply_master_upgrade,
     propagate_upgrade,
@@ -1045,6 +1050,42 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         "rai_acknowledgement": rai_acknowledgement,
         "approval_record": approval_record.model_dump(),
     }
+
+@router.post("/{learner_id}/adjust")
+async def adjust_brain(learner_id: str, request: BrainAdjustRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """J4 "Adjust details": rebuild the brain under review with the parent's note folded in.
+
+    The brain stays pending_parent_review — the parent approves the revised version.
+    """
+    _verify_parent_access(db, auth, learner_id)
+    _guard_discovery_mutation(db, learner_id)
+    note = (request.note or "").strip()[:2000]
+    if not note:
+        raise HTTPException(status_code=422, detail="note_required")
+    current = db.execute(
+        text("""SELECT approval_status, learning_profile_revision_id, learning_profile_version, bundle_snapshot_id
+                FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"""),
+        {"lid": learner_id},
+    ).mappings().first()
+    if not current:
+        raise HTTPException(status_code=404, detail="Brain state not found")
+    if current.get("approval_status") not in ("pending_parent_review", None):
+        raise HTTPException(status_code=409, detail=f"Brain already {current.get('approval_status')}")
+    clone_request = BrainCloneRequest(
+        learner_id=learner_id,
+        tenant_id=getattr(auth, "tenant_id", None),
+        parent_adjustment_note=note,
+        learning_profile_revision_id=current.get("learning_profile_revision_id"),
+        learning_profile_version=current.get("learning_profile_version"),
+        bundle_snapshot_id=current.get("bundle_snapshot_id"),
+    )
+    hydrate_clone_request(db, clone_request)
+    result = rebuild_brain_from_new_evidence(db, clone_request)
+    if isinstance(result, dict) and result.get("error"):
+        raise HTTPException(status_code=409, detail=result["error"])
+    db.commit()
+    return result
+
 
 @router.post("/{learner_id}/amend")
 async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
