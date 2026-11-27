@@ -144,7 +144,12 @@ import {
   baselineFinalizeFailureTotal,
 } from "../lib/metrics.js";
 
+/** J4 / D2: recommendation-svc's internal placement consent route. */
+export const PLACEMENT_CONSENT_PATH = "/api/recommendations/internal/placement-consent";
+export const PLACEMENT_CONSENT_EVENT = "baseline.placement_consent_requested";
+
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
+
 export const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
 
 /** Typed code for the grade-unresolvable refusal (recoverable: set the grade, retry). */
@@ -954,8 +959,36 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         );
       }
       const patch =
-        (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ??
-        null;
+        (applied as {
+          patch?: { deliveryLevel?: string; gradeBand?: string; deliveryLevels?: Record<string, string> };
+        } | null)?.patch ?? null;
+
+      // J4 / D2: the served bands are not final. Both projections are on the
+      // alignment (served + shadow); the delivery-policy/2 placement goes to
+      // the D3 approvers as a recommendation, applied only on approval.
+      const consentLadder = authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion);
+      if (consentLadder && learner.tenantId && Object.keys(academicThetas).length > 0) {
+        await enqueueAdaptiveEvent(tx, {
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+          eventType: PLACEMENT_CONSENT_EVENT,
+          aggregateType: "adaptive_baseline_session",
+          aggregateId: row.id,
+          payload: {
+            learnerId: learner.id,
+            sessionId: row.id,
+            enrolledGrade: patch?.gradeBand ?? enrolledBand ?? learner.gradeLevel ?? null,
+            subjectThetas: academicThetas,
+            currentDeliveryLevels: patch?.deliveryLevels ?? {},
+            currentGlobalDeliveryLevel: patch?.deliveryLevel ?? null,
+            ladder: consentLadder as unknown as Record<string, unknown>,
+          },
+          sourceService: "assessment-svc",
+          audience: "recommendation-svc",
+          targetPath: PLACEMENT_CONSENT_PATH,
+          idempotencyKey: `placement_consent:${row.id}`,
+        });
+      }
 
       stage = "profile_change";
       const decision = buildBaselineDecisionRecord({

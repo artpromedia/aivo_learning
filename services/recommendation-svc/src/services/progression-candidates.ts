@@ -790,8 +790,9 @@ export function buildPlacementV2ConsentCandidates(
         affectsInstructionalAccess: true,
         dedupScope: `placement_v2:${subjectKey}`,
         policyVersion: DELIVERY_POLICY_V2_VERSION,
-        // D2: Placement changes stay parent-only in every enrollment type.
-        requiredRecipients: [{ role: "parent" }],
+        // D2 consent is decided under the D3 approver rule, so every role
+        // that may approve is informed.
+        requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
       },
     );
     if (input.tenantId) rec.tenantId = input.tenantId;

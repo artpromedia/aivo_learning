@@ -111,7 +111,7 @@ async function buildTestApp(opts: {
 }
 
 describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", () => {
-  it("emits parent-only placement recommendations per subject where v2 differs from current band", () => {
+  it("emits placement recommendations per subject where v2 differs from current band", () => {
     const candidates = buildPlacementV2ConsentCandidates({
       learnerId: "persona-grade7",
       tenantId: "tenant-district-1",
@@ -128,7 +128,7 @@ describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", ()
     const mathRec = candidates[0]!;
     expect(mathRec.type).toBe("delivery_level_change");
     expect(mathRec.policyVersion).toBe("delivery-policy/2");
-    expect(mathRec.requiredRecipients).toEqual([{ role: "parent" }]);
+    expect(mathRec.requiredRecipients).toEqual([{ role: "parent" }, { role: "teacher" }, { role: "caregiver" }]);
     expect(mathRec.currentValue).toBe("6");
     expect(mathRec.proposedValue).toMatchObject({
       subjectKey: "math",
@@ -156,12 +156,12 @@ describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", ()
       "reading",
     ]);
     for (const c of candidates) {
-      expect(c.requiredRecipients).toEqual([{ role: "parent" }]);
+      expect(c.requiredRecipients).toEqual([{ role: "parent" }, { role: "teacher" }, { role: "caregiver" }]);
       expect(c.policyVersion).toBe("delivery-policy/2");
     }
   });
 
-  it("keeps D2 placement consent strictly parent-only even in a district enrollment", async () => {
+  it("decides D2 placement consent under the D3 rule (district: teacher or parent)", async () => {
     const store = new InMemoryRecommendationStore();
     const [placementRec] = buildPlacementV2ConsentCandidates({
       learnerId: "learner-7",
@@ -179,19 +179,50 @@ describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", ()
       },
       relationshipsByActor: {
         "teacher-1": ["teacher"],
-        "parent-1": ["guardian"],
+        "caregiver-1": ["caregiver"],
       },
     });
 
-    // Assigned teacher MUST be refused on D2 placement consent.
+    // A caregiver is not a district approver.
+    const caregiverRes = await app.inject({
+      method: "POST",
+      url: `/api/recommendations/${placementRec!.id}/accept`,
+      headers: { "x-actor-id": "caregiver-1", "x-actor-role": "caregiver", "x-tenant-id": "tenant-district-1" },
+      payload: {},
+    });
+    expect(caregiverRes.statusCode).toBe(403);
+    expect(caregiverRes.json().code).toBe("enrollment_rule_disallows_role");
+
+    // The assigned teacher may approve (learners without a linked parent).
     const teacherRes = await app.inject({
       method: "POST",
       url: `/api/recommendations/${placementRec!.id}/accept`,
       headers: { "x-actor-id": "teacher-1", "x-actor-role": "teacher", "x-tenant-id": "tenant-district-1" },
       payload: {},
     });
-    expect(teacherRes.statusCode).toBe(403);
-    expect(teacherRes.json().code).toBe("placement_consent_parent_only");
+    expect(teacherRes.statusCode).toBe(200);
+    expect(teacherRes.json().result.status).toBe("APPLIED");
+    await app.close();
+  });
+
+  it("lets the parent approve D2 placement consent in a district enrollment", async () => {
+    const store = new InMemoryRecommendationStore();
+    const [placementRec] = buildPlacementV2ConsentCandidates({
+      learnerId: "learner-7",
+      tenantId: "tenant-district-1",
+      enrolledGrade: "7",
+      subjectThetas: { math: 0.0 },
+      currentDeliveryLevels: { math: "6" },
+    });
+    store.seed(placementRec!);
+    const app = await buildTestApp({
+      store,
+      tenantEnrollments: {
+        "tenant-district-1": { tenantId: "tenant-district-1", tenantType: "B2B_DISTRICT" },
+      },
+      relationshipsByActor: { "parent-1": ["guardian"] },
+    });
+
 
     // Parent approval succeeds and applies automatically.
     const parentRes = await app.inject({

@@ -162,6 +162,41 @@ export async function deliverAssessmentOutboxRow(
     });
     return result.ok ? { ok: true } : { ok: false, error: result.error, retryable: lmsIntakeRetryable(result) };
   }
+  // J4 / D2: baseline placement consent recommendations. Production without
+  // RECOMMENDATION_SVC_URL keeps the row pending (retryable) so no placement
+  // consent request is dropped.
+  if (row.audience === "recommendation-svc") {
+    const base = process.env.RECOMMENDATION_SVC_URL?.trim()?.replace(/\/+$/, "");
+    if (!base) {
+      return { ok: false, error: "recommendation_svc_url_unset", retryable: true };
+    }
+    if (!row.targetPath) {
+      return { ok: false, error: "missing_target_path", retryable: false };
+    }
+    const result = await callInternalService({
+      serviceName: "assessment-svc",
+      audience: "recommendation-svc",
+      url: `${base}${row.targetPath}`,
+      tenantId: row.tenantId ?? undefined,
+      correlationId: row.correlationId ?? undefined,
+      causationId: row.causationId ?? undefined,
+      idempotencyKey: row.idempotencyKey,
+      body: {
+        eventType: row.eventType,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        idempotencyKey: row.idempotencyKey,
+        payload: row.payload,
+      },
+    });
+    if (result.ok) return { ok: true };
+    const status = result.status ?? null;
+    return {
+      ok: false,
+      error: result.error,
+      retryable: result.retryable || status === null || status >= 500 || status === 408 || status === 429,
+    };
+  }
   if (row.audience === "iep-svc") {
     const iepBaseUrl = process.env.IEP_SVC_URL?.trim()?.replace(/\/+$/, "");
     if (!iepBaseUrl) {
