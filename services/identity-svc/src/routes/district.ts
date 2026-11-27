@@ -2110,11 +2110,27 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         ? learnerIds.filter((id: unknown): id is string => typeof id === "string" && id.trim().length > 0)
         : [];
 
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const createAndSync = async (tx: any) => {
         const [created] = await tx
           .insert(classrooms)
           .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId: teacherId ?? null, capacity })
           .returning();
+        if (rosterLearners.length > 0) {
+          const validUuidCandidates = [...new Set(rosterLearners.filter((id: string) => UUID_RE.test(id)))];
+          if (validUuidCandidates.length > 0) {
+            const tenantLearners = await tx
+              .select({ id: learners.id })
+              .from(learners)
+              .where(and(eq(learners.tenantId, school.tenantId), inArray(learners.id, validUuidCandidates)));
+            if (tenantLearners.length > 0) {
+              await tx
+                .insert(classroomEnrollments)
+                .values(tenantLearners.map((l: { id: string }) => ({ classroomId: created.id, learnerId: l.id })))
+                .onConflictDoNothing();
+            }
+          }
+        }
         let rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
         if (teacherId && rosterLearners.length > 0) {
           rejected = (

@@ -51,6 +51,12 @@ test("D-25: district classroom create returns and records rejected roster ids", 
       .from(t.learnerTeachers)
       .where(and(eq(t.learnerTeachers.teacherUserId, teacher.id), eq(t.learnerTeachers.learnerId, learner.id)));
     assert.equal(links.length, 1, "the valid learner is still linked");
+    const classroomId = res.json().classroom?.id as string;
+    const enrollments = await db
+      .select()
+      .from(t.classroomEnrollments)
+      .where(and(eq(t.classroomEnrollments.classroomId, classroomId), eq(t.classroomEnrollments.learnerId, learner.id)));
+    assert.equal(enrollments.length, 1, "D-26: the valid learner is enrolled in the created classroom");
   } finally {
     await app.close();
     await t.closeDb(db);
