@@ -546,24 +546,28 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
     await _invalidateMismatched(tx, m);
     for (let attempt = 0; attempt < 4; attempt += 1) {
       let rows: Array<Record<string, any>>;
-      await tx.execute(sql`SAVEPOINT claim_attempt`);
+      const runClaimUpdate = (handle: any) =>
+        handle.execute(sql`
+          UPDATE lesson_reserve_items SET state = 'claimed', claimed_at = now(), claim_request_key = ${requestKey}
+           WHERE id = (
+             SELECT r.id FROM lesson_reserve_items r
+              WHERE r.state = 'ready' AND ${matchPredicate(m)}
+              ORDER BY r.plan_day ASC, r.created_at ASC
+              LIMIT 1
+              FOR UPDATE SKIP LOCKED)
+             AND state = 'ready'
+           RETURNING *`);
       try {
+        // Use Drizzle's nested transaction (postgres.js client.savepoint) rather
+        // than raw SAVEPOINT SQL: postgres.js tracks `uncaughtError` per scope
+        // and re-throws any rejected query on the outer scope even after a manual
+        // ROLLBACK TO SAVEPOINT.
         rows = rowsOf(
-          await tx.execute(sql`
-            UPDATE lesson_reserve_items SET state = 'claimed', claimed_at = now(), claim_request_key = ${requestKey}
-             WHERE id = (
-               SELECT r.id FROM lesson_reserve_items r
-                WHERE r.state = 'ready' AND ${matchPredicate(m)}
-                ORDER BY r.plan_day ASC, r.created_at ASC
-                LIMIT 1
-                FOR UPDATE SKIP LOCKED)
-               AND state = 'ready'
-             RETURNING *`),
+          typeof tx.transaction === "function"
+            ? await tx.transaction((subTx: any) => runClaimUpdate(subTx))
+            : await runClaimUpdate(tx),
         );
-        await tx.execute(sql`RELEASE SAVEPOINT claim_attempt`);
       } catch (err) {
-        await tx.execute(sql`ROLLBACK TO SAVEPOINT claim_attempt`);
-        await tx.execute(sql`RELEASE SAVEPOINT claim_attempt`);
         // 23505: a concurrent request with the same Idempotency-Key claimed first.
         if (requestKey && String((err as { code?: unknown })?.code ?? (err as { cause?: { code?: unknown } })?.cause?.code) === "23505") {
           const joined = await claimedForRequest(tx, m, requestKey);

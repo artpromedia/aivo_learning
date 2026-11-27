@@ -42,6 +42,7 @@ import {
   RESERVE_MIN_LESSONS,
   RESERVE_TARGET_DAYS,
   RESERVE_TARGET_LESSONS,
+  claimReserveItem,
   claimShellReserve,
   emitReserveDepthMetrics,
   fillShellReserve,
@@ -1155,3 +1156,110 @@ test("WS6.5 web service worker reserve script and client wrapper enforce TTL exp
   );
   assert.equal(afterPurge, null);
 });
+
+test("WS6.3 + postgres.js savepoint: claimReserveItem isolates 23505 in tx.transaction() so outer scope commits joined claim", async () => {
+  const winnerRow = {
+    id: randomUUID(),
+    tenant_id: TENANT_A,
+    learner_id: LEARNER_A,
+    tutor_slug: "nova",
+    subject: "Mathematics",
+    format: "lesson_shell",
+    skill_code: "MATH.7.RP.A.1",
+    objective_id: "MATH.7.RP.A.1",
+    grade_target: "7",
+    delivery_level: "4",
+    rubric_version: "r1",
+    prompt_version: "p1",
+    model_policy_version: "mp1",
+    safety_policy_version: "sp1",
+    profile_revision: "rev-1",
+    learner_context_digest: "sha256:ctx",
+    grounding_key: "g1",
+    plan_day: "2026-11-27",
+    state: "claimed",
+    generation_id: randomUUID(),
+    script: {},
+    quality_gate_result: {},
+    content_hash: "h1",
+    metering: {},
+    claim_request_key: "idem-race-1",
+    claimed_session_id: null,
+    claimed_at: new Date().toISOString(),
+    invalidated_reason: null,
+    invalidated_at: null,
+    created_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+  };
+
+  let nestedSavepointCalls = 0;
+  let outerQueryCount = 0;
+  let selectClaimedCalls = 0;
+
+  // Mimics postgres.js `scope()`: any error rejected directly by the outer `tx`
+  // latches `outerUncaughtError` and re-throws on commit even if caught in JS,
+  // whereas `tx.transaction()` opens an isolated sub-scope (client.savepoint).
+  const db = {
+    async transaction<T>(fn: (tx: any) => Promise<T>): Promise<T> {
+      let outerUncaughtError: unknown;
+      const makeTx = (isSubScope: boolean): any => ({
+        async execute(query: any) {
+          const chunks = query?.queryChunks ?? [];
+          const text = chunks
+            .map((c: any) => (Array.isArray(c?.value) ? c.value.join("") : ""))
+            .join(" ");
+          if (!isSubScope) outerQueryCount += 1;
+          if (/UPDATE lesson_reserve_items SET state = 'claimed'/i.test(text)) {
+            const err = Object.assign(new Error("duplicate key value violates unique constraint"), {
+              code: "23505",
+              constraint: "uq_lesson_reserve_claim_request",
+            });
+            if (!isSubScope && !outerUncaughtError) outerUncaughtError = err;
+            throw err;
+          }
+          if (/SELECT \* FROM lesson_reserve_items/i.test(text)) {
+            selectClaimedCalls += 1;
+            // First check before UPDATE sees nothing (concurrent winner not yet committed);
+            // post-23505 check sees the winner's committed claim.
+            return selectClaimedCalls >= 2 ? [winnerRow] : [];
+          }
+          return [];
+        },
+        async transaction<U>(subFn: (subTx: any) => Promise<U>): Promise<U> {
+          nestedSavepointCalls += 1;
+          return subFn(makeTx(true));
+        },
+      });
+      const res = await fn(makeTx(false));
+      if (outerUncaughtError) throw outerUncaughtError;
+      return res;
+    },
+  };
+
+  const claimed = await claimReserveItem(
+    db,
+    {
+      tenantId: TENANT_A,
+      learnerId: LEARNER_A,
+      tutorSlug: "nova",
+      format: "lesson_shell",
+      profileRevision: "rev-1",
+      learnerContextDigest: "sha256:ctx",
+      gradeTarget: "7",
+      deliveryLevel: "4",
+      objectiveId: "MATH.7.RP.A.1",
+      groundingKey: "g1",
+      rubricVersion: "r1",
+      promptVersion: "p1",
+      modelPolicyVersion: "mp1",
+      safetyPolicyVersion: "sp1",
+    },
+    { requestKey: "idem-race-1" },
+  );
+
+  assert.equal(nestedSavepointCalls, 1, "claim UPDATE must execute inside tx.transaction() savepoint");
+  assert.ok(outerQueryCount >= 3, "outer transaction runs SET LOCAL, pre-check, invalidation, and post-23505 join");
+  assert.equal(claimed?.joined, true);
+  assert.equal(claimed?.item.id, winnerRow.id);
+});
+
