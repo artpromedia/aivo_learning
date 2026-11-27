@@ -56,6 +56,13 @@ export interface StudioReviewCheck {
   steps?: number[];
   /** A stable code: why it failed or did not run. Never lesson text. */
   code?: string;
+  /** Optional structured verdict metadata attached to `second_review` checks (ADR 0028). */
+  verdictId?: string;
+  reviewerOfRecord?: "automated_redteam_review_agent" | "human_reviewer" | "model_reviewer";
+  reviewerModelId?: string;
+  reviewerModelFamily?: string;
+  reviewerRevision?: string;
+  rubricVersion?: string;
 }
 
 export const STUDIO_REVIEW_CHECK_IDS = [
@@ -85,6 +92,7 @@ export const LESSON_STUDIO_REVIEW_NOT_JUDGED = [
   "transfer_novelty",
   "resource_content_accessibility",
 ] as const;
+export type LessonStudioNotJudgedDimension = (typeof LESSON_STUDIO_REVIEW_NOT_JUDGED)[number];
 
 export interface StudioSiblingCoverage {
   /** criterion id → the strongest evidence ceiling a step that can capture it has. */
@@ -405,12 +413,58 @@ export function reviewStudioLesson(input: StudioReviewInput): StudioReviewDecisi
 
 /* ------------------------------ Second reviewer --------------------------- */
 
-/** A model or human reviewer that runs after the policy on every candidate the policy accepted. */
+/** Structured per-dimension result carried on a second-review verdict (ADR 0028). */
+export interface StudioSecondReviewDimensionResult {
+  dimension: LessonStudioNotJudgedDimension;
+  pass: boolean;
+  evidenceQuote: string;
+  confidence: number;
+}
+
+/** Verdict returned by a registered second reviewer (`second_review` slot). */
+export interface StudioSecondReviewVerdict {
+  accepted: boolean;
+  code?: string;
+  /** Structured verdict metadata recorded when the automated red-team review agent runs (ADR 0028). */
+  verdictId?: string;
+  lessonDigest?: string;
+  generatorModelId?: string;
+  generatorModelFamily?: string;
+  reviewerModelId?: string;
+  reviewerModelFamily?: string;
+  reviewerRevision?: string;
+  rubricVersion?: string;
+  reviewerOfRecord?: "automated_redteam_review_agent" | "human_reviewer" | "model_reviewer";
+  dimensionResults?: readonly StudioSecondReviewDimensionResult[];
+  decidedAt?: string;
+}
+
+/** A model, automated red-team agent, or human reviewer that runs after the policy on every candidate the policy accepted. */
 export interface StudioSecondReviewer {
   /** Recorded as the review record's `reviewer` for its check. Never a person's name. */
-  reviewer: "model_reviewer" | "human_reviewer";
+  reviewer: "model_reviewer" | "human_reviewer" | "automated_redteam_review_agent";
   version: string;
-  review(input: StudioReviewInput, signal: AbortSignal): Promise<{ accepted: boolean; code?: string }>;
+  review(input: StudioReviewInput, signal: AbortSignal): Promise<StudioSecondReviewVerdict>;
+}
+
+/** Build the `second_review` StudioReviewCheck entry preserving structured verdict metadata. */
+export function buildSecondReviewCheck(
+  verdict: StudioSecondReviewVerdict,
+  fallbackReviewer?: StudioSecondReviewer["reviewer"],
+): StudioReviewCheck {
+  return {
+    id: "second_review",
+    outcome: verdict.accepted ? "passed" : "failed",
+    ...(verdict.code ? { code: verdict.code } : {}),
+    ...(verdict.verdictId ? { verdictId: verdict.verdictId } : {}),
+    ...(verdict.reviewerOfRecord ?? fallbackReviewer
+      ? { reviewerOfRecord: verdict.reviewerOfRecord ?? fallbackReviewer }
+      : {}),
+    ...(verdict.reviewerModelId ? { reviewerModelId: verdict.reviewerModelId } : {}),
+    ...(verdict.reviewerModelFamily ? { reviewerModelFamily: verdict.reviewerModelFamily } : {}),
+    ...(verdict.reviewerRevision ? { reviewerRevision: verdict.reviewerRevision } : {}),
+    ...(verdict.rubricVersion ? { rubricVersion: verdict.rubricVersion } : {}),
+  };
 }
 
 let secondReviewer: StudioSecondReviewer | null = null;

@@ -172,7 +172,16 @@ export function correctAnswerFor(step: Step): RawAnswer {
       return { sceneResponse: {} };
     case "checkin":
     case "reflect":
+    case "story":
       return step.choices?.length ? { choiceIndex: 0 } : { acknowledged: true };
+    case "game": {
+      if (step.choices?.length) {
+        const idx = step.choices.findIndex((c) => c.correct);
+        return { choiceIndex: idx >= 0 ? idx : 0 };
+      }
+      if (step.answer?.length) return { order: [...step.answer] };
+      return { acknowledged: true };
+    }
     case "welcome":
     case "teach":
     case "intake":
@@ -455,6 +464,11 @@ export function revealFor(step: Step): AnswerReveal | null {
     case "exit": {
       const choiceIndexes = correctChoiceIndexes(step.choices);
       return choiceIndexes.length > 0 ? { choiceIndexes } : null;
+    }
+    case "game": {
+      const choiceIndexes = correctChoiceIndexes(step.choices);
+      if (choiceIndexes.length > 0) return { choiceIndexes };
+      return step.answer?.length ? { order: [...step.answer] } : null;
     }
     case "order":
     case "pads":

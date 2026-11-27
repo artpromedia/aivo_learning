@@ -402,6 +402,16 @@ spec:
                     operator: In
                     values: ["default-tutoring", "advanced-reasoning"]
               topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        # WS3 / ADR 0024: spread pool replicas across at least two failure
+        # domains (zones) so a single zone outage leaves one replica serving.
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: aivo-ali-inference
+              aivo.dev/pool: default-tutoring
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -645,6 +655,16 @@ spec:
                     operator: In
                     values: ["default-tutoring", "advanced-reasoning"]
               topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        # WS3 / ADR 0024: spread pool replicas across at least two failure
+        # domains (zones) so a single zone outage leaves one replica serving.
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: aivo-ali-inference
+              aivo.dev/pool: default-tutoring
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -888,6 +908,16 @@ spec:
                     operator: In
                     values: ["default-tutoring", "advanced-reasoning"]
               topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        # WS3 / ADR 0024: spread pool replicas across at least two failure
+        # domains (zones) so a single zone outage leaves one replica serving.
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: aivo-ali-inference
+              aivo.dev/pool: advanced-reasoning
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -1130,6 +1160,16 @@ spec:
                     operator: In
                     values: ["default-tutoring", "advanced-reasoning"]
               topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        # WS3 / ADR 0024: spread pool replicas across at least two failure
+        # domains (zones) so a single zone outage leaves one replica serving.
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: aivo-ali-inference
+              aivo.dev/pool: advanced-reasoning
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

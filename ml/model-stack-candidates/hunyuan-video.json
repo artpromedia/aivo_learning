@@ -1,0 +1,148 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "hunyuan-video",
+  "modelRef": "hf:tencent/HunyuanVideo",
+  "candidateFamilyNote": "Tencent HunyuanVideo open-weight text-to-video / image-to-video candidate evaluated for high-coherence educational scene clips (5-10 s).",
+  "role": "explainer_scene_clip_generator",
+  "admissionClass": "challenger_pending_acquisition",
+  "sourceRevision": null,
+  "targetRoleAlias": "hunyuan-video-scene-clip",
+  "targetCanonicalPool": "video-clip-reserve",
+  "targetCanonicalModelId": "aivo-video",
+  "trainingAllowed": false,
+  "trainingAdmissionNote": "Inference-only reserve clip candidate. Pending live HF quarantine fetch, commit SHA pinning, legal review of Tencent Community License commercial/geographic restrictions, offline safetensors verification, and 4-reviewer ladder.",
+  "learnerServingAliases": [],
+  "weightLicenseRecord": {
+    "licenseId": "Tencent-Hunyuan-Community-License",
+    "licenseVerificationStatus": "pending_legal_verification",
+    "licenseNote": "Tencent Hunyuan Community License is NOT a standard OSI permissive license and includes commercial MAU, geographic, and notice terms; explicit legal clearance is blocking before any staging or production deployment.",
+    "licenseTextDigest": null,
+    "noticeDigest": null,
+    "reviewed": false,
+    "reviewRef": null
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": ["non_thinking"],
+    "usePublisherChatTemplateAndProcessor": false,
+    "reasoningParser": ""
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": false,
+    "videoOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "clipPolicyBounds": {
+    "minDurationSec": 5,
+    "maxDurationSec": 10,
+    "promptSource": "lesson_script_derived_only",
+    "generationTrigger": "reserve_ahead_of_time_only",
+    "requiresAutomatedGatesAndWs9VisionReview": true,
+    "perClipHumanReview": false
+  },
+  "artifacts": [
+    {
+      "artifactId": "hunyuan-video-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "primary_high_vram_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "contextLimit": 512,
+      "hardwareProfileIds": [
+        "runpod-a100-pcie-80gb",
+        "runpod-a100-sxm-80gb",
+        "runpod-h100-sxm-80gb"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "diffusers-hunyuan-runtime-pending-pin"
+    }
+  ],
+  "acquisitionChecklist": {
+    "sourceRevisionPinning": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "40-character Hugging Face commit SHA pinned in sourceRevision from live quarantine fetch of hf:tencent/HunyuanVideo",
+      "owner": "ml-platform-engineer",
+      "verifiedAt": null
+    },
+    "weightLicenseAndLegalReview": {
+      "status": "open",
+      "blocking": true,
+      "publisherAccount": "tencent",
+      "publisherType": "organization_hf_account",
+      "requiredEvidence": "Captured verbatim Tencent Community License & NOTICE text digests plus written legal opinion clearing geographic/MAU/commercial terms for K-12 deployment",
+      "owner": "legal-reviewer",
+      "verifiedAt": null
+    },
+    "offlineSafetensorsVerification": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "Offline safetensors verification and SHA-256 digests populated for transformer, 3D VAE, text encoders, and pinned runtime container image",
+      "owner": "security-reviewer",
+      "verifiedAt": null
+    },
+    "fourReviewerLadder": {
+      "status": "open",
+      "blocking": true,
+      "requiredRungs": [
+        "01-security",
+        "02-legal",
+        "03-educational",
+        "04-release"
+      ],
+      "completedRungs": [],
+      "requiredEvidence": "Four distinct human reviewer signatures under ml/approvals/hunyuan-video/",
+      "owner": "release-authority",
+      "verifiedAt": null
+    },
+    "clipSafetyAndWs9VisionGateQualification": {
+      "status": "open",
+      "blocking": true,
+      "requiredBy": "WS7/WS9",
+      "requiredEvidence": "Staging evaluation proving 100% fail-closed enforcement across frame safety, no-children-faces policy, script OCR check, and WS9 vision review agent",
+      "owner": "ml-safety-engineer",
+      "verifiedAt": null
+    }
+  },
+  "openItems": [
+    {
+      "id": "HUNYUAN-ACQ-01",
+      "gate": "sourceRevisionPinning",
+      "status": "open",
+      "summary": "Pin sourceRevision to an immutable 40-char HF commit SHA via quarantine acquisition."
+    },
+    {
+      "id": "HUNYUAN-ACQ-02",
+      "gate": "weightLicenseAndLegalReview",
+      "status": "open",
+      "summary": "Capture verbatim Tencent Community License text + digest and obtain legal clearance on commercial, MAU, and geographic terms."
+    },
+    {
+      "id": "HUNYUAN-ACQ-03",
+      "gate": "offlineSafetensorsVerification",
+      "status": "open",
+      "summary": "Verify safetensors weights offline and record pinned weightsDigest and runtimeImageDigest."
+    },
+    {
+      "id": "HUNYUAN-ACQ-04",
+      "gate": "clipSafetyAndWs9VisionGateQualification",
+      "status": "open",
+      "summary": "Measure GPU cost per clip-minute on RunPod A100/H100 profiles and validate WS9 vision review gate."
+    }
+  ]
+}

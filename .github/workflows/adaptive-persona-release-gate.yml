@@ -1,0 +1,60 @@
+name: Adaptive Persona Release Gate (WS8)
+
+# WS8: Required release-branch check proving the adaptive lesson generation
+# design end-to-end on the fixed persona (grade 7 enrolled, math=4, ELA=7,
+# IEP read_aloud + extended_time, soccer interest, Spanish-speaking guardian)
+# against staging with production flag values.
+
+on:
+  push:
+    branches:
+      - "release/*"
+  pull_request:
+    branches:
+      - "release/*"
+  workflow_dispatch:
+    inputs:
+      staging_url:
+        description: "Staging base URL with production flags"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  adaptive-persona-release-gate:
+    name: adaptive-persona-release-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Typecheck e2e suite
+        working-directory: e2e
+        run: npm run typecheck
+
+      - name: Run WS8 Adaptive Persona Release Gate
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_E2E_BASE_URL || 'http://127.0.0.1:3000' }}
+          E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN }}
+        run: npx playwright test --config=playwright.adaptive-persona.config.ts
+
+      - name: Upload WS8 release gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws8-adaptive-persona-results
+          path: e2e/test-results/adaptive-persona-results.json
+          if-no-files-found: ignore

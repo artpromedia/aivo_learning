@@ -34,10 +34,14 @@ def reply(content=TEXT, finish_reason="stop", usage=True):
 
 @pytest.fixture
 def bridge(monkeypatch):
+    from ai_svc.services import third_party_ai_permission as permissions
+
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_ENABLED", "true")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_MODEL", MODEL)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-secret")
-    monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", raising=False)
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "demo")
+    monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", raising=False)
+    monkeypatch.delenv("AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES", raising=False)
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "0.02")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0.1")
     owned = AsyncMock(
@@ -55,12 +59,19 @@ def bridge(monkeypatch):
     monkeypatch.setattr(gateway.hosted_reservations, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", receipts)
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: False)
+    monkeypatch.setattr(
+        permissions, "has_third_party_ai_permission", AsyncMock(return_value=True)
+    )
     return SimpleNamespace(owned=owned, vendor=vendor, ledger=ledger, receipts=receipts)
 
 
 async def complete(**kwargs):
     kwargs.setdefault(
-        "routing", RoutingContext(signals=RoutingSignals(task_type="tutor_conversation"))
+        "routing",
+        RoutingContext(
+            signals=RoutingSignals(task_type="tutor_conversation"),
+            learner_ref="learner-1",
+        ),
     )
     return await gateway.generate_completion(
         "Teach with nature examples.", "Explain circles.", tenant_id="demo", **kwargs
@@ -125,7 +136,10 @@ async def test_known_direct_identifiers_in_input_do_not_egress(bridge):
             "Teach",
             "My email is student@example.com",
             tenant_id="demo",
-            routing=RoutingContext(signals=RoutingSignals(task_type="tutor_conversation")),
+            routing=RoutingContext(
+                signals=RoutingSignals(task_type="tutor_conversation"),
+                learner_ref="learner-1",
+            ),
         )
     assert exc.value.attempted[-1]["outcome"] == "input_transfer_blocked"
     bridge.vendor.assert_not_awaited()
@@ -204,7 +218,10 @@ async def test_chat_keeps_system_and_multi_turn_history_for_anthropic(bridge):
     result, model = await gateway.generate_chat_completion(
         messages,
         tenant_id="demo",
-        routing=RoutingContext(signals=RoutingSignals(task_type="tutor_conversation")),
+        routing=RoutingContext(
+            signals=RoutingSignals(task_type="tutor_conversation"),
+            learner_ref="learner-1",
+        ),
     )
     assert bridge.vendor.await_args.kwargs["messages"] == messages
     assert model == MODEL and result["receipt_id"] == "receipt-anthropic"
@@ -377,7 +394,10 @@ async def test_tutor_runtime_helper_reaches_controlled_fallback(bridge):
         [{"role": "user", "content": "Help with circles."}],
         max_tokens=512,
         tenant_id="demo",
-        routing=RoutingContext(signals=RoutingSignals(task_type="tutor_conversation")),
+        routing=RoutingContext(
+            signals=RoutingSignals(task_type="tutor_conversation"),
+            learner_ref="learner-1",
+        ),
     )
     assert result["provider"] == "anthropic"
 
@@ -403,16 +423,30 @@ async def test_learner_linked_fallback_reads_active_permission(bridge, monkeypat
 
 
 @pytest.mark.asyncio
-async def test_trusted_brain_permission_assertion_still_supported(bridge, monkeypatch):
+async def test_trusted_brain_permission_assertion_requires_service_allowlist(
+    bridge, monkeypatch, caplog
+):
     from ai_svc.services import third_party_ai_permission as permissions
 
     check = AsyncMock(side_effect=AssertionError("brain already verified permission"))
     monkeypatch.setattr(permissions, "has_third_party_ai_permission", check)
     routing = RoutingContext(
-        signals=RoutingSignals(task_type="tutor_conversation"), learner_ref="learner-1"
+        signals=RoutingSignals(task_type="tutor_conversation"),
+        learner_ref="learner-1",
+        caller_service="brain-svc",
     )
-    assert (await complete(routing=routing, hosted_allowed=True))["provider"] == "anthropic"
+    # Without explicit AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES, hosted_allowed=True is refused.
+    with pytest.raises(SelfHostedUnavailable) as exc:
+        await complete(routing=routing, hosted_allowed=True)
+    assert exc.value.attempted[-1]["outcome"] == "third_party_ai_bypass_unauthorized"
+    bridge.vendor.assert_not_awaited()
+
+    # With brain-svc explicitly allow-listed, hosted_allowed=True succeeds and emits audit event.
+    monkeypatch.setenv("AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES", "brain-svc")
+    with caplog.at_level("INFO", logger="ai-svc.llm_gateway"):
+        assert (await complete(routing=routing, hosted_allowed=True))["provider"] == "anthropic"
     check.assert_not_awaited()
+    assert any("hosted_consent_bypass_authorized" in r.message for r in caplog.records)
 
 
 @pytest.mark.asyncio
@@ -468,6 +502,30 @@ def test_invalid_enabled_configuration_fails_closed(name, value):
         anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, env)
 
 
+def test_unset_allowlist_cutover_and_lesson_generation_exclusion():
+    base = {
+        "AIVO_ANTHROPIC_FALLBACK_ENABLED": "true",
+        "AIVO_ANTHROPIC_FALLBACK_MODEL": MODEL,
+        "ANTHROPIC_API_KEY": "test-secret",
+    }
+    unset_cfg = anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, base)
+    assert unset_cfg is not None
+    assert unset_cfg.allows("demo") is False
+
+    explicit_cfg = anthropic_fallback_config(
+        gateway.COST_PER_1K_TOKENS,
+        {
+            **base,
+            "AIVO_ANTHROPIC_FALLBACK_TENANTS": "demo,pilot-1",
+            "AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS": "pilot-1",
+        },
+    )
+    assert explicit_cfg is not None
+    assert explicit_cfg.allows("demo") is True
+    assert explicit_cfg.allows("pilot-1") is False
+    assert explicit_cfg.allows("demo", purpose="lesson_generation") is False
+
+
 def test_production_and_staging_values_enable_priced_fallback_without_embedded_key():
     root = Path(__file__).resolve().parents[3]
     expected = {"staging": "anthropic/claude-opus-5", "production": MODEL}
@@ -477,8 +535,16 @@ def test_production_and_staging_values_enable_priced_fallback_without_embedded_k
         )
         env = values["env"]
         assert "ANTHROPIC_API_KEY" not in env
+        # Unset AIVO_ANTHROPIC_FALLBACK_TENANTS fails closed (allows no tenant).
         config = anthropic_fallback_config(
             gateway.COST_PER_1K_TOKENS, {**env, "ANTHROPIC_API_KEY": "test-secret"}
         )
-        assert config and config.allows("demo") and config.model == model
+        assert config and config.model == model and config.allows("demo") is False
+        # Explicitly allow-listing a tenant permits tutoring, never lesson generation.
+        allowlisted = anthropic_fallback_config(
+            gateway.COST_PER_1K_TOKENS,
+            {**env, "ANTHROPIC_API_KEY": "test-secret", "AIVO_ANTHROPIC_FALLBACK_TENANTS": "demo"},
+        )
+        assert allowlisted and allowlisted.allows("demo") is True
+        assert allowlisted.allows("demo", purpose="lesson_generation") is False
 

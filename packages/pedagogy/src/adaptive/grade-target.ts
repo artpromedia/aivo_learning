@@ -27,6 +27,11 @@ export type GradeTargetSource =
   | "alignment_partial"
   | "grade_level_fallback";
 
+export type GradeTargetFallbackReason =
+  | "placement_deferred"
+  | "alignment_without_placement"
+  | "no_alignment";
+
 export type GradeTargetResolution =
   | {
       ok: true;
@@ -35,6 +40,21 @@ export type GradeTargetResolution =
       /** Band the content is DELIVERED at (≤ gradeTarget). */
       deliveryLevel: string;
       source: GradeTargetSource;
+      /**
+       * True only when the delivery level came from a measured placement;
+       * false when any fallback to the enrolled grade occurred (WS1.3).
+       */
+      levelMeasured: boolean;
+      /**
+       * Typed reason whenever deliveryLevel fell back to the enrolled grade
+       * instead of a measured placement (WS1.3).
+       */
+      fallbackReason?: GradeTargetFallbackReason;
+      /**
+       * Explicit notice for planners and UI surfaces when level is not yet
+       * measured, preventing silent treatment as a confirmed placement.
+       */
+      measurementNotice?: "level_not_yet_measured";
     }
   | { ok: false; reason: "grade_unresolvable" };
 
@@ -53,7 +73,37 @@ export function resolveGradeTargets(opts: {
    * DELIVERED each subject at its own level.
    */
   subject?: string | null;
+  /** Optional observer called whenever a fallback occurs (logging/metrics). */
+  onFallback?: (event: {
+    reason: GradeTargetFallbackReason;
+    gradeTarget: string;
+    deliveryLevel: string;
+    subject: string | null;
+  }) => void;
 }): GradeTargetResolution {
+  const reportFallback = (
+    reason: GradeTargetFallbackReason,
+    gradeTarget: string,
+    deliveryLevel: string,
+    source: GradeTargetSource,
+  ): GradeTargetResolution => {
+    opts.onFallback?.({
+      reason,
+      gradeTarget,
+      deliveryLevel,
+      subject: opts.subject ?? null,
+    });
+    return {
+      ok: true,
+      gradeTarget,
+      deliveryLevel,
+      source,
+      levelMeasured: false,
+      fallbackReason: reason,
+      measurementNotice: "level_not_yet_measured",
+    };
+  };
+
   const a =
     opts.alignment && typeof opts.alignment === "object"
       ? (opts.alignment as Record<string, unknown>)
@@ -69,12 +119,7 @@ export function resolveGradeTargets(opts: {
         ? (a.placement_deferral as { status?: unknown }).status
         : null;
     if (deferralStatus === "deferred") {
-      return {
-        ok: true,
-        gradeTarget: gradeBand,
-        deliveryLevel: gradeBand,
-        source: "alignment_partial",
-      };
+      return reportFallback("placement_deferred", gradeBand, gradeBand, "alignment_partial");
     }
 
     const subjectKey = canonicalSubjectKey(opts.subject);
@@ -134,35 +179,37 @@ export function resolveGradeTargets(opts: {
         gradeTarget: gradeBand,
         deliveryLevel: subjectBand,
         source: hasProvisional || hasDeferred ? "alignment_partial" : "alignment_subject",
+        levelMeasured: true,
       };
     }
     if (backfillBand) {
-      return {
-        ok: true,
-        gradeTarget: gradeBand,
-        deliveryLevel: backfillBand,
-        source: "alignment_partial",
-      };
+      return reportFallback(
+        hasDeferred ? "placement_deferred" : "alignment_without_placement",
+        gradeBand,
+        backfillBand,
+        "alignment_partial",
+      );
     }
   }
 
   if (gradeBand && deliveryLevel) {
-    return { ok: true, gradeTarget: gradeBand, deliveryLevel, source: "alignment" };
+    return {
+      ok: true,
+      gradeTarget: gradeBand,
+      deliveryLevel,
+      source: "alignment",
+      levelMeasured: true,
+    };
   }
   if (gradeBand) {
     // Alignment knows the enrolled grade but carries no placement yet
-    // (e.g. written before the baseline ran): deliver at the enrolled grade.
-    return { ok: true, gradeTarget: gradeBand, deliveryLevel: gradeBand, source: "alignment_partial" };
+    // (e.g. written before the baseline ran): explicitly report fallback.
+    return reportFallback("alignment_without_placement", gradeBand, gradeBand, "alignment_partial");
   }
 
   const fallback = normalizeGradeBand(opts.learnerGradeLevel);
   if (fallback) {
-    return {
-      ok: true,
-      gradeTarget: fallback,
-      deliveryLevel: fallback,
-      source: "grade_level_fallback",
-    };
+    return reportFallback("no_alignment", fallback, fallback, "grade_level_fallback");
   }
   return { ok: false, reason: "grade_unresolvable" };
 }

@@ -237,3 +237,92 @@ export function authoredServeDecision(args: {
   if (args.measuredReadability == null) return "serve";
   return args.measuredReadability > demand + READING_DEMAND_TOLERANCE_FK ? "refuse" : "serve";
 }
+
+export type AuthoredServePlan =
+  | {
+      strategy: "certified_variant";
+      targetObjectiveSkillId: string;
+      targetGrade: string;
+      deliveryLevel: string;
+      variant: CertifiedVariant;
+      fallbackReason: null;
+    }
+  | {
+      strategy: "bridge_fallback";
+      targetObjectiveSkillId: string;
+      targetGrade: string;
+      deliveryLevel: string;
+      bridgeSkillId: string | null;
+      fallbackReason: "certified_variant_unavailable_fallback_bridge";
+      queuedRequestId: string | null;
+    };
+
+/**
+ * WS2.4: Authored-mode serving selection.
+ *
+ * Always prefers a CERTIFIED variant of the enrolled-grade `targetObjective`
+ * leveled to `deliveryLevel`. Falls back to a lower-grade bridge skill ONLY
+ * when no certified variant exists, queuing a variant request and recording
+ * the explicit reason (`certified_variant_unavailable_fallback_bridge`).
+ */
+export async function selectAuthoredServePlan(args: {
+  db?: DbLike;
+  tutorSlug: string;
+  targetObjectiveSkillId: string;
+  targetGrade: string;
+  deliveryLevel: string;
+  locale: string;
+  responseMode: string;
+  fallbackBridgeSkillId: string | null;
+  tenantId?: string | null;
+  learnerId?: string | null;
+  selectVariant?: (key: CertifiedVariantKey) => Promise<CertifiedVariant | null>;
+  queueRequest?: (key: CertifiedVariantKey, reason: string) => Promise<{ id: string | null }>;
+}): Promise<AuthoredServePlan> {
+  const key: CertifiedVariantKey = {
+    tutorSlug: args.tutorSlug,
+    skillCode: args.targetObjectiveSkillId,
+    targetGrade: args.targetGrade,
+    readingDemand: args.deliveryLevel,
+    locale: args.locale,
+    responseMode: args.responseMode,
+  };
+
+  const variant = args.selectVariant
+    ? await args.selectVariant(key)
+    : args.db
+      ? await selectCertifiedVariant(args.db, key)
+      : null;
+
+  if (variant) {
+    return {
+      strategy: "certified_variant",
+      targetObjectiveSkillId: args.targetObjectiveSkillId,
+      targetGrade: args.targetGrade,
+      deliveryLevel: args.deliveryLevel,
+      variant,
+      fallbackReason: null,
+    };
+  }
+
+  const queued = args.queueRequest
+    ? await args.queueRequest(key, "certified_variant_unavailable_fallback_bridge")
+    : args.db
+      ? await queueContentVariantRequest(args.db, {
+          tenantId: args.tenantId ?? null,
+          learnerId: args.learnerId ?? null,
+          key,
+          reason: "certified_variant_unavailable_fallback_bridge",
+        })
+      : { id: null };
+
+  return {
+    strategy: "bridge_fallback",
+    targetObjectiveSkillId: args.targetObjectiveSkillId,
+    targetGrade: args.targetGrade,
+    deliveryLevel: args.deliveryLevel,
+    bridgeSkillId: args.fallbackBridgeSkillId,
+    fallbackReason: "certified_variant_unavailable_fallback_bridge",
+    queuedRequestId: queued.id,
+  };
+}

@@ -2754,6 +2754,9 @@ importers:
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@aivo/executive-function':
+        specifier: workspace:*
+        version: link:../../packages/executive-function
       '@aivo/feature-flags':
         specifier: workspace:*
         version: link:../../packages/feature-flags

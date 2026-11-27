@@ -236,6 +236,18 @@ function isAnswerCorrect(step: Step, answer: RawAnswer, locale?: NumeralLocaleCo
       if (typeof answer.choiceIndex !== "number") return false;
       return correctChoiceIndexes(step.choices).includes(answer.choiceIndex);
     }
+    case "game": {
+      if (typeof answer.choiceIndex === "number" && step.choices?.length) {
+        return correctChoiceIndexes(step.choices).includes(answer.choiceIndex);
+      }
+      if (Array.isArray(answer.order) && step.answer?.length) {
+        return (
+          answer.order.length === step.answer.length &&
+          answer.order.every((v, i) => v === step.answer![i])
+        );
+      }
+      return false;
+    }
     case "order":
     case "pads": {
       if (!Array.isArray(answer.order) || !step.answer) return false;
@@ -299,6 +311,7 @@ export function isGradedStep(
     step.kind === "checkin" ||
     step.kind === "reflect" ||
     step.kind === "teach" ||
+    step.kind === "story" ||
     step.kind === "intake"
   ) {
     return false;

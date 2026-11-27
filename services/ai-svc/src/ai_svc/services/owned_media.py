@@ -8,6 +8,7 @@ import json
 import os
 import re
 import time
+from collections.abc import Mapping
 from typing import Any
 
 import httpx
@@ -23,6 +24,34 @@ MAX_INPUT_BYTES = 5 * 1024 * 1024
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 MAX_OUTPUT_BYTES = 8 * 1024 * 1024
 _DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")
+
+
+def owned_media_binding_issues(
+    modality: str, env: Mapping[str, str] | None = None
+) -> list[str]:
+    """Validate startup-time binding prerequisites for an owned media modality.
+
+    Returns a list of human-readable issues (empty when configured). Does not
+    make network calls; ensures operators catch a missing ``aivo-tts`` /
+    ``aivo-asr`` entry in ``AIVO_SELF_HOSTED_MODELS`` or a missing
+    ``AIVO_MODEL_GATEWAY_URL`` at boot instead of failing at learner runtime.
+    """
+    e = os.environ if env is None else env
+    model = MODELS.get(modality)
+    if not model:
+        return [f"unknown owned media modality {modality!r}"]
+    issues: list[str] = []
+    if (e.get("AIVO_SELF_HOSTED_FIRST") or "on").strip().lower() in {"off", "false", "0"}:
+        issues.append("AIVO_SELF_HOSTED_FIRST is disabled")
+    if not (e.get("AIVO_MODEL_GATEWAY_URL") or "").strip():
+        issues.append("AIVO_MODEL_GATEWAY_URL is not configured")
+    allowlist = {
+        m.strip() for m in (e.get("AIVO_SELF_HOSTED_MODELS") or "").split(",") if m.strip()
+    }
+    default_model = (e.get("AIVO_SELF_HOSTED_DEFAULT_MODEL") or "").strip()
+    if model not in allowlist and default_model != model:
+        issues.append(f"{model!r} is not allow-listed in AIVO_SELF_HOSTED_MODELS")
+    return issues
 
 
 def _refuse(modality: str, code: str) -> MediaEgressFailed:

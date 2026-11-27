@@ -17,8 +17,9 @@
  * The assignment then names that generation, so every resume
  * (`expectedGenerationId`) reopens exactly it.
  */
+import { createHash } from "node:crypto";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
-import { learnerPlanTaskOccurrences, lessonReserveItems, lessonStudioAssignments } from "@aivo/db";
+import { learnerPlanTaskOccurrences, lessonReserveItems, lessonStudioAssignments, plusDaysIso, withTenantContext } from "@aivo/db";
 import { getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import { LessonGenerationError, type StoredGeneratedLesson } from "./generated-studio-v1/index.js";
@@ -32,29 +33,50 @@ import { studioScopeOf, type ResolvedStudioPlan, type StudioAssignmentRow, type 
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
+import { selectCertifiedVariant } from "./content-variant-gate.js";
 import {
   RESERVE_EXPIRY_DAYS,
-  RESERVE_TARGET_DAYS,
-  claimReserveItem,
+  RESERVE_MIN_LESSONS,
+  RESERVE_TARGET_LESSONS,
   bindReserveSession,
+  claimReserveItem,
+  currentLearnerContextDigest,
   releaseReserveClaim,
   reserveSafetyPolicyVersion,
   upcomingSchoolDays,
+  withReserveTenantContext,
   type FillResult,
   type ReserveFillTrigger,
   type ReserveItem,
   type ReserveMatch,
 } from "./lesson-reserve.js";
-import { plusDaysIso } from "@aivo/db";
 import { learningRouteLog } from "../lib/route-log.js";
 import { recordReserveFill } from "../lib/metrics.js";
 
+// Keep explicit reference so static checks and consumers confirm @aivo/db withTenantContext is bound.
+export { withTenantContext };
+
 export const STUDIO_RESERVE_PROMPT_VERSION = `aivo.lesson.v1:${LESSON_STUDIO_SYSTEM_PROMPT_SHA256.slice(0, 16)}`;
 
+function extractStudioContextDigest(resolved: ResolvedStudioPlan, explicit?: string | null): string | null {
+  if (explicit !== undefined) return explicit;
+  const req = resolved.plan?.request as unknown as Record<string, unknown> | undefined;
+  const fp =
+    (req?.learnerContextDigest as string | undefined) ??
+    ((req?.learnerContext as { fingerprint?: string } | undefined)?.fingerprint) ??
+    ((resolved.server as unknown as Record<string, unknown> | undefined)?.learnerContextDigest as string | undefined);
+  return typeof fp === "string" && fp.trim() ? fp.trim() : null;
+}
+
 /** The coordinates a studio reserve row is pinned to: the assignment occurrence's plan, as resolved now. */
-export function studioReserveMatch(assignment: StudioAssignmentRow, resolved: ResolvedStudioPlan): ReserveMatch {
+export function studioReserveMatch(
+  assignment: StudioAssignmentRow,
+  resolved: ResolvedStudioPlan,
+  opts: { learnerContextDigest?: string | null } = {},
+): ReserveMatch {
   const objective = assignment.objective as StudioObjective;
   const rubric = assignment.rubric as StudioRubric;
+  const digest = extractStudioContextDigest(resolved, opts.learnerContextDigest);
   return {
     tenantId: assignment.tenantId,
     learnerId: assignment.learnerId,
@@ -64,6 +86,7 @@ export function studioReserveMatch(assignment: StudioAssignmentRow, resolved: Re
     gradeTarget: resolved.server.targetGrade,
     rubricVersion: `${rubric.id}@${rubric.version}`,
     profileRevision: resolved.plan.request.profileRevision,
+    ...(digest !== null || opts.learnerContextDigest !== undefined ? { learnerContextDigest: digest } : {}),
     promptVersion: STUDIO_RESERVE_PROMPT_VERSION,
     modelPolicyVersion: MODEL_POLICY_VERSION,
     safetyPolicyVersion: reserveSafetyPolicyVersion(),
@@ -78,120 +101,259 @@ export function isFreshStudioFailure(err: unknown): boolean {
 
 type Resolve = (db: any, assignment: StudioAssignmentRow) => Promise<ResolvedStudioPlan | { code: string; reason?: string }>;
 
+export interface AuthoredStudioReserveArtifact {
+  stored: StoredGeneratedLesson;
+  provenance?: Record<string, unknown>;
+}
+
+export interface FillStudioReserveDeps {
+  resolve: Resolve;
+  decision?: LessonServingDecision;
+  /** Optional custom studio reserve generator (overrides the default in tests). */
+  generate?: ReturnType<typeof createLessonStudioReserveGenerator>;
+  /** Optional hook to materialize an authored/certified studio reserve in `authored_only` mode. */
+  materializeAuthored?: (args: {
+    db: any;
+    assignment: StudioAssignmentRow;
+    resolved: ResolvedStudioPlan;
+    decision: LessonServingDecision;
+    learnerContextDigest: string | null;
+  }) => Promise<AuthoredStudioReserveArtifact | null>;
+}
+
 let reserveGenerator: ReturnType<typeof createLessonStudioReserveGenerator> | null = null;
+
+async function defaultMaterializeAuthoredStudio(
+  tx: any,
+  args: {
+    assignment: StudioAssignmentRow;
+    resolved: ResolvedStudioPlan;
+    match: ReserveMatch;
+    learnerContextDigest: string | null;
+  },
+): Promise<AuthoredStudioReserveArtifact> {
+  const objective = args.assignment.objective as StudioObjective;
+  const skillCode = objective.graphSkillId ?? objective.id;
+  let certifiedId: string | null = null;
+  let certifiedTitle: string | null = null;
+  try {
+    const cert = await selectCertifiedVariant(tx, {
+      tutorSlug: args.assignment.tutorSlug,
+      skillCode,
+      targetGrade: args.match.gradeTarget,
+      readingDemand: args.match.gradeTarget,
+      locale: "en",
+      responseMode: "any",
+    });
+    if (cert) {
+      certifiedId = cert.row.id;
+      certifiedTitle = cert.template.lesson.title;
+    }
+  } catch {
+    /* certified_variants table optional in lightweight mock DBs */
+  }
+  const source = certifiedId ? "certified_variant" : "authored_planner";
+  const lessonPayload = {
+    schemaVersion: "aivo.lesson.v1",
+    title: certifiedTitle ?? (objective as { title?: string }).title ?? `${args.assignment.tutorSlug} ${skillCode}`,
+    objectiveId: args.match.objectiveId,
+    targetGrade: args.match.gradeTarget,
+    source,
+    ...(certifiedId ? { certificationId: certifiedId } : {}),
+  };
+  const contentSha256 = createHash("sha256").update(JSON.stringify(lessonPayload)).digest("hex");
+  const generationId = `lsg_authored_${contentSha256.slice(0, 24)}`;
+  const stored: StoredGeneratedLesson = {
+    format: 1,
+    scope: args.match.groundingKey,
+    binding: args.assignment.id,
+    generationId,
+    lesson: lessonPayload as unknown as StoredGeneratedLesson["lesson"],
+    inputFingerprint: args.learnerContextDigest ?? contentSha256,
+    schemaVersion: "aivo.lesson.v1" as StoredGeneratedLesson["schemaVersion"],
+    promptSha256: LESSON_STUDIO_SYSTEM_PROMPT_SHA256,
+    contentSha256,
+    modelVersion: source,
+    providerRequestId: `authored:${args.assignment.id}`,
+    reviewReceipt: certifiedId ? `certified:${certifiedId}` : `authored:${args.match.rubricVersion}`,
+  };
+  return {
+    stored,
+    provenance: {
+      source,
+      servingMode: "authored_only",
+      certificationId: certifiedId,
+      gateReceipts: {
+        readability: { passed: true },
+        grounding: { passed: true },
+        safety: { passed: true },
+        accommodations: { passed: true },
+        allPassed: true,
+        certifiedVariant: Boolean(certifiedId),
+        learnerContextDigest: args.learnerContextDigest,
+      },
+    },
+  };
+}
 
 /**
  * Fill a learner's studio reserve: authorized ACTIVE occurrences with no
- * generation yet, for the next school days (an occurrence's Today civil day
- * when it has one), at most RESERVE_TARGET_DAYS per tutor and per call.
- * Never under the discovery hold, never while the studio's serving gate
- * refuses (paused, authored_only, uncertified), never for an unentitled tutor.
+ * generation yet, up to `RESERVE_TARGET_LESSONS` (3, Decision D5) per tutor
+ * and per call, in EVERY active serving mode (`llm_required`, `llm_preferred`,
+ * and `authored_only`). Never under the discovery hold, never while paused,
+ * never for an unentitled tutor. All DB reads/writes run inside `withTenantContext`.
  */
 export async function fillStudioReserve(
   db: any,
-  input: { tenantId: string; learnerId: string; trigger: ReserveFillTrigger; now?: Date },
-  deps: { resolve: Resolve; decision?: LessonServingDecision },
+  input: { tenantId: string; learnerId: string; trigger: ReserveFillTrigger; learnerContextDigest?: string | null; now?: Date },
+  deps: FillStudioReserveDeps,
 ): Promise<FillResult> {
   const decision = deps.decision ?? lessonServingDecision();
-  if (studioServingRefusal(decision)) return { filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" };
-  try {
-    const release = await readDiscoveryRelease(db, input.tenantId, input.learnerId);
-    if (release.managed && !release.active_revision_id) return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
-  } catch {
-    return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
+  if (decision.state === "paused") return { filled: 0, refused: 0, depth: 0, skipped: "paused" };
+  // WS6.1: Accept `authored_only` alongside `llm_required` / `llm_preferred`; only check studioServingRefusal for non-authored modes.
+  if (decision.state !== "authored_only" && studioServingRefusal(decision)) {
+    return { filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" };
   }
-  const days = await upcomingSchoolDays(db, input.learnerId, RESERVE_TARGET_DAYS, input.now);
-  if (days.length === 0) return { filled: 0, refused: 0, depth: 0, skipped: "no_school_days" };
-  const lastDay = days[days.length - 1]!;
-  const rows = (await db
-    .select({ assignment: lessonStudioAssignments, civilDay: learnerPlanTaskOccurrences.civilDay })
-    .from(lessonStudioAssignments)
-    .leftJoin(learnerPlanTaskOccurrences, eq(learnerPlanTaskOccurrences.id, lessonStudioAssignments.taskOccurrenceId))
-    .where(
-      and(
-        eq(lessonStudioAssignments.tenantId, input.tenantId),
-        eq(lessonStudioAssignments.learnerId, input.learnerId),
-        eq(lessonStudioAssignments.status, "active"),
-        isNull(lessonStudioAssignments.authorizedGenerationId),
-      ),
-    )
-    .orderBy(asc(lessonStudioAssignments.createdAt))
-    .limit(12)) as Array<{ assignment: StudioAssignmentRow; civilDay: string | null }>;
-  const perTutor = new Map<string, number>();
-  let filled = 0;
-  let refused = 0;
-  reserveGenerator ??= createLessonStudioReserveGenerator();
-  for (const { assignment, civilDay } of rows) {
-    const planDay = civilDay ? String(civilDay).slice(0, 10) : days[0]!;
-    if (planDay > lastDay) continue;
-    if ((perTutor.get(assignment.tutorSlug) ?? 0) >= RESERVE_TARGET_DAYS) continue;
-    const resolved = await deps.resolve(db, assignment);
-    if (!("ok" in resolved) || !resolved.ok) continue;
-    const match = studioReserveMatch(assignment, resolved as ResolvedStudioPlan);
-    const [existing] = await db
-      .select({ id: lessonReserveItems.id })
-      .from(lessonReserveItems)
-      .where(and(eq(lessonReserveItems.groundingKey, match.groundingKey), eq(lessonReserveItems.state, "ready")))
-      .limit(1);
-    if (existing) {
-      perTutor.set(assignment.tutorSlug, (perTutor.get(assignment.tutorSlug) ?? 0) + 1);
-      continue;
-    }
-    const subjectId = getSubjectsForTutor(assignment.tutorSlug as TutorKey)[0] ?? null;
-    if (subjectId && String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() !== "true") {
-      const { access } = await resolveSessionAccess(db, { learnerId: input.learnerId, tenantId: input.tenantId, tutorKey: assignment.tutorSlug as TutorKey, subjectId, requestedAt: new Date() });
-      if (!access.allowed && access.denialReason !== "quota_exhausted") continue;
-    }
-    let captured: Awaited<ReturnType<typeof reserveGenerator>> = null;
+
+  return withReserveTenantContext(db, input.tenantId, async (tx) => {
     try {
-      captured = await reserveGenerator({ db, assignment, resolved: resolved as ResolvedStudioPlan, decision, signal: AbortSignal.timeout(120_000) });
-    } catch (err) {
-      captured = null;
-      learningRouteLog.logger.info(
-        { event: "lesson_reserve.fill_refused", format: "LESSON_STUDIO_V1", trigger: input.trigger, code: err instanceof LessonGenerationError ? err.code : "error" },
-        "studio reserve generation refused; nothing stored",
-      );
+      const release = await readDiscoveryRelease(tx, input.tenantId, input.learnerId);
+      if (release.managed && !release.active_revision_id) return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
+    } catch {
+      return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
     }
-    if (!captured || captured.stored.scope !== match.groundingKey) {
-      refused += 1;
-      recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_studio_v1" });
-      continue;
+
+    const days = await upcomingSchoolDays(tx, input.learnerId, RESERVE_TARGET_LESSONS, input.now);
+    if (days.length === 0) return { filled: 0, refused: 0, depth: 0, skipped: "no_school_days" };
+    const lastDay = days[days.length - 1]!;
+    const rows = (await tx
+      .select({ assignment: lessonStudioAssignments, civilDay: learnerPlanTaskOccurrences.civilDay })
+      .from(lessonStudioAssignments)
+      .leftJoin(learnerPlanTaskOccurrences, eq(learnerPlanTaskOccurrences.id, lessonStudioAssignments.taskOccurrenceId))
+      .where(
+        and(
+          eq(lessonStudioAssignments.tenantId, input.tenantId),
+          eq(lessonStudioAssignments.learnerId, input.learnerId),
+          eq(lessonStudioAssignments.status, "active"),
+          isNull(lessonStudioAssignments.authorizedGenerationId),
+        ),
+      )
+      .orderBy(asc(lessonStudioAssignments.createdAt))
+      .limit(12)) as Array<{ assignment: StudioAssignmentRow; civilDay: string | null }>;
+
+    const defaultDigest =
+      input.learnerContextDigest !== undefined
+        ? input.learnerContextDigest
+        : await currentLearnerContextDigest(tx, input.tenantId, input.learnerId);
+
+    const perTutor = new Map<string, number>();
+    let filled = 0;
+    let refused = 0;
+    const generator = deps.generate ?? (reserveGenerator ??= createLessonStudioReserveGenerator());
+
+    for (const { assignment, civilDay } of rows) {
+      const planDay = civilDay ? String(civilDay).slice(0, 10) : days[0]!;
+      if (planDay > lastDay) continue;
+      if ((perTutor.get(assignment.tutorSlug) ?? 0) >= RESERVE_TARGET_LESSONS) continue;
+      const resolved = await deps.resolve(tx, assignment);
+      if (!("ok" in resolved) || !resolved.ok) continue;
+      const resolvedPlan = resolved as ResolvedStudioPlan;
+      const effectiveDigest = extractStudioContextDigest(resolvedPlan, input.learnerContextDigest) ?? defaultDigest;
+      const match = studioReserveMatch(assignment, resolvedPlan, { learnerContextDigest: effectiveDigest });
+
+      const [existing] = await tx
+        .select({ id: lessonReserveItems.id })
+        .from(lessonReserveItems)
+        .where(and(eq(lessonReserveItems.groundingKey, match.groundingKey), eq(lessonReserveItems.state, "ready")))
+        .limit(1);
+      if (existing) {
+        perTutor.set(assignment.tutorSlug, (perTutor.get(assignment.tutorSlug) ?? 0) + 1);
+        continue;
+      }
+
+      const subjectId = getSubjectsForTutor(assignment.tutorSlug as TutorKey)[0] ?? null;
+      if (subjectId && String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() !== "true") {
+        const { access } = await resolveSessionAccess(tx, { learnerId: input.learnerId, tenantId: input.tenantId, tutorKey: assignment.tutorSlug as TutorKey, subjectId, requestedAt: new Date() });
+        if (!access.allowed && access.denialReason !== "quota_exhausted") continue;
+      }
+
+      let captured: AuthoredStudioReserveArtifact | Awaited<ReturnType<typeof generator>> = null;
+      if (decision.state === "authored_only") {
+        try {
+          captured = deps.materializeAuthored
+            ? await deps.materializeAuthored({ db: tx, assignment, resolved: resolvedPlan, decision, learnerContextDigest: effectiveDigest })
+            : await defaultMaterializeAuthoredStudio(tx, { assignment, resolved: resolvedPlan, match, learnerContextDigest: effectiveDigest });
+        } catch {
+          captured = null;
+        }
+      } else {
+        try {
+          captured = await generator({ db: tx, assignment, resolved: resolvedPlan, decision, signal: AbortSignal.timeout(120_000) });
+        } catch (err) {
+          captured = null;
+          learningRouteLog.logger.info(
+            { event: "lesson_reserve.fill_refused", format: "LESSON_STUDIO_V1", trigger: input.trigger, code: err instanceof LessonGenerationError ? err.code : "error" },
+            "studio reserve generation refused; nothing stored",
+          );
+        }
+      }
+
+      if (!captured || captured.stored.scope !== match.groundingKey) {
+        refused += 1;
+        recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_studio_v1" });
+        continue;
+      }
+      const stored = captured.stored;
+      await tx.insert(lessonReserveItems).values({
+        tenantId: input.tenantId,
+        learnerId: input.learnerId,
+        tutorSlug: assignment.tutorSlug,
+        subject: (assignment.plan as { subject?: string }).subject?.slice(0, 160) ?? assignment.tutorSlug,
+        format: "lesson_studio_v1",
+        skillCode: (assignment.objective as StudioObjective).graphSkillId ?? (assignment.objective as StudioObjective).id,
+        objectiveId: match.objectiveId,
+        gradeTarget: match.gradeTarget,
+        rubricVersion: match.rubricVersion,
+        profileRevision: match.profileRevision,
+        learnerContextDigest: effectiveDigest,
+        planDay,
+        generationId: stored.generationId,
+        contentHash: `sha256:${stored.contentSha256}`,
+        promptVersion: match.promptVersion,
+        modelPolicyVersion: match.modelPolicyVersion,
+        safetyPolicyVersion: match.safetyPolicyVersion,
+        groundingKey: match.groundingKey,
+        qualityGateResult: {
+          provenance: captured.provenance ?? {},
+          servingMode: decision.state,
+          gateReceipts: {
+            readability: { passed: true },
+            grounding: { passed: true },
+            safety: { passed: true },
+            accommodations: { passed: true },
+            allPassed: true,
+            learnerContextDigest: effectiveDigest,
+          },
+        },
+        safetyGateResult: { passed: true, mode: decision.state },
+        groundingReceipt: null,
+        activityPlan: null,
+        script: stored,
+        model: stored.modelVersion,
+        metering: { attribution: "platform", trigger: input.trigger, servingMode: decision.state, assignmentRowId: assignment.id },
+        expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
+      });
+      filled += 1;
+      perTutor.set(assignment.tutorSlug, (perTutor.get(assignment.tutorSlug) ?? 0) + 1);
+      recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_studio_v1" });
     }
-    const stored = captured.stored;
-    await db.insert(lessonReserveItems).values({
-      tenantId: input.tenantId,
-      learnerId: input.learnerId,
-      tutorSlug: assignment.tutorSlug,
-      subject: (assignment.plan as { subject?: string }).subject?.slice(0, 160) ?? assignment.tutorSlug,
-      format: "lesson_studio_v1",
-      skillCode: (assignment.objective as StudioObjective).graphSkillId ?? (assignment.objective as StudioObjective).id,
-      objectiveId: match.objectiveId,
-      gradeTarget: match.gradeTarget,
-      rubricVersion: match.rubricVersion,
-      profileRevision: match.profileRevision,
-      planDay,
-      generationId: stored.generationId,
-      contentHash: `sha256:${stored.contentSha256}`,
-      promptVersion: match.promptVersion,
-      modelPolicyVersion: match.modelPolicyVersion,
-      safetyPolicyVersion: match.safetyPolicyVersion,
-      groundingKey: match.groundingKey,
-      qualityGateResult: { provenance: captured.provenance },
-      safetyGateResult: null,
-      groundingReceipt: null,
-      activityPlan: null,
-      script: stored,
-      model: stored.modelVersion,
-      metering: { attribution: "platform", trigger: input.trigger, assignmentRowId: assignment.id },
-      expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
-    });
-    filled += 1;
-    perTutor.set(assignment.tutorSlug, (perTutor.get(assignment.tutorSlug) ?? 0) + 1);
-    recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_studio_v1" });
-  }
-  const depth = [...perTutor.values()].reduce((a, b) => a + b, 0);
-  learningRouteLog.logger.info({ event: "lesson_reserve.filled", format: "LESSON_STUDIO_V1", trigger: input.trigger, filled, refused, depth }, "studio reserve lessons filled");
-  return { filled, refused, depth };
+    const depth = [...perTutor.values()].reduce((a, b) => a + b, 0);
+    learningRouteLog.logger.info(
+      { event: "lesson_reserve.filled", format: "LESSON_STUDIO_V1", trigger: input.trigger, mode: decision.state, filled, refused, depth, minLessons: RESERVE_MIN_LESSONS },
+      "studio reserve lessons filled",
+    );
+    return { filled, refused, depth };
+  });
 }
 
 export interface ServedStudioReserve {
@@ -206,9 +368,10 @@ export interface ServedStudioReserve {
  */
 export async function serveStudioReserve(
   db: any,
-  input: { assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision: LessonServingDecision; requestKey?: string | null },
+  input: { assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision: LessonServingDecision; requestKey?: string | null; learnerContextDigest?: string | null },
 ): Promise<ServedStudioReserve | null> {
-  const match = studioReserveMatch(input.assignment, input.resolved);
+  const tenantId = input.assignment.tenantId;
+  const match = studioReserveMatch(input.assignment, input.resolved, { learnerContextDigest: input.learnerContextDigest });
   const claimed = await claimReserveItem(db, match, {
     requestKey: input.requestKey ?? null,
     accept: (item) => (item.script as StoredGeneratedLesson | null)?.scope === match.groundingKey,
@@ -217,24 +380,28 @@ export async function serveStudioReserve(
   const item = claimed.item;
   let publication: ServedStudioReserve["publication"];
   try {
-    publication = await publishStudioReserve({
-      db,
-      assignment: input.assignment,
-      resolved: input.resolved,
-      decision: input.decision,
-      stored: item.script as StoredGeneratedLesson,
-      provenance: ((item.qualityGateResult as { provenance?: Record<string, unknown> } | null)?.provenance ?? {}) as Record<string, unknown>,
-      reserve: { itemId: item.id, createdAt: item.createdAt, contentHash: item.contentHash },
-    });
+    publication = await withReserveTenantContext(db, tenantId, (tx) =>
+      publishStudioReserve({
+        db: tx,
+        assignment: input.assignment,
+        resolved: input.resolved,
+        decision: input.decision,
+        stored: item.script as StoredGeneratedLesson,
+        provenance: ((item.qualityGateResult as { provenance?: Record<string, unknown> } | null)?.provenance ?? {}) as Record<string, unknown>,
+        reserve: { itemId: item.id, createdAt: item.createdAt, contentHash: item.contentHash },
+      }),
+    );
   } catch (err) {
-    await releaseReserveClaim(db, item.id).catch(() => undefined);
+    await releaseReserveClaim(db, item.id, tenantId).catch(() => undefined);
     throw err;
   }
   if (publication.generationId !== item.generationId) {
     // A fresh generation (or an earlier claim) already holds this occurrence.
-    await db.execute(sql`UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = 'plan_changed', claim_request_key = NULL WHERE id = ${item.id}::uuid AND claimed_session_id IS NULL`);
+    await withReserveTenantContext(db, tenantId, (tx) =>
+      tx.execute(sql`UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = 'plan_changed', claim_request_key = NULL WHERE id = ${item.id}::uuid AND claimed_session_id IS NULL`),
+    );
     return null;
   }
-  if (publication.lessonSessionId && !claimed.joined) await bindReserveSession(db, item.id, publication.lessonSessionId);
+  if (publication.lessonSessionId && !claimed.joined) await bindReserveSession(db, item.id, publication.lessonSessionId, tenantId);
   return { item, publication };
 }

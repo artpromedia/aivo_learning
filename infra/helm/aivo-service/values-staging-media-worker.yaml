@@ -1,0 +1,127 @@
+# =============================================================================
+# media-worker — staging-specific Helm value overrides (aivo-service chart)
+# =============================================================================
+# Deploys ml/runtime/media_worker.py (built from docker/Dockerfile.media-worker)
+# for the separate owned ASR/TTS speech route (speechRoute: separate_owned_asr_tts)
+# required by both Qwen and Omni-Edu model records.
+#
+# IMPORTANT — BINDING ORDER (WS3):
+#   Do NOT add `aivo-tts` (or `aivo-asr`) to `AIVO_SELF_HOSTED_MODELS` in
+#   `values-staging-ai-svc.yaml` or `values-production-ai-svc.yaml` until:
+#     1. The reviewed offline media bundle is staged on the read-only PVC and
+#        `AIVO_MEDIA_ARTIFACT_DIGEST` is set to its real SHA-256 manifest digest;
+#     2. This media-worker release is Ready and passes authenticated /healthz;
+#     3. A verified deployment binding for `aivo-tts` / `aivo-asr` is registered
+#        in `model-serving-svc`.
+#   Only AFTER binding may `aivo-tts` be added to `AIVO_SELF_HOSTED_MODELS` and
+#   `SPEECH_BUDDY_TTS_PROVIDER=owned` enabled on ai-svc (validated at startup by
+#   `speech_buddy/tts.py:validate_tts_startup_config`).
+# =============================================================================
+
+serviceName: media-worker
+
+image:
+  # Pinned at deploy time by release pipeline via image.digest; never floating.
+  repository: ghcr.io/artpromedia/aivo-media-worker
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8091
+  targetPort: 8091
+
+replicaCount: 2
+
+autoscaling:
+  enabled: false
+
+# /healthz enforces x-aivo-runtime-token (401 without the secret header);
+# use TCP probes for kubelet while model-serving-svc performs authenticated
+# /healthz verification with the mounted runtime hop token.
+useTcpProbes: true
+
+livenessProbe:
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+readinessProbe:
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+startupProbe:
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+  successThreshold: 1
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: "1"
+    memory: "2Gi"
+  limits:
+    cpu: "4"
+    memory: "6Gi"
+
+# Runtime hop token (`AIVO_MEDIA_RUNTIME_TOKEN`, >= 32 bytes) and the verified
+# bundle digest (`AIVO_MEDIA_ARTIFACT_DIGEST`) are supplied by operator-managed
+# Secrets/ConfigMaps — never committed in plaintext and never fabricated.
+envFrom:
+  - secretRef:
+      name: aivo-media-worker-auth
+      optional: false
+  - configMapRef:
+      name: aivo-media-worker-bundle
+      optional: false
+
+env:
+  NODE_ENV: staging
+  PORT: "8091"
+  AIVO_MEDIA_PORT: "8091"
+  AIVO_MEDIA_DEVICE: "cpu"
+  AIVO_MEDIA_BUNDLE_DIR: "/models/media-bundle"
+  AIVO_SPEECH_ROUTE: "separate_owned_asr_tts"
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  HF_DATASETS_OFFLINE: "1"
+  # Set via aivo-media-worker-bundle ConfigMap after offline bundle verification
+  # (kept empty here so Helm omits it and fails closed if ConfigMap is missing).
+  AIVO_MEDIA_ARTIFACT_DIGEST: ""
+
+volumeMounts:
+  - name: media-bundle
+    mountPath: /models/media-bundle
+    readOnly: true
+  - name: tmp
+    mountPath: /tmp
+
+volumes:
+  - name: media-bundle
+    persistentVolumeClaim:
+      claimName: aivo-media-bundle-staging
+      readOnly: true
+  - name: tmp
+    emptyDir: {}

@@ -130,3 +130,5 @@ export * from "./teaching-source-label.js";
 // completeness gate, the registry and the reviewer copy. Server-side only:
 // a definition carries keys, so it is never exported from `./client`.
 export * from "./scored-lessons/index.js";
+// WS7: deterministic story and game step-set templates + gate.
+export * from "./templates/story-and-game.js";

@@ -229,6 +229,121 @@ export const EXPLAINER_FALLBACK_CAUSES = [
 ] as const;
 export type ExplainerFallbackCause = (typeof EXPLAINER_FALLBACK_CAUSES)[number];
 
+/**
+ * Operational fallback reason stamped on a descriptor when encoded video
+ * cannot be served (e.g. worker timeout, dead-lettered render job, or daily
+ * clip budget cap). Never rendered verbatim as learner copy.
+ */
+export const EXPLAINER_FALLBACK_REASONS = [
+  "render_timeout",
+  "render_dead_lettered",
+  "render_failed",
+  "queue_saturated",
+  "clip_budget_exceeded",
+  "clip_gate_rejected",
+  "tts_unavailable",
+] as const;
+export type ExplainerFallbackReason = (typeof EXPLAINER_FALLBACK_REASONS)[number];
+
+/** Effective client playback mode for an explainer descriptor. */
+export const EXPLAINER_PLAYBACK_MODES = [
+  "encoded_video",
+  "storyboard_client_tts",
+  "audio_only",
+  "transcript_only",
+] as const;
+export type ExplainerPlaybackMode = (typeof EXPLAINER_PLAYBACK_MODES)[number];
+
+// ---------------------------------------------------------------------------
+// Generated scene-clip contract (WS7 / Decision D4)
+// ---------------------------------------------------------------------------
+
+/** Short clip bounds: 5–10 s illustrating a single scene (never free-form). */
+export const GENERATED_CLIP_MIN_DURATION_SEC = 5 as const;
+export const GENERATED_CLIP_MAX_DURATION_SEC = 10 as const;
+
+/**
+ * Cross-learner reusable cache identity for a generated scene clip.
+ * Strictly keyed by objective, delivery level, locale, script hash, and model
+ * slug — never learner identity or personal data.
+ */
+export interface GeneratedClipCacheKey {
+  objectiveCode: string;
+  deliveryLevel: string;
+  locale: string;
+  scriptHash: string;
+  modelSlug: string;
+}
+
+/**
+ * Contract for an optional generated video clip inserted into a single
+ * explainer scene. Always derived from the lesson script (never free-form)
+ * and provably free of learner personal data so reserve clips cache across
+ * learners at the same objective and delivery level.
+ */
+export interface GeneratedClipSpec {
+  clipId: string;
+  sceneId: string;
+  objectiveCode: string;
+  deliveryLevel: string;
+  locale: string;
+  /** Clamped 5–10 s duration illustrating one lesson scene. */
+  durationSec: number;
+  /** Prompt strictly compiled from the lesson script (never free-form user input). */
+  scriptDerivedPrompt: string;
+  /** Lesson fact/scene references grounding this prompt. */
+  sourceSceneFactRefs: string[];
+  /** Structural invariant: clips must never contain personal data. */
+  containsPersonalData: false;
+  cacheKey: GeneratedClipCacheKey;
+  /** Candidate open-weight model slug (e.g. "wan-video", "hunyuan-video", "ltx-video"). */
+  modelSlug: string;
+}
+
+export const GENERATED_CLIP_GATE_CHECKS = [
+  "frame_safety_classification",
+  "no_realistic_people_or_children_faces",
+  "on_screen_text_script_match",
+  "ws9_vision_review_agent",
+] as const;
+export type GeneratedClipGateCheckName = (typeof GENERATED_CLIP_GATE_CHECKS)[number];
+
+export interface GeneratedClipGateCheckResult {
+  check: GeneratedClipGateCheckName;
+  passed: boolean;
+  detail: string;
+  score?: number;
+}
+
+/**
+ * Auditable automated gate receipt required before any generated clip may
+ * enter a learner-facing scene (D6: automated multi-gate + WS9 vision review
+ * agent, fail-closed, no per-clip human review).
+ */
+export interface GeneratedClipGateReceipt {
+  clipId: string;
+  cacheKey: GeneratedClipCacheKey;
+  passed: boolean;
+  checkedAt: string;
+  sampledFrameCount: number;
+  checks: GeneratedClipGateCheckResult[];
+  safetyClassifierVersion: string;
+  visionReviewerModelId: string;
+  visionReviewerVerdict: "approved" | "rejected" | "error";
+  rejectionReasons: string[];
+}
+
+/** A clip that has cleared every gate and carries its receipt for scene insertion. */
+export interface ApprovedGeneratedClip {
+  spec: GeneratedClipSpec;
+  videoPath: string;
+  durationMs: number;
+  /** sha256:<hex> integrity checksum of the rendered clip file. */
+  checksum: string;
+  gateReceipt: GeneratedClipGateReceipt;
+  fromCache: boolean;
+}
+
 // ---------------------------------------------------------------------------
 // Generation strategy (ADR 0017 Decision 5)
 // ---------------------------------------------------------------------------
@@ -254,14 +369,19 @@ export const EXPLAINER_MODES = [
 ] as const;
 export type ExplainerMode = (typeof EXPLAINER_MODES)[number];
 
-/** Modes actually implemented today. Others fail closed to descriptor-absent. */
 /**
- * Modes actually implemented. `deterministic_video` adds encoded renditions
- * from the shared render worker; `deterministic_plus_generated_clips` serves
- * exactly what `deterministic_video` serves — generated clips are NOT
- * implemented and never claimed.
+ * Modes actually implemented. `deterministic_video` renders narrated slideshow
+ * video via the render worker; `deterministic_plus_generated_clips` inserts
+ * gate-verified, WS9-reviewed short clips (5–10 s) into matching scenes while
+ * keeping the deterministic slideshow as the spine and falling back cleanly to
+ * slideshow-only when budget caps or gates reject clips.
  */
-export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = ["off", "storyboard_only", "deterministic_video"];
+export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = [
+  "off",
+  "storyboard_only",
+  "deterministic_video",
+  "deterministic_plus_generated_clips",
+];
 
 // ---------------------------------------------------------------------------
 // Descriptor
@@ -322,6 +442,10 @@ export interface LessonExplainerDescriptor {
   retryable?: boolean;
   /** Typed reason — for logs/ops; never rendered to learners. */
   reasonCode?: ExplainerFailureReason;
+  /** Typed fallback reason when render timed out, dead-lettered, or capped. */
+  fallbackReason?: ExplainerFallbackReason;
+  /** Effective playback mode (e.g. storyboard_client_tts after render timeout). */
+  playbackMode?: ExplainerPlaybackMode;
   staleReason?: "lesson_updated" | "profile_updated";
 }
 

@@ -314,6 +314,7 @@ import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitte
 import {
   deliverLessonCompletedNow,
   emitLessonCompletedEvent,
+  buildRampCurrentProfile,
   emitMasterySignals,
   emitMasteryObservations,
   type LessonCompletedEventPayload,
@@ -8915,19 +8916,43 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const snapshotSubject = shellData.tutorSlug
         ? getTutorShell(shellData.tutorSlug as TutorKey)?.subject ?? null
         : null;
+      const subjectGraphsList = snapshotSubject ? graphsForSubject(snapshotSubject) : [];
       const subjectGraphIds = new Set(
-        (snapshotSubject ? graphsForSubject(snapshotSubject) : []).flatMap((g) =>
-          g.skills.map((sk) => sk.id),
-        ),
+        subjectGraphsList.flatMap((g) => g.skills.map((sk) => sk.id)),
       );
+      const subjectGraphBandById = new Map<string, string>(
+        subjectGraphsList.flatMap((g) => g.skills.map((sk) => [sk.id, sk.gradeBand] as const)),
+      );
+      for (const sm of signalMovements) {
+        const band = subjectGraphBandById.get(sm.skillId);
+        if (band) sm.skillGradeBand = band;
+      }
       const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
         .filter(
           ([skill, score]) =>
             subjectGraphIds.has(skill) && !sessionSkills.has(skill) && score / 100 >= 0.65,
         )
-        .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
+        .map(([skillId, score]) => ({
+          skillId,
+          score: Math.min(1, score / 100),
+          ...(subjectGraphBandById.has(skillId)
+            ? { skillGradeBand: subjectGraphBandById.get(skillId) }
+            : {}),
+        }));
 
-      const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      const rawAlignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      // WS1.5: Read the SAME governed placement overlay the planner uses
+      // (alignmentWithGovernedPlacements), never raw learners.curriculum_alignment alone.
+      const rampProfileLookup = await lookupGoverningProfile(db, {
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+      });
+      const rampGovernedPlacements =
+        rampProfileLookup.status === "approved"
+          ? ((rampProfileLookup.revision.academicPlacements ?? null) as Parameters<
+              typeof alignmentWithGovernedPlacements
+            >[1])
+          : null;
       const [profileNow] = await db
         .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
         .from(learnerProfiles)
@@ -8935,6 +8960,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const baselineCompletedAt = profileNow?.baselineCompletedAt
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
+      const rampCurrentProfile = buildRampCurrentProfile({
+        rawAlignment: rawAlignmentNow,
+        academicPlacements: rampGovernedPlacements,
+        learnerGradeLevel: learnerRow?.gradeLevel ?? null,
+        baselineCompletedAt,
+      });
+      const currentSubjectDeliveryBand =
+        (subjectKey ? rampCurrentProfile.deliveryLevels?.[subjectKey] : undefined) ??
+        rampCurrentProfile.deliveryLevel;
+      if (currentSubjectDeliveryBand) {
+        for (const sm of signalMovements) {
+          sm.deliveryBand = currentSubjectDeliveryBand;
+        }
+      }
 
       // Mastery-evidence inputs (spec §12/§16) — read-only lookups for both
       // governed completion projection (G3) and transactional writes below.
@@ -9456,19 +9495,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ? signalMovements
               : movements.map((m) => ({ ...m, subjectKey })),
           snapshots,
-          currentProfile: {
-            gradeBand:
-              typeof alignmentNow.grade_band === "string"
-                ? alignmentNow.grade_band
-                : (learnerRow?.gradeLevel ?? undefined),
-            deliveryLevel:
-              typeof alignmentNow.delivery_level === "string" ? alignmentNow.delivery_level : undefined,
-            deliveryLevels:
-              alignmentNow.delivery_levels && typeof alignmentNow.delivery_levels === "object"
-                ? (alignmentNow.delivery_levels as Record<string, string>)
-                : undefined,
-            ...(baselineCompletedAt ? { baselineCompletedAt } : {}),
-          },
+          currentProfile: rampCurrentProfile,
         });
         at("mastery_observations");
         // B11: observations need GRADED steps (guided ones ride as

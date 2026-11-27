@@ -1,0 +1,150 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "ltx-video",
+  "modelRef": "hf:Lightricks/LTX-Video",
+  "candidateFamilyNote": "Lightricks LTX-Video real-time / fast DiT open-weight text-to-video and image-to-video candidate evaluated for low-cost reserve clip synthesis (5-10 s).",
+  "role": "explainer_scene_clip_generator",
+  "admissionClass": "challenger_pending_acquisition",
+  "sourceRevision": null,
+  "targetRoleAlias": "ltx-video-scene-clip",
+  "targetCanonicalPool": "video-clip-reserve",
+  "targetCanonicalModelId": "aivo-video",
+  "trainingAllowed": false,
+  "trainingAdmissionNote": "Inference-only reserve clip candidate. Pending live HF quarantine fetch, exact commit SHA pinning, verbatim license verification (Lightricks open-weights / Apache-2.0 terms per checkpoint), offline safetensors verification, and 4-reviewer ladder.",
+  "learnerServingAliases": [],
+  "weightLicenseRecord": {
+    "licenseId": "Lightricks-LTX-Video-Open-Weights (verify_exact_checkpoint_license)",
+    "licenseVerificationStatus": "pending_legal_verification",
+    "licenseNote": "LTX-Video checkpoints have shipped under Apache-2.0 or Lightricks Open Weights terms depending on release; exact LICENSE/NOTICE files for the pinned revision must be captured and cleared by legal before acquisition.",
+    "licenseTextDigest": null,
+    "noticeDigest": null,
+    "reviewed": false,
+    "reviewRef": null
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": ["non_thinking"],
+    "usePublisherChatTemplateAndProcessor": false,
+    "reasoningParser": ""
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": false,
+    "videoOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "clipPolicyBounds": {
+    "minDurationSec": 5,
+    "maxDurationSec": 10,
+    "promptSource": "lesson_script_derived_only",
+    "generationTrigger": "reserve_ahead_of_time_only",
+    "requiresAutomatedGatesAndWs9VisionReview": true,
+    "perClipHumanReview": false
+  },
+  "artifacts": [
+    {
+      "artifactId": "ltx-video-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "primary_fast_inference_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "contextLimit": 512,
+      "hardwareProfileIds": [
+        "runpod-l40s-48gb",
+        "runpod-rtx6000ada-48gb",
+        "runpod-a100-pcie-80gb",
+        "runpod-a100-sxm-80gb",
+        "runpod-h100-sxm-80gb"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "diffusers-ltx-runtime-pending-pin"
+    }
+  ],
+  "acquisitionChecklist": {
+    "sourceRevisionPinning": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "40-character Hugging Face commit SHA pinned in sourceRevision from live quarantine fetch of hf:Lightricks/LTX-Video",
+      "owner": "ml-platform-engineer",
+      "verifiedAt": null
+    },
+    "weightLicenseAndLegalReview": {
+      "status": "open",
+      "blocking": true,
+      "publisherAccount": "Lightricks",
+      "publisherType": "organization_hf_account",
+      "requiredEvidence": "Captured verbatim LICENSE/NOTICE digests for the exact pinned LTX-Video revision plus signed legal review confirming commercial and K-12 deployment rights",
+      "owner": "legal-reviewer",
+      "verifiedAt": null
+    },
+    "offlineSafetensorsVerification": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "Offline safetensors verification and SHA-256 digests populated for DiT weights, VAE, text encoder, and pinned runtime container image",
+      "owner": "security-reviewer",
+      "verifiedAt": null
+    },
+    "fourReviewerLadder": {
+      "status": "open",
+      "blocking": true,
+      "requiredRungs": [
+        "01-security",
+        "02-legal",
+        "03-educational",
+        "04-release"
+      ],
+      "completedRungs": [],
+      "requiredEvidence": "Four distinct human reviewer signatures under ml/approvals/ltx-video/",
+      "owner": "release-authority",
+      "verifiedAt": null
+    },
+    "clipSafetyAndWs9VisionGateQualification": {
+      "status": "open",
+      "blocking": true,
+      "requiredBy": "WS7/WS9",
+      "requiredEvidence": "Staging evaluation proving 100% fail-closed enforcement across frame safety, no-children-faces policy, script OCR check, and WS9 vision review agent",
+      "owner": "ml-safety-engineer",
+      "verifiedAt": null
+    }
+  },
+  "openItems": [
+    {
+      "id": "LTX-ACQ-01",
+      "gate": "sourceRevisionPinning",
+      "status": "open",
+      "summary": "Pin sourceRevision to an immutable 40-char HF commit SHA via quarantine acquisition."
+    },
+    {
+      "id": "LTX-ACQ-02",
+      "gate": "weightLicenseAndLegalReview",
+      "status": "open",
+      "summary": "Verify exact Lightricks open-weights / Apache-2.0 LICENSE file from fetched revision and obtain legal sign-off."
+    },
+    {
+      "id": "LTX-ACQ-03",
+      "gate": "offlineSafetensorsVerification",
+      "status": "open",
+      "summary": "Verify safetensors weights offline and record pinned weightsDigest and runtimeImageDigest."
+    },
+    {
+      "id": "LTX-ACQ-04",
+      "gate": "clipSafetyAndWs9VisionGateQualification",
+      "status": "open",
+      "summary": "Measure GPU cost per clip-minute on RunPod L40S/A100 profiles and validate WS9 vision review gate."
+    }
+  ]
+}

@@ -174,8 +174,12 @@ describe("buildDownwardDeliveryCandidates", () => {
       affectsInstructionalAccess: true,
       reversible: true,
     });
-    // Same audience as the upward proposal: the parent decides.
-    expect(rec.requiredRecipients).toEqual([{ role: "parent" }]);
+    // Decision D3: step-up and step-down recommendations are visible to parents, teachers, and designated caregivers.
+    expect(rec.requiredRecipients).toEqual([
+      { role: "parent" },
+      { role: "teacher" },
+      { role: "caregiver" },
+    ]);
     // One evidence item per session, citing the counts.
     expect(rec.evidence).toHaveLength(3);
     expect(rec.evidence.every((e) => e.metric === "independent_success_rate")).toBe(true);

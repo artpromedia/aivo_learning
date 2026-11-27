@@ -34,7 +34,8 @@
  */
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
-import { brainStates, learners, type lessonStudioAssignments } from "@aivo/db";
+import { brainStates, learners, type GoverningProfileLookup, type lessonStudioAssignments } from "@aivo/db";
+import { breakDownTask, type TaskBreakdown } from "@aivo/executive-function";
 import { applyRequiredSupportFloor, resolveAccessLevel, type AccessPlan } from "@aivo/pedagogy";
 import { stableStringify } from "@aivo/lesson-shell";
 import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } from "@aivo/lesson-studio";
@@ -43,8 +44,28 @@ import type { GeneratedTool } from "./generated-studio-v1/model-kit/validate.js"
 import type { Instrument } from "./generated-studio-v1/src/core/instrument.js";
 import { lookupGoverningProfile } from "./governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "./governed-planning-inputs.js";
-import { createLearnerContextResolver, type GenerationLearnerContext, type LoadGovernedIepGoalsDeps } from "./generation-learner-context.js";
-import { iepGoalSupportsForLessonStudio } from "./iep-goal-summary.js";
+import {
+  assertIepContextServable,
+  createLearnerContextResolver,
+  type GenerationLearnerContext,
+  type LoadGovernedIepGoalsDeps,
+} from "./generation-learner-context.js";
+import {
+  LESSON_STUDIO_DENY_SENSITIVE,
+  LESSON_STUDIO_SUPPORT_MAX_CHARS,
+  iepGoalSupportsForLessonStudio,
+  redactTextWithLearnerDenylist,
+  screenTextForPromptInjectionSync,
+  type LearnerPiiDenylist,
+  type PromptInjectionClassifier,
+} from "./iep-goal-summary.js";
+import {
+  verifyAccommodationsOnLesson,
+  type AccommodationVerificationOptions,
+  type AccommodationVerificationResult,
+  type VerifiableLesson,
+  type VerifiableRenderProfile,
+} from "./accommodation-verifier.js";
 import { learningRouteLog } from "../lib/route-log.js";
 
 export const LESSON_STUDIO_PLAN_VERSION = "aivo.lesson-studio-plan/1" as const;
@@ -226,9 +247,15 @@ export function studioPresentationFor(input: { access: AccessPlan; accommodation
   const markAllowed = input.plan.allowedTools.includes("mark");
   const cap = markAllowed ? Math.min(input.plan.maxChoices ?? 12, Math.max(2, input.access.choiceCount)) : input.plan.maxChoices;
   const access = input.access;
+  const baseChunkSize = CHUNK_FOR_STEP_SIZE[access.stepSize] ?? 3;
+  const chunkSize = has(/micro_?step/)
+    ? 1
+    : has(/chunk|small_?step|checklist/)
+      ? Math.min(baseChunkSize, 2)
+      : baseChunkSize;
   return {
     presentation: {
-      chunkSize: CHUNK_FOR_STEP_SIZE[access.stepSize] ?? 3,
+      chunkSize,
       readAloud: access.audioSupport || has(/read_?aloud|text_to_speech|tts/),
       reducedMotion: has(/reduced_?motion|motion/),
       focusMode: has(/focus|distraction/) || access.breakPolicy === "frequent",
@@ -314,6 +341,17 @@ export function authorizedAssets(resources: StudioResources | undefined): NonNul
 
 export type StudioPlanRefusal = { ok: false; code: LessonErrorCode; reason: string; permitted?: StudioResponseMode[] };
 
+/** Executive-function supports derived via `@aivo/executive-function` (`breakDownTask`). */
+export interface StudioExecutiveFunctionPlan {
+  chunkingRequired: boolean;
+  chunkSize: number;
+  maxStepCount: number;
+  breakdown: TaskBreakdown;
+  checklist: string[];
+  /** Model-facing executive-function supports appended to `ModelLessonContext.supports`. */
+  supports: string[];
+}
+
 export interface ResolvedStudioPlan {
   ok: true;
   plan: TrustedLessonPlan;
@@ -322,6 +360,12 @@ export interface ResolvedStudioPlan {
   /** The de-identified goal statements generation was told (for the review's disclosure check). Never logged. */
   goalStatements: string[];
   iepInForce: boolean;
+  /** Governed interest theme passed into generation context (setting only), or null. */
+  interestTheme: string | null;
+  /** Executive-function task breakdown, step bounds, and micro-step checklist (`@aivo/executive-function`). */
+  executiveFunction: StudioExecutiveFunctionPlan;
+  /** Required accommodations from the governing profile + active accommodations that must be verified on output. */
+  requiredAccommodations: string[];
   /** Ids for the server's own records (lesson_sessions columns). Never sent to a client or a model. */
   server: {
     profileRevisionId: string | null;
@@ -338,6 +382,209 @@ export interface ResolveStudioPlanOptions {
   iepDeps?: LoadGovernedIepGoalsDeps;
   /** The generation id to reopen (a pinned resume). */
   expectedGenerationId?: string;
+  /** WS4.7: custom governed interest-theme resolver; defaults to reading profile/brain context if available. */
+  resolveInterestTheme?: () => Promise<string | null>;
+  /** WS4.1: optional learner-context resolver override (tests can inject a throwing or fixed resolver). */
+  learnerContextResolver?: (lesson: { skillCode: string; standardCodes: readonly string[] }) => Promise<GenerationLearnerContext>;
+  /** WS4.6: optional expanded per-learner PII denylist merged with profile records. */
+  learnerPiiDenylist?: LearnerPiiDenylist | null;
+  /** WS4.5: optional pluggable prompt-injection classifier hook for IEP goal statements. */
+  injectionClassifier?: PromptInjectionClassifier;
+  /** Optional override for governing-profile lookup (for unit tests without a database). */
+  lookupProfile?: (db: any, args: { tenantId: string; learnerId: string }) => Promise<GoverningProfileLookup>;
+  /** Optional override for accessibility preference lookup (for unit tests without a database). */
+  readAccessibilityPrefs?: (db: any, learnerId: string) => ReturnType<typeof readLearnerAccessibilityPrefs>;
+}
+
+const CHUNKING_ACCOMMODATION_PATTERN = /chunk|micro_?step|small_?step|checklist|executive_?function|task_?breakdown/i;
+
+function stringListOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).map((s) => s.trim());
+}
+
+/** Sanitize a candidate interest theme so only a short, safe, non-injection plain phrase reaches the model. */
+function sanitizeInterestTheme(raw: unknown, denylist: LearnerPiiDenylist | null): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned || cleaned.length > 40) return null;
+  if (LESSON_STUDIO_DENY_SENSITIVE.test(cleaned)) return null;
+  if (screenTextForPromptInjectionSync(cleaned).flagged) return null;
+  const redacted = denylist ? redactTextWithLearnerDenylist(cleaned, denylist) : cleaned;
+  if (!redacted || /\[redacted\]|\b(the learner|a family member|the school)\b/i.test(redacted)) return null;
+  return redacted.slice(0, 40);
+}
+
+/** Extract an interest theme from learner support preferences or brain state visual identity / alignment, if present. */
+export function extractInterestThemeFromProfile(input: {
+  learnerRow?: Record<string, unknown> | null;
+  brainRow?: Record<string, unknown> | null;
+  denylist?: LearnerPiiDenylist | null;
+}): string | null {
+  const supportPrefs = (input.learnerRow?.supportPreferences ?? {}) as Record<string, unknown>;
+  const visualIdentity = (input.brainRow?.visualIdentity ?? {}) as Record<string, unknown>;
+  const alignment = (input.brainRow?.curriculumAlignment ?? input.learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+  const interests = stringListOf(supportPrefs.interests ?? visualIdentity.interests);
+  const candidates: unknown[] = [
+    supportPrefs.interestTheme,
+    supportPrefs.preferredInterestTheme,
+    visualIdentity.interestTheme,
+    visualIdentity.theme,
+    alignment.interestTheme,
+    interests[0],
+  ];
+  for (const candidate of candidates) {
+    const safe = sanitizeInterestTheme(candidate, input.denylist ?? null);
+    if (safe) return safe;
+  }
+  return null;
+}
+
+/** Build a merged per-learner PII denylist from learner records and any caller-provided override. */
+export function extractLearnerPiiDenylist(input: {
+  learnerId: string;
+  learnerRow?: Record<string, unknown> | null;
+  override?: LearnerPiiDenylist | null;
+}): LearnerPiiDenylist {
+  const supportPrefs = (input.learnerRow?.supportPreferences ?? {}) as Record<string, unknown>;
+  const externalSchool = (input.learnerRow?.externalSchool ?? null) as Record<string, unknown> | null;
+  const legalName =
+    input.override?.legalName ??
+    (typeof input.learnerRow?.name === "string" ? input.learnerRow.name : null);
+  const preferredName =
+    input.override?.preferredName ??
+    (typeof supportPrefs.preferredName === "string" ? supportPrefs.preferredName : null);
+  const nicknames = [
+    ...stringListOf(supportPrefs.nicknames),
+    ...(input.override?.nicknames ?? []),
+  ];
+  const guardianNames = [
+    ...stringListOf(supportPrefs.guardianNames),
+    ...(input.override?.guardianNames ?? []),
+  ];
+  const siblingNames = [
+    ...stringListOf(supportPrefs.siblingNames),
+    ...(input.override?.siblingNames ?? []),
+  ];
+  const schoolName =
+    input.override?.schoolName ??
+    (typeof externalSchool?.name === "string" ? externalSchool.name : null) ??
+    (typeof supportPrefs.schoolName === "string" ? supportPrefs.schoolName : null);
+  const identifiers = [
+    input.learnerId,
+    ...stringListOf(supportPrefs.identifiers),
+    ...(input.override?.identifiers ?? []),
+  ];
+  return { legalName, preferredName, nicknames, guardianNames, siblingNames, schoolName, identifiers };
+}
+
+function safeStudioSupportLine(line: string): string | null {
+  const cleaned = line
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return null;
+  const bounded = cleaned.length <= LESSON_STUDIO_SUPPORT_MAX_CHARS ? cleaned : `${cleaned.slice(0, LESSON_STUDIO_SUPPORT_MAX_CHARS - 1).trimEnd()}.`;
+  if (bounded.length > LESSON_STUDIO_SUPPORT_MAX_CHARS || LESSON_STUDIO_DENY_SENSITIVE.test(bounded)) return null;
+  return bounded;
+}
+
+/**
+ * Derive executive-function supports (`@aivo/executive-function` `breakDownTask`)
+ * for a Studio assignment: chunking flag, max step count, micro-step breakdown,
+ * checklist, and model-facing support lines.
+ */
+export function buildStudioExecutiveFunctionPlan(input: {
+  assignmentId: string;
+  objectiveText: string;
+  planStepCount: number;
+  presentation: StudioPresentationFacts;
+  accommodations: readonly string[];
+}): StudioExecutiveFunctionPlan {
+  const chunkSize = input.presentation.presentation.chunkSize;
+  const hasChunkToken = input.accommodations.some((token) => CHUNKING_ACCOMMODATION_PATTERN.test(token));
+  const chunkingRequired = chunkSize <= 2 || input.presentation.presentation.focusMode || hasChunkToken;
+  const breakdown = breakDownTask({
+    taskId: input.assignmentId,
+    title: input.objectiveText,
+  });
+  const checklist = breakdown.steps.map((step) => step.label);
+  const maxStepCount = chunkingRequired
+    ? Math.max(1, Math.min(input.planStepCount, chunkSize <= 1 || hasChunkToken ? breakdown.steps.length : 6))
+    : input.planStepCount;
+
+  const supports: string[] = [];
+  if (chunkingRequired) {
+    const chunkDirective = safeStudioSupportLine(
+      `Chunk tasks into short micro-steps (at most ${maxStepCount} steps, chunk size ${chunkSize}).`,
+    );
+    if (chunkDirective) supports.push(chunkDirective);
+    const checklistDirective = safeStudioSupportLine(
+      `Provide a step-by-step micro-step checklist: ${checklist.join("; ")}.`,
+    );
+    if (checklistDirective) supports.push(checklistDirective);
+  }
+  return {
+    chunkingRequired,
+    chunkSize,
+    maxStepCount,
+    breakdown,
+    checklist,
+    supports,
+  };
+}
+
+/**
+ * Verify a generated or authored Studio lesson against the resolved plan's
+ * required accommodations and executive-function chunking bounds (WS4.4 / WS4.7).
+ */
+export function verifyStudioLessonAccommodations(
+  resolved: ResolvedStudioPlan,
+  lesson: VerifiableLesson,
+  renderProfileOverrides: Partial<VerifiableRenderProfile> = {},
+  options: AccommodationVerificationOptions = {},
+): AccommodationVerificationResult {
+  const effectiveRenderProfile: VerifiableRenderProfile = {
+    readAloud: resolved.presentation.presentation.readAloud,
+    readAloudAuto: resolved.presentation.presentation.readAloud,
+    reducedMotion: resolved.presentation.presentation.reducedMotion,
+    chunking: resolved.executiveFunction.chunkingRequired,
+    chunkSize: resolved.executiveFunction.chunkSize,
+    visualsFirst:
+      resolved.presentation.access.visualSupport === "high" ||
+      resolved.presentation.access.visualSupport === "moderate",
+    ...renderProfileOverrides,
+  };
+  const enrichedLesson: VerifiableLesson = {
+    ...lesson,
+    presentation: {
+      chunkSize: resolved.presentation.presentation.chunkSize,
+      readAloud: resolved.presentation.presentation.readAloud,
+      reducedMotion: resolved.presentation.presentation.reducedMotion,
+      focusMode: resolved.presentation.presentation.focusMode,
+      ...(lesson.presentation ?? {}),
+    },
+    executiveFunction: lesson.executiveFunction ?? {
+      chunked: resolved.executiveFunction.chunkingRequired,
+      chunkSize: resolved.executiveFunction.chunkSize,
+      maxStepCount: resolved.executiveFunction.maxStepCount,
+      checklist: resolved.executiveFunction.checklist,
+    },
+  };
+  const required = [...resolved.requiredAccommodations];
+  if (resolved.executiveFunction.chunkingRequired && !required.some((t) => CHUNKING_ACCOMMODATION_PATTERN.test(t))) {
+    required.push("chunking");
+  }
+  return verifyAccommodationsOnLesson(enrichedLesson, effectiveRenderProfile, required, {
+    ...(resolved.presentation.maxChoices !== undefined ? { maxChoices: resolved.presentation.maxChoices } : {}),
+    maxStepsForChunking: resolved.executiveFunction.maxStepCount,
+    ...options,
+  });
 }
 
 /**
@@ -353,7 +600,14 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const planRecord = assignment.plan as StudioPlanRecord;
 
   const [learnerRow] = await db
-    .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+    .select({
+      id: learners.id,
+      name: learners.name,
+      gradeLevel: learners.gradeLevel,
+      curriculumAlignment: learners.curriculumAlignment,
+      supportPreferences: learners.supportPreferences,
+      externalSchool: learners.externalSchool,
+    })
     .from(learners)
     .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
     .limit(1);
@@ -366,11 +620,13 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     return { ok: false, code: "lesson_generation_unavailable", reason: "pending_parent_approval" };
   }
 
-  const lookup = await lookupGoverningProfile(db, { tenantId, learnerId });
+  const lookup = await (options.lookupProfile ?? lookupGoverningProfile)(db, { tenantId, learnerId });
   if (lookup.status === "temporarily_unavailable") return { ok: false, code: "lesson_generation_unavailable", reason: "profile_temporarily_unavailable" };
   if (lookup.status === "authority_withdrawn") return { ok: false, code: "lesson_generation_withheld", reason: "profile_authority_withdrawn" };
 
-  const prefs = await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
+  const prefs = options.readAccessibilityPrefs
+    ? await options.readAccessibilityPrefs(db, learnerId)
+    : await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
   const brainAccommodations = ((brainRow.activeAccommodations as string[] | null) ?? []).filter((token) => typeof token === "string");
   const governed = governedPlanningInputs({ lookup, tutorSlug: assignment.tutorSlug, brainAccommodations, prefs });
 
@@ -401,34 +657,79 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const presentation = studioPresentationFor({ access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
   if (!presentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
 
-  // CR-E: the de-identified goal statements, for the model payload only.
-  let learnerContext: GenerationLearnerContext | null = null;
-  try {
-    const resolve = createLearnerContextResolver(db, {
-      tenantId,
-      learnerId,
-      subject: planRecord.subject,
-      lookup,
-      accessPlan: access,
-      functioningLevel,
-      activeAccommodations: governed.plannerInputs.activeAccommodations,
-      // No interest theme: the studio context carries no scenario theme.
-      resolveInterestTheme: async () => null,
-      learnerNames: [learnerRow.name],
-      ...(options.iepDeps ? { iepDeps: options.iepDeps } : {}),
+  const learnerPiiDenylist = extractLearnerPiiDenylist({
+    learnerId,
+    learnerRow: learnerRow as Record<string, unknown>,
+    override: options.learnerPiiDenylist ?? null,
+  });
+
+  const defaultResolveInterestTheme = async (): Promise<string | null> =>
+    extractInterestThemeFromProfile({
+      learnerRow: learnerRow as Record<string, unknown>,
+      brainRow: brainRow as Record<string, unknown>,
+      denylist: learnerPiiDenylist,
     });
+
+  // WS4.1 + CR-E: resolve learner context and fail closed on any thrown error
+  // or unavailable IEP — never catch-to-null and generate without IEP context.
+  let learnerContext: GenerationLearnerContext;
+  try {
+    const resolve =
+      options.learnerContextResolver ??
+      createLearnerContextResolver(db, {
+        tenantId,
+        learnerId,
+        subject: planRecord.subject,
+        lookup,
+        accessPlan: access,
+        functioningLevel,
+        activeAccommodations: governed.plannerInputs.activeAccommodations,
+        resolveInterestTheme: options.resolveInterestTheme ?? defaultResolveInterestTheme,
+        learnerNames: [learnerRow.name],
+        learnerPiiDenylist,
+        ...(options.injectionClassifier ? { injectionClassifier: options.injectionClassifier } : {}),
+        ...(options.iepDeps ? { iepDeps: options.iepDeps } : {}),
+      });
     learnerContext = await resolve({ skillCode: objective.graphSkillId ?? objective.id, standardCodes: objective.standardCodes ?? [] });
   } catch {
-    learnerContext = null;
+    return { ok: false, code: "lesson_generation_unavailable", reason: "learner_context_resolver_failed" };
   }
-  if (learnerContext?.iep.state === "unavailable") {
+  const servable = assertIepContextServable(learnerContext);
+  if (!servable.ok) {
     // The IEP could not be read: a lesson is never generated without what the plan requires.
-    return { ok: false, code: "lesson_generation_unavailable", reason: "iep_temporarily_unavailable" };
+    return { ok: false, code: servable.code, reason: servable.reason };
   }
-  const goalSupports = iepGoalSupportsForLessonStudio(learnerContext);
-  const goalStatements = learnerContext?.iep.state === "in_force" ? [...learnerContext.iep.goalSummary.statements] : [];
 
-  const supports = [...new Set([...accessPlanSupports(presentation), ...(planRecord.supports ?? []), ...goalSupports])].slice(0, 18);
+  const goalSupports = iepGoalSupportsForLessonStudio(learnerContext);
+  const goalStatements = learnerContext.iep.state === "in_force" ? [...learnerContext.iep.goalSummary.statements] : [];
+
+  // WS4.7: wire governed interest theme and @aivo/executive-function supports.
+  const interestTheme = sanitizeInterestTheme(learnerContext.interestTheme, learnerPiiDenylist);
+  const themeSupports: string[] = [];
+  if (interestTheme) {
+    const line = safeStudioSupportLine(
+      `Scenario theme (setting only; never change the task or objective): ${interestTheme}.`,
+    );
+    if (line) themeSupports.push(line);
+  }
+
+  const executiveFunction = buildStudioExecutiveFunctionPlan({
+    assignmentId: assignment.assignmentId,
+    objectiveText: objective.text,
+    planStepCount: planRecord.stepCount,
+    presentation,
+    accommodations: governed.plannerInputs.activeAccommodations,
+  });
+
+  const supports = [
+    ...new Set([
+      ...accessPlanSupports(presentation),
+      ...executiveFunction.supports,
+      ...themeSupports,
+      ...(planRecord.supports ?? []),
+      ...goalSupports,
+    ]),
+  ].slice(0, 18);
   const readingGrade = gradeOf(access.readingDemand) ?? targetGrade;
   const instructionalLevel =
     readingGrade === targetGrade ? gradePhrase(targetGrade) : `${gradePhrase(readingGrade)} reading level; ${gradePhrase(targetGrade)} objective`;
@@ -439,7 +740,8 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     revision: governed.plannerInputs.profileRevision,
     access: { presentation: presentation.presentation, access: presentation.access, maxChoices: presentation.maxChoices ?? null, supports },
   });
-  const stepOccurrences = (assignment.stepOccurrences as string[]).slice(0, planRecord.stepCount);
+  const effectiveStepCount = Math.min(planRecord.stepCount, executiveFunction.maxStepCount);
+  const stepOccurrences = (assignment.stepOccurrences as string[]).slice(0, effectiveStepCount);
 
   const plan: TrustedLessonPlan = {
     request: {
@@ -475,20 +777,28 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     ...(planRecord.sourceMaterials?.length ? { sourceMaterials: planRecord.sourceMaterials.map((m) => ({ label: m.label, text: m.text })) } : {}),
   };
 
+  const requiredAccommodations =
+    lookup.status === "approved"
+      ? [...new Set([...lookup.requiredAccommodations])]
+      : [];
+
   return {
     ok: true,
     plan,
     context,
     presentation,
     goalStatements,
-    iepInForce: learnerContext?.iep.state === "in_force",
+    iepInForce: learnerContext.iep.state === "in_force",
+    interestTheme,
+    executiveFunction,
+    requiredAccommodations,
     server: {
       profileRevisionId: governed.plannerInputs.profileRevision?.id ?? null,
       brainStateId: brainRow.id ? String(brainRow.id) : null,
       brainVersion: typeof brainRow.version === "number" ? brainRow.version : null,
       functioningLevel,
       targetGrade,
-      learnerContextFingerprint: learnerContext?.fingerprint ?? null,
+      learnerContextFingerprint: learnerContext.fingerprint ?? null,
     },
   };
 }

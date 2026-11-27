@@ -1365,6 +1365,65 @@
       "disclosure": null,
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "automated-lesson-review",
+      "category": "ai_governance",
+      "audience": [
+        "families",
+        "educators",
+        "districts",
+        "public",
+        "procurement"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "Generated lessons, variants, and video clips are checked before serving by an automated red-team review agent running an independent model family, backed by ongoing weekly educator audit sampling. Automated agent review is not per-lesson human educator review.",
+      "prohibitedAlternatives": [
+        "educator-reviewed",
+        "educator-reviewed lessons",
+        "human-reviewed lessons",
+        "every lesson is reviewed by a certified teacher",
+        "teacher-approved AI lessons",
+        "reviewed by educators before every lesson"
+      ],
+      "owner": "ai-governance",
+      "approvers": [
+        "adr-0028-2026-11-27"
+      ],
+      "evidenceRefs": [
+        "repo:docs/adr/0028-automated-redteam-review-agent.md",
+        "repo:services/learning-svc/src/services/redteam-review-agent.ts",
+        "repo:services/learning-svc/src/services/review-audit-queue.ts",
+        "repo:scripts/evals/review-agent-calibration.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-11-27",
+      "verifiedAt": "2026-11-27",
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-27",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "automated red-team review agent",
+          "checked by an independent automated review agent",
+          "automated review with weekly educator audit sampling",
+          "not per-lesson human educator review"
+        ]
+      },
+      "disclosure": "Automated red-team review uses a reviewer model family independent of the lesson generator and fails closed when unavailable; educators calibrate the rubric and audit a weekly sample (at least 1%, minimum 20 lessons per week).",
+      "reportAvailability": "none",
+      "sourceSha": "eae6867eb7a69398dfbdf2fd8e22fc132239017d"
     }
   ]
 }

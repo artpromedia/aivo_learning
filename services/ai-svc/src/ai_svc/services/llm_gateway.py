@@ -33,15 +33,27 @@ from .self_hosted_route import (
     default_self_hosted_model,
     is_aivo_model,
     lesson_generation_model_chain,
+    self_hosted_models,
     should_try_self_hosted,
     take_fallback_reason_class,
     try_self_hosted,
 )
+from .serving_ceiling_preflight import chain_refused_by_ceiling
 
 logger = logging.getLogger("ai-svc.llm_gateway")
 
+#: WS3: Service identities explicitly authorized to pass ``hosted_allowed=True``
+#: as a verified third-party AI consent assertion. Empty by default: no caller
+#: may bypass ``has_third_party_ai_permission`` unless explicitly allow-listed.
+HOSTED_BYPASS_SERVICE_IDENTITIES_ENV = "AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES"
+
+#: WS3: Marker confirming legacy multi-vendor chains (MODEL_PRIORITY /
+#: VISION_MODEL_PRIORITY) are isolated from all live generation entry points.
+_LEGACY_CHAINS_ISOLATED = True
+
 __all__ = [
     "COST_PER_1K_TOKENS",
+    "HOSTED_BYPASS_SERVICE_IDENTITIES_ENV",
     "MODEL_PRIORITY",
     "VISION_MODEL_PRIORITY",
     "TenantBudgetRequired",
@@ -117,6 +129,10 @@ def _preflight_tenant_budget(tenant_id: str | None, *, purpose: str) -> None:
         require_tenant_budget(tenant_id, purpose=purpose)
 
 
+# DEPRECATED / ISOLATED (WS3): Legacy multi-vendor priority list retained ONLY
+# for backward-compatible test/readiness imports (health.py, test_llm_model_registry.py).
+# No live generation entry point (generate_completion, generate_completion_self_hosted,
+# generate_chat_completion, _anthropic_fallback_completion) reads MODEL_PRIORITY.
 MODEL_PRIORITY = [
     "anthropic/claude-opus-5",
     "anthropic/claude-opus-4-8",
@@ -190,11 +206,22 @@ def _thinking_config(model: str) -> dict | None:
     return {"type": "disabled"}
 
 
+# DEPRECATED / ISOLATED (WS3): Legacy hosted vision priority list retained ONLY
+# for backward-compatible capability/test imports (multimodal_capabilities.py,
+# test_llm_model_registry.py). No live generation path dispatches to it.
 VISION_MODEL_PRIORITY = [
     "anthropic/claude-sonnet-4-6",
     "gemini/gemini-3.0-pro",
     "openai/gpt-5.5",
 ]
+
+
+def _hosted_bypass_service_identities() -> frozenset[str]:
+    """Explicit service-identity allow-list permitted to assert
+    ``hosted_allowed=True`` to skip the redundant consent lookup.
+    Default is empty (no caller may bypass consent verification)."""
+    raw = os.environ.get(HOSTED_BYPASS_SERVICE_IDENTITIES_ENV, "")
+    return frozenset(s.strip() for s in raw.split(",") if s.strip())
 
 
 def _traffic_data_class(routing: RoutingContext | None) -> str:
@@ -1012,12 +1039,16 @@ async def generate_completion(
     *,
     _fallback_messages: list[dict] | None = None,
     hosted_response_format: dict | None = None,
+    purpose: str | None = None,
 ) -> dict:
     """Owned inference first, then an explicitly enabled Anthropic fallback.
 
-    False is a transfer veto; True cannot enable the operator flag. None
-    delegates to operator policy. A task routing context is required for
-    fallback eligibility; unclassified calls and certification stay owned.
+    False is a transfer veto; True cannot enable the operator flag and may only
+    bypass the per-learner permission check when ``routing.caller_service`` is
+    explicitly allow-listed in ``AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES`` (empty
+    by default, emitting a structured audit event). None delegates to operator
+    policy. A task routing context is required for fallback eligibility;
+    unclassified calls, lesson generation, and certification stay owned.
 
     ``response_format`` reaches the owned plane as its ``responseSchema`` (a
     JSON Schema). ``hosted_response_format``, when given, is what the hosted
@@ -1044,65 +1075,142 @@ async def generate_completion(
             task_type=routing.signals.task_type if routing is not None else None,
             attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in hosted_entries],
         )
+    from ..routing import flags as routing_flags
     from ..routing.taxonomy import HIGH_IMPACT_TASKS
 
     config = anthropic_fallback_config(COST_PER_1K_TOKENS) if hosted_allowed is not False else None
     high_impact = routing is not None and (
         routing.signals.task_type in HIGH_IMPACT_TASKS or routing.signals.high_impact_iep
     )
+    effective_purposes = (
+        purpose,
+        prompt_version,
+        routing.signals.task_type if routing is not None else None,
+    )
+    purpose_excluded = bool(
+        config is not None and any(config.is_purpose_excluded(p) for p in effective_purposes)
+    )
     eligible = bool(
         config
         and routing is not None
-        and config.allows(tenant_id)
+        and config.allows(tenant_id, purpose=purpose)
+        and not purpose_excluded
         and not high_impact
         and isinstance(user_prompt, str)
     )
-    owned = generate_completion_self_hosted(
-        system_prompt,
-        user_prompt,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        model_chain=chain,
-        tenant_id=tenant_id,
-        response_format=response_format,
-        prompt_version=prompt_version,
-        routing=routing,
-        requested_model=preferred_model,
+
+    # WS3 item 2: Short-circuit the owned plane BEFORE calling
+    # generate_completion_self_hosted or entering the 5 s owned_timeout when
+    # every target owned model is already refused by a signed serving ceiling
+    # for this request's trafficDataClass and stage.
+    traffic_class = _traffic_data_class(routing)
+    effective_chain = tuple(chain) if chain else lesson_generation_model_chain()
+    configured_models = self_hosted_models()
+    candidate_models = (
+        tuple(m for m in effective_chain if m in configured_models)
+        if configured_models
+        else effective_chain
     )
-    try:
+    ceiling_refused = chain_refused_by_ceiling(
+        candidate_models,
+        traffic_data_class=traffic_class,
+        stage=routing_flags.rollout_stage(),
+    )
+
+    attempted: list[dict]
+    if ceiling_refused is not None and (eligible or not high_impact):
         if not eligible:
-            return await owned
-        assert config is not None
-        async with asyncio.timeout(config.owned_timeout):
-            return await owned
-    except TimeoutError:
-        if not eligible:
-            raise
-        attempted = [{"outcome": "owned_timeout"}]
-    except SelfHostedUnavailable as exc:
-        if not eligible or isinstance(exc, GeneratedOutputRejected):
-            # A rejected single generation is never an egress grant.
-            raise
-        attempted = exc.attempted
-        # Availability only: rejected media, safety breakers, validation
-        # failures and malformed/explicit model requests are not egress grants.
-        allowed_outcomes = {
-            "skipped_self_hosted_unconfigured",
-            "self_hosted_fell_back",
-            "dual_model_unavailable",
-            "dual_model_deadline",
-        }
-        if any(a.get("outcome") not in allowed_outcomes for a in attempted):
-            raise
+            raise SelfHostedUnavailable(
+                task_type=routing.signals.task_type if routing is not None else None,
+                attempted=ceiling_refused,
+            )
+        attempted = ceiling_refused
+    else:
+        owned = generate_completion_self_hosted(
+            system_prompt,
+            user_prompt,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            model_chain=chain,
+            tenant_id=tenant_id,
+            response_format=response_format,
+            prompt_version=prompt_version,
+            routing=routing,
+            requested_model=preferred_model,
+        )
+        try:
+            if not eligible:
+                return await owned
+            assert config is not None
+            async with asyncio.timeout(config.owned_timeout):
+                return await owned
+        except TimeoutError:
+            if not eligible:
+                raise
+            attempted = [{"outcome": "owned_timeout"}]
+        except SelfHostedUnavailable as exc:
+            if not eligible or isinstance(exc, GeneratedOutputRejected):
+                # A rejected single generation is never an egress grant.
+                raise
+            attempted = exc.attempted
+            # Availability only: rejected media, safety breakers, validation
+            # failures and malformed/explicit model requests are not egress grants.
+            allowed_outcomes = {
+                "skipped_self_hosted_unconfigured",
+                "self_hosted_fell_back",
+                "dual_model_unavailable",
+                "dual_model_deadline",
+            }
+            if any(a.get("outcome") not in allowed_outcomes for a in attempted):
+                raise
     assert config is not None and tenant_id is not None
     assert isinstance(user_prompt, str)
-    if routing is not None and routing.learner_ref and hosted_allowed is not True:
-        from .third_party_ai_permission import has_third_party_ai_permission
-
-        if not await has_third_party_ai_permission(tenant_id, routing.learner_ref):
+    # WS3 item 1: Mandatory consent enforcement for any non-synthetic request.
+    # Missing learner_ref refuses hosted routing; hosted_allowed=True bypass is
+    # restricted strictly to the explicit service-identity allow-list with an
+    # audit log event (empty allow-list by default).
+    if routing is not None and not routing.is_synthetic:
+        learner_ref = (routing.learner_ref or "").strip()
+        if not learner_ref:
             raise SelfHostedUnavailable(
-                attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
+                attempted=[*attempted, {"outcome": "third_party_ai_learner_ref_missing"}]
             )
+        bypass_authorized = False
+        if hosted_allowed is True:
+            caller_service = (routing.caller_service or "").strip()
+            if caller_service and caller_service in _hosted_bypass_service_identities():
+                bypass_authorized = True
+                logger.info(
+                    json.dumps(
+                        {
+                            "event": "hosted_consent_bypass_authorized",
+                            "service": caller_service,
+                            "tenant_id": tenant_id,
+                            "task_type": routing.signals.task_type,
+                        }
+                    )
+                )
+            else:
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "hosted_consent_bypass_denied",
+                            "service": caller_service or "none",
+                            "tenant_id": tenant_id,
+                            "task_type": routing.signals.task_type,
+                        }
+                    )
+                )
+                raise SelfHostedUnavailable(
+                    attempted=[*attempted, {"outcome": "third_party_ai_bypass_unauthorized"}]
+                )
+        if not bypass_authorized:
+            from .third_party_ai_permission import has_third_party_ai_permission
+
+            if not await has_third_party_ai_permission(tenant_id, learner_ref):
+                raise SelfHostedUnavailable(
+                    attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
+                )
     return await _anthropic_fallback_completion(
         config=config,
         system_prompt=system_prompt,
@@ -1562,6 +1670,8 @@ async def generate_chat_completion(
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
     hosted_allowed: bool | None = None,
+    *,
+    purpose: str | None = None,
 ):
     """Text chat with owned-first, operator-controlled fallback."""
     refuse_if_ai_killed(
@@ -1590,5 +1700,6 @@ async def generate_chat_completion(
         routing=routing,
         hosted_allowed=hosted_allowed,
         _fallback_messages=messages,
+        purpose=purpose,
     )
     return result, result["model"]

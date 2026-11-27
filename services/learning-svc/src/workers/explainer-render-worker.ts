@@ -17,9 +17,16 @@ import { createServer } from "node:http";
 import { hostname } from "node:os";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
-import { eq } from "drizzle-orm";
-import { lessonExplainerAssets } from "@aivo/db";
-import { composeExplainerScript, deriveExplainerProfile, explainerScriptSchema, expandedExplainerScriptSchema } from "@aivo/lesson-media";
+import { eq, inArray, sql } from "drizzle-orm";
+import { lessonExplainerAssets, lessonExplainerRenderJobs } from "@aivo/db";
+import {
+  composeExplainerScript,
+  deriveExplainerProfile,
+  explainerScriptSchema,
+  expandedExplainerScriptSchema,
+  type ExplainerFallbackReason,
+  type LessonExplainerDescriptor,
+} from "@aivo/lesson-media";
 import { getTemplateById } from "@aivo/lesson-shell";
 import { renderExplainerVideo, RenderRefusal, type RenderableScript, type RenderOptions, type RenderResult } from "@aivo/lesson-media-render";
 import {
@@ -33,18 +40,141 @@ import {
 } from "../services/explainer-render-jobs.js";
 import { defaultExplainerMediaStorage, explainerMediaKey, type ExplainerMediaStorage } from "../services/explainer-media-storage.js";
 
-export type WorkerTickOutcome = "idle" | "ready" | "failed" | "requeued" | "superseded" | "asset_retired" | "refused";
+export type WorkerTickOutcome =
+  | "idle"
+  | "ready"
+  | "failed"
+  | "requeued"
+  | "superseded"
+  | "asset_retired"
+  | "refused"
+  | "timed_out"
+  | "dead_lettered";
+
+export const DEFAULT_JOB_TIMEOUT_MS = 300_000;
+export const DEFAULT_MAX_ATTEMPTS = 3;
+export const DEFAULT_MAX_QUEUE_DEPTH = 200;
+
+export class RenderJobTimeoutError extends Error {
+  readonly code = "render_timeout" as const;
+  constructor(
+    public readonly jobId: string,
+    public readonly timeoutMs: number,
+  ) {
+    super(`explainer render job ${jobId} exceeded timeout of ${timeoutMs}ms`);
+    this.name = "RenderJobTimeoutError";
+  }
+}
+
+export interface ExplainerQueueDepthSnapshot {
+  queued: number;
+  running: number;
+  qualityCheck: number;
+  activeTotal: number;
+  failedOrDeadLettered: number;
+  maxQueueDepth: number;
+  saturated: boolean;
+  observedAt: string;
+}
+
+export interface ExplainerDeadLetterEntry {
+  jobId: string;
+  assetId: string;
+  attempts: number;
+  maxAttempts: number;
+  reason: ExplainerFallbackReason;
+  error: string;
+  deadLetteredAt: string;
+}
 
 export interface RenderWorkerOptions {
   workerId: string;
   storage: ExplainerMediaStorage;
   leaseMs: number;
+  /** Hard wall-clock timeout per render job (default: EXPLAINER_RENDER_JOB_TIMEOUT_MS or 300_000). */
+  jobTimeoutMs?: number;
+  /** Max attempts before dead-lettering (default: EXPLAINER_RENDER_MAX_ATTEMPTS or 3). */
+  maxAttempts?: number;
+  /** Route exhausted/timed-out jobs to dead_lettered state (default: true). */
+  deadLetterEnabled?: boolean;
+  /** Queue depth threshold for backpressure telemetry (default: 200). */
+  maxQueueDepth?: number;
   renderOptions?: RenderOptions;
   /** Test seam: the renderer (defaults to the real FFmpeg renderer). */
   render?: (script: RenderableScript, options: RenderOptions) => Promise<RenderResult>;
+  /** Optional dead-letter sink callback for metrics/alerts/DLQ table forwarding. */
+  onDeadLetter?: (entry: ExplainerDeadLetterEntry) => Promise<void> | void;
+  /** Optional queue depth telemetry observer. */
+  onQueueDepth?: (snapshot: ExplainerQueueDepthSnapshot) => void;
+  /** Test seams for DB interactions (default to real explainer-render-jobs helpers). */
+  claimJob?: typeof claimRenderJob;
+  loadAsset?: (db: any, assetId: string) => Promise<{ id: string; status: string; storyboard: unknown } | null>;
+  heartbeatJob?: typeof heartbeatRenderJob;
+  failJob?: typeof failRenderJob;
+  finalizeJob?: typeof finalizeRenderJob;
+  retireJob?: typeof retireRenderJob;
+  queryQueueDepth?: (db: any, maxQueueDepth: number) => Promise<ExplainerQueueDepthSnapshot>;
   /** Rendition retention for shared content (null = until the asset is retired). */
   retentionDays?: number | null;
   log?: { info: (o: unknown, m: string) => void; warn: (o: unknown, m: string) => void };
+}
+
+/**
+ * Mark an explainer descriptor for immediate storyboard + client-TTS playback
+ * when background rendering times out, dead-letters, or hits queue saturation.
+ * Guarantees `render.pending` is `false` so "pending" never lasts forever.
+ */
+export function buildTimedOutStoryboardFallbackDescriptor(
+  descriptor: LessonExplainerDescriptor,
+  reason: ExplainerFallbackReason = "render_timeout",
+): LessonExplainerDescriptor {
+  const hasStoryboard = Boolean(descriptor.script);
+  return {
+    ...descriptor,
+    status: hasStoryboard ? "ready" : "unavailable",
+    media: undefined,
+    render: {
+      status: "failed",
+      reasonCode: reason,
+      pending: false,
+      narration: null,
+    },
+    fallbackReason: reason,
+    playbackMode: hasStoryboard ? "storyboard_client_tts" : "transcript_only",
+  };
+}
+
+/** Query current explainer render queue depth across active and failed/DLQ states. */
+export async function getExplainerQueueDepth(
+  db: any,
+  maxQueueDepth = DEFAULT_MAX_QUEUE_DEPTH,
+): Promise<ExplainerQueueDepthSnapshot> {
+  const rows = (await db
+    .select({
+      status: lessonExplainerRenderJobs.status,
+      count: sql<number>`count(*)`.mapWith(Number),
+    })
+    .from(lessonExplainerRenderJobs)
+    .where(inArray(lessonExplainerRenderJobs.status, ["queued", "running", "quality_check", "failed"]))
+    .groupBy(lessonExplainerRenderJobs.status)) as Array<{ status: string; count: number }>;
+
+  const counts = new Map(rows.map((r) => [r.status, Number(r.count ?? 0)]));
+  const queued = counts.get("queued") ?? 0;
+  const running = counts.get("running") ?? 0;
+  const qualityCheck = counts.get("quality_check") ?? 0;
+  const failedOrDeadLettered = counts.get("failed") ?? 0;
+  const activeTotal = queued + running + qualityCheck;
+
+  return {
+    queued,
+    running,
+    qualityCheck,
+    activeTotal,
+    failedOrDeadLettered,
+    maxQueueDepth,
+    saturated: activeTotal >= maxQueueDepth,
+    observedAt: new Date().toISOString(),
+  };
 }
 
 function renderableOf(storyboard: unknown): RenderableScript | null {
@@ -74,26 +204,56 @@ function renderableOf(storyboard: unknown): RenderableScript | null {
   return null;
 }
 
+async function defaultLoadAsset(db: any, assetId: string): Promise<{ id: string; status: string; storyboard: unknown } | null> {
+  const [asset] = await db.select().from(lessonExplainerAssets).where(eq(lessonExplainerAssets.id, assetId));
+  return asset ?? null;
+}
+
 /** Process ONE job if one is due. Exported for tests and the loop. */
 export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): Promise<WorkerTickOutcome> {
-  const job: ClaimedRenderJob | null = await claimRenderJob(db, { workerId: opts.workerId, leaseMs: opts.leaseMs });
+  const claim = opts.claimJob ?? claimRenderJob;
+  const loadAsset = opts.loadAsset ?? defaultLoadAsset;
+  const heartbeat = opts.heartbeatJob ?? heartbeatRenderJob;
+  const fail = opts.failJob ?? failRenderJob;
+  const finalize = opts.finalizeJob ?? finalizeRenderJob;
+  const retire = opts.retireJob ?? retireRenderJob;
+  const queryDepth = opts.queryQueueDepth ?? getExplainerQueueDepth;
+
+  const jobTimeoutMs = Math.max(50, opts.jobTimeoutMs ?? DEFAULT_JOB_TIMEOUT_MS);
+  const deadLetterEnabled = opts.deadLetterEnabled ?? true;
+  const maxQueueDepth = opts.maxQueueDepth ?? DEFAULT_MAX_QUEUE_DEPTH;
+
+  if (opts.onQueueDepth) {
+    try {
+      const snapshot = await queryDepth(db, maxQueueDepth);
+      opts.onQueueDepth(snapshot);
+    } catch {
+      // Queue depth telemetry must never block job execution.
+    }
+  }
+
+  const job: ClaimedRenderJob | null = await claim(db, { workerId: opts.workerId, leaseMs: opts.leaseMs });
   if (!job) return "idle";
   const log = opts.log;
-  const [asset] = await db.select().from(lessonExplainerAssets).where(eq(lessonExplainerAssets.id, job.assetId));
+  const effectiveMaxAttempts = Math.max(1, opts.maxAttempts ?? job.maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
+
+  const asset = await loadAsset(db, job.assetId);
   if (!asset || asset.status !== "active") {
-    await retireRenderJob(db, { jobId: job.id, reason: "asset_not_active" });
+    await retire(db, { jobId: job.id, reason: "asset_not_active" });
     return "asset_retired";
   }
   const script = renderableOf(asset.storyboard);
   if (!script) {
-    await failRenderJob(db, { jobId: job.id, workerId: opts.workerId, error: "storyboard_schema_invalid", retryable: false });
+    await fail(db, { jobId: job.id, workerId: opts.workerId, error: "storyboard_schema_invalid", retryable: false });
     return "failed";
   }
 
   const abort = new AbortController();
   let stillOurs = true;
+  let timedOut = false;
+
   const beat = setInterval(() => {
-    void heartbeatRenderJob(db, { jobId: job.id, workerId: opts.workerId, leaseMs: opts.leaseMs }).then((ok) => {
+    void heartbeat(db, { jobId: job.id, workerId: opts.workerId, leaseMs: opts.leaseMs }).then((ok) => {
       if (!ok) {
         stillOurs = false;
         abort.abort();
@@ -101,28 +261,81 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
     }, () => undefined);
   }, Math.max(1000, Math.floor(opts.leaseMs / 3)));
 
+  let timeoutTimer: ReturnType<typeof setTimeout> | null = null;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutTimer = setTimeout(() => {
+      timedOut = true;
+      const err = new RenderJobTimeoutError(job.id, jobTimeoutMs);
+      abort.abort(err);
+      reject(err);
+    }, jobTimeoutMs);
+  });
+
   let result: RenderResult | null = null;
   const uploaded: string[] = [];
   try {
     try {
-      result = await (opts.render ?? renderExplainerVideo)(script, { ...opts.renderOptions, signal: abort.signal });
+      const renderFn = opts.render ?? renderExplainerVideo;
+      result = await Promise.race([
+        renderFn(script, { ...opts.renderOptions, signal: abort.signal }),
+        timeoutPromise,
+      ]);
     } catch (err) {
       if (!stillOurs) return "superseded";
       if (err instanceof RenderRefusal) {
-        await failRenderJob(db, { jobId: job.id, workerId: opts.workerId, error: `refused:${err.reason}`, retryable: false });
+        await fail(db, { jobId: job.id, workerId: opts.workerId, error: `refused:${err.reason}`, retryable: false });
         return "refused";
       }
-      // Process failures (timeouts, a killed encoder) are transient: retry with backoff.
-      const outcome = await failRenderJob(db, { jobId: job.id, workerId: opts.workerId, error: String(err), retryable: true });
-      log?.warn({ event: "explainer_render.failed", jobId: job.id, outcome, err: String(err) }, "render attempt failed");
-      return outcome === "superseded" ? "superseded" : outcome;
+
+      const isTimeout = timedOut || err instanceof RenderJobTimeoutError;
+      const attemptsExhausted = job.attempts >= effectiveMaxAttempts;
+      const shouldDeadLetter = deadLetterEnabled && (attemptsExhausted || isTimeout);
+      const errorTag = isTimeout
+        ? shouldDeadLetter
+          ? `dead_letter:render_timeout:${jobTimeoutMs}ms`
+          : `render_timeout:${jobTimeoutMs}ms`
+        : shouldDeadLetter
+          ? `dead_letter:attempts_exhausted:${String(err)}`
+          : String(err);
+
+      const outcome = await fail(db, {
+        jobId: job.id,
+        workerId: opts.workerId,
+        error: errorTag,
+        retryable: !shouldDeadLetter && !attemptsExhausted,
+      });
+
+      if (outcome === "superseded") return "superseded";
+
+      if (shouldDeadLetter || outcome === "failed") {
+        const dlReason: ExplainerFallbackReason = isTimeout ? "render_timeout" : "render_dead_lettered";
+        if (deadLetterEnabled) {
+          const entry: ExplainerDeadLetterEntry = {
+            jobId: job.id,
+            assetId: job.assetId,
+            attempts: job.attempts,
+            maxAttempts: effectiveMaxAttempts,
+            reason: dlReason,
+            error: errorTag,
+            deadLetteredAt: new Date().toISOString(),
+          };
+          await opts.onDeadLetter?.(entry);
+          log?.warn({ event: "explainer_render.dead_lettered", ...entry }, "render job dead-lettered; storyboard client-TTS fallback active");
+          return "dead_lettered";
+        }
+        log?.warn({ event: "explainer_render.failed", jobId: job.id, outcome, isTimeout, err: String(err) }, "render job failed");
+        return isTimeout ? "timed_out" : "failed";
+      }
+
+      log?.warn({ event: "explainer_render.requeued", jobId: job.id, attempts: job.attempts, isTimeout, err: String(err) }, "render attempt failed; requeued");
+      return "requeued";
     }
-    if (!(await heartbeatRenderJob(db, { jobId: job.id, workerId: opts.workerId, leaseMs: opts.leaseMs, status: "quality_check" }))) {
+    if (!(await heartbeat(db, { jobId: job.id, workerId: opts.workerId, leaseMs: opts.leaseMs, status: "quality_check" }))) {
       return "superseded";
     }
     if (!result.qc.passed) {
       // QC failures are deterministic: the same storyboard fails the same way.
-      await failRenderJob(db, { jobId: job.id, workerId: opts.workerId, error: `qc_failed:${result.qc.checks.filter((c) => !c.passed).map((c) => c.check).join(",")}`, retryable: false, qcReport: result.qc, timings: result.timings });
+      await fail(db, { jobId: job.id, workerId: opts.workerId, error: `qc_failed:${result.qc.checks.filter((c) => !c.passed).map((c) => c.check).join(",")}`, retryable: false, qcReport: result.qc, timings: result.timings });
       return "failed";
     }
     const artifacts = [];
@@ -133,7 +346,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
       artifacts.push({ kind: a.kind, storageKey: key, contentType: a.contentType, bytes: a.bytes, checksum: a.checksum, width: a.width, height: a.height, durationMs: a.durationMs });
     }
     const expiresAt = opts.retentionDays ? new Date(Date.now() + opts.retentionDays * 86_400_000) : null;
-    const finalized = await finalizeRenderJob(db, {
+    const finalized = await finalize(db, {
       jobId: job.id,
       workerId: opts.workerId,
       artifacts,
@@ -152,6 +365,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
     return "ready";
   } finally {
     clearInterval(beat);
+    if (timeoutTimer) clearTimeout(timeoutTimer);
     if (result?.outDir) await rm(result.outDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
@@ -161,11 +375,22 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
   const workerId = `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`;
   let running = true;
   let lastTick: { at: string; outcome: WorkerTickOutcome | "error" } | null = null;
+  let lastQueueDepth: ExplainerQueueDepthSnapshot | null = null;
+  let deadLetteredCount = 0;
+
   const server = opts.port
     ? createServer((req, res) => {
         if (req.url === "/health" || req.url === "/healthz") {
           res.writeHead(200, { "content-type": "application/json" });
-          res.end(JSON.stringify({ status: "ok", workerId, lastTick }));
+          res.end(
+            JSON.stringify({
+              status: "ok",
+              workerId,
+              lastTick,
+              queueDepth: lastQueueDepth,
+              deadLetteredCount,
+            }),
+          );
           return;
         }
         res.writeHead(404).end();
@@ -175,7 +400,18 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
     while (running) {
       let outcome: WorkerTickOutcome | "error" = "idle";
       try {
-        outcome = await runRenderWorkerOnce(db, { ...opts, workerId });
+        outcome = await runRenderWorkerOnce(db, {
+          ...opts,
+          workerId,
+          onQueueDepth: (snapshot) => {
+            lastQueueDepth = snapshot;
+            opts.onQueueDepth?.(snapshot);
+          },
+          onDeadLetter: async (entry) => {
+            deadLetteredCount += 1;
+            await opts.onDeadLetter?.(entry);
+          },
+        });
       } catch (err) {
         outcome = "error";
         opts.log?.warn({ event: "explainer_render.tick_error", err: String(err) }, "worker tick failed");
@@ -257,6 +493,10 @@ if (isMain && process.argv.includes("--self-check")) {
   const worker = await startRenderWorker(db, {
     storage: defaultExplainerMediaStorage(),
     leaseMs,
+    jobTimeoutMs: Number(process.env.EXPLAINER_RENDER_JOB_TIMEOUT_MS ?? DEFAULT_JOB_TIMEOUT_MS),
+    maxAttempts: Number(process.env.EXPLAINER_RENDER_MAX_ATTEMPTS ?? DEFAULT_MAX_ATTEMPTS),
+    deadLetterEnabled: process.env.EXPLAINER_RENDER_DEAD_LETTER_ENABLED !== "false",
+    maxQueueDepth: Number(process.env.EXPLAINER_RENDER_MAX_QUEUE_DEPTH ?? DEFAULT_MAX_QUEUE_DEPTH),
     pollMs: Number(process.env.AIVO_EXPLAINER_RENDER_POLL_MS ?? 5000),
     port: Number(process.env.PORT ?? 3000),
     retentionDays: process.env.AIVO_EXPLAINER_RENDITION_RETENTION_DAYS ? Number(process.env.AIVO_EXPLAINER_RENDITION_RETENTION_DAYS) : null,

@@ -76,9 +76,56 @@ export function profileRecommendationsV2Enabled(): boolean {
 }
 
 import { masteryLevelFromScore } from "@aivo/scoring";
+import { alignmentWithGovernedPlacements } from "./adaptive-lesson-planner.js";
 
 // Canonical bucketing — single source of truth in @aivo/scoring (Sprint 7).
 export { masteryLevelFromScore };
+
+/**
+ * WS1.5: Build the ramp's `currentProfile` from the SAME governed placement
+ * overlay (`alignmentWithGovernedPlacements`) that the lesson planner serves
+ * from — never from raw `learners.curriculum_alignment` alone.
+ */
+export function buildRampCurrentProfile(args: {
+  rawAlignment: unknown;
+  academicPlacements: Parameters<typeof alignmentWithGovernedPlacements>[1];
+  learnerGradeLevel?: string | null;
+  baselineCompletedAt?: string;
+}): {
+  gradeBand?: string;
+  deliveryLevel?: string;
+  deliveryLevels?: Record<string, string>;
+  baselineCompletedAt?: string;
+} {
+  const effective = (alignmentWithGovernedPlacements(
+    args.rawAlignment,
+    args.academicPlacements,
+  ) ?? {}) as Record<string, unknown>;
+
+  const deliveryLevelsRaw =
+    effective.delivery_levels && typeof effective.delivery_levels === "object"
+      ? (effective.delivery_levels as Record<string, unknown>)
+      : null;
+  const deliveryLevels: Record<string, string> = {};
+  if (deliveryLevelsRaw) {
+    for (const [k, v] of Object.entries(deliveryLevelsRaw)) {
+      if (typeof v === "string" && v.trim()) {
+        deliveryLevels[k] = v;
+      }
+    }
+  }
+
+  return {
+    gradeBand:
+      typeof effective.grade_band === "string"
+        ? effective.grade_band
+        : (args.learnerGradeLevel ?? undefined),
+    deliveryLevel:
+      typeof effective.delivery_level === "string" ? effective.delivery_level : undefined,
+    ...(Object.keys(deliveryLevels).length > 0 ? { deliveryLevels } : {}),
+    ...(args.baselineCompletedAt ? { baselineCompletedAt: args.baselineCompletedAt } : {}),
+  };
+}
 
 export interface MasteryMovement {
   skillId: string;
@@ -91,6 +138,10 @@ export interface MasteryMovement {
    * global level. Optional for emitters that predate the split.
    */
   subjectKey?: string;
+  /** WS1.4: Grade band of the skill assessed (from the skill graph). */
+  skillGradeBand?: string;
+  /** Learner's operational delivery band when this evidence was earned. */
+  deliveryBand?: string;
   before: number;
   after: number;
   /**
@@ -122,28 +173,35 @@ export function buildMasterySignals(movements: MasteryMovement[]): Array<{
   summary: string;
   metadata: Record<string, unknown>;
 }> {
-  return movements.map((m) => ({
-    source: "lesson" as const,
-    metric: "mastery_signal" as const,
-    value: m.after,
-    summary: `Mastery moved ${(m.before * 100).toFixed(0)}% → ${(m.after * 100).toFixed(0)}% on ${m.skillId}.`,
-    metadata: {
-      skillId: m.skillId,
-      subjectId: m.subjectId,
-      ...(m.subjectKey ? { subjectKey: m.subjectKey } : {}),
-      before: m.before,
-      after: m.after,
-      levelBefore: masteryLevelFromScore(m.before),
-      levelAfter: masteryLevelFromScore(m.after),
-      ...(m.curriculumVersionId ? { curriculumVersionId: m.curriculumVersionId } : {}),
-      ...(m.curriculumObjectiveIds?.length
-        ? { curriculumObjectiveIds: m.curriculumObjectiveIds }
-        : {}),
-      // Additive + optional (follow-up #5): present only when the caller
-      // supplied explicit skill-graph refs for this movement.
-      ...(m.skillRefs?.length ? { goalLinks: { skillRefs: m.skillRefs } } : {}),
-    },
-  }));
+  return movements.map((m) => {
+    const gradeCtx =
+      m.skillGradeBand && m.deliveryBand
+        ? { skillGradeBand: m.skillGradeBand, deliveryBand: m.deliveryBand }
+        : undefined;
+    return {
+      source: "lesson" as const,
+      metric: "mastery_signal" as const,
+      value: m.after,
+      summary: `Mastery moved ${(m.before * 100).toFixed(0)}% → ${(m.after * 100).toFixed(0)}% on ${m.skillId}.`,
+      metadata: {
+        skillId: m.skillId,
+        subjectId: m.subjectId,
+        ...(m.subjectKey ? { subjectKey: m.subjectKey } : {}),
+        ...(m.skillGradeBand ? { skillGradeBand: m.skillGradeBand } : {}),
+        before: m.before,
+        after: m.after,
+        levelBefore: masteryLevelFromScore(m.before, gradeCtx),
+        levelAfter: masteryLevelFromScore(m.after, gradeCtx),
+        ...(m.curriculumVersionId ? { curriculumVersionId: m.curriculumVersionId } : {}),
+        ...(m.curriculumObjectiveIds?.length
+          ? { curriculumObjectiveIds: m.curriculumObjectiveIds }
+          : {}),
+        // Additive + optional (follow-up #5): present only when the caller
+        // supplied explicit skill-graph refs for this movement.
+        ...(m.skillRefs?.length ? { goalLinks: { skillRefs: m.skillRefs } } : {}),
+      },
+    };
+  });
 }
 
 /**
@@ -158,11 +216,13 @@ export interface MasterySnapshot {
   skillId: string;
   /** Current mastery score 0..1. */
   score: number;
+  /** WS1.4: Grade band of the snapshot skill (from the skill graph). */
+  skillGradeBand?: string;
 }
 
 export function buildSnapshotSignals(
   snapshots: MasterySnapshot[],
-  subject: { subjectId: string; subjectKey?: string },
+  subject: { subjectId: string; subjectKey?: string; deliveryBand?: string },
 ): Array<{
   source: "lesson";
   metric: "mastery_signal";
@@ -170,22 +230,29 @@ export function buildSnapshotSignals(
   summary: string;
   metadata: Record<string, unknown>;
 }> {
-  return snapshots.map((s) => ({
-    source: "lesson" as const,
-    metric: "mastery_signal" as const,
-    value: s.score,
-    summary: `Current mastery ${(s.score * 100).toFixed(0)}% on ${s.skillId} (snapshot).`,
-    metadata: {
-      kind: "snapshot",
-      skillId: s.skillId,
-      subjectId: subject.subjectId,
-      ...(subject.subjectKey ? { subjectKey: subject.subjectKey } : {}),
-      before: s.score,
-      after: s.score,
-      levelBefore: masteryLevelFromScore(s.score),
-      levelAfter: masteryLevelFromScore(s.score),
-    },
-  }));
+  return snapshots.map((s) => {
+    const gradeCtx =
+      s.skillGradeBand && subject.deliveryBand
+        ? { skillGradeBand: s.skillGradeBand, deliveryBand: subject.deliveryBand }
+        : undefined;
+    return {
+      source: "lesson" as const,
+      metric: "mastery_signal" as const,
+      value: s.score,
+      summary: `Current mastery ${(s.score * 100).toFixed(0)}% on ${s.skillId} (snapshot).`,
+      metadata: {
+        kind: "snapshot",
+        skillId: s.skillId,
+        subjectId: subject.subjectId,
+        ...(subject.subjectKey ? { subjectKey: subject.subjectKey } : {}),
+        ...(s.skillGradeBand ? { skillGradeBand: s.skillGradeBand } : {}),
+        before: s.score,
+        after: s.score,
+        levelBefore: masteryLevelFromScore(s.score, gradeCtx),
+        levelAfter: masteryLevelFromScore(s.score, gradeCtx),
+      },
+    };
+  });
 }
 
 export async function emitMasterySignals(input: {

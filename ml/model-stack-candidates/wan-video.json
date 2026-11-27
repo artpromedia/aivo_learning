@@ -1,0 +1,170 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "wan-video",
+  "modelRef": "hf:Wan-AI/Wan2.1-T2V-1.3B",
+  "candidateFamilyNote": "Wan2.1 / Wan2.2 open-weight text-to-video and image-to-video candidate family (1.3B lightweight reserve clip tier and 14B higher-fidelity tier).",
+  "role": "explainer_scene_clip_generator",
+  "admissionClass": "challenger_pending_acquisition",
+  "sourceRevision": null,
+  "targetRoleAlias": "wan-video-scene-clip",
+  "targetCanonicalPool": "video-clip-reserve",
+  "targetCanonicalModelId": "aivo-video",
+  "trainingAllowed": false,
+  "trainingAdmissionNote": "Inference-only reserve clip candidate. Pending live HF quarantine fetch, exact commit SHA pinning, verbatim LICENSE/NOTICE digest capture, legal verification, offline safetensors verification, and 4-reviewer ladder.",
+  "learnerServingAliases": [],
+  "weightLicenseRecord": {
+    "licenseId": "Apache-2.0",
+    "licenseVerificationStatus": "pending_legal_verification",
+    "licenseNote": "Publisher repository claims Apache-2.0 for Wan2.1/Wan2.2 weights; unverified until quarantine fetch captures verbatim LICENSE and NOTICE files with SHA-256 digests and legal reviewer signs off.",
+    "licenseTextDigest": null,
+    "noticeDigest": null,
+    "reviewed": false,
+    "reviewRef": null
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": ["non_thinking"],
+    "usePublisherChatTemplateAndProcessor": false,
+    "reasoningParser": ""
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": false,
+    "videoOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "clipPolicyBounds": {
+    "minDurationSec": 5,
+    "maxDurationSec": 10,
+    "promptSource": "lesson_script_derived_only",
+    "generationTrigger": "reserve_ahead_of_time_only",
+    "requiresAutomatedGatesAndWs9VisionReview": true,
+    "perClipHumanReview": false
+  },
+  "artifacts": [
+    {
+      "artifactId": "wan2.1-t2v-1.3b-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "primary_low_cost_reserve_clip_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "contextLimit": 512,
+      "hardwareProfileIds": [
+        "runpod-l40s-48gb",
+        "runpod-rtx6000ada-48gb",
+        "runpod-a100-pcie-80gb",
+        "runpod-a100-sxm-80gb",
+        "runpod-h100-sxm-80gb"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "diffusers-wan-runtime-pending-pin"
+    },
+    {
+      "artifactId": "wan2.2-ti2v-14b-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "secondary_high_fidelity_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "contextLimit": 512,
+      "hardwareProfileIds": [
+        "runpod-a100-sxm-80gb",
+        "runpod-h100-sxm-80gb"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "diffusers-wan-runtime-pending-pin"
+    }
+  ],
+  "acquisitionChecklist": {
+    "sourceRevisionPinning": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "40-character Hugging Face commit SHA pinned in sourceRevision from live quarantine fetch of Wan-AI/Wan2.1-T2V-1.3B (and Wan2.2 variant if evaluated)",
+      "owner": "ml-platform-engineer",
+      "verifiedAt": null
+    },
+    "weightLicenseAndLegalReview": {
+      "status": "open",
+      "blocking": true,
+      "publisherAccount": "Wan-AI",
+      "publisherType": "organization_hf_account",
+      "requiredEvidence": "Captured verbatim Apache-2.0 LICENSE/NOTICE digests (weightLicenseRecord.licenseTextDigest, noticeDigest) plus signed legal review confirming commercial and K-12 deployment rights",
+      "owner": "legal-reviewer",
+      "verifiedAt": null
+    },
+    "offlineSafetensorsVerification": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "Offline safetensors header verification and SHA-256 digests populated for diffusion transformer, VAE, text encoder, and runtime container image",
+      "owner": "security-reviewer",
+      "verifiedAt": null
+    },
+    "fourReviewerLadder": {
+      "status": "open",
+      "blocking": true,
+      "requiredRungs": [
+        "01-security",
+        "02-legal",
+        "03-educational",
+        "04-release"
+      ],
+      "completedRungs": [],
+      "requiredEvidence": "Four distinct human reviewer signatures under ml/approvals/wan-video/ prior to staging pod binding",
+      "owner": "release-authority",
+      "verifiedAt": null
+    },
+    "clipSafetyAndWs9VisionGateQualification": {
+      "status": "open",
+      "blocking": true,
+      "requiredBy": "WS7/WS9",
+      "requiredEvidence": "Staging evaluation proving 100% fail-closed enforcement across frame safety, no-children-faces policy, script OCR check, and WS9 vision review agent",
+      "owner": "ml-safety-engineer",
+      "verifiedAt": null
+    }
+  },
+  "openItems": [
+    {
+      "id": "WAN-ACQ-01",
+      "gate": "sourceRevisionPinning",
+      "status": "open",
+      "summary": "Pin sourceRevision to an immutable 40-char HF commit SHA via quarantine acquisition."
+    },
+    {
+      "id": "WAN-ACQ-02",
+      "gate": "weightLicenseAndLegalReview",
+      "status": "open",
+      "summary": "Verify Apache-2.0 LICENSE and NOTICE text verbatim from fetched snapshot and obtain legal sign-off."
+    },
+    {
+      "id": "WAN-ACQ-03",
+      "gate": "offlineSafetensorsVerification",
+      "status": "open",
+      "summary": "Record verified SHA-256 digests for safetensors checkpoints and pinned serving runtime image."
+    },
+    {
+      "id": "WAN-ACQ-04",
+      "gate": "clipSafetyAndWs9VisionGateQualification",
+      "status": "open",
+      "summary": "Benchmark GPU seconds per clip-minute on RunPod L40S/A100 profiles and validate WS9 vision review gate."
+    }
+  ]
+}

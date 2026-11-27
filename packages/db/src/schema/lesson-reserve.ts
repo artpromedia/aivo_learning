@@ -51,6 +51,8 @@ export const lessonReserveItems = pgTable(
     rubricVersion: text("rubric_version").notNull(),
     /** The approved learning-profile revision the lesson was generated for. */
     profileRevision: text("profile_revision").notNull(),
+    /** Digest of the learner's governing IEP / profile context at fill time (WS4.8 / migration 0458). */
+    learnerContextDigest: text("learner_context_digest"),
     /** The school day this lesson was prepared for (the Today planner's calendar). */
     planDay: date("plan_day").notNull(),
     generationId: text("generation_id").notNull(),
@@ -84,6 +86,7 @@ export const lessonReserveItems = pgTable(
       .on(t.tenantId, t.learnerId, t.tutorSlug, t.format, t.objectiveId, t.planDay, t.createdAt)
       .where(sql`state = 'ready'`),
     learnerIdx: index("lesson_reserve_items_learner_idx").on(t.learnerId, t.tenantId, t.createdAt),
+    tenantLearnerStateIdx: index("lesson_reserve_items_tenant_learner_state_idx").on(t.tenantId, t.learnerId, t.state),
     stateIdx: index("lesson_reserve_items_state_idx").on(t.state, t.expiresAt),
     claimKeyUq: uniqueIndex("uq_lesson_reserve_claim_request")
       .on(t.tenantId, t.learnerId, t.tutorSlug, t.claimRequestKey)

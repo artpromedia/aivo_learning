@@ -944,6 +944,15 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           subjectDetails: placementDetailsFromCoverage(discoveryCoverage),
         },
       });
+      if (!applied.ok && applied.reason === "write_failed") {
+        // WS1.7: A failed curriculum_alignment write must NEVER be swallowed as
+        // non-fatal during baseline finalize — abort the transaction so the
+        // caller retries durably rather than committing a baseline with no
+        // persisted placement.
+        throw new Error(
+          `curriculum_alignment_write_failed: baseline placement could not be persisted for learner ${learner.id}`,
+        );
+      }
       const patch =
         (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ??
         null;

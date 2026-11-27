@@ -1986,64 +1986,30 @@ def hosted(gateway, monkeypatch):
     )
 
 
-def test_the_hosted_fallback_sends_separate_roles_and_reports_the_provider_s_identity(hosted):
+def test_the_hosted_fallback_is_always_excluded_for_lesson_generation(hosted):
+    """WS3: lesson generation (aivo.lesson.v1 / lesson-studio) is ALWAYS
+    excluded from Anthropic fallback even when the operator flag and tenant
+    allow-list are enabled for tutoring."""
     hosted.state["content"] = _reply("growth-table")
     res = hosted.client.post("/api/ai/generate", json=_gateway_body(curriculum_context=CURRICULUM))
-    assert res.status_code == 200, res.text
+    assert res.status_code == 503, res.text
     assert len(hosted.plane_calls) == 3, "every owned deployment was tried first"
-    assert len(hosted.sent) == 1
-    call = hosted.sent[0]
-    assert call["messages"] == [
-        {"role": "system", "content": REFERENCE["system"]},
-        {"role": "user", "content": REFERENCE["user"]["growth-table"]},
-    ]
-    assert call["response_format"] == {"type": "json_object"}
-    assert call["max_tokens"] == 2000 and call["num_retries"] == 0
-    body = res.json()
-    assert body["content"] == _reply("growth-table") and body["model"] == hosted.model
-    serving = body["serving"]
-    assert serving["mode"] == "hosted_fallback" and serving["fresh_owned_inference"] is False
-    assert serving["deployment_id"] is None and serving["artifact_digest"] is None
-    block = serving["studio"]
-    assert block["model_version"] == "provider-reported-model-id"
-    assert block["model_version_source"] == "provider_response"
-    assert block["provider_request_id"] == "msg_ls2_0001"
-    assert block["provider_request_id_source"] == "provider_response"
+    assert hosted.sent == [], "lesson generation must never reach Anthropic fallback"
+    error = _studio_error(res)
+    assert error["code"] == "self_hosted_unavailable"
+    assert error["studio"]["outcome"] == "unavailable"
+    assert error["studio"]["model_calls"] == 0
 
 
-@pytest.mark.parametrize(
-    ("content", "finish", "status", "outcome", "issues"),
-    [
-        ("Here is a lesson in prose.", "stop", 502, "structural_mismatch", ["invalid_json"]),
-        ("quiz", "stop", 502, "structural_mismatch", ["invalid_payload"]),
-        ("steps", "stop", 502, "context_mismatch", ["step_count"]),
-        ("I can't help with that.", "refusal", 503, "refused", []),
-        ("cut", "length", 503, "truncated", []),
-    ],
-    ids=["prose", "schema", "context", "refusal", "length"],
-)
-def test_a_reply_the_hosted_fallback_withholds_is_typed_and_not_retried(
-    hosted, content, finish, status, outcome, issues
-):
-    replies = {
-        "quiz": _changed("growth-table", lambda doc: doc["steps"][0].update(tool="quiz")),
-        "steps": _changed("growth-table", lambda doc: doc["steps"].pop()),
-        "cut": _reply("growth-table")[:800],
-    }
-    hosted.state.update(content=replies.get(content, content), finish_reason=finish)
-    res = hosted.client.post("/api/ai/generate", json=_gateway_body(curriculum_context=CURRICULUM))
-    assert res.status_code == status, res.text
-    block = _studio_error(res)["studio"]
-    assert block["outcome"] == outcome and block["issues"] == issues
-    assert block["repair_eligible"] is (status == 502)
-    assert block["model_calls"] == 1 and len(hosted.sent) == 1
-    assert block["receipt_id"]
-    # Whatever the outcome, the provider's own version and response id.
-    assert block["model"] == hosted.model
-    assert block["model_version"] == "provider-reported-model-id"
-    assert block["model_version_source"] == "provider_response"
-    assert block["provider_request_id"] == "msg_ls2_0001"
-    assert "content" not in res.json() and "prose" not in res.text
+def test_lesson_studio_synthetic_traffic_also_excludes_anthropic_fallback(hosted):
+    hosted.state["content"] = _reply("growth-table")
+    res = hosted.client.post(
+        "/api/ai/generate",
+        json=_gateway_body(curriculum_context=CURRICULUM, traffic_data_class="synthetic"),
+    )
+    assert res.status_code == 503, res.text
+    assert hosted.sent == [], "synthetic lesson generation must also stay owned-only"
+    assert _studio_error(res)["code"] == "self_hosted_unavailable"
 
 
 def test_the_hosted_fallback_is_off_unless_the_operator_enables_it(gateway, monkeypatch):

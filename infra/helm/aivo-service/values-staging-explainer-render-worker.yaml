@@ -1,0 +1,130 @@
+# =============================================================================
+# explainer-render-worker — staging-specific Helm value overrides
+# =============================================================================
+# Isolated FFmpeg + narration render worker deployment (built from
+# docker/Dockerfile.explainer-render-worker). Processes durable render jobs
+# from lesson_explainer_render_jobs with bounded queue depth, hard job timeout,
+# and dead-letter handling so "pending" never lasts forever.
+#
+# IMPORTANT (WS7):
+#   This file configures STAGING ONLY. Production rollout flags
+#   (AIVO_LESSON_EXPLAINER_MODE, AIVO_FEATURE_LESSON_EXPLAINERS,
+#   AIVO_LESSON_SCRIPT_MODE) are NOT flipped here or in production values files.
+# =============================================================================
+
+serviceName: explainer-render-worker
+
+image:
+  # Pinned at deploy time by release pipeline via image.digest; never floating.
+  repository: ghcr.io/artpromedia/aivo-explainer-render-worker
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
+env:
+  NODE_ENV: "staging"
+  PORT: "3000"
+  NODE_OPTIONS: "--max-old-space-size=1024"
+  EXPLAINER_MEDIA_S3_BUCKET: "aivo-staging-explainer-media"
+  # Hard wall-clock timeout per render job (5 min); timed-out jobs abort cleanly
+  # and mark descriptors for storyboard + client-TTS fallback.
+  EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"
+  # Maximum render attempts before routing to dead_lettered state.
+  EXPLAINER_RENDER_MAX_ATTEMPTS: "3"
+  # Route exhausted/timed-out render jobs to dead-letter state so pending never lasts forever.
+  EXPLAINER_RENDER_DEAD_LETTER_ENABLED: "true"
+  # Maximum active queue depth (queued + running + quality_check) before backpressure.
+  EXPLAINER_RENDER_MAX_QUEUE_DEPTH: "200"
+  AIVO_EXPLAINER_RENDER_QUEUE_MAX: "200"
+  AIVO_EXPLAINER_RENDER_LEASE_MS: "120000"
+  AIVO_EXPLAINER_RENDER_POLL_MS: "5000"
+  AIVO_EXPLAINER_RENDER_STEP_TIMEOUT_MS: "60000"
+  AIVO_EXPLAINER_RENDER_ENCODE_TIMEOUT_MS: "240000"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 24
+
+podSecurityContext:
+  fsGroup: 1001
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  capabilities:
+    drop:
+      - ALL
+
+# FFmpeg + SVG rasterization + narration synthesis use /tmp scratch space.
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+
+volumes:
+  - name: tmp
+    emptyDir:
+      sizeLimit: 2Gi
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "1Gi"
+  limits:
+    cpu: "2"
+    memory: "2Gi"

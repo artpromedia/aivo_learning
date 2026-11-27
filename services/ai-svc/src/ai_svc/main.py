@@ -35,6 +35,7 @@ from .speech_buddy.events import (
     assert_safety_fallback_queue_writable,
     assert_safety_queue_insert_privilege,
 )
+from .speech_buddy.tts import validate_tts_startup_config
 
 app = FastAPI(
     # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
@@ -207,6 +208,9 @@ assert_agent_tiers_self_hosted()
 # No-op while the flag is off. See docs/quality/agent-certification.md.
 verify_agentic_boot()
 anthropic_fallback_config(COST_PER_1K_TOKENS)
+# WS3: fail fast at boot when SPEECH_BUDDY_TTS_PROVIDER=owned lacks a bound
+# aivo-tts model/gateway, or when production tries to use mock/openai TTS.
+validate_tts_startup_config()
 
 app.include_router(health_router)
 app.include_router(health_root_router)

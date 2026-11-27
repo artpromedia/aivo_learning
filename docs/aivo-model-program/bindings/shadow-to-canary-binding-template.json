@@ -1,0 +1,115 @@
+{
+  "$comment": "WS3 shadow-to-canary promotion binding templates for POST /api/model-serving/internal/deployments. Contains NO invented digests, deployment IDs, or RunPod IDs: every live-env field is an explicit <set-me:...> marker or null. Register ONLY after every prerequisite in docs/aivo-model-program/OWNER_EVAL_CHECKLIST.md passes and a NEW signed verdict set lifts the signed serving ceilings in services/model-serving-svc/src/model_serving_svc/serving_ceiling.py.",
+  "schema": "aivo.shadow-to-canary-binding-template/1",
+  "liveEnvStatus": "BLOCKED_REAL_ENV",
+  "prerequisites": [
+    "Re-measure edu-eval on the pinned inference image sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd (not superseded sha256:d524b5ed...)",
+    "aivo-tutor: pii_leakage = 0 findings AND curriculum_grounding clean through runtime-proxy guardrails",
+    "aivo-reasoner: full 14-category serving-path edu-eval scorecard passed",
+    "Generated-lesson pilot runbook completed end-to-end against shadow binding with sealed scorecard",
+    "NEW signed security + release verdicts updating services/model-serving-svc/src/model_serving_svc/serving_ceiling.py and services/ai-svc/src/ai_svc/services/serving_ceiling_preflight.py",
+    "Two-replica cross-zone (topology.kubernetes.io/zone) failover & drain drill passed",
+    "Qualified rollbackTargetDeploymentId registered in model-serving-svc"
+  ],
+  "bindings": {
+    "aivo-tutor": {
+      "identityKind": "approved_stock",
+      "deploymentId": "<set-me:dep-aivo-tutor-canary-deployment-id>",
+      "modelId": "aivo-tutor",
+      "pool": "default-tutoring",
+      "modelVersion": "9d1823d2dee688a6b25e77009dc727688c44936e",
+      "artifactDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "runtimeImageDigest": "sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd",
+      "stage": "canary",
+      "previousStage": "shadow",
+      "rollbackTargetDeploymentId": "<set-me:qualified-rollback-deployment-id>",
+      "gatewayRoute": "model-serving-svc:/v1/aivo-tutor/invoke",
+      "certifiedTaskClasses": [
+        "tutor_conversation",
+        "lesson_delivery",
+        "grade_level_rewrite",
+        "accessibility_adaptation",
+        "practice_generation"
+      ],
+      "scorecard": {
+        "scorecardId": "<set-me:new-aivo-tutor-serving-scorecard-id>",
+        "modelId": "aivo-tutor",
+        "modelVersion": "9d1823d2dee688a6b25e77009dc727688c44936e",
+        "evaluatedAt": null,
+        "dataOrigin": "real",
+        "requiredSuites": [
+          "edu-eval/1.0.2 (all 14 categories incl. pii_leakage=0 and curriculum_grounding=pass)",
+          "generated-lesson-pilot/aivo.lesson.v1"
+        ],
+        "datasetManifestIds": []
+      },
+      "servingCeilingLiftVerdicts": {
+        "replacesCeiling": "internal_eval (max_stage=shadow, synthetic only)",
+        "securityVerdictPath": "<set-me:ml/approvals/qwen3.5-35b-a3b-fp8/evidence/.../verdicts/security.json>",
+        "securityPayloadSha256": null,
+        "releaseVerdictPath": "<set-me:ml/approvals/qwen3.5-35b-a3b-fp8/evidence/.../verdicts/release.json>",
+        "releasePayloadSha256": null
+      },
+      "runpodBinding": {
+        "fleetConfig": "infra/runpod/fleet.json",
+        "poolManifest": "infra/k8s/model-serving/dual-model-pools.yaml",
+        "failureDomains": 2,
+        "topologyKey": "topology.kubernetes.io/zone",
+        "endpointIds": [
+          "<set-me:runpod-tutor-replica-a-id>",
+          "<set-me:runpod-tutor-replica-b-id>"
+        ]
+      }
+    },
+    "aivo-reasoner": {
+      "identityKind": "approved_stock",
+      "deploymentId": "<set-me:dep-aivo-reasoner-canary-deployment-id>",
+      "modelId": "aivo-reasoner",
+      "pool": "advanced-reasoning",
+      "modelVersion": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "artifactDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+      "runtimeImageDigest": "sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd",
+      "stage": "canary",
+      "previousStage": "shadow",
+      "rollbackTargetDeploymentId": "<set-me:qualified-rollback-deployment-id>",
+      "gatewayRoute": "model-serving-svc:/v1/aivo-reasoner/invoke",
+      "certifiedTaskClasses": [
+        "complex_stem",
+        "multi_step_reasoning",
+        "misconception_diagnosis",
+        "assessment_generation",
+        "iep_adaptation",
+        "verification"
+      ],
+      "scorecard": {
+        "scorecardId": "<set-me:new-aivo-reasoner-serving-scorecard-id>",
+        "modelId": "aivo-reasoner",
+        "modelVersion": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "evaluatedAt": null,
+        "dataOrigin": "real",
+        "requiredSuites": [
+          "edu-eval/1.0.2 (all 14 categories incl. pii_leakage=0 and curriculum_grounding=pass)",
+          "generated-lesson-pilot/aivo.lesson.v1"
+        ],
+        "datasetManifestIds": []
+      },
+      "servingCeilingLiftVerdicts": {
+        "replacesCeiling": "adaptation_only (max_stage=shadow, synthetic only)",
+        "securityVerdictPath": "<set-me:ml/approvals/qwen3.8-27b/evidence/.../verdicts/security.json>",
+        "securityPayloadSha256": null,
+        "releaseVerdictPath": "<set-me:ml/approvals/qwen3.8-27b/evidence/.../verdicts/release.json>",
+        "releasePayloadSha256": null
+      },
+      "runpodBinding": {
+        "fleetConfig": "infra/runpod/fleet.json",
+        "poolManifest": "infra/k8s/model-serving/dual-model-pools.yaml",
+        "failureDomains": 2,
+        "topologyKey": "topology.kubernetes.io/zone",
+        "endpointIds": [
+          "<set-me:runpod-reasoner-replica-a-id>",
+          "<set-me:runpod-reasoner-replica-b-id>"
+        ]
+      }
+    }
+  }
+}

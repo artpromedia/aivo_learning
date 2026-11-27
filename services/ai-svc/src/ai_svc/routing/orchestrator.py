@@ -69,6 +69,9 @@ class RoutingContext:
     images: list[Any] = field(default_factory=list)
     is_staff: bool = False
     is_synthetic: bool = False
+    #: Verified calling service identity (e.g. "brain-svc"), used only when
+    #: checking the explicit AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES allow-list.
+    caller_service: str | None = None
     #: Override the family contract validator (e.g. the baseline validator).
     response_validator: Callable[[str], tuple[Any, list[str]]] | None = None
     response_schema: dict[str, Any] | None = None

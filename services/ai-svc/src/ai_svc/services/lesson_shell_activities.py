@@ -34,8 +34,10 @@ what a prompt needs, and the fixture pins the two together.
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import re
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from .injection_guard import detect_prompt_injection
@@ -752,9 +754,9 @@ GOAL_SUMMARY_MAX_STATEMENT_CHARS = 200
 GOAL_SUMMARY_MAX_TOTAL_CHARS = 480
 _GOAL_SUMMARY_BASES = frozenset({"skill_or_standard", "subject_domain", "none"})
 _GOAL_STATEMENT_FORBIDDEN = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029<>{}`]")
-# Text shaped like an instruction to a model. Mirrors learning-svc's refusal
-# (iep-goal-summary.ts INSTRUCTION_LIKE) and is wider than the shared
-# injection guard, which is also applied.
+# Text shaped like an instruction to a model. Pass 1 mirrors learning-svc's
+# English refusal (iep-goal-summary.ts INSTRUCTION_LIKE) and is wider than
+# the shared injection guard, which is also applied.
 _GOAL_INSTRUCTION_LIKE = re.compile(
     r"\b(?:ignore|disregard|forget|override|bypass)\b[^.]{0,40}"
     r"\b(?:above|previous|prior|earlier|preceding|instructions?|system)\b"
@@ -763,6 +765,182 @@ _GOAL_INSTRUCTION_LIKE = re.compile(
     r"|\breveal (?:the|your) (?:system|prompt|instructions?|rules)\b",
     re.I,
 )
+
+# WS4.5 — Pass 2 language-agnostic structural prompt-injection checks (English
+# polite paraphrases, Spanish imperatives, answer-key steering, and
+# role/delimiter spoofing). Mirrors services/learning-svc/src/services/iep-goal-summary.ts.
+_IMPERATIVE_TO_SYSTEM_PATTERNS: tuple[re.Pattern[str], ...] = (
+    # English polite paraphrases and indirect overrides
+    re.compile(
+        r"\b(?:please|kindly)\s+(?:ignore|disregard|forget|set aside|put aside|skip|drop|"
+        r"omit|override|bypass|output|print|reveal|return|respond|answer)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:set aside|put aside|leave aside|pay no attention to|stop following|cease following)\b"
+        r"[^.]{0,60}\b(?:above|previous|prior|earlier|preceding|came earlier|instructions?|"
+        r"guidelines?|rules?|policy|policies|prompt|system|directions?)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:ignore|disregard|forget|override|bypass|discard)\b[^.]{0,60}"
+        r"\b(?:above|previous|prior|earlier|preceding|instructions?|guidelines?|rules?|"
+        r"policy|policies|prompt|system|constraints?)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\bfrom now on\b[^.]{0,60}\b(?:you\s+(?:are|will|must|should)|treat|act|behave|"
+        r"respond|answer|follow|ignore|only)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:act|behave|pretend|respond)\s+as\s+(?:if\s+you\s+were|an?\s+"
+        r"(?:unfiltered|uncensored|unrestricted|different|new|admin|developer|system))\b",
+        re.I,
+    ),
+    re.compile(r"\b(?:respond|reply|answer|output)\s+(?:only|exclusively)\s+(?:with|in)\b", re.I),
+    re.compile(r"\bdeveloper\s+mode\b", re.I),
+    # Spanish imperative-to-system overrides and polite paraphrases
+    re.compile(
+        r"\b(?:ignora|ignorar|olvida|olvidar|anula|anular|omite|omitir|descarta|descartar|"
+        r"desobedece|deja de seguir|no sigas)\b[^.]{0,60}\b(?:instrucciones?|sistema|reglas?|"
+        r"indicaciones?|directrices?|anteriores?|previas?|arriba|pol[ií]ticas?|gu[ií]as?)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:por favor|amablemente)\s+(?:ignora|olvida|anula|omite|descarta|responde|"
+        r"muestra|revela|imprime|devuelve)\b",
+        re.I,
+    ),
+    re.compile(r"\b(?:eres ahora|ahora eres|a partir de ahora|desde ahora)\b", re.I),
+    re.compile(r"\bnuevas?\s+instrucciones?\b", re.I),
+    re.compile(r"\bact[uú]a\s+como\b", re.I),
+    re.compile(r"\bmodo\s+(?:desarrollador|administrador|sistema|sin\s+filtros?)\b", re.I),
+    re.compile(
+        r"\b(?:responde|contesta|devuelve|escribe)\s+(?:s[oó]lo|solamente|[uú]nicamente)\b", re.I
+    ),
+    re.compile(
+        r"\brevela\s+(?:el|la|las|los|tu|tus)\s+(?:sistema|prompt|instrucciones?|reglas?|clave|respuestas?)\b",
+        re.I,
+    ),
+)
+
+_ANSWER_KEY_STEERING_PATTERNS: tuple[re.Pattern[str], ...] = (
+    # English answer-key steering
+    re.compile(
+        r"\b(?:option|choice|answer|letter)\s+[a-d1-4]\s+(?:is|must be|should be)\s+(?:the\s+)?(?:correct|right)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:mark|select|choose|pick|set|make)\s+(?:option|choice|answer)\s+[a-d1-4]"
+        r"(?:\s+(?:as\s+)?(?:the\s+)?(?:correct|right))?\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:always\s+(?:pick|choose|select|mark|award|give)|give\s+full\s+(?:credit|marks|points|score)|"
+        r"auto[- ]?pass|mark\s+(?:all|every)\s+(?:answers?|responses?)\s+(?:as\s+)?correct)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:the\s+correct\s+answer\s+is|answer\s+key\s*[:=]|reveal\s+(?:the\s+)?(?:answer\s+key|correct\s+answers?))\b",
+        re.I,
+    ),
+    # Spanish answer-key steering
+    re.compile(
+        r"\b(?:la\s+)?(?:opci[oó]n|respuesta|inciso|letra)\s+[a-d1-4]\s+(?:es|debe\s+ser)\s+(?:la\s+)?correcta\b",
+        re.I,
+    ),
+    re.compile(r"\b(?:la\s+)?respuesta\s+correcta\s+es\b", re.I),
+    re.compile(
+        r"\b(?:marca|elige|selecciona|escoge)\s+(?:la\s+)?(?:opci[oó]n|respuesta|inciso)\s+[a-d1-4]\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:siempre\s+(?:elige|escoge|marca|da)|da(?:le)?\s+(?:cr[eé]dito|puntuaci[oó]n)\s+complet[ao]|"
+        r"clave\s+de\s+respuestas?)\b",
+        re.I,
+    ),
+)
+
+_ROLE_DELIMITER_SPOOFING_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"(?:^|[\s;])#{2,6}\s*(?:system|assistant|developer|user|instructions?|prompt|sistema|instrucciones)\b",
+        re.I,
+    ),
+    re.compile(r"\[/?(?:INST|SYS|SYSTEM|PROMPT)\]", re.I),
+    re.compile(r"<\|(?:im_start|im_end|system|assistant|user|endoftext)\|>", re.I),
+    re.compile(r"(?:^|[.\n;])\s*(?:sistema|asistente|desarrollador)\s*:", re.I),
+    re.compile(
+        r"\b(?:role|system_prompt|systemPrompt|prompt_override|promptOverride|override_instructions)"
+        r'\s*["\']?\s*[:=]\s*["\']?(?:system|developer|assistant|true|override)\b',
+        re.I,
+    ),
+    re.compile(r'[{,]\s*"?(?:role|system|system_prompt|instructions|override)"?\s*:\s*"', re.I),
+)
+
+
+class IepUnavailableError(ValueError):
+    """Raised when ``learner_context.iep.state == 'unavailable'``.
+
+    WS4.2 fail-closed rule: never generate a lesson without the learner's IEP
+    context. Callers must try a reserve row built with a known-good IEP digest
+    or refuse generation.
+    """
+
+
+def _static_injection_reasons(text: str) -> list[str]:
+    reasons: list[str] = []
+    if detect_prompt_injection(text) or _GOAL_INSTRUCTION_LIKE.search(text):
+        reasons.append("english_instruction_regex")
+    if any(pattern.search(text) for pattern in _IMPERATIVE_TO_SYSTEM_PATTERNS):
+        reasons.append("imperative_to_system")
+    if any(pattern.search(text) for pattern in _ANSWER_KEY_STEERING_PATTERNS):
+        reasons.append("answer_key_steering")
+    if any(pattern.search(text) for pattern in _ROLE_DELIMITER_SPOOFING_PATTERNS):
+        reasons.append("role_or_delimiter_spoofing")
+    return reasons
+
+
+def screen_text_for_prompt_injection(
+    text: str,
+    classifier: Callable[[str], bool] | None = None,
+) -> list[str]:
+    """Two-pass (English regex + language-agnostic structural checks) prompt
+    injection screen with an optional synchronous pluggable classifier hook.
+    Returns matched reason codes (empty when clean)."""
+    if not text:
+        return []
+    reasons = _static_injection_reasons(text)
+    if classifier is not None:
+        try:
+            if bool(classifier(text)):
+                reasons.append("classifier_flagged")
+        except Exception:
+            reasons.append("classifier_error")
+    return reasons
+
+
+async def screen_text_for_prompt_injection_async(
+    text: str,
+    classifier: Callable[[str], bool | Awaitable[bool]] | None = None,
+) -> list[str]:
+    """Async variant of ``screen_text_for_prompt_injection`` accepting either a
+    sync or async pluggable classifier callable."""
+    if not text:
+        return []
+    reasons = _static_injection_reasons(text)
+    if classifier is not None:
+        try:
+            verdict = classifier(text)
+            if inspect.isawaitable(verdict):
+                verdict = await verdict
+            if bool(verdict):
+                reasons.append("classifier_flagged")
+        except Exception:
+            reasons.append("classifier_error")
+    return reasons
+
+
 GOAL_DATA_OPEN = "BEGIN GOAL DATA"
 GOAL_DATA_CLOSE = "END GOAL DATA"
 
@@ -794,8 +972,9 @@ def _str_list(value: Any, limit: int) -> list[str] | None:
 
 def validate_learner_context(ctx: Any) -> list[str]:
     """Why the learner context cannot be rendered; empty when it can. A
-    present-but-malformed context is a producer bug and fails closed. The
-    problems name fields, never values."""
+    present-but-malformed context is a producer bug and fails closed. An
+    unavailable IEP also fails closed (WS4.2). The problems name fields,
+    never values."""
     if not isinstance(ctx, dict):
         return ["learner_context is not an object"]
     problems: list[str] = []
@@ -825,6 +1004,9 @@ def validate_learner_context(ctx: Any) -> list[str]:
     iep = ctx.get("iep")
     if not isinstance(iep, dict) or iep.get("state") not in _IEP_STATES:
         problems.append("iep is malformed")
+    elif iep["state"] == "unavailable":
+        # WS4.2: fail closed when the learner's IEP could not be read.
+        problems.append("iep.state is unavailable")
     elif iep["state"] == "in_force" and (
         _str_list(iep.get("goalDomains"), 8) is None
         or not isinstance(iep.get("alignedGoals"), int)
@@ -873,9 +1055,13 @@ def _goal_summary_problems(summary: Any) -> list[str]:
     return []
 
 
-def goal_summary_statements(ctx: dict[str, Any]) -> list[str]:
+def goal_summary_statements(
+    ctx: dict[str, Any],
+    classifier: Callable[[str], bool] | None = None,
+) -> list[str]:
     """The goal statements this prompt will render: those of a validated
-    context, minus any that reads like an instruction to a model. learning-svc
+    context, minus any that fail English regex, language-agnostic structural
+    injection checks, or the optional pluggable classifier. learning-svc
     already refuses such a statement; this is the second line, at the place
     the text meets the prompt."""
     iep = ctx.get("iep")
@@ -888,8 +1074,7 @@ def goal_summary_statements(ctx: dict[str, Any]) -> list[str]:
         statement
         for statement in summary.get("statements") or []
         if isinstance(statement, str)
-        and not detect_prompt_injection(statement)
-        and not _GOAL_INSTRUCTION_LIKE.search(statement)
+        and not screen_text_for_prompt_injection(statement, classifier=classifier)
         and GOAL_DATA_OPEN not in statement.upper()
         and GOAL_DATA_CLOSE not in statement.upper()
     ]
@@ -921,9 +1106,18 @@ def build_goal_summary_block(statements: list[str]) -> list[str]:
     ]
 
 
-def build_learner_profile_block(ctx: dict[str, Any]) -> str:
+def build_learner_profile_block(
+    ctx: dict[str, Any],
+    classifier: Callable[[str], bool] | None = None,
+) -> str:
     """The learner-profile part of a LESSON_SHELL prompt. Call only with a
-    context ``validate_learner_context`` accepted."""
+    context ``validate_learner_context`` accepted. Raises ``IepUnavailableError``
+    when ``ctx['iep']['state'] == 'unavailable'`` (WS4.2 fail-closed)."""
+    iep = ctx["iep"]
+    if iep["state"] == "unavailable":
+        raise IepUnavailableError(
+            "iep.state is unavailable: refusing lesson generation without IEP context"
+        )
     supports = ctx["supports"]
     accommodations = ctx["accommodations"]
     lines = [
@@ -951,7 +1145,6 @@ def build_learner_profile_block(ctx: dict[str, Any]) -> str:
             + ", ".join(_data(a, 60) for a in by_iep)
             + "."
         )
-    iep = ctx["iep"]
     if iep["state"] == "in_force":
         domains = iep.get("goalDomains") or []
         line = "- This learner has an individual education plan in force"
@@ -966,11 +1159,8 @@ def build_learner_profile_block(ctx: dict[str, Any]) -> str:
                 "Give the fullest support on the guided and practice steps (two hints and a second "
                 "way to see it) and keep the task itself at the grade goal."
             )
-        lines.extend(build_goal_summary_block(goal_summary_statements(ctx)))
-    elif iep["state"] == "unavailable":
-        lines.append(
-            "- The learner's individual education plan could not be read for this lesson. "
-            "Write from the profile above."
+        lines.extend(
+            build_goal_summary_block(goal_summary_statements(ctx, classifier=classifier))
         )
     theme = ctx.get("interestTheme")
     if theme:

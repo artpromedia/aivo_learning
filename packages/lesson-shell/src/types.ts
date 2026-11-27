@@ -117,6 +117,11 @@ export const STEP_KINDS = [
   "move",
   /** Rhythm pads, hear the beat, then echo it back. */
   "pads",
+  // WS7 additional lesson types (story & game step sets):
+  /** Narrative story episode beat (read/listen, optional branching prompt). */
+  "story",
+  /** Structured deterministic game challenge round (scored via keyed choice/order/scene). */
+  "game",
 ] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
@@ -506,6 +511,26 @@ export const stepSchema = z.object({
    * independent constructed-response claim.
    */
   evidenceForm: evidenceFormSchema.optional(),
+  /** WS7: structured narrative episode beat for `story` steps. */
+  storyBeat: z
+    .object({
+      episodeTitle: z.string().min(1),
+      narrator: z.string().min(1),
+      paragraphs: z.array(z.string().min(1)).min(1).max(6),
+      choicePrompt: z.string().min(1).optional(),
+    })
+    .optional(),
+  /** WS7: structured deterministic game challenge round metadata for `game` steps. */
+  gameRound: z
+    .object({
+      mechanic: z.enum(["match_pair", "target_builder", "path_choice", "sorting_sprint"]),
+      roundNumber: z.number().int().min(1),
+      totalRounds: z.number().int().min(1),
+      goalLabel: z.string().min(1),
+      scoreTarget: z.number().int().min(1).optional(),
+      rules: z.array(z.string().min(1)).min(1).max(4),
+    })
+    .optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 export type { DomainTaskSupportBinding };
@@ -570,6 +595,19 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: `step ${step.id}: mcq/guided steps need a correct choice`,
+        });
+      }
+      // WS7: deterministic game steps must declare a keyed choice, order answer, scene, or evidence form.
+      if (
+        step.kind === "game" &&
+        !step.evidenceForm &&
+        !step.scene &&
+        !(step.choices ?? []).some((c) => c.correct) &&
+        !(step.items?.length && step.answer?.length)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `step ${step.id}: game steps need a correct choice, order answer, scene, or evidence form`,
         });
       }
       // Scene-backed order steps (Pixel code plans) are evaluated by the
@@ -641,7 +679,9 @@ export function isScoredKind(kind: StepKind): boolean {
     // Stage manipulative scenes are checked deterministically by the
     // stage engine and feed the same ladder; move/pads/ink stay
     // accepted-not-graded (learner-paced, never marked wrong).
-    kind === "manipulate"
+    kind === "manipulate" ||
+    // WS7: structured deterministic game challenge rounds are scored on the same ladder.
+    kind === "game"
   );
 }
 
