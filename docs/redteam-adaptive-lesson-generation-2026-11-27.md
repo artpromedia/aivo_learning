@@ -135,17 +135,22 @@ Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply 
 4. **Prove each requirement with an end-to-end test on a fixed persona,** not with unit tests of isolated modules. The persona: enrolled grade 7, math functioning at grade 4, ELA on grade. IEP with read-aloud and extended time. Interest in soccer. Spanish-speaking parent.
 5. **Keep learner data minimal and inside the tenant.** No learner context goes to a hosted model without an enforced per-learner consent check that cannot be skipped by omitting a field.
 
-### 3.2 Decisions only the product owner can make
+### 3.2 Product decisions (recorded 2026-11-27)
 
-These block parts of the fix. Each needs a named owner and date before the engineering prompts run.
+| # | Decision | Recorded answer | What it means for the fix |
+| --- | --- | --- | --- |
+| D1 | Which model generates lessons | Owned open-weight combination: Qwen plus Omni-Edu | Lessons are generated on self-hosted models. The Anthropic fallback is a temporary bridge to retire, and it must never be the lesson generator. |
+| D2 | Corrected placement level | Applies to every subject (math, ELA, science and others). A placement change needs parent consent and is applied automatically on AIVO's side once the parent approves. | Serve `delivery-policy/2` per learner, per subject, through a parent-consent recommendation. No change applies without approval, and none needs any further manual step after it. |
+| D3 | Raising difficulty | Parents, teachers and designated caregivers see the recommendation | Step-up and step-down recommendations are visible to all three roles. Approval follows D2: the parent approves and AIVO applies automatically. |
+| D4 | Video lessons | Both narrated slideshow and true AI-generated video | Deploy the slideshow renderer now. Provision an owned open-weight video model as a second track, with its own budget and safety gate. |
+| D5 | Lookahead unit | Lessons | Reserve depth is counted in lessons: target 3, minimum 2, per learner per subject. |
 
-| # | Decision | Why it blocks |
-| --- | --- | --- |
-| D1 | Which model serves lesson generation in the next release: a hosted model under a signed DPA and parental consent, or an owned model after certification | Today neither is allowed to generate lessons |
-| D2 | Cut over to `delivery-policy/2` after psychometric sign-off | v1 misplaces learners |
-| D3 | Should step-ups happen automatically with parent notification, or stay approval-gated | The ramp currently stalls without an adult |
-| D4 | What counts as "video lesson" for launch: narrated slideshow mp4, or true generated video (needs a provisioned video model and budget) | No video model exists |
-| D5 | Lookahead unit: "lessons ahead" or "school days ahead", and the number | Code uses days; the stated design uses 2-3 lessons |
+**Interpretation to confirm:** D3 does not say who approves. This report assumes the parent approves, as in D2, and that teachers and caregivers can see and comment but not apply. If teachers should also be able to approve, change WS1 step 6.
+
+**Red-team notes on these decisions:**
+
+- **D1:** Omni-Edu is not yet usable. `ml/model-stack-candidates/omni-edu-9b.json` and `omni-edu-27b.json` record it as `challenger_pending_acquisition`. Both records show `sourceRevision: null`, `weightLicenseRecord.licenseId: "unverified_pending_acquisition"` and no learner serving aliases. The weights come from a personal Hugging Face account (`hf:lhpku20010120/...`), so license, provenance and revision pinning must be settled before any learner traffic. `infra/runpod/model-stack-2026-11/trial-plan.json` is `HOLD_PENDING_LIVE_GATES` with `enrollmentGateOpen: false`. A read-only RunPod API check from this session on 2026-11-27 returned HTTP 502, matching `docs/release/2026-11-24-model-serving-endpoint-check.md`. No live deployment could be confirmed.
+- **D2:** the v2 grade ladder is authored, not field-calibrated (`delivery-level.ts`, `BASELINE_CORE_V2_GRADE_LADDER`). Parent consent makes the change legitimate. It does not make the measurement accurate. Calibrate the ladder on real responses before scale.
 
 ### 3.3 Workstreams, in order
 
@@ -165,7 +170,7 @@ These block parts of the fix. Each needs a named owner and date before the engin
 - The persona's baseline places math at grade 4 and ELA at grade 7, each with a sufficient-evidence status.
 - The persona's first math lesson targets a grade-7 standard. Its text is at grade-4 readability, with grade-4 scaffolds that bridge toward the grade-7 objective. Every read-aloud and extended-time accommodation is verifiably present in the rendered lesson.
 - After the persona masters skills at the delivery level, the next lessons raise the presentation level by one step, by the D3 rule, and the step is logged.
-- With the model provider unreachable and the device offline, the persona can still open at least the D5 number of personalised lessons from encrypted local storage.
+- With the model provider unreachable and the device offline, the persona can still open at least two personalised lessons (D5 minimum; target three) from encrypted local storage.
 - Under the D4 definition, at least one lesson includes a playable video with captions, in the learner's language where TTS supports it.
 - No learner context leaves the tenant without a recorded consent check.
 
@@ -197,8 +202,14 @@ Do:
 1. Add a table-driven test in packages/scoring covering enrolled grades K-12 x ability grades K-12
    that asserts v2 places ability exactly (clamped to [K, enrolled]). Include the case
    enrolled=7, ability=4 -> 4. Show v1 failing the same table in the test output, as evidence.
-2. Do NOT change the default policy. Add the infra value AIVO_DELIVERY_POLICY with "1" in
-   production and "2" in staging, plus a comment naming decision D2 as the owner of the cutover.
+2. Implement decision D2 (recorded): the corrected placement (v2) applies to every subject, per
+   learner, only after parent consent. For each learner and subject, compute v2 next to the
+   current band. Where they differ, create a placement-change recommendation through the existing
+   recommendation pipeline. When the parent approves, apply it automatically (write the governed
+   placement revision and delivery_levels[subject]) with no further manual step. Record the
+   consent, the before/after bands and the policy version in the audit log. Until approval, the
+   learner keeps the current band. New baselines finalized after this change should also go
+   through the same consent step before their first placement is served.
 3. Make grade-target fallbacks explicit: return a typed reason (placement_deferred,
    alignment_without_placement, no_alignment), log it, emit a metric, and surface "level not yet
    measured" to the planner instead of silently using the enrolled grade.
@@ -207,14 +218,18 @@ Do:
 5. Build the ramp's currentProfile from the same governed overlay the planner uses
    (alignmentWithGovernedPlacements). Add a test where an adult-approved revision differs from
    the raw alignment.
-6. Implement both D3 options behind one config value (approval_required | auto_with_notice).
-   Keep approval_required as the default.
+6. Implement decision D3 (recorded): every step-up and step-down recommendation is visible to the
+   learner's parents, teachers and designated caregivers, in their dashboards and notifications.
+   Approval follows D2: the parent approves, and AIVO then applies it automatically. Teachers and
+   caregivers can view and comment. Enforce visibility through the existing role and relationship
+   checks, so a caregiver sees only learners they are designated for. Add a test per role.
 7. Verify whether finalize commits when applyBaselineDeliveryLevel returns write_failed
    (services/assessment-svc/src/services/curriculum-alignment.ts ≈ 672). If it does, make it
    fail the finalize or retry durably.
 
-Done when: all new tests pass, the existing scoring/pedagogy/recommendation suites pass, and no
-production flag changed value.
+Done when: all new tests pass, the existing scoring/pedagogy/recommendation suites pass, a
+staging run shows a parent approving a placement change and the new band being served on the next
+lesson, and the default served policy for learners without consent is unchanged.
 ```
 
 ### Prompt WS2: bring enrolled-grade material down to the functional level
@@ -266,9 +281,8 @@ fixture certification row, and in llm mode against a stubbed model.
 
 ```
 You are working in the AIVO monorepo on branch release/completeness. Goal: lesson generation and
-tutoring must run on a model the platform is allowed to use, with consent enforced and no wasted
-latency. Read decision D1 in docs/redteam-adaptive-lesson-generation-2026-11-27.md before starting;
-if it is not recorded, implement steps 1-4 only.
+tutoring run on the platform's own open-weight models, a Qwen plus Omni-Edu combination
+(decision D1), with consent enforced on any remaining hosted call and no wasted latency.
 
 Facts already established (verify first):
 - No owned model has a traffic binding (docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json:107,
@@ -290,15 +304,38 @@ Do:
 3. Require an explicit tenant allow-list for hosted fallback; an unset list means no tenant.
 4. Fix TTS config so the owned provider is either allow-listed with a real binding, or the config
    routes to a provider that exists. Emit a startup error, not a runtime raise.
-5. If D1 = hosted: add the chosen hosted model to the lesson-generation chain as a separate,
-   consent-gated tier with its own certification scorecard input, so the existing certification boot
-   gate can evaluate it. Update the fallback model id to a current supported model after confirming
-   availability. If D1 = owned: write the runbook diff for registering the bindings and replace the
-   placeholder ids; do not invent digests.
-6. Remove or isolate the dead MODEL_PRIORITY legacy paths, and remove unused Gemini/OpenAI keys from
+5. Define the owned role split in one config: Qwen (aivo-tutor, Qwen3.5-35B-A3B-FP8; aivo-reasoner,
+   Qwen3.8-27B, per ml/model-registry) and Omni-Edu (omniedu-9b-routine-tutor -> pool
+   default-tutoring; omniedu-27b-deeper-teaching -> pool advanced-reasoning, per
+   ml/model-stack-candidates/omni-edu-*.json). State which role generates lesson scripts, which
+   levels content, and which tutors. Make the lesson-generation chain in
+   values-*-ai-svc.yaml name only these owned roles. Assert in a test that no hosted model id can
+   appear in the lesson-generation chain.
+6. Unblock Omni-Edu acquisition, without inventing evidence:
+   - pin sourceRevision to a specific commit;
+   - record the weight license text and digest, and route it for legal review (the publisher is a
+     personal Hugging Face account, so confirm redistribution and commercial terms);
+   - verify the safetensors offline and run the existing 4-reviewer ladder.
+   Fill only what you can verify. Leave the rest as explicit open items in the candidate JSON.
+7. Prepare the serving plane:
+   - replace the `<set-me:...>` placeholders in RunPod fleet.json and the PLACEHOLDER deployment ids
+     in dual-model-pools.yaml with values from the live RunPod environment; never invent digests;
+   - split the pods across at least two failure domains;
+   - write the binding documents for shadow -> canary.
+   Running the evals and signing scorecards that lift the serving ceiling past shadow is the model
+   owners' step, not yours. Record exactly what they must run (generated-lesson pilot runbook,
+   curriculum_grounding and pii_leakage suites that failed in the signed verdicts).
+8. Plan the retirement of the Anthropic fallback: once an owned role reaches canary for tutoring,
+   add a per-tenant cutover so the fallback can be switched off by tenant, then globally. Keep
+   it excluded from lesson generation at all times.
+9. Wire TTS and ASR to the owned speech route the Omni-Edu records require
+   (speechRoute: separate_owned_asr_tts). Deploy ml/runtime/media_worker.py with a real image and
+   manifest, and add aivo-tts to AIVO_SELF_HOSTED_MODELS only when it has a binding.
+10. Remove or isolate the dead MODEL_PRIORITY legacy paths, and remove unused Gemini/OpenAI keys from
    the vault inventory after confirming nothing reads them.
 
-Done when the new tests pass and a staging dry run shows tutoring latency without the 5 s penalty.
+Done when the new tests pass, a staging dry run shows tutoring latency without the 5 s penalty,
+and a staging lesson is generated end to end by an owned role against the shadow binding.
 ```
 
 ### Prompt WS4: IEP and learning profile enforced in output
@@ -376,7 +413,7 @@ Migrate one surface at a time behind a flag; do not delete the old hosts until p
 
 ```
 You are working in the AIVO monorepo on branch release/completeness. Goal: each learner always has
-the D5 number of personalised lessons prepared ahead in their own tenant, usable if the model,
+three personalised lessons (minimum two, decision D5) prepared ahead in their own tenant, usable if the model,
 backend or network is down.
 
 Facts already established (verify first):
@@ -391,7 +428,9 @@ Facts already established (verify first):
 Do:
 1. Make the reserve fill in every mode: in authored_only, materialise the next lessons the planner
    would serve (certified variants from WS2), with the learner context digest attached.
-2. Express depth in the D5 unit (lessons or days) as one config value; default to 3 lessons.
+2. Count depth in lessons (decision D5): target 3, minimum 2, per learner per subject. Replace
+   RESERVE_TARGET_DAYS / RESERVE_MIN_DAYS with lesson counts. Refill whenever ready depth drops
+   below the target, not only nightly.
 3. Add a migration with FORCE ROW LEVEL SECURITY on lesson_reserve_items. Wrap every reserve read
    and write in withTenantContext. Rewrite the sweep to iterate tenants and set context per tenant.
    Add a test that runs as app_runtime and proves fill, claim and sweep still work, and that a query
@@ -411,8 +450,9 @@ persona three personalised lessons, and the RLS test passes as app_runtime.
 
 ```
 You are working in the AIVO monorepo on branch release/completeness. Goal: learners can receive
-video lessons (as defined by decision D4) and more than one lesson type, all through the Learning
-Studio envelope from WS5.
+video lessons and more than one lesson type, all through the Learning Studio envelope from WS5.
+Decision D4 (recorded): offer both narrated slideshow video and true AI-generated video. Decision
+D1 means the video model must also be owned and open-weight.
 
 Facts already established (verify first): packages/lesson-media-render/src/render.ts builds an mp4
 via FFmpeg with libflite English-only narration. docker/Dockerfile.explainer-render-worker is built
@@ -425,18 +465,33 @@ Do:
 1. Add Helm values and a deployment for the explainer render worker (staging first), with queue
    depth, job timeout, and a dead-letter path so "pending" never lasts forever. When a render
    times out, serve the storyboard with client TTS and mark the descriptor accordingly.
-2. Replace English-only libflite with a TTS provider that covers the platform's supported
-   languages. Pick one already approved in the repo or list the options for the owner. Always
-   generate captions.
+2. Replace English-only libflite with the owned TTS route from WS3 covering the platform's
+   supported languages. Always generate captions.
 3. Add a renderer for content-pack video and audio activities with captions and transcripts, and
    wire them into the Studio host.
 4. Add story and game as step sets in the envelope schema, with one deterministic template each,
    and gate them like other steps.
-5. If D4 = true generated video: write a design note only (model options, cost per minute, safety
-   review, consent for minors). Do not integrate a video model without the owner's sign-off.
+5. Generated-video track (D4):
+   a. Write an acquisition record for owned open-weight text/image-to-video candidates using
+      the same aivo.model-stack-candidate/1 schema as Omni-Edu. Candidates to evaluate include
+      Wan, HunyuanVideo and LTX-Video. Verify each license yourself; do not assume.
+   b. Define the clip contract: short clips (for example 5-10 s) that illustrate one lesson scene,
+      generated from a script the lesson model wrote, never free-form. The slideshow stays the
+      spine of the lesson, and clips are inserted into scenes.
+   c. Add gates on every clip before it reaches a learner: frame-sampled image safety
+      classification, no realistic depictions of real people or children's faces, on-screen text
+      check against the script, and a human-review queue until the clip type is certified.
+   d. Generate clips ahead of time with the lesson reserve (WS6), never on request, and cache them
+      per objective and level so clips are reused across learners where no personal data is in the
+      scene.
+   e. Estimate GPU cost per minute of clip on the RunPod pool profiles, and add a per-tenant daily
+      budget cap that falls back to slideshow-only when reached.
+   f. Implement the mode deterministic_plus_generated_clips so it actually inserts clips, and keep
+      the `IMPLEMENTED_EXPLAINER_MODES` list in packages/lesson-media/src/types.ts truthful.
 
 Do not change production flags. Done when staging renders a narrated mp4 for the persona's lesson,
-in English and Spanish, and the player shows captions.
+in English and Spanish, with captions. Separately, one gated, reviewed generated clip must play
+inside a scene, rendered on a staging pod.
 ```
 
 ### Prompt WS8: release gate
@@ -450,13 +505,16 @@ math ability at grade 4; ELA on grade; IEP with read-aloud and extended time; in
 Spanish-speaking guardian.
 
 Assert in order:
-1. Baseline places math=4, ELA=7, each with sufficient evidence.
+1. Baseline measures math=4, ELA=7, each with sufficient evidence. A placement recommendation is
+   created, the parent approves it, and the next lesson is served at math=4 with no manual step.
 2. The first math lesson's objective is a grade-7 standard at grade-4 readability, with bridge skills.
 3. Every IEP accommodation is verified present in the rendered lesson.
-4. After mastery evidence, the next lesson steps presentation up one level per the D3 rule.
+4. After mastery evidence, a step-up recommendation appears for the parent, the teacher and a
+   designated caregiver. After parent approval, the next lesson steps presentation up one level.
 5. With the model down and the network cut, three personalised lessons open from the reserve.
-6. A video lesson with captions plays, if D4 is in scope.
-7. No hosted-model request was made without a recorded consent check.
+6. A narrated slideshow video with captions plays, and one reviewed generated clip plays inside a scene.
+7. Every lesson-generation request was served by an owned role (Qwen or Omni-Edu), and no
+   hosted-model request was made without a recorded consent check.
 
 Wire it into CI as a required check for release branches. It must fail today; record the failing
 step output as the baseline.
