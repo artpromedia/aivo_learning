@@ -42,6 +42,10 @@ State + transport: `useLessonSession` (`apps/web/src/lib/lesson-shell/`) owns th
 
 WCAG focus rings (`identity.ts`), `simplePrompt`/read-aloud per accommodation flags, reduced-choice sets, chunked teach cards, voice-first TalkBar with typed fallback, Esc-to-resume break, no shame copy (specs/04). Accommodation state travels only as booleans.
 
+## Answer order (choice-shuffle/v1, LS4)
+
+Keyed choice sets (`mcq`, `guided`, `exit`, `game`; and a choice scene's `options`) are served in a seeded order: `packages/lesson-shell/src/choice-shuffle.ts`, called by learning-svc prepare before the session is stored. The seed is (learner, step, per-serve attempt id); the attempt id is saved as `lessonShell.choiceShuffle` and the receipt (shuffled and pinned step ids) in the serve provenance as `choiceShuffle`. The stored lesson IS the shuffled lesson, so scoring, reveals and `reduced` subsets (remapped, still holding the key) read the indexes the client submits; a resume keeps the stored order, and continuation / adaptive steps added mid-session are shuffled with the same seed. Sets whose text names another option's place ("both", "all/none of the above") and evidence forms keep authored order. `keyPositionProblems` is the key-position content gate (no more than 2/3 of a lesson's keyed sets at one position). `LESSON_CHOICE_SHUFFLE=off` is an operator kill switch; `services/learning-svc/tests/run-tests.sh` defaults it off for suites written against authored positions, and `tests/ls4-choice-shuffle.test.ts` proves the shuffle on.
+
 ## Tests
 
 Engine: `packages/lesson-shell/tests/*` (46). Web: shell suites in `apps/web` (+ `observation-bridge.test.ts` for chat context). E2E: `adaptive-tutor-lesson-shell`, `learner-math-tutor`, `homework-tutor-shell`, `tutor-entitlement-usage`, `tutor-learning-brain-adaptation`, `tutor-progress-dashboard-update` under `e2e/tests/`.

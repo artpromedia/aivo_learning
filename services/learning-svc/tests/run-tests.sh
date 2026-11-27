@@ -13,6 +13,11 @@ cleanup() {
 
 trap cleanup EXIT
 
+# choice-shuffle/v1 serves keyed choices in a per-serve order. Suites written
+# against authored choice positions run with it off; ls4-choice-shuffle.test.ts
+# turns it on and proves the shuffle end to end.
+export LESSON_CHOICE_SHUFFLE="${LESSON_CHOICE_SHUFFLE:-off}"
+
 parallel_tests=()
 isolated_tests=()
 for test_file in "$@"; do

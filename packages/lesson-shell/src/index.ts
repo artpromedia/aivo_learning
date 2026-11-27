@@ -48,6 +48,7 @@ export * from "./adaptive-insertion.js";
 export * from "./summary.js";
 export * from "./scene-steps.js";
 export * from "./answer-key.js";
+export * from "./choice-shuffle.js";
 export * from "./practice-evidence.js";
 export * from "./progress-evidence.js";
 export * from "./answer-receipt.js";

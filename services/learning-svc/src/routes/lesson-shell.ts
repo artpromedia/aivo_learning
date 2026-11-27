@@ -107,6 +107,9 @@ import {
   planContinuation,
   HOMEWORK_TEMPLATE,
   projectLessonForClient,
+  shuffleLessonChoices,
+  shuffleInsertedSteps,
+  type ChoiceShuffleSeed,
   LEARNER_STAGE_CAPABILITIES,
   projectStepsForClient,
   projectSummaryForAudience,
@@ -555,6 +558,21 @@ import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 
+/** choice-shuffle/v1 is on unless `LESSON_CHOICE_SHUFFLE=off` (an operator kill switch). */
+export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.LESSON_CHOICE_SHUFFLE ?? "").trim().toLowerCase() !== "off";
+}
+
+/** The seed for steps a session adds mid-lesson: the serve's own, or (for a session prepared before the shuffle) the session id. */
+function insertedStepShuffleSeed(
+  shell: { choiceShuffle?: { attempt: string } | null },
+  learnerId: string,
+  sessionId: string,
+): ChoiceShuffleSeed | null {
+  if (!choiceShuffleEnabled()) return null;
+  return { learnerId, attempt: shell.choiceShuffle?.attempt ?? sessionId };
+}
+
 /** IX04: the source of a session's mastery start (see `masteryStartBasis`). */
 export type MasteryStartBasis = "skill_evidence" | "subject_aggregate" | "neutral_prior";
 
@@ -576,6 +594,12 @@ export interface ShellSessionData {
      * sessions prepared before pins existed; those resume as stored.
      */
     servedContentPin?: ServedContentPin;
+    /**
+     * choice-shuffle/v1: the per-serve id keyed choices were shuffled with.
+     * Steps added mid-session are shuffled with the same seed. Absent on
+     * sessions prepared before the shuffle and when it is switched off.
+     */
+    choiceShuffle?: { version: string; attempt: string } | null;
     /**
      * Each teaching segment exactly as composed, by step id. JSONB does not
      * keep key order and some segment validators depend on it; this text is
@@ -5691,6 +5715,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(initialTeachingPicture ? { teaching: { variant: initialTeachingPicture, cursor: null, assistance: {} } } : {}),
     };
 
+    // choice-shuffle/v1: keyed choices go out in a per-serve seeded order. The
+    // stored lesson is the shuffled one, so grading, reveals and the
+    // reduced-choice subset read the same indexes the client submits.
+    const choiceShuffle = choiceShuffleEnabled()
+      ? shuffleLessonChoices(composed.lesson, { learnerId, attempt: randomUUID() })
+      : null;
+    if (choiceShuffle) composed = { ...composed, lesson: choiceShuffle.lesson };
+
     // served-content-pin/v1: what this session is actually served, by
     // identifier and digest (the generated or authored studio, a program's
     // qualified realization, bound bank items). Stored with the session and
@@ -5715,7 +5747,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         commandId: body.todayCommandId,
       };
     }
-    provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { servedContentPin: contentPin }) };
+    provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+      servedContentPin: contentPin,
+      ...(choiceShuffle ? { choiceShuffle: choiceShuffle.receipt } : {}),
+    }) };
 
     const sessionData: ShellSessionData = {
       lessonShell: {
@@ -5758,6 +5793,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         governingProfileRevisionId: approvedRevision?.id ?? null,
         supportLedger,
         servedContentPin: contentPin,
+        choiceShuffle: choiceShuffle ? { version: choiceShuffle.receipt.version, attempt: choiceShuffle.receipt.attempt } : null,
         teachingSegmentText: teachingSegmentTextOf(composed.lesson),
       },
     };
@@ -7231,6 +7267,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             freshRecheckVetted: freshRecheck !== null && scoredFreshChecks.some((c) => c.id === freshRecheck.id),
             now: new Date(),
           });
+          const shuffleSeed = insertedStepShuffleSeed(current, scope.learnerId, sessionId);
+          if (contPlan && shuffleSeed) contPlan = { ...contPlan, steps: shuffleInsertedSteps(contPlan.steps, shuffleSeed, lesson) };
           if (contPlan) {
             replacementSteps = contPlan.steps;
             finalState = contPlan.state;
@@ -7984,7 +8022,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           history: itemHistoryFor(shellData.state, step.id),
           prerequisiteAvailable: Boolean(ctx.prerequisite),
         });
-        const composed = composeAdaptation(ctx, decision, { nextPlanVersion: ledger.planVersion + 1, term });
+        const composedRaw = composeAdaptation(ctx, decision, { nextPlanVersion: ledger.planVersion + 1, term });
+        const adaptShuffleSeed = insertedStepShuffleSeed(shellData, row.learnerId, sessionId);
+        const composed = composedRaw && adaptShuffleSeed
+          ? { ...composedRaw, insertedSteps: shuffleInsertedSteps(composedRaw.insertedSteps, adaptShuffleSeed, shellData.lesson) }
+          : composedRaw;
 
         let lesson = shellData.lesson;
         let state = shellData.state;
