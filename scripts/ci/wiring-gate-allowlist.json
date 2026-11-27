@@ -1,0 +1,4 @@
+{
+  "$comment": "Reason-backed allowlist for scripts/ci/check-wiring-gate.mjs (Handoff Section 4 Rule 7). Every entry MUST include file, symbol, and a non-empty reason.",
+  "entries": []
+}

@@ -11,6 +11,9 @@ envFrom:
   - secretRef:
       name: aivo-common-env
       optional: false
+  - secretRef:
+      name: aivo-test-bridge-secrets
+      optional: false
   - configMapRef:
       name: aivo-svc-urls
       optional: false
@@ -20,7 +23,17 @@ envFrom:
 
 env:
   NODE_OPTIONS: "--max-old-space-size=1024"
-  AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  # staging: platform works (INFRA-0 / Prompt T0) — bridge tenants generate via
+  # ai-svc (falling back to reserve, then authored); all other tenants get authored.
+  AIVO_TEST_BRIDGE_ENABLED: "true"
+  AIVO_FEATURE_GENERATED_LESSONS: "true"
+  AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"
+  AIVO_FEATURE_LESSON_EXPLAINERS: "true"
+  AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "true"
+  AIVO_LESSON_EXPLAINER_MODE: "deterministic_video"
+  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "true"
+  AIVO_FEATURE_SCORED_LESSONS: "true"
+  AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "true"
   PROJECT_MEDIA_S3_BUCKET: "aivo-staging-project-media"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-staging-explainer-media"
 

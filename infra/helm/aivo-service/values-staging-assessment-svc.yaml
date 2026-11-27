@@ -23,3 +23,7 @@
 
 env:
   AIVO_BASELINE_ITEM_MODE: "reviewed_bank"
+  # staging: platform works (INFRA-0 / WS1 / T0 / J4 placement-consent outbox)
+  AIVO_DELIVERY_POLICY: "2"
+  AIVO_TEST_BRIDGE_ENABLED: "true"
+  RECOMMENDATION_SVC_URL: "http://recommendation-svc.aivo-staging.svc.cluster.local:3000"

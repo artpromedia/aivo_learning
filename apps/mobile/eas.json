@@ -29,7 +29,8 @@
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ",
         "EXPO_PUBLIC_FOCUS_ENABLED": "false",
-        "EXPO_PUBLIC_ACTIVATION_V2": "false"
+        "EXPO_PUBLIC_ACTIVATION_V2": "false",
+        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "true"
       }
     },
     "production": {
