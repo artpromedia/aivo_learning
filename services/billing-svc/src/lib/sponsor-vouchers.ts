@@ -405,7 +405,7 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
     | { kind: "already_redeemed" }
     | { kind: "waitlist" }
     | { kind: "assign_failed"; code: string; error: string }
-    | { kind: "redeemed"; assigned: { contractId: string; planId: PlanId; seatAssignmentId: string } };
+    | { kind: "redeemed"; assigned: { contractId: string; planId: PlanId; seatAssignmentId: string; planAssignmentId: string } };
 
   class VoucherTxRollback extends Error {
     readonly outcome: Exclude<TxOutcome, { kind: "redeemed" }>;
@@ -472,6 +472,7 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
         contractId: assigned.contractId,
         planId: assigned.planId,
         seatAssignmentId: assigned.seatAssignmentId,
+        planAssignmentId: assigned.planAssignmentId,
       },
     };
   };
