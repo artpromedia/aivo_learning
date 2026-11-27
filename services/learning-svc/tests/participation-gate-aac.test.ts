@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { participationGateCheck } from "../src/services/participation-gate.js";
+import { AUTHORED_LEGACY_ADVISORY, participationGateCheck } from "../src/services/participation-gate.js";
 
 const mcq = (id: string, stage: string, n = 2) => ({
   id,
@@ -40,4 +40,24 @@ test("AAC still keeps the pacing rule and the 2-option minimum", () => {
     ],
   } as never;
   assert.match(participationGateCheck(passiveRun, { aacFirst: true }).note!, /passive steps/);
+});
+
+test("legacy authored content: the ratio rules are advisory and stamped, pacing and the choice minimum still block", () => {
+  const mcqOnly = {
+    steps: [
+      { id: "s1", stage: "learn", kind: "teach", prompt: "Look.", hints: [] },
+      mcq("s3", "guided", 3),
+      mcq("s4", "practice", 3),
+      mcq("s5", "show", 3),
+    ],
+  } as never;
+  assert.equal(participationGateCheck(mcqOnly).status, "failed");
+  const authored = participationGateCheck(mcqOnly, { authoredLegacy: true });
+  assert.equal(authored.status, "passed");
+  assert.ok(authored.note!.startsWith(AUTHORED_LEGACY_ADVISORY), authored.note);
+  assert.match(authored.note!, /below 40%/);
+  const twoOptions = { steps: [mcq("s3", "guided", 2), mcq("s4", "practice")] } as never;
+  const blocked = participationGateCheck(twoOptions, { authoredLegacy: true });
+  assert.equal(blocked.status, "failed");
+  assert.match(blocked.note!, /2 options \(minimum 3\)/);
 });

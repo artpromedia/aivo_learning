@@ -478,7 +478,7 @@ import {
   type LessonGenerationFailureReason,
   type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
-import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal } from "../lib/metrics.js";
+import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal, recordParticipationAdvisory } from "../lib/metrics.js";
 import {
   ensureExplainerForSession,
   explainerAdultRollupForSession,
@@ -6364,7 +6364,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         switchAccess: (servedRenderProfile as { switchScan?: boolean } | null | undefined)?.switchScan === true,
         certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
         contentModel: provenance.contentModel,
+        contentSource: provenance.contentSource,
       });
+      if (gate.ok && gate.participationAdvisory) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_participation_advisory_authored_legacy", learnerId, tutorSlug, contentSource: provenance.contentSource, note: gate.participationAdvisory },
+          "legacy authored lesson below the participation ratio served on the advisory rule",
+        );
+        recordParticipationAdvisory(tutorSlug, provenance.contentSource);
+      }
       if (!gate.ok) {
         learningRouteLog.logger.warn(
           { event: "lesson_envelope_gate_failed", learnerId, tutorSlug, failedGates: gate.failedGates },

@@ -45,6 +45,12 @@ export const lessonAuthoredFallbackTotal = createCounter("lesson_authored_fallba
   "reason",
 ]);
 
+/** A legacy authored serve that passed the participation gate only on the advisory ratio rule, by tutor and source. */
+export const lessonParticipationAdvisoryTotal = createCounter("lesson_participation_advisory_total", [
+  "tutor",
+  "content_source",
+]);
+
 /** Wall-clock latency of one ai-svc lesson-script generation attempt. */
 export const lessonGenerationLatencySeconds = createHistogram(
   "lesson_generation_latency_seconds",
@@ -117,6 +123,11 @@ export function recordLessonGenerationFailure(gate: LessonGenerationFailureReaso
 /** Count one authored_fallback serve with its mandatory typed reason. */
 export function recordAuthoredFallback(reason: LessonGenerationFailureReason): void {
   lessonAuthoredFallbackTotal.increment(1, { reason });
+}
+
+/** Record one legacy authored serve that passed participation only on the advisory ratio rule. */
+export function recordParticipationAdvisory(tutor: string, contentSource: string): void {
+  lessonParticipationAdvisoryTotal.increment(1, { tutor, content_source: contentSource });
 }
 
 /** Record one generation attempt's wall-clock latency (seconds). */

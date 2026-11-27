@@ -34,7 +34,7 @@ import {
   type RedteamReviewVerdict,
   type RedteamReviewerModelClient,
 } from "./redteam-review-agent.js";
-import { participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
+import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
 
 const UNIFIED_ENVELOPE_GATES_ENV = "AIVO_UNIFIED_ENVELOPE_GATES";
@@ -278,6 +278,8 @@ export interface ServedLessonGateInput {
   accessClass?: string | null;
   functioningLevel?: string | null;
   switchAccess?: boolean;
+  /** The served content source; legacy authored content gets the advisory participation ratio. */
+  contentSource?: string | null;
 }
 
 const AAC_FIRST_LEVELS: ReadonlySet<string> = new Set(["NON_VERBAL", "PRE_SYMBOLIC"]);
@@ -291,7 +293,7 @@ function aacFirstLearner(input: ServedLessonGateInput): boolean {
 }
 
 export type ServedLessonGateResult =
-  | { ok: true; envelope: LessonEnvelope }
+  | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string }
   | { ok: false; envelope: LessonEnvelope | null; failedGates: string[] };
 
 export async function gateServedShellLesson(db: any, input: ServedLessonGateInput): Promise<ServedLessonGateResult> {
@@ -316,6 +318,12 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     });
     return envelopeVerdictOf(verdict);
   };
+  const participation = participationGateCheck(input.lesson, {
+    reducedChoices: input.renderProfile?.reducedChoices === true,
+    aacFirst: aacFirstLearner(input),
+    authoredLegacy: String(input.contentSource ?? "").startsWith("authored"),
+  });
+  const advisory = authoredLegacyAdvisoryOf(participation);
   try {
     const unverified = projectLessonShellToEnvelope({
       envelopeId: input.envelopeId,
@@ -332,13 +340,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
-      extraChecks: [participationGateCheck(input.lesson, {
-          reducedChoices: input.renderProfile?.reducedChoices === true,
-          aacFirst: aacFirstLearner(input),
-        })],
+      extraChecks: [participation],
     });
     return result.ok
-      ? { ok: true, envelope: result.envelope }
+      ? { ok: true, envelope: result.envelope, ...(advisory ? { participationAdvisory: advisory } : {}) }
       : { ok: false, envelope: result.envelope, failedGates: result.failedGates };
   } catch {
     return { ok: false, envelope: null, failedGates: ["envelope_projection"] };

@@ -30,34 +30,50 @@ export interface ParticipationContext {
    * counts as participation; pacing and the 2-option minimum still apply.
    */
   aacFirst?: boolean;
+  /**
+   * Legacy hand-authored content (authored / authored_fallback / variant).
+   * Its 40% production ratio and "only teach + MCQ" rules are advisory while
+   * the templates are upgraded tutor by tutor: stamped on the receipt as
+   * `advisory_authored_legacy`, never silent. Pacing and the choice-count
+   * minimum stay blocking.
+   */
+  authoredLegacy?: boolean;
 }
 
-function participationProblems(lesson: Pick<Lesson, "steps">, opts: ParticipationContext = {}): string[] {
-  const problems: string[] = [];
+export const AUTHORED_LEGACY_ADVISORY = "advisory_authored_legacy";
+
+interface ParticipationProblem {
+  text: string;
+  /** The production-ratio family of rules, advisory for legacy authored content. */
+  ratioRule: boolean;
+}
+
+function participationProblems(lesson: Pick<Lesson, "steps">, opts: ParticipationContext = {}): ParticipationProblem[] {
+  const problems: ParticipationProblem[] = [];
   const assessed = lesson.steps.filter((step) => ASSESSED_STAGES.has(step.stage) && !PASSIVE_KINDS.has(step.kind));
   const participates = (step: Lesson["steps"][number]) =>
     PRODUCTION_KINDS.has(step.kind) || (opts.aacFirst === true && SELECTION_KINDS.has(step.kind) && (step.choices?.length ?? 0) > 0);
   const production = assessed.filter(participates).length;
   if (assessed.length > 0 && production / assessed.length < PARTICIPATION_MIN_PRODUCTION_RATIO) {
-    problems.push(`production steps ${production}/${assessed.length} below ${PARTICIPATION_MIN_PRODUCTION_RATIO * 100}%`);
+    problems.push({ text: `production steps ${production}/${assessed.length} below ${PARTICIPATION_MIN_PRODUCTION_RATIO * 100}%`, ratioRule: true });
   }
   // The welcome greets; it is not a passive teaching step of the run.
   const paced = lesson.steps.filter((step) => step.kind !== "welcome");
   for (let i = 1; i < paced.length; i++) {
     if (PASSIVE_KINDS.has(paced[i]!.kind) && PASSIVE_KINDS.has(paced[i - 1]!.kind)) {
-      problems.push(`passive steps ${paced[i - 1]!.id} and ${paced[i]!.id} in a row`);
+      problems.push({ text: `passive steps ${paced[i - 1]!.id} and ${paced[i]!.id} in a row`, ratioRule: false });
       break;
     }
   }
   const active = lesson.steps.filter((step) => !PASSIVE_KINDS.has(step.kind) && step.stage !== "reflect");
   if (!opts.aacFirst && active.length > 0 && active.every((step) => SELECTION_KINDS.has(step.kind))) {
-    problems.push("lesson is only teach + multiple choice");
+    problems.push({ text: "lesson is only teach + multiple choice", ratioRule: true });
   }
   const minOptions = opts.reducedChoices || opts.aacFirst ? 2 : 3;
   for (const step of lesson.steps) {
     const choices = step.choices ?? [];
     if (choices.some((c) => c.correct === true) && choices.length < minOptions) {
-      problems.push(`step ${step.id}: keyed choice set has ${choices.length} options (minimum ${minOptions})`);
+      problems.push({ text: `step ${step.id}: keyed choice set has ${choices.length} options (minimum ${minOptions})`, ratioRule: false });
     }
   }
   return problems;
@@ -66,15 +82,29 @@ function participationProblems(lesson: Pick<Lesson, "steps">, opts: Participatio
 /** The participation gate as an envelope gate check. */
 export function participationGateCheck(lesson: Pick<Lesson, "steps">, opts: ParticipationContext = {}): LessonEnvelopeGateCheck {
   const problems = participationProblems(lesson, opts);
-  return problems.length
-    ? { gateId: "participation", status: "failed", note: problems.join("; ").slice(0, 500) }
-    : {
-        gateId: "participation",
-        status: "passed",
-        note: opts.aacFirst
-          ? "AAC/switch selections counted as participation; pacing and choice-count rules met"
-          : "production, pacing and choice-count rules met",
-      };
+  const blocking = problems.filter((p) => !(opts.authoredLegacy && p.ratioRule));
+  if (blocking.length) {
+    return { gateId: "participation", status: "failed", note: problems.map((p) => p.text).join("; ").slice(0, 500) };
+  }
+  if (problems.length) {
+    return {
+      gateId: "participation",
+      status: "passed",
+      note: `${AUTHORED_LEGACY_ADVISORY}: ${problems.map((p) => p.text).join("; ")}`.slice(0, 500),
+    };
+  }
+  return {
+    gateId: "participation",
+    status: "passed",
+    note: opts.aacFirst
+      ? "AAC/switch selections counted as participation; pacing and choice-count rules met"
+      : "production, pacing and choice-count rules met",
+  };
+}
+
+/** The advisory note when legacy authored content passed only because its ratio rules are advisory. */
+export function authoredLegacyAdvisoryOf(check: LessonEnvelopeGateCheck): string | null {
+  return check.status === "passed" && check.note?.startsWith(AUTHORED_LEGACY_ADVISORY) ? check.note : null;
 }
 
 const STUDIO_PRODUCTION_TOOLS: ReadonlySet<string> = new Set(["order", "model", "compose", "sketch", "board"]);
