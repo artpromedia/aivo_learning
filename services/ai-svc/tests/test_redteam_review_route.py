@@ -26,17 +26,14 @@ class RedteamReviewRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["provider"], "anthropic")
 
     async def test_reviewer_failure_and_malformed_output_are_errors_never_passes(self):
-        with patch.object(route, "generate_completion", AsyncMock(side_effect=RuntimeError("down"))):
-            with self.assertRaises(HTTPException) as down:
-                await route._review_call(request())
+        with patch.object(route, "generate_completion", AsyncMock(side_effect=RuntimeError("down"))), self.assertRaises(HTTPException) as down:
+            await route._review_call(request())
         self.assertEqual(down.exception.status_code, 503)
-        with patch.object(route, "generate_completion", AsyncMock(return_value={"content": "not json"})):
-            with self.assertRaises(HTTPException) as bad:
-                await route._review_call(request())
+        with patch.object(route, "generate_completion", AsyncMock(return_value={"content": "not json"})), self.assertRaises(HTTPException) as bad:
+            await route._review_call(request())
         self.assertEqual(bad.exception.status_code, 502)
-        with patch.object(route, "generate_completion", AsyncMock(return_value={"content": "{}", "finish_reason": "length"})):
-            with self.assertRaises(HTTPException) as cut:
-                await route._review_call(request())
+        with patch.object(route, "generate_completion", AsyncMock(return_value={"content": "{}", "finish_reason": "length"})), self.assertRaises(HTTPException) as cut:
+            await route._review_call(request())
         self.assertEqual(cut.exception.status_code, 503)
 
 
