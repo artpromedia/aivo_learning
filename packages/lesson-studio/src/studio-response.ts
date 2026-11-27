@@ -132,7 +132,10 @@ function mapWork(tool: StudioTool, work: StudioSubmittedWork, context: StudioRes
     case "compose": {
       const inputMode = composeInputModeFor(context.inputMode);
       if (!inputMode) return null;
-      return { action: "compose", fields: Object.fromEntries(context.optionIds.flatMap((option) => (work.fields[option] !== undefined ? [[option, work.fields[option]!]] : []))), inputMode };
+      const fields = Object.fromEntries(context.optionIds.flatMap(option => work.fields[option] !== undefined ? [[option, work.fields[option]!]] : []));
+      const symbols = Object.fromEntries(Object.entries(work.aacSymbols ?? {}).filter(([field, sequence]) =>
+        Object.hasOwn(fields, field) && sequence.length > 0));
+      return { action: "compose", fields, inputMode, ...(Object.keys(symbols).length ? { aacSymbols: symbols } : {}) };
     }
     case "sketch":
       return {

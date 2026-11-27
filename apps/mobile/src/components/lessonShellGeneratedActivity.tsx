@@ -130,7 +130,7 @@ function toResponse(task: StudioTaskV1, work: Work, mode: string): StudioRespons
   const response = task.action === "mark" ? { action: "mark", selectedIds: work.selected }
     : task.action === "order" ? { action: "order", orderedIds: work.ordered }
     : task.action === "model" ? { action: "model", values: Object.fromEntries(Object.keys(task.model ?? {}).map((id) => [id, work.recordedCounts ? work.quantities[id] ?? null : null])) }
-    : task.action === "compose" ? { action: "compose", fields: work.fields, inputMode: mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed" }
+    : task.action === "compose" ? { action: "compose", fields: work.fields, ...(work.aacSymbols ? { aacSymbols: work.aacSymbols } : {}), inputMode: mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed" }
     : task.action === "sketch" ? { action: "sketch", strokeCount: work.strokes.length, placements: placements.map(({ id, col, row }) => ({ tokenId: id, col, row })), description: work.description }
     : task.action === "board" ? { action: "board", placements: placements.map(({ id, col, row }) => ({ pieceId: id, col, row })) }
     : { action: "observe", observerRole: "learner", status: work.support || "not-observed", ...(work.observation ? { mode: work.observation } : {}), ...(work.description ? { note: work.description } : {}) };
@@ -151,7 +151,10 @@ function workFromResponse(response: StudioResponse): Work {
       work.recordedCounts = true;
       for (const [id, value] of Object.entries(response.values)) if (typeof value === "number") work.quantities[id] = value;
       break;
-    case "compose": work.fields = { ...response.fields }; break;
+    case "compose":
+      work.fields = { ...response.fields };
+      if (response.aacSymbols) work.aacSymbols = response.aacSymbols;
+      break;
     case "sketch":
       work.strokes = Array.from({ length: response.strokeCount }, () => []);
       work.description = response.description;
@@ -211,7 +214,8 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
   const [draftConflict, setDraftConflict] = React.useState(false);
   const [chargedHint, setChargedHint] = React.useState<string | null>(null);
   const selectedMode = (step.activity?.responseBinding.modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : step.activity?.responseBinding.preferredMode ?? step.activity?.responseBinding.modes[0] ?? "tap";
-  const responseMode: AnswerRequest["inputMode"] = selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
+  const symbolAnswer = task.action === "compose" && Object.values(work.aacSymbols ?? {}).some(sequence => sequence.length > 0);
+  const responseMode: AnswerRequest["inputMode"] = symbolAnswer ? "aac" : selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
   const inputModes = studioModes(step.activity?.responseBinding.modes);
   const grouped = isGroupedBoard(task);
   const unsupported = (!studio && !grouped) || task.action === "model" || (!grouped && (task.action === "board" || (task.action === "sketch" && task.options.length > 0 && inputModes?.includes("manipulate"))) && !(task.board?.cols === 6 && task.board.rows === 4));

@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
+import { decodeJwt } from "jose";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { districtInviteReturn } from "./district-invite-link";
@@ -708,6 +709,7 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
   // ── Authoritative path: identity-svc (when configured) ────────────────────
   const remote = await verifyLearnerPinRemote(learnerId, pin);
   if (remote.status === "ok") {
+    if (remote.learnerId !== learnerId) return { ok: false, error: "unavailable" };
     return succeed(remote.tenantId ?? row?.tenantId ?? null, remote.name ?? row?.firstName ?? null);
   }
   if (remote.status === "locked") {
@@ -794,20 +796,29 @@ export async function signInLearnerWithBadge(
   }
 
   const body = (await res.json().catch(() => null)) as {
-    user?: { id?: string; tenantId?: string; firstName?: string; name?: string };
-    learner?: { id?: string; firstName?: string };
+    ok?: boolean;
+    accessToken?: string;
+    learner?: { id?: string; userId?: string; role?: string; tenantId?: string; name?: string };
   } | null;
-  const learnerId = body?.learner?.id || body?.user?.id;
-  if (!learnerId) {
+  const learner = body?.learner;
+  if (body?.ok !== true || learner?.role !== "LEARNER" || !learner.id || !learner.tenantId || !body.accessToken) {
     return { ok: false, error: "unavailable" };
   }
-
-  await setSession(learnerId, "learner", {
-    ...(body?.user?.tenantId ? { tenantId: body.user.tenantId } : {}),
-    ...(body?.learner?.firstName || body?.user?.firstName || body?.user?.name
-      ? { name: body.learner?.firstName || body.user?.firstName || body.user?.name }
-      : {}),
-  });
+  // Identity verified the badge and returned this token over the service connection.
+  // Bind the cookie to its learner, tenant and expiry before forwarding it to services.
+  let ttl: number;
+  try {
+    const claims = decodeJwt(body.accessToken);
+    if (!learner.userId || claims.sub !== learner.userId || claims.role !== learner.role ||
+        claims.tenantId !== learner.tenantId || (claims.learnerId != null && claims.learnerId !== learner.id) ||
+        typeof claims.exp !== "number") return { ok: false, error: "unavailable" };
+    ttl = claims.exp - Math.floor(Date.now() / 1000);
+    if (ttl <= 0) return { ok: false, error: "unavailable" };
+  } catch { return { ok: false, error: "unavailable" }; }
+  await writeSession({
+    userId: learner.id, learnerId: learner.id, role: "learner",
+    tenantId: learner.tenantId, name: learner.name, accessToken: body.accessToken,
+  }, { maxAgeSeconds: ttl });
   redirect(returnTo);
 }
 

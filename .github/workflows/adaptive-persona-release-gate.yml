@@ -20,6 +20,11 @@ on:
       - "release/*"
   workflow_dispatch:
     inputs:
+      matrix_mode:
+        description: "Studio matrix coverage"
+        type: choice
+        options: [sample, full]
+        default: sample
       staging_url:
         description: "Staging base URL with production flags"
         required: false
@@ -124,19 +129,31 @@ jobs:
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
-      - name: Run WS8 Adaptive Persona Release Gate against staging
+      - name: Install staging Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run S1–S16 through the staging user interface
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_PERSONA_FIXTURES_JSON: ${{ secrets.E2E_PERSONA_FIXTURES_JSON }}
+        run: npx playwright test --config=playwright.adaptive-persona.config.ts --grep @persona-ui
+
+      - name: Run the existing WS8 service diagnostics
+        if: ${{ !cancelled() }}
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
           E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN || secrets.FIXTURE_AUTH_TOKEN }}
-        run: npx playwright test --config=playwright.adaptive-persona.config.ts
+        run: npx playwright test --config=playwright.adaptive-persona.config.ts adaptive-persona.service.spec.ts --reporter=list --output=test-results/service-diagnostics
 
       - name: Upload WS8 release gate evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ws8-adaptive-persona-results
-          path: e2e/test-results/adaptive-persona-results.json
+          path: e2e/test-results/
           if-no-files-found: ignore
 
   ws9-review-agent-calibration:
@@ -215,7 +232,7 @@ jobs:
   ls5-studio-matrix:
     name: ls5-studio-matrix
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -237,17 +254,50 @@ jobs:
       - name: Build Studio contract packages
         run: pnpm --filter @aivo/lesson-studio^... --filter @aivo/lesson-shell^... run build
 
+      - name: Typecheck and collect the studio matrix
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --resolveJsonModule --strict --skipLibCheck --types node tests/learning-studio-matrix.spec.ts studio-matrix/matrix.test.ts
+          node --experimental-strip-types --test studio-matrix/matrix.test.ts
+          LS5_MODE=full npx playwright test --config=playwright.studio-matrix.config.ts --list
+
       - name: Run LS5 Studio contract & renderer matrix checks
         run: |
           pnpm --filter @aivo/lesson-studio exec vitest run tests/ws5-lesson-envelope-contract.test.ts
           pnpm --filter @aivo/lesson-shell exec vitest run tests/story-and-game.test.ts
 
-      - name: Run live LS5 Studio matrix against staging (workflow_dispatch or staging deploy)
-        if: github.event_name == 'workflow_dispatch'
+  ls5-staging:
+    name: LS5 staging browser journeys
+    if: github.event_name == 'workflow_dispatch'
+    needs: ls5-studio-matrix
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+      - name: Run the requested studio matrix on staging
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
-          E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN || secrets.FIXTURE_AUTH_TOKEN }}
+          LS5_FIXTURES_JSON: ${{ secrets.LS5_FIXTURES_JSON }}
+          LS5_MODE: ${{ inputs.matrix_mode || 'sample' }}
+          LS5_ROTATION: ${{ github.run_number }}
         run: |
           npm install --no-audit --no-fund
-          npx playwright test tests/teaching-studio-journey.ui.spec.ts
+          npx playwright install --with-deps chromium
+          npx playwright test --config=playwright.studio-matrix.config.ts
+
+      - name: Upload the matrix results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ls5-studio-results
+          path: e2e/test-results/ls5-matrix.json
+          if-no-files-found: ignore

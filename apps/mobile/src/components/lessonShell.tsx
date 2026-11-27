@@ -35,7 +35,7 @@ import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { speechTargetOf } from "@/lib/speech-target";
-import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { BridgeToolNative } from "@mobile/components/BridgeToolNative";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
@@ -1914,7 +1914,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
   }, []);
 
   return (
-    <Modal visible transparent animationType={fade ? "fade" : "slide"} onRequestClose={onKeepGoing}>
+    <Modal visible transparent animationType={fade ? "fade" : "slide"} onRequestClose={onKeepGoing}><ScanModalScope>
       <View style={s.sheetWrap}>
         {/* The scrim is the "leave without choosing" path = keep going, so it
             stays in the scan cycle too (same rule as the "⋯" sheet). */}
@@ -1923,7 +1923,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
         </ScanTarget>
         <View
           style={[s.sheet, { paddingBottom: Math.max(insets?.bottom ?? 0, 26) }]}
-          accessibilityViewIsModal
+          accessibilityViewIsModal onAccessibilityEscape={onKeepGoing}
           accessibilityLabel={title}
           testID="agent-offer-sheet"
         >
@@ -1951,7 +1951,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
           <ScanControlBar inline />
         </View>
       </View>
-    </Modal>
+    </ScanModalScope></Modal>
   );
 }
 

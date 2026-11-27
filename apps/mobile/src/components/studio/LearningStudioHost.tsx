@@ -18,8 +18,9 @@
  *  - Locks uncompleted future step pills so learners cannot jump ahead.
  */
 import * as React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableProps } from "react-native";
 import {
+  applyLessonEnvelopeTiming,
   extractRenderedStepSequence,
   resolveEnvelopeStepChoices,
   validateEnvelopeForRendering,
@@ -31,6 +32,9 @@ import {
   type RenderedStepDescriptor,
 } from "@aivo/lesson-studio/client";
 import { ContentPackMediaActivity } from "../media/ContentPackMediaActivity";
+import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
+import { useUntimedLesson } from "@mobile/lib/studioSlices/lessonTiming";
+import { speak } from "@mobile/speak";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 
@@ -686,6 +690,13 @@ function DefaultNativeWorkspace({
   );
 }
 
+function EnvelopeButton({ accessibilityLabel, ...props }: PressableProps & { accessibilityLabel: string }) {
+  return <ScanTarget asChild label={accessibilityLabel} enabled={!props.disabled}
+    onActivate={() => props.onPress?.(undefined as never)}>
+    <Pressable {...props} accessibilityLabel={accessibilityLabel} />
+  </ScanTarget>;
+}
+
 export function LearningStudioHost({
   envelope,
   enabled = true,
@@ -712,6 +723,9 @@ export function LearningStudioHost({
     }
   }, [enabled, validation, onRefused]);
 
+  const validEnvelope = React.useMemo(() => validation.ok ? applyLessonEnvelopeTiming(validation.envelope) : null, [validation]);
+  useUntimedLesson(enabled && validEnvelope?.renderProfile.extraWaitTime === true);
+  useRenderProfileSwitchScan(Boolean(enabled && validEnvelope?.accommodationsApplied.some(a => /(?:^|_)switch(?:_|$)/i.test(a.token))));
   const [stepIndex, setStepIndex] = React.useState(initialStepIndex);
   const [selectedChoices, setSelectedChoices] = React.useState<Record<string, string>>({});
   const [submittedSteps, setSubmittedSteps] = React.useState<Record<string, Record<string, unknown>>>({});
@@ -733,7 +747,8 @@ export function LearningStudioHost({
   }
 
   // FAIL-CLOSED GUARD: never render any step without valid passing gateReceipts.
-  if (!validation.ok) {
+  if (!validation.ok || !validEnvelope) {
+    if (validation.ok) return null;
     return (
       <View
         testID="studio-envelope-refused"
@@ -746,19 +761,18 @@ export function LearningStudioHost({
           {validation.code}: {validation.reason}
         </Text>
         {onBack ? (
-          <Pressable
-            accessibilityRole="button"
+          <EnvelopeButton
+            accessibilityRole="button" accessibilityLabel={t("backToToday")}
             onPress={onBack}
             style={styles.refusedButton}
           >
             <Text style={styles.refusedButtonText}>{t("backToToday")}</Text>
-          </Pressable>
+          </EnvelopeButton>
         ) : null}
       </View>
     );
   }
 
-  const validEnvelope = validation.envelope;
   const sequence = extractRenderedStepSequence(validEnvelope);
   const safeIndex = Math.max(0, Math.min(stepIndex, sequence.length - 1));
   const activeDescriptor = sequence[safeIndex]!;
@@ -790,6 +804,15 @@ export function LearningStudioHost({
     ? (activeStep.metadata.chunks as unknown[]).filter((c): c is string => typeof c === "string")
     : [];
 
+  const restricted = activeStep.readAloud === false ||
+    (typeof activeStep.readAloud === "object" && activeStep.readAloud?.enabled === false) ||
+    activeStep.metadata?.readAloudScope === "not_permitted";
+  const read = onReadAloud ?? ((text: string) => speak(text));
+  const directionOnly = activeStep.metadata?.readAloudScope === "directions_only";
+  const readText = typeof activeStep.readAloud === "string" ? activeStep.readAloud :
+    typeof activeStep.readAloud === "object" && activeStep.readAloud.text ? activeStep.readAloud.text :
+    [activeDescriptor.prompt, ...(directionOnly ? [] : [...stepChunks, ...activeChoices.map(c => c.label),
+      ...(activeStep.media ?? []).map(m => m.transcript || m.alt)])].filter(Boolean).join(" ");
   const handleSelectChoice = (choiceId: string) => {
     setSelectedChoices((prev) => ({ ...prev, [activeStep.id]: choiceId }));
     onSelectChoice?.(activeStep.id, choiceId);
@@ -841,7 +864,7 @@ export function LearningStudioHost({
     submission: submittedSteps[activeStep.id] ?? null,
     onSelectChoice: handleSelectChoice,
     onSubmitStep: handleSubmitStep,
-    onReadAloud,
+    onReadAloud: restricted ? undefined : directionOnly ? () => read(readText, stepAudioSrc) : read,
   };
 
   const renderMedia = () =>
@@ -908,9 +931,9 @@ export function LearningStudioHost({
             {themeConfig.progressLabel(safeIndex + 1, sequence.length)}
           </Text>
           {onBack ? (
-            <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
+            <EnvelopeButton accessibilityRole="button" accessibilityLabel={t("back")} onPress={onBack} style={styles.backButton}>
               <Text style={styles.backButtonText}>{t("back")}</Text>
-            </Pressable>
+            </EnvelopeButton>
           ) : null}
         </View>
       </View>
@@ -921,11 +944,12 @@ export function LearningStudioHost({
             const isActive = idx === safeIndex;
             const isReachable = idx <= maxUnlockedIndex;
             return (
-              <Pressable
+              <EnvelopeButton
                 key={item.id}
+                accessibilityLabel={`${idx + 1}. ${item.stage} (${item.kind})`}
                 testID={`studio-step-pill-${item.id}`}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !isReachable }}
+                accessibilityState={{ selected: isActive, disabled: !isReachable }}
                 disabled={!isReachable}
                 onPress={() => {
                   if (isReachable) setStepIndex(idx);
@@ -939,7 +963,7 @@ export function LearningStudioHost({
                 <Text style={[styles.stepPillText, isActive && styles.stepPillTextActive]}>
                   {idx + 1}. {item.stage} ({item.kind})
                 </Text>
-              </Pressable>
+              </EnvelopeButton>
             );
           })}
         </View>
@@ -968,15 +992,15 @@ export function LearningStudioHost({
               >
                 {activeDescriptor.prompt}
               </Text>
-              {(profile.readAloudAuto || activeStep.readAloud) ? (
-                <Pressable
-                  testID="studio-read-aloud-button"
+              {!restricted && readText ? (
+                <EnvelopeButton
+                  accessibilityLabel={t("readAloud")} testID="studio-read-aloud-button"
                   accessibilityRole="button"
-                  onPress={() => onReadAloud?.(activeDescriptor.prompt, stepAudioSrc)}
+                  onPress={() => read(readText, stepAudioSrc)}
                   style={styles.readAloudButton}
                 >
                   <Text style={styles.readAloudButtonText}>{t("readAloud")}</Text>
-                </Pressable>
+                </EnvelopeButton>
               ) : null}
             </View>
 
@@ -1012,13 +1036,14 @@ export function LearningStudioHost({
             {stepAllowsSkip && !canAdvance ? (
               <View style={styles.workspaceBox}>
                 {!skipOpen ? (
-                  <Pressable
+                  <EnvelopeButton
+                    accessibilityLabel="Skip this step (requires reason)"
                     testID="studio-skip-step-button"
                     accessibilityRole="button"
                     onPress={() => setSkipOpen(true)}
                   >
                     <Text style={styles.skipLink}>Skip this step (requires reason)</Text>
-                  </Pressable>
+                  </EnvelopeButton>
                 ) : (
                   <View style={styles.workspaceBox}>
                     <TextInput
@@ -1028,7 +1053,8 @@ export function LearningStudioHost({
                       placeholder="Why are you skipping this step?"
                       style={styles.textInput}
                     />
-                    <Pressable
+                    <EnvelopeButton
+                      accessibilityLabel="Record skip"
                       testID="studio-confirm-skip-button"
                       accessibilityRole="button"
                       disabled={skipReason.trim().length < 3}
@@ -1036,7 +1062,7 @@ export function LearningStudioHost({
                       style={[styles.secondaryButton, skipReason.trim().length < 3 && styles.buttonDisabled]}
                     >
                       <Text style={styles.secondaryButtonText}>Record skip</Text>
-                    </Pressable>
+                    </EnvelopeButton>
                   </View>
                 )}
               </View>
@@ -1053,15 +1079,17 @@ export function LearningStudioHost({
 
       {!delegateNavigation ? (
         <View style={styles.footerRow}>
-          <Pressable
+          <EnvelopeButton
             accessibilityRole="button"
+            accessibilityLabel={t("previous")}
             disabled={safeIndex === 0}
             onPress={handleBackStep}
             style={[styles.secondaryButton, safeIndex === 0 && styles.buttonDisabled]}
           >
             <Text style={styles.secondaryButtonText}>{t("previous")}</Text>
-          </Pressable>
-          <Pressable
+          </EnvelopeButton>
+          <EnvelopeButton
+            accessibilityLabel={safeIndex + 1 < sequence.length ? t("nextStep") : t("finishLesson")}
             testID="studio-next-step-button"
             accessibilityRole="button"
             accessibilityState={{ disabled: !canAdvance }}
@@ -1076,7 +1104,7 @@ export function LearningStudioHost({
             <Text style={styles.primaryButtonText}>
               {safeIndex + 1 < sequence.length ? t("nextStep") : t("finishLesson")}
             </Text>
-          </Pressable>
+          </EnvelopeButton>
         </View>
       ) : null}
     </ScrollView>

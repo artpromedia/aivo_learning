@@ -47,6 +47,7 @@ export interface FocusStatusChipProps {
   learnerId?: string;
   /** The lesson-shell session this chip is rendered inside, when there is one. */
   sessionId?: string | null;
+  hideCountdown?: boolean;
   lessonHref?: string | null;
   homeHref?: string | null;
 }
@@ -54,6 +55,7 @@ export interface FocusStatusChipProps {
 export function FocusStatusChip({
   session,
   focus,
+  hideCountdown = false,
   learnerId,
   sessionId,
   lessonHref,
@@ -63,9 +65,10 @@ export function FocusStatusChip({
   // Re-derive each half minute so the countdown stays honest without a re-fetch.
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
+    if (hideCountdown) return;
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
-  }, []);
+  }, [hideCountdown]);
   const published = useLearnerFocusView();
   const [open, setOpen] = React.useState(false);
 
@@ -113,7 +116,7 @@ export function FocusStatusChip({
     return (
       <span
         role="status"
-        aria-label={t("learner.focus.chip.a11y", { tier: tierLabel, minutes: legacy.minutesLeft })}
+        aria-label={hideCountdown ? tierLabel : t("learner.focus.chip.a11y", { tier: tierLabel, minutes: legacy.minutesLeft })}
         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-indigo-50 px-2.5 py-1 text-xs font-extrabold text-indigo-700"
       >
         <span aria-hidden className="inline-block size-2 shrink-0 rounded-full bg-indigo-500" />
@@ -122,7 +125,7 @@ export function FocusStatusChip({
         <span className="hidden sm:inline" aria-hidden>
           · {tierLabel}
         </span>
-        <span aria-hidden>· {t("learner.focus.chip.minutesLeft", { minutes: legacy.minutesLeft })}</span>
+        {!hideCountdown && <span aria-hidden>· {t("learner.focus.chip.minutesLeft", { minutes: legacy.minutesLeft })}</span>}
       </span>
     );
   }
@@ -130,11 +133,11 @@ export function FocusStatusChip({
   const tone = FOCUS_STATE_TONE[stateChip.state];
   const label = t(`learner.focus.${focusChipLabelKey(stateChip.state, stateChip.scope)}`);
   const timeLabel =
-    stateChip.minutesLeft === null
+    hideCountdown || stateChip.minutesLeft === null
       ? null
       : t("learner.focus.chip.minutesLeft", { minutes: stateChip.minutesLeft });
   const announcement =
-    stateChip.minutesLeft === null
+    hideCountdown || stateChip.minutesLeft === null
       ? t("learner.focus.chip.a11yState", { state: label })
       : t("learner.focus.chip.a11yStateTime", { state: label, minutes: stateChip.minutesLeft });
 

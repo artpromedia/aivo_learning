@@ -67,8 +67,9 @@ export function parsePendingLearnerCreate(raw: string | null | undefined, now: n
     if (!rec.body || typeof rec.body !== "object") return null;
     const stored = rec.body as Record<string, unknown>;
     // Rebuilt in the stored order: the replayed body must serialize exactly as it first did.
-    const body: Record<string, string> = {};
+    const body: Record<string, string | boolean> = {};
     for (const [field, value] of Object.entries(stored)) {
+      if (field === "allowDuplicate" && value === true) { body[field] = true; continue; }
       if (!(BODY_FIELDS as readonly string[]).includes(field)) continue;
       if (typeof value !== "string") return null;
       body[field] = value;

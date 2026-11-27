@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
 import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
@@ -22,34 +23,7 @@ export interface BreakOverlayProps {
 export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSync, saveNotice }: BreakOverlayProps) {
   const t = useTranslations("learner.lesson");
   const td03 = useTranslations("redteamD03");
-  const ref = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    return () => opener?.focus?.();
-  }, []);
-
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onResume(); // Esc = resume, never end (specs/04 §2).
-      return;
-    }
-    if (event.key === "Tab" && ref.current) {
-      const focusables = ref.current.querySelectorAll<HTMLElement>("button:not([disabled])");
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-  };
+  const ref = useFocusTrap<HTMLDivElement>({ active: true, onClose: onResume });
 
   return (
     <div
@@ -58,7 +32,6 @@ export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSy
       aria-modal="true"
       aria-label={t("breakTitle")}
       tabIndex={-1}
-      onKeyDown={onKeyDown}
       className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 overflow-y-auto bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 py-10 outline-none"
     >
       {/* Keyframes exist only when motion is allowed → static under reduced motion. */}

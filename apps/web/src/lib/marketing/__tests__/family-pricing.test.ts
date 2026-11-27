@@ -45,13 +45,15 @@ function stubFetch(body: unknown, status = 200) {
   return fn as unknown as typeof fetch;
 }
 
-const ENV_KEYS = ["BILLING_SVC_URL", "MARKETING_FLAGS", "NEXT_PUBLIC_APP_HOST"] as const;
+const ENV_KEYS = ["BILLING_SVC_URL", "MARKETING_FLAGS", "NEXT_PUBLIC_APP_HOST", "AIVO_FEATURE_FOCUS_SESSIONS", "AIVO_KILL_FOCUS"] as const;
 const saved: Partial<Record<(typeof ENV_KEYS)[number], string | undefined>> = {};
 
 beforeEach(() => {
   for (const k of ENV_KEYS) saved[k] = process.env[k];
   process.env.BILLING_SVC_URL = "http://billing.test";
   delete process.env.MARKETING_FLAGS;
+  delete process.env.AIVO_FEATURE_FOCUS_SESSIONS;
+  delete process.env.AIVO_KILL_FOCUS;
   delete process.env.NEXT_PUBLIC_APP_HOST;
   __resetServedBillingCatalogCacheForTests();
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -230,8 +232,28 @@ describe("getFamilyPricingViewModel — Aivo Focus add-on", () => {
     expect(vm.focus).toBeNull();
   });
 
+  it("hides an approved offer while Focus is off or globally suspended", async () => {
+    process.env.MARKETING_FLAGS = JSON.stringify({ "focus.readiness": true });
+    const read = { fetchImpl: stubFetch(servedCatalog()), noCache: true };
+    expect((await getFamilyPricingViewModel({ read })).focus).toBeNull();
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    process.env.AIVO_KILL_FOCUS = "true";
+    expect((await getFamilyPricingViewModel({ read })).focus).toBeNull();
+  });
+
+  it("requires checkout-ready billing evidence even when Focus is enabled", async () => {
+    process.env.MARKETING_FLAGS = JSON.stringify({ "focus.readiness": true });
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    const unavailable = { fetchImpl: stubFetch({}, 503), noCache: true };
+    expect((await getFamilyPricingViewModel({ read: unavailable })).focus).toBeNull();
+    const addons = [{ id: "focus", active: true, selfServeCheckout: false, amountCents: ADDON_CATALOG.focus.amountCents }];
+    const closed = { fetchImpl: stubFetch(servedCatalog({ addons })), noCache: true };
+    expect((await getFamilyPricingViewModel({ read: closed })).focus).toBeNull();
+  });
+
   it("renders from ADDON_CATALOG when approved and served with the same price; never as a plan", async () => {
     process.env.MARKETING_FLAGS = JSON.stringify({ "focus.readiness": true });
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
     const vm = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch(servedCatalog()), noCache: true } });
     expect(vm.focus).toMatchObject({
       id: "focus",
@@ -245,6 +267,7 @@ describe("getFamilyPricingViewModel — Aivo Focus add-on", () => {
 
   it("is absent when billing is reachable but does not serve the add-on at the catalog price", async () => {
     process.env.MARKETING_FLAGS = JSON.stringify({ "focus.readiness": true });
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
     const noFocus = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch(servedCatalog({ addons: [] })), noCache: true } });
     expect(noFocus.focus).toBeNull();
     const wrongPrice = await getFamilyPricingViewModel({

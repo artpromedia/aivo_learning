@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
-import { learnerAccessibilityPrefs, learnerSettings, learners } from "@aivo/db";
-import { eq, sql } from "drizzle-orm";
+import { aacVocabulary, languageProfiles, learnerAccessibilityPrefs, learnerSettings, learners } from "@aivo/db";
+import { and, asc, eq, sql } from "drizzle-orm";
 import {
   ACCESSIBILITY_DEFAULTS,
   ACCESSIBILITY_FIELDS,
@@ -290,6 +290,32 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
       details: { action: "created", fields: Object.keys(patch) },
     });
     return { status: "created", learnerId: canonicalLearnerId, prefs: next, version: 1 };
+  });
+
+  app.get("/api/assessments/accessibility-preferences/:learnerId/aac-board", async (req, reply) => {
+    let auth: AuthClaims;
+    try {
+      auth = await verifyJWT(req.headers.authorization?.replace("Bearer ", "") || "") as AuthClaims;
+    } catch {
+      return reply.status(401).send({ error: "Unauthorized" });
+    }
+    const { learnerId } = req.params as { learnerId: string };
+    const access = await authorizeLearnerAccess(db, auth, learnerId);
+    if (!access.ok) return reply.status(access.status).send({ error: access.error });
+    if (!auth.tenantId || auth.tenantId !== access.learner.tenantId) return reply.status(403).send({ error: "Forbidden" });
+    const id = access.learner.id;
+    const [language] = await db.select({ preferred: languageProfiles.preferredInstructionLanguage, primary: languageProfiles.primaryLanguage })
+      .from(languageProfiles).where(eq(languageProfiles.learnerId, id)).limit(1);
+    const locale = language?.preferred || language?.primary || "en";
+    const words = await db.select({ id: aacVocabulary.symbolKey, label: aacVocabulary.label })
+      .from(aacVocabulary).where(and(eq(aacVocabulary.learnerId, id), eq(aacVocabulary.locale, locale)))
+      .orderBy(asc(aacVocabulary.gridRow), asc(aacVocabulary.gridCol), asc(aacVocabulary.symbolKey));
+    const base = process.env.AAC_SYMBOL_BASE_URL?.replace(/\/$/, "");
+    return reply.header("Cache-Control", "private, no-store").send({
+      locale, symbols: words.map((word: { id: string; label: string }) => ({
+        ...word, ...(base ? { imageUrl: `${base}/${encodeURIComponent(word.id)}.svg` } : {}),
+      })),
+    });
   });
 
   // Read. Returns { prefs: null } when nothing has been stored (client applies

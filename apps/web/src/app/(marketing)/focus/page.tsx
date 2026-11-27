@@ -1,12 +1,13 @@
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
+import { isFocusGloballyKilled, resolveEnterpriseFlags } from "@aivo/feature-flags";
 import Link from "next/link";
 import { PlatformPage, platformMetadata } from "@/components/marketing/PlatformPage";
 
 export const generateMetadata = (): Promise<Metadata> => platformMetadata("focus", "/focus");
 
 function focusFeatureLive(): boolean {
-  return process.env.AIVO_FEATURE_FOCUS_SESSIONS === "true";
+  return !isFocusGloballyKilled() && resolveEnterpriseFlags().focusSessions;
 }
 
 export default function FocusPage() {

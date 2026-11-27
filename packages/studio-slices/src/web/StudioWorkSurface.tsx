@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { CommunicationBoard, StudioCommunicationContext, symbolWork } from './CommunicationBoard';
 import type { Point, SurfaceProps, Work } from '../core/types';
 import './Studio.css';
 import type { ResponseMode } from '../core/servedLesson';
@@ -222,11 +223,13 @@ function Model({ studio, work, onChange }: SurfaceProps) {
   );
 }
 
-function Compose({ studio, work, onChange }: SurfaceProps) {
+function Compose({ studio, work, onChange, inputModes }: WebSurfaceProps) {
+  const { aac } = React.useContext(StudioCommunicationContext);
+  const showBoard = inputModes ? inputModes.includes('aac') : aac;
   return (
     <>
       {studio.options.map((option) => (
-        <label key={option.id} className="aivo-field">
+        <div key={option.id}><label className="aivo-field">
           {option.label}
           <textarea
             rows={3}
@@ -234,6 +237,7 @@ function Compose({ studio, work, onChange }: SurfaceProps) {
             onChange={(event) =>
               onChange({
                 ...work,
+                aacSymbols: { ...work.aacSymbols, [option.id]: [] },
                 fields: {
                   ...work.fields,
                   [option.id]: event.currentTarget.value,
@@ -242,6 +246,9 @@ function Compose({ studio, work, onChange }: SurfaceProps) {
             }
           />
         </label>
+          {showBoard && <CommunicationBoard fringe={studio.options} sequence={work.aacSymbols?.[option.id] ?? []}
+            onChange={sequence => onChange(symbolWork(work, option.id, sequence))} />}
+        </div>
       ))}
     </>
   );
@@ -550,11 +557,13 @@ function Observe({
   work,
   onChange,
   canObserve = false,
+  inputModes,
 }: WebSurfaceProps) {
   const observerDirected =
     /^(partner\s*:|an? (?:authorized )?(?:adult|partner) (?:records|watches))|record the fresh demonstration/i.test(
       studio.label,
     );
+  const { aac } = React.useContext(StudioCommunicationContext);
   const selfReport = work.fields.learnerReport ?? '';
   const report = (value: string) =>
     onChange({ ...work, fields: { ...work.fields, learnerReport: value } });
@@ -589,6 +598,8 @@ function Observe({
           </select>
         </label>
       )}
+      {(inputModes?.includes('aac') || (!inputModes && aac)) && <CommunicationBoard fringe={studio.options}
+        sequence={work.aacSymbols?.learnerReport ?? []} onChange={sequence => onChange(symbolWork(work, 'learnerReport', sequence))} />}
       {canObserve && (
         <details className="aivo-observer">
           <summary>Observer notes</summary>
@@ -644,6 +655,7 @@ function Observe({
 
 export function StudioWorkSurface(props: WebSurfaceProps) {
   const { studio, work, onChange } = props;
+  const { aac } = React.useContext(StudioCommunicationContext);
   const heading = React.useId();
   let surface: React.ReactNode;
   switch (studio.tool) {
@@ -682,6 +694,11 @@ export function StudioWorkSurface(props: WebSurfaceProps) {
                 <Board {...props} />
               </details>
             ))}
+          {(props.inputModes?.includes('aac') || (!props.inputModes && aac)) && <CommunicationBoard fringe={studio.options}
+            sequence={work.aacSymbols?.description ?? []} onChange={sequence => {
+              const next = symbolWork({ ...work, fields: { ...work.fields, description: work.description } }, 'description', sequence);
+              onChange({ ...next, description: next.fields.description });
+            }} />}
           {writingAllowed(props.inputModes) && (
             <label className="aivo-field">
               Describe your work or give directions in words

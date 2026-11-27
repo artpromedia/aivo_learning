@@ -24,6 +24,7 @@ export default function OverviewTab() {
   const t = useTranslations("parent.learnerProfile.overview");
   const tContinuity = useTranslations("continuity");
   const tc = useTranslations("common");
+  const profile = useTranslations("auth.profile");
 
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
@@ -35,10 +36,13 @@ export default function OverviewTab() {
   // mastery + IEP are the page-critical reads; the learner name and the brain
   // card degrade gracefully (a learner without an approved brain profile is a
   // normal setup state, not an error).
+  const signInId = learner.status === "success" && learner.data?.id === learnerId ? (
+    <p className="mt-2 text-sm text-muted">{profile("learnerIdLabel")} <code className="select-all break-all">{learnerId}</code></p>
+  ) : null;
   const all = [learner, mastery, iep, lessons, team, brain];
   if (all.some((r) => r.status === "loading")) return <ParentPageSurface><Loading label={tc("states.loading")} /></ParentPageSurface>;
   if (mastery.status === "error" || iep.status === "error" || !mastery.data || !iep.data) {
-    return <ParentPageSurface><ErrorState onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></ParentPageSurface>;
+    return <ParentPageSurface>{signInId}<ErrorState onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></ParentPageSurface>;
   }
 
   const name = learner.data?.firstName ?? tc("aLearner");
@@ -58,6 +62,7 @@ export default function OverviewTab() {
       <header className="border-b border-default pb-5">
         <h1 className="font-heading text-3xl font-bold text-ink">{t("title", { name })}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">{t("purpose")}</p>
+        {signInId}
       </header>
       <LevelVsGradeStrip learnerId={learnerId} name={name} recommendationsHref="#recommendations" />
       {/* K4: Kindergarten progress — renders only for a K learner (placement measuredBand === "K"). */}

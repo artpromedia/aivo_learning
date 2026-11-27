@@ -5,11 +5,14 @@ import { createServedPorts } from "@aivo/studio-slices/core";
 import { createLessonStudioApi, type StudioPrepareRequest } from "@mobile/lib/studioSlices/api";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useStudioAudio } from "./useStudioAudio";
+import { StudioAccess } from "@mobile/lib/studioSlices/StudioAccess";
 import { StudioSliceNativeSequence } from "@mobile/lib/studioSlices/StudioSliceNative";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "@mobile/components/studio/LearningStudioHost";
 
 export function StudioSequence() {
+  const audio = useStudioAudio();
   const t = useTranslations("mobileStudio");
   const { currentUser, goBack, navigate, role } = useApp();
   const intent = useRouteIntent("studio");
@@ -59,6 +62,7 @@ export function StudioSequence() {
   if (prepared) {
     const legacyScreen = (
       <StudioSliceNativeSequence
+        {...audio}
         key={`${scope}:${attempt}`}
         sequence={prepared.sequence}
         host={ports.host}
@@ -69,14 +73,16 @@ export function StudioSequence() {
       />
     );
     return (
-      <LearningStudioHost
-        enabled={isUnifiedLearningStudioEnabled()}
-        envelope={prepared.envelope}
-        delegateNavigation
-        onBack={back}
-        fallback={legacyScreen}
-        renderStep={() => legacyScreen}
-      />
+      <StudioAccess learnerId={currentUser.userId}>
+        <LearningStudioHost
+          enabled={isUnifiedLearningStudioEnabled()}
+          envelope={prepared.envelope}
+          delegateNavigation
+          onBack={back}
+          fallback={legacyScreen}
+          renderStep={() => legacyScreen}
+        />
+      </StudioAccess>
     );
   }
   if (failure || !occurrenceId) return <StudioStatusScreen status="error" retryable={failure?.retryable} onRetry={() => setAttempt((n) => n + 1)} onBack={back} backLabel={backLabel} />;

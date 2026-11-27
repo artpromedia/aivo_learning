@@ -11,6 +11,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./studio-symbols": {
+      "types": "./dist/vocabulary/studioSymbols.d.ts",
+      "import": "./dist/vocabulary/studioSymbols.js",
+      "default": "./dist/vocabulary/studioSymbols.js"
+    },
     "./switch-scan": {
       "types": "./dist/SwitchScanController.d.ts",
       "import": "./dist/SwitchScanController.js",

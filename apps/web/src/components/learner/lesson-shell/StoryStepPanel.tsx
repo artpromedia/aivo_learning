@@ -129,7 +129,7 @@ export function StoryStepPanel({
             type="submit"
             data-testid="story-retell-submit"
             disabled={awaitingNext || submitted || retellText.trim().length < 2}
-            className="rounded-xl bg-action px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+            className="rounded-xl bg-action px-4 py-2 text-sm font-bold text-[var(--action-fg)] disabled:opacity-40"
           >
             {submitted ? "Saved" : "Share my retell"}
           </button>

@@ -82,7 +82,7 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
               )}
               <Action
                 primary
-                disabled={!canNext}
+                testID="studio-sequence-next" disabled={!canNext}
                 onPress={() => void navigate(1)}
               >
                 {number === count ? 'Finish lesson' : 'Next step'}
@@ -98,7 +98,7 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
         <ScreenBrand />
         {panel.status === 'complete' ? (
           <>
-            <Text accessibilityRole="header" style={ui.title}>
+            <Text testID="studio-sequence-complete" accessibilityRole="header" style={ui.title}>
               Lesson work recorded
             </Text>
             <Text style={ui.body}>{sequence?.title}</Text>

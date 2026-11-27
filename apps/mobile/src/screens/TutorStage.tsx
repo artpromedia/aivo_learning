@@ -1,3 +1,5 @@
+import { useUntimedLesson } from "@mobile/lib/studioSlices/lessonTiming";
+import { StudioAccess } from "@mobile/lib/studioSlices/StudioAccess";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
 import * as React from "react";
@@ -397,6 +399,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // synced device preference or this flag alone suffices, as on web. A
   // learner who CHOSE switch access as their way to answer (D1) is a third,
   // always the learner's call, the profile untouched. Clears on unmount.
+  useUntimedLesson(Boolean(session.renderProfile?.extraWaitTime));
   useRenderProfileSwitchScan(
     Boolean(session.renderProfile?.switchScan) || session.responseMethod === "switch",
   );
@@ -1543,7 +1546,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     ) : null;
 
   const column = (
-    <>
+    <StudioAccess learnerId={currentUser?.userId}>
       {/* Offline is NOT a gate (design §3): the saved lesson keeps playing,
           writes queue durably, and this persistent top banner says exactly
           that, same copy/key as the web shell's banner. */}
@@ -1626,7 +1629,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {supportSheet}
       {methodSheet}
       {scratchSheet}
-    </>
+    </StudioAccess>
   );
   return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     breadcrumb: (

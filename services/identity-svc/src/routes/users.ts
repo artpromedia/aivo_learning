@@ -18,7 +18,7 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   inviteGuardianForLearner,
   sendTeacherProvisionInvite,
@@ -695,42 +695,25 @@ export async function registerUserRoutes(app: FastifyInstance) {
           });
         }
 
-        // PR2: Duplicate-learner check — prevent shared-device/new-device flows
-        // from silently creating duplicate profiles for the same child in a
-        // tenant. Callers may pass `allowDuplicate: true` to override explicitly.
-        if ((body as any).allowDuplicate !== true && typeof body.name === "string" && body.name.trim()) {
-          const normalizedName = body.name.trim().toLowerCase();
-          const candidateRows = await db
-            .select({
-              id: learners.id,
-              name: learners.name,
-              gradeLevel: learners.gradeLevel,
-              dateOfBirth: learners.dateOfBirth,
-            })
-            .from(learners)
-            .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
-          const reqDob = typeof (body as any).dateOfBirth === "string" ? (body as any).dateOfBirth.trim() : "";
-          const explicitCheck = (body as any).checkDuplicate === true;
-          const reqGrade = (body as any).gradeLevel != null ? String((body as any).gradeLevel).trim() : "";
-          const dup = candidateRows.find((r: any) => {
-            if (String(r.name ?? "").trim().toLowerCase() !== normalizedName) return false;
-            const dobMatch = Boolean(reqDob && r.dateOfBirth && String(r.dateOfBirth).slice(0, 10) === reqDob.slice(0, 10));
-            const gradeMatch = Boolean(
-              reqGrade &&
-                r.gradeLevel != null &&
-                String(r.gradeLevel).trim().toLowerCase() === reqGrade.toLowerCase(),
-            );
-            if (explicitCheck) return dobMatch || gradeMatch;
-            return dobMatch && gradeMatch;
+        // runProvisionOperation locks the tenant row before entering this transaction.
+        // Only this guardian's children can be proposed as an existing profile.
+        if (body.allowDuplicate !== true && typeof body.name === "string" && body.name.trim()) {
+          const name = body.name.trim().toLowerCase();
+          const candidates = await db.select({
+            id: learners.id, dateOfBirth: learners.dateOfBirth, gradeLevel: learners.gradeLevel,
+          }).from(learners).where(and(
+            eq(learners.tenantId, tenantId), eq(learners.parentId, parentUserId), isNull(learners.districtReleasedAt),
+            sql`lower(btrim(${learners.name})) = ${name}`,
+          ));
+          const match = candidates.find((row: { dateOfBirth: string | null; gradeLevel: string | null }) => {
+            if (placed.dateOfBirth && row.dateOfBirth) return placed.dateOfBirth === row.dateOfBirth;
+            return (body.checkDuplicate === true || typeof body.gradeLevel === "string")
+              && row.gradeLevel != null && row.gradeLevel === placed.gradeLevel;
           });
-          if (dup) {
-            return reply.status(409).send({
-              error:
-                "A learner profile with this name and grade or birth date already exists in this account. Sign in to the existing profile instead of creating a duplicate.",
-              code: "duplicate_learner",
-              existingLearnerId: dup.id,
-            });
-          }
+          if (match) return reply.status(409).send({
+            code: "duplicate_learner", existingLearnerId: match.id,
+            error: "This guardian already has a learner profile matching these details.",
+          });
         }
 
         const [learnerUser] = await db

@@ -82,6 +82,7 @@ async function mintLearnerSession(
   const accessToken = await signAccessToken(
     {
       sub: user.id,
+      learnerId: learner.id,
       tenantId: user.tenantId,
       role: "LEARNER",
       email: user.email ?? undefined,

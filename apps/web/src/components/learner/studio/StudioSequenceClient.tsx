@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { ProfiledStudioAccess } from "./StudioLearnerAccess";
 import { useRouter } from "next/navigation";
 import { LessonSequenceScreen, StudioStatusScreen, type LessonSequence } from "@aivo/studio-slices/web";
 import { createServedPorts } from "@aivo/studio-slices/core";
@@ -12,9 +13,10 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
-  const [prepared, setPrepared] = useState<{ sequence: LessonSequence; envelope?: unknown } | null>(null);
+  const [prepared, setPrepared] = useState<{ scope: string; sequence: LessonSequence; envelope?: unknown } | null>(null);
   const [failure, setFailure] = useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const scope = JSON.stringify([learnerId, tenantId, assignmentId ?? "", occurrenceId]);
+  const activePrepared = prepared?.scope === scope ? prepared : null;
   const scopedApi = useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
   const api = scopedApi.api;
   const ports = useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
@@ -28,6 +30,7 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
     void api.prepare(request, controller.signal).then((document) => {
       if (!controller.signal.aborted) {
         setPrepared({
+          scope,
           sequence: document.sequence,
           envelope: (document as { envelope?: unknown }).envelope,
         });
@@ -43,14 +46,14 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
       }
     });
     return () => controller.abort();
-  }, [api, attempt, assignmentId, expectedGenerationId, learnerId, occurrenceId]);
+  }, [api, attempt, assignmentId, expectedGenerationId, learnerId, occurrenceId, scope]);
   useEffect(() => () => api.dispose(), [api]);
   const back = () => router.push("/learner");
-  if (prepared) {
+  if (activePrepared) {
     const legacyScreen = (
       <LessonSequenceScreen
         key={`${scope}:${attempt}`}
-        sequence={prepared.sequence}
+        sequence={activePrepared.sequence}
         host={ports.host}
         ports={ports.ports}
         journey={ports.journey}
@@ -59,14 +62,16 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
       />
     );
     return (
-      <LearningStudioHost
-        enabled={isUnifiedLearningStudioEnabled()}
-        envelope={prepared.envelope}
-        delegateNavigation
-        onBack={back}
-        fallback={legacyScreen}
-        renderStep={() => legacyScreen}
-      />
+      <ProfiledStudioAccess key={scope} learnerId={learnerId}>
+        <LearningStudioHost
+          enabled={isUnifiedLearningStudioEnabled()}
+          envelope={activePrepared.envelope}
+          delegateNavigation
+          onBack={back}
+          fallback={legacyScreen}
+          renderStep={() => legacyScreen}
+        />
+      </ProfiledStudioAccess>
     );
   }
   if (failure?.hold) return <DiscoveryHoldScreen learnerId={learnerId} />;

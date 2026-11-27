@@ -70,6 +70,8 @@ module.exports = function babelConfig(api) {
             "@aivo/scratch-pad/stroke-model": "../../packages/scratch-pad/src/stroke-model",
             "@aivo/scratch-pad/types": "../../packages/scratch-pad/src/types",
             "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
+            "@aivo/aac-bridge/studio-symbols": "../../packages/aac-bridge/src/vocabulary/studioSymbols",
+            "@aivo/aac-bridge/switch-scan": "../../packages/aac-bridge/src/SwitchScanController",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
             "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",
             // Cross-platform design system: one token source (colours, type,

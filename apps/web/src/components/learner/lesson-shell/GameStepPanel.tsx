@@ -136,7 +136,7 @@ export function GameStepPanel({
           data-testid="game-submit-move"
           disabled={selectedIndex === null || awaitingNext}
           onClick={handleMoveSubmit}
-          className="rounded-xl bg-action px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+          className="rounded-xl bg-action px-4 py-2 text-sm font-bold text-[var(--action-fg)] disabled:opacity-40"
         >
           Play move
         </button>

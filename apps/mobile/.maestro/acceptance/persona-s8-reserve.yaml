@@ -1,0 +1,58 @@
+appId: com.aivo.mobile
+name: S8 opens three distinct learner lessons with the network disabled
+tags:
+  - android-only
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_PIN_D1}
+      PIN_D2: ${MAESTRO_PIN_D2}
+      PIN_D3: ${MAESTRO_PIN_D3}
+      PIN_D4: ${MAESTRO_PIN_D4}
+- assertTrue: ${MAESTRO_S8_TASK_1 !== MAESTRO_S8_TASK_2 && MAESTRO_S8_TASK_2 !== MAESTRO_S8_TASK_3 && MAESTRO_S8_TASK_1 !== MAESTRO_S8_TASK_3}
+- assertTrue: ${MAESTRO_S8_PROMPT_1 !== MAESTRO_S8_PROMPT_2 && MAESTRO_S8_PROMPT_2 !== MAESTRO_S8_PROMPT_3 && MAESTRO_S8_PROMPT_1 !== MAESTRO_S8_PROMPT_3}
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element:
+      id: "today-start-${MAESTRO_S8_TASK_1}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "today-start-${MAESTRO_S8_TASK_1}"
+- extendedWaitUntil:
+    visible:
+      id: "studio-active-prompt"
+      text: ${MAESTRO_S8_PROMPT_1}
+    timeout: 30000
+- back
+- scrollUntilVisible:
+    element:
+      id: "today-start-${MAESTRO_S8_TASK_2}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "today-start-${MAESTRO_S8_TASK_2}"
+- extendedWaitUntil:
+    visible:
+      id: "studio-active-prompt"
+      text: ${MAESTRO_S8_PROMPT_2}
+    timeout: 30000
+- back
+- scrollUntilVisible:
+    element:
+      id: "today-start-${MAESTRO_S8_TASK_3}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "today-start-${MAESTRO_S8_TASK_3}"
+- extendedWaitUntil:
+    visible:
+      id: "studio-active-prompt"
+      text: ${MAESTRO_S8_PROMPT_3}
+    timeout: 30000

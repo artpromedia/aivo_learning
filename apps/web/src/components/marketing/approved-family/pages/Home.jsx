@@ -308,7 +308,7 @@ export default function Home({ languagePicker, mobileAppLinks, footerAppLinks, h
                 <h3>{"Give a new reader room to explore."}</h3>
                 <p>
                   {
-                    "A child points to a picture, names what they see and tries a sound. Their interests and responses can guide the next reading activity."
+                    "A child points to a picture and names what they see. A grown-up can use the picture to practice a letter sound together."
                   }
                 </p>
                 <p className={"fine"}>{"Illustrative learning activity"}</p>

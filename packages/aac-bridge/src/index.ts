@@ -78,3 +78,4 @@ export type {
   ConformanceResult,
 } from "./certification/conformance.js";
 export { CERTIFIED_VENDORS, isCertified, certificationsFor } from "./certification/registry.js";
+export { studioCommunicationSymbols, type StudioCommunicationSymbol } from "./vocabulary/studioSymbols.js";

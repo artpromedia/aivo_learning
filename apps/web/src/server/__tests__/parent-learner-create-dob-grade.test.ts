@@ -312,13 +312,24 @@ describe("local store honours the Idempotency-Key (docs/onboarding/part-b-fronte
     expect(await rowsFor(actor.tenantId)).toHaveLength(1);
   });
 
-  it("a different key with the same body is a new save (two learners), as before", async () => {
-    const a = await postWithKey(`learner-create.${crypto.randomUUID()}`, body);
-    const b = await postWithKey(`learner-create.${crypto.randomUUID()}`, body);
-    expect(a.status).toBe(200);
-    expect(b.status).toBe(200);
-    expect(a.json.data?.id).not.toBe(b.json.data?.id);
+  it("serializes concurrent new saves and identifies the existing child; deliberate separate profiles remain possible", async () => {
+    const results = await Promise.all([post(body), post({ ...body, firstName: "  ADA  " })]);
+    const saved = results.find(r => r.status === 200);
+    const duplicate = results.find(r => r.status === 409);
+    expect(saved?.json.data?.id).toBeTruthy();
+    expect(duplicate?.json.error).toMatchObject({ code:"DUPLICATE_LEARNER", retryable:false,
+      details:{ existingLearnerId:saved?.json.data?.id } });
+    expect(await rowsFor(actor.tenantId)).toHaveLength(1);
+    expect((await post({ ...body, allowDuplicate:true })).status).toBe(200);
     expect(await rowsFor(actor.tenantId)).toHaveLength(2);
+  });
+
+  it("never offers another guardian's child and distinguishes different birth dates", async () => {
+    expect((await post(body)).status).toBe(200);
+    actor = { ...freshActor(), tenantId:actor.tenantId };
+    expect((await post(body)).status).toBe(200);
+    expect((await post({ ...body, dateOfBirth:"2019-04-13" })).status).toBe(200);
+    expect(await rowsFor(actor.tenantId)).toHaveLength(3);
   });
 
   it("the operations table stores only the key and a body hash — never the date of birth", async () => {
@@ -350,6 +361,16 @@ describe("identity-svc store", () => {
 
   beforeEach(() => {
     process.env.IDENTITY_SVC_URL = "http://identity.test";
+  });
+
+  it("preserves identity's guardian-scoped duplicate and only forwards an explicit override", async () => {
+    stubIdentity(() => json(409, { code:"duplicate_learner", existingLearnerId:"child-id", error:"Duplicate" }));
+    const result = await post({ firstName:"Alex", grade:"3" });
+    expect(result.status).toBe(409);
+    expect(result.json.error).toMatchObject({ code:"DUPLICATE_LEARNER", details:{existingLearnerId:"child-id"} });
+    expect(JSON.parse(String(calls[0]?.init?.body))).not.toHaveProperty("allowDuplicate");
+    await post({firstName:"Alex",grade:"3",allowDuplicate:true});
+    expect(JSON.parse(String(calls[1]?.init?.body))).toHaveProperty("allowDuplicate",true);
   });
 
   it("validates BEFORE the canonical store: an invalid date never reaches identity-svc", async () => {

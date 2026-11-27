@@ -28,6 +28,7 @@
 import * as React from "react";
 import {
   extractRenderedStepSequence,
+  applyLessonEnvelopeTiming,
   resolveEnvelopeStepChoices,
   validateEnvelopeForRendering,
   type EnvelopeRenderRefusalCode,
@@ -38,6 +39,9 @@ import {
   type LessonEnvelopeTheme,
   type RenderedStepDescriptor,
 } from "@aivo/lesson-studio/client";
+import { CommunicationBoard, StudioCommunicationContext } from "@aivo/studio-slices/web/access";
+import { ProfiledStudioAccess } from "./StudioLearnerAccess";
+import { speakThroughStageOwner } from "../stage/webMediaPort";
 import { ContentPackMediaActivity } from "../media/ContentPackMediaActivity";
 
 export const UNIFIED_LEARNING_STUDIO_FLAG = "NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO" as const;
@@ -69,6 +73,8 @@ export interface LearningStudioStepRenderContext {
 export interface LearningStudioHostProps {
   /** Candidate LessonEnvelope; validated fail-closed before any step is rendered. */
   envelope: unknown;
+  learnerId?: string;
+  onSymbolResponse?: (stepId: string, response: { symbols: { id: string; label: string }[]; text: string }) => void;
   /**
    * Optional explicit flag override. When `false`, renders `fallback` (if provided)
    * or null so surfaces can migrate behind `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`.
@@ -820,6 +826,8 @@ function DefaultStepWorkspace({
 
 export function LearningStudioHost({
   envelope,
+  learnerId,
+  onSymbolResponse,
   enabled = true,
   fallback = null,
   renderStep,
@@ -843,6 +851,13 @@ export function LearningStudioHost({
     }
   }, [enabled, validation, onRefused]);
 
+  const [responses, setResponses] = React.useState<Record<string, { id: string; label: string }[]>>({});
+  const [audioUnavailable, setAudioUnavailable] = React.useState(false);
+  const read = (text: string, clip?: string) => {
+    setAudioUnavailable(false);
+    if (onReadAloud) onReadAloud(text, clip);
+    else if (!speakThroughStageOwner(text)) setAudioUnavailable(true);
+  };
   const [stepIndex, setStepIndex] = React.useState(initialStepIndex);
   const [selectedChoices, setSelectedChoices] = React.useState<Record<string, string>>({});
   const [submittedSteps, setSubmittedSteps] = React.useState<Record<string, Record<string, unknown>>>({});
@@ -857,7 +872,9 @@ export function LearningStudioHost({
     setSkippedSteps({});
     setSkipOpen(false);
     setSkipReason("");
-  }, [initialStepIndex, validation.ok ? validation.envelope.envelopeId : "refused"]);
+    setResponses({});
+    setAudioUnavailable(false);
+  }, [learnerId, initialStepIndex, validation.ok ? validation.envelope.envelopeId : "refused"]);
 
   if (!enabled) {
     return <>{fallback}</>;
@@ -893,7 +910,7 @@ export function LearningStudioHost({
     );
   }
 
-  const validEnvelope = validation.envelope;
+  const validEnvelope = applyLessonEnvelopeTiming(validation.envelope);
   const sequence = extractRenderedStepSequence(validEnvelope);
   const safeIndex = Math.max(0, Math.min(stepIndex, sequence.length - 1));
   const activeDescriptor = sequence[safeIndex]!;
@@ -901,6 +918,12 @@ export function LearningStudioHost({
   const activeChoices = resolveEnvelopeStepChoices(activeStep, validEnvelope.renderProfile);
   const themeConfig = THEME_CONFIG[validEnvelope.theme];
   const profile = validEnvelope.renderProfile;
+  const verdict = validEnvelope.gateReceipts.reviewVerdict;
+  const verifiedTokens = validEnvelope.accommodationsApplied.filter(item => item.verified).map(item => item.token.toLowerCase());
+  const aacRequired = verifiedTokens.some(token => /aac|augmentative/.test(token));
+  const switchRequired = verifiedTokens.some(token => /switch/.test(token));
+  const untimed = profile.extraWaitTime;
+  const symbolKey = JSON.stringify([learnerId, validEnvelope.envelopeId, activeStep.id]);
 
   const isStepResolved = (stepId: string) =>
     Boolean(submittedSteps[stepId] || skippedSteps[stepId]);
@@ -967,6 +990,14 @@ export function LearningStudioHost({
     ? (activeStep.metadata.chunks as unknown[]).filter((c): c is string => typeof c === "string")
     : [];
 
+  const scope = activeStep.metadata?.readAloudScope;
+  const directionsOnly = scope === "directions_only";
+  const readAllowed = scope !== "not_permitted" && activeStep.readAloud !== false &&
+    !(typeof activeStep.readAloud === "object" && activeStep.readAloud.enabled === false);
+  const script = typeof activeStep.readAloud === "string" ? activeStep.readAloud :
+    typeof activeStep.readAloud === "object" ? activeStep.readAloud.text : undefined;
+  const readPrompt = () => read(script || activeDescriptor.prompt, stepAudioSrc);
+
   const renderContext: LearningStudioStepRenderContext = {
     envelope: validEnvelope,
     step: activeStep,
@@ -979,11 +1010,18 @@ export function LearningStudioHost({
     submission: submittedSteps[activeStep.id] ?? null,
     onSelectChoice: handleSelectChoice,
     onSubmitStep: handleSubmitStep,
-    onReadAloud,
+    onReadAloud: readAllowed ? (directionsOnly ? readPrompt : read) : undefined,
   };
 
   return (
+    <ProfiledStudioAccess learnerId={learnerId} aacRequired={aacRequired} switchRequired={switchRequired}>
     <main
+      data-objective-skill={validEnvelope.objective.skillCode}
+      data-target-grade={validEnvelope.objective.targetGrade}
+      data-delivery-level={validEnvelope.deliveryLevel}
+      data-readability-status={validEnvelope.gateReceipts.checks.find(check => check.gateId === "readability-heuristic")?.status}
+      data-participation-status={validEnvelope.gateReceipts.checks.find(check => /participation/i.test(check.gateId))?.status}
+      data-independent-review={String(Boolean(verdict?.passed && verdict.reviewerModelFamily !== verdict.generatorModelFamily))}
       data-testid="studio-envelope-host"
       data-envelope-id={validEnvelope.envelopeId}
       data-pipeline={validEnvelope.pipeline}
@@ -1067,24 +1105,23 @@ export function LearningStudioHost({
               <p data-testid="studio-active-prompt" className={textSizeClass}>
                 {activeDescriptor.prompt}
               </p>
-              {(profile.readAloudAuto || activeStep.readAloud) ? (
-                <button
+              {readAllowed && <button
                   type="button"
                   data-testid="studio-read-aloud-button"
-                  onClick={() => onReadAloud?.(activeDescriptor.prompt, stepAudioSrc)}
+                  onClick={readPrompt}
                   className="shrink-0 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-200"
                 >
                   Read Aloud
-                </button>
-              ) : null}
+                </button>}
             </div>
+            {audioUnavailable && <p role="status">Read-aloud is unavailable on this device.</p>}
 
             {!profile.visualsFirst && activeStep.media?.length ? renderMediaBlock(activeStep.media) : null}
 
             {profile.chunking && stepChunks.length > 0 ? (
               <ul data-testid="studio-step-chunks" className="list-disc pl-5 space-y-1 text-sm">
                 {stepChunks.map((chunk, idx) => (
-                  <li key={`${activeStep.id}-chunk-${idx}`}>{chunk}</li>
+                  <li key={`${activeStep.id}-chunk-${idx}`}>{chunk} {readAllowed && !directionsOnly && <button type="button" aria-label={`Read part ${idx + 1} aloud`} onClick={() => read(chunk)}>Read aloud</button>}</li>
                 ))}
               </ul>
             ) : null}
@@ -1141,7 +1178,15 @@ export function LearningStudioHost({
               </div>
             ) : null}
 
-            {profile.extraWaitTime ? (
+            {readAllowed && !directionsOnly && activeChoices.length > 0 && <button type="button" onClick={() => read(activeChoices.map(choice => choice.label).join(". "))}>Read choices aloud</button>}
+            <EnvelopeCommunication key={symbolKey} fringe={activeChoices.map(choice => ({ id: choice.id, label: choice.label, glyph: choice.emoji }))}
+              sequence={responses[symbolKey] ?? []} onChange={symbols => {
+                setResponses(previous => ({ ...previous, [symbolKey]: symbols }));
+                const last = symbols.at(-1);
+                if (last && activeChoices.some(choice => choice.id === last.id)) handleSelectChoice(last.id);
+                onSymbolResponse?.(activeStep.id, { symbols, text: symbols.map(item => item.label).join(" ") });
+              }} />
+            {untimed ? (
               <p data-testid="studio-extra-wait-time" className="text-xs text-slate-600">
                 Take your time — there is no countdown rush on this step.
               </p>
@@ -1172,5 +1217,13 @@ export function LearningStudioHost({
         </footer>
       ) : null}
     </main>
+    </ProfiledStudioAccess>
   );
+}
+
+
+function EnvelopeCommunication(props: React.ComponentProps<typeof CommunicationBoard>) {
+  const { aac } = React.useContext(StudioCommunicationContext);
+  const [open, setOpen] = React.useState(false);
+  return aac || open ? <CommunicationBoard {...props} /> : <button type="button" onClick={() => setOpen(true)}>Use communication symbols</button>;
 }

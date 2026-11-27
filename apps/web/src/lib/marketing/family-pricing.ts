@@ -1,4 +1,5 @@
 import "server-only";
+import { isFocusGloballyKilled, resolveEnterpriseFlags } from "@aivo/feature-flags";
 
 import {
   ADDON_CATALOG,
@@ -191,15 +192,11 @@ function annualFromServed(
 }
 
 function focusFromCatalogs(served: ServedBillingCatalog | null): FocusAddOnVM | null {
-  if (!flag("focus.readiness")) return null;
+  if (!flag("focus.readiness") || isFocusGloballyKilled() || !resolveEnterpriseFlags().focusSessions) return null;
   const def = ADDON_CATALOG.focus;
   if (!def.active || !def.selfServeCheckout) return null;
-  if (served) {
-    // When billing is reachable the add-on must be served and agree on price;
-    // a served catalog that does not carry Focus means checkout cannot sell it.
-    const s = (served.addons ?? []).find((a) => a.id === def.id);
-    if (!s || s.active === false || (s.amountCents !== undefined && s.amountCents !== def.amountCents)) return null;
-  }
+  const offer = served?.addons?.find((addon) => addon.id === def.id);
+  if (!offer?.active || !offer.selfServeCheckout || offer.amountCents !== def.amountCents) return null;
   return {
     id: "focus",
     name: def.displayName,

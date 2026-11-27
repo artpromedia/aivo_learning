@@ -311,6 +311,7 @@ export interface CreateAdaptiveAssignmentInput {
   standardCode?: string;
   classroomId?: string;
   groupId?: string;
+  targetType?: "class" | "group" | "learner";
   learnerIds?: string[];
   dueAt?: string | null;
   dueTz?: string | null;
@@ -328,6 +329,19 @@ export function createAssignment(
     body,
     "POST",
   );
+}
+
+interface AssignmentRecipient { id: string; name: string }
+
+export function listAssignmentClasses(): Promise<Result<{ classes: AssignmentRecipient[] }>> {
+  return dual("/api/learning/teacher/assignment-targets", "/api/learning/teacher/assignment-targets");
+}
+
+export function listAssignmentRecipients(classroomId: string): Promise<Result<{
+  learners: AssignmentRecipient[]; groups: Array<AssignmentRecipient & { learnerIds: string[] }>;
+}>> {
+  const path = `/api/learning/teacher/assignment-targets?classroomId=${encodeURIComponent(classroomId)}`;
+  return dual(path, path);
 }
 
 export interface AssignmentSkillOption {

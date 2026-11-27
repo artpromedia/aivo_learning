@@ -376,6 +376,22 @@ describe("comments are skipped exactly — never a string, JSX text or copy afte
     assert.equal(code, 0, JSON.stringify(report.findings));
   });
 
+  test("the cancellation dialog and its current billing namespace cannot promise disabled features", () => {
+    const copy = "Keep your plan for personalized AI lessons.";
+    const messages = JSON.stringify({ billing: { household: { cancellation: copy } } }, null, 2);
+    const dialog = "apps/web/src/components/parent/LearnerPlanManager.tsx";
+    const catalog = "apps/web/messages/en.json";
+    const { code, report } = runGate(fixtureRoot({ plant: {
+      [catalog]: messages,
+      [dialog]: `export const Dialog = () => <p>${copy}</p>;\n`,
+      "infra/k8s/base/enterprise/feature-flags-configmap.yaml": 'data:\n  AIVO_FEATURE_GENERATED_LESSONS: "false"\n',
+    } }));
+    assert.equal(code, 1);
+    for (const file of [catalog, dialog]) {
+      assert.ok(report.findings.some(f => f.file === file && f.message.includes('flag-backed claim "generated-ai-lessons"')), file);
+    }
+  });
+
   test("PR1 / B7: planted false claim in a live .jsx marketing page (Pricing.jsx) FAILS the gate", () => {
     const plantedJsx = [
       "import React from 'react';",

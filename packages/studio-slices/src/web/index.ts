@@ -41,3 +41,5 @@ export {
   type LessonSequence,
   type LessonJourneyHost,
 } from './LessonSequenceScreen';
+export { CommunicationBoard, StudioCommunicationContext } from './CommunicationBoard';
+export { StudioAccessRegion } from './StudioAccessRegion';

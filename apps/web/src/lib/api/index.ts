@@ -543,6 +543,7 @@ export const createLearner = (input: {
   /** in_school | homeschool | hybrid | not_in_school | unknown */
   schoolingMode?: string;
   /** Operation reference for THIS save (see mintOperationKey); minted per call when absent. */
+  allowDuplicate?: boolean;
   idempotencyKey?: string;
 }) => {
   const { idempotencyKey, ...body } = input;

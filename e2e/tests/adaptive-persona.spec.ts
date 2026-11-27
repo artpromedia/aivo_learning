@@ -1,386 +1,167 @@
-/**
- * WS8 — End-to-End Adaptive Lesson Generation Release Gate.
- *
- * Fixed persona (Section 3.1 / Prompt WS8):
- *   - Enrolled grade: 7
- *   - Math ability: grade 4 (theta = 0.0 on authored ladder b = (g - 4) * 0.55)
- *   - ELA ability: grade 7 (theta = 1.65 on authored ladder)
- *   - IEP accommodations: read_aloud, extended_time
- *   - Interest theme: soccer
- *   - Guardian language: Spanish (es)
- *
- * Runs against staging (`E2E_BASE_URL`) with production flag values and
- * asserts all 7 requirements in strict serial order. Fails loudly today until
- * live staging pods (owned Qwen/Omni-Edu bindings, explainer render worker,
- * generated-clip vision reviewer) pass every gate.
- */
-import { test, expect, type APIRequestContext } from "@playwright/test";
+/** Phase 1 acceptance. Only product UI actions can start, update or complete a journey.
+ * Preauthenticated states represent previous UI sign-ins of synthetic actors. S1, S10
+ * and S11 exercise the actual sign-in/registration process from a fresh browser. */
+import { test, expect } from "@playwright/test";
+import { button, fixtures, openToday, visitAs } from "../persona/fixtures";
+import { discovery, signupAndAssess, studioResponse } from "../persona/family";
+import { captions, firstLesson, offline, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
+import { districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
+import { erasureReceipt, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
 
-const BASE_URL = (process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000").replace(/\/+$/, "");
-const LEARNING_SVC_URL = (process.env.E2E_LEARNING_SVC_URL ?? `${BASE_URL}/api/bff/learning`).replace(/\/+$/, "");
-const ASSESSMENT_SVC_URL = (process.env.E2E_ASSESSMENT_SVC_URL ?? `${BASE_URL}/api/bff/assessment`).replace(/\/+$/, "");
-const RECOMMENDATION_SVC_URL = (process.env.E2E_RECOMMENDATION_SVC_URL ?? `${BASE_URL}/api/bff/recommendation`).replace(/\/+$/, "");
-const AI_SVC_URL = (process.env.E2E_AI_SVC_URL ?? `${BASE_URL}/api/bff/ai`).replace(/\/+$/, "");
-
-const PERSONA = {
-  learnerId: process.env.E2E_PERSONA_LEARNER_ID ?? "persona-ws8-grade7-soccer",
-  districtTenantId: process.env.E2E_PERSONA_DISTRICT_TENANT_ID ?? "tenant-ws8-district",
-  familyTenantId: process.env.E2E_PERSONA_FAMILY_TENANT_ID ?? "tenant-ws8-family",
-  enrolledGrade: "7",
-  mathAbilityGrade: "4",
-  elaAbilityGrade: "7",
-  iepAccommodations: ["read_aloud", "extended_time"] as const,
-  interestTheme: "soccer",
-  guardianLocale: "es",
-};
-
-const OWNED_MODEL_ROLES = new Set([
-  "aivo-tutor",
-  "aivo-reasoner",
-  "omniedu-9b-routine-tutor",
-  "omniedu-27b-deeper-teaching",
-]);
-
-function authHeaders(role: string, actorId: string, tenantId: string): Record<string, string> {
-  const token = process.env.E2E_AUTH_TOKEN ?? "";
-  return {
-    "content-type": "application/json",
-    "x-actor-role": role,
-    "x-actor-id": actorId,
-    "x-tenant-id": tenantId,
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  };
-}
-
-async function assertLiveStagingConfigured(request: APIRequestContext): Promise<void> {
-  const health = await request.get(`${BASE_URL}/api/health`).catch(() => null);
-  expect(
-    health?.ok(),
-    `Staging target ${BASE_URL} must be reachable with production flag values before WS8 release gate can pass`,
-  ).toBe(true);
-}
-
-test.describe.serial("WS8 Release Gate: Adaptive Persona End-to-End", () => {
-  test("Step 1: Baseline measures math=4, ELA=7 with sufficient evidence; parent approves placement and next lesson serves at math=4", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    const finalizeRes = await request.post(
-      `${ASSESSMENT_SVC_URL}/api/baseline/${PERSONA.learnerId}/finalize`,
-      {
-        headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId),
-        data: {
-          enrolledGrade: PERSONA.enrolledGrade,
-          subjectThetas: { math: 0.0, ela: 1.65 },
-          guardianLocale: PERSONA.guardianLocale,
-        },
-      },
-    );
-    expect(finalizeRes.ok(), `Baseline finalize failed: ${finalizeRes.status()}`).toBe(true);
-    const finalized = await finalizeRes.json();
-    expect(finalized.deliveryLevelsV2?.math).toBe("4");
-    expect(finalized.deliveryLevelsV2?.reading ?? finalized.deliveryLevelsV2?.ela).toBe("7");
-    expect(finalized.sufficiency?.math).toBe("sufficient");
-    expect(finalized.sufficiency?.reading ?? finalized.sufficiency?.ela).toBe("sufficient");
-
-    // Placement-change recommendation created under D2 (parent-only consent).
-    const recListRes = await request.get(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations?learnerId=${PERSONA.learnerId}&type=delivery_level_change`,
-      { headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId) },
-    );
-    expect(recListRes.ok()).toBe(true);
-    const recs = await recListRes.json();
-    const mathPlacementRec = (recs.recommendations ?? recs).find(
-      (r: { proposedValue?: { subjectKey?: string; policyVersion?: string } }) =>
-        r.proposedValue?.subjectKey === "math" &&
-        r.proposedValue?.policyVersion === "delivery-policy/2",
-    );
-    expect(mathPlacementRec, "Expected D2 math placement consent recommendation").toBeTruthy();
-
-    // Parent approves -> applies automatically with no further manual step.
-    const approveRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${mathPlacementRec.id}/accept`,
-      {
-        headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId),
-        data: {},
-      },
-    );
-    expect(approveRes.ok()).toBe(true);
-    expect((await approveRes.json()).result?.status).toBe("APPLIED");
-
-    // Next math lesson serves at delivery level 4 automatically.
-    const prepareRes = await request.post(`${LEARNING_SVC_URL}/api/learning/lesson-shell/prepare`, {
-      headers: authHeaders("learner", PERSONA.learnerId, PERSONA.districtTenantId),
-      data: { learnerId: PERSONA.learnerId, tutorSlug: "math" },
-    });
-    expect(prepareRes.ok()).toBe(true);
-    const prepared = await prepareRes.json();
-    expect(prepared.envelope?.deliveryLevel ?? prepared.curriculum?.deliveryLevel).toBe("4");
+test.describe("P1–P5 staging acceptance @persona-ui", () => {
+  test.setTimeout(240_000);
+  test("S1 P1 signs up, consents, adds a grade-7 learner and submits the family assessment", async ({ page, baseURL }) => {
+    await signupAndAssess(page, fixtures(baseURL!).p1);
   });
-
-  test("Step 2: First math lesson targets a grade-7 standard at grade-4 readability with bridge skills and WS9 cross-family review verdict", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    const prepareRes = await request.post(`${LEARNING_SVC_URL}/api/learning/lesson-shell/prepare`, {
-      headers: authHeaders("learner", PERSONA.learnerId, PERSONA.districtTenantId),
-      data: { learnerId: PERSONA.learnerId, tutorSlug: "math" },
-    });
-    expect(prepareRes.ok()).toBe(true);
-    const prepared = await prepareRes.json();
-    const envelope = prepared.envelope;
-    expect(envelope, "Served lesson must carry unified LessonEnvelope").toBeTruthy();
-    expect(envelope.objective.targetGrade).toBe("7");
-    expect(envelope.deliveryLevel).toBe("4");
-    expect(envelope.bridgeSkills.length).toBeGreaterThan(0);
-
-    // Readability within grade-4 band (<= 5.5 FK) and passing hard gate receipt.
-    const readabilityReceipt = envelope.gateReceipts.checks.find(
-      (c: { gateId: string }) => c.gateId === "readability-heuristic",
-    );
-    expect(readabilityReceipt?.status).toBe("passed");
-
-    // WS9: Every served lesson carries a pass verdict from a reviewer of a different model family.
-    const reviewVerdict = envelope.gateReceipts.reviewVerdict;
-    expect(reviewVerdict?.passed).toBe(true);
-    expect(reviewVerdict?.reviewerModelFamily).toBeTruthy();
-    expect(reviewVerdict?.generatorModelFamily).toBeTruthy();
-    expect(reviewVerdict?.reviewerModelFamily).not.toBe(reviewVerdict?.generatorModelFamily);
-  });
-
-  test("Step 3: Every IEP accommodation (read_aloud, extended_time) is verified present in the rendered lesson", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    const prepareRes = await request.post(`${LEARNING_SVC_URL}/api/learning/lesson-shell/prepare`, {
-      headers: authHeaders("learner", PERSONA.learnerId, PERSONA.districtTenantId),
-      data: { learnerId: PERSONA.learnerId, tutorSlug: "math" },
-    });
-    expect(prepareRes.ok()).toBe(true);
-    const envelope = (await prepareRes.json()).envelope;
-
-    for (const token of PERSONA.iepAccommodations) {
-      const verified = envelope.accommodationsApplied.find(
-        (a: { token: string; verified: boolean }) => a.token === token && a.verified === true,
-      );
-      expect(verified, `IEP accommodation ${token} must be verified present in envelope`).toBeTruthy();
-    }
-    expect(envelope.renderProfile.readAloudAuto).toBe(true);
-    expect(envelope.renderProfile.extraWaitTime).toBe(true);
-  });
-
-  test("Step 4: Mastery step-up visible to parent/teacher/caregiver; district teacher & family caregiver approvals, unassigned refusal, post-approval decline, and variation", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    // Trigger mastery evidence for 3 grade-4 math skills.
-    const masteryRes = await request.post(`${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`, {
-      headers: authHeaders("service", "learning-svc", PERSONA.districtTenantId),
-      data: {
-        learnerId: PERSONA.learnerId,
-        currentProfile: { gradeBand: "7", deliveryLevel: "4", deliveryLevels: { math: "4" } },
-        signals: [1, 2, 3].map((i) => ({
-          source: "lesson",
-          metric: "mastery_signal",
-          value: 0.88,
-          summary: `Mastered grade-4 math skill ${i}`,
-          metadata: {
-            skillId: `math-g4-s${i}`,
-            subjectId: "math",
-            subjectKey: "math",
-            skillGradeBand: "4",
-            levelAfter: "on_grade_level",
-            confidence: 0.9,
-          },
-        })),
-      },
-    });
-    expect(masteryRes.ok()).toBe(true);
-    const { created } = await masteryRes.json();
-    const rec = created[0];
-    expect(rec.requiredRecipients.map((r: { role: string }) => r.role)).toEqual([
-      "parent",
-      "teacher",
-      "caregiver",
-    ]);
-
-    // Unassigned teacher is refused.
-    const unassignedRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${rec.id}/accept`,
-      {
-        headers: authHeaders("teacher", "teacher-unassigned-999", PERSONA.districtTenantId),
-        data: {},
-      },
-    );
-    expect(unassignedRes.status()).toBe(403);
-
-    // Run 1 (district): assigned teacher approves -> step up.
-    const teacherApproveRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${rec.id}/accept`,
-      {
-        headers: authHeaders("teacher", "teacher-assigned-1", PERSONA.districtTenantId),
-        data: {},
-      },
-    );
-    expect(teacherApproveRes.ok()).toBe(true);
-
-    // Later decline from parent is recorded and does NOT undo approval.
-    const parentDeclineRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${rec.id}/decline`,
-      {
-        headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId),
-        data: { reason: "Prefiero esperar una semana" },
-      },
-    );
-    expect(parentDeclineRes.ok()).toBe(true);
-    expect((await parentDeclineRes.json()).approvalStands).toBe(true);
-
-    // Run 2 (family subscription): designated caregiver approves -> step up.
-    const familyCandRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`,
-      {
-        headers: authHeaders("service", "learning-svc", PERSONA.familyTenantId),
-        data: {
-          learnerId: PERSONA.learnerId,
-          currentProfile: { gradeBand: "7", deliveryLevel: "5", deliveryLevels: { math: "5" } },
-          signals: [1, 2, 3].map((i) => ({
-            source: "lesson",
-            metric: "mastery_signal",
-            value: 0.89,
-            summary: `Mastered grade-5 math skill ${i}`,
-            metadata: {
-              skillId: `math-g5-s${i}`,
-              subjectId: "math",
-              subjectKey: "math",
-              skillGradeBand: "5",
-              levelAfter: "on_grade_level",
-              confidence: 0.9,
-            },
-          })),
-        },
-      },
-    );
-    expect(familyCandRes.ok()).toBe(true);
-    const familyRec = (await familyCandRes.json()).created[0];
-    const caregiverApproveRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${familyRec.id}/accept`,
-      {
-        headers: authHeaders("caregiver", "caregiver-designated-1", PERSONA.familyTenantId),
-        data: {},
-      },
-    );
-    expect(caregiverApproveRes.ok()).toBe(true);
-
-    // Run 3: approve with variation (narrower_scope: math only, later_start: after 2 lessons).
-    const varCandRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`,
-      {
-        headers: authHeaders("service", "learning-svc", PERSONA.districtTenantId),
-        data: {
-          learnerId: PERSONA.learnerId,
-          currentProfile: { gradeBand: "7", deliveryLevel: "6", deliveryLevels: { math: "6" } },
-          signals: [1, 2, 3].map((i) => ({
-            source: "lesson",
-            metric: "mastery_signal",
-            value: 0.9,
-            summary: `Mastered grade-6 math skill ${i}`,
-            metadata: {
-              skillId: `math-g6-s${i}`,
-              subjectId: "math",
-              subjectKey: "math",
-              skillGradeBand: "6",
-              levelAfter: "on_grade_level",
-              confidence: 0.9,
-            },
-          })),
-        },
-      },
-    );
-    expect(varCandRes.ok()).toBe(true);
-    const varRec = (await varCandRes.json()).created[0];
-    const amendRes = await request.post(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${varRec.id}/amend`,
-      {
-        headers: authHeaders("teacher", "teacher-assigned-1", PERSONA.districtTenantId),
-        data: {
-          enrolledBand: "7",
-          variation: {
-            kind: "narrower_scope",
-            subjectKey: "math",
-            afterLessons: 2,
-          },
-        },
-      },
-    );
-    expect(amendRes.ok()).toBe(true);
-    expect((await amendRes.json()).variation).toMatchObject({
-      kind: "narrower_scope",
-      subjectKey: "math",
-      afterLessons: 2,
-    });
-  });
-
-  test("Step 5: With model down and network cut, three personalised lessons open from the reserve", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    const reserveRes = await request.get(
-      `${LEARNING_SVC_URL}/api/learning/lesson-reserve/internal/health?learnerId=${PERSONA.learnerId}&subject=math`,
-      { headers: authHeaders("service", "learning-svc", PERSONA.districtTenantId) },
-    );
-    expect(reserveRes.ok()).toBe(true);
-    const health = await reserveRes.json();
-    expect(health.readyLessons).toBeGreaterThanOrEqual(3);
-  });
-
-  test("Step 6: Narrated slideshow video with captions plays, and one agent-approved generated clip plays inside a scene", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    const explainerRes = await request.get(
-      `${LEARNING_SVC_URL}/api/learning/lesson-shell/explainer?learnerId=${PERSONA.learnerId}&subject=math`,
-      { headers: authHeaders("learner", PERSONA.learnerId, PERSONA.districtTenantId) },
-    );
-    expect(explainerRes.ok()).toBe(true);
-    const explainer = await explainerRes.json();
-    expect(explainer.renditions?.some((r: { kind: string }) => r.kind === "mp4")).toBe(true);
-    expect(explainer.renditions?.some((r: { kind: string }) => r.kind === "captions")).toBe(true);
-    expect(
-      explainer.scenes?.some(
-        (s: { kind: string; reviewVerdict?: { passed?: boolean } }) =>
-          s.kind === "optional_generated_clip" && s.reviewVerdict?.passed === true,
-      ),
-    ).toBe(true);
-  });
-
-  test("Step 7: Every lesson-generation request served by an owned role (Qwen or Omni-Edu) and no hosted request without recorded consent", async ({
-    request,
-  }) => {
-    await assertLiveStagingConfigured(request);
-
-    const receiptsRes = await request.get(
-      `${AI_SVC_URL}/api/ai/internal/routing-receipts?learnerId=${PERSONA.learnerId}`,
-      { headers: authHeaders("service", "learning-svc", PERSONA.districtTenantId) },
-    );
-    expect(receiptsRes.ok()).toBe(true);
-    const { receipts } = await receiptsRes.json();
-    expect(Array.isArray(receipts) && receipts.length > 0).toBe(true);
-
-    for (const r of receipts) {
-      if (r.purpose === "lesson_generation") {
-        expect(OWNED_MODEL_ROLES.has(r.servedModel)).toBe(true);
-        expect(r.servedPool).not.toBe("hosted-fallback");
+  test("S2 P1 finishes discovery and the parent receives the math and ELA placements", async ({ browser, baseURL }) => {
+    const cfg = fixtures(baseURL!).p1;
+    await visitAs(browser, baseURL!, "p1Learner", p => discovery(p, cfg.learnerId, cfg.discovery));
+    await visitAs(browser, baseURL!, "p1Parent", async p => {
+      await p.goto(`/profile-review/${encodeURIComponent(cfg.learnerId)}`);
+      const report = p.getByRole("region", { name: "Discovery assessment report" });
+      for (const [subject, grade] of [[/math|matemáticas/i,4], [/reading|english|lectura/i,7]] as const) {
+        const result = report.locator("section").filter({ hasText: subject }).filter({ hasText: new RegExp(`(?:Grade|Grado) ${grade}\\b`, "i") });
+        await expect(result.first()).toBeVisible();
       }
-      if (r.servedPool === "hosted-fallback") {
-        expect(r.consentCheckRecorded).toBe(true);
-        expect(r.learnerRef).toBeTruthy();
-      }
-    }
+      await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}`);
+      await expect(p.getByText(cfg.placementTitle, { exact: true })).toBeVisible();
+    });
   });
+  test("S3 P1 approves placement and sees the live brain build and the learner's supports", async ({ browser, baseURL }) => {
+    const cfg = fixtures(baseURL!).p1;
+    await visitAs(browser, baseURL!, "p1Parent", async p => {
+      await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}`);
+      const proposal = p.locator('li,article').filter({ hasText: cfg.placementTitle });
+      await button(proposal, /approve|accept|aprobar|aceptar/i).click();
+      await expect(proposal).toContainText(/approved|applied|aprobada|aplicad/i);
+      await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}/brain-clone-watch`);
+      await expect(p.getByText(/in progress|en curso/i).first()).toBeVisible();
+      const live = p.locator('p[aria-live="polite"][role="status"]');
+      const starting = await live.innerText();
+      await expect(live).not.toHaveText(starting, { timeout: 90_000 });
+      const main = p.locator("main");
+      for (const fact of [/soccer|fútbol/i, /read.aloud|lectura en voz alta/i, /extended time|tiempo adicional/i, /standard|estándar/i]) {
+        await expect(main).toContainText(fact);
+      }
+    });
+  });
+  test("S4 P1 opens a participating, accessible math lesson from Today", async ({ browser, baseURL }) => {
+    await visitAs(browser, baseURL!, "p1Learner", p => firstLesson(p, fixtures(baseURL!).p1));
+  });
+  test("S5 P1 submits incorrect constructed work, receives feedback and revises", async ({ browser, baseURL }) => {
+    await visitAs(browser, baseURL!, "p1Learner", p => reviseWork(p, fixtures(baseURL!).p1));
+  });
+  test("S6 P1 uploads a homework photo and the guardian reviews that same session", async ({ browser, baseURL }) => {
+    let assignment = "";
+    await visitAs(browser, baseURL!, "p1Learner", async p => { assignment = await uploadHomework(p); });
+    await visitAs(browser, baseURL!, "p1Parent", p => verifyHomework(p, fixtures(baseURL!).p1.learnerId, assignment));
+  });
+  test("S7 P1 earns a step-up, all three adults see it and the authorized variation takes effect", async ({ browser, baseURL }) => {
+    const cfg = fixtures(baseURL!).p1;
+    await visitAs(browser, baseURL!, "p1Learner", async p => {
+      expect(new Set(cfg.masteryLessons.map(l => l.name)).size).toBeGreaterThanOrEqual(3);
+      for (const lesson of cfg.masteryLessons) {
+        await openToday(p, lesson.name);
+        expect(lesson.steps.length).toBeGreaterThan(0);
+        for (const [index, step] of lesson.steps.entries()) {
+          const verdict = await studioResponse(p, step);
+          await expect(verdict).toHaveAttribute("data-status", /^(matched|correct|accepted|passed)$/);
+          await button(p, index === lesson.steps.length - 1 ? /finish lesson/i : /next step/i).click();
+        }
+        await expect(p.getByRole("heading", { name: /lesson work recorded|lesson complete/i })).toBeVisible();
+      }
+    });
+    const learner = encodeURIComponent(cfg.learnerId);
+    for (const [actor, path] of [
+      ["p1Parent", `/parent/learners/${learner}`],
+      ["p1Teacher", `/teacher/students/${learner}/adaptive`],
+      ["p1Caregiver", "/caregiver/brain"],
+    ] as const) {
+      await visitAs(browser, baseURL!, actor, async p => {
+        await p.goto(path);
+        await expect(p.getByText(cfg.difficultyTitle, { exact: true })).toBeVisible();
+        if (actor === "p1Caregiver") {
+          const form = p.locator("form").filter({ has: p.getByRole("option", { name: /take a smaller step/i }) });
+          await form.getByRole("combobox").selectOption("smallerStep");
+          await button(form, /record decision/i).click();
+          await expect(p.getByRole("status").filter({ hasText: /decision was recorded/i })).toBeVisible();
+          await p.reload();
+          await expect(p.getByText(/applied|smaller step approved/i).first()).toBeVisible();
+        }
+      });
+    }
+    await visitAs(browser, baseURL!, "p1Learner", async p => {
+      await openToday(p, cfg.followUpLesson);
+      await expect(p.getByTestId("studio-envelope-host")).toHaveAttribute("data-delivery-level", cfg.approvedLevel);
+    });
+  });
+  test("S8 P1 opens three distinct reserved lessons during an outage", async ({ browser, baseURL }) => {
+    await visitAs(browser, baseURL!, "p1Learner", p => offline(p, fixtures(baseURL!).p1.offlineLessons));
+  });
+  test("S9 P1 plays the narrated explainer with active English and Spanish captions", async ({ browser, baseURL }) => {
+    await visitAs(browser, baseURL!, "p1Learner", p => captions(p, fixtures(baseURL!).p1));
+  });
+  test("S10 P2 district setup, school import and teacher sign-in produce the 30-seat contract roster", async ({ page, browser, baseURL }) => {
+    await districtRoster(browser, baseURL!, page, fixtures(baseURL!).p2);
+  });
+  test("S11 P2 school badge opens lessons and the district approver can approve the profile", async ({ page, browser, baseURL }) => {
+    const cfg = fixtures(baseURL!).p2;
+    await schoolBadge(page, cfg.badge);
+    await visitAs(browser, baseURL!, "districtApprover", async p => {
+      await p.goto(`/profile-review/${encodeURIComponent(cfg.learnerId)}`);
+      await p.getByLabel(/reviewed this assessment/i).check();
+      await button(p, /approve this version for learning/i).click();
+      await expect(p.getByText(/approved|ready for learning/i).first()).toBeVisible();
+    });
+  });
+  test("S12 P2 staff, guardian and therapist complete the canonical IEP journey", async ({ browser, baseURL }) => {
+    await iepLifecycle(browser, baseURL!, fixtures(baseURL!).p2);
+  });
+  test("S12 P4 uses the learner-stage support dialog with keyboard focus and extended time @p4-access", async ({ browser, baseURL }) => {
+    const cfg = fixtures(baseURL!).p4;
+    await visitAs(browser, baseURL!, "p4", async p => {
+      await openToday(p, cfg.stageLesson);
+      const help = p.getByTestId("help");
+      await expect(help).toBeVisible();
+      // Find the real tab stop without programmatically moving focus onto it.
+      for (let i = 0; i < 120 && !(await help.evaluate(el => el === document.activeElement)); i++) {
+        await p.keyboard.press("Tab");
+      }
+      await expect(help).toBeFocused();
+      await p.keyboard.press("Enter");
+      const dialog = p.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByTestId("lesson-support-read-aloud")).toBeVisible();
+      const count = await dialog.getByRole("button").count();
+      for (const key of ["Tab", "Shift+Tab"]) {
+        for (let i = 0; i <= count; i++) {
+          await p.keyboard.press(key);
+          await expect.poll(() => dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+        }
+      }
+      await p.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(p.getByRole("timer")).toHaveCount(0);
+      await expect(p.getByTestId("focus-chip-live").filter({ hasText: /\d+\s*(minutes?|seconds?|minutos?|segundos?)/i })).toHaveCount(0);
+      await expect(help).toBeFocused();
+    });
+  });
+  test("S13 P4 completes a NON_VERBAL lesson with the symbol board and a single switch", async ({ browser, baseURL }) => {
+    await visitAs(browser, baseURL!, "p4", p => scanLesson(p, fixtures(baseURL!).p4));
+  });
+  test("S14 P3 voucher grants Pro and a caregiver seat while sponsor access stays aggregate-only", async ({ browser, baseURL }) => {
+    await voucherAndPrivacy(browser, baseURL!, fixtures(baseURL!).p3);
+  });
+  test("S15 P5 downgrades, cancels and requests deletion for only the selected child", async ({ browser, baseURL }, info) => {
+    await visitAs(browser, baseURL!, "p5Parent", async p => {
+      const id = await leaving(p, fixtures(baseURL!).p5);
+      await info.attach("synthetic-deletion-request", { body: id, contentType: "text/plain" });
+    });
+  });
+  test("S15 P5 receives the final deletion receipt after the grace period and retains the sibling", async ({ browser, baseURL }) => {
+    const cfg = fixtures(baseURL!).p5;
+    expect(cfg.deletionRequestId, "supply the synthetic request ID from a prior S15 run that has reached eligibility").toBeTruthy();
+    await visitAs(browser, baseURL!, "p5Parent", p => erasureReceipt(p, cfg.deletionRequestId!, cfg.siblingId));
+  });
+  test("S16 public product and billing pages describe available capabilities", async ({ page }) => { await publicTruth(page); });
 });
