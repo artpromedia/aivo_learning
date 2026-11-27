@@ -830,8 +830,10 @@ test("B11-8 a placement probe proposes the subject's level for consent (no θ, n
   assert.equal(alignment.delivery_levels_status?.coding, "not_measured", "the band waits for consent; it is not written silently");
   assert.equal(alignment.delivery_levels?.coding, grade);
   assert.equal(typeof alignment.placement_probe_pending?.coding?.band, "string");
-  const [brain] = await db.select({ curriculumAlignment: dbm.brainStates.curriculumAlignment }).from(dbm.brainStates).where(orm.eq(dbm.brainStates.learnerId, fam.learnerId)).orderBy(orm.desc(dbm.brainStates.version)).limit(1);
-  assert.equal(typeof (brain.curriculumAlignment as any).placement_probe_pending?.coding?.band, "string", "the brain mirror carries the pending marker");
+  const mirror = await db.select().from(dbm.adaptiveEventOutbox).where(orm.eq(dbm.adaptiveEventOutbox.idempotencyKey, `placement_probe_pending:${sessionId}:coding`));
+  assert.equal(mirror.length, 1, "the brain mirror of the marker is an inbox command, not a direct brain_states write");
+  assert.equal((mirror[0].payload as any).commandType, "brain.recommendation_effect.apply");
+  assert.equal(typeof (mirror[0].payload as any).payload.effects[0].patch.placement_probe_pending.coding.band, "string");
   const consent = await db.select().from(dbm.adaptiveEventOutbox).where(orm.eq(dbm.adaptiveEventOutbox.idempotencyKey, `placement_probe_consent:${sessionId}:coding`));
   assert.equal(consent.length, 1, "completion requests placement consent from recommendation-svc");
   const [profile] = await db.select().from(dbm.learnerProfiles).where(orm.eq(dbm.learnerProfiles.learnerId, fam.learnerId));

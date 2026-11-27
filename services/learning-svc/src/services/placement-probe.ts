@@ -22,7 +22,7 @@
  * strictly better than the silent enrolled-grade default it replaces.
  */
 import { eq, sql } from "drizzle-orm";
-import { brainStates, enqueueAdaptiveEvent, learners } from "@aivo/db";
+import { OWNER_COMMAND_TARGETS, enqueueAdaptiveEvent, enqueueOwnerCommand, learners } from "@aivo/db";
 import { GRADE_BANDS, gradeBandIndex, normalizeGradeBand, parseGradeSpan } from "@aivo/scoring";
 
 export const PLACEMENT_PROBE_SOURCE = "placement_probe" as const;
@@ -148,20 +148,23 @@ export async function applyPlacementProbeResult(
     .update(learners)
     .set({ curriculumAlignment: { ...alignment, placement_probe_pending: pending }, updatedAt: new Date() })
     .where(eq(learners.id, opts.learnerId));
-  // The serve path reads the latest brain state's alignment first, so the
-  // marker is merged there too (only the marker key; the band is not written).
-  await tx
-    .update(brainStates)
-    .set({
-      curriculumAlignment: sql`jsonb_set(coalesce(${brainStates.curriculumAlignment}, '{}'::jsonb), '{placement_probe_pending}', ${JSON.stringify(pending)}::jsonb)`,
-      updatedAt: new Date(),
-    })
-    .where(
-      eq(
-        brainStates.id,
-        sql`(SELECT id FROM brain_states WHERE learner_id = ${opts.learnerId} ORDER BY version DESC, created_at DESC LIMIT 1)`,
-      ),
-    );
+  // J4.2 single writer: the brain-state mirror of the marker goes through
+  // brain-svc's inbox (same tx as the learner write); only the marker key
+  // is merged — the band is not written.
+  await enqueueOwnerCommand(tx, {
+    target: OWNER_COMMAND_TARGETS.brainStateCommands,
+    commandType: "brain.recommendation_effect.apply",
+    tenantId: learner.tenantId,
+    learnerId: opts.learnerId,
+    sourceService: "learning-svc",
+    sourceEventId: opts.sessionId,
+    observedAt: new Date(requestedAt),
+    payload: {
+      recommendationType: "placement_probe_pending",
+      effects: [{ kind: "merge", field: "curriculumAlignment", patch: { placement_probe_pending: pending } }],
+    },
+    idempotencyKey: `placement_probe_pending:${opts.sessionId}:${opts.subjectKey}`,
+  });
   await enqueueAdaptiveEvent(tx, {
     tenantId: learner.tenantId,
     learnerId: opts.learnerId,

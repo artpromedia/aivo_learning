@@ -2440,7 +2440,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // insufficient_items / not_measured) is NOT blocked — its first lesson
     // serves as a labelled PLACEMENT PROBE and the completion writes the
     // resulting band (see services/placement-probe.ts).
-    const placementProbe = placementProbeFor(alignment, canonicalSubjectKey(identity.subject), mode);
+    // The learner row carries a pending probe marker immediately; the brain
+    // mirror lands when brain-svc applies the inbox command (J4.2).
+    const learnerPending = ((learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>).placement_probe_pending;
+    const brainPending = alignment.placement_probe_pending;
+    const placementProbe = placementProbeFor(
+      {
+        ...alignment,
+        placement_probe_pending: {
+          ...(learnerPending && typeof learnerPending === "object" ? learnerPending : {}),
+          ...(brainPending && typeof brainPending === "object" ? brainPending : {}),
+        },
+      },
+      canonicalSubjectKey(identity.subject),
+      mode,
+    );
     const gradeLevel =
       (typeof alignment.grade_band === "string" && alignment.grade_band) ||
       (learnerRow.gradeLevel ?? null);
