@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import ast
 import asyncio
-import importlib.util
 import json
 import subprocess
 import sys
@@ -153,15 +152,17 @@ async def test_ws3_1_unauthorized_hosted_allowed_true_bypass_refused(ws3_bridge,
         learner_ref="learner-1",
         caller_service="untrusted-caller",
     )
-    with caplog.at_level("WARNING", logger="ai-svc.llm_gateway"):
-        with pytest.raises(SelfHostedUnavailable) as exc:
-            await gateway.generate_completion(
-                "Teach.",
-                "Explain fractions.",
-                tenant_id="tenant-a",
-                routing=routing,
-                hosted_allowed=True,
-            )
+    with (
+        caplog.at_level("WARNING", logger="ai-svc.llm_gateway"),
+        pytest.raises(SelfHostedUnavailable) as exc,
+    ):
+        await gateway.generate_completion(
+            "Teach.",
+            "Explain fractions.",
+            tenant_id="tenant-a",
+            routing=routing,
+            hosted_allowed=True,
+        )
     assert exc.value.attempted[-1]["outcome"] == "third_party_ai_bypass_unauthorized"
     ws3_bridge.vendor.assert_not_awaited()
     assert any("hosted_consent_bypass_denied" in r.message for r in caplog.records)

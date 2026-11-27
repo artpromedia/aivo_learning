@@ -13,7 +13,35 @@ import * as React from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "../ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
-import type { Activity, Asset } from "@aivo/content-pack";
+
+/** Structural slice of `@aivo/content-pack` Asset (aivo-mobile has no direct package dep). */
+export interface ContentPackMediaAsset {
+  id: string;
+  kind: "image" | "audio" | "video" | "inline_svg" | "captions";
+  src: string;
+  alt?: string;
+  durationMs?: number;
+  checksum?: string;
+  lang?: string;
+  label?: string;
+  default?: boolean;
+}
+
+/** Structural slice of `@aivo/content-pack` Activity for video/audio rendering. */
+export interface ContentPackMediaActivityItem {
+  id: string;
+  type: "video" | "audio" | string;
+  title: string;
+  prompt: string;
+  stimulus?: string;
+  assetRefs?: string[];
+  adaptations?: {
+    forceSubtitles?: boolean;
+  };
+}
+
+type Asset = ContentPackMediaAsset;
+type Activity = ContentPackMediaActivityItem;
 
 export interface ResolvedNativeMediaAssets {
   primary: Asset | null;
@@ -276,7 +304,7 @@ const s = StyleSheet.create({
   },
   prompt: {
     fontSize: 14,
-    color: C.inkMuted ?? "#334155",
+    color: C.muted ?? "#334155",
   },
   playerBox: {
     borderRadius: RADIUS.md,

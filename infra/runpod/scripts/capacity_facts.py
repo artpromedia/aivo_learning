@@ -68,6 +68,8 @@ def build_facts() -> dict:
     policy = capacity_policy.load_policy(POLICY_PATH)
     models = {}
     for path in sorted(REGISTRY_DIR.glob("*.json")):
+        if path.name == "owned-role-split.json":
+            continue
         record = json.loads(path.read_text(encoding="utf-8"))
         models[record["modelId"]] = _model_facts(record)
     profiles = {}

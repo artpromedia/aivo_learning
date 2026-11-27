@@ -3539,7 +3539,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // withdrawn consent returned before this line. Sent to ai-svc only,
       // never logged; the cache key carries its digest. The learner's name
       // is passed for one use: removing it from goal statements.
-      const generationLearnerContextFor = adaptivePlan
+      const baseLearnerContextResolver = adaptivePlan
         ? createLearnerContextResolver(db, {
             tenantId,
             learnerId,
@@ -3551,6 +3551,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             resolveInterestTheme: () => resolveHomeworkInterestTheme({ approvedTheme, tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
             learnerNames: [learnerRow.name],
           })
+        : null;
+      // WS4.2: Fail closed when the learner's IEP cannot be read — never pass
+      // `iep.state === "unavailable"` into live generation.
+      const generationLearnerContextFor = baseLearnerContextResolver
+        ? async (args: Parameters<typeof baseLearnerContextResolver>[0]) => {
+            const ctx = await baseLearnerContextResolver(args);
+            if (ctx.iep.state === "unavailable") {
+              const err = new Error("iep_temporarily_unavailable");
+              (err as Error & { code?: string }).code = "lesson_generation_unavailable";
+              throw err;
+            }
+            return ctx;
+          }
         : null;
       // BX06: the planner's verdict on the class objective (bound / bridge /
       // unbound) is persisted with the provenance, so the "Why this lesson"

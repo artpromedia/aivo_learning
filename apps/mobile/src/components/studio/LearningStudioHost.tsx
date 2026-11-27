@@ -28,6 +28,7 @@ import {
   type LessonEnvelopeTheme,
   type RenderedStepDescriptor,
 } from "@aivo/lesson-studio/client";
+import { ContentPackMediaActivity } from "../media/ContentPackMediaActivity";
 
 export const UNIFIED_LEARNING_STUDIO_FLAG = "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO" as const;
 
@@ -280,11 +281,44 @@ export function LearningStudioHost({
           <>
             {profile.visualsFirst && activeStep.media?.length ? (
               <View testID="studio-step-media" style={styles.mediaBox}>
-                {activeStep.media.map((item) => (
-                  <Text key={item.id} style={styles.mediaCaption}>
-                    [{item.kind}] {item.alt ?? item.transcript ?? item.src}
-                  </Text>
-                ))}
+                {activeStep.media.map((item) =>
+                  item.kind === "video" || item.kind === "explainer" || item.kind === "audio" ? (
+                    <ContentPackMediaActivity
+                      key={item.id}
+                      activity={{
+                        id: item.id,
+                        type: item.kind === "audio" ? "audio" : "video",
+                        title: item.alt ?? (item.kind === "audio" ? "Lesson audio" : "Lesson video"),
+                        prompt: item.transcript ?? item.alt ?? "",
+                        stimulus: item.transcript,
+                        assetRefs: item.captionsSrc ? [item.id, `${item.id}-captions`] : [item.id],
+                      }}
+                      assets={[
+                        {
+                          id: item.id,
+                          kind: item.kind === "audio" ? "audio" : "video",
+                          src: item.src,
+                          alt: item.alt,
+                        },
+                        ...(item.captionsSrc
+                          ? [
+                              {
+                                id: `${item.id}-captions`,
+                                kind: "captions" as const,
+                                src: item.captionsSrc,
+                                label: "Captions",
+                                default: true,
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  ) : (
+                    <Text key={item.id} style={styles.mediaCaption}>
+                      [{item.kind}] {item.alt ?? item.transcript ?? item.src}
+                    </Text>
+                  ),
+                )}
               </View>
             ) : null}
 
@@ -309,11 +343,44 @@ export function LearningStudioHost({
 
             {!profile.visualsFirst && activeStep.media?.length ? (
               <View testID="studio-step-media" style={styles.mediaBox}>
-                {activeStep.media.map((item) => (
-                  <Text key={item.id} style={styles.mediaCaption}>
-                    [{item.kind}] {item.alt ?? item.transcript ?? item.src}
-                  </Text>
-                ))}
+                {activeStep.media.map((item) =>
+                  item.kind === "video" || item.kind === "explainer" || item.kind === "audio" ? (
+                    <ContentPackMediaActivity
+                      key={item.id}
+                      activity={{
+                        id: item.id,
+                        type: item.kind === "audio" ? "audio" : "video",
+                        title: item.alt ?? (item.kind === "audio" ? "Lesson audio" : "Lesson video"),
+                        prompt: item.transcript ?? item.alt ?? "",
+                        stimulus: item.transcript,
+                        assetRefs: item.captionsSrc ? [item.id, `${item.id}-captions`] : [item.id],
+                      }}
+                      assets={[
+                        {
+                          id: item.id,
+                          kind: item.kind === "audio" ? "audio" : "video",
+                          src: item.src,
+                          alt: item.alt,
+                        },
+                        ...(item.captionsSrc
+                          ? [
+                              {
+                                id: `${item.id}-captions`,
+                                kind: "captions" as const,
+                                src: item.captionsSrc,
+                                label: "Captions",
+                                default: true,
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  ) : (
+                    <Text key={item.id} style={styles.mediaCaption}>
+                      [{item.kind}] {item.alt ?? item.transcript ?? item.src}
+                    </Text>
+                  ),
+                )}
               </View>
             ) : null}
 

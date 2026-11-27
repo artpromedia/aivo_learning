@@ -104,9 +104,7 @@ def model_refused_by_ceiling(
         return False
     if traffic_data_class not in ceiling.allowed_data_classes:
         return True
-    if stage is not None and _stage_rank(stage) > _stage_rank(ceiling.max_stage):
-        return True
-    return False
+    return stage is not None and _stage_rank(stage) > _stage_rank(ceiling.max_stage)
 
 
 def chain_refused_by_ceiling(

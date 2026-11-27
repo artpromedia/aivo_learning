@@ -114,7 +114,7 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
     const calls: Array<{ url: string; body: Record<string, unknown>; headers: Record<string, string> }> = [];
     const wavBytes = createWavBuffer(1500, 440, 16_000);
     const provider = new OwnedTtsNarrationProvider({
-      baseUrl: "http://model-serving-svc.internal:3000",
+      baseUrl: "http://ai-svc.internal:8000",
       authToken: "test-hop-token",
       fetchImpl: (async (input: string | URL | Request, init?: RequestInit) => {
         calls.push({
@@ -141,7 +141,7 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
         outWavPath: outPath,
       });
       expect(calls).toHaveLength(1);
-      expect(calls[0]!.url).toBe("http://model-serving-svc.internal:3000/api/model-serving/v1/aivo-tts/invoke");
+      expect(calls[0]!.url).toBe("http://ai-svc.internal:8000/api/ai/v1/speech/synthesize");
       expect(calls[0]!.headers["x-aivo-runtime-token"]).toBe("test-hop-token");
       expect(calls[0]!.body.language).toBe("es");
       expect(synth.durationMs).toBeGreaterThanOrEqual(1400);
@@ -153,7 +153,7 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
 
   it("OwnedTtsNarrationProvider fails closed on non-WAV output or HTTP errors", async () => {
     const badProvider = new OwnedTtsNarrationProvider({
-      baseUrl: "http://model-serving-svc.internal:3000",
+      baseUrl: "http://ai-svc.internal:8000",
       fetchImpl: (async () =>
         new Response(JSON.stringify({ output: { audioBase64: Buffer.from("not-a-wav").toString("base64") } }), {
           status: 200,
@@ -166,7 +166,7 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
   });
 
   it("resolveDefaultNarrationProvider prefers OwnedTts when AIVO_OWNED_TTS_URL is set and falls back to libflite locally", () => {
-    const owned = resolveDefaultNarrationProvider({ AIVO_OWNED_TTS_URL: "http://model-serving-svc:3000" });
+    const owned = resolveDefaultNarrationProvider({ AIVO_OWNED_TTS_URL: "http://ai-svc.internal:8000" });
     expect(owned).toBeInstanceOf(OwnedTtsNarrationProvider);
     const local = resolveDefaultNarrationProvider({});
     expect(local).toBeInstanceOf(LibfliteLocalFallbackProvider);

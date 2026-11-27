@@ -3,9 +3,9 @@
  *
  * Replaces the English-only libflite hardcoding with a clean `NarrationProvider`
  * contract supporting:
- *   - `OwnedTtsNarrationProvider`: calls the WS3 owned TTS route
- *     (`POST /api/model-serving/v1/aivo-tts/invoke` or an ai-svc owned speech
- *     endpoint) covering all supported platform languages (en, es, fr, ar, zh, ...).
+ *   - `OwnedTtsNarrationProvider`: calls the WS3 owned TTS route via ai-svc
+ *     (`POST /api/ai/v1/speech/synthesize`) covering all supported platform
+ *     languages.
  *   - `LibfliteLocalFallbackProvider`: local-dev English-only fallback via
  *     FFmpeg's libflite filter.
  *
@@ -17,23 +17,8 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { runProcess } from "./process.js";
 
-/** Platform languages supported by the owned TTS route (WS3). */
-export const PLATFORM_NARRATION_LANGUAGES = [
-  "en",
-  "es",
-  "fr",
-  "ar",
-  "zh",
-  "pt",
-  "de",
-  "hi",
-  "vi",
-  "ko",
-] as const;
-export type PlatformNarrationLanguage = (typeof PLATFORM_NARRATION_LANGUAGES)[number];
-
 /** ISO-639-1 → ISO-639-2/B codes used by MP4/AAC/mov_text stream metadata. */
-const ISO_639_2_MAP: Record<string, string> = {
+const ISO_639_2_MAP = {
   en: "eng",
   es: "spa",
   fr: "fra",
@@ -44,7 +29,14 @@ const ISO_639_2_MAP: Record<string, string> = {
   hi: "hin",
   vi: "vie",
   ko: "kor",
-};
+} as const;
+
+export type PlatformNarrationLanguage = keyof typeof ISO_639_2_MAP;
+
+/** Platform languages supported by the owned TTS route (WS3). */
+export const PLATFORM_NARRATION_LANGUAGES: readonly PlatformNarrationLanguage[] = Object.freeze(
+  Object.keys(ISO_639_2_MAP) as PlatformNarrationLanguage[],
+);
 
 export function normalizeLanguageCode(locale: string): string {
   return String(locale || "en").trim().toLowerCase().split(/[-_]/)[0] || "en";
@@ -52,7 +44,7 @@ export function normalizeLanguageCode(locale: string): string {
 
 export function iso639_2Language(locale: string): string {
   const code = normalizeLanguageCode(locale);
-  return ISO_639_2_MAP[code] ?? "und";
+  return (ISO_639_2_MAP as Record<string, string>)[code] ?? "und";
 }
 
 export interface NarrationEngineDescriptor {
@@ -150,13 +142,13 @@ export function createWavBuffer(durationMs: number, frequencyHz = 440, sampleRat
 }
 
 export interface OwnedTtsProviderOptions {
-  /** Base URL for the owned TTS gateway (e.g. http://model-serving-svc:3000) or full invoke URL. */
+  /** Base URL for the ai-svc owned speech gateway (e.g. http://ai-svc:8000) or full synthesize URL. */
   baseUrl: string;
-  /** Path appended when baseUrl does not already include `/invoke` or `/speech`. */
+  /** Path appended when baseUrl does not already include `/synthesize` or `/speech`. */
   endpointPath?: string;
   /** Optional runtime/bearer auth token header value. */
   authToken?: string;
-  /** Auth header name (defaults to `x-aivo-runtime-token` for internal model-serving hops). */
+  /** Auth header name (defaults to `x-aivo-runtime-token` for internal service hops). */
   authHeaderName?: string;
   /** Default owned TTS voice id (matches WS3 owned_media speech voices). */
   defaultVoice?: string;
@@ -170,9 +162,8 @@ export interface OwnedTtsProviderOptions {
 
 /**
  * Owned TTS narration provider calling the WS3 self-hosted `aivo-tts` route
- * (`POST /api/model-serving/v1/aivo-tts/invoke`, or an ai-svc owned speech
- * endpoint). Fail-closed: rejects non-200 responses, invalid base64, or
- * non-RIFF/WAVE audio payloads.
+ * through `ai-svc` (`POST /api/ai/v1/speech/synthesize`). Fail-closed: rejects
+ * non-200 responses, invalid base64, or non-RIFF/WAVE audio payloads.
  */
 export class OwnedTtsNarrationProvider implements NarrationProvider {
   readonly id = "aivo-owned-tts";
@@ -186,14 +177,14 @@ export class OwnedTtsNarrationProvider implements NarrationProvider {
 
   constructor(opts: OwnedTtsProviderOptions) {
     const trimmed = opts.baseUrl.replace(/\/+$/, "");
-    const defaultPath = opts.endpointPath ?? "/api/model-serving/v1/aivo-tts/invoke";
-    this.invokeUrl = /\/(invoke|speech)$/.test(trimmed) ? trimmed : `${trimmed}${defaultPath.startsWith("/") ? defaultPath : `/${defaultPath}`}`;
+    const defaultPath = opts.endpointPath ?? "/api/ai/v1/speech/synthesize";
+    this.invokeUrl = /\/(synthesize|speech)$/.test(trimmed) ? trimmed : `${trimmed}${defaultPath.startsWith("/") ? defaultPath : `/${defaultPath}`}`;
     this.authToken = opts.authToken;
     this.authHeaderName = opts.authHeaderName ?? "x-aivo-runtime-token";
     this.defaultVoice = opts.defaultVoice ?? "buddy-warm";
     this.supportedLanguages = opts.supportedLanguages ?? PLATFORM_NARRATION_LANGUAGES;
     this.tenantId = opts.tenantId;
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.fetchImpl = opts.fetchImpl ?? ((...args) => fetch(...args));
   }
 
   supportsLanguage(locale: string): boolean {

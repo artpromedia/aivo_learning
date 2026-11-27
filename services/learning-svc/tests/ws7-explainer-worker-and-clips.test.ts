@@ -202,7 +202,7 @@ describe("WS7 §5(a) open-weight video model candidate acquisition records", () 
   it("records Wan, HunyuanVideo, and LTX-Video in aivo.model-stack-candidate/1 schema with unverified fields honestly null", async () => {
     const files = ["wan-video.json", "hunyuan-video.json", "ltx-video.json"];
     for (const file of files) {
-      const raw = await readFile(path.join(REPO_ROOT, "ml/model-stack-candidates", file), "utf8");
+      const raw = await readFile(path.join(REPO_ROOT, "ml/model-stack-candidates/video", file), "utf8");
       const doc = JSON.parse(raw) as Record<string, any>;
       assert.equal(doc.schema, "aivo.model-stack-candidate/1");
       assert.equal(doc.admissionClass, "challenger_pending_acquisition");

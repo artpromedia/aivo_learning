@@ -16,11 +16,11 @@
  */
 import { test, expect, type APIRequestContext } from "@playwright/test";
 
-const BASE_URL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
-const LEARNING_SVC_URL = process.env.E2E_LEARNING_SVC_URL ?? BASE_URL;
-const ASSESSMENT_SVC_URL = process.env.E2E_ASSESSMENT_SVC_URL ?? BASE_URL;
-const RECOMMENDATION_SVC_URL = process.env.E2E_RECOMMENDATION_SVC_URL ?? BASE_URL;
-const AI_SVC_URL = process.env.E2E_AI_SVC_URL ?? BASE_URL;
+const BASE_URL = (process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000").replace(/\/+$/, "");
+const LEARNING_SVC_URL = (process.env.E2E_LEARNING_SVC_URL ?? `${BASE_URL}/api/bff/learning`).replace(/\/+$/, "");
+const ASSESSMENT_SVC_URL = (process.env.E2E_ASSESSMENT_SVC_URL ?? `${BASE_URL}/api/bff/assessment`).replace(/\/+$/, "");
+const RECOMMENDATION_SVC_URL = (process.env.E2E_RECOMMENDATION_SVC_URL ?? `${BASE_URL}/api/bff/recommendation`).replace(/\/+$/, "");
+const AI_SVC_URL = (process.env.E2E_AI_SVC_URL ?? `${BASE_URL}/api/bff/ai`).replace(/\/+$/, "");
 
 const PERSONA = {
   learnerId: process.env.E2E_PERSONA_LEARNER_ID ?? "persona-ws8-grade7-soccer",

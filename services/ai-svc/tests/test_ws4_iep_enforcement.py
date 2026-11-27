@@ -6,7 +6,6 @@ No live model is called anywhere in this file.
 
 from __future__ import annotations
 
-import copy
 import json
 
 import pytest

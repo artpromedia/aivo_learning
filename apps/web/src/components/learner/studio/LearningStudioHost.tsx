@@ -32,6 +32,7 @@ import {
   type LessonEnvelopeTheme,
   type RenderedStepDescriptor,
 } from "@aivo/lesson-studio/client";
+import { ContentPackMediaActivity } from "../media/ContentPackMediaActivity";
 
 export const UNIFIED_LEARNING_STUDIO_FLAG = "NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO" as const;
 
@@ -130,22 +131,42 @@ function renderMediaBlock(media: readonly LessonEnvelopeMedia[]) {
             </figure>
           );
         }
-        if (item.kind === "video" || item.kind === "explainer") {
+        if (item.kind === "video" || item.kind === "explainer" || item.kind === "audio") {
+          const activityType = item.kind === "audio" ? "audio" : "video";
+          const assets = [
+            {
+              id: item.id,
+              kind: activityType as "video" | "audio",
+              src: item.src,
+              alt: item.alt ?? `Lesson ${activityType}`,
+            },
+            ...(item.captionsSrc
+              ? [
+                  {
+                    id: `${item.id}-captions`,
+                    kind: "captions" as const,
+                    src: item.captionsSrc,
+                    label: "Captions",
+                    default: true,
+                  },
+                ]
+              : []),
+          ];
           return (
-            <div key={item.id} className="rounded-xl border border-slate-200 p-2 bg-slate-50">
-              <video controls className="w-full max-h-64 rounded-lg" src={item.src}>
-                {item.captionsSrc ? <track kind="captions" src={item.captionsSrc} /> : null}
-              </video>
-              {item.transcript ? <p className="mt-1 text-xs text-slate-600">{item.transcript}</p> : null}
-            </div>
-          );
-        }
-        if (item.kind === "audio") {
-          return (
-            <div key={item.id} className="rounded-lg border border-slate-200 p-2 bg-slate-50">
-              <audio controls src={item.src} aria-label={item.alt ?? "Step audio"} className="w-full" />
-              {item.transcript ? <p className="mt-1 text-xs text-slate-600">{item.transcript}</p> : null}
-            </div>
+            <ContentPackMediaActivity
+              key={item.id}
+              activity={{
+                id: item.id,
+                type: activityType,
+                skillId: "envelope-media",
+                difficulty: "core",
+                title: item.alt ?? (activityType === "video" ? "Lesson video" : "Lesson audio"),
+                prompt: item.transcript ?? item.alt ?? "",
+                stimulus: item.transcript,
+                assetRefs: assets.map((a) => a.id),
+              }}
+              assets={assets}
+            />
           );
         }
         return (
