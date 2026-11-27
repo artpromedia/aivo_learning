@@ -155,7 +155,7 @@ export function activationReducer(s: ActivationState, e: ActivationEvent): Activ
           learnerId: e.useExisting ? s.duplicateOf : s.learnerId,
         };
       if (e.type === "BASICS_SUBMITTED" && s.substep === "basics")
-        return { ...s, learnerId: e.learnerId, substep: "priorities" };
+        return { ...s, learnerId: e.learnerId, step: "preview", previewStatus: "generating" };
       if (e.type === "SUBSTEP_DONE")
         return s.substep === "priorities"
           ? { ...s, substep: "sensory" }

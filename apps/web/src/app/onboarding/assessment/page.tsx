@@ -91,20 +91,14 @@ export default function AssessmentPage() {
     router.replace(`/onboarding/assessment?${sp.toString()}`, { scroll: false });
   };
 
-  /**
-   * Post-submit routing (board 1c): a successful parent submit now routes to
-   * the NEW contributor step ("Who should contribute?") first; that page owns
-   * the topology-aware baseline hand-off (lib/onboarding/baseline-routing)
-   * on continue/skip. returnTo callers (baseline already complete) still go
-   * straight back — chaining them through contributors would be noise.
-   */
+  // Required inputs remain visible in the readiness checklist. Optional invitations and records can wait.
   const routeAfterSubmit = React.useCallback(() => {
     if (returnTo) {
       router.push(returnTo);
       return;
     }
     router.push(
-      `/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`,
+      `/onboarding/setup?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`,
     );
   }, [returnTo, router, learnerId, givenName]);
 

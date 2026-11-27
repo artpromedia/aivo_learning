@@ -362,7 +362,10 @@ export function Onboarding({
           learnerName={who}
           respondentRole={role}
           continueLabel={t("continueToContributors")}
-          onComplete={() => advance("contributors", learnerId)}
+          onComplete={async () => {
+            const projection = await getAdaptiveOnboardingProjection(learnerId).catch(() => null);
+            advance(projection?.data?.learnerId === learnerId && projection.data.canStartBaseline ? "baseline" : "contributors", learnerId);
+          }}
         />
       </View>
     );

@@ -32,6 +32,9 @@ describe("LS2 subject-native checker on /answer", () => {
   });
 
   it("keeps the checker spec off the wire", () => {
-    expect("subjectCheck" in (projectStepForClient(step) as object)).toBe(false);
+    const client = projectStepForClient(step);
+    expect(client.subjectResponseKind).toBe("math_equivalence");
+    expect(client).not.toHaveProperty("subjectCheck");
+    expect(JSON.stringify(client)).not.toContain("3/4");
   });
 });

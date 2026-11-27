@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { SponsorVoucher } from "./SponsorVoucher";
 import { FamilyTrialButton } from "./FamilyTrialButton";
 import * as React from "react";
 import { FAMILY_TRIAL_OFFER_VERSION, PLAN_CATALOG } from "@aivo/billing-entitlements";
@@ -37,11 +38,14 @@ export function LearnerPlanManager({
   learnerId,
   tenantId,
   targetPlan,
+  voucherCode,
 }: {
   learnerId: string;
   tenantId?: string;
+  voucherCode?: string;
   targetPlan?: "pro" | "premium";
 }) {
+  const tv = useTranslations("familyVoucher");
   const td = useTranslations("billing.household.downgrade");
   const tf = useTranslations("billing.familyTrial");
   const locale = useLocale();
@@ -141,28 +145,25 @@ export function LearnerPlanManager({
             className="mt-3 space-y-2 rounded-xl border border-default bg-surface p-3.5 text-sm"
           >
             <p className="font-semibold text-ink">
-              Sponsored by {p.sponsor?.name ?? "your organization"} ({p.sponsor?.tierDisplayName ?? p.displayName})
+              {tv("coverage", { name: p.sponsor?.name ?? tv("organization"), tier: p.sponsor?.tierDisplayName ?? p.displayName })}
             </p>
             {p.collaborationLimits && (
               <p className="text-muted">
-                Included care-team seats: {p.collaborationLimits.parent ?? "Unlimited"} parents,{" "}
-                {p.collaborationLimits.caregiver ?? "Unlimited"} caregivers,{" "}
-                {p.collaborationLimits.therapist ?? "Unlimited"} therapists,{" "}
-                {p.collaborationLimits.teacher ?? "Unlimited"} teachers.
+                {tv("seats", Object.fromEntries(Object.entries(p.collaborationLimits).map(([role, count]) => [role, count ?? tv("unlimited")])))}
               </p>
             )}
             <div className="border-t border-default pt-2">
               <div className="text-xs font-bold uppercase tracking-wide text-muted">
-                What your sponsor sees
+                {tv("privacyTitle")}
               </div>
               <p className="mt-0.5 text-muted">
                 {p.sponsor?.whatSponsorSees === "consented_summary"
-                  ? `${p.sponsor.name} receives only the non-clinical progress summary you opted in to share. Your child's IEP records, sensory profile, and private tutor chats are never shared.`
-                  : `${p.sponsor?.name ?? "Your sponsor"} sees de-identified cohort aggregates only (groups smaller than 5 are suppressed). Your family owns your child's account and data, and your child's IEP records, sensory profile, and private chats are never shared.`}
+                  ? tv("consented", { name: p.sponsor.name })
+                  : tv("privacy")}
               </p>
               {p.sponsor?.termEndsAt && (
                 <p className="mt-1 text-xs text-muted">
-                  Sponsorship term runs through {new Date(p.sponsor.termEndsAt).toLocaleDateString(locale)}. If sponsorship ends, your family keeps all learning data and continues on Aivo Free.
+                  {tv("term", { date: new Date(p.sponsor.termEndsAt).toLocaleDateString(locale) })}
                 </p>
               )}
             </div>
@@ -333,7 +334,10 @@ export function LearnerPlanManager({
           so we don't gate this on the current plan. Hidden for org-sponsored
           learners, whose access is managed by the sponsoring organization. */}
       {tenantId && p.sponsorshipType !== "enterprise" && (
-        <CouponRedemptionCard tenantId={tenantId} />
+        <>
+          {canManage && <SponsorVoucher key={learnerId} learnerId={learnerId} refresh={plan.reload} initialCode={voucherCode} />}
+          <CouponRedemptionCard tenantId={tenantId} />
+        </>
       )}
     </div>
   );

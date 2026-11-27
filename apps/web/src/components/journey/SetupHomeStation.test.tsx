@@ -208,6 +208,17 @@ describe("SetupHomeStation", () => {
     expect(el.textContent).toContain("Jordan can start the baseline");
   });
 
+  it("keeps optional profile work collapsed below the available baseline action", () => {
+    const el = render(<SetupHomeStation projection={projection({
+      canStartBaseline: true, optionalInputs: [entry({ requirementId: "optional" })],
+    })} learnerName="Jordan" onNavigate={() => {}} />);
+    const gate = el.querySelector("[data-gate='open']")!;
+    const later = el.querySelector("details")!;
+    expect(later.open).toBe(false);
+    expect(later.querySelector("summary")?.textContent).toMatch(/after the first lesson/);
+    expect(gate.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("routes the resume CTA to the same place the row's primary action goes", () => {
     const seen: string[] = [];
     const el = render(

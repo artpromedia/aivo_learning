@@ -1,3 +1,5 @@
+import { StudioPracticeCoach } from "@aivo/studio-slices/core";
+import { PracticeCoach } from "@mobile/components/PracticeCoach";
 import React from "react";
 import { StudioActionScanContext, StudioPresentationObserver, StudioVocabularyContext } from "@aivo/studio-slices/native";
 import type { StudioCommunicationSymbol } from "@aivo/aac-bridge/studio-symbols";
@@ -39,7 +41,7 @@ export function StudioAccess({ learnerId, children }: { learnerId?: string | nul
     return () => controller.abort();
   }, [learnerId, locale]);
   const vocabulary = React.useMemo(() => board && board.learnerId === learnerId ? board : { symbols: [], locale }, [board, learnerId, locale]);
-  return <StudioVocabularyContext.Provider value={vocabulary}><StudioActionScanContext.Provider value={scanControl}>
+  return <StudioPracticeCoach.Provider value={PracticeCoach}><StudioVocabularyContext.Provider value={vocabulary}><StudioActionScanContext.Provider value={scanControl}>
     <StudioPresentationObserver.Provider value={AppliedStudioProfile}>{children}</StudioPresentationObserver.Provider>
-  </StudioActionScanContext.Provider></StudioVocabularyContext.Provider>;
+  </StudioActionScanContext.Provider></StudioVocabularyContext.Provider></StudioPracticeCoach.Provider>;
 }

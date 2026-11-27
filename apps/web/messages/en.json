@@ -1,4 +1,58 @@
 {
+  "subjectResponse": {
+    "math_equivalence": "Your mathematical answer",
+    "science_cer": "Your claim, evidence and reasoning",
+    "ela_evidence": "Your answer and evidence from the text",
+    "code_output": "Program output, one line at a time",
+    "rhythm_pattern": "Your pattern (1 for a beat, 0 for a rest)",
+    "language_acceptance": "Your phrase",
+    "beat": "Add beat",
+    "rest": "Add rest",
+    "undo": "Undo last beat or rest",
+    "submit": "Check my work"
+  },
+  "firstLessonSetup": {
+    "later": "Optional details you can add after the first lesson"
+  },
+  "familyVoucher": {
+    "title": "Use a sponsor voucher",
+    "code": "Sponsor voucher code",
+    "redeem": "Redeem voucher",
+    "privacyTitle": "What your sponsor sees",
+    "privacy": "Your sponsor sees totals for groups of five or more. Your family owns your child’s account and data. Individual work, IEP records, and private chats stay private.",
+    "consented": "You agreed to share a non-clinical progress summary with {name}. IEP records, sensory profiles, and private chats stay private.",
+    "coverage": "Sponsored by {name} ({tier})",
+    "choose": "Choose the child this voucher covers",
+    "add": "Add a child",
+    "reload": "Try again",
+    "attest": "I meet the eligibility requirements for this voucher.",
+    "waitlist": "{name} has placed this child on the waiting list at position {position}.",
+    "failed": "We could not redeem this voucher. Check the code and try again.",
+    "organization": "your organization",
+    "unlimited": "Unlimited",
+    "seats": "Included places: {parent} parents, {caregiver} caregivers, {therapist} therapists, and {teacher} teachers.",
+    "term": "Coverage runs through {date}. If it ends, your family keeps its learning data and continues on Aivo Free."
+  },
+  "practiceCoach": {
+    "feedback": "Feedback on your work",
+    "pause": "Take a moment to look at the choices. You can try again when you’re ready.",
+    "effort": "You’ve made a start. Choose one part to work on next.",
+    "revised": "Your change worked. Compare it with your first try.",
+    "revise": "Revise my answer",
+    "hint": "Hint: {hint}",
+    "optional": "Would you like to explain your thinking? You can skip this.",
+    "write": "Write",
+    "voice": "Dictate",
+    "aac": "Use symbols",
+    "reflection": "My explanation",
+    "dictate": "With this field selected, use your keyboard’s dictation control or your device’s voice typing shortcut. You can edit the words before keeping them.",
+    "keep": "Keep for this step",
+    "myNote": "My explanation: {note}",
+    "noticed": "I noticed",
+    "changed": "I changed",
+    "compared": "I compared",
+    "checked": "I checked"
+  },
   "adultEvidence": {
     "title": "Session evidence explained",
     "completedAt": "Completed: {date}",

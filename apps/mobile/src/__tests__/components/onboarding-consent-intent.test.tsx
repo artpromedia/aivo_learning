@@ -47,8 +47,10 @@ jest.mock("@/lib/api/onboarding-projection", () => ({
 }));
 jest.mock("@mobile/components/AssessmentForm", () => {
   const React = require("react");
-  const { View } = require("react-native");
-  return { AssessmentForm: () => React.createElement(View, { testID: "onboarding-assessment-form" }) };
+  const { Pressable, Text } = require("react-native");
+  return { AssessmentForm: ({ onComplete }: { onComplete: () => void }) =>
+    React.createElement(Pressable, { testID: "onboarding-assessment-form", onPress: onComplete },
+      React.createElement(Text, null, "Complete assessment")) };
 });
 
 import { Onboarding } from "@mobile/screens/Onboarding";
@@ -80,6 +82,19 @@ describe("Onboarding consent start intent", () => {
     expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
     expect(screen.queryByTestId("onboarding-assessment-form")).toBeNull();
     expect(mockGetItem).not.toHaveBeenCalled();
+  });
+
+  it("opens baseline after assessment when the server has cleared this child", async () => {
+    const { getAdaptiveOnboardingProjection } = require("@/lib/api/onboarding-projection");
+    getAdaptiveOnboardingProjection.mockResolvedValue({ status: "success",
+      data: { learnerId: "learner-1", stages: [], canStartBaseline: true } });
+    try {
+      render(<Onboarding onDone={jest.fn()} onCancel={jest.fn()} initialLearnerId="learner-1" initialName="Maya" />);
+      fireEvent.press(await screen.findByTestId("onboarding-assessment-form"));
+      expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
+    } finally {
+      getAdaptiveOnboardingProjection.mockResolvedValue({ status: "success", data: { stages: [] } });
+    }
   });
 
   it("keeps the assessment station as the default for an existing learner", async () => {

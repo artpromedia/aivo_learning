@@ -1,4 +1,6 @@
 'use client';
+import { StudioPracticeCoach } from "@aivo/studio-slices/core";
+import { PracticeCoach } from "../PracticeCoach";
 import * as React from 'react';
 import { StudioAccessRegion, StudioCommunicationContext } from '@aivo/studio-slices/web/access';
 import type { StudioCommunicationSymbol } from '@aivo/aac-bridge/studio-symbols';
@@ -28,7 +30,7 @@ export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = fa
     saved: board && board.owner === learnerId ? board.symbols : [],
     locale: board && board.owner === learnerId ? board.locale : 'en', aac,
   }), [board, learnerId, aac]);
-  return <StudioCommunicationContext.Provider value={value}><StudioAccessRegion scan={scan} delay={delay}>{children}</StudioAccessRegion></StudioCommunicationContext.Provider>;
+  return <StudioPracticeCoach.Provider value={PracticeCoach}><StudioCommunicationContext.Provider value={value}><StudioAccessRegion scan={scan} delay={delay}>{children}</StudioAccessRegion></StudioCommunicationContext.Provider></StudioPracticeCoach.Provider>;
 }
 
 /** Independent Studio route; the stage supplies its already-resolved profile. */

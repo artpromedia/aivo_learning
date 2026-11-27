@@ -63,6 +63,7 @@ export function SetupHomeStation({
   className,
 }: SetupHomeStationProps) {
   const t = useTranslations("parent.journey");
+  const later = useTranslations("firstLessonSetup");
   const checklist = React.useMemo(
     () => buildSetupChecklist(projection, selfUserId, ownObligations),
     [projection, selfUserId, ownObligations],
@@ -109,7 +110,6 @@ export function SetupHomeStation({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <ChecklistGroup group="required" items={checklist.required} learnerName={learnerName} onAction={go} />
-          <ChecklistGroup group="optional" items={checklist.optional} learnerName={learnerName} onAction={go} />
           <ChecklistGroup group="complete" items={checklist.complete} learnerName={learnerName} onAction={go} />
 
           <GateCard
@@ -126,6 +126,10 @@ export function SetupHomeStation({
               )
             }
           />
+          {checklist.optional.length > 0 && <details>
+            <summary className="min-h-11 cursor-pointer font-semibold">{later("later")}</summary>
+            <ChecklistGroup group="optional" items={checklist.optional} learnerName={learnerName} onAction={go} />
+          </details>}
         </div>
 
         <div className="flex flex-col gap-4">

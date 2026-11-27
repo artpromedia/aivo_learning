@@ -81,14 +81,14 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
     );
     return (
       <ProfiledStudioAccess key={scope} learnerId={learnerId}>
-        <LearningStudioHost
+        <div data-first-lesson-learner={learnerId}><LearningStudioHost
           enabled={isUnifiedLearningStudioEnabled()}
           envelope={activePrepared.envelope}
           delegateNavigation
           onBack={back}
           fallback={legacyScreen}
           renderStep={() => legacyScreen}
-        />
+        /></div>
       </ProfiledStudioAccess>
     );
   }

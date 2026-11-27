@@ -1,4 +1,58 @@
 {
+  "subjectResponse": {
+    "math_equivalence": "Tu respuesta matemática",
+    "science_cer": "Tu afirmación, evidencia y razonamiento",
+    "ela_evidence": "Tu respuesta y la evidencia del texto",
+    "code_output": "La salida del programa, línea por línea",
+    "rhythm_pattern": "Tu patrón (1 para un pulso, 0 para un silencio)",
+    "language_acceptance": "Tu frase",
+    "beat": "Añadir pulso",
+    "rest": "Añadir silencio",
+    "undo": "Deshacer el último pulso o silencio",
+    "submit": "Revisar mi respuesta"
+  },
+  "firstLessonSetup": {
+    "later": "Detalles opcionales que puedes añadir después de la primera lección"
+  },
+  "familyVoucher": {
+    "title": "Usar un vale de patrocinio",
+    "code": "Código del vale de patrocinio",
+    "redeem": "Canjear el vale",
+    "privacyTitle": "Qué ve tu patrocinador",
+    "privacy": "Tu patrocinador ve totales de grupos de cinco o más personas. Tu familia conserva la cuenta y los datos de tu hijo. Los trabajos individuales, el expediente del IEP y los chats privados siguen siendo privados.",
+    "consented": "Aceptaste compartir un resumen no clínico del progreso con {name}. Los expedientes del IEP, los perfiles sensoriales y los chats privados siguen siendo privados.",
+    "coverage": "Plan {tier} con el patrocinio de {name}",
+    "choose": "Elige al menor que cubrirá este vale",
+    "add": "Añadir a un menor",
+    "reload": "Volver a intentar",
+    "attest": "Cumplo los requisitos para recibir este vale.",
+    "waitlist": "{name} ha colocado a este menor en el puesto {position} de la lista de espera.",
+    "failed": "No se pudo canjear el vale. Comprueba el código y vuelve a intentarlo.",
+    "organization": "tu organización",
+    "unlimited": "Sin límite",
+    "seats": "Plazas incluidas: {parent} padres, {caregiver} cuidadores, {therapist} terapeutas y {teacher} docentes.",
+    "term": "La cobertura dura hasta el {date}. Si termina, tu familia conserva sus datos de aprendizaje y continúa con Aivo Free."
+  },
+  "practiceCoach": {
+    "feedback": "Comentarios sobre tu trabajo",
+    "pause": "Tómate un momento para mirar las opciones. Puedes volver a intentarlo cuando quieras.",
+    "effort": "Ya has empezado. Elige una parte para seguir trabajando.",
+    "revised": "Tu cambio funcionó. Compáralo con tu primer intento.",
+    "revise": "Revisar mi respuesta",
+    "hint": "Pista: {hint}",
+    "optional": "¿Quieres explicar cómo lo pensaste? Puedes omitir este paso.",
+    "write": "Escribir",
+    "voice": "Dictar",
+    "aac": "Usar símbolos",
+    "reflection": "Mi explicación",
+    "dictate": "Con este campo seleccionado, usa el dictado del teclado o el acceso de voz de tu dispositivo. Puedes corregir las palabras antes de guardarlas.",
+    "keep": "Guardar para este paso",
+    "myNote": "Mi explicación: {note}",
+    "noticed": "Observé",
+    "changed": "Cambié",
+    "compared": "Comparé",
+    "checked": "Comprobé"
+  },
   "adultEvidence": {
     "title": "Explicación de la evidencia de la sesión",
     "completedAt": "Completada: {date}",

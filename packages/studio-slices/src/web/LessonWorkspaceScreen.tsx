@@ -3,6 +3,7 @@
 import { ScreenBrand } from './AivoBrand';
 import * as React from 'react';
 import type { ScreenProps, Studio } from '../core/types';
+import { StudioPracticeCoach } from '../core/practiceCoach';
 import { useStudioSession } from '../core/session';
 import { draftKey, emptyWork, hasWork } from '../core/work';
 import {
@@ -207,6 +208,7 @@ function Workspace({
   ...audioPorts
 }: LessonWorkspaceScreenProps) {
   useStudioSwitchRequirement(presentation?.switchScan);
+  const Coach = React.useContext(StudioPracticeCoach);
   const view = useStudioSession(studio, learnerKey, ports);
   const { session: s, saveState, ready, busy, error } = view;
   React.useEffect(() => {
@@ -309,7 +311,7 @@ function Workspace({
         : '';
   return (
     <section
-      className="aivo-workspace"
+      className="aivo-workspace" data-playable-lesson={ready || undefined}
       data-functioning-level={presentation?.functioningLevel}
       data-extra-wait-time={presentation?.extraWaitTime || undefined}
       data-reduced-motion={presentation?.reducedMotion || undefined}
@@ -618,6 +620,8 @@ function Workspace({
                     </button>
                   )}
                 </div>
+                {Coach && <Coach attempt={view.practiceAttempt} canRevise={s.check?.status === "revise"}
+                  onRevise={() => view.edit(s.work)} />}
                 {s.check && (
                   <div
                     className="aivo-check"

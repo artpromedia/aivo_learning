@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import type { Attempt, ScreenProps, Studio, Work } from '../core/types';
 import { draftKey, emptyWork, hasWork } from '../core/work';
+import { StudioPracticeCoach } from '../core/practiceCoach';
 import { useStudioSession } from '../core/session';
 import { studioAppearance, gradeLabel } from '../core/appearance';
 import { nativeAssets } from '../reference/nativeAssets';
@@ -369,6 +370,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
     : '';
   const { width, fontScale } = useWindowDimensions(),
     wide = !pages.focus && width >= 760 && fontScale < 1.6;
+  const Coach = React.useContext(StudioPracticeCoach);
   const view = useStudioSession(studio, learnerKey, ports);
   const { session, saveState, error, busy, ready } = view;
   useEffect(() => {
@@ -644,7 +646,9 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                       </Action>
                     )}
                   </View>
-                  {session.check && <Notice>{session.check.message}</Notice>}
+                  {Coach && <Coach attempt={view.practiceAttempt} feedback={session.check?.message}
+                    onRevise={() => view.edit(session.work)} />}
+                  {session.check && (!Coach || !view.practiceAttempt) && <Notice>{session.check.message}</Notice>}
                   {eligible &&
                     !!studio.feedback &&
                     session.check?.message !== studio.feedback && (

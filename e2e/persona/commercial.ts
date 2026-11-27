@@ -4,8 +4,8 @@ import { button, visitAs, type PersonaData } from "./fixtures";
 export async function voucherAndPrivacy(browser: Browser, base: string, cfg: PersonaData["p3"]) {
   await visitAs(browser, base, "p3Parent", async p => {
     await p.goto(`/parent/billing/upgrade?learnerId=${encodeURIComponent(cfg.learnerId)}`);
-    await p.getByLabel(/voucher|promo code|pilot.*code/i).fill(cfg.voucher);
-    await button(p, /apply|check code/i).click();
+    await p.getByLabel(/sponsor voucher|vale de patrocinio/i).fill(cfg.voucher);
+    await expect(p.getByText(/what your sponsor sees/i).first()).toBeVisible();
     await button(p, /redeem/i).click();
     await p.reload();
     await expect(p.getByTestId("sponsor-coverage-summary")).toContainText(/pro/i);

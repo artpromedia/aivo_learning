@@ -1,14 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import { button, emailEntry, enterWork, type PersonaData, type Work } from "./fixtures";
 
-export async function signupAndAssess(page: Page, cfg: PersonaData["p1"]) {
-  await page.goto("/");
-  await page.getByTestId("lp-trigger").filter({ visible: true }).first().click();
-  await page.getByTestId("lp-option-es").click();
-  await expect(page.locator("html")).toHaveAttribute("lang", /^es/);
-  await emailEntry(page, cfg.signupEmail, cfg.signupPassword, cfg.emailCode, true);
-  await page.goto("/onboarding/learner/new");
-  await page.locator("#ln-name").fill("Mateo Synthetic");
+export async function createSeventhGrader(page: Page, name: string): Promise<{ id: string }> {
+  await page.locator("#ln-name").fill(name);
   await page.locator("#ln-zip").fill("94110");
   const now = new Date();
   const schoolYear = now.getUTCFullYear() - Number(now.getUTCMonth() < 7);
@@ -24,6 +18,17 @@ export async function signupAndAssess(page: Page, cfg: PersonaData["p1"]) {
   expect(response.ok()).toBe(true);
   const { data } = await response.json();
   expect(data.id).toBeTruthy();
+  return data;
+}
+
+export async function signupAndAssess(page: Page, cfg: PersonaData["p1"]) {
+  await page.goto("/");
+  await page.getByTestId("lp-trigger").filter({ visible: true }).first().click();
+  await page.getByTestId("lp-option-es").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", /^es/);
+  await emailEntry(page, cfg.signupEmail, cfg.signupPassword, cfg.emailCode, true);
+  await page.goto("/onboarding/learner/new");
+  const data = await createSeventhGrader(page, "Mateo Synthetic");
   const learner = encodeURIComponent(data.id);
   await page.goto(`/onboarding/baseline-adaptive?learnerId=${learner}&step=consent`);
   await page.getByRole("checkbox").first().check();

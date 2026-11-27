@@ -1,5 +1,6 @@
 "use client";
 
+import { SubjectResponse } from "./SubjectResponse";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -314,6 +315,10 @@ export function StepActivity({
   // "Look or choose" asks for the biggest targets the grid can give.
   const bigTargets = responseMethod === "look";
 
+  if (step.subjectResponseKind) {
+    return <SubjectResponse key={step.id} kind={step.subjectResponseKind} disabled={awaitingNext}
+      onCheck={text => onAnswer({ text }, "type")} />;
+  }
   switch (step.kind) {
     case "welcome":
       return (

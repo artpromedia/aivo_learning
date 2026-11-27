@@ -505,7 +505,7 @@ export interface LessonSessionView {
    * to its fresh board instead of waiting for a snapshot it will never hold.
    * Absent on every verdict of a live send.
    */
-  lastAnswer: { attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null;
+  lastAnswer: { submittedAt?: number; attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null;
   /**
    * The agent open response's typed brain-profile state (tutor-svc F06a),
    * or null while unknown (no agent advertised, open unanswered, or an
@@ -1542,7 +1542,7 @@ export function useLessonSession(options: {
    *  its resend rule without a connectivity flip (the hook mounted online). */
   const [attemptResendTick, setAttemptResendTick] = React.useState(0);
   /** D01 §1: the last landed verdict of the current step, keyed by its attempt key (fix 8: `restored` when it landed for a restored attempt the hook resent itself). */
-  const [lastAnswer, setLastAnswer] = React.useState<{ attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null>(null);
+  const [lastAnswer, setLastAnswer] = React.useState<{ submittedAt?: number; attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null>(null);
   /** Render-assigned mirror of `online` for the async answer path. */
   const onlineRef = React.useRef(true);
   onlineRef.current = online;
@@ -2716,6 +2716,7 @@ export function useLessonSession(options: {
       const scope = authorityScope.current;
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
+      const submittedAt = Date.now();
       const hookResend = hookResendRef.current;
       hookResendRef.current = false;
       // C03: a refused send is NOT "no verdict landed" — the renderer gets
@@ -2923,7 +2924,7 @@ export function useLessonSession(options: {
         // Fix 8: the verdict of a restored attempt the hook resent ITSELF
         // carries the mark, so a Stage holding no snapshot (a tab restore /
         // app restart) still renders it; a live send's verdict never does.
-        setLastAnswer({ attemptKey: clientEventId, verdict, ...(restored ? { restored: true } : {}) });
+        setLastAnswer({ ...(!restored && !hookResend ? { submittedAt } : {}), attemptKey: clientEventId, verdict, ...(restored ? { restored: true } : {}) });
         if (!nonJudgmentalInterpretation) {
           setStars(verdict.stars);
           setMasteryEst(verdict.masteryEst);

@@ -11,11 +11,11 @@ import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHead
 export default async function ParentUpgradePage({
   searchParams,
 }: {
-  searchParams: Promise<{ learnerId?: string; plan?: string }>;
+  searchParams: Promise<{ learnerId?: string; plan?: string; voucher?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const { learnerId, plan } = await searchParams;
+  const { learnerId, plan, voucher } = await searchParams;
   if (!learnerId) redirect("/parent/learners");
   const targetPlan = plan === "pro" || plan === "premium" ? plan : undefined;
 
@@ -34,6 +34,7 @@ export default async function ParentUpgradePage({
         learnerId={learnerId}
         tenantId={user.tenantId ?? undefined}
         targetPlan={targetPlan}
+        voucherCode={voucher}
       />
     </div>
   );

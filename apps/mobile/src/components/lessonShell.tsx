@@ -9,6 +9,7 @@
  * from the shared `learner.lesson.*` catalog (already localized in all ten
  * languages), so web and mobile speak with one voice.
  */
+import { SubjectResponse } from "./SubjectResponse";
 import * as React from "react";
 import type { LessonRewards } from "@/lib/api/lesson-shell";
 import type { LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
@@ -84,6 +85,7 @@ export function PrimaryCtaLabel({ label, minHeight }: { label: string; minHeight
 // ---------------------------------------------------------------------------
 
 export interface StepActivityProps {
+  subjectInputRef?: React.Ref<TextInput>;
   /** The gated lesson stage uses typed-input scratch work; legacy callers retain InkCanvasNative. */
   learnerStageV1?: boolean;
   step: Step;
@@ -321,6 +323,10 @@ export function StepActivity(rawProps: StepActivityProps) {
   }
   // Read before the switch narrows `step` to `never` in the default branch.
   const stepKind: unknown = step.kind;
+  if (step.subjectResponseKind) {
+    return <SubjectResponse inputRef={props.subjectInputRef} key={step.id} kind={step.subjectResponseKind} disabled={props.awaitingNext}
+      onCheck={text => props.onAnswer({ text }, "type")} />;
+  }
   switch (step.kind) {
     case "welcome":
       return <WelcomeCard {...props} />;

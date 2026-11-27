@@ -51,3 +51,12 @@ it("keeps failed writes retryable without reporting that the decision was record
   await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("failed"));
   expect(screen.queryByText("saved")).toBeNull();
 });
+
+it("does not confirm an approval when the server reports a decline", async () => {
+  write.mockResolvedValue({ status: "success", data: { ...recommendation, status: "DECLINED" } });
+  render(<DifficultyDecisionForm recommendation={recommendation} reload={() => {}} />);
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "accept" } });
+  fireEvent.click(screen.getByRole("button", { name: "submit" }));
+  await screen.findByRole("alert");
+  expect(screen.queryByText("saved")).toBeNull();
+});

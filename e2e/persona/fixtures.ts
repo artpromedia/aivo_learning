@@ -8,6 +8,11 @@ type Session = Awaited<ReturnType<BrowserContext["storageState"]>>;
 export type Work = { prompt: string; controls: { label: string; kind: "button" | "check" | "text" | "number" | "select"; value?: string }[] };
 export interface PersonaData {
   actors: Record<Actor, Session>;
+  timedOnboarding: {
+    email: string; password: string; emailCode: string;
+    actions: { by: "label" | "button" | "link" | "testId"; name: string;
+      action: "click" | "fill" | "select" | "check"; value?: string }[];
+  };
   p1: { signupEmail: string; signupPassword: string; emailCode: string; learnerId: string; discovery: Work[]; lesson: string; wrongWork: Work; revisedWork: Work; masteryLessons: { name: string; steps: Work[] }[]; offlineLessons: string[]; explainer: { lesson: string; locale: "en" | "es"; caption: string }[]; difficultyTitle: string; placementTitle: string; followUpLesson: string; approvedLevel: string; lessonSteps: { id: string; work?: Work; check?: boolean; authoredChoices?: string[]; shownChoices?: string[] }[] };
   p2: { learnerId: string; schoolName: string; districtInvite: string; newPassword: string; rosterCsv: string; teacherEmail: string; teacherPassword: string; emailCode: string; assignment: { classroomId: string; skillCode: string; standard: string; learnerId: string; subject: string }; badge: string; goal: string; meetingId: string; prescriptionId: string };
   p3: { learnerId: string; caregiverEmail: string; voucher: string; sponsorHome: string };
@@ -54,8 +59,8 @@ export async function openToday(p: Page, name: string) {
   await expect(entry).toHaveCount(1);
   await entry.click();
 }
-export async function emailEntry(p: Page, email: string, password: string, code: string, signup: boolean) {
-  await p.goto(signup ? "/signup?plan=pro" : "/signin");
+export async function emailEntry(p: Page, email: string, password: string, code: string, signup: boolean, plan: "pro" | "free" = "pro") {
+  await p.goto(signup ? "/signup?plan=" + plan : "/signin");
   const clerk = p.getByTestId("auth-clerk-start-screen");
   await expect(clerk.or(p.locator('input[name="password"]')).first()).toBeVisible();
   if (await clerk.isVisible()) {

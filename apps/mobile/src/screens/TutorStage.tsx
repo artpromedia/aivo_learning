@@ -2,13 +2,14 @@ import { useUntimedLesson } from "@mobile/lib/studioSlices/lessonTiming";
 import { StudioAccess } from "@mobile/lib/studioSlices/StudioAccess";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
+import { PracticeCoach } from "../components/PracticeCoach";
 import * as React from "react";
 import { LessonPausedScreenNative } from "@mobile/components/LessonPausedScreenNative";
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
+import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -295,6 +296,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     };
   }, [learnerId, stageTutor, sessionMode]);
   const stageJournalStorage = React.useMemo(() => stageEnabled ? createNativeStageJournalStorage(JSON.stringify([currentUser?.userId ?? "", currentUser?.tenantId, learnerId])) : undefined, [stageEnabled, currentUser?.tenantId, learnerId, currentUser?.userId]);
+  const practiceStart = React.useRef<View>(null);
+  const subjectInput = React.useRef<import("react-native").TextInput>(null);
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
     protectedJournalStorage: stageJournalStorage,
@@ -1181,6 +1184,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     ) : null;
     const activity = (
       <>
+      <View ref={practiceStart} collapsable={false} accessible accessibilityLabel={step.prompt} />
       {domainPanel}
       {session.resumeOutcome?.status === "not_resumed" ? (
         <Text accessibilityRole="alert" testID="resume-not-resumed" style={s.gateBody}>
@@ -1188,10 +1192,11 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {session.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (() => {
+      {session.stagePresentation?.eligible && !step.subjectResponseKind && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (() => {
         const stepActivityNode = (
           <StepActivity
             key={`${session.sessionId}:${step.id}`}
+            subjectInputRef={subjectInput}
             learnerStageV1={stageEnabled}
             step={step}
             learnerAgeBand={resolution.ageBand}
@@ -1281,7 +1286,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // (the learner's retry or the reconnect's) is never a second assertive
     // "did not save" beside a card that says nothing.
     const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session.attemptSync != null;
-    const feedback = session.stagePresentation?.eligible ? null : (
+    const practiceCoach = session.lastAnswer?.submittedAt && !session.lastAnswer.verdict.accessBarrier && !session.lastAnswer.verdict.responseInterpretation?.status?.includes("unscored") &&
+        (session.lastAnswer.verdict.result === "incorrect" || session.lastAnswer.verdict.result === "correct" ||
+          (step.subjectResponseKind && session.lastAnswer.verdict.result === "accepted" && !session.lastAnswer.verdict.advance)) ? <PracticeCoach
+        key={`${session.sessionId}:${step.id}`} attempt={{ id: session.lastAnswer.attemptKey, at: session.lastAnswer.submittedAt,
+          choice: !step.subjectResponseKind && Boolean(step.choices?.length), outcome: session.lastAnswer.verdict.result === "correct" ? "matched" : "revise" }}
+        canRevise={!session.awaitingNext} hint={session.lastAnswer.verdict.revealHint} onRevise={() => {
+              subjectInput.current?.focus();
+              const target = findNodeHandle(subjectInput.current ?? practiceStart.current);
+              if (target != null) AccessibilityInfo.setAccessibilityFocus(target);
+            }} /> : null;
+    const feedback = session.stagePresentation?.eligible && !step.subjectResponseKind ? null : (
       <>
         <AttemptSyncCard
           state={session.attemptSync}
@@ -1413,6 +1428,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           {supportsStrip}
           <RepresentationControls key={JSON.stringify([learnerId, session.sessionId, step.id])} state={session.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void session.requestRepresentation(kind)} onRetry={() => void session.retryRepresentation()} />
           {activity}
+          {practiceCoach}
           {feedback}
           {sayBubble}
         </View>
@@ -1644,7 +1660,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].muted, fontFamily: "DMSans_700Bold", fontSize: 14 }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && (!session.stagePresentation?.eligible || !!session.step?.subjectResponseKind) && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}

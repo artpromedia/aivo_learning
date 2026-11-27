@@ -40,8 +40,7 @@ test("cursor can never move FORWARD past server truth", () => {
   const stored = parseStoredCursor(JSON.stringify({ step: "home", updatedAt: "2026-08-26T00:00:00Z" }));
   const truth: ActivationServerTruth = { ...TRUTH_NONE, consentVersion: "privacy-3.2", learnerExists: true, snapshotAnsweredCount: 3 };
   const v = revalidateCursor(stored, truth);
-  assert.equal(v.step, "snapshot");
-  assert.equal(v.questionIndex, 3);
+  assert.equal(v.step, "preview");
 });
 
 test("plan unresolved on server → plan, even if device says handoff (Free is explicit)", () => {

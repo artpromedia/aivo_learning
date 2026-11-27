@@ -2,14 +2,49 @@
  * Preauthenticated states represent previous UI sign-ins of synthetic actors. S1, S10
  * and S11 exercise the actual sign-in/registration process from a fresh browser. */
 import { test, expect } from "@playwright/test";
-import { button, fixtures, openToday, visitAs } from "../persona/fixtures";
-import { discovery, signupAndAssess, studioResponse } from "../persona/family";
+import { button, emailEntry, fixtures, openToday, visitAs } from "../persona/fixtures";
+import { createSeventhGrader, discovery, signupAndAssess, studioResponse } from "../persona/family";
 import { captions, firstLesson, offline, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
 import { districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
 import { erasureReceipt, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
 
 test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test.setTimeout(240_000);
+  test("S1/S4 a new family reaches its own first playable lesson within five minutes", async ({ page, baseURL }, info) => {
+    const family = fixtures(baseURL!).timedOnboarding;
+    expect(family?.actions?.length, "fresh-family UI fixture for the local curriculum").toBeGreaterThan(0);
+    test.setTimeout(310_000);
+    const start = performance.now();
+    await emailEntry(page, family.email, family.password, family.emailCode, true, "free");
+    const name = page.locator("#ln-name");
+    const add = page.getByRole("link", { name: /add (a |your )?(child|learner)|añadir.*(menor|estudiante)/i }).first();
+    await expect(name.or(add).first()).toBeVisible();
+    if (!(await name.isVisible())) await add.click();
+    const child = await createSeventhGrader(page, "River Synthetic");
+    // A family may defer a district selection when its ZIP has multiple matches.
+    const district = page.getByTestId("district-not-sure");
+    const next = button(page, /^continue$|^continuar$/i);
+    await expect(district.or(next).first()).toBeVisible();
+    if (await district.isVisible()) await district.click();
+    await next.click();
+    for (const step of family.actions) {
+      expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
+      const control = step.by === "label" ? page.getByLabel(step.name, { exact: true })
+        : step.by === "testId" ? page.getByTestId(step.name)
+        : page.getByRole(step.by, { name: step.name, exact: true });
+      if (step.action === "fill") await control.fill(step.value!);
+      else if (step.action === "select") await control.selectOption(step.value!);
+      else if (step.action === "check") await control.check();
+      else await control.click();
+    }
+    const stage = page.locator("[data-first-lesson-learner]");
+    await expect(stage).toHaveAttribute("data-first-lesson-learner", child.id);
+    await expect(page.locator('[data-playable-lesson="true"]')).toBeVisible();
+    await expect(stage.getByRole("button").filter({ visible: true }).first()).toBeEnabled();
+    const milliseconds = Math.round(performance.now() - start);
+    await info.attach("time-to-first-lesson", { body: JSON.stringify({ milliseconds }), contentType: "application/json" });
+    expect(milliseconds).toBeLessThanOrEqual(300_000);
+  });
   test("S1 P1 signs up, consents, adds a grade-7 learner and submits the family assessment", async ({ page, baseURL }) => {
     await signupAndAssess(page, fixtures(baseURL!).p1);
   });

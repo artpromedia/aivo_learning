@@ -29,8 +29,10 @@ export function useDifficultyDecision(rec: Pick<ProfileRecommendation, "id" | "l
       const result = await decideDifficulty(rec.id, choice, note);
       if (result.status === "success") {
         const saved = result.data;
+        const expected = choice === "decline" ? ["DECLINED"]
+          : choice === "accept" ? ["APPROVED", "APPLIED"] : ["AMENDED", "APPLIED"];
         const confirmed = saved?.id === rec.id && saved.learnerId === rec.learnerId &&
-          ["APPROVED", "APPLIED", "AMENDED", "DECLINED"].includes(saved.status);
+          expected.includes(saved.status);
         setState(confirmed ? "saved" : "failed");
       } else if (decisionConflict(result)) {
         setState("closed");

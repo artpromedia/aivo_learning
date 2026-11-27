@@ -397,6 +397,7 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
   const projected: ClientStep = { ...rest, hintCount: served.hints.length, hasAnotherWay: Boolean(served.anotherWay) };
   // `misconception` is server-held with `correct`: naming the misconception a
   // choice shows would mark that choice as not the key.
+  if (_subjectCheck) projected.subjectResponseKind = _subjectCheck.kind;
   if (choices) projected.choices = choices.map(({ correct: _correct, misconception: _misconception, ...choice }) => choice);
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, misconception: _misconception, ...subject }) => subject);
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];

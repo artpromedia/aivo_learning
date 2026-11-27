@@ -18,3 +18,5 @@ export type {
   LessonSequenceScreenProps,
   StepState,
 } from './lessonSequence';
+
+export * from './practiceCoach';

@@ -1,3 +1,4 @@
+import { SponsorVoucher } from "../components/SponsorVoucher";
 import { FamilyTrialButton } from "../components/FamilyTrialButton";
 import * as React from "react";
 import { MobileButton } from "@mobile/components/mobile-foundation";
@@ -795,6 +796,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
   // touched again or another learner is picked.
   const [subjectsSavedFor, setSubjectsSavedFor] = React.useState<string | null>(null);
 
+  const tv = useTranslations("familyVoucher");
   const lp = learnerPlanR.status === "success" ? learnerPlanR.data : undefined;
   const usage = usageR.status === "success" ? usageR.data : undefined;
   const limitMins = usage?.weeklyLimitSeconds != null ? Math.round(usage.weeklyLimitSeconds / 60) : null;
@@ -1236,11 +1238,14 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
                 </View>
               )}
             {p!.sponsorshipType === "enterprise" ? (
-              <Text style={s.orgNote}>{t("orgNote")}</Text>
+              <View testID="sponsor-coverage-summary"><Text style={s.orgNote}>{tv("coverage", { name: p!.sponsor?.name ?? tv("organization"), tier: p!.sponsor?.tierDisplayName ?? p!.displayName })}</Text>
+                <Text>{tv("privacyTitle")}</Text><Text>{p!.sponsor?.whatSponsorSees === "consented_summary" ? tv("consented", { name: p!.sponsor.name }) : tv("privacy")}</Text></View>
             ) : null}
           </View>
         )}
       </ParentResultBoundary>
+
+      {learner && lp && lp.canManagePlan !== false && lp.sponsorshipType !== "enterprise" && <SponsorVoucher key={learner.id} learnerId={learner.id} refresh={learnerPlanR.reload} />}
 
       {/* Free-plan weekly learning-time meter — rendered only when the server
           says usage is metered (web TutorTimeCard parity). */}

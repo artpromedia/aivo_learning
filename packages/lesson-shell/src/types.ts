@@ -661,7 +661,9 @@ export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "activity" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "activity" | StepServerHeldCopyField> & {
+  /** Input format only. The checker, target answer and rubric stay on the server. */
+  subjectResponseKind?: SubjectCheckSpec["kind"];
   /** generated-activity/v1 without its server-held rubric. */
   activity?: ClientStepActivity;
   /** Exact tutor_served_surfaces row pin, only when supplied by the server. */

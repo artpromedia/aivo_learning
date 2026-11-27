@@ -34,6 +34,7 @@ export default function AddLearnerPage() {
   const params = useSearchParams();
   // Plan carried from /signup?plan=… — forwarded to the Choose-plan step so it
   // preselects there. Validated; anything unexpected is dropped.
+  const voucher = params.get("voucher");
   const qpPlan = params.get("plan");
   const carriedPlan = qpPlan && isSignupPlanId(qpPlan) ? qpPlan : null;
 
@@ -452,6 +453,7 @@ export default function AddLearnerPage() {
                 // anymore — the assessment's education-context section is the
                 // single initial capture surface (CTX non-duplication).
                 router.push(
+                  voucher && learnerId ? `/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&voucher=${encodeURIComponent(voucher)}` :
                   `/onboarding/plan?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}${carriedPlan ? `&plan=${carriedPlan}` : ""}`,
                 )
               }

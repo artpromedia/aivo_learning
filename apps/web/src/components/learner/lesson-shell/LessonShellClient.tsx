@@ -15,6 +15,7 @@ import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
  * from the server via useLessonSession; this component only renders the
  * view and calls its actions.
  */
+import { PracticeCoach } from "../PracticeCoach";
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
 import { LearnerNextStep } from "./LearnerNextStep";
@@ -1295,7 +1296,7 @@ export function LessonShellClient({
   ) : null;
 
   const canvas = (
-    <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
+    <div data-first-lesson-learner={learnerId} data-playable-lesson={["guided", "mcq", "order", "manipulate", "ink", "move", "pads", "game", "story", "speak"].includes(step.kind) || undefined} className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       {lesson.teaching?.realization ? (
         <p className="mb-2 text-xs font-semibold text-muted" data-testid="teaching-picture-chosen">
           {tTeachingRuntime("pictureChosenForYou")}
@@ -1398,7 +1399,7 @@ export function LessonShellClient({
       {!visualsLead && visualBlock}
       <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
-      <div className="mt-5">
+      <div id="practice-response" className="mt-5">
         <RequiredSupportsStrip
           supports={view.supports}
           stepId={step.id}
@@ -1437,7 +1438,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (() => {
+        {view.stagePresentation?.eligible && !step.subjectResponseKind && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (() => {
           const stepActivityNode = (
             <StepActivity
               key={`${view.sessionId}:${step.id}`}
@@ -1571,6 +1572,19 @@ export function LessonShellClient({
         />
       )}
 
+      {view.lastAnswer?.submittedAt && !view.lastAnswer.verdict.accessBarrier && !view.lastAnswer.verdict.responseInterpretation?.status?.includes("unscored") &&
+        (view.lastAnswer.verdict.result === "incorrect" || view.lastAnswer.verdict.result === "correct" ||
+          (step.subjectResponseKind && view.lastAnswer.verdict.result === "accepted" && !view.lastAnswer.verdict.advance)) ? <PracticeCoach
+        key={`${view.sessionId}:${step.id}`} attempt={{ id: view.lastAnswer.attemptKey, at: view.lastAnswer.submittedAt,
+          choice: !step.subjectResponseKind && Boolean(step.choices?.length), outcome: view.lastAnswer.verdict.result === "correct" ? "matched" : "revise" }}
+        canRevise={!view.awaitingNext} feedback={step.subjectResponseKind && view.stagePresentation?.eligible ? view.lastAnswer.verdict.feedback : undefined}
+        hint={view.lastAnswer.verdict.revealHint} onRevise={() => {
+          const region = document.getElementById("practice-response");
+          const field = region?.querySelector<HTMLElement>('[data-subject-response]:not([disabled])') ??
+            region?.querySelector<HTMLElement>('textarea:not([disabled]),input:not([disabled]),[role="radio"],button:not([disabled])');
+          field?.focus();
+          region?.scrollIntoView?.({ block: "center" });
+        }} /> : null}
       {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && !step.evidenceForm && (
         <div className="mt-4">
           <FeedbackBanner
@@ -1671,7 +1685,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
