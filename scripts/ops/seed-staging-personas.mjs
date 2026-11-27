@@ -141,7 +141,7 @@ export function buildStagingPersonasManifest() {
         id: "P5",
         label: "Family leaving (downgrade, cancel, delete one child)",
         tenantId: "tenant-p5-leaving-family",
-        planTier: "PRO",
+        planTier: "PREMIUM",
         guardian: {
           userId: "p5-guardian-1",
           email: "p5-guardian@staging.aivo.invalid",

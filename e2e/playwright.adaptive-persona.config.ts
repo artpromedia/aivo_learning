@@ -7,7 +7,7 @@ import { defineConfig } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /adaptive-persona\.spec\.ts/,
+  testMatch: /adaptive-persona(?:\.service)?\.spec\.ts/,
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -19,6 +19,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000",
-    trace: "retain-on-failure",
+    trace: "off",
+    video: "off",
   },
 });
