@@ -21,12 +21,13 @@
  * convention is RECORDED for review (scim_unmapped_groups) — skipped,
  * never silently dropped.
  */
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   users,
   learners,
   schools,
   classrooms,
+  classroomEnrollments,
   staffAssignments,
   scimUnmappedGroups,
   tenantStudentDataConsent,
@@ -38,6 +39,9 @@ import {
   alignmentWithEnrolledGrade,
 } from "./enrollment-alignment.js";
 import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
+import { createLogger } from "@aivo/observability";
+
+const rosterLogger = createLogger("identity-svc.roster-core");
 
 export const PROVISIONABLE_ROLES = new Set([
   "DISTRICT_ADMIN",
@@ -322,7 +326,7 @@ export interface RosterLearnerCreateInput {
 export async function createRosterLearner(
   tx: any,
   input: RosterLearnerCreateInput,
-): Promise<{ user: any; learner: any }> {
+): Promise<{ user: any; learner: any; seat: RosterLearnerSeat }> {
   const displayName = clip(input.name.trim() || "Student", 255);
   const [placeholderParent] = await tx
     .insert(users)
@@ -375,7 +379,10 @@ export async function createRosterLearner(
     err.status = 409;
     throw err;
   }
-  return { user, learner };
+  const seat: RosterLearnerSeat = seatClaim.skipped
+    ? { assigned: false, reason: "tenant_not_seat_licensed_or_no_pool" }
+    : { assigned: true, contractId: seatClaim.contractId, planId: seatClaim.planId };
+  return { user, learner, seat };
 }
 
 /** The learners row belonging to a LEARNER user, same tenant. */
@@ -398,9 +405,20 @@ export interface RosterLearnerUpsertInput {
   provisionedBy: string;
 }
 
+/** The learner's contract seat after a roster upsert (D-11 / D-13). */
+export type RosterLearnerSeat =
+  | { assigned: true; contractId?: string; planId?: string }
+  | { assigned: false; reason: string };
+
 export type RosterLearnerResult =
-  | { ok: true; user: any; learner: any; created: boolean }
+  | { ok: true; user: any; learner: any; created: boolean; seat?: RosterLearnerSeat }
   | { ok: false; error: RosterApplyError };
+
+/** A seat-pool refusal thrown by createRosterLearner (status 409 + code). */
+function isSeatRefusal(err: unknown): err is Error & { status: number; code: string } {
+  const e = err as { status?: unknown; code?: unknown };
+  return e?.status === 409 && (e.code === "seat_pool_exhausted" || e.code === "contract_inactive");
+}
 
 /**
  * SIS student upsert (IX04 §B2). Matching: (tenant, externalId) then
@@ -486,22 +504,48 @@ export async function applyLearnerUpsert(
           previousGradeLevel: learnerRow.gradeLevel ?? null,
         });
       }
-      return { ok: true as const, user, learner, created: false };
+      // D-11 / D-13: a learner rostered before the tenant had a seat pool (or
+      // whose seat was never claimed) gets one now. The claim is idempotent.
+      // A refused claim does not undo the roster update; it is returned so
+      // the caller can report it instead of the learner silently staying Free.
+      const { claimEnterpriseSeatForLearner } = await import("../lib/enterprise-seat-claim.js");
+      const claim = await claimEnterpriseSeatForLearner(tx, {
+        tenantId: input.tenantId,
+        learnerId: learnerRow.id,
+        accountOwnerId: learnerRow.parentId ?? null,
+        schoolId: (learnerPatch.schoolId as string | undefined) ?? learnerRow.schoolId ?? null,
+      });
+      const seat: RosterLearnerSeat = !claim.ok
+        ? { assigned: false, reason: claim.code }
+        : claim.skipped
+          ? { assigned: false, reason: "tenant_not_seat_licensed_or_no_pool" }
+          : { assigned: true, contractId: claim.contractId, planId: claim.planId };
+      return { ok: true as const, user, learner, created: false, seat };
     });
   }
 
-  return await db.transaction(async (tx: any) => {
-    const { user, learner } = await createRosterLearner(tx, {
-      tenantId: input.tenantId,
-      name: input.name,
-      email,
-      externalId: input.externalId,
-      schoolId: input.schoolId ?? null,
-      gradeLevel: input.gradeLevel ?? null,
-      provisionedBy: input.provisionedBy,
+  try {
+    return await db.transaction(async (tx: any) => {
+      const { user, learner, seat } = await createRosterLearner(tx, {
+        tenantId: input.tenantId,
+        name: input.name,
+        email,
+        externalId: input.externalId,
+        schoolId: input.schoolId ?? null,
+        gradeLevel: input.gradeLevel ?? null,
+        provisionedBy: input.provisionedBy,
+      });
+      return { ok: true as const, user, learner, created: true, seat };
     });
-    return { ok: true as const, user, learner, created: true };
-  });
+  } catch (err) {
+    // The learner, its user and its placeholder family were rolled back with
+    // the refused seat claim; report the refusal as a typed 409 instead of a
+    // generic write failure.
+    if (isSeatRefusal(err)) {
+      return { ok: false, error: { status: 409, code: err.code, message: err.message } };
+    }
+    throw err;
+  }
 }
 
 // ── Class-group mapping ──────────────────────────────────────────────────
@@ -570,10 +614,17 @@ export async function applyClassGroupMapping(
 }
 
 /**
- * Sync a class group's TEACHER membership: the first member becomes the
- * classroom's teacher of record; every member gets a staff assignment at
- * the school. Members must be existing, active tenant users — unknown
- * ids are returned (the SCIM layer reports them) rather than guessed at.
+ * Sync a class group's membership. A LEARNER member is enrolled in the
+ * classroom (`classroom_enrollments`); any other member is staff: the first
+ * becomes the classroom's teacher of record and every one gets a staff
+ * assignment at the school. Members must be existing, active tenant users —
+ * unknown ids are returned (the SCIM layer reports them) rather than guessed at.
+ *
+ * D-12: teacher access follows the CLASS, never the school. After the
+ * membership write, `learner_teachers` links are synced between this
+ * classroom's teachers and the learners actively enrolled in THIS classroom,
+ * in the caller's transaction. Ids the link sync cannot use are returned in
+ * `rejected` and logged, never dropped silently.
  */
 export async function applyClassGroupMembers(
   db: any,
@@ -581,9 +632,15 @@ export async function applyClassGroupMembers(
   classroom: any,
   schoolId: string,
   memberUserIds: string[],
-): Promise<{ applied: string[]; unknown: string[] }> {
+): Promise<{
+  applied: string[];
+  unknown: string[];
+  enrolledLearnerIds: string[];
+  rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }>;
+}> {
   const applied: string[] = [];
   const unknown: string[] = [];
+  const enrolledLearnerIds: string[] = [];
   let teacherSet = false;
 
   for (const userId of memberUserIds) {
@@ -594,6 +651,28 @@ export async function applyClassGroupMembers(
       .limit(1);
     if (!u) {
       unknown.push(userId);
+      continue;
+    }
+    if (String(u.role).toUpperCase() === "LEARNER") {
+      const learnerRow = await findLearnerRowForUser(db, tenantId, u.id);
+      if (!learnerRow) {
+        unknown.push(userId);
+        continue;
+      }
+      const [enrollment] = await db
+        .select()
+        .from(classroomEnrollments)
+        .where(and(eq(classroomEnrollments.classroomId, classroom.id), eq(classroomEnrollments.learnerId, learnerRow.id)))
+        .limit(1);
+      if (!enrollment) {
+        await db.insert(classroomEnrollments).values({ classroomId: classroom.id, learnerId: learnerRow.id });
+      } else if (enrollment.removedAt) {
+        await db
+          .update(classroomEnrollments)
+          .set({ removedAt: null, enrolledAt: new Date() })
+          .where(eq(classroomEnrollments.id, enrollment.id));
+      }
+      enrolledLearnerIds.push(learnerRow.id);
       continue;
     }
     if (!teacherSet) {
@@ -624,31 +703,83 @@ export async function applyClassGroupMembers(
     }
     applied.push(u.id);
   }
-  // J2.1: Sync learner_teachers links with source="sis" for learners enrolled at this school
-  if (applied.length > 0) {
-    try {
+
+  // J2.1 / D-12: link this classroom's teachers to this classroom's learners only.
+  const rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
+  const teacherIds = [...new Set([...applied, ...(classroom.teacherId && !teacherSet ? [classroom.teacherId] : [])])];
+  if (teacherIds.length > 0) {
+    const classLearnerIds = await activeClassroomLearnerIds(db, classroom.id);
+    if (classLearnerIds.length > 0) {
       const { syncClassroomTeacherLinks } = await import("@aivo/db");
-      const schoolLearners = (await db
-        .select({ id: learners.id })
-        .from(learners)
-        .where(and(eq(learners.tenantId, tenantId), eq(learners.schoolId, schoolId)))) as Array<{ id: string }>;
-      if (schoolLearners.length > 0) {
-        await syncClassroomTeacherLinks(db, {
-          tenantId,
-          actorUserId: applied[0]!,
-          currentTeacherIds: applied,
-          currentLearnerIds: schoolLearners.map((l) => l.id),
-          source: "sis",
-        });
-      }
-    } catch {
-      /* lightweight unit test DBs may omit learner_teachers */
+      const result = await syncClassroomTeacherLinks(db, {
+        tenantId,
+        actorUserId: teacherIds[0]!,
+        currentTeacherIds: teacherIds,
+        currentLearnerIds: classLearnerIds,
+        source: "sis",
+      });
+      rejected.push(...result.rejected);
     }
   }
-  return { applied, unknown };
+  if (rejected.length > 0) {
+    rosterLogger.warn("class group sync could not link some members", {
+      tenantId,
+      classroomId: classroom.id,
+      rejected,
+    });
+  }
+  return { applied, unknown, enrolledLearnerIds, rejected };
 }
 
-/** Remove a member: clear teacher-of-record if it was them; end the staff assignment and revoke SIS links. */
+/** Learner ids actively enrolled in one classroom. */
+async function activeClassroomLearnerIds(db: any, classroomId: string): Promise<string[]> {
+  const rows = (await db
+    .select({ learnerId: classroomEnrollments.learnerId })
+    .from(classroomEnrollments)
+    .where(and(eq(classroomEnrollments.classroomId, classroomId), isNull(classroomEnrollments.removedAt)))) as Array<{
+    learnerId: string;
+  }>;
+  return rows.map((r) => r.learnerId);
+}
+
+/**
+ * `"${teacherId}:${learnerId}"` pairs that stay linked through ANOTHER active
+ * classroom in the tenant (teacher of record there, learner enrolled there),
+ * so a removal from this classroom does not revoke them.
+ */
+async function pairsRetainedElsewhere(
+  db: any,
+  tenantId: string,
+  classroomId: string,
+  teacherIds: string[],
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (teacherIds.length === 0) return out;
+  const rows = (await db
+    .select({ teacherId: classrooms.teacherId, learnerId: classroomEnrollments.learnerId })
+    .from(classrooms)
+    .innerJoin(classroomEnrollments, eq(classroomEnrollments.classroomId, classrooms.id))
+    .where(
+      and(
+        eq(classrooms.tenantId, tenantId),
+        sql`${classrooms.id} <> ${classroomId}`,
+        inArray(classrooms.teacherId, teacherIds),
+        isNull(classroomEnrollments.removedAt),
+      ),
+    )) as Array<{ teacherId: string | null; learnerId: string }>;
+  for (const r of rows) if (r.teacherId) out.add(`${r.teacherId}:${r.learnerId}`);
+  return out;
+}
+
+/**
+ * Remove a member from a class group.
+ *   - A LEARNER member leaves the classroom (enrollment ended) and loses only
+ *     the roster links to THIS classroom's teachers.
+ *   - A staff member stops being teacher of record if they were, their staff
+ *     assignment ends, and they lose only the roster links to THIS
+ *     classroom's learners.
+ * Pairs still taught together in another active classroom keep their link (D-12).
+ */
 export async function removeClassGroupMember(
   db: any,
   tenantId: string,
@@ -662,6 +793,36 @@ export async function removeClassGroupMember(
     .where(and(eq(users.id, userId), eq(users.tenantId, tenantId)))
     .limit(1);
   if (!u) return;
+  const { syncClassroomTeacherLinks } = await import("@aivo/db");
+
+  if (String(u.role).toUpperCase() === "LEARNER") {
+    const learnerRow = await findLearnerRowForUser(db, tenantId, u.id);
+    if (!learnerRow) return;
+    await db
+      .update(classroomEnrollments)
+      .set({ removedAt: new Date() })
+      .where(
+        and(
+          eq(classroomEnrollments.classroomId, classroom.id),
+          eq(classroomEnrollments.learnerId, learnerRow.id),
+          isNull(classroomEnrollments.removedAt),
+        ),
+      );
+    const teacherIds = classroom.teacherId ? [classroom.teacherId as string] : [];
+    if (teacherIds.length > 0) {
+      await syncClassroomTeacherLinks(db, {
+        tenantId,
+        actorUserId: teacherIds[0]!,
+        currentTeacherIds: teacherIds,
+        currentLearnerIds: [],
+        removedLearnerIds: [learnerRow.id],
+        retainedPairs: await pairsRetainedElsewhere(db, tenantId, classroom.id, teacherIds),
+        source: "sis",
+      });
+    }
+    return;
+  }
+
   if (classroom.teacherId === userId) {
     await db.update(classrooms).set({ teacherId: null }).where(eq(classrooms.id, classroom.id));
   }
@@ -669,24 +830,17 @@ export async function removeClassGroupMember(
     .update(staffAssignments)
     .set({ removedAt: new Date() })
     .where(and(eq(staffAssignments.userId, userId), eq(staffAssignments.schoolId, schoolId)));
-  try {
-    const { syncClassroomTeacherLinks } = await import("@aivo/db");
-    const schoolLearners = (await db
-      .select({ id: learners.id })
-      .from(learners)
-      .where(and(eq(learners.tenantId, tenantId), eq(learners.schoolId, schoolId)))) as Array<{ id: string }>;
-    if (schoolLearners.length > 0) {
-      await syncClassroomTeacherLinks(db, {
-        tenantId,
-        actorUserId: userId,
-        currentTeacherIds: [],
-        currentLearnerIds: schoolLearners.map((l) => l.id),
-        removedTeacherIds: [userId],
-        source: "sis",
-      });
-    }
-  } catch {
-    /* lightweight unit test DBs may omit learner_teachers */
+  const classLearnerIds = await activeClassroomLearnerIds(db, classroom.id);
+  if (classLearnerIds.length > 0) {
+    await syncClassroomTeacherLinks(db, {
+      tenantId,
+      actorUserId: userId,
+      currentTeacherIds: [],
+      currentLearnerIds: classLearnerIds,
+      removedTeacherIds: [userId],
+      retainedPairs: await pairsRetainedElsewhere(db, tenantId, classroom.id, [userId]),
+      source: "sis",
+    });
   }
 }
 

@@ -174,6 +174,72 @@ export {
 } from "../lib/invite-rate-limit.js";
 import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { familyRouteLog } from "../lib/route-log.js";
+import { callInternalService } from "@aivo/security";
+import { createCounter } from "@aivo/observability";
+
+/**
+ * D-13: a teacher-enrolled learner in a contracted (district or sponsor)
+ * tenant must hold a contract seat, or they resolve to the Free plan. The
+ * seat is assigned by billing-svc, which owns the seat pool. It runs after the
+ * enrollment commits (billing-svc must see the learner row). An outcome
+ * without a seat is never silent: it is counted, logged and returned to the
+ * enrolling teacher.
+ */
+const teacherEnrollSeatUnassigned = createCounter("family_teacher_enroll_seat_unassigned_total", ["reason"]);
+
+type TeacherEnrollSeat =
+  | { assigned: true; contractId?: string }
+  | { assigned: false; reason: string };
+
+async function assignTeacherEnrolledSeat(input: {
+  tenantId: string;
+  learnerId: string;
+  schoolId: string | null;
+  accountOwnerId: string | null;
+  assignedBy: string;
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+}): Promise<TeacherEnrollSeat> {
+  const env = input.env ?? process.env;
+  const base = (env.BILLING_SVC_URL || "").trim().replace(/\/$/, "");
+  let seat: TeacherEnrollSeat;
+  if (!base) {
+    seat = { assigned: false, reason: "seat_service_unconfigured" };
+  } else {
+    const result = await callInternalService<{ contractId?: string; seat?: { contractId?: string } }>({
+      serviceName: "family-svc",
+      audience: "billing-svc",
+      method: "POST",
+      url: `${base}/api/billing/internal/seats/${input.tenantId}/assign`,
+      tenantId: input.tenantId,
+      idempotencyKey: `teacher-enroll-seat:${input.learnerId}`,
+      body: {
+        learnerId: input.learnerId,
+        learnerTenantId: input.tenantId,
+        accountOwnerId: input.accountOwnerId,
+        schoolId: input.schoolId,
+        assignedBy: input.assignedBy,
+      },
+      fetchImpl: input.fetchImpl,
+    });
+    if (result.ok) {
+      const data = (result.data ?? {}) as { contractId?: string; seat?: { contractId?: string } };
+      seat = { assigned: true, contractId: data.contractId ?? data.seat?.contractId };
+    } else {
+      const excerpt = result.bodyExcerpt ?? "";
+      const code = /"code"\s*:\s*"([a-z_]+)"/.exec(excerpt)?.[1];
+      seat = { assigned: false, reason: code ?? (result.status ? `seat_service_http_${result.status}` : "seat_service_unavailable") };
+    }
+  }
+  if (!seat.assigned) {
+    // seat_pool_not_found is expected for a tenant without a contract
+    // (a family or homeschool teacher); it is still counted and logged.
+    teacherEnrollSeatUnassigned.increment(1, { reason: seat.reason });
+    const level = seat.reason === "seat_pool_not_found" ? "info" : "warn";
+    familyRouteLog.logger[level]({ learnerId: input.learnerId, tenantId: input.tenantId, reason: seat.reason }, "teacher-enrolled learner has no contract seat");
+  }
+  return seat;
+}
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -3608,6 +3674,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       token: rawToken,
     });
 
+    const seat = await assignTeacherEnrolledSeat({
+      tenantId: claims.tenantId,
+      learnerId: created.learner.id,
+      schoolId: created.schoolId ?? null,
+      accountOwnerId: null,
+      assignedBy: claims.sub,
+    });
+
     await emitFamilyAudit({
       db,
       request,
@@ -3615,11 +3689,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       tenantId: claims.tenantId,
       learnerId: created.learner.id,
       resourceId: created.classroomId,
-      details: { via: "teacher_enroll", parentEmail, inviteId: invite.id },
+      details: { via: "teacher_enroll", parentEmail, inviteId: invite.id, seat },
       actor: { userId: claims.sub, role: claims.role },
     });
 
     return reply.code(201).send({
+      seat,
       learner: {
         id: created.learner.id,
         name: created.learner.name,

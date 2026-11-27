@@ -163,6 +163,34 @@ async function loadActiveSelections(db: any, learnerId: string): Promise<Subject
   return out;
 }
 
+/**
+ * Why a learner's plan could not be resolved. A missing row is never an error
+ * (no seat, an ended contract and no tenant subscription all resolve to Free);
+ * a failed read, or a seat that points at a contract that does not exist, is.
+ * The resolver throws this instead of answering Free, so a database fault or
+ * a broken seat never silently downgrades a contracted learner (rule 3:
+ * no silent fallbacks).
+ */
+export type LearnerPlanResolutionErrorCode =
+  | "enterprise_seat_lookup_failed"
+  | "enterprise_contract_missing"
+  | "seat_pool_lookup_failed";
+
+export class LearnerPlanResolutionError extends Error {
+  readonly code: LearnerPlanResolutionErrorCode;
+  readonly learnerId: string;
+  constructor(code: LearnerPlanResolutionErrorCode, learnerId: string, message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "LearnerPlanResolutionError";
+    this.code = code;
+    this.learnerId = learnerId;
+  }
+}
+
+export function isLearnerPlanResolutionError(err: unknown): err is LearnerPlanResolutionError {
+  return err instanceof LearnerPlanResolutionError;
+}
+
 async function loadActiveEnterpriseSeatPlan(
   db: any,
   learnerId: string,
@@ -182,8 +210,13 @@ async function loadActiveEnterpriseSeatPlan(
       )
       .orderBy(desc(enterpriseSeatAssignments.assignedAt))
       .limit(1);
-  } catch {
-    return null;
+  } catch (err) {
+    throw new LearnerPlanResolutionError(
+      "enterprise_seat_lookup_failed",
+      learnerId,
+      "The learner's enterprise seat could not be read, so their plan is unknown.",
+      { cause: err },
+    );
   }
   if (!seat) return null;
 
@@ -192,7 +225,13 @@ async function loadActiveEnterpriseSeatPlan(
     .from(enterpriseContracts)
     .where(eq(enterpriseContracts.id, seat.contractId))
     .limit(1);
-  if (!contract) return null;
+  if (!contract) {
+    throw new LearnerPlanResolutionError(
+      "enterprise_contract_missing",
+      learnerId,
+      `The learner's active enterprise seat points at contract ${String(seat.contractId)}, which does not exist.`,
+    );
+  }
 
   const validity = isContractLiveAt(contract, now);
   if (!validity.live) return null;
@@ -205,8 +244,13 @@ async function loadActiveEnterpriseSeatPlan(
       .where(eq(seatPools.tenantId, contract.tenantId))
       .limit(1);
     poolPlanId = pool?.planId ?? null;
-  } catch {
-    poolPlanId = null;
+  } catch (err) {
+    throw new LearnerPlanResolutionError(
+      "seat_pool_lookup_failed",
+      learnerId,
+      "The contract's seat pool could not be read, so the learner's plan tier is unknown.",
+      { cause: err },
+    );
   }
 
   const norm = normalizeStoredPlan(poolPlanId ?? "enterprise");

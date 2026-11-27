@@ -18,7 +18,7 @@
  *   'sis', 'classroom')`), never `parent_invited` links, and skip pairs still
  *   retained in another classroom (`retainedPairs`).
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { learnerTeachers, users } from "../schema/index.js";
 
 const ROSTER_TEACHER_ROLES = new Set([
@@ -65,6 +65,15 @@ export interface SyncClassroomTeacherLinksResult {
   added: number;
   reactivated: number;
   revoked: number;
+  /**
+   * Ids the sync could not use, with the reason. Never dropped silently: the
+   * caller logs them and reports them to whoever pushed the roster (D-12).
+   *   invalid_id      — not a UUID
+   *   not_found       — no user with this id in the tenant
+   *   inactive        — the user is deactivated
+   *   ineligible_role — the user does not hold a teaching or school-support role
+   */
+  rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: "invalid_id" | "not_found" | "inactive" | "ineligible_role" }>;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -110,10 +119,19 @@ export async function syncClassroomTeacherLinks(
   tx: any,
   input: SyncClassroomTeacherLinksInput,
 ): Promise<SyncClassroomTeacherLinksResult> {
-  const teacherIds = [...new Set(input.currentTeacherIds.filter((id) => UUID_RE.test(id)))];
-  const learnerIds = [...new Set(input.currentLearnerIds.filter((id) => UUID_RE.test(id)))];
-  const removedTeacherIds = [...new Set((input.removedTeacherIds ?? []).filter((id) => UUID_RE.test(id)))];
-  const removedLearnerIds = [...new Set((input.removedLearnerIds ?? []).filter((id) => UUID_RE.test(id)))];
+  const rejected: SyncClassroomTeacherLinksResult["rejected"] = [];
+  const keepUuids = (ids: readonly string[], kind: "teacher" | "learner"): string[] => {
+    const out = new Set<string>();
+    for (const id of ids) {
+      if (UUID_RE.test(id)) out.add(id);
+      else if (!rejected.some((r) => r.kind === kind && r.id === id)) rejected.push({ kind, id, reason: "invalid_id" });
+    }
+    return [...out];
+  };
+  const teacherIds = keepUuids(input.currentTeacherIds, "teacher");
+  const learnerIds = keepUuids(input.currentLearnerIds, "learner");
+  const removedTeacherIds = keepUuids(input.removedTeacherIds ?? [], "teacher");
+  const removedLearnerIds = keepUuids(input.removedLearnerIds ?? [], "learner");
   const retained = input.retainedPairs ?? new Set<string>();
 
   let added = 0;
@@ -123,17 +141,24 @@ export async function syncClassroomTeacherLinks(
   // 1. Validate active teachers in the tenant & upsert links for current roster
   if (teacherIds.length > 0 && learnerIds.length > 0) {
     const teacherRows = (await tx
-      .select({ id: users.id, email: users.email, role: users.role })
+      .select({ id: users.id, email: users.email, role: users.role, deactivatedAt: users.deactivatedAt })
       .from(users)
-      .where(
-        and(
-          eq(users.tenantId, input.tenantId),
-          inArray(users.id, teacherIds),
-          isNull(users.deactivatedAt),
-        ),
-      )) as Array<{ id: string; email: string; role: string }>;
+      .where(and(eq(users.tenantId, input.tenantId), inArray(users.id, teacherIds)))) as Array<{
+      id: string;
+      email: string;
+      role: string;
+      deactivatedAt: Date | null;
+    }>;
 
-    const validTeachers = teacherRows.filter((u) => ROSTER_TEACHER_ROLES.has(String(u.role).toUpperCase()));
+    const found = new Map(teacherRows.map((u) => [u.id, u]));
+    const validTeachers: Array<{ id: string; email: string; role: string }> = [];
+    for (const id of teacherIds) {
+      const u = found.get(id);
+      if (!u) rejected.push({ kind: "teacher", id, reason: "not_found" });
+      else if (u.deactivatedAt) rejected.push({ kind: "teacher", id, reason: "inactive" });
+      else if (!ROSTER_TEACHER_ROLES.has(String(u.role).toUpperCase())) rejected.push({ kind: "teacher", id, reason: "ineligible_role" });
+      else validTeachers.push(u);
+    }
     const validTeacherIds = validTeachers.map((u) => u.id);
 
     if (validTeacherIds.length > 0) {
@@ -247,5 +272,5 @@ export async function syncClassroomTeacherLinks(
     }
   }
 
-  return { added, reactivated, revoked };
+  return { added, reactivated, revoked, rejected };
 }

@@ -46,6 +46,7 @@ import {
   learners,
   subscriptions,
   tenants,
+  enterpriseSeatAssignments,
 } from "@aivo/db";
 import { resolveSessionAccess, resolveTutorSessionAccess } from "../src/index.js";
 
@@ -76,6 +77,8 @@ function fakeDb(rows: Rows) {
     [learners, [{ id: LEARNER }]],
     [subscriptions, rows.subscription ? [rows.subscription] : []],
     [tenants, rows.tenantType === undefined ? [] : [{ type: rows.tenantType }]],
+    // No enterprise seat in these rows: the resolver must read the table and find none.
+    [enterpriseSeatAssignments, []],
   ]);
   return {
     select: () => ({

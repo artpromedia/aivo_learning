@@ -32,7 +32,7 @@ The platform does not yet work in staging. Of the 16 acceptance steps in `docs/r
 | S3 Placement approval, live Virtual Brain build | Not done | Worker now loads evidence, but the discovery path writes `brain_states` directly with template supports (D-06). No clone job on that path. RLS enabled, not forced. E2e "live" check is met by the replay timer. | Antigravity, Codex |
 | S4 First math lesson through LearningStudioHost | Not done | Host flag never reaches the browser (D-03). Studio `/prepare` envelope hard-codes `allPassed: true` (D-07). No choice shuffle on the Studio path; templates still 156/178 answer-first. | Antigravity, Codex |
 | S5 Verdict, feedback, revision on constructed work | Not done | Work-specific feedback only on compose steps with a subject key. `adult_review_pending` is still an end state. No scorer for sketch, ink or speak. | Devin |
-| S6 Homework Helper with a photo | Done with caveat | Code and e2e present: photo read, guided help, parent oversight without the PIN gate, teacher view, fail-closed reviewer. Caveats: parent homework page has hard-coded English; a co-parent cannot see shared homework; e2e checks the word "minutes", not a value. | Antigravity, Codex |
+| S6 Homework Helper with a photo | Done with caveat | Code and e2e present: photo read, guided help, parent oversight without the PIN gate, teacher view, fail-closed reviewer. Caveats: parent homework page has hard-coded English; e2e checks the word "minutes", not a value. (The co-parent caveat was wrong: active co-parents already pass; see section 7.) | Antigravity, Codex |
 | S7 Step-up recommendation, variation, auto-apply | Not done | Approve-with-variation is recorded but nothing outside recommendation-svc reads it, so variations never change lessons (D-08). UI offers 2 of 4 variation kinds. A later decline cannot be sent. | Antigravity, Codex |
 | S8 Reserve lessons offline | Not done | Server side real (FORCE RLS, tenant context, sweep). Web and mobile never read the offline reserve (D-09). | Antigravity, Codex |
 | S9 Narrated explainer with captions | Not done | Render worker image is never published or deployed. The narration provider calls `/api/ai/v1/speech/synthesize`, which no ai-svc route serves (D-10). | Antigravity |
@@ -86,6 +86,8 @@ None. `git diff da1ead040 ed3e9eef9` over `values-production*.yaml`, the base en
 | D-20 | P1 | `audit:no-hosted-sdk-imports` fails at P0: "hosted-provider SDK imported in application code (only ai-svc's governed gateway may)" on the test bridge's `import anthropic`. The gate and decision D7 conflict: either route the bridge through the governed gateway module or register it as an allowed gateway. It is one of 13 gates failing in `run-all-audits`, unchanged before and after this lane's changes. | `services/ai-svc/src/ai_svc/services/anthropic_test_bridge.py:49` | Antigravity |
 | D-21 | P2 | Test-bridge price table is wrong for current models: Opus 5.5 $5/$25 (actual $4/$20), Sonnet 5.5 $3/$15 (actual $2/$10), Haiku 5.5 $1/$5 (actual $0.10/$0.50). Cache tokens and fallback billing are excluded, and the ledger is per pod and in memory, so the cap is unreliable. `_VALID_EFFORTS` lacks `xhigh`. | `services/ai-svc/src/ai_svc/services/anthropic_test_bridge.py:79-87,299,605-608` | Antigravity |
 | D-22 | P2 | Hard-coded English on Spanish-persona paths (brain-build narration, Studio host, feedback, parent homework, sponsor copy). | see section 2 | Antigravity |
+| D-24 | P2 | Tests still expect an ended sponsorship to deny access, but J1.5 made it floor to Free: 5 failures in `packages/entitlement-runtime/tests/runtime-coverage-agrees-with-access.test.ts` and 4 in `services/learning-svc/tests/entitlement-runtime-tenant-rows.test.ts`, identical before and after the Wave 2 changes. Either the tests or the J1.5 rule is wrong; the owner should say which. | `pnpm --filter @aivo/entitlement-runtime test` | Antigravity |
+| D-25 | P2 | `syncClassroomTeacherLinks` now returns `rejected` ids (D-12), but the admin-svc classroom routes and the identity-svc district classroom route ignore them, and the SCIM group routes do not put them in the response. | `services/admin-svc/src/routes/classrooms.ts:453,531,636`; `services/identity-svc/src/routes/district.ts:2119`; `services/identity-svc/src/routes/scim.ts:776,871,938` | Antigravity |
 | D-23 | P1 | Placement consent uses the D3 difficulty rule, so a district teacher, or a caregiver on a family or sponsored account, can approve a placement change. The owner decision (section 5) requires parent-only for placement. | `services/recommendation-svc/src/services/difficulty-approvers.ts:189-221` (`isPlacementConsent` only affects the fail-closed path) | Antigravity |
 
 ## 5. Owner decision (recorded 2026-11-27)
@@ -95,6 +97,28 @@ None. `git diff da1ead040 ed3e9eef9` over `values-production*.yaml`, the base en
 **What follows for a learner with no parent on record:** placement stays where it is until a parent is linked and consents. District staff see "parent consent needed" with a way to invite the parent. Brain approval is a separate approval: such a learner is brain-approvable by their district approver (S11, D-14).
 
 The code does not follow this yet: D-23.
+
+## 7. Wave 2 fixes on `wip/claude-phase1` (2026-11-27)
+
+Branch `wip/claude-phase1`, on top of `origin/release/completeness` at `ed3e9eef9`. Verified by typechecks of every touched package, targeted tests against a real migrated Postgres, and `node scripts/ci/check-wiring-gate.mjs --base origin/release/completeness` (PASS). Not run against staging; the verdicts in section 1 stay as they are until VERIFY #2.
+
+| Defect | Status | What changed | Evidence |
+| --- | --- | --- | --- |
+| D-11 CSV roster import | Fixed in branch | Promotion sends each row through identity-svc's roster upsert (`/internal/roster/users/upsert`, provider `csv`), which creates the learner, the enterprise seat and the plan assignment in one transaction under the district's student-data consent. `school_learners` keeps only accepted rows, with the learner id. Refused rows carry identity-svc's code. The seat pre-check reads `seat_pools` and active seat assignments. School-created learners (`POST /api/school/learners`) and their seat claim now commit together: 409 on an exhausted pool, 503 on a failed claim, nothing saved in either case. | `85d77237a`, `ecd66ddeb`, `629f0cefc`, `543d2cd08`; tests `services/admin-svc/tests/d11-csv-import-real-learners.test.ts`, `services/identity-svc/tests/d11-school-learner-seat-atomic.test.ts`, `services/identity-svc/tests/d11-roster-learner-seat.test.ts` |
+| D-11 teacher links from CSV | Not applicable | The CSV format has no class or teacher column (`packages/learner-import/src/validate.ts` `NormalizedLearner`), so the import cannot link teachers. Teachers are linked when the learner joins a class (D-12). | — |
+| D-12 SIS class sync | Fixed in branch | Class-group learner members are enrolled in the classroom; teachers are linked only to learners actively enrolled in that classroom; removals revoke only that classroom's links and keep pairs taught together elsewhere; link errors propagate; rejected ids (non-UUID, not found, inactive, ineligible role) are returned and logged. | `189302bf4`, `ccabe83c5`; test `services/identity-svc/tests/d12-class-scoped-teacher-links.test.ts` |
+| D-13 silent Free fallbacks | Fixed in branch | `loadLearnerPlan` throws `LearnerPlanResolutionError` when a seat, contract or pool read fails instead of resolving Free. School-created learners no longer swallow a failed seat claim. Roster updates claim a missing seat. Teacher-enrolled learners get their seat from billing-svc after the enrollment commits; a miss is counted (`family_teacher_enroll_seat_unassigned_total`), logged, audited and returned as `seat { assigned: false, reason }`. A learner created without a seat (tenant not seat-licensed, or no pool) is logged and the response says so. | `3056a1e65`, `ecd66ddeb`, `629f0cefc`, `ef1dd50b3`; tests `packages/entitlement-runtime/tests/learner-plan-resolution-errors.test.ts`, `services/family-svc/test/d13-teacher-enroll-seat.test.ts` |
+| S6 co-parent oversight | No change needed | `authorizeLearnerRead` already returns `via: "owner"` for an ACCEPTED or ACTIVE `learner_parents` seat, and `learner_parents` has no RLS, so active co-parents see oversight in the learner's tenant or their own. Pending and removed seats are refused. The earlier caveat was a misreading. | `675d6fb49`; test `services/tutor-svc/tests/s6-co-parent-homework-oversight.test.ts` |
+
+Test results (local Postgres, migrations applied):
+
+- identity-svc school, roster, SCIM and provisioning suites plus the new D-11/D-12 tests: all pass.
+- admin-svc store and import tests: 14 pass.
+- family-svc enroll, entitlement and D-13 tests: 9 pass.
+- tutor-svc entitlement, homework-helper and oversight suites: 28 pass.
+- billing-svc J1 entitlements: 3 pass.
+- entitlement-runtime: 14 pass and 5 fail; learning-svc tenant rows: 4 fail. All 9 failures happen identically with the original resolver (D-24).
+- Typecheck: clean for entitlement-runtime, db, identity-svc, admin-svc and tutor-svc. family-svc keeps its 4 existing errors, which are outside this change (`collaboration.ts` 503 replies at lines ~1445/1502/1578 and `parent-iep-reports.ts:226`).
 
 ## 6. Re-verification
 

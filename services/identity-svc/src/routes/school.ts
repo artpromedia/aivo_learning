@@ -1319,68 +1319,131 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       if (!placement.ok) return reply.status(placement.refusal.status).send(placement.refusal.body);
       const placed = placement.columns;
 
-      const [placeholderParent] = await db
-        .insert(users)
-        .values({
-          tenantId: req.tenantId,
-          name: `${displayName} Family`,
-          role: "PARENT",
-          schoolId: school.id,
-        } as any)
-        .returning();
-
-      const [learnerUser] = await db
-        .insert(users)
-        .values({
-          tenantId: req.tenantId,
-          name: displayName,
-          role: "LEARNER",
-          schoolId: school.id,
-        } as any)
-        .returning();
-
+      // D-11 / D-13: the placeholder family, the learner user, the learner and
+      // the district seat claim commit together. A refused or failed seat claim
+      // rolls the learner back, so a school can never leave an orphan learner
+      // that silently resolves to the Free plan.
+      class SeatClaimRefused extends Error {
+        constructor(readonly refusal: { code: string; error: string; total?: number; used?: number }) {
+          super(refusal.error);
+        }
+      }
+      let placeholderParent: any;
+      let learnerUser: any;
       let learner: any;
+      let seat: { assigned: boolean; reason?: string; contractId?: string; planId?: string };
       try {
-        [learner] = await db
-          .insert(learners)
-          .values({
+        ({ placeholderParent, learnerUser, learner, seat } = await db.transaction(async (tx: any) => {
+          const [parentRow] = await tx
+            .insert(users)
+            .values({
+              tenantId: req.tenantId,
+              name: `${displayName} Family`,
+              role: "PARENT",
+              schoolId: school.id,
+            } as any)
+            .returning();
+
+          const [learnerUserRow] = await tx
+            .insert(users)
+            .values({
+              tenantId: req.tenantId,
+              name: displayName,
+              role: "LEARNER",
+              schoolId: school.id,
+            } as any)
+            .returning();
+
+          const placeholderParent = parentRow;
+          const learnerUser = learnerUserRow;
+          let learnerRow: any;
+          try {
+            // A savepoint, so a failed extended insert does not abort the
+            // outer transaction before the minimal retry.
+            [learnerRow] = await tx.transaction(async (sp: any) =>
+              sp
+                .insert(learners)
+                .values({
+                  tenantId: req.tenantId,
+                  userId: learnerUser.id,
+                  parentId: placeholderParent.id,
+                  schoolId: school.id,
+                  name: displayName,
+                  dateOfBirth: placed.dateOfBirth ?? undefined,
+                  gradeLevel: placed.gradeLevel ?? undefined,
+                  gradeSource: placed.gradeSource,
+                  gradeSchoolYear: placed.gradeSchoolYear,
+                  gradeRuleVersion: placed.gradeRuleVersion,
+                  gradeNeedsConfirmation: placed.gradeNeedsConfirmation,
+                  functioningLevel: body.functioningLevel,
+                  communicationMode: body.communicationMode,
+                  diagnoses: body.diagnoses || [],
+                  zipCode: body.zipCode,
+                  country: body.country || "US",
+                  region: body.region,
+                  // Enrolled-grade keys so lesson generation has a real grade
+                  // target from day one (baseline later refines delivery_level).
+                  curriculumAlignment: alignmentWithEnrolledGrade(null, placed.gradeLevel),
+                } as any)
+                .returning(),
+            );
+          } catch (err) {
+            // The error's message can carry the query parameters (a date of
+            // birth among them): log its class and code only.
+            const e = err as { name?: string; code?: string; cause?: { code?: string } };
+            logger.warn("school learner extended insert failed", { err: e?.name, code: e?.code ?? e?.cause?.code });
+            [learnerRow] = await tx
+              .insert(learners)
+              .values({
+                tenantId: req.tenantId,
+                userId: learnerUser.id,
+                parentId: placeholderParent.id,
+                schoolId: school.id,
+                name: displayName,
+              } as any)
+              .returning();
+          }
+
+          // J1.2: assign the school-provisioned learner to the district's seat
+          // pool and write their per-learner contract plan assignment, inside
+          // this transaction.
+          const { claimEnterpriseSeatForLearner } = await import("../lib/enterprise-seat-claim.js");
+          const claimed = await claimEnterpriseSeatForLearner(tx, {
             tenantId: req.tenantId,
-            userId: learnerUser.id,
-            parentId: placeholderParent.id,
+            learnerId: learnerRow.id,
+            accountOwnerId: placeholderParent.id,
             schoolId: school.id,
-            name: displayName,
-            dateOfBirth: placed.dateOfBirth ?? undefined,
-            gradeLevel: placed.gradeLevel ?? undefined,
-            gradeSource: placed.gradeSource,
-            gradeSchoolYear: placed.gradeSchoolYear,
-            gradeRuleVersion: placed.gradeRuleVersion,
-            gradeNeedsConfirmation: placed.gradeNeedsConfirmation,
-            functioningLevel: body.functioningLevel,
-            communicationMode: body.communicationMode,
-            diagnoses: body.diagnoses || [],
-            zipCode: body.zipCode,
-            country: body.country || "US",
-            region: body.region,
-            // Enrolled-grade keys so lesson generation has a real grade
-            // target from day one (baseline later refines delivery_level).
-            curriculumAlignment: alignmentWithEnrolledGrade(null, placed.gradeLevel),
-          } as any)
-          .returning();
+            assignedBy: req.user?.sub ?? null,
+          });
+          if (!claimed.ok) throw new SeatClaimRefused(claimed);
+          const seatOutcome = claimed.skipped
+            ? { assigned: false, reason: "tenant_not_seat_licensed_or_no_pool" }
+            : { assigned: true, contractId: claimed.contractId, planId: claimed.planId };
+          return { placeholderParent, learnerUser, learner: learnerRow, seat: seatOutcome };
+        }));
       } catch (err) {
-        // The error's message can carry the query parameters (a date of
-        // birth among them): log its class and code only.
-        const e = err as { name?: string; code?: string; cause?: { code?: string } };
-        logger.warn("school learner extended insert failed", { err: e?.name, code: e?.code ?? e?.cause?.code });
-        [learner] = await db
-          .insert(learners)
-          .values({
-            tenantId: req.tenantId,
-            userId: learnerUser.id,
-            parentId: placeholderParent.id,
-            schoolId: school.id,
-            name: displayName,
-          } as any)
-          .returning();
+        if (err instanceof SeatClaimRefused) {
+          return reply.status(409).send({
+            error: err.refusal.error,
+            code: err.refusal.code,
+            seatLimit: err.refusal.total,
+            currentSeats: err.refusal.used,
+          });
+        }
+        logger.error("school learner create rolled back: seat claim or insert failed", { err: String(err) });
+        return reply.status(503).send({
+          error: "The learner could not be created because their district seat could not be assigned. Nothing was saved; try again.",
+          code: "seat_claim_failed",
+        });
+      }
+      if (!seat.assigned) {
+        // Visible, not silent: the learner exists but holds no contract seat,
+        // so they resolve to the Free plan until one is assigned.
+        logger.warn("school learner created without a contract seat", {
+          learnerId: learner.id,
+          tenantId: req.tenantId,
+          reason: seat.reason,
+        });
       }
 
       if (body.preferredLanguage) {
@@ -1394,28 +1457,6 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           .catch(() => {});
       }
 
-      // J1.2: Assign the school-provisioned learner to the district's seat pool
-      // and write their per-learner contract plan assignment.
-      try {
-        const { claimEnterpriseSeatForLearner } = await import("../lib/enterprise-seat-claim.js");
-        const claimed = await claimEnterpriseSeatForLearner(db, {
-          tenantId: req.tenantId,
-          learnerId: learner.id,
-          accountOwnerId: placeholderParent.id,
-          schoolId: school.id,
-          assignedBy: req.user?.sub ?? null,
-        });
-        if (!claimed.ok) {
-          return reply.status(409).send({
-            error: claimed.error,
-            code: claimed.code,
-            seatLimit: claimed.total,
-            currentSeats: claimed.used,
-          });
-        }
-      } catch (seatErr) {
-        logger.warn("school learner seat claim failed", { err: String(seatErr), learnerId: learner.id });
-      }
 
       try {
         await appendAudit(db, "admin_audit_log", adminAuditLog, {
@@ -1438,6 +1479,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       return reply.status(201).send({
         learner: presentLearner(learner, { includeDateOfBirth: false }),
         user: { id: learnerUser.id, name: learnerUser.name, role: learnerUser.role },
+        seat,
         placeholderParent: { id: placeholderParent.id, name: placeholderParent.name },
       });
     },
