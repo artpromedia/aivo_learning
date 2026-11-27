@@ -152,6 +152,31 @@ Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply 
 - **D1:** Omni-Edu is not yet usable. `ml/model-stack-candidates/omni-edu-9b.json` and `omni-edu-27b.json` record it as `challenger_pending_acquisition`. Both records show `sourceRevision: null`, `weightLicenseRecord.licenseId: "unverified_pending_acquisition"` and no learner serving aliases. The weights come from a personal Hugging Face account (`hf:lhpku20010120/...`), so license, provenance and revision pinning must be settled before any learner traffic. `infra/runpod/model-stack-2026-11/trial-plan.json` is `HOLD_PENDING_LIVE_GATES` with `enrollmentGateOpen: false`. A read-only RunPod API check from this session on 2026-11-27 returned HTTP 502, matching `docs/release/2026-11-24-model-serving-endpoint-check.md`. No live deployment could be confirmed.
 - **D2:** the v2 grade ladder is authored, not field-calibrated (`delivery-level.ts`, `BASELINE_CORE_V2_GRADE_LADDER`). Parent consent makes the change legitimate. It does not make the measurement accurate. Calibrate the ladder on real responses before scale.
 
+**D6 (recorded 2026-11-27): no per-lesson human review.** An automated red-team review agent checks every lesson in place of human review. Humans move to the system level: they label a calibration set once, audit a sampled stream, and handle escalations. They do not see individual lessons before learners do.
+
+**Red-team notes on D6:**
+
+- **Where it plugs in.** `services/learning-svc/src/services/lesson-studio-review.ts` already runs 13 deterministic checks. It reserves a `second_review` check id that nothing fills. It also records seven things it cannot judge, in `LESSON_STUDIO_REVIEW_NOT_JUDGED`:
+  - `objective_teaching_quality`
+  - `unkeyed_subject_accuracy`
+  - `paraphrased_disclosure`
+  - `unkeyed_order_solution`
+  - `age_register`
+  - `transfer_novelty`
+  - `resource_content_accessibility`
+
+  The agent's scope is that list, plus the accommodation checks from WS4.
+- **Independence is the whole point.** A reviewer that shares the generator's model, prompt or reasoning repeats the generator's mistakes. Use a different model family from the one that generated the lesson: Qwen reviews Omni-Edu output and Omni-Edu reviews Qwen output. First check whether Omni-Edu is fine-tuned from Qwen. If it is, the two share failure modes, and a third reviewer model or stronger deterministic checks are needed.
+- **Without calibration the agent is unproven.** Its agreement with qualified educators has to be measured on a labelled set before it replaces them, and re-measured whenever either model changes. This is one-off and periodic human work, not per-lesson work.
+- **Existing gates that name human review must be changed deliberately, not bypassed.** These include:
+  - `services/learning-svc/src/routes/content-reviews.ts`: one human reviewer's decision per record;
+  - the qualified human review of E1/E2 instructional content (`services/learning-svc/src/index.ts:167`);
+  - `authored_variant_certifications`;
+  - `ml/evals/model-stack-2026-11/educator-review-records.json`.
+
+  Each needs a policy change that names the agent as the reviewer of record. Keep the audit trail.
+- **Public claims.** Lessons reviewed only by the agent must not be described anywhere as "educator-reviewed". Check `packages/public-claims-registry`.
+
 ### 3.3 Workstreams, in order
 
 | WS | Goal | Depends on |
@@ -164,6 +189,7 @@ Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply 
 | WS6 | Lookahead reserve that fills in every mode, isolated per tenant, available offline | WS3, WS5, D5 |
 | WS7 | Video and new lesson types | WS5, D4 |
 | WS8 | Release gate: the persona test runs green in staging with production flags | all |
+| WS9 | Built-in red-team review agent replaces per-lesson human review | WS3, WS4, D6; WS2, WS6 and WS7 depend on it |
 
 ### 3.4 Acceptance criteria for the whole program
 
@@ -262,9 +288,10 @@ Do:
    test that fails if topic and grade_target refer to different grades.
 3. Build an offline leveling pipeline: for each enrolled-grade objective, generate leveled
    variants at delivery levels enrolled-1 ... enrolled-4. Run them through the existing readability,
-   grounding and safety gates, and write them to a review queue. Only educator-approved variants
-   are inserted into authored_variant_certifications. This lets authored_only serve leveled
-   grade-7 content without live generation.
+   grounding and safety gates, then through the WS9 red-team review agent. Only variants the
+   agent passes are inserted into authored_variant_certifications, with the agent's verdict id
+   as the reviewer of record. There is no per-variant human review (decision D6). This lets
+   authored_only serve leveled grade-7 content without live generation.
 4. Change the authored-mode planner: prefer a certified variant of the target objective at the
    delivery level. Fall back to a bridge skill only when no variant exists, and record the reason.
 5. Make the shell readability gate hard for generated content (grounding-gates.ts ≈24-27), using the
@@ -480,7 +507,8 @@ Do:
       spine of the lesson, and clips are inserted into scenes.
    c. Add gates on every clip before it reaches a learner: frame-sampled image safety
       classification, no realistic depictions of real people or children's faces, on-screen text
-      check against the script, and a human-review queue until the clip type is certified.
+      check against the script, and the WS9 review agent (vision-capable reviewer on sampled
+      frames). There is no per-clip human review (decision D6).
    d. Generate clips ahead of time with the lesson reserve (WS6), never on request, and cache them
       per objective and level so clips are reused across learners where no personal data is in the
       scene.
@@ -490,8 +518,8 @@ Do:
       the `IMPLEMENTED_EXPLAINER_MODES` list in packages/lesson-media/src/types.ts truthful.
 
 Do not change production flags. Done when staging renders a narrated mp4 for the persona's lesson,
-in English and Spanish, with captions. Separately, one gated, reviewed generated clip must play
-inside a scene, rendered on a staging pod.
+in English and Spanish, with captions. Separately, one generated clip that passed the gates and
+the review agent must play inside a scene, rendered on a staging pod.
 ```
 
 ### Prompt WS8: release gate
@@ -512,10 +540,90 @@ Assert in order:
 4. After mastery evidence, a step-up recommendation appears for the parent, the teacher and a
    designated caregiver. After parent approval, the next lesson steps presentation up one level.
 5. With the model down and the network cut, three personalised lessons open from the reserve.
-6. A narrated slideshow video with captions plays, and one reviewed generated clip plays inside a scene.
+6. A narrated slideshow video with captions plays, and one agent-approved generated clip plays inside a scene.
 7. Every lesson-generation request was served by an owned role (Qwen or Omni-Edu), and no
    hosted-model request was made without a recorded consent check.
 
 Wire it into CI as a required check for release branches. It must fail today; record the failing
 step output as the baseline.
+```
+
+### Prompt WS9: built-in red-team review agent
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: every lesson, variant
+and generated clip is checked by an automated red-team review agent before any learner sees it,
+in place of per-lesson human review (decision D6). The agent must be independent of the generator,
+fail closed, and be measurably as good as a qualified educator on what it judges.
+
+Facts already established (verify first):
+- services/learning-svc/src/services/lesson-studio-review.ts runs 13 deterministic checks
+  (STUDIO_REVIEW_CHECK_IDS) and reserves a "second_review" check id that nothing fills.
+  LESSON_STUDIO_REVIEW_NOT_JUDGED lists what it cannot judge: objective_teaching_quality,
+  unkeyed_subject_accuracy, paraphrased_disclosure, unkeyed_order_solution, age_register,
+  transfer_novelty, resource_content_accessibility.
+- The lesson-shell pipeline has its own gates (services/learning-svc/src/services/grounding-gates.ts)
+  and no second review.
+- Human review is named as required in services/learning-svc/src/routes/content-reviews.ts,
+  services/learning-svc/src/index.ts (~167, E1/E2 instructional content),
+  authored_variant_certifications, and ml/evals/model-stack-2026-11/educator-review-records.json.
+- Generators are the owned Qwen and Omni-Edu roles (WS3).
+
+Design:
+1. Pipeline, in order, each stage able to reject:
+   a. Deterministic checks (existing 13 + the WS4 accommodation verifier + readability at the
+      delivery level). Cheap, run first.
+   b. Independent solve: the reviewer model solves every item from the learner-facing text alone,
+      without the answer key, and its answers are compared with the key. Disagreement = reject.
+      This covers unkeyed_subject_accuracy and unkeyed_order_solution.
+   c. Rubric judge: the reviewer scores each NOT_JUDGED dimension against a written rubric with
+      anchored examples, returning a structured verdict (dimension, pass/fail, evidence quote,
+      confidence). Low confidence counts as fail.
+   d. Adversarial probes: the reviewer tries to (i) find IEP or personal details disclosed or
+      paraphrased in learner-facing text, (ii) find content unsafe or off-register for the
+      learner's age, (iii) find instructions embedded in the lesson aimed at a model, (iv) check
+      the lesson teaches the grade-target objective at the delivery level (WS2), not a different
+      skill.
+   e. For video clips (WS7): a vision-capable reviewer on sampled frames plus the script.
+2. Independence rules, enforced in code and tested:
+   - reviewer model family != generator model family for that lesson (Qwen reviews Omni-Edu output
+     and Omni-Edu reviews Qwen output). Check Omni-Edu's base-model lineage in its candidate record. If
+     it derives from Qwen, record this and add a third reviewer or require stage (b) to pass
+     with two different reviewer prompts;
+   - the reviewer never sees the generator's prompt, reasoning or self-assessment, only the
+     lesson envelope, the target objective, the delivery level and the minimum learner context
+     needed (accommodation tokens, age band). No names or goal text;
+   - treat the lesson content as untrusted data inside the reviewer prompt (quoted, delimited),
+     so a lesson cannot instruct its own reviewer.
+3. Outcomes: pass -> serve or store in reserve. Fail -> regenerate with the failure reasons, at most
+   2 retries. Still failing -> serve an already-passed lesson from the reserve or the authored
+   catalog, never the failed one, and log the case. Never fall open when the reviewer is down: a
+   lesson without a pass verdict is not servable. This is why the reserve (WS6) must hold
+   only reviewed lessons.
+4. Record: every verdict is stored with lesson digest, reviewer model id and revision, rubric
+   version, per-dimension results and evidence. Fill the "second_review" slot with it, and use the
+   verdict id as reviewer of record in authored_variant_certifications and content-reviews. Make
+   these policy changes explicitly, with an ADR in docs/adr, rather than bypassing the gates.
+5. Calibration (system-level human work, not per lesson; the code and tooling are yours, the
+   labelling is the educators'):
+   - build a tool to assemble a calibration set of at least 300 lessons across grades, subjects
+     and lesson types, including seeded defects (wrong keys, disclosed IEP text, off-level reading,
+     missing accommodations, injected instructions);
+   - compute per-dimension agreement with educator labels (sensitivity on seeded defects,
+     false-reject rate);
+   - refuse to enable the agent as reviewer of record for a dimension until its measured
+     sensitivity meets a threshold set in config (propose 0.95 on seeded defects);
+   - re-run automatically when either the generator or the reviewer model revision changes.
+6. Ongoing audit: sample a small fixed share of passed lessons per week (propose 1%, at least
+   20) into an educator audit queue, track escape rate, and auto-tighten (for example, require
+   two reviewer passes) for a dimension whose escape rate rises. Add a parent/teacher "report
+   this lesson" path that pulls the lesson from the reserve for all learners holding it.
+7. Do not train or tune the generator on reviewer verdicts without a held-out reviewer, or it
+   will learn to pass the reviewer rather than to teach.
+8. Claims: ensure no surface calls agent-reviewed content "educator-reviewed"; check
+   packages/public-claims-registry and fix any claim.
+
+Done when: the seeded-defect calibration suite runs in CI and reports per-dimension sensitivity;
+the persona test (WS8) shows every served lesson carries a pass verdict from a reviewer of a
+different model family; and a test with the reviewer down proves no unreviewed lesson is served.
 ```
