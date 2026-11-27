@@ -290,6 +290,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
   db: unknown,
   tenantId: string,
   learnerId: string,
+  options: { requireActivation?: boolean } = {},
 ): Promise<{
   accommodations: CanonicalIepAccommodationProjection[];
   goals: CanonicalIepGoalProjection[];
@@ -300,7 +301,9 @@ export async function readActiveCanonicalIepVoiceAuthority(
   // and its start date this showed V2 while families, staff and Discovery
   // saw V1. Nothing in force → nothing to conflict with.
   const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
-  if (selection.status !== "in_force" || !selection.version) return { accommodations: [], goals: [] };
+  if (selection.status !== "in_force" || !selection.version ||
+      !["active", "superseded"].includes(selection.version.state) ||
+      (options.requireActivation && !selection.version.activatedAt)) return { accommodations: [], goals: [] };
   const versionId = selection.version.id;
   const [accomRows, goalRows] = await Promise.all([
     d
@@ -311,7 +314,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
         settings: spedAccommodations.settings,
       })
       .from(spedAccommodations)
-      .where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.learnerId, learnerId), eq(spedAccommodations.versionId, versionId)))
+      .where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.learnerId, learnerId), eq(spedAccommodations.planId, selection.version.planId), eq(spedAccommodations.versionId, versionId)))
       .limit(100),
     d
       .select({
@@ -322,7 +325,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
         skillRefs: spedGoals.skillRefs,
       })
       .from(spedGoals)
-      .where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.learnerId, learnerId), eq(spedGoals.versionId, versionId)))
+      .where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.learnerId, learnerId), eq(spedGoals.planId, selection.version.planId), eq(spedGoals.versionId, versionId)))
       .limit(100),
   ]);
 

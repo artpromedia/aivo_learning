@@ -4,7 +4,7 @@ import {
   mayAutoAcceptInvite,
   type ExistingInvitee,
 } from "../lib/invite-eligibility.js";
-import { FastifyInstance } from "fastify";
+import { type FastifyInstance, type FastifyReply } from "fastify";
 import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
 import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 import { emailLogHash, matchesLegacyInternalSecret } from "@aivo/security";
@@ -53,6 +53,7 @@ import {
   authorizeLearnerReadTiers,
   listCareTeamLearnerIds,
   sendLearnerReadDenied,
+  type LearnerReadDecision,
   CLINICAL_PROFILE_READ,
   IEP_GOALS_READ,
   IEP_PROFILE_READ,
@@ -117,6 +118,14 @@ const unavailableIep = {
   code: "iep_read_unavailable",
   retryable: true,
 };
+
+function denyCollaborationBrainRead(
+  reply: FastifyReply,
+  decision: Extract<LearnerReadDecision, { allow: false }>,
+) {
+  if (decision.reason === "authorization_unavailable") return reply.code(503).send(unavailableIep);
+  return sendLearnerReadDenied(reply, decision);
+}
 
 /** Keep unrelated progress and therapy fields available on a confirmed plan denial. */
 async function collaborationIep(
@@ -1360,7 +1369,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // tombstone-aware teacher relationship, an active caseload, or a
       // clinical-category grant), never on an ACCEPTED legacy link alone.
       const decision = await authorizeLearnerRead(db, claims, learnerId, IEP_PROFILE_READ);
-      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
+      if (!decision.allow) return denyCollaborationBrainRead(reply, decision);
       const isParent = decision.via === "owner" || decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
@@ -1415,7 +1424,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const tiered = await authorizeLearnerReadTiers(db, claims, learnerId, PROGRESS_READ, {
         accommodations: CLINICAL_PROFILE_READ,
       });
-      if (!tiered.allow) return sendLearnerReadDenied(reply, tiered.decision);
+      if (!tiered.allow) return denyCollaborationBrainRead(reply, tiered.decision);
       const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
@@ -1495,7 +1504,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         iepGoals: IEP_GOALS_READ,
         therapyGoals: THERAPY_GOALS_READ,
       });
-      if (!tiered.allow) return sendLearnerReadDenied(reply, tiered.decision);
+      if (!tiered.allow) return denyCollaborationBrainRead(reply, tiered.decision);
       const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
@@ -1503,11 +1512,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
       let goals = null;
       if (tiered.extras.iepGoals && canonical !== "withheld") {
-        goals = canonical ? canonical.goals.map((g) => ({
-          id: g.id, learnerId: g.learnerId, iepProfileId: g.iepProfileId,
-          goalText: g.goalText, domain: g.domain, baseline: g.baseline, targetCriteria: g.targetCriteria,
-          currentProgress: g.currentProgress, status: g.status, createdAt: g.createdAt, updatedAt: g.updatedAt,
-        })) : await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+        goals = canonical
+          ? canonical.goals.map((goal) => ({
+              id: goal.id,
+              learnerId: goal.learnerId,
+              iepProfileId: goal.iepProfileId,
+              goalText: goal.goalText,
+              domain: goal.domain,
+              baseline: goal.baseline,
+              targetCriteria: goal.targetCriteria,
+              currentProgress: goal.currentProgress,
+              status: goal.status,
+              createdAt: goal.createdAt,
+              updatedAt: goal.updatedAt,
+            }))
+          : await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       }
       const tGoals = tiered.extras.therapyGoals
         ? await db.select().from(therapyGoals).where(eq(therapyGoals.learnerId, learnerId))
@@ -1537,11 +1556,13 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const state = brain[0] || null;
       let profile: unknown = state?.iepProfile;
       if (canonical && canonical !== "withheld") {
-        profile = canonical.profile ? {
-          source: canonical.profile.source,
-          accommodations: canonical.profile.accommodations,
-          ...(goals ? { goals: goals.map((goal) => goal.goalText) } : {}),
-        } : null;
+        profile = canonical.profile
+          ? {
+              source: canonical.profile.source,
+              accommodations: canonical.profile.accommodations,
+              ...(goals ? { goals: goals.map((goal) => goal.goalText) } : {}),
+            }
+          : null;
       } else if (!goals && profile && typeof profile === "object" && !Array.isArray(profile)) {
         // The legacy snapshot can embed goals even when the separate goal tier is withheld.
         const { goals: _goals, ...permitted } = profile as Record<string, unknown>;

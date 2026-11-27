@@ -14,6 +14,7 @@
  * (+ parent_notifications) and notification_tasks. It never edits
  * accommodations, curriculum or mastery.
  */
+import { isIepCanonicalCutoverEnabled } from "../../lib/iep-cutover.js";
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import {
@@ -44,6 +45,7 @@ import {
   resolveLearnerAccess,
   resolveLearnerCalendar,
   readActiveCanonicalIepVoiceAuthority,
+  withTenantContext,
   CANONICAL_IEP_ACCOMMODATIONS_SOURCE,
   CANONICAL_IEP_GOALS_SOURCE,
   CANONICAL_IEP_GOAL_OBJECTIVE_SOURCE,
@@ -146,6 +148,13 @@ function refsFromSnapshot(snapshot: unknown): Array<{ ref: string; label: string
   return out;
 }
 
+async function readVoiceIep(db: any, tenantId: string, learnerId: string) {
+  const cutover = await isIepCanonicalCutoverEnabled(tenantId);
+  const canonical = await withTenantContext(db, tenantId, tx =>
+    readActiveCanonicalIepVoiceAuthority(tx, tenantId, learnerId, { requireActivation: cutover }));
+  return { cutover, canonical };
+}
+
 export async function authorizedObjectives(db: any, learnerId: string, tenantId: string): Promise<Map<string, AuthorizedObjective>> {
   const out = new Map<string, AuthorizedObjective>();
   const add = (o: AuthorizedObjective) => {
@@ -202,7 +211,7 @@ export async function authorizedObjectives(db: any, learnerId: string, tenantId:
     for (const r of snapRefs) add({ ...r, source: "teacher_objective_pin", sourceId: pin.id });
   }
 
-  const canonical = await readActiveCanonicalIepVoiceAuthority(db, tenantId, learnerId);
+  const { canonical } = await readVoiceIep(db, tenantId, learnerId);
   for (const g of canonical.goals) {
     const label = typeof g.statement === "string" ? g.statement.slice(0, 160) : null;
     for (const sr of Array.isArray(g.standardRefs) ? (g.standardRefs as Array<Record<string, unknown>>) : []) {
@@ -336,7 +345,7 @@ export async function loadActiveSchoolTeamAuthority(
   learnerId: string,
   tenantId: string,
 ): Promise<SchoolTeamAuthority> {
-  const canonical = await readActiveCanonicalIepVoiceAuthority(db, tenantId, learnerId);
+  const { cutover, canonical } = await readVoiceIep(db, tenantId, learnerId);
 
   const activeAccoms: ActiveSpedAccommodation[] = canonical.accommodations.map((r) => {
     const combined = `${r.name ?? ""} ${r.description ?? ""} ${JSON.stringify(r.settings ?? "")}`;
@@ -348,7 +357,7 @@ export async function loadActiveSchoolTeamAuthority(
     };
   });
 
-  const legacyIepGoalRows = await db
+  const legacyIepGoalRows = cutover ? [] : await db
     .select({
       id: iepGoals.id,
       domain: iepGoals.domain,
@@ -416,6 +425,7 @@ export async function requiredAccommodations(
   db: any,
   learnerId: string,
   tenantId?: string,
+  schoolAuthority?: SchoolTeamAuthority,
 ): Promise<{ codes: string[]; sources: string[]; spedByCode: Map<string, string[]> }> {
   const codes = new Set<string>();
   const sources = new Set<string>();
@@ -453,7 +463,7 @@ export async function requiredAccommodations(
     }
   }
   if (tenantId) {
-    const authority = await loadActiveSchoolTeamAuthority(db, learnerId, tenantId);
+    const authority = schoolAuthority ?? await loadActiveSchoolTeamAuthority(db, learnerId, tenantId);
     for (const acc of authority.spedAccommodations) {
       if (acc.code) {
         codes.add(acc.code);
@@ -836,11 +846,20 @@ export async function routeSchoolTeamConflict(
         conflict.requestKey === null
           ? isNull(learnerVoiceReviewItems.requestKey)
           : eq(learnerVoiceReviewItems.requestKey, conflict.requestKey),
-        refs.goalId ? eq(learnerVoiceReviewItems.goalId, refs.goalId) : sql`true`,
+        refs.goalId ? eq(learnerVoiceReviewItems.goalId, refs.goalId) : isNull(learnerVoiceReviewItems.goalId),
+        refs.supportCardRevisionId
+          ? eq(learnerVoiceReviewItems.supportCardRevisionId, refs.supportCardRevisionId)
+          : isNull(learnerVoiceReviewItems.supportCardRevisionId),
+        refs.shareId ? eq(learnerVoiceReviewItems.shareId, refs.shareId) : isNull(learnerVoiceReviewItems.shareId),
       ),
-    )
-    .limit(10);
-  const existing = openCandidates.find((row: any) => parseStructuredConflictDetail(row.detail) !== null);
+    );
+  const ids = new Set(conflict.metadata.conflictingIds);
+  const existing = openCandidates.find((row: any) => {
+    const prior = parseStructuredConflictDetail(row.detail);
+    return prior?.source === conflict.metadata.source && prior.conflictingIds.length === ids.size &&
+      prior.conflictingIds.every(id => ids.has(id));
+  });
+
   if (existing) {
     const existingMeta = parseStructuredConflictDetail(existing.detail) ?? conflict.metadata;
     return {
@@ -1063,8 +1082,8 @@ export async function supportCardConflicts(
   const requests: SupportRequestKey[] = Array.isArray(cardOrRequests)
     ? cardOrRequests
     : cardOrRequests.requests.map((r) => r.requestKey);
-  const required = await requiredAccommodations(tx, subject.learnerId, subject.tenantId);
   const authority = await loadActiveSchoolTeamAuthority(tx, subject.learnerId, subject.tenantId);
+  const required = await requiredAccommodations(tx, subject.learnerId, subject.tenantId, authority);
   const policy = adultInvolvementPolicy(subject);
   const conflicts = detectSupportRequestConflicts({
     requests,

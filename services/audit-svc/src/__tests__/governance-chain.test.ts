@@ -12,6 +12,8 @@ interface Row {
 
 function fakeDb(rows: Row[]) {
   return {
+    // The legacy subscriber test does not bind an account-deletion DSAR.
+    execute: async () => [],
     select() {
       return {
         from() {

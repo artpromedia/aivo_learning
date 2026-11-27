@@ -2,6 +2,10 @@
 
 The approved DSAR identifies one family subject. Identity erasure follows the data-owner checks. An internal owner receives the same DSAR ID on every retry. Check the six service URLs (comms, brain, IEP, mastery, recommendation and math-recognizer) when a task reports an unavailable endpoint. Their ordinary governance subscribers validate the internal key and return a versioned subject-bound receipt. Tutor deletes replay caches before learning deletes the assignment IDs those caches reference. A separate receipt confirms physical deletion of each tracked scratch or project object.
 
+## Retained audit evidence
+
+If the audit owner returns a failed receipt, check its service log for `attributable_audit_evidence_retained`. The audit owner checks the verified subject’s identifiers within the tenant, including the child’s roster and sign-in IDs. An attributable entry in an immutable audit ledger keeps the deletion request open. Refer the case to the retention custodian under the existing disposition and legal hold process. On retry, governance checks the evidence again before it can erase identity or send completion mail.
+
 ## Model processor requests
 
 A platform privacy operator uses a freshly enforced `data:erase` step-up token to access the following routes. For a DSAR already in fulfilment, retrieve its work items with `GET /dsar/{id}/owner-tasks?tenantId={tenant}`. This lists the work-item state and attempt count.

@@ -10,6 +10,8 @@ test(
   async (t) => {
     const {
       provisionTestDatabase,
+      createDb,
+      closeDb,
       learnerPlanAssignments,
       brainStates,
       spedIepPlans,
@@ -202,5 +204,19 @@ test(
     assert.equal(summary.json().summary.activeAccommodationCount, undefined);
     assert.deepEqual(summary.json().withheld, ["activeAccommodationCount"]);
     assert.equal((await get("teacher", principals.teacherRevoked.token)).statusCode, 403);
+
+    const closedDb = createDb(process.env.DATABASE_URL!);
+    await closeDb(closedDb);
+    const unavailable = Fastify();
+    t.after(() => unavailable.close());
+    unavailable.decorate("db", closedDb);
+    await registerCollaborationRoutes(unavailable);
+    const missingAuthority = await unavailable.inject({
+      url: `/api/family/collaboration/${learnerId}/brain/teacher`,
+      headers: { authorization: `Bearer ${principals.teacher.token}` },
+    });
+    assert.equal(missingAuthority.statusCode, 503, missingAuthority.body);
+    assert.equal(missingAuthority.json().retryable, true);
+    assert.doesNotMatch(missingAuthority.body, /legacy|signed|draft/);
   },
 );

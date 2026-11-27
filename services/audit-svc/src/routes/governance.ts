@@ -6,8 +6,8 @@ import {
   type EraseResult,
   type ExportResult,
 } from "@aivo/enterprise-core";
-import { auditEvents } from "@aivo/db";
-import { eq, or, sql } from "drizzle-orm";
+import { auditEvents, withFamilyErasureScope } from "@aivo/db";
+import { and, eq, or, sql } from "drizzle-orm";
 
 interface StoredHashLink {
   prevHash: string | null;
@@ -31,8 +31,39 @@ export function createGovernanceHandlers(db: any): GovernanceHandlers {
     service: "audit-svc",
 
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
-      if (!db) return { counts: {}, anonymizedCounts: {} };
+      if (!db) throw new Error("audit_store_unavailable");
+      // The ordinary DSAR endpoint also serves requests outside the family deletion workflow.
+      if (req.dsarId && (await db.execute(sql`SELECT 1 FROM family_deletion_subjects
+        WHERE dsar_id=${req.dsarId}::uuid LIMIT 1`)).length) {
+        return withFamilyErasureScope(db, req, async (tx, scope) => {
+          const aliases = scope.learnerAliases.length ? scope.learnerAliases : [scope.subjectId];
+          const ids = sql.join(aliases.map(id => sql`${id}::uuid`), sql`, `);
+          const refs = sql.join(aliases.map(id => sql`${id}::text`), sql`, `);
+          const people = sql`('learner','student','user','account','person','guardian')`;
+          // Migration 0005 forbids even in-place actor updates. The canonical /events
+          // hash covers its actor and entity. The family receipt contract has no
+          // approved per-subject disposition for retained, attributable audit evidence.
+          const retained = await tx.execute(sql`SELECT 1 WHERE EXISTS (
+            SELECT 1 FROM audit_events WHERE tenant_id=${scope.tenantId}::uuid AND
+              (user_id IN (${ids}) OR on_behalf_of_id IN (${ids})
+                OR (lower(resource_type) IN ${people} AND resource_id IN (${refs})))
+            UNION ALL SELECT 1 FROM audit_events_v2 WHERE tenant_id=${scope.tenantId}::uuid AND
+              (actor_id IN (${refs}) OR (lower(entity_type) IN ${people} AND entity_id IN (${refs})))
+            UNION ALL SELECT 1 FROM enterprise_audit_events WHERE tenant_id=${scope.tenantId}::uuid AND
+              (actor_id IN (${ids}) OR learner_id IN (${ids}) OR (lower(resource_type) IN ${people} AND resource_id IN (${refs})))
+            UNION ALL SELECT 1 FROM operation_receipts WHERE tenant_id=${scope.tenantId}::uuid AND
+              (actor_id IN (${refs}) OR impersonator_id IN (${refs}) OR (lower(resource_type) IN ${people} AND resource_id IN (${refs})))
+            UNION ALL SELECT 1 FROM staff_audit_ledger WHERE envelope->>'tenantId'=${scope.tenantId} AND
+              (envelope->>'actorRef' IN (${refs}) OR envelope->>'delegatedRef' IN (${refs}) OR envelope->>'subjectRef' IN (${refs})
+                OR (lower(envelope->>'resourceType') IN ${people} AND envelope->>'resourceRef' IN (${refs})))
+          )`);
+          if (retained.length) throw new Error("attributable_audit_evidence_retained");
+          return { counts: {}, anonymizedCounts: { audit_events: 0 } };
+        });
+      }
       const uid = req.subjectId;
+      const actor = and(req.tenantId ? eq(auditEvents.tenantId, req.tenantId) : undefined,
+        or(eq(auditEvents.userId, uid), eq(auditEvents.onBehalfOfId, uid)));
 
       // Rows where this subject appears as actor (userId or onBehalfOfId).
       // We report the affected rows as anonymizedCounts rather than counts
@@ -40,7 +71,7 @@ export function createGovernanceHandlers(db: any): GovernanceHandlers {
       const rows = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(auditEvents)
-        .where(or(eq(auditEvents.userId, uid), eq(auditEvents.onBehalfOfId, uid)));
+        .where(actor);
       const n = rows[0]?.count ?? 0;
 
       // ADR 0034 §5: anonymize actor PII in place. The UPDATE nulls the
@@ -54,7 +85,7 @@ export function createGovernanceHandlers(db: any): GovernanceHandlers {
         await db
           .update(auditEvents)
           .set({ userId: null, onBehalfOfId: null, ipAddress: null, userAgent: null })
-          .where(or(eq(auditEvents.userId, uid), eq(auditEvents.onBehalfOfId, uid)));
+          .where(actor);
       }
 
       return { counts: {}, anonymizedCounts: { audit_events: n } };
@@ -77,10 +108,8 @@ export function createGovernanceHandlers(db: any): GovernanceHandlers {
   };
 }
 
-// audit-svc is special: the hash chain MUST be preserved. We must NOT delete
-// rows. Instead we anonymize actor PII columns in place while leaving the
-// stored prevHash/hash links intact. governance-chain.test.ts exercises the
-// real erase handler and proves those links survive the write.
+// The family path refuses confirmation while attributable evidence remains in an
+// immutable ledger. The legacy DSAR path retains its separate anonymization contract.
 export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
   registerGovernanceSubscriber(app, createGovernanceHandlers(db));
 }
