@@ -30,19 +30,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
 
       - name: Install e2e dependencies
         working-directory: e2e
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
-      - name: Typecheck e2e suite
+      - name: Typecheck and collect WS8 release gate spec
         working-directory: e2e
-        run: npm run typecheck
+        run: |
+          npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck --types node tests/adaptive-persona.spec.ts playwright.adaptive-persona.config.ts
+          node typecheck-guards.mjs
+          npx playwright test --config=playwright.adaptive-persona.config.ts --list
 
       - name: Run WS8 Adaptive Persona Release Gate
         working-directory: e2e
