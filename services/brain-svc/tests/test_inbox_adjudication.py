@@ -72,6 +72,7 @@ def test_envelope_vocabulary_is_closed():
         "brain.mastery_projection.fold",
         "brain.recommendation_effect.apply",
         "brain.enrolled_grade.set",
+        "brain.mastery_aggregate.sync",
     } == COMMAND_TYPES
     with pytest.raises(CommandRejected) as exc:
         validate_envelope(_env(commandType="brain.set_row"))

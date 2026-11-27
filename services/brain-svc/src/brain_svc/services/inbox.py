@@ -79,10 +79,21 @@ COMMAND_TYPES: frozenset[str] = frozenset(
         "brain.mastery_projection.fold",
         "brain.recommendation_effect.apply",
         "brain.enrolled_grade.set",
+        "brain.mastery_aggregate.sync",
     }
 )
 
 ENROLLED_GRADE_COMMAND = "brain.enrolled_grade.set"
+# mastery-svc asks the owner to re-project one subject from its canonical
+# per-skill rows; the value is read here, never carried in the payload.
+MASTERY_AGGREGATE_COMMAND = "brain.mastery_aggregate.sync"
+# Identical thresholds to @aivo/scoring masteryLevelFromScore.
+_MASTERY_BANDS = (
+    (0.15, "not_started"),
+    (0.40, "emerging"),
+    (0.65, "approaching"),
+    (0.90, "on_grade_level"),
+)
 # The K→12 ladder ``curriculum_alignment.grade_band`` is written in (the
 # @aivo/scoring GRADE_BANDS vocabulary every lesson reader parses).
 GRADE_BANDS: frozenset[str] = frozenset({"K", *(str(n) for n in range(1, 13))})
@@ -401,6 +412,22 @@ def _validate_enrolled_grade_payload(payload: dict[str, Any]) -> dict[str, Any]:
             raise CommandRejected("INVALID_PAYLOAD", f"{key} must be a short string")
         cleaned[key] = value
     return cleaned
+
+
+def _validate_mastery_aggregate_payload(payload: dict[str, Any]) -> str:
+    if set(payload) != {"subjectKey"}:
+        raise CommandRejected("INVALID_PAYLOAD", "mastery aggregate carries subjectKey only")
+    subject = payload["subjectKey"]
+    if not isinstance(subject, str) or not 1 <= len(subject) <= 64:
+        raise CommandRejected("INVALID_PAYLOAD", "subjectKey must be 1..64 chars")
+    return subject
+
+
+def mastery_band(score: float) -> str:
+    for threshold, name in _MASTERY_BANDS:
+        if score < threshold:
+            return name
+    return "stretching"
 
 
 def apply_enrolled_grade(alignment: dict[str, Any] | None, grade_band: str) -> dict[str, Any]:
@@ -1170,6 +1197,73 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                     "outOfOrder": out_of_order,
                     "reAnchored": re_anchored,
                     "proposalMismatch": bool(proposal_mismatch),
+                }
+
+        elif env["commandType"] == MASTERY_AGGREGATE_COMMAND:
+            subject = _validate_mastery_aggregate_payload(env["payload"])
+            current_levels = _json_value(brain["mastery_levels"], {}) or {}
+            canonical_mean, canonical_lookup = _canonical_subject_mean(
+                db, env["learnerId"], subject
+            )
+            if canonical_mean is None:
+                status = "superseded"
+                applied_seq = None
+                result = {
+                    "noop": True,
+                    "reason": "no_canonical_rows",
+                    "canonicalLookup": canonical_lookup,
+                    "subjectKey": subject,
+                }
+            else:
+                old = current_levels.get(subject)
+                after_levels = dict(current_levels)
+                after_levels[subject] = canonical_mean
+                db.execute(
+                    text(
+                        """UPDATE brain_states SET mastery_levels = CAST(:levels AS jsonb),
+                                  state_seq = :seq, updated_at = :now WHERE id = :id"""
+                    ),
+                    {
+                        "levels": json.dumps(after_levels),
+                        "seq": next_seq,
+                        "now": now,
+                        "id": brain["id"],
+                    },
+                )
+                crossed = not _is_number(old) or mastery_band(float(old)) != mastery_band(
+                    canonical_mean
+                )
+                if crossed:
+                    db.execute(
+                        text(
+                            """INSERT INTO brain_state_snapshots
+                                   (id, brain_state_id, learner_id, version, trigger, snapshot, created_at)
+                               VALUES (:id, :bsid, :lid, :ver, 'mastery_threshold',
+                                       CAST(:snap AS jsonb), :now)"""
+                        ),
+                        {
+                            "id": str(uuid.uuid4()),
+                            "bsid": brain["id"],
+                            "lid": env["learnerId"],
+                            "ver": int(brain["version"] or 1),
+                            "snap": json.dumps(
+                                {
+                                    "mastery_levels": after_levels,
+                                    "subject": subject,
+                                    "mean": canonical_mean,
+                                    "band": mastery_band(canonical_mean),
+                                }
+                            ),
+                            "now": now,
+                        },
+                    )
+                result = {
+                    "projectionSource": "mastery_svc_canonical",
+                    "canonicalMean": canonical_mean,
+                    "before": {"masteryLevels": current_levels},
+                    "after": {"masteryLevels": after_levels},
+                    "subjectKey": subject,
+                    "bandCrossed": crossed,
                 }
 
         else:  # brain.recommendation_effect.apply

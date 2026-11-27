@@ -779,3 +779,66 @@ def test_enrolled_grade_change_without_a_brain_is_a_recorded_noop(rows):
         )
         db.execute(text("DELETE FROM learners WHERE id = :lid"), {"lid": learner_id})
         db.commit()
+
+
+def _aggregate_cmd(r, key, subject="math", **extra):
+    return {
+        "commandType": "brain.mastery_aggregate.sync",
+        "idempotencyKey": key,
+        "tenantId": r["tenant"],
+        "learnerId": r["learner"],
+        "sourceService": "mastery-svc",
+        "observedAt": "2026-03-01T10:00:00Z",
+        "payload": {"subjectKey": subject, **extra},
+    }
+
+
+def test_mastery_aggregate_sync_projects_the_canonical_mean_and_snapshots_a_band_crossing(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    for skill, p in (("math.a", 0.8), ("math.b", 0.6)):
+        db.execute(
+            text(
+                """INSERT INTO learner_skill_mastery (learner_id, tenant_id, skill_id, subject, p_mastery, theta)
+                   VALUES (:lid, :tid, :skill, 'math', :p, 0)"""
+            ),
+            {"lid": rows["learner"], "tid": rows["tenant"], "skill": skill, "p": p},
+        )
+    db.commit()
+    v = adjudicate_command(db, _aggregate_cmd(rows, "brain-cmd:mastery-agg:1"))
+    assert v["status"] == "applied" and v["result"]["canonicalMean"] == 0.7
+    assert v["result"]["bandCrossed"] is True
+    assert _brain(db, brain_id)["mastery_levels"] == {"math": 0.7}
+    assert _brain(db, brain_id)["state_seq"] == 1
+    snaps = db.execute(
+        text(
+            "SELECT trigger FROM brain_state_snapshots WHERE brain_state_id = :id AND trigger = 'mastery_threshold'"
+        ),
+        {"id": brain_id},
+    ).all()
+    assert len(snaps) == 1
+    again = adjudicate_command(db, _aggregate_cmd(rows, "brain-cmd:mastery-agg:2"))
+    assert again["status"] == "applied" and again["result"]["bandCrossed"] is False
+    db.execute(
+        text("DELETE FROM brain_state_snapshots WHERE brain_state_id = :id"), {"id": brain_id}
+    )
+    db.commit()
+
+
+def test_mastery_aggregate_without_canonical_rows_is_a_recorded_noop(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    v = adjudicate_command(db, _aggregate_cmd(rows, "brain-cmd:mastery-agg:noop"))
+    assert v["status"] == "superseded" and v["result"]["reason"] == "no_canonical_rows"
+    assert _brain(db, brain_id)["mastery_levels"] == {"math": 40}
+    assert _brain(db, brain_id)["state_seq"] == 0
+
+
+def test_mastery_aggregate_cannot_carry_a_value_or_cross_tenants(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    v = adjudicate_command(db, _aggregate_cmd(rows, "brain-cmd:mastery-agg:value", mean=0.99))
+    assert v["status"] == "rejected" and v["reasonCode"] == "INVALID_PAYLOAD"
+    foreign = dict(
+        _aggregate_cmd(rows, "brain-cmd:mastery-agg:foreign"), tenantId=rows["other_tenant"]
+    )
+    v2 = adjudicate_command(db, foreign)
+    assert v2["status"] == "rejected" and v2["reasonCode"] == "CROSS_TENANT_ID"
+    assert _brain(db, brain_id)["mastery_levels"] == {"math": 40}

@@ -60,3 +60,75 @@ def test_subject_aggregate_tracks_each_session_no_lag(db):
     # Aggregate is always exactly the mean of the live per-skill rows (no stale copy).
     rows = mastery_store.list_skills(db, "L", "math")
     assert round(after_second, 4) == round(sum(r.p_mastery for r in rows) / len(rows), 4)
+
+
+class _StubQuery:
+    def __init__(self, tenant):
+        self._tenant = tenant
+
+    def filter(self, *_a):
+        return self
+
+    def limit(self, *_a):
+        return self
+
+    def scalar(self):
+        return self._tenant
+
+
+class _StubDb:
+    def __init__(self, tenant):
+        self.tenant = tenant
+        self.executed = []
+
+    def query(self, *_a):
+        return _StubQuery(self.tenant)
+
+    def execute(self, *a, **k):  # pragma: no cover — must never be called
+        self.executed.append(a)
+        raise AssertionError("mastery-svc must not write brain_states")
+
+    def rollback(self):
+        pass
+
+
+def test_brain_aggregate_is_a_brain_svc_inbox_command_not_a_direct_write(monkeypatch):
+    """J4.2: brain-svc is the only brain_states writer; mastery-svc sends the subject only."""
+    from mastery_svc.services import aggregate
+
+    sent = {}
+
+    class _Res:
+        status_code = 200
+
+        def json(self):
+            return {"status": "applied", "result": {"bandCrossed": True}}
+
+    def fake_post(url, json, headers, timeout):
+        sent.update(url=url, body=json, headers=headers)
+        return _Res()
+
+    monkeypatch.setattr(aggregate, "subject_mean", lambda *_a: 0.7)
+    monkeypatch.setattr(aggregate, "INTERNAL_SERVICE_TOKEN", "tok")
+    monkeypatch.setattr(aggregate.httpx, "post", fake_post)
+    db = _StubDb("11111111-1111-4111-8111-111111111111")
+    out = aggregate.sync_brain_state_aggregate(db, "22222222-2222-4222-8222-222222222222", "math")
+    assert out == {"subject": "math", "mean": 0.7, "band_crossed": True}
+    assert sent["url"].endswith("/api/brain/inbox/commands")
+    assert sent["headers"] == {"x-service-token": "tok"}
+    body = sent["body"]
+    assert body["commandType"] == "brain.mastery_aggregate.sync"
+    assert body["tenantId"] == "11111111-1111-4111-8111-111111111111"
+    assert body["payload"] == {"subjectKey": "math"}
+    assert db.executed == []
+
+
+def test_brain_aggregate_without_a_tenant_sends_nothing(monkeypatch):
+    from mastery_svc.services import aggregate
+
+    monkeypatch.setattr(aggregate, "subject_mean", lambda *_a: 0.7)
+    monkeypatch.setattr(aggregate, "INTERNAL_SERVICE_TOKEN", "tok")
+    monkeypatch.setattr(
+        aggregate.httpx, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("sent"))
+    )
+    assert aggregate.sync_brain_state_aggregate(_StubDb(None), "L", "math") is None
