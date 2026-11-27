@@ -334,3 +334,20 @@ test("an audio step carries its text equivalent; an alias unbound after publicat
   assert.equal(held.body.occurrenceId, o.sequence.sequence.steps[0].occurrenceId);
   errorOf(await prepareStudio(t, fam, { assignmentId: "asg-a", occurrenceId: "occ-a" }), "asset_unavailable", 503);
 });
+
+test("with the unified gate on, a step whose generation has no WS9 verdict (reviewer unavailable) is refused, never served unverified", { skip: SKIP }, async () => {
+  const fam = await learner(t.h, { grade: "4" });
+  const prepared = await authorizeAndPrepare(t, fam, growthAssignment(fam, "growth-table", { assignmentId: "asg-gate", occurrenceId: "occ-gate" }));
+  ok(prepared);
+  const saved = process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+  process.env.AIVO_UNIFIED_ENVELOPE_GATES = "true";
+  try {
+    const res = await call(t.h, fam.parentToken, "POST", `${BASE}/delivery`, { contract: "aivo.lesson-delivery.v1", request: prepared.body.sequence.steps[0] });
+    assert.equal(res.status, 503, res.raw.slice(0, 400));
+    assert.equal(res.body.code, "lesson_gate_failed");
+    assert.ok(res.body.failedGates.length > 0);
+  } finally {
+    if (saved === undefined) delete process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+    else process.env.AIVO_UNIFIED_ENVELOPE_GATES = saved;
+  }
+});

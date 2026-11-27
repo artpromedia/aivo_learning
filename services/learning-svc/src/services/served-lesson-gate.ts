@@ -16,8 +16,10 @@ import { and, eq } from "drizzle-orm";
 import type { Lesson } from "@aivo/lesson-shell";
 import type { LessonEnvelope, LessonEnvelopeReviewVerdict } from "@aivo/lesson-studio";
 import { authoredVariantCertifications, redteamReviewVerdicts } from "@aivo/db";
+import type { ServedLessonDelivery } from "./generated-studio-v1/src/core/projectServedLesson.js";
 import {
   projectLessonShellToEnvelope,
+  projectStudioToEnvelope,
   runUnifiedEnvelopeGates,
   type EnvelopeReviewAgent,
 } from "./envelope-gate-runner.js";
@@ -32,7 +34,7 @@ import {
   type RedteamReviewVerdict,
   type RedteamReviewerModelClient,
 } from "./redteam-review-agent.js";
-import { participationGateCheck } from "./participation-gate.js";
+import { participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
 
 const UNIFIED_ENVELOPE_GATES_ENV = "AIVO_UNIFIED_ENVELOPE_GATES";
@@ -124,10 +126,23 @@ export interface ServedLessonReviewInput {
   reviewerClient?: RedteamReviewerModelClient;
 }
 
-/** The signed WS9 verdict for this served content: the cached one, else a fresh review (cached unless the reviewer was unavailable). */
-async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInput): Promise<RedteamReviewVerdict> {
-  const review = shellLessonForRedteamReview(input.lesson);
-  const lessonDigest = computeLessonDigest(review.lesson);
+interface VerdictRequest {
+  tenantId: string;
+  studioInput: StudioReviewInput;
+  expected?: RedteamAnswerKeyExpectation;
+  targetObjective: string;
+  targetGrade: string;
+  deliveryLevel: string;
+  locale: string;
+  requiredAccommodations: readonly string[];
+  generatorModelId: string;
+  generatorModelFamily: string;
+  reviewerClient?: RedteamReviewerModelClient;
+}
+
+/** The signed WS9 verdict for reviewed content: the cached one, else a fresh review (cached unless the reviewer was unavailable). */
+async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamReviewVerdict> {
+  const lessonDigest = computeLessonDigest(input.studioInput.lesson);
   const [cached] = await db
     .select()
     .from(redteamReviewVerdicts)
@@ -138,31 +153,12 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
   if (cachedVerdict && verifyRedteamVerdict(cachedVerdict) && (!cachedVerdict.bridgeSameFamilyOverride || bridgeSameFamilyOverrideAllowed())) {
     return cachedVerdict;
   }
-  const studioInput: StudioReviewInput = {
-    plan: {
-      grade: input.deliveryLevel,
-      maxChoices: Math.max(review.maxChoices, 2),
-      request: { scope: "lesson_shell_serve" },
-    } as unknown as StudioReviewInput["plan"],
-    lesson: review.lesson,
-    publicContext: {
-      language: input.locale,
-      instructionalLevel: `Grade ${input.deliveryLevel}`,
-      sourceMaterials: [],
-    } as unknown as StudioReviewInput["publicContext"],
-    criteria: [],
-    hostKey: null,
-    definitionValues: null,
-    goalStatements: [],
-    siblings: [],
-    practiceStepIndexes: [],
-  };
   const reviewerClient = input.reviewerClient ?? createAiSvcRedteamReviewerClient({ tenantId: input.tenantId });
   let verdict: RedteamReviewVerdict;
   try {
     verdict = await runRedteamReviewPipeline({
-      studioInput,
-      targetObjective: input.lesson.objective,
+      studioInput: input.studioInput,
+      targetObjective: input.targetObjective,
       gradeTarget: input.targetGrade,
       deliveryLevel: input.deliveryLevel,
       ageBand: ageBandFor(input.targetGrade),
@@ -171,7 +167,7 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
       generatorModelId: input.generatorModelId,
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
-      expectedAnswerKey: review.expected,
+      ...(input.expected ? { expectedAnswerKey: input.expected } : {}),
       allowBridgeSameFamily: true,
     });
   } catch (error) {
@@ -195,6 +191,52 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
   }
   return verdict;
 }
+
+/** The signed WS9 verdict for this served lesson-shell content. */
+async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInput): Promise<RedteamReviewVerdict> {
+  const review = shellLessonForRedteamReview(input.lesson);
+  const studioInput: StudioReviewInput = {
+    plan: {
+      grade: input.deliveryLevel,
+      maxChoices: Math.max(review.maxChoices, 2),
+      request: { scope: "lesson_shell_serve" },
+    } as unknown as StudioReviewInput["plan"],
+    lesson: review.lesson,
+    publicContext: {
+      language: input.locale,
+      instructionalLevel: `Grade ${input.deliveryLevel}`,
+      sourceMaterials: [],
+    } as unknown as StudioReviewInput["publicContext"],
+    criteria: [],
+    hostKey: null,
+    definitionValues: null,
+    goalStatements: [],
+    siblings: [],
+    practiceStepIndexes: [],
+  };
+  return resolveVerdict(db, {
+    tenantId: input.tenantId,
+    studioInput,
+    expected: review.expected,
+    targetObjective: input.lesson.objective,
+    targetGrade: input.targetGrade,
+    deliveryLevel: input.deliveryLevel,
+    locale: input.locale,
+    requiredAccommodations: input.requiredAccommodations,
+    generatorModelId: input.generatorModelId,
+    generatorModelFamily: input.generatorModelFamily,
+    reviewerClient: input.reviewerClient,
+  });
+}
+
+const envelopeVerdictOf = (verdict: RedteamReviewVerdict): LessonEnvelopeReviewVerdict => ({
+  verdictId: verdict.verdictId,
+  reviewerModelId: verdict.reviewerModelId,
+  reviewerModelFamily: verdict.reviewerModelFamily,
+  generatorModelFamily: verdict.generatorModelFamily,
+  passed: verdict.outcome === "passed",
+  ...(verdict.bridgeSameFamilyOverride ? { bridgeSameFamilyOverride: true } : {}),
+});
 
 /** A certification's recorded WS9 verdict (offline leveling pipeline), when it has one. */
 async function certifiedVariantVerdict(db: any, certificationId: string): Promise<LessonEnvelopeReviewVerdict | null> {
@@ -272,14 +314,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       generatorModelFamily,
       reviewerClient: input.reviewerClient,
     });
-    return {
-      verdictId: verdict.verdictId,
-      reviewerModelId: verdict.reviewerModelId,
-      reviewerModelFamily: verdict.reviewerModelFamily,
-      generatorModelFamily: verdict.generatorModelFamily,
-      passed: verdict.outcome === "passed",
-      ...(verdict.bridgeSameFamilyOverride ? { bridgeSameFamilyOverride: true } : {}),
-    };
+    return envelopeVerdictOf(verdict);
   };
   try {
     const unverified = projectLessonShellToEnvelope({
@@ -301,6 +336,77 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
           reducedChoices: input.renderProfile?.reducedChoices === true,
           aacFirst: aacFirstLearner(input),
         })],
+    });
+    return result.ok
+      ? { ok: true, envelope: result.envelope }
+      : { ok: false, envelope: result.envelope, failedGates: result.failedGates };
+  } catch {
+    return { ok: false, envelope: null, failedGates: ["envelope_projection"] };
+  }
+}
+
+export interface ServedStudioGateInput {
+  tenantId: string;
+  envelopeId: string;
+  /** Every compiled step of the accepted generation: the gate weighs the lesson, not one step. */
+  deliveries: readonly ServedLessonDelivery[];
+  studioInput: StudioReviewInput;
+  targetObjective: string;
+  targetGrade: string;
+  deliveryLevel: string;
+  locale: string;
+  learnerContextDigest: string;
+  requiredAccommodations: readonly string[];
+  contentModel: string | null;
+  reviewerClient?: RedteamReviewerModelClient;
+}
+
+/**
+ * The same unified gate for a lesson-studio generation served step by step
+ * through `/delivery`: WS4, readability, grounding, disclosure and safety on
+ * the projected envelope, the signed WS9 verdict of the generation's content
+ * (cached per tenant and digest) and the LS4 participation rule.
+ */
+export async function gateServedStudioLesson(db: any, input: ServedStudioGateInput): Promise<ServedLessonGateResult> {
+  const generatorModelFamily = input.contentModel ? (reviewerFamilyOf(input.contentModel, null) ?? "unknown") : "unknown";
+  const reviewEnvelope: EnvelopeReviewAgent = async () =>
+    envelopeVerdictOf(
+      await resolveVerdict(db, {
+        tenantId: input.tenantId,
+        studioInput: input.studioInput,
+        targetObjective: input.targetObjective,
+        targetGrade: input.targetGrade,
+        deliveryLevel: input.deliveryLevel,
+        locale: input.locale,
+        requiredAccommodations: input.requiredAccommodations,
+        generatorModelId: input.contentModel ?? "unknown",
+        generatorModelFamily,
+        reviewerClient: input.reviewerClient,
+      }),
+    );
+  const participation = studioParticipationCheck(input.studioInput.lesson);
+  try {
+    const unverified = projectStudioToEnvelope({
+      envelopeId: input.envelopeId,
+      targetGrade: input.targetGrade,
+      deliveryLevel: input.deliveryLevel,
+      learnerContextDigest: input.learnerContextDigest,
+      deliveries: input.deliveries as never,
+    });
+    const result = await runUnifiedEnvelopeGates({
+      envelope: unverified,
+      requiredAccommodations: input.requiredAccommodations,
+      locale: input.locale,
+      reviewEnvelope,
+      extraChecks: [
+        participation.outcome === "failed"
+          ? { gateId: "participation", status: "failed", note: participation.code ?? "production_steps_below_40_percent" }
+          : {
+              gateId: "participation",
+              status: "passed",
+              note: participation.outcome === "not_run" ? "single-task studio step; no ratio to weigh" : "production rule met",
+            },
+      ],
     });
     return result.ok
       ? { ok: true, envelope: result.envelope }
