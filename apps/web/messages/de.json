@@ -2057,6 +2057,7 @@
       "preClone": "Prüfung des Virtuellen Gehirns",
       "ready": "Ich bin bereit! 🧠",
       "removedNote": "{count, plural, one {# Vorschlag entfernt} other {# Vorschläge entfernt}} – Aivo verwendet diese nicht",
+      "removalsSent": "Ihre Entfernungen wurden gesendet. Aivo überarbeitet das Virtuelle Gehirn und legt es Ihnen erneut zur Genehmigung vor – es unterrichtet erst, wenn Sie die überarbeitete Version genehmigen.",
       "requestChanges": "Änderungen anfordern",
       "securePrivate": "Sicher & vertraulich",
       "sendToAivo": "An Aivo senden",

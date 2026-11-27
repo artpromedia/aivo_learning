@@ -2057,6 +2057,7 @@
       "preClone": "가상 두뇌 검토",
       "ready": "준비됐어요! 🧠",
       "removedNote": "{count, plural, one {제안 #개 제거됨} other {제안 #개 제거됨}} — Aivo가 이를 사용하지 않습니다",
+      "removalsSent": "삭제 요청을 보냈습니다. Aivo가 가상 두뇌를 수정해 다시 승인을 요청합니다. 수정된 버전을 승인하기 전까지는 수업에 사용되지 않습니다.",
       "requestChanges": "변경 요청",
       "securePrivate": "안전하고 비공개",
       "sendToAivo": "Aivo에 보내기",

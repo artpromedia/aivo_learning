@@ -2262,6 +2262,7 @@
       "feelRight": "Does this feel right?",
       "feelRightBody": "Approve when it looks good — or remove any tag above (×), add context, or request changes first. You’re always in control.",
       "removedNote": "{count, plural, one {# suggestion removed} other {# suggestions removed}} — Aivo won’t use these",
+      "removalsSent": "Your removals were sent. Aivo will revise the Virtual Brain and bring it back for your approval — it won’t teach until you approve the revised version.",
       "addContext": "Add context",
       "requestChanges": "Request changes",
       "contextPlaceholder": "Anything we got right or wrong? e.g. ‘He actually loves loud, upbeat music.’",

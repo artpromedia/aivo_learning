@@ -2057,6 +2057,7 @@
       "preClone": "虚拟大脑审阅",
       "ready": "我准备好了！🧠",
       "removedNote": "{count, plural, one {已移除 # 条建议} other {已移除 # 条建议}}——Aivo 将不会使用这些",
+      "removalsSent": "你的删除请求已发送。Aivo 会修订虚拟大脑并再次请你批准——在你批准修订版本之前，它不会用于教学。",
       "requestChanges": "请求修改",
       "securePrivate": "安全且私密",
       "sendToAivo": "发送给 Aivo",

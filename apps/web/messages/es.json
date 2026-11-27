@@ -2057,6 +2057,7 @@
       "preClone": "Revisión del Cerebro Virtual",
       "ready": "¡Estoy listo! 🧠",
       "removedNote": "{count, plural, one {# sugerencia eliminada} other {# sugerencias eliminadas}}: Aivo no las usará",
+      "removalsSent": "Se enviaron tus eliminaciones. Aivo revisará el Cerebro Virtual y lo traerá de vuelta para tu aprobación; no enseñará hasta que apruebes la versión revisada.",
       "requestChanges": "Solicitar cambios",
       "securePrivate": "Seguro y privado",
       "sendToAivo": "Enviar a Aivo",

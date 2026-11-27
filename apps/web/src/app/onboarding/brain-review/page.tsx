@@ -57,6 +57,7 @@ function LegacyBrainReviewPage() {
   const [denyErr, setDenyErr] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
   const [approveErr, setApproveErr] = React.useState(false);
+  const [removalsSent, setRemovalsSent] = React.useState(false);
   const ctxRef = React.useRef<HTMLTextAreaElement>(null);
   const denyRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -100,13 +101,17 @@ function LegacyBrainReviewPage() {
     setApproveErr(false);
     // Carry any chips the parent removed as a change request so the clone is revised before it
     // teaches. If it can't be recorded, stop — advancing would silently drop the removals.
+    // J4: removals are applied BEFORE approval — the brain is not approved
+    // with chips the parent removed; it returns revised for a fresh approval.
     if (denied.size > 0) {
       const dropRes = await api.submitChangeRequest(learnerId, `Remove from profile: ${Array.from(denied).join(", ")}`);
+      setApproving(false);
       if (dropRes.status !== "success") {
-        setApproving(false);
         setApproveErr(true);
         return;
       }
+      setRemovalsSent(true);
+      return;
     }
     // M06: consent is collected BEFORE the child's baseline activities (the
     // adaptive runner's guardian-consent beat; the server gates the run on
@@ -430,6 +435,11 @@ function LegacyBrainReviewPage() {
                 </span>
                 <span className="flex-1 text-sm leading-relaxed text-muted-strong">{t("consentLabel", { name })}</span>
               </button>
+              {removalsSent && (
+                <p role="status" className="mb-3.5 rounded-md border border-subtle bg-white px-4 py-3 text-sm font-bold text-ink">
+                  {t("removalsSent")}
+                </p>
+              )}
               {approveErr && (
                 <p role="alert" className="mb-3.5 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
                   <AlertTriangle className="size-4" aria-hidden /> {t("approveError")}

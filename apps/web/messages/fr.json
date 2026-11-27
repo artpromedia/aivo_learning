@@ -2057,6 +2057,7 @@
       "preClone": "Examen du Cerveau virtuel",
       "ready": "Je suis prêt ! 🧠",
       "removedNote": "{count, plural, one {# suggestion supprimée} other {# suggestions supprimées}} — Aivo ne les utilisera pas",
+      "removalsSent": "Vos suppressions ont été envoyées. Aivo révisera le Cerveau virtuel et vous le soumettra à nouveau — il n’enseignera pas avant que vous approuviez la version révisée.",
       "requestChanges": "Demander des modifications",
       "securePrivate": "Sécurisé et privé",
       "sendToAivo": "Envoyer à Aivo",

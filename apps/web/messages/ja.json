@@ -2057,6 +2057,7 @@
       "preClone": "バーチャル・ブレインの確認",
       "ready": "準備できました！🧠",
       "removedNote": "{count, plural, one {# 件の提案を削除しました} other {# 件の提案を削除しました}} — Aivoはこれらを使用しません",
+      "removalsSent": "削除内容を送信しました。Aivoがバーチャル・ブレインを修正し、改めて承認をお願いします。修正版を承認するまで指導には使われません。",
       "requestChanges": "変更をリクエスト",
       "securePrivate": "安全＆プライベート",
       "sendToAivo": "Aivoに送信",
