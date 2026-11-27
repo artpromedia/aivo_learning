@@ -237,15 +237,25 @@ def _default_slots(band: str) -> list[dict[str, Any]]:
         teach,
         guided,
         _slot("s5", "practice", kind, "practice", primary, tier="core"),
-        _slot("s6", "practice", "speak", "practice", "explain-your-thinking@1", tier="challenge"),
-        _slot("s7", "show", kind, "independent_check", primary),
+        # LS4: after a selection primary the second practice slot is a keyed
+        # production step, and it is the independent check.
+        (
+            _slot("s6", "practice", "order", "practice", "put-in-order@1", tier="challenge")
+            if band == "6-8"
+            else _slot("s6", "practice", "speak", "practice", "explain-your-thinking@1", tier="challenge")
+        ),
+        (
+            _slot("s7", "show", "order", "independent_check", "put-in-order@1")
+            if band == "6-8"
+            else _slot("s7", "show", kind, "independent_check", primary)
+        ),
         reflect,
     ]
 
 
 _DEFAULT_EVIDENCE = {
     "k5": {"primary": "sort", "secondary": "draw", "source": "band_default"},
-    "6-8": {"primary": "investigate", "secondary": "explain", "source": "band_default"},
+    "6-8": {"primary": "investigate", "secondary": "sequence", "source": "band_default"},
     "9-12": {"primary": "model", "secondary": "explain", "source": "band_default"},
 }
 

@@ -58,6 +58,7 @@ import {
   type VerifiableRenderProfile,
   type VerifiableStep,
 } from "./accommodation-verifier.js";
+import { bridgeSameFamilyOverrideAllowed } from "./redteam-review-agent.js";
 
 export const UNIFIED_ENVELOPE_GATE_RUNNER_VERSION = "envelope-gate-runner/1" as const;
 
@@ -750,6 +751,8 @@ export interface UnifiedEnvelopeGateInput {
   activity?: ActivityContractGateInput | null;
   /** Pluggable WS9 red-team review agent — fail closed if missing, throws, or rejects. */
   reviewEnvelope?: EnvelopeReviewAgent | null;
+  /** Further serve-path checks stamped with the rest (e.g. the LS4 participation gate); a failed one fails the envelope. */
+  extraChecks?: readonly LessonEnvelopeGateCheck[];
   evaluatedAt?: string;
 }
 
@@ -891,7 +894,14 @@ export async function runUnifiedEnvelopeGates(
         const sameFamily =
           verdict.reviewerModelFamily.trim().toLowerCase() ===
           verdict.generatorModelFamily.trim().toLowerCase();
-        if (sameFamily) {
+        if (sameFamily && verdict.passed && verdict.bridgeSameFamilyOverride === true && bridgeSameFamilyOverrideAllowed()) {
+          reviewVerdict = verdict;
+          reviewCheck = {
+            gateId: "redteam-review",
+            status: "passed",
+            note: `red-team review verdict ${verdict.verdictId} passed under the Phase 1 staging bridge same-family override (${verdict.reviewerModelFamily}); not a Phase 2 certification`,
+          };
+        } else if (sameFamily) {
           reviewVerdict = { ...verdict, passed: false };
           reviewCheck = {
             gateId: "redteam-review",
@@ -925,6 +935,7 @@ export async function runUnifiedEnvelopeGates(
   }
 
   checks.push(reviewCheck);
+  checks.push(...(input.extraChecks ?? []));
 
   const failedGates = checks
     .filter((check) => check.status === "failed")

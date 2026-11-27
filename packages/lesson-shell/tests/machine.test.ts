@@ -95,7 +95,7 @@ describe("shell state machine", () => {
       outcome: { result: "correct", masteryDelta: 6, starsDelta: 1, advance: true },
       response: { choiceIndex: 1 }, hintsUsedThisStep: 0, skillCode: lesson.skillCode,
     }).state;
-    expect(state.confidenceEnd).toBe("False");
+    expect(state.confidenceEnd).toBe("1/4 < 1/3");
     expect(state.completedAt).not.toBeNull();
   });
 

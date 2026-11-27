@@ -268,6 +268,8 @@ function verdictSigningPayload(verdict: Omit<RedteamReviewVerdict, "verdictSigna
     rubricVersion: verdict.rubricVersion,
     reviewerOfRecord: verdict.reviewerOfRecord,
     decidedAt: verdict.decidedAt,
+    // Signed, so a bridge verdict can never be passed off as an independent one.
+    ...(verdict.bridgeSameFamilyOverride ? { bridgeSameFamilyOverride: true } : {}),
   });
 }
 
@@ -333,6 +335,30 @@ export interface ReviewerIndependenceInput {
   thirdReviewerModelFamily?: string;
   /** Optional caller-specified independent solve pass count. */
   solvePasses?: number;
+  /**
+   * Phase 1 staging test bridge only: the bridge reviewer may clear the
+   * same-family / same-model refusal. Honoured only while
+   * `bridgeSameFamilyOverrideAllowed()` holds; the assessment says it was used.
+   */
+  bridgeSameFamilyOverride?: boolean;
+}
+
+/**
+ * Whether the Phase 1 bridge same-family override is permitted here: the
+ * explicit staging gate, the test bridge serving lesson scripts, and never a
+ * production environment. Production keeps strict generator != reviewer.
+ */
+export function bridgeSameFamilyOverrideAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
+  const on = (v: string | undefined) => (v ?? "").trim().toLowerCase() === "true";
+  const production = [env.NODE_ENV, env.APP_ENV, env.AIVO_ENV, env.DEPLOY_ENV, env.ENVIRONMENT].some((v) =>
+    ["production", "prod"].includes((v ?? "").trim().toLowerCase()),
+  );
+  return (
+    !production &&
+    on(env.AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY) &&
+    on(env.AIVO_TEST_BRIDGE_ENABLED) &&
+    (env.AIVO_LESSON_SCRIPT_MODE ?? "").trim() === "llm_test_bridge"
+  );
 }
 
 export interface ReviewerIndependenceAssessment {
@@ -345,6 +371,8 @@ export interface ReviewerIndependenceAssessment {
   requiredSolvePasses: number;
   mitigation: "none" | "third_model_family" | "dual_prompt_independent_solve";
   lineageNote?: string;
+  /** The Phase 1 bridge override cleared a same-family / same-model pairing. */
+  bridgeSameFamilyOverride?: true;
 }
 
 function normalizeFamily(value: string): string {
@@ -382,6 +410,21 @@ export function assertReviewerIndependence(input: ReviewerIndependenceInput): Re
       "missing_model_family",
       "Both generatorModelFamily and reviewerModelFamily must be declared for independence verification.",
     );
+  }
+  const bridgeOverride = input.bridgeSameFamilyOverride === true && bridgeSameFamilyOverrideAllowed();
+  if ((genFam === revFam || (genId && revId && genId.toLowerCase() === revId.toLowerCase())) && bridgeOverride) {
+    return {
+      ok: true,
+      generatorModelId: genId,
+      generatorModelFamily: input.generatorModelFamily,
+      reviewerModelId: revId,
+      reviewerModelFamily: input.reviewerModelFamily,
+      sharedLineageRisk: true,
+      requiredSolvePasses: Math.max(2, input.solvePasses ?? 2),
+      mitigation: "dual_prompt_independent_solve",
+      lineageNote: "Phase 1 staging test bridge: same-family reviewer permitted by AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY; not a Phase 2 certification.",
+      bridgeSameFamilyOverride: true,
+    };
   }
   if (genFam === revFam) {
     throw new ReviewerIndependenceError(
@@ -859,6 +902,8 @@ export interface RedteamReviewVerdict {
   /** Model serving provenance (Prompt T0 item 6): e.g. provider="anthropic", servedBy="test_bridge". */
   provider?: string;
   servedBy?: "owned" | "test_bridge";
+  /** Phase 1 staging test bridge: the reviewer shares the generator's family. Never a Phase 2 certification. */
+  bridgeSameFamilyOverride?: true;
 }
 
 export interface RedteamPipelineInput {
@@ -876,6 +921,8 @@ export interface RedteamPipelineInput {
   servedBy?: "owned" | "test_bridge";
   omniEduLineage?: ReviewerIndependenceInput["omniEduLineage"];
   thirdReviewerModelFamily?: string;
+  /** Ask for the Phase 1 bridge same-family override (honoured only where `bridgeSameFamilyOverrideAllowed()`). */
+  allowBridgeSameFamily?: boolean;
   reviewerClient: RedteamReviewerModelClient;
   /** Optional explicit answer-key expectations in addition to `studioInput.hostKey`. */
   expectedAnswerKey?: RedteamAnswerKeyExpectation;
@@ -1259,6 +1306,7 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
     omniEduLineage: input.omniEduLineage,
     thirdReviewerModelFamily: input.thirdReviewerModelFamily,
     solvePasses: input.minSolvePasses,
+    bridgeSameFamilyOverride: input.allowBridgeSameFamily === true,
   });
 
   const evidence: RedteamReviewVerdict["evidence"] = [];
@@ -1292,6 +1340,7 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
       reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
       ...(input.provider ? { provider: input.provider } : {}),
       ...(input.servedBy ? { servedBy: input.servedBy } : {}),
+      ...(independence.bridgeSameFamilyOverride ? { bridgeSameFamilyOverride: true as const } : {}),
     };
     return {
       ...unsigned,

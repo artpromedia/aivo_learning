@@ -204,7 +204,7 @@ export const ALL_TUTORS_LESSON_CONTENT: AllTutorsLessonContent[] = [
     },
     guided: {
       prompt: "Scientists guess first. We drop a ROCK in water — your prediction?",
-      choices: [{ t: "It sinks", correct: true }, { t: "It floats" }],
+      choices: [{ t: "It sinks", correct: true }, { t: "It floats" }, { t: "It melts away" }],
       hints: ["Is a rock heavy for its size, like stone?"],
       anotherWay: "Picture the bathtub: what does a stone do?",
       feedback: "It sinks — and your guess was real science.",

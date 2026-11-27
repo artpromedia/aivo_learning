@@ -93,6 +93,7 @@ import {
   type StudioRubric,
 } from "./lesson-studio-plan.js";
 import { constructedDefinitionFor } from "./work-evidence.js";
+import { studioParticipationCheck } from "./participation-gate.js";
 
 export const LESSON_STUDIO_SESSION_FORMAT = LESSON_STUDIO_FORMAT;
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex");
@@ -555,8 +556,10 @@ const reviewPort: GenerationPorts["review"] = async (plan: TrustedLessonPlan, le
     practiceStepIndexes: planRecord.practiceStepIndexes ?? [],
   };
   const policy = reviewStudioLesson(input);
-  const checks: StudioReviewCheck[] = [...policy.checks];
-  let decision = policy.decision;
+  // LS4: a generated lesson whose working steps are under 40% production is refused.
+  const participation = studioParticipationCheck(lesson);
+  const checks: StudioReviewCheck[] = [...policy.checks, participation];
+  let decision = participation.outcome === "failed" ? "rejected" : policy.decision;
   let reviewer: string = LESSON_STUDIO_AUTOMATED_REVIEWER;
   const second = lessonStudioSecondReviewer();
   if (decision === "accepted" && second) {

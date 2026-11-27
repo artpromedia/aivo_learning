@@ -44,7 +44,7 @@ export function sortExample(): Step[] {
 
 /** A grade 10 model: parts of a cell and what each does. */
 export function modelExample(): Step[] {
-  return realizeEdited("29-nova-g10-standard-standard", "Inside a cell", "By the end you'll match the parts of a cell to their jobs.", (steps) => {
+  return realizeEdited("23-nova-g10-standard-standard", "Inside a cell", "By the end you'll match the parts of a cell to their jobs.", (steps) => {
     Object.assign(steps[4]!, {
       prompt: "Build the model of a cell: put each part with the job it does.",
       simplePrompt: "Match each cell part to its job.",

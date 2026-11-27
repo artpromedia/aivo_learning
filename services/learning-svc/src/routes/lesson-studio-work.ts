@@ -11,6 +11,7 @@
  * the signed-in caller's access to that learner, and every pin. A step key
  * is a name, never a permission.
  */
+import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { and, asc, eq } from "drizzle-orm";
 import { lessonSessions, lessonShellEvents, lessonStudioAssignments, lessonStudioGenerations, lessonStudioStepWork } from "@aivo/db";
@@ -40,6 +41,8 @@ import {
   type StudioSession,
 } from "@aivo/lesson-studio";
 import { emitLessonAudit } from "../lib/audit.js";
+import { learningRouteLog } from "../lib/route-log.js";
+import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
 import { lessonDeliveryDocument } from "../services/generated-studio-wire.js";
 import type { CompiledLesson, StoredGeneratedLesson } from "../services/generated-studio-v1/index.js";
 import type { ServedLessonDelivery } from "../services/generated-studio-v1/src/core/projectServedLesson.js";
@@ -229,6 +232,37 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     const { expectedGenerationId, ...pins } = parsed.data.request;
     const ctx = await studioStepContext(request, db, { ...pins, generationId: expectedGenerationId }, { action: "read", compile: true });
     if (isRefusal(ctx)) return sendRefusal(reply, ctx);
+    // Defect #11: a studio-served step clears the same unified gate as a lesson-shell serve, or is refused.
+    if (unifiedEnvelopeGatesEnabled()) {
+      const resolved = ctx.resolved!;
+      const gate = await gateServedStudioLesson(db, {
+        tenantId: ctx.assignment.tenantId,
+        envelopeId: `lesson-studio:${ctx.generation.generationId}`,
+        deliveries: ctx.compiled!.steps,
+        studioInput: {
+          plan: resolved.plan,
+          lesson: ctx.stored.lesson,
+          publicContext: undefined,
+          criteria: (ctx.assignment.rubric as StudioRubric).criteria,
+          hostKey: (ctx.assignment.scoring as StudioHostKey | null) ?? null,
+          definitionValues: null,
+          goalStatements: resolved.goalStatements,
+          siblings: [],
+          practiceStepIndexes: (ctx.assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
+        },
+        targetObjective: ctx.delivery?.studio.goal ?? ctx.stored.lesson.title,
+        targetGrade: String(resolved.plan.grade),
+        deliveryLevel: String(resolved.plan.grade),
+        locale: (resolved.context as { language?: string } | null)?.language ?? "en",
+        learnerContextDigest: createHash("sha256").update(`${ctx.assignment.learnerId}:${resolved.plan.request.profileRevision}`).digest("hex"),
+        requiredAccommodations: resolved.requiredAccommodations,
+        contentModel: ctx.generation.modelVersion ?? null,
+      });
+      if (!gate.ok) {
+        learningRouteLog.logger.warn({ event: "lesson_studio_envelope_gate_failed", generationId: ctx.generation.generationId, failedGates: gate.failedGates }, "studio delivery failed the unified envelope gate; refusing to serve");
+        return reply.code(503).send({ error: "lesson_gate_failed", code: "lesson_gate_failed", retryable: true, failedGates: gate.failedGates });
+      }
+    }
     return reply.send(
       lessonDeliveryDocument({ plan: ctx.resolved!.plan, compiled: ctx.compiled!, stored: { generationId: ctx.stored.generationId, contentSha256: ctx.stored.contentSha256 }, evidence: ctx.evidence }, ctx.stepIndex),
     );

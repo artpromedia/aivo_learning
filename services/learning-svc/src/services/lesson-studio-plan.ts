@@ -77,6 +77,7 @@ import {
   type VerifiableRenderProfile,
 } from "./accommodation-verifier.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import type { SubjectCheckSpec } from "@aivo/scoring";
 
 export const LESSON_STUDIO_PLAN_VERSION = "aivo.lesson-studio-plan/1" as const;
 export const STUDIO_HOST_KEY_CONTRACT = "aivo.studio-host-key.v1" as const;
@@ -166,6 +167,12 @@ export interface StudioHostKey {
    * entry the key also names) is met; there is no single canonical model.
    */
   constraints?: StudioModelConstraint[];
+  /**
+   * LS2 compose: the subject-native checker (`@aivo/scoring` subject-checker/1)
+   * that reads the learner's written work — math equivalence, science CER,
+   * ELA text evidence, traced code output, a rhythm or a world-language phrase.
+   */
+  subject?: SubjectCheckSpec;
 }
 
 /** One linear constraint over a model's counters (`aivo.studio-host-key.v1` `constraints`). */
