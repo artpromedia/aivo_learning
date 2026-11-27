@@ -25,6 +25,12 @@ import {
 } from "@/lib/learner-analytics";
 import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
 import { purgeBrowserTodayHints } from "@/lib/today-cache";
+import {
+  cacheReserveEnvelopesInWorker,
+  purgeLearnerReserveInWorker,
+  registerLessonReserveServiceWorker,
+  type WebReserveEnvelope,
+} from "@/lib/offline/reserveServiceWorker";
 import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
 import { AivoLogo } from "@/components/brand/AivoLogo";
@@ -96,6 +102,30 @@ export function LearnerAppShell({
 
   React.useEffect(() => {
     activateLessonShellAccount(user.id);
+    let cancelled = false;
+    void (async () => {
+      const registered = await registerLessonReserveServiceWorker().catch(() => false);
+      if (!registered || cancelled) return;
+      try {
+        const res = await fetch(
+          `/api/bff/learning/api/learning/lesson-reserve/envelopes?learnerId=${encodeURIComponent(user.id)}`,
+          { credentials: "same-origin" },
+        );
+        if (!res.ok || cancelled) return;
+        const payload = (await res.json()) as { envelopes?: WebReserveEnvelope[] };
+        if (Array.isArray(payload?.envelopes) && payload.envelopes.length > 0 && !cancelled) {
+          await cacheReserveEnvelopesInWorker({
+            learnerId: user.id,
+            envelopes: payload.envelopes,
+          });
+        }
+      } catch {
+        /* best-effort lookahead reserve prefetch never blocks learner chrome */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user.id]);
 
   const p = presentation.homePresentation({
@@ -181,7 +211,10 @@ export function LearnerAppShell({
                   release screen (/learner/exit), never a one-tap bypass. */}
               <Link
                 href="/learner/exit"
-                onClick={purgeBrowserTodayHints}
+                onClick={() => {
+                  purgeBrowserTodayHints();
+                  void purgeLearnerReserveInWorker(user.id).catch(() => undefined);
+                }}
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-orange-700 hover:bg-surface"
               >
                 <LogOut className="size-4" aria-hidden /> {tShell("signOut")}

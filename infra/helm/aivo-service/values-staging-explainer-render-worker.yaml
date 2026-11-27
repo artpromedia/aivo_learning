@@ -51,6 +51,8 @@ env:
   PORT: "3000"
   NODE_OPTIONS: "--max-old-space-size=1024"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-staging-explainer-media"
+  AIVO_OWNED_TTS_ENABLED: "true"
+  AIVO_OWNED_TTS_URL: "http://ai-svc:3000"
   # Hard wall-clock timeout per render job (5 min); timed-out jobs abort cleanly
   # and mark descriptors for storyboard + client-TTS fallback.
   EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"

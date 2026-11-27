@@ -36,6 +36,9 @@ env:
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "true"
   PROJECT_MEDIA_S3_BUCKET: "aivo-staging-project-media"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-staging-explainer-media"
+  AIVO_OWNED_TTS_ENABLED: "true"
+  AIVO_OWNED_TTS_URL: "http://ai-svc:3000"
+  EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"
 
 readinessProbe:
   httpGet:

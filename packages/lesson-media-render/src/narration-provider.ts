@@ -354,7 +354,9 @@ export function resolveDefaultNarrationProvider(
 ): NarrationProvider {
   const ownedUrl =
     env.AIVO_OWNED_TTS_URL?.trim() ||
-    (env.AIVO_OWNED_TTS_ENABLED === "true" ? env.AIVO_MODEL_GATEWAY_URL?.trim() : "");
+    (env.AIVO_OWNED_TTS_ENABLED === "true"
+      ? env.AIVO_MODEL_GATEWAY_URL?.trim() || env.AI_SVC_URL?.trim()
+      : "");
   if (ownedUrl) {
     return new OwnedTtsNarrationProvider({
       baseUrl: ownedUrl,

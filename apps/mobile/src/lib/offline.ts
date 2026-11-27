@@ -52,6 +52,11 @@ import { purgeNativeStageJournals } from "@mobile/lib/stageJournalStorage";
 import { purgeRecognitionMarkers, setRecognitionAccount } from "@mobile/lib/recognitionStorage";
 import { clearLessonRewards } from "./lastLessonRewards";
 import { todayHintCache } from "./todayCache";
+import {
+  ReserveOfflineSyncManager,
+  purgeLearnerReserveOfflineData,
+  type OfflineReserveEnvelope,
+} from "./reserveOfflineSync";
 
 /**
  * P04: the signed-in account the durable learner stores belong to. The
@@ -77,6 +82,11 @@ export function setDurableAccount(accountId: string | null): void {
     void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
     void purgeMobileHomeworkScratchpads(previousAccountId).catch(() => undefined);
     void purgeTeachingStudioState(previousAccountId).catch(() => undefined);
+    void purgeLearnerReserveOfflineData(previousAccountId, {
+      accountId: previousAccountId,
+      keyStore: secureKeyValueStore,
+      dataStore: chunkedSecureKeyValueStore,
+    }).catch(() => undefined);
   }
   durableAccount = accountId;
   setTeachingStudioAccount(accountId);
@@ -250,6 +260,90 @@ async function notifyOfflineGrantRemovalsForSignOut(deps: {
  * account; sent when their account signs in again). Only entries no account
  * owns and the account's dead letters go (purgeForSignOut).
  */
+const mobileReserveSync = new ReserveOfflineSyncManager({
+  keyStore: secureKeyValueStore,
+  dataStore: chunkedSecureKeyValueStore,
+});
+
+/**
+ * WS6.4 — Download the learner's ready lookahead reserve envelopes (target 3)
+ * and persist them encrypted at rest under a per-learner SecureStore key.
+ * Safe to call after a completed session; never throws into UI code.
+ */
+export async function syncMobileReserveEnvelopes(
+  learnerId: string,
+  tutorSlug?: string,
+): Promise<void> {
+  const accountId = durableAccount;
+  if (!accountId || !learnerId) return;
+  try {
+    const auth = authHeaders() as Record<string, string>;
+    if (!auth.Authorization) return;
+    await mobileReserveSync.syncAfterSession({
+      accountId,
+      learnerId,
+      tutorSlug,
+      fetchReserve: async ({ learnerId: id, tutorSlug: slug, limit }) => {
+        const params = new URLSearchParams({ learnerId: id, limit: String(limit) });
+        if (slug) params.set("tutorSlug", slug);
+        const res = await boundFetch(
+          `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/envelopes?${params.toString()}`,
+          {
+            method: "GET",
+            headers: { Authorization: auth.Authorization },
+          },
+        );
+        if (!res.ok) return [];
+        const payload = (await res.json()) as { envelopes?: OfflineReserveEnvelope[] };
+        return Array.isArray(payload?.envelopes) ? payload.envelopes : [];
+      },
+    });
+  } catch {
+    /* best-effort post-session reserve sync must never disrupt the learner */
+  }
+}
+
+async function flushMobileReserveResponses(
+  accountId: string | null = durableAccount,
+  authHeaderOverride?: string,
+): Promise<void> {
+  if (!accountId) return;
+  try {
+    const authHeader = authHeaderOverride ?? (authHeaders() as Record<string, string>).Authorization;
+    if (!authHeader) return;
+    await mobileReserveSync.flushOfflineResponses({
+      accountId,
+      learnerId: accountId,
+      uploadResponse: async (entry) => {
+        const res = await boundFetch(
+          `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/responses`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: authHeader,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              learnerId: entry.learnerId,
+              id: entry.id,
+              envelopeId: entry.envelopeId,
+              reserveItemId: entry.reserveItemId,
+              tutorSlug: entry.tutorSlug,
+              stepId: entry.stepId,
+              response: entry.response,
+              completed: entry.completed,
+              recordedAt: entry.recordedAt,
+            }),
+          },
+        );
+        return res.ok;
+      },
+    });
+  } catch {
+    /* flush must never throw into UI code — entries stay queued */
+  }
+}
+
 export async function purgeLearnerDurableStores(accountId: string | null): Promise<void> {
   clearLessonRewards(accountId);
   await Promise.all(
@@ -276,6 +370,13 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       purgeMobileHomeworkScratchpads(accountId),
       purgeTeachingStudioState(accountId),
       purgeRecognitionMarkers(accountId),
+      accountId
+        ? purgeLearnerReserveOfflineData(accountId, {
+            accountId,
+            keyStore: secureKeyValueStore,
+            dataStore: chunkedSecureKeyValueStore,
+          })
+        : Promise.resolve(),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }
@@ -298,6 +399,7 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
         assessmentSubmitOutbox.flush(deps).catch(() => undefined),
         brainCorrectionOutbox.flush(deps).catch(() => undefined),
         learningProfileAckOutbox.flush(deps).catch(() => undefined),
+        flushMobileReserveResponses(accountId, authHeader).catch(() => undefined),
         notifyOfflineGrantRemovalsForSignOut(deps),
       ]);
       await Promise.race([replay, new Promise((r) => setTimeout(r, timeoutMs))]);
@@ -316,6 +418,7 @@ export async function flushAccountDurableQueues(): Promise<void> {
   await Promise.all([
     flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections(),
     flushLearningProfileAcks(), flushLearningExperienceOfflineOperations(durableAccount),
+    flushMobileReserveResponses(durableAccount),
   ]);
 }
 
@@ -333,6 +436,7 @@ export function startOutboxAutoFlush(): void {
   void flushBrainCorrections();
   void flushLearningProfileAcks();
   void flushLearningExperienceOfflineOperations(durableAccount);
+  void flushMobileReserveResponses(durableAccount);
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
       void flushOutbox();
@@ -340,6 +444,7 @@ export function startOutboxAutoFlush(): void {
       void flushBrainCorrections();
       void flushLearningProfileAcks();
       void flushLearningExperienceOfflineOperations(durableAccount);
+      void flushMobileReserveResponses(durableAccount);
     }
   });
 }

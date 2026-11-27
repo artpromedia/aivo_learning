@@ -33,30 +33,47 @@ auth headers, and `AppState`.
 | --- | --- | --- |
 | Lesson-shell completion | `sessionId` (server replays the summary on duplicate completes) | `TutorStage` |
 | Lesson-lock start / stop | `lessonlock-start:<lessonRef>` | `LessonLockProvider` |
+| Offline reserve response | `responseId` (`POST /api/learning/lesson-reserve/responses`, idempotent via `claimRequestKey`) | `offline.ts` (`ReserveOfflineSyncManager`) |
 
 Flushing happens on foreground transitions and after a manual retry.
 `startOutboxAutoFlush()` is armed **before** any copy promising background
 retry is shown, so the promise is true.
 
+**Lookahead lesson reserve (WS6 — target 3 lessons, minimum 2, Decision D5)**:
+- Backend routes in `services/learning-svc/src/routes/lesson-reserve.ts`
+  (allowlisted in `apps/web/src/lib/services/bff-allowlist.ts`):
+  - `GET /api/learning/lesson-reserve/envelopes`: relationship-checked and
+    tenant-scoped inside `withReserveTenantContext` (`FORCE ROW LEVEL SECURITY`
+    on `lesson_reserve_items`); returns up to 3 unexpired, gate-verified
+    envelopes per subject with all answer keys stripped.
+  - `POST /api/learning/lesson-reserve/responses`: idempotently replays queued
+    offline responses and marks completed reserve items `claimed` with learner
+    metering attribution.
+- **Mobile (`apps/mobile/src/lib/offline.ts` + `reserveOfflineSync.ts`)**:
+  `TutorStage` invokes `syncMobileReserveEnvelopes` after each completed online
+  session, persisting envelopes encrypted at rest with a per-learner 256-bit
+  key in `secureKeyValueStore` and ciphertext in `chunkedSecureKeyValueStore`
+  (7-day TTL). Queued offline responses flush automatically via
+  `flushAccountDurableQueues()`, `startOutboxAutoFlush()`, and
+  `beginSignOutTeardown()`.
+- **Web (`apps/web/src/components/learner/LearnerAppShell.tsx` +
+  `apps/web/src/lib/offline/reserveServiceWorker.ts` + `/sw-lesson-reserve.js`)**:
+  registers the reserve Service Worker on learner mount, prefetches up to 3
+  valid envelopes into the worker cache, and dispatches `PURGE_LEARNER_RESERVE`
+  on learner exit/sign-out.
+
 **Offline-readable**: content already fetched and cached, including prepared
-lesson content in the lesson cache. Cached content is groundwork for offline
-resume, not a claim of offline play — the shell still needs the server to
-score.
+lesson content in the lesson cache and verified lookahead reserve envelopes.
 
 **Online-required**: everything else. Profile creation and approval, IEP
 signatures, subscription changes, invitation acceptance, exports, payments and
 destructive actions all show a connection-required state rather than queuing.
 
-### Residual
-
-Only two operations are queued today. Extending the queue needs a stable
-operation id and a server-side idempotency contract per operation type —
-queueing a write the server would replay non-idempotently is worse than
-refusing it offline. This is listed as residual work in the inventory rather
-than described as done.
-
-## Cache scoping
+## Cache scoping and minor device data policy
 
 Query keys include the learner id, so learner A's data cannot survive a switch
 to learner B. Sign-out, role switch and learner switch each clear the state
-they scope. The navigation stack is pruned on the same events.
+they scope — including wiping encrypted reserve envelopes, queued offline
+reserve responses, per-learner encryption keys (`purgeLearnerReserveOfflineData`),
+and the web Service Worker reserve cache (`purgeLearnerReserveInWorker`). The
+navigation stack is pruned on the same events.

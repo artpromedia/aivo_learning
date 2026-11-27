@@ -875,6 +875,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/lesson-shell/tutors" },
     // LS-3: the aivo.lesson.v1 studio documents (@aivo/lesson-studio). The
     // internal assignment route is service-only and is not listed.
+    { method: "GET", pattern: "/api/learning/lesson-reserve/envelopes" },
+    { method: "POST", pattern: "/api/learning/lesson-reserve/responses" },
     { method: "POST", pattern: "/api/learning/lesson-studio/check" },
     { method: "POST", pattern: "/api/learning/lesson-studio/delivery" },
     { method: "POST", pattern: "/api/learning/lesson-studio/journey" },
@@ -1038,6 +1040,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // C18: the learner (or an adult acting for them) confirms what a recognized question says.
     { method: "POST", pattern: "/api/tutors/homework/:param/confirmation" },
     { method: "POST", pattern: "/api/tutors/homework/:param/correction" },
+    { method: "GET", pattern: "/api/tutors/homework/:param/oversight" },
+    { method: "PATCH", pattern: "/api/tutors/homework/:param/teacher-sharing" },
     // IX03: "asked for the answer n times; got guidance instead" — adult counts only (FX09 item 4).
     { method: "GET", pattern: "/api/tutors/learners/:param/answer-requests" },
     // RT D02 availability (REAL B04, tutor-svc cc7fba46): per-tutor effective availability, learner scope-gated.
@@ -1259,6 +1263,18 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     expr: "\"/api/bff/learning/api/learning\"",
     covers: ["GET learning /api/learning/offline/grants/:param/assets/:param"],
     note: "offlineAssetRequestPath() rewrites the manifest's asset URLs, which learning-svc builds as /api/learning/offline/grants/<id>/assets/<id> (routes/offline-packages.ts); downloaded with GET.",
+  },
+  {
+    file: "apps/mobile/src/lib/offline.ts",
+    expr: "`${apiUrl(\"\")}/api/bff/learning/api/learning/lesson-reserve/envelopes?${params.toString()}`",
+    covers: ["GET learning /api/learning/lesson-reserve/envelopes"],
+    note: "WS6.4 syncMobileReserveEnvelopes() downloads up to 3 lookahead reserve envelopes with GET.",
+  },
+  {
+    file: "apps/mobile/src/lib/offline.ts",
+    expr: "`${apiUrl(\"\")}/api/bff/learning/api/learning/lesson-reserve/responses`",
+    covers: ["POST learning /api/learning/lesson-reserve/responses"],
+    note: "WS6.4 flushMobileReserveResponses() replays queued offline reserve responses with POST.",
   },
   {
     file: "apps/web/src/components/adult-workspace/AdultWorkspace.tsx",

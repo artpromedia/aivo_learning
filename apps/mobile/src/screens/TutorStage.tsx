@@ -51,7 +51,14 @@ import { lessonShellPresentation, type LearnerPresentationMode } from "@/compone
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
-import { currentDurableAccount, flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import {
+  currentDurableAccount,
+  flushOutbox,
+  lessonCache,
+  outbox,
+  startOutboxAutoFlush,
+  syncMobileReserveEnvelopes,
+} from "@mobile/lib/offline";
 import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -439,7 +446,10 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         .put({ id: session.sessionId, learnerId, payload: session.lesson })
         .catch(() => {});
     }
-  }, [session.status, session.sessionId, session.lesson, learnerId]);
+    if (session.status === "complete" && !offline && learnerId) {
+      void syncMobileReserveEnvelopes(learnerId, tutorSlug).catch(() => {});
+    }
+  }, [session.status, session.sessionId, session.lesson, learnerId, offline, tutorSlug]);
 
   // W2 §8 "resumed": ONLY after a real keep-going on the resume offer, shown
   // until the learner advances past the resumed step (web-shell parity).

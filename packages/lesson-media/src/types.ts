@@ -614,6 +614,10 @@ export interface ExpandedExplainerDescriptor {
   narratedStepIds?: string[];
   media?: ExplainerRendition[];
   render?: ExplainerRenderInfo;
+  /** Typed fallback reason when render timed out, dead-lettered, or failed. */
+  fallbackReason?: ExplainerFallbackReason;
+  /** Effective playback mode (e.g. storyboard_client_tts after render timeout). */
+  playbackMode?: ExplainerPlaybackMode;
   playback?: {
     state: ExplainerPlaybackState;
     progressMs: number | null;
