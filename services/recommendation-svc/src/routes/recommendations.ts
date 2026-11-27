@@ -102,8 +102,6 @@ interface DecisionBody {
   variation?: DifficultyVariation;
   /** WS1.6 (D3): approver context (freeText for audit/approvers only; structuredOptions for generation). */
   context?: ApproverContextInput;
-  /** Optional enrolled grade band override for variation stretch validation when DB is absent. */
-  enrolledBand?: string;
 }
 
 export interface RecommendationRouteDeps {
@@ -207,6 +205,18 @@ export function registerRecommendationRoutes(
   const db = deps.db ?? null;
   const loadTenantEnrollment = deps.loadTenantEnrollment;
   const followUpResponsesByRecId = new Map<string, RecordedApproverFollowUp[]>();
+
+  /** The learner's enrolled grade from the learner record, or null without a db. */
+  async function enrolledGradeOf(learnerId: string): Promise<string | null> {
+    if (!db) return null;
+    const { learners } = await import("@aivo/db");
+    const [row] = await (db as any)
+      .select({ gradeLevel: learners.gradeLevel })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    return row?.gradeLevel == null ? null : String(row.gradeLevel);
+  }
   const resolveAccess =
     deps.resolveAccess ??
     (db ? (input: LearnerAccessInput) => resolveLearnerAccess(db as never, input) : null);
@@ -989,8 +999,10 @@ export function registerRecommendationRoutes(
             : {};
         const fromBand = String(proposedObj.from ?? recommendation.currentValue ?? "");
         const proposedToBand = String(proposedObj.to ?? "");
+        // D-08: the stretch limit is measured from the learner's enrolled grade
+        // on the server's learner record, never from the request body.
         const enrolledBand = String(
-          request.body.enrolledBand ?? proposedObj.enrolledBand ?? proposedToBand,
+          (await enrolledGradeOf(recommendation.learnerId)) ?? proposedObj.enrolledBand ?? proposedToBand,
         );
         const validation = validateDifficultyVariation(request.body.variation, {
           fromBand,

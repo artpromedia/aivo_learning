@@ -112,6 +112,7 @@ export const NOVA_UNIT_FRACTIONS_PROGRAM: TeachingProgram = {
         choices: [
           { key: "yes", misconceptionId: "unequal_parts_ok" },
           { key: "no", correct: true },
+          { key: "1/3", misconceptionId: "part_to_part" },
         ],
         answerFingerprint: "equal-parts-check:4",
       },
@@ -271,7 +272,7 @@ const NEUTRAL_BAR: TeachingRealization = {
       anotherWay: "The parts are different sizes, so the shaded part is not one fourth. Fourths need 4 equal parts.",
       feedbackRight: "Right — the parts aren't equal, so it isn't a fourth.",
       stimulusText: ["A bar cut into 4 parts of different sizes, with the smallest part shaded."],
-      choiceText: { yes: "Yes, it's 1/4", no: "No — the parts aren't equal" },
+      choiceText: { yes: "Yes, it's 1/4", no: "No — the parts aren't equal" , "1/3": "No — it's 1/3: 1 part next to 3 parts" },
     },
     "uf-g2-followup": {
       prompt: "Let's try a new one together. Which bar is cut into thirds — 3 equal parts?",
@@ -403,7 +404,7 @@ const TRAINS_CARGO_PANEL: TeachingRealization = {
       anotherWay: "The sections are different lengths, so the loaded one is not a fourth. Fourths need 4 equal sections.",
       feedbackRight: "Right — the sections aren't equal, so it isn't a fourth.",
       stimulusText: ["A cargo panel marked into 4 sections of different lengths, with the shortest section loaded."],
-      choiceText: { yes: "Yes, it's 1/4", no: "No — the sections aren't equal" },
+      choiceText: { yes: "Yes, it's 1/4", no: "No — the sections aren't equal" , "1/3": "No — it's 1/3: 1 part next to 3 parts" },
     },
     "uf-g2-followup": {
       prompt: "Let's check a new train together. Which cargo panel is marked into thirds — 3 equal sections?",
@@ -531,7 +532,7 @@ const TRAINS_RAIL_LOGISTICS: TeachingRealization = {
       anotherWay: "The zones have different areas, so the assigned zone isn't a fourth. Fourths need 4 equal zones.",
       feedbackRight: "Right — unequal zones, so it isn't a fourth.",
       stimulusText: ["A deck split into 4 zones of different sizes, with the smallest zone assigned."],
-      choiceText: { yes: "Yes, it's 1/4", no: "No — the zones aren't equal" },
+      choiceText: { yes: "Yes, it's 1/4", no: "No — the zones aren't equal" , "1/3": "No — it's 1/3: 1 part next to 3 parts" },
     },
     "uf-g2-followup": {
       prompt: "Review two draft layouts with me. Which deck is divided into thirds — 3 equal zones?",
@@ -663,7 +664,7 @@ const ORANGES_SECTORS: TeachingRealization = {
       anotherWay: "The wedges are different sizes, so the highlighted wedge is not a fourth. Fourths need 4 equal wedges.",
       feedbackRight: "Right — the wedges aren't equal, so it isn't a fourth.",
       stimulusText: ["An orange sliced into 4 wedges of different sizes, with the smallest wedge highlighted."],
-      choiceText: { yes: "Yes, it's 1/4", no: "No — the wedges aren't equal" },
+      choiceText: { yes: "Yes, it's 1/4", no: "No — the wedges aren't equal" , "1/3": "No — it's 1/3: 1 part next to 3 parts" },
     },
     "uf-g2-followup": {
       prompt: "Let's try a new snack together. Which orange is sliced into thirds — 3 equal wedges?",
@@ -791,7 +792,7 @@ const APPLES_TART: TeachingRealization = {
       anotherWay: "The slices are different sizes, so the highlighted slice is not a fourth. Fourths need 4 equal slices.",
       feedbackRight: "Right — the slices aren't equal, so it isn't a fourth.",
       stimulusText: ["An apple tart cut into 4 slices of different sizes, with the smallest slice highlighted."],
-      choiceText: { yes: "Yes, it's 1/4", no: "No — the slices aren't equal" },
+      choiceText: { yes: "Yes, it's 1/4", no: "No — the slices aren't equal" , "1/3": "No — it's 1/3: 1 part next to 3 parts" },
     },
     "uf-g2-followup": {
       prompt: "Let's check two new tarts together. Which tart is cut into thirds — 3 equal slices?",

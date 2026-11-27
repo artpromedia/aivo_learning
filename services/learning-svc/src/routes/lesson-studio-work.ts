@@ -11,6 +11,8 @@
  * the signed-in caller's access to that learner, and every pin. A step key
  * is a name, never a permission.
  */
+import { shuffleStudioDelivery } from "../services/studio-choice-shuffle.js";
+import { choiceShuffleEnabled } from "./lesson-shell.js";
 import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { and, asc, eq } from "drizzle-orm";
@@ -157,9 +159,14 @@ export async function studioStepContext(
   if (pinned.plan.request.occurrenceId !== occurrencePinOf(assignment)) return notFound;
   try {
     const result = await lessonStudioGenerationService().run({ db, assignment, resolved: pinned });
-    const delivery = result.compiled.steps[stepIndex];
-    if (!delivery) return notFound;
-    return { ...base, resolved: pinned, compiled: result.compiled, delivery };
+    const compiledStep = result.compiled.steps[stepIndex];
+    if (!compiledStep) return notFound;
+    const delivery = choiceShuffleEnabled()
+      ? shuffleStudioDelivery(compiledStep, { learnerId: assignment.learnerId, attempt: generation.generationId })
+      : compiledStep;
+    const steps = [...result.compiled.steps];
+    steps[stepIndex] = delivery;
+    return { ...base, resolved: pinned, compiled: { ...result.compiled, steps }, delivery };
   } catch (err) {
     return refusalForRuntimeError(err);
   }

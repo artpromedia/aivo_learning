@@ -842,7 +842,8 @@ export async function runUnifiedEnvelopeGates(
     verifiableLesson,
     verifiableProfile,
     requiredAccommodations,
-    input.accommodationOptions,
+    // D-18: an accommodation no verifier rule knows is a failure, never a silent pass.
+    { strictUnknown: true, ...input.accommodationOptions },
   );
 
   const accommodationsApplied: LessonEnvelopeAccommodation[] = accommodationResult.checks.map(

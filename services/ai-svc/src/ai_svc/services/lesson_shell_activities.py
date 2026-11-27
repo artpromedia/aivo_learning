@@ -1145,6 +1145,9 @@ def build_learner_profile_block(
         f"read-aloud {'available' if supports.get('audioSupport') else 'not relied on'}, "
         f"visual support {_data(supports.get('visualSupport'), 20)}.",
     ]
+    level = ctx.get("functioningLevel")
+    if isinstance(level, str) and 0 < len(level) <= 40:
+        lines.append(f"- Functioning level: {_data(level, 40)}.")
     active = accommodations["active"][:12]
     if active:
         lines.append("- Accommodations in force: " + ", ".join(_data(a, 60) for a in active) + ".")

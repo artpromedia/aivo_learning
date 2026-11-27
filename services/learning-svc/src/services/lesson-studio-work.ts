@@ -299,6 +299,18 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
       const met = work.ordered.length === sequence.length && sequence.every((id, index) => work.ordered[index] === id);
       return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
     }
+    case "sketch": {
+      // S5: a sketch is scored on the learner's description of it; strokes are never evidence.
+      if (!key?.subject || !work.description.trim()) return { scorer: null };
+      const checked = checkSubjectResponse(key.subject, work.description);
+      if (checked.outcome === "blank") return { scorer: null };
+      return {
+        scorer: SUBJECT_CHECKER_VERSION,
+        outcome: checked.outcome,
+        feedback: subjectFeedbackText(checked.feedback),
+        subject: { misconception: checked.misconception, revisionPrompt: checked.revisionPrompt?.slice(0, 800) ?? null },
+      };
+    }
     case "compose": {
       if (!definition && key?.subject) {
         // LS2: the subject-native checker reads the written fields in served order.
@@ -325,6 +337,41 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
 }
 
 /* --------------------------------- Verdict -------------------------------- */
+
+const wordCount = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * S5: unscored sketch, ink and spoken work still gets a typed next step. When
+ * a piece the reviewer needs is missing, the learner is asked to revise;
+ * otherwise the work waits for review and the prompt says how to strengthen it.
+ */
+function unscoredWorkGuidance(
+  studio: ServedLessonDelivery["studio"],
+  work: StudioSubmittedWork,
+  inputMode: string | null | undefined,
+): { subject: StudioSubjectCheck; revise: boolean } | null {
+  const written = studio.options.map((option) => work.fields[option.id] ?? "").join(" ");
+  if (studio.tool === "sketch") {
+    if (!work.description.trim()) {
+      return { revise: true, subject: { misconception: "sketch_unexplained", revisionPrompt: "Add a sentence that tells what your sketch shows and why." } };
+    }
+    if (wordCount(work.description) < 4) {
+      return { revise: true, subject: { misconception: "explanation_too_short", revisionPrompt: "Say more about your sketch: name each part and how it shows your answer." } };
+    }
+    return { revise: false, subject: { misconception: null, revisionPrompt: "Check that every part of your sketch is labelled. You can still change it before it is reviewed." } };
+  }
+  if (studio.tool !== "compose") return null;
+  if (inputMode === "ink" && !written.trim()) {
+    return { revise: true, subject: { misconception: "ink_unreadable", revisionPrompt: "Write your answer in words or numbers in the answer box so it can be checked." } };
+  }
+  if (inputMode === "dictate" && wordCount(written) < 4) {
+    return { revise: true, subject: { misconception: "spoken_answer_too_short", revisionPrompt: "Say a little more: tell your answer and one reason for it." } };
+  }
+  if (inputMode === "ink" || inputMode === "dictate") {
+    return { revise: false, subject: { misconception: null, revisionPrompt: "Read your answer back and check it answers the question. You can still change it before it is reviewed." } };
+  }
+  return null;
+}
 
 export interface StudioVerdictInput {
   step: StudioStepFacts;
@@ -380,6 +427,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
   let scorer: string | null = null;
   let workFeedback: string | null = null;
   let workSubject: StudioSubjectCheck | null = null;
+  let revisionNeeded = false;
   if (step.evidence === "practice") {
     facts = { ...base, result: "recorded", masteryDelta: 0, validity: "unscored", reasonCode: "practice_only", countsTowardMastery: false };
   } else if (studio.tool === "observe") {
@@ -393,6 +441,12 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
     if (score.scorer !== null && score.subject) workSubject = score.subject;
     if (score.scorer === null) {
       facts = { ...base, result: "accepted", masteryDelta: 0, reasonCode: "adult_review_pending", countsTowardMastery: false };
+      const guidance = unscoredWorkGuidance(studio, work, input.inputMode);
+      if (guidance) {
+        workSubject = guidance.subject;
+        workFeedback = guidance.subject.revisionPrompt;
+        revisionNeeded = guidance.revise;
+      }
     } else if (score.outcome === "outside_rubric") {
       scorer = score.scorer;
       facts = { ...base, result: "accepted", masteryDelta: 0, reasonCode: "outside_rubric_review", countsTowardMastery: false };
@@ -436,7 +490,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
       },
     },
   };
-  const status = studioCheckStatusFor(receipt);
+  const status = revisionNeeded ? "revise" : studioCheckStatusFor(receipt);
   // One cue: the step's own reviewed feedback, a question about the learner's work. It states no result.
   // A subject checker's cue names what this work got right and what to fix first.
   return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : (workFeedback ?? studio.feedback), ...(workSubject && status !== "empty" ? { subject: workSubject } : {}) }, workDigest, scorer, envelope };

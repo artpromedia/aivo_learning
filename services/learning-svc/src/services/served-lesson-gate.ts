@@ -406,11 +406,9 @@ export async function gateServedStudioLesson(db: any, input: ServedStudioGateInp
       extraChecks: [
         participation.outcome === "failed"
           ? { gateId: "participation", status: "failed", note: participation.code ?? "production_steps_below_40_percent" }
-          : {
-              gateId: "participation",
-              status: "passed",
-              note: participation.outcome === "not_run" ? "single-task studio step; no ratio to weigh" : "production rule met",
-            },
+          : participation.outcome === "not_run"
+            ? { gateId: "participation", status: "not_run", note: "single-task studio step; no ratio to weigh" }
+            : { gateId: "participation", status: "passed", note: "production rule met" },
       ],
     });
     return result.ok

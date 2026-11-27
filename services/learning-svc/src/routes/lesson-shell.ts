@@ -553,6 +553,13 @@ import {
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import { answerNumeralLocale } from "../services/answer-locale.js";
 import { effortRewardFor, rapidGuessExemptAtServe, rapidGuessSlowdown } from "../services/answer-pace.js";
+import {
+  type ActiveAppliedVariation,
+  activeAppliedVariation,
+  alignmentWithAppliedVariation,
+  appliedVariationRecordedAt,
+  renderProfileWithAppliedVariation,
+} from "../services/applied-variations.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
@@ -562,6 +569,22 @@ import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+
+/** D-08 later_start: lessons of this subject the learner completed since the variation was applied. */
+async function completedLessonsSince(db: any, learnerId: string, subject: string, since: Date): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(lessonSessions)
+    .where(
+      and(
+        eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.subject, subject),
+        eq(lessonSessions.status, "COMPLETED"),
+        gte(lessonSessions.completedAt, since),
+      ),
+    );
+  return Number(row?.n ?? 0);
+}
 
 /** choice-shuffle/v1 is on unless `LESSON_CHOICE_SHUFFLE=off` (an operator kill switch). */
 export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -641,6 +664,8 @@ export interface ShellSessionData {
     masteryStartBasis?: MasteryStartBasis | null;
     /** LS4: recorded at prepare — this learner is never flagged for rapid guessing (AAC, switch, NON_VERBAL, PRE_SYMBOLIC, extra wait time). */
     rapidGuessExempt?: boolean;
+    /** D-08: the approved difficulty variation this serve applied. */
+    appliedVariation?: ActiveAppliedVariation | null;
     /** IX04: skill_evidence only — the skill key whose own evidence it is
      * (every other skill keyed this session borrowed that start). */
     masteryStartSkill?: string | null;
@@ -2447,7 +2472,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // A deferred placement plans placement-free at the enrolled grade's entry
     // level: no delivery band (nothing measured one) and no placement probe.
     const storedAlignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    const alignment = placementDeferral ? placementFreeAlignment(storedAlignment, placementDeferral) : storedAlignment;
+    // D-08: an approved difficulty variation decides this subject's served band.
+    const variationSubject = canonicalSubjectKey(identity.subject);
+    const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
+    const appliedVariation = placementDeferral
+      ? null
+      : activeAppliedVariation(
+          learnerRow.curriculumAlignment,
+          variationSubject,
+          new Date(),
+          variationRecordedAt ? await completedLessonsSince(db, learnerId, identity.subject, variationRecordedAt) : null,
+        );
+    const alignment = placementDeferral
+      ? placementFreeAlignment(storedAlignment, placementDeferral)
+      : alignmentWithAppliedVariation(storedAlignment, appliedVariation);
     // BX02 item 5: a subject the baseline could not measure (status
     // insufficient_items / not_measured) is NOT blocked — its first lesson
     // serves as a labelled PLACEMENT PROBE and the completion writes the
@@ -2989,6 +3027,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // when the brain-derived render profile lacks it, before composition
     // (chunking, reduced choices … shape the composed steps).
     adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs);
+    adaptation.renderProfile = renderProfileWithAppliedVariation(adaptation.renderProfile, appliedVariation);
 
     // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
     // authoritative target — live brain-svc resolver + policy-filtered
@@ -5781,6 +5820,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
           renderProfile: servedRenderProfile,
         }),
+        appliedVariation,
         masteryStartBasis,
         masteryStartSkill: masteryStartBasis === "skill_evidence" ? servedPriorKey : null,
         placementProbe: placementProbe ? { ...placementProbe, deliveryLevel: probeServeLevel } : null,
