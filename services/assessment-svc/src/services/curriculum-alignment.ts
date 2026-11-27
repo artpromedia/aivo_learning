@@ -11,8 +11,9 @@
  * Split for testability (this service's tests are pure node:test, no DB):
  *   - `buildBaselineAlignmentPatch` — pure policy, fully unit-tested
  *   - `applyBaselineDeliveryLevel` — thin Drizzle writer that updates the
- *     learners row AND the learner's latest brain_states row (so an already
- *     -cloned brain picks up the placement without waiting for a re-clone)
+ *     learners row and enqueues a brain-svc inbox command that merges the
+ *     placement into the latest brain_states row (brain-svc is the only
+ *     brain_states writer), so an already-cloned brain picks it up
  *
  * SEL / Speech (four-area Discovery contract §1.2, critic N-C): an academic
  * θ never produces a delivery band for `social` (SEL) or `speech`. New
@@ -25,8 +26,8 @@
  * audit rows keep what they recorded; only the live alignment stops carrying
  * the ignored keys.
  */
-import { eq, sql } from "drizzle-orm";
-import { learners, brainStates } from "@aivo/db";
+import { eq } from "drizzle-orm";
+import { OWNER_COMMAND_TARGETS, enqueueOwnerCommand, learners } from "@aivo/db";
 import {
   DELIVERY_POLICY_V2_VERSION,
   DELIVERY_POLICY_VERSION,
@@ -642,6 +643,7 @@ export async function applyBaselineDeliveryLevel(
     const [learner] = await db
       .select({
         id: learners.id,
+        tenantId: learners.tenantId,
         gradeLevel: learners.gradeLevel,
         curriculumAlignment: learners.curriculumAlignment,
       })
@@ -685,19 +687,23 @@ export async function applyBaselineDeliveryLevel(
       .set({ curriculumAlignment: result.patch.alignment, updatedAt: new Date() })
       .where(eq(learners.id, opts.learnerId));
 
-    // Patch the LATEST brain state in place so learning-svc (which reads the
-    // brain context, not the learners row) sees the placement immediately —
-    // without this, a learner whose brain was cloned before the baseline
-    // would keep generating at the stale (empty) alignment until a re-clone.
-    await db
-      .update(brainStates)
-      .set({ curriculumAlignment: result.patch.alignment, updatedAt: new Date() })
-      .where(
-        eq(
-          brainStates.id,
-          sql`(SELECT id FROM brain_states WHERE learner_id = ${opts.learnerId} ORDER BY version DESC, created_at DESC LIMIT 1)`,
-        ),
-      );
+    // learning-svc reads the brain context, so the latest brain state needs
+    // the placement too; brain-svc (the single writer, J4.2) applies it from
+    // its inbox.
+    const observedAt = new Date();
+    await enqueueOwnerCommand(db, {
+      target: OWNER_COMMAND_TARGETS.brainStateCommands,
+      commandType: "brain.recommendation_effect.apply",
+      tenantId: learner.tenantId,
+      learnerId: opts.learnerId,
+      sourceService: "assessment-svc",
+      observedAt,
+      payload: {
+        recommendationType: "baseline_delivery_level",
+        effects: [{ kind: "merge", field: "curriculumAlignment", patch: result.patch.alignment }],
+      },
+      idempotencyKey: `baseline_delivery_level:${opts.learnerId}:${observedAt.getTime()}`,
+    });
 
     log.info(
       {
