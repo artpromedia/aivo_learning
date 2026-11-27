@@ -909,6 +909,13 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
         };
       }
 
+      if (row.coupon_type === "SPONSOR_VOUCHER") {
+        return reply.code(400).send({
+          error: "sponsor_voucher_requires_learner",
+          message: "This is a sponsor voucher code. Redeem it from your family voucher redemption screen with a selected learner.",
+        });
+      }
+
       // PROVISIONING coupon
       const grantsTier: string = row.grants_tier;
       const grantsPlan: string = row.grants_plan;

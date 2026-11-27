@@ -42,9 +42,11 @@ export const UNIFIED_LEARNING_STUDIO_FLAG = "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_S
 
 export function isUnifiedLearningStudioEnabled(override?: boolean): boolean {
   if (typeof override === "boolean") return override;
-  const env = typeof process !== "undefined" && process.env ? process.env : undefined;
   const raw =
-    env?.[UNIFIED_LEARNING_STUDIO_FLAG] ?? env?.NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO;
+    typeof process !== "undefined" && process.env
+      ? process.env.EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO ??
+        process.env.NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO
+      : undefined;
   return raw === "true" || raw === "1";
 }
 

@@ -50,7 +50,7 @@ export function isUnifiedLearningStudioEnabled(override?: boolean): boolean {
   if (typeof override === "boolean") return override;
   const raw =
     typeof process !== "undefined" && process.env
-      ? process.env[UNIFIED_LEARNING_STUDIO_FLAG]
+      ? process.env.NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO
       : undefined;
   return raw === "true" || raw === "1";
 }

@@ -276,6 +276,7 @@ export async function syncMobileReserveEnvelopes(
 ): Promise<void> {
   const accountId = durableAccount;
   if (!accountId || !learnerId) return;
+  trackedReserveLearnerIds.add(learnerId);
   try {
     const auth = authHeaders() as Record<string, string>;
     if (!auth.Authorization) return;
@@ -303,6 +304,8 @@ export async function syncMobileReserveEnvelopes(
   }
 }
 
+const trackedReserveLearnerIds = new Set<string>();
+
 /**
  * WS6.4 — Decrypt and open the next unexpired, gate-verified offline reserve
  * envelope for the current learner when the network/backend is unreachable.
@@ -313,6 +316,7 @@ export async function openOfflineMobileReserveEnvelope(
 ): Promise<OfflineReserveEnvelope | null> {
   const accountId = durableAccount;
   if (!accountId || !learnerId) return null;
+  trackedReserveLearnerIds.add(learnerId);
   try {
     const res = await mobileReserveSync.openNextOfflineEnvelope({
       accountId,
@@ -341,6 +345,7 @@ export async function queueOfflineMobileReserveResponse(input: {
 }): Promise<void> {
   const accountId = durableAccount;
   if (!accountId || !input.learnerId) return;
+  trackedReserveLearnerIds.add(input.learnerId);
   try {
     await mobileReserveSync.queueOfflineResponse({
       accountId,
@@ -365,40 +370,45 @@ async function flushMobileReserveResponses(
   try {
     const authHeader = authHeaderOverride ?? (authHeaders() as Record<string, string>).Authorization;
     if (!authHeader) return;
-    await mobileReserveSync.flushOfflineResponses({
-      accountId,
-      learnerId: accountId,
-      uploadResponse: async (entry) => {
-        const res = await boundFetch(
-          `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/responses`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: authHeader,
-              "Content-Type": "application/json",
+    const learnerIds =
+      trackedReserveLearnerIds.size > 0 ? Array.from(trackedReserveLearnerIds) : [accountId];
+    for (const learnerId of learnerIds) {
+      await mobileReserveSync.flushOfflineResponses({
+        accountId,
+        learnerId,
+        uploadResponse: async (entry) => {
+          const res = await boundFetch(
+            `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/responses`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: authHeader,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                learnerId: entry.learnerId,
+                id: entry.id,
+                envelopeId: entry.envelopeId,
+                reserveItemId: entry.reserveItemId,
+                tutorSlug: entry.tutorSlug,
+                stepId: entry.stepId,
+                response: entry.response,
+                completed: entry.completed,
+                recordedAt: entry.recordedAt,
+              }),
             },
-            body: JSON.stringify({
-              learnerId: entry.learnerId,
-              id: entry.id,
-              envelopeId: entry.envelopeId,
-              reserveItemId: entry.reserveItemId,
-              tutorSlug: entry.tutorSlug,
-              stepId: entry.stepId,
-              response: entry.response,
-              completed: entry.completed,
-              recordedAt: entry.recordedAt,
-            }),
-          },
-        );
-        return res.ok;
-      },
-    });
+          );
+          return res.ok;
+        },
+      });
+    }
   } catch {
     /* flush must never throw into UI code — entries stay queued */
   }
 }
 
 export async function purgeLearnerDurableStores(accountId: string | null): Promise<void> {
+  trackedReserveLearnerIds.clear();
   clearLessonRewards(accountId);
   await Promise.all(
     [

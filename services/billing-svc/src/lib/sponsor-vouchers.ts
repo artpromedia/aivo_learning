@@ -21,6 +21,7 @@ import {
   billingOutboxEvents,
   enterpriseContracts,
   enterpriseSeatAssignments,
+  learnerParents,
   learners,
   learningUsageSessions,
   seatPools,
@@ -264,6 +265,7 @@ export interface RedeemSponsorVoucherInput {
   familyTenantId: string | null;
   learnerId: string;
   eligibilityAttested?: boolean;
+  callerRole?: string;
   now?: Date;
 }
 
@@ -327,7 +329,7 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
     };
   }
 
-  // Verify the learner exists and ensure they stay in a family-owned B2C_FAMILY tenant.
+  // Verify the learner exists and the caller is an authorized parent/guardian (D-01 P0 IDOR guard).
   const [learner] = await db
     .select({
       id: learners.id,
@@ -339,6 +341,33 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
     .limit(1);
   if (!learner) {
     return { ok: false as const, status: 404, code: "learner_not_found", error: "Learner not found." };
+  }
+
+  const isPlatformAdmin = String(input.callerRole ?? "").toUpperCase() === "PLATFORM_ADMIN";
+  if (!isPlatformAdmin) {
+    let isAuthorizedGuardian = learner.parentId != null && learner.parentId === input.parentUserId;
+    if (!isAuthorizedGuardian) {
+      const [coParent] = await db
+        .select({ id: learnerParents.id })
+        .from(learnerParents)
+        .where(
+          and(
+            eq(learnerParents.learnerId, learner.id),
+            eq(learnerParents.userId, input.parentUserId),
+            inArray(learnerParents.status, ["ACTIVE", "ACCEPTED"]),
+          ),
+        )
+        .limit(1);
+      isAuthorizedGuardian = Boolean(coParent);
+    }
+    if (!isAuthorizedGuardian) {
+      return {
+        ok: false as const,
+        status: 403,
+        code: "not_learner_guardian",
+        error: "Only the learner's parent or guardian may redeem a voucher for this child.",
+      };
+    }
   }
 
   let familyTenantId = input.familyTenantId ?? learner.tenantId;
@@ -369,18 +398,109 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
   }
 
   const tier: PlanId = meta?.tier ?? normalizeStoredPlan(coupon.grantsPlan ?? "pro").planId;
-  const assigned = await assignLearnerEnterpriseSeat(db, {
-    sponsorTenantId,
-    learnerId: learner.id,
-    learnerTenantId: familyTenantId,
-    accountOwnerId: input.parentUserId,
-    assignedBy: input.parentUserId,
-    planId: tier,
-    now,
-  });
 
-  if (!assigned.ok && assigned.code === "seat_pool_exhausted") {
-    // Pool is full -> place family on the sponsor's durable waitlist.
+  // D-16: claim single-use voucher slot + assign seat atomically inside one transaction
+  // so concurrent redemptions cannot double-redeem or leak an orphan seat on conflict.
+  type TxOutcome =
+    | { kind: "already_redeemed" }
+    | { kind: "waitlist" }
+    | { kind: "assign_failed"; code: string; error: string }
+    | { kind: "redeemed"; assigned: { contractId: string; planId: PlanId; seatAssignmentId: string } };
+
+  class VoucherTxRollback extends Error {
+    readonly outcome: Exclude<TxOutcome, { kind: "redeemed" }>;
+    constructor(outcome: Exclude<TxOutcome, { kind: "redeemed" }>) {
+      super(outcome.kind);
+      this.outcome = outcome;
+    }
+  }
+
+  const runAtomicClaim = async (tx: any): Promise<TxOutcome> => {
+    const claimed = await tx
+      .update(billingCoupons)
+      .set({ redemptions: sql`${billingCoupons.redemptions} + 1` })
+      .where(
+        and(
+          eq(billingCoupons.code, normalizedCode),
+          sql`(${billingCoupons.maxRedemptions} IS NULL OR ${billingCoupons.redemptions} < ${billingCoupons.maxRedemptions})`,
+        ),
+      )
+      .returning({ code: billingCoupons.code });
+
+    if (!claimed || claimed.length === 0) {
+      throw new VoucherTxRollback({ kind: "already_redeemed" });
+    }
+
+    const assigned = await assignLearnerEnterpriseSeat(tx, {
+      sponsorTenantId,
+      learnerId: learner.id,
+      learnerTenantId: familyTenantId,
+      accountOwnerId: input.parentUserId,
+      assignedBy: input.parentUserId,
+      planId: tier,
+      now,
+    });
+
+    if (!assigned.ok && assigned.code === "seat_pool_exhausted") {
+      throw new VoucherTxRollback({ kind: "waitlist" });
+    }
+    if (!assigned.ok) {
+      throw new VoucherTxRollback({ kind: "assign_failed", code: assigned.code, error: assigned.error });
+    }
+
+    await tx.insert(billingCouponRedemptions).values({
+      code: normalizedCode,
+      campaign: sponsorTenantId,
+      couponType: SPONSOR_VOUCHER_COUPON_TYPE,
+      userId: input.parentUserId,
+      email: input.parentEmail,
+      tenantId: familyTenantId,
+      status: "succeeded",
+      details: {
+        learnerId: learner.id,
+        sponsorTenantId,
+        contractId: assigned.contractId,
+        planId: assigned.planId,
+        eligibilityAttested: Boolean(input.eligibilityAttested),
+      },
+      redeemedAt: now,
+    });
+
+    return {
+      kind: "redeemed",
+      assigned: {
+        contractId: assigned.contractId,
+        planId: assigned.planId,
+        seatAssignmentId: assigned.seatAssignmentId,
+      },
+    };
+  };
+
+  let txOutcome: TxOutcome;
+  try {
+    txOutcome =
+      typeof db.transaction === "function"
+        ? await db.transaction(runAtomicClaim)
+        : await runAtomicClaim(db);
+  } catch (err) {
+    if (err instanceof VoucherTxRollback) {
+      txOutcome = err.outcome;
+    } else {
+      throw err;
+    }
+  }
+
+  if (txOutcome.kind === "already_redeemed") {
+    return {
+      ok: false as const,
+      status: 409,
+      code: "voucher_already_redeemed",
+      error: "This voucher has already been redeemed.",
+    };
+  }
+
+  if (txOutcome.kind === "waitlist") {
+    // Pool is full -> place family on the sponsor's durable waitlist (voucher slot rolled back).
     const [pool] = await db
       .select()
       .from(seatPools)
@@ -456,48 +576,11 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
     };
   }
 
-  if (!assigned.ok) {
-    return { ok: false as const, status: 409, code: assigned.code, error: assigned.error };
+  if (txOutcome.kind === "assign_failed") {
+    return { ok: false as const, status: 409, code: txOutcome.code, error: txOutcome.error };
   }
 
-  // Mark voucher redeemed atomically (single-use slot).
-  const updated = await db
-    .update(billingCoupons)
-    .set({ redemptions: sql`${billingCoupons.redemptions} + 1` })
-    .where(
-      and(
-        eq(billingCoupons.code, normalizedCode),
-        sql`(${billingCoupons.maxRedemptions} IS NULL OR ${billingCoupons.redemptions} < ${billingCoupons.maxRedemptions})`,
-      ),
-    )
-    .returning({ code: billingCoupons.code });
-
-  if (!updated || updated.length === 0) {
-    return {
-      ok: false as const,
-      status: 409,
-      code: "voucher_already_redeemed",
-      error: "This voucher has already been redeemed.",
-    };
-  }
-
-  await db.insert(billingCouponRedemptions).values({
-    code: normalizedCode,
-    campaign: sponsorTenantId,
-    couponType: SPONSOR_VOUCHER_COUPON_TYPE,
-    userId: input.parentUserId,
-    email: input.parentEmail,
-    tenantId: familyTenantId,
-    status: "succeeded",
-    details: {
-      learnerId: learner.id,
-      sponsorTenantId,
-      contractId: assigned.contractId,
-      planId: assigned.planId,
-      eligibilityAttested: Boolean(input.eligibilityAttested),
-    },
-    redeemedAt: now,
-  });
+  const { assigned } = txOutcome;
 
   await emitBillingAudit(db, log, {
     eventType: "billing.sponsor.voucher_redeemed",

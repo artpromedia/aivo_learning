@@ -29,14 +29,13 @@
  * step key or an assignment that belongs to another learner or tenant is
  * answered exactly like one that does not exist (`generation_not_found`).
  */
+import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { learners, lessonStudioAssignments, lessonStudioGenerations } from "@aivo/db";
 import { ALL_TUTOR_KEYS, getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import {
-  DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE,
-  LESSON_ENVELOPE_CONTRACT,
   STUDIO_RESPONSE_MODES,
   lessonSequenceDocumentSchema,
   type LessonEnvelope,
@@ -60,8 +59,10 @@ import {
   studioStepOccurrences,
   type ResolvedStudioPlan,
   type StudioAssignmentRow,
+  type StudioHostKey,
   type StudioModelConstraint,
   type StudioPlanRecord,
+  type StudioRubric,
 } from "../services/lesson-studio-plan.js";
 import {
   DISCOVERY_REVIEW_REQUIRED,
@@ -77,6 +78,7 @@ import { registerLessonStudioWorkRoutes } from "./lesson-studio-work.js";
 import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
 import { backgroundRefillEnabled, enqueueReserveWork, lessonFreshDeadlineMs, readyTutorsFor, reserveProfileRevision } from "../services/lesson-reserve.js";
 import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
+import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
 import { getTutorShell } from "@aivo/lesson-shell";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -615,78 +617,56 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       stored: { generationId: result.stored.generationId, contentSha256: result.stored.contentSha256 },
       evidence: result.evidence,
     });
-    const objective = assignment.objective as { id: string; text: string; graphSkillId?: string | null; standardCodes?: string[] };
-    const presentation = runPlan.presentation.presentation;
-    const envelope: LessonEnvelope = {
-      contract: LESSON_ENVELOPE_CONTRACT,
-      envelopeId: `env:${result.stored.generationId}`,
-      pipeline: "lesson_studio",
-      theme: runPlan.plan.grade === "Pre-K" || runPlan.plan.grade === "K" ? "kindergarten" : "standard",
-      objective: {
-        skillCode: objective.graphSkillId ?? objective.id,
-        title: baseDocument.sequence.title,
-        targetGrade: runPlan.plan.grade,
-        ...(objective.standardCodes?.[0] ? { standardCode: objective.standardCodes[0] } : {}),
-      },
-      deliveryLevel: runPlan.context.instructionalLevel,
-      bridgeSkills: [],
-      steps: baseDocument.stepSummaries.map((summary, idx) => {
-        const compiledStep = result.compiled.steps[idx] as
-          | { prompt?: string; title?: string; options?: string[]; tool?: string }
-          | undefined;
-        return {
-          id: summary.occurrenceId,
-          stage: idx === 0 ? "learn" : idx === baseDocument.stepSummaries.length - 1 ? "show" : "practice",
-          kind: summary.tool,
-          prompt: compiledStep?.prompt ?? compiledStep?.title ?? `Step ${idx + 1}`,
-          readAloud: presentation.readAloud === true,
-          metadata: {
-            tool: summary.tool,
-            evidence: summary.evidence,
-            ...(Array.isArray(compiledStep?.options) ? { options: compiledStep.options } : {}),
-          },
-        };
-      }),
-      media: [],
-      accommodationsApplied: runPlan.requiredAccommodations.map((token) => ({
-        token,
-        verified: true,
-        propertyChecked: "studio_presentation_plan",
-      })),
-      renderProfile: {
-        ...DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE,
-        readAloudAuto: presentation.readAloud === true,
-        largeText: runPlan.requiredAccommodations.some((t) => /large_text/i.test(t)),
-        reducedChoices: typeof runPlan.presentation.maxChoices === "number" && runPlan.presentation.maxChoices <= 3,
-        chunking: presentation.chunkSize <= 2 || presentation.focusMode === true,
-        extraWaitTime: runPlan.requiredAccommodations.some((t) => /extended_time|extra_wait|untimed/i.test(t)),
-        highContrast: runPlan.requiredAccommodations.some((t) => /high_contrast/i.test(t)),
-        reducedMotion: presentation.reducedMotion === true,
-        simplifiedCopy: runPlan.requiredAccommodations.some((t) => /simplified/i.test(t)),
-      },
-      learnerContextDigest: runPlan.server.learnerContextFingerprint ?? result.stored.inputFingerprint ?? result.stored.contentSha256,
-      gateReceipts: {
-        runnerVersion: "lesson-studio-prepare/v1",
-        evaluatedAt: new Date().toISOString(),
-        allPassed: true,
-        checks: [
-          { gateId: "studio_compile", status: "passed", note: "compiled aivo.lesson.v1 sequence" },
-          { gateId: "studio_review", status: "passed", note: `review receipt ${result.stored.reviewReceipt}` },
-        ],
-        reviewVerdict: {
-          verdictId: result.stored.reviewReceipt || `review:${result.stored.generationId}`,
-          reviewerModelId: "aivo-studio-policy-reviewer",
-          reviewerModelFamily: "aivo-deterministic-policy",
-          generatorModelFamily: result.stored.modelVersion || "studio-generator",
-          passed: true,
+    let envelope: LessonEnvelope | undefined;
+    if (unifiedEnvelopeGatesEnabled()) {
+      const gate = await gateServedStudioLesson(db, {
+        tenantId: who.tenantId,
+        envelopeId: `lesson-studio:${result.stored.generationId}`,
+        deliveries: result.compiled.steps,
+        studioInput: {
+          plan: runPlan.plan,
+          lesson: result.stored.lesson,
+          publicContext: undefined,
+          criteria: (assignment.rubric as StudioRubric).criteria,
+          hostKey: (assignment.scoring as StudioHostKey | null) ?? null,
+          definitionValues: null,
+          goalStatements: runPlan.goalStatements,
+          siblings: [],
+          practiceStepIndexes: (assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
         },
-      },
-    };
+        targetObjective: baseDocument.sequence.title,
+        targetGrade: String(runPlan.plan.grade),
+        deliveryLevel: String(runPlan.context.instructionalLevel ?? runPlan.plan.grade),
+        locale: (runPlan.context as { language?: string } | null)?.language ?? "en",
+        learnerContextDigest:
+          runPlan.server.learnerContextFingerprint ??
+          createHash("sha256").update(`${who.learnerId}:${runPlan.plan.request.profileRevision}`).digest("hex"),
+        requiredAccommodations: runPlan.requiredAccommodations,
+        contentModel: result.stored.modelVersion ?? null,
+      });
+      if (!gate.ok || !gate.envelope) {
+        learningRouteLog.logger.warn(
+          {
+            event: "lesson_studio_prepare_envelope_gate_failed",
+            generationId: result.stored.generationId,
+            failedGates: gate.failedGates,
+          },
+          "studio prepare failed the unified envelope gate; refusing to serve",
+        );
+        return reply.code(503).send({
+          error: "lesson_gate_failed",
+          code: "lesson_gate_failed",
+          retryable: true,
+          failedGates: gate.failedGates,
+        });
+      }
+      envelope = gate.envelope;
+    }
     // An adult-only provenance receipt rides with a reserve serve; the lesson renders as normal.
     const document = reserveServed
       ? {
           ...baseDocument,
-          envelope,
+          ...(envelope ? { envelope } : {}),
           serveState: "reserve" as const,
           servingReceipt: {
             origin: "reserve_generation" as const,
@@ -696,7 +676,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
             contentGeneratedAt: reserveServed.item.createdAt.toISOString(),
           },
         }
-      : { ...baseDocument, envelope };
+      : { ...baseDocument, ...(envelope ? { envelope } : {}) };
     learningRouteLog.logger.info(
       {
         event: "lesson_serving_decided",

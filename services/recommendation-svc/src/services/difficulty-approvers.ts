@@ -173,24 +173,36 @@ function isPlacementV2ConsentRecommendation(
 }
 
 /**
- * Pure D3 rule mapping from tenant enrollment metadata to allowed approvers.
+ * Pure D2 / D3 rule mapping from tenant enrollment metadata to allowed approvers.
  *
- * - District (`B2B_DISTRICT`, `B2B_SCHOOL`): assigned teacher or parent.
- * - Family (`B2C_FAMILY`) or Sponsored (`B2B_NONPROFIT`, `B2B_FOUNDATION`,
- *   or `sponsorshipType === "enterprise"`): parent or any designated caregiver.
- * - D2 placement consent follows the same rule; only an unverifiable tenant
- *   falls back to parent-only.
+ * - D2 placement consent (`isPlacementConsent === true`): parent-only in EVERY
+ *   enrollment type (family, sponsored, school, and district). If a district
+ *   learner has no parent on record, placement stays where it is until a parent
+ *   is linked and consents (owner decision 2026-11-27, D-23).
+ * - D3 difficulty changes (`isPlacementConsent !== true`):
+ *   - District (`B2B_DISTRICT`, `B2B_SCHOOL`): assigned teacher or parent.
+ *   - Family (`B2C_FAMILY`) or Sponsored (`B2B_NONPROFIT`, `B2B_FOUNDATION`,
+ *     or `sponsorshipType === "enterprise"`): parent or any designated caregiver.
  */
 function resolveDifficultyApproversForTenant(args: {
   learnerId: string;
   tenantInfo: TenantEnrollmentInfo;
   isPlacementConsent?: boolean;
 }): DifficultyApproverResolution {
-  // J4/D2: placement consent follows the same D3 rule as difficulty changes,
-  // so a district learner without a linked parent is approvable by their
-  // assigned teacher. `isPlacementConsent` only affects the fail-closed path.
   const { learnerId, tenantInfo } = args;
   const sponsorship = tenantInfo.sponsorshipType ?? null;
+
+  if (args.isPlacementConsent) {
+    return {
+      learnerId,
+      tenantId: tenantInfo.tenantId,
+      tenantType: tenantInfo.tenantType,
+      sponsorshipType: sponsorship,
+      rule: "d2_placement_parent_only",
+      approverRoles: ["parent"],
+      visibleRoles: DIFFICULTY_VISIBLE_ROLES,
+    };
+  }
 
   // Sponsored subscription on a family tenant (`sponsorshipType === "enterprise"`)
   // or nonprofit/foundation/family tenant -> parent or designated caregiver.

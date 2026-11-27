@@ -13,7 +13,14 @@
 import { eq } from "drizzle-orm";
 import { districtSettings } from "@aivo/db";
 
-export async function readTenantIepPlane(db: any, tenantId: string): Promise<"canonical" | "legacy" | null> {
+export async function readTenantIepPlane(
+  db: any,
+  tenantId: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<"canonical" | "legacy" | null> {
+  if (env.AIVO_KILL_IEP_CANONICAL_CUTOVER === "true") {
+    return "legacy";
+  }
   try {
     const [row] = await db
       .select({ featureOverrides: districtSettings.featureOverrides })
@@ -21,7 +28,10 @@ export async function readTenantIepPlane(db: any, tenantId: string): Promise<"ca
       .where(eq(districtSettings.tenantId, tenantId))
       .limit(1);
     const overrides = (row?.featureOverrides ?? {}) as Record<string, unknown>;
-    return overrides.iepCanonicalCutover === true ? "canonical" : "legacy";
+    if (typeof overrides.iepCanonicalCutover === "boolean") {
+      return overrides.iepCanonicalCutover ? "canonical" : "legacy";
+    }
+    return env.AIVO_FEATURE_IEP_CANONICAL_CUTOVER === "true" ? "canonical" : "legacy";
   } catch {
     return null;
   }

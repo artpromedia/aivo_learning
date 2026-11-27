@@ -26,6 +26,7 @@ from .routes.redteam_review import router as redteam_review_router
 from .routes.routing_admin import router as routing_admin_router
 from .routes.speech_buddy import router as speech_buddy_router
 from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
+from .routes.speech_tts import router as speech_tts_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
@@ -227,6 +228,7 @@ app.include_router(curriculum_router)
 app.include_router(term_syllabus_router)
 app.include_router(speech_buddy_router)
 app.include_router(speech_buddy_dsar_router)
+app.include_router(speech_tts_router)
 app.include_router(budget_admin_router)
 # ADR 0024: dual-model routing status + the human review queue (internal auth).
 app.include_router(routing_admin_router)

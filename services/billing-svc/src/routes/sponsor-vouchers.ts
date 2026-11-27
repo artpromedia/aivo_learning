@@ -139,6 +139,7 @@ export function registerSponsorVoucherRoutes(app: FastifyInstance, db: any): voi
       familyTenantId: user.tenantId ?? null,
       learnerId: body.learnerId,
       eligibilityAttested: body.eligibilityAttested,
+      callerRole: role,
     });
     if (!res.ok) {
       return reply.code(res.status).send(res);

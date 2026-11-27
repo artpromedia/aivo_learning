@@ -643,6 +643,16 @@ async def get_brain_state(
 
     return _to_camel_case(dict(result))
 
+_DISTRICT_BRAIN_APPROVER_ROLES = frozenset({
+    "DISTRICT_ADMIN",
+    "SCHOOL_ADMIN",
+    "SPED_LEAD",
+    "TEACHER",
+    "CASE_MANAGER",
+    "COUNSELOR",
+})
+
+
 def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_self_learner: bool = False):
     if auth.role in ("admin", "service", "PLATFORM_ADMIN"):
         return
@@ -654,6 +664,38 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
         if not learner or str(learner[0]) != auth.sub:
             raise HTTPException(status_code=403, detail="Not authorized for this learner")
         return
+    if auth.role in _DISTRICT_BRAIN_APPROVER_ROLES and auth.tenant_id:
+        # S11 / D-14: a district learner with no parent on record is brain-approvable
+        # by their district approver (admin/SPED lead in the same district tenant,
+        # or assigned teacher/caseload staff). Placement changes remain parent-only (D-23).
+        row = db.execute(
+            text("""
+                SELECT l.parent_id, l.tenant_id, t.type AS tenant_type
+                FROM learners l
+                JOIN tenants t ON t.id = l.tenant_id
+                WHERE l.id = :lid
+            """),
+            {"lid": learner_id},
+        ).mappings().first()
+        if (
+            row
+            and str(row["tenant_id"]) == str(auth.tenant_id)
+            and str(row["tenant_type"] or "").upper() in ("B2B_DISTRICT", "B2B_SCHOOL")
+            and row["parent_id"] is None
+        ):
+            if auth.role in ("DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"):
+                return
+            assigned = db.execute(
+                text("""
+                    SELECT 1 FROM learner_teachers
+                    WHERE learner_id = :lid AND teacher_id = :uid AND revoked_at IS NULL
+                    LIMIT 1
+                """),
+                {"lid": learner_id, "uid": auth.sub},
+            ).first()
+            if assigned:
+                return
+        raise HTTPException(status_code=403, detail="Not authorized for this learner")
     if allow_self_learner and auth.role == "LEARNER" and auth.sub == learner_id:
         return
     raise HTTPException(status_code=403, detail="Only parents can review brain clones")
