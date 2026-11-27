@@ -1,0 +1,463 @@
+# Red-team review: adaptive lesson generation
+
+Branch reviewed: `release/completeness` at `eae6867eb` (72 commits ahead of `main`). All paths are repository-relative. Every finding below was traced to executable code or deployment config. Documentation claims were not accepted on their own.
+
+## 1. Verdict
+
+The platform has most of the plumbing for the intended design, but in production it does not deliver it. Four facts dominate:
+
+1. **Production does not generate lessons.** `AIVO_LESSON_SCRIPT_MODE: "authored_only"` is pinned in `infra/helm/aivo-service/values-production-learning-svc.yaml:42`, in staging, and in `infra/k8s/base/enterprise/feature-flags-configmap.yaml:113`. `AIVO_FEATURE_GENERATED_LESSONS` is `"false"` (same configmap, `:102`). Learners get authored or deterministically compiled content.
+2. **No owned model can serve learners.** `docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json:107` records `activeTrafficBindings: 0`. `servingPlaneStatus` is `BLOCKED_REAL_ENV`. The serving ceiling caps `aivo-tutor` and `aivo-reasoner` at shadow traffic. The only live inference is a hosted fallback to `anthropic/claude-sonnet-4-6`, labelled "Temporary investor-demo bridge" (`infra/helm/aivo-service/values-production-ai-svc.yaml:60-64`).
+3. **Placement is miscalibrated.** A grade-7 learner who works at grade-4 math is placed at grade 6, not grade 4. The served `delivery-policy/1` reads an absolute grade-ladder θ as if it were an offset from the enrolled grade. The code says so itself (`packages/scoring/src/delivery-level.ts:347-350`, `:387-390`). The corrected policy v2 exists but is only computed in shadow, and `AIVO_DELIVERY_POLICY` is set nowhere in `infra/`.
+4. **There is no generated video.** `packages/lesson-media/src/types.ts:258-264` states that generated clips are not implemented. The FFmpeg slideshow renderer is built in CI but never deployed. Explainers are flag-off.
+
+| Requirement | Status in production | Core reason |
+| --- | --- | --- |
+| Baseline sets a per-subject functional level | Partial | Pipeline works per subject, but policy v1 places learners too high |
+| Level persisted and read by lesson planning | Working | Silent fallbacks to the enrolled grade when placement is missing |
+| Grade-7 material brought down to grade-4 presentation | Not delivered | LLM path is off; certified authored variants table has no rows; authored mode serves lower-grade skills instead |
+| Gradual ramp toward the enrolled grade | Partial | Rules exist, but every step needs parent approval, and "on grade" is not grade-aware |
+| Generated video lessons | Missing | No video model; slideshow worker not deployed; flags off |
+| Multiple lesson types | Partial | 14 step kinds render; no story or game type; `video`/`audio` activity types have no renderer |
+| Lessons follow the IEP and learning profile | Partial, generation off | Profile and IEP reach the prompt; accommodations are prompt text only, not verified in output |
+| One Learning Studio shell for every lesson | Not true | At least four renderers with different gates |
+| Lessons prepared 2-3 ahead in the learner's tenant | Code exists, inert | Reserve never fills under `authored_only`; RLS not forced; not reachable offline |
+
+## 2. Findings
+
+### 2.1 Baseline and placement
+
+- **Chain (working):** `POST /api/baseline/:learnerId/finalize` (`services/assessment-svc/src/routes/baseline-run.ts:2416`) → `finalizeBaselineSession` (`services/assessment-svc/src/services/baseline-finalizer.ts:492`) → `applyBaselineDeliveryLevel` (`services/assessment-svc/src/services/curriculum-alignment.ts:564`) → `deliveryLevelsFromThetas` (`packages/scoring/src/delivery-level.ts:559`). Output is a per-subject θ and `delivery_levels` with honest status labels.
+- **Miscalibration (confirmed):** the bank ladder is `b = (grade − 4) · 0.55`, and v1 boundaries are `[0.4, −0.3, −1.0]` relative to enrolled (`delivery-level.ts:237-245`). A grade-7 learner with grade-4 ability has θ ≈ 0, which gives offset 1, so the learner is delivered at grade 6. v1 also caps the drop at three bands, so it can never place a grade-7 learner below grade 4. `projectOperationalBandV2` (`:395`) fixes this and is served only when `AIVO_DELIVERY_POLICY=2`.
+- **Silent fallbacks:** subjects with too few items are backfilled to the enrolled band (`curriculum-alignment.ts:440`). In `packages/pedagogy/src/adaptive/grade-target.ts`, deferred placement (`:69-77`), alignment without placement (`:151-155`) and no alignment (`:157-164`) all fall back to the enrolled grade.
+- **Write failure:** a failed write is treated as non-fatal (`curriculum-alignment.ts:672`). It is unverified whether finalize still commits when it returns `write_failed`.
+
+### 2.2 Transforming enrolled-grade material down
+
+- The intended behaviour exists only in the LLM prompt: "Aligned to {grade_target} grade objectives / Delivered at {delivery_level} comprehension level" (`services/ai-svc/src/ai_svc/services/prompt_builder.py:1129-1130`). That path is off.
+- Under `authored_only`, the sequencer walks skills between the delivery and enrolled bands, lowest first (`services/learning-svc/src/services/skill-sequencer.ts:239-266`). It serves grade-4 skills labelled as bridges (`adaptive-lesson-planner.ts:669-680`). That is remediation with lower-grade content, not grade-7 content presented at grade 4.
+- The certified-variant gate that would re-level a grade-7 skill (`services/learning-svc/src/routes/lesson-shell.ts:4639-4700`, `content-variant-gate.ts:107`) depends on `authored_variant_certifications`. The repo's own red-team doc reports 0 rows for it, and no seed inserts any. A readability breach with no variant produces a refusal (`content_variant_unavailable`).
+- `packages/level-transforms` is a communication-modality ladder (STANDARD to PRE_SYMBOLIC), not a grade transform.
+- Even with the LLM path on, a bridge lesson sends the grade-4 skill title as the topic while `grade_target` is 7. The prompt contradicts itself.
+
+### 2.3 Difficulty ramp
+
+- **Chain:** mastery signals (`lesson-shell.ts:9449`) → `buildUpwardDeliveryCandidates` (`services/recommendation-svc/src/services/progression-candidates.ts:245`) → parent approval → apply (`apply-persistence.ts:458-561`).
+- **Rules:** a step up needs at least 3 skills at score ≥ 0.65 and confidence ≥ 0.6. A step down needs 3 weak sessions and has a 14-day cooldown.
+- **Gaps:**
+  - Nothing steps up without an adult approving.
+  - `masteryLevelFromScore` returns `on_grade_level` for any score ≥ 0.65 (`packages/scoring/src/mastery.ts:22`). Mastering grade-3 skills can therefore count as "on grade".
+  - The ramp reads raw `learners.curriculum_alignment` (`lesson-shell.ts:8930`, `:9459`), not the governed overlay the planner uses.
+  - `AIVO_MASTERY_MODEL_ENABLED` is unset in production.
+
+### 2.4 Models provisioned
+
+| Task | Production behaviour |
+| --- | --- |
+| Lesson generation | Chain `aivo-tutor,aivo-reasoner` (`values-production-ai-svc.yaml:117`), neither servable; generation off anyway |
+| Tutoring | Owned plane refuses; after a 5 s owned timeout every turn goes to Anthropic (`services/ai-svc/.../llm_gateway.py:1000-1120`) |
+| TTS | `owned` provider routes to `aivo-tts`, which is not in `AIVO_SELF_HOSTED_MODELS`, so it raises `owned_media_model_unconfigured` |
+| Image | `aivo-image` only; `BASELINE_IMAGE_GEN_ENABLED` unset |
+| Video | No model, no deployed renderer |
+| Media worker | `ml/runtime/media_worker.py` has code and tests only; no image or manifest |
+
+**Risks:**
+
+- Every tutoring prompt carrying learner context goes to a third party after 5 s of wasted latency.
+- `AIVO_ANTHROPIC_FALLBACK_TENANTS` is unset, so all tenants are eligible.
+- The per-learner third-party-AI permission check runs only when `routing.learner_ref` is set and `hosted_allowed` is not `True` (`llm_gateway.py:1099-1104`). A caller that omits the ref skips the check.
+- RunPod `fleet.json` uses `<set-me:…>` placeholders. Deployment ids in `dual-model-pools.yaml:199`, `:323` are `PLACEHOLDER`.
+
+### 2.5 Video and lesson types
+
+- **Video:** the slideshow mp4 renderer is at `packages/lesson-media-render/src/render.ts` and uses FFmpeg with libflite in English only. Its worker `docker/Dockerfile.explainer-render-worker` has no Helm or k8s deployment. `AIVO_LESSON_EXPLAINER_MODE` is unset, so it defaults to `storyboard_only`. `AIVO_FEATURE_LESSON_EXPLAINERS` is `"false"`. If someone sets video mode today, render jobs queue forever and the UI shows "pending" indefinitely.
+- **Lesson types:**
+  - `STEP_KINDS` (14 kinds, `packages/lesson-shell/src/types.ts:99-119`) render on web and mobile.
+  - Generated activity templates exist but are never served.
+  - Visual models (number line, fraction area, tape diagram) are deterministic.
+  - There is no story, narrative or game lesson type.
+  - The content-pack `video` and `audio` types (`packages/content-pack/src/types.ts:72`) have no renderer.
+
+### 2.6 IEP and learning profile
+
+- **Reaching the prompt (working):** `services/learning-svc/.../generation-learner-context.ts:281-385` reads approved IEP goals and accommodation tokens through an allow-list. `lesson_shell_activities.py:924-981` builds the profile block, and `prompt_builder.py:1243-1245` appends "Apply these accommodations".
+- **Output enforcement:**
+  - The Learning Studio enforces response mode, choice cap and English-only reading demand.
+  - In the lesson shell, readability is a soft gate that never blocks (`services/learning-svc/src/services/grounding-gates.ts:24-27`).
+  - Individual accommodations such as read-aloud, extended time and large print are never verified in the output.
+- **Fail-open paths (confirmed):**
+  - `lesson-studio-plan.ts:421-423` catches any error from building learner context and sets it to `null`. The fail-closed check two lines below only tests `learnerContext?.iep.state === "unavailable"`, so a thrown error generates a lesson with no IEP at all.
+  - The lesson shell generates anyway when the IEP is unavailable: "Write from the profile above" (`lesson_shell_activities.py:970-974`). That un-accommodated lesson can be cached and stored in the reserve.
+  - With no learner name on record, every goal statement is silently dropped (`iep-goal-summary.ts:178`).
+- **Not wired into generation:**
+  - IEP modifications and related services.
+  - `@aivo/executive-function`.
+  - The interest theme in the Learning Studio (set to `null`, `lesson-studio-plan.ts:416`).
+- **Injection and privacy:**
+  - Injection screening uses English regexes, so a Spanish or politely paraphrased instruction in goal text passes.
+  - Name redaction uses only `learners.name`. Nicknames, sibling names and school names in goal text reach the hosted model.
+
+### 2.7 Learning Studio shell
+
+There is no single shell. Lessons render through:
+
+- `LessonShellClient` (`apps/web/src/components/learner/stage/LearnerStageHost.tsx`)
+- `KStageClient` for kindergarten
+- `StudioSequenceClient` (`apps/web/src/components/learner/studio/StudioSequenceClient.tsx`)
+- the homework screens
+
+Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply different gates to the same learner. For example, an unavailable IEP is refused in the Studio but generated anyway in the shell.
+
+### 2.8 Lookahead reserve
+
+- **Exists:**
+  - Table `lesson_reserve_items` (`packages/db/drizzle/0453_lesson_reserve_items.sql`).
+  - Depth is in school days per tutor: `RESERVE_TARGET_DAYS = 3`, `RESERVE_MIN_DAYS = 2` (`services/learning-svc/src/services/lesson-reserve.ts:80-81`).
+  - Fill runs after each claim and nightly. A claim happens after an 8 s fresh-generation deadline, using `FOR UPDATE SKIP LOCKED`.
+- **Inert in production:** under `authored_only` the reserve never fills (`lesson-studio-reserve.ts:96`), and the sweep invalidates every ready row (`lesson-reserve.ts:858-860`).
+- **Tenant isolation:**
+  - The migration enables RLS but does not `FORCE` it (`0453…sql:77-81`).
+  - The reserve code never calls `withTenantContext`.
+  - The cross-tenant sweep sets no tenant.
+  - Isolation therefore rests on app-level `tenant_id` predicates alone. If the service moves to the `app_runtime` role, fill and sweep would silently see zero rows.
+- **Invalidation:** the sweep only reacts to profile-revision changes. Rows made stale by an IEP amendment stay "ready" until a claim.
+- **Coverage:**
+  - The reserve covers model failure only. It still needs learning-svc, Postgres and the IEP read.
+  - Mobile offline packages are an admin-authored catalog, and `apps/mobile/src/lib/offline.ts:9-11` disclaims offline play. A learner whose device loses connectivity or whose backend is down gets nothing.
+
+## 3. Remediation guideline
+
+### 3.1 Rules for whoever fixes this
+
+1. **Do not flip production flags to make the product "work".** Flags such as `AIVO_LESSON_SCRIPT_MODE`, `AIVO_DELIVERY_POLICY` and `AIVO_ANTHROPIC_FALLBACK_ENABLED` sit behind certification and psychometric gates for a reason. Engineers build the code and the evidence; named owners flip flags.
+2. **Fail closed toward safe content, never toward generic content.** If the IEP, the placement or the model is unavailable, serve a previously certified lesson for this learner, or say plainly that none is available. Never quietly produce an un-accommodated lesson.
+3. **One contract, many renderers.** Every lesson type is the same `LessonEnvelope` with the same gates, whichever surface renders it.
+4. **Prove each requirement with an end-to-end test on a fixed persona,** not with unit tests of isolated modules. The persona: enrolled grade 7, math functioning at grade 4, ELA on grade. IEP with read-aloud and extended time. Interest in soccer. Spanish-speaking parent.
+5. **Keep learner data minimal and inside the tenant.** No learner context goes to a hosted model without an enforced per-learner consent check that cannot be skipped by omitting a field.
+
+### 3.2 Decisions only the product owner can make
+
+These block parts of the fix. Each needs a named owner and date before the engineering prompts run.
+
+| # | Decision | Why it blocks |
+| --- | --- | --- |
+| D1 | Which model serves lesson generation in the next release: a hosted model under a signed DPA and parental consent, or an owned model after certification | Today neither is allowed to generate lessons |
+| D2 | Cut over to `delivery-policy/2` after psychometric sign-off | v1 misplaces learners |
+| D3 | Should step-ups happen automatically with parent notification, or stay approval-gated | The ramp currently stalls without an adult |
+| D4 | What counts as "video lesson" for launch: narrated slideshow mp4, or true generated video (needs a provisioned video model and budget) | No video model exists |
+| D5 | Lookahead unit: "lessons ahead" or "school days ahead", and the number | Code uses days; the stated design uses 2-3 lessons |
+
+### 3.3 Workstreams, in order
+
+| WS | Goal | Depends on |
+| --- | --- | --- |
+| WS1 | Correct placement and a working, grade-aware ramp | D2, D3 |
+| WS2 | Real enrolled-grade-to-functional-level transform, in both generated and authored modes | WS1 |
+| WS3 | A model path that can actually serve generation, with consent enforced and no dead latency | D1 |
+| WS4 | IEP and profile enforced in the output, fail-closed everywhere | WS2 |
+| WS5 | One Learning Studio contract with one gate set | WS4 |
+| WS6 | Lookahead reserve that fills in every mode, isolated per tenant, available offline | WS3, WS5, D5 |
+| WS7 | Video and new lesson types | WS5, D4 |
+| WS8 | Release gate: the persona test runs green in staging with production flags | all |
+
+### 3.4 Acceptance criteria for the whole program
+
+- The persona's baseline places math at grade 4 and ELA at grade 7, each with a sufficient-evidence status.
+- The persona's first math lesson targets a grade-7 standard. Its text is at grade-4 readability, with grade-4 scaffolds that bridge toward the grade-7 objective. Every read-aloud and extended-time accommodation is verifiably present in the rendered lesson.
+- After the persona masters skills at the delivery level, the next lessons raise the presentation level by one step, by the D3 rule, and the step is logged.
+- With the model provider unreachable and the device offline, the persona can still open at least the D5 number of personalised lessons from encrypted local storage.
+- Under the D4 definition, at least one lesson includes a playable video with captions, in the learner's language where TTS supports it.
+- No learner context leaves the tenant without a recorded consent check.
+
+## 4. Fix prompts
+
+Each prompt is written to be pasted into a fresh coding-agent session on this repository. Each one stands alone.
+
+### Prompt WS1: placement and ramp
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: the baseline must place
+each learner at their true functional level per subject, and the difficulty ramp must move them
+toward their enrolled grade based on grade-aware mastery evidence.
+
+Facts already established (verify before changing):
+- packages/scoring/src/delivery-level.ts serves delivery-policy/1 by default. v1 reads the authored
+  ladder θ (b = (grade-4)*0.55) as an enrolled-relative offset; a grade-7 learner with grade-4 ability
+  is placed at grade 6. projectOperationalBandV2 (≈ line 395) is correct and served only when
+  AIVO_DELIVERY_POLICY=2, which no infra file sets.
+- packages/pedagogy/src/adaptive/grade-target.ts silently falls back to the enrolled grade in three
+  places (≈ 69-77, 151-155, 157-164).
+- packages/scoring/src/mastery.ts:22 returns "on_grade_level" for any score >= 0.65, regardless of the
+  skill's grade band.
+- The ramp in services/recommendation-svc/src/services/progression-candidates.ts reads raw
+  learners.curriculum_alignment (services/learning-svc/src/routes/lesson-shell.ts ≈ 8930, 9459),
+  not the governed placement overlay the planner serves from.
+
+Do:
+1. Add a table-driven test in packages/scoring covering enrolled grades K-12 x ability grades K-12
+   that asserts v2 places ability exactly (clamped to [K, enrolled]). Include the case
+   enrolled=7, ability=4 -> 4. Show v1 failing the same table in the test output, as evidence.
+2. Do NOT change the default policy. Add the infra value AIVO_DELIVERY_POLICY with "1" in
+   production and "2" in staging, plus a comment naming decision D2 as the owner of the cutover.
+3. Make grade-target fallbacks explicit: return a typed reason (placement_deferred,
+   alignment_without_placement, no_alignment), log it, emit a metric, and surface "level not yet
+   measured" to the planner instead of silently using the enrolled grade.
+4. Make mastery grade-aware: pass the skill's grade band into the mastery classification and only
+   count evidence toward a step up when the skill band >= the learner's current delivery band.
+5. Build the ramp's currentProfile from the same governed overlay the planner uses
+   (alignmentWithGovernedPlacements). Add a test where an adult-approved revision differs from
+   the raw alignment.
+6. Implement both D3 options behind one config value (approval_required | auto_with_notice).
+   Keep approval_required as the default.
+7. Verify whether finalize commits when applyBaselineDeliveryLevel returns write_failed
+   (services/assessment-svc/src/services/curriculum-alignment.ts ≈ 672). If it does, make it
+   fail the finalize or retry durably.
+
+Done when: all new tests pass, the existing scoring/pedagogy/recommendation suites pass, and no
+production flag changed value.
+```
+
+### Prompt WS2: bring enrolled-grade material down to the functional level
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: a lesson for a
+grade-7 learner functioning at grade 4 must teach toward a GRADE-7 objective, presented at
+grade-4 language and scaffolding, bridging up. This must work both when LLM generation is on and
+in authored_only mode.
+
+Facts already established (verify first):
+- Only the LLM prompt expresses the intent: services/ai-svc/src/ai_svc/services/prompt_builder.py
+  ≈1129-1130 ("Aligned to {grade_target} ... Delivered at {delivery_level}"). Generation is off in
+  production (AIVO_LESSON_SCRIPT_MODE=authored_only).
+- In authored mode, services/learning-svc/src/services/skill-sequencer.ts ≈239-266 walks lower-grade
+  skills and adaptive-lesson-planner.ts ≈669-680 labels them bridges. That serves grade-4 content,
+  not grade-7 content leveled down.
+- The certified-variant gate (routes/lesson-shell.ts ≈4639-4700, content-variant-gate.ts) depends on
+  authored_variant_certifications, which has no rows and no seed path.
+- For a bridge lesson, the LLM prompt topic is the grade-4 skill title while grade_target is 7.
+- packages/level-transforms is a communication-modality ladder, not a grade transform. Do not
+  repurpose it.
+
+Do:
+1. Define a LessonTarget type: { targetObjective (enrolled-grade standard), deliveryLevel,
+   bridgeSkills[] (prerequisites from the skill graph between delivery and target),
+   scaffoldPlan }. The planner must always fill targetObjective from the enrolled grade, and
+   bridgeSkills from packages/skill-graphs.
+2. Fix prompt_builder so topic = targetObjective, and bridge skills are listed as on-ramps. Add a
+   test that fails if topic and grade_target refer to different grades.
+3. Build an offline leveling pipeline: for each enrolled-grade objective, generate leveled
+   variants at delivery levels enrolled-1 ... enrolled-4. Run them through the existing readability,
+   grounding and safety gates, and write them to a review queue. Only educator-approved variants
+   are inserted into authored_variant_certifications. This lets authored_only serve leveled
+   grade-7 content without live generation.
+4. Change the authored-mode planner: prefer a certified variant of the target objective at the
+   delivery level. Fall back to a bridge skill only when no variant exists, and record the reason.
+5. Make the shell readability gate hard for generated content (grounding-gates.ts ≈24-27), using the
+   delivery level as the target. Extend readability measurement beyond English or mark the result
+   not_run and refuse to auto-certify.
+6. Add an end-to-end test with the persona (enrolled 7, math at 4): assert the served lesson's
+   objective is a grade-7 standard and its measured readability is within the grade-4 band.
+
+Do not flip AIVO_LESSON_SCRIPT_MODE. Done when the persona test passes in authored_only mode using a
+fixture certification row, and in llm mode against a stubbed model.
+```
+
+### Prompt WS3: model serving path
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: lesson generation and
+tutoring must run on a model the platform is allowed to use, with consent enforced and no wasted
+latency. Read decision D1 in docs/redteam-adaptive-lesson-generation-2026-11-27.md before starting;
+if it is not recorded, implement steps 1-4 only.
+
+Facts already established (verify first):
+- No owned model has a traffic binding (docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json:107,
+  serving_ceiling caps both at shadow). Placeholder deployment ids are in dual-model-pools.yaml.
+- Production sends tutoring to anthropic/claude-sonnet-4-6 after a 5 s owned timeout
+  (infra/helm/aivo-service/values-production-ai-svc.yaml:60-66, llm_gateway.py ≈1000-1120), labelled
+  a temporary demo bridge. AIVO_ANTHROPIC_FALLBACK_TENANTS is unset (all tenants eligible).
+- The third-party consent check is skipped when routing.learner_ref is absent or hosted_allowed=True
+  (llm_gateway.py ≈1099-1104).
+- The lesson generation chain is aivo-tutor,aivo-reasoner only (values-production-ai-svc.yaml:117).
+- TTS routes to aivo-tts, which is not in AIVO_SELF_HOSTED_MODELS.
+
+Do:
+1. Make the consent check mandatory: any request with learner context and no learner_ref must be
+   refused for hosted routing. Remove the caller-settable hosted_allowed bypass, or restrict it to a
+   service-identity allow-list with an audit event. Add tests for both bypasses.
+2. Short-circuit the owned plane when the serving ceiling would refuse: check the ceiling before
+   dispatch and skip the 5 s timeout. Add a latency test.
+3. Require an explicit tenant allow-list for hosted fallback; an unset list means no tenant.
+4. Fix TTS config so the owned provider is either allow-listed with a real binding, or the config
+   routes to a provider that exists. Emit a startup error, not a runtime raise.
+5. If D1 = hosted: add the chosen hosted model to the lesson-generation chain as a separate,
+   consent-gated tier with its own certification scorecard input, so the existing certification boot
+   gate can evaluate it. Update the fallback model id to a current supported model after confirming
+   availability. If D1 = owned: write the runbook diff for registering the bindings and replace the
+   placeholder ids; do not invent digests.
+6. Remove or isolate the dead MODEL_PRIORITY legacy paths, and remove unused Gemini/OpenAI keys from
+   the vault inventory after confirming nothing reads them.
+
+Done when the new tests pass and a staging dry run shows tutoring latency without the 5 s penalty.
+```
+
+### Prompt WS4: IEP and learning profile enforced in output
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: every generated or served
+lesson follows the learner's IEP and profile, and the platform proves it in the output rather than
+just asking the model.
+
+Facts already established (verify first):
+- services/learning-svc/src/services/lesson-studio-plan.ts ≈421-423: `catch { learnerContext = null }`
+  lets a thrown error bypass the fail-closed check below, which only tests
+  learnerContext?.iep.state === "unavailable". A thrown error generates with no IEP.
+- services/ai-svc/src/ai_svc/services/lesson_shell_activities.py ≈970-974 generates anyway when the IEP
+  is unavailable ("Write from the profile above").
+- iep-goal-summary.ts ≈178 drops every goal when no learner name is on record.
+- Accommodation tokens (read-aloud, extended time, large print, etc.) are only prompt text; nothing
+  checks the output.
+- Injection screening is English-regex only (iep-goal-summary.ts ≈148,190; lesson_shell_activities.py
+  ≈876-895). Name redaction uses only learners.name.
+- Interest theme is null in the Studio (lesson-studio-plan.ts ≈416). @aivo/executive-function is not
+  used by generation.
+- Reserve sweep ignores IEP-only changes (lesson-reserve.ts ≈885-887).
+
+Do:
+1. Replace the catch-to-null with a typed failure that the fail-closed branch handles. Test: a
+   throwing resolver returns lesson_generation_unavailable, never a lesson.
+2. Make the shell path fail closed on an unavailable IEP the same way the Studio does. On failure,
+   try the learner's reserve (only rows built with a known-good IEP digest), else refuse.
+3. Fix the no-name case: redact by the learner's id-linked identifiers, not by dropping all goals.
+4. Build an accommodation verifier: a table mapping each accommodation token to a checkable property
+   of the LessonEnvelope (read-aloud -> every text block has an audio or TTS affordance; extended
+   time -> no timed step or timer multiplier applied; large print -> render hint present; reduced
+   choices -> choice count <= cap). Run it after generation and on authored lessons before serving.
+   A failed required accommodation blocks the lesson.
+5. Make injection screening language-agnostic: structural checks (imperative-to-system patterns,
+   answer-key steering such as "option B correct") plus a classifier call. Keep the regex as a first
+   pass. Add Spanish and paraphrase test cases.
+6. Expand redaction with a per-learner denylist (preferred name, nicknames, guardians, siblings,
+   school) from the profile, applied to everything sent to a hosted model.
+7. Pass interest theme and executive-function supports (chunking, step count, checklists) into the
+   Studio context, and verify chunking in output.
+8. Make the reserve sweep invalidate rows whose learner-context digest differs from the current one.
+
+Done when the persona test asserts each IEP accommodation is present in the rendered lesson, and a
+forced IEP read failure produces no generic lesson.
+```
+
+### Prompt WS5: one Learning Studio contract
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: every lesson, whatever its
+type, is rendered through one Learning Studio contract with one set of gates.
+
+Facts already established (verify first): web has LessonShellClient (LearnerStageHost.tsx),
+KStageClient, StudioSequenceClient (studio-slices) and homework screens; mobile mirrors this with
+TutorStage.tsx, StudioSequence.tsx, HomeworkSession.tsx. The lesson-shell and Studio pipelines apply
+different gates (readability soft vs hard; IEP-unavailable generated vs refused).
+
+Do:
+1. Define one server-side LessonEnvelope (objective, delivery level, steps, media, accommodations
+   applied, gate receipts) in a shared package. Both the lesson-shell and Studio pipelines must emit it.
+2. Move all gates (readability, grounding, safety, accommodation verifier from WS4, disclosure)
+   into one gate runner invoked once per envelope, regardless of pipeline.
+3. Create one LearningStudio host component on web and mobile that renders an envelope and
+   delegates step rendering to the existing step renderers. Keep KStage and homework as themes or
+   step sets inside it, not separate hosts.
+4. Add a contract test: the same envelope renders the same step sequence on web and mobile, and an
+   envelope without gate receipts is refused by the host.
+
+Migrate one surface at a time behind a flag; do not delete the old hosts until parity tests pass.
+```
+
+### Prompt WS6: lookahead reserve
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: each learner always has
+the D5 number of personalised lessons prepared ahead in their own tenant, usable if the model,
+backend or network is down.
+
+Facts already established (verify first):
+- services/learning-svc/src/services/lesson-reserve.ts: RESERVE_TARGET_DAYS=3, RESERVE_MIN_DAYS=2.
+  Under authored_only the reserve never fills (lesson-studio-reserve.ts ≈96) and the sweep invalidates
+  all ready rows (lesson-reserve.ts ≈858-860).
+- packages/db/drizzle/0453_lesson_reserve_items.sql enables RLS without FORCE; the reserve code never
+  calls withTenantContext; the cross-tenant sweep sets no tenant.
+- Mobile offline packages are an admin catalog, and apps/mobile/src/lib/offline.ts disclaims offline
+  play.
+
+Do:
+1. Make the reserve fill in every mode: in authored_only, materialise the next lessons the planner
+   would serve (certified variants from WS2), with the learner context digest attached.
+2. Express depth in the D5 unit (lessons or days) as one config value; default to 3 lessons.
+3. Add a migration with FORCE ROW LEVEL SECURITY on lesson_reserve_items. Wrap every reserve read
+   and write in withTenantContext. Rewrite the sweep to iterate tenants and set context per tenant.
+   Add a test that runs as app_runtime and proves fill, claim and sweep still work, and that a query
+   without tenant context returns nothing.
+4. Add a mobile sync: after each session, download the learner's ready reserve envelopes, encrypted
+   at rest with a per-learner key in secure storage, with expiry. When offline or when the backend is
+   unreachable, the Studio host from WS5 opens the next local envelope and queues responses for
+   upload. Respect the device data policy for minors.
+5. Add web fallback via a service worker cache of the next envelope, with the same expiry.
+6. Emit a per-learner depth metric and alert when any active learner is below the minimum.
+
+Done when: an integration test with the model stubbed down and the network cut still serves the
+persona three personalised lessons, and the RLS test passes as app_runtime.
+```
+
+### Prompt WS7: video lessons and more lesson types
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: learners can receive
+video lessons (as defined by decision D4) and more than one lesson type, all through the Learning
+Studio envelope from WS5.
+
+Facts already established (verify first): packages/lesson-media-render/src/render.ts builds an mp4
+via FFmpeg with libflite English-only narration. docker/Dockerfile.explainer-render-worker is built
+in CI but has no Helm or k8s deployment. AIVO_LESSON_EXPLAINER_MODE is unset (defaults to
+storyboard_only) and AIVO_FEATURE_LESSON_EXPLAINERS is false. Generated clips are not implemented
+(packages/lesson-media/src/types.ts ≈258-264). content-pack video/audio activity types have no
+renderer. There is no story or game lesson type.
+
+Do:
+1. Add Helm values and a deployment for the explainer render worker (staging first), with queue
+   depth, job timeout, and a dead-letter path so "pending" never lasts forever. When a render
+   times out, serve the storyboard with client TTS and mark the descriptor accordingly.
+2. Replace English-only libflite with a TTS provider that covers the platform's supported
+   languages. Pick one already approved in the repo or list the options for the owner. Always
+   generate captions.
+3. Add a renderer for content-pack video and audio activities with captions and transcripts, and
+   wire them into the Studio host.
+4. Add story and game as step sets in the envelope schema, with one deterministic template each,
+   and gate them like other steps.
+5. If D4 = true generated video: write a design note only (model options, cost per minute, safety
+   review, consent for minors). Do not integrate a video model without the owner's sign-off.
+
+Do not change production flags. Done when staging renders a narrated mp4 for the persona's lesson,
+in English and Spanish, and the player shows captions.
+```
+
+### Prompt WS8: release gate
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: a single end-to-end
+release gate that proves the adaptive design works, run in staging with production flag values.
+
+Build e2e/adaptive-persona.spec.ts (or the repo's e2e convention) for this persona: enrolled grade 7;
+math ability at grade 4; ELA on grade; IEP with read-aloud and extended time; interest soccer;
+Spanish-speaking guardian.
+
+Assert in order:
+1. Baseline places math=4, ELA=7, each with sufficient evidence.
+2. The first math lesson's objective is a grade-7 standard at grade-4 readability, with bridge skills.
+3. Every IEP accommodation is verified present in the rendered lesson.
+4. After mastery evidence, the next lesson steps presentation up one level per the D3 rule.
+5. With the model down and the network cut, three personalised lessons open from the reserve.
+6. A video lesson with captions plays, if D4 is in scope.
+7. No hosted-model request was made without a recorded consent check.
+
+Wire it into CI as a required check for release branches. It must fail today; record the failing
+step output as the baseline.
+```
