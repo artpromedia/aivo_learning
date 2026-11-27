@@ -141,11 +141,26 @@ Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply 
 | --- | --- | --- | --- |
 | D1 | Which model generates lessons | Owned open-weight combination: Qwen plus Omni-Edu | Lessons are generated on self-hosted models. The Anthropic fallback is a temporary bridge to retire, and it must never be the lesson generator. |
 | D2 | Corrected placement level | Applies to every subject (math, ELA, science and others). A placement change needs parent consent and is applied automatically on AIVO's side once the parent approves. | Serve `delivery-policy/2` per learner, per subject, through a parent-consent recommendation. No change applies without approval, and none needs any further manual step after it. |
-| D3 | Raising difficulty | Parents, teachers and designated caregivers see the recommendation | Step-up and step-down recommendations are visible to all three roles. Approval follows D2: the parent approves and AIVO applies automatically. |
+| D3 | Raising difficulty | Parents, teachers and designated caregivers see the recommendation. Who approves depends on how the learner is enrolled: through a district account, a teacher or a parent; through a family or sponsored subscription, a parent or any designated caregiver. | Step-up and step-down recommendations are visible to all three roles. The first valid approval applies automatically. |
 | D4 | Video lessons | Both narrated slideshow and true AI-generated video | Deploy the slideshow renderer now. Provision an owned open-weight video model as a second track, with its own budget and safety gate. |
 | D5 | Lookahead unit | Lessons | Reserve depth is counted in lessons: target 3, minimum 2, per learner per subject. |
 
-**Interpretation to confirm:** D3 does not say who approves. This report assumes the parent approves, as in D2, and that teachers and caregivers can see and comment but not apply. If teachers should also be able to approve, change WS1 step 6.
+**D3 approval rule (recorded 2026-11-27), mapped to the data model:**
+
+| How the learner is enrolled | Data model | Who can approve a difficulty change |
+| --- | --- | --- |
+| District account | `tenants.type` = `B2B_DISTRICT` or `B2B_SCHOOL` | A teacher assigned to this learner, or a parent |
+| Family subscription | `B2C_FAMILY` | A parent, or any caregiver designated for this learner |
+| Sponsored subscription | `B2B_NONPROFIT` or `B2B_FOUNDATION`, or `sponsorshipType` = `enterprise` on a family tenant (`packages/billing-entitlements/src/plans.ts`, `stored-plan.ts`) | A parent, or any caregiver designated for this learner |
+
+The enum is in `packages/db/src/schema/enums.ts:44`.
+
+**Defaults adopted for cases the rule does not cover (change them if they are wrong):**
+
+- **Scope of the rule.** It governs difficulty step-ups and step-downs only. A placement change from the corrected baseline (D2) still needs parent consent in every enrollment type.
+- **Assignment.** "Teacher" means a teacher with an active assignment to this learner, not any teacher in the district. "Caregiver" means one with an active designation for this learner. Therapists, administrators and facilitators can see a recommendation when their role already grants access, but cannot approve.
+- **Conflicts.** The first valid decision applies. A parent can reverse any decision at any time in every enrollment type, and the reversal applies automatically.
+- **Learners in two contexts.** For a learner with a district enrollment and a family subscription, the tenant whose lessons are being adjusted decides which rule applies.
 
 **Red-team notes on these decisions:**
 
@@ -246,9 +261,20 @@ Do:
    the raw alignment.
 6. Implement decision D3 (recorded): every step-up and step-down recommendation is visible to the
    learner's parents, teachers and designated caregivers, in their dashboards and notifications.
-   Approval follows D2: the parent approves, and AIVO then applies it automatically. Teachers and
-   caregivers can view and comment. Enforce visibility through the existing role and relationship
-   checks, so a caregiver sees only learners they are designated for. Add a test per role.
+   Approval depends on the learner's enrollment (see the D3 approval table in section 3.2):
+   - B2B_DISTRICT or B2B_SCHOOL: an assigned teacher or a parent can approve.
+   - B2C_FAMILY, B2B_NONPROFIT, B2B_FOUNDATION, or sponsorshipType "enterprise": a parent or any
+     designated caregiver can approve.
+   Resolve the rule from the tenant whose lessons are being adjusted, through one function
+   (e.g. resolveDifficultyApprovers(learnerId, tenantId)), never inline at call sites. The first
+   valid approval applies automatically. A parent can reverse any decision, and the reversal
+   applies automatically. Other roles can view per their existing access but cannot approve.
+   Enforce visibility and approval through the existing role and relationship checks, so a
+   teacher or caregiver acts only on learners they are actively assigned or designated to.
+   Record the approver's role and the rule that allowed it in the audit log. Add tests for each
+   enrollment type x role (allowed and refused), for an unassigned teacher (refused), for a parent
+   reversal, and for a learner with both district and family enrollment. This rule covers
+   difficulty changes only; D2 placement changes stay parent-only.
 7. Verify whether finalize commits when applyBaselineDeliveryLevel returns write_failed
    (services/assessment-svc/src/services/curriculum-alignment.ts ≈ 672). If it does, make it
    fail the finalize or retry durably.
@@ -538,7 +564,11 @@ Assert in order:
 2. The first math lesson's objective is a grade-7 standard at grade-4 readability, with bridge skills.
 3. Every IEP accommodation is verified present in the rendered lesson.
 4. After mastery evidence, a step-up recommendation appears for the parent, the teacher and a
-   designated caregiver. After parent approval, the next lesson steps presentation up one level.
+   designated caregiver. Run it twice:
+   - district enrollment: the assigned teacher approves;
+   - family subscription: a designated caregiver approves.
+   Each time, the next lesson steps presentation up one level. An unassigned teacher's approval is
+   refused.
 5. With the model down and the network cut, three personalised lessons open from the reserve.
 6. A narrated slideshow video with captions plays, and one agent-approved generated clip plays inside a scene.
 7. Every lesson-generation request was served by an owned role (Qwen or Omni-Edu), and no
