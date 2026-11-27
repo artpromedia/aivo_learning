@@ -213,6 +213,8 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const [buildBlockers, setBuildBlockers] = React.useState<string[]>([]);
   const [adjustOpen, setAdjustOpen] = React.useState(false);
   const [adjustNote, setAdjustNote] = React.useState("");
+  // Uncontrolled input (stable defaultValue) — a value-bound TextInput scrambles iOS typing.
+  const [adjustNoteKey, setAdjustNoteKey] = React.useState(0);
   const [adjustState, setAdjustState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   const firstName = learner.data?.firstName ?? t("yourLearner");
@@ -546,7 +548,8 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
             <View style={st.adjust}>
               <Text style={st.body}>{t("adjustLabel")}</Text>
               <TextInput
-                value={adjustNote}
+                key={adjustNoteKey}
+                defaultValue=""
                 onChangeText={setAdjustNote}
                 multiline
                 maxLength={2000}
@@ -565,6 +568,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
                     setAdjustState("sent");
                     setAdjustOpen(false);
                     setAdjustNote("");
+                    setAdjustNoteKey((k) => k + 1);
                     brain.reload();
                     readiness.reload();
                   } else {
