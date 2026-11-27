@@ -30,11 +30,10 @@ from brain_svc.models.schemas import (
     BrainCloneRequest,
     BrainDeclineRequest,
     BrainRollbackRequest,
-    DiscoveryResults,
-    ParentAssessmentData,
 )
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.amendments import apply_parent_modifications
+from brain_svc.services.clone_inputs import hydrate_clone_request
 from brain_svc.services.clone_job_worker import (
     _has_active_consent,
     fetch_baseline_readiness,
@@ -389,52 +388,14 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
 
     if not request.tenant_id:
         learner = db.execute(
-            text("SELECT tenant_id, functioning_level FROM learners WHERE id = :lid"),
+            text("SELECT tenant_id FROM learners WHERE id = :lid"),
             {"lid": request.learner_id}
         ).mappings().first()
         if not learner:
             raise HTTPException(status_code=404, detail="Learner not found")
-        request.tenant_id = learner["tenant_id"]
-        if not request.functioning_level or request.functioning_level == "STANDARD":
-            request.functioning_level = learner.get("functioning_level") or "STANDARD"
 
-    if not request.discovery_results:
-        attempt = db.execute(
-            text("""SELECT id, domain_scores, metadata FROM assessment_attempts
-                    WHERE learner_id = :lid AND type = 'discovery_adventure' AND status = 'COMPLETED'
-                    ORDER BY created_at DESC LIMIT 1"""),
-            {"lid": request.learner_id}
-        ).mappings().first()
-        if attempt:
-            request.assessment_id = attempt["id"]
-            meta = safe_json_parse(attempt.get("metadata"), {})
-            chapter_results = meta.get("chapterResults", [])
-            request.discovery_results = DiscoveryResults(
-                chapterResults=chapter_results,
-                totalCorrect=meta.get("totalCorrect", 0),
-                totalAttempts=meta.get("totalAttempts", 0),
-                xpEarned=meta.get("xpEarned", 0),
-                responseLatencies=meta.get("responseLatencies", []),
-            )
-
-    if not request.parent_assessment_data:
-        pa = db.execute(
-            text("""SELECT * FROM parent_assessments WHERE learner_id = :lid
-                    AND completed_at IS NOT NULL ORDER BY created_at DESC LIMIT 1"""),
-            {"lid": request.learner_id}
-        ).mappings().first()
-        if pa:
-            request.parent_assessment_id = pa["id"]
-            diagnoses = safe_json_parse(pa.get("diagnoses"), [])
-            responses = safe_json_parse(pa.get("responses"), {})
-            request.parent_assessment_data = ParentAssessmentData(
-                communicationMode=pa.get("communication_mode"),
-                deviceInteraction=pa.get("device_interaction"),
-                responseMethod=pa.get("response_method"),
-                attentionSpan=pa.get("attention_span"),
-                diagnoses=diagnoses,
-                responses=responses,
-            )
+    # J4: the same evidence loader the clone job worker uses.
+    hydrate_clone_request(db, request)
 
     result = clone_brain(db, request)
 

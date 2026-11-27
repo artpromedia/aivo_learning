@@ -608,6 +608,35 @@ def _seed_mastery_model(learner_id: str, tenant_id: str | None, discovery_result
                 )
 
 
+def _fold_iep_accommodations(accommodations: list, iep_accommodations: list, xai_explanation: dict) -> list:
+    """J4: the finalised IEP's accommodations are active supports from the
+    first build. They are team-agreed, so they are not removable here."""
+    accommodations = list(accommodations)
+    decisions = xai_explanation.setdefault("accommodation_decisions", [])
+    seen = {d.get("accommodation") for d in decisions}
+    for acc in iep_accommodations or []:
+        if not isinstance(acc, str) or not acc.strip():
+            continue
+        if acc not in accommodations:
+            accommodations.append(acc)
+        if acc not in seen:
+            decisions.append({"accommodation": acc, "source": "iep_profile", "removable": False})
+            seen.add(acc)
+    return accommodations
+
+
+def _fold_evidence_supports(request: BrainCloneRequest, accommodations: list, xai_explanation: dict) -> list:
+    """J4: IEP supports and the baseline result, recorded on the XAI record."""
+    sources = xai_explanation.setdefault("rai_compliance", {}).setdefault("data_sources", [])
+    if request.iep_accommodations:
+        accommodations = _fold_iep_accommodations(accommodations, request.iep_accommodations, xai_explanation)
+        sources.append("Finalised IEP accommodations")
+    if request.baseline_placement:
+        sources.append("Baseline placement (theta and per-subject results)")
+        xai_explanation["baseline_placement"] = request.baseline_placement
+    return accommodations
+
+
 def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     existing = db.execute(
         text("SELECT id FROM brain_states WHERE learner_id = :lid"),
@@ -695,6 +724,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
         xai_explanation["summary"] += (
             f" Incorporated {len(request.informant_assessments)} informant assessment(s)."
         )
+    active_accommodations = _fold_evidence_supports(request, active_accommodations, xai_explanation)
 
     visual_identity = _compute_visual_identity(mastery_levels, request.discovery_results)
 
@@ -706,6 +736,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             "determined_at": now.isoformat(),
             "source": functioning_level_source,
             "master_brain_version": master_version,  # P3 lineage (None until the master store is seeded)
+            **({"baseline": request.baseline_placement} if request.baseline_placement else {}),
         },
         "iep_profile": _build_iep_profile(request.parent_assessment_data, functioning_level, active_accommodations),
         "sensory_profile": _build_sensory_profile(request.parent_assessment_data),
@@ -891,6 +922,7 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
         active_accommodations = _fold_informant_assessments(
             request.informant_assessments, active_accommodations, xai_explanation
         )
+    active_accommodations = _fold_evidence_supports(request, active_accommodations, xai_explanation)
 
     new_version = int(existing["version"] or 0) + 1
     functioning_level_profile = {

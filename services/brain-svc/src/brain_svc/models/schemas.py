@@ -65,6 +65,10 @@ class BrainCloneRequest(BaseModel):
     # Multi-informant contributions travel ON the contract (not a DB
     # side-channel): teacher/therapist/caregiver evidence, role-tagged.
     informant_assessments: list[InformantAssessmentData] = []
+    # J4: the baseline result (learner_profiles theta + per-subject) and the
+    # finalised IEP's accommodations, loaded by `hydrate_clone_request`.
+    baseline_placement: dict | None = None
+    iep_accommodations: list[str] = []
 
 class BrainStateResponse(BaseModel):
     id: str
