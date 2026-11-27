@@ -52,7 +52,7 @@ export const DIFFICULTY_VISIBLE_ROLES: readonly DifficultyApproverRole[] = [
   "caregiver",
 ];
 
-export const STRUCTURED_APPROVER_CONTEXT_OPTIONS = [
+const STRUCTURED_APPROVER_CONTEXT_OPTIONS = [
   "more_visual_support",
   "shorter_sessions",
   "slower_pacing",
@@ -67,7 +67,7 @@ export type StructuredApproverContextOption =
 
 const STRUCTURED_OPTION_SET = new Set<string>(STRUCTURED_APPROVER_CONTEXT_OPTIONS);
 
-export const APPROVER_FREE_TEXT_MAX_CHARS = 500;
+const APPROVER_FREE_TEXT_MAX_CHARS = 500;
 
 export type DifficultyVariationKind =
   | "smaller_step"
@@ -159,7 +159,7 @@ export function isPlacementConsentRecommendation(
 
 
 /** True when a recommendation is a D2 baseline placement-v2 consent recommendation. */
-export function isPlacementV2ConsentRecommendation(
+function isPlacementV2ConsentRecommendation(
   rec: Pick<ProfileRecommendation, "type" | "proposedValue" | "policyVersion">,
 ): boolean {
   if (rec.type !== "delivery_level_change") return false;
@@ -181,7 +181,7 @@ export function isPlacementV2ConsentRecommendation(
  * - D2 placement consent follows the same rule; only an unverifiable tenant
  *   falls back to parent-only.
  */
-export function resolveDifficultyApproversForTenant(args: {
+function resolveDifficultyApproversForTenant(args: {
   learnerId: string;
   tenantInfo: TenantEnrollmentInfo;
   isPlacementConsent?: boolean;

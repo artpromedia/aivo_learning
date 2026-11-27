@@ -25,6 +25,8 @@ describe("LS2 subject-native checker on /answer", () => {
     const wrong = scoreAnswer({ step, shell, answer: { text: "2/6" }, priorAttempts: 0, hintsUsed: 0 });
     expect(wrong).toMatchObject({ result: "incorrect", advance: false, misconceptionId: "added_denominators" });
     expect(wrong.feedback).toMatch(/denominators/);
+    expect(wrong.subjectCheck).toMatchObject({ outcome: "not_met", misconceptionCode: "added_denominators", revisable: true });
+    expect(wrong.subjectCheck!.revisionPrompt).toMatch(/common denominator/);
     const revised = scoreAnswer({ step, shell, answer: { text: "3/4" }, priorAttempts: 1, hintsUsed: 0 });
     expect(revised.result).toBe("correct");
   });

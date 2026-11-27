@@ -63,3 +63,24 @@ describe("code, rhythm and world languages", () => {
     expect(checkSubjectResponse(spec, "el mesa").misconception).toBe("article_agreement");
   });
 });
+
+describe("every checker returns a structured misconception code and a revision prompt", () => {
+  const cases = [
+    [{ kind: "math_equivalence", accept: ["3/4"] }, "5/9", "3/4"],
+    [{ kind: "science_cer", claimTerms: ["sinks"], evidence: [12], conceptTerms: ["density"] }, "It sinks.", "It sinks because the mass of 12 g gives it a higher density than water."],
+    [{ kind: "ela_evidence", passage: "The fox ran into the dark woods to hide.", claimTerms: ["hide"] }, "The fox wanted to hide.", "The fox wanted to hide. The text says \"ran into the dark woods to hide\". This shows it was scared."],
+    [{ kind: "code_output", expected: "1\n2\n3" }, "1\n3\n3", "1\n2\n3"],
+    [{ kind: "rhythm_pattern", target: [1, 0, 1, 1] }, [1, 1, 0, 0], [1, 0, 1, 1]],
+    [{ kind: "language_acceptance", accept: ["buenos días"] }, "hola", "buenos días"],
+  ] as const;
+  it.each(cases)("%o", (spec, wrong, right) => {
+    const missed = checkSubjectResponse(spec as never, wrong as never);
+    expect(missed.outcome).toBe("not_met");
+    expect(missed.misconception).toMatch(/^[a-z_]+$/);
+    expect(missed.revisionPrompt).toBeTruthy();
+    const met = checkSubjectResponse(spec as never, right as never);
+    expect(met.outcome).toBe("met");
+    expect(met.misconception).toBeNull();
+    expect(met.revisionPrompt).toBeNull();
+  });
+});

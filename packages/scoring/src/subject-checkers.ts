@@ -59,8 +59,11 @@ export interface SubjectCheckResult {
   checkerVersion: typeof SUBJECT_CHECKER_VERSION;
   kind: SubjectCheckSpec["kind"];
   outcome: SubjectCheckOutcome;
+  /** Stable misconception code; every `not_met` verdict names one. */
   misconception: string | null;
   feedback: SubjectCheckFeedback;
+  /** What to do on the next try, when the work can be revised (`not_met`, `outside_rubric`). */
+  revisionPrompt: string | null;
 }
 
 export type SubjectResponse = string | readonly string[] | readonly (0 | 1)[];
@@ -76,6 +79,10 @@ const result = (
   outcome,
   misconception,
   feedback: { right: feedback.right ?? null, fix: feedback.fix ?? null, hint: feedback.hint ?? null },
+  revisionPrompt:
+    outcome === "not_met" || outcome === "outside_rubric"
+      ? [feedback.fix, feedback.hint].filter(Boolean).join(" ") || null
+      : null,
 });
 
 const asText = (response: SubjectResponse): string =>
@@ -259,7 +266,7 @@ function checkMath(spec: Extract<SubjectCheckSpec, { kind: "math_equivalence" }>
       }
     }
   }
-  return result(kind, "not_met", { fix: "Your answer does not match yet.", hint: "Check each step of your work again." });
+  return result(kind, "not_met", { fix: "Your answer does not match yet.", hint: "Check each step of your work again." }, "not_equivalent");
 }
 
 /* ------------------------------ Text checkers ----------------------------- */
@@ -383,7 +390,7 @@ function checkLanguage(spec: Extract<SubjectCheckSpec, { kind: "language_accepta
   if (spec.accept.some((a) => content(a) === content(response))) {
     return result(kind, "not_met", { right: "Your main words are right.", fix: "Check the article (the word for \"the\" or \"a\").", hint: "Does the noun take a masculine or feminine article?" }, "article_agreement");
   }
-  return result(kind, "not_met", { fix: "That is not the phrase yet.", hint: "Listen to the model again and repeat it slowly." });
+  return result(kind, "not_met", { fix: "That is not the phrase yet.", hint: "Listen to the model again and repeat it slowly." }, "phrase_mismatch");
 }
 
 /** Run the subject-native checker a spec names over the learner's work. */

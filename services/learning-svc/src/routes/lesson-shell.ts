@@ -552,6 +552,7 @@ import {
 } from "../services/scaffold-fading.js";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import { answerNumeralLocale } from "../services/answer-locale.js";
+import { effortRewardFor, rapidGuessExemptAtServe, rapidGuessSlowdown } from "../services/answer-pace.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
@@ -638,6 +639,8 @@ export interface ShellSessionData {
      * seed). Absent on sessions prepared before IX04 recorded it.
      */
     masteryStartBasis?: MasteryStartBasis | null;
+    /** LS4: recorded at prepare — this learner is never flagged for rapid guessing (AAC, switch, NON_VERBAL, PRE_SYMBOLIC, extra wait time). */
+    rapidGuessExempt?: boolean;
     /** IX04: skill_evidence only — the skill key whose own evidence it is
      * (every other skill keyed this session borrowed that start). */
     masteryStartSkill?: string | null;
@@ -5773,6 +5776,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         servedRole: openTopicServe ? ("open_topic" as const) : (contractConformance?.servedRole ?? null),
         graphSkillIds: servedGraphSkillIds,
         evidenceRole: servedEvidenceRole,
+        rapidGuessExempt: rapidGuessExemptAtServe({
+          accessClass: adaptivePlan ? classifyAccessPlan(adaptivePlan.accessPlan) : null,
+          functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
+          renderProfile: servedRenderProfile,
+        }),
         masteryStartBasis,
         masteryStartSkill: masteryStartBasis === "skill_evidence" ? servedPriorKey : null,
         placementProbe: placementProbe ? { ...placementProbe, deliveryLevel: probeServeLevel } : null,
@@ -7415,6 +7423,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // The verdict receipt: the row the tutor agent's decision record and
         // every replay resolve. Its payload snapshots the verdict so a lost
         // response is replayed verbatim, never re-derived.
+        // LS4: a second sub-2s wrong answer in a row gets a non-punitive
+        // slow-down cue; a wrong attempt revised into a correct one earns
+        // effort recognition. Neither changes the score.
+        const [previousAttempt] = await tx
+          .select({ payload: lessonShellEvents.payload })
+          .from(lessonShellEvents)
+          .where(and(eq(lessonShellEvents.lessonSessionId, sessionId), eq(lessonShellEvents.eventType, "response_submitted")))
+          .orderBy(desc(lessonShellEvents.createdAt))
+          .limit(1);
+        const rapidGuess = rapidGuessSlowdown({
+          exemptAtServe: current.rapidGuessExempt === true,
+          renderProfile: current.renderProfile,
+          inputMode: body.inputMode,
+          result: outcome.result,
+          clientMs: body.clientMs,
+          previous: (previousAttempt?.payload as Record<string, unknown> | undefined) ?? null,
+        });
+        const effortReward = effortRewardFor({ result: outcome.result, priorAttempts: prior.attempts });
+        const subjectCheck = "subjectCheck" in outcome ? outcome.subjectCheck : undefined;
+
         const verdictSnapshot: VerdictSnapshot = {
           result: outcome.result,
           scoringVersion: "scoringVersion" in outcome ? outcome.scoringVersion : undefined,
@@ -7429,6 +7457,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           advance: outcome.advance,
           nextStepIndex: applied.nextStepIndex,
           completed: applied.completedLesson,
+          ...(subjectCheck ? { subjectCheck } : {}),
+          ...(rapidGuess ? { rapidGuessSlowdown: true as const } : {}),
+          ...(effortReward ? { effortReward } : {}),
           // D01 §1 / C03: a guided pass (the item the explainer narrated) is
           // counted, never credited — the client reads it from here, never
           // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
@@ -10572,6 +10603,9 @@ type VerdictSnapshot = Pick<
   | "homeworkEvidence"
   | "practiceTurn"
   | "workEvidence"
+  | "subjectCheck"
+  | "rapidGuessSlowdown"
+  | "effortReward"
 >;
 
 interface AnswerCommit {

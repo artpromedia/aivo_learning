@@ -103,7 +103,14 @@ export const STUDIO_CHECK_STATUSES = ["empty", "revise", "matched", "review"] as
 export type StudioCheckStatus = (typeof STUDIO_CHECK_STATUSES)[number];
 
 /** `Check`: the status and the one cue shown to the learner. */
-export const studioCheckSchema = z.object({ status: z.enum(STUDIO_CHECK_STATUSES), message: freeText(800) }).strict();
+export const studioCheckSchema = z
+  .object({
+    status: z.enum(STUDIO_CHECK_STATUSES),
+    message: freeText(800),
+    /** LS2: a subject-native checker's misconception code and revision prompt. Optional: older checks omit it. */
+    subject: z.object({ misconception: z.string().max(64).nullable(), revisionPrompt: freeText(800).nullable() }).strict().optional(),
+  })
+  .strict();
 export type StudioCheck = z.infer<typeof studioCheckSchema>;
 
 /** `Attempt`: the work that was checked, the check, and whether the hint was open. */

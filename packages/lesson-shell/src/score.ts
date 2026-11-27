@@ -39,7 +39,7 @@ import {
   type SceneResponse,
 } from "@aivo/content-pack/scene-answer";
 import { checkSubjectResponse } from "@aivo/scoring";
-import type { Choice, Step } from "./types.js";
+import type { Choice, Step, SubjectCheckReceipt } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
 export interface RawAnswer {
@@ -190,6 +190,8 @@ export interface ScoreOutcome {
    * next-action decision read it; it never reaches the learner as a label.
    */
   misconceptionId?: string;
+  /** LS2: the subject-native checker's receipt, when one read this answer. */
+  subjectCheck?: SubjectCheckReceipt;
 }
 
 const DEFAULT_DELTA = 8;
@@ -368,6 +370,14 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   if (step.subjectCheck && typeof constructed === "string" && constructed.trim()) {
     const checked = checkSubjectResponse(step.subjectCheck, constructed);
     const said = [checked.feedback.right, checked.feedback.fix].filter(Boolean).join(" ");
+    const subjectCheck: SubjectCheckReceipt = {
+      checkerVersion: checked.checkerVersion,
+      kind: checked.kind,
+      outcome: checked.outcome === "met" ? "met" : checked.outcome === "outside_rubric" ? "outside_rubric" : "not_met",
+      misconceptionCode: checked.misconception,
+      revisionPrompt: checked.revisionPrompt,
+      revisable: checked.outcome !== "met" && priorAttempts < 2,
+    };
     if (checked.outcome === "met") {
       const credit = input.answerExposed ? 0.25 : hintsUsed > 0 || priorAttempts > 0 ? 0.5 : 1;
       return {
@@ -379,11 +389,12 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
         revealAnotherWay: null,
         advance: true,
         feedback: step.feedbackRight ?? checked.feedback.right ?? pick(ENCOURAGE, step.id),
+        subjectCheck,
       };
     }
     if (checked.outcome === "outside_rubric") {
       // Unreadable to the checker: a supportive retry, never a verdict.
-      return { result: "accepted", masteryDelta: 0, starsDelta: 0, revealHint: checked.feedback.hint, revealAnotherWay: null, advance: false, feedback: said || pick(TRY_AGAIN, step.id) };
+      return { result: "accepted", masteryDelta: 0, starsDelta: 0, revealHint: checked.feedback.hint, revealAnotherWay: null, advance: false, feedback: said || pick(TRY_AGAIN, step.id), subjectCheck };
     }
     return {
       result: "incorrect",
@@ -394,6 +405,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       advance: priorAttempts >= 2,
       feedback: said || pick(TRY_AGAIN, step.id),
       ...(checked.misconception ? { misconceptionId: checked.misconception } : {}),
+      subjectCheck,
     };
   }
 

@@ -247,7 +247,10 @@ function keeps(constraint: { terms: Array<{ id: string; coefficient: number }>; 
 
 export type StudioScore =
   | { scorer: null }
-  | { scorer: string; outcome: "met" | "not_met" | "outside_rubric"; feedback?: string };
+  | { scorer: string; outcome: "met" | "not_met" | "outside_rubric"; feedback?: string; subject?: StudioSubjectCheck };
+
+/** LS2: a subject checker's misconception code and what to do on the next try. */
+type StudioSubjectCheck = { misconception: string | null; revisionPrompt: string | null };
 
 /** One cue from a subject checker's feedback: what is right, the first fix, one hint. */
 function subjectFeedbackText(feedback: SubjectCheckResult["feedback"]): string {
@@ -302,7 +305,12 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
         const text = options.map((option) => work.fields[option.id] ?? "").join("\n");
         const checked = checkSubjectResponse(key.subject, text);
         if (checked.outcome === "blank") return { scorer: null };
-        return { scorer: SUBJECT_CHECKER_VERSION, outcome: checked.outcome, feedback: subjectFeedbackText(checked.feedback) };
+        return {
+          scorer: SUBJECT_CHECKER_VERSION,
+          outcome: checked.outcome,
+          feedback: subjectFeedbackText(checked.feedback),
+          subject: { misconception: checked.misconception, revisionPrompt: checked.revisionPrompt?.slice(0, 800) ?? null },
+        };
       }
       if (!definition) return { scorer: null };
       const fields = definition.fields;
@@ -371,6 +379,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
   let facts: LearnerWorkVerdictFacts;
   let scorer: string | null = null;
   let workFeedback: string | null = null;
+  let workSubject: StudioSubjectCheck | null = null;
   if (step.evidence === "practice") {
     facts = { ...base, result: "recorded", masteryDelta: 0, validity: "unscored", reasonCode: "practice_only", countsTowardMastery: false };
   } else if (studio.tool === "observe") {
@@ -381,6 +390,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
   } else {
     const score = scoreStudioStep(studio, work, input.key, input.definition);
     if (score.scorer !== null && score.feedback) workFeedback = score.feedback;
+    if (score.scorer !== null && score.subject) workSubject = score.subject;
     if (score.scorer === null) {
       facts = { ...base, result: "accepted", masteryDelta: 0, reasonCode: "adult_review_pending", countsTowardMastery: false };
     } else if (score.outcome === "outside_rubric") {
@@ -429,7 +439,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
   const status = studioCheckStatusFor(receipt);
   // One cue: the step's own reviewed feedback, a question about the learner's work. It states no result.
   // A subject checker's cue names what this work got right and what to fix first.
-  return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : (workFeedback ?? studio.feedback) }, workDigest, scorer, envelope };
+  return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : (workFeedback ?? studio.feedback), ...(workSubject && status !== "empty" ? { subject: workSubject } : {}) }, workDigest, scorer, envelope };
 }
 
 export { studioTransferOffered };

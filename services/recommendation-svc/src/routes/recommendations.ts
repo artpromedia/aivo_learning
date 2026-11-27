@@ -54,18 +54,19 @@ import {
   type DbLike,
 } from "../services/apply-persistence.js";
 import {
-  authorizeDifficultyApproval,
-  evaluateDifficultyConflict,
-  isPlacementConsentRecommendation,
-  resolveDifficultyApprovers,
-  sanitizeApproverContext,
-  validateDifficultyVariation,
   type ApproverContextInput,
+  authorizeDifficultyApproval,
   type DifficultyApprovalRuleId,
   type DifficultyVariation,
+  evaluateDifficultyConflict,
+  extractModelSafeGenerationContext,
+  isPlacementConsentRecommendation,
   type RecordedApproverFollowUp,
+  resolveDifficultyApprovers,
+  sanitizeApproverContext,
   type SanitizedApproverContext,
   type TenantEnrollmentInfo,
+  validateDifficultyVariation,
 } from "../services/difficulty-approvers.js";
 import { notifyDecisionOutcome } from "../services/recommendation-notifier.js";
 import {
@@ -938,7 +939,7 @@ export function registerRecommendationRoutes(
         // Only allow-listed structured options reach generation; never freeText.
         recommendation.proposedValue = {
           ...(recommendation.proposedValue as Record<string, unknown>),
-          structuredSupports: sanitizedContext.structuredOptions,
+          structuredSupports: extractModelSafeGenerationContext(sanitizedContext).structuredOptions,
         };
       }
       const outcome = await applyDecision(request, recommendation, actor, "APPROVED", fromStatus);

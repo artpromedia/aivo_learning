@@ -1672,6 +1672,23 @@ export interface AnswerReveal {
   sceneResponse?: SceneResponse;
 }
 
+/** LS2: a subject-native checker's verdict on constructed work (codes, never learner text). */
+export interface SubjectCheckReceipt {
+  checkerVersion: string;
+  kind: string;
+  outcome: "met" | "not_met" | "outside_rubric";
+  misconceptionCode: string | null;
+  revisionPrompt: string | null;
+  revisable: boolean;
+}
+
+/** LS4: effort recognition for revising a wrong attempt into a correct one. */
+export interface EffortReward {
+  kind: "revised_to_correct";
+  attemptsBeforeCorrect: number;
+  message: string;
+}
+
 export interface AnswerResponse {
   scoringVersion?: "response-validity/v1";
   responseInterpretation?: ResponseInterpretation;
@@ -1698,6 +1715,19 @@ export interface AnswerResponse {
   /** Adaptive continuation: when set, the client replaces steps[stepIndex+1..]. Projected like the lesson. */
   replacementSteps: ClientStep[] | null;
   completed: boolean;
+  /**
+   * LS2: what a subject-native checker made of a typed or spoken answer —
+   * the stable misconception code and what to do on the next try.
+   */
+  subjectCheck?: SubjectCheckReceipt | null;
+  /**
+   * LS4: repeated sub-2s wrong answers. A non-punitive cue to slow down;
+   * scoring is unchanged. Never set for AAC, switch, partner-assisted,
+   * NON_VERBAL, PRE_SYMBOLIC or extra-wait-time learners.
+   */
+  rapidGuessSlowdown?: true;
+  /** LS4: a wrong attempt revised into a correct one earns effort recognition. */
+  effortReward?: EffortReward | null;
   usage?: { remainingSeconds: number | null; exhausted: boolean } | null;
   /**
    * C04: the canonical durable receipt for this verdict — the row the

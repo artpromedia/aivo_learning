@@ -27,6 +27,10 @@ test("a misconception gets feedback that names it, and the step can be revised",
   const wrong = scoreStudioStep(studio, work("2/6"), k, null);
   assert.equal(wrong.scorer && wrong.outcome, "not_met");
   assert.match(wrong.scorer ? wrong.feedback ?? "" : "", /denominators/);
+  assert.deepEqual(wrong.scorer ? wrong.subject : null, {
+    misconception: "added_denominators",
+    revisionPrompt: "You added the bottoms (denominators) too. Find a common denominator, then add only the tops.",
+  });
   const revised = scoreStudioStep(studio, work("3/4"), k, null);
   assert.equal(revised.scorer && revised.outcome, "met");
 });

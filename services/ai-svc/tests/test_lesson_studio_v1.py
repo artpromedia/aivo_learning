@@ -347,7 +347,7 @@ LESSON_SHELL_PINS = {
     ),
     "route_fixture_plan": (
         "3ad800a86f3b0596ed780a98723c6cfe403689c0f5c9a0476521054d9cc0d726",
-        "540002ac7162ba57fe322ca2f543790843529b59c2da9fcfbd8d3e20c58c79a1",
+        "315fe402b8c510b2cef058eec5e7abfb23f9dac18b226e09a22ff20cc2aa9542",
     ),
 }
 
@@ -386,11 +386,15 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
     assert sorted(res.json()) == [
         "completion_tokens",
         "content",
+        "cost_cents",
+        "latency_ms",
         "model",
         "prompt_tokens",
+        "provider",
         "quality_gate_log",
         "quality_gate_passed",
         "quality_score",
+        "served_by",
         "serving",
     ]
     assert "studio" not in res.json()["serving"]
