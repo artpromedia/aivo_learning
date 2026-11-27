@@ -1,6 +1,6 @@
 # Delete Your Aivo Account and Data
 
-**Version:** 1.2 · **Last updated:** November 2, 2026
+**Version:** 1.3 · **Last updated:** November 27, 2026
 
 This page explains how to request deletion of your **Aivo** account and the data associated with it. Aivo is the AI‑powered adaptive learning platform operated by **Aivo AI Learning Technologies Inc.** ("Aivo," "we," "us"), published on Google Play and the App Store as **Aivo Learning**. These steps apply to accounts created in the Aivo mobile apps and at aivolearning.com.
 
@@ -18,7 +18,9 @@ The fastest way to request deletion is from inside the app or website where you 
 3. Select **Delete account** and type the confirmation word shown.
 4. Submit the request. It is queued immediately, you see its status on the same screen (with the option to cancel while it is still pending), and the erasure of your account and the learner profiles you manage is carried out under our verified deletion workflow and completed within **30 days** (see [Retention period](#12)).
 
-The same flow is available in the Aivo Learning mobile app under **Settings → Delete account**. If you want only a specific learner profile removed — not the whole account — email us as described in Section 2, or ask your school or district administrator for school-managed learners (Section 5).
+The same account request is available in the mobile app under **Settings → Delete account**.
+
+To request deletion of one child’s family-managed data, open **Parent → Privacy → Delete data** on the web or **Privacy** in the parent mobile app. Select **Delete one learner’s family data**, choose the child, type **DELETE**, and submit. Return to Privacy to see the earliest erasure date, withdraw a pending request, or read the receipt after processing. The status shows when the 30-day withdrawal period ends. A request can then enter processing or be held for review. The completion receipt is issued after the affected systems confirm their work. Other children’s records stay in place. Contact the school or district administrator about school-controlled education records (Section 5).
 
 Teachers, therapists, and caregivers can request deletion of their own professional account the same way, from the mobile app's **Settings → Delete account** (parents can also use the website's Settings). Deleting a professional account removes that person's access and their profile; it does not delete a learner's records, which belong to the learner's family or school.
 
@@ -55,7 +57,7 @@ We verify that the request comes from the account holder (or a verified parent, 
 
 We begin processing a verified deletion request promptly and complete the erasure of personal data within **30 days**, except for the limited categories listed in Section 3 that we are required to retain. Backups are purged on our rolling backup cycle, so residual copies in encrypted backups are removed within **90 days**. After these periods, the retained categories in Section 3 are deleted or de‑identified on their own legally defined schedules.
 
-Deleting your account is **permanent** and is separate from cancelling a subscription. If you want a copy of your data, export it first from **Settings → Privacy → Export** before you delete.
+Cancelling a plan ends paid access according to its billing terms. To stop an Apple or Google subscription from renewing, open the store that bills you. The family privacy screen links to both stores. Deletion is permanent once completed. If you want a copy of your data, export it first from **Settings → Privacy → Export** before you delete.
 
 <a id="4"></a>
 ## 5. School- and district-managed accounts

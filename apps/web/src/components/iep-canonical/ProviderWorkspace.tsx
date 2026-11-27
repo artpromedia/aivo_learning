@@ -33,10 +33,10 @@ import {
   logServiceDelivery,
   isCanonicalNotEnabled,
   isCanonicalRetired,
-  type LogServiceDeliveryInput,
   type ServiceDeliveryWire,
   type ServicePrescriptionWire,
 } from "@/lib/api/iepCanonical";
+import { attendanceFor, deliveryAttempt, deliveryBody, deliveryOutcomeLabels, type DeliveryAttempt, type DeliveryOutcome } from "@/lib/iep/serviceDeliveryForm";
 import { useResult } from "@/lib/api/useResult";
 import { useLearnerNames } from "@/lib/api/useLearnerNames";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -66,28 +66,6 @@ function isForbiddenError(error?: { code: string; ref?: string }): boolean {
     error.code === "IEP_CAPABILITY_REQUIRED" ||
     error.ref === "AIVO-IEP-CANONICAL-403"
   );
-}
-
-const OUTCOME_VALUES: LogServiceDeliveryInput["outcome"][] = [
-  "delivered",
-  "partial",
-  "missed_learner_absent",
-  "missed_provider_cancelled",
-  "missed_school_closed",
-  "missed_other",
-];
-/** Maps a wire outcome value to its message key under `providerWorkspace.outcomes.*`. */
-const OUTCOME_MESSAGE_KEY: Record<LogServiceDeliveryInput["outcome"], string> = {
-  delivered: "delivered",
-  partial: "partial",
-  missed_learner_absent: "missedLearnerAbsent",
-  missed_provider_cancelled: "missedProviderCancelled",
-  missed_school_closed: "missedSchoolClosed",
-  missed_other: "missedOther",
-};
-
-function newSourceEventId() {
-  return `web-provider-log-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function ProviderWorkspace() {
@@ -425,7 +403,7 @@ function LogSessionForm({
   const tName = useTranslations("iep.canonical");
   const [prescriptionId, setPrescriptionId] = React.useState("");
   const [scheduledFor, setScheduledFor] = React.useState("");
-  const [outcome, setOutcome] = React.useState<LogServiceDeliveryInput["outcome"]>("delivered");
+  const [outcome, setOutcome] = React.useState<DeliveryOutcome>("delivered");
   const [deliveredMinutes, setDeliveredMinutes] = React.useState("");
   const [learnerAttended, setLearnerAttended] = React.useState(true);
   const [providerAttended, setProviderAttended] = React.useState(true);
@@ -434,6 +412,8 @@ function LogSessionForm({
   const [makeupOfDeliveryId, setMakeupOfDeliveryId] = React.useState("");
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const saving = React.useRef(false);
+  const attempt = React.useRef<DeliveryAttempt | null>(null);
   const [result, setResult] = React.useState<
     | { kind: "success"; makeupRequired: boolean; deliveryId: string; createdAt: string }
     | { kind: "error"; message: string }
@@ -453,7 +433,7 @@ function LogSessionForm({
     [prescriptions, prescriptionId],
   );
   const eligibleMakeups = React.useMemo(
-    () => (selectedPrescription ? makeupLedger.filter((d) => d.learnerId === selectedPrescription.learnerId) : []),
+    () => (selectedPrescription ? makeupLedger.filter((d) => d.servicePrescriptionId === selectedPrescription.id) : []),
     [selectedPrescription, makeupLedger],
   );
 
@@ -471,25 +451,20 @@ function LogSessionForm({
 
   const missed = outcome.startsWith("missed_");
 
+  const body = selectedPrescription && !selectedPrescription.appliesFromScheduledVersion ? deliveryBody({
+    prescriptionId, scheduledFor, outcome, minutes: deliveredMinutes, learnerAttended, providerAttended,
+    reason: cancellationReason, makeupId: makeupOfDeliveryId, goalIds: selectedGoalIds, note,
+  }) : null;
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!prescriptionId || !scheduledFor) return;
+    if (!body || saving.current) return;
+    saving.current = true;
     setBusy(true);
     setResult(null);
     try {
-      const res = await logServiceDelivery({
-        servicePrescriptionId: prescriptionId,
-        scheduledFor: new Date(scheduledFor).toISOString(),
-        outcome,
-        deliveredMinutes: deliveredMinutes ? Number(deliveredMinutes) : missed ? 0 : undefined,
-        learnerAttended,
-        providerAttended,
-        cancellationReason: cancellationReason || undefined,
-        makeupOfDeliveryId: makeupOfDeliveryId || undefined,
-        goalIds: selectedGoalIds.length > 0 ? selectedGoalIds : undefined,
-        note: note || undefined,
-        sourceEventId: newSourceEventId(),
-      });
+      attempt.current = deliveryAttempt(attempt.current, body);
+      const res = await logServiceDelivery({ ...body, sourceEventId: attempt.current.id });
       if (res.status === "success" && res.data) {
         // Truth comes back from the server, never from the outcome the caller picked.
         setResult({
@@ -498,6 +473,7 @@ function LogSessionForm({
           deliveryId: res.data.id,
           createdAt: res.data.createdAt,
         });
+        attempt.current = null;
         setScheduledFor("");
         setCancellationReason("");
         setNote("");
@@ -511,6 +487,7 @@ function LogSessionForm({
     } catch {
       setResult({ kind: "error", message: t("errorUnreachable") });
     } finally {
+      saving.current = false;
       setBusy(false);
     }
   };
@@ -556,7 +533,7 @@ function LogSessionForm({
               role="note"
               className="mt-2 max-w-md rounded-input border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950"
             >
-              Upcoming prescription (scheduled version): effective {selectedPrescription.startDate} – {selectedPrescription.endDate}. Confirm you are not logging a current session against a future prescription.
+              Upcoming prescription (scheduled version): effective {selectedPrescription.startDate} – {selectedPrescription.endDate}. Session logging opens when this version takes effect.
             </p>
           )}
         </div>
@@ -581,12 +558,18 @@ function LogSessionForm({
             <select
               id="pw-outcome"
               value={outcome}
-              onChange={(e) => setOutcome(e.target.value as LogServiceDeliveryInput["outcome"])}
+              onChange={(e) => {
+                const next = e.target.value as DeliveryOutcome;
+                setOutcome(next);
+                const attendance = attendanceFor(next);
+                setLearnerAttended(attendance.learnerAttended);
+                setProviderAttended(attendance.providerAttended);
+              }}
               className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
-              {OUTCOME_VALUES.map((value) => (
+              {(Object.keys(deliveryOutcomeLabels) as DeliveryOutcome[]).map((value) => (
                 <option key={value} value={value}>
-                  {t(`outcomes.${OUTCOME_MESSAGE_KEY[value]}` as "outcomes.delivered")}
+                  {t(`outcomes.${deliveryOutcomeLabels[value]}` as "outcomes.delivered")}
                 </option>
               ))}
             </select>
@@ -598,15 +581,16 @@ function LogSessionForm({
             <input
               id="pw-minutes"
               type="number"
-              min={0}
-              value={deliveredMinutes}
+              min={missed ? 0 : 1}
+              disabled={missed}
+              value={missed ? "0" : deliveredMinutes}
               onChange={(e) => setDeliveredMinutes(e.target.value)}
               className="mt-1 w-24 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
           </div>
         </div>
 
-        {selectedPrescription && selectedPrescription.goalIds.length > 0 && (
+        {!missed && selectedPrescription && selectedPrescription.goalIds.length > 0 && (
           <fieldset className="flex flex-col gap-1.5 rounded-input border border-default bg-surface p-3 max-w-md">
             <legend className="px-1 text-xs font-bold text-ink-2">
               Goals addressed in this session (optional)
@@ -627,7 +611,7 @@ function LogSessionForm({
           </fieldset>
         )}
 
-        {eligibleMakeups.length > 0 && (
+        {!missed && eligibleMakeups.length > 0 && (
           <div>
             <label htmlFor="pw-makeup-of" className="block text-xs font-bold text-ink-2">
               Log as make-up for an owed session (optional)
@@ -651,11 +635,11 @@ function LogSessionForm({
 
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-1.5 text-xs font-bold text-ink-2">
-            <input type="checkbox" checked={learnerAttended} onChange={(e) => setLearnerAttended(e.target.checked)} />
+            <input type="checkbox" disabled={!missed || outcome === "missed_learner_absent"} checked={learnerAttended} onChange={(e) => setLearnerAttended(e.target.checked)} />
             {t("learnerAttended")}
           </label>
           <label className="flex items-center gap-1.5 text-xs font-bold text-ink-2">
-            <input type="checkbox" checked={providerAttended} onChange={(e) => setProviderAttended(e.target.checked)} />
+            <input type="checkbox" disabled={!missed || outcome === "missed_provider_cancelled"} checked={providerAttended} onChange={(e) => setProviderAttended(e.target.checked)} />
             {t("providerAttended")}
           </label>
         </div>
@@ -692,7 +676,7 @@ function LogSessionForm({
 
         <button
           type="submit"
-          disabled={busy || !prescriptionId || !scheduledFor}
+          disabled={busy || !body}
           className="w-fit rounded-input bg-action px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
         >
           {busy ? t("submitBusy") : t("submit")}

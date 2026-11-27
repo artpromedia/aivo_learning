@@ -81,6 +81,8 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
   }
 
   const reports = result.data?.reports ?? [];
+  const period = viewedReport?.reportingPeriod;
+  const viewedAt = viewedReport?.delivery?.viewedAt ?? viewedReport?.viewedAt;
 
   async function viewReport(reportId: string) {
     if (viewingId) return;
@@ -157,12 +159,10 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold text-ink">
-                {viewedReport.periodLabel || viewedReport.reportingPeriod || "Progress report"}
+                {viewedReport.periodLabel || (typeof period === "string" ? period : period?.label) || t("title")}
               </h2>
               <p className="mt-0.5 text-xs font-semibold text-muted">
-                {viewedReport.viewedAt
-                  ? `Viewed ${fmtDateTime(viewedReport.viewedAt)} (view receipt recorded)`
-                  : "View receipt recorded"}
+                {viewedAt ? t("viewedOn", { date: fmtDateTime(viewedAt) }) : ""}
                 {viewedReport.contentHash ? ` · Hash ${viewedReport.contentHash.slice(0, 12)}` : ""}
               </p>
             </div>
@@ -174,6 +174,10 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
               Close
             </button>
           </div>
+          {viewedReport.services?.map((service, index) => typeof service.deliveredMinutes === "number" &&
+            <p key={index} className="text-sm text-ink">{t("serviceMinutes", {
+              service: service.serviceType?.replace(/_/g, " ") || t("unnamedService"), minutes: service.deliveredMinutes,
+            })}</p>)}
           {viewedReport.summary && (
             <p className="rounded-md bg-surface p-3 text-sm font-semibold leading-relaxed text-ink">
               {viewedReport.summary}

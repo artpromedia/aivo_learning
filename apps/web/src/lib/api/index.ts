@@ -6627,12 +6627,13 @@ export const createIepIngestion = async (
   learnerId: ID,
   fileName: string,
   source: IepUploadSource,
-  opts?: { retentionMode?: "transient_delete" | "retain_30d" },
+  opts?: { retentionMode?: "transient_delete" | "retain_30d"; privateFamily?: boolean },
 ): Promise<Result<IepDocumentUploadResult>> => {
   const form = new FormData();
   form.append("learnerId", String(learnerId));
   form.append("fileName", fileName);
   form.append("retentionMode", opts?.retentionMode ?? "transient_delete");
+  if (opts?.privateFamily) form.append("purpose", "private_family_import");
   if (source.file) {
     if (typeof Blob !== "undefined" && source.file instanceof Blob) {
       form.append("file", source.file, fileName);
@@ -6659,8 +6660,8 @@ export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "
 /** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow).
  * Stays a WEB route: assessment-svc finalizes the review + returns the accepted payload, and the
  * web server persists the draft into its local Living-IEP tables exactly as before. */
-export const finalizeIepIngestion = (id: ID) =>
-  call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
+export const finalizeIepIngestion = (id: ID, schedule: import("../iep/import-schedule").ReviewedImportSchedule) =>
+  call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: JSON.stringify(schedule) });
 
 /** Canonical official-evidence counts assessment-svc's finalize returns
  * (services/official-evidence-materializer.ts — idempotent, append-only). */
@@ -7074,6 +7075,28 @@ export const getAccountDeletionRequest = () =>
   call<AccountDeletionRequestView | null>(`/api/account/deletion-request`);
 export const cancelAccountDeletionRequest = () =>
   call<AccountDeletionRequestView>(`/api/account/deletion-request`, { method: "DELETE" });
+
+export interface LearnerDeletionRequest {
+  id: ID;
+  learnerId: ID;
+  scope: "learner";
+  status: "pending" | "processing" | "held" | "completed" | "cancelled";
+  requestedAt: ISODate;
+  eligibleAt: ISODate;
+  cancelledAt: ISODate | null;
+  progressCode?: string | null;
+  receipt: string | null;
+}
+export const listLearnerDeletionRequests = () =>
+  call<LearnerDeletionRequest[]>("/api/account/deletion-request/learners", undefined, { requireHttpSuccess: true });
+export const requestLearnerDeletion = (learnerId: ID, confirmation: string) =>
+  call<LearnerDeletionRequest>(`/api/parent/learners/${encodeURIComponent(learnerId)}/deletion-request`, {
+    method: "POST", body: JSON.stringify({ confirmation }),
+  }, { requireHttpSuccess: true });
+export const cancelLearnerDeletion = (learnerId: ID) =>
+  call<LearnerDeletionRequest>(`/api/parent/learners/${encodeURIComponent(learnerId)}/deletion-request`, {
+    method: "DELETE",
+  }, { requireHttpSuccess: true });
 
 // ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
 // Admin-only. Versioned draft → review → published, gated on curriculum + a11y reviewer checks.

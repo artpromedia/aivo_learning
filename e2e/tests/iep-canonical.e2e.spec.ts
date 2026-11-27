@@ -731,8 +731,9 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S13: service delivery logging incl. provider-cancelled + make-up flag, all over real HTTP", async () => {
-    const tomorrow = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
-    const dayAfter = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
+    const today = new Date().toISOString().slice(0, 10);
+    const scheduled = today + "T08:00:00Z";
+    const makeupTime = today + "T09:00:00Z";
 
     // Provider-cancelled ⇒ makeupRequired must be forced true SERVER-SIDE —
     // deliberately sent `false` here to prove the contract rule is enforced
@@ -741,7 +742,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
       token: provider.token,
       body: {
         servicePrescriptionId,
-        scheduledFor: tomorrow,
+        scheduledFor: scheduled,
         outcome: "missed_provider_cancelled",
         deliveredMinutes: 0,
         learnerAttended: false,
@@ -755,11 +756,15 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(cancelledRes.json.makeupRequired, "[S13] provider-cancelled must force makeupRequired=true server-side regardless of client input").toBe(true);
     const cancelledId = cancelledRes.json.id;
 
+    const outstanding = await http("GET", `${A()}/api/iep/providers/me/services`, { token: provider.token });
+    expect(outstanding.status).toBe(200);
+    expect(outstanding.json.makeupLedger.map((s: { id: string }) => s.id)).toContain(cancelledId);
+
     const makeupRes = await http("POST", `${A()}/api/iep/service-deliveries`, {
       token: provider.token,
       body: {
         servicePrescriptionId,
-        scheduledFor: dayAfter,
+        scheduledFor: makeupTime,
         outcome: "delivered",
         deliveredMinutes: 45,
         learnerAttended: true,
@@ -776,7 +781,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
       token: provider.token,
       body: {
         servicePrescriptionId,
-        scheduledFor: tomorrow,
+        scheduledFor: scheduled,
         outcome: "missed_provider_cancelled",
         deliveredMinutes: 0,
         learnerAttended: false,
@@ -795,7 +800,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(sessionIds, "[S13] the provider-cancelled session must appear in the week's sessions").toContain(cancelledId);
     expect(sessionIds, "[S13] the make-up session must appear in the week's sessions").toContain(makeupId);
     const ledgerIds = res.json.makeupLedger.map((s: any) => s.id);
-    expect(ledgerIds, "[S13] the cancelled session must be flagged on the make-up ledger").toContain(cancelledId);
+    expect(ledgerIds, "[S13] the completed make-up must clear the obligation").not.toContain(cancelledId);
 
     // Staff-scoped learner ledger (the new GET route) must show both rows too.
     const learnerLedger = await http("GET", `${A()}/api/iep/learners/${learnerId}/service-deliveries`, { token: caseManager.token });
@@ -881,6 +886,14 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const released = await http("POST", `${A()}/api/iep/progress-reports/${progressReportId}/release`, { token: caseManager.token, body: {} });
     expect(released.status, `[S15] releasing the progress report should succeed: ${JSON.stringify(released.json)}`).toBe(200);
     expect(released.json.releasedAt, "[S15] the released report must carry a releasedAt timestamp").toBeTruthy();
+
+    const family = await http("GET", `${A()}/api/iep/family/progress-reports/${progressReportId}`, { token: guardian.token });
+    expect(family.status).toBe(200);
+    expect(family.json.contentHash).toBe(released.json.contentHash);
+    expect(family.json.delivery.viewedAt).toBeTruthy();
+    expect(family.json.services).toContainEqual(expect.objectContaining({
+      serviceType: "specialized_reading_instruction", deliveredMinutes: 45, deliveredSessions: 1, missedSessions: 1,
+    }));
 
     const again = await http("POST", `${A()}/api/iep/progress-reports/${progressReportId}/release`, { token: caseManager.token, body: {} });
     expect(again.status, "[S15] releasing an already-released report a second time must be rejected").toBe(409);
@@ -1226,7 +1239,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const platformTenantId = await seedTenant(stack, "iep-cutover-platform-ops");
     const platformOperator = await seedUser(stack, platformTenantId, "PLATFORM_ADMIN", "E2E Platform Operator");
     const [platformSession] = await stack.sql<{ id: string }>(
-      `INSERT INTO sessions (user_id, refresh_token, expires_at) VALUES ($1, $2, now() + interval '2 hours') RETURNING id`,
+      `INSERT INTO sessions (user_id, refresh_token, expires_at) VALUES ($1, $2, (now() AT TIME ZONE 'UTC') + interval '2 hours') RETURNING id`,
       [platformOperator.id, `e2e-platform-refresh-${Date.now()}`],
     );
     const platformToken = await mintToken(stack, {
@@ -1361,6 +1374,12 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     });
     expect(parity1.status).toBe(200);
     expect(parity1.json).toMatchObject({ clean: true, findingCount: 0, sourceChangedSinceApply: false });
+    expect(parity1.json.learners.map((row: { learnerId: string }) => row.learnerId).sort()).toEqual([learnerA, learnerAClosed].sort());
+    for (const row of parity1.json.learners) {
+      expect(row.expectedRows).toBeGreaterThan(0);
+      expect(row.canonicalRows).toBe(row.expectedRows);
+      expect(row.driftCount).toBe(0);
+    }
 
     // Before human adoption of the in-force IEP, readiness AND cutover PATCH must block with adoption_required:1
     const preAdoptReadiness = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
@@ -1574,7 +1593,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(freshReady.json).toMatchObject({ ready: true, blockers: [], cutoverFlagOn: false });
 
     // 5. Post-parity legacy mutation MUST immediately trip stale_parity_source_changed on BOTH iep-svc and identity-svc
-    await stack.sql(`UPDATE iep_present_levels SET updated_at = now() + interval '15 seconds' WHERE id = $1`, [plActive.id]);
+    await stack.sql(`UPDATE iep_present_levels SET updated_at = (now() AT TIME ZONE 'UTC') + interval '15 seconds' WHERE id = $1`, [plActive.id]);
     const staleReady = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
     expect(staleReady.json.ready).toBe(false);
     expect(staleReady.json.blockers).toContain(`stale_parity_source_changed:${runId}`);
@@ -1587,7 +1606,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(stalePatch.json.blockers).toContain(`stale_parity_source_changed:${runId}`);
 
     // Restore pre-parity timestamp and re-verify fresh readiness -> cut over Tenant A while Tenant B remains on legacy
-    await stack.sql(`UPDATE iep_present_levels SET updated_at = now() - interval '60 seconds' WHERE id = $1`, [plActive.id]);
+    await stack.sql(`UPDATE iep_present_levels SET updated_at = (now() AT TIME ZONE 'UTC') - interval '60 seconds' WHERE id = $1`, [plActive.id]);
     const reParity = await http("POST", `${A()}/api/iep/migration/runs/${runId}/parity`, {
       token: adminAToken,
       body: { source: PLATFORM_SOURCE },

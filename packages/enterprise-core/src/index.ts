@@ -38,6 +38,7 @@ export type {
   ImpWriteDecision,
 } from "./impersonation-guard.js";
 
+export { verifyFamilyErasureProof, type FamilyErasureProof } from "./family-erasure-proof.js";
 export {
   registerGovernanceSubscriber,
   GOVERNANCE_RECEIPT_VERSION,

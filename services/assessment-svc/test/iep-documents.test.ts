@@ -230,11 +230,24 @@ test("round trip: multipart upload → clean row + review-ready ingestion → by
     assert.equal(decide.statusCode, 200);
     assert.equal(decide.json().counts.accepted, 1);
 
+    const stale = await app.inject({
+      method: "POST", url: `/api/iep/ingestions/${body.ingestion.id}/finalize`,
+      headers: { authorization: `Bearer ${fx.parentToken}` },
+      payload: { expectedReview: body.ingestion.reviewToken },
+    });
+    assert.equal(stale.statusCode, 409, stale.body);
+    const unchanged = await app.inject({
+      method: "GET", url: `/api/iep/ingestions/${body.ingestion.id}`,
+      headers: { authorization: `Bearer ${fx.parentToken}` },
+    });
+    assert.equal(unchanged.json().status, "review");
+    assert.notEqual(unchanged.json().reviewToken, body.ingestion.reviewToken);
+
     const fin = await app.inject({
       method: "POST",
       url: `/api/iep/ingestions/${body.ingestion.id}/finalize`,
       headers: { authorization: `Bearer ${fx.parentToken}`, "content-type": "application/json" },
-      payload: JSON.stringify({ draftProfileId: "web-draft-1" }),
+      payload: JSON.stringify({ draftProfileId: "web-draft-1", expectedReview: unchanged.json().reviewToken }),
     });
     assert.equal(fin.statusCode, 200);
     assert.equal(fin.json().acceptedItems.length, 1);
@@ -251,6 +264,88 @@ test("round trip: multipart upload → clean row + review-ready ingestion → by
   } finally {
     await closeAll();
   }
+});
+
+test("a guardian's private upload keeps the source and review owner-only and cannot be finalized as official evidence", { skip: SKIP }, async () => {
+  try {
+    await freshDataDir();
+    setEnv("IEP_AV_REQUIRED", "true");
+    setEnv("CLAMAV_HOST", "127.0.0.1");
+    setEnv("CLAMAV_PORT", String(await startClamd("ok")));
+    const { app, db } = await bootstrap();
+    const fx = await seed(db);
+    const uploadResult = await upload(app, fx.parentToken, fx, undefined, { purpose: "private_family_import", text: IEP_TEXT });
+    assert.equal(uploadResult.statusCode, 200, uploadResult.body);
+    const { ingestion, document } = uploadResult.json();
+    const owner = { authorization: `Bearer ${fx.parentToken}` };
+    const ownLearner = { authorization: `Bearer ${fx.learnerToken}` };
+    const get = (url: string, headers: typeof owner) => app.inject({ method: "GET", url, headers });
+    const reviewPath = `/api/iep/ingestions/${ingestion.id}`;
+    const filePath = `/api/iep/documents/${document.id}/download`;
+    assert.equal((await get(reviewPath, owner)).statusCode, 200);
+    assert.equal((await get(filePath, owner)).statusCode, 200);
+    assert.equal((await get(reviewPath, ownLearner)).statusCode, 404);
+    assert.equal((await get(filePath, ownLearner)).statusCode, 404);
+    const decide = await app.inject({ method: "POST", url: `${reviewPath}/items/${ingestion.items[0].id}/decision`,
+      headers: owner, payload: { decision: "accepted" } });
+    assert.equal(decide.statusCode, 200);
+    const publish = await app.inject({ method: "POST", url: `${reviewPath}/finalize`, headers: owner, payload: {} });
+    assert.equal(publish.statusCode, 404, publish.body);
+  } finally { await closeAll(); }
+});
+
+test("erasure removes an attachment's bytes and metadata only for its bound tenant and learner", { skip: SKIP }, async () => {
+  try {
+    await freshDataDir();
+    setEnv("IEP_AV_REQUIRED", "true");
+    setEnv("CLAMAV_HOST", "127.0.0.1");
+    setEnv("CLAMAV_PORT", String(await startClamd("ok")));
+    const { app, db } = await bootstrap();
+    const fx = await seed(db);
+    const file = { filename: "evaluation.txt", contentType: "text/plain", data: Buffer.from(IEP_TEXT) };
+    const response = await upload(app, fx.parentToken, fx, file, { purpose: "family_request_attachment" });
+    assert.equal(response.statusCode, 200, response.body);
+    const id = response.json().document.id;
+    const { iepSourceDocuments } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { readIepDocumentObject } = await import("../src/lib/iep-document-storage.js");
+    const [document] = await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, id));
+    const governance = (await import("fastify")).default();
+    (governance as any).db = db;
+    (await import("../src/routes/governance.js")).registerAssessmentGovernanceRoutes(governance);
+    closers.push(() => governance.close());
+    const { internalSenderSecret } = await import("@aivo/security/internal-service-token");
+    const erase = (tenantId: string, dsarId = crypto.randomUUID()) => governance.inject({ method: "POST", url: "/__governance/erase",
+      headers: { "x-internal-key": internalSenderSecret("INTERNAL_SERVICE_KEY") },
+      payload: { tenantId, subjectType: "learner", subjectId: fx.learnerId, dsarId } });
+    const wrong = await erase(fx.otherTenantId);
+    assert.equal(wrong.json().counts.iep_source_documents, 0);
+    assert.deepEqual(await readIepDocumentObject(document.storageKey), file.data);
+    // A real family dispatch also checks whether the school has taken control of the copy.
+    const client = db.$client;
+    const dsar = crypto.randomUUID(), request = crypto.randomUUID(), shared = crypto.randomUUID();
+    await client`UPDATE tenants SET type='B2C_FAMILY' WHERE id=${fx.tenantId}`;
+    await client`INSERT INTO dsar_requests(id,tenant_id,type,subject_id,subject_type,status,identity_verified)
+      VALUES (${dsar},${fx.tenantId},'erasure',${fx.learnerId},'learner','fulfilling',true)`;
+    await client`INSERT INTO account_deletion_requests(id,user_id,tenant_id,learner_id,scope,status,billing_receipt)
+      VALUES (${request},${fx.parentId},${fx.tenantId},${fx.learnerId},'learner','processing','{}')`;
+    await client`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,dsar_id)
+      VALUES (${request},${fx.learnerId},'learner',${dsar})`;
+    await client`INSERT INTO sped_family_requests(id,tenant_id,district_id,school_id,learner_id,plan_id,reference,requester_person_id,requester_relationship,topic,concern,client_request_id)
+      VALUES (${shared},${fx.tenantId},${fx.tenantId},${crypto.randomUUID()},${fx.learnerId},${crypto.randomUUID()},${shared.slice(0,16)},${fx.parentId},'guardian','other','Evidence',${shared})`;
+    await client`INSERT INTO sped_family_request_events(tenant_id,request_id,seq,kind,actor_person_id,actor_side,to_state,evidence_refs)
+      VALUES (${fx.tenantId},${shared},1,'submitted',${fx.parentId},'family','submitted',${JSON.stringify([{documentId:id}])}::jsonb)`;
+    const retained = await erase(fx.tenantId, dsar);
+    assert.equal(retained.json().ok,false,retained.body);
+    assert.deepEqual(await readIepDocumentObject(document.storageKey), file.data);
+    // Remove the test's school attachment binding, leaving a purely personal upload.
+    await client`DELETE FROM sped_family_request_events WHERE request_id=${shared}`;
+    const deleted = await erase(fx.tenantId, dsar);
+    assert.equal(deleted.statusCode, 200, deleted.body);
+    assert.equal(deleted.json().counts.iep_source_documents, 1);
+    await assert.rejects(() => readIepDocumentObject(document.storageKey), { code: "ENOENT" });
+    assert.equal((await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, id))).length, 0);
+  } finally { await closeAll(); }
 });
 
 test("structural rejections: magic-byte spoof, encrypted PDF, active-content PDF, oversize", { skip: SKIP }, async () => {

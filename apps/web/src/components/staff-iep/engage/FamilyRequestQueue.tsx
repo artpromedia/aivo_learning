@@ -13,6 +13,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   getFamilyRequest,
+  resumeIepDraft,
+  importIntoIepDraft,
   isCanonicalNotEnabled,
   isOpenFamilyRequestState,
   listFamilyRequestQueue,
@@ -102,6 +104,7 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
   const t = useTranslations("staffIep.familyRequests");
   const errorText = useErrorText();
   const result = useResult(() => getFamilyRequest(requestId), [requestId]);
+  const [adopting, setAdopting] = React.useState(false);
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState<FamilyRequestAction | null>(null);
   const [notice, setNotice] = React.useState<{ tone: "ok" | "error"; text: string } | null>(null);
@@ -114,6 +117,25 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
   const { request, history } = result.data;
   const r: FamilyRequestWire = request;
   const open = isOpenFamilyRequestState(r.state);
+
+  async function adopt(documentRef: string) {
+    if (adopting) return;
+    setAdopting(true);
+    try {
+      const draft = await resumeIepDraft(r.learnerId);
+      if (draft.status !== "success" || !draft.data) {
+        setNotice({ tone: "error", text: errorText(draft.error, t("actionFailed")) });
+        return;
+      }
+      const result = await importIntoIepDraft({ documentRef, versionId: draft.data.version.id, clientRequestId: `adopt-${r.id}` });
+      if (result.status !== "success" || !result.data) {
+        setNotice({ tone: "error", text: errorText(result.error, t("actionFailed")) });
+        return;
+      }
+      setNotice({ tone: "ok", text: t("adoptionResult", { imported: result.data.imported,
+        services: result.data.reviewItems.filter((item) => item.outcome === "needs_structured_entry").length }) });
+    } finally { setAdopting(false); }
+  }
 
   async function act(action: FamilyRequestAction, payload: { body?: string }) {
     if (busy) return;
@@ -155,6 +177,8 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
         <div className={STAFF_LABEL}>{t("concernLabel")}</div>
         <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{r.concern}</p>
       </div>
+      {result.data.sharedIngestionId && <button type="button" className={STAFF_PRIMARY_BUTTON} disabled={adopting}
+        onClick={() => void adopt(result.data!.sharedIngestionId!)}>{t("adoptReviewed")}</button>}
       {r.evidence.trim() !== "" && (
         <div>
           <div className={STAFF_LABEL}>{t("evidenceLabel")}</div>

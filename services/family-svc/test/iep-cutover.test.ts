@@ -18,12 +18,12 @@ import { dbSuiteSkip } from "./helpers/db-gate.js";
 const SKIP = dbSuiteSkip();
 
 async function bootstrap() {
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase } = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
   const { registerTherapistRoutes } = await import("../src/routes/therapist.js");
-  const { __resetIepCutoverResolverForTests } = await import("../src/lib/iep-cutover.js");
-  __resetIepCutoverResolverForTests();
   await initKeys();
   const { db, teardown } = await provisionTestDatabase();
   const app = Fastify({ logger: false });

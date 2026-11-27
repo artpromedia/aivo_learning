@@ -1,5 +1,6 @@
 import * as React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
+import { ProviderServiceLog } from "../components/ProviderServiceLog";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -140,6 +141,7 @@ export function TherapistSessions() {
     <View>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
+      {!requestedSessionId && <ProviderServiceLog key={tid} learnerId={requestedLearnerId} />}
       <ResultState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {() => (
           <View style={{ gap: SPACE.sm }}>

@@ -1,3 +1,9 @@
+import { sql } from "drizzle-orm";
+import { runAuthorizedErasure } from "./services/family-erasure.js";
+import { startProcessorDispatch } from "./services/family-processor-worker.js";
+import { registerFamilyOwnerProof } from "./routes/family-owner-proof.js";
+import { registerFamilyDeletion } from "./routes/family-deletion.js";
+import { familyWorkerSchedule, startFamilyDeletionWorker } from "./services/family-deletion-worker.js";
 import { registerWorkforcePrivacy } from "./routes/workforce-privacy.js";
 import { registerPrivacyExecutionRoutes } from "./routes/privacy-execution.js";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -108,6 +114,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerRetentionRoutes(app);
   // Sprint 5 — Compliance Console.
   registerDsarRoutes(app, {
+    isFamilyRequest: db ? async id => {
+      const found = await db.execute(sql`SELECT dsar_id FROM family_deletion_subjects WHERE dsar_id=${id}::uuid`);
+      return (Array.isArray(found) ? found : found.rows).length>0;
+    } : undefined,
+    erase: db ? (req) => runAuthorizedErasure(db, req) : undefined,
     auditRead: db
       ? async (row) => {
           await appendAudit(db, "audit_events", auditEvents, {
@@ -126,5 +137,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerCatalogRoutes(app);
   registerRetentionPolicyRoutes(app);
   registerPrivacyExecutionRoutes(app, db);
+  registerFamilyDeletion(app, db);
+  registerFamilyOwnerProof(app, db);
+  if (db && process.env.NODE_ENV !== "test" && familyWorkerSchedule().enabled) {
+    const stopProcessors = startProcessorDispatch(db);
+    app.addHook("onClose", async () => { await stopProcessors(); });
+    const stop = startFamilyDeletionWorker(db);
+    if(stop) app.addHook("onClose", stop);
+  }
   return app;
 }

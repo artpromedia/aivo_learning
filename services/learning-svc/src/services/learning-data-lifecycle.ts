@@ -107,6 +107,9 @@ export const LEARNING_DATA = [
   ["standard_alignments", s.standardAlignments],
   ["teacher_objective_pins", s.teacherObjectivePins],
   ["assignment_completion_ledger", s.assignmentCompletionLedger],
+  ["homework_sessions", s.homeworkSessions],
+  ["homework_assignments", s.homeworkAssignments],
+  ["homework_artifacts", s.homeworkArtifacts],
   ["homework_intakes", s.homeworkIntakes],
   ["tutor_agent_effects", s.tutorAgentEffects],
   ["tutor_session_evidence", s.tutorSessionEvidence],
@@ -139,6 +142,7 @@ export const LEARNING_PARENTS = [
 export interface LearningSubject {
   subjectId: string;
   tenantId: string | null;
+  dsarId?: string | null;
 }
 
 export async function learningData(
@@ -252,6 +256,15 @@ export async function learningData(
       );
     // External scratch artifacts remain a blocking owner review until their
     // write/fence and disposition contract is qualified; never drop locators.
+    const homeworkIds = await selectIds(s.homeworkAssignments);
+    await child("homework_assignment_versions", s.homeworkAssignmentVersions, s.homeworkAssignmentVersions.assignmentId, homeworkIds);
+    if (erase) {
+      // Uploads persist scanned photos inline. An unknown external storage
+      // mode must retain its locator until its own owner confirms deletion.
+      const external = await tx.select({ id:s.homeworkArtifacts.id }).from(s.homeworkArtifacts)
+        .where(and(scope(s.homeworkArtifacts),sql`${s.homeworkArtifacts.storage} <> 'inline'`)).limit(1);
+      if (external.length) throw new Error("homework_artifact_storage_confirmation_required");
+    }
     const sessionIds = await selectIds(s.lessonSessions);
     // Capture candidate explainer asset IDs bound to this learner's sessions
     // BEFORE deleting the session explainer / request / receipt / event rows,
@@ -341,7 +354,7 @@ export async function learningData(
       for (const m of media as Array<{ storageKey: string; status: string }>) {
         deletionValues.push({ tenantId, storageKey: m.storageKey, reason: "erasure" });
         if (
-          (m.status === "pending_validation" || m.status === "pending_scan" || m.status === "quarantined") &&
+          (subject.dsarId || m.status === "pending_validation" || m.status === "pending_scan" || m.status === "quarantined") &&
           !m.storageKey.startsWith("quarantine/")
         ) {
           try {
@@ -381,6 +394,20 @@ export async function learningData(
           .values(inkKeys.map((storageKey) => ({ tenantId, storageKey, reason: "erasure" })))
           .onConflictDoNothing();
       counts.homework_ink_object_deletion_queued = inkKeys.length;
+      if (subject.dsarId) {
+        // Link only platform-created family DSARs. Tracking is committed in
+        // the same transaction as the source rows and object-delete tasks.
+        const track = async (queue: "media" | "scratch", keys: string[]) => {
+          if (!keys.length) return;
+          const table = queue === "media" ? s.learnerMediaDeletionTasks : s.tutorKPhotoObjectDeletions;
+          await tx.execute(sql`INSERT INTO family_deletion_objects(dsar_id,queue,task_id)
+            SELECT f.dsar_id,${queue},q.id FROM ${table} q JOIN family_deletion_subjects f ON f.dsar_id=${subject.dsarId}::uuid
+            WHERE f.subject_id=${subject.subjectId}::uuid AND q.tenant_id=${tenantId}::uuid
+              AND q.storage_key IN (${sql.join(keys.map(k=>sql`${k}`),sql`, `)}) ON CONFLICT DO NOTHING`);
+        };
+        await track("media", deletionValues.map(v => v.storageKey));
+        await track("scratch", [...kPhotoKeys,...inkKeys]);
+      }
     }
     // E4: offline copies on disconnected devices cannot be erased remotely.
     // Report how many live grants existed; the device purges on its next

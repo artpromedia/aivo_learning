@@ -4494,6 +4494,32 @@
     },
     "privacy": {
       "title": "Privacy & data",
+      "childDeletion": {
+        "reviewOwnership": "The privacy team is checking which records your family controls.",
+        "reviewIdentity": "The privacy team is verifying identity before confirming deletion.",
+        "reviewApproval": "The request is waiting for an authorized reviewer.",
+        "reviewRecords": "Deletion is waiting for confirmation from the systems or devices that hold these records.",
+        "reviewBilling": "The billing provider has not yet confirmed the subscription change.",
+        "reviewLegal": "A legal hold requires some records to be kept.",
+        "schoolRetention": "School-controlled records remain with the school or district.",
+        "title": "Delete one learner’s family data",
+        "impact": "Select the child whose family-managed data you want erased. Your account and other children stay active. Records controlled by a school or district remain with the school. You can withdraw a pending request during the 30-day waiting period.",
+        "billing": "For subscriptions purchased through Apple or Google, use the store that bills you to stop renewal. Check your family billing page for other subscriptions.",
+        "refresh": "Refresh request status",
+        "error": "We couldn’t complete this action. Check your connection and try again.",
+        "choose": "Choose a learner",
+        "confirm": "To request deletion for {name}, type DELETE.",
+        "request": "Request deletion for this learner",
+        "record": "Request {id}",
+        "receipt": "Receipt: {id}",
+        "withdraw": "Withdraw request",
+        "eligible": "Erasure can begin on {date}.",
+        "pending": "Waiting for the grace period to end.",
+        "processing": "The request is being processed.",
+        "held": "The request is on hold. Retention requirements can delay erasure.",
+        "completed": "The request is complete. School-controlled records may remain.",
+        "cancelled": "The request was withdrawn."
+      },
       "subtitle": "Manage consent, export your data, and request deletion — you’re always in control.",
       "cards": {
         "consentTitle": "Consent",
@@ -26085,6 +26111,23 @@
     }
   },
   "iep": {
+    "familyTools": {
+      "label": "Family IEP actions",
+      "upload": "Import an IEP into a private draft",
+      "request": "Send or track a request to the IEP team"
+    },
+    "familyNoticeReceipt": {
+      "issuedDate": "Issued {date}",
+      "purpose": "Confirm receipt only if you received this document. Your decision about IEP services is separate.",
+      "rights": "I received this procedural safeguards notice (parent rights).",
+      "pwn": "I received this prior written notice.",
+      "recorded": "Your receipt is recorded.",
+      "error": "Your receipt could not be confirmed. Please try again.",
+      "signatureIntent": "I am signing my own line for this version of the IEP.",
+      "consentLink": "Review consent decisions",
+      "signatureLink": "Review your signature",
+      "noticesLink": "Acknowledge parent rights or prior written notice"
+    },
     "back": "Back to caseload",
     "iepSuffix": "IEP",
     "progressLink": "Progress monitoring",
@@ -26264,6 +26307,10 @@
         "rejected": "{count} rejected",
         "create": "Create draft IEP",
         "finishBlocked": "{count, plural, one {# item still needs a decision} other {# items still need a decision}}",
+        "savePrivate": "Save my family draft",
+        "confirmSchedule": "Confirm the schedule against the document",
+        "documentDate": "Annual review date shown in the document",
+        "verifiedMinutes": "Weekly minutes confirmed from the documented schedule for {service}",
         "finishNoAccepted": "Accept at least one item before adding this record."
       },
       "item": {
@@ -26295,6 +26342,10 @@
         "unavailable": "The extracted text isn't shown on this screen. Every item below quotes what Aivo found in the document."
       },
       "done": {
+        "privateTitle": "Your private draft is saved",
+        "privateBody": "Only you can see this draft. Share the reviewed items if you want your school team to consider them.",
+        "share": "Share reviewed items with my school",
+        "shared": "Reviewed items shared with your school team",
         "title": "Draft IEP created",
         "body": "{count} items were imported as a draft. It now goes to the team for review, agreement, and signatures — it is not active yet.",
         "open": "Open the draft IEP"
@@ -26678,6 +26729,14 @@
         }
       },
       "providerWorkspace": {
+        "loadingServices": "Loading assigned prescriptions…",
+        "notEnabled": "Your district has not enabled IEP service logging.",
+        "retry": "Retry",
+        "prescribed": "{minutes} minutes prescribed",
+        "localDateTime": "Enter the local date and time using YYYY-MM-DD HH:mm.",
+        "goalOption": "Goal {number} addressed",
+        "makeupFor": "Make up the session scheduled for {date}",
+        "receipt": "Receipt {id}",
         "title": "Provider workspace",
         "subtitle": "Your assigned learners, this week's sessions, and the make-up ledger.",
         "noFeeNote": "No fee schedule exists in this account — session cost, billing amounts, and reimbursement figures are never shown on this screen because none is ever sent to it.",
@@ -27759,6 +27818,8 @@
       }
     },
     "familyRequests": {
+      "adoptReviewed": "Add reviewed items to the school draft",
+      "adoptionResult": "{imported} new items added. {services} services need a provider, session duration and frequency in the draft.",
       "title": "Family requests",
       "purpose": "Requests families sent about a learner's IEP. Acknowledge, review, respond and close them here.",
       "chooserLabel": "Family requests",
@@ -30238,6 +30299,9 @@
         "sendFailed": "Your request couldn't be sent. Your draft is still saved on this device."
       },
       "reports": {
+        "serviceMinutes": "{service}: {minutes} service minutes delivered",
+        "unnamedService": "IEP service",
+        "viewedOn": "Viewed {date}",
         "title": "Progress reports",
         "description": "Reports the school has released to you about progress on IEP goals.",
         "back": "Back to home",

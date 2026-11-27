@@ -20,7 +20,7 @@
  * Expiry is enforced on read too: an expired photo is never served, even
  * in the hour before the sweep reaches it.
  */
-import { and, asc, eq, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { tutorKPhotoObjectDeletions, tutorKPhotos } from "@aivo/db";
 import type { KArtifactStore } from "./k-artifact-storage.js";
 
@@ -82,8 +82,14 @@ export async function drainKPhotoObjectDeletions(
   const stats: KPhotoDrainStats = { deleted: 0, failed: 0 };
   for (const task of due) {
     try {
-      await store.delete(task.storageKey);
-      await db.delete(tutorKPhotoObjectDeletions).where(eq(tutorKPhotoObjectDeletions.id, task.id));
+      await db.transaction(async (tx:any) => {
+        const checked = await tx.execute(sql`SELECT family_object_erase_allowed('scratch',${task.id}::uuid,${task.tenantId}::uuid) AS allowed`);
+        if (!(Array.isArray(checked) ? checked : checked.rows)[0]?.allowed) throw new Error("artifact_under_legal_hold");
+        await store.delete(task.storageKey);
+        await tx.execute(sql`UPDATE family_deletion_objects SET confirmed_at=now()
+          WHERE queue='scratch' AND task_id=${task.id}::uuid AND confirmed_at IS NULL`);
+        await tx.delete(tutorKPhotoObjectDeletions).where(eq(tutorKPhotoObjectDeletions.id, task.id));
+      });
       stats.deleted++;
     } catch {
       const attempts = task.attempts + 1;

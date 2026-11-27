@@ -21,6 +21,9 @@ labels:
     includeSelectors: false
 
 patches:
+  - target: { kind: ConfigMap, name: aivo-svc-urls }
+    patch: |
+      - { op: add, path: /data/IEP_SVC_URL, value: "http://iep-svc:3000" }
   - target: { kind: Deployment, name: web-learner }
     patch: |
       apiVersion: apps/v1

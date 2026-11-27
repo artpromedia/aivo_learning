@@ -1,31 +1,5 @@
-/**
- * iep_canonical_cutover legacy-write gate (assessment-svc side) — design
- * handoff 2026-09 slice S8; red-team P0-09.
- *
- * assessment-svc still registers the second IEP authoring stack (drafts,
- * goals, services, team, comments, revisions, signatures, notes, reports,
- * amendments, parent share links). Those writers targeted the legacy
- * `iep_*` tables with NO cutover gating, so a tenant already cut over to
- * the canonical plane (`services/iep-svc`) could keep accumulating legal-
- * record writes in a second store. This module mirrors apps/web's
- * `assertLegacyIepWritesAllowed` exactly: the ONE per-tenant flag identity-
- * svc owns (`district_settings.feature_overrides`, read through
- * `GET /api/internal/iep/cutover`) via `@aivo/feature-flags`'
- * `createTenantFlagResolver` — same precedence, same 30 s cache, same
- * fail-open-to-env-default (OFF) on loader failure.
- *
- * Evaluation EVIDENCE routes (`/api/iep/evaluations/*`) and document
- * ingestion are NOT gated: assessment-svc remains the bounded-context owner
- * of evaluations (docs/iep-platform/CANONICAL_OWNERSHIP.md). Only the IEP
- * plan/draft/collaboration/update/parent-share WRITERS are retired.
- *
- * The flag is read from the DURABLE store the platform already shares
- * (`district_settings.feature_overrides`, the same row identity-svc serves
- * over `GET /api/internal/iep/cutover`) through this service's own `@aivo/db`
- * handle — no HTTP hop, and an override survives any pod restart. Without a
- * database handle (unit tests inject a loader instead) the resolver returns
- * the env default: OFF.
- */
+/** The authoritative tenant cutover decision fences the legacy IEP store.
+ * An unavailable setting stops the operation until it can be retried. */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
 import { districtSettings } from "@aivo/db";
@@ -57,7 +31,7 @@ function canonicalHintFor(url: string): string {
 let gateDb: unknown = null;
 
 async function loadOverrides(tenantId: string): Promise<TenantOverrides | null> {
-  if (!gateDb) return null; // no database handle → env default (OFF)
+  if (!gateDb) throw new Error("A database is required for IEP routing");
   const [settings] = await (gateDb as any)
     .select({ featureOverrides: districtSettings.featureOverrides })
     .from(districtSettings)
@@ -73,7 +47,7 @@ async function loadOverrides(tenantId: string): Promise<TenantOverrides | null> 
 
 let resolver: TenantFlagResolver | null = null;
 function getResolver(): TenantFlagResolver {
-  if (!resolver) resolver = createTenantFlagResolver({ loadOverrides });
+  if (!resolver) resolver = createTenantFlagResolver({ loadOverrides, cacheTtlMs: 0, requireOverrideRead: true });
   return resolver;
 }
 
@@ -86,7 +60,7 @@ export function invalidateIepCutoverCache(tenantId?: string): void {
 export function __setIepCutoverLoaderForTests(
   loader: ((tenantId: string) => Promise<{ iepCanonicalCutover: boolean } | null>) | null,
 ): void {
-  resolver = loader ? createTenantFlagResolver({ loadOverrides: loader }) : null;
+  resolver = loader ? createTenantFlagResolver({ loadOverrides: loader, cacheTtlMs: 0, requireOverrideRead: true }) : null;
 }
 
 export async function isIepCanonicalCutoverEnabled(tenantId: string | null | undefined): Promise<boolean> {
@@ -122,6 +96,9 @@ export function registerLegacyIepWriteGate(app: FastifyInstance, db?: unknown): 
       tenantId = claims.tenantId;
     } catch {
       return; // the route's own authenticate() answers 401
+    }
+    if (!tenantId) {
+      return reply.code(403).send({ error: "A tenant-scoped session is required for IEP authoring.", code: "tenant_scope_required" });
     }
     if (!(await isIepCanonicalCutoverEnabled(tenantId))) return;
     const path = req.url.split("?")[0] ?? req.url;

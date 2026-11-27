@@ -13,6 +13,7 @@
  * useful account and security history (when they signed in, from where, what
  * passkeys and consents exist) with nothing usable to authenticate as them.
  */
+import { eraseFamilyIdentity } from "../services/family-identity-erasure.js";
 import type { FastifyInstance } from "fastify";
 import {
   exportProjection,
@@ -121,7 +122,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     service: "identity-svc",
 
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
-      if (!db) return { counts: {} };
+      if (!db) throw new Error("identity_governance_store_unavailable");
+      const family = await eraseFamilyIdentity(db, req);
+      if (family) return family;
       const uid = req.subjectId;
       const related = await db.select({ id: learners.id }).from(learners).where(or(eq(learners.id, uid), eq(learners.userId, uid), eq(learners.parentId, uid)));
       const operationScope = or(eq(learnerProvisionOperations.actorId, uid), inArray(learnerProvisionOperations.learnerId, [uid, ...related.map((r: any) => r.id)]));

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LivingIEP } from "@/components/iep/LivingIEP";
 import { LearnerOverviewCanonical } from "@/components/iep-canonical/LearnerOverviewCanonical";
@@ -31,13 +32,10 @@ export default async function StaffIepPage({
   const { learnerId } = await params;
   const sp = searchParams ? await searchParams : undefined;
   const user = await getCurrentUser();
-  const role = user?.role ?? "teacher";
-
-  // Fail open to the legacy view on any resolver hiccup — this route must
-  // never go blank because a flag lookup failed (matches the resolver's own
-  // "loader failure degrades to env defaults" contract, whose default is OFF).
-  const canonical = await isIepCanonicalEnabledForTenant(user?.tenantId).catch(() => false);
-  if (canonical && role !== "parent") {
+  if (!user) redirect("/signin");
+  const { role } = user;
+  if (await isIepCanonicalEnabledForTenant(user.tenantId)) {
+    if (role === "parent") redirect(`/family/${encodeURIComponent(learnerId)}/iep`);
     return <LearnerOverviewCanonical learnerId={learnerId} />;
   }
 

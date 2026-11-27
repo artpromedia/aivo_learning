@@ -11,7 +11,7 @@ process.env.NODE_ENV = "test";
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { spedGoals, spedIepPlans, spedMeasurementPlans, spedProgressReports, spedProgressSnapshots } from "@aivo/db";
+import { spedGoals, spedIepPlans, spedIepVersions, spedMeasurementPlans, spedProgressReports, spedProgressSnapshots } from "@aivo/db";
 import { setupTestStack, seedIdentity, createDraftVersion, type SeededIdentity, type TestStack } from "./helpers.js";
 
 let stack: TestStack | null = null;
@@ -129,4 +129,54 @@ describe("progress reports — goal-list scope binding", () => {
     expect(entry.goalId).toBe(own.goalId);
     expect(entry.progressSnapshotId).toBe(own.snapshotId);
   }, 30_000);
+});
+
+describe("provider delivery through the released family copy", () => {
+  it("counts actual partial minutes, releases the report, and records the guardian's view of the same content", async ctx => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db } = stack;
+    const id = await seedIdentity(db);
+    const versionId = await createDraftVersion(app, id.caseManager.token, id.planId!);
+    const { goalId } = await seedGoalWithSnapshot(db, id, versionId);
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const headers = (token: string) => ({ authorization: `Bearer ${token}` });
+    const prescription = await app.inject({
+      method: "POST", url: `/api/iep/versions/${versionId}/service-prescriptions`, headers: headers(id.caseManager.token),
+      payload: { serviceType: "speech", category: "related_service", providerRole: "slp", providerId: id.provider.id,
+        frequencyCount: 1, frequencyPeriod: "weekly", sessionMinutes: 30, location: "school", groupSize: "individual",
+        startDate: today, endDate: new Date(now.getTime() + 86400000).toISOString().slice(0, 10) },
+    });
+    expect(prescription.statusCode, prescription.body).toBe(201);
+    await db.update(spedIepVersions).set({ state: "active", activatedAt: now }).where(eq(spedIepVersions.id, versionId));
+    const delivery = await app.inject({
+      method: "POST", url: "/api/iep/service-deliveries", headers: headers(id.provider.token),
+      payload: { servicePrescriptionId: prescription.json().id, scheduledFor: now.toISOString(), outcome: "partial",
+        deliveredMinutes: 17, learnerAttended: true, providerAttended: true, note: "Internal provider note",
+        sourceEventId: crypto.randomUUID() },
+    });
+    expect(delivery.statusCode, delivery.body).toBe(201);
+    const report = await app.inject({
+      method: "POST", url: `/api/iep/plans/${id.planId}/progress-reports`, headers: headers(id.caseManager.token),
+      payload: { reportingPeriod: { start: today, end: today, label: "Daily summary" },
+        goals: [{ goalId, narrative: "We reviewed the learner's progress." }] },
+    });
+    expect(report.statusCode, report.body).toBe(201);
+    const familyUrl = `/api/iep/family/progress-reports/${report.json().id}`;
+    const read = () => app.inject({ method: "GET", url: familyUrl, headers: headers(id.guardian.token) });
+    expect((await read()).statusCode).toBe(404);
+    const release = await app.inject({ method: "POST", url: `/api/iep/progress-reports/${report.json().id}/release`,
+      headers: headers(id.caseManager.token), payload: {} });
+    expect(release.statusCode, release.body).toBe(200);
+    const received = await read();
+    expect(received.statusCode, received.body).toBe(200);
+    expect(received.json()).toMatchObject({ contentHash: report.json().contentHash, delivery: { viewedAt: expect.any(String) },
+      services: [{ serviceType: "speech", prescribedSessionMinutes: 30, partialSessions: 1, deliveredMinutes: 17 }] });
+    expect(received.body).not.toContain("Internal provider note");
+    const doc = await app.inject({ method: "GET", url: `/api/iep/progress-reports/${report.json().id}/download`,
+      headers: headers(id.guardian.token) });
+    expect(doc.statusCode).toBe(200);
+    expect(doc.body).toContain("Delivered minutes");
+    expect(doc.body).toContain("<td>17</td>");
+  });
 });

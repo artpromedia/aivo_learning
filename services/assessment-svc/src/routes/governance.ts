@@ -8,11 +8,13 @@ import {
 } from "@aivo/enterprise-core";
 import {
   iepSourceDocuments,
+  withFamilyErasureScope,
   iepIngestions,
   iepIngestionItems,
   learners,
 } from "@aivo/db";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { isValidIepDocumentKey } from "../lib/iep-document-storage.js";
 import { deleteIepDocumentDurably } from "../jobs/iep-document-retention.js";
 
 /**
@@ -47,8 +49,6 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
           ),
         );
       const learnerIds: string[] = learnerRows.map((r: { id: string }) => r.id);
-      if (uid && !learnerIds.includes(uid) && /^[0-9a-f-]{36}$/i.test(uid))
-        learnerIds.push(uid);
       if (learnerIds.length === 0) {
         return {
           counts: {
@@ -59,6 +59,19 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
         };
       }
 
+      const familyBound = req.dsarId && (await db.execute(sql`SELECT 1 FROM family_deletion_subjects WHERE dsar_id=${req.dsarId}::uuid`)).length > 0;
+      if (familyBound) {
+        await withFamilyErasureScope(db, req, async (tx, scope) => {
+          // An attachment accepted into a school record is under separate control.
+          const retained = await tx.execute(sql`SELECT 1 FROM sped_family_requests r
+            JOIN sped_family_request_events e ON e.request_id=r.id AND e.tenant_id=r.tenant_id
+            CROSS JOIN LATERAL jsonb_array_elements(e.evidence_refs) AS ref
+            JOIN iep_source_documents d ON d.id::text=ref->>'documentId'
+            WHERE r.tenant_id=${scope.tenantId}::uuid AND r.learner_id=${scope.subjectId}::uuid
+              AND d.tenant_id=r.tenant_id AND d.learner_id=r.learner_id AND d.deleted_at IS NULL LIMIT 1`);
+          if (retained.length) throw new Error("school_attachment_disposition_required");
+        });
+      }
       await fenceDocumentWrites(
         db,
         learnerIds,
@@ -70,9 +83,12 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
       const docs = await db
         .select()
         .from(iepSourceDocuments)
-        .where(inArray(iepSourceDocuments.learnerId, learnerIds));
+        .where(and(inArray(iepSourceDocuments.learnerId, learnerIds), req.tenantId ? eq(iepSourceDocuments.tenantId, req.tenantId) : undefined));
+      if (docs.some((doc: typeof iepSourceDocuments.$inferSelect) => !isValidIepDocumentKey(doc.storageKey) ||
+          !doc.storageKey.startsWith(`iep-documents/${doc.tenantId?.toLowerCase() ?? "untenanted"}/`)))
+        throw new Error("document_object_scope_unverified");
       for (const doc of docs) {
-        const status = await deleteIepDocumentDurably(db, doc.id);
+        const status = await deleteIepDocumentDurably(db, doc.id, new Date(), undefined, true);
         if (status !== "completed")
           throw new Error(`IEP_DOCUMENT_ERASURE_${status.toUpperCase()}`);
       }
@@ -80,14 +96,14 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
       const ingRows = await db
         .select({ id: iepIngestions.id })
         .from(iepIngestions)
-        .where(inArray(iepIngestions.learnerId, learnerIds));
+        .where(and(inArray(iepIngestions.learnerId, learnerIds), req.tenantId ? eq(iepIngestions.tenantId, req.tenantId) : undefined));
       const ingIds: string[] = ingRows.map((r: { id: string }) => r.id);
 
       return db.transaction(async (tx: any) => {
         const currentDocs = await tx
           .select()
           .from(iepSourceDocuments)
-          .where(inArray(iepSourceDocuments.learnerId, learnerIds))
+          .where(and(inArray(iepSourceDocuments.learnerId, learnerIds), req.tenantId ? eq(iepSourceDocuments.tenantId, req.tenantId) : undefined))
           .for("update");
         if (
           currentDocs.some(
@@ -146,8 +162,6 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
           ),
         );
       const learnerIds: string[] = learnerRows.map((r: { id: string }) => r.id);
-      if (uid && !learnerIds.includes(uid) && /^[0-9a-f-]{36}$/i.test(uid))
-        learnerIds.push(uid);
       if (learnerIds.length === 0) return { counts: {}, bundle: {} };
 
       const docs = await db
@@ -164,11 +178,11 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
           deletedAt: iepSourceDocuments.deletedAt,
         })
         .from(iepSourceDocuments)
-        .where(inArray(iepSourceDocuments.learnerId, learnerIds));
+        .where(and(inArray(iepSourceDocuments.learnerId, learnerIds), req.tenantId ? eq(iepSourceDocuments.tenantId, req.tenantId) : undefined));
       const ingestions = await db
         .select()
         .from(iepIngestions)
-        .where(inArray(iepIngestions.learnerId, learnerIds));
+        .where(and(inArray(iepIngestions.learnerId, learnerIds), req.tenantId ? eq(iepIngestions.tenantId, req.tenantId) : undefined));
       const ingIds: string[] = ingestions.map((r: { id: string }) => r.id);
       const items =
         ingIds.length > 0

@@ -235,6 +235,52 @@ describe("canonical draft authoring", () => {
     expect((await submit(edited.json().contentHash)).json()).toMatchObject({ lifecycleState: "team_review", idempotent: false });
   }, 120_000);
 
+  it("keeps a reviewed family upload private until the guardian shares the exact copy for school adoption", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const { identity, versionId, hash } = await opened(s);
+    const { tenantId, learnerId, guardian, caseManager } = identity;
+    const [doc] = await s.db.insert(iepSourceDocuments).values({ tenantId, learnerId, uploadedBy: guardian.id,
+      privateFamily: true, fileName: "family.pdf", mimeType: "application/pdf", sizeBytes: 1, sha256: "c".repeat(64),
+      storageKey: `test/${crypto.randomUUID()}`, scanStatus: "clean", extractionStatus: "complete" }).returning();
+    const [ingestion] = await s.db.insert(iepIngestions).values({ tenantId, learnerId, sourceDocumentId: doc!.id,
+      sourceFileName: "family.pdf", status: "review", createdBy: guardian.id }).returning();
+    const [item] = await s.db.insert(iepIngestionItems).values([
+      { tenantId, ingestionId: ingestion!.id, kind: "goal", text: "Rejected wording", decision: "pending" },
+      { tenantId, ingestionId: ingestion!.id, kind: "goal", text: "Private detail", decision: "rejected" },
+    ]).returning();
+    const confirm = (token = guardian.token) => s.app.inject({ method: "POST", url: `/api/iep/learners/${learnerId}/family-drafts/import`,
+      headers: auth(token), payload: { ingestionId: ingestion!.id } });
+    const adopt = () => post(s, identity, "/api/iep/imports", { documentRef: ingestion!.id, versionId });
+    expect((await confirm(caseManager.token)).statusCode).toBe(403);
+    expect((await confirm()).statusCode).toBe(409);
+    await s.db.update(iepIngestionItems).set({ decision: "amended", editedText: "Family-reviewed reading goal", decidedBy: guardian.id }).where(eq(iepIngestionItems.id, item!.id));
+    const saved = await confirm();
+    expect(saved.statusCode, saved.body).toBe(201);
+    const draft = saved.json().draft;
+    expect(draft).toMatchObject({ body: "Family-reviewed reading goal", visibility: "private_family", sharedRequestId: null });
+    expect((await confirm()).json()).toMatchObject({ draft: { id: draft.id }, replayed: true });
+    expect((await adopt()).statusCode).toBe(403);
+    expect(await storedHash(s, versionId)).toBe(hash);
+    const [reviewState] = await s.db.select({ state: iepIngestions.status }).from(iepIngestions).where(eq(iepIngestions.id, ingestion!.id));
+    expect(reviewState?.state).toBe("done"); // The existing transient retention job may now purge the raw object.
+    await s.db.update(iepSourceDocuments).set({ deletedAt: new Date(), scanStatus: "deleted" }).where(eq(iepSourceDocuments.id, doc!.id));
+    expect((await confirm()).json()).toMatchObject({ draft: { id: draft.id }, replayed: true });
+    const share = () => s.app.inject({ method: "POST", url: `/api/iep/family-drafts/${draft.id}/share`, headers: auth(guardian.token), payload: { clientRequestId: `share-${draft.id}` } });
+    const shared = await share();
+    expect(shared.statusCode, shared.body).toBe(201);
+    expect((await share()).json()).toMatchObject({ sharedRequestId: shared.json().sharedRequestId, replayed: true });
+    const visible = await s.app.inject({ method: "GET", url: `/api/iep/family-requests/${shared.json().sharedRequestId}`, headers: auth(caseManager.token) });
+    expect(visible.json()).toMatchObject({ sharedIngestionId: ingestion!.id });
+    const adopted = await adopt();
+    expect(adopted.statusCode, adopted.body).toBe(200);
+    expect(adopted.json().imported).toBe(1);
+    expect(adopted.json().reviewItems).toHaveLength(1);
+    expect((await adopt()).json().imported).toBe(0);
+    await s.db.update(iepIngestionItems).set({ editedText: "Changed after sharing" }).where(eq(iepIngestionItems.id, item!.id));
+    expect((await adopt()).statusCode).toBe(403);
+  }, 120_000);
+
   it("a reviewed import is materialized once: accepted items only, nothing while review is pending, duplicates and retries add nothing, and nothing is invented", async (ctx) => {
     if (!stack) return ctx.skip(skipReason);
     const s = stack;

@@ -21,6 +21,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["accountDeletionRequests", "account_deletion_requests", ["learner_id"], "data-governance-svc/deletion-receipt"],
   [
     "adaptiveBaselineSessionDedupes",
     "adaptive_baseline_session_dedupes",
@@ -482,13 +483,13 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "homeworkArtifacts",
     "homework_artifacts",
     ["learner_id"],
-    "review_required",
+    "learning-svc/export+erase",
   ],
   [
     "homeworkAssignments",
     "homework_assignments",
     ["learner_id"],
-    "review_required",
+    "learning-svc/export+erase",
   ],
   // Homework Helper monthly meter (0423). Usage counters, same class as the
   // weekly usage ledger: the owner classifies them with that ledger.
@@ -516,7 +517,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
-  ["homeworkSessions", "homework_sessions", ["learner_id"], "review_required"],
+  ["homeworkSessions", "homework_sessions", ["learner_id"], "learning-svc/export+erase"],
   [
     "homeworkWorkInks",
     "homework_work_inks",

@@ -1077,6 +1077,19 @@ export const issueIepNoticeSchema = {
   },
 } as const;
 
+export const acknowledgeFamilyNoticeSchema = {
+  tags: ["Notices"], operationId: "acknowledgeOwnReleasedNotice",
+  summary: "Record the signed-in guardian's receipt of one released notice",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId", "noticeId"], properties: {
+    learnerId: { type: "string", format: "uuid" }, noticeId: { type: "string", format: "uuid" },
+  } },
+  body: { type: "object", additionalProperties: false, required: ["noticeType"], properties: {
+    noticeType: { type: "string", enum: ["procedural_safeguards", "prior_written_notice"] },
+  } },
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
 export const deliverIepNoticeSchema = {
   tags: ["Notices"],
   operationId: "recordIepNoticeDelivery",

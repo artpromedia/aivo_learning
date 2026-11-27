@@ -10,6 +10,7 @@ import { createDb } from "@aivo/db";
 import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
 import { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron, type SafeCronHandle } from "@aivo/scheduling";
 import { bootEnvContract } from "./boot-env.js";
+import { registerFamilyIepErasure } from "./routes/governance.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlansRoutes } from "./routes/plans.js";
 import { registerVersionsRoutes } from "./routes/versions.js";
@@ -108,6 +109,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerActiveRoleHook(app);
 
   registerHealthRoutes(app, db);
+  registerFamilyIepErasure(app, db);
   registerPlansRoutes(app, db);
   registerVersionsRoutes(app, db);
   registerGoalsRoutes(app, db);

@@ -455,7 +455,7 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
       <View style={{ gap: 12 }}>
         {(list.data?.reports ?? []).map((report) => {
           const detail = reportDetails[report.id] ?? null;
-          const viewedAt = detail?.viewedAt ?? report.viewedAt ?? report.delivery?.viewedAt ?? null;
+          const viewedAt = detail?.delivery?.viewedAt ?? detail?.viewedAt ?? report.viewedAt ?? report.delivery?.viewedAt ?? null;
           return (
             <View key={report.id} style={s.reportCard} testID={`family-report-${report.id}`}>
               <Text style={s.reportTitle}>{report.periodLabel}</Text>
@@ -487,6 +487,10 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
               </View>
               {detail ? (
                 <View style={s.reportDetailBox} testID={`family-report-detail-${report.id}`}>
+                  {detail.services?.map((service, index) => typeof service.deliveredMinutes === "number" ?
+                    <Text key={index} style={s.body}>{t("serviceMinutes", {
+                      service: service.serviceType?.replace(/_/g, " ") || t("unnamedService"), minutes: service.deliveredMinutes,
+                    })}</Text> : null)}
                   {detail.summary ? <Text style={s.body}>{detail.summary}</Text> : null}
                   {(detail.goals ?? []).map((g, idx) => (
                     <View key={g.goalId ?? g.id ?? String(idx)} style={s.reportGoalRow}>

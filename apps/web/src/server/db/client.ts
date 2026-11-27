@@ -169,6 +169,9 @@ export async function getDb(): Promise<Db> {
 
 /** Fresh, isolated in-memory database for tests (migrated, optionally seeded by the caller). */
 export async function createTestDb(): Promise<Db> {
+  // This isolated test database represents a legacy tenant with no networked identity service.
+  const { __setIepCutoverLoaderForTests } = await import("../services/iep/cutover");
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");

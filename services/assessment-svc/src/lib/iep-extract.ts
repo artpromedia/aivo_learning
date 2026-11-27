@@ -105,13 +105,13 @@ export function extractIep(text: string): ExtractedItem[] {
   }
 
   // SERVICES — any clause carrying a "N min/week" (or "minutes per week") dosage.
-  const svcRe = /([A-Za-z][^.;\n]*?\b(\d+)\s*min(?:ute)?s?\s*\/?\s*(?:per\s*)?week\b[^.;\n]*)/gi;
+  const svcRe = /([A-Za-z][^.;\n]*?\b(\d+)\s*min(?:ute)?s?\s*\/?\s*(?:per\s*)?(?:week(?:ly)?|day|daily|month(?:ly)?|session|(?:once|twice|\d+\s*(?:times?|days?|sessions?))\s+(?:per\s+|a\s+)?week)\b[^.;\n]*)/gi;
   for (let m = svcRe.exec(text); m; m = svcRe.exec(text)) {
     const body = m[1].trim().replace(/^[•\-\s]+/, "");
     const minutes = Number(m[2]);
     const start = m.index + m[0].indexOf(body);
-    const confidence = body.length > 6 && minutes > 0 ? "high" : "medium";
-    out.push({ kind: "service", text: body, start, end: start + body.length, confidence, flag: "" });
+    const confidence = minutes > 0 && /min(?:ute)?s?\s*(?:\/|per\s+)week\b/i.test(body) ? "high" : "medium";
+    out.push({ kind: "service", text: body, start, end: start + body.length, confidence, flag: confidence === "high" ? "" : "Confirm the session length and frequency in the source document." });
   }
 
   // ACCOMMODATIONS — the "Accommodations: …" clause (kept as one reviewable item).

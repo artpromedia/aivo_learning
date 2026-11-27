@@ -13,6 +13,6 @@ export default async function ParentIepPage({ params }: { params: Promise<{ lear
   const { learnerId } = await params;
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const canonicalEnabled = await isIepCanonicalEnabledForTenant(user.tenantId).catch(() => false);
-  return <ParentIepReview learnerId={learnerId} userId={user.id} canonicalEnabled={canonicalEnabled} />;
+  if (await isIepCanonicalEnabledForTenant(user.tenantId)) redirect(`/family/${encodeURIComponent(learnerId)}/iep`);
+  return <ParentIepReview learnerId={learnerId} userId={user.id} />;
 }

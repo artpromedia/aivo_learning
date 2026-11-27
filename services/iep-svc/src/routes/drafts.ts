@@ -19,11 +19,11 @@
  *     `200 { idempotent: true }`. New items should carry a client-generated
  *     `id` so a retried insert is recognisable as the same item.
  */
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   iepIngestionItems,
-  iepIngestions,
+  iepIngestions, spedFamilyDrafts, spedFamilyRequests, iepSourceDocuments,
   spedGoals,
   spedIepPlans,
   spedIepVersions,
@@ -46,6 +46,7 @@ import { assembleVersionContent, computeVersionContentHash } from "../lib/versio
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { canTransition, type IepLifecycleState } from "../domain/lifecycle.js";
 import { SUPPORT_KINDS, toSupportColumns, type SupportKind } from "./version-supports.js";
+import { familyUploadReview } from "../lib/family-upload-review.js";
 import { inlineOperation } from "./schemas.js";
 
 const uuid = { type: "string", minLength: 1 } as const;
@@ -527,7 +528,24 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
       const [ingestion] = await db.select().from(iepIngestions).where(and(eq(iepIngestions.id, body.documentRef), eq(iepIngestions.tenantId, version.tenantId), eq(iepIngestions.learnerId, version.learnerId)));
       if (!ingestion) return reply.status(404).send({ error: "Not found" });
       if (version.state !== "draft") return reply.status(409).send({ error: `Version is "${version.state}" — an import can only be brought into a draft.`, code: "version_not_draft" });
-      const items = await db.select().from(iepIngestionItems).where(eq(iepIngestionItems.ingestionId, ingestion.id));
+      const allItems = await db.select().from(iepIngestionItems).where(and(eq(iepIngestionItems.tenantId, version.tenantId), eq(iepIngestionItems.ingestionId, ingestion.id)));
+      // A family upload reaches the school authoring route only after its owner
+      // shares the reviewed copy for this exact plan. Later edits require another review.
+      const [source] = await db.select({ privateFamily: iepSourceDocuments.privateFamily }).from(iepSourceDocuments)
+        .where(and(eq(iepSourceDocuments.id, ingestion.sourceDocumentId), eq(iepSourceDocuments.tenantId, version.tenantId),
+          eq(iepSourceDocuments.learnerId, version.learnerId)));
+      if (!source) return reply.status(404).send({ error: "Not found" });
+      if (source.privateFamily) {
+        const review = familyUploadReview(allItems);
+        const [permitted] = review ? await db.select({ id: spedFamilyDrafts.id }).from(spedFamilyDrafts)
+          .innerJoin(spedFamilyRequests, eq(spedFamilyRequests.id, spedFamilyDrafts.sharedRequestId))
+          .where(and(eq(spedFamilyDrafts.tenantId, version.tenantId), eq(spedFamilyDrafts.learnerId, version.learnerId),
+            eq(spedFamilyDrafts.sourceIngestionId, ingestion.id), eq(spedFamilyDrafts.sourceReviewHash, review.hash),
+            eq(spedFamilyRequests.tenantId, version.tenantId), eq(spedFamilyRequests.learnerId, version.learnerId),
+            eq(spedFamilyRequests.planId, version.planId), ne(spedFamilyRequests.state, "withdrawn"), isNull(spedFamilyDrafts.deletedAt))).limit(1) : [];
+        if (!permitted) return reply.status(403).send({ code: "family_upload_not_shared", error: "The family has not shared this reviewed copy." });
+      }
+      const items = source.privateFamily ? allItems.filter((item) => item.decision === "accepted" || item.decision === "amended") : allItems;
       const pending = items.filter((i) => i.decision === "pending");
       const view = (i: (typeof items)[number], extra: Record<string, unknown> = {}) => ({ itemId: i.id, kind: i.kind, decision: i.decision, confidence: i.confidence, flag: i.flag || null, ...extra });
       if (ingestion.status === "failed") return reply.status(409).send({ error: "This import failed extraction and has nothing to bring in.", code: "import_failed", importId: ingestion.id });

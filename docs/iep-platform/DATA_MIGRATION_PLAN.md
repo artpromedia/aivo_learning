@@ -13,7 +13,7 @@
 | 2 | `@aivo/db` legacy `iep_profiles`, `iep_goals`, `iep_documents`, `iep_evaluations`, `iep_drafts`, `iep_amendments`, `iep_present_levels`, `iep_progress_notes`, `iep_progress_reports`, `iep_revisions`, `iep_services`, `iep_comments` | platform Postgres | microservices-stack IEP family (assessment-svc evaluation/authoring, family-svc reads) | migrate evaluation workflow refs + any authored content; mark read-only; retire writers |
 | 3 | assessment-svc IEP evaluation rows | platform Postgres (via @aivo/db) | evaluation/eligibility workflow (IDEA team-decision boundary, ADR 0009 §7) | assessment-svc REMAINS owner of assessments/evaluation evidence; IEP-shaped rows (drafts/authoring) migrate; evaluation links become canonical references |
 | 4 | family-svc IEP reads + progress reports | platform Postgres | read composite (ADR 0007), not truth | repoint to canonical read APIs; no data migration beyond verification |
-| 5 | brain-svc `iep_progress_sync` job state | brain-svc storage | derived sync state | replaced by durable observation ingestion; job retired after cutover |
+| 5 | brain-svc `iep_progress_sync` job state | brain-svc storage | derived sync state | domain-mastery writer retired; legal progress uses goal-linked measurements |
 | 6 | admin-svc IEP oversight rows | platform Postgres | oversight aggregates | rebuilt from canonical read models; no truth to migrate |
 | 7 | identity-svc `iep_records` compliance mirror | identity storage | mirror, no writers since ADR 0010 | verify empty-writer status; freeze; retire after audit export |
 | 8 | Legacy `iep_proposals` / `iep_proposal_votes` (web DB) | web BFF DB | historical rows, no writers | import as historical decision records with provenance; never as open proposals |
@@ -79,6 +79,10 @@ inventory → id-mapping (deterministic) → dry-run backfill → conflict queue
 
 ## Drift measurement
 
+For each applied run, call `POST /api/iep/migration/runs/:id/parity` with its original source. The response lists the expected row count, canonical row count and drift count for each learner in the source. A row assigned to another learner, plan or version blocks cutover even when both learners have the expected number of rows. The comparison covers historical versions and the plan heads to which they were attached.
+
+A clean result records a digest of those ownership links. Both cutover gates recheck it before reporting readiness. If a gate returns `ownership_parity_required`, rerun the comparison for that run. A `parity_drift` result requires investigation and a clean comparison after the discrepancy has been resolved.
+
 While any tenant is pre-cutover, a scheduled comparator samples
 learner-level reads across both planes and records divergence counts per
 entity family. Cutover requires N consecutive clean windows (default 3) per
@@ -122,3 +126,18 @@ the invariants above, by decision:
 
 Procedure, conflict resolutions, rollback rules and what is still not covered:
 `runbooks/cutover-rehearsal.md`.
+
+
+## Family reports and service minutes after tenant cutover
+
+A tenant's IEP override controls both legacy writes and scheduled family report generation. Assessment, identity, family and web check the current tenant decision before routing. When the tenant setting cannot be read, retry after the settings service recovers. Legacy writes resume only after an explicit off decision. Operators should rehearse the existing dry-run, reconciliation, parity and rollback routes for each staging tenant before enabling its override.
+
+After cutover, subscription reports select the learner's activated canonical version effective at the close of the reporting period. The family sees its goals, baselines and targets. Observation counts use goal-linked, non-excluded observations and omit superseded observations. Canonical progress status comes from goal-level snapshots. Measures such as words per minute keep their meaning and do not become a percentage. The separately released school progress report remains in the IEP service.
+
+Providers record actual attendance and minutes at `POST /api/iep/service-deliveries`. A missed session records zero minutes. Make-up sessions reference an outstanding session on the same prescription. Partial make-ups remain outstanding until the recorded minutes cover the prescribed session. Completed make-ups leave the provider's outstanding list and remain in the delivery history and district service-delivery export.
+
+A guardian can save the accepted and amended items from a private upload without creating a school plan. The guardian alone can read the original document and its review. Saving completes the review for the existing source-retention job. Sharing creates a family request containing the selected text. An authorized school author can adopt that exact review from the request into a draft. Later changes to the review invalidate adoption, and service lines still require a verified provider and schedule.
+
+School admins and SPED leads keep their school-scoped workspace until cutover, including the caseload, review and intervention links. After cutover, the learner IEP route opens the canonical staff overview for assigned staff and the family projection for parents. The family projection links to private drafts, document import and tracked requests.
+
+Assigned providers log actual minutes at `/providers/me/services` on the web or under **Sessions → Log a session** on mobile. An unchanged retry uses the original delivery reference. The family's released school report shows the recorded minutes for each service on the web, on mobile and in the downloaded copy. After tenant cutover, the separate subscription progress report includes total delivered service minutes for the reporting period alongside practice minutes. Older subscription reports without a service total omit that figure.

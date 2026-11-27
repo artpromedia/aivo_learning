@@ -37,6 +37,7 @@ import {
   getIepByLearnerIdDapeActivitySchema,
   getIepByLearnerIdDapeProgressSchema,
 } from "./schemas.js";
+import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
 import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 
 interface LearnerId {
@@ -86,6 +87,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId);
+      if (canonical) return canonical.goals;
       return db
         .select()
         .from(iepGoals)
@@ -108,6 +111,11 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId);
+      if (canonical) {
+        const goal = canonical.goals.find(g => g.id === goalId || (g.sourceTable === "iep_goals" && g.sourceId === goalId));
+        return goal ?? reply.code(404).send({ error: "Goal not found", code: "goal_not_found" });
+      }
       const goal = await db
         .select()
         .from(iepGoals)
@@ -135,6 +143,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId, "profile");
+      if (canonical) return canonical.profile;
       const profiles = await db
         .select()
         .from(iepProfiles)
@@ -163,6 +173,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId, "documents");
+      if (canonical) return canonical.documents;
       return db
         .select()
         .from(iepDocuments)
@@ -187,6 +199,10 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId);
+      if (canonical) return { learnerId, totalGoals: canonical.goals.length, activeGoals: canonical.goals.length, brainStateVersion: null,
+        goals: canonical.goals.map(g => ({ goalId: g.id, goalText: g.goalText, domain: g.domain, baseline: g.baseline, targetCriteria: g.targetCriteria,
+          currentValue: null, currentProgress: null, progressPercent: null, trend: null, status: g.status, progressStatus: g.progressStatus, narrative: g.narrative })) };
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
 
       const brainRows = await db
@@ -279,6 +295,15 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (learnerRows.length === 0) return reply.code(404).send({ error: "Learner not found" });
       const learner = learnerRows[0];
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId, can.iepProfile ? "report-with-profile" : "report");
+      if (canonical) {
+        const released = canonical.report;
+        if (!released) return reply.code(404).send({ error: "No progress report has been released", code: "no_released_report" });
+        return { ...released, title: `IEP Progress Report — ${learner.name}`,
+          learner: { name: learner.name, gradeLevel: learner.gradeLevel, functioningLevel: can.clinical ? learner.functioningLevel : null, dateOfBirth: learner.dateOfBirth },
+          iepProfile: canonical.profile, summary: { totalGoals: released.goals.length, metGoals: released.goals.filter(g => g.status === "mastered").length,
+            activeGoals: null, averageProgress: null } };
+      }
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const profile = await db
         .select()
@@ -453,7 +478,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
-      const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      const canonical = await canonicalFamilyIep(db, claims, learnerId);
+      const goals = canonical?.goals ?? await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const motorGoals = goals.filter(isDapeGoal);
 
       const byCategory: Record<
@@ -511,6 +537,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
         return sendLearnerReadDenied(reply, { allow: false, reason: "policy.denied_sensitivity" });
       }
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId);
       const q = request.query as { category?: string };
       const learnerRows = await runScoped(db, claims, (tx) =>
         tx
@@ -526,7 +553,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (q.category && DAPE_CATEGORY_LABELS[q.category as DapeCategory]) {
         category = q.category as DapeCategory;
       } else {
-        const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+        const goals = canonical?.goals ?? await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
         const motor = goals.filter(isDapeGoal);
         if (motor.length > 0) {
           const cats = categoriseDapeGoal(motor[0].goalText, motor[0].domain);
@@ -558,6 +585,14 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const planDenial = await familyIepAccessDenial(db, claims, learnerId, readDecision.via);
       if (planDenial) return reply.code(403).send(planDenial);
 
+      const canonical = await canonicalFamilyIep(db, claims, learnerId);
+      if (canonical) {
+        const motor = canonical.goals.filter(isDapeGoal);
+        const counts = new Map<DapeCategory, number>();
+        for (const goal of motor) for (const cat of categoriseDapeGoal(goal.goalText, goal.domain)) counts.set(cat, (counts.get(cat) ?? 0) + 1);
+        return { learnerId, totalMotorGoals: motor.length, averageMastery: null, brainStateVersion: null,
+          categories: [...counts].map(([id, count]) => ({ id, label: DAPE_CATEGORY_LABELS[id], goalCount: count, averageMastery: null, trend: null })) };
+      }
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const motorGoals = goals.filter(isDapeGoal);
       const brainRows = await db

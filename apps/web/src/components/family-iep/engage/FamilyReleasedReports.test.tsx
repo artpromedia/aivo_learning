@@ -54,7 +54,8 @@ describe("FamilyReleasedReports", () => {
     canonical.getFamilyProgressReport.mockResolvedValue(
       ok({
         id: "report-1",
-        periodLabel: "Fall 2026",
+        reportingPeriod: { start: "2026-10-01", end: "2026-10-31", label: "Fall 2026" },
+        services: [{ serviceType: "speech", deliveredMinutes: 45 }],
         releasedAt: "2026-11-01T15:00:00.000Z",
         contentHash: "hash-v1",
         viewedAt: "2026-11-02T09:15:00.000Z",
@@ -74,6 +75,7 @@ describe("FamilyReleasedReports", () => {
 
     expect(canonical.getFamilyProgressReport).toHaveBeenCalledWith("report-1");
     expect(await screen.findByText("Steady gains in oral reading fluency.")).toBeTruthy();
+    expect(screen.getByText(`${R}.serviceMinutes:speech,45`)).toBeTruthy();
     expect(document.querySelector('[data-viewed-report="report-1"]')).toBeTruthy();
     // Separate viewed receipt shown, while acknowledge button remains independent (not acknowledged yet).
     await waitFor(() => expect(document.querySelector("[data-viewed]")).toBeTruthy());

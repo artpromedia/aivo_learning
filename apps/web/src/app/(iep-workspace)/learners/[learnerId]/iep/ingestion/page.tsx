@@ -11,5 +11,6 @@ export default async function IepIngestionPage({ params }: { params: Promise<{ l
   const { learnerId } = await params;
   const user = await getCurrentUser();
   const role = user?.role ?? "teacher";
+  if (role === "parent") return <IepIngestionFlow learnerId={learnerId} finalizeVia="privateFamily" backHref={`/parent/learners/${learnerId}/iep`} />;
   return <IepIngestionFlow learnerId={learnerId} backHref={BACK[role] ?? "/teacher/iep"} />;
 }

@@ -32,12 +32,19 @@
  */
 
 import crypto from "node:crypto";
-import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
   brainRecommendations,
   emailOutbox,
   iepGoals,
   iepProgressNotes,
+  spedGoals,
+  spedGoalObservations,
+  spedIepVersions,
+  spedIepPlans,
+  spedProgressSnapshots,
+  spedServiceDeliveries,
+  spedServicePrescriptions,
   learnerParents,
   effectiveLearnerPlanAssignments as learnerPlanAssignments,
   learners,
@@ -46,10 +53,12 @@ import {
   parentIepReportDeliveries,
   parentNotifications,
   runPrincipalScoped,
+  withTenantContext,
   users,
   type Database,
   type PolicyPrincipal,
 } from "@aivo/db";
+import { isIepCanonicalCutoverEnabled } from "./iep-cutover.js";
 import { loadLearnerPlan, planAccessInputs, type EffectivePlan } from "@aivo/entitlement-runtime";
 import {
   assessParentIepReportEvidence,
@@ -177,6 +186,8 @@ export interface BundleEvidence {
   sessionCount: number;
   /** Their total active minutes. */
   activeMinutes: number;
+  /** Actual service minutes on canonical prescriptions, when the tenant has cut over. */
+  deliveredServiceMinutes?: number;
   sessionsBySubject: Array<{ subject: string; sessions: number; minutes: number }>;
   /** Parent-visible progress notes written inside the period. */
   noteCount: number;
@@ -212,21 +223,7 @@ function newest(a: Date | null, b: Date | null | undefined): Date | null {
   return !a || b.getTime() > a.getTime() ? b : a;
 }
 
-/**
- * Assemble a bundle's content for one period from what is on record: the
- * learner's goals, the practice and notes observed inside the period, and
- * the recommendations open or raised in it. Reads only; decides nothing
- * about entitlement.
- */
-export async function buildParentIepBundleContent(
-  db: Db,
-  learnerId: string,
-  period: ParentIepReportPeriod,
-): Promise<BundleContent> {
-  const from = new Date(period.startsAt);
-  const to = new Date(period.dueAt);
-  let asOf: Date | null = null;
-
+async function legacyGoalEvidence(db: Db, learnerId: string, from: Date, to: Date) {
   const goalRows = await db
     .select({
       id: iepGoals.id,
@@ -254,6 +251,89 @@ export async function buildParentIepBundleContent(
         lt(iepProgressNotes.createdAt, to),
       ),
     );
+  return { goalRows, noteRows };
+}
+
+async function canonicalGoalEvidence(db: Db, tenantId: string, learnerId: string, period: ParentIepReportPeriod) {
+  const from = new Date(period.startsAt);
+  const to = new Date(period.dueAt);
+  // Rebuilding a closed period must not substitute a subsequently activated amendment.
+  // An activated successor with a future effective start leaves its predecessor in force.
+  const [version] = await db.select({ id: spedIepVersions.id, end: spedIepVersions.effectiveEnd })
+    .from(spedIepVersions)
+    .innerJoin(spedIepPlans, and(
+      eq(spedIepPlans.id, spedIepVersions.planId), eq(spedIepPlans.tenantId, tenantId),
+      eq(spedIepPlans.learnerId, learnerId), ne(spedIepPlans.lifecycleState, "archived"),
+    ))
+    .where(and(
+      eq(spedIepVersions.tenantId, tenantId), eq(spedIepVersions.learnerId, learnerId),
+      inArray(spedIepVersions.state, ["active", "superseded"]),
+      lt(spedIepVersions.activatedAt, to),
+      or(isNull(spedIepVersions.effectiveStart), lte(spedIepVersions.effectiveStart, period.periodEnd)),
+    )).orderBy(desc(spedIepVersions.activatedAt), desc(spedIepVersions.versionNumber), spedIepVersions.id).limit(1);
+  if (!version || (version.end && version.end < period.periodEnd)) return { goalRows: [], noteRows: [] };
+
+  const goals = await db.select({
+    id: spedGoals.id, domain: spedGoals.domain, goalText: spedGoals.statement,
+    baseline: spedGoals.baselineStatement, targetCriteria: spedGoals.targetStatement, updatedAt: spedGoals.updatedAt,
+  }).from(spedGoals).where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.learnerId, learnerId),
+    eq(spedGoals.versionId, version.id), lt(spedGoals.createdAt, to))).orderBy(spedGoals.createdAt, spedGoals.id);
+  if (!goals.length) return { goalRows: [], noteRows: [] };
+  const goalIds = goals.map((g: { id: string }) => g.id);
+  const [noteRows, snapshots] = await Promise.all([
+    db.select({ goalId: spedGoalObservations.goalId, createdAt: spedGoalObservations.observedAt })
+      .from(spedGoalObservations).where(and(eq(spedGoalObservations.tenantId, tenantId), eq(spedGoalObservations.learnerId, learnerId),
+        inArray(spedGoalObservations.goalId, goalIds), isNull(spedGoalObservations.excludedAt),
+        isNull(spedGoalObservations.supersededById), gte(spedGoalObservations.observedAt, from), lt(spedGoalObservations.observedAt, to))),
+    db.selectDistinctOn([spedProgressSnapshots.goalId], { goalId: spedProgressSnapshots.goalId, status: spedProgressSnapshots.status })
+      .from(spedProgressSnapshots).where(and(eq(spedProgressSnapshots.tenantId, tenantId), eq(spedProgressSnapshots.learnerId, learnerId),
+        inArray(spedProgressSnapshots.goalId, goalIds), isNull(spedProgressSnapshots.objectiveId), lt(spedProgressSnapshots.dataFreshAsOf, to)))
+      .orderBy(spedProgressSnapshots.goalId, desc(spedProgressSnapshots.dataFreshAsOf), desc(spedProgressSnapshots.computedAt), spedProgressSnapshots.id),
+  ]);
+  const status = new Map(snapshots.map((row: { goalId: string; status: string }) => [row.goalId, row.status]));
+  // Measurements can be words/minute, counts, durations or rubric scores. The legacy
+  // percentage field stays unknown instead of recasting these as percent complete.
+  return { goalRows: goals.map((g: { id: string }) => ({ ...g, currentProgress: null, status: status.get(g.id) ?? null })), noteRows };
+}
+
+/**
+ * Assemble a bundle's content for one period from what is on record: the
+ * learner's goals, the practice and notes observed inside the period, and
+ * the recommendations open or raised in it. Reads only; decides nothing
+ * about entitlement.
+ */
+export async function buildParentIepBundleContent(
+  db: Db,
+  learnerId: string,
+  period: ParentIepReportPeriod,
+  tenantId?: string,
+): Promise<BundleContent> {
+  const from = new Date(period.startsAt);
+  const to = new Date(period.dueAt);
+  let asOf: Date | null = null;
+
+  const tenant = tenantId ?? (await loadLearnerRef(db, learnerId))?.tenantId;
+  if (!tenant) throw new Error("Parent IEP report learner is unavailable");
+  const { goalRows, noteRows, deliveredServiceMinutes } = await isIepCanonicalCutoverEnabled(tenant)
+    ? await withTenantContext(db, tenant, async tx => {
+        const goals = await canonicalGoalEvidence(tx, tenant, learnerId, period);
+        const [services] = await tx.select({
+          minutes: sql<number>`coalesce(sum(${spedServiceDeliveries.deliveredMinutes}), 0)`.mapWith(Number),
+          latest: sql<Date | null>`max(${spedServiceDeliveries.createdAt})`.mapWith(spedServiceDeliveries.createdAt),
+        }).from(spedServiceDeliveries)
+          .innerJoin(spedServicePrescriptions, and(
+            eq(spedServicePrescriptions.id, spedServiceDeliveries.servicePrescriptionId),
+            eq(spedServicePrescriptions.tenantId, tenant), eq(spedServicePrescriptions.learnerId, learnerId),
+            eq(spedServicePrescriptions.versionId, spedServiceDeliveries.versionId),
+            eq(spedServicePrescriptions.planId, spedServiceDeliveries.planId),
+          ))
+          .where(and(eq(spedServiceDeliveries.tenantId, tenant), eq(spedServiceDeliveries.learnerId, learnerId),
+            inArray(spedServiceDeliveries.outcome, ["delivered", "partial"]),
+            gte(spedServiceDeliveries.scheduledFor, from), lt(spedServiceDeliveries.scheduledFor, to)));
+        asOf = newest(asOf, services?.latest);
+        return { ...goals, deliveredServiceMinutes: services?.minutes ?? 0 };
+      })
+    : { ...await legacyGoalEvidence(db, learnerId, from, to), deliveredServiceMinutes: undefined };
   const notesByGoal = new Map<string, number>();
   for (const n of noteRows) {
     asOf = newest(asOf, n.createdAt);
@@ -339,6 +419,7 @@ export async function buildParentIepBundleContent(
   const evidence: BundleEvidence = {
     sessionCount: sessionRows.length,
     activeMinutes: Math.round(totalSeconds / 60),
+    ...(deliveredServiceMinutes !== undefined ? { deliveredServiceMinutes } : {}),
     sessionsBySubject: [...bySubject.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([subject, v]) => ({ subject, sessions: v.sessions, minutes: Math.round(v.seconds / 60) })),
@@ -394,7 +475,7 @@ export async function generateParentIepBundle(
 ): Promise<GenerateResult> {
   const { access, period } = args;
   const at = args.at ?? new Date();
-  const content = await buildParentIepBundleContent(db, access.learner.id, period);
+  const content = await buildParentIepBundleContent(db, access.learner.id, period, access.learner.tenantId);
 
   const inserted = await db
     .insert(parentIepReportBundles)

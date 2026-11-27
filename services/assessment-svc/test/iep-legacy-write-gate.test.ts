@@ -86,6 +86,12 @@ test("legacy IEP writers 410 for a cut-over tenant and pass through otherwise", 
     assert.equal(allowed.statusCode, 200);
     assert.deepEqual(hit, ["evaluation", "drafts"]);
 
+    const unscopedToken = await signJWT({ sub: randomUUID(), role: "PLATFORM_ADMIN" }, "5m");
+    const unscoped = await app.inject({ method: "POST", url: "/api/iep/drafts", headers: { authorization: `Bearer ${unscopedToken}` }, payload: {} });
+    assert.equal(unscoped.statusCode, 403);
+    assert.equal(unscoped.json().code, "tenant_scope_required");
+    assert.deepEqual(hit, ["evaluation", "drafts"]);
+
     // Unauthenticated writes fall through to the route (which answers 401 in production).
     const anon = await app.inject({ method: "POST", url: "/api/iep/drafts", payload: {} });
     assert.equal(anon.statusCode, 200);
@@ -95,15 +101,17 @@ test("legacy IEP writers 410 for a cut-over tenant and pass through otherwise", 
   }
 });
 
-test("loader failure degrades to the env default (OFF) — never a crash on a write", async () => {
+test("an unreadable tenant setting holds the legacy write", async () => {
   __setIepCutoverLoaderForTests(async () => {
     throw new Error("identity-svc down");
   });
-  const { app } = await build();
+  const { app, hit } = await build();
   try {
     const token = await signJWT({ sub: randomUUID(), tenantId: ON_TENANT, role: "TEACHER" }, "5m");
     const res = await app.inject({ method: "POST", url: "/api/iep/drafts", headers: { authorization: `Bearer ${token}` }, payload: {} });
-    assert.equal(res.statusCode, 200);
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.json().code, "tenant_flags_unavailable");
+    assert.deepEqual(hit, []);
   } finally {
     __setIepCutoverLoaderForTests(null);
     await app.close();

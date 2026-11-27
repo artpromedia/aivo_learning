@@ -97,6 +97,7 @@ async function familyCopy(db: Database, report: ReportRow, notice: NoticeRow | n
       prescribedSessionMinutes: s.prescribedSessionMinutes ?? null,
       deliveredSessions: s.deliveredSessions ?? null,
       missedSessions: s.missedSessions ?? null,
+      partialSessions: s.partialSessions ?? null,
       deliveredMinutes: s.deliveredMinutes ?? null,
     })),
     delivery: deliveryView(report, notice),
@@ -386,8 +387,8 @@ export function renderReportDocument(copy: Awaited<ReturnType<typeof familyCopy>
     )
     .join("\n");
   const services = copy.services.length
-    ? `<h2>Services during this period</h2><table><caption>Sessions delivered against the plan</caption><thead><tr><th scope="col">Service</th><th scope="col">Planned</th><th scope="col">Delivered</th><th scope="col">Missed</th></tr></thead><tbody>` +
-      copy.services.map((s) => `<tr><th scope="row">${esc(s.serviceType)}</th><td>${esc(s.prescribedFrequencyCount)} per ${esc(s.prescribedFrequencyPeriod)}, ${esc(s.prescribedSessionMinutes)} min</td><td>${esc(s.deliveredSessions)}</td><td>${esc(s.missedSessions)}</td></tr>`).join("") +
+    ? `<h2>Services during this period</h2><table><caption>Sessions delivered against the plan</caption><thead><tr><th scope="col">Service</th><th scope="col">Planned</th><th scope="col">Delivered sessions</th><th scope="col">Partial sessions</th><th scope="col">Missed sessions</th><th scope="col">Delivered minutes</th></tr></thead><tbody>` +
+      copy.services.map((s) => `<tr><th scope="row">${esc(s.serviceType)}</th><td>${esc(s.prescribedFrequencyCount)} per ${esc(s.prescribedFrequencyPeriod)}, ${esc(s.prescribedSessionMinutes)} min</td><td>${esc(s.deliveredSessions)}</td><td>${esc(s.partialSessions ?? "—")}</td><td>${esc(s.missedSessions)}</td><td>${esc(s.deliveredMinutes ?? "—")}</td></tr>`).join("") +
       `</tbody></table>`
     : "";
   return `<!doctype html>

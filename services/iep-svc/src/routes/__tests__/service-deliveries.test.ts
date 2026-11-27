@@ -129,6 +129,28 @@ describe("service-delivery routes", () => {
     expect(cancelled.statusCode, cancelled.body).toBe(201);
     expect(cancelled.json().makeupRequired, "server must force makeupRequired=true on missed_provider_cancelled regardless of client input").toBe(true);
 
+    const logMakeup = (sourceEventId: string, deliveredMinutes: number, makeupOfDeliveryId = cancelled.json().id) =>
+      app.inject({
+        method: "POST", url: "/api/iep/service-deliveries", headers: { authorization: `Bearer ${identity.provider.token}` },
+        payload: { servicePrescriptionId: prescriptionId, scheduledFor: new Date().toISOString(), outcome: "delivered",
+          deliveredMinutes, learnerAttended: true, providerAttended: true, makeupOfDeliveryId, sourceEventId },
+      });
+    const outstanding = async () => {
+      const res = await app.inject({ method: "GET", url: "/api/iep/providers/me/services", headers: { authorization: `Bearer ${identity.provider.token}` } });
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json().makeupLedger.map((entry: { id: string }) => entry.id);
+    };
+    expect(await outstanding()).toContain(cancelled.json().id);
+    expect((await logMakeup(crypto.randomUUID(), 10, deliveryId)).statusCode).toBe(400);
+    expect((await logMakeup(crypto.randomUUID(), 10)).statusCode).toBe(201);
+    expect(await outstanding()).toContain(cancelled.json().id);
+    const finalKey = crypto.randomUUID();
+    const completion = await logMakeup(finalKey, 20);
+    expect(completion.statusCode, completion.body).toBe(201);
+    expect((await logMakeup(finalKey, 20)).statusCode).toBe(200);
+    expect((await logMakeup(crypto.randomUUID(), 30)).statusCode).toBe(400);
+    expect(await outstanding()).not.toContain(cancelled.json().id);
+
     // Supervising staff (case manager) may log a session on behalf of the
     // assigned provider — providerId still records the actual provider.
     const staffLogged = await app.inject({

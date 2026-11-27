@@ -24,6 +24,7 @@ import {
   spedMigrationConflicts,
   spedMigrationReceipts,
   spedMigrationRuns,
+  migrationOwnershipDigest,
   type Database,
 } from "@aivo/db";
 import { requireDistrictScope } from "../lib/authz.js";
@@ -472,21 +473,27 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
       if (!run) return reply.status(404).send({ error: "Not found" });
       const access = requireDistrictScope(claims, run.districtId ?? claims.tenantId ?? "");
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
-      if (run.state !== "applied") return reply.status(409).send({ error: `Parity compares an applied run with its source (state is "${run.state}").`, code: "not_applied" });
-      const source = await resolveSource(db, run, body.source);
-      if (!source.ok) return reply.status(source.status).send(source.body);
-
-      // The same transform that produced the run, over the source as it is
-      // NOW, against the rows the run left behind.
-      const expected = planBackfill(source.snapshot, await loadPlanningContext(db, run, source.snapshot));
-      const { findings, compared } = compareParity(expected, await loadMigratedRows(db, id));
-      const sourceMoved = !sameInventory(snapshotInventory(source.snapshot), run.sourceFiles);
-      const clean = findings.length === 0 && !sourceMoved;
-      const at = new Date();
-      const ref = `parity:${clean ? "clean" : "drift"}:${findings.length}:${at.toISOString()}`;
-      await db.update(spedMigrationRuns).set({ reconciliationReportRef: ref, updatedBy: claims.sub, updatedAt: at }).where(eq(spedMigrationRuns.id, id));
-      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_PARITY_COMPARED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { clean, compared, findings: findings.length, sourceMoved } });
-      return reply.send({ runId: id, clean, compared, sourceChangedSinceApply: sourceMoved, findings: findings.slice(0, 500), findingCount: findings.length, comparedAt: at.toISOString() });
+      const result = await db.transaction(async (tx) => {
+        const [locked] = await tx.select().from(spedMigrationRuns).where(and(eq(spedMigrationRuns.id, id), eq(spedMigrationRuns.tenantId, run.tenantId))).for("update");
+        if (!locked || locked.state !== "applied") return { ok: false as const, status: 409 as const,
+          body: { error: "Parity requires an applied migration run.", code: "not_applied" } };
+        const read = tx as unknown as Database;
+        const source = await resolveSource(read, locked, body.source);
+        if (!source.ok) return source;
+        const expected = planBackfill(source.snapshot, await loadPlanningContext(read, locked, source.snapshot));
+        const { findings, compared, learners } = compareParity(expected, await loadMigratedRows(tx, locked), source.snapshot.records.map((r) => r.learnerId));
+        const sourceMoved = !sameInventory(snapshotInventory(source.snapshot), locked.sourceFiles);
+        const clean = findings.length === 0 && !sourceMoved;
+        const at = new Date();
+        const digest = clean ? `|ownership-v1=${await migrationOwnershipDigest(tx, run.tenantId, id)}` : "";
+        const ref = `parity:${clean ? "clean" : "drift"}:${findings.length}:${at.toISOString()}${digest}`;
+        await tx.update(spedMigrationRuns).set({ reconciliationReportRef: ref, updatedBy: claims.sub, updatedAt: at }).where(eq(spedMigrationRuns.id, id));
+        return { ok: true as const, clean, compared, sourceMoved, learners, findings: findings.slice(0, 500), findingCount: findings.length, at };
+      }, { isolationLevel: "repeatable read" });
+      if (!result.ok) return reply.status(result.status).send(result.body);
+      const { clean, compared, sourceMoved, findings, findingCount, learners, at } = result;
+      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_PARITY_COMPARED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { clean, compared, findings: findingCount, sourceMoved } });
+      return reply.send({ runId: id, clean, compared, learners, sourceChangedSinceApply: sourceMoved, findings, findingCount, comparedAt: at.toISOString() });
     },
   );
 

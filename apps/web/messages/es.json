@@ -7028,6 +7028,32 @@
       "changeGrade": "Cambiar el grado"
     },
     "privacy": {
+      "childDeletion": {
+        "reviewOwnership": "El equipo de privacidad está comprobando qué registros gestiona tu familia.",
+        "reviewIdentity": "El equipo de privacidad está verificando la identidad antes de confirmar el borrado.",
+        "reviewApproval": "La solicitud está pendiente de revisión por una persona autorizada.",
+        "reviewRecords": "El borrado está pendiente de confirmación por los sistemas o dispositivos que guardan los registros.",
+        "reviewBilling": "El proveedor de facturación aún no ha confirmado el cambio en la suscripción.",
+        "reviewLegal": "Una obligación legal exige conservar algunos registros.",
+        "schoolRetention": "Los registros escolares permanecen bajo el control de la escuela o del distrito.",
+        "title": "Eliminar los datos familiares de un estudiante",
+        "impact": "Selecciona al menor cuyos datos gestionados por la familia quieras borrar. Tu cuenta y las de los demás menores seguirán activas. Los registros bajo el control de la escuela o del distrito permanecerán allí. Puedes retirar una solicitud pendiente durante el plazo de espera de 30 días.",
+        "billing": "Para detener la renovación de una suscripción contratada en Apple o Google, utiliza la tienda que te cobra. Consulta las demás suscripciones en la página de facturación familiar.",
+        "refresh": "Actualizar el estado de las solicitudes",
+        "error": "No se pudo completar la acción. Comprueba tu conexión e inténtalo de nuevo.",
+        "choose": "Selecciona un estudiante",
+        "confirm": "Para solicitar la eliminación de los datos de {name}, escribe DELETE.",
+        "request": "Solicitar la eliminación para este estudiante",
+        "record": "Solicitud {id}",
+        "receipt": "Comprobante: {id}",
+        "withdraw": "Retirar la solicitud",
+        "eligible": "El borrado puede comenzar el {date}.",
+        "pending": "En espera de que termine el período de gracia.",
+        "processing": "La solicitud está en curso.",
+        "held": "La solicitud está en espera. Las obligaciones de conservación pueden retrasar el borrado.",
+        "completed": "La solicitud finalizó. La escuela puede conservar los registros que controla.",
+        "cancelled": "Se retiró la solicitud."
+      },
       "active": "activo",
       "cancel": "Cancelar",
       "cards": {
@@ -26160,6 +26186,23 @@
     }
   },
   "iep": {
+    "familyTools": {
+      "label": "Acciones familiares del PEI",
+      "upload": "Importar un PEI a un borrador privado",
+      "request": "Enviar o consultar una solicitud al equipo del PEI"
+    },
+    "familyNoticeReceipt": {
+      "issuedDate": "Emitido el {date}",
+      "purpose": "Confirma la recepción solo si recibiste este documento. Tu decisión sobre los servicios del IEP se registra por separado.",
+      "rights": "Recibí esta notificación de garantías procesales (derechos de los padres).",
+      "pwn": "Recibí esta notificación previa por escrito.",
+      "recorded": "Se registró tu acuse de recibo.",
+      "error": "No se pudo confirmar tu acuse de recibo. Inténtalo de nuevo.",
+      "signatureIntent": "Firmo en mi propia línea para esta versión del IEP.",
+      "consentLink": "Revisar las decisiones de consentimiento",
+      "signatureLink": "Revisar tu firma",
+      "noticesLink": "Acusar recibo de los derechos de los padres o de la notificación previa por escrito"
+    },
     "accom": {
       "modifications": "Modificaciones",
       "modSubtitle": "Cambia lo que se enseña o evalúa. Requiere la aprobación del equipo.",
@@ -26229,6 +26272,10 @@
       "done": {
         "body": "Se importaron {count} elementos como borrador. Ahora pasa al equipo para su revisión, acuerdo y firmas: aún no está activo.",
         "open": "Abrir el borrador del IEP",
+        "privateTitle": "Tu borrador privado está guardado",
+        "privateBody": "Solo tú puedes ver este borrador. Comparte los elementos revisados si quieres que tu equipo escolar los considere.",
+        "share": "Compartir los elementos revisados con mi escuela",
+        "shared": "Elementos revisados compartidos con tu equipo escolar",
         "title": "Borrador del IEP creado"
       },
       "errors": {
@@ -26255,6 +26302,10 @@
         "pending": "{count} por revisar",
         "rejected": "{count} rechazados",
         "finishBlocked": "{count, plural, one {Falta decidir # elemento} other {Faltan decidir # elementos}}",
+        "savePrivate": "Guardar mi borrador familiar",
+        "confirmSchedule": "Confirme el horario con el documento",
+        "documentDate": "Fecha de revisión anual que figura en el documento",
+        "verifiedMinutes": "Minutos semanales confirmados según el horario documentado para {service}",
         "finishNoAccepted": "Acepta al menos un elemento antes de añadir este documento."
       },
       "source": {
@@ -26753,6 +26804,14 @@
         }
       },
       "providerWorkspace": {
+        "loadingServices": "Cargando servicios asignados…",
+        "notEnabled": "Tu distrito aún no ha habilitado el registro de servicios del PEI.",
+        "retry": "Reintentar",
+        "prescribed": "{minutes} minutos prescritos",
+        "localDateTime": "Introduce la fecha y hora local con el formato AAAA-MM-DD HH:mm.",
+        "goalOption": "Se trabajó en la meta {number}",
+        "makeupFor": "Recuperar la sesión programada para {date}",
+        "receipt": "Comprobante {id}",
         "title": "Espacio de trabajo del proveedor",
         "subtitle": "Tus estudiantes asignados, las sesiones de esta semana y el registro de sesiones de reposición.",
         "noFeeNote": "Esta cuenta no tiene ningún arancel configurado — el costo de la sesión, los montos de facturación y las cifras de reembolso nunca se muestran en esta pantalla porque nunca se envían a ella.",
@@ -27834,6 +27893,8 @@
       }
     },
     "familyRequests": {
+      "adoptReviewed": "Añadir los elementos revisados al borrador escolar",
+      "adoptionResult": "Se añadieron {imported} elementos nuevos. Hay {services} servicios que requieren proveedor, duración y frecuencia en el borrador.",
       "title": "Solicitudes de familias",
       "purpose": "Solicitudes que las familias enviaron sobre el IEP de un estudiante. Confírmelas, revíselas, respóndalas y ciérrelas aquí.",
       "chooserLabel": "Solicitudes de familias",
@@ -30338,6 +30399,9 @@
         "rightsNote": "Usted es parte integral del equipo del IEP y puede llevar a alguien que le acompañe."
       },
       "reports": {
+        "serviceMinutes": "{service}: {minutes} minutos de servicio prestados",
+        "unnamedService": "Servicio del PEI",
+        "viewedOn": "Visto el {date}",
         "title": "Informes de progreso",
         "description": "Informes que la escuela ha publicado para usted sobre el progreso en las metas del IEP.",
         "back": "Volver al inicio",

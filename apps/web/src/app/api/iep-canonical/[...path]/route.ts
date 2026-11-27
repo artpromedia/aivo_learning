@@ -68,7 +68,11 @@ const NOT_ENABLED = () =>
 async function handle(req: Request, path: string[]): Promise<NextResponse> {
   return guard(async () => {
     const method = req.method.toUpperCase();
-    const perm = WRITE_METHODS.has(method) ? "iep:write" : "iep:read";
+    const familyDraftAction = method === "POST" && (
+      (path.length === 4 && path[0] === "learners" && path[2] === "family-drafts" && path[3] === "import") ||
+      (path.length === 3 && path[0] === "family-drafts" && path[2] === "share")
+    );
+    const perm = WRITE_METHODS.has(method) && !familyDraftAction ? "iep:write" : "iep:read";
     // GET-only override admits a bare `learner` role for their own
     // self-service reads — see `authorizeIepCanonicalRead`'s doc comment.
     const auth = await authorizeIepCanonicalRead(perm, method);

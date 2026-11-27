@@ -115,6 +115,8 @@ export const spedFamilyDrafts = pgTable(
     tenantId: uuid("tenant_id").notNull(),
     learnerId: uuid("learner_id").notNull(),
     ownerPersonId: uuid("owner_person_id").notNull(),
+    sourceIngestionId: uuid("source_ingestion_id"),
+    sourceReviewHash: varchar("source_review_hash", { length: 64 }),
     ownerRelationship: varchar("owner_relationship", { length: 20 }).notNull().default("guardian"),
     kind: varchar("kind", { length: 30 }).notNull().default("meeting_note"),
     topic: varchar("topic", { length: 20 }).notNull().default("child"),
@@ -130,6 +132,7 @@ export const spedFamilyDrafts = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
+    index("sped_family_draft_upload_idx").on(t.tenantId, t.learnerId, t.sourceIngestionId).where(sql`${t.sourceIngestionId} is not null`),
     uniqueIndex("sped_family_drafts_client_uq").on(t.tenantId, t.ownerPersonId, t.clientDraftId),
     index("sped_family_drafts_owner_learner_idx").on(t.tenantId, t.ownerPersonId, t.learnerId, t.updatedAt),
   ],

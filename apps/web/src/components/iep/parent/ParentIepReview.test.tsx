@@ -22,6 +22,11 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+vi.mock("next-intl", async () => {
+  const { default: catalog } = await import("../../../../messages/en.json");
+  return { useTranslations: () => (key: keyof typeof catalog.iep.familyNoticeReceipt) => catalog.iep.familyNoticeReceipt[key] };
+});
+
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) =>
     React.createElement("a", { href, ...rest }, children),
@@ -214,6 +219,25 @@ describe("ParentIepReview — accessible work surface, lifecycle truth, and sign
       { ...duplicateNoIds[1], personId: "parent-1" },
     ];
     expect(identifyOwnSignerRowId(withPersonIds, "parent-1", me)).toBe("sg-2");
+  });
+
+  it("keeps consent, notice receipts and the parent's signature on distinct paths", async () => {
+    apiMocks.getIepTeam.mockResolvedValueOnce({ status: "success", data: {
+      lifecycleState: "signature_pending", currentVersionId: "current-version", approval: { members: [{
+        personId: "parent-1", name: "Alex Jordan", role: "parent", active: true,
+        canConsent: true, consent: "pending", signatureRequired: true, signed: false,
+      }] },
+    } });
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" canonicalEnabled />);
+    for (const path of ["consent", "signature", "iep#family-notices-heading"]) {
+      expect(el.querySelector(`a[href="/family/learner-1/${path}"]`)).not.toBeNull();
+    }
+    const ownLine = Array.from(el.querySelectorAll("button")).find((button) => button.textContent?.includes("Sign my line"));
+    await act(async () => ownLine!.click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain("I am signing my own line for this version of the IEP.");
+    expect(dialog.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    expect(apiMocks.recordIepDecision).not.toHaveBeenCalled();
   });
 
   it("offers private family draft workspace when no school IEP exists yet", async () => {

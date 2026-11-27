@@ -2,7 +2,7 @@ import { subjectFor, type EventName } from "@aivo/events";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions, matchesLegacyInternalSecret, resolveServiceIdentity } from "@aivo/security";
-import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
+import { DEFAULT_PUBLIC_PATHS, registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
 import {
@@ -11,6 +11,7 @@ import {
   startSafeCron,
 } from "@aivo/scheduling";
 import { registerRecommendationRoutes, defaultStore } from "./routes/recommendations.js";
+import { registerFamilyRecommendationErasure } from "./routes/governance.js";
 import { registerCandidateRoutes } from "./routes/candidates.js";
 import { registerProposeRoute } from "./routes/propose.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
@@ -69,6 +70,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
     registerEnterpriseAuthHook(app, {
       sourceService: SERVICE_NAME,
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/__governance/erase"],
       resolveService: (headers) =>
         resolveServiceIdentity(headers, { audience: SERVICE_NAME }),
       ...(internalToken
@@ -102,6 +104,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     );
   }
   const db = databaseUrl ? createDb(databaseUrl) : undefined;
+  registerFamilyRecommendationErasure(app, db);
   const store: RecommendationStore | undefined =
     options.store ?? (db ? new DrizzleRecommendationStore(db) : undefined);
 

@@ -42,6 +42,7 @@ import {
   type DsarStatus,
   type DsarType,
 } from "../../services/dsar-store.js";
+import { FamilyErasureHeld } from "../../services/family-erasure.js";
 import { runErasureFanout } from "../../orchestrator/erasure.js";
 import {
   exportCompleteness,
@@ -113,6 +114,8 @@ export interface DsarRouteOptions {
    * run without one in production) reads are logged, not persisted.
    */
   auditRead?: (row: DsarReadAudit) => Promise<void>;
+  erase?: typeof runErasureFanout;
+  isFamilyRequest?: (dsarId:string) => Promise<boolean>;
 }
 
 export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptions = {}): void {
@@ -404,7 +407,7 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
     // now does the real verify: signature + step_up family + exact scope +
     // sub/sid/stepUpCtx binding against this caller + single-use jti
     // consumption. Fails closed when identity-svc is unreachable.
-    if (record.type === "erasure" && !(await hasVerifiedStepUp(request, "data:erase"))) {
+    if (record.type === "erasure" && !(await hasVerifiedStepUp(request, "data:erase", await options.isFamilyRequest?.(record.id)))) {
       return reply
         .code(403)
         .send({ error: "step-up required for erasure", code: "STEP_UP_REQUIRED" });
@@ -413,12 +416,18 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
     await startFulfillment(record.id, actor);
 
     if (record.type === "erasure") {
-      const outcome = await runErasureFanout({
+      let outcome;
+      try {
+        outcome = await (options.erase ?? runErasureFanout)({
         subjectId: record.subjectId,
         subjectType: record.subjectType,
         tenantId: record.tenantId,
         dsarId: record.id,
-      });
+        });
+      } catch (error) {
+        if (error instanceof FamilyErasureHeld) return reply.code(409).send({error:error.message});
+        throw error;
+      }
       await recordServiceResponse(record.id, {
         kind: "erasure",
         checksum: outcome.checksum,

@@ -132,7 +132,7 @@ export function adaptLearnerDetail(w: LearnerDetailWire): Learner {
 
 // ── IEP (getIEPForLearner) — family-svc /api/family/iep/{learnerId}/{progress,profile} ──
 export interface IepProgressWire {
-  goals?: { goalId: string; goalText: string; domain: string; baseline: string; targetCriteria: string; progressPercent: number; status: string }[];
+  goals?: { goalId: string; goalText: string; domain: string; baseline: string; targetCriteria: string; progressPercent: number | null; status: string; progressStatus?: string | null }[];
 }
 export interface IepProfileWire {
   accommodations?: string[];
@@ -147,8 +147,10 @@ export interface IepProfileWire {
  * to `on_track`, so an unmeasured goal was presented to a parent as a goal
  * measured at 0% that was nonetheless on track.
  */
-function mapGoalStatus(status: string, pct: number | null): IEPGoal["status"] {
-  if (status === "completed") return "completed";
+function mapGoalStatus(status: string, pct: number | null, released?: string | null): IEPGoal["status"] {
+  if (status === "completed" || released === "mastered") return "completed";
+  if (released && ["on_track", "accelerating", "maintaining"].includes(released)) return "on_track";
+  if (released && ["monitor", "below_expected", "regressing", "access_barrier", "measurement_plan_invalid"].includes(released)) return "review_due";
   if (pct !== null && pct >= 100) return "completed";
   if (status === "review" || status === "review_due") return "review_due";
   if (pct === null) return "unknown";
@@ -176,7 +178,7 @@ function adaptIepGoals(w: IepProgressWire, learnerId: string): IEPGoal[] {
       sessionsTotal: null,
       nextReview: null,
       evidenceCount: { sessions: 0, docs: 0, media: 0 },
-      status: mapGoalStatus(g.status, pct),
+      status: mapGoalStatus(g.status, pct, g.progressStatus),
       baseline: g.baseline ?? null,
       targetCriteria: g.targetCriteria ?? null,
     };

@@ -182,6 +182,7 @@ describe("FamilyReportsCard", () => {
         viewedAt: "2026-11-02T09:00:00.000Z",
         acknowledgedAt: null,
         summary: "Quarter 1 reading and speech progress summary.",
+        services: [{ serviceType: "speech", deliveredMinutes: 45 }],
         goals: [{ goalId: "g-1", domain: "Reading", statement: "Read 90 wcpm", progress: "On track", snapshotAsOf: "2026-10-30" }],
       }),
     );
@@ -190,6 +191,7 @@ describe("FamilyReportsCard", () => {
     await waitFor(() => expect(mockGetReport).toHaveBeenCalledWith("rep-1"));
     expect(await screen.findByTestId("family-report-viewed-rep-1")).toHaveTextContent(/separately from receipt acknowledgment/i);
     expect(screen.getByTestId("family-report-detail-rep-1")).toHaveTextContent(/Quarter 1 reading/);
+    expect(screen.getByTestId("family-report-detail-rep-1")).toHaveTextContent(/speech: 45 service minutes delivered/);
     expect(screen.queryByTestId("family-report-ack-rep-1")).toBeNull();
     expect(screen.getByRole("button", { name: /I have received this/ })).toBeTruthy();
   });

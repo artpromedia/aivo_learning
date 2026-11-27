@@ -38,6 +38,8 @@ let _shared: { app: any; db: any } | null = null;
 let _realTeardown: (() => Promise<void>) | null = null;
 
 async function bootstrap() {
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
   if (_shared) return _shared;
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase } = await import("@aivo/db");
@@ -686,4 +688,101 @@ test("the schedule a parent sees names the period in progress and the next due d
   assert.deepEqual(s.currentPeriod, { periodKey: "monthly:2027-02", periodStart: "2027-02-01", periodEnd: "2027-02-28" });
   assert.equal(s.nextDueAt, "2027-03-01T05:00:00.000Z");
   assert.equal(s.timeZone, "America/New_York");
+});
+
+
+test("the parent receives the canonical goals and linked observations in force for the closed period", { skip: SKIP }, async (t) => {
+  const { app, db } = await bootstrap();
+  sell(NEW);
+  const fam = await setupFamily(db, { planId: "premium" });
+  const { spedIepPlans, spedIepVersions, spedGoals, spedGoalObservations } = await import("@aivo/db");
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  __setIepCutoverLoaderForTests(async (tenantId) => ({ iepCanonicalCutover: tenantId === fam.tenantId }));
+  t.after(() => __setIepCutoverLoaderForTests(null));
+  const scope = { tenantId: fam.tenantId, learnerId: fam.learnerId, districtId: fam.tenantId, schoolId: crypto.randomUUID() };
+  const [plan] = await db.insert(spedIepPlans).values({ ...scope, lifecycleState: "active" }).returning();
+  const [version] = await db.insert(spedIepVersions).values({ ...scope, planId: plan.id, versionNumber: 1, state: "active",
+    activatedAt: d("2027-01-30T12:00Z"), effectiveStart: "2027-02-01", reason: "initial", contentHash: "period-one" }).returning();
+  const [goal] = await db.insert(spedGoals).values({ ...scope, planId: plan.id, versionId: version.id, statement: "Name the initial sound",
+    baselineStatement: "Two sounds", targetStatement: "Eight sounds", domain: "speech" }).returning();
+  const obs = { ...scope, planId: plan.id, versionId: version.id, goalId: goal.id, sourceKind: "probe", instrument: "sound probe",
+    observerRole: "provider", setting: "school", channel: "spoken", quality: "high", observedAt: d("2027-02-05T12:00Z") };
+  await db.insert(spedGoalObservations).values([{ ...obs, sourceEventId: crypto.randomUUID() },
+    { ...obs, sourceEventId: crypto.randomUUID(), excludedAt: d("2027-02-06T10:00Z") }]);
+  const { spedServicePrescriptions, spedServiceDeliveries } = await import("@aivo/db");
+  const providerId = crypto.randomUUID();
+  const [prescription] = await db.insert(spedServicePrescriptions).values({
+    ...scope, planId: plan.id, versionId: version.id, providerId, serviceType: "speech", category: "related_service",
+    providerRole: "slp", frequencyCount: 1, frequencyPeriod: "weekly", sessionMinutes: 30, location: "school",
+    groupSize: "individual", startDate: "2027-01-01", endDate: "2027-06-30",
+  }).returning();
+  const service = { ...scope, planId: plan.id, versionId: version.id, servicePrescriptionId: prescription.id,
+    providerId, scheduledFor: d("2027-02-05T12:00Z"), learnerAttended: true, providerAttended: true, note: "Private provider note" };
+  await db.insert(spedServiceDeliveries).values([
+    { ...service, outcome: "partial", deliveredMinutes: 15, sourceEventId: crypto.randomUUID() },
+    { ...service, outcome: "delivered", deliveredMinutes: 30, sourceEventId: crypto.randomUUID() },
+    { ...service, outcome: "missed_provider_cancelled", providerAttended: false, deliveredMinutes: 0, sourceEventId: crypto.randomUUID() },
+    { ...service, outcome: "delivered", deliveredMinutes: 50, scheduledFor: d("2027-02-08T00:00Z"), sourceEventId: crypto.randomUUID() },
+  ]);
+  const [future] = await db.insert(spedIepVersions).values({ ...scope, planId: plan.id, versionNumber: 2, state: "draft",
+    reason: "amendment", contentHash: "draft" }).returning();
+  await db.insert(spedGoals).values({ ...scope, planId: plan.id, versionId: future.id, statement: "Draft goal",
+    baselineStatement: "Baseline", targetStatement: "Target", domain: "speech" });
+  await tick(db, fam.learnerId, d("2027-02-08T00:00:00Z"));
+  const bundle = (await bundlesFor(db, fam.learnerId)).find((row: { periodKey: string }) => row.periodKey === "weekly:2027-02-01");
+  assert.ok(bundle);
+  const res = await get(app, fam.token, `/api/family/learners/${fam.learnerId}/iep-reports/${bundle.id}`);
+  assert.equal(res.statusCode, 200, res.body);
+  assert.deepEqual(res.json().goals.map((g: BundleGoalView) => [g.goalId, g.goalText, g.observationsInPeriod, g.currentProgress]),
+    [[goal.id, "Name the initial sound", 1, null]]);
+  assert.equal(res.json().evidence.deliveredServiceMinutes, 45);
+  assert.equal(res.json().evidence.activeMinutes, 0);
+  const copy = await get(app, fam.token, `/api/family/learners/${fam.learnerId}/iep-reports/${bundle.id}/export`);
+  assert.equal(copy.statusCode, 200);
+  assert.match(copy.body, /IEP service minutes delivered during this period: 45/);
+  assert.doesNotMatch(res.body + copy.body, /Draft goal|read a grade-level passage|Private provider note/);
+});
+
+type BundleGoalView = { goalId: string; goalText: string; observationsInPeriod: number; currentProgress: number | null };
+
+test("cut-over family reads resolve active goals and old links, and expose only released reports", { skip: SKIP }, async (t) => {
+  const { app, db } = await bootstrap();
+  sell(NEW);
+  const fam = await setupFamily(db, { planId: "premium", goals: 1 });
+  const { spedIepPlans, spedIepVersions, spedGoals, spedProgressReports } = await import("@aivo/db");
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
+  t.after(() => __setIepCutoverLoaderForTests(null));
+  const scope = { tenantId: fam.tenantId, learnerId: fam.learnerId, districtId: fam.tenantId, schoolId: crypto.randomUUID() };
+  const [plan] = await db.insert(spedIepPlans).values({ ...scope, lifecycleState: "active" }).returning();
+  const [version] = await db.insert(spedIepVersions).values({ ...scope, planId: plan.id, versionNumber: 1,
+    state: "active", reason: "initial", activatedAt: new Date("2025-01-01"), contentHash: "live" }).returning();
+  const base = { ...scope, planId: plan.id, versionId: version.id };
+  const [goal] = await db.insert(spedGoals).values({ ...base, domain: "motor", statement: "Throw a ball overhead",
+    sourceTable: "iep_goals", sourceId: fam.goalIds[0], baselineStatement: "One throw", targetStatement: "Three throws" }).returning();
+  const draft = { ...base, reportingPeriodStart: "2025-01-01", reportingPeriodEnd:"2025-02-01", reportingPeriodLabel:"Winter",
+    goals:[{ goalId:goal.id, status:"on_track", narrative:"Unreleased clinical note" }], contentHash:"draft" };
+  await db.insert(spedProgressReports).values(draft);
+  const route = (suffix: string) => get(app, fam.token, `/api/family/iep/${fam.learnerId}/${suffix}`);
+  assert.equal((await route("report")).statusCode,404);
+  assert.deepEqual((await route("documents")).json(),[]);
+  assert.equal((await route("goals/"+fam.goalIds[0])).json().id,goal.id);
+  assert.equal((await route("goals/"+crypto.randomUUID())).statusCode,404);
+  const live = await route("progress");
+  assert.equal(live.statusCode,200,live.body);
+  assert.equal(live.json().goals[0].progressPercent,null);
+  assert.doesNotMatch(live.body,/Unreleased clinical note/);
+  assert.equal((await route("dape/profile")).json().totalMotorGoals,1);
+  assert.equal((await route("profile")).json().id,version.id);
+  const [released] = await db.insert(spedProgressReports).values({ ...draft, reportingPeriodEnd:"2025-01-31", contentHash:"published", releasedAt:new Date(),
+    goals:[{ goalId:goal.id, status:"on_track", narrative:"Shared with the family", evidence:[{ privateDetail:"internal" }] }] }).returning();
+  const report = await route("report");
+  assert.equal(report.statusCode,200,report.body);
+  assert.equal(report.json().goals[0].evidence,"Shared with the family");
+  assert.doesNotMatch(report.body,/Unreleased clinical note|privateDetail|internal/);
+  assert.equal((await route("documents")).json()[0].fileUrl,`/api/iep-canonical/progress-reports/${released.id}/download`);
+  __setIepCutoverLoaderForTests(async () => { throw new Error("offline"); });
+  assert.equal((await route("goals")).statusCode,503);
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
+  assert.equal((await route("goals/"+fam.goalIds[0])).json().id,fam.goalIds[0]);
 });

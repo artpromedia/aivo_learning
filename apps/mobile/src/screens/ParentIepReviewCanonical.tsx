@@ -23,6 +23,7 @@ import { mergeConsentRow } from "@/lib/iep/consentBindingView";
 // D01 §3 (A08) — the exact change (from → to) of a bound amendment, read from
 // the consent row's own `boundChange.patches` by the SAME pure rule the web
 // `AmendmentChangeCard` prints; never re-derived here.
+import { FamilyNoticeReceipt } from "@mobile/components/FamilyNoticeReceipt";
 import { patchChangeRows } from "@/lib/iep/patchChangeRows";
 // The ONE permission-denied policy (pure), shared with the web consent page:
 // `CONSENT_DECISION_DENIED`, `SVC_403`, `FORBIDDEN`, or the canonical 403 ref.
@@ -256,6 +257,7 @@ function ParentIepReviewCanonicalContent({
                   <Text style={s.bodyStrong} numberOfLines={2}>{n.noticeType.replace(/_/g, " ")}</Text>
                   <Pill label={visualText(meta)} color={meta.text} bg={meta.bg} />
                 </View>
+                <FamilyNoticeReceipt key={`${learnerId}:${n.id}`} learnerId={learnerId} notice={n} offline={offline} reload={reload} />
                 {n.deliveryState === "delivery_failed" ? (
                   <Text style={s.noticeFailedNote} testID={`notice-delivery-failed-${n.id}`}>
                     {ti("noticeDeliveryFailed")}

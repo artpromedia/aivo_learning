@@ -84,7 +84,7 @@ describe("IDEA-event routes + timeline read model", () => {
     const planId = planRes.json().id as string;
 
     const consentAt = "2026-02-01T00:00:00.000Z";
-    await app.inject({
+    const consent = await app.inject({
       method: "POST",
       url: `/api/iep/learners/${identity.learnerId}/idea-events`,
       headers: { authorization: `Bearer ${identity.caseManager.token}` },
@@ -101,6 +101,7 @@ describe("IDEA-event routes + timeline read model", () => {
     expect(completedRes.statusCode, completedRes.body).toBe(201);
     const completedEvent = completedRes.json();
     expect(completedEvent.satisfiesTimelineRuleId).toBe("FB-TL-EVAL-60");
+    expect(completedEvent.satisfiesIdeaEventId).toBe(consent.json().id);
 
     const timeline = await app.inject({
       method: "GET",
