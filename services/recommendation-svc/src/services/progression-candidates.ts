@@ -54,6 +54,11 @@ import {
   type RecommendationEvidence,
 } from "./types.js";
 import {
+  compareParentReportWithPlacement,
+  parentReportSummary,
+  type PlacementParentReport,
+} from "./placement-parent-report.js";
+import {
   DIFFICULTY_VISIBLE_ROLES,
   PLACEMENT_PROBE_CHANGE_KIND,
   PLACEMENT_V2_CHANGE_KIND,
@@ -695,6 +700,8 @@ export interface PlacementV2ConsentInput {
   isNewBaseline?: boolean;
   /** Optional baseline session/evidence id for audit traceability. */
   baselineSessionId?: string;
+  /** J4: the latest completed parent assessment's reported comfort per domain. */
+  parentReport?: PlacementParentReport | null;
   now?: Date;
 }
 
@@ -761,6 +768,27 @@ export function buildPlacementV2ConsentCandidates(
       },
     ];
 
+    // J4: the approver sees where the parent's report and the baseline disagree.
+    const comparison = compareParentReportWithPlacement(subjectKey, v2.band, enrolledBand, input.parentReport);
+    if (comparison) {
+      evidence.push({
+        source: "parent_observation",
+        contributorRole: "parent",
+        metric: "parent_report_vs_baseline",
+        value: comparison.agreement,
+        summary: parentReportSummary(comparison),
+        occurredAt: now,
+        metadata: {
+          ...comparison,
+          ...(input.parentReport?.assessmentId ? { parentAssessmentId: input.parentReport.assessmentId } : {}),
+          ...(input.parentReport?.submitterRelationship
+            ? { submitterRelationship: input.parentReport.submitterRelationship }
+            : {}),
+        },
+      });
+    }
+    const disagreement = comparison?.agreement === "disagrees" ? ` ${parentReportSummary(comparison)}` : "";
+
     const rec = newRecommendation(
       { learnerId: input.learnerId },
       {
@@ -771,10 +799,11 @@ export function buildPlacementV2ConsentCandidates(
         parentSummary: currentBand
           ? `Our updated placement scale (${DELIVERY_POLICY_V2_VERSION}) shows your learner's ` +
             `${subjectKey} functional level is grade ${v2.band} (currently set to grade ${currentBand}, ` +
-            `enrolled grade ${enrolledBand}). Approve to apply grade ${v2.band} automatically on the next lesson.`
+            `enrolled grade ${enrolledBand}). Approve to apply grade ${v2.band} automatically on the next lesson.` +
+            disagreement
           : `Your learner's baseline places ${subjectKey} at grade ${v2.band} ` +
             `(enrolled grade ${enrolledBand}, ${DELIVERY_POLICY_V2_VERSION}). ` +
-            `Approve to activate this placement automatically on the next lesson.`,
+            `Approve to activate this placement automatically on the next lesson.` + disagreement,
         currentValue: currentBand ?? enrolledBand,
         proposedValue: {
           subjectId: subjectKey,
@@ -786,6 +815,7 @@ export function buildPlacementV2ConsentCandidates(
           policyVersion: DELIVERY_POLICY_V2_VERSION,
           changeKind: PLACEMENT_V2_CHANGE_KIND,
           requiresParentConsent: true,
+          ...(comparison ? { parentReportAgreement: comparison.agreement } : {}),
         },
         evidence,
         affectsInstructionalAccess: true,

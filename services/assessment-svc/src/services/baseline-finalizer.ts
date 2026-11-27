@@ -61,9 +61,10 @@ import {
   brainCloneJobEvents,
   learnerSkillMastery,
   enqueueAdaptiveEvent,
+  parentAssessments,
 } from "@aivo/db";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
-import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { selectRevisionForBaselineSession } from "@aivo/db";
 import {
   GuardianConsentNotEffectiveError,
@@ -81,6 +82,7 @@ import {
   type LoadedBaselineReadiness,
 } from "./baseline-readiness.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { placementParentReport } from "./canonical-assessment.js";
 import { applyBaselineDeliveryLevel, placementDetailsFromCoverage } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
 import { resolveBaselineSnapshot, sessionSnapshotParams } from "./baseline-bank-provider.js";
@@ -968,6 +970,24 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       // the D3 approvers as a recommendation, applied only on approval.
       const consentLadder = authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion);
       if (consentLadder && learner.tenantId && Object.keys(academicThetas).length > 0) {
+        // J4: the latest completed parent report travels with the request so
+        // the approver sees where it disagrees with the baseline.
+        const [parentRow] = await tx
+          .select({
+            id: parentAssessments.id,
+            submitterRelationship: parentAssessments.submitterRelationship,
+            communicationMode: parentAssessments.communicationMode,
+            deviceInteraction: parentAssessments.deviceInteraction,
+            responseMethod: parentAssessments.responseMethod,
+            attentionSpan: parentAssessments.attentionSpan,
+            diagnoses: parentAssessments.diagnoses,
+            responses: parentAssessments.responses,
+          })
+          .from(parentAssessments)
+          .where(and(eq(parentAssessments.learnerId, learner.id), isNotNull(parentAssessments.completedAt)))
+          .orderBy(desc(parentAssessments.completedAt))
+          .limit(1);
+        const parentReport = parentRow ? placementParentReport(parentRow) : null;
         await enqueueAdaptiveEvent(tx, {
           tenantId: learner.tenantId,
           learnerId: learner.id,
@@ -982,6 +1002,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
             currentDeliveryLevels: patch?.deliveryLevels ?? {},
             currentGlobalDeliveryLevel: patch?.deliveryLevel ?? null,
             ladder: consentLadder as unknown as Record<string, unknown>,
+            ...(parentReport ? { parentReport } : {}),
           },
           sourceService: "assessment-svc",
           audience: "recommendation-svc",

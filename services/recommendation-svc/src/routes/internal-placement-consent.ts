@@ -29,7 +29,19 @@ import {
 } from "../services/progression-candidates.js";
 import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
 import type { ProfileRecommendation } from "../services/types.js";
+import type { PlacementParentReport } from "../services/placement-parent-report.js";
 import { recommendationRouteLog } from "../lib/route-log.js";
+
+function parentReportOf(value: unknown): PlacementParentReport | null {
+  const r = record(value);
+  const comfort = stringMap(r.comfort);
+  if (Object.keys(comfort).length === 0) return null;
+  return {
+    assessmentId: typeof r.assessmentId === "string" ? r.assessmentId : null,
+    submitterRelationship: typeof r.submitterRelationship === "string" ? r.submitterRelationship : null,
+    comfort,
+  };
+}
 
 export const PLACEMENT_CONSENT_PATH = "/api/recommendations/internal/placement-consent";
 
@@ -125,6 +137,7 @@ export function registerInternalPlacementConsentRoutes(app: FastifyInstance, db:
         ...(Object.keys(ladder).length > 0 ? { ladder: ladder as unknown as AuthoredGradeLadder } : {}),
         isNewBaseline: true,
         ...(typeof payload.sessionId === "string" ? { baselineSessionId: payload.sessionId } : {}),
+        parentReport: parentReportOf(payload.parentReport),
       });
 
       const store = deps.store ?? new DrizzleRecommendationStore(db);

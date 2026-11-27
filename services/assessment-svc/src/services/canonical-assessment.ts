@@ -381,6 +381,25 @@ export function backfillLegacyParentRow(row: {
   });
 }
 
+/**
+ * J4: the parent report's reported academic comfort, carried on the
+ * placement consent request (recommendation-svc compares it with the
+ * baseline). Null when the parent reported no academic comfort.
+ */
+export function placementParentReport(row: Parameters<typeof backfillLegacyParentRow>[0] & {
+  id: string;
+  submitterRelationship?: string | null;
+}): { assessmentId: string; submitterRelationship: string | null; comfort: Record<string, string> } | null {
+  const canonical = backfillLegacyParentRow(row as Parameters<typeof backfillLegacyParentRow>[0]);
+  const comfort: Record<string, string> = {};
+  for (const domain of ["reading", "writing", "math"] as const) {
+    const value = canonical[domain]?.comfort;
+    if (typeof value === "string" && value.length > 0) comfort[domain] = value;
+  }
+  if (Object.keys(comfort).length === 0) return null;
+  return { assessmentId: row.id, submitterRelationship: row.submitterRelationship ?? null, comfort };
+}
+
 export function normalizeInformants(
   teacherRows: Array<Record<string, any>>,
   therapistRows: Array<Record<string, any>>,
