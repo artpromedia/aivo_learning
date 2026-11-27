@@ -15,7 +15,7 @@ type State = "idle" | "busy" | "saved" | "closed" | "forbidden" | "failed";
 
 /** Shared by the web and native controls. A confirmed response must describe
  * the same learner and recommendation, including after a retry. */
-export function useDifficultyDecision(rec: Pick<ProfileRecommendation, "id" | "learnerId" | "difficultyDecision" | "status" | "followUpResponses">) {
+export function useDifficultyDecision(rec: Pick<ProfileRecommendation, "id" | "learnerId" | "difficultyDecision"> & { status?: string; followUpResponses?: ProfileRecommendation["followUpResponses"] }) {
   const [choice, setChoice] = React.useState<DifficultyChoice | "">("");
   const [note, setNote] = React.useState("");
   const [state, setState] = React.useState<State>("idle");

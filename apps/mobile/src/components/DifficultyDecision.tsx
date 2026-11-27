@@ -7,7 +7,7 @@ import { SuggestionButton, suggestionStyles as s } from "@mobile/screens/ParentS
 import type { ProfileRecommendation } from "@/lib/api/recommendation-approvals";
 import { difficultyBands, difficultyChoices, useDifficultyDecision } from "@/lib/api/useDifficultyDecision";
 
-type Row = Pick<ProfileRecommendation, "id" | "learnerId" | "proposedValue" | "difficultyDecision">;
+type Row = Pick<ProfileRecommendation, "id" | "learnerId" | "proposedValue" | "difficultyDecision"> & { status?: string; followUpResponses?: ProfileRecommendation["followUpResponses"] };
 
 export function DifficultyDecision({ row, offline, reload }: { row: Row; offline: boolean; reload: () => void }) {
   const t = useTranslations("difficultyReview");

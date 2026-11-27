@@ -43,7 +43,7 @@ export interface DifficultyFollowUp {
   approvalStood: true;
 }
 
-export function difficultyApprovalStands(status?: ProfileRecommendationStatus) {
+export function difficultyApprovalStands(status?: string) {
   return status === "APPROVED" || status === "AMENDED" || status === "APPLIED";
 }
 
