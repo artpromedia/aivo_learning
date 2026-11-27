@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { appendAudit, auditEvents } from "@aivo/db";
 import { sql } from "drizzle-orm";
 import { requirePlatformAdmin } from "./context.js";
 import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
@@ -48,6 +49,14 @@ export function registerFamilyOwnerProof(app: FastifyInstance, db: any, stepUp =
             return reply.code(409).send({ error: "owner_task_claimed" });
           await tx.execute(sql`UPDATE family_erasure_owner_tasks SET status='dispatching',dispatched_by=${actor.actorId}::uuid,
           next_attempt_at=now()+interval '10 minutes',attempts=attempts+1 WHERE id=${task.id}::uuid`);
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: request.body.tenantId,
+            userId: actor.actorId,
+            eventType: "dsar_owner_task_prepared",
+            resourceType: "dsar_request",
+            resourceId: id,
+            details: { owner, taskId: task.id },
+          });
           return {
             id: task.id,
             owner: task.owner,
@@ -88,6 +97,14 @@ export function registerFamilyOwnerProof(app: FastifyInstance, db: any, stepUp =
             return reply.code(409).send({ error: "conflicting_dispatch_receipt" });
           await tx.execute(sql`UPDATE family_erasure_owner_tasks SET status='dispatched',dispatched_at=coalesce(dispatched_at,clock_timestamp()),
           case_digest=${request.body.caseDigest},dispatched_by=${actor.actorId}::uuid WHERE id=${task.id}::uuid`);
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: request.body.tenantId,
+            userId: actor.actorId,
+            eventType: "dsar_owner_task_dispatched",
+            resourceType: "dsar_request",
+            resourceId: id,
+            details: { owner, taskId: task.id, caseDigest: request.body.caseDigest },
+          });
           return { status: "dispatched" };
         });
       } catch {
@@ -196,6 +213,14 @@ export function registerFamilyOwnerProof(app: FastifyInstance, db: any, stepUp =
         }
         await tx.execute(sql`UPDATE family_erasure_owner_tasks SET status='confirmed' WHERE
           dsar_id=${p.dsarId}::uuid AND tenant_id=${p.tenantId}::uuid AND owner=${p.owner}`);
+        await appendAudit(tx, "audit_events", auditEvents, {
+          tenantId: p.tenantId,
+          userId: actor.actorId,
+          eventType: "dsar_owner_proof_recorded",
+          resourceType: "dsar_request",
+          resourceId: p.dsarId,
+          details: { owner: p.owner, disposition: p.disposition, evidenceSha256: p.evidenceSha256 },
+        });
       }
       return (Array.isArray(saved) ? saved : saved.rows).length
         ? { owner: p.owner, received: true }

@@ -36,8 +36,10 @@ export default async function AdminOverviewPage({
   if (!isCustomerAdminRole(session.role)) redirect("/signin");
   const params = await searchParams;
   if (session.role === "district_admin") {
-    const query = params.period ? `?period=${encodeURIComponent(params.period)}` : "";
-    redirect(`/admin/district/overview${query}`);
+    if (params.period) {
+      redirect(`/admin/district/overview?period=${encodeURIComponent(params.period)}`);
+    }
+    redirect("/admin/district/overview");
   }
   const period = parseAcademicPeriod(params.period);
   // `?school=` is a campus PREFERENCE for multi-school admins — the resolver

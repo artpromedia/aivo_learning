@@ -2,10 +2,14 @@ import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { focusAddonSubscriptions, householdBillingAccounts, learnerPlanAssignments, learnerSubscriptions, learners, subscriptions } from "@aivo/db";
 import { normalizeStoredPlan } from "@aivo/billing-entitlements";
+import { createLogger } from "@aivo/observability";
 import { resolveServiceIdentity } from "@aivo/security";
+import { emitBillingAudit } from "../lib/audit.js";
 import { isUuid } from "../lib/free-activation.js";
 import { loadLearnerRow } from "../lib/learner-assignments.js";
 import { cancelStripeSubscriptionNow, getStripe, STRIPE_METADATA_LEARNER_KEY, STRIPE_METADATA_TENANT_KEY } from "../lib/stripe.js";
+
+const log = createLogger("billing-svc.deletion-billing");
 
 type Subject = { tenantId: string; requesterId: string; learnerId: string | null; requestId: string };
 type Target = { subscriptionId: string; itemId: string | null; learnerId: string | null; entire: boolean };
@@ -159,7 +163,20 @@ export function registerDeletionBilling(app: FastifyInstance, db: any) {
       if (learner.parentId !== input.requesterId) return reply.code(403).send({ code: "BILLING_OWNER_REQUIRED" });
     }
     try {
-      return await stopOwnedBilling(db, input);
+      const result = await stopOwnedBilling(db, input);
+      await emitBillingAudit(db, log, {
+        eventType: "billing.subscription.canceled",
+        tenantId: input.tenantId,
+        userId: input.requesterId,
+        resourceId: input.learnerId ?? input.requestId,
+        details: {
+          requestId: input.requestId,
+          status: result.status,
+          stores: result.stores,
+          reason: "learner_deletion",
+        },
+      });
+      return result;
     } catch (error) {
       return reply.code(error instanceof BillingReviewRequired ? 409 : 503).send({
         code: error instanceof BillingReviewRequired ? "BILLING_REVIEW_REQUIRED" : "BILLING_PROVIDER_UNAVAILABLE",

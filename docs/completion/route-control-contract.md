@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 396 | 303 | 749 |
+| apps/web | 398 | 307 | 773 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **495 + 119 screens** | **332** | **1828** |
+| apps/mobile | 119 (119 registered) | — | 304 |
+| **Repo** | **497 + 119 screens** | **336** | **1854** |
 
 ## apps/web
 
@@ -75,7 +75,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/evidence` | org_admin | — |
 | `/admin/receipts/[operationId]` | org_admin | — |
 | `/admin/safety` | org_admin | getTrustSafety (next-local → web-bff)<br>resolveSafetyReview (next-local → web-bff) |
-| `/admin/school/[schoolId]/sped` | school_admin | — |
+| `/admin/school/[schoolId]/sped` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
 | `/admin/school/classes` | school_admin | listSchoolClassrooms (service → services/admin-svc) |
 | `/admin/school/classes/[id]` | school_admin | getSchoolClassroomRoster (service → services/admin-svc)<br>listSchoolLearnersDirectory (service → services/identity-svc)<br>updateSchoolClassroomRoster (service → services/admin-svc) |
 | `/admin/school/import` | school_admin | getLearnerImportJob (service → services/admin-svc)<br>runLearnerImport (service → services/admin-svc)<br>validateLearnerImport (service → services/admin-svc) |
@@ -94,6 +94,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/support-cases` | school_admin | — |
 | `/admin/school/support-cases/[caseId]` | school_admin | — |
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
+| `/admin/sponsor` | org_admin | — |
 | `/admin/sponsor/facilitators` | org_admin | — |
 | `/adult-workspace` | any_authenticated | — |
 | `/aivo-pad` | public | — |
@@ -151,7 +152,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/family/[learnerId]/consent/decline` | parent | — |
 | `/family/[learnerId]/documents` | parent | — |
 | `/family/[learnerId]/goals/[goalId]` | parent | — |
-| `/family/[learnerId]/iep` | parent | — |
+| `/family/[learnerId]/iep` | parent | addIepComment (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>decideIepRecommendation (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>iepArtifactUrl (next-local → web-bff)<br>listIepComments (next-local → web-bff)<br>listIepNotifications (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff)<br>listIepVersions (next-local → web-bff)<br>markIepNotificationRead (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
 | `/family/[learnerId]/meetings/next` | parent | — |
 | `/family/[learnerId]/progress` | parent | — |
 | `/family/[learnerId]/recommendations/[recId]` | parent | — |
@@ -252,7 +253,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/billing` | parent | cancelHouseholdLearnerSubscription (service → services/billing-svc)<br>getHouseholdSummary (service → services/billing-svc)<br>getLearnerCancellationPreview (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>restoreHouseholdLearnerSubscription (service → services/billing-svc) |
 | `/parent/billing/add-learner` | parent | getHouseholdBillingCatalog (service → services/billing-svc)<br>getHouseholdSummary (service → services/billing-svc)<br>getLearnerPricePreview (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>startHouseholdLearnerCheckout (service → services/billing-svc) |
 | `/parent/billing/success` | parent | — |
-| `/parent/billing/upgrade` | parent | getFocusEntitlement (next-local → web-bff)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>redeemCoupon (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>validateCoupon (service → services/billing-svc) |
+| `/parent/billing/upgrade` | parent | getFocusEntitlement (next-local → web-bff)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>redeemCoupon (service → services/billing-svc)<br>reviewLearnerDowngrade (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>validateCoupon (service → services/billing-svc) |
 | `/parent/calendar` | parent | createCalendarEvent (service → services/family-svc)<br>listCalendarEvents (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | `/parent/co-learning` | parent | listLearnersForParent (service → services/family-svc) |
 | `/parent/co-learning/[coLearningId]` | parent | listLearnersForParent (service → services/family-svc) |
@@ -291,7 +292,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/portfolio` | parent | listLearnersForParent (service → services/family-svc) |
 | `/parent/privacy` | parent | — |
 | `/parent/privacy/consent` | parent | getConsentStatus (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff)<br>setAiProcessingConsent (next-local → web-bff) |
-| `/parent/privacy/delete` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff) |
+| `/parent/privacy/delete` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>requestAccountDeletion (next-local → web-bff) |
 | `/parent/privacy/export` | parent | exportLearnerData (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc) |
 | `/parent/progress` | parent | getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc) |
 | `/parent/reports` | parent | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>requestReport (next-local → web-bff) |
@@ -319,6 +320,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/profile-review/[learnerId]` | staff | — |
 | `/providers/me/services` | staff | — |
 | `/quiz/[id]` | learner | getQuizForTaking (service → services/family-svc)<br>submitQuiz (service → services/family-svc) |
+| `/redeem` | parent | — |
 | `/reset-password` | public | — |
 | `/safety/notice/[reviewId]` | any_authenticated | — |
 | `/security` | public | — |
@@ -575,8 +577,8 @@ this contract — drift means an unreviewed surface shipped.
 | Badges | yes | getEngagementState (service → services/engagement-svc) |
 | Baseline | yes | — |
 | BaselineReadiness | yes | getBaselineReadiness (service → services/assessment-svc)<br>getBaselineReadinessHistory (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>reinstateBaselineRequirement (service → services/assessment-svc)<br>remindBaselineContributor (next-local → web-bff)<br>waiveBaselineRequirement (service → services/assessment-svc) |
-| Billing | yes | changePlan (service → services/billing-svc)<br>getBilling (service → services/billing-svc)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>openBillingPortal (service → services/billing-svc)<br>restoreApplePurchases (service → services/billing-svc)<br>restoreGooglePurchases (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>verifyApplePurchase (service → services/billing-svc)<br>verifyGooglePurchase (service → services/billing-svc) |
-| BrainCloneWatch | yes | approveBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
+| Billing | yes | changePlan (service → services/billing-svc)<br>getBilling (service → services/billing-svc)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>openBillingPortal (service → services/billing-svc)<br>restoreApplePurchases (service → services/billing-svc)<br>restoreGooglePurchases (service → services/billing-svc)<br>reviewLearnerDowngrade (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>verifyApplePurchase (service → services/billing-svc)<br>verifyGooglePurchase (service → services/billing-svc) |
+| BrainCloneWatch | yes | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
 | BrainInsights | yes | listFindings (service → services/recommendations-svc)<br>listMasteryEvidence (service → services/learning-svc) |
 | Calm | yes | getLearner (service → services/family-svc)<br>logBreak (service → services/engagement-svc) |
 | CareTeam | yes | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getTeamEntitlements (service → services/family-svc)<br>inviteBaselineContributor (next-local → web-bff)<br>listContributions (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>remindTeamMember (service → services/family-svc)<br>revokeTeamMember (service → services/family-svc)<br>updateBaselineContributorRequirement (next-local → web-bff) |

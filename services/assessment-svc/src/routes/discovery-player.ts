@@ -56,7 +56,7 @@ async function inheritedState(tx:any,child:Child,actor:Actor):Promise<DiscoveryP
   // default K-12 learners route to the canonical adaptive baseline runner so
   // policy v2, D2 parent-only placement consent, and the brain-svc clone worker
   // are never bypassed by discovery_player_runs / approve_discovery_brain.
-  if (canonicalBrainWritesEnforced() && process.env.AIVO_FEATURE_DISCOVERY_PLAYER !== "true") {
+  if (canonicalBrainWritesEnforced()) {
     return {status:"legacy",sessionId:child.id};
   }
   const grade=parseGrade(child.gradeLevel);

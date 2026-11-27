@@ -681,7 +681,17 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
     });
   }
   app.post("/api/comms/threads", { schema: createThreadSchema, preHandler: requireAuth }, createThread);
-  app.post("/api/comms/learners/:learnerId/threads", { schema: startParentThreadSchema, preHandler: requireAuth }, createThread);
+  app.post(
+    "/api/comms/learners/:learnerId/threads",
+    { schema: startParentThreadSchema, preHandler: requireAuth },
+    async (req, reply) => {
+      const user = (req as any).user;
+      if (!user?.tenantId || !user?.sub) {
+        return reply.code(403).send({ error: "not_authorized_for_learner", reason: "access_absent" });
+      }
+      return createThread(req, reply);
+    },
+  );
 
   // --- messages in a thread ---------------------------------------------
   app.get(

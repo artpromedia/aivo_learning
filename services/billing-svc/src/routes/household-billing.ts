@@ -779,6 +779,17 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
             after_completion: { type: "redirect", redirect: { return_url: returnUrl } },
           },
         });
+        await emitBillingAudit(db, log, {
+          eventType: "billing.portal.created",
+          tenantId: scope.learner.tenantId,
+          userId: scope.user.sub,
+          resourceId: scope.learner.id,
+          details: {
+            flow: "downgrade_premium_to_pro",
+            interval,
+            subscriptionId: sub.id,
+          },
+        });
         return { portalUrl: session.url };
       } catch {
         return reply.code(503).send({ code: "BILLING_PROVIDER_UNAVAILABLE" });

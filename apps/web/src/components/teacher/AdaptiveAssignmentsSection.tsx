@@ -273,6 +273,8 @@ function CreateAdaptiveAssignmentForm({
         toast(t("create.success"), { tone: "success" });
         onCreated();
       } else toast(t(mutationErrorKey(result.error?.code)), { tone: "error" });
+    } catch {
+      toast(t(mutationErrorKey(undefined)), { tone: "error" });
     } finally {
       setBusy(false);
     }
