@@ -1,8 +1,3 @@
-/**
- * Bidirectional progress sync: AI-tutor session evidence (MASTERY_UPDATED) flows back onto the
- * matching IEP goal as a unified-timeline entry, and the goal's pct is an exponential-decay weighted
- * blend of all sources (no last-write-wins). Tenant-scoped + audited.
- */
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
@@ -45,12 +40,13 @@ describe("recordGoalProgress + timeline", () => {
     await seed(db);
   });
 
-  it("blends manual + AI evidence and recomputes the goal pct + status, audited", async () => {
+  it("shows linked mastery in the timeline without changing the measured percentage or status", async () => {
     const [goal] = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, T), eq(s.iepGoals.learnerId, "liam")));
-    await recordGoalProgress(db, { tenantId: T, learnerId: "liam", goalId: goal.id, source: "manual", value: 60, note: "teacher check" });
+    const manual = await recordGoalProgress(db, { tenantId: T, learnerId: "liam", goalId: goal.id, source: "manual", value: 60, note: "teacher check" });
     const updated = await recordGoalProgress(db, { tenantId: T, learnerId: "liam", goalId: goal.id, source: "ai", value: 90, note: "tutor session" });
     expect(updated).toBeTruthy();
-    expect(updated!.pct).toBeGreaterThan(60); // AI evidence pulled it up
+    expect(updated!.pct).toBe(60);
+    expect(updated!.statusKind).toBe(manual!.statusKind);
 
     const timeline = await getGoalTimeline(db, teacher, "liam", goal.id);
     expect(timeline!.map((e) => e.source).sort()).toEqual(["ai", "manual"]);
@@ -59,10 +55,13 @@ describe("recordGoalProgress + timeline", () => {
     expect(audit.length).toBe(2);
   });
 
-  it("MASTERY_UPDATED is bridged onto the matching goal (reading)", async () => {
+  it("requires a learner-scoped explicit goal id and ignores unlinked subject matches", async () => {
     registerProgressSync();
     const [readingGoal] = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, T), eq(s.iepGoals.learnerId, "liam"), eq(s.iepGoals.domain, "Reading")));
-    await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: T, subjectId: "liam", source: "brain", payload: { learnerId: "liam", subject: "reading", skill: "rf.3.3", before: 0.5, after: 0.88 } });
+    const event = { type: EVENTS.MASTERY_UPDATED, tenantId: T, subjectId: "liam", source: "brain", payload: { learnerId: "liam", subject: "reading", skill: "rf.3.3", before: 0.5, after: 0.88 } };
+    await publish(db, event);
+    await publish(db, { ...event, subjectId: "other", payload: { ...event.payload, learnerId: "other", goalId: readingGoal.id } });
+    await publish(db, { ...event, payload: { ...event.payload, goalId: readingGoal.id } });
     const entries = await db.select().from(s.iepGoalProgress).where(and(eq(s.iepGoalProgress.tenantId, T), eq(s.iepGoalProgress.goalId, readingGoal.id), eq(s.iepGoalProgress.source, "ai")));
     expect(entries.length).toBe(1);
     expect(entries[0].value).toBe(88);

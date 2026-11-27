@@ -1,10 +1,3 @@
-/**
- * Bidirectional progress sync (the loop the target left open). Probe → IEP-proposal already exists
- * (iep/engine.ts). This closes the other direction: AI-tutor session evidence (MASTERY_UPDATED) is
- * written back onto the matching IEP goal as a unified-timeline entry, and the goal's `pct` is
- * recomputed as an exponential-decay weighted blend of ALL sources (manual + probe + AI) so recent
- * evidence dominates and nothing is last-write-wins. Ported from the legacy progress_sync. Audited.
- */
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
@@ -12,6 +5,7 @@ import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { subscribe } from "../../events/bus";
+import { isIepCanonicalEnabledForTenant } from "./cutover";
 import { EVENTS, type AivoEvent, type MasteryUpdatedPayload } from "../../events/types";
 
 const DECAY_PER_DAY = 0.95; // recent evidence weighted ~5%/day more than older
@@ -43,7 +37,8 @@ export async function recordGoalProgress(
   db: Db,
   input: { tenantId: string; learnerId: string; goalId: string; source: "manual" | "ai" | "probe"; value: number; note?: string; weight?: number; actorId?: string; actorRole?: string },
 ): Promise<s.IepGoalRow | null> {
-  const [goal] = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, input.tenantId), eq(s.iepGoals.id, input.goalId)));
+  const scope = and(eq(s.iepGoals.tenantId, input.tenantId), eq(s.iepGoals.learnerId, input.learnerId), eq(s.iepGoals.id, input.goalId));
+  const [goal] = await db.select().from(s.iepGoals).where(scope);
   if (!goal) return null;
 
   await db.insert(s.iepGoalProgress).values({
@@ -52,39 +47,32 @@ export async function recordGoalProgress(
     weight: input.weight ?? 1, note: input.note ?? "",
   });
 
-  const entries = await db.select().from(s.iepGoalProgress).where(and(eq(s.iepGoalProgress.tenantId, input.tenantId), eq(s.iepGoalProgress.goalId, input.goalId)));
-  const pct = recomputeProgress(entries.map((e) => ({ value: e.value, weight: e.weight, observedAt: e.observedAt })));
-  const status = statusFromPct(pct);
-  const [updated] = await db.update(s.iepGoals).set({ pct, statusKind: status.statusKind, statusLabel: status.statusLabel, updatedAt: new Date() }).where(eq(s.iepGoals.id, input.goalId)).returning();
-
+  // Mastery is context for a human reviewer. Only direct goal measurements
+  // contribute to the goal's measured percentage and progress band.
+  let updated = goal;
+  if (input.source !== "ai") {
+    const entries = await db.select().from(s.iepGoalProgress).where(and(
+      eq(s.iepGoalProgress.tenantId, input.tenantId), eq(s.iepGoalProgress.learnerId, input.learnerId), eq(s.iepGoalProgress.goalId, input.goalId),
+    ));
+    const pct = recomputeProgress(entries.filter((e) => e.source !== "ai"));
+    [updated] = await db.update(s.iepGoals).set({ pct, ...statusFromPct(pct), updatedAt: new Date() }).where(scope).returning();
+  }
   await appendAudit(db, {
     tenantId: input.tenantId, actorId: input.actorId ?? "iep-sync", actorRole: input.actorRole ?? "system",
     action: "goal_progress_recorded", resource: `iep/goal/${input.goalId}`, subjectId: input.learnerId,
-    details: { source: input.source, value: input.value, blendedPct: pct },
+    details: { source: input.source, value: input.value, measuredPct: updated.pct },
   });
   return updated;
 }
 
-/** Map a brain subject to the learner's matching IEP goal (case-insensitive domain match). */
-async function findGoalForSubject(db: Db, tenantId: string, learnerId: string, subject: string): Promise<s.IepGoalRow | null> {
-  const goals = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, tenantId), eq(s.iepGoals.learnerId, learnerId)));
-  const subj = subject.toLowerCase();
-  return (
-    goals.find((g) => {
-      const d = g.domain.toLowerCase();
-      return d === subj || d.includes(subj) || subj.includes(d);
-    }) ?? null
-  );
-}
-
-/** Subscriber: AI tutor mastery → matching IEP goal as timeline evidence. */
+/** Only an explicit goal link may put mastery evidence on a learner's timeline. */
 async function onMasteryUpdated(db: Db, event: AivoEvent): Promise<void> {
   const p = event.payload as unknown as MasteryUpdatedPayload;
-  const goal = await findGoalForSubject(db, event.tenantId, p.learnerId, p.subject);
-  if (!goal) return;
-  const value = Math.round((p.after ?? 0) * 100);
+  if (!p.goalId || p.learnerId !== event.subjectId || !Number.isFinite(p.after)) return;
+  if (await isIepCanonicalEnabledForTenant(event.tenantId)) return;
+  const value = Math.round(p.after * 100);
   const note = `AI tutor: ${p.subject} mastery ${value}% after a session (skill ${p.skill}).`;
-  await recordGoalProgress(db, { tenantId: event.tenantId, learnerId: p.learnerId, goalId: goal.id, source: "ai", value, note });
+  await recordGoalProgress(db, { tenantId: event.tenantId, learnerId: p.learnerId, goalId: p.goalId, source: "ai", value, note });
 }
 
 export interface GoalTimelineEntry {
@@ -100,7 +88,7 @@ export async function getGoalTimeline(db: Db, actor: Actor, learnerId: string, g
   const rows = await db
     .select()
     .from(s.iepGoalProgress)
-    .where(and(eq(s.iepGoalProgress.tenantId, actor.tenantId), eq(s.iepGoalProgress.goalId, goalId)))
+    .where(and(eq(s.iepGoalProgress.tenantId, actor.tenantId), eq(s.iepGoalProgress.learnerId, learnerId), eq(s.iepGoalProgress.goalId, goalId)))
     .orderBy(desc(s.iepGoalProgress.observedAt));
   return rows.map((r) => ({ source: r.source, value: r.value, note: r.note, observedAt: r.observedAt }));
 }

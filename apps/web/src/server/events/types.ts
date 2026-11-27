@@ -116,6 +116,8 @@ export interface AivoEvent<T = Record<string, unknown>> {
 
 // Representative payload shapes
 export interface MasteryUpdatedPayload {
+  /** Set only when the learning activity is linked to this specific IEP goal. */
+  goalId?: string;
   learnerId: string; subject: string; skill: string; before: number; after: number;
   /**
    * C03 independence channel (lesson-shell source only; absent on older events

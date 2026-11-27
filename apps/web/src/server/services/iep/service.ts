@@ -271,7 +271,7 @@ export async function logGoalProgress(db: Db, actor: Actor, learnerId: string, g
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
   await db.insert(s.iepGoalProgress).values({ tenantId: actor.tenantId, learnerId, goalId, source: "manual", value: clamped, note: note?.trim() ?? "" });
   const entries = await db.select().from(s.iepGoalProgress).where(and(eq(s.iepGoalProgress.tenantId, actor.tenantId), eq(s.iepGoalProgress.goalId, goalId)));
-  const pct = blendProgress(entries.map((e) => ({ value: e.value, weight: e.weight, observedAt: e.observedAt })));
+  const pct = blendProgress(entries.filter((e) => e.source !== "ai").map((e) => ({ value: e.value, weight: e.weight, observedAt: e.observedAt })));
   const st = statusForPct(pct);
   const [updated] = await db.update(s.iepGoals).set({ pct, statusKind: st.statusKind, statusLabel: st.statusLabel, updatedAt: new Date() }).where(eq(s.iepGoals.id, goalId)).returning();
   await bumpProfile(db, actor.tenantId, goal.profileId, "goal progress logged");

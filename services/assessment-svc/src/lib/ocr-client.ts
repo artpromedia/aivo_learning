@@ -97,15 +97,17 @@ async function tryBridgeImageOcr(
   const aiBase = validateAllowedEndpoint(process.env.AI_SVC_URL);
   if (!aiBase.ok) return null;
   const endpointUrl = new URL("/api/ai/homework/ocr", aiBase.url).toString();
-  const internalToken = process.env.INTERNAL_AI_TOKEN ?? process.env.INTERNAL_SERVICE_TOKEN;
+  const internalToken = process.env.INTERNAL_AI_TOKEN?.trim() || process.env.INTERNAL_SERVICE_TOKEN?.trim();
+  if (!internalToken) return { ok: false, reason: "unavailable" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ocrTimeoutMs());
   try {
     const res = await fetchImpl(endpointUrl, {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
-        ...(internalToken ? { "x-internal-auth": internalToken } : {}),
+        "x-internal-auth": internalToken,
       },
       body: JSON.stringify({
         image_base64: bytes.toString("base64"),
@@ -154,15 +156,17 @@ export async function ocrExtractText(
     }
     return { ok: false, reason: endpoint.reason };
   }
-  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  const token = process.env.INTERNAL_SERVICE_TOKEN?.trim();
+  if (!token) return { ok: false, reason: "unavailable" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ocrTimeoutMs());
   try {
     const res = await fetchImpl(endpoint.url, {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": mimeType || "application/octet-stream",
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        authorization: `Bearer ${token}`,
       },
       body: new Uint8Array(bytes),
       signal: controller.signal,
