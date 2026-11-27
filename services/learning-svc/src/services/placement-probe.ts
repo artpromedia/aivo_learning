@@ -6,8 +6,11 @@
  * baseline: its first lesson serves as a PLACEMENT PROBE — the learner works
  * the tutor's nearest entry lesson at or below their enrolled band, the serve
  * is labelled honestly (`lessonGoal.kind: "probe"`, typed `placementProbe`
- * payload), and the completion writes the resulting band to
- * `delivery_levels[subjectKey]` with source `placement_probe`.
+ * payload), and the completion proposes the resulting band for consent
+ * (J4 / D2): a pending `placement_probe_pending[subjectKey]` marker on the
+ * learner plus an outbox request that becomes a recommendation-svc placement
+ * recommendation, decided under the D3 approver rule. Only an approval writes
+ * `delivery_levels[subjectKey]` (status `provisional`, source `placement_probe`).
  *
  * The band rule is deliberately coarse and SAYS SO (provisional, pending
  * psychometric sign-off — the probe is 3–6 graded template items, not an IRT
@@ -19,11 +22,13 @@
  * strictly better than the silent enrolled-grade default it replaces.
  */
 import { eq, sql } from "drizzle-orm";
-import { brainStates, learners } from "@aivo/db";
+import { brainStates, enqueueAdaptiveEvent, learners } from "@aivo/db";
 import { GRADE_BANDS, gradeBandIndex, normalizeGradeBand, parseGradeSpan } from "@aivo/scoring";
 
 export const PLACEMENT_PROBE_SOURCE = "placement_probe" as const;
 export const PLACEMENT_PROBE_MIN_GRADED = 3;
+export const PLACEMENT_CONSENT_PATH = "/api/recommendations/internal/placement-consent";
+export const PLACEMENT_PROBE_CONSENT_EVENT = "learning.placement_probe_consent_requested";
 
 export type PlacementProbeReason = "insufficient_items" | "not_measured";
 
@@ -49,6 +54,12 @@ export function placementProbeFor(
       ? (alignment.delivery_levels_status as Record<string, unknown>)
       : null;
   const status = statuses?.[subjectKey];
+  // A probe already waiting for consent is not served again.
+  const pending =
+    alignment.placement_probe_pending && typeof alignment.placement_probe_pending === "object"
+      ? (alignment.placement_probe_pending as Record<string, unknown>)
+      : null;
+  if (pending?.[subjectKey]) return null;
   if (status === "insufficient_items" || status === "not_measured") {
     return { subjectKey, reason: status };
   }
@@ -101,10 +112,12 @@ export function probeBandFromAccuracy(opts: {
 }
 
 /**
- * Persist the probe's band: `delivery_levels[subjectKey]` on the learners row
- * AND the latest brain state (the same dual write the baseline finalizer and
- * the recommendation apply path use), status flipped to `placed`, source
- * labelled `placement_probe` so no reader mistakes it for an IRT placement.
+ * Propose the probe's band for consent (J4 / D2). Records
+ * `placement_probe_pending[subjectKey]` on the learner (so the probe is not
+ * re-served while it waits) and enqueues the recommendation-svc placement
+ * consent request in the same transaction. The band itself is written only
+ * when an approver accepts the recommendation. A θ-measured, provisional or
+ * approved band is never touched: only insufficient/not_measured slots.
  */
 export async function applyPlacementProbeResult(
   tx: any,
@@ -112,7 +125,7 @@ export async function applyPlacementProbeResult(
   opts: { learnerId: string; subjectKey: string; band: string; sessionId: string },
 ): Promise<boolean> {
   const [learner] = await tx
-    .select({ id: learners.id, curriculumAlignment: learners.curriculumAlignment })
+    .select({ id: learners.id, tenantId: learners.tenantId, curriculumAlignment: learners.curriculumAlignment })
     .from(learners)
     .where(eq(learners.id, opts.learnerId))
     .limit(1);
@@ -121,53 +134,53 @@ export async function applyPlacementProbeResult(
     learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
       ? { ...(learner.curriculumAlignment as Record<string, unknown>) }
       : {};
-  const levels =
-    alignment.delivery_levels && typeof alignment.delivery_levels === "object"
-      ? { ...(alignment.delivery_levels as Record<string, unknown>) }
-      : {};
-  const statuses =
-    alignment.delivery_levels_status && typeof alignment.delivery_levels_status === "object"
-      ? { ...(alignment.delivery_levels_status as Record<string, unknown>) }
-      : {};
-  const reasons =
-    alignment.delivery_levels_reason && typeof alignment.delivery_levels_reason === "object"
-      ? { ...(alignment.delivery_levels_reason as Record<string, unknown>) }
-      : {};
-  const sources =
-    alignment.delivery_levels_source_by_subject &&
-    typeof alignment.delivery_levels_source_by_subject === "object"
-      ? { ...(alignment.delivery_levels_source_by_subject as Record<string, unknown>) }
-      : {};
-  // A θ-measured, provisional, deferred, or parent-approved band must never be
-  // overwritten by a probe: the probe only fills insufficient/not_measured slots.
-  if (statuses[opts.subjectKey] !== "insufficient_items" && statuses[opts.subjectKey] !== "not_measured") {
-    return false;
-  }
-  levels[opts.subjectKey] = opts.band;
-  statuses[opts.subjectKey] = "provisional";
-  reasons[opts.subjectKey] = PLACEMENT_PROBE_SOURCE;
-  sources[opts.subjectKey] = PLACEMENT_PROBE_SOURCE;
-  const next = {
-    ...alignment,
-    delivery_levels: levels,
-    delivery_levels_status: statuses,
-    delivery_levels_reason: reasons,
-    delivery_levels_source_by_subject: sources,
-    delivery_levels_updated_at: new Date().toISOString(),
-  };
-  await tx.update(learners).set({ curriculumAlignment: next, updatedAt: new Date() }).where(eq(learners.id, opts.learnerId));
+  const obj = (v: unknown): Record<string, unknown> =>
+    v && typeof v === "object" && !Array.isArray(v) ? { ...(v as Record<string, unknown>) } : {};
+  const statuses = obj(alignment.delivery_levels_status);
+  const reason = statuses[opts.subjectKey];
+  if (reason !== "insufficient_items" && reason !== "not_measured") return false;
+  const levels = obj(alignment.delivery_levels);
+  const currentBand = typeof levels[opts.subjectKey] === "string" ? (levels[opts.subjectKey] as string) : null;
+  const requestedAt = new Date().toISOString();
+  const pending = obj(alignment.placement_probe_pending);
+  pending[opts.subjectKey] = { band: opts.band, sessionId: opts.sessionId, requestedAt };
+  await tx
+    .update(learners)
+    .set({ curriculumAlignment: { ...alignment, placement_probe_pending: pending }, updatedAt: new Date() })
+    .where(eq(learners.id, opts.learnerId));
+  // The serve path reads the latest brain state's alignment first, so the
+  // marker is merged there too (only the marker key; the band is not written).
   await tx
     .update(brainStates)
-    .set({ curriculumAlignment: next, updatedAt: new Date() })
+    .set({
+      curriculumAlignment: sql`jsonb_set(coalesce(${brainStates.curriculumAlignment}, '{}'::jsonb), '{placement_probe_pending}', ${JSON.stringify(pending)}::jsonb)`,
+      updatedAt: new Date(),
+    })
     .where(
       eq(
         brainStates.id,
         sql`(SELECT id FROM brain_states WHERE learner_id = ${opts.learnerId} ORDER BY version DESC, created_at DESC LIMIT 1)`,
       ),
     );
+  await enqueueAdaptiveEvent(tx, {
+    tenantId: learner.tenantId,
+    learnerId: opts.learnerId,
+    eventType: PLACEMENT_PROBE_CONSENT_EVENT,
+    aggregateType: "lesson_session",
+    aggregateId: opts.sessionId,
+    payload: {
+      learnerId: opts.learnerId,
+      tenantId: learner.tenantId,
+      probe: { subjectKey: opts.subjectKey, band: opts.band, currentBand, reason, sessionId: opts.sessionId },
+    },
+    sourceService: "learning-svc",
+    audience: "recommendation-svc",
+    targetPath: PLACEMENT_CONSENT_PATH,
+    idempotencyKey: `placement_probe_consent:${opts.sessionId}:${opts.subjectKey}`,
+  });
   log.info(
-    { event: "placement_probe.band_written", learnerId: opts.learnerId, subjectKey: opts.subjectKey, band: opts.band, sessionId: opts.sessionId },
-    "placement probe wrote the subject's starting band (source placement_probe)",
+    { event: "placement_probe.consent_requested", learnerId: opts.learnerId, subjectKey: opts.subjectKey, band: opts.band, sessionId: opts.sessionId },
+    "placement probe proposed the subject's starting band for consent (source placement_probe)",
   );
   return true;
 }

@@ -138,6 +138,25 @@ export interface RecordedApproverFollowUp {
 }
 
 export const PLACEMENT_V2_CHANGE_KIND = "baseline_placement_v2_consent" as const;
+/** J4 / D2: a placement probe's band waits for the same consent as the baseline's. */
+export const PLACEMENT_PROBE_CHANGE_KIND = "placement_probe_consent" as const;
+
+/** True for a placement probe consent recommendation. */
+export function isPlacementProbeConsentRecommendation(
+  rec: Pick<ProfileRecommendation, "type" | "proposedValue">,
+): boolean {
+  if (rec.type !== "delivery_level_change") return false;
+  const pv = rec.proposedValue;
+  return Boolean(pv && typeof pv === "object" && (pv as Record<string, unknown>).changeKind === PLACEMENT_PROBE_CHANGE_KIND);
+}
+
+/** Any D2 placement consent recommendation (baseline v2 or placement probe). */
+export function isPlacementConsentRecommendation(
+  rec: Pick<ProfileRecommendation, "type" | "proposedValue" | "policyVersion">,
+): boolean {
+  return isPlacementV2ConsentRecommendation(rec) || isPlacementProbeConsentRecommendation(rec);
+}
+
 
 /** True when a recommendation is a D2 baseline placement-v2 consent recommendation. */
 export function isPlacementV2ConsentRecommendation(

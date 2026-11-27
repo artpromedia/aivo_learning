@@ -55,6 +55,7 @@ import {
 } from "./types.js";
 import {
   DIFFICULTY_VISIBLE_ROLES,
+  PLACEMENT_PROBE_CHANGE_KIND,
   PLACEMENT_V2_CHANGE_KIND,
 } from "./difficulty-approvers.js";
 
@@ -800,4 +801,77 @@ export function buildPlacementV2ConsentCandidates(
   }
 
   return out;
+}
+
+export interface PlacementProbeConsentInput {
+  learnerId: string;
+  tenantId?: string;
+  subjectKey: string;
+  /** The coarse band the completed probe lesson produced. */
+  band: string;
+  /** The band served before the probe (the enrolled-grade backfill). */
+  currentBand?: string | null;
+  /** Why the subject needed a probe (`insufficient_items` | `not_measured`). */
+  reason?: string | null;
+  sessionId?: string;
+  now?: Date;
+}
+
+/**
+ * J4 / D2: a completed placement probe proposes its subject's starting band
+ * as a PENDING placement recommendation, decided under the same D3 approver
+ * rule as the baseline's placement, instead of writing the band silently.
+ */
+export function buildPlacementProbeConsentCandidate(
+  input: PlacementProbeConsentInput,
+): ProfileRecommendation | null {
+  const subjectKey = canonicalSubjectKey(input.subjectKey);
+  const band = normalizeGradeBand(input.band);
+  if (!subjectKey || !band) return null;
+  const currentBand = normalizeGradeBand(input.currentBand ?? null);
+  const now = (input.now ?? new Date()).toISOString();
+  const rec = newRecommendation(
+    { learnerId: input.learnerId },
+    {
+      type: "delivery_level_change",
+      title: `Confirm ${subjectKey} starting level at grade ${band} (placement probe)`,
+      parentSummary:
+        `The baseline had no ${subjectKey} questions for your learner, so their first ${subjectKey} ` +
+        `lesson worked as a short placement check. It suggests starting at grade ${band}` +
+        (currentBand ? ` (currently set to grade ${currentBand})` : "") +
+        `. This is a coarse, provisional level from one lesson. Approve to use it from the next lesson.`,
+      currentValue: currentBand,
+      proposedValue: {
+        subjectId: subjectKey,
+        subjectKey,
+        from: currentBand,
+        to: band,
+        beforeBand: currentBand,
+        afterBand: band,
+        changeKind: PLACEMENT_PROBE_CHANGE_KIND,
+        requiresParentConsent: true,
+      },
+      evidence: [
+        {
+          source: "lesson",
+          metric: "placement_probe_band",
+          value: band,
+          summary: `Placement probe lesson for ${subjectKey} suggested grade ${band}.`,
+          occurredAt: now,
+          metadata: {
+            subjectKey,
+            beforeBand: currentBand,
+            afterBand: band,
+            ...(input.reason ? { probeReason: input.reason } : {}),
+            ...(input.sessionId ? { lessonSessionId: input.sessionId } : {}),
+          },
+        },
+      ],
+      affectsInstructionalAccess: true,
+      dedupScope: `placement_probe:${subjectKey}`,
+      requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
+    },
+  );
+  if (input.tenantId) rec.tenantId = input.tenantId;
+  return rec;
 }

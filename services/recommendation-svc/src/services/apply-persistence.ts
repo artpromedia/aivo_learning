@@ -300,6 +300,26 @@ export const MASTERY_NUDGE_MAX_ABS_DELTA = 0.1;
  * ProfileRecommendationType — the switch has NO default success arm and the
  * compiler enforces coverage via the `never` check.
  */
+/**
+ * J4 / D2: the alignment fields an approved placement probe writes for its
+ * subject — status `provisional`, reason `placement_probe`, and the pending
+ * marker learning-svc left while the probe waited for consent is cleared.
+ */
+function placementProbeApprovedPatch(
+  alignment: Record<string, unknown>,
+  subjectKey: string,
+): Record<string, unknown> {
+  const obj = (v: unknown): Record<string, unknown> =>
+    v && typeof v === "object" && !Array.isArray(v) ? { ...(v as Record<string, unknown>) } : {};
+  const pending = obj(alignment.placement_probe_pending);
+  delete pending[subjectKey];
+  return {
+    delivery_levels_status: { ...obj(alignment.delivery_levels_status), [subjectKey]: "provisional" },
+    delivery_levels_reason: { ...obj(alignment.delivery_levels_reason), [subjectKey]: "placement_probe" },
+    placement_probe_pending: pending,
+  };
+}
+
 export async function persistAppliedRecommendation(
   dbLike: DbLike,
   log: LogLike,
@@ -497,9 +517,14 @@ export async function persistAppliedRecommendation(
           const structuredSupports = Array.isArray(proposedObj?.structuredSupports)
             ? proposedObj.structuredSupports.filter((s): s is string => typeof s === "string")
             : [];
-          const applySource = isPlacementV2Consent
-            ? "parent_approved_placement_v2"
-            : "parent_approved_recommendation";
+          // J4 / D2: an approved placement probe keeps its honest label — a
+          // coarse, provisional band sourced from the probe lesson.
+          const isPlacementProbeConsent = proposedObj?.changeKind === "placement_probe_consent";
+          const applySource = isPlacementProbeConsent
+            ? "placement_probe"
+            : isPlacementV2Consent
+              ? "parent_approved_placement_v2"
+              : "parent_approved_recommendation";
 
           // D3 later_start / smaller_step / same_level_with_supports: when a
           // variation defers the band move or keeps the current band with
@@ -516,6 +541,11 @@ export async function persistAppliedRecommendation(
           details.beforeBand = fromBand;
           details.afterBand = target;
           details.immediateDeliveryLevel = immediateTarget;
+          if (isPlacementProbeConsent) {
+            details.consentRecordedAt = stamp;
+            details.consentActorRole = actor.actorRole;
+            details.consentActorId = actor.actorId;
+          }
           if (isPlacementV2Consent) {
             details.policyVersion = "delivery-policy/2";
             details.consentRecordedAt = stamp;
@@ -584,6 +614,7 @@ export async function persistAppliedRecommendation(
                     },
                   }
                 : {}),
+              ...(isPlacementProbeConsent ? placementProbeApprovedPatch(alignment, subjectKey) : {}),
               ...(variationEntry
                 ? {
                     delivery_level_variations: {
@@ -619,6 +650,12 @@ export async function persistAppliedRecommendation(
                     ? {
                         delivery_policy_version: "delivery-policy/2",
                         delivery_levels_status: { [subjectKey]: "sufficient" },
+                      }
+                    : {}),
+                  ...(isPlacementProbeConsent
+                    ? {
+                        delivery_levels_status: { [subjectKey]: "provisional" },
+                        delivery_levels_reason: { [subjectKey]: "placement_probe" },
                       }
                     : {}),
                   ...(variationEntry

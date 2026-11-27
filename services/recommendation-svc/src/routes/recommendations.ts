@@ -56,7 +56,7 @@ import {
 import {
   authorizeDifficultyApproval,
   evaluateDifficultyConflict,
-  isPlacementV2ConsentRecommendation,
+  isPlacementConsentRecommendation,
   resolveDifficultyApprovers,
   sanitizeApproverContext,
   validateDifficultyVariation,
@@ -561,7 +561,7 @@ export function registerRecommendationRoutes(
     // WS1.2 (D2) & WS1.6 (D3): Delivery-level changes resolve approver
     // eligibility from the tenant whose lessons are being adjusted via the
     // single canonical `resolveDifficultyApprovers` function.
-    const isPlacementConsent = isPlacementV2ConsentRecommendation(recommendation);
+    const isPlacementConsent = isPlacementConsentRecommendation(recommendation);
     if (
       recommendation.type === "delivery_level_change" &&
       (isPlacementConsent || loadTenantEnrollment !== undefined)

@@ -86,4 +86,42 @@ describe("internal placement consent", () => {
     const bad = await app.inject({ method: "POST", url: PLACEMENT_CONSENT_PATH, headers, payload: { ...envelope, payload: { learnerId: LEARNER } } });
     expect(bad.statusCode).toBe(400);
   });
+
+  it("turns a learning-svc placement probe into one PENDING probe consent recommendation", async () => {
+    const { app, rows, notified } = buildApp();
+    const probeEnvelope = {
+      eventType: "learning.placement_probe_consent_requested",
+      tenantId: "t1",
+      learnerId: LEARNER,
+      idempotencyKey: "placement_probe_consent:ls1:coding",
+      payload: {
+        learnerId: LEARNER,
+        tenantId: "t1",
+        probe: { subjectKey: "coding", band: "2", currentBand: "3", reason: "not_measured", sessionId: "ls1" },
+      },
+    };
+    const learningHeaders = { ...headers, "x-internal-service": "learning-svc" };
+    const res = await app.inject({ method: "POST", url: PLACEMENT_CONSENT_PATH, headers: learningHeaders, payload: probeEnvelope });
+    expect(res.statusCode, res.body).toBe(201);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.status).toBe("PENDING");
+    expect(rows[0]!.type).toBe("delivery_level_change");
+    expect(rows[0]!.proposedValue).toMatchObject({
+      changeKind: "placement_probe_consent",
+      subjectKey: "coding",
+      from: "3",
+      to: "2",
+    });
+    expect(notified).toHaveLength(1);
+
+    const replay = await app.inject({ method: "POST", url: PLACEMENT_CONSENT_PATH, headers: learningHeaders, payload: probeEnvelope });
+    expect(replay.statusCode).toBe(200);
+    expect(rows).toHaveLength(1);
+
+    // A probe must come from learning-svc; a baseline from assessment-svc.
+    const wrongProbeCaller = await app.inject({ method: "POST", url: PLACEMENT_CONSENT_PATH, headers, payload: probeEnvelope });
+    expect(wrongProbeCaller.statusCode).toBe(403);
+    const wrongBaselineCaller = await app.inject({ method: "POST", url: PLACEMENT_CONSENT_PATH, headers: learningHeaders, payload: envelope });
+    expect(wrongBaselineCaller.statusCode).toBe(403);
+  });
 });

@@ -10,8 +10,12 @@
  * becomes a PENDING delivery-policy/2 placement recommendation, decided under
  * the D3 approver rule and applied only on approval.
  *
- * Caller allowlist { assessment-svc }. Idempotent: a subject with an open
- * placement recommendation is not duplicated.
+ * learning-svc's placement-probe completion uses the same route with a
+ * `probe` payload ({ subjectKey, band, currentBand, reason, sessionId }): the
+ * probe's band becomes a pending placement recommendation too.
+ *
+ * Caller allowlist { assessment-svc, learning-svc }. Idempotent: a subject
+ * with an open placement recommendation is not duplicated.
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
@@ -19,7 +23,10 @@ import { learners } from "@aivo/db";
 import type { AuthoredGradeLadder } from "@aivo/scoring";
 import { requireServiceFrom } from "./require-service-token.js";
 import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
-import { buildPlacementV2ConsentCandidates } from "../services/progression-candidates.js";
+import {
+  buildPlacementProbeConsentCandidate,
+  buildPlacementV2ConsentCandidates,
+} from "../services/progression-candidates.js";
 import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
 import type { ProfileRecommendation } from "../services/types.js";
 import { recommendationRouteLog } from "../lib/route-log.js";
@@ -58,7 +65,7 @@ export interface PlacementConsentRouteDeps {
 export function registerInternalPlacementConsentRoutes(app: FastifyInstance, db: any, deps: PlacementConsentRouteDeps = {}): void {
   app.post(
     PLACEMENT_CONSENT_PATH,
-    { preHandler: requireServiceFrom(["assessment-svc"]) },
+    { preHandler: requireServiceFrom(["assessment-svc", "learning-svc"]) },
     async (req, reply) => {
       if (!db) return reply.status(503).send({ error: "recommendation-svc: database is not provisioned" });
       const body = record(req.body);
@@ -67,7 +74,21 @@ export function registerInternalPlacementConsentRoutes(app: FastifyInstance, db:
       const tenantId = String(body.tenantId ?? payload.tenantId ?? "");
       const enrolledGrade = typeof payload.enrolledGrade === "string" ? payload.enrolledGrade : "";
       const subjectThetas = numberMap(payload.subjectThetas);
-      if (!UUID_RE.test(learnerId) || !tenantId || !enrolledGrade || Object.keys(subjectThetas).length === 0) {
+      const probe = payload.probe === undefined ? null : record(payload.probe);
+      const caller = req.enterpriseContext?.serviceName ?? "";
+      if (probe && caller !== "learning-svc") {
+        return reply.status(403).send({ error: "service_not_authorized", detail: "placement probes come from learning-svc" });
+      }
+      if (!probe && caller !== "assessment-svc") {
+        return reply.status(403).send({ error: "service_not_authorized", detail: "baseline placement comes from assessment-svc" });
+      }
+      if (!UUID_RE.test(learnerId) || !tenantId) {
+        return reply.status(400).send({ error: "learnerId (uuid) and tenantId are required" });
+      }
+      if (probe && (typeof probe.subjectKey !== "string" || typeof probe.band !== "string")) {
+        return reply.status(400).send({ error: "probe.subjectKey and probe.band are required" });
+      }
+      if (!probe && (!enrolledGrade || Object.keys(subjectThetas).length === 0)) {
         return reply.status(400).send({ error: "learnerId (uuid), tenantId, enrolledGrade and subjectThetas are required" });
       }
 
@@ -81,7 +102,19 @@ export function registerInternalPlacementConsentRoutes(app: FastifyInstance, db:
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
 
       const ladder = record(payload.ladder);
-      const candidates = buildPlacementV2ConsentCandidates({
+      const probeCandidate = probe
+        ? buildPlacementProbeConsentCandidate({
+            learnerId,
+            tenantId: String(learner.tenantId),
+            subjectKey: String(probe.subjectKey),
+            band: String(probe.band),
+            currentBand: typeof probe.currentBand === "string" ? probe.currentBand : null,
+            reason: typeof probe.reason === "string" ? probe.reason : null,
+            ...(typeof probe.sessionId === "string" ? { sessionId: probe.sessionId } : {}),
+          })
+        : null;
+      if (probe && !probeCandidate) return reply.status(400).send({ error: "probe band or subject is not recognised" });
+      const candidates = probeCandidate ? [probeCandidate] : buildPlacementV2ConsentCandidates({
         learnerId,
         tenantId: String(learner.tenantId),
         enrolledGrade,
@@ -111,8 +144,14 @@ export function registerInternalPlacementConsentRoutes(app: FastifyInstance, db:
         await (deps.notify ?? notifyCareTeamOfPending)(db, recommendationRouteLog.logger, { learnerId, recommendations: created });
       }
       recommendationRouteLog.logger.info(
-        { event: "recommendation.placement_consent_requested", learnerId, created: created.length, replayed: replayed.length },
-        "baseline placement consent recommendations created",
+        {
+          event: "recommendation.placement_consent_requested",
+          source: probe ? "placement_probe" : "baseline",
+          learnerId,
+          created: created.length,
+          replayed: replayed.length,
+        },
+        "placement consent recommendations created",
       );
       return reply.code(created.length > 0 ? 201 : 200).send({
         recommendationIds: created.map((r) => r.id),
