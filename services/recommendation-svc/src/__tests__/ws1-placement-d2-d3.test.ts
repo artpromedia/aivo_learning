@@ -161,7 +161,7 @@ describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", ()
     }
   });
 
-  it("decides D2 placement consent under the D3 rule (district: teacher or parent)", async () => {
+  it("enforces D2 placement consent as parent-only even in a district enrollment (D-23)", async () => {
     const store = new InMemoryRecommendationStore();
     const [placementRec] = buildPlacementV2ConsentCandidates({
       learnerId: "learner-7",
@@ -183,7 +183,7 @@ describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", ()
       },
     });
 
-    // A caregiver is not a district approver.
+    // A caregiver cannot approve placement changes (parent-only in every enrollment type).
     const caregiverRes = await app.inject({
       method: "POST",
       url: `/api/recommendations/${placementRec!.id}/accept`,
@@ -191,17 +191,17 @@ describe("WS1.2 (D2): delivery-policy/2 parent-consent placement candidates", ()
       payload: {},
     });
     expect(caregiverRes.statusCode).toBe(403);
-    expect(caregiverRes.json().code).toBe("enrollment_rule_disallows_role");
+    expect(caregiverRes.json().code).toBe("placement_consent_parent_only");
 
-    // The assigned teacher may approve (learners without a linked parent).
+    // A district teacher also cannot approve D2 placement changes (D3 applies only to difficulty changes).
     const teacherRes = await app.inject({
       method: "POST",
       url: `/api/recommendations/${placementRec!.id}/accept`,
       headers: { "x-actor-id": "teacher-1", "x-actor-role": "teacher", "x-tenant-id": "tenant-district-1" },
       payload: {},
     });
-    expect(teacherRes.statusCode).toBe(200);
-    expect(teacherRes.json().result.status).toBe("APPLIED");
+    expect(teacherRes.statusCode).toBe(403);
+    expect(teacherRes.json().code).toBe("placement_consent_parent_only");
     await app.close();
   });
 

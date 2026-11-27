@@ -29,7 +29,7 @@ router = APIRouter(
 _ALLOWED_VOICES = frozenset({"buddy-gentle", "buddy-warm", "buddy-friendly", "buddy-steady"})
 
 
-class SpeechSynthesizeRequest(BaseModel):
+class _SpeechSynthesizeRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=4000)
     language: str = Field(default="en", min_length=2, max_length=16)
     voice: str = Field(default="buddy-warm", min_length=1, max_length=64)
@@ -37,7 +37,7 @@ class SpeechSynthesizeRequest(BaseModel):
     purpose: str = Field(default="explainer_narration", max_length=64)
 
 
-class SpeechSynthesizeResponse(BaseModel):
+class _SpeechSynthesizeResponse(BaseModel):
     audioBase64: str
     mimeType: str = "audio/wav"
     engine: str = "aivo-tts"
@@ -46,9 +46,9 @@ class SpeechSynthesizeResponse(BaseModel):
     provider: str = "owned_tts"
 
 
-@router.post("/synthesize", response_model=SpeechSynthesizeResponse)
-async def synthesize_speech(
-    body: SpeechSynthesizeRequest,
+@router.post("/synthesize", response_model=_SpeechSynthesizeResponse)
+async def _synthesize_speech(
+    body: _SpeechSynthesizeRequest,
     x_tenant_id: str | None = Header(default=None, alias="X-Tenant-Id"),
 ) -> dict[str, Any]:
     voice = body.voice if body.voice in _ALLOWED_VOICES else "buddy-warm"
