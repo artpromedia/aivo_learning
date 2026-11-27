@@ -842,3 +842,30 @@ def test_mastery_aggregate_cannot_carry_a_value_or_cross_tenants(rows):
     v2 = adjudicate_command(db, foreign)
     assert v2["status"] == "rejected" and v2["reasonCode"] == "CROSS_TENANT_ID"
     assert _brain(db, brain_id)["mastery_levels"] == {"math": 40}
+
+
+def test_recommendation_effect_can_add_a_tutor_and_an_xai_advisory(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    cmd = {
+        "commandType": "brain.recommendation_effect.apply",
+        "idempotencyKey": "brain-cmd:rec:tutor-xai",
+        "tenantId": rows["tenant"],
+        "learnerId": rows["learner"],
+        "sourceService": "family-svc",
+        "observedAt": "2026-03-01T10:00:00Z",
+        "payload": {
+            "recommendationType": "tutor_suggestion",
+            "effects": [
+                {"kind": "list_add", "field": "activeTutors", "token": "pixel"},
+                {"kind": "merge", "field": "xaiExplanation", "patch": {"advisories": [{"type": "goal_suggestion"}]}},
+            ],
+        },
+    }
+    v = adjudicate_command(db, cmd)
+    assert v["status"] == "applied", v
+    row = db.execute(
+        text("SELECT active_tutors, xai_explanation FROM brain_states WHERE id = :id"),
+        {"id": brain_id},
+    ).mappings().first()
+    assert row["active_tutors"] == ["pixel"]
+    assert row["xai_explanation"]["advisories"] == [{"type": "goal_suggestion"}]

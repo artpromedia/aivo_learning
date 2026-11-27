@@ -89,6 +89,8 @@ env:
   AIVO_MASTERY_MODEL_ENABLED: "true"
   # IEP canonical cutover (J5)
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "true"
+  # brain-svc is the only brain_states writer (J4.2 / ADR 0012)
+  AIVO_BRAIN_CANONICAL_WRITES: "true"
   # Offline reserve packages (WS6) & scored lessons
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "true"
   AIVO_FEATURE_SCORED_LESSONS: "true"

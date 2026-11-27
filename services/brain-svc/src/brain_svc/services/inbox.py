@@ -144,14 +144,16 @@ _RECOMMENDATION_PATCH_KEYS = {
     "sensoryProfile": "sensory_profile",
     "curriculumAlignment": "curriculum_alignment",
     "masteryLevels": "mastery_levels",
+    "activeTutors": "active_tutors",
+    "xaiExplanation": "xai_explanation",
 }
 # Delta vocabulary for ``brain.recommendation_effect.apply`` (closed).
 RECOMMENDATION_EFFECT_KINDS: frozenset[str] = frozenset(
     {"list_add", "list_remove", "merge", "mastery_nudge"}
 )
-_RECOMMENDATION_LIST_FIELDS = frozenset({"activeAccommodations"})
+_RECOMMENDATION_LIST_FIELDS = frozenset({"activeAccommodations", "activeTutors"})
 _RECOMMENDATION_OBJECT_FIELDS = frozenset(
-    {"functioningLevelProfile", "sensoryProfile", "curriculumAlignment"}
+    {"functioningLevelProfile", "sensoryProfile", "curriculumAlignment", "xaiExplanation"}
 )
 MAX_RECOMMENDATION_EFFECTS = 8
 _TOKEN_MAX_LEN = 120
@@ -941,7 +943,7 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                 text(
                     """SELECT id, tenant_id, version, state_seq, scaffold_levels, mastery_levels,
                               active_accommodations, functioning_level_profile, sensory_profile,
-                              curriculum_alignment
+                              curriculum_alignment, active_tutors, xai_explanation
                        FROM brain_states WHERE learner_id = :lid
                        ORDER BY version DESC, created_at DESC LIMIT 1 FOR UPDATE"""
                 ),
