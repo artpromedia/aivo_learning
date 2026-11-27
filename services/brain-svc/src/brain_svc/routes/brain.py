@@ -1052,7 +1052,7 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     }
 
 @router.post("/{learner_id}/adjust")
-async def adjust_brain(learner_id: str, request: BrainAdjustRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+async def _adjust_brain(learner_id: str, request: BrainAdjustRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     """J4 "Adjust details": rebuild the brain under review with the parent's note folded in.
 
     The brain stays pending_parent_review — the parent approves the revised version.
