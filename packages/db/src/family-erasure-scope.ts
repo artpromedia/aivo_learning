@@ -9,7 +9,8 @@ interface RequestedSubject {
   subjectType: string;
 }
 
-export interface FamilyErasureScope {
+interface FamilyErasureScope {
+  dsarId: string;
   tenantId: string;
   subjectId: string;
   parentId: string;
@@ -77,8 +78,22 @@ export async function withFamilyErasureScope<T>(
         OR (scope_type='learner' AND scope_id=${subjectId}) OR (scope_type='district' AND
           (scope_id=${district} OR scope_id=${bound.district_id}))) LIMIT 1`);
     if (hold.length) throw new Error("family_erasure_legal_hold");
-    return erase(tx, { tenantId, subjectId, parentId: bound.parent_id, learnerAliases: [...aliases] });
+    return erase(tx, { dsarId, tenantId, subjectId, parentId: bound.parent_id, learnerAliases: [...aliases] });
   });
+}
+
+/** Serialize delayed private writes against the same tenant/alias as this verified erasure. */
+export async function fenceFamilyPrivateWrites(tx: TenantTransaction, scope: FamilyErasureScope) {
+  const isLearner = scope.learnerAliases.length > 0;
+  const aliases = isLearner ? scope.learnerAliases : [scope.subjectId];
+  const values = sql.join(
+    aliases.map((alias) => sql`(${alias}::text)`),
+    sql`, `,
+  );
+  await tx.execute(sql`INSERT INTO family_private_write_guards(digest, dsar_id, erased_at)
+    SELECT family_private_digest(${isLearner ? "learner" : "actor"}, ${scope.tenantId}, alias), ${scope.dsarId}::uuid, now()
+    FROM (VALUES ${values}) AS subjects(alias) ORDER BY 1
+    ON CONFLICT(digest) DO UPDATE SET dsar_id=excluded.dsar_id, erased_at=coalesce(family_private_write_guards.erased_at, excluded.erased_at)`);
 }
 
 /** Only source-controlled table names are passed by a service's inventory. */

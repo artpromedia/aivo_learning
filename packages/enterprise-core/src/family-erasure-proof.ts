@@ -32,7 +32,11 @@ function signedProofBytes(p: Omit<FamilyErasureProof, "signature">) {
     ]),
   );
 }
-export function verifyFamilyErasureProof(value: unknown, env = process.env, now = Date.now()): value is FamilyErasureProof {
+export function verifyFamilyErasureProof(
+  value: unknown,
+  env = process.env,
+  now = Date.now(),
+): value is FamilyErasureProof {
   if (!value || typeof value !== "object") return false;
   const p = value as FamilyErasureProof;
   if (

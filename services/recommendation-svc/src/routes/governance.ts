@@ -1,6 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { registerGovernanceSubscriber } from "@aivo/enterprise-core";
-import { deleteFamilyErasureRows, withFamilyErasureScope, type Database } from "@aivo/db";
+import {
+  deleteFamilyErasureRows,
+  fenceFamilyPrivateWrites,
+  withFamilyErasureScope,
+  type Database,
+} from "@aivo/db";
 import { sql } from "drizzle-orm";
 
 export function registerFamilyRecommendationErasure(app: FastifyInstance, db: Database | undefined) {
@@ -8,6 +13,7 @@ export function registerFamilyRecommendationErasure(app: FastifyInstance, db: Da
     service: "recommendation-svc",
     erase: (request) =>
       withFamilyErasureScope(db, request, async (tx, scope) => {
+        await fenceFamilyPrivateWrites(tx, scope);
         const counts: Record<string, number> = {};
         const tenant = sql`tenant_id=${scope.tenantId}::uuid`;
         if (!scope.learnerAliases.length) {
@@ -25,6 +31,12 @@ export function registerFamilyRecommendationErasure(app: FastifyInstance, db: Da
         );
         const child = sql`learner_id IN (${ids})`;
         const familyRecs = sql`${tenant} AND ${child} AND decision_scope='family_b2c'`;
+        // Snapshots lack a tenant FK. Preserve a digest of every removed parent so
+        // its delayed child writes remain recognizable after the registry is gone.
+        await tx.execute(sql`INSERT INTO family_private_write_guards(digest, dsar_id, erased_at)
+          SELECT family_private_digest('recommendation', '', id::text), ${scope.dsarId}::uuid, now()
+          FROM profile_recommendations_v2 WHERE ${familyRecs} ORDER BY 1
+          ON CONFLICT(digest) DO UPDATE SET dsar_id=excluded.dsar_id, erased_at=coalesce(family_private_write_guards.erased_at, excluded.erased_at)`);
         const linked = sql`${child} AND recommendation_id IN (SELECT id FROM profile_recommendations_v2 WHERE ${familyRecs})`;
         counts.profile_recommendation_snapshots = await deleteFamilyErasureRows(
           tx,

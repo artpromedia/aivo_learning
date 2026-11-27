@@ -109,6 +109,7 @@ test(
       initDsarStoreFromDb(db);
       const contacted: string[] = [];
       let denyOwner = true;
+      let newCommsRecords = 1;
       registerDsarRoutes(app, {
         isFamilyRequest: async () => true,
         erase: (req) =>
@@ -116,6 +117,11 @@ test(
             contacted.push(owner.name);
             if (owner.name === "mastery-svc" && denyOwner)
               return { service: owner.name, ok: false, counts: {}, error: "fixture owner pending" };
+            if (owner.name === "comms-svc") {
+              const count = newCommsRecords;
+              newCommsRecords = 0;
+              return { service: owner.name, ok: true, counts: { sent_mail: count } };
+            }
             const identity =
               owner.name === "identity-svc" ? await eraseFamilyIdentity(db, body as any) : null;
             return { service: owner.name, ok: true, counts: identity?.counts ?? { synthetic: 0 } };
@@ -220,11 +226,25 @@ test(
       assert.ok(!contacted.includes("identity-svc"));
       const task = randomUUID();
       await sql`INSERT INTO family_deletion_objects(dsar_id,queue,task_id) VALUES(${dsar},'scratch',${task})`;
+      newCommsRecords = 2; // Two deliveries arrived after the first successful owner acknowledgement.
       denyOwner = false;
       const replay = await action("fulfill", "synthetic-step-up");
       assert.equal(replay.statusCode, 200, replay.body);
       assert.equal(contacted.at(-1), "identity-svc");
-      assert.equal(contacted.filter((n) => n === "tutor-svc").length, 1);
+      assert.equal(contacted.filter((n) => n === "tutor-svc").length, 2);
+      assert.equal(
+        replay.json().erasure.results.find((r: any) => r.service === "comms-svc").counts.sent_mail,
+        3,
+      );
+      // Model a lost HTTP reply after identity committed, before governance
+      // could record it. Recover from the durable identity owner's receipt.
+      const callsAtClosure = contacted.length;
+      await sql`UPDATE family_deletion_subjects SET owner_receipts=(SELECT jsonb_agg(r) FROM
+        jsonb_array_elements(owner_receipts) r WHERE r->>'service'<>'identity-svc') WHERE dsar_id=${dsar}`;
+      await sql`UPDATE dsar_requests SET status='fulfilling',evidence='[]' WHERE id=${dsar}`;
+      const resumed = await action("fulfill", "synthetic-step-up");
+      assert.equal(resumed.statusCode, 200, resumed.body);
+      assert.equal(contacted.length, callsAtClosure);
       assert.equal((await sql`SELECT id FROM learners WHERE id=${child}`).length, 0);
       assert.equal((await sql`SELECT id FROM learners WHERE id=${sibling}`).length, 1);
       assert.equal((await sql`SELECT user_id FROM sessions WHERE user_id=${childLogin}`).length, 0);

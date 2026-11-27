@@ -15,7 +15,7 @@ test("signed admin routes report one IEP plane per tenant and preserve separate 
   t.after(async () => { await app.close(); await db.$client.end(); });
   // Connection-local copies use the actual migrated column definitions and
   // leave all application rows untouched, including on a failed assertion.
-  for (const table of ["tenants","district_settings","learners","iep_profiles","iep_evaluations","sped_iep_plans","sped_idea_events"]) {
+  for (const table of ["tenants","district_settings","learners","iep_profiles","iep_evaluations","sped_iep_plans","sped_idea_events","sped_iep_versions","sped_placements"]) {
     await db.execute(sql`CREATE TEMP TABLE ${sql.identifier(table)} (LIKE public.${sql.identifier(table)} INCLUDING DEFAULTS)`);
   }
   const off = randomUUID(), on = randomUUID(), parent = randomUUID(), operator = randomUUID();
@@ -32,6 +32,17 @@ test("signed admin routes report one IEP plane per tenant and preserve separate 
     (id,tenant_id,district_id,school_id,learner_id,lifecycle_state,annual_review_due,eligibility_decided_at,eligibility_entered_by,eligibility_primary_category)
     VALUES (${planOn},${on},${district},${school},${b},'active','2001-01-01','2026-01-05',${operator},'SLD'),
     (${planOff},${off},${district},${school},${a},'active','2001-01-01',NULL,NULL,NULL)`);
+  const currentVersion = randomUUID(), futureVersion = randomUUID();
+  await db.execute(sql`INSERT INTO sped_iep_versions(id,tenant_id,district_id,school_id,learner_id,plan_id,version_number,state,
+    content_hash,reason,effective_start,activated_at,superseded_at) VALUES
+    (${currentVersion},${on},${district},${school},${b},${planOn},1,'superseded','first','initial','2001-01-01','2000-12-01','2025-12-01'),
+    (${futureVersion},${on},${district},${school},${b},${planOn},2,'active','second','amendment','2999-01-01','2025-12-01',NULL)`);
+  await db.execute(sql`UPDATE sped_iep_plans SET active_version_id=${futureVersion} WHERE id=${planOn}`);
+  for (const [version, description] of [[currentVersion,"Current setting"],[futureVersion,"Scheduled setting"]]) {
+    await db.execute(sql`INSERT INTO sped_placements(tenant_id,district_id,school_id,learner_id,plan_id,version_id,
+      placement_description,lre_statement,nonparticipation_explanation)
+      VALUES(${on},${district},${school},${b},${planOn},${version},${description},'fixture','fixture')`);
+  }
   await db.execute(sql`INSERT INTO iep_evaluations(tenant_id,learner_id,initiated_by_user_id,status,decision_eligible) VALUES
     (${on},${b},${operator},'eligibility_determined','not_eligible'),(${off},${a},${operator},'submitted',NULL)`);
   await db.execute(sql`INSERT INTO sped_idea_events(tenant_id,district_id,school_id,learner_id,plan_id,event_type,occurred_at) VALUES
@@ -62,6 +73,9 @@ test("signed admin routes report one IEP plane per tenant and preserve separate 
   assert.deepEqual(platform.json().counts,{ legacy_off: 1, active: 1 });
   assert.deepEqual(platform.json().profiles.map((p: any) => p.id).sort(),[oldOff, planOn].sort());
   assert.equal(platform.json().reviewDue,2);
+  const overduePlan = platform.json().profiles.find((p: any) => p.id === planOn);
+  assert.equal(overduePlan.placement,"Current setting");
+  assert.equal(overduePlan.versionNumber,1);
 
   const kill = "AIVO_KILL_IEP_CANONICAL_CUTOVER";
   const before = process.env[kill];

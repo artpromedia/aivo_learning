@@ -2,7 +2,7 @@
 
 import hmac
 import os
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -185,8 +185,8 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
 @router.post("/__governance/erase")
 def erase(
     request: _FamilyErasure,
-    db: Session = Depends(get_db),
-    x_internal_key: str = Header(default=""),
+    db: Annotated[Session, Depends(get_db)],
+    x_internal_key: Annotated[str, Header()] = "",
 ):
     key = os.environ.get("INTERNAL_SERVICE_KEY", "")
     if not key:

@@ -4,6 +4,8 @@ import {
   governanceSubscribers,
   REQUIRED_OWNER_NAMES,
   type GovernanceFetch,
+  type Subscriber,
+  type SubscriberResult,
 } from "../orchestrator/subscribers.js";
 
 import { ADDITIONAL_FAMILY_OWNERS, createFamilyOwnerFetch } from "./family-owner-erasure.js";
@@ -12,6 +14,41 @@ export const FAMILY_ERASURE_OWNERS = [...REQUIRED_OWNER_NAMES, ...ADDITIONAL_FAM
 const rows = (r: any): any[] => (Array.isArray(r) ? r : r.rows);
 
 export class FamilyErasureHeld extends Error {}
+
+/** Tutor must read assignment-keyed cache locators before learning deletes
+ * the assignments. Keep the remaining owners independently retryable. */
+async function dispatchContentOwners(
+  req: ErasureRequest,
+  owners: Subscriber[],
+  priorResults: SubscriberResult[],
+  fetchImpl: GovernanceFetch,
+) {
+  const tutor = await runErasureFanout(req, {
+    subscribers: owners.filter((o) => o.name === "tutor-svc"),
+    requiredServices: ["tutor-svc"],
+    priorResults: priorResults.filter((r) => r.service === "tutor-svc"),
+    fetchImpl,
+  });
+  if (!tutor.allConfirmed)
+    return {
+      ...tutor,
+      allConfirmed: false,
+      requiredServices: FAMILY_ERASURE_OWNERS,
+      missingServices: FAMILY_ERASURE_OWNERS.filter((n) => n !== "tutor-svc"),
+    };
+  return runErasureFanout(req, {
+    subscribers: owners,
+    requiredServices: owners.map((o) => o.name),
+    priorResults: [...tutor.results, ...priorResults.filter((r) => r.service !== "tutor-svc")],
+    fetchImpl,
+  });
+}
+
+function reconcileCounts(original: Record<string, number> = {}, delta: Record<string, number> = {}) {
+  const result = { ...original };
+  for (const [key, value] of Object.entries(delta)) result[key] = (result[key] ?? 0) + value;
+  return result;
+}
 
 /** Runs only from the existing approved, freshly stepped-up operator route.
  * Serialize erasure with the legal-hold store's per-tenant advisory lock. */
@@ -42,15 +79,34 @@ export async function runAuthorizedErasure(db: any, req: ErasureRequest, dispatc
       !subject.billing_receipt
     )
       throw new FamilyErasureHeld("request_on_hold");
+    const [closed] = rows(
+      await tx.execute(sql`SELECT counts FROM family_identity_erasure_receipts
+      WHERE dsar_id=${req.dsarId}::uuid AND tenant_id=${req.tenantId}::uuid AND subject_id=${req.subjectId}::uuid`),
+    );
+    if (closed) {
+      // Identity committed after the final reconciled checkpoint. A dropped
+      // HTTP reply may be retried after the canonical profile no longer exists.
+      const resumed = await runErasureFanout(req, {
+        subscribers: [],
+        requiredServices: FAMILY_ERASURE_OWNERS,
+        priorResults: [
+          ...subject.owner_receipts.filter((r: SubscriberResult) => r.service !== "identity-svc"),
+          subject.owner_receipts.find((r: SubscriberResult) => r.service === "identity-svc" && r.ok) ?? {
+            service: "identity-svc",
+            ok: true,
+            counts: closed.counts,
+          },
+        ],
+      });
+      await tx.execute(sql`UPDATE family_deletion_subjects SET identity_authorized_until=NULL,
+        owner_receipts=${JSON.stringify(resumed.results)}::jsonb WHERE dsar_id=${req.dsarId}::uuid`);
+      return resumed;
+    }
     if (
       subject.subject_type === "learner" &&
       (subject.tenant_type !== "B2C_FAMILY" ||
-        ((subject.live_tenant !== req.tenantId || subject.parent_id !== subject.user_id) &&
-          !rows(
-            await tx.execute(
-              sql`SELECT dsar_id FROM family_identity_erasure_receipts WHERE dsar_id=${req.dsarId}::uuid AND subject_id=${req.subjectId}::uuid AND tenant_id=${req.tenantId}::uuid`,
-            ),
-          ).length))
+        subject.live_tenant !== req.tenantId ||
+        subject.parent_id !== subject.user_id)
     )
       throw new FamilyErasureHeld("ownership_changed");
     // Some legacy subscribers also delete children when called for a parent.
@@ -67,55 +123,64 @@ export async function runAuthorizedErasure(db: any, req: ErasureRequest, dispatc
     );
     const fetchImpl = dispatch ?? createFamilyOwnerFetch(db);
     const dependencies = subscribers.filter((owner) => owner.name !== "identity-svc");
-    const tutor = await runErasureFanout(req, {
-      subscribers: dependencies.filter((owner) => owner.name === "tutor-svc"),
-      requiredServices: ["tutor-svc"],
-      priorResults: subject.owner_receipts.filter((r: any) => r.service === "tutor-svc"),
-      fetchImpl,
-    });
-    if (!tutor.allConfirmed)
-      return {
-        ...tutor,
-        requiredServices: FAMILY_ERASURE_OWNERS,
-        missingServices: FAMILY_ERASURE_OWNERS.filter((name) => name !== "tutor-svc"),
-      };
-    const beforeIdentity = await runErasureFanout(req, {
-      subscribers: dependencies,
-      requiredServices: FAMILY_ERASURE_OWNERS.filter((name) => name !== "identity-svc"),
-      priorResults: [
-        ...tutor.results,
-        ...subject.owner_receipts.filter((r: any) => !["tutor-svc", "identity-svc"].includes(r.service)),
-      ],
-      fetchImpl,
-    });
-    const priorResults = beforeIdentity.results.filter((r) => r.ok);
-    // Keep the canonical learner/login available while other physical stores
-    // resolve its aliases or obtain manual external-provider confirmation.
-    if (beforeIdentity.allConfirmed) {
-      // Commit the short-lived permit before the identity owner reads it on a
-      // separate connection. The governance transaction still holds the tenant's
-      // legal-hold lock while identity consumes the one-time permit.
-      await db.execute(sql`UPDATE family_deletion_subjects SET identity_authorized_until=now()+interval '20 seconds',
-        owner_receipts=${JSON.stringify(priorResults)}::jsonb WHERE dsar_id=${req.dsarId}::uuid`);
-    }
-    const result = beforeIdentity.allConfirmed
-      ? await runErasureFanout(req, {
-          subscribers: subscribers.filter((s) => s.name === "identity-svc"),
-          requiredServices: FAMILY_ERASURE_OWNERS,
-          priorResults: [
-            ...priorResults,
-            ...subject.owner_receipts.filter((r: any) => r.service === "identity-svc"),
-          ],
-          fetchImpl,
-        })
-      : {
-          ...beforeIdentity,
-          requiredServices: FAMILY_ERASURE_OWNERS,
-          missingServices: [...beforeIdentity.missingServices, "identity-svc"],
-        };
-    await tx.execute(
-      sql`UPDATE family_deletion_subjects SET identity_authorized_until=NULL,owner_receipts=${JSON.stringify(result.results.filter((r) => r.ok))}::jsonb WHERE dsar_id=${req.dsarId}::uuid`,
+    const previous: SubscriberResult[] = subject.owner_receipts.filter(
+      (r: SubscriberResult) => r.ok && r.service !== "identity-svc",
     );
+    const first = await dispatchContentOwners(req, dependencies, previous, fetchImpl);
+    const retained = new Map(
+      [...previous, ...first.results.filter((r) => r.ok)].map((r) => [r.service, r]),
+    );
+    const checkpoint = async () =>
+      tx.execute(sql`UPDATE family_deletion_subjects
+      SET identity_authorized_until=NULL,owner_receipts=${JSON.stringify([...retained.values()])}::jsonb WHERE dsar_id=${req.dsarId}::uuid`);
+    const incomplete = (partial: typeof first) => ({
+      ...partial,
+      allConfirmed: false,
+      requiredServices: FAMILY_ERASURE_OWNERS,
+      missingServices: [...new Set([...partial.missingServices, "identity-svc"])],
+    });
+    if (!first.allConfirmed) {
+      await checkpoint();
+      return incomplete(first);
+    }
+    if (previous.length) {
+      // A request may have waited days for a custodian, an offline device or
+      // an external owner. Recheck all cached mutable stores before permitting
+      // identity closure. Already-contacted processors only revalidate proof.
+      const stale = new Set(previous.map((r) => r.service));
+      const verified = await dispatchContentOwners(
+        req,
+        dependencies,
+        first.results.filter((r) => !stale.has(r.service)),
+        dispatch ?? createFamilyOwnerFetch(db, { reconcile: true }),
+      );
+      for (const fresh of verified.results) {
+        if (!fresh.ok || !stale.has(fresh.service)) continue;
+        const original = retained.get(fresh.service)!;
+        retained.set(fresh.service, {
+          ...fresh,
+          counts: reconcileCounts(original.counts, fresh.counts),
+          anonymizedCounts: reconcileCounts(original.anonymizedCounts, fresh.anonymizedCounts),
+        });
+      }
+      if (!verified.allConfirmed) {
+        await checkpoint();
+        return incomplete(verified);
+      }
+    }
+    const priorResults = [...retained.values()];
+    // A separate connection publishes the reconciled checkpoint before the
+    // identity owner reads it. The legal-hold lock remains held throughout.
+    await db.execute(sql`UPDATE family_deletion_subjects SET identity_authorized_until=now()+interval '20 seconds',
+        owner_receipts=${JSON.stringify(priorResults)}::jsonb WHERE dsar_id=${req.dsarId}::uuid`);
+    const result = await runErasureFanout(req, {
+      subscribers: subscribers.filter((s) => s.name === "identity-svc"),
+      requiredServices: FAMILY_ERASURE_OWNERS,
+      priorResults,
+      fetchImpl,
+    });
+    for (const r of result.results) if (r.ok) retained.set(r.service, r);
+    await checkpoint();
     return result;
   });
 }

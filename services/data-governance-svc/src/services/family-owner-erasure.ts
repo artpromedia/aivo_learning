@@ -124,7 +124,7 @@ async function eraseLearnerRows(
   }
 }
 
-export function createFamilyOwnerFetch(db: any): GovernanceFetch {
+export function createFamilyOwnerFetch(db: any, options: { reconcile?: boolean } = {}): GovernanceFetch {
   return async (owner, path, body) => {
     if (!ADDITIONAL_FAMILY_OWNERS.includes(owner.name)) return httpGovernanceFetch(owner, path, body);
     const scope = body as unknown as Scope;
@@ -188,7 +188,7 @@ export function createFamilyOwnerFetch(db: any): GovernanceFetch {
         }
       });
       if ((SERVICE_OWNERS as readonly string[]).includes(owner.name)) {
-        return dispatchInternalOwner(db, owner.name, scope, body);
+        return dispatchInternalOwner(db, owner.name, scope, body, options.reconcile ?? false);
       }
       if (owner.name === "external-model-processors") await checkProcessorTasks(db, scope);
       return { service: owner.name, ok: true, counts };

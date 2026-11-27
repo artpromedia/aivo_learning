@@ -1,4 +1,5 @@
-import { sql } from "drizzle-orm";
+import { and, isNull, sql } from "drizzle-orm";
+import { selectEffectiveIepVersion, spedIepPlans, spedIepVersions, spedPlacements } from "@aivo/db";
 import { createTenantFlagResolver, type TenantOverrides } from "@aivo/feature-flags";
 
 const rows = (result: any): any[] => Array.isArray(result) ? result : result.rows;
@@ -32,16 +33,56 @@ async function cohorts(tx: any, tenantId?: string) {
 const snapshot = { isolationLevel: "repeatable read", accessMode: "read only" } as const;
 const ids = (list: string[]) => sql`SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(list)}::jsonb)`;
 
+/** Resolve placements for the visible, overdue canonical plans in batches. A
+ * signed replacement may already be the head while the prior version still
+ * governs. Reuse the service's calendar-date selection and scope the placement
+ * to that learner, plan, district, school, and immutable version. */
+async function dueLegalDetails(tx: any, due: Array<{ id: string; tenant_id: string | null; learner_id: string }>) {
+  const scoped = due.filter(r => r.tenant_id);
+  const details = new Map<string, { versionNumber: number; placement: string | null }>();
+  if (!scoped.length) return details;
+  const subjects = sql`SELECT tenant_id,learner_id FROM jsonb_to_recordset(
+    ${JSON.stringify(scoped.map(r => ({ tenant_id: r.tenant_id, learner_id: r.learner_id })))}::jsonb)
+    AS subject(tenant_id uuid,learner_id uuid)`;
+  const plans: (typeof spedIepPlans.$inferSelect)[] = await tx.select().from(spedIepPlans).where(and(
+    sql`(${spedIepPlans.tenantId},${spedIepPlans.learnerId}) IN (${subjects})`, isNull(spedIepPlans.supersededById)));
+  const versions: (typeof spedIepVersions.$inferSelect)[] = await tx.select().from(spedIepVersions)
+    .where(sql`(${spedIepVersions.tenantId},${spedIepVersions.learnerId}) IN (${subjects})`);
+  const selected = [];
+  for (const row of scoped) {
+    const match = (r: { tenantId: string; learnerId: string }) => r.tenantId === row.tenant_id && r.learnerId === row.learner_id;
+    const choice = selectEffectiveIepVersion(plans.filter(match), versions.filter(match), new Date());
+    if (choice.status !== "in_force" || choice.plan?.id !== row.id || !choice.version ||
+        choice.version.districtId !== choice.plan.districtId || choice.version.schoolId !== choice.plan.schoolId) continue;
+    selected.push(choice.version);
+    details.set(row.id, { versionNumber: choice.version.versionNumber, placement: null });
+  }
+  if (!selected.length) return details;
+  const keys = selected.map(v => ({ tenant_id: v.tenantId, learner_id: v.learnerId, district_id: v.districtId,
+    school_id: v.schoolId, plan_id: v.planId, version_id: v.id }));
+  const placements = await tx.select({ planId: spedPlacements.planId, description: spedPlacements.placementDescription })
+    .from(spedPlacements).where(and(isNull(spedPlacements.supersededById), sql`(
+      ${spedPlacements.tenantId},${spedPlacements.learnerId},${spedPlacements.districtId},${spedPlacements.schoolId},${spedPlacements.planId},${spedPlacements.versionId}
+    ) IN (SELECT * FROM jsonb_to_recordset(${JSON.stringify(keys)}::jsonb)
+      AS v(tenant_id uuid, learner_id uuid, district_id uuid, school_id uuid, plan_id uuid, version_id uuid))`))
+    .orderBy(spedPlacements.id);
+  for (const [planId, detail] of details) {
+    detail.placement = placements.filter((p: { planId: string }) => p.planId === planId)
+      .map((p: { description: string }) => p.description).join(" / ") || null;
+  }
+  return details;
+}
+
 export async function profileOversight(db: any) {
   return db.transaction(async (tx: any) => {
     const { canonical, legacy } = await cohorts(tx);
     const profileRows = sql`
-      SELECT p.id, p.learner_id, p.grade_level, p.placement, p.lifecycle_state, p.review_date,
+      SELECT p.id, NULL::uuid AS tenant_id, p.learner_id, p.grade_level, p.placement, p.lifecycle_state, p.review_date,
         p.revision_counter, p.review_date < now() AS due
         FROM iep_profiles p JOIN learners l ON l.id = p.learner_id
         WHERE l.tenant_id IN (${ids(legacy)})
       UNION ALL
-      SELECT p.id, p.learner_id, l.grade_level, NULL::text AS placement, p.lifecycle_state,
+      SELECT p.id, p.tenant_id, p.learner_id, l.grade_level, NULL::text AS placement, p.lifecycle_state,
         p.annual_review_due::timestamp AS review_date, NULL::integer AS revision_counter,
         p.annual_review_due < CURRENT_DATE AND p.lifecycle_state <> 'archived' AS due
         FROM sped_iep_plans p
@@ -51,12 +92,13 @@ export async function profileOversight(db: any) {
       SELECT lifecycle_state, count(*) AS n, count(*) FILTER (WHERE due) AS due FROM profiles GROUP BY lifecycle_state`));
     const dueRows = rows(await tx.execute(sql`WITH profiles AS (${profileRows})
       SELECT * FROM profiles WHERE due ORDER BY review_date, id LIMIT 200`));
+    const details = await dueLegalDetails(tx, dueRows);
     return {
       counts: Object.fromEntries(groups.map(g => [g.lifecycle_state, Number(g.n)])),
       reviewDue: groups.reduce((total, g) => total + Number(g.due), 0),
       profiles: dueRows.map(r => ({ id: r.id, learnerId: r.learner_id, gradeLevel: r.grade_level,
-        placement: r.placement, lifecycleState: r.lifecycle_state, reviewDate: iso(r.review_date),
-        revisionCounter: r.revision_counter ?? null })),
+        placement: details.get(r.id)?.placement ?? r.placement, lifecycleState: r.lifecycle_state, reviewDate: iso(r.review_date),
+        revisionCounter: r.revision_counter ?? null, ...(r.tenant_id ? { versionNumber: details.get(r.id)?.versionNumber ?? null } : {}) })),
     };
   }, snapshot);
 }

@@ -20,6 +20,7 @@ export async function dispatchInternalOwner(
   owner: string,
   scope: Scope,
   body: Record<string, unknown>,
+  reconcile: boolean,
 ): Promise<SubscriberResult> {
   const where = sql`tenant_id=${scope.tenantId}::uuid AND dsar_id=${scope.dsarId}::uuid AND owner=${owner}`;
   const task = await inTenant(db, scope.tenantId, async (tx) => {
@@ -30,23 +31,34 @@ export async function dispatchInternalOwner(
         sql`SELECT confirmed_result FROM ${familyErasureOwnerTasks} WHERE ${where} AND status='confirmed'`,
       ),
     );
-    if (prior) return prior;
+    if (prior && !reconcile) return { cached: prior.confirmed_result };
     return rows(
       await tx.execute(sql`UPDATE ${familyErasureOwnerTasks} SET status='dispatching',attempts=attempts+1,
-      next_attempt_at=now()+interval '20 seconds' WHERE ${where} AND status IN ('queued','dispatching') AND next_attempt_at<=now() RETURNING id`),
+      next_attempt_at=now()+interval '20 seconds' WHERE ${where} AND ((status IN ('queued','dispatching') AND next_attempt_at<=now()) OR (status='confirmed' AND ${reconcile})) RETURNING id,attempts,confirmed_result`),
     )[0];
   });
-  if (task?.confirmed_result) return task.confirmed_result;
+  if (task?.cached) return task.cached;
   const pending = { service: owner, ok: false, counts: {}, retryable: true, error: "owner_dispatch_pending" };
   if (!task) return pending;
   const endpoint = process.env[owner.replaceAll("-", "_").toUpperCase() + "_URL"];
   const result = endpoint
     ? await httpGovernanceFetch({ name: owner, baseUrl: endpoint }, "/__governance/erase", body)
     : { ...pending, error: "owner_endpoint_unconfigured" };
+  const cumulative = { ...result };
+  if (result.ok && task.confirmed_result) {
+    for (const field of ["counts", "anonymizedCounts"] as const) {
+      const previous = task.confirmed_result[field] as Record<string, number> | undefined;
+      if (!previous) continue;
+      const totals = { ...previous };
+      for (const [key, delta] of Object.entries(result[field] ?? {}))
+        totals[key] = (totals[key] ?? 0) + delta;
+      cumulative[field] = totals;
+    }
+  }
   await inTenant(db, scope.tenantId, async (tx) => {
     await tx.execute(sql`UPDATE ${familyErasureOwnerTasks} SET status=${result.ok ? "confirmed" : "queued"},
-      confirmed_result=${result.ok ? JSON.stringify(result) : null}::jsonb,
-      next_attempt_at=now()+interval '30 seconds' WHERE ${where} AND status='dispatching'`);
+      confirmed_result=coalesce(${result.ok ? JSON.stringify(cumulative) : null}::jsonb,confirmed_result),
+      next_attempt_at=now()+interval '30 seconds' WHERE ${where} AND status='dispatching' AND attempts=${task.attempts}`);
   });
   return result;
 }

@@ -102,6 +102,11 @@ test(
             assert.equal((await erase("iep-svc")).counts.family_drafts, 1);
             assert.equal((await erase("iep-svc")).ok, true);
             assert.equal(calls, 2);
+            const rescan=createFamilyOwnerFetch(tx,{reconcile:true});
+            const delta=await rescan({name:"iep-svc",baseUrl:""},"/__governance/erase",scope);
+            assert.equal(delta.counts.family_drafts,1);
+            assert.equal(calls,3);
+            assert.equal((await erase("iep-svc")).counts.family_drafts,2);
           } finally {
             if (oldEndpoint === undefined) delete process.env.IEP_SVC_URL;
             else process.env.IEP_SVC_URL = oldEndpoint;

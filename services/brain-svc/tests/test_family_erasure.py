@@ -1,15 +1,12 @@
 """Exercise the real HTTP subscriber and scoped SQL against isolated PostgreSQL."""
 
 import os
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
-
 from brain_svc.routes.governance import (
     _ADULT_REFS,
     _GLOBAL_CHILD,
@@ -17,6 +14,10 @@ from brain_svc.routes.governance import (
     get_db,
     router,
 )
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
 
 DB = os.getenv("AIVO_DELETION_TEST_DB")
 
@@ -56,12 +57,12 @@ def test_scoped_brain_receipt(monkeypatch):
             "brain",
         )
     }
-    body = dict(
-        tenantId=ids["tenant"],
-        subjectId=ids["child"],
-        subjectType="learner",
-        dsarId=ids["dsar"],
-    )
+    body = {
+        "tenantId": ids["tenant"],
+        "subjectId": ids["child"],
+        "subjectType": "learner",
+        "dsarId": ids["dsar"],
+    }
     headers = {"x-internal-key": "fixture-key"}
 
     def call():
@@ -150,9 +151,31 @@ def test_scoped_brain_receipt(monkeypatch):
         )
         assert call().json()["detail"] == "brain_erasure_dispatch_required"
         run("UPDATE family_erasure_owner_tasks SET status='dispatching'")
-        receipt = call()
+        # A writer already holding the shared alias guard must finish first.
+        # Observe the real database lock, then commit its last late write.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with scoped.begin() as pending:
+                pending.execute(
+                    text(
+                        "INSERT INTO brain_profile_changes(learner_id,tenant_id) VALUES(:child,:tenant)"
+                    ),
+                    ids,
+                )
+                response = pool.submit(call)
+                wait_by = time.monotonic() + 5
+                while time.monotonic() < wait_by:
+                    waiting = run(
+                        "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query ILIKE '%family_brain_write_guards%'"
+                    ).scalar_one()
+                    if waiting:
+                        break
+                    time.sleep(0.01)
+                assert waiting, (
+                    "the erasure must wait for the outstanding profile write"
+                )
+            receipt = response.result(timeout=5)
         assert receipt.status_code == 200, receipt.text
-        assert receipt.json()["counts"]["brain_profile_changes"] == 2
+        assert receipt.json()["counts"]["brain_profile_changes"] == 3
         assert receipt.json()["dsarId"] == ids["dsar"]
         assert run("SELECT count(*) FROM brain_profile_changes").scalar_one() == 2
         assert run("SELECT count(*) FROM adaptive_event_outbox").scalar_one() == 1

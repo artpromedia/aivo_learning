@@ -1,6 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { registerGovernanceSubscriber } from "@aivo/enterprise-core";
-import { deleteFamilyErasureRows, withFamilyErasureScope, type Database } from "@aivo/db";
+import {
+  deleteFamilyErasureRows,
+  fenceFamilyPrivateWrites,
+  withFamilyErasureScope,
+  type Database,
+} from "@aivo/db";
 import { sql } from "drizzle-orm";
 
 /** Owner of the private drafts and pre-plan family work. School plans, requests
@@ -11,6 +16,7 @@ export function registerFamilyIepErasure(app: FastifyInstance, db: Database) {
     service: "iep-svc",
     erase: (request) =>
       withFamilyErasureScope(db, request, async (tx, scope) => {
+        await fenceFamilyPrivateWrites(tx, scope);
         const tenant = sql`tenant_id=${scope.tenantId}::uuid`;
         const counts: Record<string, number> = {};
         if (!scope.learnerAliases.length) {
