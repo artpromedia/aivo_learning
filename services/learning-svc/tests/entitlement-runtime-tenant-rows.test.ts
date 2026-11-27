@@ -103,10 +103,10 @@ const ROWS: ReadonlyArray<{
   // A FAMILY's ended sponsorship grants nothing: the child learns on Free, never locked out.
   { type: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, served: "free", covered: false },
   { type: "B2C_FAMILY", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, served: "free", covered: false },
-  // An ORGANIZATION's ended sponsorship keeps governing: denied, never a live contract.
-  { type: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, served: "denied", covered: false },
-  { type: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, served: "denied", covered: false },
-  { type: "B2B_DISTRICT", plan: "district", stripeStatus: " Expired", periodEnd: null, served: "denied", covered: false },
+  // J1.5 universal expiry floor: an ORGANIZATION's ended sponsorship floors to Free (never served as a live contract, never locks out the learner).
+  { type: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, served: "free", covered: false },
+  { type: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, served: "free", covered: false },
+  { type: "B2B_DISTRICT", plan: "district", stripeStatus: " Expired", periodEnd: null, served: "free", covered: false },
   // Live rows keep what they grant — no silent downgrade of a paid family plan.
   { type: "B2C_FAMILY", plan: "pro", stripeStatus: " active", periodEnd: 20 * DAY, served: "pro", covered: true },
   { type: "B2C_FAMILY", plan: "pro", stripeStatus: "active", periodEnd: null, served: "pro", covered: true },
@@ -162,7 +162,7 @@ test("lesson gate: a live per-learner Pro plan is served over an ENDED sponsorsh
   assert.equal(access.downgradedFromPlanId, null);
 });
 
-test("lesson gate: a canceled per-learner plan falls through to the tenant row, read with the same period-end rule", { skip: SKIP }, async () => {
+test("lesson gate: a canceled per-learner plan falls through to the tenant row, flooring to Free under J1.5 when expired", { skip: SKIP }, async () => {
   const { resolveSessionAccess } = await import("@aivo/entitlement-runtime");
   const f = await oneLearnerTenant(
     "B2B_SCHOOL",
@@ -170,6 +170,6 @@ test("lesson gate: a canceled per-learner plan falls through to the tenant row, 
     { planId: "pro", status: "canceled", sponsorshipType: "consumer" },
   );
   const { access } = await resolveSessionAccess(db, { learnerId: f.learnerId, tenantId: f.tenantId, tutorKey: "nova", subjectId: "math", requestedAt: new Date() });
-  assert.equal(access.allowed, false, "the ended school contract governs; it is never served as live");
-  assert.equal(access.denialReason, "enterprise_contract_restriction");
+  assert.equal(access.allowed, true, "the ended school contract floors to Free under J1.5 (never served as live enterprise)");
+  assert.equal(access.planId, "free");
 });

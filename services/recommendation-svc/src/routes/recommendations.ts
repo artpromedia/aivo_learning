@@ -18,10 +18,11 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { explainProfileRecommendationApprovalRefusal, type TenantRole } from "@aivo/enterprise-core";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import {
   RECOMMENDATION_ENGAGEMENT_KINDS,
   recommendationEngagements,
+  recommendationFollowUps,
   resolveLearnerAccess,
   selectGoverningRevision,
   type LearnerAccessDecision,
@@ -206,6 +207,82 @@ export function registerRecommendationRoutes(
   const loadTenantEnrollment = deps.loadTenantEnrollment;
   const followUpResponsesByRecId = new Map<string, RecordedApproverFollowUp[]>();
 
+  /** Read durable post-approval follow-ups from Postgres (migration 0469 / D-08), falling back to memory only when db is absent. */
+  async function listFollowUpResponses(
+    recommendationId: string,
+    tenantId: string,
+  ): Promise<RecordedApproverFollowUp[]> {
+    if (!db) return [...(followUpResponsesByRecId.get(recommendationId) ?? [])];
+    return await (db as any).transaction(async (tx: any) => {
+      await tx.execute(sql`SELECT set_config('app.tenant_id', ${tenantId}, true)`);
+      const rows = await tx
+        .select()
+        .from(recommendationFollowUps)
+        .where(
+          and(
+            eq(recommendationFollowUps.tenantId, tenantId),
+            eq(recommendationFollowUps.recommendationId, recommendationId),
+          ),
+        )
+        .orderBy(asc(recommendationFollowUps.recordedAt));
+      return rows.map((row: any) => ({
+        actorId: String(row.actorId),
+        actorRole: String(row.actorRole),
+        responseType: "decline" as const,
+        context: (row.contextJson ?? {}) as RecordedApproverFollowUp["context"],
+        recordedAt:
+          row.recordedAt instanceof Date ? row.recordedAt.toISOString() : String(row.recordedAt),
+        approvalStood: row.approvalStood !== false,
+      }));
+    });
+  }
+
+  /** Durably record a post-approval decline in Postgres (migration 0469 / D-08), returning the updated chronological list. */
+  async function recordFollowUpResponse(
+    rec: ProfileRecommendation,
+    followUp: RecordedApproverFollowUp,
+  ): Promise<RecordedApproverFollowUp[]> {
+    if (!db) {
+      const list = followUpResponsesByRecId.get(rec.id) ?? [];
+      list.push(followUp);
+      followUpResponsesByRecId.set(rec.id, list);
+      return [...list];
+    }
+    return await (db as any).transaction(async (tx: any) => {
+      await tx.execute(sql`SELECT set_config('app.tenant_id', ${rec.tenantId}, true)`);
+      await tx.insert(recommendationFollowUps).values({
+        recommendationId: rec.id,
+        tenantId: rec.tenantId,
+        learnerId: rec.learnerId,
+        actorId: followUp.actorId,
+        actorRole: followUp.actorRole,
+        responseType: followUp.responseType,
+        contextJson: followUp.context ?? {},
+        approvalStood: followUp.approvalStood,
+        recordedAt: new Date(followUp.recordedAt),
+      });
+      const rows = await tx
+        .select()
+        .from(recommendationFollowUps)
+        .where(
+          and(
+            eq(recommendationFollowUps.tenantId, rec.tenantId),
+            eq(recommendationFollowUps.recommendationId, rec.id),
+          ),
+        )
+        .orderBy(asc(recommendationFollowUps.recordedAt));
+      return rows.map((row: any) => ({
+        actorId: String(row.actorId),
+        actorRole: String(row.actorRole),
+        responseType: "decline" as const,
+        context: (row.contextJson ?? {}) as RecordedApproverFollowUp["context"],
+        recordedAt:
+          row.recordedAt instanceof Date ? row.recordedAt.toISOString() : String(row.recordedAt),
+        approvalStood: row.approvalStood !== false,
+      }));
+    });
+  }
+
   /** The learner's enrolled grade from the learner record, or null without a db. */
   async function enrolledGradeOf(learnerId: string): Promise<string | null> {
     if (!db) return null;
@@ -382,7 +459,12 @@ export function registerRecommendationRoutes(
     const scope = await requireAdultLearnerScope(request, reply, recommendation.learnerId);
     if (!scope) return;
     const [projected] = await projectAdultRead([recommendation], request.enterpriseContext!.actorRole!, scope);
-    return projected;
+    const followUpResponses =
+      recommendation.type === "delivery_level_change" &&
+      (recommendation.status === "APPROVED" || recommendation.status === "AMENDED" || recommendation.status === "APPLIED")
+        ? await listFollowUpResponses(recommendation.id, recommendation.tenantId)
+        : [];
+    return followUpResponses.length > 0 ? { ...projected, followUpResponses } : projected;
   });
 
   app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
@@ -1090,9 +1172,7 @@ export function registerRecommendationRoutes(
             recordedAt,
             approvalStood: true,
           };
-          const list = followUpResponsesByRecId.get(recommendation.id) ?? [];
-          list.push(followUp);
-          followUpResponsesByRecId.set(recommendation.id, list);
+          const list = await recordFollowUpResponse(recommendation, followUp);
           void emitAuditEvent({
             tenantId: recommendation.tenantId,
             actorRole: actor.actorRole,

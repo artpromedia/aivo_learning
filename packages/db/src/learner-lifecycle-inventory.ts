@@ -1090,6 +1090,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  [
+    "recommendationFollowUps",
+    "recommendation_follow_ups",
+    ["learner_id"],
+    "review_required",
+  ],
   ["reportRuns", "report_runs", ["learner_id"], "review_required"],
   ["roleTaskRequests", "role_task_requests", ["learner_id"], "review_required"],
   [

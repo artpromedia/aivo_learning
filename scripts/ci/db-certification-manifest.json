@@ -263,6 +263,10 @@
           "minCases": 1
         },
         {
+          "file": "test/d13-teacher-enroll-seat.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "test/curriculum-publication-atomic.test.ts",
           "minCases": 8
         },
@@ -2747,6 +2751,10 @@
         {
           "file": "tests/r15-k-artifact-review-photos.test.ts",
           "minCases": 14
+        },
+        {
+          "file": "tests/s6-co-parent-homework-oversight.test.ts",
+          "minCases": 1
         },
         {
           "file": "tests/teaching-contract-authority.integration.test.ts",
