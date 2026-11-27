@@ -28,7 +28,7 @@ import { GRADE_BANDS, gradeBandIndex, normalizeGradeBand, parseGradeSpan } from 
 export const PLACEMENT_PROBE_SOURCE = "placement_probe" as const;
 export const PLACEMENT_PROBE_MIN_GRADED = 3;
 export const PLACEMENT_CONSENT_PATH = "/api/recommendations/internal/placement-consent";
-export const PLACEMENT_PROBE_CONSENT_EVENT = "learning.placement_probe_consent_requested";
+const PLACEMENT_PROBE_CONSENT_EVENT = "learning.placement_probe_consent_requested";
 
 export type PlacementProbeReason = "insufficient_items" | "not_measured";
 

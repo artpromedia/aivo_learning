@@ -142,7 +142,7 @@ export const PLACEMENT_V2_CHANGE_KIND = "baseline_placement_v2_consent" as const
 export const PLACEMENT_PROBE_CHANGE_KIND = "placement_probe_consent" as const;
 
 /** True for a placement probe consent recommendation. */
-export function isPlacementProbeConsentRecommendation(
+function isPlacementProbeConsentRecommendation(
   rec: Pick<ProfileRecommendation, "type" | "proposedValue">,
 ): boolean {
   if (rec.type !== "delivery_level_change") return false;
