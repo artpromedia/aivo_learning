@@ -31,6 +31,7 @@ async function buildSetup() {
   const cookie = (await import("@fastify/cookie")).default;
   const { createDb } = await import("@aivo/db");
   const { registerUserRoutes } = await import("../src/routes/users.js");
+  const { registerLearnerSsoRoutes } = await import("../src/routes/learner-sso.js");
   const { registerAuthRoutes } = await import("../src/routes/auth.js");
   const db = createDb(process.env.DATABASE_URL!);
   const app = Fastify();
@@ -38,6 +39,7 @@ async function buildSetup() {
   (app as any).db = db;
   await registerUserRoutes(app);
   await registerAuthRoutes(app);
+  await registerLearnerSsoRoutes(app);
   await app.ready();
   return { app, db };
 }
@@ -425,3 +427,46 @@ test(
     assert.equal(row.parentId, existingParent.id);
   },
 );
+
+test("a new shared device signs in the existing learner after a concurrent duplicate check and a teacher QR exchange", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { tenants, users, learners } = await import("@aivo/db");
+  const { signJWT, verifyJWT } = await import("@aivo/security");
+  const { eq } = await import("drizzle-orm");
+  const id = crypto.randomUUID();
+  const [tenant] = await db.insert(tenants).values({ name: "Picker " + id, type:"B2C_FAMILY" }).returning();
+  const [first, second, teacher] = await db.insert(users).values(
+    ["PARENT","PARENT","TEACHER"].map((role,i) => ({ tenantId:tenant.id, role, name:role, email:`picker-${id}-${i}@example.test` })) as any
+  ).returning();
+  const token = (u: typeof first) => signJWT({sub:u.id, role:u.role, tenantId:tenant.id});
+  const create = async (u: typeof first) => app.inject({ method:"POST", url:"/api/users/learners",
+    headers:{authorization:`Bearer ${await token(u)}`, "idempotency-key":crypto.randomUUID()},
+    payload:{name:"Alex", dateOfBirth:"2018-03-05", gradeLevel:"3", country:"US"} });
+  const concurrent = await Promise.all([create(first), create(first)]);
+  const saved = concurrent.find(r => r.statusCode === 200);
+  const duplicate = concurrent.find(r => r.statusCode === 409);
+  assert.ok(saved, JSON.stringify(concurrent.map(r => r.body)));
+  assert.equal(duplicate?.json().code, "duplicate_learner");
+  const learnerId = saved.json().learner.id;
+  assert.equal(duplicate?.json().existingLearnerId, learnerId);
+  assert.equal((await create(second)).statusCode, 200, "another guardian can have a child with identical details");
+
+  const headers = { authorization:`Bearer ${await token(teacher)}` };
+  const issue = await app.inject({method:"POST",url:"/api/auth/learner-badge/issue",headers,payload:{learnerId}});
+  assert.equal(issue.statusCode,201,issue.body);
+  const { badgeId, qrPayload, qrDataUrl } = issue.json();
+  assert.match(qrDataUrl,/^data:image\/png;base64,/);
+  const useBadge = () => app.inject({method:"POST",url:"/api/auth/learner-badge/login",payload:{qrPayload}});
+  const redeemed = await useBadge();
+  assert.equal(redeemed.statusCode,200,redeemed.body);
+  const result = redeemed.json();
+  assert.equal(result.learner.id, learnerId);
+  const claims = await verifyJWT(result.accessToken);
+  assert.equal(claims?.learnerId, learnerId);
+  assert.equal(claims?.sub, result.learner.userId);
+  assert.equal(claims?.tenantId, tenant.id);
+  assert.equal(claims?.role, "LEARNER");
+  assert.equal((await app.inject({method:"POST",url:"/api/auth/learner-badge/revoke",headers,payload:{badgeId}})).statusCode,200);
+  assert.equal((await useBadge()).statusCode,401);
+  assert.equal((await db.select().from(learners).where(eq(learners.parentId,first.id))).length,1);
+});

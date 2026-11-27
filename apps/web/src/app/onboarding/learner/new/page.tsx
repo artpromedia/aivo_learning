@@ -29,6 +29,7 @@ export default function AddLearnerPage() {
   const t = useTranslations("onboarding");
   const ta = useTranslations("onboarding.addLearner");
   const tc = useTranslations("common");
+  const profile = useTranslations("auth.profile");
   const router = useRouter();
   const params = useSearchParams();
   // Plan carried from /signup?plan=… — forwarded to the Choose-plan step so it
@@ -73,7 +74,8 @@ export default function AddLearnerPage() {
   // contract's seat limit was reached (409 LEARNER_LIMIT). Family accounts
   // never hit this — subscriptions are per learner, so parents can add as
   // many learners as they like.
-  const [submitError, setSubmitError] = React.useState<null | "generic" | "limit">(null);
+  const [submitError, setSubmitError] = React.useState<null | "generic" | "limit" | "duplicate">(null);
+  const [matching, setMatching] = React.useState<{ id: string; name: string; dob: string; grade: string } | null>(null);
 
   const zip5 = normalizeUsZip(zip);
   const countryCode = normalizeCountry(country);
@@ -92,13 +94,14 @@ export default function AddLearnerPage() {
       ? { zipCode: zip5 }
       : null;
 
-  const submit = async () => {
+  const submit = async (allowDuplicate = false) => {
     setTouched(true);
     if (!canSubmit || busy) return;
     setBusy(true);
     setSubmitError(null);
     const { result: res, pending, unappliedCorrections } = await submitLearnerCreate(pendingCreateRef.current, {
       firstName: name.trim(),
+      ...(allowDuplicate ? { allowDuplicate: true } : {}),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade,
       iep,
@@ -125,6 +128,14 @@ export default function AddLearnerPage() {
       if (dobProblem) {
         setServerDobProblem(dobProblem);
         return;
+      }
+      if (res.status === "error" && res.error?.code === "DUPLICATE_LEARNER") {
+        const match = res.error.details?.existingLearnerId;
+        if (typeof match === "string" && match) {
+          setMatching({ id: match, name: name.trim(), dob: dobState.kind === "ok" ? dobState.dateOfBirth : "", grade });
+          setSubmitError("duplicate");
+          return;
+        }
       }
       setSubmitError(res.status === "error" && res.error?.code === "LEARNER_LIMIT" ? "limit" : "generic");
     }
@@ -319,10 +330,16 @@ export default function AddLearnerPage() {
               fullWidth
               disabled={!canSubmit || busy}
               rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
-              onClick={submit}
+              onClick={() => void submit()}
             >
               {busy ? ta("creating") : ta("cta")}
             </Button>
+            {submitError === "duplicate" && matching && matching.name === name.trim() &&
+              dobState.kind === "ok" && matching.dob === dobState.dateOfBirth && matching.grade === grade && <div role="alert" className="mt-3 space-y-2">
+              <p className="font-bold">{profile("duplicateLearner")}</p>
+              <Link href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(matching.id)}`} className="block font-bold text-primary underline">{profile("useExistingProfile")}</Link>
+              <button type="button" disabled={busy} onClick={() => void submit(true)} className="min-h-[44px] text-sm underline">{profile("createDifferentLearner")}</button>
+            </div>}
             {submitError === "generic" && <FieldError>{ta("createError")}</FieldError>}
             {submitError === "limit" && (
               <div role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
