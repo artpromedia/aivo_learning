@@ -178,24 +178,47 @@ def assert_anthropic_fallback_boot_viable(
     *,
     truth_path: str | None = None,
 ) -> AnthropicFallbackConfig | None:
-    """PR1 / B1 boot guard: refuse to boot into a zero-model tutoring state.
+    """PR1 / B1 + Prompt T0 boot guard: refuse to boot into a zero-model state.
 
-    When ``AIVO_ANTHROPIC_FALLBACK_ENABLED`` is true, an empty
-    ``AIVO_ANTHROPIC_FALLBACK_TENANTS`` allow-list denies every tenant by
-    design (fail-closed). If zero owned traffic bindings are active, deploying
-    that configuration would silently cut off every live tutoring turn and fall
-    back to deterministic text. Refuse to boot with an actionable operator
-    message naming the two valid resolutions:
-      1. Inject explicit allow-listed tenant IDs via
-         ``AIVO_ANTHROPIC_FALLBACK_TENANTS`` (from Vault / cluster secrets), OR
-      2. Activate an owned model traffic binding and set
-         ``AIVO_ANTHROPIC_FALLBACK_ENABLED=false``.
+    Boot succeeds when:
+      * the interim Anthropic test bridge (``AIVO_TEST_BRIDGE_ENABLED=true``)
+        has a non-empty active tenant list (``AIVO_TEST_BRIDGE_TENANTS`` minus
+        ``AIVO_TEST_BRIDGE_CUTOVER_TENANTS``) and ``ANTHROPIC_API_KEY``, OR
+      * the legacy Anthropic fallback has a non-empty
+        ``AIVO_ANTHROPIC_FALLBACK_TENANTS`` allow-list, OR
+      * at least one owned model has an active traffic binding
+        (``activeTrafficBindings > 0`` or ``AIVO_OWNED_TRAFFIC_BINDINGS``), OR
+      * neither the test bridge nor the legacy fallback is enabled.
+
+    Otherwise refuse to boot with an actionable operator message (release
+    blocker B1). Always validates test-bridge configuration when enabled.
     """
+    from .anthropic_test_bridge import test_bridge_config
+
     e = os.environ if env is None else env
+    bridge_cfg = test_bridge_config(e)
     cfg = anthropic_fallback_config(priced_models, e)
+
+    active_bridge_tenants = (
+        bridge_cfg.tenants - bridge_cfg.cutover_tenants if bridge_cfg is not None else frozenset()
+    )
+    active_owned = _active_owned_traffic_bindings(e, truth_path=truth_path)
+
+    if bridge_cfg is not None:
+        if active_bridge_tenants or active_owned > 0:
+            return cfg
+        raise RuntimeError(
+            "ai-svc refused to boot (release blocker B1): "
+            "AIVO_TEST_BRIDGE_ENABLED=true with empty active "
+            "AIVO_TEST_BRIDGE_TENANTS and activeTrafficBindings=0 "
+            "(no owned model has a live traffic binding). Operator decision "
+            "required: populate AIVO_TEST_BRIDGE_TENANTS from Vault with "
+            "explicit test/pilot tenant IDs, OR bind an owned serving role."
+        )
+
     if cfg is None:
         return None
-    if not cfg.tenants and _active_owned_traffic_bindings(e, truth_path=truth_path) == 0:
+    if not cfg.tenants and active_owned == 0:
         raise RuntimeError(
             "ai-svc refused to boot (release blocker B1): "
             "AIVO_ANTHROPIC_FALLBACK_ENABLED=true with empty "
@@ -203,9 +226,11 @@ def assert_anthropic_fallback_boot_viable(
             "(no owned model has a live traffic binding). Every tutoring turn "
             "would be denied by the fail-closed tenant allow-list and drop to "
             "deterministic fallback. Operator decision required: either "
-            "populate AIVO_ANTHROPIC_FALLBACK_TENANTS from the secret store "
-            "with explicit pilot/demo tenant IDs, OR bind an owned serving "
-            "role and set AIVO_ANTHROPIC_FALLBACK_ENABLED=false."
+            "enable the interim test bridge (AIVO_TEST_BRIDGE_ENABLED=true + "
+            "AIVO_TEST_BRIDGE_TENANTS from Vault), populate "
+            "AIVO_ANTHROPIC_FALLBACK_TENANTS from the secret store with "
+            "explicit pilot/demo tenant IDs, OR bind an owned serving role "
+            "and set AIVO_ANTHROPIC_FALLBACK_ENABLED=false."
         )
     return cfg
 

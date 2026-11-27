@@ -39,6 +39,8 @@ export interface ModelReadinessRow {
   reasonCodes: string[];
   servable: boolean;
   ceiling: { name: string; maxStage: string } | null;
+  servedBy?: string | null;
+  provider?: string | null;
 }
 
 export function adaptModelReadiness(w: unknown): ModelReadinessRow[] {
@@ -80,6 +82,8 @@ export function adaptModelReadiness(w: unknown): ModelReadinessRow[] {
               maxStage: (ceilingRaw as Record<string, string>).maxStage,
             }
           : null,
+      servedBy: typeof row.servedBy === "string" ? row.servedBy : typeof row.served_by === "string" ? row.served_by : null,
+      provider: typeof row.provider === "string" ? row.provider : null,
     };
   });
 }

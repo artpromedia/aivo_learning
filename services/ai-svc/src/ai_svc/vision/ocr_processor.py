@@ -94,6 +94,8 @@ class ExtractedDocument:
     engine_version: str = ENGINE_VERSION
     deployment_id: str | None = None
     model_version: str | None = None
+    provider: str | None = None
+    served_by: str | None = None
     confirm_threshold: float = 0.75
     redactions: dict[str, int] = field(default_factory=dict)
 
@@ -114,6 +116,8 @@ class ExtractedDocument:
             "engine_version": self.engine_version,
             "deployment_id": self.deployment_id,
             "model_version": self.model_version,
+            "provider": self.provider,
+            "served_by": self.served_by,
             "confirm_threshold": self.confirm_threshold,
             "needs_confirmation_count": self.needs_confirmation_count,
             # Counts only — never the removed values.
@@ -126,12 +130,14 @@ async def process_ocr(
     text_input: str | None = None,
     mime_type: str = "image/jpeg",
     tenant_id: str | None = None,
+    learner_ref: str | None = None,
 ) -> ExtractedDocument:
     """Extract problems from a homework photo, a PDF, or pasted text.
 
     * Pasted text and PDFs with a text layer never call a model and need no
       tenant.
-    * A photo is read by the Aivo reading model; the tenant is REQUIRED
+    * A photo is read by the Aivo reading model (or the T0 test bridge for
+      allow-listed bridge tenants); the tenant is REQUIRED
       (:class:`TenantBudgetRequired`, before any call).
     * A PDF with no text layer is not sent anywhere: it is refused as
       ``ocr_unsupported_file`` so the client can ask for a photo or typing.
@@ -149,7 +155,10 @@ async def process_ocr(
         return await _process_pdf(image_base64)
 
     reading = await read_homework_image(
-        image_base64=image_base64, mime_type=mime_type, tenant_id=tenant_id
+        image_base64=image_base64,
+        mime_type=mime_type,
+        tenant_id=tenant_id,
+        learner_ref=learner_ref,
     )
     return await _document_from_reading(reading)
 
@@ -165,6 +174,8 @@ async def _document_from_reading(reading: OcrReading) -> ExtractedDocument:
     doc.model = reading.model
     doc.deployment_id = reading.deployment_id
     doc.model_version = reading.model_version
+    doc.provider = reading.provider
+    doc.served_by = reading.served_by
     doc.redactions = dict(redaction.removed)
     if not doc.problems:
         raise OcrFailed("ocr_unreadable", retryable=True, reason="no_problems")

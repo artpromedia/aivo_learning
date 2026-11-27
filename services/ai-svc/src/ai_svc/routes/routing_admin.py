@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from ..internal_secret import internal_sender_secret
 from ..routing import flags, review_queue
+from ..services.anthropic_test_bridge import test_bridge_status_snapshot
 from ..services.self_hosted_route import halt_status, routing_counters
 
 # The public dev default in local development only; production and staging
@@ -54,6 +55,7 @@ async def routing_status() -> dict[str, Any]:
     return {
         "dualModelRouting": flags.snapshot(),
         "selfHostedRouting": {"counters": routing_counters(), "halted": halt_status()},
+        "testBridge": test_bridge_status_snapshot(),
     }
 
 

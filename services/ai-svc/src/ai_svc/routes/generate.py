@@ -252,6 +252,10 @@ class ContentResponse(BaseModel):
     #                         and content digests (_StudioTurn.view)
     # Additive and optional: an older client that ignores it is unaffected.
     serving: dict | None = None
+    provider: str | None = None
+    served_by: str | None = None
+    cost_cents: int | None = None
+    latency_ms: int | None = None
 
 
 class TutorChatRequest(BaseModel):
@@ -317,6 +321,10 @@ class TutorChatResponse(BaseModel):
     # local validator's verdict stands) | "unavailable" (evaluator did not
     # answer) | "not_applicable" (guardrails flag off).
     policy_outcome: str = "not_applicable"
+    provider: str | None = None
+    served_by: str | None = None
+    cost_cents: int | None = None
+    latency_ms: int | None = None
 
 
 @router.post("/generate", response_model=ContentResponse)
@@ -564,6 +572,8 @@ async def generate_content(req: ContentRequest):
     cache_hit = bool(result.get("cache_hit"))
     serving = {
         "mode": "aivo_self_hosted" if self_hosted else "hosted_fallback",
+        "provider": result.get("provider"),
+        "served_by": result.get("served_by"),
         "deployment_id": result.get("deployment_id") if self_hosted else None,
         "artifact_digest": result.get("artifact_digest") if self_hosted else None,
         "serving_stage": result.get("serving_stage") if self_hosted else None,
@@ -638,6 +648,10 @@ async def generate_content(req: ContentRequest):
         quality_gate_passed=quality["passed"],
         quality_gate_log=quality,
         serving=serving,
+        provider=result.get("provider"),
+        served_by=result.get("served_by"),
+        cost_cents=result.get("cost_cents"),
+        latency_ms=result.get("latency_ms"),
     )
 
 
@@ -1360,6 +1374,8 @@ async def _generate_lesson_studio(
     cache_hit = bool(result.get("cache_hit"))
     serving = {
         "mode": "aivo_self_hosted" if self_hosted else "hosted_fallback",
+        "provider": result.get("provider"),
+        "served_by": result.get("served_by"),
         "deployment_id": result.get("deployment_id") if self_hosted else None,
         "artifact_digest": result.get("artifact_digest") if self_hosted else None,
         "serving_stage": result.get("serving_stage") if self_hosted else None,
@@ -1413,6 +1429,10 @@ async def _generate_lesson_studio(
         quality_gate_passed=True,
         quality_gate_log=gate_log,
         serving=serving,
+        provider=result.get("provider"),
+        served_by=result.get("served_by"),
+        cost_cents=result.get("cost_cents"),
+        latency_ms=result.get("latency_ms"),
     )
 
 
@@ -2026,6 +2046,10 @@ async def tutor_chat(req: TutorChatRequest):
         gated=gated,
         answer_withholding=answer_withholding,
         policy_outcome=policy_outcome,
+        provider=result.get("provider"),
+        served_by=result.get("served_by"),
+        cost_cents=result.get("cost_cents"),
+        latency_ms=result.get("latency_ms"),
     )
 
 

@@ -22,6 +22,16 @@ from ..routing.taxonomy import RoutingDecision
 from . import hosted_reservations
 from .ai_kill_switch import refuse_if_ai_killed
 from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
+from .anthropic_test_bridge import (
+    SERVED_BY_TEST_BRIDGE,
+    TestBridgeConfig,
+    TestBridgeDegraded,
+    TestBridgeRefusal,
+    TestBridgeUnavailable,
+    invoke_test_bridge,
+    resolve_bridge_role,
+    test_bridge_config,
+)
 from .budget_caps import (
     FleetBudgetUnavailable,
     TenantBudgetRequired,
@@ -149,6 +159,12 @@ MODEL_PRIORITY = [
 # Any Opus added to a chain must be added here in the same commit; the
 # accompanying test enforces that rather than trusting review to catch it.
 MODELS_WITHOUT_TEMPERATURE = {
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
     "anthropic/claude-opus-5",
     "anthropic/claude-opus-4-8",
     "anthropic/claude-opus-4-7",
@@ -158,6 +174,8 @@ MODELS_WITHOUT_TEMPERATURE = {
 # flipped this default; Opus 4.8 and 4.7 still run without thinking when the
 # parameter is omitted. See `_thinking_config` for why we don't inherit it.
 MODELS_THINKING_ON_BY_DEFAULT = {
+    "anthropic/claude-opus-5-5",
+    "claude-opus-5-5",
     "anthropic/claude-opus-5",
 }
 
@@ -166,6 +184,12 @@ MODELS_THINKING_ON_BY_DEFAULT = {
 # failure mode that matters. Published rates are per MILLION tokens: divide
 # by 1000 (Opus $5/$25 per MTok → 0.005/0.025 per 1K).
 COST_PER_1K_TOKENS = {
+    "anthropic/claude-opus-5-5": {"prompt": 0.005, "completion": 0.025},
+    "anthropic/claude-sonnet-5-5": {"prompt": 0.003, "completion": 0.015},
+    "anthropic/claude-haiku-5-5": {"prompt": 0.001, "completion": 0.005},
+    "claude-opus-5-5": {"prompt": 0.005, "completion": 0.025},
+    "claude-sonnet-5-5": {"prompt": 0.003, "completion": 0.015},
+    "claude-haiku-5-5": {"prompt": 0.001, "completion": 0.005},
     "anthropic/claude-opus-5": {"prompt": 0.005, "completion": 0.025},
     "anthropic/claude-opus-4-8": {"prompt": 0.005, "completion": 0.025},
     "anthropic/claude-opus-4-7": {"prompt": 0.005, "completion": 0.025},
@@ -1078,6 +1102,14 @@ async def generate_completion(
     from ..routing import flags as routing_flags
     from ..routing.taxonomy import HIGH_IMPACT_TASKS
 
+    bridge_cfg = test_bridge_config() if hosted_allowed is not False else None
+    bridge_eligible = bool(
+        bridge_cfg
+        and routing is not None
+        and bridge_cfg.allows(tenant_id)
+        and isinstance(user_prompt, str)
+    )
+
     config = anthropic_fallback_config(COST_PER_1K_TOKENS) if hosted_allowed is not False else None
     high_impact = routing is not None and (
         routing.signals.task_type in HIGH_IMPACT_TASKS or routing.signals.high_impact_iep
@@ -1090,7 +1122,7 @@ async def generate_completion(
     purpose_excluded = bool(
         config is not None and any(config.is_purpose_excluded(p) for p in effective_purposes)
     )
-    eligible = bool(
+    legacy_eligible = bool(
         config
         and routing is not None
         and config.allows(tenant_id, purpose=purpose)
@@ -1098,6 +1130,7 @@ async def generate_completion(
         and not high_impact
         and isinstance(user_prompt, str)
     )
+    eligible = bridge_eligible or legacy_eligible
 
     # WS3 item 2: Short-circuit the owned plane BEFORE calling
     # generate_completion_self_hosted or entering the 5 s owned_timeout when
@@ -1141,8 +1174,14 @@ async def generate_completion(
         try:
             if not eligible:
                 return await owned
-            assert config is not None
-            async with asyncio.timeout(config.owned_timeout):
+            if config is not None:
+                owned_timeout = config.owned_timeout
+            else:
+                try:
+                    owned_timeout = float(os.getenv("AIVO_TEST_BRIDGE_OWNED_TIMEOUT_SECONDS", "5"))
+                except ValueError:
+                    owned_timeout = 5.0
+            async with asyncio.timeout(owned_timeout):
                 return await owned
         except TimeoutError:
             if not eligible:
@@ -1163,6 +1202,41 @@ async def generate_completion(
             }
             if any(a.get("outcome") not in allowed_outcomes for a in attempted):
                 raise
+
+    if bridge_eligible:
+        assert bridge_cfg is not None and tenant_id is not None and routing is not None
+        assert isinstance(user_prompt, str)
+        # Prompt T0 item 5: Every bridge request with learner context must carry
+        # learner_ref and pass the per-learner third-party consent check, with
+        # NO bypass (hosted_allowed=True never skips consent on the bridge).
+        learner_ref = (routing.learner_ref or "").strip()
+        if not learner_ref:
+            raise SelfHostedUnavailable(
+                attempted=[*attempted, {"outcome": "third_party_ai_learner_ref_missing"}]
+            )
+        from .third_party_ai_permission import has_third_party_ai_permission
+
+        if not await has_third_party_ai_permission(tenant_id, learner_ref):
+            raise SelfHostedUnavailable(
+                attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
+            )
+        return await _anthropic_test_bridge_completion(
+            config=bridge_cfg,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            messages=_fallback_messages,
+            max_tokens=max_tokens,
+            tenant_id=tenant_id,
+            response_format=(
+                hosted_response_format if hosted_response_format is not None else response_format
+            ),
+            prompt_version=prompt_version,
+            routing=routing,
+            requested_model=preferred_model,
+            purpose=purpose,
+            attempted=attempted,
+        )
+
     assert config is not None and tenant_id is not None
     assert isinstance(user_prompt, str)
     # WS3 item 1: Mandatory consent enforcement for any non-synthetic request.
@@ -1464,6 +1538,249 @@ async def _anthropic_fallback_completion(
         "cost_cents": cost_cents,
         "cache_hit": False,
         "cache_read_tokens": 0,
+        "receipt_id": receipt_id,
+        "requested_model": requested_model,
+        "validation": report.receipt_view(),
+        "quality_gate": report.quality_gate,
+    }
+
+
+async def _anthropic_test_bridge_completion(
+    *,
+    config: TestBridgeConfig,
+    system_prompt: str,
+    user_prompt: str,
+    messages: list[dict] | None,
+    max_tokens: int,
+    tenant_id: str,
+    response_format: dict | None,
+    prompt_version: str | None,
+    routing: RoutingContext | None,
+    requested_model: str | None,
+    purpose: str | None,
+    attempted: list[dict],
+) -> dict:
+    """Interim Anthropic test bridge completion (Prompt T0 / D7).
+
+    Uses the official ``anthropic`` Python SDK Messages API via
+    ``anthropic_test_bridge.invoke_test_bridge``, never LiteLLM. Every
+    response carries ``provider="anthropic"``, ``model=<id>``, and
+    ``served_by="test_bridge"``.
+    """
+    from ..routing.policy import validation_requirements
+    from ..routing.validation import ValidationContext, validate_output
+    from .moderation_client import is_model_disabled
+    from .quality_gate import PII_PATTERNS
+
+    role = resolve_bridge_role(
+        purpose=purpose,
+        prompt_version=prompt_version,
+        task_type=routing.signals.task_type if routing is not None else None,
+    )
+    model = config.model_for_role(role)
+    refuse_if_ai_killed(
+        task_type=routing.signals.task_type if routing is not None else None,
+        model=model,
+    )
+    require_tenant_budget(tenant_id, purpose=f"test_bridge.{role}")
+    await get_ledger().check(tenant_id)
+    if is_model_disabled(model):
+        raise SelfHostedUnavailable(
+            attempted=[*attempted, {"model": model, "outcome": "skipped_breaker"}]
+        )
+
+    msgs_to_check = (
+        messages
+        if messages is not None
+        else [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+    )
+    if any(
+        not isinstance(m.get("content"), str)
+        or any(re.search(pattern, m["content"]) for pattern in PII_PATTERNS.values())
+        for m in msgs_to_check
+    ):
+        raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": "input_transfer_blocked"}])
+
+    try:
+        bridge_res = await invoke_test_bridge(
+            config=config,
+            tenant_id=tenant_id,
+            role=role,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            messages=messages,
+            max_tokens=max_tokens,
+            response_format=response_format,
+        )
+    except TestBridgeDegraded as exc:
+        raise SelfHostedUnavailable(
+            attempted=[*attempted, {"model": model, "outcome": exc.reason}]
+        ) from None
+    except TestBridgeRefusal as exc:
+        route = [*attempted, {"model": model, "outcome": "test_bridge_refused"}]
+        receipt_id = emit_routing_receipt(
+            tenant_id=tenant_id,
+            requested_model=requested_model,
+            served_model=model,
+            route=route,
+            system_prompt=system_prompt,
+            response_content="",
+            prompt_tokens=0,
+            completion_tokens=0,
+            cost_cents=0,
+            cache_hit=False,
+            prompt_version=prompt_version,
+            served_pool="hosted-fallback",
+        )
+        raise AnthropicOutputRejected(
+            attempted=route,
+            model=model,
+            prompt_tokens=0,
+            completion_tokens=0,
+            retryable=False,
+            feedback=f"test_bridge_refusal:{exc.category}",
+            finish_reason="refusal",
+            failed_stages=[],
+            receipt_id=receipt_id,
+            model_version=model,
+            provider_request_id=exc.request_id,
+        ) from None
+    except TestBridgeUnavailable:
+        raise AnthropicFallbackUnavailable(
+            attempted=[*attempted, {"model": model, "outcome": "test_bridge_unavailable"}]
+        ) from None
+
+    content = bridge_res["content"]
+    prompt_tokens = int(bridge_res["prompt_tokens"])
+    completion_tokens = int(bridge_res["completion_tokens"])
+    cost_cents = int(bridge_res["cost_cents"])
+    await get_ledger().record(tenant_id, cost_cents)
+
+    ctx = ValidationContext(
+        task_type=routing.signals.task_type if routing else "tutor_conversation",
+        requirements=validation_requirements(routing.signals)
+        if routing
+        else [
+            "schema",
+            "policy",
+            "age_appropriateness",
+            "hallucination_indicators",
+            "safety_escalation",
+            "pii",
+        ],
+        tenant_id=tenant_id,
+        model_used=model,
+    )
+    if routing:
+        signals = routing.signals.normalized()
+        ctx.delivery_level, ctx.functioning_level = (
+            routing.delivery_level,
+            signals.functioning_level,
+        )
+        ctx.grade_band, ctx.subject, ctx.tutor_key = (
+            signals.grade_band,
+            signals.subject,
+            signals.tutor_key,
+        )
+        ctx.curriculum_refs, ctx.retrieval_reference_ids = (
+            routing.curriculum_refs,
+            routing.retrieval_reference_ids,
+        )
+        ctx.math_checks, ctx.expected_answer = list(routing.math_checks), routing.expected_answer
+        ctx.response_validator = routing.response_validator
+        ctx.accessibility_needs = signals.accessibility_needs
+        ctx.sensory_profile, ctx.accommodations, ctx.access_plan = (
+            routing.sensory_profile,
+            routing.accommodations,
+            routing.access_plan,
+        )
+        ctx.learner_id, ctx.session_id, ctx.tutor_sku = (
+            routing.learner_ref,
+            routing.session_id,
+            routing.tutor_sku,
+        )
+    report = validate_output(content, ctx)
+    schema_ok = True
+    if response_format:
+        try:
+            import jsonschema
+
+            parsed = json.loads(content)
+            if response_format.get("type") == "json_schema":
+                schema_obj = (
+                    response_format["json_schema"]["schema"]
+                    if isinstance(response_format.get("json_schema"), dict)
+                    else response_format.get("schema")
+                )
+                if schema_obj:
+                    jsonschema.validate(parsed, schema_obj)
+        except (ValueError, KeyError, jsonschema.ValidationError, jsonschema.SchemaError):
+            schema_ok = False
+
+    finish_reason = bridge_res.get("finish_reason")
+    served = (
+        report.verdict == "pass"
+        and schema_ok
+        and finish_reason not in {"length", "max_tokens", "refusal", "content_filter"}
+    )
+    route = [
+        *attempted,
+        {
+            "model": model,
+            "served_by": SERVED_BY_TEST_BRIDGE,
+            "outcome": "served" if served else "test_bridge_validation_failed",
+        },
+    ]
+    receipt_id = emit_routing_receipt(
+        tenant_id=tenant_id,
+        requested_model=requested_model,
+        served_model=model,
+        route=route,
+        system_prompt=system_prompt,
+        response_content=content,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cost_cents=cost_cents,
+        cache_hit=bool(bridge_res.get("cache_hit")),
+        prompt_version=prompt_version,
+        served_pool="hosted-fallback",
+        validation=report.receipt_view(),
+    )
+    if not served:
+        raise AnthropicOutputRejected(
+            attempted=route,
+            model=model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            retryable=finish_reason not in {"refusal", "content_filter"},
+            feedback=_rejection_feedback(report, ctx, content, schema_ok, finish_reason),
+            finish_reason=str(finish_reason) if finish_reason is not None else None,
+            failed_stages=[s.receipt_view() for s in report.failures],
+            receipt_id=receipt_id,
+            model_version=_provider_string(bridge_res.get("model_version")),
+            provider_request_id=_provider_string(bridge_res.get("provider_request_id")),
+        )
+    return {
+        "content": content,
+        "model": model,
+        "self_hosted": False,
+        "served_pool": "hosted-fallback",
+        "provider": "anthropic",
+        "served_by": SERVED_BY_TEST_BRIDGE,
+        "bridge_role": role,
+        "model_version": _provider_string(bridge_res.get("model_version")),
+        "provider_request_id": _provider_string(bridge_res.get("provider_request_id")),
+        "finish_reason": str(finish_reason) if finish_reason is not None else None,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+        "cost_cents": cost_cents,
+        "latency_ms": bridge_res.get("latency_ms"),
+        "cache_hit": bool(bridge_res.get("cache_hit")),
+        "cache_read_tokens": int(bridge_res.get("cache_read_tokens") or 0),
         "receipt_id": receipt_id,
         "requested_model": requested_model,
         "validation": report.receipt_view(),

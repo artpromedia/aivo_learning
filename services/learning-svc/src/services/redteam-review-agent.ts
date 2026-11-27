@@ -856,6 +856,9 @@ export interface RedteamReviewVerdict {
   evidence: Array<{ stage: string; code: string; quote: string; confidence?: number }>;
   decidedAt: string;
   reviewerOfRecord: typeof REDTEAM_AGENT_REVIEWER_OF_RECORD;
+  /** Model serving provenance (Prompt T0 item 6): e.g. provider="anthropic", servedBy="test_bridge". */
+  provider?: string;
+  servedBy?: "owned" | "test_bridge";
 }
 
 export interface RedteamPipelineInput {
@@ -868,6 +871,9 @@ export interface RedteamPipelineInput {
   locale?: string;
   generatorModelId: string;
   generatorModelFamily: string;
+  /** Optional provider & serving mode label (Prompt T0: provider="anthropic", servedBy="test_bridge"). */
+  provider?: string;
+  servedBy?: "owned" | "test_bridge";
   omniEduLineage?: ReviewerIndependenceInput["omniEduLineage"];
   thirdReviewerModelFamily?: string;
   reviewerClient: RedteamReviewerModelClient;
@@ -1284,6 +1290,8 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
       evidence,
       decidedAt,
       reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
+      ...(input.provider ? { provider: input.provider } : {}),
+      ...(input.servedBy ? { servedBy: input.servedBy } : {}),
     };
     return {
       ...unsigned,

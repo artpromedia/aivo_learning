@@ -515,7 +515,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       runPlan = pinnedPlan(resolved, generation);
     } else {
       // A fresh generation (none yet, or the approved profile / access plan changed since): the serving gate first.
-      const gate = studioServingRefusal(decision);
+      const gate = studioServingRefusal(decision, process.env, { tenantId: who.tenantId });
       if (gate) return refuse(gate);
     }
 
