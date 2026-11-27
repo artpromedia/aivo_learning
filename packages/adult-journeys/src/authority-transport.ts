@@ -550,20 +550,41 @@ export async function executeAuthorityCommand(
       return ok({ route: { ...route, subview: undefined }, message: t('authority.ownershipCanceled') });
     }
 
+    const resolveInvitationScopes = (): string[] => {
+      if (typeof params.scopeIds === 'string' && params.scopeIds.trim()) {
+        try {
+          const parsed = JSON.parse(params.scopeIds);
+          if (Array.isArray(parsed)) {
+            const list = parsed.filter((id): id is string => typeof id === 'string' && id.trim().length > 0);
+            if (list.length > 0) return list;
+          }
+        } catch {
+          // Fall through to form values when scopeIds is not valid JSON.
+        }
+      }
+      return Object.entries(values)
+        .filter(([k, v]) => (k.startsWith('scope.') || k.startsWith('scope:')) && v === 'true')
+        .map(([k]) => k.slice(6));
+    };
+
+    const resolveRecipientEmail = (): string =>
+      (params.recipientEmail || values.recipientEmail || values.recipient || values.email || '').trim();
+
+    const resolveDuration = (): string => (params.duration || values.duration || '').trim();
+
     if (action.name === 'invitations.issue') {
       if (!route.learnerId || !route.source) return null;
-      const scopes = Object.entries(values)
-        .filter(([k, v]) => k.startsWith('scope:') && v === 'true')
-        .map(([k]) => k.slice(6));
+      const scopes = resolveInvitationScopes();
+      const duration = resolveDuration();
       const res = obj(
         await req(`${base}/learners/${enc(route.learnerId)}/invitations`, {
           method: 'POST',
           body: {
             source: route.source,
             flow: params.flow || values.flow,
-            recipientEmail: (values.recipient || values.email || '').trim(),
+            recipientEmail: resolveRecipientEmail(),
             scopes,
-            ...(values.duration ? { duration: values.duration } : {}),
+            ...(duration ? { duration } : {}),
             ...(params.operationId ? { operationId: params.operationId } : {}),
           },
           signal,
@@ -590,7 +611,7 @@ export async function executeAuthorityCommand(
         await req(`${base}/learners/${enc(route.learnerId)}/guardian-requests`, {
           method: 'POST',
           body: {
-            recipientEmail: (values.recipient || values.email || '').trim(),
+            recipientEmail: resolveRecipientEmail(),
             ...(params.operationId ? { operationId: params.operationId } : {}),
           },
           signal,
@@ -669,16 +690,15 @@ export async function executeAuthorityCommand(
       const recordId = params.recordId || route.recordId;
       const revision = params.revision || route.revision;
       if (!route.learnerId || !route.source || !recordId || !revision) return null;
-      const scopes = Object.entries(values)
-        .filter(([k, v]) => k.startsWith('scope:') && v === 'true')
-        .map(([k]) => k.slice(6));
+      const scopes = resolveInvitationScopes();
+      const duration = resolveDuration();
       const res = obj(
         await req(`${base}/learners/${enc(route.learnerId)}/memberships/${enc(recordId)}`, {
           method: 'PATCH',
           body: {
             source: route.source,
             scopes,
-            ...(values.duration ? { duration: values.duration } : {}),
+            ...(duration ? { duration } : {}),
             revision,
           },
           signal,
