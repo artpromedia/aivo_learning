@@ -23177,7 +23177,15 @@
         "brainReadyReview": "{name} さんの学習ブレインを確認できます",
         "approving": "承認中…",
         "approveProfile": "プロファイルを承認",
-        "reviewCorrect": "確認して修正"
+        "reviewCorrect": "確認して修正",
+        "buildNow": "バーチャル・ブレインを作成",
+        "buildStarting": "開始しています…",
+        "adjustDetails": "詳細を調整",
+        "adjustLabel": "Aivoに何を変更してほしいですか？",
+        "adjustSend": "再確認に送る",
+        "adjustSending": "送信しています…",
+        "adjustSent": "ありがとうございます。メモが保存され、バーチャル・ブレインは再び確認待ちになりました。",
+        "adjustFailed": "メモを保存できませんでした。もう一度お試しください。"
       },
       "provisionLearner": {
         "enterName": "学習者の名前を入力してください。",

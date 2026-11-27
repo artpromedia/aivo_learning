@@ -23177,7 +23177,15 @@
         "brainReadyReview": "Le cerveau d'apprentissage de {name} est prêt à être vérifié",
         "approving": "Approbation…",
         "approveProfile": "Approuver le profil",
-        "reviewCorrect": "Vérifier et corriger"
+        "reviewCorrect": "Vérifier et corriger",
+        "buildNow": "Créer le Cerveau virtuel",
+        "buildStarting": "Démarrage…",
+        "adjustDetails": "Ajuster les détails",
+        "adjustLabel": "Que doit modifier Aivo ?",
+        "adjustSend": "Envoyer pour un nouvel examen",
+        "adjustSending": "Envoi…",
+        "adjustSent": "Merci — votre note est enregistrée et le Cerveau virtuel est de nouveau en examen.",
+        "adjustFailed": "Impossible d’enregistrer votre note. Veuillez réessayer."
       },
       "provisionLearner": {
         "enterName": "Saisissez le nom de l'apprenant.",

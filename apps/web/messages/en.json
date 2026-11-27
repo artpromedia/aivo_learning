@@ -24370,7 +24370,15 @@
         "brainReadyReview": "{name}'s learning brain is ready for review",
         "approving": "Approving…",
         "approveProfile": "Approve profile",
-        "reviewCorrect": "Review & correct"
+        "reviewCorrect": "Review & correct",
+        "buildNow": "Build the Virtual Brain",
+        "buildStarting": "Starting…",
+        "adjustDetails": "Adjust details",
+        "adjustLabel": "What should Aivo change?",
+        "adjustSend": "Send for re-review",
+        "adjustSending": "Sending…",
+        "adjustSent": "Thanks — your note was saved and the Virtual Brain is back in review.",
+        "adjustFailed": "Couldn't save your note. Please try again."
       },
       "provisionLearner": {
         "enterName": "Enter the learner's name.",

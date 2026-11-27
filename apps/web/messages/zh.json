@@ -23177,7 +23177,15 @@
         "brainReadyReview": "{name} 的学习大脑已可供查看",
         "approving": "正在批准…",
         "approveProfile": "批准档案",
-        "reviewCorrect": "查看并更正"
+        "reviewCorrect": "查看并更正",
+        "buildNow": "创建虚拟大脑",
+        "buildStarting": "正在开始…",
+        "adjustDetails": "调整详情",
+        "adjustLabel": "你希望 Aivo 修改什么？",
+        "adjustSend": "发送以重新审阅",
+        "adjustSending": "正在发送…",
+        "adjustSent": "谢谢——你的备注已保存，虚拟大脑已重新进入审阅。",
+        "adjustFailed": "无法保存你的备注，请重试。"
       },
       "provisionLearner": {
         "enterName": "请输入学习者的姓名。",

@@ -23177,7 +23177,15 @@
         "brainReadyReview": "El cerebro de aprendizaje de {name} está listo para revisar",
         "approving": "Aprobando…",
         "approveProfile": "Aprobar perfil",
-        "reviewCorrect": "Revisar y corregir"
+        "reviewCorrect": "Revisar y corregir",
+        "buildNow": "Crear el Cerebro Virtual",
+        "buildStarting": "Iniciando…",
+        "adjustDetails": "Ajustar detalles",
+        "adjustLabel": "¿Qué debería cambiar Aivo?",
+        "adjustSend": "Enviar para nueva revisión",
+        "adjustSending": "Enviando…",
+        "adjustSent": "Gracias: tu nota se guardó y el Cerebro Virtual volvió a revisión.",
+        "adjustFailed": "No se pudo guardar tu nota. Inténtalo de nuevo."
       },
       "provisionLearner": {
         "enterName": "Ingresa el nombre del estudiante.",

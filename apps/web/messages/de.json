@@ -23177,7 +23177,15 @@
         "brainReadyReview": "Das Lerngehirn von {name} ist bereit zur Überprüfung",
         "approving": "Genehmigung läuft…",
         "approveProfile": "Profil genehmigen",
-        "reviewCorrect": "Überprüfen und korrigieren"
+        "reviewCorrect": "Überprüfen und korrigieren",
+        "buildNow": "Virtuelles Gehirn erstellen",
+        "buildStarting": "Wird gestartet…",
+        "adjustDetails": "Details anpassen",
+        "adjustLabel": "Was soll Aivo ändern?",
+        "adjustSend": "Zur erneuten Prüfung senden",
+        "adjustSending": "Wird gesendet…",
+        "adjustSent": "Danke – Ihre Notiz wurde gespeichert und das Virtuelle Gehirn ist wieder in Prüfung.",
+        "adjustFailed": "Ihre Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
       },
       "provisionLearner": {
         "enterName": "Gib den Namen des Lernenden ein.",

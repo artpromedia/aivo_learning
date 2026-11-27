@@ -1,7 +1,7 @@
 import * as React from "react";
 import { MobileButton } from "@mobile/components/mobile-foundation";
 import { View, ScrollView, StyleSheet, AccessibilityInfo } from "react-native";
-import { Text } from "../components/ApprovedType";
+import { Text, TextInput } from "../components/ApprovedType";
 import { ParentPressable as Pressable, ParentCard, ParentResultPanel, resultState } from "@mobile/components/mobile-parent";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
@@ -209,6 +209,11 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const [playing, setPlaying] = React.useState(true);
   const [soundOn, setSoundOn] = React.useState(false);
   const [approving, setApproving] = React.useState(false);
+  const [building, setBuilding] = React.useState(false);
+  const [buildBlockers, setBuildBlockers] = React.useState<string[]>([]);
+  const [adjustOpen, setAdjustOpen] = React.useState(false);
+  const [adjustNote, setAdjustNote] = React.useState("");
+  const [adjustState, setAdjustState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   const firstName = learner.data?.firstName ?? t("yourLearner");
   const profile = brain.data;
@@ -309,6 +314,30 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
             <>
               <Text style={st.cardTitle}>{t("everythingReady")}</Text>
               <Text style={st.body}>{t("willCreateBody", { name: firstName })}</Text>
+              {status === "ready_to_build" ? (
+                <MobileButton
+                  testID="brain-clone-build"
+                  label={building ? t("buildStarting") : t("buildNow")}
+                  disabled={building}
+                  onPress={async () => {
+                    setBuilding(true);
+                    setBuildBlockers([]);
+                    const r = await api.buildBrainClone(id);
+                    setBuilding(false);
+                    if (r.status === "success" && r.data?.outcome === "blocked") {
+                      setBuildBlockers(r.data.blockers ?? []);
+                    } else if (r.status === "success") {
+                      readiness.reload();
+                      brain.reload();
+                    }
+                  }}
+                />
+              ) : null}
+              {buildBlockers.map((b, i) => (
+                <Text key={i} style={st.bullet} accessibilityRole="alert">
+                  {"\u2022"} {b}
+                </Text>
+              ))}
             </>
           ) : (
             <>
@@ -486,6 +515,14 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
                 }}
               />
             ) : null}
+            {canApprove ? (
+              <MobileButton
+                variant="outline"
+                testID="brain-clone-adjust"
+                label={t("adjustDetails")}
+                onPress={() => setAdjustOpen((o) => !o)}
+              />
+            ) : null}
             {/* Web parity: BrainCloneWatch's review/correct action opens the
                 brain-profile control center (corrections are review requests). */}
             <MobileButton variant="outline"
@@ -504,6 +541,43 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
               }
             />
           </View>
+          {adjustOpen ? (
+            <View style={st.adjust}>
+              <Text style={st.body}>{t("adjustLabel")}</Text>
+              <TextInput
+                value={adjustNote}
+                onChangeText={setAdjustNote}
+                multiline
+                maxLength={2000}
+                editable={adjustState !== "sending"}
+                accessibilityLabel={t("adjustLabel")}
+                style={st.input}
+                testID="brain-clone-adjust-note"
+              />
+              <MobileButton
+                label={adjustState === "sending" ? t("adjustSending") : t("adjustSend")}
+                disabled={adjustState === "sending" || adjustNote.trim() === ""}
+                onPress={async () => {
+                  setAdjustState("sending");
+                  const r = await api.regenerateBrainClone(id, adjustNote.trim());
+                  if (r.status === "success") {
+                    setAdjustState("sent");
+                    setAdjustOpen(false);
+                    setAdjustNote("");
+                    brain.reload();
+                    readiness.reload();
+                  } else {
+                    setAdjustState("failed");
+                  }
+                }}
+              />
+            </View>
+          ) : null}
+          {adjustState === "sent" || adjustState === "failed" ? (
+            <Text style={st.body} accessibilityLiveRegion="polite">
+              {adjustState === "sent" ? t("adjustSent") : t("adjustFailed")}
+            </Text>
+          ) : null}
         </ParentCard>
       ) : null}
     </ScrollView>
@@ -512,6 +586,8 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
 
 const st = StyleSheet.create({
   screen: { paddingBottom: SPACE.xxl, gap: SPACE.md },
+  adjust: { gap: SPACE.sm, marginTop: SPACE.md },
+  input: { minHeight: 88, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.row, padding: SPACE.sm, fontFamily: FONT.adultRegular, fontSize: 16, color: C.slateInk, textAlignVertical: "top" },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, paddingRight: SPACE.sm },
   backText: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 14 },
   h1: { fontFamily: FONT.heading, fontSize: 28, lineHeight: 34, color: C.slateInk },

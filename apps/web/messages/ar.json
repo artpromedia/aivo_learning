@@ -23177,7 +23177,15 @@
         "brainReadyReview": "دماغ التعلّم الخاص بـ {name} جاهز للمراجعة",
         "approving": "جارٍ الموافقة…",
         "approveProfile": "الموافقة على الملف الشخصي",
-        "reviewCorrect": "المراجعة والتصحيح"
+        "reviewCorrect": "المراجعة والتصحيح",
+        "buildNow": "إنشاء الدماغ الافتراضي",
+        "buildStarting": "جارٍ البدء…",
+        "adjustDetails": "تعديل التفاصيل",
+        "adjustLabel": "ما الذي يجب أن يغيّره Aivo؟",
+        "adjustSend": "إرسال لإعادة المراجعة",
+        "adjustSending": "جارٍ الإرسال…",
+        "adjustSent": "شكرًا — حُفظت ملاحظتك وعاد الدماغ الافتراضي إلى المراجعة.",
+        "adjustFailed": "تعذّر حفظ ملاحظتك. يُرجى المحاولة مرة أخرى."
       },
       "provisionLearner": {
         "enterName": "أدخل اسم المتعلّم.",
