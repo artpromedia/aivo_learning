@@ -139,7 +139,7 @@ Mobile mirrors this split. The lesson-shell and Learning Studio pipelines apply 
 
 | # | Decision | Recorded answer | What it means for the fix |
 | --- | --- | --- | --- |
-| D1 | Which model generates lessons | Owned open-weight combination: Qwen plus Omni-Edu | Lessons are generated on self-hosted models. The Anthropic fallback is a temporary bridge to retire, and it must never be the lesson generator. |
+| D1 | Which model generates lessons | Owned open-weight combination: Qwen plus Omni-Edu | Lessons are generated on self-hosted models. The Anthropic fallback is a temporary bridge to retire. Outside the interim test bridge (D7, Prompt T0), it must never generate lessons. |
 | D2 | Corrected placement level | Applies to every subject (math, ELA, science and others). A placement change needs parent consent and is applied automatically on AIVO's side once the parent approves. | Serve `delivery-policy/2` per learner, per subject, through a parent-consent recommendation. No change applies without approval, and none needs any further manual step after it. |
 | D3 | Raising difficulty | Parents, teachers and designated caregivers see the recommendation. Who approves depends on how the learner is enrolled: through a district account, a teacher or a parent; through a family or sponsored subscription, a parent or any designated caregiver. | Step-up and step-down recommendations are visible to all three roles. The first valid approval applies automatically. |
 | D4 | Video lessons | Both narrated slideshow and true AI-generated video | Deploy the slideshow renderer now. Provision an owned open-weight video model as a second track, with its own budget and safety gate. |
@@ -231,10 +231,142 @@ The enum is in `packages/db/src/schema/enums.ts:44`.
 - With the model provider unreachable and the device offline, the persona can still open at least two personalised lessons (D5 minimum; target three) from encrypted local storage.
 - Under the D4 definition, at least one lesson includes a playable video with captions, in the learner's language where TTS supports it.
 - No learner context leaves the tenant without a recorded consent check.
+- Before owned models are live, every criterion above can be shown in staging on a test-bridge tenant (decision D7), with every model output labelled `served_by: test_bridge`.
+
+### 3.5 Interim Anthropic test bridge (decision D7, recorded 2026-11-27)
+
+**Decision:** until the owned Qwen and Omni-Edu roles go live, an Anthropic model serves as a **test bridge**. Every model-backed part of the platform can then be exercised end to end: tutoring, Homework Helper (including photo reading), lesson generation, leveling variants, the review agent and calibration.
+
+**What D7 changes elsewhere:**
+
+- **D1 still holds.** Owned models are the target. The bridge is temporary, switchable per tenant, and retired by the per-tenant cutover in WS3.
+- **The bridge is scoped.** It is on in staging, and in production only for allow-listed test and pilot tenants. It is never a silent default for real families.
+
+**Red-team notes on D7:**
+
+- **ai-svc does not boot with production config today.** The fallback is enabled with an empty `AIVO_ANTHROPIC_FALLBACK_TENANTS` and no owned binding (`services/ai-svc/src/ai_svc/services/anthropic_fallback.py:197`, called from `main.py:210`). The bridge must supply explicit test-tenant ids from Vault.
+- **Lesson generation is blocked three times over:**
+  - lesson-generation purposes are excluded from the Anthropic fallback (`is_lesson_generation_purpose`);
+  - learning-svc is pinned to `authored_only`;
+  - the Learning Studio hard-refuses generation in production-like environments.
+
+  Testing generation needs an explicit, environment- and tenant-scoped test mode. It must not remove those guards for everyone.
+- **ai-svc calls models through LiteLLM** (`services/ai-svc/src/ai_svc/services/llm_gateway.py`). The production fallback id is `anthropic/claude-sonnet-4-6`, an older model.
+  - Put the bridge behind the existing gateway interface, using the official `anthropic` Python SDK and the Messages API.
+  - This avoids depending on LiteLLM's coverage of current request parameters: adaptive thinking, `output_config.effort`, structured outputs, refusal fallbacks and `inference_geo`.
+  - On current models, `temperature`, `top_p` and `top_k` are rejected, and on API version `2026-10-21` they return 400 on every model. Assistant prefill and forced `tool_choice` also return 400.
+- **Model.** Default every bridge role to `claude-opus-5-5`, configurable per role. The owner may choose `claude-sonnet-5-5` or `claude-haiku-5-5` for cost on specific routes after measuring quality; that is their call.
+- **Data.**
+  - Use synthetic personas and consented pilot families only.
+  - The per-learner third-party consent check must pass.
+  - Send minimum context, with no names or goal text in reviewer calls.
+  - Set `inference_geo` to `"us"`.
+  - Confirm the Anthropic agreement and the published subprocessor list cover this use.
+- **Review agent independence.** During testing, generator and reviewer are both Anthropic models, which breaks the WS9 different-family rule.
+  - Verdicts produced this way are marked `test_bridge`. They are valid for testing but never count toward certification or calibration sign-off.
+  - Run the reviewer with a different prompt and with no access to the generator's output rationale.
+- **Labelling.** Every response, lesson, variant and verdict records provider, model id and `served_by: test_bridge`. Admin and QA views show it. Public claims must not call bridge output "owned AIVO models".
 
 ## 4. Fix prompts
 
-Each prompt is written to be pasted into a fresh coding-agent session on this repository. Each one stands alone.
+Each prompt is written to be pasted into a fresh coding-agent session on this repository. Each one stands alone. Run Prompt T0 first, so every later prompt can be tested end to end against a live model.
+
+### Prompt T0: interim Anthropic test bridge
+
+```
+You are working in the AIVO monorepo on branch release/completeness. Goal: until the owned Qwen
+and Omni-Edu models go live, an Anthropic model can serve every model-backed feature so the platform
+can be tested end to end: tutoring, Homework Helper (including photo reading), lesson generation,
+leveling variants, the red-team review agent and its calibration. Do it in staging and for
+allow-listed test and pilot tenants only, clearly labelled, and switchable off per tenant (decision
+D7 in docs/redteam-adaptive-lesson-generation-2026-11-27.md section 3.5).
+
+Facts established (verify first):
+- ai-svc refuses to boot when AIVO_ANTHROPIC_FALLBACK_ENABLED=true, AIVO_ANTHROPIC_FALLBACK_TENANTS
+  is empty, and no owned model has an active traffic binding
+  (services/ai-svc/src/ai_svc/services/anthropic_fallback.py ~197, called from main.py ~210). An
+  empty tenant list denies every tenant (~71-82).
+- Lesson-generation purposes are excluded from the fallback (is_lesson_generation_purpose,
+  anthropic_fallback.py ~51, ~71).
+- learning-svc is pinned to AIVO_LESSON_SCRIPT_MODE=authored_only
+  (infra/helm/aivo-service/values-production-learning-svc.yaml:42 and staging). The Learning Studio
+  refuses generation in production-like environments
+  (services/learning-svc/src/services/lesson-studio-generation.ts ~181-183).
+- ai-svc calls models through LiteLLM (services/ai-svc/src/ai_svc/services/llm_gateway.py; litellm
+  in services/ai-svc/requirements.txt). The production fallback model is
+  anthropic/claude-sonnet-4-6 (values-production-ai-svc.yaml ~60-66); staging uses claude-opus-5.
+
+Do:
+1. Bridge provider. Behind the existing gateway interface, add an Anthropic provider that uses the
+   official `anthropic` Python SDK (Messages API), not LiteLLM, for bridge traffic.
+   - Model per role from config. Default every role to `claude-opus-5-5`: tutor, homework,
+     lesson_generation, leveling, reviewer, vision_ocr.
+   - Use adaptive thinking (omit `thinking`) and set `output_config.effort` explicitly per role
+     (Opus 5.5 defaults to medium). Start with low for tutor chat and medium for generation and
+     review, then measure before raising.
+   - Do not send temperature/top_p/top_k, assistant prefill, or forced tool_choice (all return
+     400 on current models). Use structured outputs (`output_config.format`) where the gateway
+     expects JSON.
+   - Stream long generations. Use prompt caching for stable system prompts.
+   - Always check `stop_reason` before reading content. Handle `refusal` with the server-side
+     fallback (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`) and log
+     `stop_details.category`.
+   - Set `inference_geo="us"`. Use the SDK's typed errors and retries.
+   - Read the key from the existing secret (ANTHROPIC_API_KEY via ai-common-secrets). Never put it
+     in values files.
+2. Scope and switch. Add AIVO_TEST_BRIDGE_ENABLED and AIVO_TEST_BRIDGE_TENANTS (from Vault),
+   separate from the legacy fallback variables.
+   - The bridge serves only listed tenants, in staging or production. A per-tenant cutover list
+     sends a tenant back to owned roles.
+   - Replace the boot refusal with: boot when the bridge has a non-empty tenant list or an owned
+     binding is active; otherwise refuse with the existing message.
+   - Add a per-tenant daily cost cap and a kill switch that degrade to the deterministic fallback,
+     with an alert.
+3. Purposes. In bridge mode only, allow lesson_generation and leveling purposes for bridge
+   tenants. Everywhere else, keep is_lesson_generation_purpose excluded.
+4. Generation test mode. Add AIVO_LESSON_SCRIPT_MODE=llm_test_bridge to learning-svc.
+   - It generates through ai-svc for bridge tenants and serves authored lessons for everyone else.
+   - It falls back to the reserve, then authored, on failure.
+   - It is allowed in staging and in production for bridge tenants only.
+   - The Learning Studio certification check accepts a `test_bridge` certification record for
+     bridge tenants, and only for them.
+   Do not change the production default (authored_only).
+5. Consent and data.
+   - Every bridge request with learner context must carry learner_ref and pass the per-learner
+     third-party consent check, with no bypass.
+   - Send minimum context. Reviewer calls carry no names or goal text.
+   - Seed synthetic personas for test tenants, including the WS8 persona (grade 7, math at grade
+     4, IEP with read-aloud and extended time, interest in soccer, Spanish-speaking guardian).
+6. Labelling. Record provider, model id and served_by=test_bridge on every response, generated
+   lesson, variant, reserve item and review verdict.
+   - Show a "Test model" badge in admin and QA views.
+   - Review-agent verdicts from the bridge are marked test_bridge and never count toward
+     certification or calibration sign-off, because generator and reviewer share a model family.
+   - Run the reviewer with its own prompt and without the generator's rationale.
+7. Vision. Route Homework Helper photo reading and IEP photo/scan uploads through the bridge's
+   image input for bridge tenants. Keep OCR_SVC_URL as the owned target.
+8. Health and evidence.
+   - Add a smoke script (scripts/smoke/test-bridge.mjs or the repo's convention) that, for a
+     bridge tenant, runs one tutor turn, one homework photo, one generated lesson, one leveling
+     variant and one review verdict, and prints provider, model, latency, tokens and cost.
+   - Add an ops dashboard panel for bridge traffic, refusals, errors and spend per tenant.
+9. Docs. Add docs/runbooks/test-bridge.md: how to enable it for a tenant, how to cut a tenant over
+   to owned models, how to turn it off globally, and what bridge labels mean. Update
+   ANTHROPIC_FALLBACK_RETIREMENT.md to cover the bridge.
+10. Tests:
+   - ai-svc boot matrix (bridge on/off, tenants empty/set, owned binding 0/1);
+   - purpose gating (generation allowed only for bridge tenants);
+   - consent refusal without learner_ref;
+   - no sampling parameters in bridge requests;
+   - refusal handling;
+   - labelling present on every artifact;
+   - the cutover list returns a tenant to owned routing.
+
+Done when: in staging, the smoke script passes for a bridge tenant; a non-bridge tenant gets
+authored lessons and no Anthropic traffic; ai-svc boots with production values plus a test tenant
+list; and turning the bridge off returns every tenant to its pre-bridge behaviour.
+```
+
 
 ### Prompt WS1: placement and ramp
 
@@ -393,7 +525,8 @@ Do:
    ml/model-stack-candidates/omni-edu-*.json). State which role generates lesson scripts, which
    levels content, and which tutors. Make the lesson-generation chain in
    values-*-ai-svc.yaml name only these owned roles. Assert in a test that no hosted model id can
-   appear in the lesson-generation chain.
+   appear in the lesson-generation chain. The T0 test bridge is a separate, tenant-scoped provider,
+   not an entry in this chain.
 6. Unblock Omni-Edu acquisition, without inventing evidence:
    - pin sourceRevision to a specific commit;
    - record the weight license text and digest, and route it for legal review (the publisher is a
@@ -408,9 +541,10 @@ Do:
    Running the evals and signing scorecards that lift the serving ceiling past shadow is the model
    owners' step, not yours. Record exactly what they must run (generated-lesson pilot runbook,
    curriculum_grounding and pii_leakage suites that failed in the signed verdicts).
-8. Plan the retirement of the Anthropic fallback: once an owned role reaches canary for tutoring,
-   add a per-tenant cutover so the fallback can be switched off by tenant, then globally. Keep
-   it excluded from lesson generation at all times.
+8. Retire the Anthropic test bridge (Prompt T0) as owned roles qualify. When an owned role
+   reaches canary for a purpose, move tenants to it through the T0 per-tenant cutover list, then
+   turn the bridge off globally. Outside the T0 bridge tenants, keep Anthropic excluded from lesson
+   generation.
 9. Wire TTS and ASR to the owned speech route the Omni-Edu records require
    (speechRoute: separate_owned_asr_tts). Deploy ml/runtime/media_worker.py with a real image and
    manifest, and add aivo-tts to AIVO_SELF_HOSTED_MODELS only when it has a binding.
@@ -603,8 +737,12 @@ Assert in order:
    applies to math only, starting at the third lesson.
 5. With the model down and the network cut, three personalised lessons open from the reserve.
 6. A narrated slideshow video with captions plays, and one agent-approved generated clip plays inside a scene.
-7. Every lesson-generation request was served by an owned role (Qwen or Omni-Edu), and no
-   hosted-model request was made without a recorded consent check.
+7. Every lesson-generation request was served by an owned role (Qwen or Omni-Edu), or, while
+   decision D7 is in force, by the Anthropic test bridge for a bridge tenant and labelled
+   served_by=test_bridge. No hosted-model request was made without a recorded consent check.
+
+Until the owned models are live, run the gate against a T0 bridge tenant in staging. It is the only
+way the generation, review and homework steps can pass before owned serving.
 
 Wire it into CI as a required check for release branches. It must fail today; record the failing
 step output as the baseline.
@@ -656,7 +794,11 @@ Design:
      lesson envelope, the target objective, the delivery level and the minimum learner context
      needed (accommodation tokens, age band). No names or goal text;
    - treat the lesson content as untrusted data inside the reviewer prompt (quoted, delimited),
-     so a lesson cannot instruct its own reviewer.
+     so a lesson cannot instruct its own reviewer;
+   - while the Anthropic test bridge (Prompt T0, decision D7) serves both generation and review,
+     the family rule cannot hold. Mark those verdicts test_bridge, run the reviewer with its own
+     prompt and without the generator's rationale, and never count them toward certification or
+     calibration sign-off.
 3. Outcomes: pass -> serve or store in reserve. Fail -> regenerate with the failure reasons, at most
    2 retries. Still failing -> serve an already-passed lesson from the reserve or the authored
    catalog, never the failed one, and log the case. Never fall open when the reviewer is down: a

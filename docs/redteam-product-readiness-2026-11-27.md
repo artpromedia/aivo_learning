@@ -269,8 +269,11 @@ Facts established (verify first):
 
 Do:
 1. B1: make ai-svc fail at boot, with a clear message, when the fallback is enabled with an empty
-   tenant list and no owned binding exists. Record the decision needed (set the list, or disable
-   the fallback once owned serving is live) in the release checklist. Do not invent tenant ids.
+   tenant list and no owned binding exists. This is already done on release/completeness
+   (anthropic_fallback.py ~197). Resolve it with the interim Anthropic test bridge: Prompt T0 in
+   docs/redteam-adaptive-lesson-generation-2026-11-27.md, with test and pilot tenant ids injected
+   from Vault, so ai-svc boots and the platform can be tested until owned models are live. Do not
+   invent tenant ids.
 2. Claims gate:
    - extend check-public-claims.mjs to .jsx, apps/shop, comms-svc templates and mobile copy;
    - add a "flag-backed claims" table mapping each claim id to the flags it needs;

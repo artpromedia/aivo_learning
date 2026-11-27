@@ -32,7 +32,7 @@ None of the seven journeys is complete end to end in production. Most surfaces e
 4. **Production runs on the legacy IEP stack, and it has three stores that do not sync.** `AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"` (configmap `:250`) turns off every canonical IEP surface. The legacy pages for SPED leads and school admins already redirect into those canonical pages, so those roles have no working workspace. Parent progress reports read a different store from the one teachers edit. Delivered service minutes are written only by the development seed (`apps/web/src/server/db/seed.ts:239`).
 5. **Account deletion requests are never processed.** Only the web app and the Clerk webhook write `account_deletion_requests`; nothing reads them. The erasure fan-out also leaves out these data owners: tutor, homework, problem-session, comms, brain, IEP, mastery, recommendation and recognizer.
 
-**Platform-wide.** With production config as written, ai-svc now refuses to boot (`anthropic_fallback.py:197`, called from `main.py:210`). The fallback is enabled with no tenant list and no owned model binding. The behaviour is correct, but Homework Helper and tutoring stay down until someone injects the tenant list or brings an owned model live.
+**Platform-wide.** With production config as written, ai-svc now refuses to boot (`anthropic_fallback.py:197`, called from `main.py:210`). The fallback is enabled with no tenant list and no owned model binding. The behaviour is correct, but Homework Helper and tutoring stay down until someone injects the tenant list or brings an owned model live. Run Prompt T0 (the interim Anthropic test bridge, in `docs/redteam-adaptive-lesson-generation-2026-11-27.md`) first, so the journeys below can be tested end to end before owned models are live.
 
 ## 2. District: platform staff, district admin, school admin, teacher, support staff
 
@@ -222,7 +222,7 @@ The canonical plane (iep-svc, 44 `sped_*` tables) is thorough. It covers objecti
 
 ## 8. Fix prompts
 
-Each prompt stands alone and can be pasted into a fresh coding-agent session on this repository.
+Each prompt stands alone and can be pasted into a fresh coding-agent session on this repository. Prerequisite: Prompt T0 (the interim Anthropic test bridge) from `docs/redteam-adaptive-lesson-generation-2026-11-27.md`. Run the e2e checks in J1-J5 on a bridge tenant in staging until the owned models are live.
 
 ### Prompt J1: enterprise and sponsor entitlements, seats and licenses
 

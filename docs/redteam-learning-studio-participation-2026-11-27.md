@@ -152,7 +152,7 @@ Treat the WS1-WS9 commit as unverified until each workstream's acceptance test r
 
 ## 4. Fix prompts
 
-Each prompt stands alone and can be pasted into a fresh coding-agent session on this repository.
+Each prompt stands alone and can be pasted into a fresh coding-agent session on this repository. Run Prompt T0 (the interim Anthropic test bridge, in `docs/redteam-adaptive-lesson-generation-2026-11-27.md`) first, so the Studio can be tested against a live model before the owned models go live.
 
 ### Prompt LS1: one reachable Learning Studio with a real certification path
 
@@ -191,6 +191,9 @@ Do:
 4. Replace the hard prodLike refusal with a certification check that reads a signed certification
    record: prompt version, model roles, WS9 review-agent calibration result, and LS5 gate result.
    Refuse when the record is missing or stale. Keep the AIVO_LESSON_SCRIPT_MODE kill switch.
+   Accept a test_bridge certification record only for tenants on the Anthropic test bridge
+   (Prompt T0 in docs/redteam-adaptive-lesson-generation-2026-11-27.md), so the Studio can be
+   tested end to end before owned models are live.
 5. Create Studio assignments from the planner and the lesson reserve (WS6), not only from the
    internal route. The subject comes from the objective's curriculum record, not free text.
 6. Replace the string-grep test with render tests: React Testing Library on web, and React Native
@@ -390,7 +393,9 @@ real participation, through real pages.
 
 Build e2e/learning-studio-matrix.spec.ts (Playwright for web, plus the repo's mobile e2e harness):
 - Matrix: 14 tutors x 5 functioning levels (STANDARD, SUPPORTED, LOW_VERBAL, NON_VERBAL,
-  PRE_SYMBOLIC), with stubbed owned models and the WS9 reviewer in staging. Sample at least 2
+  PRE_SYMBOLIC), run in staging on an Anthropic test-bridge tenant (Prompt T0 in
+  docs/redteam-adaptive-lesson-generation-2026-11-27.md) until the owned models are live, with the
+  WS9 reviewer. Keep a stubbed-model run for fast CI. Sample at least 2
   levels per tutor per run, rotating; all 70 cells run nightly.
 - For each cell, open the lesson from Today and assert:
   a. it renders through LearningStudioHost;
