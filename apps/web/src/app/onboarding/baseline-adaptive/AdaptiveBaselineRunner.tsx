@@ -2201,8 +2201,16 @@ function LegacyAdaptiveBaselineRunner({
   );
 }
 
-/** An existing scored session may finish on its original renderer. Only the
- * assessment service can identify that session. Failures never select it. */
+/**
+ * Canonical adaptive baseline entry point (D-04).
+ *
+ * Default K-12 learners run on the server-authoritative adaptive baseline
+ * runner (`/api/baseline/{start,respond,finalize}` → `baseline-finalizer.ts` →
+ * delivery-policy/2 shadow → D2 parent-only placement consent → `brain-svc`
+ * hydrated clone worker). The experimental Discovery Studio player remains
+ * opt-in via `?discoveryMode=studio` or
+ * `NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED=true`.
+ */
 export default function AdaptiveBaselineRunner(props: AdaptiveBaselineRunnerProps = {}) {
   const params = useSearchParams();
   const learnerId = props.learnerIdOverride ?? params.get("learnerId") ?? "";
@@ -2211,6 +2219,12 @@ export default function AdaptiveBaselineRunner(props: AdaptiveBaselineRunnerProp
   const cycle = params.get("preparationCycle");
   const home = props.exitHref ?? (context === "learner" ? "/learner" : context === "school_proctor" ? "/teacher" : "/parent/home");
   if (!learnerId) return <p role="status">Choose a learner before opening discovery. <a href={home}>Return home</a></p>;
+  const useDiscoveryStudio =
+    params.get("discoveryMode") === "studio" ||
+    process.env.NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED === "true";
+  if (!useDiscoveryStudio) {
+    return <LegacyAdaptiveBaselineRunner {...props} autoResume />;
+  }
   return <DiscoveryLearner key={JSON.stringify([context,learnerId,source,cycle])} learnerId={learnerId}
     name={props.learnerNameOverride || params.get("name") || ""} context={context} home={home}
     preparation={{...((source==="family" || source==="district") && cycle ? {preparationSource:source,preparationCycle:cycle} : {}),

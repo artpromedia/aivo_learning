@@ -74,14 +74,14 @@ DEFAULT_EFFORT_BY_ROLE: dict[str, str] = {
     "reviewer": "medium",
 }
 
-_VALID_EFFORTS: frozenset[str] = frozenset({"low", "medium", "high", "max"})
+_VALID_EFFORTS: frozenset[str] = frozenset({"low", "medium", "high", "xhigh", "max"})
 
-#: Bridge USD pricing per 1K tokens (Opus 5.5 $5/$25, Sonnet 5.5 $3/$15, Haiku 5.5 $1/$5).
+#: Bridge USD pricing per 1K tokens (Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50).
 BRIDGE_COST_PER_1K_TOKENS: dict[str, dict[str, float]] = {
-    "claude-opus-5-5": {"prompt": 0.005, "completion": 0.025},
-    "claude-sonnet-5-5": {"prompt": 0.003, "completion": 0.015},
-    "claude-haiku-5-5": {"prompt": 0.001, "completion": 0.005},
-    "claude-opus-5": {"prompt": 0.005, "completion": 0.025},
+    "claude-opus-5-5": {"prompt": 0.004, "completion": 0.020},
+    "claude-sonnet-5-5": {"prompt": 0.002, "completion": 0.010},
+    "claude-haiku-5-5": {"prompt": 0.0001, "completion": 0.0005},
+    "claude-opus-5": {"prompt": 0.004, "completion": 0.020},
     "claude-sonnet-4-6": {"prompt": 0.003, "completion": 0.015},
     "claude-haiku-4-5": {"prompt": 0.001, "completion": 0.005},
 }
@@ -287,12 +287,24 @@ def resolve_bridge_role(
 
 
 def calculate_bridge_cost_cents(
-    model: str, prompt_tokens: int, completion_tokens: int
+    model: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+    *,
+    cache_read_tokens: int = 0,
+    cache_creation_tokens: int = 0,
 ) -> int:
-    """Compute conservative integer-cent cost for a bridge call."""
+    """Compute conservative integer-cent cost for a bridge call (incl. prompt cache tokens)."""
     norm = _normalize_model_id(model)
     rates = BRIDGE_COST_PER_1K_TOKENS.get(norm, BRIDGE_COST_PER_1K_TOKENS[DEFAULT_BRIDGE_MODEL])
-    return math.ceil((prompt_tokens * rates["prompt"] + completion_tokens * rates["completion"]) / 10)
+    usd_per_1k_prompt = rates["prompt"]
+    total_usd = (
+        (prompt_tokens * usd_per_1k_prompt)
+        + (completion_tokens * rates["completion"])
+        + (cache_read_tokens * usd_per_1k_prompt * 0.1)
+        + (cache_creation_tokens * usd_per_1k_prompt * 1.25)
+    ) / 1000.0
+    return math.ceil(total_usd * 100.0)
 
 
 class _BridgeMetricsLedger:
@@ -352,10 +364,14 @@ class _BridgeMetricsLedger:
         self._spend_cents[tenant_id] += max(0, cost_cents)
         self._tokens[tenant_id] += max(0, total_tokens)
 
-    def record_refusal(self, tenant_id: str) -> None:
+    def record_refusal(
+        self, tenant_id: str, *, cost_cents: int = 0, total_tokens: int = 0
+    ) -> None:
         self._roll_if_needed()
         self._requests[tenant_id] += 1
         self._refusals[tenant_id] += 1
+        self._spend_cents[tenant_id] += max(0, cost_cents)
+        self._tokens[tenant_id] += max(0, total_tokens)
 
     def record_error(self, tenant_id: str) -> None:
         self._roll_if_needed()
@@ -605,7 +621,16 @@ async def invoke_test_bridge(
     cache_read_tokens = (
         int(getattr(usage, "cache_read_input_tokens", 0) or 0) if usage is not None else 0
     )
-    cost_cents = calculate_bridge_cost_cents(model, prompt_tokens, completion_tokens)
+    cache_creation_tokens = (
+        int(getattr(usage, "cache_creation_input_tokens", 0) or 0) if usage is not None else 0
+    )
+    cost_cents = calculate_bridge_cost_cents(
+        model_version,
+        prompt_tokens,
+        completion_tokens,
+        cache_read_tokens=cache_read_tokens,
+        cache_creation_tokens=cache_creation_tokens,
+    )
 
     if stop_reason == "refusal":
         stop_details = getattr(message, "stop_details", None)
@@ -614,7 +639,11 @@ async def invoke_test_bridge(
             if stop_details is not None and not isinstance(stop_details, dict)
             else (stop_details.get("category") if isinstance(stop_details, dict) else None)
         )
-        _METRICS.record_refusal(tenant_id)
+        _METRICS.record_refusal(
+            tenant_id,
+            cost_cents=cost_cents,
+            total_tokens=prompt_tokens + completion_tokens,
+        )
         logger.warning(
             json.dumps(
                 {

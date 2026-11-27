@@ -32,9 +32,9 @@ Also verify operator-managed cluster prerequisites for `media-worker`:
 - ConfigMap `aivo-media-worker-bundle` (`AIVO_MEDIA_ARTIFACT_DIGEST`)
 - PVC `aivo-media-bundle-staging`
 
-Recommended initial `AIVO_TEST_BRIDGE_TENANTS` value in Vault for synthetic personas P1–P5:
+Recommended initial `AIVO_TEST_BRIDGE_TENANTS` value in Vault for synthetic personas P1–P5 (deterministic UUIDv4 IDs from `scripts/ops/seed-staging-personas.mjs`):
 ```text
-tenant-ws8-family,tenant-ws8-district,tenant-p3-sponsor-family,tenant-p5-leaving-family
+a1b00000-0001-4000-8000-000000000001,a1b00000-0002-4000-8000-000000000002,a1b00000-0003-4000-8000-000000000002,a1b00000-0005-4000-8000-000000000001
 ```
 
 ---
@@ -101,8 +101,8 @@ Full details live in `docs/runbooks/test-bridge.md`. Quick summary:
   ```bash
   AI_SVC_URL=https://ai-svc.staging.internal \
   INTERNAL_AI_TOKEN="$STAGING_INTERNAL_AI_TOKEN" \
-  TEST_BRIDGE_TENANT_ID=tenant-ws8-family \
-  TEST_BRIDGE_LEARNER_ID=persona-ws8-grade7-soccer \
+  TEST_BRIDGE_TENANT_ID=a1b00000-0001-4000-8000-000000000001 \
+  TEST_BRIDGE_LEARNER_ID=a1b00003-0001-4000-8000-000000000001 \
   node scripts/smoke/test-bridge.mjs
   ```
 

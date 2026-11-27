@@ -916,9 +916,11 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // posterior to SGD); the per-subject θs are the configured mode's.
         estimator: servingEstimatorVersion,
         subjectEstimator: subjectEstimatorVersion,
-        // BX02 item 7: a ladder bank records BOTH policies' bands; the
-        // AIVO_DELIVERY_POLICY flag decides which one serves (default v1).
+        // BX02 item 7 + D-05: a ladder bank records BOTH policies' bands, and
+        // baseline finalization holds delivery-policy/2 in shadow until a
+        // parent approves the D2 placement-consent recommendation enqueued below.
         ladder: authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion),
+        holdPolicyV2ForConsent: true,
         // BX02 item 1/4 & C5: every academic tutor subject gets a band + honest
         // status (`sufficient` / `provisional` / `insufficient_items` with
         // reason / `not_measured` / `deferred`); SEL/Speech get `observation` /

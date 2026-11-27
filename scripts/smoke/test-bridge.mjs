@@ -125,8 +125,8 @@ function summarizeStep(name, payload, elapsedMs) {
 
 function runSelfTest() {
   const steps = buildPayloads({
-    tenantId: "tenant-ws8-family",
-    learnerId: "persona-ws8-grade7-soccer",
+    tenantId: "a1b00000-0001-4000-8000-000000000001",
+    learnerId: "a1b00003-0001-4000-8000-000000000001",
   });
   if (steps.length !== 5) {
     throw new Error(`Expected 5 smoke steps, got ${steps.length}`);
@@ -171,7 +171,7 @@ async function main() {
   const baseUrl = (process.env.AI_SVC_URL ?? "").replace(/\/+$/, "");
   const internalToken = process.env.INTERNAL_AI_TOKEN ?? "";
   const tenantId = process.env.TEST_BRIDGE_TENANT_ID ?? "";
-  const learnerId = process.env.TEST_BRIDGE_LEARNER_ID ?? "persona-ws8-grade7-soccer";
+  const learnerId = process.env.TEST_BRIDGE_LEARNER_ID ?? "a1b00003-0001-4000-8000-000000000001";
 
   if (!baseUrl || !internalToken || !tenantId) {
     console.error(

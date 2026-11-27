@@ -23,9 +23,10 @@ const RECOMMENDATION_SVC_URL = (process.env.E2E_RECOMMENDATION_SVC_URL ?? `${BAS
 const AI_SVC_URL = (process.env.E2E_AI_SVC_URL ?? `${BASE_URL}/api/bff/ai`).replace(/\/+$/, "");
 
 const PERSONA = {
-  learnerId: process.env.E2E_PERSONA_LEARNER_ID ?? "persona-ws8-grade7-soccer",
-  districtTenantId: process.env.E2E_PERSONA_DISTRICT_TENANT_ID ?? "tenant-ws8-district",
-  familyTenantId: process.env.E2E_PERSONA_FAMILY_TENANT_ID ?? "tenant-ws8-family",
+  learnerId: process.env.E2E_PERSONA_LEARNER_ID ?? "a1b00003-0001-4000-8000-000000000001",
+  districtTenantId: process.env.E2E_PERSONA_DISTRICT_TENANT_ID ?? "a1b00000-0002-4000-8000-000000000002",
+  familyTenantId: process.env.E2E_PERSONA_FAMILY_TENANT_ID ?? "a1b00000-0001-4000-8000-000000000001",
+  guardianUserId: process.env.E2E_PERSONA_GUARDIAN_ID ?? "a1b00001-0001-4000-8000-000000000001",
   enrolledGrade: "7",
   mathAbilityGrade: "4",
   elaAbilityGrade: "7",
@@ -69,7 +70,7 @@ test.describe.serial("WS8 Release Gate: Adaptive Persona End-to-End", () => {
     const finalizeRes = await request.post(
       `${ASSESSMENT_SVC_URL}/api/baseline/${PERSONA.learnerId}/finalize`,
       {
-        headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId),
+        headers: authHeaders("parent", PERSONA.guardianUserId, PERSONA.districtTenantId),
         data: {
           enrolledGrade: PERSONA.enrolledGrade,
           subjectThetas: { math: 0.0, ela: 1.65 },
@@ -87,7 +88,7 @@ test.describe.serial("WS8 Release Gate: Adaptive Persona End-to-End", () => {
     // Placement-change recommendation created under D2 (parent-only consent).
     const recListRes = await request.get(
       `${RECOMMENDATION_SVC_URL}/api/recommendations?learnerId=${PERSONA.learnerId}&type=delivery_level_change`,
-      { headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId) },
+      { headers: authHeaders("parent", PERSONA.guardianUserId, PERSONA.districtTenantId) },
     );
     expect(recListRes.ok()).toBe(true);
     const recs = await recListRes.json();
@@ -102,7 +103,7 @@ test.describe.serial("WS8 Release Gate: Adaptive Persona End-to-End", () => {
     const approveRes = await request.post(
       `${RECOMMENDATION_SVC_URL}/api/recommendations/${mathPlacementRec.id}/accept`,
       {
-        headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId),
+        headers: authHeaders("parent", PERSONA.guardianUserId, PERSONA.districtTenantId),
         data: {},
       },
     );
@@ -232,7 +233,7 @@ test.describe.serial("WS8 Release Gate: Adaptive Persona End-to-End", () => {
     const parentDeclineRes = await request.post(
       `${RECOMMENDATION_SVC_URL}/api/recommendations/${rec.id}/decline`,
       {
-        headers: authHeaders("parent", "guardian-es-1", PERSONA.districtTenantId),
+        headers: authHeaders("parent", PERSONA.guardianUserId, PERSONA.districtTenantId),
         data: { reason: "Prefiero esperar una semana" },
       },
     );

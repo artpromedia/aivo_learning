@@ -45,8 +45,8 @@ All secrets and tenant lists live in Vault (never in Helm values files):
    ```bash
    AI_SVC_URL=https://ai-svc.staging.internal \
    INTERNAL_AI_TOKEN="$INTERNAL_AI_TOKEN" \
-   TEST_BRIDGE_TENANT_ID=tenant-ws8-family \
-   TEST_BRIDGE_LEARNER_ID=persona-ws8-grade7-soccer \
+   TEST_BRIDGE_TENANT_ID=a1b00000-0001-4000-8000-000000000001 \
+   TEST_BRIDGE_LEARNER_ID=a1b00003-0001-4000-8000-000000000001 \
    node scripts/smoke/test-bridge.mjs
    ```
 

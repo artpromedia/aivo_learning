@@ -34,6 +34,10 @@ async function authenticate(header:string|undefined):Promise<Actor> {
     return {sub:user.sub,tenantId:user.tenantId,role:user.role};
   } catch { throw denied(); }
 }
+function canonicalBrainWritesEnforced(): boolean {
+  const v = String(process.env.AIVO_BRAIN_CANONICAL_WRITES ?? "").trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+}
 async function inheritedState(tx:any,child:Child,actor:Actor):Promise<DiscoveryPlayerState> {
   // Older binaries could mark the last answer completed before recording its
   // finalization. The existing runner owns its normalization/reconciliation.
@@ -48,6 +52,13 @@ async function inheritedState(tx:any,child:Child,actor:Actor):Promise<DiscoveryP
   if (parseGrade(child.gradeLevel ?? "")===PREK_GRADE) return {status:"alternate",pathway:"observational"};
   if (functional==="PRE_SYMBOLIC") return {status:"alternate",pathway:"team_observations"};
   if (isAdultGradeBand(child.gradeLevel ?? "")) return {status:"alternate",pathway:"adult"};
+  // D-04 / D-06: when canonical brain writes are enforced (staging/production),
+  // default K-12 learners route to the canonical adaptive baseline runner so
+  // policy v2, D2 parent-only placement consent, and the brain-svc clone worker
+  // are never bypassed by discovery_player_runs / approve_discovery_brain.
+  if (canonicalBrainWritesEnforced() && process.env.AIVO_FEATURE_DISCOVERY_PLAYER !== "true") {
+    return {status:"legacy",sessionId:child.id};
+  }
   const grade=parseGrade(child.gradeLevel);
   return grade===null?{status:"not_started"}:{status:"not_started",introduction:{band:grade<=2?"young":grade<=6?"middle":"older"}};
 }
@@ -89,6 +100,15 @@ async function transact(tx:any,op:Operation,actor:Actor,id:unknown,body:unknown,
         latest.profile_version!==input.profileVersion || !latest.profile_revision || !role ||
         (latest.phase!=="review" && latest.phase!=="approved")) throw changed();
     if (op==="approve") {
+      if (canonicalBrainWritesEnforced()) {
+        // D-06: refuse direct template-only brain_states writes when canonical
+        // brain-svc writes are enforced. Approval must go through brain-svc.
+        throw new DiscoveryFault(
+          "conflict",
+          "Virtual Brain approval must go through the canonical brain-svc pipeline.",
+          false,
+        );
+      }
       if (latest.phase==="review") {
         await tx.execute(sql`SELECT approve_discovery_brain(${child.tenantId},${child.id},${latest.id},${latest.report_id},
           ${latest.profile_revision},${latest.profile_version},${actor.sub},${role})`);

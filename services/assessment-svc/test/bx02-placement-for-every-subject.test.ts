@@ -199,6 +199,28 @@ test("AIVO_DELIVERY_POLICY=2 serves the uncapped ladder placement and records BO
   assert.equal(v2.patch.alignment.delivery_level_policy, "delivery-policy/2");
   assert.equal(v2.patch.alignment.delivery_level_shadow, "5");
   assert.equal((v2.patch.alignment.delivery_levels as Record<string, string>).math, "3");
+
+  // D-05: baseline finalize holds delivery-policy/2 bands in shadow until D2
+  // parent consent is approved — never served immediately at finalize.
+  const held = buildBaselineAlignmentPatch({
+    currentAlignment: { grade_band: "7" },
+    gradeLevel: "7",
+    theta,
+    subjectThetas: { math: theta },
+    ladder: BASELINE_CORE_V2_GRADE_LADDER,
+    env: { AIVO_DELIVERY_POLICY: "2" },
+    holdPolicyV2ForConsent: true,
+  });
+  assert.equal(held.ok, true);
+  if (!held.ok) return;
+  assert.equal(held.patch.deliveryLevel, "5", "served band stays on v1 until parent approves D2 consent");
+  assert.equal(held.patch.alignment.delivery_level_policy, "delivery-policy/1");
+  assert.equal(held.patch.alignment.delivery_level_shadow, "3");
+  assert.equal(held.patch.alignment.delivery_level_shadow_policy, "delivery-policy/2");
+  assert.equal(held.patch.alignment.delivery_level_v2_pending_consent, true);
+  assert.equal((held.patch.alignment.delivery_levels as Record<string, string>).math, "5");
+  assert.equal((held.patch.alignment.delivery_levels_shadow as Record<string, string>).math, "3");
+  assert.equal(held.patch.alignment.delivery_levels_v2_pending_consent, true);
 });
 
 test("no ladder → v1 always serves, nothing is shadowed, whatever the flag says", () => {

@@ -210,6 +210,13 @@ export function buildBaselineAlignmentPatch(opts: {
   /** Env override for tests; defaults to process.env. */
   env?: Record<string, string | undefined>;
   /**
+   * D-05 / D2 parent-only placement consent: when true (set by baseline
+   * finalization), delivery-policy/2 bands are recorded as shadow
+   * recommendations with `delivery_level_v2_pending_consent: true` and are NOT
+   * served until a parent approves the D2 placement recommendation.
+   */
+  holdPolicyV2ForConsent?: boolean;
+  /**
    * BX02 item 1/4 & C5 — per-subject placement statuses. When present, EVERY
    * academic tutor subject gets an entry in `delivery_levels` (measured band,
    * or the enrolled grade for insufficient_items / not_measured / deferred)
@@ -255,12 +262,15 @@ export function buildBaselineAlignmentPatch(opts: {
     };
   }
   // BX02 item 7: with a ladder bank, both policies' global bands are known —
-  // the flag decides which one SERVES; the other is recorded as the shadow.
+  // the flag decides which one SERVES unless holdPolicyV2ForConsent holds
+  // delivery-policy/2 in shadow pending D2 parent consent (D-05).
   const ladder = opts.ladder ?? null;
   const policy = ladder ? resolveDeliveryPolicyVersion(opts.env ?? process.env) : 1;
+  const holdV2ForConsent = opts.holdPolicyV2ForConsent === true && policy === 2 && ladder !== null;
+  const servePolicy = holdV2ForConsent ? 1 : policy;
   const v1Band = deliveryLevelFromTheta(opts.theta, gradeBand);
   const v2Band = ladder ? projectOperationalBandV2(opts.theta, gradeBand, ladder).band : null;
-  const deliveryLevel = policy === 2 && v2Band !== null ? v2Band : v1Band;
+  const deliveryLevel = servePolicy === 2 && v2Band !== null ? v2Band : v1Band;
 
   const now = (opts.now ?? new Date()).toISOString();
   // K1: a learner who came up from the PreK observational interim is now
@@ -289,12 +299,14 @@ export function buildBaselineAlignmentPatch(opts: {
     delivery_level_theta: opts.theta,
     delivery_level_updated_at: now,
     delivery_level_estimator: opts.estimator ?? null,
-    delivery_level_policy: policy === 2 ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION,
+    delivery_level_policy: servePolicy === 2 ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION,
     // Cutover data (contract §5.3): the band the OTHER policy would serve.
     ...(ladder && v2Band !== null
       ? {
-          delivery_level_shadow: policy === 2 ? v1Band : v2Band,
-          delivery_level_shadow_policy: policy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION,
+          delivery_level_shadow: servePolicy === 2 ? v1Band : v2Band,
+          delivery_level_shadow_policy:
+            servePolicy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION,
+          ...(holdV2ForConsent ? { delivery_level_v2_pending_consent: true } : {}),
         }
       : {}),
   };
@@ -308,12 +320,12 @@ export function buildBaselineAlignmentPatch(opts: {
   let deliveryLevels: Record<string, GradeBand> | undefined;
   if (Object.keys(academicThetas).length > 0) {
     deliveryLevels =
-      policy === 2 && ladder
+      servePolicy === 2 && ladder
         ? deliveryLevelsFromThetasV2(academicThetas, gradeBand, ladder)
         : deliveryLevelsFromThetas(academicThetas, gradeBand);
     // Cutover data: the per-subject bands the OTHER policy would serve.
     const shadowLevels = ladder
-      ? policy === 2
+      ? servePolicy === 2
         ? deliveryLevelsFromThetas(academicThetas, gradeBand)
         : deliveryLevelsFromThetasV2(academicThetas, gradeBand, ladder)
       : null;
@@ -343,13 +355,16 @@ export function buildBaselineAlignmentPatch(opts: {
       alignment.delivery_levels_source = source;
       // The operational policy the bands were projected with (contract §5.3).
       alignment.delivery_levels_policy =
-        policy === 2 && ladder ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION;
+        servePolicy === 2 && ladder ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION;
       alignment.delivery_levels_updated_at = now;
       alignment.delivery_levels_estimator = opts.subjectEstimator ?? opts.estimator ?? null;
       if (shadowLevels && Object.keys(shadowLevels).length > 0) {
         alignment.delivery_levels_shadow = shadowLevels;
         alignment.delivery_levels_shadow_policy =
-          policy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION;
+          servePolicy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION;
+        if (holdV2ForConsent) {
+          alignment.delivery_levels_v2_pending_consent = true;
+        }
       }
     }
   }
@@ -621,6 +636,8 @@ export async function applyBaselineDeliveryLevel(
     /** BX02 item 7 — see buildBaselineAlignmentPatch. */
     ladder?: Readonly<AuthoredGradeLadder> | null;
     env?: Record<string, string | undefined>;
+    /** D-05 / D2 parent-only placement consent — see buildBaselineAlignmentPatch. */
+    holdPolicyV2ForConsent?: boolean;
     /** BX02 item 1/4 & C5 — see buildBaselineAlignmentPatch. */
     placement?: {
       bankSubjectItemCounts: Record<string, number>;
@@ -668,6 +685,7 @@ export async function applyBaselineDeliveryLevel(
       subjectEstimator: opts.subjectEstimator,
       ladder: opts.ladder,
       env: opts.env,
+      holdPolicyV2ForConsent: opts.holdPolicyV2ForConsent,
       placement: opts.placement,
     });
     if (!result.ok) {

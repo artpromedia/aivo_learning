@@ -1968,13 +1968,11 @@ jobs:
           [ "${fail}" -eq 0 ] || exit 1
           echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration, real-service-journeys, model-plane-network-policy and coverage-matrix all passed." >> "$GITHUB_STEP_SUMMARY"
 
-  # Explainer render worker image (Profile Visibility & Recap pack §8): the
-  # isolated FFmpeg process is built from docker/Dockerfile.explainer-render-worker
-  # and must render a real narrated explainer INSIDE the image (narration,
-  # frames, encode, captions, transcript, every QC check) — the image's own
-  # build also fails if libflite / librsvg / DejaVu are missing. Not yet a
-  # deployable component (ci/components.json registration is a tracked
-  # follow-up), so this leg is the image's evidence until then.
+  # Explainer render worker image (Profile Visibility & Recap pack §8 / WS7):
+  # built from docker/Dockerfile.explainer-render-worker (registered in
+  # ci/components.json for build-artifacts.yml & deploy-staging.yml) and verified
+  # via an offline self-check render inside the image (narration, frames, encode,
+  # captions, transcript, every QC check).
   explainer-render-worker-image:
     runs-on: ubuntu-latest
     timeout-minutes: 30
