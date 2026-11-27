@@ -27,7 +27,7 @@ import {
   type BrainCorrectableFieldCopy,
   type CorrectionSubmission,
 } from "@/components/brain-clone/BrainCorrectableField";
-import { signatureForLearner } from "@/components/brain-clone/brain-visual";
+import { signatureForBrain } from "@/components/brain-clone/brain-visual";
 import {
   correctionsForField,
   correctionsUnderReview,
@@ -133,7 +133,7 @@ export default function BrainProfileTab() {
   };
 
   // RE1 embed inputs — real values only; readiness status wins, profile status is the fallback.
-  const signature = signatureForLearner(learnerId);
+  const signature = signatureForBrain(learnerId, b.visualIdentity);
   const label = learnerLabel(name);
   const cloneStatus =
     readiness.data?.status ??

@@ -340,6 +340,8 @@ export interface BrainProfile {
    * Optional for backward compatibility with older projections.
    */
   evidence?: { sensoryReported: boolean; energyReported: boolean; interestsReported: boolean; guideChosen: boolean };
+  /** J4: brain-svc's visual_identity — hex hues + pulse derived from the child's evidence. */
+  visualIdentity?: { primaryHue: string; secondaryHues: string[]; pulseRate: number | null };
 }
 
 // ---------- assessment ----------

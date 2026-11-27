@@ -49,7 +49,7 @@ import {
   PROFILE_CATEGORIES,
 } from "@/lib/brain-clone";
 import { getParentInsightSummary } from "@/lib/api/parent-insights";
-import { CATEGORY_COLOR, signatureForLearner } from "./brain-visual";
+import { CATEGORY_COLOR, signatureForBrain } from "./brain-visual";
 import { BrainCloneHero } from "./BrainCloneHero";
 import { BrainInsightCard } from "./BrainInsightCard";
 import { BrainInsightChip } from "./BrainInsightChip";
@@ -221,7 +221,10 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const inFlight = IN_FLIGHT_STATUSES.includes(status);
   const delayed = useStallObservation(status, mode === "live" && inFlight);
 
-  const signature = React.useMemo(() => signatureForLearner(learnerId), [learnerId]);
+  const signature = React.useMemo(
+    () => signatureForBrain(learnerId, profile?.visualIdentity),
+    [learnerId, profile?.visualIdentity],
+  );
 
   const storyboard = React.useMemo(() => {
     if (!profile) return null;

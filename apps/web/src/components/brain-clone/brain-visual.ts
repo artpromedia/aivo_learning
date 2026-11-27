@@ -68,3 +68,37 @@ export function signatureForLearner(learnerId: string): VisualSignature {
   for (let i = 0; i < learnerId.length; i++) h = (h * 31 + learnerId.charCodeAt(i)) % 360;
   return { primaryHue: h, accentHues: [(h + 150) % 360, (h + 40) % 360], pulseMs: 3400 };
 }
+
+function hueOfHex(hex: string): number | null {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return null;
+  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x, 16) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return Math.round((h * 60 + 360) % 360);
+}
+
+/**
+ * J4: the brain's look comes from brain-svc's visual_identity (computed from
+ * the child's evidence). Before a brain exists there is none, and the stable
+ * learner-id signature is used.
+ */
+export function signatureForBrain(
+  learnerId: string,
+  visualIdentity?: { primaryHue: string; secondaryHues: string[]; pulseRate: number | null } | null,
+): VisualSignature {
+  const primaryHue = visualIdentity ? hueOfHex(visualIdentity.primaryHue) : null;
+  if (primaryHue === null || !visualIdentity) return signatureForLearner(learnerId);
+  const fallback = signatureForLearner(learnerId);
+  const accents = visualIdentity.secondaryHues
+    .map(hueOfHex)
+    .filter((h): h is number => h !== null)
+    .slice(0, 3);
+  return {
+    primaryHue,
+    accentHues: accents.length ? accents : fallback.accentHues,
+    pulseMs: visualIdentity.pulseRate ? Math.round(3400 / visualIdentity.pulseRate) : fallback.pulseMs,
+  };
+}

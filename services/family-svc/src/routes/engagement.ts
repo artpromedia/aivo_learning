@@ -538,6 +538,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
             activeTutors: brain.activeTutors,
             sensoryProfile: brain.sensoryProfile as { pattern?: string; sensitivities?: string[] } | null,
             approvalStatus: brain.approvalStatus,
+            visualIdentity: brain.visualIdentity,
           }
         : null,
     });
