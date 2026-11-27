@@ -185,7 +185,7 @@ test("tenant rows: 'already covered' ⇔ the runtime's lesson gate serves the pa
   assert.deepEqual(disagreements, [], "billing-svc coverage and the runtime gate read a tenant row differently");
 });
 
-test("tenant rows: an explicit Free choice means what the runtime serves — 'free' is served Free, 'sponsorship_ended' is denied", async () => {
+test("tenant rows: an explicit Free choice means what the runtime serves — every non-covered row floors to 'free' under J1.5 universal expiry floor", async () => {
   const disagreements: string[] = [];
   const seen = new Set<string>();
   for (const { label, rows } of tenantRowCases()) {
@@ -200,7 +200,7 @@ test("tenant rows: an explicit Free choice means what the runtime serves — 'fr
     if (runtime !== choice) disagreements.push(`${label}: Free choice=${choice} runtime=${runtime}`);
   }
   assert.deepEqual(disagreements, [], "Free activation's answer must be what the lesson gate actually serves");
-  assert.deepEqual([...seen].sort(), ["free", "sponsorship_ended"], "the cross-check exercises both non-covered outcomes");
+  assert.deepEqual([...seen].sort(), ["free"], "J1.5 universal expiry floor serves Free for every non-covered row");
 });
 
 test("per-learner assignments: coverage agrees with the runtime, and a live paid plan is never silently downgraded — even over an ended sponsorship row", async () => {
@@ -230,7 +230,7 @@ test("per-learner assignments: coverage agrees with the runtime, and a live paid
 
 /*
  * Hand-written expectations (independent of the shared readers): what the
- * learner is served, from the billing rules in words.
+ * learner is served, from the billing rules in words (incl. J1.5 universal expiry floor).
  */
 const EXPECTED: ReadonlyArray<{ why: string; rows: Rows; served: "free" | "pro" | "premium" | "enterprise" | "denied" }> = [
   {
@@ -239,19 +239,19 @@ const EXPECTED: ReadonlyArray<{ why: string; rows: Rows; served: "free" | "pro" 
     served: "free",
   },
   {
-    why: "a SCHOOL's ended sponsorship keeps governing: denied, never served as a live contract",
+    why: "a SCHOOL's ended sponsorship floors to Free under J1.5 universal expiry floor (never served as a live contract, never locks out the learner)",
     rows: { tenantType: "B2B_SCHOOL", subscription: { plan: "enterprise", stripeStatus: "active", currentPeriodEnd: new Date(NOW.getTime() - 2 * DAY) } },
-    served: "denied",
+    served: "free",
   },
   {
-    why: "a district contract stored EXPIRED (any casing) is ended",
+    why: "a district contract stored EXPIRED (any casing) floors to Free under J1.5",
     rows: { tenantType: "B2B_DISTRICT", subscription: { plan: "district", stripeStatus: " EXPIRED", currentPeriodEnd: null } },
-    served: "denied",
+    served: "free",
   },
   {
-    why: "an unknown tenant type never turns an ended sponsorship into access",
+    why: "an unknown tenant type with an ended sponsorship floors to Free under J1.5 (never served as a live contract)",
     rows: { tenantType: null, subscription: { plan: "school", stripeStatus: "active", currentPeriodEnd: new Date(NOW.getTime() - 60_000) } },
-    served: "denied",
+    served: "free",
   },
   {
     why: "a live district contract is served as the contract",
@@ -295,15 +295,15 @@ for (const c of EXPECTED) {
   });
 }
 
-test("expiry is judged at the request time: the same row serves the contract before its period end and is denied after it", async () => {
+test("expiry is judged at the request time: the same row serves the contract before its period end and floors to Free after it (J1.5)", async () => {
   const end = new Date(NOW.getTime() + 60 * 60_000);
   const rows: Rows = { tenantType: "B2B_SCHOOL", subscription: { plan: "enterprise", stripeStatus: "active", currentPeriodEnd: end } };
   const before = await gate(rows, "nova", "math", new Date(end.getTime() - 1_000));
   const after = await gate(rows, "nova", "math", new Date(end.getTime() + 1_000));
   assert.equal(before.allowed, true);
   assert.equal(before.entitlementSource, "enterprise_contract");
-  assert.equal(after.allowed, false);
-  assert.equal(after.denialReason, "enterprise_contract_restriction");
+  assert.equal(after.allowed, true);
+  assert.equal(after.planId, "free");
 });
 
 test("a Free learner with no billing record is served Free with the weekly pool (no card, $0)", async () => {

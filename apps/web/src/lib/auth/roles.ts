@@ -23,8 +23,11 @@ export function roleHome(role: Role): string {
     case "caregiver":
       return "/caregiver";
     case "teacher":
+    case "paraprofessional":
       return "/teacher";
     case "therapist":
+    case "counselor":
+    case "case_manager":
       return "/therapist";
     case "community_facilitator":
       return "/facilitator";
@@ -50,6 +53,8 @@ export function roleHome(role: Role): string {
 export function roleSettings(role: Role): string {
   if (isAdminRole(role)) return "/admin/settings";
   if (role === "community_facilitator") return "/facilitator";
+  if (role === "paraprofessional") return "/teacher/settings";
+  if (role === "counselor" || role === "case_manager") return "/therapist/settings";
   return `/${role}/settings`;
 }
 
@@ -63,6 +68,11 @@ export function roleLabelKey(role: Role): string {
     case "community_facilitator":
     case "learner":
       return `auth.roles.${role}`;
+    case "paraprofessional":
+      return "auth.roles.teacher";
+    case "counselor":
+    case "case_manager":
+      return "auth.roles.therapist";
     case "sped_lead":
       return "auth.admin.spedBadge";
     default:

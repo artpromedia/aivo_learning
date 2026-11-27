@@ -74,7 +74,7 @@ export function parsePendingLearnerCreate(raw: string | null | undefined, now: n
       if (typeof value !== "string") return null;
       body[field] = value;
     }
-    if (!body.firstName || !body.firstName.trim()) return null;
+    if (typeof body.firstName !== "string" || !body.firstName.trim()) return null;
     return { key: rec.key, body: body as unknown as CreateLearnerBody, restored: true };
   } catch {
     return null;

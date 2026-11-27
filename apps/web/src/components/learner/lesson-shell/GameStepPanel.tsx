@@ -23,6 +23,7 @@ export interface GameStepPanelProps {
  */
 export function GameStepPanel({
   step,
+  tutor,
   largeText,
   reducedChoices,
   awaitingNext,
@@ -94,7 +95,14 @@ export function GameStepPanel({
         </ul>
       ) : null}
 
-      {step.visual ? <StepVisualView visual={step.visual} /> : null}
+      {step.visual ? (
+        <StepVisualView
+          visual={step.visual}
+          tutor={tutor}
+          revealClues={awaitingNext}
+          largeText={largeText}
+        />
+      ) : null}
 
       <div
         role="radiogroup"

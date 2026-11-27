@@ -17,7 +17,6 @@ Covers every test item required by Prompt T0 item 10:
 from __future__ import annotations
 
 import base64
-import json
 from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,9 +30,7 @@ from fastapi.testclient import TestClient
 from ai_svc.routing.errors import AnthropicOutputRejected, SelfHostedUnavailable
 from ai_svc.routing.orchestrator import RoutingContext
 from ai_svc.routing.taxonomy import RoutingSignals
-from ai_svc.services import anthropic_test_bridge as tb
-from ai_svc.services import llm_gateway as gateway
-from ai_svc.services import moderation_client
+from ai_svc.services import anthropic_test_bridge as tb, llm_gateway as gateway, moderation_client
 from ai_svc.services.anthropic_fallback import assert_anthropic_fallback_boot_viable
 
 PNG_1X1_B64 = base64.b64encode(
@@ -391,15 +388,17 @@ async def test_refusal_stop_reason_checked_before_reading_content_and_logged(bri
         signals=RoutingSignals(task_type="tutor_conversation"),
         learner_ref="persona-ws8-grade7-soccer",
     )
-    with caplog.at_level("WARNING", logger="ai-svc.anthropic_test_bridge"):
-        with pytest.raises(AnthropicOutputRejected) as exc:
-            await gateway.generate_completion(
-                "Teach.",
-                "Question",
-                max_tokens=200,
-                tenant_id="tenant-ws8-family",
-                routing=routing,
-            )
+    with (
+        caplog.at_level("WARNING", logger="ai-svc.anthropic_test_bridge"),
+        pytest.raises(AnthropicOutputRejected) as exc,
+    ):
+        await gateway.generate_completion(
+            "Teach.",
+            "Question",
+            max_tokens=200,
+            tenant_id="tenant-ws8-family",
+            routing=routing,
+        )
     assert exc.value.finish_reason == "refusal"
     assert exc.value.retryable is False
     assert any(
@@ -438,11 +437,13 @@ async def test_kill_switch_and_daily_cap_degrade_cleanly_with_alert(bridge_env, 
 
     # Kill switch
     monkeypatch.setenv("AIVO_TEST_BRIDGE_KILL_SWITCH", "true")
-    with caplog.at_level("ERROR", logger="ai-svc.anthropic_test_bridge"):
-        with pytest.raises(SelfHostedUnavailable) as exc:
-            await gateway.generate_completion(
-                "Teach.", "Hi", max_tokens=200, tenant_id="tenant-ws8-family", routing=routing
-            )
+    with (
+        caplog.at_level("ERROR", logger="ai-svc.anthropic_test_bridge"),
+        pytest.raises(SelfHostedUnavailable) as exc,
+    ):
+        await gateway.generate_completion(
+            "Teach.", "Hi", max_tokens=200, tenant_id="tenant-ws8-family", routing=routing
+        )
     assert exc.value.attempted[-1]["outcome"] == "test_bridge_kill_switch_active"
     assert any("test_bridge_kill_switch_active" in r.message for r in caplog.records)
 
@@ -450,11 +451,13 @@ async def test_kill_switch_and_daily_cap_degrade_cleanly_with_alert(bridge_env, 
     monkeypatch.setenv("AIVO_TEST_BRIDGE_KILL_SWITCH", "false")
     monkeypatch.setenv("AIVO_TEST_BRIDGE_DAILY_CAP_CENTS", "1")
     tb.get_bridge_metrics().record_success("tenant-ws8-family", cost_cents=1, total_tokens=100)
-    with caplog.at_level("ERROR", logger="ai-svc.anthropic_test_bridge"):
-        with pytest.raises(SelfHostedUnavailable) as exc2:
-            await gateway.generate_completion(
-                "Teach.", "Hi", max_tokens=200, tenant_id="tenant-ws8-family", routing=routing
-            )
+    with (
+        caplog.at_level("ERROR", logger="ai-svc.anthropic_test_bridge"),
+        pytest.raises(SelfHostedUnavailable) as exc2,
+    ):
+        await gateway.generate_completion(
+            "Teach.", "Hi", max_tokens=200, tenant_id="tenant-ws8-family", routing=routing
+        )
     assert exc2.value.attempted[-1]["outcome"] == "test_bridge_daily_cap_exceeded"
     assert any("test_bridge_cost_cap_exceeded" in r.message for r in caplog.records)
 

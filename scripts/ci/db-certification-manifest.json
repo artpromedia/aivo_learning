@@ -223,6 +223,10 @@
           "minCases": 4
         },
         {
+          "file": "test/collaboration-iep-cutover.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/collaboration-invite-unverified-email.test.ts",
           "minCases": 2
         },
@@ -877,6 +881,10 @@
           "minCases": 5
         },
         {
+          "file": "src/routes/__tests__/family-notice-receipts.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "src/routes/__tests__/family-visibility.test.ts",
           "minCases": 5
         },
@@ -1191,18 +1199,6 @@
       ],
       "suites": [
         {
-          "file": "tests/p2-served-surface-projection.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/p4-representations.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/p3-engagement-events.test.ts",
-          "minCases": 2
-        },
-        {
           "file": "src/routes/__tests__/test-helpers.test.ts",
           "minCases": 9
         },
@@ -1223,12 +1219,52 @@
           "minCases": 5
         },
         {
+          "file": "tests/addon-grace-expiry-gate.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/agentic-prepare.integration.test.ts",
           "minCases": 3
         },
         {
           "file": "tests/authored-variant-gate.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "tests/b01-lesson-readiness.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/b03-intake-assignment-binding.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/b05-speech-target.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/b10-lingua-speech-capture.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/b11-completion-exactly-once.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/b13-safe-error-masking.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/b16-grouped-board-studio.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/b18-studio-model-constraints.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/b23-honest-grade-serving.integration.test.ts",
+          "minCases": 5
         },
         {
           "file": "tests/b3-concept-intake.integration.test.ts",
@@ -1243,24 +1279,96 @@
           "minCases": 7
         },
         {
-          "file": "tests/whole-learner-not-yet-route.test.ts",
+          "file": "tests/bx03-intake-open-topic.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx03-pregenerate-promote.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx06-syllabus-steering.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/bx07-show-me-exposure.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx08-break-target.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/bx10-state-order-prepare.test.ts",
           "minCases": 2
         },
         {
-          "file": "tests/whole-learner-free-text-safety.test.ts",
+          "file": "tests/c15-harmony-body-clues-prepare.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/c16-studio-practice-turn-routes.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/c17-studio-practice-try.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/c17-studio-response.integration.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/c17-work-evidence.integration.test.ts",
+          "minCases": 17
+        },
+        {
+          "file": "tests/c19-typed-homework-routes.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/c22-c23-constructed-response.integration.test.ts",
+          "minCases": 16
+        },
+        {
+          "file": "tests/c24-two-sample-forms.integration.test.ts",
           "minCases": 7
         },
         {
-          "file": "tests/whole-learner-share-delivery.test.ts",
-          "minCases": 4
+          "file": "tests/c7-pe-movement-participation.integration.test.ts",
+          "minCases": 8
         },
         {
-          "file": "tests/whole-learner-district-approval.test.ts",
-          "minCases": 4
+          "file": "tests/c8-derivative-forms.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/c9-generated-activity-route.integration.test.ts",
+          "minCases": 5
         },
         {
           "file": "tests/completion-reconciler.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "tests/content-review-identity.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/cra-frontend-contract-routes.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/cre-generated-only-starts.integration.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/cross-domain-governance.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/cross-domain-support.integration.test.ts",
+          "minCases": 4
         },
         {
           "file": "tests/d02-domain-response.test.ts",
@@ -1271,20 +1379,40 @@
           "minCases": 2
         },
         {
+          "file": "tests/d1-project-capabilities-auth.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/d10-plan-brain-state-seq-pin.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/d2-summaries-month.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/db-certification-gate.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/discovery-release-learning-surfaces.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/domain-item-list-route.test.ts",
+          "minCases": 11
         },
         {
           "file": "tests/domain-item-scoring.test.ts",
           "minCases": 8
         },
         {
-          "file": "tests/entitlement-runtime-tenant-rows.test.ts",
-          "minCases": 14
+          "file": "tests/domain-review-integrity.test.ts",
+          "minCases": 7
         },
         {
-          "file": "tests/addon-grace-expiry-gate.test.ts",
-          "minCases": 2
+          "file": "tests/entitlement-runtime-tenant-rows.test.ts",
+          "minCases": 14
         },
         {
           "file": "tests/entry-check.integration.test.ts",
@@ -1299,6 +1427,26 @@
           "minCases": 5
         },
         {
+          "file": "tests/fx08-break-mode.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/g4-objective-packs-and-isolation.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/generated-lessons-resilience.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/generation-current-mastery.integration.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "tests/golden-path-adaptive.test.ts",
           "minCases": 1
         },
@@ -1307,15 +1455,11 @@
           "minCases": 1
         },
         {
-          "file": "tests/governance-erase-tutor-agent.test.ts",
+          "file": "tests/governance-erase-learner-evidence.test.ts",
           "minCases": 2
         },
         {
-          "file": "tests/r15-k-photo-erasure.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/governance-erase-learner-evidence.test.ts",
+          "file": "tests/governance-erase-tutor-agent.test.ts",
           "minCases": 2
         },
         {
@@ -1327,8 +1471,76 @@
           "minCases": 6
         },
         {
+          "file": "tests/ix01-contract-lesson-shell.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/ix02-mastery-carry-over.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/ix03-learner-payload-levels.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/ix03-objective-coverage.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/ix04-homework-producer-db.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/ix04-lms-lesson-event.test.ts",
+          "minCases": 13
+        },
+        {
+          "file": "tests/journey-server-evidence-export.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/k-progress.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/k-summative-reviews.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/k12-7-evidence-pathways.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/k12-7-evidence-scope.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/k12-7-readiness-prepare-parity.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/k12-7-replay-recovery.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/k12-7-science-bridge.integration.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/language-context.test.ts",
           "minCases": 16
+        },
+        {
+          "file": "tests/learner-access-relationship.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/learner-completion-recognition.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/learner-work-routes.test.ts",
+          "minCases": 10
         },
         {
           "file": "tests/lesson-explainer.test.ts",
@@ -1339,28 +1551,24 @@
           "minCases": 7
         },
         {
-          "file": "tests/lesson-shell-answer-keys.test.ts",
-          "minCases": 10
+          "file": "tests/lesson-promotion-serving.test.ts",
+          "minCases": 3
         },
         {
-          "file": "tests/teaching-reading-demand-copy.integration.test.ts",
-          "minCases": 5
+          "file": "tests/lesson-reserve-studio.integration.test.ts",
+          "minCases": 3
         },
         {
-          "file": "tests/learner-work-routes.test.ts",
-          "minCases": 10
-        },
-        {
-          "file": "tests/today-resume-routes.test.ts",
-          "minCases": 12
-        },
-        {
-          "file": "tests/cra-frontend-contract-routes.test.ts",
+          "file": "tests/lesson-reserve.integration.test.ts",
           "minCases": 14
         },
         {
-          "file": "tests/c19-typed-homework-routes.test.ts",
-          "minCases": 9
+          "file": "tests/lesson-serving-mode.test.ts",
+          "minCases": 12
+        },
+        {
+          "file": "tests/lesson-shell-answer-keys.test.ts",
+          "minCases": 10
         },
         {
           "file": "tests/lesson-shell-answer-receipts.test.ts",
@@ -1369,10 +1577,6 @@
         {
           "file": "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts",
           "minCases": 1
-        },
-        {
-          "file": "tests/learner-completion-recognition.test.ts",
-          "minCases": 5
         },
         {
           "file": "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
@@ -1385,10 +1589,6 @@
         {
           "file": "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts",
           "minCases": 1
-        },
-        {
-          "file": "tests/c7-pe-movement-participation.integration.test.ts",
-          "minCases": 8
         },
         {
           "file": "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
@@ -1423,6 +1623,10 @@
           "minCases": 2
         },
         {
+          "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "tests/lesson-shell-curriculum.test.ts",
           "minCases": 5
         },
@@ -1451,6 +1655,30 @@
           "minCases": 17
         },
         {
+          "file": "tests/ls3-studio-discovery-release.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/ls3-studio-generation.integration.test.ts",
+          "minCases": 13
+        },
+        {
+          "file": "tests/ls3-studio-journey.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/ls3-studio-today-source.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/ls3-studio-work.integration.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "tests/ls4-choice-shuffle.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/lx-a01-connected-journey.integration.test.ts",
           "minCases": 2
         },
@@ -1460,10 +1688,6 @@
         },
         {
           "file": "tests/lx-content-reviews.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/content-review-identity.integration.test.ts",
           "minCases": 4
         },
         {
@@ -1479,10 +1703,6 @@
           "minCases": 6
         },
         {
-          "file": "tests/web-learner-self-classroom-live.integration.test.ts",
-          "minCases": 2
-        },
-        {
           "file": "tests/lx-e4-offline-artifact-provenance.integration.test.ts",
           "minCases": 1
         },
@@ -1491,12 +1711,52 @@
           "minCases": 6
         },
         {
+          "file": "tests/math-surface-api.test.ts",
+          "minCases": 11
+        },
+        {
           "file": "tests/n5-learning-lifecycle.test.ts",
           "minCases": 4
         },
         {
+          "file": "tests/p2-served-surface-projection.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/p3-engagement-events.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/p4-representations.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/p6-objective-pin.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/pixel-code-receipt-scoring.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/placement-deferral-prepare.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/placement-probe.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/pr2-assignment-targets.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/practice-run-routes.test.ts",
+          "minCases": 13
+        },
+        {
+          "file": "tests/project-media-hardening.test.ts",
+          "minCases": 4
         },
         {
           "file": "tests/pv-media.integration.test.ts",
@@ -1511,111 +1771,11 @@
           "minCases": 7
         },
         {
-          "file": "tests/r2-entry-integrity.integration.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/task-support-runtime.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/teacher-target-preview.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/usage-ledger.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "tests/weekly-plan-target.test.ts",
-          "minCases": 6
-        },
-        {
-          "file": "tests/sg07-weekly-evidence-identity.test.ts",
-          "minCases": 9
-        },
-        {
-          "file": "tests/b10-lingua-speech-capture.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/b11-completion-exactly-once.integration.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/domain-review-integrity.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "tests/k-progress.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/k-summative-reviews.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/math-surface-api.test.ts",
-          "minCases": 11
-        },
-        {
-          "file": "tests/pixel-code-receipt-scoring.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "tests/practice-run-routes.test.ts",
-          "minCases": 13
-        },
-        {
-          "file": "tests/b13-safe-error-masking.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "tests/b23-honest-grade-serving.integration.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/b01-lesson-readiness.integration.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/b03-intake-assignment-binding.integration.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/b05-speech-target.integration.test.ts",
+          "file": "tests/r15-k-photo-erasure.test.ts",
           "minCases": 1
         },
         {
-          "file": "tests/learner-access-relationship.test.ts",
-          "minCases": 9
-        },
-        {
-          "file": "tests/bx03-intake-open-topic.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/bx03-pregenerate-promote.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/bx06-syllabus-steering.test.ts",
-          "minCases": 9
-        },
-        {
-          "file": "tests/bx07-show-me-exposure.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/bx08-break-target.test.ts",
-          "minCases": 11
-        },
-        {
-          "file": "tests/bx10-state-order-prepare.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "tests/teaching-program-prepare.integration.test.ts",
+          "file": "tests/r2-entry-integrity.integration.test.ts",
           "minCases": 3
         },
         {
@@ -1623,16 +1783,8 @@
           "minCases": 12
         },
         {
-          "file": "tests/cross-domain-support.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/cross-domain-governance.integration.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/teaching-runtime.integration.test.ts",
-          "minCases": 4
+          "file": "tests/sg07-weekly-evidence-identity.test.ts",
+          "minCases": 9
         },
         {
           "file": "tests/studio-authored-only-prepare.integration.test.ts",
@@ -1643,147 +1795,7 @@
           "minCases": 6
         },
         {
-          "file": "tests/c16-studio-practice-turn-routes.test.ts",
-          "minCases": 14
-        },
-        {
-          "file": "tests/ix01-contract-lesson-shell.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/ix02-mastery-carry-over.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "tests/ix03-learner-payload-levels.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "tests/ix03-objective-coverage.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/ix04-homework-producer-db.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/ix04-lms-lesson-event.test.ts",
-          "minCases": 13
-        },
-        {
-          "file": "tests/placement-probe.integration.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/d1-project-capabilities-auth.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/ws5-mobile-read-states.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/d10-plan-brain-state-seq-pin.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "tests/generation-current-mastery.integration.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/c9-generated-activity-route.integration.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/c17-work-evidence.integration.test.ts",
-          "minCases": 17
-        },
-        {
-          "file": "tests/c17-studio-response.integration.test.ts",
-          "minCases": 14
-        },
-        {
-          "file": "tests/b16-grouped-board-studio.integration.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/b18-studio-model-constraints.integration.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/c22-c23-constructed-response.integration.test.ts",
-          "minCases": 16
-        },
-        {
-          "file": "tests/c17-studio-practice-try.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/c8-derivative-forms.integration.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/c24-two-sample-forms.integration.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/placement-deferral-prepare.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/whole-learner-policy-resolution.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "tests/whole-learner-item-bank-policy-topic.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/domain-item-list-route.test.ts",
-          "minCases": 11
-        },
-        {
-          "file": "tests/d2-summaries-month.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/k12-7-evidence-pathways.integration.test.ts",
-          "minCases": 6
-        },
-        {
-          "file": "tests/k12-7-evidence-scope.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/k12-7-readiness-prepare-parity.integration.test.ts",
-          "minCases": 6
-        },
-        {
-          "file": "tests/k12-7-replay-recovery.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/k12-7-science-bridge.integration.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/c15-harmony-body-clues-prepare.integration.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/fx08-break-mode.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/generated-lessons-resilience.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/project-media-hardening.test.ts",
+          "file": "tests/task-support-runtime.test.ts",
           "minCases": 4
         },
         {
@@ -1791,60 +1803,64 @@
           "minCases": 1
         },
         {
-          "file": "tests/g4-objective-packs-and-isolation.integration.test.ts",
+          "file": "tests/teacher-target-preview.test.ts",
           "minCases": 3
         },
         {
-          "file": "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "tests/lesson-serving-mode.test.ts",
-          "minCases": 12
-        },
-        {
-          "file": "tests/lesson-promotion-serving.test.ts",
+          "file": "tests/teaching-program-prepare.integration.test.ts",
           "minCases": 3
         },
         {
-          "file": "tests/journey-server-evidence-export.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/cre-generated-only-starts.integration.test.ts",
-          "minCases": 11
-        },
-        {
-          "file": "tests/lesson-reserve.integration.test.ts",
-          "minCases": 14
-        },
-        {
-          "file": "tests/lesson-reserve-studio.integration.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/ls3-studio-journey.integration.test.ts",
+          "file": "tests/teaching-reading-demand-copy.integration.test.ts",
           "minCases": 5
         },
         {
-          "file": "tests/ls3-studio-work.integration.test.ts",
-          "minCases": 10
+          "file": "tests/teaching-runtime.integration.test.ts",
+          "minCases": 4
         },
         {
-          "file": "tests/ls3-studio-generation.integration.test.ts",
-          "minCases": 13
+          "file": "tests/today-resume-routes.test.ts",
+          "minCases": 12
         },
         {
-          "file": "tests/ls3-studio-today-source.integration.test.ts",
+          "file": "tests/usage-ledger.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/web-learner-self-classroom-live.integration.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/weekly-plan-target.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/whole-learner-district-approval.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/whole-learner-free-text-safety.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/whole-learner-item-bank-policy-topic.test.ts",
           "minCases": 1
         },
         {
-          "file": "tests/ls3-studio-discovery-release.integration.test.ts",
-          "minCases": 3
+          "file": "tests/whole-learner-not-yet-route.test.ts",
+          "minCases": 2
         },
         {
-          "file": "tests/discovery-release-learning-surfaces.integration.test.ts",
-          "minCases": 3
+          "file": "tests/whole-learner-policy-resolution.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/whole-learner-share-delivery.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/ws5-mobile-read-states.test.ts",
+          "minCases": 5
         }
       ]
     },
@@ -2136,6 +2152,10 @@
       "nonDbSkipGates": [],
       "suites": [
         {
+          "file": "test/accessibility-preferences-web-learner-db.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/adult-capability.test.ts",
           "minCases": 4
         },
@@ -2144,16 +2164,12 @@
           "minCases": 3
         },
         {
-          "file": "test/discovery-state-and-roster-stage.test.ts",
-          "minCases": 5
-        },
-        {
           "file": "test/assessment-bank-db.test.ts",
           "minCases": 4
         },
         {
-          "file": "test/canonical-iep-access-governs.test.ts",
-          "minCases": 1
+          "file": "test/assessments-ownership.test.ts",
+          "minCases": 7
         },
         {
           "file": "test/bank-inventory.test.ts",
@@ -2162,6 +2178,14 @@
         {
           "file": "test/bank-version-pinning.test.ts",
           "minCases": 16
+        },
+        {
+          "file": "test/baseline-access-modes-db.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "test/baseline-access-presentation-only.test.ts",
+          "minCases": 5
         },
         {
           "file": "test/baseline-bank-insufficient.test.ts",
@@ -2200,15 +2224,15 @@
           "minCases": 12
         },
         {
+          "file": "test/baseline-optional-preparation.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "test/baseline-personalizer.test.ts",
           "minCases": 6
         },
         {
           "file": "test/baseline-policy-exceptions.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "test/baseline-optional-preparation.test.ts",
           "minCases": 4
         },
         {
@@ -2236,6 +2260,18 @@
           "minCases": 8
         },
         {
+          "file": "test/bd1-handoff.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/bd3-curriculum-link.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/canonical-iep-access-governs.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/care-team-profile-authorization.test.ts",
           "minCases": 19
         },
@@ -2250,6 +2286,10 @@
         {
           "file": "test/discovery-bundle-sections.test.ts",
           "minCases": 9
+        },
+        {
+          "file": "test/discovery-state-and-roster-stage.test.ts",
+          "minCases": 5
         },
         {
           "file": "test/family-learning-profile-v2.test.ts",
@@ -2304,6 +2344,30 @@
           "minCases": 15
         },
         {
+          "file": "test/ix01-contract-placements.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/ix04-lms-assessment-event.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "test/k-facilitator-observations.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/k1-placement-provenance.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/k12-7-placement-trust.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/learner-baseline-access.test.ts",
+          "minCases": 13
+        },
+        {
           "file": "test/n5-document-retention.test.ts",
           "minCases": 4
         },
@@ -2324,40 +2388,16 @@
           "minCases": 8
         },
         {
-          "file": "test/speech-sel-profile.test.ts",
-          "minCases": 6
-        },
-        {
-          "file": "test/assessments-ownership.test.ts",
-          "minCases": 7
-        },
-        {
-          "file": "test/ix01-contract-placements.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "test/ix04-lms-assessment-event.test.ts",
-          "minCases": 9
-        },
-        {
-          "file": "test/learner-baseline-access.test.ts",
-          "minCases": 13
-        },
-        {
           "file": "test/placement-area-bank.test.ts",
           "minCases": 5
         },
         {
-          "file": "test/baseline-access-presentation-only.test.ts",
-          "minCases": 5
+          "file": "test/pre-symbolic-observational-baseline.test.ts",
+          "minCases": 1
         },
         {
-          "file": "test/bd1-handoff.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "test/bd3-curriculum-link.test.ts",
-          "minCases": 8
+          "file": "test/prek-observation-evidence.test.ts",
+          "minCases": 10
         },
         {
           "file": "test/profile-presentation-approval.test.ts",
@@ -2368,32 +2408,12 @@
           "minCases": 5
         },
         {
-          "file": "test/baseline-access-modes-db.test.ts",
-          "minCases": 9
-        },
-        {
-          "file": "test/accessibility-preferences-web-learner-db.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "test/k-facilitator-observations.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "test/k1-placement-provenance.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "test/prek-observation-evidence.test.ts",
-          "minCases": 10
-        },
-        {
           "file": "test/speech-educational-probes.test.ts",
           "minCases": 6
         },
         {
-          "file": "test/k12-7-placement-trust.test.ts",
-          "minCases": 7
+          "file": "test/speech-sel-profile.test.ts",
+          "minCases": 6
         }
       ]
     },
@@ -2601,7 +2621,43 @@
           "minCases": 2
         },
         {
+          "file": "tests/c1-homework-completion-evidence.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/c13-k-learner-work.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/c18-homework-ink.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/c18-homework-work.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/co-learn-route.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/crd-homework-heldout-gaps.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/crf-homework-solution-reveal.test.ts",
+          "minCases": 12
+        },
+        {
+          "file": "tests/discovery-release-homework.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/discovery-release-k-lessons.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/discovery-release-learning-surfaces.test.ts",
           "minCases": 3
         },
         {
@@ -2633,6 +2689,10 @@
           "minCases": 13
         },
         {
+          "file": "tests/homework-oversight.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "tests/homework-parent-route-admin-fence.db.test.ts",
           "minCases": 6
         },
@@ -2651,46 +2711,6 @@
         {
           "file": "tests/k-lessons-route.test.ts",
           "minCases": 15
-        },
-        {
-          "file": "tests/c1-homework-completion-evidence.test.ts",
-          "minCases": 11
-        },
-        {
-          "file": "tests/c18-homework-work.test.ts",
-          "minCases": 4
-        },
-        {
-          "file": "tests/c18-homework-ink.test.ts",
-          "minCases": 6
-        },
-        {
-          "file": "tests/discovery-release-homework.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/discovery-release-k-lessons.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/discovery-release-learning-surfaces.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "tests/crd-homework-heldout-gaps.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/crf-homework-solution-reveal.test.ts",
-          "minCases": 12
-        },
-        {
-          "file": "tests/c13-k-learner-work.test.ts",
-          "minCases": 14
-        },
-        {
-          "file": "tests/r15-k-artifact-review-photos.test.ts",
-          "minCases": 14
         },
         {
           "file": "tests/k12-7-agent-plan-paths.test.ts",
@@ -2723,6 +2743,10 @@
         {
           "file": "tests/pf-evidence-lifecycle.db.test.ts",
           "minCases": 11
+        },
+        {
+          "file": "tests/r15-k-artifact-review-photos.test.ts",
+          "minCases": 14
         },
         {
           "file": "tests/teaching-contract-authority.integration.test.ts",

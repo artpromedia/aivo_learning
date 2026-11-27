@@ -62,6 +62,15 @@
       "@aivo/studio-slices/native": [
         "../../packages/studio-slices/src/native/index"
       ],
+      "@aivo/aac-bridge/studio-symbols": [
+        "../../packages/aac-bridge/src/vocabulary/studioSymbols"
+      ],
+      "@aivo/aac-bridge/switch-scan": [
+        "../../packages/aac-bridge/src/SwitchScanController"
+      ],
+      "@aivo/aac-bridge": [
+        "../../packages/aac-bridge/src/index"
+      ],
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],

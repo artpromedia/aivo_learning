@@ -213,7 +213,7 @@ export const getCollaborationByLearnerIdBrainTeacherSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 403: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const getCollaborationByLearnerIdBrainCaregiverSchema = {
@@ -226,7 +226,7 @@ export const getCollaborationByLearnerIdBrainCaregiverSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 403: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const getCollaborationByLearnerIdBrainTherapistSchema = {
@@ -239,7 +239,7 @@ export const getCollaborationByLearnerIdBrainTherapistSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 403: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const getCollaborationConnectedLearnersSchema = {
@@ -3775,7 +3775,7 @@ export const getLearnersByLearnerIdIepReportsSchema = {
   operationId: "getLearnersByLearnerIdIepReports",
   summary: "GET /api/family/learners/:learnerId/iep-reports",
   params: learnerIdParam,
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const getLearnersByLearnerIdIepReportsByBundleIdSchema = {

@@ -95,7 +95,14 @@ export function StoryStepPanel({
         ))}
       </div>
 
-      {step.visual ? <StepVisualView visual={step.visual} /> : null}
+      {step.visual ? (
+        <StepVisualView
+          visual={step.visual}
+          tutor={tutor}
+          revealClues={awaitingNext}
+          largeText={largeText}
+        />
+      ) : null}
 
       {beat?.choicePrompt ? (
         <p className="font-semibold text-ink">{beat.choicePrompt}</p>
@@ -104,10 +111,11 @@ export function StoryStepPanel({
       {hasChoices ? (
         <ChoiceGrid
           step={step}
+          phase="idle"
+          awaitingNext={awaitingNext}
           tutor={tutor}
           largeText={largeText}
-          reducedChoices={reducedChoices}
-          disabled={awaitingNext}
+          reducedOn={reducedChoices}
           onPick={(choiceIndex) => onAnswer({ choiceIndex }, pickMode)}
         />
       ) : (

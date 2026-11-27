@@ -450,9 +450,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         .catch(() => {});
     }
     if (session.status === "complete" && !offline && learnerId) {
-      void syncMobileReserveEnvelopes(learnerId, tutorSlug).catch(() => {});
+      void syncMobileReserveEnvelopes(learnerId, stageTutor).catch(() => {});
     }
-  }, [session.status, session.sessionId, session.lesson, learnerId, offline, tutorSlug]);
+  }, [session.status, session.sessionId, session.lesson, learnerId, offline, stageTutor]);
 
   // W2 §8 "resumed": ONLY after a real keep-going on the resume offer, shown
   // until the learner advances past the resumed step (web-shell parity).

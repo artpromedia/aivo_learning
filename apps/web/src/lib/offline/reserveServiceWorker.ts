@@ -9,9 +9,16 @@
  * attached yet).
  */
 
+import {
+  DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE,
+  type LessonEnvelope,
+  type LessonEnvelopeStep,
+} from "@aivo/lesson-studio/client";
+
 export const RESERVE_SW_PATH = "/sw-lesson-reserve.js";
 export const RESERVE_SW_CACHE_NAME = "aivo-lesson-reserve-v1";
 export const DEFAULT_WEB_RESERVE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const WEB_RESERVE_RESPONSE_QUEUE_PREFIX = "aivo.web.reserve.responses.v1:";
 
 export interface WebReserveGateReceipts {
   readability?: { passed: boolean };
@@ -234,6 +241,7 @@ export async function purgeLearnerReserveInWorker(
   learnerId?: string,
   worker?: ServiceWorkerLike | null,
 ): Promise<{ ok: boolean; purgedCount: number }> {
+  clearWebReserveResponses(learnerId);
   const target = await resolveWorkerTarget(worker);
   if (target) {
     const res = await sendWorkerMessage<{ ok?: boolean; purgedCount?: number }>(target, {
@@ -268,4 +276,171 @@ export async function purgeLearnerReserveInWorker(
     }
   }
   return { ok: false, purgedCount: 0 };
+}
+
+export interface QueuedWebReserveResponse {
+  id: string;
+  learnerId: string;
+  envelopeId: string;
+  reserveItemId: string;
+  tutorSlug: string;
+  stepId: string;
+  response: unknown;
+  completed: boolean;
+  recordedAt: string;
+}
+
+function clearWebReserveResponses(learnerId?: string): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    if (learnerId) {
+      window.localStorage.removeItem(`${WEB_RESERVE_RESPONSE_QUEUE_PREFIX}${learnerId}`);
+      return;
+    }
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k?.startsWith(WEB_RESERVE_RESPONSE_QUEUE_PREFIX)) keys.push(k);
+    }
+    for (const k of keys) window.localStorage.removeItem(k);
+  } catch {
+    /* ignore storage failures */
+  }
+}
+
+/** Queue a learner response recorded during an offline web reserve lesson. */
+export function queueWebReserveResponse(entry: Omit<QueuedWebReserveResponse, "id" | "recordedAt">): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  const key = `${WEB_RESERVE_RESPONSE_QUEUE_PREFIX}${entry.learnerId}`;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const existing = raw ? (JSON.parse(raw) as QueuedWebReserveResponse[]) : [];
+    const next: QueuedWebReserveResponse = {
+      ...entry,
+      id: `web_resp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      recordedAt: new Date().toISOString(),
+    };
+    window.localStorage.setItem(key, JSON.stringify([...(Array.isArray(existing) ? existing : []), next]));
+  } catch {
+    /* best-effort offline persistence */
+  }
+}
+
+/** Flush queued web offline reserve responses to the server when back online. */
+export async function flushWebReserveResponses(learnerId: string): Promise<number> {
+  if (typeof window === "undefined" || !window.localStorage) return 0;
+  const key = `${WEB_RESERVE_RESPONSE_QUEUE_PREFIX}${learnerId}`;
+  let items: QueuedWebReserveResponse[] = [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    items = raw ? (JSON.parse(raw) as QueuedWebReserveResponse[]) : [];
+    if (!Array.isArray(items) || items.length === 0) return 0;
+  } catch {
+    return 0;
+  }
+
+  let uploaded = 0;
+  const retained: QueuedWebReserveResponse[] = [];
+  for (const item of items) {
+    try {
+      const res = await fetch("/api/bff/learning/api/learning/lesson-reserve/responses", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item),
+      });
+      if (res.ok) uploaded += 1;
+      else retained.push(item);
+    } catch {
+      retained.push(item);
+    }
+  }
+
+  try {
+    if (retained.length === 0) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(retained));
+  } catch {
+    /* ignore */
+  }
+  return uploaded;
+}
+
+/** Project a verified WebReserveEnvelope into a canonical aivo.lesson-envelope.v1 LessonEnvelope. */
+export function reserveEnvelopeToLessonEnvelope(raw: WebReserveEnvelope): LessonEnvelope {
+  const steps: LessonEnvelopeStep[] = (raw.steps ?? []).map((step, idx) => {
+    const id = typeof step.id === "string" && step.id ? step.id : `reserve-step-${idx + 1}`;
+    const kind = typeof step.kind === "string" && step.kind ? step.kind : "mark";
+    const stage = typeof step.stage === "string" && step.stage ? step.stage : idx === 0 ? "teach" : "practice";
+    const prompt =
+      (typeof step.prompt === "string" && step.prompt) ||
+      (typeof step.title === "string" && step.title) ||
+      raw.title;
+    const rawChoices = Array.isArray(step.choices) ? step.choices : [];
+    const choices = rawChoices.map((c, cIdx) => {
+      if (typeof c === "string") return { id: `${id}-c-${cIdx}`, label: c };
+      const obj = (c && typeof c === "object" ? c : {}) as Record<string, unknown>;
+      return {
+        id: typeof obj.id === "string" && obj.id ? obj.id : `${id}-c-${cIdx}`,
+        label: String(obj.label ?? obj.t ?? obj.text ?? `Option ${cIdx + 1}`),
+        ...(typeof obj.emoji === "string" || typeof obj.e === "string"
+          ? { emoji: String(obj.emoji ?? obj.e) }
+          : {}),
+      };
+    });
+    return {
+      id,
+      stage,
+      kind,
+      prompt,
+      ...(choices.length > 0 ? { choices } : {}),
+    };
+  });
+
+  return {
+    contract: "aivo.lesson-envelope.v1",
+    envelopeId: raw.envelopeId,
+    pipeline: "lesson_studio",
+    theme: "standard",
+    objective: {
+      skillCode: raw.objectiveId,
+      title: raw.title,
+      targetGrade: raw.gradeTarget,
+    },
+    deliveryLevel: raw.deliveryLevel,
+    bridgeSkills: [],
+    media: [],
+    steps:
+      steps.length > 0
+        ? steps
+        : [{ id: "reserve-step-1", stage: "practice", kind: "compose", prompt: raw.title }],
+    learnerContextDigest: raw.learnerContextDigest ?? `reserve:${raw.reserveItemId}`,
+    renderProfile: {
+      ...DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE,
+      readAloudAuto: raw.accommodationsApplied.includes("read_aloud"),
+      extraWaitTime: raw.accommodationsApplied.includes("extended_time"),
+      reducedChoices: raw.accommodationsApplied.includes("reduced_choices"),
+    },
+    accommodationsApplied: raw.accommodationsApplied.map((token) => ({
+      token,
+      verified: true,
+      propertyChecked: "reserve_preflight",
+    })),
+    gateReceipts: {
+      runnerVersion: "reserve-offline-v1",
+      evaluatedAt: raw.createdAt,
+      allPassed: Boolean(raw.gateReceipts?.allPassed),
+      checks: [
+        { gateId: "readability", status: raw.gateReceipts?.readability?.passed === false ? "failed" : "passed", note: "verified at reserve fill" },
+        { gateId: "grounding", status: raw.gateReceipts?.grounding?.passed === false ? "failed" : "passed", note: "verified at reserve fill" },
+        { gateId: "safety", status: raw.gateReceipts?.safety?.passed === false ? "failed" : "passed", note: "verified at reserve fill" },
+      ],
+      reviewVerdict: {
+        verdictId: `reserve-${raw.reserveItemId}`,
+        reviewerModelId: "reserve-verified",
+        reviewerModelFamily: "independent-reserve-verifier",
+        generatorModelFamily: "reserve-generator",
+        passed: Boolean(raw.gateReceipts?.allPassed),
+      },
+    },
+  };
 }

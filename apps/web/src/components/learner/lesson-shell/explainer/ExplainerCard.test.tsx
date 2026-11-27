@@ -264,6 +264,60 @@ describe("ExplainerCard, playing", () => {
     expect(stats.watchedPct).toBe(100);
     expect(stats.captionsOn).toBe(true);
   });
+
+  it("plays ready encoded video with default captions track when render is ready", () => {
+    const h = noopHandlers();
+    const d = descriptor({
+      render: { status: "ready", pending: false, narration: "synthetic_voice" },
+      playbackMode: "encoded_video",
+      media: [
+        {
+          kind: "mp4",
+          renditionId: "11111111-1111-4111-8111-111111111111",
+          endpoint: "/api/learning/lesson-shell/22222222-2222-4222-8222-222222222222/explainer/media/11111111-1111-4111-8111-111111111111",
+          bytes: 102400,
+          checksum: "sha256:abc",
+          contentType: "video/mp4",
+          language: "es",
+        },
+        {
+          kind: "captions",
+          renditionId: "33333333-3333-4333-8333-333333333333",
+          endpoint: "/api/learning/lesson-shell/22222222-2222-4222-8222-222222222222/explainer/media/33333333-3333-4333-8333-333333333333",
+          bytes: 1024,
+          checksum: "sha256:def",
+          contentType: "text/vtt",
+          language: "es",
+        },
+      ],
+    });
+    render(
+      <ExplainerCard explainer={d} view="playing" tutor={tutor} largeText={false} reducedMotionPreferred={false} {...h} />,
+    );
+    const surface = host!.querySelector('[data-testid="explainer-playing-surface"]');
+    expect(surface?.getAttribute("data-playback-mode")).toBe("encoded_video");
+    const video = host!.querySelector('[data-testid="explainer-encoded-video"]');
+    expect(video).not.toBeNull();
+    const track = video?.querySelector('track[kind="captions"]');
+    expect(track?.getAttribute("srclang")).toBe("es");
+  });
+
+  it("falls back immediately to storyboard player without spinning when render times out", () => {
+    const h = noopHandlers();
+    const d = descriptor({
+      render: { status: "failed", pending: false, narration: null, reasonCode: "render_timeout" },
+      fallbackReason: "render_timeout",
+      playbackMode: "storyboard_client_tts",
+    });
+    render(
+      <ExplainerCard explainer={d} view="playing" tutor={tutor} largeText={false} reducedMotionPreferred={false} {...h} />,
+    );
+    const surface = host!.querySelector('[data-testid="explainer-playing-surface"]');
+    expect(surface?.getAttribute("data-playback-mode")).toBe("storyboard_client_tts");
+    expect(surface?.getAttribute("data-fallback-reason")).toBe("render_timeout");
+    expect(host!.querySelector('[data-testid="explainer-encoded-video"]')).toBeNull();
+    expect(host!.querySelector('[role="group"]')).not.toBeNull();
+  });
 });
 
 describe("ExplainerCard, settled outcomes", () => {

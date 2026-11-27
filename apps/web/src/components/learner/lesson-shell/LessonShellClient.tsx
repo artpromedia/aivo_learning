@@ -864,7 +864,7 @@ export function LessonShellClient({
       // Invariant broken (a resume offer without the saved-session facts is a
       // schema-invalid response): terminal by contract — restart is the way out.
       return (
-        <ShellStateRoot uiState="error-terminal">
+        <ShellStateRoot uiState="error-terminal" access={access}>
           <div className="mx-auto max-w-md px-4 py-16">
             <ErrorState onRetry={() => view.start({ startFresh: true })} retryTestId={LESSON_IDS.terminalRestart} />
           </div>
@@ -929,7 +929,7 @@ export function LessonShellClient({
       // A completion without its summary is a schema-invalid response —
       // terminal by contract, never an optimistic celebration.
       return (
-        <ShellStateRoot uiState="error-terminal">
+        <ShellStateRoot uiState="error-terminal" access={access}>
           <div className="mx-auto max-w-md px-4 py-16">
             <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
           </div>
@@ -973,7 +973,7 @@ export function LessonShellClient({
       responseInterpretation.status === "unscored");
   if (view.status !== "inStep" || !step || !lesson) {
     return (
-      <ShellStateRoot uiState="error-terminal">
+      <ShellStateRoot uiState="error-terminal" access={access}>
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
         </div>

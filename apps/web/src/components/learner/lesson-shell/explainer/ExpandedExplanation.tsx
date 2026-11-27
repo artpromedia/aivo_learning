@@ -20,6 +20,7 @@ import {
   requestExpandedExplanation,
   type ExplanationPurpose,
 } from "@/lib/api/profile-visibility";
+import { speakThroughStageOwner } from "../../stage/webMediaPort";
 
 const POLL_MS = 4000;
 const MAX_POLLS = 30;
@@ -64,7 +65,9 @@ export function ExpandedExplanation({
   };
 
   React.useEffect(() => {
-    if (phase !== "open" || !desc?.render?.pending || polls.current >= MAX_POLLS) return;
+    const isFallback =
+      desc?.playbackMode === "storyboard_client_tts" || Boolean(desc?.fallbackReason);
+    if (phase !== "open" || !desc?.render?.pending || isFallback || polls.current >= MAX_POLLS) return;
     const id = window.setTimeout(async () => {
       polls.current += 1;
       const res = await getExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
@@ -107,8 +110,10 @@ export function ExpandedExplanation({
   const sections = desc.sections ?? [];
   const transcript = desc.transcript ?? [];
   const render = desc.render;
-  const video = render?.status === "ready" && !mediaFailed ? pickVideo(desc.media) : null;
+  const forceStoryboard = desc.playbackMode === "storyboard_client_tts" || Boolean(desc.fallbackReason);
+  const video = !forceStoryboard && render?.status === "ready" && !mediaFailed ? pickVideo(desc.media) : null;
   const videoSrc = video ? explainerMediaHref(video.endpoint) : null;
+  const effectivePlaybackMode = desc.playbackMode ?? (videoSrc ? "encoded_video" : "storyboard_client_tts");
   const captions = video ? desc.media?.find((m) => m.kind === "captions" && Boolean(explainerMediaHref(m.endpoint))) ?? null : null;
   const captionsSrc = captions ? explainerMediaHref(captions.endpoint) : null;
   const section = sections[sectionIdx] ?? null;
@@ -116,7 +121,14 @@ export function ExpandedExplanation({
   const durationSec = video?.durationMs ? video.durationMs / 1000 : desc.durationSec;
 
   return (
-    <section aria-labelledby="expanded-title" data-testid="expanded-explanation" data-render={render?.status ?? "none"} className="mt-3 rounded-2xl border border-default bg-card p-4">
+    <section
+      aria-labelledby="expanded-title"
+      data-testid="expanded-explanation"
+      data-render={render?.status ?? "none"}
+      data-playback-mode={effectivePlaybackMode}
+      data-fallback-reason={desc.fallbackReason ?? ""}
+      className="mt-3 rounded-2xl border border-default bg-card p-4"
+    >
       <h3 id="expanded-title" className="text-base font-extrabold text-ink">{t(`title.${desc.purpose}`)}</h3>
       <p className="text-xs text-muted">
         {durationSec ? t("duration", { minutes: minutes(durationSec) }) : null}
@@ -142,7 +154,11 @@ export function ExpandedExplanation({
         </video>
       ) : (
         <p role="status" className="mt-2 text-xs text-muted" data-testid="expanded-render-state" data-status={render?.status ?? "not_requested"}>
-          {render?.pending ? t("render.pending") : mediaFailed || render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired" ? t("render.failed") : t("render.textOnly")}
+          {render?.pending && !forceStoryboard
+            ? t("render.pending")
+            : mediaFailed || forceStoryboard || render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired"
+              ? t("render.failed")
+              : t("render.textOnly")}
         </p>
       )}
 
@@ -169,7 +185,19 @@ export function ExpandedExplanation({
           </ol>
           {!video && sectionText && (
             <div className={`mt-2 rounded-xl bg-surface p-3 text-sm leading-relaxed text-ink ${reducedMotion ? "" : "transition-opacity"}`} data-testid="expanded-section-text">
-              <p>{sectionText.text}</p>
+              <div className="flex items-start justify-between gap-2">
+                <p>{sectionText.text}</p>
+                <button
+                  type="button"
+                  data-testid="expanded-storyboard-tts"
+                  onClick={() => {
+                    speakThroughStageOwner(sectionText.text);
+                  }}
+                  className="shrink-0 rounded-lg border border-default bg-card px-2.5 py-1 text-xs font-bold text-primary hover:bg-surface"
+                >
+                  Listen
+                </button>
+              </div>
               {sectionText.description && <p className="mt-1 text-xs text-muted">{sectionText.description}</p>}
             </div>
           )}

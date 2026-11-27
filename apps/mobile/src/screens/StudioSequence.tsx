@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Text, View } from "react-native";
 import type { LessonSequence } from "@aivo/studio-slices/native";
 import { StudioStatusScreen } from "@aivo/studio-slices/native";
 import { createServedPorts } from "@aivo/studio-slices/core";
@@ -10,6 +11,12 @@ import { StudioAccess } from "@mobile/lib/studioSlices/StudioAccess";
 import { StudioSliceNativeSequence } from "@mobile/lib/studioSlices/StudioSliceNative";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "@mobile/components/studio/LearningStudioHost";
+import {
+  openOfflineMobileReserveEnvelope,
+  queueOfflineMobileReserveResponse,
+} from "@mobile/lib/offline";
+import type { OfflineReserveEnvelope } from "@mobile/lib/reserveOfflineSync";
+import { reserveEnvelopeToLessonEnvelope } from "@/lib/offline/reserveServiceWorker";
 
 export function StudioSequence() {
   const audio = useStudioAudio();
@@ -24,12 +31,14 @@ export function StudioSequence() {
   const api = scopedApi.api;
   const [attempt, setAttempt] = React.useState(0);
   const [prepared, setPrepared] = React.useState<{ sequence: LessonSequence; envelope?: unknown } | null>(null);
+  const [offlineReserve, setOfflineReserve] = React.useState<OfflineReserveEnvelope | null>(null);
   const [failure, setFailure] = React.useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const ports = React.useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
   React.useEffect(() => {
     if (!currentUser || role !== "learner" || !occurrenceId) return;
     const controller = new AbortController();
     setPrepared(null);
+    setOfflineReserve(null);
     setFailure(null);
     const request: StudioPrepareRequest = assignmentId
       ? { learnerId: currentUser.userId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
@@ -41,9 +50,18 @@ export function StudioSequence() {
           envelope: (document as { envelope?: unknown }).envelope,
         });
       }
-    }).catch((error) => {
+    }).catch(async (error) => {
+      if (controller.signal.aborted) return;
+      const code = (error as { code?: string })?.code;
+      const isHold = code === "discovery_review_required" || code === "discovery_release_unavailable";
+      if (!isHold) {
+        const local = await openOfflineMobileReserveEnvelope(currentUser.userId).catch(() => null);
+        if (local && !controller.signal.aborted) {
+          setOfflineReserve(local);
+          return;
+        }
+      }
       if (!controller.signal.aborted) {
-        const code = (error as { code?: string })?.code;
         setFailure({
           retryable: (error as { state?: { retryable?: boolean } })?.state?.retryable === true,
           ...(code === "discovery_review_required" ? { hold: true } : {}),
@@ -81,6 +99,50 @@ export function StudioSequence() {
           onBack={back}
           fallback={legacyScreen}
           renderStep={() => legacyScreen}
+        />
+      </StudioAccess>
+    );
+  }
+  if (offlineReserve) {
+    const studioEnvelope = reserveEnvelopeToLessonEnvelope(offlineReserve);
+    return (
+      <StudioAccess learnerId={currentUser.userId}>
+        <View
+          testID="studio-offline-reserve-banner"
+          accessibilityRole="alert"
+          style={{ paddingHorizontal: 14, paddingVertical: 8 }}
+        >
+          <Text>
+            Offline reserve lesson — your answers are saved encrypted on this device and will sync when you reconnect.
+          </Text>
+        </View>
+        <LearningStudioHost
+          enabled
+          envelope={studioEnvelope}
+          onStepSubmit={(stepId, submission) => {
+            void queueOfflineMobileReserveResponse({
+              learnerId: currentUser.userId,
+              envelopeId: offlineReserve.envelopeId,
+              reserveItemId: offlineReserve.reserveItemId,
+              tutorSlug: offlineReserve.tutorSlug,
+              stepId,
+              response: submission,
+              completed: false,
+            });
+          }}
+          onComplete={() => {
+            void queueOfflineMobileReserveResponse({
+              learnerId: currentUser.userId,
+              envelopeId: offlineReserve.envelopeId,
+              reserveItemId: offlineReserve.reserveItemId,
+              tutorSlug: offlineReserve.tutorSlug,
+              stepId: "complete",
+              response: { completedOffline: true },
+              completed: true,
+            });
+            back();
+          }}
+          onBack={back}
         />
       </StudioAccess>
     );

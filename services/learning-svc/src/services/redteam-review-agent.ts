@@ -31,8 +31,9 @@
  *   - Reviewer down, timeout, or malformed verdict ALWAYS fails closed
  *     (`unavailable_refused`); an unreviewed lesson is never returned.
  */
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { fleschKincaidGrade } from "@aivo/pedagogy";
+import { timingSafeEqualString } from "@aivo/security";
 import {
   LESSON_STUDIO_REVIEW_NOT_JUDGED,
   instructionalGrade,
@@ -302,9 +303,7 @@ export function verifyRedteamVerdict(
   }
   const { verdictSignature, ...rest } = verdict as RedteamReviewVerdict;
   const expected = signRedteamVerdict(rest, key, env);
-  const a = Buffer.from(verdictSignature, "hex");
-  const b = Buffer.from(expected, "hex");
-  return a.length === b.length && timingSafeEqual(a, b);
+  return timingSafeEqualString(verdictSignature.toLowerCase(), expected.toLowerCase());
 }
 
 /* --------------------------- Independence Rules --------------------------- */

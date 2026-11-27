@@ -303,6 +303,60 @@ export async function syncMobileReserveEnvelopes(
   }
 }
 
+/**
+ * WS6.4 — Decrypt and open the next unexpired, gate-verified offline reserve
+ * envelope for the current learner when the network/backend is unreachable.
+ */
+export async function openOfflineMobileReserveEnvelope(
+  learnerId: string,
+  tutorSlug?: string,
+): Promise<OfflineReserveEnvelope | null> {
+  const accountId = durableAccount;
+  if (!accountId || !learnerId) return null;
+  try {
+    const res = await mobileReserveSync.openNextOfflineEnvelope({
+      accountId,
+      learnerId,
+      tutorSlug,
+      markConsumed: false,
+    });
+    return res.ok ? res.envelope : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * WS6.4 — Queue a learner response recorded during an offline mobile reserve
+ * lesson (encrypted at rest) for automatic replay when connectivity returns.
+ */
+export async function queueOfflineMobileReserveResponse(input: {
+  learnerId: string;
+  envelopeId: string;
+  reserveItemId: string;
+  tutorSlug: string;
+  stepId: string;
+  response: unknown;
+  completed?: boolean;
+}): Promise<void> {
+  const accountId = durableAccount;
+  if (!accountId || !input.learnerId) return;
+  try {
+    await mobileReserveSync.queueOfflineResponse({
+      accountId,
+      learnerId: input.learnerId,
+      envelopeId: input.envelopeId,
+      reserveItemId: input.reserveItemId,
+      tutorSlug: input.tutorSlug,
+      stepId: input.stepId,
+      response: input.response,
+      completed: input.completed,
+    });
+  } catch {
+    /* best-effort encrypted response queueing */
+  }
+}
+
 async function flushMobileReserveResponses(
   accountId: string | null = durableAccount,
   authHeaderOverride?: string,

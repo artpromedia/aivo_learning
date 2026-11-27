@@ -6,10 +6,11 @@ import { createDb } from "@aivo/db";
 import { sql } from "drizzle-orm";
 import { registerAssignmentRoutes } from "../src/routes/assignments.js";
 import { resolveAssignmentEntry } from "../src/services/assignment-entry.js";
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 
 test(
   "a teacher assigns a reviewed objective to current class, group and individual recipients with live sessions off",
-  { skip: !process.env.DATABASE_URL },
+  { skip: dbSuiteSkip() },
   async () => {
     const db = createDb(process.env.DATABASE_URL!);
     const app = Fastify();

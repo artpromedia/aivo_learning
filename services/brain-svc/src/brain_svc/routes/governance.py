@@ -88,7 +88,7 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
     def remove(table: str, predicate: str):
         # Both SQL identifiers and predicates come exclusively from the inventory above.
         counts[table] = db.execute(
-            text(f"DELETE FROM {table} WHERE {predicate}"), values
+            text(f"DELETE FROM {table} WHERE {predicate}"), values  # noqa: S608
         ).rowcount
 
     # Serialize with both existing outbox delivery and the clone-job executor
@@ -135,14 +135,14 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
     remove("learner_adaptive_profiles", scoped)
     remove(
         "learner_pacing_weeks",
-        f"pacing_plan_id IN (SELECT id FROM learner_pacing_plans WHERE {scoped})",
+        f"pacing_plan_id IN (SELECT id FROM learner_pacing_plans WHERE {scoped})",  # noqa: S608
     )
     remove("learner_pacing_plans", scoped)
     private_calendar = f"{_TENANT} AND scope_type='LEARNER' AND {_ALIASES}"
     for child_table in ("school_calendar_terms", "school_calendar_breaks"):
         remove(
             child_table,
-            f"calendar_id IN (SELECT id FROM school_calendars WHERE {private_calendar})",
+            f"calendar_id IN (SELECT id FROM school_calendars WHERE {private_calendar})",  # noqa: S608
         )
     remove("school_calendars", private_calendar)
     # A district/classroom receipt belongs to many learners. Remove only this
@@ -151,7 +151,7 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
         text(f"""
         UPDATE pacing_application_receipts SET pending_learner_ids=pending_learner_ids - CAST(:aliases AS text[])
         WHERE ({_TENANT} OR tenant_id IS NULL) AND pending_learner_ids ?| CAST(:aliases AS text[])
-    """),
+    """),  # noqa: S608
         values,
     ).rowcount
     remove(
@@ -175,7 +175,7 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
     ):
         if db.execute(
             text(f"""SELECT 1 FROM {table} WHERE {extra} ({_TENANT} OR tenant_id IS NULL)
-            AND EXISTS(SELECT 1 FROM unnest(CAST(:aliases AS text[])) a WHERE strpos(payload::text,a)>0) LIMIT 1"""),
+            AND EXISTS(SELECT 1 FROM unnest(CAST(:aliases AS text[])) a WHERE strpos(payload::text,a)>0) LIMIT 1"""),  # noqa: S608
             values,
         ).first():
             _conflict("brain_historical_payload_review")
@@ -258,7 +258,7 @@ def erase(
                 _conflict("brain_adult_footprint_pending")
             for table, actor in _ADULT_REFS:
                 if db.execute(
-                    text(f"SELECT 1 FROM {table} WHERE {actor}::text=:subject LIMIT 1"),
+                    text(f"SELECT 1 FROM {table} WHERE {actor}::text=:subject LIMIT 1"),  # noqa: S608
                     values,
                 ).first():
                     _conflict("brain_contributor_records_require_review")

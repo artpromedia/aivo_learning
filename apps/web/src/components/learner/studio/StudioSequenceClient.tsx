@@ -7,6 +7,12 @@ import { createServedPorts } from "@aivo/studio-slices/core";
 import { createLessonStudioApi, type StudioPrepareRequest } from "@/lib/studio-slices/api";
 import { DiscoveryHoldScreen } from "@/components/learner/DiscoveryHoldScreen";
 import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "./LearningStudioHost";
+import {
+  getCachedReserveEnvelopeFromWorker,
+  queueWebReserveResponse,
+  reserveEnvelopeToLessonEnvelope,
+  type WebReserveEnvelope,
+} from "@/lib/offline/reserveServiceWorker";
 
 export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assignmentId, expectedGenerationId }: {
   learnerId: string; tenantId: string; occurrenceId: string; assignmentId?: string; expectedGenerationId?: string;
@@ -14,15 +20,18 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const [prepared, setPrepared] = useState<{ scope: string; sequence: LessonSequence; envelope?: unknown } | null>(null);
+  const [offlineReserve, setOfflineReserve] = useState<{ scope: string; raw: WebReserveEnvelope } | null>(null);
   const [failure, setFailure] = useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const scope = JSON.stringify([learnerId, tenantId, assignmentId ?? "", occurrenceId]);
   const activePrepared = prepared?.scope === scope ? prepared : null;
+  const activeOfflineReserve = offlineReserve?.scope === scope ? offlineReserve.raw : null;
   const scopedApi = useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
   const api = scopedApi.api;
   const ports = useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
   useEffect(() => {
     const controller = new AbortController();
     setPrepared(null);
+    setOfflineReserve(null);
     setFailure(null);
     const request: StudioPrepareRequest = assignmentId
       ? { learnerId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
@@ -35,9 +44,18 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
           envelope: (document as { envelope?: unknown }).envelope,
         });
       }
-    }).catch((error) => {
+    }).catch(async (error) => {
+      if (controller.signal.aborted) return;
+      const code = (error as { code?: string })?.code;
+      const isHold = code === "discovery_review_required" || code === "discovery_release_unavailable";
+      if (!isHold) {
+        const cached = await getCachedReserveEnvelopeFromWorker({ learnerId }).catch(() => null);
+        if (cached && !controller.signal.aborted) {
+          setOfflineReserve({ scope, raw: cached });
+          return;
+        }
+      }
       if (!controller.signal.aborted) {
-        const code = (error as { code?: string })?.code;
         setFailure({
           retryable: (error as { state?: { retryable?: boolean } })?.state?.retryable === true,
           ...(code === "discovery_review_required" ? { hold: true } : {}),
@@ -70,6 +88,49 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
           onBack={back}
           fallback={legacyScreen}
           renderStep={() => legacyScreen}
+        />
+      </ProfiledStudioAccess>
+    );
+  }
+  if (activeOfflineReserve) {
+    const studioEnvelope = reserveEnvelopeToLessonEnvelope(activeOfflineReserve);
+    return (
+      <ProfiledStudioAccess key={`${scope}:offline`} learnerId={learnerId}>
+        <div
+          role="status"
+          data-testid="studio-offline-reserve-banner"
+          className="mx-auto mb-3 max-w-4xl rounded-xl border border-default bg-surface px-4 py-2 text-xs font-semibold text-ink"
+        >
+          Offline reserve lesson — your answers are saved on this device and will sync automatically when you reconnect.
+        </div>
+        <LearningStudioHost
+          enabled
+          learnerId={learnerId}
+          envelope={studioEnvelope}
+          onStepSubmit={(stepId, submission) => {
+            queueWebReserveResponse({
+              learnerId,
+              envelopeId: activeOfflineReserve.envelopeId,
+              reserveItemId: activeOfflineReserve.reserveItemId,
+              tutorSlug: activeOfflineReserve.tutorSlug,
+              stepId,
+              response: submission,
+              completed: false,
+            });
+          }}
+          onComplete={() => {
+            queueWebReserveResponse({
+              learnerId,
+              envelopeId: activeOfflineReserve.envelopeId,
+              reserveItemId: activeOfflineReserve.reserveItemId,
+              tutorSlug: activeOfflineReserve.tutorSlug,
+              stepId: "complete",
+              response: { completedOffline: true },
+              completed: true,
+            });
+            back();
+          }}
+          onBack={back}
         />
       </ProfiledStudioAccess>
     );

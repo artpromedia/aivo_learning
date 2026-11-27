@@ -7,6 +7,11 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+
 from brain_svc.routes.governance import (
     _ADULT_REFS,
     _GLOBAL_CHILD,
@@ -14,10 +19,6 @@ from brain_svc.routes.governance import (
     get_db,
     router,
 )
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
 
 DB = os.getenv("AIVO_DELETION_TEST_DB")
 

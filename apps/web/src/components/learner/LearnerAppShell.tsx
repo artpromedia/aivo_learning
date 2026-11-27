@@ -27,6 +27,7 @@ import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope"
 import { purgeBrowserTodayHints } from "@/lib/today-cache";
 import {
   cacheReserveEnvelopesInWorker,
+  flushWebReserveResponses,
   purgeLearnerReserveInWorker,
   registerLessonReserveServiceWorker,
   type WebReserveEnvelope,
@@ -103,7 +104,14 @@ export function LearnerAppShell({
   React.useEffect(() => {
     activateLessonShellAccount(user.id);
     let cancelled = false;
+    const onOnline = () => {
+      void flushWebReserveResponses(user.id).catch(() => undefined);
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("online", onOnline);
+    }
     void (async () => {
+      void flushWebReserveResponses(user.id).catch(() => undefined);
       const registered = await registerLessonReserveServiceWorker().catch(() => false);
       if (!registered || cancelled) return;
       try {
@@ -125,6 +133,9 @@ export function LearnerAppShell({
     })();
     return () => {
       cancelled = true;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("online", onOnline);
+      }
     };
   }, [user.id]);
 

@@ -27,7 +27,7 @@ it("binds typed confirmation to one selected child and keeps completed receipts 
   document.body.appendChild(el);
   const root = createRoot(el);
   try {
-    await React.act(async () => root.render(<NextIntlClientProvider locale="en" messages={messages}>
+    await React.act(async () => root.render(<NextIntlClientProvider locale="en" messages={messages as unknown as React.ComponentProps<typeof NextIntlClientProvider>["messages"]}>
       <LearnerDeletionSection />
     </NextIntlClientProvider>));
     expect(el.textContent).toContain("Receipt: completion-1");
@@ -47,7 +47,8 @@ it("binds typed confirmation to one selected child and keeps completed receipts 
     expect(button.disabled).toBe(true);
     expect(el.querySelector("input")!.value).toBe("");
     await enter(); await React.act(async () => button.click());
-    expect(submit).toHaveBeenCalledExactlyOnceWith("b", "DELETE");
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveBeenCalledWith("b", "DELETE");
   } finally {
     React.act(() => root.unmount()); el.remove();
   }

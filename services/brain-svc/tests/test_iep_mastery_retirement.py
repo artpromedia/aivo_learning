@@ -15,7 +15,7 @@ class IepMasteryRetirementTest(unittest.TestCase):
                     [sys.executable, "-m", "brain_svc.jobs.iep_progress_sync"],
                     env={**os.environ, "PYTHONPATH": str(source),
                          "DATABASE_URL": "invalid://do-not-connect", "IEP_PROGRESS_SYNC_ONCE": once},
-                    capture_output=True, text=True, timeout=5,
+                    capture_output=True, text=True, timeout=5, check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("retired", result.stderr)

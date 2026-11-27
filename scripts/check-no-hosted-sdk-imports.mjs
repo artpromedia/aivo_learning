@@ -226,6 +226,11 @@ export const ALLOWLIST = [
     reason: "governed hosted cascade behind self_hosted_route (hosted fallback is a CENTRAL decision; AIVO ids never reach the vendor SDK)",
   },
   {
+    path: "services/ai-svc/src/ai_svc/services/anthropic_test_bridge.py",
+    rules: ["HOSTED-SDK-IMPORT"],
+    reason: "T0 staging-only interim Anthropic test bridge inside ai-svc (refuses to boot in production via B1 boot guard; strictly tenant-scoped)",
+  },
+  {
     path: "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
     rules: ["MODEL-RUNTIME-URL"],
     reason: "the sanctioned caller of the model-serving gateway invoke route",

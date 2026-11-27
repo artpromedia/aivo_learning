@@ -134,6 +134,9 @@ export function useResponsive() {
 export const ROLE_BADGE: Record<Role, { bg: string; color: string }> = {
   ...T.roleBadge,
   community_facilitator: T.roleBadge.caregiver,
+  counselor: T.roleBadge.therapist,
+  paraprofessional: T.roleBadge.teacher,
+  case_manager: T.roleBadge.sped_lead,
 };
 
 /** Avatar background per role. Initials come from the AUTHENTICATED user —

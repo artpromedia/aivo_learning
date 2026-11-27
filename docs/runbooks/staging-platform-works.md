@@ -124,11 +124,13 @@ Full details live in `docs/runbooks/test-bridge.md`. Quick summary:
 
 ## 6. Reading Dashboards and Alerts
 
+Unified staging dashboard: [`infra/grafana/staging-platform-works-dashboard.json`](../../infra/grafana/staging-platform-works-dashboard.json) (pairs with `infra/grafana/test-bridge-ops.json` and `infra/prometheus/staging-platform-works-alerts.yaml` in namespace `aivo-monitoring`).
+
 | Signal | Dashboard / Source | Alert Rule (`staging-platform-works-alerts.yaml`) |
 |---|---|---|
-| `ai-svc` boot failures | Kubernetes pod status / `service-health.json` | `AiSvcBootFailure` (critical) |
-| Test-bridge traffic, spend, refusals, errors per tenant | `infra/grafana/test-bridge-ops.json` & `GET /api/ai/routing/status` | `TestBridgeDailyCapExceeded`, `TestBridgeRefusalSpike`, `TestBridgeErrorRateHigh` |
-| Lesson reserve depth per learner | `infra/grafana/test-bridge-ops.json` (panel 5) | `LessonReserveDepthLow` (< 3 lessons) |
-| Account deletion SLA | `infra/grafana/test-bridge-ops.json` (panel 6) | `AccountDeletionSlaBreach` (critical, > 24h overdue) |
-| Explainer render DLQ | `learning-svc` worker metrics | `ExplainerRenderDeadLetterSpike` |
-| Web & mobile client errors / native crashes | Sentry (`SENTRY_DSN` via `aivo-staging/observability`; COPPA scrub in `packages/observability/src/sentry-scrub.ts`) | `WebClientErrorRateHigh`, `MobileNativeCrashRateHigh` |
+| `ai-svc` boot failures | `infra/grafana/staging-platform-works-dashboard.json` (panel 1) / `service-health.json` | `AiSvcBootFailure` (critical) |
+| Test-bridge traffic, spend, refusals, errors per tenant | `infra/grafana/staging-platform-works-dashboard.json` (panels 2–4) & `infra/grafana/test-bridge-ops.json` & `GET /api/ai/routing/status` | `TestBridgeDailyCapExceeded`, `TestBridgeRefusalSpike`, `TestBridgeErrorRateHigh` |
+| Lesson reserve depth per learner | `infra/grafana/staging-platform-works-dashboard.json` (panel 5) & `infra/grafana/test-bridge-ops.json` | `LessonReserveDepthLow` (< 3 lessons) |
+| Account deletion SLA | `infra/grafana/staging-platform-works-dashboard.json` (panel 6) & `infra/grafana/test-bridge-ops.json` | `AccountDeletionSlaBreach` (critical, > 24h overdue) |
+| Explainer render DLQ & legacy authored advisory rate | `infra/grafana/staging-platform-works-dashboard.json` (panels 7–9) | `ExplainerRenderDeadLetterSpike` |
+| Web & mobile client errors / native crashes | `infra/grafana/staging-platform-works-dashboard.json` (panel 8) & Sentry (`SENTRY_DSN` via `aivo-staging/observability`; COPPA scrub in `packages/observability/src/sentry-scrub.ts`) | `WebClientErrorRateHigh`, `MobileNativeCrashRateHigh` |

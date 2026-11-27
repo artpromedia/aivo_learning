@@ -122,6 +122,7 @@ describe("F-14 district compliance reads the LOCAL iep_* tables", () => {
       ingestionId: ing.id,
       learnerId: "zoe",
       sourceFileName: "zoe-prior-iep.txt",
+      schedule: { reviewDate: "2027-06-01", weeklyMinutes: {} },
       acceptedItems: [
         { kind: "goal", text: "By June 2027, Zoe will read grade-4 passages with 85% accuracy across 3 consecutive probes." },
       ],

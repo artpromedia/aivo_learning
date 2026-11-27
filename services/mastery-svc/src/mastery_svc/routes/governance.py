@@ -1,7 +1,7 @@
 """Subject-scoped mastery erasure requested by the governance dispatcher."""
-from datetime import UTC, datetime
 import hmac
 import os
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -13,8 +13,12 @@ from sqlalchemy.orm import Session
 from mastery_svc.models.database import get_db
 from mastery_svc.models.shadow_estimates import ShadowModelEstimate
 from mastery_svc.models.tables import (
-    LearnerSkillMastery, LearnerSkillMasteryRecompute, LearnerSkillMemory,
-    MasteryObservation, MasteryObservationAdjudication, MasteryObservationIntake,
+    LearnerSkillMastery,
+    LearnerSkillMasteryRecompute,
+    LearnerSkillMemory,
+    MasteryObservation,
+    MasteryObservationAdjudication,
+    MasteryObservationIntake,
 )
 
 router = APIRouter()

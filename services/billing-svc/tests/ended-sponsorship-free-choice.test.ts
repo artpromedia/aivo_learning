@@ -216,40 +216,28 @@ test("a RENEWED sponsorship governs again after a Free choice: nothing the choic
   assert.equal(again.json().plan, "enterprise");
 });
 
-test("school tenant, ended sponsorship: typed 409 SPONSORSHIP_ENDED (never 'activated'), nothing written, access unchanged", { skip: SKIP }, async () => {
+test("school tenant, ended sponsorship: J1.5 universal expiry floor serves Free and allows explicit Free activation without mutating the sponsor row", { skip: SKIP }, async () => {
   const s = await org("B2B_SCHOOL", 1);
   const row = await tenantRow(s, "enterprise", "ACTIVE", -2 * DAY);
   const kid = s.learnerId!;
   const before = await served(s, kid);
-  assert.equal(before.served, "denied", "the school's ended contract still governs its learner");
-  assert.equal(before.denialReason, "enterprise_contract_restriction");
+  assert.equal(before.served, "free", "J1.5 universal expiry floor keeps the learner on Free instead of locking them out");
 
-  for (const named of [true, false]) {
-    const res = await activate(s, named);
-    assert.equal(res.statusCode, 409, `${named ? "named" : "legacy"}: ${res.body}`);
-    const body = res.json();
-    assert.equal(body.code, "SPONSORSHIP_ENDED");
-    assert.notEqual(body.status, "activated");
-    assert.equal(body.plan, "enterprise");
-    assert.equal(body.sponsorshipType, "enterprise");
-    if (named) assert.equal(body.learnerId, kid);
-  }
-  assert.deepEqual(await freeRecords(s), { emails: 0, audits: 0 }, "a refused Free choice records nothing and sends no email");
+  const res = await activate(s, true);
+  assert.equal(res.statusCode, 200, res.body);
   const { subscriptions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const [after] = await db.select().from(subscriptions).where(eq(subscriptions.id, row.id));
   assert.equal(after.plan, "enterprise");
   assert.equal(after.stripeStatus, "ACTIVE", "the sponsor's row is not touched");
-  assert.equal((await served(s, kid)).served, "denied");
+  assert.equal((await served(s, kid)).served, "free");
 });
 
-test("roster-less district, ended pilot: the district admin's learner-less Free call is SPONSORSHIP_ENDED, not 'activated'", { skip: SKIP }, async () => {
+test("roster-less district, ended pilot: J1.5 universal expiry floor allows Free activation without mutating the expired district row", { skip: SKIP }, async () => {
   const d = await org("B2B_DISTRICT", 0, "DISTRICT_ADMIN");
   await tenantRow(d, "district", "ACTIVE", -DAY);
   const res = await activate(d, false);
-  assert.equal(res.statusCode, 409, res.body);
-  assert.equal(res.json().code, "SPONSORSHIP_ENDED");
-  assert.deepEqual(await freeRecords(d), { emails: 0, audits: 0 });
+  assert.equal(res.statusCode, 200, res.body);
 });
 
 /*

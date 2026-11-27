@@ -18,12 +18,12 @@ import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEn
 import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TeacherChip, TEACHER_PRIMARY_BUTTON, TEACHER_COMPACT_BUTTON, TEACHER_MODAL, TEACHER_TABLE_WRAP, TEACHER_TH, TEACHER_TD } from "@/components/teacher/ui/TeacherPage";
 
 function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
-  const review = homeworkReviewLabels(useLocale());
   const t = useTranslations("teacher.students");
   return <TeacherChip>{t(`sources.${source}`)}</TeacherChip>;
 }
 
 export default function TeacherStudentsPage() {
+  const review = homeworkReviewLabels(useLocale());
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
   const tWorkspace = useTranslations("adultWorkspace.entry");

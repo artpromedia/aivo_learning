@@ -1293,7 +1293,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -3089,7 +3090,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -7293,6 +7295,7 @@
       "template:guided",
       "template:manipulate",
       "template:mcq",
+      "template:order",
       "template:speak"
      ]
     },
@@ -11802,7 +11805,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -11892,7 +11896,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -11982,7 +11987,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -14169,7 +14175,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -16767,7 +16774,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -16935,7 +16943,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -17337,7 +17346,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -28858,7 +28868,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {

@@ -1153,6 +1153,18 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     note: "Same explainerMediaHref() guard as the video rendition.",
   },
   {
+    file: "apps/web/src/components/learner/lesson-shell/explainer/ExplainerCard.tsx",
+    expr: "src={videoSrc}",
+    covers: ["GET learning /api/learning/lesson-shell/:param/explainer/media/:param"],
+    note: "explainerMediaHref() only proxies a server endpoint matching /api/learning/lesson-shell/<id>/explainer/media/<id> (lib/api/profile-visibility.ts).",
+  },
+  {
+    file: "apps/web/src/components/learner/lesson-shell/explainer/ExplainerCard.tsx",
+    expr: "src={captionsSrc}",
+    covers: ["GET learning /api/learning/lesson-shell/:param/explainer/media/:param"],
+    note: "Same explainerMediaHref() guard as the video rendition.",
+  },
+  {
     file: "apps/web/src/lib/lesson-shell/useLessonSession.ts",
     expr: "openAgentSession(sessionRoute)",
     covers: ["POST tutor /api/tutor/agent/session/open"],

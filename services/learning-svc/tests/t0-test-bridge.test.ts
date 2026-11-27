@@ -101,7 +101,8 @@ describe("Prompt T0: learning-svc llm_test_bridge mode", () => {
       tenantId: "tenant-other",
       certificationRecord: { kind: "test_bridge" },
     });
-    assert.deepEqual(nonBridgeCert, { generate: false, reason: "studio_prompt_not_certified" });
+    assert.equal(nonBridgeCert.generate, false);
+    assert.equal(nonBridgeCert.reason, "studio_prompt_not_certified");
     const nonBridgeRefusal = studioServingRefusal(decision, env, { tenantId: "tenant-other" });
     assert.equal(nonBridgeRefusal?.code, "lesson_generation_unavailable");
     assert.equal(nonBridgeRefusal?.reason, "authored_only_no_studio_equivalent");

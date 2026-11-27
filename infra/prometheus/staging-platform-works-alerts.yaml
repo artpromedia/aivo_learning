@@ -2,7 +2,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: aivo-staging-platform-works-alerts
-  namespace: monitoring
+  namespace: aivo-monitoring
   labels:
     app.kubernetes.io/part-of: aivo-platform
     release: kube-prometheus-stack

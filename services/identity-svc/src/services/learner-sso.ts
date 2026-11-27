@@ -15,6 +15,7 @@
 import crypto from "node:crypto";
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { learners, users } from "@aivo/db";
+import { timingSafeEqualString } from "@aivo/security";
 
 export type LearnerSsoProvider = "saml" | "oidc" | "clever" | "classlink" | "google";
 
@@ -266,9 +267,7 @@ export function verifyLearnerBadgeToken(
   }
 
   const expectedSig = signBadgeBody(bodyB64, opts.env);
-  const a = Buffer.from(sig, "utf8");
-  const b = Buffer.from(expectedSig, "utf8");
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+  if (!timingSafeEqualString(sig, expectedSig)) {
     return {
       valid: false,
       code: "invalid_badge",

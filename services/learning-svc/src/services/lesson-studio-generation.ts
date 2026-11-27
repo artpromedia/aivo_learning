@@ -32,11 +32,12 @@
  * are content-free and are kept in the generation's provenance.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { and, eq, sql } from "drizzle-orm";
 import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lessonStudioReviews } from "@aivo/db";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
+import { timingSafeEqualString } from "@aivo/security";
 import {
   LESSON_ERROR_CONTRACT,
   LESSON_ERROR_FOR_COMPILE_ERROR,
@@ -300,11 +301,7 @@ function verifySignedStudioCertification(
   }
   const provided = record.signature?.trim() ?? "";
   const expected = computeStudioCertificationSignature(record, secret);
-  if (provided.length !== expected.length) {
-    return { ok: false, detail: "signature_invalid" };
-  }
-  const validSig = timingSafeEqual(Buffer.from(provided, "utf8"), Buffer.from(expected, "utf8"));
-  if (!validSig) {
+  if (!timingSafeEqualString(provided, expected)) {
     return { ok: false, detail: "signature_invalid" };
   }
   return { ok: true };
