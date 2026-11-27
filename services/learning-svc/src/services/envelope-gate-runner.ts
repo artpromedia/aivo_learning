@@ -750,6 +750,8 @@ export interface UnifiedEnvelopeGateInput {
   activity?: ActivityContractGateInput | null;
   /** Pluggable WS9 red-team review agent — fail closed if missing, throws, or rejects. */
   reviewEnvelope?: EnvelopeReviewAgent | null;
+  /** Further serve-path checks stamped with the rest (e.g. the LS4 participation gate); a failed one fails the envelope. */
+  extraChecks?: readonly LessonEnvelopeGateCheck[];
   evaluatedAt?: string;
 }
 
@@ -925,6 +927,7 @@ export async function runUnifiedEnvelopeGates(
   }
 
   checks.push(reviewCheck);
+  checks.push(...(input.extraChecks ?? []));
 
   const failedGates = checks
     .filter((check) => check.status === "failed")

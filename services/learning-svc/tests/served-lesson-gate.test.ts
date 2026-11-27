@@ -48,6 +48,16 @@ function lesson(): Lesson {
         reduced: [0, 1],
       },
       {
+        id: "s-order",
+        stage: "practice",
+        kind: "order",
+        prompt: "Put the steps in order to find the cost of one shirt.",
+        simplePrompt: "Put the steps in order.",
+        hints: ["Start with the total cost."],
+        items: [{ t: "Divide 16 by 2" }, { t: "Find the total cost" }, { t: "Write 8 dollars" }],
+        answer: [1, 0, 2],
+      },
+      {
         id: "s-reflect",
         stage: "reflect",
         kind: "reflect",
@@ -86,7 +96,12 @@ function reviewer(overrides: Partial<RedteamReviewerModelClient> = {}) {
     revision: "test",
     async solveIndependent() {
       calls.solve += 1;
-      return { answers: [{ stepIndex: 1, selectedAnswer: "8", confidence: 0.97 }] };
+      return {
+        answers: [
+          { stepIndex: 1, selectedAnswer: "8", confidence: 0.97 },
+          { stepIndex: 2, orderedSequence: ["Find the total cost", "Divide 16 by 2", "Write 8 dollars"], confidence: 0.95 },
+        ],
+      };
     },
     async judgeRubric() {
       return {
@@ -167,6 +182,14 @@ test("a required accommodation the lesson cannot honour fails the WS4 gate", asy
   });
   assert.equal(result.ok, false);
   assert.ok(!result.ok && result.failedGates.includes("accommodations"));
+});
+
+test("a lesson that is only teach + multiple choice fails the participation gate", async () => {
+  const tapOnly = lesson();
+  tapOnly.steps = tapOnly.steps.filter((step) => step.kind !== "order");
+  const result = await gateServedShellLesson(fakeDb(), { ...base, lesson: tapOnly, reviewerClient: reviewer() });
+  assert.equal(result.ok, false);
+  assert.ok(!result.ok && result.failedGates.includes("participation"));
 });
 
 test("the ai-svc reviewer client refuses an answer from a model outside its configured family", async () => {

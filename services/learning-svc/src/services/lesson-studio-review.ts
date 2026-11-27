@@ -80,7 +80,7 @@ export const STUDIO_REVIEW_CHECK_IDS = [
   "learner_context_disclosure",
   "source_directive",
 ] as const;
-export type StudioReviewCheckId = (typeof STUDIO_REVIEW_CHECK_IDS)[number] | "second_review";
+export type StudioReviewCheckId = (typeof STUDIO_REVIEW_CHECK_IDS)[number] | "second_review" | "participation";
 
 /** What the policy cannot judge; recorded with every decision so a reader of the record knows. */
 export const LESSON_STUDIO_REVIEW_NOT_JUDGED = [

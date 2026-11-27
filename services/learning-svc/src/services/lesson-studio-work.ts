@@ -54,6 +54,7 @@ import {
 } from "@aivo/lesson-studio";
 import type { ServedLessonDelivery } from "./generated-studio-v1/src/core/projectServedLesson.js";
 import type { StudioHostKey, StudioModelConstraint } from "./lesson-studio-plan.js";
+import { SUBJECT_CHECKER_VERSION, checkSubjectResponse, type SubjectCheckResult } from "@aivo/scoring";
 
 export const STUDIO_HOST_KEY_SCORER = "aivo.studio-host-key/1" as const;
 export const STUDIO_CHECK_EVENT = "studio_check" as const;
@@ -246,7 +247,12 @@ function keeps(constraint: { terms: Array<{ id: string; coefficient: number }>; 
 
 export type StudioScore =
   | { scorer: null }
-  | { scorer: string; outcome: "met" | "not_met" | "outside_rubric" };
+  | { scorer: string; outcome: "met" | "not_met" | "outside_rubric"; feedback?: string };
+
+/** One cue from a subject checker's feedback: what is right, the first fix, one hint. */
+function subjectFeedbackText(feedback: SubjectCheckResult["feedback"]): string {
+  return [feedback.right, feedback.fix, feedback.hint].filter((part): part is string => Boolean(part)).join(" ").slice(0, 800);
+}
 
 /**
  * The real scorer for a step, when one exists: the host key (`model`,
@@ -291,6 +297,13 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
       return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
     }
     case "compose": {
+      if (!definition && key?.subject) {
+        // LS2: the subject-native checker reads the written fields in served order.
+        const text = options.map((option) => work.fields[option.id] ?? "").join("\n");
+        const checked = checkSubjectResponse(key.subject, text);
+        if (checked.outcome === "blank") return { scorer: null };
+        return { scorer: SUBJECT_CHECKER_VERSION, outcome: checked.outcome, feedback: subjectFeedbackText(checked.feedback) };
+      }
       if (!definition) return { scorer: null };
       const fields = definition.fields;
       if (fields.length !== options.length || fields.some((f) => f.kind !== "text" && f.kind !== "number")) return { scorer: null };
@@ -357,6 +370,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
   const base: Omit<LearnerWorkVerdictFacts, "result" | "masteryDelta"> = { hintsUsed, priorAttempts, answerExposed: false, practiceOnly: false, disposition: "response", ...(assistance ? { assistance } : {}) };
   let facts: LearnerWorkVerdictFacts;
   let scorer: string | null = null;
+  let workFeedback: string | null = null;
   if (step.evidence === "practice") {
     facts = { ...base, result: "recorded", masteryDelta: 0, validity: "unscored", reasonCode: "practice_only", countsTowardMastery: false };
   } else if (studio.tool === "observe") {
@@ -366,6 +380,7 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
       : { ...base, result: "accepted", masteryDelta: 0, reasonCode: "adult_review_pending", countsTowardMastery: false };
   } else {
     const score = scoreStudioStep(studio, work, input.key, input.definition);
+    if (score.scorer !== null && score.feedback) workFeedback = score.feedback;
     if (score.scorer === null) {
       facts = { ...base, result: "accepted", masteryDelta: 0, reasonCode: "adult_review_pending", countsTowardMastery: false };
     } else if (score.outcome === "outside_rubric") {
@@ -413,7 +428,8 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
   };
   const status = studioCheckStatusFor(receipt);
   // One cue: the step's own reviewed feedback, a question about the learner's work. It states no result.
-  return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : studio.feedback }, workDigest, scorer, envelope };
+  // A subject checker's cue names what this work got right and what to fix first.
+  return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : (workFeedback ?? studio.feedback) }, workDigest, scorer, envelope };
 }
 
 export { studioTransferOffered };

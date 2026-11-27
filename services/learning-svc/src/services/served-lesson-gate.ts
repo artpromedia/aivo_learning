@@ -9,7 +9,8 @@
  * the one its certification recorded; any other served content is reviewed
  * by the WS9 agent once per tenant and content digest and the signed verdict
  * is cached (`redteam_review_verdicts`). A missing, rejected, unverifiable or
- * same-family verdict fails the gate, and the caller refuses to serve.
+ * same-family verdict fails the gate, and the caller refuses to serve. The
+ * LS4 participation gate (>= 40% production steps) is stamped with the rest.
  */
 import { and, eq } from "drizzle-orm";
 import type { Lesson } from "@aivo/lesson-shell";
@@ -30,6 +31,7 @@ import {
   type RedteamReviewVerdict,
   type RedteamReviewerModelClient,
 } from "./redteam-review-agent.js";
+import { participationGateCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
 
 const UNIFIED_ENVELOPE_GATES_ENV = "AIVO_UNIFIED_ENVELOPE_GATES";
@@ -276,6 +278,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
+      extraChecks: [participationGateCheck(input.lesson, { reducedChoices: input.renderProfile?.reducedChoices === true })],
     });
     return result.ok
       ? { ok: true, envelope: result.envelope }

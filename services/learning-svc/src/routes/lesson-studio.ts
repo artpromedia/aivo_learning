@@ -223,6 +223,17 @@ const ASSIGNMENT_BODY = strict(
             ["terms", "op", "value"],
           ),
         },
+        // LS2: the subject-native checker for a compose step (`@aivo/scoring` subject-checker/1).
+        subject: {
+          oneOf: [
+            strict({ kind: { const: "math_equivalence" }, accept: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, operands: { type: "array", maxItems: 4, items: { type: "string", minLength: 1, maxLength: 80 } }, operation: { type: "string", enum: ["add", "subtract", "multiply", "divide"] }, simplest: { type: "boolean" }, variables: { type: "array", maxItems: 4, items: { type: "string", pattern: "^[a-z]$" } } }, ["kind", "accept"]),
+            strict({ kind: { const: "science_cer" }, claimTerms: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, evidence: { type: "array", minItems: 1, maxItems: 16, items: { type: ["string", "number"] } }, conceptTerms: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } } }, ["kind", "claimTerms", "evidence", "conceptTerms"]),
+            strict({ kind: { const: "ela_evidence" }, passage: { type: "string", minLength: 1, maxLength: 4000 }, claimTerms: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, minQuoteWords: { type: "integer", minimum: 2, maximum: 20 } }, ["kind", "passage"]),
+            strict({ kind: { const: "code_output" }, expected: { type: "string", minLength: 1, maxLength: 2000 }, caseSensitive: { type: "boolean" } }, ["kind", "expected"]),
+            strict({ kind: { const: "rhythm_pattern" }, target: { type: "array", minItems: 2, maxItems: 32, items: { type: "integer", enum: [0, 1] } } }, ["kind", "target"]),
+            strict({ kind: { const: "language_acceptance" }, accept: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, locale: { type: "string", maxLength: 35 } }, ["kind", "accept"]),
+          ],
+        },
       },
     },
     plan: strict(

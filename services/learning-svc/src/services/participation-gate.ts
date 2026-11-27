@@ -1,0 +1,71 @@
+/**
+ * LS4 step 2 — the participation gate: learners do and produce, not tap through.
+ *   - at least 40% of guided, practice and check steps are arrangement,
+ *     construction, manipulation or inquiry (production) steps;
+ *   - no more than one passive step in a row;
+ *   - a lesson is never only teach + multiple choice;
+ *   - a keyed multiple-choice step offers at least 3 options, except where
+ *     a reduced-choices accommodation sets 2.
+ */
+import type { Lesson } from "@aivo/lesson-shell";
+import type { LessonEnvelopeGateCheck } from "@aivo/lesson-studio";
+import type { GeneratedLesson } from "./generated-studio-v1/model-kit/validate.js";
+import type { StudioReviewCheck } from "./lesson-studio-review.js";
+
+const PARTICIPATION_MIN_PRODUCTION_RATIO = 0.4;
+
+const PRODUCTION_KINDS: ReadonlySet<string> = new Set(["order", "manipulate", "ink", "speak", "pads", "move", "game"]);
+const PASSIVE_KINDS: ReadonlySet<string> = new Set(["welcome", "teach", "story"]);
+const SELECTION_KINDS: ReadonlySet<string> = new Set(["mcq", "guided", "checkin"]);
+const ASSESSED_STAGES: ReadonlySet<string> = new Set(["guided", "practice", "show"]);
+
+/** The participation problems of a lesson-shell lesson (empty: it passes). */
+function participationProblems(lesson: Pick<Lesson, "steps">, opts: { reducedChoices?: boolean } = {}): string[] {
+  const problems: string[] = [];
+  const assessed = lesson.steps.filter((step) => ASSESSED_STAGES.has(step.stage) && !PASSIVE_KINDS.has(step.kind));
+  const production = assessed.filter((step) => PRODUCTION_KINDS.has(step.kind)).length;
+  if (assessed.length > 0 && production / assessed.length < PARTICIPATION_MIN_PRODUCTION_RATIO) {
+    problems.push(`production steps ${production}/${assessed.length} below ${PARTICIPATION_MIN_PRODUCTION_RATIO * 100}%`);
+  }
+  // The welcome greets; it is not a passive teaching step of the run.
+  const paced = lesson.steps.filter((step) => step.kind !== "welcome");
+  for (let i = 1; i < paced.length; i++) {
+    if (PASSIVE_KINDS.has(paced[i]!.kind) && PASSIVE_KINDS.has(paced[i - 1]!.kind)) {
+      problems.push(`passive steps ${paced[i - 1]!.id} and ${paced[i]!.id} in a row`);
+      break;
+    }
+  }
+  const active = lesson.steps.filter((step) => !PASSIVE_KINDS.has(step.kind) && step.stage !== "reflect");
+  if (active.length > 0 && active.every((step) => SELECTION_KINDS.has(step.kind))) {
+    problems.push("lesson is only teach + multiple choice");
+  }
+  const minOptions = opts.reducedChoices ? 2 : 3;
+  for (const step of lesson.steps) {
+    const choices = step.choices ?? [];
+    if (choices.some((c) => c.correct === true) && choices.length < minOptions) {
+      problems.push(`step ${step.id}: keyed choice set has ${choices.length} options (minimum ${minOptions})`);
+    }
+  }
+  return problems;
+}
+
+/** The participation gate as an envelope gate check. */
+export function participationGateCheck(lesson: Pick<Lesson, "steps">, opts: { reducedChoices?: boolean } = {}): LessonEnvelopeGateCheck {
+  const problems = participationProblems(lesson, opts);
+  return problems.length
+    ? { gateId: "participation", status: "failed", note: problems.join("; ").slice(0, 500) }
+    : { gateId: "participation", status: "passed", note: "production, pacing and choice-count rules met" };
+}
+
+const STUDIO_PRODUCTION_TOOLS: ReadonlySet<string> = new Set(["order", "model", "compose", "sketch", "board"]);
+
+/** The same 40% rule for a generated studio lesson of two or more working steps (all but observe). */
+export function studioParticipationCheck(lesson: GeneratedLesson): StudioReviewCheck {
+  const working = lesson.steps.filter((step) => step.tool !== "observe");
+  const production = working.filter((step) => STUDIO_PRODUCTION_TOOLS.has(step.tool)).length;
+  // A one-task studio step is a single task, not a lesson sequence: the ratio has nothing to weigh.
+  if (working.length < 2) return { id: "participation", outcome: "not_run", code: "single_task" };
+  return (production / working.length >= PARTICIPATION_MIN_PRODUCTION_RATIO
+    ? { id: "participation", outcome: "passed" }
+    : { id: "participation", outcome: "failed", code: "production_steps_below_40_percent" });
+}
