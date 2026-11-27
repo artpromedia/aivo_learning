@@ -50,7 +50,7 @@ import {
   type ReleaseItem,
 } from "@aivo/answer-withholding/release";
 import { createCounter } from "@aivo/observability";
-import { coachingItemId, type CoachingItem } from "./homework-coaching.js";
+import { clientCoaching, coachingItemId, type CoachingItem } from "./homework-coaching.js";
 
 export { RELEASE_VERSION };
 
@@ -311,6 +311,10 @@ export interface TranscriptReleaseView {
  * view shows the reviewed neutral cue in its place and drops the model
  * action that text was the projection of. Nothing stored is changed.
  *
+ * A previous build stored replies when the required evaluator was unavailable.
+ * Their text digest covers answer withholding only. Such replies are always
+ * projected as a reviewed cue, including on idempotent message retries.
+ *
  * CR-D: one kind of turn is judged again even with a matching release
  * block. A recognized row keeps its options in `extracted_choices`, which
  * the decision could not read before CR-D (the item carries
@@ -336,16 +340,36 @@ export function releaseTranscriptView(
   const view = rows.map((m, i) => {
     if (!m || typeof m !== "object") return m;
     const row = m as Record<string, unknown>;
-    if (row.role !== "assistant" || row.safetyRoute === true || typeof row.content !== "string") return m;
+    if (row.role !== "assistant" || row.safetyRoute === true) return m;
     const stored = row.release as Partial<ClientRelease> | null | undefined;
     const itemNumber = row.problemNumber == null ? null : String(row.problemNumber);
     const item = input.resolveItem(itemNumber);
     const optionsUnreadBeforeCrd = item?.identityChoices !== undefined;
-    const releasedWhenStored = stored?.version === RELEASE_VERSION && stored.textDigest === releaseTextDigest(row.content);
-    if (releasedWhenStored && !optionsUnreadBeforeCrd) return m;
+    const releasedWhenStored = stored?.version === RELEASE_VERSION && typeof row.content === "string" && stored.textDigest === releaseTextDigest(row.content);
+    if (releasedWhenStored && !optionsUnreadBeforeCrd && row.policyOutcome !== "unavailable") return m;
     const currentId = coachingItemId({ assignmentId: input.assignmentId, sessionId: input.sessionId, item });
     const stampedId = (row.coaching as { itemId?: unknown } | null | undefined)?.itemId;
     const itemId = typeof stampedId === "string" && stampedId ? stampedId : currentId;
+    if (row.policyOutcome === "unavailable") {
+      judged += 1;
+      withheld += 1;
+      const content = ladderStep(typeof row.rung === "string" ? row.rung : null, { locale: input.locale });
+      // Project only transcript metadata. Old actions, examples and presentation
+      // fields can carry unchecked output independently of the message text.
+      return {
+        role: row.role,
+        timestamp: row.timestamp,
+        problemNumber: row.problemNumber,
+        rung: row.rung,
+        content,
+        integrityGated: true,
+        policyOutcome: "unavailable",
+        policyEnforcedBy: "responsible-ai-svc",
+        coaching: clientCoaching({ item_id: itemId }, { outcome: "neutral_cue", source: "reviewed_cue" }),
+        release: clientRelease(itemId, content, "neutral_cue"),
+      };
+    }
+    if (typeof row.content !== "string") return m;
     const before = rows[i - 1] as { role?: unknown; content?: unknown } | undefined;
     const storedAction = (row.coaching as { action?: { action?: unknown; question?: unknown } | null } | null | undefined)?.action;
     const out = releaseHomeworkText(row.content, {

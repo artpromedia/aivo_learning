@@ -36,6 +36,7 @@ import { createHash } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
   homeworkAssignments,
+  idempotencyKeys,
   homeworkSessions,
   learners,
   learnerInterestSignals,
@@ -121,12 +122,15 @@ function makeFakeDb(state: FakeState): any {
         },
       };
     },
-    insert() {
+    insert(table: unknown) {
       return {
         values(values: Record<string, unknown>) {
           const row = { id: "row-1", ...values, createdAt: new Date() };
-          const p = Promise.resolve([row]);
-          const c: any = { returning: () => Promise.resolve([row]), onConflictDoNothing: () => c, then: p.then.bind(p), catch: p.catch.bind(p) };
+          const duplicateKey = table === idempotencyKeys && state.rows.get(table)?.some(
+            (saved) => saved.idempotencyKey === values.idempotencyKey && saved.route === values.route && saved.tenantId === values.tenantId,
+          );
+          const p = Promise.resolve(duplicateKey ? [] : [row]);
+          const c: any = { returning: () => p, onConflictDoNothing: () => c, then: p.then.bind(p), catch: p.catch.bind(p) };
           return c;
         },
       };
@@ -434,6 +438,61 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
     assert.deepEqual(body.coaching, first.coaching);
     assert.equal(chatBodies.length, 0, "a retry does not call the model again");
     assert.equal(state.updates.length, 0, "a retry adds nothing to the transcript, so nothing to the history");
+  });
+
+  test("an unchecked historical reply is withheld on retry, state read and resume even with a matching release digest", async () => {
+    await boot();
+    await send({ message: "help", currentProblemNumber: 1 });
+    const original = storedAssistantTurn();
+    const unchecked = {
+      ...original,
+      policyOutcome: "unavailable",
+      presentation: { caption: "unchecked caption" },
+      coaching: { ...original.coaching, example: { text: "unchecked example" } },
+    };
+    const question = { role: "user", content: "help", problemNumber: "1", clientEventId: "evt-unchecked" };
+    await boot([question, unchecked]);
+    chatBodies = [];
+
+    const retry = await send({ message: question.content, currentProblemNumber: 1, clientEventId: question.clientEventId });
+    const stateRead = await readState();
+    const resume = await app.inject({
+      method: "POST",
+      url: "/api/tutors/homework/session/start",
+      headers: auth(),
+      payload: { assignmentId: ASSIGNMENT, learnerId: LEARNER },
+    });
+    // Session start also caches its complete response under an idempotency key.
+    // This fixture is the payload a pre-fix resume would have cached.
+    state.rows.set(idempotencyKeys, [{
+      tenantId: "",
+      route: `homework-session-start:${LEARNER}`,
+      idempotencyKey: "start-before-fix",
+      responseStatus: 200,
+      responseBody: { result: { ...resume.json(), messages: [question, unchecked], sessionId: OTHER_DEVICE_SESSION } },
+    }]);
+    const cachedResume = await app.inject({
+      method: "POST",
+      url: "/api/tutors/homework/session/start",
+      headers: { ...auth(), "idempotency-key": "start-before-fix" },
+      payload: { assignmentId: ASSIGNMENT, learnerId: LEARNER },
+    });
+    assert.equal(cachedResume.json().sessionId, OTHER_DEVICE_SESSION, "the stored response was replayed");
+    const cue = LADDER_LINES.en[original.rung as keyof typeof LADDER_LINES.en];
+    for (const res of [retry, stateRead, resume, cachedResume]) {
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json();
+      const turn = body.replayed ? body : body.messages[1];
+      assert.equal(body.replayed ? turn.response : turn.content, cue);
+      assert.deepEqual([turn.policyOutcome, turn.integrityGated], ["unavailable", true]);
+      assert.deepEqual([turn.coaching.source, turn.coaching.action, turn.coaching.example], ["reviewed_cue", null, undefined]);
+      assert.deepEqual(turn.release, { ...original.release, verdict: "neutral_cue", textDigest: digest(cue) });
+      assert.ok(!res.body.includes(CLEAN));
+      assert.doesNotMatch(res.body, /unchecked caption|unchecked example/);
+    }
+    assert.equal(chatBodies.length, 0);
+    assert.equal(unchecked.content, CLEAN);
+    assert.equal(state.updates.some((u) => Array.isArray(u.values.messages)), false);
   });
 
   test("an idempotent retry of a turn stored before this build is judged now, not replayed blind", async () => {

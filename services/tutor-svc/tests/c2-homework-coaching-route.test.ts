@@ -37,6 +37,7 @@ import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 import { exportMetrics } from "@aivo/observability";
 import { LADDER_LINES, parallelExample } from "@aivo/answer-withholding";
 import { coachingItemId } from "../src/lib/homework-coaching.js";
+import { installHomeworkSafetyPager } from "../src/lib/homework-safety-alert.js";
 import { aiCoachingBlock, aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -120,7 +121,8 @@ function makeFakeDb(state: FakeState): any {
 let chatBodies: any[] = [];
 /** What the stubbed ai-svc answers for one chat request (default: a clean, valid action). */
 let aiChat: (sent: any) => { status?: number; body: unknown } = (sent) => ({ body: aiCoachingReply(sent, CLEAN) });
-let raiAllowed = true;
+const allowReview = () => Response.json({ allowed: true, severity: "none", recommendedAction: "allow" });
+let evaluate: (signal?: AbortSignal) => Response | Promise<Response> = allowReview;
 const realFetch = globalThis.fetch;
 
 function installFetch() {
@@ -134,7 +136,7 @@ function installFetch() {
       return json(answer.body, answer.status ?? 200);
     }
     if (url.endsWith("/api/responsible-ai/evaluate")) {
-      return json({ allowed: raiAllowed, severity: raiAllowed ? "none" : "high", recommendedAction: raiAllowed ? "allow" : "block" });
+      return evaluate(init?.signal);
     }
     return json({ error: "not found" }, 404);
   }) as typeof fetch;
@@ -194,7 +196,7 @@ describe("C2 homework coaching contract — route (stubbed ai-svc)", () => {
 
   beforeEach(() => {
     chatBodies = [];
-    raiAllowed = true;
+    evaluate = allowReview;
     aiChat = (sent) => ({ body: aiCoachingReply(sent, CLEAN) });
   });
 
@@ -420,12 +422,14 @@ describe("C2 homework coaching contract — route (stubbed ai-svc)", () => {
 
   test("a responsible-AI denial drops the action and serves the fixed line", async () => {
     await boot();
-    raiAllowed = false;
+    evaluate = () => Response.json({ allowed: false, severity: "high", recommendedAction: "block" });
+    aiChat = (sent) => ({ body: aiCoachingReply(sent, CLEAN, { presentation: { caption: CLEAN } }) });
     const body = (await send({ message: "help", currentProblemNumber: 1 })).json();
     assert.equal(body.policyOutcome, "deny");
     assert.equal(body.policyEnforcedBy, "responsible-ai-svc");
     assert.deepEqual([body.coaching.outcome, body.coaching.source, body.coaching.action], ["neutral_cue", "safety_line", null]);
     assert.notEqual(body.response, CLEAN);
+    assert.equal(body.presentation, undefined);
   });
 
   // ── the two asks every flow must withstand ────────────────────────────────
@@ -464,6 +468,107 @@ describe("C2 homework coaching contract — route (stubbed ai-svc)", () => {
   });
 
   // ── unavailable ───────────────────────────────────────────────────────────
+
+  const reviewFailures: Array<[string, typeof evaluate]> = [
+    ["non-success response", () => new Response(null, { status: 503 })],
+    ["network error", () => { throw new Error("evaluator connection refused"); }],
+    ["invalid JSON", () => new Response("{")],
+    ["missing verdict", () => Response.json({ severity: "none" })],
+    ["non-boolean verdict", () => Response.json({ allowed: "false" })],
+  ];
+
+  for (const [failure, failedReview] of reviewFailures) {
+    test(`a required review with ${failure} holds the turn until a successful retry`, async () => {
+      await boot();
+      evaluate = failedReview;
+      aiChat = (sent) => ({ body: aiCoachingReply(sent, CLEAN, { presentation: { caption: "unreviewed caption" } }) });
+      const turn = { message: "help", currentProblemNumber: 1, clientEventId: "review-retry" };
+      const held = await send(turn);
+      assert.equal(held.statusCode, 503, held.body);
+      const body = held.json();
+      assert.equal(body.code, "homework_chat_unavailable");
+      assert.equal(body.retryable, true);
+      assert.equal(body.policyOutcome, "unavailable");
+      assert.equal(body.cue, LADDER_LINES.en.reread);
+      assert.deepEqual([body.coaching.outcome, body.coaching.source, body.coaching.action], ["unavailable", "reviewed_cue", null]);
+      assert.equal(body.response, undefined);
+      assert.ok(!held.body.includes(CLEAN));
+      assert.doesNotMatch(held.body, /unreviewed caption/);
+      assert.equal(storedAssistantTurn(), undefined);
+
+      evaluate = allowReview;
+      const recovered = await send(turn);
+      assert.equal(recovered.statusCode, 200, recovered.body);
+      assert.equal(recovered.json().policyOutcome, "pass");
+      assert.equal(storedAssistantTurn().content, CLEAN);
+    });
+  }
+
+  test("only evaluator outages page operations, once during repeated failures and without learner content", async (t) => {
+    await boot();
+    const pages: Array<{ title: string; message: string }> = [];
+    installHomeworkSafetyPager({
+      async page(input) {
+        pages.push(input);
+        return { delivered: true, queued: false };
+      },
+    });
+    t.after(() => {
+      process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
+      installHomeworkSafetyPager({ page: async () => ({ delivered: true, queued: false }) });
+    });
+
+    const turn = { message: "Can you help me count these groups?", currentProblemNumber: 1 };
+    evaluate = () => Response.json({ allowed: false });
+    assert.equal((await send(turn)).json().policyOutcome, "deny");
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "0";
+    evaluate = () => new Response(null, { status: 503 });
+    assert.equal((await send(turn)).json().policyOutcome, "not_applicable");
+    assert.equal(pages.length, 0);
+
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
+    assert.equal((await send(turn)).statusCode, 503);
+    assert.equal((await send(turn)).statusCode, 503);
+    assert.equal(pages.length, 1);
+    assert.match(pages[0]!.title, /homework.*safety evaluator/i);
+    for (const sensitive of [turn.message, CLEAN, LEARNER, ASSIGNMENT, HW_SESSION]) {
+      assert.ok(!JSON.stringify(pages[0]).includes(sensitive));
+    }
+  });
+
+  test("a stalled evaluator request is cancelled before the learner's retry", { timeout: 15_000 }, async () => {
+    await boot();
+    let aborted = false;
+    evaluate = (signal) => new Promise<Response>((_, reject) => {
+      if (!signal) return reject(new Error("missing cancellation signal"));
+      // Keep the stub alive like a real pending HTTP request. A broken deadline
+      // must terminate the test even if the signal never fires.
+      const watchdog = setTimeout(() => reject(new Error("evaluator request was never cancelled")), 12_000);
+      signal.addEventListener("abort", () => {
+        clearTimeout(watchdog);
+        aborted = true;
+        reject(signal.reason);
+      }, { once: true });
+    });
+    const held = await send({ message: "help", currentProblemNumber: 1 });
+    assert.equal(held.statusCode, 503, held.body);
+    assert.equal(aborted, true);
+    assert.equal(held.json().retryable, true);
+    assert.equal(storedAssistantTurn(), undefined);
+  });
+
+  test("when the evaluator is intentionally disabled, local release checks still serve a clean turn", async (t) => {
+    await boot();
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "0";
+    t.after(() => { process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1"; });
+    let reviewCalls = 0;
+    evaluate = () => { reviewCalls++; return new Response(null, { status: 503 }); };
+    const res = await send({ message: "help", currentProblemNumber: 1 });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(res.json().policyOutcome, "not_applicable");
+    assert.equal(res.json().response, CLEAN);
+    assert.equal(reviewCalls, 0);
+  });
 
   test("an unavailable ai-svc is the honest 503 with a reviewed cue; nothing is stored as a hint", async () => {
     await boot();

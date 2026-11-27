@@ -518,6 +518,7 @@ let ocrProblems: Array<Record<string, unknown>> = [];
 let chatBodies: any[] = [];
 let solutionBodies: any[] = [];
 let aiChat: (sent: any) => unknown;
+let solutionReviewAvailable = true;
 let aiSolution: (sent: any) => { status: number; body: unknown } | Promise<{ status: number; body: unknown }>;
 /** The stubbed deterministic math verifier (math-recognizer-svc); null: not reachable. */
 let mathVerifier: ((sent: any) => unknown) | null = null;
@@ -612,7 +613,10 @@ before(async () => {
       const out = await aiSolution(sent);
       return json(out.body, out.status);
     }
-    if (url.endsWith("/api/responsible-ai/evaluate")) return json({ allowed: true, severity: "none", recommendedAction: "allow" });
+    if (url.endsWith("/api/responsible-ai/evaluate")) {
+      if (sent.contextType === "homework_solution" && !solutionReviewAvailable) return json({}, 503);
+      return json({ allowed: true, severity: "none", recommendedAction: "allow" });
+    }
     if (url.endsWith("/api/math-recognizer/recognize") && mathVerifier) {
       recognizerBodies.push(sent);
       return json(mathVerifier(sent));
@@ -632,6 +636,7 @@ after(async () => {
 beforeEach(() => {
   chatBodies = [];
   solutionBodies = [];
+  solutionReviewAvailable = true;
   aiChat = (sent) => aiCoachingReply(sent, "What is the question asking you to find?");
   aiSolution = (sent) => solved(sent);
   delete process.env[SOLUTION_REVEAL_REQUIREMENT_ENV];
@@ -981,7 +986,7 @@ test("an unconfirmed question, another learner, an unknown item and a missing to
   assert.equal(solutionBodies.length, 0);
 });
 
-test("what can stop a reveal temporarily records nothing and does not use up the learner's standing", { skip: SKIP }, async () => {
+test("what can stop a reveal temporarily records nothing and does not use up the learner's standing", { skip: SKIP }, async (t) => {
   const w = await family();
   const { sessionId } = await typedSession(w);
   await becomeEligible(w, sessionId, 1);
@@ -1010,8 +1015,24 @@ test("what can stop a reveal temporarily records nothing and does not use up the
   assert.deepEqual([denied.status, denied.body.code, denied.body.error], [422, "solution_reveal_blocked", "Let's keep things safe and kind."]);
   assert.deepEqual(await records(), {});
 
-  // Then it works: the learner lost nothing.
+  // A valid candidate still needs a decision from the required evaluator.
+  const previousGuardrails = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+  process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
+  t.after(() => {
+    if (previousGuardrails === undefined) delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    else process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = previousGuardrails;
+  });
   aiSolution = (sent) => solved(sent);
+  solutionReviewAvailable = false;
+  const held = await reveal(w, sessionId, 1);
+  assert.deepEqual([held.status, held.body.code, held.body.retryable], [503, "solution_reveal_unavailable", true]);
+  assert.equal(held.body.solutionReveal?.revealed, undefined);
+  assert.doesNotMatch(JSON.stringify(held.body), /Work it out one step at a time|finalAnswer/);
+  assert.deepEqual(await records(), {}, "the pending reservation was released");
+  assert.ok(!(await sessionRow(sessionId)).messages.some((turn: any) => turn.role === "solution_reveal"));
+
+  // Then it works: the learner lost nothing.
+  solutionReviewAvailable = true;
   const shown = await reveal(w, sessionId, 1);
   assert.equal(shown.status, 200, JSON.stringify(shown.body).slice(0, 300));
   assert.equal(shown.body.solutionReveal.revealed.finalAnswer, "42", "the shown answer is the server's own, whatever ai-svc phrased");

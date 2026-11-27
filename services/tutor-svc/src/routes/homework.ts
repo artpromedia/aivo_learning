@@ -21,10 +21,11 @@ import {
 } from "@aivo/db";
 import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
-import { createLogger } from "@aivo/observability";
+import { createCounter, createLogger } from "@aivo/observability";
 import { checkReplyLanguage, namedResponseLanguage, responseLanguageField } from "../lib/response-language.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { reportHomeworkSafetyOutage } from "../lib/homework-safety-alert.js";
 import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
 import {
   classifyHomeworkTurn,
@@ -319,6 +320,10 @@ async function callScienceSolver(input: {
 // ---- Sprint 10 adapter: responsible-AI evaluation -----------------------
 const RESPONSIBLE_AI_SVC_URL = process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071";
 
+const HOMEWORK_EVALUATOR_TIMEOUT_MS = 5_000;
+const evaluatorUnavailable = createCounter("homework_safety_evaluator_unavailable_total");
+evaluatorUnavailable.increment(0);
+
 function responsibleAiGuardrailsEnabled(): boolean {
   const raw = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
   if (!raw) return false;
@@ -356,6 +361,7 @@ async function evaluateResponsibleAiHomework(input: {
       // (require-service-token.ts). The pre-fix call sent content-type only,
       // so every evaluation 401'd and read as "unavailable".
       headers: internalServiceHeaders(),
+      signal: AbortSignal.timeout(HOMEWORK_EVALUATOR_TIMEOUT_MS),
       body: JSON.stringify({
         learnerId: input.learnerId,
         contextType: input.contextType ?? "homework",
@@ -367,14 +373,20 @@ async function evaluateResponsibleAiHomework(input: {
         policyMode: "enforce",
       }),
     });
-    if (!res.ok) return { outcome: "unavailable" };
-    const data = (await res.json()) as { allowed?: boolean; severity?: string; recommendedAction?: string };
+    if (!res.ok) throw new Error("Evaluator returned an unsuccessful status");
+    const data = (await res.json()) as { allowed?: unknown; severity?: unknown; recommendedAction?: unknown } | null;
+    if (typeof data?.allowed !== "boolean") throw new Error("Evaluator returned no decision");
     return {
-      outcome: data.allowed === false ? "deny" : "pass",
-      severity: data.severity,
-      recommendedAction: data.recommendedAction,
+      outcome: data.allowed ? "pass" : "deny",
+      severity: typeof data.severity === "string" ? data.severity : undefined,
+      recommendedAction: typeof data.recommendedAction === "string" ? data.recommendedAction : undefined,
     };
   } catch {
+    evaluatorUnavailable.increment(1);
+    reportHomeworkSafetyOutage();
+    logger.error("Homework reply held because the safety evaluator is unavailable", {
+      contextType: input.contextType ?? "homework",
+    });
     return { outcome: "unavailable" };
   }
 }
@@ -2495,6 +2507,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           return reply.code(409).send({ error: "Homework session start is already in progress", code: "idempotency_in_progress", retryable: true });
         }
         if (reserved.kind === "replay") {
+          // A cached resume may contain a transcript projected by an older release.
+          const cached = reserved.body as { sessionId?: unknown; messages?: unknown } | null;
+          if (typeof cached?.sessionId === "string" && Array.isArray(cached.messages) && cached.messages.length > 0) {
+            const { messages } = releaseTranscriptView(cached.messages, {
+              sessionId: cached.sessionId,
+              assignmentId,
+              resolveItem: homeworkReleaseItems(assignment).resolveItem,
+              locale: await loadInstructionLanguage(db, learnerId),
+            });
+            return reply.code(reserved.status as 200).send({ ...cached, messages });
+          }
           return reply.code(reserved.status as 200).send(reserved.body);
         }
       }
@@ -3575,6 +3598,27 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const authorizedDisclosure =
         authorizedSolution && authorizedSolution.itemId === coachingContext.item_id ? { itemId: authorizedSolution.itemId } : null;
 
+      const sendUnavailable = (error: string, failure: { policyOutcome: "unavailable" } | { detail: string }) => {
+        recordCoachingOutcome("unavailable", "reviewed_cue");
+        // C3: the cue beside the "try again" state goes through the same
+        // release decision as a served reply (it is a reviewed ladder line;
+        // its worked example is dropped when it would not be released).
+        const unavailableCue = releaseHomeworkText(
+          neutralCoachingCue(rung, { problemText: withholdingProblemText, locale: releaseLocale }),
+          { item: releaseItem, displayed: displayedHints, rung, locale: releaseLocale, channel: "hint", record: false },
+        );
+        return reply.code(503).send({
+          error,
+          code: "homework_chat_unavailable",
+          retryable: true,
+          ...failure,
+          // This reviewed cue can accompany the retry state without creating a hint.
+          coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
+          cue: unavailableCue.text,
+          release: unavailableCue.release,
+        });
+      };
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
@@ -3694,6 +3738,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           ...(authorizedDisclosure ? { contextType: "homework_solution" } : {}),
         });
         const policyOutcome = rai.outcome;
+        if (rai.outcome === "unavailable") {
+          return sendUnavailable("Homework Helper is paused. Please try again in a moment.", { policyOutcome: rai.outcome });
+        }
         if (rai.outcome === "deny") {
           logger.warn("responsible-AI denied homework chat reply (enforced)", {
             sessionId,
@@ -3885,7 +3932,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           breakPrompt: { due: breakDue, cadenceMinutes: breakCadence },
           ...(readaptedProblems ? { readapted: true, adaptedProblems: stripAnswerKeys(readaptedProblems) } : {}),
           adaptationStale,
-          ...(data.presentation ? { presentation: data.presentation } : {}),
+          ...(!integrityGated && data.presentation ? { presentation: data.presentation } : {}),
           ...(usage ? { usage } : {}),
           // The monthly Homework Helper balance after this turn. When
           // `exhausted` is true this was the last turn of the month: the
@@ -3896,27 +3943,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         };
       } catch (err: any) {
         logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
-        recordCoachingOutcome("unavailable", "reviewed_cue");
-        // C3: the cue beside the "try again" state goes through the same
-        // release decision as a served reply (it is a reviewed ladder line;
-        // its worked example is dropped when it would not be released).
-        const unavailableCue = releaseHomeworkText(
-          neutralCoachingCue(rung, { problemText: withholdingProblemText, locale: releaseLocale }),
-          { item: releaseItem, displayed: displayedHints, rung, locale: releaseLocale, channel: "hint", record: false },
-        );
-        return reply.code(503).send({
-          error: "Homework chat failed",
-          code: "homework_chat_unavailable",
-          retryable: true,
-          detail: err.message,
-          // C2: an unavailable model is said so. No model reply exists; the
-          // reviewed ladder step for the learner's rung rides along so a
-          // client can show a coaching cue beside the "try again" state. It
-          // is not stored and is not counted as a hint.
-          coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
-          cue: unavailableCue.text,
-          release: unavailableCue.release,
-        });
+        return sendUnavailable("Homework chat failed", { detail: err.message });
       }
     },
   );

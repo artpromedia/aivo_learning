@@ -415,6 +415,7 @@ export function registerHomeworkSolutionRoutes(app: FastifyInstance, db: any, de
 
       const shownText = [...solution.steps.flatMap((s) => [s.say, s.work ?? ""]), solution.finalAnswer ?? ""].filter(Boolean).join("\n");
       const rai = await deps.evaluateResponsibleAi({ learnerId, inputSummary: "", output: shownText, contextType: "homework_solution" });
+      if (rai.outcome === "unavailable") return unavailable("responsible_ai_unavailable");
       if (rai.outcome === "deny") return blocked("responsible_ai_denied", deps.safetyLine);
 
       const requirement = solutionRevealRequirement();

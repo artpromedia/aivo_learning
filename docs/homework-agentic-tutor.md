@@ -32,6 +32,14 @@ Homework input is user-controlled text — typed by the learner or OCR'd off a w
 
 Every homework reply runs the same 4-gate quality gate as lessons and chat (safety, PII, readability vs delivery level, accommodation compliance). Safety/PII failures **replace** the reply with the deterministic safe line (10 locales); soft failures serve with a moderation log. The responsible-AI evaluation (homework-integrity violations such as `final_answer_before_attempt`) runs on top; see [tutor-model-provider](./tutor-model-provider.md) §Output validation.
 
+### Uploaded assignments on web and mobile
+
+When `AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS` is enabled, tutor-svc waits up to five seconds for the evaluator's decision on a new homework chat reply or worked solution. If the evaluator times out, returns an error, or omits a boolean decision, the learner can retry. The chat endpoint returns HTTP 503 with `homework_chat_unavailable`, `policyOutcome: unavailable`, and a reviewed cue. It stores no assistant turn. The solution endpoint returns HTTP 503 with `solution_reveal_unavailable` and releases the pending reservation so the learner can try again. An explicit denial still follows the existing safety response.
+
+Each unavailable decision increments `homework_safety_evaluator_unavailable_total` on tutor-svc. The first outage sends an on-call warning through the existing ops-alerts client. Each process limits repeat warnings to one per five minutes. Neither the metric nor the warning carries learner content.
+
+On resume or replay, an older chat turn explicitly marked `policyOutcome: unavailable` displays a reviewed cue. The saved transcript remains available for audit.
+
 ## Completion → dashboards
 
 Completing a homework session produces the standard `SessionSummary` (minutes, hints, supports used, `homeworkTie`) consumed by the parent/teacher/caregiver/therapist surfaces, and updates usage metering like any tutor session.
@@ -43,3 +51,18 @@ Photo/OCR intake inside the NEW shell flow (detection v1 is chips/keywords; uplo
 ## Tests
 
 `test_chat_safety_gate.py` (injection redirect, prompt-drop, output gate) · homework-svc suite (80: step engine, guard, OCR orchestration, sessions) · engine homework-detection tests · e2e `homework-tutor-shell.e2e.spec.ts`.
+
+### Browser check for an evaluator outage
+
+Run `npx playwright test --config homework-safety/playwright.config.ts` from `e2e/` against an isolated web and tutor-svc stack. Use a synthetic learner with an open, confirmed assignment that accepts typed questions.
+
+| Setting | Test fixture |
+| --- | --- |
+| `E2E_BASE_URL` | Web origin for the isolated stack |
+| `E2E_HOMEWORK_LEARNER_STORAGE_STATE` | Playwright storage state for the signed-in learner |
+| `E2E_STAGING_LEARNER_ID`, `E2E_HOMEWORK_ASSIGNMENT_ID` | IDs of that learner and assignment |
+| `E2E_HOMEWORK_EVALUATOR_UPSTREAM` | Real evaluator on a separate loopback HTTP port |
+| `RESPONSIBLE_AI_SVC_URL` on the test tutor-svc | `http://127.0.0.1:14371`, in the runner's network namespace |
+| `AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS` on the test tutor-svc | `true` |
+
+The browser sends the same question through the assignment page twice. The fixture interrupts the selected learner's first evaluation and forwards the retry to the evaluator. The check verifies that the page preserves the question, offers a retry, and displays the checked reply after recovery.
