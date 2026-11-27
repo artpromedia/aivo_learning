@@ -71,9 +71,12 @@ export const AIVO_PAD_CONFIG: AivoPadConfig = {
   // B2 / PR1: Never accept refundable Aivo Pad deposits while Focus / managed
   // Android flags are off in production. Existing deposits (if any) are
   // untouched and escalated to the owner rather than mutating billing data.
-  depositEnabled:
-    process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID === "true" &&
-    process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED === "true",
+  get depositEnabled() {
+    return (
+      process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID === "true" &&
+      process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED === "true"
+    );
+  },
   minDeposit: 75,
   // No device purchase or preorder flow exists yet — only the waitlist/deposit.
   orderChannel: "waitlist",

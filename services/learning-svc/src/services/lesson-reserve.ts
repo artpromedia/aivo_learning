@@ -546,6 +546,7 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
     await _invalidateMismatched(tx, m);
     for (let attempt = 0; attempt < 4; attempt += 1) {
       let rows: Array<Record<string, any>>;
+      await tx.execute(sql`SAVEPOINT claim_attempt`);
       try {
         rows = rowsOf(
           await tx.execute(sql`
@@ -559,7 +560,10 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
                AND state = 'ready'
              RETURNING *`),
         );
+        await tx.execute(sql`RELEASE SAVEPOINT claim_attempt`);
       } catch (err) {
+        await tx.execute(sql`ROLLBACK TO SAVEPOINT claim_attempt`);
+        await tx.execute(sql`RELEASE SAVEPOINT claim_attempt`);
         // 23505: a concurrent request with the same Idempotency-Key claimed first.
         if (requestKey && String((err as { code?: unknown })?.code ?? (err as { cause?: { code?: unknown } })?.cause?.code) === "23505") {
           const joined = await claimedForRequest(tx, m, requestKey);

@@ -119,7 +119,8 @@ export const FLAG_BACKED_CLAIMS = [
       AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL: "true",
     },
     patterns: [
-      /\bsocial-emotional learning\b/i,
+      /\bsocial-emotional learning\s+(?:lessons?|curriculum|modules?|sessions?|programs?|activities|included|available)\b/i,
+      /\bSEL\s+(?:lessons?|curriculum|modules?|sessions?|programs?|activities)\b/i,
     ],
   },
   {

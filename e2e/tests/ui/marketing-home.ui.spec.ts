@@ -100,7 +100,7 @@ test.describe("homepage — GTM guardrails", () => {
     await expect(h1).toHaveText(/learning that starts with your child/i);
 
     // Category eyebrow present.
-    await expect(hero).toContainText(/adaptive learning for neurodiverse pre-k–12 learners/i);
+    await expect(hero).toContainText(/adaptive learning tailored to each learner/i);
 
     // Hard failures: hero must not lead with hardware or a tutor count.
     await expect(hero).not.toContainText(/aivo pad/i);

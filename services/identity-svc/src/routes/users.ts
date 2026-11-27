@@ -719,16 +719,18 @@ export async function registerUserRoutes(app: FastifyInstance) {
             .from(learners)
             .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
           const reqDob = typeof (body as any).dateOfBirth === "string" ? (body as any).dateOfBirth.trim() : "";
+          const explicitCheck = (body as any).checkDuplicate === true;
           const reqGrade = (body as any).gradeLevel != null ? String((body as any).gradeLevel).trim() : "";
           const dup = candidateRows.find((r: any) => {
             if (String(r.name ?? "").trim().toLowerCase() !== normalizedName) return false;
-            if (reqDob && r.dateOfBirth) {
-              return String(r.dateOfBirth).slice(0, 10) === reqDob.slice(0, 10);
-            }
-            if (reqGrade && r.gradeLevel != null) {
-              return String(r.gradeLevel).trim() === reqGrade;
-            }
-            return false;
+            const dobMatch = Boolean(reqDob && r.dateOfBirth && String(r.dateOfBirth).slice(0, 10) === reqDob.slice(0, 10));
+            const gradeMatch = Boolean(
+              reqGrade &&
+                r.gradeLevel != null &&
+                String(r.gradeLevel).trim().toLowerCase() === reqGrade.toLowerCase(),
+            );
+            if (explicitCheck) return dobMatch || gradeMatch;
+            return dobMatch && gradeMatch;
           });
           if (dup) {
             return reply.status(409).send({

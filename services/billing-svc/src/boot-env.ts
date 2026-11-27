@@ -97,7 +97,7 @@ const APPLE_APP_APPLE_ID_REQUIRED_VAR: BootEnvVar = {
  */
 export function billingBootEnvContract(env: NodeJS.ProcessEnv = process.env): BootEnvContract {
   const extra: BootEnvVar[] = [];
-  if (env.NODE_ENV === "production" && rtdnPushTokenRequired(env)) {
+  if (!(env.NODE_ENV !== "production" || !rtdnPushTokenRequired(env))) {
     extra.push(RTDN_PUSH_TOKEN_REQUIRED_VAR);
   }
   if (

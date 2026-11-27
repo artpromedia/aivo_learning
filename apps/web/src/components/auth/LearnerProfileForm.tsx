@@ -465,6 +465,8 @@ function SchoolBadgeSignInToggle() {
       if (res && !res.ok) {
         setBadgeErr(res.error);
       }
+    } catch {
+      setBadgeErr("unavailable");
     } finally {
       setPending(false);
     }
