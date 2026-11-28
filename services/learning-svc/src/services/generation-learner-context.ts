@@ -67,6 +67,7 @@ import {
 } from "@aivo/db";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { readBooleanFromSource } from "@aivo/feature-flags";
 import type { AccessPlan } from "@aivo/pedagogy";
 import { activityGradeNumber, type ActivityProfileInput, type LearnerWorkResponseMode } from "@aivo/lesson-shell";
 import {
@@ -210,7 +211,8 @@ async function tenantIepPlane(
   tenantId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<"canonical" | "legacy" | null> {
-  if (env.AIVO_KILL_IEP_CANONICAL_CUTOVER === "true") {
+  // D-15: the same boolean spellings iep-svc accepts (true/1/yes/on).
+  if (readBooleanFromSource(env, "AIVO_KILL_IEP_CANONICAL_CUTOVER", false)) {
     return "legacy";
   }
   try {
@@ -223,7 +225,7 @@ async function tenantIepPlane(
     if (typeof overrides.iepCanonicalCutover === "boolean") {
       return overrides.iepCanonicalCutover ? "canonical" : "legacy";
     }
-    return env.AIVO_FEATURE_IEP_CANONICAL_CUTOVER === "true" ? "canonical" : "legacy";
+    return readBooleanFromSource(env, "AIVO_FEATURE_IEP_CANONICAL_CUTOVER", false) ? "canonical" : "legacy";
   } catch {
     return null;
   }
