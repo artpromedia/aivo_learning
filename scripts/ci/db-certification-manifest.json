@@ -1676,7 +1676,7 @@
         },
         {
           "file": "tests/ls3-studio-today-source.integration.test.ts",
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "tests/ls3-studio-work.integration.test.ts",

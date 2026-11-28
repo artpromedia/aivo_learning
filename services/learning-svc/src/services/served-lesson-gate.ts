@@ -44,6 +44,14 @@ export function unifiedEnvelopeGatesEnabled(env: NodeJS.ProcessEnv = process.env
   return ["1", "true", "on"].includes((env[UNIFIED_ENVELOPE_GATES_ENV] ?? "").trim().toLowerCase());
 }
 
+/**
+ * STU-04: with the unified gates off (production), the studio envelope gate still runs on every serve when this
+ * flag is on, measure-only: a failure is logged, never refused. Staging enforces through the unified gates.
+ */
+export function studioEnvelopeGateMeasured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return ["1", "true", "on"].includes((env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE ?? "").trim().toLowerCase());
+}
+
 const TOOL_BY_KIND: Readonly<Record<string, GeneratedTool>> = {
   mcq: "mark",
   checkin: "mark",

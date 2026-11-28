@@ -43,7 +43,6 @@ import {
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
-import { selectCertifiedVariant } from "./content-variant-gate.js";
 import {
   RESERVE_EXPIRY_DAYS,
   RESERVE_MIN_LESSONS,
@@ -111,105 +110,20 @@ export function isFreshStudioFailure(err: unknown): boolean {
 
 type Resolve = (db: any, assignment: StudioAssignmentRow) => Promise<ResolvedStudioPlan | { code: string; reason?: string }>;
 
-export interface AuthoredStudioReserveArtifact {
-  stored: StoredGeneratedLesson;
-  provenance?: Record<string, unknown>;
-}
-
 export interface FillStudioReserveDeps {
   resolve: Resolve;
   decision?: LessonServingDecision;
   /** Optional custom studio reserve generator (overrides the default in tests). */
   generate?: ReturnType<typeof createLessonStudioReserveGenerator>;
-  /** Optional hook to materialize an authored/certified studio reserve in `authored_only` mode. */
-  materializeAuthored?: (args: {
-    db: any;
-    assignment: StudioAssignmentRow;
-    resolved: ResolvedStudioPlan;
-    decision: LessonServingDecision;
-    learnerContextDigest: string | null;
-  }) => Promise<AuthoredStudioReserveArtifact | null>;
 }
 
 let reserveGenerator: ReturnType<typeof createLessonStudioReserveGenerator> | null = null;
 
-async function defaultMaterializeAuthoredStudio(
-  tx: any,
-  args: {
-    assignment: StudioAssignmentRow;
-    resolved: ResolvedStudioPlan;
-    match: ReserveMatch;
-    learnerContextDigest: string | null;
-  },
-): Promise<AuthoredStudioReserveArtifact> {
-  const objective = args.assignment.objective as StudioObjective;
-  const skillCode = objective.graphSkillId ?? objective.id;
-  let certifiedId: string | null = null;
-  let certifiedTitle: string | null = null;
-  try {
-    const cert = await selectCertifiedVariant(tx, {
-      tutorSlug: args.assignment.tutorSlug,
-      skillCode,
-      targetGrade: args.match.gradeTarget,
-      readingDemand: args.match.gradeTarget,
-      locale: "en",
-      responseMode: "any",
-    });
-    if (cert) {
-      certifiedId = cert.row.id;
-      certifiedTitle = cert.template.lesson.title;
-    }
-  } catch {
-    /* certified_variants table optional in lightweight mock DBs */
-  }
-  const source = certifiedId ? "certified_variant" : "authored_planner";
-  const lessonPayload = {
-    schemaVersion: "aivo.lesson.v1",
-    title: certifiedTitle ?? (objective as { title?: string }).title ?? `${args.assignment.tutorSlug} ${skillCode}`,
-    objectiveId: args.match.objectiveId,
-    targetGrade: args.match.gradeTarget,
-    source,
-    ...(certifiedId ? { certificationId: certifiedId } : {}),
-  };
-  const contentSha256 = createHash("sha256").update(JSON.stringify(lessonPayload)).digest("hex");
-  const generationId = `lsg_authored_${contentSha256.slice(0, 24)}`;
-  const stored: StoredGeneratedLesson = {
-    format: 1,
-    scope: args.match.groundingKey,
-    binding: args.assignment.id,
-    generationId,
-    lesson: lessonPayload as unknown as StoredGeneratedLesson["lesson"],
-    inputFingerprint: args.learnerContextDigest ?? contentSha256,
-    schemaVersion: "aivo.lesson.v1" as StoredGeneratedLesson["schemaVersion"],
-    promptSha256: LESSON_STUDIO_SYSTEM_PROMPT_SHA256,
-    contentSha256,
-    modelVersion: source,
-    providerRequestId: `authored:${args.assignment.id}`,
-    reviewReceipt: certifiedId ? `certified:${certifiedId}` : `authored:${args.match.rubricVersion}`,
-  };
-  return {
-    stored,
-    provenance: {
-      source,
-      servingMode: "authored_only",
-      certificationId: certifiedId,
-      // S8: an authored reserve record carries no studio steps to review; it says so, never a synthetic pass.
-      gateReceipts: {
-        status: "not_reviewed",
-        reason: "authored_reserve_record",
-        allPassed: false,
-        certifiedVariant: Boolean(certifiedId),
-        learnerContextDigest: args.learnerContextDigest,
-      },
-    },
-  };
-}
-
 /**
  * Fill a learner's studio reserve: authorized ACTIVE occurrences with no
  * generation yet, up to `RESERVE_TARGET_LESSONS` (3, Decision D5) per tutor
- * and per call, in EVERY active serving mode (`llm_required`, `llm_preferred`,
- * and `authored_only`). Never under the discovery hold, never while paused,
+ * and per call, only where the studio can serve the tenant (STU-01: never
+ * under `authored_only`). Never under the discovery hold, never while paused,
  * never for an unentitled tutor. All DB reads/writes run inside `withTenantContext`.
  */
 export async function fillStudioReserve(
@@ -219,8 +133,9 @@ export async function fillStudioReserve(
 ): Promise<FillResult> {
   const decision = deps.decision ?? lessonServingDecision();
   if (decision.state === "paused") return { filled: 0, refused: 0, depth: 0, skipped: "paused" };
-  // WS6.1: Accept `authored_only` alongside `llm_required` / `llm_preferred` / `llm_test_bridge`; only check studioServingRefusal for non-authored modes.
-  if (decision.state !== "authored_only" && studioServingRefusal(decision, process.env, { tenantId: input.tenantId })) {
+  // STU-01/STU-03: no reserve rows and no studio assignments unless the studio can serve this tenant a lesson
+  // (an authored_only deployment has no studio equivalent: hollow rows would send Today into a refusing studio).
+  if (studioServingRefusal(decision, process.env, { tenantId: input.tenantId })) {
     return { filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" };
   }
 
@@ -315,25 +230,15 @@ export async function fillStudioReserve(
         if (!access.allowed && access.denialReason !== "quota_exhausted") continue;
       }
 
-      let captured: AuthoredStudioReserveArtifact | Awaited<ReturnType<typeof generator>> = null;
-      if (decision.state === "authored_only") {
-        try {
-          captured = deps.materializeAuthored
-            ? await deps.materializeAuthored({ db: tx, assignment, resolved: resolvedPlan, decision, learnerContextDigest: effectiveDigest })
-            : await defaultMaterializeAuthoredStudio(tx, { assignment, resolved: resolvedPlan, match, learnerContextDigest: effectiveDigest });
-        } catch {
-          captured = null;
-        }
-      } else {
-        try {
-          captured = await generator({ db: tx, assignment, resolved: resolvedPlan, decision, signal: AbortSignal.timeout(120_000) });
-        } catch (err) {
-          captured = null;
-          learningRouteLog.logger.info(
-            { event: "lesson_reserve.fill_refused", format: "LESSON_STUDIO_V1", trigger: input.trigger, code: err instanceof LessonGenerationError ? err.code : "error" },
-            "studio reserve generation refused; nothing stored",
-          );
-        }
+      let captured: Awaited<ReturnType<typeof generator>> = null;
+      try {
+        captured = await generator({ db: tx, assignment, resolved: resolvedPlan, decision, signal: AbortSignal.timeout(120_000) });
+      } catch (err) {
+        captured = null;
+        learningRouteLog.logger.info(
+          { event: "lesson_reserve.fill_refused", format: "LESSON_STUDIO_V1", trigger: input.trigger, code: err instanceof LessonGenerationError ? err.code : "error" },
+          "studio reserve generation refused; nothing stored",
+        );
       }
 
       if (!captured || captured.stored.scope !== match.groundingKey) {
