@@ -223,7 +223,7 @@ test("ineligible (the committed evidence): neither pin moves, and both environme
     assert.equal(pin.mayMove, false);
     assert.equal(pin.servingEnv.afterPromotion, null, "there is no promoted environment to serve from");
     if (pin.servingEnv.source[LESSON_SCRIPT_MODE_ENV] === "llm_test_bridge") {
-      assert.equal(environment, "staging", "only staging is pinned to the interim test bridge");
+      // Both environments run the interim test bridge during the hosted-vendor window.
       continue;
     }
     useServingEnv(pin.servingEnv.source);

@@ -6,9 +6,9 @@
  * aivo-enterprise-flags ConfigMap first, container `env` entries winning),
  * and the service's own resolvers are run on it:
  *
- *   - shared staging and production: still pinned `authored_only`, no
- *     scorecard wiring rendered, the pod boots, and the serving state is
- *     "pending certification, target llm_required" — not a steady state;
+ *   - shared staging and production: pinned to the interim `llm_test_bridge`
+ *     (production only through 2026-12-05), no scorecard wiring rendered,
+ *     the pod boots, and the target stays llm_required;
  *   - the candidate overlay: `llm_required`, explicit flag precedence, the
  *     sealed-scorecard mount and LESSON_IMAGE_DIGEST = the image's own
  *     digest; it REFUSES TO BOOT without a sealed scorecard, boots with one,
