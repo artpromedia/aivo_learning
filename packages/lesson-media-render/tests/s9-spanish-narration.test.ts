@@ -15,10 +15,9 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createWavBuffer,
-  EspeakNgLocalFallbackProvider,
   isValidWavBuffer,
-  LocalFallbackNarrationProvider,
   OwnedTtsNarrationProvider,
+  resolveDefaultNarrationProvider,
 } from "../src/index.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -72,7 +71,7 @@ describe("S9 owned TTS: the requested language reaches ai-svc and comes back", (
 
 describe("S9 local fallback: Spanish is spoken, never English", () => {
   it("routes es to espeak-ng and en to libflite", () => {
-    const local = new LocalFallbackNarrationProvider();
+    const local = resolveDefaultNarrationProvider({});
     expect(local.describeEngine("es")).toMatchObject({ engine: "espeak-ng", voice: "es", language: "es" });
     expect(local.describeEngine("es-419")).toMatchObject({ engine: "espeak-ng", voice: "es-419" });
     expect(local.describeEngine("en-US")).toMatchObject({ engine: "libflite", language: "en" });
@@ -80,12 +79,12 @@ describe("S9 local fallback: Spanish is spoken, never English", () => {
   });
 
   it("fails visibly when the espeak-ng binary is missing", async () => {
-    const missing = new EspeakNgLocalFallbackProvider({ espeakPath: "/nonexistent/espeak-ng" });
+    const missing = resolveDefaultNarrationProvider({}, { espeakPath: "/nonexistent/espeak-ng" });
     await expect(missing.synthesizeToWav({ text: "Hola", locale: "es", outWavPath: path.join(dir, "missing.wav") })).rejects.toThrow("espeak_ng_unavailable");
   });
 
   it.skipIf(!HAS_ESPEAK)("synthesizes a Spanish RIFF/WAVE clip with espeak-ng", async () => {
-    const out = await new LocalFallbackNarrationProvider().synthesizeToWav({ text: "Hola, vamos a contar hasta diez.", locale: "es", outWavPath: path.join(dir, "local-es.wav") });
+    const out = await resolveDefaultNarrationProvider({}).synthesizeToWav({ text: "Hola, vamos a contar hasta diez.", locale: "es", outWavPath: path.join(dir, "local-es.wav") });
     const wav = await readFile(out.wavPath);
     expect(isValidWavBuffer(wav)).toBe(true);
     expect(wav.length).toBeGreaterThan(1000);

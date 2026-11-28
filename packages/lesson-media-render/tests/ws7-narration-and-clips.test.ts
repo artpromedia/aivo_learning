@@ -10,7 +10,6 @@ import {
   evaluateGeneratedClipGates,
   generateOrReuseReserveClip,
   LibfliteLocalFallbackProvider,
-  LocalFallbackNarrationProvider,
   OwnedTtsNarrationProvider,
   PLATFORM_NARRATION_LANGUAGES,
   renderExplainerVideo,
@@ -170,7 +169,7 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
     const owned = resolveDefaultNarrationProvider({ AIVO_OWNED_TTS_URL: "http://ai-svc.internal:8000" });
     expect(owned).toBeInstanceOf(OwnedTtsNarrationProvider);
     const local = resolveDefaultNarrationProvider({});
-    expect(local).toBeInstanceOf(LocalFallbackNarrationProvider);
+    expect(local).not.toBeInstanceOf(OwnedTtsNarrationProvider);
     expect(local.supportsLanguage("en")).toBe(true);
     expect(local.describeEngine("en").engine).toBe("libflite");
     expect(local.supportsLanguage("es")).toBe(true);

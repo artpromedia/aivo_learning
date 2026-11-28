@@ -386,7 +386,7 @@ function espeakVoiceFor(locale: string): string | null {
  * `espeak-ng` binary. Fails visibly when the binary is missing or the
  * language has no voice; it never speaks English for another locale.
  */
-export class EspeakNgLocalFallbackProvider implements NarrationProvider {
+class EspeakNgLocalFallbackProvider implements NarrationProvider {
   readonly id = "espeak-ng-local";
   readonly supportedLanguages: readonly string[] = Object.freeze(Object.keys(ESPEAK_VOICES));
   private readonly espeakPath: string;
@@ -424,7 +424,7 @@ export class EspeakNgLocalFallbackProvider implements NarrationProvider {
 }
 
 /** The local default: English through libflite, every other platform language through espeak-ng. */
-export class LocalFallbackNarrationProvider implements NarrationProvider {
+class LocalFallbackNarrationProvider implements NarrationProvider {
   readonly id = "local-fallback";
   readonly supportedLanguages: readonly string[];
   private readonly english: LibfliteLocalFallbackProvider;
