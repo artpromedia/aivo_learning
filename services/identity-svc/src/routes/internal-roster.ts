@@ -279,7 +279,11 @@ async function upsertStudentRecord(
   // learner rostered without one instead of counting it as fully imported.
   const seat = result.seat ?? null;
   if (seat && !seat.assigned) {
-    req.log?.warn?.({ tenantId, learnerId: result.learner.id, reason: seat.reason }, "roster learner has no contract seat");
+    rosterLogger.warn("roster learner has no contract seat", {
+      tenantId,
+      learnerId: result.learner.id,
+      reason: seat.reason,
+    });
   }
   return { ok: true, userId: result.user.id, learnerId: result.learner.id, created: result.created, seat };
 }
