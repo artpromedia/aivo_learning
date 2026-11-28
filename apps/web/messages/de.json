@@ -1,4 +1,29 @@
 {
+  "homeworkOversight": {
+    "title": "Hausaufgaben ansehen",
+    "sharedHomework": "Geteilte Hausaufgaben",
+    "noSharedHomework": "Die Familie hat noch keine Hausaufgaben geteilt.",
+    "share": "Dieses Arbeitsblatt und seine Hinweise mit verknüpften Lehrkräften teilen",
+    "revoke": "Dieses Arbeitsblatt nicht mehr mit Lehrkräften teilen",
+    "shareFailed": "Die Freigabeänderung konnte nicht gespeichert werden.",
+    "uploaded": "Aufgabendatum",
+    "problems": "Aufgabe",
+    "photo": "Foto der Hausaufgaben",
+    "help": "Erhaltene Hilfe",
+    "noHints": "Es wurden keine Hinweise gegeben.",
+    "noSessions": "Noch keine Sitzungen.",
+    "noProblems": "Es ist kein Aufgabentext verfügbar.",
+    "shown": "Eine Lösung wurde angezeigt.",
+    "withheld": "Es wurde keine Lösung angezeigt.",
+    "balance": "Verbleibende Minuten für die Hausaufgabenhilfe in diesem Monat · {minutes}",
+    "unlimited": "Unbegrenzt",
+    "unavailable": "Derzeit kein Zugriff",
+    "failure": "Die Hausaufgaben konnten nicht geladen werden.",
+    "denied": "Diese Hausaufgaben wurden nicht mit dir geteilt.",
+    "retry": "Erneut versuchen",
+    "loading": "Hausaufgaben werden geladen …",
+    "imageError": "Das Foto konnte nicht geladen werden."
+  },
   "adultEvidence": {
     "title": "Nachweise dieser Sitzung erklärt",
     "completedAt": "Abgeschlossen: {date}",
@@ -20973,6 +20998,19 @@
       "stepUpAction": "Eine Richtlinien-Ausnahme genehmigen"
     },
     "schoolLearners": {
+      "planLabel": "Lerntarif",
+      "plans": {
+        "loading": "Tarif wird geprüft…",
+        "unavailable": "Tarif nicht verfügbar",
+        "covered": "Vertragstarif · {tier}",
+        "unassigned": "Kein aktiver Vertragsplatz",
+        "tiers": {
+          "free": "Kostenlos",
+          "pro": "Pro-Tarif",
+          "premium": "Premium-Tarif",
+          "enterprise": "Unternehmen"
+        }
+      },
       "heading": "Lernende",
       "count": "{count, plural, one {# Lernende:r} other {# Lernende}}",
       "announceCount": "{count, plural, one {# Lernende:r angezeigt} other {# Lernende angezeigt}}",
@@ -25131,6 +25169,11 @@
       "lessonSteps": "Unterrichtsschritte",
       "skipStep": "Überspringen Sie diesen Schritt (Begründung erforderlich)",
       "skipReason": "Warum überspringen Sie diesen Schritt?",
+      "skipReasons": {
+        "another_way": "Ich möchte es anders versuchen",
+        "need_a_break": "Ich brauche eine Pause",
+        "activity_inaccessible": "Ich kann diese Aufgabe nicht nutzen"
+      },
       "recordSkip": "Aufnahme überspringen",
       "up": "Auf",
       "down": "Runter",
@@ -25433,6 +25476,18 @@
     }
   },
   "brain": {
+    "districtReview": {
+      "title": "Prüfung des virtuellen Gehirns durch den Schulbezirk",
+      "reviewLink": "Virtuelles Gehirn prüfen",
+      "pending": "Die Freigabe des virtuellen Gehirns steht aus.",
+      "authorized": "Ich bestätige, dass die Schule dieses virtuelle Gehirn freigeben darf.",
+      "acknowledged": "Ich erkenne die Richtlinien für verantwortungsvolle KI an.",
+      "approve": "Virtuelles Gehirn freigeben",
+      "approving": "Virtuelles Gehirn wird freigegeben…",
+      "approved": "Virtuelles Gehirn freigegeben.",
+      "unavailable": "Für dieses Kind ist die Prüfung des virtuellen Gehirns nicht verfügbar.",
+      "approvalFailed": "Die Freigabe konnte nicht bestätigt werden. Lade die Ansicht neu und versuche es erneut."
+    },
     "console": {
       "back": "Plattform-Admin",
       "badge": {
@@ -27688,6 +27743,25 @@
         "noGoals": "In dieser Version sind keine Ziele erfasst.",
         "dataFreshAsOf": "Fortschrittsdaten mit Stand {time}",
         "progressReadFailed": "Der Fortschritt für dieses Ziel konnte nicht geladen werden — {reason}"
+      },
+      "reports": {
+        "title": "Fortschrittsberichte",
+        "periodLabel": "Berichtszeitraum",
+        "periodStart": "Beginn des Berichtszeitraums",
+        "periodEnd": "Ende des Berichtszeitraums",
+        "goalNarrative": "Fortschrittsnotiz für {goal}",
+        "saveDraft": "Berichtsentwurf speichern",
+        "draft": "Entwurf",
+        "release": "Für die Familie freigeben",
+        "released": "Freigegeben",
+        "empty": "Es wurden keine Fortschrittsberichte gespeichert.",
+        "loadFailed": "Fortschrittsberichte konnten nicht geladen werden.",
+        "draftInvalid": "Geben Sie den Berichtszeitraum, ein Enddatum am oder nach dem Startdatum und eine Notiz für mindestens ein Ziel ein.",
+        "missingSnapshot": "Für ein ausgewähltes Ziel fehlt ein Fortschrittsstand. Öffnen Sie den Zielfortschritt und versuchen Sie es erneut.",
+        "draftFailed": "Der Berichtsentwurf konnte nicht gespeichert werden.",
+        "draftSaved": "Berichtsentwurf gespeichert.",
+        "releaseFailed": "Der Bericht konnte nicht freigegeben werden.",
+        "releaseSaved": "Bericht für die Familie freigegeben."
       },
       "team": {
         "roster": "Team",
@@ -30546,6 +30620,15 @@
         "openOnWeb": "Um einen vollständigen Bericht zu lesen oder herunterzuladen, öffnen Sie die Fortschrittsberichte auf der Familien-Website.",
         "serviceMinutes": "{service}: {minutes} Serviceminuten geliefert",
         "unnamedService": "IEP-Dienst",
+        "sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.",
+        "openFailed": "Der Bericht konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+        "viewedCopy": "Geöffneter Fortschrittsbericht",
+        "contentHash": "Prüfsumme {hash}",
+        "viewOnlyNote": "Beim Öffnen wird der Aufruf protokolliert. Empfang, Einwilligung und IEP-Unterschrift werden getrennt erfasst.",
+        "actionNeeded": "Aktion erforderlich",
+        "viewReceipt": "Am {date} angesehen (nur Aufrufnachweis)",
+        "opening": "Wird geöffnet…",
+        "view": "Bericht ansehen",
         "viewedOn": "Angesehen {date}"
       }
     }
@@ -37038,6 +37121,10 @@
     "checked": "Ich habe es überprüft"
   },
   "difficultyReview": {
+    "placementTitle": "Prüfung der Einstufung",
+    "parentConsentNeeded": "Zustimmung eines Elternteils erforderlich",
+    "parentConsentPlacement": "Die Einstufung bleibt gleich, bis ein Elternteil der Änderung zustimmt.",
+    "inviteDeliveryUnconfirmed": "Die Einladung wurde gespeichert. Der E-Mail-Versand konnte nicht bestätigt werden.",
     "title": "Schwierigkeitsüberprüfung",
     "level": "Unterrichtsniveau: {from} bis {to}",
     "accept": "Genehmigen Sie die vorgeschlagene Änderung",

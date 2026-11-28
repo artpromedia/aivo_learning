@@ -41,6 +41,7 @@ import { fmtDateTime } from "@/components/family-iep/decide/shared";
 export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.engage.reports");
   const tc = useTranslations("familyIep.engage.common");
+  const actions = useTranslations("common.actions");
   const result = useResult(() => listFamilyProgressReports(learnerId), [learnerId], {
     identity: learnerId,
   });
@@ -105,10 +106,10 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
       return;
     }
     if (isSessionExpiredError(err)) {
-      setNotice({ tone: "error", text: "Your session has expired. Please sign in again to view this report." });
+      setNotice({ tone: "error", text: t("sessionExpired") });
       return;
     }
-    setNotice({ tone: "error", text: "Could not open this report right now. Please try again." });
+    setNotice({ tone: "error", text: t("openFailed") });
   }
 
   async function acknowledge(reportId: string, contentHash: string) {
@@ -132,7 +133,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
       result.reload();
       return;
     } else if (isSessionExpiredError(res?.error)) {
-      setNotice({ tone: "error", text: "Your session has expired. Please sign in again and retry." });
+      setNotice({ tone: "error", text: t("sessionExpired") });
       return;
     } else {
       setNotice({ tone: "error", text: t("notRecorded") });
@@ -152,7 +153,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
 
       {viewedReport && (
         <section
-          aria-label="Viewed progress report"
+          aria-label={t("viewedCopy")}
           data-viewed-report={viewedReport.id}
           className="rounded-card border border-action bg-card p-4 space-y-3"
         >
@@ -163,7 +164,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
               </h2>
               <p className="mt-0.5 text-xs font-semibold text-muted">
                 {viewedAt ? t("viewedOn", { date: fmtDateTime(viewedAt) }) : ""}
-                {viewedReport.contentHash ? ` · Hash ${viewedReport.contentHash.slice(0, 12)}` : ""}
+                {viewedReport.contentHash ? ` · ${t("contentHash", { hash: viewedReport.contentHash.slice(0, 12) })}` : ""}
               </p>
             </div>
             <button
@@ -171,7 +172,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
               onClick={() => setViewedReport(null)}
               className="inline-flex min-h-[36px] items-center rounded-sm border border-default bg-card px-3 text-xs font-semibold text-ink hover:bg-canvas-cool"
             >
-              Close
+              {actions("close")}
             </button>
           </div>
           {viewedReport.services?.map((service, index) => typeof service.deliveredMinutes === "number" &&
@@ -186,13 +187,13 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
           {Array.isArray(viewedReport.goals) && viewedReport.goals.length > 0 && (
             <ul className="space-y-2">
               {viewedReport.goals.map((g, idx) => (
-                <li key={g.goalId ?? g.id ?? idx} className="rounded-md border border-subtle bg-surface p-3 text-sm">
+                <li key={g.goalId ?? g.id ?? idx} data-report-goal={g.goalId ?? g.id} className="rounded-md border border-subtle bg-surface p-3 text-sm">
                   {g.domain && (
                     <div className="text-xs font-semibold uppercase tracking-wide text-muted">
                       {g.domain.replace(/_/g, " ")}
                     </div>
                   )}
-                  {g.statement && <div className="font-bold text-ink">{g.statement}</div>}
+                  {g.statement && <h3 className="font-bold text-ink">{g.statement}</h3>}
                   {g.progress && <div className="mt-0.5 text-xs font-semibold text-emerald-800">{g.progress}</div>}
                   {g.narrative && <p className="mt-1 text-xs leading-relaxed text-ink-2">{g.narrative}</p>}
                   <GoalFreshnessMeta
@@ -207,7 +208,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
             </ul>
           )}
           <p className="text-xs font-semibold text-muted">
-            Viewing this report records a view receipt only — it is separate from confirming receipt, giving consent, or signing an IEP.
+            {t("viewOnlyNote")}
           </p>
         </section>
       )}
@@ -228,7 +229,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
                   <h2 className="text-base font-extrabold text-ink">{report.periodLabel}</h2>
                   {!acknowledgedAt && (
                     <span className="rounded-sm border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
-                      Action needed
+                      {t("actionNeeded")}
                     </span>
                   )}
                 </div>
@@ -239,7 +240,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
                 </p>
                 {viewedAt && (
                   <p className="mt-1 text-xs font-semibold text-muted-strong" data-viewed={viewedAt}>
-                    Viewed {fmtDateTime(viewedAt)} (view receipt — separate from acknowledgement or consent)
+                    {t("viewReceipt", { date: fmtDateTime(viewedAt) })}
                   </p>
                 )}
                 <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -250,7 +251,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
                     onClick={() => void viewReport(report.id)}
                     className="inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool disabled:opacity-60"
                   >
-                    {viewingId === report.id ? "Opening…" : "View report"}
+                    {viewingId === report.id ? t("opening") : t("view")}
                     <span className="sr-only"> — {report.periodLabel}</span>
                   </button>
                   <a

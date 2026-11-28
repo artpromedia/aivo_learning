@@ -21,7 +21,8 @@
  *   - `enrollment` has no source-of-record column anywhere, so it stays
  *     null and the server names it in missingSources — never inferred.
  */
-import { fetchSchoolLearnerPage } from "@/lib/api";
+import { isPlanId, type PlanId } from "@aivo/billing-entitlements";
+import { fetchSchoolLearnerPage, getLearnerPlan, type SchoolLearnerPageRowWire } from "@/lib/api";
 
 export type SchoolLearnerView = "all" | "needsBaseline" | "services";
 
@@ -51,6 +52,13 @@ export interface SchoolLearnerListRow {
   enrollment: "enrolled" | "pending" | "withdrawn" | null;
   /** From learner_profiles (the finalised adaptive baseline). */
   baseline: "complete" | "inProgress" | "notStarted" | "waived" | null;
+  /** Present when the directory serves an explicit contract seat result. */
+  seat?: { assigned: boolean; planId: PlanId | null };
+}
+
+export interface SchoolLearnerPlan {
+  planId: PlanId;
+  seatAssigned: boolean | null;
 }
 
 export interface SchoolLearnerPage {
@@ -93,14 +101,8 @@ function cursorForPage(page: number, pageSize: number): string | undefined {
   return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function toListRow(row: {
-  id: string;
-  name: string;
-  gradeLevel: string | null;
-  schoolId: string | null;
-  enrollment: string | null;
-  baseline: string | null;
-}): SchoolLearnerListRow {
+function toListRow(row: SchoolLearnerPageRowWire): SchoolLearnerListRow {
+  const seat = row.seat;
   return {
     id: row.id,
     name: row.name,
@@ -112,6 +114,27 @@ function toListRow(row: {
     baseline: BASELINE_VALUES.has(row.baseline ?? "")
       ? (row.baseline as SchoolLearnerListRow["baseline"])
       : null,
+    ...(typeof seat?.assigned === "boolean" && { seat: {
+      assigned: seat.assigned,
+      planId: seat.assigned && typeof seat.planId === "string" && isPlanId(seat.planId) ? seat.planId : null,
+    } }),
+  };
+}
+
+export async function readSchoolLearnerPlan(
+  row: SchoolLearnerListRow,
+  signal: AbortSignal,
+): Promise<SchoolLearnerPlan | null> {
+  // The self-contained billing fallback does not read the platform's seat
+  // assignments. It cannot establish that a district learner is on Free.
+  const result = await getLearnerPlan(row.id, { requireBillingService: true, signal });
+  const plan = result.data;
+  if (result.status !== "success" || plan?.learnerId !== row.id || !isPlanId(plan.planId)) return null;
+  const hasContract = plan.sponsorshipType === "enterprise" && plan.source === "assignment" &&
+    typeof plan.sponsor?.contractId === "string" && plan.sponsor.contractId.trim().length > 0;
+  return {
+    planId: plan.planId,
+    seatAssigned: row.seat?.assigned ?? (hasContract ? true : plan.source === "none" && plan.planId === "free" ? false : null),
   };
 }
 

@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import { authorize, fail, guard, ok } from "@/server/core/http";
+import { canonicalApproveBrain, canonicalDistrictBrainReview, CanonicalBrainWriteError } from "@/server/services/brain/canonicalWrites";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type Route = { params: Promise<{ learnerId: string }> };
+const staff = new Set(["teacher", "district_admin"]);
+
+function serviceFailure(error: unknown) {
+  if (error instanceof CanonicalBrainWriteError) {
+    if (error.status === 401 || error.status === 403 || error.status === 404) {
+      return fail("DISTRICT_REVIEW_NOT_AVAILABLE", "District brain review is not available for this learner", error.status);
+    }
+    if (error.status === 400 || error.status === 409) {
+      return fail("DISTRICT_REVIEW_CHANGED", "Reload the brain review before trying again", 409);
+    }
+  }
+  return fail("DISTRICT_REVIEW_UNAVAILABLE", "The brain review service could not be reached", 503);
+}
+
+export function GET(_request: Request, { params }: Route) {
+  return guard(async () => {
+    const permission = await authorize("brain:read");
+    if (permission instanceof NextResponse) return permission;
+    if (!staff.has(permission.actor.role)) return fail("FORBIDDEN", "District staff access required", 403);
+    try {
+      return ok(await canonicalDistrictBrainReview((await params).learnerId));
+    } catch (error) {
+      return serviceFailure(error);
+    }
+  });
+}
+
+export function POST(request: Request, { params }: Route) {
+  return guard(async () => {
+    const permission = await authorize("brain:write");
+    if (permission instanceof NextResponse) return permission;
+    if (!staff.has(permission.actor.role)) return fail("FORBIDDEN", "District staff access required", 403);
+    const body = await request.json().catch(() => null);
+    if (body?.schoolAuthorizationConfirmed !== true || body?.raiAcknowledged !== true ||
+        !Number.isSafeInteger(body.version)) {
+      return fail("DISTRICT_REVIEW_CONFIRMATION_REQUIRED", "School authorization and responsible AI acknowledgement are required", 400);
+    }
+
+    const { learnerId } = await params;
+    try {
+      const before = await canonicalDistrictBrainReview(learnerId);
+      if (before.version !== body.version || before.approvalStatus !== "pending_parent_review") {
+        return fail("DISTRICT_REVIEW_CHANGED", "Reload the brain review before trying again", 409);
+      }
+      await canonicalApproveBrain(learnerId);
+      const after = await canonicalDistrictBrainReview(learnerId);
+      if (after.approvalStatus !== "approved" || after.version <= before.version) {
+        return fail("DISTRICT_REVIEW_NOT_CONFIRMED", "Brain approval could not be confirmed", 503);
+      }
+      return ok(after);
+    } catch (error) {
+      return serviceFailure(error);
+    }
+  });
+}

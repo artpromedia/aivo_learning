@@ -37,7 +37,7 @@ export function brainCanonicalWritesEnabled(): boolean {
 
 export class CanonicalBrainWriteError extends Error {
   constructor(
-    public readonly operation: "approve" | "clone",
+    public readonly operation: "approve" | "clone" | "review",
     public readonly reason: string,
     public readonly status?: number,
   ) {
@@ -46,7 +46,7 @@ export class CanonicalBrainWriteError extends Error {
   }
 }
 
-async function bearerToken(op: "approve" | "clone"): Promise<string> {
+async function bearerToken(op: CanonicalBrainWriteError["operation"]): Promise<string> {
   // Dynamic imports: session/token modules touch next/headers — load only
   // when a canonical call is actually being made (keeps unit tests hermetic).
   const { getSession } = await import("@/lib/auth/session");
@@ -58,7 +58,7 @@ async function bearerToken(op: "approve" | "clone"): Promise<string> {
   return token;
 }
 
-function brainBase(op: "approve" | "clone"): string {
+function brainBase(op: CanonicalBrainWriteError["operation"]): string {
   const base = serviceBaseUrl("brain");
   if (!base) {
     // The flag asserts brain-svc is the writer; running with it on but no
@@ -66,6 +66,29 @@ function brainBase(op: "approve" | "clone"): string {
     throw new CanonicalBrainWriteError(op, "brain_svc_unconfigured");
   }
   return base;
+}
+
+/** The upstream review endpoint verifies district enrollment, staff scope and
+ * absence of a parent. Keep the broader upstream review document server-side. */
+export async function canonicalDistrictBrainReview(learnerId: string) {
+  const base = brainBase("review");
+  const token = await bearerToken("review");
+  let response: Response;
+  try {
+    response = await fetch(buildUpstreamUrl(base, ["api", "brain", learnerId, "review"], ""), {
+      cache: "no-store",
+      headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+    });
+  } catch {
+    throw new CanonicalBrainWriteError("review", "unreachable");
+  }
+  if (!response.ok) throw new CanonicalBrainWriteError("review", `http_${response.status}`, response.status);
+  const row = await response.json().catch(() => null) as { learner_id?: unknown; version?: unknown; approval_status?: unknown } | null;
+  if (row?.learner_id !== learnerId || typeof row.version !== "number" ||
+      !Number.isSafeInteger(row.version) || row.version < 1 || typeof row.approval_status !== "string") {
+    throw new CanonicalBrainWriteError("review", "invalid_response");
+  }
+  return { learnerId, version: row.version, approvalStatus: row.approval_status };
 }
 
 export interface CanonicalApproveResult {

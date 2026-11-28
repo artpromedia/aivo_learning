@@ -1,11 +1,14 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { listSchoolLearners, EMPTY_LEARNER_QUERY } from "../school-learners";
+import { listSchoolLearners, readSchoolLearnerPlan, EMPTY_LEARNER_QUERY } from "../school-learners";
 
-vi.mock("@/lib/api", () => ({ fetchSchoolLearnerPage: vi.fn() }));
-import { fetchSchoolLearnerPage } from "@/lib/api";
+vi.mock("@/lib/api", () => ({ fetchSchoolLearnerPage: vi.fn(), getLearnerPlan: vi.fn() }));
+import { fetchSchoolLearnerPage, getLearnerPlan } from "@/lib/api";
 
 const mocked = vi.mocked(fetchSchoolLearnerPage);
-beforeEach(() => mocked.mockReset());
+beforeEach(() => {
+  mocked.mockReset();
+  vi.mocked(getLearnerPlan).mockReset();
+});
 
 /** DISTINCT ids: a campus is never a tenant (school-scope canonicalization). */
 const CAMPUS = "bbbb0000-1111-4222-8333-00000000c3d4";
@@ -74,6 +77,13 @@ describe("listSchoolLearners (client directory adapter over contract C-1)", () =
     expect(read.data.missingSources).toContain("enrollment");
   });
 
+  it("retains a directory seat refusal without treating the offered tier as assigned coverage", async () => {
+    mocked.mockResolvedValue(wirePage({ rows: [{ ...WIRE_ROWS[0], seat: { assigned: false, planId: "enterprise" } }] }) as never);
+    const read = await listSchoolLearners(CAMPUS, EMPTY_LEARNER_QUERY);
+    if (read.status !== "success") throw new Error("expected success");
+    expect(read.data.rows[0].seat).toEqual({ assigned: false, planId: null });
+  });
+
   it("encodes page N as the offset cursor the C-1 endpoint understands", async () => {
     mocked.mockResolvedValue(wirePage({ total: 500 }) as never);
     await listSchoolLearners(CAMPUS, { ...EMPTY_LEARNER_QUERY, page: 3 });
@@ -106,5 +116,29 @@ describe("listSchoolLearners (client directory adapter over contract C-1)", () =
     if (read.status !== "success") throw new Error("expected success");
     expect(read.data.total).toBe(10_000);
     expect(read.data.pageCount).toBe(200);
+  });
+});
+
+describe("school directory plan read", () => {
+  const row = { ...WIRE_ROWS[0], baseline: "complete" as const };
+  const signal = new AbortController().signal;
+
+  it("uses the real learner's assigned contract and preserves a contracted Premium tier", async () => {
+    vi.mocked(getLearnerPlan).mockResolvedValue({
+      status: "success",
+      data: { learnerId: row.id, source: "assignment", planId: "premium", sponsorshipType: "enterprise", sponsor: { contractId: "contract-1" } },
+    } as never);
+    expect(await readSchoolLearnerPlan(row, signal)).toEqual({ planId: "premium", seatAssigned: true });
+    expect(getLearnerPlan).toHaveBeenCalledWith(row.id, { requireBillingService: true, signal });
+  });
+
+  it("warns for a confirmed lack of coverage and keeps an unavailable read unknown", async () => {
+    vi.mocked(getLearnerPlan)
+      .mockResolvedValueOnce({ status: "success", data: { learnerId: row.id, source: "none", planId: "free", sponsorshipType: "free" } } as never)
+      .mockResolvedValueOnce({ status: "error" })
+      .mockResolvedValueOnce({ status: "success", data: { learnerId: "someone-else", planId: "enterprise" } } as never);
+    expect(await readSchoolLearnerPlan(row, signal)).toEqual({ planId: "free", seatAssigned: false });
+    expect(await readSchoolLearnerPlan(row, signal)).toBeNull();
+    expect(await readSchoolLearnerPlan(row, signal)).toBeNull();
   });
 });

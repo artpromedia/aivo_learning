@@ -3,11 +3,8 @@
 /**
  * SchoolLearnerDirectory — the client island for /admin/school/learners.
  *
- * Three renderings of one data contract, chosen by CSS breakpoint so there is
- * no layout shift and no JS width probe:
- *   ≥1280 (xl)      data grid, 6 columns, sortable headers
- *   768–1279 (md)   compact list, two lines per learner
- *   <768            record cards, 44px targets
+ * The desktop grid and mobile record cards use the same scoped roster and
+ * billing data.
  *
  * Query state (search, view, sort, page) lives in the URL, so a filtered view
  * is a shareable link and a saved view is a named query rather than a
@@ -28,8 +25,10 @@ import { ADMIN_INPUT, ADMIN_SECONDARY_BUTTON } from "@/components/admin/ui/admin
 import {
   EMPTY_LEARNER_QUERY,
   listSchoolLearners,
+  readSchoolLearnerPlan,
   type SchoolLearnerListRow,
   type SchoolLearnerPage,
+  type SchoolLearnerPlan,
   type SchoolLearnerQuery,
   type SchoolLearnerView,
 } from "@/lib/api/school-learners";
@@ -82,6 +81,10 @@ export function SchoolLearnerDirectory({
 
   const [page, setPage] = React.useState<SchoolLearnerPage | null>(null);
   const [status, setStatus] = React.useState<Status>("loading");
+  const [planReads, setPlanReads] = React.useState<{
+    page: SchoolLearnerPage;
+    byLearner: Record<string, SchoolLearnerPlan | null>;
+  } | null>(null);
   const [dependency, setDependency] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState(query.search);
   const seq = React.useRef(0);
@@ -109,6 +112,28 @@ export function SchoolLearnerDirectory({
 
   React.useEffect(() => { load(query); }, [query, load]);
   React.useEffect(() => { setDraft(query.search); }, [query.search]);
+
+  React.useEffect(() => {
+    if (status !== "ready" || !page) return;
+    const controller = new AbortController();
+    const unresolved = page.rows.filter(row => !row.seat?.planId);
+    let next = 0;
+
+    const read = async () => {
+      while (!controller.signal.aborted && next < unresolved.length) {
+        const row = unresolved[next++];
+        const plan = await readSchoolLearnerPlan(row, controller.signal).catch(() => null);
+        if (controller.signal.aborted) return;
+        setPlanReads(current => ({
+          page,
+          byLearner: { ...(current?.page === page ? current.byLearner : {}), [row.id]: plan },
+        }));
+      }
+    };
+    // Only fetch the roster page in view and keep the service load bounded.
+    for (let worker = 0; worker < Math.min(unresolved.length, 8); worker++) void read();
+    return () => controller.abort();
+  }, [page, status]);
 
   const push = (next: Partial<SchoolLearnerQuery>) => {
     const merged: SchoolLearnerQuery = { ...query, ...next };
@@ -152,6 +177,7 @@ export function SchoolLearnerDirectory({
   };
 
   const rows = page?.rows ?? [];
+  const plansForPage = planReads?.page === page ? planReads?.byLearner : undefined;
   const filtered = query.search.length > 0 || query.view !== "all";
 
   const gridState: AdminGridState<SchoolLearnerListRow> =
@@ -170,6 +196,11 @@ export function SchoolLearnerDirectory({
     { key: "gradeLevel", label: t("columns.gradeLevel"), cell: (row) => row.gradeLevel ?? t("notServed"), sortable: true },
     { key: "enrollment", label: t("columns.enrollment"), cell: (row) => <NotServed value={row.enrollment} /> },
     { key: "baseline", label: t("columns.baseline"), cell: (row) => <NotServed value={row.baseline} /> },
+    {
+      key: "plan",
+      label: t("planLabel"),
+      cell: (row) => <ContractPlanCell seat={row.seat} plan={plansForPage?.[row.id]} />,
+    },
   ];
 
   return (
@@ -301,6 +332,36 @@ export function SchoolLearnerDirectory({
         </button>
       ) : null}
     </section>
+  );
+}
+
+function ContractPlanCell({ seat, plan }: {
+  seat: SchoolLearnerListRow["seat"];
+  plan: SchoolLearnerPlan | null | undefined;
+}) {
+  const t = useTranslations("admin.schoolLearners.plans");
+  const planId = seat?.planId ?? plan?.planId;
+  const assigned = seat?.assigned ?? plan?.seatAssigned;
+  const tier = planId ? t(`tiers.${planId}`) : null;
+  return (
+    <div
+      data-testid="school-learner-plan"
+      data-plan-id={planId}
+      data-contract-seat={assigned === true ? "assigned" : assigned === false ? "unassigned" : undefined}
+      className="flex flex-col items-start gap-1"
+    >
+      <span className="font-bold text-ink-2">
+        {tier ? (assigned === true ? t("covered", { tier }) : tier) : t(plan === null ? "unavailable" : "loading")}
+      </span>
+      {assigned === false ? (
+        <span
+          data-testid="school-learner-seat-warning"
+          className="rounded-sm border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900"
+        >
+          {t("unassigned")}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
