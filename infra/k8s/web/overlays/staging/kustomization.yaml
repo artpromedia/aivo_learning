@@ -92,6 +92,11 @@ patches:
       # Enables all verified staging capabilities for S1-S16 while keeping
       # production base/overlay flags unchanged. Focus remains OFF unless
       # device testing is explicitly scheduled.
+      # Runtime value on purpose (STU-08): the Studio and stage pages read it
+      # in server components, and the image is built without it, so Next.js
+      # leaves the read to request time (checked with next 15.5.28). Never
+      # pass it as a build arg: the promoted production digest would carry
+      # it. scripts/ci/check-web-runtime-public-flags.mjs holds this.
       - { op: add, path: /data/NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_GENERATED_LESSONS, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_LESSON_EXPLAINERS, value: "true" }
