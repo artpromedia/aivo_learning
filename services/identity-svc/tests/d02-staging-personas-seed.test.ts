@@ -41,7 +41,7 @@ test("D-02: seeding writes the platform personas, and a re-seed resets what a ru
   const { P1, P2, P3, P4, P5 } = manifest.personas;
   try {
     const first = await seed.seedStagingPersonasPlatform(db, manifest, { password: PASSWORD, env: ENV });
-    assert.equal(first.tenants, 5);
+    assert.equal(first.tenants, manifest.syntheticTenants.length, "P1–P5 tenants plus the LJ wave persona tenants");
     assert.equal(first.p2Enrolled, 30);
     assert.equal(first.p2SlpLinks, 5);
     assert.deepEqual(first.p2Seats, { assigned: 30, failed: [] });
@@ -60,7 +60,7 @@ test("D-02: seeding writes the platform personas, and a re-seed resets what a ru
     // Persona tenants are marked, so the S15 operator can recognise them.
     const marked = await one(db, sql, sql`SELECT count(*)::int AS n FROM tenants WHERE id::text IN (${sql.join(manifest.syntheticTenants.map((t: string) => sql`${t}`), sql`, `)})
       AND settings->>'syntheticPersona' = 'true'`);
-    assert.equal(marked.n, 5);
+    assert.equal(marked.n, manifest.syntheticTenants.length);
     // P4 has an active canonical IEP; P1 a finalised IEP profile and a soccer interest.
     const p4Iep = await one(db, sql, sql`SELECT count(*)::int AS n FROM sped_accommodations a JOIN sped_iep_versions v ON v.id = a.version_id
       JOIN sped_iep_plans p ON p.id = v.plan_id AND p.active_version_id = v.id WHERE p.learner_id = ${P4.learner.learnerId}::uuid AND v.state = 'active'`);

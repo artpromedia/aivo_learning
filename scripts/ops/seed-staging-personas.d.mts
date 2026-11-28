@@ -1,4 +1,6 @@
 /** Types for the staging persona manifest (seed-staging-personas.mjs), for TypeScript importers. */
+import type { P2LjMotorAccessPersona } from "./seed-staging-personas-lj.mjs";
+
 export interface PersonaUser {
   userId: string;
   slug?: string;
@@ -57,6 +59,10 @@ export interface StagingPersonasManifest {
     };
     P4: { tenantId: string; learner: PersonaLearner };
     P5: { tenantId: string; planTier: string; guardian: PersonaUser; learners: PersonaLearner[] };
+  };
+  /** LJ wave personas. p1LjMathAtGrade5 is seeded on the WS1 branch. */
+  learnerJourneyPersonas: {
+    p2LjMotorAccess: P2LjMotorAccessPersona;
   };
 }
 

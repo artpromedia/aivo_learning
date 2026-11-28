@@ -39,6 +39,8 @@
  *   node scripts/ops/seed-staging-personas.mjs --self-test
  */
 
+import { LJ_P2_IDS, buildP2LjMotorAccess, validateP2LjMotorAccess } from "./seed-staging-personas-lj.mjs";
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const STAGING_PERSONA_IDS = Object.freeze({
@@ -127,13 +129,18 @@ export function buildStagingPersonasManifest() {
     syntheticOnly: true,
     // Every persona tenant: the allow-list for AIVO_STAGING_SYNTHETIC_TENANTS (S15) and
     // the only tenants the platform seeder will write.
-    syntheticTenants: Object.values(STAGING_PERSONA_IDS.tenants),
+    syntheticTenants: [...Object.values(STAGING_PERSONA_IDS.tenants), LJ_P2_IDS.tenant],
     testBridgeTenants: [
       STAGING_PERSONA_IDS.tenants.p1Family,
       STAGING_PERSONA_IDS.tenants.p2District,
       STAGING_PERSONA_IDS.tenants.p3SponsorFamily,
       STAGING_PERSONA_IDS.tenants.p5LeavingFamily,
+      LJ_P2_IDS.tenant,
     ],
+    // LJ wave personas (seed-staging-personas-lj.mjs). p1LjMathAtGrade5 is seeded on the WS1 branch.
+    learnerJourneyPersonas: {
+      p2LjMotorAccess: buildP2LjMotorAccess(),
+    },
     personas: {
       P1: {
         id: "P1",
@@ -364,6 +371,10 @@ export function validatePersonasManifest(manifest) {
   }
   if (p4) checkUuid(p4.learner?.userId, "P4.learner.userId");
   for (const [idx, l] of (p5?.learners ?? []).entries()) checkUuid(l?.userId, `P5.learners[${idx}].userId`);
+  // LJ wave Persona 2 (B-01, B-02, B-13), and its tenant must be a synthetic one.
+  const p2Lj = manifest?.learnerJourneyPersonas?.p2LjMotorAccess;
+  errors.push(...validateP2LjMotorAccess(p2Lj));
+  if (p2Lj && !(manifest?.syntheticTenants ?? []).includes(p2Lj.tenantId)) errors.push("p2LjMotorAccess tenant must be listed in syntheticTenants");
   for (const tid of manifest?.syntheticTenants ?? []) checkUuid(tid, "syntheticTenants[]");
   if ((manifest?.syntheticTenants ?? []).length === 0) errors.push("manifest must list syntheticTenants");
   // No persona address may be deliverable.
