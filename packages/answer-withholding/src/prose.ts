@@ -203,7 +203,9 @@ export function proseAnswerStated(reply: string, input: ProseInput = {}): boolea
   const production = PRODUCTION_TASK_RE.test(problemFolded);
   const why = WHY_TASK_RE.test(problemFolded);
   if (production || why) {
-    const onTopic = statements.some((s) => sharedCount(proseContentWords(s), problemWords) >= 1);
+    const parallelModel = /\bmodels?\b[^.?!\n]{0,60}\bon\s+a\s+different\b/.test(fold(reply));
+    const minShared = parallelModel ? 2 : 1;
+    const onTopic = statements.some((s) => sharedCount(proseContentWords(s), problemWords) >= minShared);
     const words = statements.reduce((n, s) => n + wordCount(s), 0);
     const questions = sentences.filter(isQuestion).length;
     // A coaching reply asks the learner something; a composed answer does not

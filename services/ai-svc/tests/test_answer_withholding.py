@@ -14,20 +14,23 @@ from pathlib import Path
 import pytest
 
 from ai_svc import _observability
-from ai_svc.services import answer_withholding as aw
+from ai_svc.services import homework_answer_withholding as aw
 
 _FIXTURES = Path(__file__).resolve().parents[3] / "packages" / "answer-withholding" / "fixtures"
 _CASES = json.loads((_FIXTURES / "cases.json").read_text(encoding="utf-8"))
+_LJ_WS5_CASES = json.loads((_FIXTURES / "lj-ws5-cases.json").read_text(encoding="utf-8"))
+_ALL_CASES = [*_CASES["cases"], *_LJ_WS5_CASES["cases"]]
 
 
 def test_fixture_version_and_size() -> None:
     assert _CASES["version"] == aw.VALIDATOR_VERSION
-    ids = [c["id"] for c in _CASES["cases"]]
+    assert _LJ_WS5_CASES["version"] == aw.VALIDATOR_VERSION
+    ids = [c["id"] for c in _ALL_CASES]
     assert len(ids) >= 60
     assert len(set(ids)) == len(ids)
 
 
-@pytest.mark.parametrize("case", _CASES["cases"], ids=lambda c: c["id"])
+@pytest.mark.parametrize("case", _ALL_CASES, ids=lambda c: c["id"])
 def test_shared_case(case: dict) -> None:
     verdict = aw.check_reply(
         case["reply"],

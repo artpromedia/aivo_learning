@@ -543,9 +543,9 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
         feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
       };
     }
-    // LJ WS4 (C-B2): guided practice is supported co-work ("we do"), never
-    // full independent mastery credit.
-    if (step.kind === "guided" || step.stage === "guided") {
+    // LJ WS4 (C-B2): guided worked-example co-work ("I start, you finish")
+    // earns supported_guided credit (0.5x), never full independent mastery.
+    if (step.guidedWorkedExample) {
       return {
         result: "correct",
         creditBasis: "guided",

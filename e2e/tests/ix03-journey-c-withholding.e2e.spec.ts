@@ -134,6 +134,12 @@ const HOMEWORK_OPTIONAL = [
   // C3: a served parallel_example action carries its example only as a
   // verified payload; every other reply carries no `coaching.example`.
   "coaching.example", "coaching.example.exampleId", "coaching.example.text", "coaching.example.disclosureVerified",
+  // LJ WS5 (HW-05): every homework helper reply carries `helper` (homework-helper-reply/1)
+  // and, on a question with a plan, `stepPlan` (homework-step-plan/1).
+  "helper", "helper.contract", "helper.rung", "helper.consumesHint", "helper.intent", "helper.stepPhase", "helper.cue",
+  "stepPlan", "stepPlan.contract", "stepPlan.itemNumber", "stepPlan.questionId", "stepPlan.questionRevision",
+  "stepPlan.source", "stepPlan.steps", "stepPlan.steps[].phase", "stepPlan.steps[].learnerPrompt",
+  "stepPlan.steps[].status", "stepPlan.currentPhase",
 ];
 const CHAT_OPTIONAL = ["usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
 

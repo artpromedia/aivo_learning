@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_16_SUBJECT_CHECK_ROUTING,
   CANONICAL_16_SUBJECTS,
+  composeLesson,
+  deriveAdaptationProfile,
   getAllTemplates,
   HOMEWORK_TEMPLATE,
   projectLessonForClient,
@@ -24,7 +26,11 @@ describe("LJ WS6: unified renderable lesson contract, 16-subject check routing, 
 
   it("every served template passes validateRenderableLesson with zero missing scoring contracts (SUB-04)", () => {
     for (const template of [...getAllTemplates(), HOMEWORK_TEMPLATE]) {
-      const check = validateRenderableLesson(template.lesson);
+      const tutorSlug = template.tutorSlug === "homework" ? "nova" : template.tutorSlug;
+      const adaptation = deriveAdaptationProfile({ learnerId: "l1", tutorSlug });
+      const mode = template.tutorSlug === "homework" || template.id.startsWith("homework") ? "homework" : "lesson";
+      const composed = composeLesson({ template, adaptation, mode });
+      const check = validateRenderableLesson(composed.lesson);
       expect(check.ok, `${template.id}: ${JSON.stringify(check.errors)}`).toBe(true);
     }
   });

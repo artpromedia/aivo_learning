@@ -15,7 +15,14 @@ from ..internal_secret import internal_sender_secret
 from ..prompts.versions import prompt_version
 from ..routing import signals as routing_signals
 from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
-from ..services.answer_withholding import (
+from ..services.budget_caps import (
+    BudgetExceeded,
+    TenantBudgetRequired,
+    quota_exhausted_envelope,
+    tenant_budget_required_envelope,
+)
+from ..services.chat_safety import injection_redirect, safe_chat_fallback
+from ..services.homework_answer_withholding import (
     OUTCOME_BLOCK,
     OUTCOME_PASS,
     OUTCOME_REWRITE,
@@ -28,13 +35,6 @@ from ..services.answer_withholding import (
     ladder_step,
     record_outcome,
 )
-from ..services.budget_caps import (
-    BudgetExceeded,
-    TenantBudgetRequired,
-    quota_exhausted_envelope,
-    tenant_budget_required_envelope,
-)
-from ..services.chat_safety import injection_redirect, safe_chat_fallback
 from ..services.homework_coaching import (
     ACTIONS_BY_RUNG,
     ACTIONS_WHEN_TRANSFER_ELIGIBLE,

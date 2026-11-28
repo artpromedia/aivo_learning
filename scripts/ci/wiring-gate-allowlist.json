@@ -12,29 +12,29 @@
       "reason": "LJ WS5 FastAPI route handler registered via @router.get('/homework/capabilities') decorator and dispatched by FastAPI router."
     },
     {
-      "file": "services/ai-svc/src/ai_svc/services/answer_withholding.py",
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
       "symbol": "word_problem_keys",
-      "reason": "LJ WS5 answer-withholding helper invoked inside answer_withholding.py and verified directly by unit tests."
+      "reason": "LJ WS5 answer-withholding helper invoked inside homework_answer_withholding.py and verified directly by unit tests."
     },
     {
-      "file": "services/ai-svc/src/ai_svc/services/answer_withholding.py",
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
       "symbol": "prose_stem",
-      "reason": "LJ WS5 answer-withholding prose normalization helper invoked inside answer_withholding.py and verified by unit tests."
+      "reason": "LJ WS5 answer-withholding prose normalization helper invoked inside homework_answer_withholding.py and verified by unit tests."
     },
     {
-      "file": "services/ai-svc/src/ai_svc/services/answer_withholding.py",
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
       "symbol": "prose_content_words",
-      "reason": "LJ WS5 answer-withholding prose tokenizer invoked inside answer_withholding.py and verified by unit tests."
+      "reason": "LJ WS5 answer-withholding prose tokenizer invoked inside homework_answer_withholding.py and verified by unit tests."
     },
     {
-      "file": "services/ai-svc/src/ai_svc/services/answer_withholding.py",
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
       "symbol": "prose_key_stated",
-      "reason": "LJ WS5 answer-withholding prose detector invoked inside answer_withholding.py and verified by unit tests."
+      "reason": "LJ WS5 answer-withholding prose detector invoked inside homework_answer_withholding.py and verified by unit tests."
     },
     {
-      "file": "services/ai-svc/src/ai_svc/services/answer_withholding.py",
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
       "symbol": "on_own_quantities",
-      "reason": "LJ WS5 answer-withholding quantity guard invoked inside answer_withholding.py and verified by unit tests."
+      "reason": "LJ WS5 answer-withholding quantity guard invoked inside homework_answer_withholding.py and verified by unit tests."
     },
     {
       "file": "services/ai-svc/src/ai_svc/services/subject_activity_catalog.py",

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   WORK_MODES,
   WORK_TURN_IN_CONTRACT,
+  composeLesson,
+  deriveAdaptationProfile,
   getAllTemplates,
   inferDefaultWorkModeForStep,
   validateWorkTurnIn,
@@ -23,7 +25,11 @@ describe("LJ WS7 workMode and work-turn-in/1 contract", () => {
     let showWorkCount = 0;
     let answerByInkCount = 0;
     for (const template of templates) {
-      for (const step of template.lesson.steps) {
+      const tutorSlug = template.tutorSlug === "homework" ? "nova" : template.tutorSlug;
+      const adaptation = deriveAdaptationProfile({ learnerId: "l1", tutorSlug });
+      const mode = template.tutorSlug === "homework" || template.id.startsWith("homework") ? "homework" : "lesson";
+      const composed = composeLesson({ template, adaptation, mode });
+      for (const step of composed.lesson.steps) {
         expect(WORK_MODES).toContain(step.workMode);
         if (step.workMode === "show_work") showWorkCount += 1;
         if (step.workMode === "answer_by_ink") answerByInkCount += 1;

@@ -164,6 +164,9 @@ function DefaultNativeWorkspace({
   onSubmit,
 }: DefaultNativeWorkspaceProps) {
   const t = useTranslations("mobile.learningStudio");
+  const defaultUnitsLabel = t("units");
+  const defaultMarkerLabel = t("marker");
+  const defaultYourResponseLabel = t("yourResponse");
   const tool = resolveEffectiveTool(step);
   const meta = (step.metadata ?? {}) as Record<string, unknown>;
 
@@ -177,8 +180,8 @@ function DefaultNativeWorkspace({
     const fromMeta = stringArray(meta.counters ?? meta.options);
     if (fromMeta.length > 0) return fromMeta;
     if (choices.length > 0) return choices.map((c) => c.label);
-    return [t("units")];
-  }, [meta.counters, meta.options, choices, t]);
+    return [defaultUnitsLabel];
+  }, [meta.counters, meta.options, choices, defaultUnitsLabel]);
   const [counters, setCounters] = React.useState<Record<string, number>>(() =>
     Object.fromEntries(counterLabels.map((label) => [label, 0])),
   );
@@ -187,15 +190,15 @@ function DefaultNativeWorkspace({
     const fromMeta = stringArray(meta.pieces ?? meta.options);
     if (fromMeta.length > 0) return fromMeta;
     if (choices.length > 0) return choices.map((c) => c.label);
-    return [t("marker")];
-  }, [meta.pieces, meta.options, choices, t]);
-  const [activePiece, setActivePiece] = React.useState<string>(boardPieces[0] ?? t("marker"));
+    return [defaultMarkerLabel];
+  }, [meta.pieces, meta.options, choices, defaultMarkerLabel]);
+  const [activePiece, setActivePiece] = React.useState<string>(boardPieces[0] ?? defaultMarkerLabel);
   const [boardCells, setBoardCells] = React.useState<Record<string, string>>({});
 
   const composeFields = React.useMemo(() => {
     const fromMeta = stringArray(meta.fields ?? meta.options);
-    return fromMeta.length > 0 ? fromMeta : [t("yourResponse")];
-  }, [meta.fields, meta.options, t]);
+    return fromMeta.length > 0 ? fromMeta : [defaultYourResponseLabel];
+  }, [meta.fields, meta.options, defaultYourResponseLabel]);
   const [fieldValues, setFieldValues] = React.useState<Record<string, string>>({});
   const [selectedTokens, setSelectedTokens] = React.useState<string[]>([]);
   const [measurement, setMeasurement] = React.useState("");
@@ -204,13 +207,13 @@ function DefaultNativeWorkspace({
   React.useEffect(() => {
     setOrderedItems(initialOrderItems);
     setCounters(Object.fromEntries(counterLabels.map((label) => [label, 0])));
-    setActivePiece(boardPieces[0] ?? t("marker"));
+    setActivePiece(boardPieces[0] ?? defaultMarkerLabel);
     setBoardCells({});
     setFieldValues({});
     setSelectedTokens([]);
     setMeasurement("");
     setGameAttempts(0);
-  }, [step.id, initialOrderItems, counterLabels, boardPieces, t]);
+  }, [step.id, initialOrderItems, counterLabels, boardPieces, defaultMarkerLabel]);
 
   if (tool === "welcome" || tool === "teach") {
     return (

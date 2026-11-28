@@ -42,8 +42,8 @@ export const HOMEWORK_TEMPLATES: LessonTemplate[] = [
         },
         {
           id: "hw2", stage: "learn", kind: "teach",
-          prompt: "Before we solve question 1 (\"Circle the bigger fraction: 1/2 or 1/4\"), let’s unpack what the doing-word asks: \"circle the bigger\" means compare piece sizes — never add the numbers.",
-          simplePrompt: "First, look at the action word: \"bigger\" means compare.",
+          prompt: "Before we solve question 1 (\"Circle the bigger fraction: 1/2 or 1/4\"), let’s unpack what the problem is asking you to do: \"circle the bigger\" means compare piece sizes — never add the numbers.",
+          simplePrompt: "First, look at what the problem is asking: \"bigger\" means compare.",
           hints: ["Read the first word of the question again: CIRCLE the bigger one.", "It wants a comparison — bigger or smaller."],
           anotherWay: "Underline the doing-word in the question. “Circle the bigger…” — so your job is to compare.",
         },

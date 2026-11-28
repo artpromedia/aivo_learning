@@ -24,7 +24,16 @@ from ..routing.errors import (
     ThirdPartyTransferNotPermitted,
 )
 from ..services import lesson_studio as studio, lesson_studio_protocol as studio_protocol
-from ..services.answer_withholding import (
+from ..services.baseline_generator import build_baseline_generation_prompt
+from ..services.baseline_schemas import (
+    BaselineGenerationPayload,
+    validate_baseline_payload,
+    validate_questions_subset,
+)
+from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
+from ..services.chat_safety import safe_chat_fallback
+from ..services.curriculum_client import load_curriculum_grounding
+from ..services.homework_answer_withholding import (
     CODE_EXPECTED_ANSWER,
     CODE_HANDOVER,
     CODE_OWN_PROBLEM,
@@ -45,15 +54,6 @@ from ..services.answer_withholding import (
     normalize_text,
     record_outcome,
 )
-from ..services.baseline_generator import build_baseline_generation_prompt
-from ..services.baseline_schemas import (
-    BaselineGenerationPayload,
-    validate_baseline_payload,
-    validate_questions_subset,
-)
-from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
-from ..services.chat_safety import safe_chat_fallback
-from ..services.curriculum_client import load_curriculum_grounding
 from ..services.iep_drafter import (
     IepDraftAccommodation,
     IepDraftGoal,

@@ -135,9 +135,11 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   const graded = state.outcomes.filter(
     (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
   );
-  // C03 + LJ WS4 (C-B2): both narrated worked-example passes and guided-kind
-  // steps land under `supported`, never `solo`.
-  const guided = (o: StepOutcome) => o.practice === "guided" || o.kind === "guided";
+  // C03 + LJ WS4 (C-B2): both narrated worked-example passes and authored
+  // guidedWorkedExample steps land under `supported`, never `solo`.
+  const stepById = new Map(lesson.steps.map((s) => [s.id, s]));
+  const guided = (o: StepOutcome) =>
+    o.practice === "guided" || Boolean(stepById.get(o.stepId)?.guidedWorkedExample);
   const solo = graded.filter((o) => o.result === "correct" && o.hintsUsed === 0 && !guided(o)).length;
   const supported = graded.filter(
     (o) => o.result === "support" || (o.result === "correct" && (o.hintsUsed > 0 || guided(o))),
