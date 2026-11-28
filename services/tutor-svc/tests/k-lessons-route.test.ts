@@ -10,7 +10,8 @@
  *     `expectedAnswer` never serialised); variants resolve per level;
  *   - answers are server-scored: correct / incorrect / support, a practice
  *     miss routes to the skill's reteach step once (when the pack has one),
- *     the sequence resumes after the step that missed; a stale taskVersion
+ *     then back to the step that missed for one more try (recorded as
+ *     supported), then the sequence resumes after it; a stale taskVersion
  *     is 409 SURFACE_TASK_CHANGED; skip records "skipped";
  *   - a summative answer enqueues exactly one `tutor.k_summative_review`
  *     outbox row with the K3 intake payload and idempotency key;
@@ -449,14 +450,22 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
       const re = await call("POST", answerUrl(sessionId, reteach.stepId), submission(reteach, correctWork(pack, reteach)));
       assert.equal(re.status, 200);
       assert.equal(re.body.result, "correct");
-      assert.equal(re.body.nextStepId, afterGuided, "resumes after the step that missed");
+      assert.equal(re.body.nextStepId, guided.stepId, "C-B4: back to the step that missed for one more try");
       answered.add(reteach.stepId);
+      const retry = await call("POST", answerUrl(sessionId, guided.stepId), submission(guided, correctWork(pack, guided)));
+      assert.equal(retry.status, 200, JSON.stringify(retry.body));
+      assert.equal(retry.body.result, "correct");
+      assert.equal(retry.body.nextStepId, afterGuided, "after the retry the sequence resumes after the step that missed");
     } else {
       assert.equal(miss.body.nextStepId, afterGuided, "no reteach in this pack: plan order");
     }
     // Rows: one per attempt, server facts only.
-    const rows = await h.db.select().from(h.t.tutorKStepAnswers).where(and(eq(h.t.tutorKStepAnswers.sessionId, sessionId), eq(h.t.tutorKStepAnswers.stepId, guided.stepId)));
-    assert.equal(rows.length, 1);
+    const rows = (await h.db.select().from(h.t.tutorKStepAnswers).where(and(eq(h.t.tutorKStepAnswers.sessionId, sessionId), eq(h.t.tutorKStepAnswers.stepId, guided.stepId))))
+      .sort((a: any, b: any) => a.attemptNo - b.attemptNo);
+    assert.equal(rows.length, reteach ? 2 : 1);
+    if (reteach) {
+      assert.deepEqual([rows[1].attemptNo, rows[1].result, rows[1].supported], [2, "correct", true], "the retry is attempt 2, recorded as supported");
+    }
     assert.equal(rows[0].result, "support");
     assert.equal(rows[0].supported, true, "guided phase is supported");
     assert.equal(rows[0].attemptNo, 1);
@@ -828,6 +837,94 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     const empty = await call("GET", `/api/tutor/internal/k-lessons/progress?tenantId=${h.tenantId}&learnerId=${h.g3LearnerId}`);
     assert.deepEqual(empty.body, { learnerId: h.g3LearnerId, skills: [] });
   });
+
+  /**
+   * C-B4 through the mounted routes. The plain Nova launch plans a skill whose
+   * pack has no reteach step, so these lessons are opened the way a school
+   * assigns one: a service caller names a K skill whose pack has a reteach.
+   */
+  const RETEACH_SKILL = "ccss-math.K.CC.B.4";
+  async function openWithReteach(): Promise<{ sid: string; seq: Step[]; re: Step; lessonPack: ContentPack }> {
+    asService();
+    const opened = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "nova", objectiveSkillIds: [RETEACH_SKILL] });
+    assert.equal(opened.status, 200, JSON.stringify(opened.body));
+    assert.equal(opened.body.skill.skillId, RETEACH_SKILL);
+    const all: Step[] = opened.body.steps;
+    const re = all.find((s) => s.stepId.startsWith("reteach:"));
+    assert.ok(re, `the pack that closes ${RETEACH_SKILL} projects its reteach step`);
+    const [planRow] = await h.db.select().from(h.t.tutorLearningPlans).where(eq(h.t.tutorLearningPlans.sessionId, opened.body.sessionId));
+    const { resolvePinnedContentPackWithCms } = await import("../src/routes/learningPlan.js");
+    const lessonPack = (await resolvePinnedContentPackWithCms(h.db, "nova", planRow.document.provenance.contentPackRefs[0]))!;
+    asKLearner();
+    return { sid: opened.body.sessionId, seq: all.filter((s) => !s.stepId.startsWith("reteach:")), re: re!, lessonPack };
+  }
+  /** Answer every step before `stop` correctly (checks skipped), so no reteach is used up early. */
+  async function walkTo(sid: string, seq: Step[], stop: Step, lessonPack: ContentPack) {
+    for (const s of seq) {
+      if (s.stepId === stop.stepId) return;
+      const r = s.phase === "formative_check"
+        ? await call("POST", skipUrl(sid, s.stepId))
+        : await call("POST", answerUrl(sid, s.stepId), submission(s, correctWork(lessonPack, s)));
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+    }
+  }
+  const stepRows = async (sid: string, stepId: string) =>
+    (await h.db.select().from(h.t.tutorKStepAnswers).where(and(eq(h.t.tutorKStepAnswers.sessionId, sid), eq(h.t.tutorKStepAnswers.stepId, stepId))))
+      .sort((a: any, b: any) => a.attemptNo - b.attemptNo)
+      .map((r: any) => [r.attemptNo, r.result, r.supported]);
+
+  it("C-B4: a guided miss goes to the reteach, then back to the same item for one more try; a correct retry is recorded as supported", async () => {
+    const { sid, seq, re, lessonPack } = await openWithReteach();
+    const guided = seq.find((s) => s.phase === "guided_practice" && (s.interaction === "multiple_choice" || s.interaction === "tap"));
+    assert.ok(guided, "a guided multiple-choice step");
+    const afterGuided = seq[seq.indexOf(guided!) + 1]?.stepId ?? null;
+    await walkTo(sid, seq, guided!, lessonPack);
+    const miss = await call("POST", answerUrl(sid, guided!.stepId), submission(guided!, { choiceId: wrongChoice(lessonPack, guided!) }));
+    assert.equal(miss.status, 200, JSON.stringify(miss.body));
+    assert.equal(miss.body.result, "support", "a guided miss is support, never incorrect");
+    assert.equal(miss.body.nextStepId, re.stepId, "the miss routes to the reteach");
+    const taught = await call("POST", answerUrl(sid, re.stepId), submission(re, correctWork(lessonPack, re)));
+    assert.equal(taught.status, 200, JSON.stringify(taught.body));
+    assert.equal(taught.body.nextStepId, guided!.stepId, "after the reteach: one more try at the missed item");
+    const resumed = await call("GET", `/api/tutor/k-lessons/${sid}/steps`);
+    assert.equal(resumed.body.work.resumeStepId, guided!.stepId, "a resumed lesson lands on the same retry");
+    const retry = await call("POST", answerUrl(sid, guided!.stepId), submission(guided!, { choiceId: correctChoice(lessonPack, guided!) }));
+    assert.equal(retry.status, 200, JSON.stringify(retry.body));
+    assert.equal(retry.body.result, "correct");
+    assert.equal(retry.body.nextStepId, afterGuided, "after the retry the lesson resumes after the missed item");
+    assert.deepEqual(await stepRows(sid, guided!.stepId), [[1, "support", true], [2, "correct", true]]);
+    const done = await call("POST", `/api/tutor/k-lessons/${sid}/complete`);
+    assert.equal(done.status, 200, JSON.stringify(done.body));
+  });
+
+  it("C-B4: an independent miss gets one retry after the reteach (supported); a missed retry moves on with no second reteach or retry", async () => {
+    const { sid, seq, re, lessonPack } = await openWithReteach();
+    const independent = seq.find((s) => s.phase === "independent_practice" && (s.interaction === "multiple_choice" || s.interaction === "tap"));
+    assert.ok(independent, "an independent multiple-choice step");
+    const afterIndependent = seq[seq.indexOf(independent!) + 1]?.stepId ?? null;
+    await walkTo(sid, seq, independent!, lessonPack);
+    const miss = await call("POST", answerUrl(sid, independent!.stepId), submission(independent!, { choiceId: wrongChoice(lessonPack, independent!) }));
+    assert.equal(miss.body.result, "incorrect");
+    assert.equal(miss.body.nextStepId, re.stepId, "the miss routes to the reteach");
+    // A scored reteach is answered wrongly here (a narrated one has no wrong answer): the learner still gets the retry.
+    const reWork = re.choices.length > 0 && activityOf(lessonPack, re).choices?.some((c) => !c.correct)
+      ? { choiceId: wrongChoice(lessonPack, re) }
+      : correctWork(lessonPack, re);
+    const taught = await call("POST", answerUrl(sid, re.stepId), submission(re, reWork));
+    assert.equal(taught.status, 200, JSON.stringify(taught.body));
+    assert.equal(taught.body.nextStepId, independent!.stepId, "back to the missed item whatever the reteach result");
+    const retry = await call("POST", answerUrl(sid, independent!.stepId), submission(independent!, { choiceId: wrongChoice(lessonPack, independent!) }));
+    assert.equal(retry.status, 200, JSON.stringify(retry.body));
+    assert.equal(retry.body.result, "incorrect", "the result vocabulary is unchanged");
+    assert.equal(retry.body.nextStepId, afterIndependent, "capped at one extra try");
+    const resumed = await call("GET", `/api/tutor/k-lessons/${sid}/steps`);
+    assert.equal(resumed.body.work.resumeStepId, afterIndependent);
+    assert.deepEqual(
+      await stepRows(sid, independent!.stepId),
+      [[1, "incorrect", false], [2, "incorrect", true]],
+      "the first try is independent; the retry after the reteach is supported",
+    );
+  });
 });
 
 describe("K3 intake delivery and routing (no database)", () => {
@@ -872,7 +969,7 @@ describe("K3 intake delivery and routing (no database)", () => {
     }
   });
 
-  it("routing is pure: the last step → null; an unserved reteach is reached once from a practice miss and the sequence resumes after the miss", () => {
+  it("routing is pure: the last step → null; an unserved reteach is reached once from a practice miss, the missed step gets one more try, then the sequence resumes", () => {
     const kPack = getSeededPack(K_LESSONS_PACK)!;
     const def = getTutorDefinition("nova")!;
     const plan = composeLearningPlan({
@@ -892,7 +989,15 @@ describe("K3 intake delivery and routing (no database)", () => {
     assert.equal(nextStepAfter(projection, guided, "correct", none), projection.sequence[guided.order! + 1]!.step.stepId);
     const served = { servedStepIds: new Set([reteach.step.stepId]), lastMainStepId: guided.step.stepId };
     assert.equal(nextStepAfter(projection, guided, "incorrect", served), projection.sequence[guided.order! + 1]!.step.stepId, "reteach served once");
-    assert.equal(nextStepAfter(projection, reteach, "correct", served), projection.sequence[guided.order! + 1]!.step.stepId, "resume after the miss");
+    // C-B4: after the reteach, one more try at the step that missed, whatever the reteach result.
+    assert.equal(nextStepAfter(projection, reteach, "correct", served), guided.step.stepId, "back to the missed step");
+    assert.equal(nextStepAfter(projection, reteach, "incorrect", served), guided.step.stepId, "a reteach miss still returns to the item");
+    const oneMiss = { ...served, missesByStepId: new Map([[guided.step.stepId, 1]]) };
+    assert.equal(nextStepAfter(projection, reteach, "correct", oneMiss), guided.step.stepId);
+    // Capped at one extra try: a missed retry moves on (the reteach is served), and a step already missed twice is not retried again.
+    assert.equal(nextStepAfter(projection, guided, "support", oneMiss), projection.sequence[guided.order! + 1]!.step.stepId, "a missed retry moves on");
+    const twoMisses = { ...served, missesByStepId: new Map([[guided.step.stepId, 2]]) };
+    assert.equal(nextStepAfter(projection, reteach, "correct", twoMisses), projection.sequence[guided.order! + 1]!.step.stepId, "no second retry");
     const independent = projection.sequence.find((s) => s.step.phase === "independent_practice")!;
     assert.equal(nextStepAfter(projection, independent, "incorrect", none), reteach.step.stepId, "an independent miss also routes to an unserved reteach");
     const summative = projection.sequence.find((s) => s.step.phase === "summative")!;
