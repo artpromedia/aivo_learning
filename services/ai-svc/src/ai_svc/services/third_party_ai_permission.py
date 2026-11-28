@@ -8,6 +8,7 @@ import asyncio
 import logging
 import os
 from functools import lru_cache
+from urllib.parse import urlsplit, urlunsplit
 
 from ..auth import LOOKUP_CONNECT_TIMEOUT_S, _lookup_engine_url
 
@@ -45,8 +46,26 @@ def _has_scope(database_url: str, tenant_id: str, learner_id: str) -> bool:
         )
 
 
-async def has_third_party_ai_permission(tenant_id: str, learner_id: str) -> bool:
+def _consent_database_url() -> str:
+    """The web consent store the guardian grant is written to.
+
+    Guardian consent lives in the web app's database (``aivo_web`` /
+    ``aivo_web_staging``), not ai-svc's own. ``AIVO_CONSENT_DATABASE_NAME``
+    swaps the database name of ``DATABASE_URL`` (same host and credentials);
+    unset keeps ``DATABASE_URL`` unchanged.
+    """
     database_url = os.environ.get("DATABASE_URL", "").strip()
+    name = os.environ.get("AIVO_CONSENT_DATABASE_NAME", "").strip()
+    if not database_url or not name:
+        return database_url
+    if not all(ch.isalnum() or ch == "_" for ch in name):
+        return ""  # malformed setting fails closed (no consent read, no egress)
+    parts = urlsplit(database_url)
+    return urlunsplit(parts._replace(path=f"/{name}"))
+
+
+async def has_third_party_ai_permission(tenant_id: str, learner_id: str) -> bool:
+    database_url = _consent_database_url()
     if not database_url:
         return False
     try:
