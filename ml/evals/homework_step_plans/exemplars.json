@@ -1,0 +1,216 @@
+{
+  "contract": "homework-step-plan/1",
+  "dataOrigin": "synthetic",
+  "reviewStatus": "pending_human_review",
+  "approvedBy": null,
+  "exemplars": [
+    {
+      "id": "plan-math-k2-en",
+      "subject": "math",
+      "gradeBand": "k2",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Read the problem aloud and circle the numbers and what the question asks you to find." },
+        { "phase": "plan", "learnerPrompt": "Decide whether you are putting groups together or taking some away, and draw quick counters." },
+        { "phase": "solve", "learnerPrompt": "Count or combine your drawing step by step and write your own answer." },
+        { "phase": "check", "learnerPrompt": "Count one more time to see if your answer makes sense with the story." }
+      ]
+    },
+    {
+      "id": "plan-math-35-en",
+      "subject": "math",
+      "gradeBand": "3-5",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Restate what the problem gives you and what quantity or unit you need to find." },
+        { "phase": "plan", "learnerPrompt": "Choose the operation or model (number line, bar model, or equation) that fits each part." },
+        { "phase": "solve", "learnerPrompt": "Carry out one step at a time and show your intermediate work before writing the result." },
+        { "phase": "check", "learnerPrompt": "Estimate or use the inverse operation to verify your answer and units." }
+      ]
+    },
+    {
+      "id": "plan-math-68-en",
+      "subject": "math",
+      "gradeBand": "6-8",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identify the known quantities, the unknown variable, and any relationships or constraints." },
+        { "phase": "plan", "learnerPrompt": "Write an equation, ratio table, or expression that represents the relationship." },
+        { "phase": "solve", "learnerPrompt": "Apply balanced operations step by step to isolate the unknown or evaluate the expression." },
+        { "phase": "check", "learnerPrompt": "Substitute your value back into the original problem to confirm both sides match." }
+      ]
+    },
+    {
+      "id": "plan-math-912-en",
+      "subject": "math",
+      "gradeBand": "9-12",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "State the given conditions, domain restrictions, and exact form the question asks for." },
+        { "phase": "plan", "learnerPrompt": "Select a theorem, algebraic structure, or function representation that connects givens to the goal." },
+        { "phase": "solve", "learnerPrompt": "Execute each algebraic or geometric transformation cleanly, justifying each line." },
+        { "phase": "check", "learnerPrompt": "Test your solution in the original equation and check boundary or extraneous cases." }
+      ]
+    },
+    {
+      "id": "plan-math-35-es",
+      "subject": "math",
+      "gradeBand": "3-5",
+      "locale": "es",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Explica con tus palabras qué datos da el problema y qué debes encontrar." },
+        { "phase": "plan", "learnerPrompt": "Elige la operación o modelo visual (recta numérica o barras) que mejor se ajuste." },
+        { "phase": "solve", "learnerPrompt": "Realiza un paso a la vez y muestra tu procedimiento antes de escribir tu respuesta." },
+        { "phase": "check", "learnerPrompt": "Estima o usa la operación inversa para comprobar si tu resultado y unidades tienen sentido." }
+      ]
+    },
+    {
+      "id": "plan-reading-k2-en",
+      "subject": "reading",
+      "gradeBand": "k2",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Listen to or read the question and point to the key words telling you what to look for." },
+        { "phase": "plan", "learnerPrompt": "Find the part of the story or picture where that character or event appears." },
+        { "phase": "solve", "learnerPrompt": "Say or write your answer in your own words using a clue from the story." },
+        { "phase": "check", "learnerPrompt": "Reread the question to make sure your answer matches what it asked." }
+      ]
+    },
+    {
+      "id": "plan-reading-35-en",
+      "subject": "reading",
+      "gradeBand": "3-5",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identify what the question is asking (main idea, detail, vocabulary, or inference)." },
+        { "phase": "plan", "learnerPrompt": "Locate one or two sentences in the passage that give direct evidence for that question." },
+        { "phase": "solve", "learnerPrompt": "Draft your answer in your own words and point to the text clue that supports it." },
+        { "phase": "check", "learnerPrompt": "Check that your answer directly answers the prompt without adding details not in the text." }
+      ]
+    },
+    {
+      "id": "plan-reading-68-en",
+      "subject": "reading",
+      "gradeBand": "6-8",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Break down the question's focus (claim, author's craft, theme, or comparison)." },
+        { "phase": "plan", "learnerPrompt": "Select the strongest textual quote or detail and note how it connects to the question." },
+        { "phase": "solve", "learnerPrompt": "Write a concise response pairing your own reasoning with the textual evidence." },
+        { "phase": "check", "learnerPrompt": "Verify that your explanation links the quote back to the question clearly." }
+      ]
+    },
+    {
+      "id": "plan-reading-35-es",
+      "subject": "reading",
+      "gradeBand": "3-5",
+      "locale": "es",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identifica qué pide la pregunta (idea principal, detalle, vocabulario o inferencia)." },
+        { "phase": "plan", "learnerPrompt": "Busca una o dos oraciones del texto que den evidencia directa para responder." },
+        { "phase": "solve", "learnerPrompt": "Escribe tu respuesta con tus propias palabras citando la pista del texto." },
+        { "phase": "check", "learnerPrompt": "Relee la pregunta para confirmar que tu respuesta responde exactamente lo pedido." }
+      ]
+    },
+    {
+      "id": "plan-writing-35-en",
+      "subject": "writing",
+      "gradeBand": "3-5",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identify the writing prompt's topic, purpose (inform, opinion, or story), and audience." },
+        { "phase": "plan", "learnerPrompt": "Jot down your main point and two supporting details or reasons in order." },
+        { "phase": "solve", "learnerPrompt": "Draft your sentences using your own voice and clear transition words." },
+        { "phase": "check", "learnerPrompt": "Read your draft aloud to check punctuation, complete sentences, and prompt alignment." }
+      ]
+    },
+    {
+      "id": "plan-writing-68-en",
+      "subject": "writing",
+      "gradeBand": "6-8",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Clarify the thesis task, required genre, and criteria the prompt asks you to meet." },
+        { "phase": "plan", "learnerPrompt": "Outline your claim, two pieces of evidence, and how each piece supports your claim." },
+        { "phase": "solve", "learnerPrompt": "Write your paragraph or draft connecting claim, evidence, and reasoning cleanly." },
+        { "phase": "check", "learnerPrompt": "Revise for clarity, precise vocabulary, and grammar while keeping your own wording." }
+      ]
+    },
+    {
+      "id": "plan-writing-68-es",
+      "subject": "writing",
+      "gradeBand": "6-8",
+      "locale": "es",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Aclara el tema, el propósito del texto y los criterios que pide la consigna." },
+        { "phase": "plan", "learnerPrompt": "Organiza tu idea principal y dos argumentos o evidencias en orden lógico." },
+        { "phase": "solve", "learnerPrompt": "Redacta tu borrador conectando tu idea, tus pruebas y tu explicación con tus palabras." },
+        { "phase": "check", "learnerPrompt": "Revisa claridad, ortografía y puntuación asegurándote de responder toda la consigna." }
+      ]
+    },
+    {
+      "id": "plan-science-35-en",
+      "subject": "science",
+      "gradeBand": "3-5",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identify the phenomenon, observation, or data table the question asks about." },
+        { "phase": "plan", "learnerPrompt": "Connect the observation to the science concept (cause and effect, energy, or structure)." },
+        { "phase": "solve", "learnerPrompt": "State your claim and back it up with one observation or measurement from the problem." },
+        { "phase": "check", "learnerPrompt": "Check that your explanation uses accurate science terms and matches the given evidence." }
+      ]
+    },
+    {
+      "id": "plan-science-68-en",
+      "subject": "science",
+      "gradeBand": "6-8",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identify the system, variables (independent and dependent), and question being investigated." },
+        { "phase": "plan", "learnerPrompt": "Map which scientific law, model, or data pattern connects the variables." },
+        { "phase": "solve", "learnerPrompt": "Construct a Claim-Evidence-Reasoning response or calculation showing units at each step." },
+        { "phase": "check", "learnerPrompt": "Verify units, sign or direction of change, and whether your reasoning links evidence to claim." }
+      ]
+    },
+    {
+      "id": "plan-science-912-en",
+      "subject": "science",
+      "gradeBand": "9-12",
+      "locale": "en",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "List the physical or biological quantities, system boundaries, and experimental assumptions." },
+        { "phase": "plan", "learnerPrompt": "Choose the governing law, balanced equation, or mechanism that models the system." },
+        { "phase": "solve", "learnerPrompt": "Derive the relationship symbolically or explain the mechanism step by step with units." },
+        { "phase": "check", "learnerPrompt": "Run a dimensional analysis or limiting-case check to confirm your conclusion is physically valid." }
+      ]
+    },
+    {
+      "id": "plan-science-68-es",
+      "subject": "science",
+      "gradeBand": "6-8",
+      "locale": "es",
+      "source": "deterministic",
+      "steps": [
+        { "phase": "understand", "learnerPrompt": "Identifica el sistema, las variables y la pregunta científica que debes investigar." },
+        { "phase": "plan", "learnerPrompt": "Relaciona los datos observados con el principio o modelo científico correspondiente." },
+        { "phase": "solve", "learnerPrompt": "Redacta tu afirmación con evidencia y razonamiento (o realiza el cálculo con unidades)." },
+        { "phase": "check", "learnerPrompt": "Comprueba unidades y confirma que tu razonamiento conecta la evidencia con la afirmación." }
+      ]
+    }
+  ]
+}
