@@ -86,3 +86,20 @@ def test_the_hosted_test_bridge_never_counts_as_photo_reading(monkeypatch):
 
 def test_the_endpoint_requires_the_internal_token():
     assert _client().get("/api/ai/homework/capabilities").status_code == 401
+
+
+def test_production_values_keep_aivo_vision_out_until_it_is_qualified():
+    """LJ-D4 tripwire: enabling photo reading is a reviewed, owner-approved
+    change (docs/runbooks/homework-photo-reading-and-reveal-lj-ws5.md). The
+    one who makes it updates this test in the same change."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    values = (root / "infra/helm/aivo-service/values-production-ai-svc.yaml").read_text(
+        encoding="utf-8"
+    )
+    served = [line for line in values.splitlines() if "AIVO_SELF_HOSTED_MODELS" in line]
+    assert served, "the production served model list is where it was"
+    assert all("aivo-vision" not in line for line in served)
+    overlay = root / "infra/helm/aivo-service/overlays/aivo-vision-ocr.disabled.yaml"
+    assert "enabled: false" in overlay.read_text(encoding="utf-8")
