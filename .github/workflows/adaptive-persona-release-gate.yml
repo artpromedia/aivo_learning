@@ -184,6 +184,9 @@ jobs:
         uses: actions/github-script@v7
         env:
           STAGING_RESULT: ${{ needs.adaptive-persona-staging-e2e.result }}
+          # Off until the release ruleset is applied (docs/runbooks/release-persona-staging-gate.md).
+          # While off, a push or pull request passes with a notice instead of failing on a missing receipt.
+          RECEIPT_ENFORCED: ${{ vars.AIVO_REQUIRE_STAGING_PERSONA_RECEIPT == '1' }}
         with:
           script: |
             const job = "adaptive-persona-staging-e2e";
@@ -194,6 +197,13 @@ jobs:
                 return;
               }
               core.setFailed(`${job} concluded '${result}' in this run; the staging receipt is not green.`);
+              return;
+            }
+            if (process.env.RECEIPT_ENFORCED !== "true") {
+              core.notice(
+                `Staging persona receipt not enforced yet (repo variable AIVO_REQUIRE_STAGING_PERSONA_RECEIPT is not "1"). ` +
+                  `No dispatched ${job} run was required for ${context.sha}.`,
+              );
               return;
             }
             // For PRs the dispatch ran on the PR head, not the synthetic merge commit.

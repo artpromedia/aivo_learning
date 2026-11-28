@@ -36,6 +36,13 @@ test("the receipt job always reports a verdict and reads the staging job of a di
   assert.match(receipt, /actions: read/);
 });
 
+test("the receipt is enforced on push and pull request only once the repo variable is set", () => {
+  const receipt = workflow.slice(workflow.indexOf("\n  adaptive-persona-staging-receipt:"), workflow.indexOf("\n  ws9-review-agent-calibration:"));
+  assert.match(receipt, /RECEIPT_ENFORCED: \$\{\{ vars\.AIVO_REQUIRE_STAGING_PERSONA_RECEIPT == '1' \}\}/);
+  // The opt-out sits after the dispatch branch, so a dispatched run still fails on a red staging job.
+  assert.ok(receipt.indexOf('context.eventName === "workflow_dispatch"') < receipt.indexOf('process.env.RECEIPT_ENFORCED !== "true"'));
+});
+
 test("the release ruleset keeps bypass restricted to admins", () => {
   assert.deepEqual(auditBypassActors(ruleset).violations, []);
 });

@@ -32,6 +32,11 @@ was manual and nothing required it.
 Nothing in the repository applies the ruleset. Until an operator applies it,
 release branches are not protected by it.
 
+The receipt is also switched off on push and pull request until the repository
+variable `AIVO_REQUIRE_STAGING_PERSONA_RECEIPT` is `1`. While it is off, the
+receipt job passes with a notice, so pushing `release/*` keeps working the way
+it does today. A dispatched run still fails when the staging job fails.
+
 ## Apply the ruleset (repository admin)
 
 ```sh
@@ -42,6 +47,12 @@ gh api repos/{owner}/{repo}/rules/branches/release/completeness \
 ```
 
 The verify command must list both contexts.
+
+In the same change, turn the receipt on:
+
+```sh
+gh variable set AIVO_REQUIRE_STAGING_PERSONA_RECEIPT --body 1
+```
 
 ## Releasing with the ruleset on
 

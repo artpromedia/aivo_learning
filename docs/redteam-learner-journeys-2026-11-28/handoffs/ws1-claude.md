@@ -264,9 +264,14 @@ text is read from `envelope.steps`, `lesson.steps` or `steps`.
 - The S1-S3 fresh-learner test now expects a math-5 proposal. The staging
   `p1.discovery` answers in `E2E_PERSONA_FIXTURES_JSON` must place math at grade 5,
   or S2 fails on the next dispatched run.
-- Once the ruleset is applied, every push to `release/*` needs a dispatched
-  staging run for the same SHA first. That is the intent, but it is a process
-  change for the lead.
+- The receipt is opt-in. On push and pull request, `adaptive-persona-staging-receipt`
+  passes with a notice until the repo variable `AIVO_REQUIRE_STAGING_PERSONA_RECEIPT`
+  is `1` (follow-up commit on this branch), so merging this branch does not turn
+  the next `release/completeness` push red. Once an admin applies the ruleset and
+  sets the variable, every push to `release/*` needs a dispatched staging run for
+  the same SHA first. That is the intent, but it is a process change for the lead.
+  Tested: `node --test scripts/ci/__tests__/release-persona-gate-ruleset.test.mjs`
+  5 passed; actionlint 1.7.12 on the workflow, no findings.
 - `branch-governance-audit.yml` live-audit flattens every ruleset's rules when it
   verifies `main`; the release ruleset only adds required-status contexts, so it
   cannot mask a missing `main` rule, but a future release ruleset with
