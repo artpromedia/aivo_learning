@@ -21,6 +21,12 @@ terraform {
   }
 }
 
+locals {
+  use_external_idp = trimspace(var.idp_id) != "" && trimspace(var.platform_admin_idp_group_id) != ""
+  all_admin_emails = distinct([for email in concat(var.platform_admin_emails, var.break_glass_emails) : lower(trimspace(email))])
+  has_admin_emails = length(local.all_admin_emails) > 0
+}
+
 # --- Access group: who is an authorized internal operator --------------------
 # Membership is the explicit allowlist (§5 "membership in an explicit Platform
 # Admin or internal operations group"). Prefer an IdP group claim over a raw
@@ -30,19 +36,21 @@ resource "cloudflare_zero_trust_access_group" "platform_admins" {
   name       = "AIVO Platform Admins"
 
   include {
-    # Primary: an IdP group claim. Provider v4 names this block "azure"
-    # (Azure-AD-style group object IDs, a list) regardless of IdP branding.
-    azure {
-      id                   = [var.platform_admin_idp_group_id]
-      identity_provider_id = var.idp_id
+    email = local.has_admin_emails ? local.all_admin_emails : null
+
+    dynamic "azure" {
+      for_each = local.use_external_idp ? [1] : []
+      content {
+        id                   = [trimspace(var.platform_admin_idp_group_id)]
+        identity_provider_id = trimspace(var.idp_id)
+      }
     }
   }
 
-  # Optional break-glass: explicit emails (keep short; audited).
-  dynamic "include" {
-    for_each = length(var.break_glass_emails) > 0 ? [1] : []
-    content {
-      email = var.break_glass_emails
+  lifecycle {
+    precondition {
+      condition     = local.use_external_idp || local.has_admin_emails
+      error_message = "Fail-closed: configure idp_id + platform_admin_idp_group_id or at least one platform_admin_emails / break_glass_emails address."
     }
   }
 }
@@ -56,22 +64,29 @@ resource "cloudflare_zero_trust_access_application" "platform_admin" {
   session_duration          = "30m" # short-lived, appropriate to admin risk (§5)
   app_launcher_visible      = false # not discoverable in the Access launcher (§16)
   auto_redirect_to_identity = true
-  # Only the approved IdP(s).
-  allowed_idps = [var.idp_id]
+  # With no external SSO, use the account's enabled One-Time PIN login.
+  allowed_idps = local.use_external_idp ? [trimspace(var.idp_id)] : null
 
   # Cookie/security posture at the edge.
   http_only_cookie_attribute = true
   same_site_cookie_attribute = "strict"
   enable_binding_cookie      = true
+
+  lifecycle {
+    precondition {
+      condition     = local.use_external_idp || local.has_admin_emails
+      error_message = "Fail-closed: configure idp_id + platform_admin_idp_group_id or at least one platform_admin_emails / break_glass_emails address."
+    }
+  }
 }
 
 # --- Allow policy (default deny is implicit) --------------------------------
-# Requires: approved IdP + membership in the platform-admins group + MFA at the
-# Access layer. Everything not matched is denied (Cloudflare Access is default-deny).
+# Requires explicit group membership; external SSO also requires edge MFA.
+# One-Time PIN is not MFA; the application's own MFA/step-up remains required.
 resource "cloudflare_zero_trust_access_policy" "allow_platform_admins" {
   account_id     = var.cloudflare_account_id
   application_id = cloudflare_zero_trust_access_application.platform_admin.id
-  name           = "Allow AIVO Platform Admins (MFA required)"
+  name           = local.use_external_idp ? "Allow AIVO Platform Admins (MFA required)" : "Allow AIVO Platform Admins (One-Time PIN)"
   precedence     = 1
   decision       = "allow"
 
@@ -79,9 +94,11 @@ resource "cloudflare_zero_trust_access_policy" "allow_platform_admins" {
     group = [cloudflare_zero_trust_access_group.platform_admins.id]
   }
 
-  # Step-up at the edge: require a second factor on the Access session.
-  require {
-    auth_method = "mfa"
+  dynamic "require" {
+    for_each = local.use_external_idp ? [1] : []
+    content {
+      auth_method = "mfa"
+    }
   }
 
   # Optional device-posture / geo gates where security approves (§5).
