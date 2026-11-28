@@ -13,11 +13,15 @@
 #   curriculum-documents       family-svc teacher curriculum + syllabus uploads
 #                              and identity-svc curriculum-sync artifacts
 #                              (SYLLABUS_S3_*, STORE-012), SSE-KMS
+#   scratch-pad                learning-svc scratch pad work (vector JSON,
+#                              previews) + tutor-svc homework ink and K photos
+#                              (SCRATCH_PAD_S3_*, INK-03), SSE-KMS
 #   pg-backups                 CloudNativePG barman object store  (STORE-006)
 #
-# KMS (consistent with modules/minio-server): five KES key names per env —
+# KMS (consistent with modules/minio-server): six KES key names per env —
 #   aivo-<env>-speech-transcript, aivo-<env>-dsar-export, aivo-<env>-report,
-#   aivo-<env>-agent-evidence, aivo-<env>-curriculum-document — minted by the
+#   aivo-<env>-agent-evidence, aivo-<env>-curriculum-document,
+#   aivo-<env>-scratch-pad-work — minted by the
 #   hardening Job and set as each
 # bucket's default SSE-KMS key. These names ARE the values services see in
 # SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID / EVIDENCE_S3_KMS_KEY_ID.
@@ -31,7 +35,8 @@
 # it for curriculum-documents: their SYLLABUS_S3_* clients pass explicit
 # credentials only when SYLLABUS_S3_ACCESS_KEY_ID is set, and otherwise use
 # the same default chain — so the bucket needs no new Vault field and no new
-# fleet-wide ExternalSecret remoteRef (one that is not yet seeded would stall
+# fleet-wide ExternalSecret remoteRef. learning-svc and tutor-svc join it for
+# scratch-pad on the same terms (SCRATCH_PAD_S3_ACCESS_KEY_ID unset) (one that is not yet seeded would stall
 # every service's sync). Key material is terraform-minted (random_password),
 # applied by the hardening Job (mc admin), and written to Vault KV
 # (secret/aivo-<env>/storage/<consumer>) — never to files or outputs.
@@ -51,6 +56,7 @@ locals {
     dsar-exports             = { object_locking = false }
     reports                  = { object_locking = false }
     curriculum-documents     = { object_locking = false }
+    scratch-pad              = { object_locking = false }
     pg-backups               = { object_locking = false }
   }
 
@@ -66,6 +72,7 @@ locals {
     report              = "${var.env_prefix}-report"
     agent-evidence      = "${var.env_prefix}-agent-evidence"
     curriculum-document = "${var.env_prefix}-curriculum-document"
+    scratch-pad-work    = "${var.env_prefix}-scratch-pad-work"
   }
 
   # bucket key -> default SSE-KMS key (buckets absent here use SSE-S3 default).
@@ -75,6 +82,7 @@ locals {
     reports                  = local.kms_keys.report
     compliance-evidence      = local.kms_keys.agent-evidence
     curriculum-documents     = local.kms_keys.curriculum-document
+    scratch-pad              = local.kms_keys.scratch-pad-work
   }
 }
 
@@ -217,6 +225,33 @@ resource "aws_s3_bucket_lifecycle_configuration" "curriculum_documents" {
   depends_on = [aws_s3_bucket_versioning.bucket]
 }
 
+# Children's handwriting (INK-03, INK-12). Current objects are NOT expired by
+# the bucket: deletion follows the tenant's retention setting and erase
+# requests, which learning-svc owns (a job that deletes the
+# scratch-pad/<tenant>/<learner>/ prefix). The bucket only makes sure a
+# deleted or overwritten object does not linger as a noncurrent version, and
+# that abandoned multipart uploads are cleaned up.
+resource "aws_s3_bucket_lifecycle_configuration" "scratch_pad" {
+  bucket = aws_s3_bucket.bucket["scratch-pad"].id
+
+  rule {
+    id     = "expire-noncurrent-7d"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 7
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.bucket]
+}
+
 resource "aws_s3_bucket_lifecycle_configuration" "pg_backups" {
   bucket = aws_s3_bucket.bucket["pg-backups"].id
 
@@ -246,10 +281,11 @@ locals {
       fields  = ["DGOV_EXPORT_S3_ACCESS_KEY_ID", "DGOV_EXPORT_S3_SECRET_ACCESS_KEY"]
     }
     # ai-svc (transcripts) + admin-svc (SOC2 evidence) + reports-svc +
-    # family-svc / identity-svc (curriculum documents) use the AWS SDK
-    # default credential chain, so they share one account.
+    # family-svc / identity-svc (curriculum documents) + learning-svc /
+    # tutor-svc (scratch pad work) use the AWS SDK default credential chain,
+    # so they share one account.
     app-shared = {
-      buckets = ["speech-buddy-transcripts", "compliance-evidence", "reports", "curriculum-documents"]
+      buckets = ["speech-buddy-transcripts", "compliance-evidence", "reports", "curriculum-documents", "scratch-pad"]
       fields  = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
     }
     backup = {
