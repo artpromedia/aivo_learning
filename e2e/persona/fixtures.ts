@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page, type Locator } from "@playwright/test";
 
-type Actor = "p1Parent" | "p1Learner" | "p1Teacher" | "p1Caregiver" | "district" | "school" | "teacher" | "spedLead" | "therapist" | "districtGuardian" | "districtApprover" | "p4" | "p3Parent" | "sponsor" | "p5Parent";
+type Actor = "p1Parent" | "p1Learner" | "p1LjLearner" | "p1Teacher" | "p1Caregiver" | "district" | "school" | "teacher" | "spedLead" | "therapist" | "districtGuardian" | "districtApprover" | "p4" | "p3Parent" | "sponsor" | "p5Parent";
 type Session = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 /** Responses are written from the visible prompt and accessible control names of the seeded
@@ -18,7 +18,29 @@ export interface PersonaData {
   p3: { learnerId: string; caregiverEmail: string; voucher: string; sponsorHome: string };
   p4: { stageLesson: string; lesson: string; scanSequence: string[] };
   p5: { learnerId: string; siblingId: string; deletionRequestId?: string };
+  /** LJ Persona 1 (seed key p1LjMathAtGrade5): needed only when AIVO_LJ_ACCEPTANCE=1. */
+  p1Lj?: LjPersonaOne;
 }
+/** The grade-5 math-load band the lesson's numbers must stay inside (content-pack band table). */
+export interface MathLoadBand {
+  deliveryLevel: string;
+  maxOperand?: number;
+  allowedDenominators?: number[];
+  maxDecimalPlaces?: number;
+}
+export interface LjPersonaOne {
+  learnerId: string;
+  /** Baseline answers that place math at grade 5 and ELA at grade 7. */
+  discovery: Work[];
+  /** The Today card name of the learner's first math lesson. */
+  mathLesson: string;
+  mathLoadBand: MathLoadBand;
+  /** True when the parent gave the onboarding placement pre-consent (LJ-D1), so no approval card is expected. */
+  preConsented?: boolean;
+  expected?: { targetGrade: string; deliveryLevel: string; readabilityCeilingFk: number };
+}
+/** LJ wave acceptance runs only when asked for: it asserts contract fields other lanes are still building. */
+export const ljAcceptance = () => process.env.AIVO_LJ_ACCEPTANCE === "1";
 function assertFixtureHost(baseURL: string) {
   const url = new URL(baseURL);
   if (!["staging.aivolearning.com", "localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {

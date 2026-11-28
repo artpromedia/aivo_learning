@@ -10,7 +10,8 @@ async function traverse(p: Page, cfg: PersonaData["p1"], stopAtRevision = false)
   const host = p.getByTestId("studio-envelope-host");
   await expect(host).toHaveAttribute("data-envelope-id", /.+/);
   await expect(host).toHaveAttribute("data-target-grade", "7");
-  await expect(host).toHaveAttribute("data-delivery-level", "4");
+  // The seeded P1 learner's math level (the Wave 4 seed places it at grade 4).
+  await expect(host).toHaveAttribute("data-delivery-level", cfg.approvedLevel);
   await expect(host).toHaveAttribute("data-readability-status", "passed");
   const count = await host.getByTestId(/^studio-step-pill-/).count();
   expect(count).toBeGreaterThan(0);

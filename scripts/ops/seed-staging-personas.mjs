@@ -10,6 +10,9 @@
  *   P1 (family)           Spanish-speaking guardian; child in grade 7 at grade-4
  *                         math & grade-7 ELA with IEP (read_aloud, extended_time),
  *                         soccer interest, Pro trial, test-bridge consent granted.
+ *                         The LJ wave adds a second P1 child (ljPersonas
+ *                         p1LjMathAtGrade5): grade 7, math at grade 5, same
+ *                         IEP, interest and guardian (README 6.6, Persona 1).
  *   P2 (district)         District admin, school admin, teacher with rostered
  *                         class of 30 synthetic learners, SLP with 5-learner
  *                         caseload, SPED lead, district approver.
@@ -34,6 +37,7 @@
  *        STAGING_PERSONA_PASSWORD=... node scripts/ops/seed-staging-personas.mjs \
  *          --fixtures-out persona-fixtures.json --content persona-content.json --sign-in
  *      (`--dry-run --fixtures` lists what is still missing without signing in.)
+ *      Add `--lj` to also require the LJ persona values (AIVO_LJ_ACCEPTANCE runs).
  *
  * Offline verification:
  *   node scripts/ops/seed-staging-personas.mjs --self-test
@@ -89,6 +93,101 @@ export const STAGING_PERSONA_IDS = Object.freeze({
   }),
 });
 
+// ---------------------------------------------------------------------------
+// LJ wave personas (docs/redteam-learner-journeys-2026-11-28/README.md 6.6).
+// One key per persona; each workstream adds its own key inside this block.
+// The ids use their own prefixes (a1b00011 users, a1b00013 learners) so they
+// can never collide with the P1-P5 ids above.
+// ---------------------------------------------------------------------------
+export const LJ_PERSONA_IDS = Object.freeze({
+  p1LjMathAtGrade5: Object.freeze({
+    learnerId: "a1b00013-0001-4000-8000-000000000001",
+    userId: "a1b00011-0001-4000-8000-000000000001",
+  }),
+});
+
+/**
+ * Persona 1 of the LJ wave: enrolled in grade 7, math at grade 5, ELA on
+ * grade, IEP read-aloud and extended time, soccer interest, in the P1 family
+ * with its Spanish-speaking guardian. The seed writes the enrolled grade only:
+ * the grade-5 math level must come from the learner's own discovery, so
+ * `subjectLevels` is the expectation the acceptance run checks, not a placement.
+ */
+function buildLjPersonas() {
+  return {
+    p1LjMathAtGrade5: {
+      key: "p1LjMathAtGrade5",
+      label: "LJ Persona 1: grade 7, math at grade 5 (README 6.6)",
+      tenantId: STAGING_PERSONA_IDS.tenants.p1Family,
+      guardianUserId: STAGING_PERSONA_IDS.users.p1Guardian,
+      learner: {
+        learnerId: LJ_PERSONA_IDS.p1LjMathAtGrade5.learnerId,
+        userId: LJ_PERSONA_IDS.p1LjMathAtGrade5.userId,
+        email: "p1-lj-math-grade5-learner@staging.aivo.invalid",
+        slug: "persona-lj-p1-grade7-math5",
+        displayName: "Lucia (Synthetic)",
+        enrolledGrade: "grade_7",
+        subjectLevels: { math: "grade_5", ela: "grade_7" },
+        functioningLevel: "STANDARD",
+        interests: ["soccer"],
+        iep: { active: true, accommodations: ["read_aloud", "extended_time"] },
+        thirdPartyAiConsent: true,
+      },
+      // What the first math lesson's served contract must show after discovery.
+      expectedFirstMathLesson: { targetGrade: "7", deliveryLevel: "5", readabilityCeilingFk: 6.5 },
+    },
+  };
+}
+
+function validateLjPersonas(manifest) {
+  const errors = [];
+  const lj = manifest?.ljPersonas ?? {};
+  const p1 = lj.p1LjMathAtGrade5;
+  if (!p1) return ["missing LJ persona p1LjMathAtGrade5"];
+  for (const [label, value] of [["learnerId", p1.learner?.learnerId], ["userId", p1.learner?.userId], ["tenantId", p1.tenantId], ["guardianUserId", p1.guardianUserId]]) {
+    if (typeof value !== "string" || !UUID_RE.test(value)) errors.push(`p1LjMathAtGrade5.${label} must be a valid UUIDv4`);
+  }
+  if (p1.learner?.enrolledGrade !== "grade_7" || p1.learner?.subjectLevels?.math !== "grade_5" || p1.learner?.subjectLevels?.ela !== "grade_7") {
+    errors.push("p1LjMathAtGrade5 must be grade_7 enrolled with grade_5 math and grade_7 ELA");
+  }
+  const accommodations = p1.learner?.iep?.accommodations ?? [];
+  if (!p1.learner?.iep?.active || !accommodations.includes("read_aloud") || !accommodations.includes("extended_time")) {
+    errors.push("p1LjMathAtGrade5 needs an active IEP with read_aloud and extended_time");
+  }
+  if (!(p1.learner?.interests ?? []).includes("soccer")) errors.push("p1LjMathAtGrade5 needs the soccer interest");
+  if (p1.tenantId !== manifest.personas?.P1?.tenantId || p1.guardianUserId !== manifest.personas?.P1?.guardian?.userId) {
+    errors.push("p1LjMathAtGrade5 belongs to the P1 family and its Spanish-speaking guardian");
+  }
+  // An LJ id must not reuse any P1-P5 id.
+  const { ljPersonas: _lj, ...rest } = manifest ?? {};
+  const taken = JSON.stringify(rest);
+  for (const persona of Object.values(lj)) {
+    for (const id of [persona?.learner?.learnerId, persona?.learner?.userId]) {
+      if (id && taken.includes(id)) errors.push(`LJ persona id ${id} is already used by P1-P5`);
+    }
+  }
+  return errors;
+}
+
+/** E2E_PERSONA_FIXTURES_JSON actors for the LJ personas (signed in like the others). */
+function ljActorEmails(manifest) {
+  const p1 = manifest.ljPersonas?.p1LjMathAtGrade5;
+  return p1 ? { p1LjLearner: p1.learner.email } : {};
+}
+
+/** Seeded PersonaData values for the LJ personas (ids only; never staging content). */
+function ljSeededFixtures(manifest) {
+  const p1 = manifest.ljPersonas?.p1LjMathAtGrade5;
+  return p1 ? { p1Lj: { learnerId: p1.learner.learnerId, expected: p1.expectedFirstMathLesson } } : {};
+}
+
+/**
+ * PersonaData paths the LJ acceptance run (AIVO_LJ_ACCEPTANCE=1) needs. Not part of
+ * REQUIRED_FIXTURE_PATHS, so the existing S1-S16 fixtures still build without them;
+ * `--lj` makes the fixture writer require them too.
+ */
+export const LJ_REQUIRED_FIXTURE_PATHS = ["p1Lj.learnerId", "p1Lj.discovery", "p1Lj.mathLesson", "p1Lj.mathLoadBand", "actors.p1LjLearner"];
+
 function p2StudentUuid(index1Based) {
   return `a1b00003-0002-4000-8000-${String(index1Based).padStart(12, "0")}`;
 }
@@ -141,6 +240,7 @@ export function buildStagingPersonasManifest() {
     learnerJourneyPersonas: {
       p2LjMotorAccess: buildP2LjMotorAccess(),
     },
+    ljPersonas: buildLjPersonas(),
     personas: {
       P1: {
         id: "P1",
@@ -375,6 +475,7 @@ export function validatePersonasManifest(manifest) {
   const p2Lj = manifest?.learnerJourneyPersonas?.p2LjMotorAccess;
   errors.push(...validateP2LjMotorAccess(p2Lj));
   if (p2Lj && !(manifest?.syntheticTenants ?? []).includes(p2Lj.tenantId)) errors.push("p2LjMotorAccess tenant must be listed in syntheticTenants");
+  errors.push(...validateLjPersonas(manifest));
   for (const tid of manifest?.syntheticTenants ?? []) checkUuid(tid, "syntheticTenants[]");
   if ((manifest?.syntheticTenants ?? []).length === 0) errors.push("manifest must list syntheticTenants");
   // No persona address may be deliverable.
@@ -408,6 +509,11 @@ export function personaActorEmails(manifest) {
     sponsor: P3.sponsorAdmin.email,
     p5Parent: P5.guardian.email,
   };
+}
+
+/** Every actor the fixture writer signs in: P1-P5 plus the LJ personas. */
+export function allPersonaActorEmails(manifest) {
+  return { ...personaActorEmails(manifest), ...ljActorEmails(manifest) };
 }
 
 /** Every path `PersonaData` (e2e/persona/fixtures.ts) requires. */
@@ -447,7 +553,7 @@ export function buildPersonaFixtures(manifest, { sessions = {}, content = {}, pa
   const { P1, P2, P3, P5 } = manifest.personas;
   const student01 = P2.classRoster.learners[0];
   const seeded = {
-    actors: Object.fromEntries(Object.keys(personaActorEmails(manifest)).map((a) => [a, sessions[a]]).filter(([, v]) => v)),
+    actors: Object.fromEntries(Object.keys(allPersonaActorEmails(manifest)).map((a) => [a, sessions[a]]).filter(([, v]) => v)),
     p1: { learnerId: P1.learner.learnerId },
     p2: {
       learnerId: student01.learnerId,
@@ -458,18 +564,28 @@ export function buildPersonaFixtures(manifest, { sessions = {}, content = {}, pa
     },
     p3: { learnerId: P3.learner.learnerId, caregiverEmail: P3.caregiverInviteEmail, voucher: P3.voucherCode },
     p5: { learnerId: P5.learners[0].learnerId, siblingId: P5.learners[1].learnerId },
+    ...ljSeededFixtures(manifest),
   };
   return mergeDeep(content, seeded);
 }
 
-/** Required PersonaData paths that are absent, including actors with no signed-in cookies. */
-export function missingFixturePaths(data, manifest) {
-  const missing = REQUIRED_FIXTURE_PATHS.filter((p) => {
+/**
+ * Required PersonaData paths that are absent, including actors with no signed-in cookies.
+ * The LJ persona paths (and their actors) count only with `{ lj: true }`.
+ */
+export function missingFixturePaths(data, manifest, { lj = false } = {}) {
+  const absent = (p) => {
     const v = getPath(data, p);
     return v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
-  });
+  };
+  const missing = REQUIRED_FIXTURE_PATHS.filter(absent);
   for (const actor of Object.keys(personaActorEmails(manifest))) {
     if (!data.actors?.[actor]?.cookies?.length) missing.push(`actors.${actor}`);
+  }
+  if (lj) {
+    for (const p of LJ_REQUIRED_FIXTURE_PATHS) {
+      if (p.startsWith("actors.") ? !data.actors?.[p.slice(7)]?.cookies?.length : absent(p)) missing.push(p);
+    }
   }
   return missing;
 }
@@ -485,7 +601,7 @@ export async function signInPersonaActors({ baseUrl, manifest, password, only })
   const sessions = {};
   const failures = [];
   try {
-    for (const [actor, email] of Object.entries(personaActorEmails(manifest))) {
+    for (const [actor, email] of Object.entries(allPersonaActorEmails(manifest))) {
       if (only && !only.includes(actor)) continue;
       const context = await browser.newContext({ baseURL: baseUrl });
       const page = await context.newPage();
@@ -559,13 +675,13 @@ async function writeFixtures({ argv, manifest, baseUrl, dryRun }) {
   let signInFailures = [];
   if (argv.includes("--sign-in") && !dryRun) {
     if (password.length < 16) throw new Error("STAGING_PERSONA_PASSWORD (16+ characters) is required for --sign-in");
-    const remaining = Object.keys(personaActorEmails(manifest)).filter((a) => !sessions[a]?.cookies?.length);
+    const remaining = Object.keys(allPersonaActorEmails(manifest)).filter((a) => !sessions[a]?.cookies?.length);
     const signed = await signInPersonaActors({ baseUrl, manifest, password, only: remaining });
     sessions = { ...sessions, ...signed.sessions };
     signInFailures = signed.failures;
   }
   const data = buildPersonaFixtures(manifest, { sessions, content, password: password || undefined });
-  const missing = missingFixturePaths(data, manifest);
+  const missing = missingFixturePaths(data, manifest, { lj: argv.includes("--lj") });
   const report = { mode: dryRun ? "dry-run" : "write", out: out ?? null, missing, signInFailures };
   if (dryRun) {
     console.log(JSON.stringify({ ...report, fixtures: { ...data, actors: Object.keys(data.actors) } }, null, 2));
