@@ -17,6 +17,12 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from .hosted_vendor_window import (
+    MAX_WINDOW_DAYS,
+    UNTIL_ENV as HOSTED_VENDOR_UNTIL_ENV,
+    hosted_vendors_permitted,
+)
+
 #: Normalized purpose / prompt-family prefixes that are ALWAYS excluded from
 #: Anthropic fallback (lesson generation runs exclusively on AIVO's owned plane).
 EXCLUDED_FALLBACK_PURPOSES: frozenset[str] = frozenset(
@@ -207,13 +213,15 @@ def assert_anthropic_fallback_boot_viable(
     if bridge_cfg is not None:
         # Any one of these naming production is enough: a pod that sets only
         # NODE_ENV=production (the platform-wide convention) must not slip by.
+        # Production is admitted only inside the time-boxed hosted-vendor window.
         env_names = {
             (e.get(key) or "").strip().lower() for key in ("ENVIRONMENT", "AIVO_ENV", "NODE_ENV")
         }
-        if env_names & {"production", "prod"}:
+        if env_names & {"production", "prod"} and not hosted_vendors_permitted(e):
             raise RuntimeError(
                 "ai-svc refused to boot: AIVO_TEST_BRIDGE_ENABLED=true is forbidden in "
-                "production. The interim Anthropic test bridge is staging/test only."
+                "production outside a hosted-vendor test window "
+                f"({HOSTED_VENDOR_UNTIL_ENV}, at most {MAX_WINDOW_DAYS} days ahead)."
             )
         if active_bridge_tenants or active_owned > 0:
             return cfg

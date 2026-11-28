@@ -66,9 +66,7 @@ def bridge(monkeypatch):
     monkeypatch.setattr(gateway.hosted_reservations, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", receipts)
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: False)
-    monkeypatch.setattr(
-        permissions, "has_third_party_ai_permission", AsyncMock(return_value=True)
-    )
+    monkeypatch.setattr(permissions, "has_third_party_ai_permission", AsyncMock(return_value=True))
     return SimpleNamespace(owned=owned, vendor=vendor, ledger=ledger, receipts=receipts)
 
 
@@ -337,10 +335,17 @@ async def test_agent_audit_rationale_is_not_screened_as_learner_content(bridge):
     from ai_svc.routing.signals import for_agent_turn
 
     routing = for_agent_turn(
-        tutor_key="atlas", model_tier="decision", functioning_level="STANDARD",
-        delivery_level="3", learner_id=None, session_id="eval-atlas",
-        roundtrip=0, tool_count=0, is_synthetic=True,
-        allowed_actions=["insert_scaffold"], allowed_tools=[],
+        tutor_key="atlas",
+        model_tier="decision",
+        functioning_level="STANDARD",
+        delivery_level="3",
+        learner_id=None,
+        session_id="eval-atlas",
+        roundtrip=0,
+        tool_count=0,
+        is_synthetic=True,
+        allowed_actions=["insert_scaffold"],
+        allowed_tools=[],
     )
     payload = {
         "action": {"kind": "insert_scaffold", "scaffold": "Try one small step."},
@@ -591,8 +596,6 @@ def test_pr1_b1_boot_guard_refuses_empty_tenants_when_no_owned_binding_exists():
     assert cfg_owned is not None and cfg_owned.allows("any") is False
 
 
-
-
 # ?? claude-opus-5-5 backup on the official SDK (A1, A2, A4) ?????????????????
 
 OPUS_55 = "anthropic/claude-opus-5-5"
@@ -737,6 +740,53 @@ def test_test_bridge_refuses_to_boot_when_any_env_name_says_production(key):
     }
     with pytest.raises(RuntimeError, match="forbidden in production"):
         assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, env)
-    assert assert_anthropic_fallback_boot_viable(
-        gateway.COST_PER_1K_TOKENS, {**env, key: "staging"}
-    ) is None
+    assert (
+        assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, {**env, key: "staging"})
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("offset_days", "boots"), [(0, True), (14, True), (15, False), (-1, False)]
+)
+def test_test_bridge_boots_in_production_only_inside_the_dated_window(offset_days, boots):
+    from datetime import UTC, datetime, timedelta
+
+    from ai_svc.services.anthropic_fallback import assert_anthropic_fallback_boot_viable
+
+    until = (datetime.now(UTC).date() + timedelta(days=offset_days)).isoformat()
+    env = {
+        "AIVO_TEST_BRIDGE_ENABLED": "true",
+        "AIVO_TEST_BRIDGE_TENANTS": "*",
+        "ANTHROPIC_API_KEY": "test-secret",
+        "NODE_ENV": "production",
+        "AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL": until,
+    }
+    if boots:
+        assert assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, env) is None
+    else:
+        with pytest.raises(RuntimeError, match="forbidden in production"):
+            assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, env)
+
+
+def test_test_bridge_stops_serving_production_when_the_window_closes(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from ai_svc.services.anthropic_test_bridge import test_bridge_config
+
+    today = datetime.now(UTC).date()
+    config = test_bridge_config(
+        {
+            "AIVO_TEST_BRIDGE_ENABLED": "true",
+            "AIVO_TEST_BRIDGE_TENANTS": "*",
+            "ANTHROPIC_API_KEY": "test-secret",
+        }
+    )
+    assert config is not None
+    monkeypatch.setenv("NODE_ENV", "production")
+    monkeypatch.setenv("AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL", today.isoformat())
+    assert config.allows("tenant-a")
+    monkeypatch.setenv(
+        "AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL", (today - timedelta(days=1)).isoformat()
+    )
+    assert not config.allows("tenant-a")

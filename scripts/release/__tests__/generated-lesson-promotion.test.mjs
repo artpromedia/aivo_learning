@@ -85,19 +85,19 @@ describe("the committed evidence proves no eligible scope", () => {
     for (const environment of PROMOTION_ENVIRONMENTS) {
       const pin = decision.pins[environment];
       const file = `infra/helm/aivo-service/values-${environment}-learning-svc.yaml`;
-      const isStaging = environment === "staging";
+      // Both environments pin the test bridge (production: time-boxed hosted-vendor test window).
       assert.equal(pin.mayMove, false, environment);
-      assert.equal(pin.current.mode, isStaging ? "llm_test_bridge" : "authored_only");
+      assert.equal(pin.current.mode, "llm_test_bridge");
       assert.equal(pin.current.pinnedIn, file);
-      assert.equal(pin.current.ciGate, isStaging ? "test_bridge" : "pending_certification");
+      assert.equal(pin.current.ciGate, "test_bridge");
       assert.equal(pin.servingEnv.afterPromotion, null, "nothing is promoted, so there is no promoted environment to state");
       for (const code of ["no_promotion_candidate", "sealed_scorecard_not_verified", "scope_empty"]) assert.ok(pin.unmet.includes(code), `${environment} ${code}`);
       for (const code of pin.unmet) assert.equal(decision.pinConditions[code], PIN_CONDITIONS[code]);
       assert.deepEqual(
         pin.changes.map(({ file: f, key, from, to }) => ({ f, key, from, to })),
         [
-          { f: file, key: "env.AIVO_LESSON_SCRIPT_MODE", from: isStaging ? "llm_test_bridge" : "authored_only", to: "llm_required" },
-          { f: file, key: "env.AIVO_FEATURE_GENERATED_LESSONS", from: isStaging ? "true" : null, to: "true" },
+          { f: file, key: "env.AIVO_LESSON_SCRIPT_MODE", from: "llm_test_bridge", to: "llm_required" },
+          { f: file, key: "env.AIVO_FEATURE_GENERATED_LESSONS", from: "true", to: "true" },
           { f: file, key: "lessonScorecard.enabled", from: "false", to: "true" },
           { f: file, key: "lessonScorecard.secretName", from: "", to: "lesson-eval-scorecard" },
         ],
@@ -112,8 +112,8 @@ describe("the committed evidence proves no eligible scope", () => {
     // The effective kill-switch flag is read from where each environment gets it.
     assert.equal(decision.pins.staging.servingEnv.source.AIVO_FEATURE_GENERATED_LESSONS, "true");
     assert.equal(decision.pins.staging.servingEnv.killSwitchFlagFrom, "infra/helm/aivo-service/values-staging-learning-svc.yaml");
-    assert.equal(decision.pins.production.servingEnv.source.AIVO_FEATURE_GENERATED_LESSONS, "false");
-    assert.equal(decision.pins.production.servingEnv.killSwitchFlagFrom, "infra/k8s/base/enterprise/feature-flags-configmap.yaml");
+    assert.equal(decision.pins.production.servingEnv.source.AIVO_FEATURE_GENERATED_LESSONS, "true");
+    assert.equal(decision.pins.production.servingEnv.killSwitchFlagFrom, "infra/helm/aivo-service/values-production-learning-svc.yaml");
   });
 
   it("claims no live observation", () => {

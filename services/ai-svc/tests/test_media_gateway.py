@@ -299,3 +299,88 @@ def test_image_generation_emits_a_receipt_with_byte_counts_only(tmp_path, monkey
     assert cached2 is True and key2 == key
     assert len([r for r in routing_receipts._recent.values() if r["tenant_id"] == TENANT]) == 1
     routing_receipts._reset_engine_for_tests()
+
+
+# ---------------------------------------------------------------------------
+# Operator-chosen hosted speech (time-boxed in production, consent-gated)
+# ---------------------------------------------------------------------------
+
+
+def _hosted_speech(monkeypatch, ledger, *, consent: bool):
+    import ai_svc.services.media_gateway as mg
+    from ai_svc.services import third_party_ai_permission as perm
+
+    monkeypatch.setattr(mg, "get_ledger", lambda: ledger)
+    monkeypatch.setenv("SPEECH_BUDDY_TTS_PROVIDER", "openai")
+    seen: list[tuple[str, str]] = []
+
+    async def fake_permission(tenant_id: str, learner_id: str) -> bool:
+        seen.append((tenant_id, learner_id))
+        return consent
+
+    monkeypatch.setattr(perm, "has_third_party_ai_permission", fake_permission)
+    return seen
+
+
+def _speak(attempt):
+    return run_governed_media_call(
+        modality="speech",
+        tenant_id=TENANT,
+        purpose="speech_buddy",
+        models=("tts-1",),
+        attempt=attempt,
+        input_chars=12,
+    )
+
+
+def test_hosted_speech_serves_a_consented_learner_and_charges(ledger, monkeypatch):
+    from ai_svc.services.media_gateway import bind_media_learner
+
+    seen = _hosted_speech(monkeypatch, ledger, consent=True)
+
+    async def attempt(model: str) -> MediaOutput:
+        return MediaOutput(audio_bytes=b"mp3")
+
+    async def go():
+        bind_media_learner("learner-1")
+        return await _speak(attempt)
+
+    result = _run(go())
+    assert result.output.audio_bytes == b"mp3"
+    assert seen == [(TENANT, "learner-1")]
+    assert ledger.records and ledger.records[0][0] == TENANT
+
+
+@pytest.mark.parametrize("learner", [None, "learner-1"])
+def test_hosted_speech_without_consent_or_learner_never_egresses(ledger, monkeypatch, learner):
+    from unittest.mock import AsyncMock
+
+    from ai_svc.services.media_gateway import bind_media_learner
+
+    _hosted_speech(monkeypatch, ledger, consent=False)
+    attempt = AsyncMock(return_value=MediaOutput(audio_bytes=b"mp3"))
+
+    async def go():
+        bind_media_learner(learner)
+        return await _speak(attempt)
+
+    with pytest.raises(MediaEgressFailed) as exc:
+        _run(go())
+    attempt.assert_not_awaited()
+    assert str(exc.value.last_error) == "third_party_ai_permission_missing"
+    assert ledger.records == []
+
+
+def test_hosted_speech_in_production_needs_an_open_window(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from ai_svc.services.media_gateway import hosted_media_enabled
+
+    today = datetime.now(UTC).date()
+    env = {"NODE_ENV": "production", "SPEECH_BUDDY_STT_PROVIDER": "whisper"}
+    assert not hosted_media_enabled("transcription", env)
+    env["AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL"] = (today + timedelta(days=3)).isoformat()
+    assert hosted_media_enabled("transcription", env)
+    assert not hosted_media_enabled("speech", env)
+    env["AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL"] = (today - timedelta(days=1)).isoformat()
+    assert not hosted_media_enabled("transcription", env)

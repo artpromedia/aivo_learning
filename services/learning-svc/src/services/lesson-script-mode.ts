@@ -71,6 +71,8 @@ const TEST_BRIDGE_ENABLED_ENV = "AIVO_TEST_BRIDGE_ENABLED";
 const TEST_BRIDGE_TENANTS_ENV = "AIVO_TEST_BRIDGE_TENANTS";
 const TEST_BRIDGE_CUTOVER_TENANTS_ENV = "AIVO_TEST_BRIDGE_CUTOVER_TENANTS";
 const TEST_BRIDGE_KILL_SWITCH_ENV = "AIVO_TEST_BRIDGE_KILL_SWITCH";
+/** `*` in AIVO_TEST_BRIDGE_TENANTS lists every tenant (matches ai-svc's bridge). */
+const TEST_BRIDGE_TENANT_WILDCARD = "*";
 
 export const LESSON_SCRIPT_MODES = ["llm_required", "llm_preferred", "llm_test_bridge", "authored_only"] as const;
 export type LessonScriptMode = (typeof LESSON_SCRIPT_MODES)[number];
@@ -124,13 +126,16 @@ function activeTestBridgeTenants(env: EnvSource = defaultEnv()): Set<string> {
   return tenants;
 }
 
-/** True when `tenantId` is explicitly allow-listed for the interim test bridge and not cut over. */
+/** True when `tenantId` is allow-listed (or `*` lists every tenant) for the interim test bridge and not cut over. */
 export function isTestBridgeTenant(
   tenantId: string | null | undefined,
   env: EnvSource = defaultEnv(),
 ): boolean {
   if (!tenantId || !tenantId.trim()) return false;
-  return activeTestBridgeTenants(env).has(tenantId.trim());
+  const id = tenantId.trim();
+  if (parseCsvSet(env[TEST_BRIDGE_CUTOVER_TENANTS_ENV]).has(id)) return false;
+  const active = activeTestBridgeTenants(env);
+  return active.has(TEST_BRIDGE_TENANT_WILDCARD) || active.has(id);
 }
 
 /** True when the interim test bridge is enabled and has at least one active tenant. */

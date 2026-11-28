@@ -24,6 +24,7 @@ import time
 from dataclasses import dataclass
 from typing import Protocol
 
+from ..services.hosted_vendor_window import UNTIL_ENV, hosted_vendors_permitted
 from ..services.media_gateway import MediaOutput, run_governed_media_call
 
 logger = logging.getLogger("ai-svc.speech_buddy.stt")
@@ -165,10 +166,10 @@ def get_default_stt() -> STTAdapter:
     provider = (os.environ.get("SPEECH_BUDDY_STT_PROVIDER") or "mock").lower()
     if provider == "owned":
         return OwnedSTT()
-    if provider == "whisper" and (
-        os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
-    ):
-        raise RuntimeError("SPEECH_BUDDY_STT_PROVIDER=owned is required in production")
+    if provider == "whisper" and not hosted_vendors_permitted():
+        raise RuntimeError(
+            f"SPEECH_BUDDY_STT_PROVIDER=owned is required in production outside a hosted-vendor test window ({UNTIL_ENV})"
+        )
     if provider == "whisper":
         return WhisperSTT()
     if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":

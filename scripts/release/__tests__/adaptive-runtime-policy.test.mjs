@@ -127,10 +127,12 @@ describe("the committed policy", () => {
     }
     // learning-svc mounts it (values-<env>-learning-svc.yaml), so a flag the
     // map declares is explicit there and is no longer listed as unmounted.
+    // During the time-boxed hosted-vendor test window production states the
+    // switch in its Helm env, which wins over the mounted map's "false".
     const generated = flag("AIVO_FEATURE_GENERATED_LESSONS");
     assert.deepEqual(
       [generated.production.source, generated.production.via, generated.production.value],
-      ["explicit", "mounted_configmap", "false"],
+      ["explicit", "helm_env", "true"],
     );
     assert.ok(!generated.declaredButNotMounted.some((u) => u.environment === "production" && u.configMap === "aivo-enterprise-flags"));
     const baselineMode = flag("AIVO_BASELINE_ITEM_MODE");
@@ -143,7 +145,7 @@ describe("the committed policy", () => {
 
   test("the lesson mode is pinned in the Helm env map in both environments", () => {
     const f = flag("AIVO_LESSON_SCRIPT_MODE");
-    assert.deepEqual([f.production.value, f.production.via, f.staging.value, f.staging.via], ["authored_only", "helm_env", "llm_test_bridge", "helm_env"]);
+    assert.deepEqual([f.production.value, f.production.via, f.staging.value, f.staging.via], ["llm_test_bridge", "helm_env", "llm_test_bridge", "helm_env"]);
   });
 
   test("the agentic tutor surface is enabled in the committed production configuration (boot still requires a sealed scorecard), and the K route's assignment has no committed caller", () => {

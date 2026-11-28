@@ -62,7 +62,11 @@ def test_deployed_pool_selection_uses_new_models_without_activating_learners(
         monkeypatch.setenv(key, value)
 
     assert self_hosted_route.self_hosted_models() == {"aivo-tutor", "aivo-reasoner"}
-    assert self_hosted_route.default_self_hosted_model() == "aivo-tutor"
+    assert env.get("AIVO_SELF_HOSTED_DEFAULT_MODEL") == "aivo-tutor"
+    # Hosted-vendor testing parks owned-first routing (AIVO_SELF_HOSTED_FIRST=off)
+    # without changing the pinned pool, so the default only resolves when it is on.
+    parked = env.get("AIVO_SELF_HOSTED_FIRST") == "off"
+    assert self_hosted_route.default_self_hosted_model() == (None if parked else "aivo-tutor")
     assert self_hosted_route.lesson_generation_model_chain() == ("aivo-tutor", "aivo-reasoner")
     assert tier_chain("decision") == ["aivo-tutor"]
     assert tier_chain("teach") == ["aivo-tutor"]

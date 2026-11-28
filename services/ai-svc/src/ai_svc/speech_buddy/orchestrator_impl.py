@@ -28,6 +28,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from ..services.media_gateway import bind_media_learner
 from .encryption import EncryptedTranscript, decrypt_transcript, encrypt_transcript
 from .events import EventEmitter, hash_learner_id
 from .llm_judge import get_default_async_judge
@@ -321,6 +322,7 @@ class DefaultOrchestrator:
         rec = self._sessions[session_id]
         if rec.ended:
             raise RuntimeError(f"session {session_id} is already ended")
+        bind_media_learner(rec.session.learner_id)
         correlation_id = uuid.uuid4().hex
         t_total_start = _now()
 

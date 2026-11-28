@@ -68,12 +68,13 @@ No measured serving scorecard exists for the reasoner. Lift condition: a measure
 
 ## 5. What staging serves today (hosted-only testing)
 
-Decision for 2026-11-28: test the product end to end on hosted vendors and park the self-hosted models. Guardrails get tightened again once the system is verified. Production is unchanged: the test bridge and OpenAI TTS both refuse to boot there.
+Decision for 2026-11-28: test the product end to end on hosted vendors and park the self-hosted models. Guardrails get tightened again once the system is verified. Production joins the test through 2026-12-05 only (section 6).
 
 Staging settings (`infra/helm/aivo-service/values-staging-ai-svc.yaml`, Vault `secret/aivo-staging/ai`):
 - `AIVO_SELF_HOSTED_FIRST: "off"`. Owned inference is skipped and text goes straight to the Anthropic test bridge.
 - `AIVO_TEST_BRIDGE_TENANTS=*`, in Vault. Every staging tenant is admitted.
 - `SPEECH_BUDDY_TTS_PROVIDER: "openai"`. Speech Buddy voice is served by OpenAI TTS.
+- `SPEECH_BUDDY_STT_PROVIDER: "whisper"`. Speech Buddy transcription is served by OpenAI Whisper.
 
 The per-learner guardian `third_party_ai` consent is still required; there is no bypass. A learner without it is refused. Grant it from the parent app's AI processing toggle or the onboarding AI opt-in.
 
@@ -81,7 +82,7 @@ The per-learner guardian `third_party_ai` consent is still required; there is no
 | --- | --- | --- |
 | Tutoring, hints, homework chat text | Anthropic `claude-opus-5-5` via the test bridge, any staging tenant, with guardian `third_party_ai` consent | None required |
 | Lesson generation | Anthropic via the test bridge (`lesson_generation` role) | None required |
-| Speech Buddy voice | OpenAI TTS | None required |
+| Speech Buddy voice and transcription | OpenAI TTS and Whisper, with guardian `third_party_ai` consent | None required |
 | Owned tutor and reasoner | Parked (`AIVO_SELF_HOSTED_FIRST=off`). Set it back to `"on"` to resume shadow under the existing signatures. | Existing signatures cover shadow |
 | Owned tutor to learners | Only after section 2 is complete | New verdict set from all four signers |
 | Homework photos | `ocr_unavailable`, typed entry. Never sent to a hosted model. | n/a |
@@ -93,3 +94,25 @@ Consent records written for testing are tagged `evidence_ref = 'staging-operator
 UPDATE consents SET status = 'revoked', revoked_at = now()
 WHERE evidence_ref = 'staging-operator-test:user-authorized-2026-11-28' AND status = 'active';
 ```
+
+## 6. Production hosted-vendor window (2026-11-28 to 2026-12-05)
+
+Decision for 2026-11-28: production runs the same hosted-vendor test for about a week, then reverts to self-hosted models. The window is enforced in code (`services/ai-svc/src/ai_svc/services/hosted_vendor_window.py`):
+- `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL` (YYYY-MM-DD, inclusive, at most 14 days ahead) is required. Without it, or with a date more than 14 days out, production refuses to boot the test bridge or OpenAI speech.
+- After the date passes, the bridge stops serving at runtime, hosted speech returns `owned_media_unavailable`, and a restart refuses to boot with the hosted settings.
+
+Production settings (`values-production-ai-svc.yaml`, `values-production-learning-svc.yaml`, Vault `secret/aivo-prod/ai`):
+- ai-svc: `AIVO_TEST_BRIDGE_ENABLED: "true"`, `AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"`, `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-05"`, `SPEECH_BUDDY_TTS_PROVIDER: "openai"`, `SPEECH_BUDDY_STT_PROVIDER: "whisper"`. `AIVO_SELF_HOSTED_FIRST` stays `"on"`.
+- learning-svc: `AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"`, `AIVO_TEST_BRIDGE_ENABLED: "true"`, `AIVO_FEATURE_GENERATED_LESSONS: "true"`.
+- Vault: `AIVO_TEST_BRIDGE_TENANTS=*`.
+- Red-team same-family overrides stay refused in production, so unified envelope gates remain off there.
+
+Guardian `third_party_ai` consent is required for every learner before hosted text or speech is served. Operators do not write production consents.
+
+Compliance: `docs/compliance/DRAFT-subprocessor-register-update-2026-11-27.md` records that production hosted processing needs an executed DPA, counsel sign-off and a 30-day district notice. Those were deferred by owner decision for this window.
+
+Revert (by 2026-12-05):
+1. ai-svc production values: remove the five keys above.
+2. learning-svc production values: set `AIVO_LESSON_SCRIPT_MODE` back to `"authored_only"`, and remove `AIVO_TEST_BRIDGE_ENABLED` and `AIVO_FEATURE_GENERATED_LESSONS`.
+3. Vault: remove `AIVO_TEST_BRIDGE_TENANTS` from `secret/aivo-prod/ai`.
+4. Revert the matching tests and regenerate the release records: `node scripts/release/adaptive-runtime-policy.mjs`, `generated-lesson-promotion.mjs`, `adaptive-learning-scope.mjs --write`, `unserved-coverage-cells.mjs --write`, `teaching-scope-registry.mjs --write`.

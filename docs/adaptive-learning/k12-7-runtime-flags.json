@@ -25,6 +25,11 @@
         "date": "2026-11-18",
         "change": "learning-svc now mounts the aivo-enterprise-flags ConfigMap in production and staging (values-<env>-learning-svc.yaml envFrom). Entries for flags learning-svc reads from that map changed source from code_default to explicit; their values are the ones the ConfigMap declares. Only AIVO_FEATURE_GENERATED_LESSONS in production changes value (unset to false): the kill switch is now engaged, and the served mode stays authored_only, which AIVO_LESSON_SCRIPT_MODE already pinned.",
         "supersedes": "the historicalDifferencesClosed entry for AIVO_FEATURE_GENERATED_LESSONS (learning-svc, production), which described the unmounted state"
+      },
+      {
+        "date": "2026-11-28",
+        "change": "Time-boxed hosted-vendor test window (owner decision, revert by 2026-12-05): learning-svc production pins AIVO_LESSON_SCRIPT_MODE=llm_test_bridge and states AIVO_FEATURE_GENERATED_LESSONS=\"true\" in the Helm env. Lessons generate through ai-svc's Anthropic test bridge for AIVO_TEST_BRIDGE_TENANTS; ai-svc stops bridge egress after AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL. Revert restores authored_only and drops the stated switch.",
+        "supersedes": "the 2026-11-18 production values for AIVO_LESSON_SCRIPT_MODE (authored_only) and AIVO_FEATURE_GENERATED_LESSONS (false from the mounted ConfigMap)"
       }
     ]
   },
@@ -33,9 +38,9 @@
       "flag": "AIVO_LESSON_SCRIPT_MODE",
       "service": "learning-svc",
       "environment": "production",
-      "value": "authored_only",
+      "value": "llm_test_bridge",
       "source": "explicit",
-      "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:28",
+      "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:48",
       "effect": "Source of lesson-shell content (services/lesson-script-mode.ts:73). authored_only: reviewed authored templates only; no generation endpoint is called; an objective with no authored template is served as labelled practice (studio practice or an in-band unbound lesson) or refused with a typed empty_curriculum reason. An llm mode refuses to boot in production/staging without a sealed scorecard."
     },
     {
@@ -51,10 +56,10 @@
       "flag": "AIVO_FEATURE_GENERATED_LESSONS",
       "service": "learning-svc",
       "environment": "production",
-      "value": "false",
+      "value": "true",
       "source": "explicit",
-      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102",
-      "effect": "Kill switch only: an explicit falsy value forces authored_only. The aivo-enterprise-flags ConfigMap declares it \"false\" and learning-svc's production pods mount that ConfigMap (values-production-learning-svc.yaml envFrom), so the kill switch IS engaged. The served mode is authored_only either way, because AIVO_LESSON_SCRIPT_MODE is also pinned to authored_only in the Helm env."
+      "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:50",
+      "effect": "Kill switch only: an explicit falsy value forces authored_only. The aivo-enterprise-flags ConfigMap declares it \"false\", but values-production-learning-svc.yaml states \"true\" in the Helm env, which wins over the envFrom copy, so the kill switch is NOT engaged during the time-boxed hosted-vendor test window (llm_test_bridge)."
     },
     {
       "flag": "AIVO_FEATURE_GENERATED_LESSONS",

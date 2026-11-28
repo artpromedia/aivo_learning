@@ -50,6 +50,8 @@ from typing import Any
 
 import anthropic
 
+from .hosted_vendor_window import hosted_vendors_permitted
+
 logger = logging.getLogger("ai-svc.anthropic_test_bridge")
 
 SERVED_BY_TEST_BRIDGE = "test_bridge"
@@ -176,13 +178,16 @@ class TestBridgeConfig:
     def allows(self, tenant_id: str | None) -> bool:
         """True only when enabled, tenant is listed, and tenant is not cut over.
 
-        ``*`` in ``AIVO_TEST_BRIDGE_TENANTS`` lists every tenant. The bridge is
-        refused at boot in production, so the wildcard is staging/test only;
-        per-learner third_party_ai consent is still required on every call.
+        ``*`` in ``AIVO_TEST_BRIDGE_TENANTS`` lists every tenant. In production
+        the bridge serves only inside the time-boxed hosted-vendor window and
+        stops the moment it closes; per-learner third_party_ai consent is still
+        required on every call.
         """
         if not self.enabled or not tenant_id or not self.tenants:
             return False
         if tenant_id in self.cutover_tenants:
+            return False
+        if not hosted_vendors_permitted():
             return False
         return TENANT_WILDCARD in self.tenants or tenant_id in self.tenants
 
@@ -251,7 +256,9 @@ def test_bridge_config(env: Mapping[str, str] | None = None) -> TestBridgeConfig
     try:
         timeout_seconds = float(e.get("AIVO_TEST_BRIDGE_TIMEOUT_SECONDS", "60"))
     except ValueError:
-        raise RuntimeError("AIVO_TEST_BRIDGE_TIMEOUT_SECONDS must be a finite positive number") from None
+        raise RuntimeError(
+            "AIVO_TEST_BRIDGE_TIMEOUT_SECONDS must be a finite positive number"
+        ) from None
     if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 300:
         raise RuntimeError("AIVO_TEST_BRIDGE_TIMEOUT_SECONDS must be in (0, 300]")
 
@@ -464,9 +471,7 @@ class _BridgeMetricsLedger:
         self._spend_cents[tenant_id] += max(0, cost_cents)
         self._tokens[tenant_id] += max(0, total_tokens)
 
-    def record_refusal(
-        self, tenant_id: str, *, cost_cents: int = 0, total_tokens: int = 0
-    ) -> None:
+    def record_refusal(self, tenant_id: str, *, cost_cents: int = 0, total_tokens: int = 0) -> None:
         self._roll_if_needed()
         self._requests[tenant_id] += 1
         self._refusals[tenant_id] += 1

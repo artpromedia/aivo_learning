@@ -41,9 +41,9 @@
     "ownedModels": {
       "source": "docs/release/teaching-scope-registry.generated.json",
       "registryInputs": {
-        "workOrderSha256": "8bdcd84f62c0a29124298126ed512b5e9010085fa6ca8d4f9c09656cde556046",
+        "workOrderSha256": "03f07e2fcd7b9e3d9dc32b121ef5432d8f2ee4eb410fa4028ff65e98cea00d37",
         "workOrderScopeVersion": "2026-11-18.1",
-        "unservedCoverageCellsSha256": "441d2b8a3494496c412f4d2aaccecdf392308b3819a89824f49c345e53385c63",
+        "unservedCoverageCellsSha256": "6f8bbd3a15f7d17196a12fcc964f0a2dd175a0f912a46fead4fb9483819195ff",
         "supportedMatrixSha256": "b7ce1d1741349067a45c48041f67e978f0836607a62b43bda0a61792e0152ca1",
         "supportedMatrixVersion": "2026-10-25.1",
         "servingCeilingSha256": "f7bc730f1dc6b0161f752fdde96bebbe8bc2cef2675176d5e1701c40971fa2db"
@@ -925,9 +925,9 @@
       "file": "infra/helm/aivo-service/values-production-learning-svc.yaml",
       "key": "env.AIVO_LESSON_SCRIPT_MODE",
       "current": {
-        "mode": "authored_only",
+        "mode": "llm_test_bridge",
         "pinnedIn": "infra/helm/aivo-service/values-production-learning-svc.yaml",
-        "ciGate": "pending_certification"
+        "ciGate": "test_bridge"
       },
       "target": "llm_required",
       "mayMove": false,
@@ -939,26 +939,26 @@
       ],
       "servingEnv": {
         "source": {
-          "AIVO_LESSON_SCRIPT_MODE": "authored_only",
-          "AIVO_FEATURE_GENERATED_LESSONS": "false",
+          "AIVO_LESSON_SCRIPT_MODE": "llm_test_bridge",
+          "AIVO_FEATURE_GENERATED_LESSONS": "true",
           "AIVO_KILL_GENERATED_LESSONS": null
         },
-        "killSwitchFlagFrom": "infra/k8s/base/enterprise/feature-flags-configmap.yaml",
+        "killSwitchFlagFrom": "infra/helm/aivo-service/values-production-learning-svc.yaml",
         "afterPromotion": null
       },
       "changes": [
         {
           "file": "infra/helm/aivo-service/values-production-learning-svc.yaml",
           "key": "env.AIVO_LESSON_SCRIPT_MODE",
-          "from": "authored_only",
+          "from": "llm_test_bridge",
           "to": "llm_required"
         },
         {
           "file": "infra/helm/aivo-service/values-production-learning-svc.yaml",
           "key": "env.AIVO_FEATURE_GENERATED_LESSONS",
-          "from": null,
+          "from": "true",
           "to": "true",
-          "note": "not stated in this file today; the effective value is \"false\" from infra/k8s/base/enterprise/feature-flags-configmap.yaml"
+          "note": null
         },
         {
           "file": "infra/helm/aivo-service/values-production-learning-svc.yaml",

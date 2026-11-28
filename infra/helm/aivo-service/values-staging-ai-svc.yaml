@@ -66,10 +66,11 @@ env:
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"
-  # Staging testing on hosted vendors: Speech Buddy voice via OpenAI TTS
-  # (OPENAI_API_KEY from ai-common-secrets). Refused at boot in production,
-  # which stays on owned TTS.
+  # Staging testing on hosted vendors: Speech Buddy voice via OpenAI TTS and
+  # Whisper STT (OPENAI_API_KEY from ai-common-secrets), each call gated on
+  # guardian third_party_ai consent.
   SPEECH_BUDDY_TTS_PROVIDER: "openai"
+  SPEECH_BUDDY_STT_PROVIDER: "whisper"
   # X13: the last-resort local copy of a Speech Buddy hard flag that reached
   # neither comms-svc nor its durable queue (safety_hard_flag_queue). The root
   # file system is read-only, so it lives on the pod's /tmp emptyDir: it

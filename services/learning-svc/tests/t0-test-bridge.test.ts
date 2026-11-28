@@ -79,6 +79,20 @@ describe("Prompt T0: learning-svc llm_test_bridge mode", () => {
     assert.equal(effectiveLessonScriptModeForTenant("tenant-ws8-family", killedEnv), "authored_only");
   });
 
+  it("a `*` tenant list admits every tenant except cutover tenants", () => {
+    const env = {
+      NODE_ENV: "production",
+      AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge",
+      AIVO_TEST_BRIDGE_ENABLED: "true",
+      AIVO_TEST_BRIDGE_TENANTS: "*",
+      AIVO_TEST_BRIDGE_CUTOVER_TENANTS: "tenant-cutover",
+    };
+    assert.equal(isTestBridgeTenant("tenant-real-family", env), true);
+    assert.equal(isTestBridgeTenant("tenant-cutover", env), false);
+    assert.equal(isTestBridgeTenant("", env), false);
+    assert.equal(effectiveLessonScriptModeForTenant("tenant-real-family", env), "llm_test_bridge");
+  });
+
   it("accepts Learning Studio test_bridge certification ONLY for allow-listed bridge tenants", () => {
     const env = {
       NODE_ENV: "staging",

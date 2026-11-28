@@ -27,19 +27,26 @@ around it. ``scripts/check-no-hosted-sdk-imports.mjs`` pins that boundary.
 
 from __future__ import annotations
 
+import contextvars
 import json
 import logging
 import math
 import os
-from collections.abc import Awaitable, Callable, Sequence
+import time
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from ..log_redaction import hash_stable_id
-from .budget_caps import require_tenant_budget
+from .budget_caps import get_ledger, require_tenant_budget
+from .hosted_vendor_window import hosted_vendors_permitted
 from .routing_receipts import emit_routing_receipt
 
 logger = logging.getLogger("ai-svc.media_gateway")
+
+_media_learner: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "aivo_media_learner", default=None
+)
 
 MediaModality = Literal["transcription", "speech", "image_generation"]
 MEDIA_MODALITIES: tuple[MediaModality, ...] = ("transcription", "speech", "image_generation")
@@ -295,6 +302,24 @@ def _cost_for(
     )
 
 
+def bind_media_learner(learner_id: str | None) -> None:
+    """Bind the learner whose consent governs hosted media calls in this task."""
+    _media_learner.set(learner_id or None)
+
+
+def hosted_media_enabled(modality: str, env: Mapping[str, str] | None = None) -> bool:
+    """True only when an operator explicitly picked the hosted speech provider
+    for this modality and the hosted-vendor window permits it."""
+    e = os.environ if env is None else env
+    if modality == "speech":
+        chosen = (e.get("SPEECH_BUDDY_TTS_PROVIDER") or "").strip().lower() == "openai"
+    elif modality == "transcription":
+        chosen = (e.get("SPEECH_BUDDY_STT_PROVIDER") or "").strip().lower() == "whisper"
+    else:
+        chosen = False
+    return chosen and hosted_vendors_permitted(e)
+
+
 async def run_governed_media_call(
     *,
     modality: MediaModality,
@@ -306,19 +331,104 @@ async def run_governed_media_call(
     input_chars: int = 0,
     requested_model: str | None = None,
 ) -> MediaResult:
-    """Refuse legacy vendor callbacks under the owned-only runtime policy.
+    """Run one hosted media call under tenant budget + receipt governance.
 
-    Pricing/receipt helpers remain available for cache and integration code.
-    A future owned adapter requires its own governed implementation; a model
-    label supplied by a caller cannot authorize the legacy callback.
+    Refused (``owned_media_unavailable``) unless the operator explicitly chose
+    the hosted provider for this modality (``SPEECH_BUDDY_TTS_PROVIDER=openai``
+    / ``SPEECH_BUDDY_STT_PROVIDER=whisper``) and the hosted-vendor window
+    permits it (production: time-boxed). A model label supplied by a caller
+    can never authorize the callback on its own.
+
+    Order of operations is the safety property: the tenant is required and
+    the ledger pre-flight checked BEFORE ``attempt`` is invoked for the first
+    model, so no learner byte leaves the process unattributed or over cap.
     """
     if modality not in ("transcription", "speech"):
         raise ValueError(f"run_governed_media_call does not serve {modality!r}")
-    # The existing attempt callbacks invoke vendor SDKs. They must never run
-    # under AIVO's owned-only runtime policy, even if a caller relabels a
-    # model id. A governed owned STT/TTS adapter is a separate capability.
-    require_tenant_budget(tenant_id, purpose=purpose)
-    raise MediaEgressFailed(modality, [], RuntimeError("owned_media_unavailable"))
+    tenant = require_tenant_budget(tenant_id, purpose=purpose)
+    if not hosted_media_enabled(modality):
+        raise MediaEgressFailed(modality, [], RuntimeError("owned_media_unavailable"))
+    # Hosted speech carries a child's voice or tutoring text, so it needs the
+    # same guardian third_party_ai consent as hosted text. No bound learner
+    # (or no consent) fails closed.
+    learner_id = _media_learner.get()
+    from .third_party_ai_permission import has_third_party_ai_permission
+
+    if not learner_id or not await has_third_party_ai_permission(tenant, learner_id):
+        raise MediaEgressFailed(modality, [], RuntimeError("third_party_ai_permission_missing"))
+    await get_ledger().check(tenant)
+
+    chain = [m for m in models if m]
+    route: list[dict[str, Any]] = []
+    last_error: Exception | None = None
+    for model in chain:
+        started = time.perf_counter()
+        try:
+            output = await attempt(model)
+        except Exception as exc:  # provider error → next model, recorded
+            logger.warning("media %s model %s failed: %s", modality, model, type(exc).__name__)
+            route.append(
+                _route_entry(
+                    model=model,
+                    modality=modality,
+                    outcome="error",
+                    input_bytes=input_bytes,
+                    input_chars=input_chars,
+                    error=type(exc).__name__,
+                )
+            )
+            last_error = exc
+            continue
+        duration_ms = int((time.perf_counter() - started) * 1000)
+        cost_cents = _cost_for(
+            modality, model, input_bytes=input_bytes, input_chars=input_chars, output=output
+        )
+        await get_ledger().record(tenant, cost_cents)
+        route.append(
+            _route_entry(
+                model=model,
+                modality=modality,
+                outcome="served",
+                input_bytes=input_bytes,
+                input_chars=input_chars,
+                output_bytes=output.output_bytes,
+            )
+        )
+        receipt_id = emit_media_receipt(
+            modality=modality,
+            purpose=purpose,
+            tenant_id=tenant,
+            requested_model=requested_model,
+            served_model=model,
+            route=route,
+            cost_cents=cost_cents,
+            response_text=output.text or "",
+        )
+        return MediaResult(
+            modality=modality,
+            model=model,
+            provider=provider_for(model),
+            receipt_id=receipt_id,
+            cost_cents=cost_cents,
+            input_bytes=input_bytes,
+            input_chars=input_chars,
+            output_bytes=output.output_bytes,
+            duration_ms=duration_ms,
+            output=output,
+        )
+
+    logger.error(
+        json.dumps(
+            {
+                "event": "media_egress_failed",
+                "modality": modality,
+                "purpose": purpose,
+                "tenant_scope": hash_stable_id(tenant),
+                "route": route,
+            }
+        )
+    )
+    raise MediaEgressFailed(modality, route, last_error)
 
 
 __all__ = [
@@ -333,6 +443,7 @@ __all__ = [
     "MediaModality",
     "MediaOutput",
     "MediaResult",
+    "bind_media_learner",
     "emit_media_receipt",
     "estimate_speech_cost_cents",
     "estimate_transcription_cost_cents",

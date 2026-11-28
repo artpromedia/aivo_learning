@@ -15,7 +15,15 @@ from ai_svc.routes import speech_tts
 from ai_svc.services.media_gateway import MediaOutput, MediaResult
 
 TOKEN = "speech-tts-contract-token"
-WAV = b"RIFF" + (36).to_bytes(4, "little") + b"WAVEfmt " + b"\x00" * 24 + b"data" + (0).to_bytes(4, "little") + b"\x01\x00" * 8
+WAV = (
+    b"RIFF"
+    + (36).to_bytes(4, "little")
+    + b"WAVEfmt "
+    + b"\x00" * 24
+    + b"data"
+    + (0).to_bytes(4, "little")
+    + b"\x01\x00" * 8
+)
 
 
 def _provider_body(text: str, locale: str) -> dict:
@@ -61,7 +69,10 @@ def client(monkeypatch):
     return test_client
 
 
-@pytest.mark.parametrize(("locale", "lang", "text"), [("en-US", "en", "Hello, let us count."), ("es-MX", "es", "Hola, vamos a contar.")])
+@pytest.mark.parametrize(
+    ("locale", "lang", "text"),
+    [("en-US", "en", "Hello, let us count."), ("es-MX", "es", "Hola, vamos a contar.")],
+)
 def test_provider_body_synthesizes_in_the_requested_language(client, locale, lang, text):
     res = client.post(
         "/api/ai/v1/speech/synthesize",
@@ -83,3 +94,22 @@ def test_provider_body_synthesizes_in_the_requested_language(client, locale, lan
 def test_missing_internal_token_is_refused(client):
     res = client.post("/api/ai/v1/speech/synthesize", json=_provider_body("Hola", "es"))
     assert res.status_code == 401
+
+
+def test_openai_tts_boots_in_production_only_inside_the_dated_window():
+    from datetime import UTC, datetime, timedelta
+
+    import pytest
+
+    from ai_svc.speech_buddy.tts import TTSConfigurationError, validate_tts_startup_config
+
+    today = datetime.now(UTC).date()
+    env = {"NODE_ENV": "production", "SPEECH_BUDDY_TTS_PROVIDER": "openai", "OPENAI_API_KEY": "k"}
+    with pytest.raises(TTSConfigurationError):
+        validate_tts_startup_config(env)
+    env["AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL"] = (today + timedelta(days=7)).isoformat()
+    assert validate_tts_startup_config(env) == "openai"
+    with pytest.raises(TTSConfigurationError):
+        validate_tts_startup_config({**env, "OPENAI_API_KEY": ""})
+    with pytest.raises(TTSConfigurationError):
+        validate_tts_startup_config({**env, "SPEECH_BUDDY_TTS_PROVIDER": "mock"})
