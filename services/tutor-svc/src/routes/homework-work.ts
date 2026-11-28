@@ -24,6 +24,11 @@
  *     sent to a model (../lib/homework-ink.ts).
  *   GET  /api/tutors/homework/session/:sessionId/ink
  *     The attempt's saved ink, by item, with its strokes, for resume.
+ *   POST /api/tutors/homework/session/:sessionId/ink/turn-in
+ *     LJ WS5: turn the saved ink in (work-turn-in/1) with the answer the
+ *     learner confirms (LJ-D6). Only the confirmed answer is judged, against
+ *     an answer the server trusts, else `not_checked`; the strokes are kept
+ *     as working (../lib/homework-turn-in.ts).
  *
  * Registered by registerHomeworkRoutes (./homework.ts), which passes its own
  * authentication and learner-access helpers so every route here decides
@@ -31,13 +36,15 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
-import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
+import { homeworkAssignments, homeworkSessions, homeworkWorkInks, learners } from "@aivo/db";
 import type { JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { LEARNER_WORK_MAX_BYTES, learnerWorkSchema } from "@aivo/lesson-shell/client";
 import { emitTutorAudit } from "../lib/audit.js";
 import { homeworkInkLogFields, homeworkInkStore, homeworkInkView, parseHomeworkInk, readHomeworkInks, saveHomeworkInk } from "../lib/homework-ink.js";
 import { holdUntilDiscoveryReleased } from "../lib/discovery-release.js";
+import { HOMEWORK_TURN_IN_CONTRACT } from "../lib/homework-contracts.js";
+import { judgeTurnIn, parseWorkTurnIn, turnInResult, withTurnIn, type HomeworkTurnInRecord } from "../lib/homework-turn-in.js";
 import {
   authorizeHomeworkWorkArtifacts,
   clientRecognition,
@@ -45,6 +52,7 @@ import {
   decideHomeworkWorkRebind,
   decideHomeworkWorkSave,
   homeworkActor,
+  homeworkTurnGate,
   homeworkWorkLogFields,
   homeworkWorkView,
   loadHomeworkRecognition,
@@ -57,6 +65,7 @@ import {
   putTutorsHomeworkSessionBySessionIdInkSchema,
   putTutorsHomeworkSessionBySessionIdWorkSchema,
   tutorsHomeworkConfirmationSchema,
+  tutorsHomeworkSessionBySessionIdInkTurnInSchema,
   tutorsHomeworkSessionBySessionIdWorkRebindSchema,
 } from "./schemas.js";
 
@@ -78,6 +87,11 @@ export interface HomeworkWorkRouteDeps {
   sendAuditUnavailable(reply: FastifyReply): unknown;
   /** The version row values of an upload that predates version rows (or null). */
   materializeVersion(tx: any, assignment: any): Promise<Record<string, unknown> | null>;
+  /** The stored item with its server-held key and the key's origin (the turn-in judge reads it). */
+  resolveItem?(
+    assignment: any,
+    itemNumber: unknown,
+  ): { itemNumber: string; text: string; expectedAnswer?: string | null; expectedAnswerSource?: string | null; choices?: readonly string[] | null } | null;
 }
 
 const isInt = (value: unknown, min: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= min;
@@ -324,6 +338,111 @@ export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: 
       const recognition = assignment ? await loadHomeworkRecognition(db, assignment) : null;
       const items = await readHomeworkInks(db, homeworkInkStore(), { sessionId, ...(itemNumber !== undefined ? { itemNumber: String(itemNumber) } : {}), recognition });
       return { sessionId, assignmentId: session.homeworkAssignmentId, items };
+    },
+  );
+
+  app.post(
+    "/api/tutors/homework/session/:sessionId/ink/turn-in",
+    { schema: tutorsHomeworkSessionBySessionIdInkTurnInSchema },
+    async (request, reply) => {
+      const ctx = await writableSession(request, reply as FastifyReply);
+      if ("done" in ctx) return ctx.done;
+      const { authUser, sessionId, session, assignment } = ctx;
+      const body = (request.body ?? {}) as { itemNumber?: string | number; questionRevision?: number; questionId?: string; turnIn?: unknown };
+      if (body.itemNumber === undefined || body.itemNumber === null || !isInt(body.questionRevision, 1)) {
+        return reply.code(400).send({ error: "itemNumber and questionRevision are required", code: "invalid_turn_in_request" });
+      }
+      const itemNumber = String(body.itemNumber);
+      const parsed = parseWorkTurnIn(body.turnIn);
+      if (!parsed.ok) return reply.code(parsed.refusal.status).send(parsed.refusal.body);
+      const turnIn = parsed.turnIn;
+
+      // C18: the question is confirmed and is the one the learner drew on.
+      const recognition = await loadHomeworkRecognition(db, assignment);
+      const gate = homeworkTurnGate(recognition, {
+        sessionId,
+        runtimeState: session.runtimeState,
+        itemNumber,
+        body: { questionRevision: body.questionRevision, ...(typeof body.questionId === "string" ? { questionId: body.questionId } : {}) },
+      });
+      if (gate.refusal) return reply.code(gate.refusal.status as 409).send({ ...gate.refusal.body, sessionId });
+      const rItem = recognition?.items.find((item) => item.itemNumber === itemNumber) ?? null;
+
+      // The strokes are this attempt's saved ink for this item, at its current revision.
+      const [ink] = await db
+        .select({
+          id: homeworkWorkInks.id,
+          learnerId: homeworkWorkInks.learnerId,
+          sessionId: homeworkWorkInks.sessionId,
+          itemNumber: homeworkWorkInks.itemNumber,
+          revision: homeworkWorkInks.revision,
+          questionRevision: homeworkWorkInks.questionRevision,
+        })
+        .from(homeworkWorkInks)
+        .where(eq(homeworkWorkInks.id, turnIn.strokesRef.artifactId))
+        .limit(1);
+      if (
+        !ink ||
+        ink.id !== turnIn.strokesRef.artifactId ||
+        ink.learnerId !== session.learnerId ||
+        ink.sessionId !== sessionId ||
+        String(ink.itemNumber) !== itemNumber
+      ) {
+        return reply.code(409).send({ error: "Save your working on this question first.", code: "turn_in_strokes_not_found", retryable: false, sessionId });
+      }
+      if (ink.revision !== turnIn.strokesRef.artifactRevision || (rItem && ink.questionRevision !== rItem.revision)) {
+        return reply.code(409).send({
+          error: "Your working changed. Reload it first.",
+          code: "turn_in_strokes_stale",
+          retryable: false,
+          sessionId,
+          current: { artifactId: ink.id, artifactRevision: ink.revision },
+        });
+      }
+
+      // Judged on the confirmed answer only (never the strokes, never a recognition).
+      const item = deps.resolveItem ? deps.resolveItem(assignment, itemNumber) : null;
+      const { judged, basis } = judgeTurnIn(item, turnIn.confirmedAnswer.text);
+      // The server's view of help wins: a hint served on this item makes the work supported.
+      const messages = Array.isArray(session.messages) ? (session.messages as Array<Record<string, unknown>>) : [];
+      const helped = messages.some(
+        (m) => m && m.role === "assistant" && String(m.problemNumber) === itemNumber && ["reread", "prompt", "scaffold"].includes(String(m.rung)),
+      );
+      const entry: HomeworkTurnInRecord = {
+        contract: HOMEWORK_TURN_IN_CONTRACT,
+        itemNumber,
+        questionId: rItem?.questionId ?? null,
+        questionRevision: body.questionRevision!,
+        workMode: turnIn.workMode,
+        strokesRef: turnIn.strokesRef,
+        confirmedAnswer: turnIn.confirmedAnswer,
+        recognition: turnIn.recognition ?? null,
+        supported: turnIn.supported || helped,
+        judged,
+        basis,
+        at: new Date().toISOString(),
+        by: homeworkActor(authUser, session.learnerId),
+      };
+      await db.transaction(async (tx: any) => {
+        const [row] = await tx.select().from(homeworkSessions).where(eq(homeworkSessions.id, sessionId)).for("update");
+        await tx
+          .update(homeworkSessions)
+          .set({ runtimeState: withTurnIn(row?.runtimeState ?? session.runtimeState, entry) })
+          .where(eq(homeworkSessions.id, sessionId));
+      });
+      const [tenantRow] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, session.learnerId));
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_HOMEWORK_WORK_TURNED_IN",
+        tenantId: tenantRow?.tenantId ?? null,
+        learnerId: session.learnerId,
+        sessionId,
+        // Ids, revisions and codes only: never the answer, the strokes or a key.
+        details: { assignmentId: assignment.id, itemNumber, questionRevision: entry.questionRevision, workMode: entry.workMode, judged, basis, supported: entry.supported },
+      });
+      logger.info("homework working turned in (ids, revisions and codes only)", { sessionId, itemNumber, judged, workMode: entry.workMode });
+      return reply.code(200).send({ sessionId, turnIn: turnInResult(entry) });
     },
   );
 

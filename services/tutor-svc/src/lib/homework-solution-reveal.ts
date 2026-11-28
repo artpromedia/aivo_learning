@@ -213,6 +213,21 @@ export function attemptShowsWork(content: unknown, check: Pick<HomeworkWorkCheck
   return (text.match(/\S+/g) ?? []).length >= 5;
 }
 
+/**
+ * LJ WS5: ink turned in with a confirmed answer on the item's question as it
+ * reads now (lib/homework-turn-in.ts, `runtimeState.turnIns`). Each is an
+ * attempt with its work shown. Read here directly so this module does not
+ * import the turn-in module (which imports this one).
+ */
+export function turnInAttempts(runtimeState: unknown, itemNumber: string, questionRevision: number | null | undefined): number {
+  const list = record(record(runtimeState).turnIns)[itemNumber];
+  if (!Array.isArray(list)) return 0;
+  return list.filter((entry) => {
+    const r = record(entry);
+    return r.contract === "homework-turn-in/1" && (questionRevision == null || r.questionRevision === questionRevision);
+  }).length;
+}
+
 export const addSolutionRevealEvidence = (a: SolutionRevealEvidence, b: SolutionRevealEvidence): SolutionRevealEvidence => ({
   verifiedAttempts: a.verifiedAttempts + b.verifiedAttempts,
   hintsServed: a.hintsServed + b.hintsServed,
@@ -877,6 +892,8 @@ export function solutionRevealItemStatus(input: {
         draft: record(record(row.runtimeState).drafts)[input.itemNumber],
       }),
     );
+    // Turned-in working on the question as it reads now is an attempt with work shown.
+    evidence = { ...evidence, verifiedAttempts: evidence.verifiedAttempts + turnInAttempts(row.runtimeState, input.itemNumber, rItem?.revision) };
   }
   const found = rItem ? findSolutionReveal(input.rows, rItem, input.now) : null;
   const revealed = found && found.record.status === "revealed" ? revealedSolutionView(found.row, found.record) : null;

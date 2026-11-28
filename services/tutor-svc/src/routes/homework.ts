@@ -133,6 +133,7 @@ import {
   homeworkStepProgress,
   intentConsumesHint,
   isStepPhase,
+  withTurnInProgress,
   type StepPlanItem,
 } from "../lib/homework-step-plan.js";
 import { homeworkRevealPolicyView, loadHomeworkRevealPolicy } from "../lib/homework-reveal-policy.js";
@@ -843,6 +844,7 @@ async function homeworkSessionReleaseView(
     turns: currentCoachingTurns(Array.isArray(input.messages) ? input.messages : [], input.recognition ?? null),
     subject: input.assignment?.detectedSubject ?? input.assignment?.subject ?? null,
     locale,
+    runtimeState: input.runtimeState,
   });
   // A stored solution is not a chat turn: a client reads it from
   // `solutionReveal`, never from `messages`.
@@ -1590,6 +1592,18 @@ async function loadAssignmentVersion(db: any, assignment: any, version: number):
     selectedProblem: null,
     provenance: { legacy: true },
   };
+}
+
+/** One stored item with its server-held key and where the key came from (the reveal and the turn-in judge read it). */
+function resolveSolutionItem(assignment: any, itemNumber: unknown) {
+  const item = homeworkReleaseItems(assignment).resolveItem(itemNumber == null ? null : String(itemNumber));
+  if (!item) return null;
+  // Where the stored key came from, when the row says (nothing writes it
+  // today; see AUTHORITATIVE_KEY_SOURCES in lib/homework-solution-reveal.ts).
+  const rows = servedProblemRows(assignment);
+  const row = rows.find((candidate, i) => normalizeHomeworkProblem(candidate, i + 1).itemNumber === item.itemNumber);
+  const source = row && typeof row === "object" ? (row as Record<string, unknown>).expected_answer_source : null;
+  return { ...item, expectedAnswerSource: typeof source === "string" ? source : null };
 }
 
 export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
@@ -3705,7 +3719,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               subject: stepSubject,
               questionText: stepItem?.question.text ?? currentItem?.text ?? null,
               locale: typeof locale === "string" ? locale : null,
-              done: homeworkStepProgress(turns, currentProblemNumber),
+              done: withTurnInProgress(homeworkStepProgress(turns, currentProblemNumber), runtimeState, currentProblemNumber, stepItem?.revision),
             });
       const helperMeta = (cue?: string): HomeworkHelperReplyMeta => ({
         contract: HOMEWORK_HELPER_REPLY_CONTRACT,
@@ -4740,21 +4754,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
     aiSvcUrl: AI_SVC_URL,
     internalAiToken: INTERNAL_AI_TOKEN,
     generalPersonaSku: HOMEWORK_GENERAL_PERSONA_SKU,
-    resolveItem: (assignment, itemNumber) => {
-      const item = homeworkReleaseItems(assignment).resolveItem(itemNumber == null ? null : String(itemNumber));
-      if (!item) return null;
-      // Where the stored key came from, when the row says (nothing writes it
-      // today; see AUTHORITATIVE_KEY_SOURCES in lib/homework-solution-reveal.ts).
-      const rows: unknown[] =
-        Array.isArray(assignment?.adaptedProblems) && assignment.adaptedProblems.length > 0
-          ? assignment.adaptedProblems
-          : Array.isArray(assignment?.extractedProblems)
-            ? assignment.extractedProblems
-            : [];
-      const row = rows.find((candidate, i) => normalizeHomeworkProblem(candidate, i + 1).itemNumber === item.itemNumber);
-      const source = row && typeof row === "object" ? (row as Record<string, unknown>).expected_answer_source : null;
-      return { ...item, expectedAnswerSource: typeof source === "string" ? source : null };
-    },
+    resolveItem: resolveSolutionItem,
     validItemNumbers: (assignment) => homeworkReleaseItems(assignment).items.map((item) => item.itemNumber),
     focusSubject: (assignment) =>
       HOMEWORK_SUBJECT_TO_FOCUS[normalizeSubjectKey(assignment?.detectedSubject || "OTHER")] ||
@@ -4776,6 +4776,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
   registerHomeworkRevealPolicyRoutes(app, db, { extractAuth });
 
   registerHomeworkWorkRoutes(app, db, {
+    resolveItem: resolveSolutionItem,
     extractAuth,
     verifyLearnerOwnership,
     authorizeHomeworkLearnerRead,

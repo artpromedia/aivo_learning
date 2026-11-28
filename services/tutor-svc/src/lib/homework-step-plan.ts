@@ -29,6 +29,7 @@ import {
   type HomeworkStepPhase,
   type HomeworkStepPlan,
 } from "./homework-contracts.js";
+import { currentTurnIns } from "./homework-turn-in.js";
 
 // ── the step engine (moved from homework-svc) ───────────────────────────────
 
@@ -240,6 +241,21 @@ export function homeworkStepProgress(turns: readonly unknown[], itemNumber: stri
   return done;
 }
 
+/**
+ * LJ WS5: working turned in with a confirmed answer on the question as it
+ * reads now completes SOLVE (lib/homework-turn-in.ts).
+ */
+export function withTurnInProgress(
+  done: ReadonlySet<HomeworkStepPhase>,
+  runtimeState: unknown,
+  itemNumber: string,
+  questionRevision: number | null | undefined,
+): Set<HomeworkStepPhase> {
+  const out = new Set(done);
+  if (currentTurnIns(runtimeState, itemNumber, questionRevision) > 0) out.add("solve");
+  return out;
+}
+
 /** The phase a new turn is on: the one the learner picked, else the first not done. */
 export function currentStepPhase(done: ReadonlySet<HomeworkStepPhase>, picked?: unknown): HomeworkStepPhase | null {
   if (isStepPhase(picked)) return picked;
@@ -297,6 +313,8 @@ export function homeworkStepPlans(input: {
   turns: readonly unknown[];
   subject?: string | null;
   locale?: string | null;
+  /** The session's runtime state, for turned-in working. */
+  runtimeState?: unknown;
 }): Record<string, HomeworkStepPlan> {
   const out: Record<string, HomeworkStepPlan> = {};
   for (const item of input.items) {
@@ -308,7 +326,7 @@ export function homeworkStepPlans(input: {
       subject: input.subject,
       questionText: item.text ?? null,
       locale: input.locale,
-      done: homeworkStepProgress(input.turns, item.itemNumber),
+      done: withTurnInProgress(homeworkStepProgress(input.turns, item.itemNumber), input.runtimeState, item.itemNumber, item.revision),
     });
   }
   return out;
