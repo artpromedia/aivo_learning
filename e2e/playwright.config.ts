@@ -112,6 +112,9 @@ export default defineConfig({
         // reads DISCOVERY_UI_RUNTIME_JSON at load, so collecting it here fails
         // the whole api run before any test starts.
         /tests[\\/]discovery-ui[\\/]/,
+        // LJ wave acceptance journeys: own configs (playwright.lj-discovery.config.ts,
+        // playwright.lj-staging.config.ts), gated on AIVO_LJ_ACCEPTANCE=1; CI only typechecks them.
+        /tests[\\/]learner-journeys[\\/]/,
         // Investor case study screens: a browser suite with its own config
         // (playwright.investor-case-study.config.ts, `pnpm test:case-study-e2e`),
         // which starts the web app and launches Chromium. This project installs

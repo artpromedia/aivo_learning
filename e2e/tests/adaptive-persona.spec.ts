@@ -1,9 +1,22 @@
 /** Phase 1 acceptance through product UI. Preauthenticated states represent
  * previous UI sign-ins of synthetic actors. S1, S10
- * and S11 exercise the actual sign-in/registration process from a fresh browser. */
+ * and S11 exercise the actual sign-in/registration process from a fresh browser.
+ *
+ * Persona 1 (README 6.6 of docs/redteam-learner-journeys-2026-11-28): enrolled in
+ * grade 7, math at grade 5, ELA on grade, IEP read aloud and extended time, soccer
+ * interest, Spanish-speaking parent. S1-S3 build that learner fresh, so its baseline
+ * must propose math at grade 5. S4-S9 use the Wave 4 seeded P1 learner, whose
+ * level comes from `p1.approvedLevel`.
+ *
+ * The "LJ WS1" block asserts the served lesson contract (targetObjective,
+ * bridgeSkills, deliveryLevel, placementStatus, levelNotice) that the
+ * learning-svc lane is still adding. It runs only with AIVO_LJ_ACCEPTANCE=1 and
+ * the `p1Lj` fixture (seed key p1LjMathAtGrade5); otherwise it is collected and
+ * skipped, so it cannot turn the gate red before that contract ships. */
 import { test, expect } from "@playwright/test";
-import { button, emailEntry, fixtures, openToday, visitAs } from "../persona/fixtures";
+import { button, emailEntry, fixtures, ljAcceptance, openToday, visitAs } from "../persona/fixtures";
 import { approveMathPlacement, createSeventhGrader, learnerBaseline, observeLiveBrain, signupAndAssess, studioResponse, verifyBuiltBrain, waitForPlacementRecommendations } from "../persona/family";
+import { assertFirstMathLessonAtFunctionalLevel, assertParentSummaryTruthful, type ServedLessonContract } from "../persona/lj-functional-level";
 import { captions, firstLesson, offline, openPreparedStudio, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
 import { approveDistrictBrain, districtRoster, iepLifecycle, inviteDistrictPlacementParent, schoolBadge } from "../persona/district";
 import { erasureReceipt, erasureReceiptTimeoutMs, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
@@ -196,4 +209,31 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
     });
   });
   test("S16 public product and billing pages describe available capabilities", async ({ page }) => { await publicTruth(page); });
+});
+
+test.describe("LJ WS1 Persona 1 functional-level lessons @persona-ui @lj-acceptance", () => {
+  test.skip(!ljAcceptance(), "LJ acceptance runs only with AIVO_LJ_ACCEPTANCE=1 (needs the LJ WS1 served contract)");
+  test.setTimeout(420_000);
+  test("Persona 1 is taught the grade-7 objective at grade 5 after discovery, and the parent summary says so", async ({ browser, baseURL }) => {
+    const lj = fixtures(baseURL!).p1Lj;
+    expect(lj, "AIVO_LJ_ACCEPTANCE needs the p1Lj fixture (seed-staging-personas.mjs --lj)").toBeDefined();
+    const cfg = lj!;
+    await visitAs(browser, baseURL!, "p1Parent", async parent => {
+      const sessionId = await test.step("discovery measures math at grade 5 for the enrolled grade-7 learner", () =>
+        learnerBaseline(browser, parent, baseURL!, cfg.learnerId, cfg.discovery, async () => {}),
+      );
+      if (cfg.preConsented) return;
+      const placements = await test.step("the baseline proposes math at grade 5 and ELA at grade 7", () =>
+        waitForPlacementRecommendations(parent, cfg.learnerId, sessionId),
+      );
+      await test.step("the parent consents to the math placement", () => approveMathPlacement(parent, placements));
+    });
+    let contract: ServedLessonContract | null = null;
+    await test.step("the first math lesson: target grade 7, delivery 5, grade-7 skill, readability and math load in band", () =>
+      visitAs(browser, baseURL!, "p1LjLearner", async p => { contract = await assertFirstMathLessonAtFunctionalLevel(p, cfg); }),
+    );
+    await test.step("the parent summary describes the lesson truthfully", () =>
+      visitAs(browser, baseURL!, "p1Parent", p => assertParentSummaryTruthful(p, cfg.learnerId, contract!)),
+    );
+  });
 });

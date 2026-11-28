@@ -18,6 +18,10 @@ from .lesson_studio import (
     StudioRequest,
     build_messages as build_studio_messages,
 )
+from .lesson_target import (
+    normalize_grade_token as _normalize_grade_token,
+    render_lesson_target_block,
+)
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt
@@ -1097,20 +1101,6 @@ _STANDARD_CODE_GRADE_RE = re.compile(
 )
 
 
-def _normalize_grade_token(raw: str | None) -> str | None:
-    if not raw:
-        return None
-    s = str(raw).strip().upper()
-    if s in ("K", "KINDERGARTEN", "0"):
-        return "K"
-    m = re.search(r"\b(\d{1,2})\b", s)
-    if m:
-        n = int(m.group(1))
-        if 1 <= n <= 12:
-            return str(n)
-    return None
-
-
 def validate_topic_matches_grade_target(
     topic: str,
     grade_target: str,
@@ -1158,6 +1148,16 @@ def validate_topic_matches_grade_target(
                 )
 
 
+def resolve_objective_topic(topic: str, target_objective: dict | None) -> str:
+    """The lesson topic: the target objective's title (and code) when one is sent."""
+    if isinstance(target_objective, dict):
+        obj_title = target_objective.get("title") or target_objective.get("objective")
+        obj_code = target_objective.get("standardCode") or target_objective.get("standard_code")
+        if obj_title:
+            return f"{obj_title} ({obj_code})" if obj_code else str(obj_title)
+    return topic
+
+
 def build_content_generation_prompt(
     subject: str,
     topic: str,
@@ -1176,6 +1176,7 @@ def build_content_generation_prompt(
     studio_request: StudioRequest | None = None,
     target_objective: dict | None = None,
     bridge_skills: list | None = None,
+    presentation_rules: dict | None = None,
 ) -> tuple[str, str]:
     if content_type == LESSON_STUDIO_CONTENT_TYPE:
         # aivo.lesson.v1 — a distinct format with its own canonical prompt.
@@ -1193,12 +1194,7 @@ def build_content_generation_prompt(
 
     # WS2.2: Ensure `topic` always comes from `target_objective` (enrolled grade)
     # when provided, and reject any topic/grade_target grade contradiction.
-    resolved_topic = topic
-    if isinstance(target_objective, dict):
-        obj_title = target_objective.get("title") or target_objective.get("objective")
-        obj_code = target_objective.get("standardCode") or target_objective.get("standard_code")
-        if obj_title:
-            resolved_topic = f"{obj_title} ({obj_code})" if obj_code else str(obj_title)
+    resolved_topic = resolve_objective_topic(topic, target_objective)
     validate_topic_matches_grade_target(
         resolved_topic,
         grade_target,
@@ -1249,6 +1245,18 @@ Never reference real children or specific personal situations."""
     curriculum_block = _build_curriculum_grounding_block(curriculum_context)
     if curriculum_block:
         system_prompt += f"\n{curriculum_block}"
+
+    # LJ WS1: the grade-target objective AND the delivery-level presentation
+    # rules, stated explicitly. Empty (prompt unchanged) without the fields.
+    target_block = render_lesson_target_block(
+        grade_target=grade_target,
+        delivery_level=delivery_level,
+        target_objective=target_objective,
+        bridge_skills=bridge_skills,
+        presentation_rules=presentation_rules,
+    )
+    if target_block:
+        system_prompt += f"\n\n{target_block}"
 
     user_prompt_parts = [
         f"Generate a {content_type.lower()} for {subject} on the topic: {resolved_topic}",

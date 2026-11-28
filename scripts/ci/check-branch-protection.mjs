@@ -118,6 +118,19 @@ export const PROMOTE_WHEN_GREEN = [
   { context: "mobile-e2e-verdict", workflow: ".github/workflows/mobile-e2e.yml", why: "cross-platform E2E certification fan-in (verifies the manifests for the exact SHA)" },
 ];
 
+/**
+ * RELEASE BRANCHES (release/*): the adaptive persona gate (LJ WS1, finding
+ * A-11). Applied from .github/rulesets/release-persona-gate.json by an operator
+ * (docs/runbooks/release-persona-staging-gate.md); CI never applies it. The
+ * staging receipt passes only when a dispatched staging persona run passed for
+ * the same head SHA, so the staging run itself is what release/* requires.
+ * verifyBranchProtection() above audits main only.
+ */
+export const RELEASE_REQUIRED_CHECKS = [
+  { context: "adaptive-persona-release-gate", workflow: ".github/workflows/adaptive-persona-release-gate.yml", why: "WS1-WS9 contract suites plus the persona spec typecheck and collection" },
+  { context: "adaptive-persona-staging-receipt", workflow: ".github/workflows/adaptive-persona-release-gate.yml", why: "a dispatched staging persona run (adaptive-persona-staging-e2e) passed for this head SHA" },
+];
+
 export const EXPECTED = {
   branch: "main",
   requiredChecks: REQUIRED_CHECKS,

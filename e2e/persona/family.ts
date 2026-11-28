@@ -146,7 +146,12 @@ interface PlacementRecommendation {
   evidence?: Array<{ source?: string; metadata?: { baselineSessionId?: string } }>;
 }
 
-export async function waitForPlacementRecommendations(parent: Page, learnerId: string, sessionId: string) {
+/** The placements the baseline must propose. README 6.6 Persona 1: math at grade 5, ELA on grade 7. */
+export const PERSONA_ONE_PLACEMENTS: ReadonlyArray<readonly [string, string]> = [["math", "5"], ["reading", "7"]];
+
+export async function waitForPlacementRecommendations(
+  parent: Page, learnerId: string, sessionId: string, expected: ReadonlyArray<readonly [string, string]> = PERSONA_ONE_PLACEMENTS,
+) {
   const encoded = encodeURIComponent(learnerId);
   const path = `/api/bff/recommendations/api/recommendations/learner/${encoded}`;
   let recommendations: PlacementRecommendation[] = [];
@@ -163,8 +168,8 @@ export async function waitForPlacementRecommendations(parent: Page, learnerId: s
       evidence?.some(item => item.source === "baseline" && item.metadata?.baselineSessionId === sessionId),
     );
     expect(recommendations.map(({ proposedValue }) => [proposedValue?.subjectKey, proposedValue?.to]))
-      .toEqual(expect.arrayContaining([["math", "4"], ["reading", "7"]]));
-  }, "the fresh baseline must propose grade 4 math and grade 7 ELA")
+      .toEqual(expect.arrayContaining(expected.map(([subject, level]) => [subject, level])));
+  }, `the fresh baseline must propose ${expected.map(([subject, level]) => `${subject} at grade ${level}`).join(" and ")}`)
     .toPass({ timeout: 60_000, intervals: [1000, 2500, 5000] });
 
   const placements = recommendations.filter(({ proposedValue }) =>

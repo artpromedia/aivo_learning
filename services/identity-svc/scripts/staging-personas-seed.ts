@@ -1,5 +1,6 @@
 /**
- * D-02: seed the P1–P5 staging personas into the PLATFORM database, the one
+ * D-02: seed the P1–P5 staging personas, and the LJ wave personas
+ * (`manifest.learnerJourneyPersonas`), into the PLATFORM database, the one
  * identity, billing, family, learning, brain and iep services read. (The web
  * app's own database is seeded separately by `scripts/ops/seed-staging-personas.mjs`.)
  *
@@ -73,17 +74,58 @@ export interface PersonaSeedSummary {
   p2SlpLinks: number;
   p2Seats: { assigned: number; failed: string[] };
   voucherReset: boolean;
+  /** LJ wave persona keys written by this run (README 6.6 of the LJ review). */
+  ljPersonas: string[];
+}
+
+/**
+ * LJ wave personas (manifest.ljPersonas, README 6.6): extra learners inside an
+ * existing persona family. Each gets a sign-in learner user, a primary-parent
+ * link to that family's guardian, the family's plan, its IEP profile and its
+ * interests. Only the enrolled grade is written: the functional level must
+ * come from the learner's own discovery.
+ */
+function ljLearnerRows(manifest: StagingPersonasManifest) {
+  return Object.values(manifest.ljPersonas ?? {}).map((p) => ({
+    spec: p.learner,
+    tenantId: p.tenantId,
+    parentId: p.guardianUserId,
+    schoolId: null as string | null,
+    user: {
+      id: p.learner.userId, tenantId: p.tenantId, email: p.learner.email ?? null, name: p.learner.displayName,
+      role: "LEARNER", schoolId: null as string | null, signsIn: true,
+    },
+  }));
+}
+
+async function seedLjPersonaExtras(tx: any, manifest: StagingPersonasManifest) {
+  for (const l of ljLearnerRows(manifest)) {
+    if (l.spec.iep?.active) {
+      await tx.execute(sql`INSERT INTO iep_profiles (id, learner_id, accommodations, grade_level, lifecycle_state, source)
+        VALUES (${stableId("iep_profiles", l.spec.learnerId)}::uuid, ${l.spec.learnerId}::uuid, ${JSON.stringify(l.spec.iep.accommodations ?? [])}::jsonb,
+          ${gradeOf(l.spec.enrolledGrade)}, 'finalised', 'staging_persona')
+        ON CONFLICT (id) DO UPDATE SET accommodations = EXCLUDED.accommodations, lifecycle_state = 'finalised', updated_at = now()`);
+    }
+    for (const slug of l.spec.interests ?? []) {
+      await tx.execute(sql`INSERT INTO learner_interest_signals (id, tenant_id, learner_id, slug, source, polarity, confidence, recorded_by)
+        VALUES (${stableId("learner_interest_signals", l.spec.learnerId, slug)}::uuid, ${l.tenantId}::uuid, ${l.spec.learnerId}::uuid, ${slug},
+          'caregiver_intake', 1, 1, ${l.parentId}::uuid)
+        ON CONFLICT (id) DO NOTHING`);
+    }
+  }
 }
 
 /** The persona tenants, users and learners the seed will write, without touching the database. */
 export function planPersonaSeed(manifest: StagingPersonasManifest) {
   const { P1, P2, P3, P5 } = manifest.personas;
+  const p2Lj = manifest.learnerJourneyPersonas?.p2LjMotorAccess;
   const tenants = [
     { id: P1.tenantId, name: "P1 Family (Synthetic)", type: "B2C_FAMILY", persona: "P1", licensingTier: null },
     { id: P2.tenantId, name: "P2 District (Synthetic)", type: "B2B_DISTRICT", persona: "P2", licensingTier: "B2B_SEAT_LICENSED" },
     { id: P3.sponsorTenantId, name: "P3 Foundation (Synthetic)", type: "B2B_FOUNDATION", persona: "P3", licensingTier: "B2B_SEAT_LICENSED" },
     { id: P3.familyTenantId, name: "P3 Sponsored Family (Synthetic)", type: "B2C_FAMILY", persona: "P3", licensingTier: null },
     { id: P5.tenantId, name: "P5 Leaving Family (Synthetic)", type: "B2C_FAMILY", persona: "P5", licensingTier: null },
+    ...(p2Lj ? [{ id: p2Lj.tenantId, name: "LJ Persona 2 Family (Synthetic)", type: "B2C_FAMILY", persona: "p2LjMotorAccess", licensingTier: null }] : []),
   ];
   type U = { id: string; tenantId: string; email: string | null; name: string; role: string; schoolId: string | null; signsIn: boolean };
   const users: U[] = [
@@ -107,6 +149,15 @@ export function planPersonaSeed(manifest: StagingPersonasManifest) {
     { id: P3.sponsorAdmin.userId, tenantId: P3.sponsorTenantId, email: P3.sponsorAdmin.email, name: "P3 Sponsor Admin (Synthetic)", role: "FOUNDATION_ADMIN", schoolId: null, signsIn: true },
     { id: P5.guardian.userId, tenantId: P5.tenantId, email: P5.guardian.email, name: "P5 Guardian (Synthetic)", role: "PARENT", schoolId: null, signsIn: true },
     ...P5.learners.map((l) => ({ id: l.userId, tenantId: P5.tenantId, email: null, name: l.displayName, role: "LEARNER", schoolId: null, signsIn: false })),
+    ...(p2Lj
+      ? [
+          { id: p2Lj.guardian.userId, tenantId: p2Lj.tenantId, email: p2Lj.guardian.email, name: "LJ P2 Guardian (Synthetic)", role: "PARENT", schoolId: null, signsIn: true },
+          { id: p2Lj.learner.userId, tenantId: p2Lj.tenantId, email: p2Lj.learner.email ?? null, name: p2Lj.learner.displayName, role: "LEARNER", schoolId: null, signsIn: true },
+          { id: p2Lj.caregiver.userId, tenantId: p2Lj.tenantId, email: p2Lj.caregiver.email, name: "LJ P2 Grandparent Caregiver (Synthetic)", role: "CAREGIVER", schoolId: null, signsIn: true },
+          { id: p2Lj.speechTherapist.userId, tenantId: p2Lj.tenantId, email: p2Lj.speechTherapist.email, name: "LJ P2 Speech-Language Pathologist (Synthetic)", role: "THERAPIST", schoolId: null, signsIn: true },
+        ]
+      : []),
+    ...ljLearnerRows(manifest).map((l) => l.user),
   ];
   type L = { spec: PersonaLearner; tenantId: string; parentId: string; schoolId: string | null };
   const learnerRows: L[] = [
@@ -119,6 +170,8 @@ export function planPersonaSeed(manifest: StagingPersonasManifest) {
     })),
     { spec: P3.learner, tenantId: P3.familyTenantId, parentId: P3.guardian.userId, schoolId: null },
     ...P5.learners.map((l) => ({ spec: l, tenantId: P5.tenantId, parentId: P5.guardian.userId, schoolId: null })),
+    ...(p2Lj ? [{ spec: p2Lj.learner as PersonaLearner, tenantId: p2Lj.tenantId, parentId: p2Lj.guardian.userId, schoolId: null }] : []),
+    ...ljLearnerRows(manifest).map(({ spec, tenantId, parentId, schoolId }) => ({ spec, tenantId, parentId, schoolId })),
   ];
   return { tenants, users, learners: learnerRows };
 }
@@ -188,7 +241,7 @@ export async function seedStagingPersonasPlatform(
       const grade = gradeOf(l.spec.enrolledGrade);
       const alignment = JSON.stringify(alignmentWithEnrolledGrade(null, grade));
       const level = l.spec.functioningLevel ?? "STANDARD";
-      const mode = level === "NON_VERBAL" ? "aac_device" : "verbal";
+      const mode = (l.spec as { communicationMode?: string }).communicationMode ?? (level === "NON_VERBAL" ? "aac_device" : "verbal");
       await tx.execute(sql`INSERT INTO learners (id, tenant_id, user_id, parent_id, name, grade_level, functioning_level, communication_mode, school_id, curriculum_alignment)
         VALUES (${l.spec.learnerId}::uuid, ${l.tenantId}::uuid, ${l.spec.userId}::uuid, ${l.parentId}::uuid, ${l.spec.displayName}, ${grade},
           ${level}::functioning_level, ${mode}, ${l.schoolId}, ${alignment}::jsonb)
@@ -283,9 +336,14 @@ export async function seedStagingPersonasPlatform(
     }
 
     // 10. Consumer plans: P1 on a Pro trial, both P5 children on Premium (S15 downgrades and cancels it).
+    const p2Lj = manifest.learnerJourneyPersonas?.p2LjMotorAccess;
     const consumerPlans: Array<{ tenantId: string; ownerId: string; planId: PlanId; status: "TRIALING" | "ACTIVE"; learnerIds: string[] }> = [
-      { tenantId: P1.tenantId, ownerId: P1.guardian.userId, planId: "pro", status: "TRIALING", learnerIds: [P1.learner.learnerId] },
+      {
+        tenantId: P1.tenantId, ownerId: P1.guardian.userId, planId: "pro", status: "TRIALING",
+        learnerIds: [P1.learner.learnerId, ...ljLearnerRows(manifest).filter((l) => l.tenantId === P1.tenantId).map((l) => l.spec.learnerId)],
+      },
       { tenantId: P5.tenantId, ownerId: P5.guardian.userId, planId: "premium", status: "ACTIVE", learnerIds: P5.learners.map((l) => l.learnerId) },
+      ...(p2Lj ? [{ tenantId: p2Lj.tenantId, ownerId: p2Lj.guardian.userId, planId: "pro" as PlanId, status: "TRIALING" as const, learnerIds: [p2Lj.learner.learnerId] }] : []),
     ];
     const periodEnd = new Date(now.getTime() + 30 * 86_400_000);
     for (const p of consumerPlans) {
@@ -362,6 +420,28 @@ export async function seedStagingPersonasPlatform(
         ON CONFLICT (id) DO NOTHING`);
     }
 
+    // 14. LJ Persona 2 (B-01, B-02, B-13): a non-parent caregiver, a parent-invited SLP and an IEP
+    // profile. Her intake answers are not seeded: the acceptance journeys enter them through the forms.
+    if (p2Lj) {
+      const learnerId = p2Lj.learner.learnerId;
+      await tx.execute(sql`INSERT INTO learner_caregivers (id, tenant_id, learner_id, caregiver_email, caregiver_user_id, invited_by, relationship, status, accepted_at)
+        VALUES (${stableId("learner_caregivers", learnerId, p2Lj.caregiver.userId)}::uuid, ${p2Lj.tenantId}::uuid, ${learnerId}::uuid,
+          ${p2Lj.caregiver.email}, ${p2Lj.caregiver.userId}::uuid, ${p2Lj.guardian.userId}::uuid, ${p2Lj.caregiver.relationship}, 'ACCEPTED', ${ts(now)}::timestamptz)
+        ON CONFLICT (id) DO UPDATE SET relationship = EXCLUDED.relationship, status = 'ACCEPTED', revoked_at = NULL, suspended_at = NULL, updated_at = now()`);
+      await tx.execute(sql`INSERT INTO learner_therapists (id, tenant_id, learner_id, therapist_email, therapist_user_id, invited_by, specialty, status, accepted_at)
+        VALUES (${stableId("learner_therapists", learnerId, p2Lj.speechTherapist.userId)}::uuid, ${p2Lj.tenantId}::uuid, ${learnerId}::uuid,
+          ${p2Lj.speechTherapist.email}, ${p2Lj.speechTherapist.userId}::uuid, ${p2Lj.guardian.userId}::uuid, ${p2Lj.speechTherapist.specialty}, 'ACCEPTED', ${ts(now)}::timestamptz)
+        ON CONFLICT (id) DO UPDATE SET specialty = EXCLUDED.specialty, status = 'ACCEPTED', revoked_at = NULL, suspended_at = NULL, updated_at = now()`);
+      if (p2Lj.learner.iep?.active) {
+        await tx.execute(sql`INSERT INTO iep_profiles (id, learner_id, accommodations, grade_level, lifecycle_state, source)
+          VALUES (${stableId("iep_profiles", learnerId)}::uuid, ${learnerId}::uuid, ${JSON.stringify(p2Lj.learner.iep.accommodations ?? [])}::jsonb,
+            ${gradeOf(p2Lj.learner.enrolledGrade)}, 'finalised', 'staging_persona')
+          ON CONFLICT (id) DO UPDATE SET accommodations = EXCLUDED.accommodations, lifecycle_state = 'finalised', updated_at = now()`);
+      }
+    }
+    // 15. LJ wave personas (ljPersonas, WS1): IEP profiles and interests.
+    await seedLjPersonaExtras(tx, manifest);
+
     const enrolled = rows(
       await tx.execute(sql`SELECT count(*)::int AS n FROM classroom_enrollments WHERE classroom_id = ${P2.classRoster.classId}::uuid AND removed_at IS NULL`),
     )[0].n;
@@ -374,6 +454,7 @@ export async function seedStagingPersonasPlatform(
       p2SlpLinks: caseload.length,
       p2Seats: { assigned: seatsAssigned, failed: seatFailures },
       voucherReset: true,
+      ljPersonas: p2Lj ? ["p2LjMotorAccess"] : [],
     };
   });
 }
