@@ -29,7 +29,9 @@
   },
   "chatConfiguration": {
     "defaultThinkingMode": "non_thinking",
-    "allowedThinkingModes": ["non_thinking"],
+    "allowedThinkingModes": [
+      "non_thinking"
+    ],
     "usePublisherChatTemplateAndProcessor": false,
     "reasoningParser": ""
   },
@@ -57,21 +59,16 @@
       "comparisonPriority": "primary_fast_inference_tier",
       "trainingAdaptationEligible": false,
       "supportsVision": true,
-      "contextLimit": 512,
       "hardwareProfileIds": [
-        "runpod-l40s-48gb",
-        "runpod-rtx6000ada-48gb",
-        "runpod-a100-pcie-80gb",
-        "runpod-a100-sxm-80gb",
-        "runpod-h100-sxm-80gb"
+        "runpod-l40s-48gb-diffusers-cuda",
+        "runpod-a100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-sxm-80gb-diffusers-cuda"
       ],
       "weightsDigest": null,
-      "tokenizerDigest": null,
-      "chatTemplateDigest": null,
-      "processorDigest": null,
-      "visionProjectorDigest": null,
       "runtimeImageDigest": null,
-      "runtimeBuild": "diffusers-ltx-runtime-pending-pin"
+      "runtimeBuild": "diffusers-ltx-runtime-pending-pin",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:Lightricks/LTX-Video"
     }
   ],
   "acquisitionChecklist": {
@@ -146,5 +143,21 @@
       "status": "open",
       "summary": "Measure GPU cost per clip-minute on RunPod L40S/A100 profiles and validate WS9 vision review gate."
     }
-  ]
+  ],
+  "selectionRank": "watch",
+  "licenseScreen": {
+    "verdict": "restricted",
+    "isLegalReview": false,
+    "screenedAt": "2026-11-28",
+    "licenseIdOnCard": "LTX-2.x Community License (LTX-2 / 2.3 / 2.5)",
+    "territoriesExcluded": [],
+    "revenueOrUserCap": "paid license required at or above USD 10M annual revenue across affiliates",
+    "outputClaims": "not claimed",
+    "attributionInProductRequired": false,
+    "notes": "Also bans training other models on outputs for commercial use and any use that competes with Lightricks. Not selectable without a commercial agreement and counsel review. The original LTX-Video 0.9.x checkpoints this record names must be re-screened separately.",
+    "sources": [
+      "https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x",
+      "https://huggingface.co/Lightricks/LTX-2.5"
+    ]
+  }
 }
