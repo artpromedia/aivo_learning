@@ -69,8 +69,10 @@ resources:
     memory: "1280Mi"
 
 # -----------------------------------------------------------------------------
-# AIVO_LESSON_SCRIPT_MODE above is "authored_only" because staging is PENDING
-# CERTIFICATION. It is not the steady state. TARGET: "llm_required" — every
+# AIVO_LESSON_SCRIPT_MODE above is "llm_test_bridge": Vault-listed bridge
+# tenants generate through ai-svc, every other tenant gets authored lessons.
+# Staging is still PENDING CERTIFICATION for the steady state, and
+# "llm_test_bridge" is not that state either. TARGET: "llm_required" — every
 # lesson generated for the learner (learning profile, and IEP goals where the
 # learner has them), or an honest typed unavailable state; never an authored
 # substitute. Before the pin moves (exact commands:

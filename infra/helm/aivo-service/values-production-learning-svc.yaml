@@ -40,6 +40,14 @@ envFrom:
 env:
   NODE_OPTIONS: "--max-old-space-size=1024"
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  # LJ WS1 (A-03): the unified envelope gate in MEASURE-ONLY shadow mode on
+  # served lessons. When "true", learning-svc runs the gate, records verdicts
+  # and metrics, and never refuses or changes a serve. Stated "false" here on
+  # purpose: only the owner named in
+  # docs/runbooks/unified-envelope-gate-shadow.md may switch it on, and only
+  # once learning-svc reads this flag. The enforcing flag
+  # AIVO_UNIFIED_ENVELOPE_GATES stays unset (off) in production.
+  AIVO_UNIFIED_ENVELOPE_GATES_SHADOW: "false"
   PROJECT_MEDIA_S3_BUCKET: "aivo-prod-project-media"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-prod-explainer-media"
 
