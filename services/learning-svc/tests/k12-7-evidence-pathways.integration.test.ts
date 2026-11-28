@@ -73,6 +73,8 @@ import {
   acquireContentReviewReadLock,
   type ContentReviewLockHandle,
 } from "./helpers/content-review-lock.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip();
 const TEST_FILE = "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts";

@@ -753,6 +753,8 @@ export interface UnifiedEnvelopeGateInput {
   reviewEnvelope?: EnvelopeReviewAgent | null;
   /** Further serve-path checks stamped with the rest (e.g. the LS4 participation gate); a failed one fails the envelope. */
   extraChecks?: readonly LessonEnvelopeGateCheck[];
+  /** Fail the readability gate closed when it could not run (an unparseable level or an unsupported locale). */
+  requireReadability?: boolean;
   evaluatedAt?: string;
 }
 
@@ -797,15 +799,17 @@ export async function runUnifiedEnvelopeGates(
 
   const groundingVerdicts = [...groundingResult.verdicts];
 
-  // Ensure readability is also enforced directly on the projected envelope when a separate sourceLesson was passed
-  if (input.sourceLesson) {
-    const envelopeReadability = runReadabilityGate(envelopeAsLesson, envelope.deliveryLevel, locale);
-    const existingReadabilityIdx = groundingVerdicts.findIndex(
-      (v) => v.validatorKey === "readability-heuristic",
-    );
-    if (envelopeReadability.verdict === "fail" && existingReadabilityIdx >= 0) {
-      groundingVerdicts[existingReadabilityIdx] = envelopeReadability;
-    }
+  // Readability is measured on the served envelope in the lesson's own locale
+  // (the grounding pass above measures in English). With a separate
+  // sourceLesson, the envelope's verdict replaces the source's unless it passes.
+  const envelopeReadability = runReadabilityGate(envelopeAsLesson, envelope.deliveryLevel, locale);
+  const existingReadabilityIdx = groundingVerdicts.findIndex(
+    (v) => v.validatorKey === "readability-heuristic",
+  );
+  if (existingReadabilityIdx < 0) {
+    groundingVerdicts.push(envelopeReadability);
+  } else if (!input.sourceLesson || envelopeReadability.verdict !== "pass") {
+    groundingVerdicts[existingReadabilityIdx] = envelopeReadability;
   }
 
   // Always run learner-context disclosure directly on the full envelope too
@@ -824,11 +828,14 @@ export async function runUnifiedEnvelopeGates(
     }
   }
 
-  const checks: LessonEnvelopeGateCheck[] = groundingVerdicts.map((v) => ({
-    gateId: v.validatorKey,
-    status: mapVerdictStatus(v.verdict),
-    note: v.note,
-  }));
+  const checks: LessonEnvelopeGateCheck[] = groundingVerdicts.map((v) =>
+    input.requireReadability && v.validatorKey === "readability-heuristic" && v.verdict !== "pass" && v.verdict !== "fail"
+      ? { gateId: v.validatorKey, status: "failed" as const, note: `readability not run; failing closed (${v.note ?? "no note"})`.slice(0, 500) }
+      : { gateId: v.validatorKey, status: mapVerdictStatus(v.verdict), note: v.note },
+  );
+  if (input.requireReadability && !checks.some((check) => check.gateId === "readability-heuristic")) {
+    checks.push({ gateId: "readability-heuristic", status: "failed", note: "readability did not run; failing closed" });
+  }
 
   // Envelope safety / answer-key-strip check
   const safetyCheck = runEnvelopeSafetyCheck(envelope);

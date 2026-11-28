@@ -10,7 +10,7 @@
  * case runs on a known step.
  */
 import assert from "node:assert/strict";
-import { lessonSchema, planLessonActivities, projectEvidenceForm, realizeGeneratedLesson, type ConstructedResponseDefinition, type LessonActivityPlan, type Step, type StudioTaskV1 } from "@aivo/lesson-shell";
+import { ACTIVITY_TEMPLATES, lessonSchema, planLessonActivities, projectEvidenceForm, realizeGeneratedLesson, type ConstructedResponseDefinition, type LessonActivityPlan, type Step, type StudioTaskV1 } from "@aivo/lesson-shell";
 import { GENERAL_PACK, stubLessonForPlan } from "../../evals/stub-activity-lesson.js";
 
 export interface RealizedFixture {
@@ -19,8 +19,8 @@ export interface RealizedFixture {
 }
 
 /** STUB GENERATION: the realized lesson for a tutor, a grade and an objective. */
-export function realizedLesson(input: { tutorSlug: string; gradeTarget: string; objective: string; seed?: number }): RealizedFixture {
-  const plan = planLessonActivities({
+export function realizedLesson(input: { tutorSlug: string; gradeTarget: string; objective: string; seed?: number; slotTemplates?: Record<string, string> }): RealizedFixture {
+  const planned = planLessonActivities({
     tutorSlug: input.tutorSlug,
     gradeTarget: input.gradeTarget,
     deliveryLevel: input.gradeTarget,
@@ -28,10 +28,31 @@ export function realizedLesson(input: { tutorSlug: string; gradeTarget: string; 
     objectiveTexts: [input.objective],
     seed: input.seed ?? 0,
   });
+  const plan = input.slotTemplates ? withSlotTemplates(planned, input.slotTemplates) : planned;
   const raw = stubLessonForPlan(plan, { skillCode: "C17.FIXTURE", gradeTarget: input.gradeTarget, pack: GENERAL_PACK });
   const realized = realizeGeneratedLesson(raw, plan, { tutorSlug: input.tutorSlug, skillCode: "C17.FIXTURE", subject: "Science" });
   assert.ok(realized.lesson, `c17-fixtures: the stub did not realize (${realized.problems.join("; ")})`);
   return { plan, steps: lessonSchema.parse(realized.lesson).steps };
+}
+
+/**
+ * A plan with named slots carrying another template. The LS4 planner keeps
+ * >= 40% production, so a selection primary's check is now its production
+ * secondary; the mark and compose cases still need a keyed mark check and an
+ * explanation practice step, so the fixture places them by hand.
+ */
+function withSlotTemplates(plan: LessonActivityPlan, slotTemplates: Record<string, string>): LessonActivityPlan {
+  return {
+    ...plan,
+    slots: plan.slots.map((slot) => {
+      const id = slotTemplates[slot.id];
+      if (!id) return slot;
+      const template = ACTIVITY_TEMPLATES.filter((t) => t.id === id).sort((a, b) => b.version - a.version)[0];
+      assert.ok(template && slot.role && template.roles.includes(slot.role as never), `c17-fixtures: ${id} cannot fill ${slot.id}`);
+      const { alternateOf: _alternate, ...rest } = slot;
+      return { ...rest, kind: template.carrier, template: { id: template.id, version: template.version } };
+    }),
+  } as LessonActivityPlan;
 }
 
 /** The realized step of a template and role, under a fixed id so sample receipts are stable. Throws when the plan has none. */
@@ -42,7 +63,8 @@ export function stepOf(fixture: RealizedFixture, templateId: string, role: strin
 }
 
 /** Evidence and explanation: mark the sentence (practice and the fresh check), then explain. */
-export const evidenceLesson = () => realizedLesson({ tutorSlug: "sage", gradeTarget: "7", objective: "Cite evidence from the text to support a claim" });
+export const evidenceLesson = () =>
+  realizedLesson({ tutorSlug: "sage", gradeTarget: "7", objective: "Cite evidence from the text to support a claim", slotTemplates: { s6: "explain-your-thinking", s7: "find-the-evidence" } });
 /** A manipulable model: match each part to what it does (practice and the fresh check). */
 export const modelLesson = () => realizedLesson({ tutorSlug: "spark", gradeTarget: "7", objective: "Use a model to represent the system" });
 /** An ordering task. */

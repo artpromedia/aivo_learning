@@ -558,6 +558,7 @@ import {
   activeAppliedVariation,
   alignmentWithAppliedVariation,
   appliedVariationRecordedAt,
+  completedLessonsSince,
   renderProfileWithAppliedVariation,
 } from "../services/applied-variations.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
@@ -570,21 +571,6 @@ import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 
-/** D-08 later_start: lessons of this subject the learner completed since the variation was applied. */
-async function completedLessonsSince(db: any, learnerId: string, subject: string, since: Date): Promise<number> {
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(lessonSessions)
-    .where(
-      and(
-        eq(lessonSessions.learnerId, learnerId),
-        eq(lessonSessions.subject, subject),
-        eq(lessonSessions.status, "COMPLETED"),
-        gte(lessonSessions.completedAt, since),
-      ),
-    );
-  return Number(row?.n ?? 0);
-}
 
 /** choice-shuffle/v1 is on unless `LESSON_CHOICE_SHUFFLE=off` (an operator kill switch). */
 export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): boolean {

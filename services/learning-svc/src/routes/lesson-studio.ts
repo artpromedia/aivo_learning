@@ -79,6 +79,8 @@ import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, type Serve
 import { backgroundRefillEnabled, enqueueReserveWork, lessonFreshDeadlineMs, readyTutorsFor, reserveProfileRevision } from "../services/lesson-reserve.js";
 import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
 import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
+import { shuffleStudioDelivery } from "../services/studio-choice-shuffle.js";
+import { choiceShuffleEnabled } from "./lesson-shell.js";
 import { getTutorShell } from "@aivo/lesson-shell";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -622,7 +624,10 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       const gate = await gateServedStudioLesson(db, {
         tenantId: who.tenantId,
         envelopeId: `lesson-studio:${result.stored.generationId}`,
-        deliveries: result.compiled.steps,
+        // The envelope is of what the learner is served: the shuffled choice order.
+        deliveries: choiceShuffleEnabled()
+          ? result.compiled.steps.map((step) => shuffleStudioDelivery(step, { learnerId: who.learnerId, attempt: result.stored.generationId }))
+          : result.compiled.steps,
         studioInput: {
           plan: runPlan.plan,
           lesson: result.stored.lesson,
@@ -636,8 +641,8 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         },
         targetObjective: baseDocument.sequence.title,
         targetGrade: String(runPlan.plan.grade),
-        deliveryLevel: String(runPlan.context.instructionalLevel ?? runPlan.plan.grade),
-        locale: (runPlan.context as { language?: string } | null)?.language ?? "en",
+        deliveryLevel: runPlan.server.readingLevel,
+        locale: runPlan.server.locale,
         learnerContextDigest:
           runPlan.server.learnerContextFingerprint ??
           createHash("sha256").update(`${who.learnerId}:${runPlan.plan.request.profileRevision}`).digest("hex"),

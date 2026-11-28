@@ -10,6 +10,8 @@
  *     render flags.
  * Supports recorded with any variation turn on their render flags too.
  */
+import { and, eq, gte, sql } from "drizzle-orm";
+import { lessonSessions } from "@aivo/db";
 import { graphsForSubject } from "./serving-subject-graphs.js";
 
 export type AppliedVariationKind = "smaller_step" | "later_start" | "narrower_scope" | "same_level_with_supports";
@@ -99,6 +101,22 @@ export function appliedVariationRecordedAt(learnerAlignment: unknown, subjectKey
   const entry = ((learnerAlignment as Record<string, any>).delivery_level_variations ?? {})[subjectKey];
   const at = entry && typeof entry === "object" ? Date.parse(String(entry.recordedAt ?? "")) : NaN;
   return Number.isFinite(at) ? new Date(at) : null;
+}
+
+/** D-08 later_start: lessons of this subject the learner completed since the variation was applied. */
+export async function completedLessonsSince(db: any, learnerId: string, subject: string, since: Date): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(lessonSessions)
+    .where(
+      and(
+        eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.subject, subject),
+        eq(lessonSessions.status, "COMPLETED"),
+        gte(lessonSessions.completedAt, since),
+      ),
+    );
+  return Number(row?.n ?? 0);
 }
 
 /** The alignment the planner reads: this subject's delivery level is the variation's served band. */

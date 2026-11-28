@@ -498,7 +498,9 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
       },
     },
   };
-  const status = revisionNeeded ? "revise" : studioCheckStatusFor(receipt);
+  // D-18/S5: the check status is the receipt's own; a revision request is never stamped on an accepted receipt.
+  const status = studioCheckStatusFor(receipt);
+  if (revisionNeeded && status !== "revise") throw new Error("lesson-studio-work: a revision request must carry a revise receipt");
   // One cue: the step's own reviewed feedback, a question about the learner's work. It states no result.
   // A subject checker's cue names what this work got right and what to fix first.
   return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : (workFeedback ?? studio.feedback), ...(workSubject && status !== "empty" ? { subject: workSubject } : {}) }, workDigest, scorer, envelope };

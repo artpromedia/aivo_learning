@@ -58,6 +58,8 @@ import {
   type Family,
   type Harness,
 } from "./helpers/k12-7-harness.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip();
 const MARCH_ID = "vigor.march-at-your-pace.v1";

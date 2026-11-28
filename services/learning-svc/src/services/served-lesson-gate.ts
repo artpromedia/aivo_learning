@@ -372,6 +372,17 @@ export interface ServedStudioGateInput {
  * the projected envelope, the signed WS9 verdict of the generation's content
  * (cached per tenant and digest) and the LS4 participation rule.
  */
+/** An AAC or switch learner: AAC input, switch scanning, or a NON_VERBAL / PRE_SYMBOLIC level on the approved plan. */
+function studioAacFirst(plan: StudioReviewInput["plan"]): boolean {
+  const presentation = plan.presentation as { inputModes?: readonly string[]; switchScan?: boolean; functioningLevel?: string };
+  return (
+    (presentation.inputModes ?? []).includes("aac") ||
+    presentation.switchScan === true ||
+    presentation.functioningLevel === "NON_VERBAL" ||
+    presentation.functioningLevel === "PRE_SYMBOLIC"
+  );
+}
+
 export async function gateServedStudioLesson(db: any, input: ServedStudioGateInput): Promise<ServedLessonGateResult> {
   const generatorModelFamily = input.contentModel ? (reviewerFamilyOf(input.contentModel, null) ?? "unknown") : "unknown";
   const reviewEnvelope: EnvelopeReviewAgent = async () =>
@@ -389,7 +400,7 @@ export async function gateServedStudioLesson(db: any, input: ServedStudioGateInp
         reviewerClient: input.reviewerClient,
       }),
     );
-  const participation = studioParticipationCheck(input.studioInput.lesson);
+  const participation = studioParticipationCheck(input.studioInput.lesson, { aacFirst: studioAacFirst(input.studioInput.plan) });
   try {
     const unverified = projectStudioToEnvelope({
       envelopeId: input.envelopeId,
@@ -403,12 +414,23 @@ export async function gateServedStudioLesson(db: any, input: ServedStudioGateInp
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
+      requireReadability: true,
       extraChecks: [
-        participation.outcome === "failed"
-          ? { gateId: "participation", status: "failed", note: participation.code ?? "production_steps_below_40_percent" }
-          : participation.outcome === "not_run"
-            ? { gateId: "participation", status: "not_run", note: "single-task studio step; no ratio to weigh" }
-            : { gateId: "participation", status: "passed", note: "production rule met" },
+        // D-18: a participation rule that did not run fails closed; it is never served as passed.
+        participation.outcome === "passed"
+          ? {
+              gateId: "participation",
+              status: "passed",
+              note: participation.code === "aac_selections_counted" ? "AAC/switch selections counted as participation" : "production rule met",
+            }
+          : {
+              gateId: "participation",
+              status: "failed",
+              note:
+                participation.outcome === "not_run"
+                  ? `participation_not_run: ${participation.code ?? "unknown"}; failing closed`
+                  : (participation.code ?? "production_steps_below_40_percent"),
+            },
       ],
     });
     return result.ok

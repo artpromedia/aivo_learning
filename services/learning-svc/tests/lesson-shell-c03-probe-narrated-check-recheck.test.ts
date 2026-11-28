@@ -24,6 +24,8 @@ import { signJWT } from "@aivo/security";
 import { correctAnswerFor, type Lesson, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const FLAG = "AIVO_FEATURE_LESSON_EXPLAINERS";
 

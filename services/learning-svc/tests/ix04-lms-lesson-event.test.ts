@@ -43,6 +43,8 @@ import {
   emitLessonCompletedEvent,
   type LessonCompletedEventPayload,
 } from "../src/services/mastery-signal-emitter.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip();
 
@@ -585,9 +587,13 @@ test("IX04 DB: the LMS row rolls back with its transaction, mastery reads are te
 });
 
 /** A response the stored step grades wrong (a choice it marks incorrect), or null for an ungraded step. */
-function wrongResponseFor(step: any): Record<string, unknown> | null {
+function wrongResponseFor(step: any, right?: Record<string, unknown> | null): Record<string, unknown> | null {
   const choices = (step.choices ?? []) as Array<{ correct?: boolean }>;
-  if (!choices.some((c) => c.correct)) return null;
+  if (!choices.some((c) => c.correct)) {
+    // A put-in-order step (the LS4 production steps): the right order rotated by one.
+    const [key, order] = Object.entries(right ?? {}).find(([, v]) => Array.isArray(v) && v.length >= 2) ?? [];
+    return key && Array.isArray(order) ? { ...right, [key]: [...order.slice(1), order[0]] } : null;
+  }
   const idx = choices.findIndex((c) => !c.correct);
   return idx >= 0 ? { choiceIndex: idx } : null;
 }
@@ -634,7 +640,8 @@ async function completeLesson(
     const step = shell.state.completedAt ? null : shell.lesson.steps[shell.state.stepIndex];
     if (!step) break;
     const missNow = opts.allWrong || (opts.wrongFirst === true && (shell.state.attempts ?? 0) === 0);
-    const response = (missNow ? wrongResponseFor(step) : null) ?? (correctAnswerFor(step) as Record<string, unknown>);
+    const right = correctAnswerFor(step) as Record<string, unknown>;
+    const response = (missNow ? wrongResponseFor(step, right) : null) ?? right;
     const r = await app.inject({
       method: "POST",
       url: `/api/learning/lesson-shell/${sessionId}/answer`,

@@ -69,6 +69,9 @@ before(async () => {
   db = provisioned.db;
   const { buildApp: buildLearning } = await import("../src/index.js");
   const { buildApp: buildFamily } = await import("../../family-svc/src/index.js");
+  // No identity-svc in this suite: the tenant has not cut over to the canonical IEP store.
+  const { __setIepCutoverLoaderForTests } = await import("../../family-svc/src/lib/iep-cutover.js");
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
   learningApp = await buildLearning();
   familyApp = await buildFamily();
   await learningApp.ready();

@@ -84,6 +84,7 @@ import {
 } from "./lesson-studio-review.js";
 import {
   stepEvidenceCeilings,
+  studioLocaleCode,
   studioScopeFamily,
   studioScopeOf,
   type ResolvedStudioPlan,
@@ -441,6 +442,12 @@ const requireContext = (): StudioGenerationContext => {
   return ctx;
 };
 
+/** The BCP-47 instruction language; a name with no code stays English, as before. */
+function instructionLanguageOf(language: string): string {
+  const code = studioLocaleCode(language);
+  return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(code) ? code : "en";
+}
+
 const LANGUAGE_CODE: Record<string, string> = { spanish: "es", español: "es", french: "fr", english: "en" };
 
 function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unknown> {
@@ -462,7 +469,7 @@ function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unkn
       stepSize: facts.access.stepSize,
       hintPolicy: facts.access.hintPolicy,
     },
-    instructionLanguage: LANGUAGE_CODE[ctx.resolved.context.language.toLowerCase()] ?? "en",
+    instructionLanguage: instructionLanguageOf(ctx.resolved.context.language),
   };
 }
 
@@ -482,7 +489,12 @@ function aiCallOf(attempt: number, httpStatus: number, studio: LessonStudioBlock
 
 const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessages, signal: AbortSignal) => {
   const ctx = requireContext();
-  const studioRequest = JSON.parse(messages.user) as { context: unknown; repair?: { issues: string[] } };
+  const kitRequest = JSON.parse(messages.user) as { context: Record<string, unknown>; repair?: { issues: string[] } };
+  // S13: the approved functioning level rides on the request itself, never
+  // only as a support line the 18-line cap can drop. The user message digest
+  // is of the bytes actually sent.
+  const studioRequest = { ...kitRequest, context: { ...kitRequest.context, functioningLevel: ctx.resolved.server.functioningLevel } };
+  const user = JSON.stringify(studioRequest);
   const attempt = ctx.calls.length + 1;
   const language = ctx.resolved.context.language.toLowerCase();
   const turn = await generateLessonStudioTurn({
@@ -495,7 +507,7 @@ const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessage
     curriculumContext: curriculumContextFor(ctx),
     ...(LANGUAGE_CODE[language] && LANGUAGE_CODE[language] !== "en" ? { responseLanguage: LANGUAGE_CODE[language] } : {}),
     studioRequest,
-    studioMessageDigests: { system_sha256: sha256(messages.system), user_sha256: sha256(messages.user) },
+    studioMessageDigests: { system_sha256: sha256(messages.system), user_sha256: sha256(user) },
     signal,
   });
   if (turn.status === "accepted") {

@@ -193,8 +193,8 @@ test("walk: exposure earns nothing, guided is guided, the misconception reteache
   assert.equal(prep.body.status, "ready", JSON.stringify(prep.body).slice(0, 400));
   const sessionId = prep.body.sessionId as string;
 
-  // welcome, check-in (I'm new — no penalty), explain, worked model.
-  for (const id of ["welcome", "uf-check", "uf-explain", "uf-model"]) {
+  // welcome, check-in (I'm new — no penalty), explain, say it back, worked model.
+  for (const id of ["welcome", "uf-check", "uf-explain", "uf-explain~say", "uf-model"]) {
     const { step, body } = await answerCurrent(fam, sessionId, "w", (s) => (s.id === "uf-check" ? { choiceIndex: 2 } : right(s)));
     assert.ok(step.id === id || (id === "welcome" && step.kind === "welcome"), `expected ${id}, at ${step.id}`);
     assert.equal(body.masteryDelta ?? 0, 0, `${step.id} earns no mastery`);

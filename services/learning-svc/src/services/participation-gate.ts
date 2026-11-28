@@ -51,11 +51,24 @@ interface ParticipationProblem {
 function participationProblems(lesson: Pick<Lesson, "steps">, opts: ParticipationContext = {}): ParticipationProblem[] {
   const problems: ParticipationProblem[] = [];
   const assessed = lesson.steps.filter((step) => ASSESSED_STAGES.has(step.stage) && !PASSIVE_KINDS.has(step.kind));
-  const participates = (step: Lesson["steps"][number]) =>
-    PRODUCTION_KINDS.has(step.kind) || (opts.aacFirst === true && SELECTION_KINDS.has(step.kind) && (step.choices?.length ?? 0) > 0);
-  const production = assessed.filter(participates).length;
-  if (assessed.length > 0 && production / assessed.length < PARTICIPATION_MIN_PRODUCTION_RATIO) {
-    problems.push({ text: `production steps ${production}/${assessed.length} below ${PARTICIPATION_MIN_PRODUCTION_RATIO * 100}%`, ratioRule: true });
+  const production = assessed.filter((step) => PRODUCTION_KINDS.has(step.kind)).length;
+  // D-18: an AAC/switch selection is counted apart from production, and only
+  // for a learner whose approved access is AAC or switch; it never makes a
+  // non-AAC lesson pass the production floor.
+  const aacSelections =
+    opts.aacFirst === true
+      ? assessed.filter((step) => SELECTION_KINDS.has(step.kind) && (step.choices?.length ?? 0) > 0).length
+      : 0;
+  const floor = `${PARTICIPATION_MIN_PRODUCTION_RATIO * 100}%`;
+  if (assessed.length === 0) {
+    problems.push({ text: "no guided, practice or check step to weigh: participation not run, failing closed", ratioRule: true });
+  } else if ((production + aacSelections) / assessed.length < PARTICIPATION_MIN_PRODUCTION_RATIO) {
+    problems.push({
+      text: opts.aacFirst
+        ? `production steps ${production} + AAC/switch selections ${aacSelections} of ${assessed.length} below ${floor}`
+        : `production steps ${production}/${assessed.length} below ${floor}`,
+      ratioRule: true,
+    });
   }
   // The welcome greets; it is not a passive teaching step of the run.
   const paced = lesson.steps.filter((step) => step.kind !== "welcome");
@@ -68,6 +81,10 @@ function participationProblems(lesson: Pick<Lesson, "steps">, opts: Participatio
   const active = lesson.steps.filter((step) => !PASSIVE_KINDS.has(step.kind) && step.stage !== "reflect");
   if (!opts.aacFirst && active.length > 0 && active.every((step) => SELECTION_KINDS.has(step.kind))) {
     problems.push({ text: "lesson is only teach + multiple choice", ratioRule: true });
+  }
+  if (opts.aacFirst) {
+    const unreachable = active.find((step) => SELECTION_KINDS.has(step.kind) && (step.choices?.length ?? 0) === 0);
+    if (unreachable) problems.push({ text: `step ${unreachable.id}: selection with no AAC/switch-reachable choices`, ratioRule: false });
   }
   const minOptions = opts.reducedChoices || opts.aacFirst ? 2 : 3;
   for (const step of lesson.steps) {
@@ -110,12 +127,15 @@ export function authoredLegacyAdvisoryOf(check: LessonEnvelopeGateCheck): string
 const STUDIO_PRODUCTION_TOOLS: ReadonlySet<string> = new Set(["order", "model", "compose", "sketch", "board"]);
 
 /** The same 40% rule for a generated studio lesson of two or more working steps (all but observe). */
-export function studioParticipationCheck(lesson: GeneratedLesson): StudioReviewCheck {
+export function studioParticipationCheck(lesson: GeneratedLesson, opts: Pick<ParticipationContext, "aacFirst"> = {}): StudioReviewCheck {
   const working = lesson.steps.filter((step) => step.tool !== "observe");
   const production = working.filter((step) => STUDIO_PRODUCTION_TOOLS.has(step.tool)).length;
   // A one-task studio step is a single task, not a lesson sequence: the ratio has nothing to weigh.
   if (working.length < 2) return { id: "participation", outcome: "not_run", code: "single_task" };
-  return (production / working.length >= PARTICIPATION_MIN_PRODUCTION_RATIO
-    ? { id: "participation", outcome: "passed" }
-    : { id: "participation", outcome: "failed", code: "production_steps_below_40_percent" });
+  if (production / working.length >= PARTICIPATION_MIN_PRODUCTION_RATIO) return { id: "participation", outcome: "passed" };
+  // D-18: an AAC/switch learner's mark selections are counted apart, never for anyone else.
+  const aacSelections = opts.aacFirst ? working.filter((step) => step.tool === "mark").length : 0;
+  return (production + aacSelections) / working.length >= PARTICIPATION_MIN_PRODUCTION_RATIO
+    ? { id: "participation", outcome: "passed", code: "aac_selections_counted" }
+    : { id: "participation", outcome: "failed", code: "production_steps_below_40_percent" };
 }

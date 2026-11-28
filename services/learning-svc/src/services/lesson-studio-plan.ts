@@ -52,6 +52,8 @@ import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } 
 import type { ModelLessonContext, TrustedLessonPlan } from "./generated-studio-v1/index.js";
 import type { GeneratedTool } from "./generated-studio-v1/model-kit/validate.js";
 import type { Instrument } from "./generated-studio-v1/src/core/instrument.js";
+import { canonicalSubjectKey } from "@aivo/scoring";
+import { activeAppliedVariation, appliedVariationRecordedAt, completedLessonsSince, type ActiveAppliedVariation } from "./applied-variations.js";
 import { lookupGoverningProfile } from "./governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "./governed-planning-inputs.js";
 import {
@@ -320,6 +322,67 @@ export function accessPlanSupports(facts: StudioPresentationFacts): string[] {
 
 /* ------------------------------- Plan build ------------------------------- */
 
+const GRADE_ORDER: readonly Grade[] = ["Pre-K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as Grade[];
+
+/** D-08 stretch: a delivery level at most one band above the enrolled grade. */
+function withinStretchLimit(level: string, enrolled: Grade | null): string {
+  const at = gradeOf(level);
+  if (!at || !enrolled) return level;
+  const limit = Math.min(GRADE_ORDER.length - 1, GRADE_ORDER.indexOf(enrolled) + 1);
+  return GRADE_ORDER.indexOf(at) > limit ? GRADE_ORDER[limit]! : level;
+}
+
+const VARIATION_SUPPORT_LINES: Record<string, string> = {
+  more_visual_support: "Lead each step with a picture, diagram or model before the words.",
+  shorter_sessions: "Keep the lesson short: fewer, smaller tasks.",
+  slower_pacing: "Give extra time between steps; never rush the learner.",
+  extra_worked_examples: "Show one more worked example before the learner tries alone.",
+  read_aloud_emphasis: "Write directions so they read clearly aloud.",
+  fewer_items_per_page: "Show one item at a time.",
+  check_in_breaks: "Offer a short check-in break between tasks.",
+};
+
+/** D-08: what an approved variation tells generation, as support lines. */
+function appliedVariationSupports(variation: ActiveAppliedVariation | null): string[] {
+  if (!variation) return [];
+  const lines: string[] = [];
+  if (variation.kind === "smaller_step") lines.push("Approved smaller step: break every task into one action at a time, with a check after each.");
+  if (variation.kind === "narrower_scope" && variation.skillStrand) {
+    lines.push(`Approved narrower scope: keep every task inside the ${variation.skillStrand} strand of this objective.`);
+  }
+  if (variation.kind === "later_start" && variation.deferred) lines.push("Approved later start: stay at the current level; the new level has not begun yet.");
+  for (const token of variation.supports) {
+    const line = VARIATION_SUPPORT_LINES[token];
+    if (line) lines.push(line);
+  }
+  return lines.map((line) => safeStudioSupportLine(line)).filter((line): line is string => Boolean(line));
+}
+
+/** D-08: the approved presentation with a variation's render flags turned on (never off). */
+function presentationWithAppliedVariation(facts: StudioPresentationFacts, variation: ActiveAppliedVariation | null): StudioPresentationFacts {
+  if (!variation || variation.renderFlags.length === 0) return facts;
+  const flags = new Set(variation.renderFlags);
+  const p = facts.presentation;
+  return {
+    ...facts,
+    presentation: {
+      ...p,
+      ...(flags.has("chunking") && p.chunkSize > 2 ? { chunkSize: 2 as typeof p.chunkSize } : {}),
+      ...(flags.has("readAloudAuto") ? { readAloud: true } : {}),
+      ...(flags.has("extraWaitTime") ? { extraWaitTime: true } : {}),
+    },
+  };
+}
+
+const STUDIO_LANGUAGE_CODES: Record<string, string> = { english: "en", spanish: "es", "español": "es", french: "fr", "français": "fr" };
+
+/** D-07: the BCP-47 code of a plan's instruction language ("English" -> "en"). An unknown name stays as given, so readability reports it unsupported and fails closed. */
+export function studioLocaleCode(language: string | null | undefined): string {
+  const value = (language ?? "").trim().toLowerCase();
+  if (!value) return "en";
+  return STUDIO_LANGUAGE_CODES[value] ?? value.replace(/_/g, "-");
+}
+
 function gradeOf(value: string | null | undefined): Grade | null {
   if (!value) return null;
   const v = String(value).trim();
@@ -395,6 +458,12 @@ export interface ResolvedStudioPlan {
     brainVersion: number | null;
     functioningLevel: string;
     targetGrade: Grade;
+    /** D-07: the grade the readability gate measures against ("K", "1"…"12"), never a descriptive phrase. */
+    readingLevel: string;
+    /** D-07: the BCP-47 code of the instruction language ("en", "es"). */
+    locale: string;
+    /** D-08: the approved difficulty variation this plan applied, if any. */
+    appliedVariation: Pick<ActiveAppliedVariation, "kind" | "recommendationId" | "servedBand" | "deferred"> | null;
     learnerContextFingerprint: string | null;
   };
 }
@@ -658,10 +727,23 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   if (!targetGrade) return { ok: false, code: "lesson_generation_unavailable", reason: "grade_target_unresolvable" };
   const deliveryLevels = (alignment.delivery_levels ?? {}) as Record<string, unknown>;
   const subjectKey = planRecord.subjectSlug;
-  const deliveryLevel =
+  const storedDeliveryLevel =
     (typeof deliveryLevels[subjectKey] === "string" ? (deliveryLevels[subjectKey] as string) : null) ??
     (typeof alignment.delivery_level === "string" ? alignment.delivery_level : null) ??
     (targetGrade === "Pre-K" ? "K" : targetGrade);
+  // D-08: an approved difficulty variation (smaller_step, later_start,
+  // narrower_scope, same_level_with_supports) decides this subject's served
+  // band and its supports; an approved stretch never passes one band above
+  // the enrolled grade.
+  const variationSubject = canonicalSubjectKey(planRecord.subject) ?? subjectKey;
+  const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
+  const appliedVariation = activeAppliedVariation(
+    learnerRow.curriculumAlignment,
+    variationSubject,
+    new Date(),
+    variationRecordedAt ? await completedLessonsSince(db, learnerId, planRecord.subject, variationRecordedAt) : null,
+  );
+  const deliveryLevel = withinStretchLimit(appliedVariation?.servedBand ?? storedDeliveryLevel, enrolled);
   const functioningLevel = ((brainRow.functioningLevelProfile as { level?: string } | null)?.level as string | undefined) ?? "STANDARD";
 
   const { plan: rawAccess } = resolveAccessLevel({
@@ -678,8 +760,9 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const access = applyRequiredSupportFloor(rawAccess, governed.earlySupports);
   const reportedLevel = (brainRow.functioningLevelProfile as { level?: unknown } | null)?.level;
   const approvedLevel = (["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const).find(level => level === reportedLevel);
-  const presentation = studioPresentationFor({ functioningLevel: approvedLevel, access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
-  if (!presentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
+  const approvedPresentation = studioPresentationFor({ functioningLevel: approvedLevel, access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
+  if (!approvedPresentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
+  const presentation = presentationWithAppliedVariation(approvedPresentation, appliedVariation);
 
   const learnerPiiDenylist = extractLearnerPiiDenylist({
     learnerId,
@@ -745,8 +828,10 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     accommodations: governed.plannerInputs.activeAccommodations,
   });
 
+  // Variation lines come first so the 18-line cap never drops them.
   const supports = [
     ...new Set([
+      ...appliedVariationSupports(appliedVariation),
       ...accessPlanSupports(presentation),
       ...executiveFunction.supports,
       ...themeSupports,
@@ -823,6 +908,11 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       brainVersion: typeof brainRow.version === "number" ? brainRow.version : null,
       functioningLevel,
       targetGrade,
+      readingLevel: readingGrade === "Pre-K" ? "K" : readingGrade,
+      locale: studioLocaleCode(planRecord.language),
+      appliedVariation: appliedVariation
+        ? { kind: appliedVariation.kind, recommendationId: appliedVariation.recommendationId, servedBand: appliedVariation.servedBand, deferred: appliedVariation.deferred }
+        : null,
       learnerContextFingerprint: learnerContext.fingerprint ?? null,
     },
   };

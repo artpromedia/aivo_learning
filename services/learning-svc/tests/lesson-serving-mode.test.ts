@@ -71,6 +71,8 @@ import {
   MODEL_POLICY_VERSION,
 } from "../src/services/lesson-script-versions.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -171,7 +173,7 @@ test("a pause refuses exactly the starts generation writes", () => {
 // ---------------------------------------------------------------------------
 
 test("llm_preferred is rejected at boot for staging and production, with or without the kill switch", () => {
-  assert.deepEqual([...DEPLOYABLE_LESSON_SCRIPT_MODES], ["llm_required", "authored_only"]);
+  assert.deepEqual([...DEPLOYABLE_LESSON_SCRIPT_MODES], ["llm_required", "llm_test_bridge", "authored_only"]);
   for (const prodLike of [{ NODE_ENV: "staging" }, { NODE_ENV: "production" }, { ENV: "staging" }, { ENV: "production" }]) {
     for (const kill of [{}, { [GENERATED_LESSONS_KILL_ENV]: "true" }, { [GENERATED_LESSONS_FLAG_ENV]: "false" }]) {
       const env = { ...prodLike, ...kill, [LESSON_SCRIPT_MODE_ENV]: "llm_preferred" };
