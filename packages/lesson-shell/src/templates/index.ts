@@ -32,6 +32,7 @@ import { HOMEWORK_TEMPLATES } from "./homework.js";
 import { HANDOFF_TEMPLATES } from "./handoff.js";
 import { ALL_TUTORS_TEMPLATES } from "./all-tutors.js";
 import { learnerSceneSkill } from "../answer-key.js";
+import { inferDefaultWorkModeForStep } from "../work-mode.js";
 import { getStudioPracticeTemplateById } from "../studio-practice.js";
 import { getScoredLessonTemplateById } from "../scored-lessons/registry.js";
 import { buildDeterministicGameTemplate, buildDeterministicStoryTemplate } from "./story-and-game.js";
@@ -53,17 +54,45 @@ function allTutorsFor(slug: TutorKey): LessonTemplate[] {
  * carries the learner-safe topic label instead (`learnerSceneSkill`), so the
  * stored lesson and its wire projection agree; the template's adult-facing
  * `skillCode`, `gradeBand` and `graphSkillIds` keep the curriculum facts.
- * Templates without a scene step are returned as the same object.
+ * Also attaches LJ WS7 default `workMode` / `expectedAnswerForm` so every
+ * served step declares its working-surface contract explicitly.
  */
 function withLearnerSceneSkills(templates: LessonTemplate[]): LessonTemplate[] {
   return templates.map((template) => {
     const steps = template.lesson.steps;
-    if (!steps.some((step) => step.scene && learnerSceneSkill(step.scene) !== step.scene.skill)) return template;
+    const nextSteps = steps.map((step) => {
+      const defaults = inferDefaultWorkModeForStep(
+        template.tutorSlug === "nova" && template.id.startsWith("homework")
+          ? "homework"
+          : template.tutorSlug,
+        {
+          stage: step.stage,
+          kind: step.kind,
+          prompt: step.prompt,
+          gradeBand: template.gradeBand,
+          workMode: step.workMode,
+          expectedAnswerForm: step.expectedAnswerForm,
+          evidenceForm: step.evidenceForm,
+        },
+      );
+      const nextScene =
+        step.scene && learnerSceneSkill(step.scene) !== step.scene.skill
+          ? { ...step.scene, skill: learnerSceneSkill(step.scene) }
+          : step.scene;
+      return {
+        ...step,
+        ...(nextScene ? { scene: nextScene } : {}),
+        workMode: step.workMode ?? defaults.workMode,
+        ...(step.expectedAnswerForm || defaults.expectedAnswerForm
+          ? { expectedAnswerForm: step.expectedAnswerForm ?? defaults.expectedAnswerForm }
+          : {}),
+      };
+    });
     return {
       ...template,
       lesson: {
         ...template.lesson,
-        steps: steps.map((step) => (step.scene ? { ...step, scene: { ...step.scene, skill: learnerSceneSkill(step.scene) } } : step)),
+        steps: nextSteps,
       },
     };
   });

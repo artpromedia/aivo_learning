@@ -41,6 +41,7 @@ import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } fr
 import { taskUnderstandingSchema } from "./task-support/understanding.js";
 import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
 import { teachingSegmentSchema } from "./teaching-segment.js";
+import { expectedAnswerFormSchema, workModeSchema } from "./work-mode.js";
 import type { SubjectCheckSpec } from "@aivo/scoring";
 
 // ---------------------------------------------------------------------------
@@ -521,6 +522,14 @@ export const stepSchema = z.object({
    * independent constructed-response claim.
    */
   evidenceForm: evidenceFormSchema.optional(),
+  /**
+   * LJ WS7 (INK-01, INK-05, LJ-D6): working-surface mode for this step
+   * (`none` | `scratch` | `show_work` | `answer_by_ink`). Client-visible;
+   * carries no answer key.
+   */
+  workMode: workModeSchema.optional(),
+  /** LJ WS7: expected shape of the learner's turned-in ink/scratch work. */
+  expectedAnswerForm: expectedAnswerFormSchema.optional(),
   /** WS7: structured narrative episode beat for `story` steps. */
   storyBeat: z
     .object({

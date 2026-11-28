@@ -133,3 +133,5 @@ export * from "./teaching-source-label.js";
 export * from "./scored-lessons/index.js";
 // WS7: deterministic story and game step-set templates + gate.
 export * from "./templates/story-and-game.js";
+// LJ WS7: lesson-step workMode and work-turn-in/1 contract.
+export * from "./work-mode.js";

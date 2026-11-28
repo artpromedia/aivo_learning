@@ -114,3 +114,5 @@ export * from "./teaching/domains/harmony-client.js";
 export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching/client.js";
 export * from "./teaching-source-label.js";
+// LJ WS7: lesson-step workMode and work-turn-in/1 contract (client-safe).
+export * from "./work-mode.js";
