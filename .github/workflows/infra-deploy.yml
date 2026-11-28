@@ -65,6 +65,8 @@ jobs:
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
     steps:
       - name: Preflight — required credentials (fail closed)
+        # Runs before checkout, so the job's default working-directory does not exist yet.
+        working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
           fail=0
