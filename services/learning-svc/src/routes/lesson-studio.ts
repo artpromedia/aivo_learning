@@ -75,7 +75,7 @@ import {
   type LessonStudioRefusal,
 } from "../services/lesson-studio-generation.js";
 import { registerLessonStudioWorkRoutes } from "./lesson-studio-work.js";
-import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
+import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, studioReserveForIepOutage, type IepOutageStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
 import { backgroundRefillEnabled, enqueueReserveWork, lessonFreshDeadlineMs, readyTutorsFor, reserveProfileRevision } from "../services/lesson-reserve.js";
 import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
 import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
@@ -155,6 +155,9 @@ export function unboundAssets(stored: StoredGeneratedLesson, resolved: ResolvedS
  * uses must still be authorized (checked first); an alias added since does
  * not disturb the stored generation's binding.
  */
+/** Thrown inside prepare's generation step under an IEP outage: the reserve path, never a generation. */
+const IEP_OUTAGE_RESERVE_ONLY = new Error("iep_outage_reserve_only");
+
 export function pinnedPlan(resolved: ResolvedStudioPlan, generation: { generationId: string; provenance: unknown }): ResolvedStudioPlan {
   const planAssets = (generation.provenance as { planAssets?: ResolvedStudioPlan["plan"]["assets"] } | null)?.planAssets;
   return {
@@ -521,8 +524,22 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     }
 
     const resolvedOrRefusal = await resolveForAssignment(db, assignment);
-    if (isRefusal(resolvedOrRefusal)) return refuse(resolvedOrRefusal);
-    const resolved = resolvedOrRefusal;
+    // S8 / WS4.2: the IEP could not be read. Only a reserve lesson built under
+    // the last known-good IEP context may be served; otherwise the refusal stands.
+    let iepOutage: (IepOutageStudioReserve & { refusal: LessonStudioRefusal }) | null = null;
+    if (isRefusal(resolvedOrRefusal)) {
+      if (resolvedOrRefusal.reason !== "iep_temporarily_unavailable" || assignment.authorizedGenerationId) return refuse(resolvedOrRefusal);
+      const eligible = await studioReserveForIepOutage(db, { assignment }).catch(() => null);
+      if (!eligible) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_studio.iep_outage_no_eligible_reserve", assignmentId: assignment.assignmentId },
+          "IEP unreadable and no reserve lesson built under the known-good IEP context; refused",
+        );
+        return refuse(resolvedOrRefusal);
+      }
+      iepOutage = { ...eligible, refusal: resolvedOrRefusal };
+    }
+    const resolved = iepOutage ? iepOutage.resolved : (resolvedOrRefusal as Exclude<typeof resolvedOrRefusal, LessonStudioRefusal>);
     if (body.requestedInputModes?.some((mode) => !(resolved.plan.presentation.inputModes as readonly string[]).includes(mode))) {
       return refuse({ code: "response_mode_not_permitted", reason: "requested_mode_outside_plan", extra: { permitted: [...resolved.plan.presentation.inputModes] } });
     }
@@ -558,13 +575,21 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     const requestKey = typeof idempotencyKeyRaw === "string" && idempotencyKeyRaw.trim() ? idempotencyKeyRaw.trim().slice(0, 200) : null;
     try {
       // Generated-lesson reserve: a fresh generation has a deadline; a reopen never generates and has none.
+      // Under an IEP outage nothing is generated: only the eligible reserve lesson.
+      if (iepOutage) throw IEP_OUTAGE_RESERVE_ONLY;
       result = await service.run({ db, assignment, resolved: runPlan, decision, ...(reopen ? {} : { signal: AbortSignal.timeout(deadlineMs) }) });
     } catch (err) {
-      if (reopen || !isFreshStudioFailure(err)) return refuse(refusalForRuntimeError(err));
+      if (reopen || (err !== IEP_OUTAGE_RESERVE_ONLY && !isFreshStudioFailure(err))) return refuse(refusalForRuntimeError(err));
       // The fresh lesson could not be produced in time: the reserve lesson
       // made ahead for THIS occurrence, published exactly as a fresh one.
       try {
-        reserveServed = await serveStudioReserve(db, { assignment, resolved, decision, requestKey });
+        reserveServed = await serveStudioReserve(db, {
+          assignment,
+          resolved,
+          decision,
+          requestKey,
+          ...(iepOutage ? { learnerContextDigest: iepOutage.learnerContextDigest, accept: iepOutage.accept } : {}),
+        });
       } catch (claimErr) {
         learningRouteLog.logger.warn({ event: "lesson_reserve.claim_failed", format: "LESSON_STUDIO_V1", err: claimErr }, "studio reserve claim failed");
         reserveServed = null;
@@ -572,6 +597,13 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       if (!reserveServed) {
         recordReserveEmpty({ tutorSlug: assignment.tutorSlug, format: "lesson_studio_v1" });
         learningRouteLog.logger.info({ event: "lesson_reserve_empty", format: "LESSON_STUDIO_V1", tutorSlug: assignment.tutorSlug }, "no matching studio reserve lesson was ready");
+        if (iepOutage) {
+          learningRouteLog.logger.warn(
+            { event: "lesson_studio.iep_outage_no_eligible_reserve", assignmentId: assignment.assignmentId },
+            "IEP unreadable and the eligible reserve lesson could not be claimed; refused",
+          );
+          return refuse(iepOutage.refusal);
+        }
         const refusal = refusalForRuntimeError(err);
         if (refusal.code === "lesson_generation_unavailable") {
           const readyTutors = await readyTutorsFor(db, {

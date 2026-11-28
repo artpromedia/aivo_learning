@@ -22,7 +22,10 @@ import { and, asc, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm"
 import { learnerPlanTaskOccurrences, lessonReserveItems, lessonStudioAssignments, plusDaysIso, withTenantContext } from "@aivo/db";
 import { getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
-import { LessonGenerationError, type StoredGeneratedLesson } from "./generated-studio-v1/index.js";
+import { compileLesson, LessonGenerationError, type StoredGeneratedLesson } from "./generated-studio-v1/index.js";
+import type { StudioHostKey } from "./lesson-studio-plan.js";
+import { isReserveRowEligibleForUnavailableIep } from "./generation-learner-context.js";
+import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "./served-lesson-gate.js";
 import {
   LESSON_STUDIO_SYSTEM_PROMPT_SHA256,
   createLessonStudioReserveGenerator,
@@ -190,12 +193,11 @@ async function defaultMaterializeAuthoredStudio(
       source,
       servingMode: "authored_only",
       certificationId: certifiedId,
+      // S8: an authored reserve record carries no studio steps to review; it says so, never a synthetic pass.
       gateReceipts: {
-        readability: { passed: true },
-        grounding: { passed: true },
-        safety: { passed: true },
-        accommodations: { passed: true },
-        allPassed: true,
+        status: "not_reviewed",
+        reason: "authored_reserve_record",
+        allPassed: false,
         certifiedVariant: Boolean(certifiedId),
         learnerContextDigest: args.learnerContextDigest,
       },
@@ -340,6 +342,16 @@ export async function fillStudioReserve(
         continue;
       }
       const stored = captured.stored;
+      const gate = await reserveGateReceipts(tx, { assignment, resolved: resolvedPlan, stored, decision, learnerContextDigest: effectiveDigest });
+      if (!gate.store) {
+        refused += 1;
+        recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_studio_v1" });
+        learningRouteLog.logger.info(
+          { event: "lesson_reserve.fill_gate_refused", format: "LESSON_STUDIO_V1", trigger: input.trigger, failedGates: gate.failedGates },
+          "studio reserve lesson failed the unified gate; nothing stored",
+        );
+        continue;
+      }
       await tx.insert(lessonReserveItems).values({
         tenantId: input.tenantId,
         learnerId: input.learnerId,
@@ -362,16 +374,12 @@ export async function fillStudioReserve(
         qualityGateResult: {
           provenance: captured.provenance ?? {},
           servingMode: decision.state,
-          gateReceipts: {
-            readability: { passed: true },
-            grounding: { passed: true },
-            safety: { passed: true },
-            accommodations: { passed: true },
-            allPassed: true,
-            learnerContextDigest: effectiveDigest,
-          },
+          gateReceipts: { ...gate.receipts, learnerContextDigest: effectiveDigest },
+          // S8: the IEP context the lesson was built under, for the unavailable-IEP reserve policy.
+          iep: { state: resolvedPlan.iepInForce ? "in_force" : "none", fingerprint: resolvedPlan.server.learnerContextFingerprint },
+          resolvedPlan,
         },
-        safetyGateResult: { passed: true, mode: decision.state },
+        safetyGateResult: { passed: gate.receipts.allPassed === true, status: gate.receipts.status, mode: decision.state },
         groundingReceipt: null,
         activityPlan: null,
         script: stored,
@@ -392,6 +400,113 @@ export async function fillStudioReserve(
   });
 }
 
+/**
+ * S8: the receipts a studio reserve row is stored with. With the unified gate
+ * on, the lesson clears the same gate a served lesson does (WS4, readability,
+ * grounding, safety, participation and the signed WS9 verdict, which is cached
+ * per tenant and content digest so a later serve needs no reviewer call); a
+ * failure stores nothing. With the gate off the row says the gate did not run.
+ */
+async function reserveGateReceipts(
+  tx: any,
+  input: { assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; stored: StoredGeneratedLesson; decision: LessonServingDecision; learnerContextDigest: string | null },
+): Promise<{ store: boolean; receipts: Record<string, unknown> & { allPassed: boolean; status: string }; failedGates?: string[] }> {
+  const steps = (input.stored.lesson as { steps?: unknown[] } | null)?.steps;
+  if (input.decision.state === "authored_only" || !Array.isArray(steps) || steps.length === 0) {
+    return { store: true, receipts: { status: "not_reviewed", reason: "authored_reserve_record", allPassed: false } };
+  }
+  if (!unifiedEnvelopeGatesEnabled()) {
+    return { store: true, receipts: { status: "not_run", reason: "unified_envelope_gates_off", allPassed: false } };
+  }
+  let compiled;
+  try {
+    compiled = compileLesson(input.stored.lesson, input.resolved.plan, input.stored.generationId);
+  } catch {
+    return { store: false, receipts: { status: "failed", allPassed: false }, failedGates: ["compile"] };
+  }
+  const rubric = input.assignment.rubric as StudioRubric;
+  const gate = await gateServedStudioLesson(tx, {
+    tenantId: input.assignment.tenantId,
+    envelopeId: `lesson-studio:${input.stored.generationId}`,
+    deliveries: compiled.steps,
+    studioInput: {
+      plan: input.resolved.plan,
+      lesson: input.stored.lesson,
+      publicContext: undefined,
+      criteria: rubric.criteria,
+      hostKey: (input.assignment.scoring as StudioHostKey | null) ?? null,
+      definitionValues: null,
+      goalStatements: input.resolved.goalStatements,
+      siblings: [],
+      practiceStepIndexes: (input.assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
+    },
+    targetObjective: (input.assignment.objective as StudioObjective).text ?? input.stored.lesson.title,
+    targetGrade: String(input.resolved.plan.grade),
+    deliveryLevel: input.resolved.server.readingLevel,
+    locale: input.resolved.server.locale,
+    learnerContextDigest:
+      input.resolved.server.learnerContextFingerprint ??
+      input.learnerContextDigest ??
+      createHash("sha256").update(`${input.assignment.learnerId}:${input.resolved.plan.request.profileRevision}`).digest("hex"),
+    requiredAccommodations: input.resolved.requiredAccommodations,
+    contentModel: input.stored.modelVersion ?? null,
+  });
+  if (!gate.ok) return { store: false, receipts: { status: "failed", allPassed: false }, failedGates: gate.failedGates };
+  return { store: true, receipts: { status: "passed", ...(gate.envelope?.gateReceipts ?? {}), allPassed: true } };
+}
+
+/** The studio reserve row an unavailable-IEP prepare may serve, and the plan it was built under. */
+export interface IepOutageStudioReserve {
+  resolved: ResolvedStudioPlan;
+  learnerContextDigest: string | null;
+  accept: (item: ReserveItem) => boolean;
+}
+
+const iepFactsOf = (qualityGateResult: unknown): { learnerContextFingerprint: string | null; iepState: string | null } => {
+  const iep = (qualityGateResult as { iep?: { state?: unknown; fingerprint?: unknown } } | null)?.iep;
+  return {
+    learnerContextFingerprint: typeof iep?.fingerprint === "string" ? iep.fingerprint : null,
+    iepState: typeof iep?.state === "string" ? iep.state : null,
+  };
+};
+
+/**
+ * S8 / WS4.2: when the IEP cannot be read, a studio prepare may serve only a
+ * ready reserve row built under the learner's last known-good IEP context
+ * (`isReserveRowEligibleForUnavailableIep`): the newest IEP context digest a
+ * reserve row of this learner was built with. Null (the caller refuses
+ * visibly) when no row is eligible; IEP supports are never dropped.
+ */
+export async function studioReserveForIepOutage(db: any, input: { assignment: StudioAssignmentRow; now?: Date }): Promise<IepOutageStudioReserve | null> {
+  const { assignment } = input;
+  const objective = assignment.objective as StudioObjective;
+  const occurrencePin = assignment.approvalVersion > 1 ? `${assignment.occurrenceId}:a${assignment.approvalVersion}` : assignment.occurrenceId;
+  const now = input.now ?? new Date();
+  return withReserveTenantContext(db, assignment.tenantId, async (tx) => {
+    const res = await tx.execute(sql`
+      SELECT * FROM lesson_reserve_items
+       WHERE tenant_id = ${assignment.tenantId}::uuid AND learner_id = ${assignment.learnerId}::uuid AND format = 'lesson_studio_v1'
+         AND quality_gate_result -> 'iep' ->> 'fingerprint' IS NOT NULL
+       ORDER BY created_at DESC
+       LIMIT 50`);
+    const rows = (Array.isArray(res) ? res : (res.rows ?? [])) as Array<Record<string, any>>;
+    const knownGood = rows.length ? iepFactsOf(rows[0]!.quality_gate_result).learnerContextFingerprint : null;
+    const eligible = (row: { qualityGateResult: unknown }) => isReserveRowEligibleForUnavailableIep(iepFactsOf(row.qualityGateResult), knownGood);
+    const candidate = rows
+      .filter((row) => row.state === "ready" && new Date(row.expires_at) > now && row.tutor_slug === assignment.tutorSlug)
+      .filter((row) => row.objective_id === `${objective.id}@${objective.version}`)
+      .filter((row) => (row.quality_gate_result?.resolvedPlan as ResolvedStudioPlan | undefined)?.plan?.request?.occurrenceId === occurrencePin)
+      .reverse()
+      .find((row) => eligible({ qualityGateResult: row.quality_gate_result }));
+    if (!candidate) return null;
+    return {
+      resolved: candidate.quality_gate_result.resolvedPlan as ResolvedStudioPlan,
+      learnerContextDigest: (candidate.learner_context_digest as string | null) ?? null,
+      accept: (item: ReserveItem) => eligible(item),
+    };
+  });
+}
+
 export interface ServedStudioReserve {
   item: ReserveItem;
   publication: Awaited<ReturnType<typeof publishStudioReserve>>;
@@ -404,13 +519,13 @@ export interface ServedStudioReserve {
  */
 export async function serveStudioReserve(
   db: any,
-  input: { assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision: LessonServingDecision; requestKey?: string | null; learnerContextDigest?: string | null },
+  input: { assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision: LessonServingDecision; requestKey?: string | null; learnerContextDigest?: string | null; accept?: (item: ReserveItem) => boolean },
 ): Promise<ServedStudioReserve | null> {
   const tenantId = input.assignment.tenantId;
   const match = studioReserveMatch(input.assignment, input.resolved, { learnerContextDigest: input.learnerContextDigest });
   const claimed = await claimReserveItem(db, match, {
     requestKey: input.requestKey ?? null,
-    accept: (item) => (item.script as StoredGeneratedLesson | null)?.scope === match.groundingKey,
+    accept: (item) => (item.script as StoredGeneratedLesson | null)?.scope === match.groundingKey && (!input.accept || input.accept(item)),
   });
   if (!claimed) return null;
   const item = claimed.item;
