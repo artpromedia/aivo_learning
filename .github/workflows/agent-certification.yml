@@ -300,7 +300,7 @@ jobs:
             [[ "$model" == aivo-* && "$model" != *[[:space:]]* ]] || { echo "::error::AIVO_SELF_HOSTED_MODELS must contain only owned model IDs, without whitespace"; exit 1; }
           done
           [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from AIVO_SELF_HOSTED_MODELS"; exit 1; }
-          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-tutor && "$AIVO_SELF_HOSTED_MODELS" == aivo-tutor,aivo-reasoner ]] || { echo "::error::Certification requires the dual-model tutor/reasoner path, not legacy educore"; exit 1; }
+          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-tutor && "$AIVO_SELF_HOSTED_MODELS" == aivo-tutor,aivo-reasoner,aivo-tts ]] || { echo "::error::Certification requires the dual-model tutor/reasoner path plus aivo-tts (ai-svc boots with SPEECH_BUDDY_TTS_PROVIDER=owned), not legacy educore"; exit 1; }
           test -n "$WORKLOAD_ASSERTION" || { echo "::error::An owned evaluation workload assertion is required"; exit 1; }
           test -n "$INTERNAL_SERVICE_TOKEN" || { echo "::error::INTERNAL_SERVICE_TOKEN must match the responsible-AI service"; exit 1; }
           umask 077

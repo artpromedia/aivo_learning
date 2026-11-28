@@ -3053,7 +3053,7 @@ jobs:
             ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY}" \
             INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
             AIVO_MODEL_GATEWAY_URL=http://127.0.0.1:9 \
-            AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner \
+            AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner,aivo-tts \
             AIVO_SELF_HOSTED_DEFAULT_MODEL=aivo-tutor \
             AIVO_SELF_HOSTED_FIRST=on \
             AIVO_WORKLOAD_TOKEN_FILE="${RUNNER_TEMP}/aivo-workload-token" \

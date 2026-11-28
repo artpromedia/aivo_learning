@@ -42,7 +42,7 @@ test("failed synthetic moderation evidence is retained before teardown, separate
 });
 const valid = {
   AIVO_MODEL_GATEWAY_URL: "https://models.example.test",
-  AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner",
+  AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner,aivo-tts",
   AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-tutor",
   RESPONSIBLE_AI_SVC_URL: "https://responsible-ai.example.test",
   WORKLOAD_ASSERTION: "test-workload-assertion",
@@ -160,6 +160,7 @@ test("missing and non-owned configuration fails before Docker startup", (t) => {
     { AIVO_SELF_HOSTED_DEFAULT_MODEL: "anthropic/claude" },
     { AIVO_SELF_HOSTED_MODELS: "aivo-educore", AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-educore" },
     { AIVO_SELF_HOSTED_MODELS: "aivo-tutor" },
+    { AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner" },
   ]) {
     const result = run(config.run, { ...f.env, ...overrides });
     assert.notEqual(result.status, 0, JSON.stringify(overrides));

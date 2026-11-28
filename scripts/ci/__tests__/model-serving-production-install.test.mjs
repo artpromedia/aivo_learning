@@ -165,7 +165,7 @@ test("dual-model preparation selects only the newer pools across deployment and 
     AIVO_AGENT_MODELS_DECISION: '"${AIVO_SELF_HOSTED_DEFAULT_MODEL}"',
   };
   assert.ok(certification.includes(
-    '[[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-tutor && "$AIVO_SELF_HOSTED_MODELS" == aivo-tutor,aivo-reasoner ]] ||',
+    '[[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-tutor && "$AIVO_SELF_HOSTED_MODELS" == aivo-tutor,aivo-reasoner,aivo-tts ]] ||',
   ), "certification validates the exact dual-model inputs before startup");
   for (const [key, value] of Object.entries(expected)) {
     assert.ok(certification.includes(`-e ${key}=${validatedInputs[key] ?? value} \\\n`), `certification:${key}`);
