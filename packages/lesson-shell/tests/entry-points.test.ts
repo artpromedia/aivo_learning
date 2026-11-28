@@ -123,7 +123,6 @@ describe("@aivo/lesson-shell/client", () => {
     // serving gate (course enrollment, evidence-form rendering) is
     // server-only too.
     expect(serverOnly).toEqual([
-      "CHOICE_SHUFFLE_VERSION",
       "CLUB_YEARBOOK",
       "CODES_HAS_REPEAT",
       "COMPASS_REPLAN_SCHEDULE",
@@ -154,7 +153,6 @@ describe("@aivo/lesson-shell/client", () => {
       "HOMEWORK_PROGRAM_VERSIONS",
       "HOMEWORK_TEMPLATE",
       "INDEPENDENT_FORM_ROLES",
-      "KEY_POSITION_MAX_SHARE",
       "LEVELS_FIRST_DROP",
       "LOANS_ANY_OVERDUE",
       "MATH_TOPIC_KINDS",
@@ -236,7 +234,6 @@ describe("@aivo/lesson-shell/client", () => {
       "homeworkProgramVersionOf",
       "isTeachingTutor",
       "keyPositionProblems",
-      "keyPositionStats",
       "lateScoredAnswers",
       "learnerSceneSkill",
       "listedLetters",
@@ -283,7 +280,6 @@ describe("@aivo/lesson-shell/client", () => {
       "servedContentPin",
       "shuffleInsertedSteps",
       "shuffleLessonChoices",
-      "shuffleStepChoices",
       "stepCopyPaths",
       "studioCopyVariantFor",
       "studioCopyVariantRef",
