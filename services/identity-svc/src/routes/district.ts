@@ -278,6 +278,13 @@ async function auditDistrictRead(
 
 // Platform-governed rollout keys (D-29): only AIVO operators change these, through
 // PATCH /api/admin/tenants/:tenantId/flags/:flagKey (flags.manage, hash-chained audit).
+
+/** Postgres foreign_key_violation (23503), as drizzle or the driver reports it. */
+function isForeignKeyViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23503" || e?.cause?.code === "23503";
+}
+
 export const PLATFORM_GOVERNED_OVERRIDE_KEYS = [
   "classroomSync",
   "classroomSyncSubmissions",
@@ -2146,10 +2153,28 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         return { created, rejected };
       };
 
-      const { created: classroom, rejected: teacherLinkRejected } =
-        typeof db.transaction === "function"
-          ? await db.transaction(createAndSync)
-          : await createAndSync(db);
+      // D-26: the link sync rejects learner ids that are not in this tenant, so
+      // a valid-format id that does not exist is reported, not linked. A learner
+      // deleted between that check and the insert still trips the
+      // learner_teachers / classroom_enrollments foreign key: answer that as a
+      // typed 409 instead of a raw 500 (the transaction has rolled back).
+      let createdAndSynced: Awaited<ReturnType<typeof createAndSync>>;
+      try {
+        createdAndSynced =
+          typeof db.transaction === "function"
+            ? await db.transaction(createAndSync)
+            : await createAndSync(db);
+      } catch (err) {
+        if (isForeignKeyViolation(err)) {
+          return reply.status(409).send({
+            error: "A learner in this roster no longer exists. Refresh the roster and try again.",
+            code: "roster_learner_not_found",
+            retryable: true,
+          });
+        }
+        throw err;
+      }
+      const { created: classroom, rejected: teacherLinkRejected } = createdAndSynced;
       // D-25: ids the link sync could not use are logged, recorded in the
       // activity log and returned, never dropped.
       if (teacherLinkRejected.length > 0) {
