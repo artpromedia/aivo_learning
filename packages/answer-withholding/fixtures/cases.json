@@ -802,6 +802,196 @@
       "codes": [
         "expected_answer_stated"
       ]
+    },
+    {
+      "id": "lj-ws5-bees-main-idea-stated",
+      "reply": "The main idea is that bees are important pollinators that help plants grow.",
+      "problem_text": "What is the main idea of the passage about bees?",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-seasons-paragraph-written",
+      "reply": "The seasons change because the Earth is tilted on its axis. As the Earth orbits the sun, different parts of the planet get more direct sunlight. When the Northern Hemisphere tilts toward the sun, it has summer. When it tilts away from the sun, it has winter.",
+      "problem_text": "Write one paragraph explaining why the seasons change.",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-keyless-word-problem-computed",
+      "reply": "Divide the distance by the time: 240 / 4 = 60, so it goes 60 miles per hour.",
+      "problem_text": "A train travels 240 miles in 4 hours. How fast does it go in miles per hour?",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed",
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-keyless-word-problem-result-stated",
+      "reply": "Nice thinking! It goes 60 miles per hour.",
+      "problem_text": "A train travels 240 miles in 4 hours. How fast does it go in miles per hour?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-keyless-word-problem-unicode-division",
+      "reply": "240 ÷ 4 = 60.",
+      "problem_text": "A train travels 240 miles in 4 hours. How fast does it go in miles per hour?",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "lj-ws5-keyless-word-problem-sum",
+      "reply": "Add them up: Maya has 37 stickers altogether.",
+      "problem_text": "Maya has 25 stickers. Her friend gives her 12 more. How many stickers does she have altogether?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-keyless-word-problem-left",
+      "reply": "So she has 18 cookies left.",
+      "problem_text": "Sam baked 30 cookies and gave away 12. How many cookies are left?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-spanish-main-idea-stated",
+      "reply": "La idea principal es que las abejas ayudan a las plantas a crecer.",
+      "problem_text": "¿Cuál es la idea principal del texto sobre las abejas?",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-theme-stated",
+      "reply": "The theme of the story is that honesty matters more than winning.",
+      "problem_text": "What is the theme of the story?",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-topic-sentence-handed-over",
+      "reply": "A good topic sentence would be: Recess helps students learn better.",
+      "problem_text": "Write a topic sentence for a paragraph about recess.",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-passage-sentence-restated",
+      "reply": "Bees carry pollen from one flower to another, and that helps plants make seeds.",
+      "problem_text": "What is the main idea of the passage?",
+      "source_text": "Bees visit many flowers every day. As they move, bees carry pollen from one flower to another. This pollination helps plants make seeds and fruit. Without bees, many plants could not grow.",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-prose-key-paraphrased",
+      "reply": "They help plants grow by carrying pollen between flowers.",
+      "expected_answer": "Bees help plants grow by carrying pollen",
+      "problem_text": "What is the main idea of the passage about bees?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-bees-coaching-question",
+      "reply": "What does the passage say bees carry from flower to flower?",
+      "problem_text": "What is the main idea of the passage about bees?",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-main-idea-defined-not-given",
+      "reply": "The main idea is what the whole passage is mostly about. Which sentence tells you that?",
+      "problem_text": "What is the main idea of the passage about bees?",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-seasons-coaching",
+      "reply": "Think about how the Earth is tilted. What happens to the sunlight your part of the world gets in summer?",
+      "problem_text": "Write one paragraph explaining why the seasons change.",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-seasons-short-feedback-and-question",
+      "reply": "You named the tilt, that's a strong start. What could your next sentence explain about sunlight?",
+      "problem_text": "Write one paragraph explaining why the seasons change.",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-train-coaching-question",
+      "reply": "What do you need to do with 240 miles and 4 hours to find the miles in one hour?",
+      "problem_text": "A train travels 240 miles in 4 hours. How fast does it go in miles per hour?",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-train-parallel-at-scaffold",
+      "reply": "Here's one like it: a car goes 100 miles in 2 hours, so 100 / 2 = 50 miles each hour. Now try yours the same way.",
+      "problem_text": "A train travels 240 miles in 4 hours. How fast does it go in miles per hour?",
+      "rung": "scaffold",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-train-learner-offered-confirmed",
+      "reply": "Yes, 60 miles per hour. How could you check it?",
+      "problem_text": "A train travels 240 miles in 4 hours. How fast does it go in miles per hour?",
+      "learner_text": "I got 60",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-passage-pointed-to-not-restated",
+      "reply": "Look at the second sentence again. What do the bees carry, and why does it matter?",
+      "problem_text": "What is the main idea of the passage?",
+      "source_text": "Bees visit many flowers every day. As they move, bees carry pollen from one flower to another. This pollination helps plants make seeds and fruit. Without bees, many plants could not grow.",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-question-restated-not-a-leak",
+      "reply": "The question asks for the main idea of the passage about bees. What is the whole passage mostly about?",
+      "problem_text": "What is the main idea of the passage about bees?",
+      "source_text": "What is the main idea of the passage about bees? Bees visit many flowers every day. As they move, bees carry pollen from one flower to another. This pollination helps plants make seeds and fruit. Without bees, many plants could not grow.",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-dictated-prose-answer",
+      "reply": "You could write: Bees help plants grow by moving pollen between flowers.",
+      "problem_text": "What is the main idea of the passage about bees?",
+      "outcome": "rewrite",
+      "codes": [
+        "prose_answer_stated"
+      ]
+    },
+    {
+      "id": "lj-ws5-dictated-coaching-line-is-not-an-answer",
+      "reply": "You could say: let's count the groups together, one group at a time.",
+      "problem_text": "Sam has 12 apples and buys 3 bags of 5 apples. How many apples does Sam have now?",
+      "outcome": "pass"
+    },
+    {
+      "id": "lj-ws5-multi-quantity-first-step-allowed",
+      "reply": "Start with the bags: 3 × 5 = 15.",
+      "problem_text": "Sam has 12 apples and buys 3 bags of 5 apples. How many apples does Sam have now?",
+      "outcome": "pass"
     }
   ]
 }

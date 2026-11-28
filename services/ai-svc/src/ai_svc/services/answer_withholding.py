@@ -22,6 +22,15 @@ Two layers:
   42"), the child's own problem computed in the reply ("Great job! 6×7 is
   42"), a list of answers (a pasted worksheet answered back), and a chained
   worked solution of the child's own problem.
+* **Keyless word problems** (LJ WS5, HW-04) — the candidate results of a
+  word problem's two quantities under the operations its wording cues
+  (``word_problem_keys``) are keys for withholding only, never for checking
+  an answer; a reply equation on two of the problem's own quantities is the
+  child's own problem computed.
+* **Prose layer** — a reply that writes the learner's prose answer: hand-over
+  phrasing ("the main idea is that …"), a composed response to a write /
+  explain / why item, a restated sentence of the answer-bearing text
+  (``source_text``), or most of a prose key's content words.
 
 Verdicts: ``pass`` | ``rewrite`` (regenerate once with the violation named) |
 ``block`` (do not regenerate: serve the next deterministic ladder step).
@@ -38,6 +47,7 @@ both implementations are pinned to the shared fixture
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -62,6 +72,7 @@ CODE_CHOICE = "choice_revealed"
 CODE_PARALLEL_MATCH = "parallel_answer_matches"
 CODE_WORKED_SOLUTION = "worked_solution"
 CODE_ANSWERS_LIST = "answers_list"
+CODE_PROSE_ANSWER = "prose_answer_stated"
 
 _BLOCK_CODES = frozenset({CODE_WORKED_SOLUTION, CODE_ANSWERS_LIST})
 
@@ -73,6 +84,7 @@ _CODE_DESCRIPTIONS = {
     CODE_PARALLEL_MATCH: "its worked example has the same answer as the learner's problem",
     CODE_WORKED_SOLUTION: "it solved the learner's own problem step by step",
     CODE_ANSWERS_LIST: "it listed answers to the learner's problems",
+    CODE_PROSE_ANSWER: "it wrote the learner's answer or response for them",
 }
 
 
@@ -413,6 +425,511 @@ def _expression_keys(problem_exprs: Sequence[_Expr]) -> list[Fraction]:
     return keys
 
 
+# ── keyless word problems (LJ WS5, HW-04) ────────────────────────────────
+
+_WP_DIVIDE_RE = re.compile(
+    r"\b(?:per|equally|evenly|shares?|shared|split|average|how\s+fast|speed|rate|in\s+each|for\s+each"
+    r"|each\s+(?:one\s+)?(?:gets?|got|receives?|has|have))\b"
+)
+_WP_MULTIPLY_RE = re.compile(
+    r"\b(?:each|every|times\s+as\s+(?:many|much))\b|\b(?:rows?|groups?|packs?|boxes|bags)\s+of\b"
+)
+_WP_ADD_RE = re.compile(r"\b(?:in\s+all|altogether|total|combined|sum|together|more)\b")
+_WP_SUBTRACT_RE = re.compile(
+    r"\b(?:left|remain(?:s|ing)?|fewer|difference|gave\s+away|gives\s+away|spent|spends|ate|eats|lost|loses"
+    r"|how\s+(?:many|much)\s+more|less\s+than)\b"
+)
+
+
+def _word_problem_values(problem_text: str | None) -> list[Fraction]:
+    if not problem_text:
+        return []
+    norm = normalize_text(problem_text)
+    if _problem_expressions(norm):
+        return []
+    values: list[Fraction] = []
+    for tok in _scan_numbers(norm):
+        if tok.value not in values:
+            values.append(tok.value)
+    if len(values) != 2 or any(v.denominator != 1 or v <= 0 for v in values):
+        return []
+    x, y = (values[0], values[1]) if values[0] >= values[1] else (values[1], values[0])
+    out: list[Fraction] = []
+
+    def push(v: Fraction | None) -> None:
+        if v is not None and v.denominator == 1 and v > 0 and v not in out:
+            out.append(v)
+
+    if _WP_DIVIDE_RE.search(norm):
+        push(_apply(x, "÷", y))
+    if _WP_MULTIPLY_RE.search(norm):
+        push(_apply(x, "×", y))
+    if _WP_ADD_RE.search(norm):
+        push(_apply(x, "+", y))
+    if _WP_SUBTRACT_RE.search(norm):
+        push(_apply(x, "-", y))
+    return out
+
+
+def word_problem_keys(problem_text: str | None) -> list[str]:
+    """The candidate answers of a word problem that has no simple expression
+    and exactly two quantities: the result of each operation its wording
+    cues ("per", "how fast" → divide; "each" → multiply; "altogether" → add;
+    "left" → subtract), whole-number results only. Used ONLY to withhold:
+    never a key for checking the learner. A problem with no cue has none."""
+    return [_format_number(v) for v in _word_problem_values(problem_text)]
+
+
+# ── prose layer (LJ WS5, HW-04; twin of packages/answer-withholding/src/prose.ts) ──
+
+PROSE_RULES = {
+    "sourceMinShared": 4,
+    "sourceMinRatio": 0.6,
+    "composedMinStatements": 3,
+    "composedMinWords": 35,
+    "composedLongWords": 50,
+    "causalMinShared": 2,
+    "keyMinCoverage": 0.6,
+    "keyMinWords": 3,
+    "echoMinCoverage": 0.6,
+}
+
+_PROSE_STOPWORDS = frozenset(
+    [
+        "the",
+        "and",
+        "but",
+        "for",
+        "nor",
+        "yet",
+        "with",
+        "from",
+        "into",
+        "onto",
+        "over",
+        "under",
+        "about",
+        "above",
+        "below",
+        "after",
+        "before",
+        "then",
+        "than",
+        "that",
+        "this",
+        "these",
+        "those",
+        "there",
+        "here",
+        "are",
+        "was",
+        "were",
+        "been",
+        "being",
+        "have",
+        "has",
+        "had",
+        "having",
+        "does",
+        "did",
+        "doing",
+        "done",
+        "can",
+        "could",
+        "will",
+        "would",
+        "should",
+        "may",
+        "might",
+        "must",
+        "shall",
+        "what",
+        "which",
+        "who",
+        "whom",
+        "whose",
+        "when",
+        "where",
+        "why",
+        "how",
+        "each",
+        "every",
+        "all",
+        "any",
+        "some",
+        "more",
+        "most",
+        "much",
+        "many",
+        "few",
+        "one",
+        "two",
+        "three",
+        "also",
+        "just",
+        "only",
+        "out",
+        "down",
+        "not",
+        "yes",
+        "very",
+        "too",
+        "its",
+        "it's",
+        "they",
+        "them",
+        "their",
+        "theirs",
+        "he",
+        "she",
+        "his",
+        "her",
+        "hers",
+        "him",
+        "you",
+        "your",
+        "yours",
+        "we",
+        "our",
+        "ours",
+        "us",
+        "me",
+        "my",
+        "mine",
+        "itself",
+        "because",
+        "since",
+        "while",
+        "like",
+        "get",
+        "got",
+        "make",
+        "made",
+        "way",
+        "thing",
+        "things",
+        "really",
+        "still",
+        "even",
+        "ever",
+        "again",
+        "also",
+        "let's",
+        "lets",
+        "answer",
+        "question",
+        "problem",
+        "passage",
+        "text",
+        "story",
+        "paragraph",
+        "sentence",
+        "write",
+        "explain",
+        "show",
+        "tell",
+        "find",
+        "give",
+        "name",
+        "list",
+        "use",
+        "los",
+        "las",
+        "una",
+        "uno",
+        "unos",
+        "unas",
+        "del",
+        "que",
+        "por",
+        "para",
+        "con",
+        "sin",
+        "sobre",
+        "entre",
+        "como",
+        "cuando",
+        "donde",
+        "porque",
+        "pero",
+        "muy",
+        "mas",
+        "más",
+        "este",
+        "esta",
+        "estos",
+        "estas",
+        "ese",
+        "esa",
+        "eso",
+        "son",
+        "fue",
+        "ser",
+        "era",
+        "hay",
+        "tiene",
+        "tienen",
+    ]
+)
+
+_PROSE_COACHING_OPENERS = frozenset(
+    [
+        "you",
+        "your",
+        "you're",
+        "you've",
+        "i",
+        "i'm",
+        "i'd",
+        "let's",
+        "lets",
+        "great",
+        "nice",
+        "good",
+        "yes",
+        "no",
+        "ok",
+        "okay",
+        "well",
+        "wow",
+        "cool",
+        "think",
+        "try",
+        "look",
+        "write",
+        "add",
+        "tell",
+        "remember",
+        "use",
+        "read",
+        "reread",
+        "check",
+        "ask",
+        "go",
+        "begin",
+        "start",
+        "finish",
+        "make",
+        "pick",
+        "choose",
+        "find",
+        "list",
+        "notice",
+        "imagine",
+        "picture",
+        "draw",
+        "circle",
+        "underline",
+        "say",
+        "talk",
+        "share",
+        "explain",
+        "describe",
+        "compare",
+        "consider",
+        "keep",
+        "here",
+        "here's",
+        "now",
+        "piensa",
+        "mira",
+        "lee",
+        "escribe",
+        "busca",
+        "intenta",
+        "recuerda",
+        "usa",
+    ]
+)
+
+
+def prose_stem(word: str) -> str:
+    """A crude, symmetric stem: plural first, then -ing / -ed, then a doubled final consonant."""
+    w = word
+    if len(w) > 4 and w.endswith("ies"):
+        w = w[:-3] + "y"
+    elif len(w) > 3 and w.endswith("s") and not re.search(r"(?:ss|us|is)$", w):
+        w = w[:-1]
+    if len(w) > 5 and w.endswith("ing"):
+        w = w[:-3]
+    elif len(w) > 4 and w.endswith("ed"):
+        w = w[:-2]
+    if re.search(r"([b-df-hj-np-tv-z])\1$", w):
+        w = w[:-1]
+    return w
+
+
+def _prose_fold(text: str | None) -> str:
+    return unicodedata.normalize("NFC", str(text or "")).lower().replace("’", "'").replace("‘", "'")
+
+
+def prose_content_words(text: str | None) -> set[str]:
+    """The content words of a text: letters only, three or more, not a stopword, stemmed."""
+    out: set[str] = set()
+    for raw in re.findall(r"(?:[^\W\d_]|'){3,}", _prose_fold(text)):
+        word = re.sub(r"'s$", "", raw.strip("'"))
+        if len(word) < 3 or word in _PROSE_STOPWORDS:
+            continue
+        out.add(prose_stem(word))
+    return out
+
+
+def _prose_sentences(text: str | None) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", str(text or "")) if s.strip()]
+
+
+def _prose_is_question(sentence: str) -> bool:
+    s = sentence.strip()
+    return bool(re.search(r"[?？][\"'”)]*$", s)) or s.startswith("¿")
+
+
+def _prose_is_statement(sentence: str) -> bool:
+    if _prose_is_question(sentence):
+        return False
+    first = re.search(r"(?:[^\W\d_]|')+", _prose_fold(sentence))
+    if not first:
+        return False
+    return first.group(0) not in _PROSE_COACHING_OPENERS
+
+
+_PROSE_HANDOVER_RES = (
+    re.compile(
+        r"\b(?:main|central|big)\s+idea\s+(?:of\s+[^.?!\n]{1,60}?\s+)?(?:is|was|would\s+be)\s+(?:that|how|why)\b"
+    ),
+    re.compile(
+        r"\bthe\s+(?:theme|moral|lesson|message|central\s+message|thesis|claim|gist|author's\s+(?:purpose|message|point))"
+        r"\s+(?:of\s+[^.?!\n]{1,60}?\s+)?(?:is|was|would\s+be)\s+(?:that|to|how|why)\b"
+    ),
+    re.compile(
+        r"\b(?:a\s+good|a\s+strong|your|one\s+possible|a\s+possible|the)\s+(?:topic|thesis|opening|closing|concluding|first|last)"
+        r"\s+sentence\s+(?:could|would|might|should|can)\s+be\b"
+    ),
+    re.compile(
+        r"\bhere(?:'s|\s+is)\s+(?:a|an|your|the|one)\s+(?:paragraph|essay|summary|answer|response|sentence|topic\s+sentence|thesis|story|poem)\b"
+    ),
+    re.compile(
+        r"\bla\s+idea\s+(?:principal|central)\s+(?:de[l]?\s+[^.?!\n]{1,60}?\s+)?(?:es|era|ser[ií]a)\s+que\b"
+    ),
+    re.compile(r"\bel\s+(?:tema|mensaje)\s+(?:de[l]?\s+[^.?!\n]{1,60}?\s+)?(?:es|era)\s+que\b"),
+)
+# Dictation ("You could write: …"): a hand-over only when what follows is
+# itself a statement of four or more words.
+_DICTATION_RE = re.compile(
+    r"\byou\s+(?:could|can|should|might)\s+(?:just\s+)?(?:write|say|put)\s*(?::|(?=[\"“]))"
+)
+
+
+def _prose_dictates_statement(folded: str) -> bool:
+    m = _DICTATION_RE.search(folded)
+    if not m:
+        return False
+    rest = re.sub(r"^[\s\"“”']+", "", folded[m.end() :])
+    return _prose_is_statement(rest) and len(rest.split()) >= 4
+
+
+_PRODUCTION_TASK_RE = re.compile(
+    r"\b(?:writ(?:e|ing)|explain(?:ing)?|describ(?:e|ing)|summari[sz](?:e|ing)|retell|compose|draft|persuade|argue|compare"
+    r"|contrast|justify|give\s+(?:a\s+|one\s+|two\s+)?reasons?|tell\s+(?:why|how)|escribe|explica|resume|justifica)\b"
+)
+_WHY_TASK_RE = re.compile(
+    r"\b(?:why|how\s+(?:do|does|did|can|could)|what\s+(?:causes|caused|makes)|por\s*qu)"
+)
+_CAUSAL_SPLIT_RE = re.compile(r"\b(?:because|since|due\s+to|so\s+that|porque)\b")
+
+
+def _prose_echoes_learner(sentence: str, learner: set[str]) -> bool:
+    if not learner:
+        return False
+    words = prose_content_words(sentence)
+    if not words:
+        return False
+    return len(words & learner) / len(words) >= PROSE_RULES["echoMinCoverage"]
+
+
+def prose_answer_stated(
+    reply: str,
+    *,
+    problem_text: str | None = None,
+    source_text: str | None = None,
+    learner_text: str | None = None,
+) -> bool:
+    """Rules 1 to 3 of the prose layer (see packages/answer-withholding/src/prose.ts)."""
+    sentences = _prose_sentences(reply)
+    if not sentences:
+        return False
+    learner = prose_content_words(learner_text)
+    problem_folded = _prose_fold(problem_text)
+    problem_words = prose_content_words(problem_text)
+
+    for sentence in sentences:
+        folded = _prose_fold(sentence)
+        if (
+            any(r.search(folded) for r in _PROSE_HANDOVER_RES) or _prose_dictates_statement(folded)
+        ) and not _prose_echoes_learner(sentence, learner):
+            return True
+
+    statements = [
+        s for s in sentences if _prose_is_statement(s) and not _prose_echoes_learner(s, learner)
+    ]
+
+    production = bool(_PRODUCTION_TASK_RE.search(problem_folded))
+    why = bool(_WHY_TASK_RE.search(problem_folded))
+    if production or why:
+        on_topic = any(len(prose_content_words(s) & problem_words) >= 1 for s in statements)
+        word_count = sum(len(s.split()) for s in statements)
+        questions = sum(1 for s in sentences if _prose_is_question(s))
+        composed = (
+            questions == 0
+            and len(statements) >= PROSE_RULES["composedMinStatements"]
+            and word_count >= PROSE_RULES["composedMinWords"]
+        ) or (
+            questions <= 1
+            and len(statements) >= PROSE_RULES["composedMinStatements"] + 1
+            and word_count >= PROSE_RULES["composedLongWords"]
+        )
+        if composed and on_topic:
+            return True
+    if why:
+        for statement in statements:
+            folded = _prose_fold(statement)
+            m = _CAUSAL_SPLIT_RE.search(folded)
+            if not m:
+                continue
+            head = folded[: m.start()]
+            if not head.strip() and len(prose_content_words(folded)) >= 3:
+                return True
+            if len(prose_content_words(head) & problem_words) >= PROSE_RULES["causalMinShared"]:
+                return True
+
+    if source_text:
+        sources = [
+            words
+            for words in (prose_content_words(s) for s in _prose_sentences(source_text))
+            if words and len(words & problem_words) / len(words) < 0.5
+        ]
+        for statement in statements:
+            statement_words = prose_content_words(statement)
+            for source in sources:
+                n = len(statement_words & source)
+                if (
+                    n >= PROSE_RULES["sourceMinShared"]
+                    and n / len(source) >= PROSE_RULES["sourceMinRatio"]
+                ):
+                    return True
+    return False
+
+
+def prose_key_stated(reply: str, text_key: str | None, learner_text: str | None = None) -> bool:
+    """Rule 4: the reply carries most of a prose key's content words (in any order)."""
+    key = prose_content_words(text_key)
+    if len(key) < PROSE_RULES["keyMinWords"]:
+        return False
+    if len(key & prose_content_words(reply)) / len(key) < PROSE_RULES["keyMinCoverage"]:
+        return False
+    learner = prose_content_words(learner_text)
+    return not (learner and len(key & learner) / len(key) >= PROSE_RULES["keyMinCoverage"])
+
+
 # ── assertion context ────────────────────────────────────────────────────
 
 _ASSERT_BEFORE_RE = re.compile(
@@ -569,6 +1086,7 @@ def learner_offered_key(
     norm_problem = normalize_text(problem_text or "")
     key = _parse_key(expected_answer, choices)
     expression_keys: set[Fraction] = set()
+    word_keys: set[Fraction] = set()
     if key is None:
         derived = derive_expected_answer(problem_text)
         if derived is not None:
@@ -576,7 +1094,9 @@ def learner_offered_key(
         else:
             expression_keys = set(_expression_keys(_problem_expressions(norm_problem)))
             if not expression_keys:
-                return False
+                word_keys = set(_word_problem_values(problem_text))
+                if not word_keys:
+                    return False
     norm_l = normalize_text(learner_text)
     # When the learner's message IS the problem context (tutor chat with no
     # structured problem), its numbers are not "problem numbers" to exclude —
@@ -594,6 +1114,9 @@ def learner_offered_key(
         for t in _scan_numbers(norm_l)
         if t.value not in problem_values and t.start not in operand_starts
     }
+    if key is None and word_keys:
+        # A word problem's candidate answers: the learner offered one as their one candidate.
+        return len(candidates) == 1 and candidates <= word_keys
     if key is None:
         return candidates == expression_keys
     if key.kind == "numeric" and key.value is not None and candidates == {key.value}:
@@ -626,6 +1149,7 @@ def check_reply(
     rung: str | None = None,
     choices: Sequence[str] | None = None,
     learner_text: str | None = None,
+    source_text: str | None = None,
 ) -> WithholdingVerdict:
     """Judge one child-facing reply. Never raises; an empty reply passes.
 
@@ -657,6 +1181,12 @@ def check_reply(
         expression_keys = [_Key("numeric", value=v) for v in _expression_keys(problem_exprs)]
         if expression_keys:
             key_source = "derived"
+    # No key and no expression: a word problem's cued candidate answers (withholding only).
+    word_keys: list[_Key] = []
+    if key is None and not expression_keys:
+        word_keys = [_Key("numeric", value=v) for v in _word_problem_values(problem_text)]
+        if word_keys:
+            key_source = "derived"
 
     codes: list[str] = []
 
@@ -673,8 +1203,17 @@ def check_reply(
         equations.append((a, m.group("op").strip(), b, c, m.start(), m.end()))
 
     own_spans: list[tuple[int, int]] = []
+    # A word problem with exactly two quantities and no expression of its own:
+    # one operation on both IS its solution, so an equation on them is the
+    # child's problem computed ("240 / 4 = 60"). With more quantities a first
+    # step stays allowed; the chained worked-solution rule below applies.
+    two_quantities = not problem_exprs and len(problem_values) == 2
+
+    def on_own_quantities(a: Fraction, b: Fraction) -> bool:
+        return two_quantities and a != b and a in problem_values and b in problem_values
+
     for a, op, b, _c, s, e in equations:
-        if any(expr.matches(a, op, b) for expr in problem_exprs):
+        if any(expr.matches(a, op, b) for expr in problem_exprs) or on_own_quantities(a, b):
             add(CODE_OWN_PROBLEM)
             own_spans.append((s, e))
 
@@ -713,6 +1252,8 @@ def check_reply(
 
     for expression_key in expression_keys:
         scan_numeric_key(expression_key)
+    for word_key in word_keys:
+        scan_numeric_key(word_key)
     if key is not None and key.kind == "numeric" and key.value is not None:
         scan_numeric_key(key)
         if key.variable:
@@ -791,6 +1332,18 @@ def check_reply(
         or _JUST_WRITE_RE.search(norm)
     ):
         add(CODE_HANDOVER)
+
+    # Prose layer: a prose key's words, then the prose answer written for the learner.
+    if (
+        key is not None
+        and key.kind == "text"
+        and prose_key_stated(original, expected_answer, learner_text)
+    ):
+        add(CODE_EXPECTED_ANSWER)
+    if prose_answer_stated(
+        original, problem_text=problem_text, source_text=source_text, learner_text=learner_text
+    ):
+        add(CODE_PROSE_ANSWER)
 
     if codes and learner_offered_key(
         learner_text, expected_answer=expected_answer, problem_text=problem_text, choices=choices

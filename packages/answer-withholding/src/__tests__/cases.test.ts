@@ -29,6 +29,7 @@ interface Case {
   rung?: string;
   choices?: string[];
   learner_text?: string;
+  source_text?: string;
   outcome: "pass" | "rewrite" | "block";
   codes?: string[];
 }
@@ -52,6 +53,7 @@ describe("answer-withholding/1 shared fixture", () => {
       rung: c.rung,
       choices: c.choices,
       learnerText: c.learner_text,
+      sourceText: c.source_text,
     });
     expect(verdict.outcome).toBe(c.outcome);
     for (const code of c.codes ?? []) expect(verdict.codes).toContain(code);

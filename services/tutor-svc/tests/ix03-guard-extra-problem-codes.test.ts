@@ -264,7 +264,9 @@ describe("guardChildReply: a hand-over of another open problem's key is caught w
       const guard = guardChildReply(reply, { ...input, alsoProblemTexts: [child] });
       assert.equal(guard.outcome, "block", JSON.stringify(guard.verdict));
       assert.equal(guard.verdict.outcome, "rewrite");
-      assert.deepEqual(guard.verdict.codes, ["answer_handover_phrase"]);
+      // LJ WS5: a two-quantity word problem has a cued withholding key (9 - 2),
+      // so the key layer names it; with 42 in the message it has none.
+      assert.deepEqual(guard.verdict.codes, child.includes("42") ? ["answer_handover_phrase"] : ["expected_answer_stated"]);
       assert.equal(guard.text, ladderStep(rung, { problemText: CHILD_POSED }));
       assert.ok(!leaked.test(guard.text), guard.text);
     });

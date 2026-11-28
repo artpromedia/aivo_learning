@@ -95,12 +95,13 @@ from ..services.responsible_ai_client import (
     responsible_ai_enabled,
 )
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
+from ..vision.aivo_ocr import OCR_MODEL_ID, ocr_availability
 from ..vision.homework_adapter import (
     HOMEWORK_CHAT_MODEL_CHAIN,
     adapt_homework,
     self_hosted_completion,
 )
-from ..vision.ocr_processor import OcrFailed, process_ocr
+from ..vision.ocr_processor import PDF_MAX_PAGES, OcrFailed, process_ocr
 from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
@@ -241,12 +242,41 @@ def _resolve_rung(homework_context: dict[str, Any]) -> tuple[str, int]:
     return ("scaffold" if hint_count >= 2 else "prompt"), hint_count
 
 
-def _render_rung_block(rung: str, hint_count: int) -> str:
-    return (
-        "## Where the student is on the CURRENT problem (server-tracked — follow it)\n"
-        f"- Hints already given on this problem: {hint_count}\n"
-        f"- {_RUNG_GUIDANCE.get(rung, _RUNG_GUIDANCE['prompt'])}"
-    )
+#: LJ WS5 (HW-05): the server-held plan step the learner is on. Closed
+#: vocabulary from tutor-svc; anything else adds nothing.
+_STEP_GUIDANCE = {
+    "understand": "UNDERSTAND: help the student say what the problem asks. Do not plan or solve yet.",
+    "plan": "PLAN: help the student choose what to do with the facts. Do not carry it out.",
+    "solve": "SOLVE: the student does the work; respond to their step, never do the next one for them.",
+    "check": "CHECK: help the student check their own answer another way. Never confirm or give it.",
+}
+#: What the learner asked for on this turn. "why" and "another_way" do not
+#: use up a hint (tutor-svc keeps the ladder where it was).
+_INTENT_GUIDANCE = {
+    "why": (
+        "The student asked WHY. Explain the idea behind the current step in one short sentence, "
+        "without the result, then ask one question."
+    ),
+    "another_way": (
+        "The student asked for ANOTHER WAY. Offer one different strategy for the current step "
+        "(a picture, smaller numbers, a different order), without the result, then ask one question."
+    ),
+}
+
+
+def _render_rung_block(
+    rung: str, hint_count: int, step_phase: Any = None, helper_intent: Any = None
+) -> str:
+    lines = [
+        "## Where the student is on the CURRENT problem (server-tracked — follow it)",
+        f"- Hints already given on this problem: {hint_count}",
+        f"- {_RUNG_GUIDANCE.get(rung, _RUNG_GUIDANCE['prompt'])}",
+    ]
+    if isinstance(step_phase, str) and step_phase in _STEP_GUIDANCE:
+        lines.append(f"- Plan step: {_STEP_GUIDANCE[step_phase]}")
+    if isinstance(helper_intent, str) and helper_intent in _INTENT_GUIDANCE:
+        lines.append(f"- {_INTENT_GUIDANCE[helper_intent]}")
+    return "\n".join(lines)
 
 
 def _current_choices(homework_context: dict[str, Any]) -> list[str] | None:
@@ -708,6 +738,21 @@ async def adapt_homework_route(body: AdaptRequest):
         raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
 
 
+@router.get("/capabilities")
+async def homework_capabilities(tenant_id: str | None = None):
+    """LJ-D4: whether photo homework can be read now for this tenant (the
+    owned ``aivo-vision`` model only, from the configuration the OCR path
+    itself uses), and what typed and PDF intake take. Calls no model."""
+    ocr, reason = ocr_availability(tenant_id)
+    return {
+        "ocr": ocr,
+        "ocr_reason": reason,
+        "ocr_model": OCR_MODEL_ID,
+        "typed_entry": True,
+        "pdf": {"text_layer": True, "scanned": False, "max_pages": PDF_MAX_PAGES},
+    }
+
+
 @router.get("/coaching-contract")
 async def homework_coaching_contract():
     """C2: the published coaching contract — the schema and adapter versions,
@@ -956,7 +1001,12 @@ async def homework_chat(body: HomeworkChatRequest):
             f"{tutor_system}"
         ),
         homework_summary=homework_summary or "No specific homework loaded yet.",
-        rung_block=_render_rung_block(rung, hint_count),
+        rung_block=_render_rung_block(
+            rung,
+            hint_count,
+            body.homework_context.get("step_phase"),
+            body.homework_context.get("helper_intent"),
+        ),
     )
 
     if body.profile_state in ("stale", "unavailable"):

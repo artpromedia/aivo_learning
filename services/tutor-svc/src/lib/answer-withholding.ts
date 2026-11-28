@@ -92,6 +92,12 @@ export interface GuardInput {
    * that solves one is served as the plain line instead.
    */
   alsoProblemTexts?: readonly (string | null | undefined)[] | null;
+  /**
+   * HW-04: the answer-bearing text the learner works from (the worksheet or
+   * passage as recognized). A reply that restates the sentence holding the
+   * answer is a prose leak.
+   */
+  sourceText?: string | null;
 }
 
 export interface GuardResult {
@@ -229,7 +235,7 @@ export function guardChildReply(reply: string, input: GuardInput): GuardResult {
   const key: KeyInput = { expectedAnswer: input.expectedAnswer ?? null, problemText, choices: input.choices ?? null };
   let verdict: WithholdingVerdict;
   try {
-    verdict = checkReply(text, { ...key, rung, learnerText });
+    verdict = checkReply(text, { ...key, rung, learnerText, sourceText: input.sourceText ?? null });
     // The reply judged without its confirmation of the key the child offered
     // for `problemText`; null when they offered none (nothing to confirm).
     let rest: string | null | undefined;

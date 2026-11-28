@@ -8,7 +8,9 @@ import {
   BASELINE_CONSUMER_OFFER_VERSION as BASE,
   FAMILY_OFFER_2026_11_VERSION as NEW,
   addMonthsClamped,
+  HOMEWORK_HELPER_EXTENDED_TIME_FACTOR,
   chargeableHomeworkHelperSeconds,
+  homeworkHelperTimeFactor,
   resolveHomeworkHelperEntitlement,
   subscriptionMonthWindow,
 } from "../src/index.js";
@@ -174,4 +176,37 @@ test("consecutive windows tile time with no gap and no overlap across a year", (
     assert.ok(w.periodEnd.getTime() > w.periodStart.getTime());
     cursor = w.periodEnd;
   }
+});
+
+test("HW-13: an approved extended-time accommodation scales the Pro allowance", () => {
+  assert.equal(homeworkHelperTimeFactor({}), 1);
+  assert.equal(homeworkHelperTimeFactor({ extendedTime: false }), 1);
+  assert.equal(homeworkHelperTimeFactor({ extendedTime: true }), HOMEWORK_HELPER_EXTENDED_TIME_FACTOR);
+  assert.equal(homeworkHelperTimeFactor({ extendedTime: true, multiplier: 2 }), 2);
+  assert.equal(homeworkHelperTimeFactor({ multiplier: 5 }), 2, "never more than double");
+  assert.equal(homeworkHelperTimeFactor({ multiplier: 0.5 }), 1, "never less than the offer");
+
+  const pro = (usedMinutes: number, timeFactor?: number) =>
+    resolveHomeworkHelperEntitlement({
+      planId: "pro",
+      storedVersion: NEW,
+      acquisitionVersion: NEW,
+      sponsorshipType: "consumer",
+      subscriptionActive: true,
+      usedSeconds: usedMinutes * 60,
+      window,
+      timeFactor,
+    });
+  // Without the accommodation the 120th minute is the last; with it there are 60 more.
+  assert.equal(pro(120).allowed, false);
+  const extended = pro(120, homeworkHelperTimeFactor({ extendedTime: true }));
+  assert.deepEqual([extended.allowed, extended.limitSeconds, extended.remainingSeconds, extended.timeFactor], [true, 10800, 3600, 1.5]);
+  assert.equal(pro(179, 1.5).remainingSeconds, 60);
+  assert.equal(pro(180, 1.5).allowed, false);
+  // No accommodation: the entitlement is exactly what it was (no extra field).
+  assert.equal("timeFactor" in pro(10), false);
+  assert.equal("timeFactor" in pro(10, 1), false);
+  // Unlimited and unavailable plans are not changed by it.
+  const premium = resolveHomeworkHelperEntitlement({ planId: "premium", storedVersion: NEW, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true, timeFactor: 2 });
+  assert.deepEqual([premium.state, premium.limitSeconds], ["unlimited", null]);
 });

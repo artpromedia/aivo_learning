@@ -182,6 +182,10 @@ async def _document_from_reading(reading: OcrReading) -> ExtractedDocument:
     return doc
 
 
+#: Pages of a text-layer PDF read per upload (the capability endpoint reports it).
+PDF_MAX_PAGES = 10
+
+
 async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
     """A PDF's own text layer (pypdf); no text layer → typed refusal."""
     import io
@@ -192,7 +196,7 @@ async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
 
         reader = PdfReader(io.BytesIO(pdf_bytes))
         pages_text = []
-        for page in reader.pages[:10]:
+        for page in reader.pages[:PDF_MAX_PAGES]:
             text = page.extract_text()
             if text and text.strip():
                 pages_text.append(text.strip())
