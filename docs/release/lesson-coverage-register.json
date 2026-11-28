@@ -420,7 +420,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:89e0808f6d5574a2"
+            "contentHash": "sha256:f515e35c776aa66e"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -430,7 +430,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:402117e6b13fd081"
+            "contentHash": "sha256:d75cfbce5364bd77"
           }
         ]
       },
@@ -484,7 +484,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:89e0808f6d5574a2"
+            "contentHash": "sha256:f515e35c776aa66e"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -494,7 +494,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:402117e6b13fd081"
+            "contentHash": "sha256:d75cfbce5364bd77"
           }
         ]
       },
@@ -548,7 +548,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:89e0808f6d5574a2"
+            "contentHash": "sha256:f515e35c776aa66e"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -558,7 +558,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:402117e6b13fd081"
+            "contentHash": "sha256:d75cfbce5364bd77"
           }
         ]
       },
@@ -611,7 +611,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:2d07a406dfbf81d1"
+            "contentHash": "sha256:49e5cd4ee8d214bb"
           },
           {
             "templateId": "nova.fractions-number-line.v1",
@@ -620,7 +620,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:f636a0a8f268830c"
+            "contentHash": "sha256:a02e4182bded784c"
           },
           {
             "templateId": "nova.unit-fractions.v1",
@@ -629,7 +629,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:ff539d7097ff11eb"
+            "contentHash": "sha256:cd3e39d0c6fab163"
           }
         ]
       },
@@ -680,7 +680,7 @@
             "version": 1,
             "gradeBand": "4",
             "objectiveIds": [],
-            "contentHash": "sha256:9320ddf942797964"
+            "contentHash": "sha256:5a9cd1dd6e9a37c1"
           }
         ]
       },
@@ -776,7 +776,7 @@
             "objectiveIds": [
               "ccss-math.6.EE.B.5"
             ],
-            "contentHash": "sha256:1f1a41fa034d4b7d"
+            "contentHash": "sha256:b71cb88584ba3c55"
           },
           {
             "templateId": "nova.coordinate-plane.v1",
@@ -785,7 +785,7 @@
             "objectiveIds": [
               "ccss-math.5.G.A.1"
             ],
-            "contentHash": "sha256:94513f1bba2854ba"
+            "contentHash": "sha256:7b9875574e4da995"
           }
         ]
       },
@@ -924,7 +924,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:8323393b20c339f7"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -977,7 +977,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:8323393b20c339f7"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -1030,7 +1030,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:8323393b20c339f7"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -1083,7 +1083,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:8323393b20c339f7"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -1137,7 +1137,7 @@
               "ccss-ela.K.RF.2",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:2acf42bf442c0a82"
+            "contentHash": "sha256:527b5d757048bb4d"
           },
           {
             "templateId": "sage.all-tutors.v1",
@@ -1147,7 +1147,7 @@
               "ccss-ela.K.RF.3",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:bd3d05e83c7e69e0"
+            "contentHash": "sha256:848924342154b138"
           }
         ]
       },
@@ -1201,7 +1201,7 @@
               "ccss-ela.K.RF.2",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:2acf42bf442c0a82"
+            "contentHash": "sha256:527b5d757048bb4d"
           },
           {
             "templateId": "sage.all-tutors.v1",
@@ -1211,7 +1211,7 @@
               "ccss-ela.K.RF.3",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:bd3d05e83c7e69e0"
+            "contentHash": "sha256:848924342154b138"
           }
         ]
       },
@@ -1265,7 +1265,7 @@
               "ccss-ela.K.RF.2",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:2acf42bf442c0a82"
+            "contentHash": "sha256:527b5d757048bb4d"
           },
           {
             "templateId": "sage.all-tutors.v1",
@@ -1275,7 +1275,7 @@
               "ccss-ela.K.RF.3",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:bd3d05e83c7e69e0"
+            "contentHash": "sha256:848924342154b138"
           }
         ]
       },
@@ -1328,7 +1328,7 @@
             "objectiveIds": [
               "ccss-ela.3.RI.7"
             ],
-            "contentHash": "sha256:1527cdc6326572ca"
+            "contentHash": "sha256:63186aa2efa7fb9a"
           },
           {
             "templateId": "sage.reading-for-meaning.v1",
@@ -1337,7 +1337,7 @@
             "objectiveIds": [
               "ccss-ela.3.RL.2"
             ],
-            "contentHash": "sha256:193637be062713a7"
+            "contentHash": "sha256:82f2e441a71ad3da"
           }
         ]
       },
@@ -2337,7 +2337,7 @@
               "ngss.K-PS2-1",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:f0b027ed2972c1f8"
+            "contentHash": "sha256:54ddd74106eadaaa"
           },
           {
             "templateId": "spark.all-tutors.v1",
@@ -2347,7 +2347,7 @@
               "ngss.K-PS2-2",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:2e208824276fb993"
+            "contentHash": "sha256:6f1a760ad21cc088"
           }
         ]
       },
@@ -2401,7 +2401,7 @@
               "ngss.K-PS2-1",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:f0b027ed2972c1f8"
+            "contentHash": "sha256:54ddd74106eadaaa"
           },
           {
             "templateId": "spark.all-tutors.v1",
@@ -2411,7 +2411,7 @@
               "ngss.K-PS2-2",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:2e208824276fb993"
+            "contentHash": "sha256:6f1a760ad21cc088"
           }
         ]
       },
@@ -2464,7 +2464,7 @@
             "objectiveIds": [
               "ngss.2-PS1-1"
             ],
-            "contentHash": "sha256:bd70f00d35118165"
+            "contentHash": "sha256:23f73fcc32cbca1f"
           },
           {
             "templateId": "spark.stage-handoff.v1",
@@ -2474,7 +2474,7 @@
               "ngss.K-PS2-1",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:f0b027ed2972c1f8"
+            "contentHash": "sha256:54ddd74106eadaaa"
           },
           {
             "templateId": "spark.all-tutors.v1",
@@ -2484,7 +2484,7 @@
               "ngss.K-PS2-2",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:2e208824276fb993"
+            "contentHash": "sha256:6f1a760ad21cc088"
           }
         ]
       },
@@ -2537,7 +2537,7 @@
             "objectiveIds": [
               "ngss.3-LS1-1"
             ],
-            "contentHash": "sha256:8aad777f7b031882"
+            "contentHash": "sha256:92b698e94e8ce9f1"
           }
         ]
       },
@@ -2978,7 +2978,7 @@
               "c3.k2.D2.His.1",
               "prek.social-studies.community-role"
             ],
-            "contentHash": "sha256:654c4363d2a312d4"
+            "contentHash": "sha256:3355f1402cb39357"
           },
           {
             "templateId": "chrono.all-tutors.v1",
@@ -2988,7 +2988,7 @@
               "c3.k2.D2.His.1",
               "prek.social-studies.community-role"
             ],
-            "contentHash": "sha256:5c5e3b6a688e5467"
+            "contentHash": "sha256:33b439b5e0a81421"
           }
         ]
       },
@@ -3042,7 +3042,7 @@
               "c3.k2.D2.His.1",
               "prek.social-studies.community-role"
             ],
-            "contentHash": "sha256:654c4363d2a312d4"
+            "contentHash": "sha256:3355f1402cb39357"
           },
           {
             "templateId": "chrono.all-tutors.v1",
@@ -3052,7 +3052,7 @@
               "c3.k2.D2.His.1",
               "prek.social-studies.community-role"
             ],
-            "contentHash": "sha256:5c5e3b6a688e5467"
+            "contentHash": "sha256:33b439b5e0a81421"
           }
         ]
       },
@@ -3106,7 +3106,7 @@
               "c3.k2.D2.His.1",
               "prek.social-studies.community-role"
             ],
-            "contentHash": "sha256:654c4363d2a312d4"
+            "contentHash": "sha256:3355f1402cb39357"
           },
           {
             "templateId": "chrono.all-tutors.v1",
@@ -3116,7 +3116,7 @@
               "c3.k2.D2.His.1",
               "prek.social-studies.community-role"
             ],
-            "contentHash": "sha256:5c5e3b6a688e5467"
+            "contentHash": "sha256:33b439b5e0a81421"
           }
         ]
       },
@@ -3169,7 +3169,7 @@
             "objectiveIds": [
               "c3.3.D2.His.1"
             ],
-            "contentHash": "sha256:7ae28f717e4a16fa"
+            "contentHash": "sha256:4dc75b1668693c48"
           }
         ]
       },
@@ -3265,7 +3265,7 @@
             "objectiveIds": [
               "c3.5.D2.His.3"
             ],
-            "contentHash": "sha256:804e27a9a3b4af12"
+            "contentHash": "sha256:38df2e2100f6a602"
           }
         ]
       },
@@ -3620,7 +3620,7 @@
               "csta.1A.AP.8",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:e666f569170c2b49"
+            "contentHash": "sha256:d2a4d0ac67d65edf"
           },
           {
             "templateId": "pixel.stage-handoff.v1",
@@ -3630,7 +3630,7 @@
               "csta.1A.AP.8",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:90dadc199e23d70b"
+            "contentHash": "sha256:1892e5c483b04a2a"
           },
           {
             "templateId": "pixel.all-tutors.v1",
@@ -3640,7 +3640,7 @@
               "csta.1A.AP.10",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:c50578a4e8a6bd20"
+            "contentHash": "sha256:2d1d239ba4c813db"
           }
         ]
       },
@@ -3694,7 +3694,7 @@
               "csta.1A.AP.8",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:e666f569170c2b49"
+            "contentHash": "sha256:d2a4d0ac67d65edf"
           },
           {
             "templateId": "pixel.stage-handoff.v1",
@@ -3704,7 +3704,7 @@
               "csta.1A.AP.8",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:90dadc199e23d70b"
+            "contentHash": "sha256:1892e5c483b04a2a"
           },
           {
             "templateId": "pixel.all-tutors.v1",
@@ -3714,7 +3714,7 @@
               "csta.1A.AP.10",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:c50578a4e8a6bd20"
+            "contentHash": "sha256:2d1d239ba4c813db"
           }
         ]
       },
@@ -3768,7 +3768,7 @@
               "csta.1A.AP.8",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:e666f569170c2b49"
+            "contentHash": "sha256:d2a4d0ac67d65edf"
           },
           {
             "templateId": "pixel.stage-handoff.v1",
@@ -3778,7 +3778,7 @@
               "csta.1A.AP.8",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:90dadc199e23d70b"
+            "contentHash": "sha256:1892e5c483b04a2a"
           },
           {
             "templateId": "pixel.all-tutors.v1",
@@ -3788,7 +3788,7 @@
               "csta.1A.AP.10",
               "prek.coding.sequence"
             ],
-            "contentHash": "sha256:c50578a4e8a6bd20"
+            "contentHash": "sha256:2d1d239ba4c813db"
           }
         ]
       },
@@ -3841,7 +3841,7 @@
             "objectiveIds": [
               "csta.depth.3.AP.15"
             ],
-            "contentHash": "sha256:1be882f04fcc5f52"
+            "contentHash": "sha256:b09b2bd3d7210355"
           }
         ]
       },
@@ -4281,7 +4281,7 @@
             "objectiveIds": [
               "asha.early.artic.initial"
             ],
-            "contentHash": "sha256:d4b752cfe7073f79"
+            "contentHash": "sha256:8935785b85add8c6"
           },
           {
             "templateId": "echo.stage-handoff.v1",
@@ -4291,7 +4291,7 @@
               "asha.early.artic.initial",
               "prek.speech.take-turn"
             ],
-            "contentHash": "sha256:ca541d16fc289d3f"
+            "contentHash": "sha256:326266ed6fd87cc4"
           },
           {
             "templateId": "echo.all-tutors.v1",
@@ -4301,7 +4301,7 @@
               "asha.early.artic.initial",
               "prek.speech.take-turn"
             ],
-            "contentHash": "sha256:7a6a97eb7347f2c3"
+            "contentHash": "sha256:69f9a5b777112383"
           }
         ]
       },
@@ -4354,7 +4354,7 @@
             "objectiveIds": [
               "asha.early.artic.initial"
             ],
-            "contentHash": "sha256:d4b752cfe7073f79"
+            "contentHash": "sha256:8935785b85add8c6"
           },
           {
             "templateId": "echo.stage-handoff.v1",
@@ -4364,7 +4364,7 @@
               "asha.early.artic.initial",
               "prek.speech.take-turn"
             ],
-            "contentHash": "sha256:ca541d16fc289d3f"
+            "contentHash": "sha256:326266ed6fd87cc4"
           },
           {
             "templateId": "echo.all-tutors.v1",
@@ -4374,7 +4374,7 @@
               "asha.early.artic.initial",
               "prek.speech.take-turn"
             ],
-            "contentHash": "sha256:7a6a97eb7347f2c3"
+            "contentHash": "sha256:69f9a5b777112383"
           }
         ]
       },
@@ -4427,7 +4427,7 @@
             "objectiveIds": [
               "asha.early.artic.initial"
             ],
-            "contentHash": "sha256:d4b752cfe7073f79"
+            "contentHash": "sha256:8935785b85add8c6"
           },
           {
             "templateId": "echo.stage-handoff.v1",
@@ -4437,7 +4437,7 @@
               "asha.early.artic.initial",
               "prek.speech.take-turn"
             ],
-            "contentHash": "sha256:ca541d16fc289d3f"
+            "contentHash": "sha256:326266ed6fd87cc4"
           },
           {
             "templateId": "echo.all-tutors.v1",
@@ -4447,7 +4447,7 @@
               "asha.early.artic.initial",
               "prek.speech.take-turn"
             ],
-            "contentHash": "sha256:7a6a97eb7347f2c3"
+            "contentHash": "sha256:69f9a5b777112383"
           }
         ]
       },
@@ -4930,7 +4930,7 @@
             "objectiveIds": [
               "casel.k2.self_management.calm"
             ],
-            "contentHash": "sha256:f457c4f5c68ed33a"
+            "contentHash": "sha256:c9bdf03a1444768d"
           },
           {
             "templateId": "harmony.stage-handoff.v1",
@@ -4940,7 +4940,7 @@
               "casel.k2.self_awareness.feelings",
               "prek.sel.name-feeling"
             ],
-            "contentHash": "sha256:0b6c66f8012a1f8e"
+            "contentHash": "sha256:cba6558e2ea10aae"
           },
           {
             "templateId": "harmony.all-tutors.v1",
@@ -4950,7 +4950,7 @@
               "casel.k2.self_awareness.feelings",
               "prek.sel.name-feeling"
             ],
-            "contentHash": "sha256:766852607c398d8e"
+            "contentHash": "sha256:394f80a7fe847819"
           }
         ]
       },
@@ -5003,7 +5003,7 @@
             "objectiveIds": [
               "casel.k2.self_management.calm"
             ],
-            "contentHash": "sha256:f457c4f5c68ed33a"
+            "contentHash": "sha256:c9bdf03a1444768d"
           },
           {
             "templateId": "harmony.stage-handoff.v1",
@@ -5013,7 +5013,7 @@
               "casel.k2.self_awareness.feelings",
               "prek.sel.name-feeling"
             ],
-            "contentHash": "sha256:0b6c66f8012a1f8e"
+            "contentHash": "sha256:cba6558e2ea10aae"
           },
           {
             "templateId": "harmony.all-tutors.v1",
@@ -5023,7 +5023,7 @@
               "casel.k2.self_awareness.feelings",
               "prek.sel.name-feeling"
             ],
-            "contentHash": "sha256:766852607c398d8e"
+            "contentHash": "sha256:394f80a7fe847819"
           },
           {
             "templateId": "harmony.body-clues-outline.v1",
@@ -5032,7 +5032,7 @@
             "objectiveIds": [
               "casel.g1.self_awareness.body_clues"
             ],
-            "contentHash": "sha256:4bb3cf7cabb74471"
+            "contentHash": "sha256:3fe31cb95b86c1b9"
           }
         ]
       },
@@ -5085,7 +5085,7 @@
             "objectiveIds": [
               "casel.k2.self_management.calm"
             ],
-            "contentHash": "sha256:f457c4f5c68ed33a"
+            "contentHash": "sha256:c9bdf03a1444768d"
           },
           {
             "templateId": "harmony.stage-handoff.v1",
@@ -5095,7 +5095,7 @@
               "casel.k2.self_awareness.feelings",
               "prek.sel.name-feeling"
             ],
-            "contentHash": "sha256:0b6c66f8012a1f8e"
+            "contentHash": "sha256:cba6558e2ea10aae"
           },
           {
             "templateId": "harmony.all-tutors.v1",
@@ -5105,7 +5105,7 @@
               "casel.k2.self_awareness.feelings",
               "prek.sel.name-feeling"
             ],
-            "contentHash": "sha256:766852607c398d8e"
+            "contentHash": "sha256:394f80a7fe847819"
           }
         ]
       },
@@ -5158,7 +5158,7 @@
             "objectiveIds": [
               "casel.sa.feelings.3"
             ],
-            "contentHash": "sha256:9b11591723a7bc6c"
+            "contentHash": "sha256:f9bfefe369e0206a"
           }
         ]
       },
@@ -5211,7 +5211,7 @@
             "objectiveIds": [
               "casel.sa.feelings.3"
             ],
-            "contentHash": "sha256:9b11591723a7bc6c"
+            "contentHash": "sha256:f9bfefe369e0206a"
           }
         ]
       },
@@ -5264,7 +5264,7 @@
             "objectiveIds": [
               "casel.sa.feelings.3"
             ],
-            "contentHash": "sha256:9b11591723a7bc6c"
+            "contentHash": "sha256:f9bfefe369e0206a"
           }
         ]
       },
@@ -5619,7 +5619,7 @@
               "ncge.k2.S1.1",
               "prek.geography.place"
             ],
-            "contentHash": "sha256:329c6260ddaee8ac"
+            "contentHash": "sha256:a9284c6407556327"
           },
           {
             "templateId": "atlas.all-tutors.v1",
@@ -5629,7 +5629,7 @@
               "ncge.k2.S1.1",
               "prek.geography.place"
             ],
-            "contentHash": "sha256:104021c3a17f5c3a"
+            "contentHash": "sha256:4145a0f738f12dba"
           }
         ]
       },
@@ -5683,7 +5683,7 @@
               "ncge.k2.S1.1",
               "prek.geography.place"
             ],
-            "contentHash": "sha256:329c6260ddaee8ac"
+            "contentHash": "sha256:a9284c6407556327"
           },
           {
             "templateId": "atlas.all-tutors.v1",
@@ -5693,7 +5693,7 @@
               "ncge.k2.S1.1",
               "prek.geography.place"
             ],
-            "contentHash": "sha256:104021c3a17f5c3a"
+            "contentHash": "sha256:4145a0f738f12dba"
           }
         ]
       },
@@ -5747,7 +5747,7 @@
               "ncge.k2.S1.1",
               "prek.geography.place"
             ],
-            "contentHash": "sha256:329c6260ddaee8ac"
+            "contentHash": "sha256:a9284c6407556327"
           },
           {
             "templateId": "atlas.all-tutors.v1",
@@ -5757,7 +5757,7 @@
               "ncge.k2.S1.1",
               "prek.geography.place"
             ],
-            "contentHash": "sha256:104021c3a17f5c3a"
+            "contentHash": "sha256:4145a0f738f12dba"
           }
         ]
       },
@@ -5810,7 +5810,7 @@
             "objectiveIds": [
               "ncge.std1.elem"
             ],
-            "contentHash": "sha256:c4433aba47a8fc33"
+            "contentHash": "sha256:9e2aee69efa2bae5"
           },
           {
             "templateId": "atlas.match-place-to-clue.v1",
@@ -5819,7 +5819,7 @@
             "objectiveIds": [
               "ncge.std1.elem"
             ],
-            "contentHash": "sha256:044a887e195db71f"
+            "contentHash": "sha256:c5927c1e776b570c"
           }
         ]
       },
@@ -6260,7 +6260,7 @@
               "ncas.music.k2.perform.echo",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:c984b7afd79f7e3f"
+            "contentHash": "sha256:07846fc3712b6358"
           },
           {
             "templateId": "cadence.stage-handoff.v1",
@@ -6270,7 +6270,7 @@
               "ncas.music.k2.perform.echo",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:af8a7e7015878c6f"
+            "contentHash": "sha256:48868c467dc431d5"
           },
           {
             "templateId": "cadence.all-tutors.v1",
@@ -6280,7 +6280,7 @@
               "ncas.music.k2.perform.steady_beat",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:66114e9146432a57"
+            "contentHash": "sha256:9677ff2c7ab6de0b"
           }
         ]
       },
@@ -6334,7 +6334,7 @@
               "ncas.music.k2.perform.echo",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:c984b7afd79f7e3f"
+            "contentHash": "sha256:07846fc3712b6358"
           },
           {
             "templateId": "cadence.stage-handoff.v1",
@@ -6344,7 +6344,7 @@
               "ncas.music.k2.perform.echo",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:af8a7e7015878c6f"
+            "contentHash": "sha256:48868c467dc431d5"
           },
           {
             "templateId": "cadence.all-tutors.v1",
@@ -6354,7 +6354,7 @@
               "ncas.music.k2.perform.steady_beat",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:66114e9146432a57"
+            "contentHash": "sha256:9677ff2c7ab6de0b"
           }
         ]
       },
@@ -6408,7 +6408,7 @@
               "ncas.music.k2.perform.echo",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:c984b7afd79f7e3f"
+            "contentHash": "sha256:07846fc3712b6358"
           },
           {
             "templateId": "cadence.eight-count-beat.v1",
@@ -6417,7 +6417,7 @@
             "objectiveIds": [
               "ncas.music.depth.2.improvise-patterns"
             ],
-            "contentHash": "sha256:c66ea3d9aabe2cc9"
+            "contentHash": "sha256:4b08c75806fd011c"
           },
           {
             "templateId": "cadence.stage-handoff.v1",
@@ -6427,7 +6427,7 @@
               "ncas.music.k2.perform.echo",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:af8a7e7015878c6f"
+            "contentHash": "sha256:48868c467dc431d5"
           },
           {
             "templateId": "cadence.all-tutors.v1",
@@ -6437,7 +6437,7 @@
               "ncas.music.k2.perform.steady_beat",
               "prek.music.keep-beat"
             ],
-            "contentHash": "sha256:66114e9146432a57"
+            "contentHash": "sha256:9677ff2c7ab6de0b"
           }
         ]
       },
@@ -6921,7 +6921,7 @@
               "shape.k2.s1.locomotor",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:35aaaf05f8c535fc"
+            "contentHash": "sha256:15052af4db54a7cf"
           },
           {
             "templateId": "vigor.stage-handoff.v1",
@@ -6931,7 +6931,7 @@
               "shape.k2.s1.locomotor",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:16e58ecd7009fede"
+            "contentHash": "sha256:139cbc63e5a989dc"
           },
           {
             "templateId": "vigor.all-tutors.v1",
@@ -6941,7 +6941,7 @@
               "shape.k2.s1.balance",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:cf4707303d95fbcd"
+            "contentHash": "sha256:9396546e05f076b5"
           }
         ]
       },
@@ -6995,7 +6995,7 @@
               "shape.k2.s1.locomotor",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:35aaaf05f8c535fc"
+            "contentHash": "sha256:15052af4db54a7cf"
           },
           {
             "templateId": "vigor.stage-handoff.v1",
@@ -7005,7 +7005,7 @@
               "shape.k2.s1.locomotor",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:16e58ecd7009fede"
+            "contentHash": "sha256:139cbc63e5a989dc"
           },
           {
             "templateId": "vigor.all-tutors.v1",
@@ -7015,7 +7015,7 @@
               "shape.k2.s1.balance",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:cf4707303d95fbcd"
+            "contentHash": "sha256:9396546e05f076b5"
           }
         ]
       },
@@ -7069,7 +7069,7 @@
               "shape.k2.s1.locomotor",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:35aaaf05f8c535fc"
+            "contentHash": "sha256:15052af4db54a7cf"
           },
           {
             "templateId": "vigor.stage-handoff.v1",
@@ -7079,7 +7079,7 @@
               "shape.k2.s1.locomotor",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:16e58ecd7009fede"
+            "contentHash": "sha256:139cbc63e5a989dc"
           },
           {
             "templateId": "vigor.all-tutors.v1",
@@ -7089,7 +7089,7 @@
               "shape.k2.s1.balance",
               "prek.pe-health.move-safely"
             ],
-            "contentHash": "sha256:cf4707303d95fbcd"
+            "contentHash": "sha256:9396546e05f076b5"
           }
         ]
       },
@@ -7142,7 +7142,7 @@
             "objectiveIds": [
               "shape.depth.3.s3.fitness-concept"
             ],
-            "contentHash": "sha256:32a1ec86a705ac69"
+            "contentHash": "sha256:dd94adf1916821d3"
           }
         ]
       },
@@ -7195,7 +7195,7 @@
             "objectiveIds": [
               "shape.depth.3.s3.fitness-concept"
             ],
-            "contentHash": "sha256:32a1ec86a705ac69"
+            "contentHash": "sha256:dd94adf1916821d3"
           }
         ]
       },
@@ -7248,7 +7248,7 @@
             "objectiveIds": [
               "shape.depth.3.s3.fitness-concept"
             ],
-            "contentHash": "sha256:32a1ec86a705ac69"
+            "contentHash": "sha256:dd94adf1916821d3"
           }
         ]
       },
@@ -7603,7 +7603,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -7612,7 +7612,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           },
           {
             "templateId": "lingua.stage-handoff.v1",
@@ -7622,7 +7622,7 @@
               "actfl.world-languages.K.communication",
               "prek.world-languages.greeting"
             ],
-            "contentHash": "sha256:8646e232fe21ce2f"
+            "contentHash": "sha256:b21eed4a42ddf134"
           },
           {
             "templateId": "lingua.all-tutors.v1",
@@ -7632,7 +7632,7 @@
               "actfl.world-languages.1.communication",
               "prek.world-languages.greeting"
             ],
-            "contentHash": "sha256:f3d610376cdfc4e8"
+            "contentHash": "sha256:d641b0c0d5357a07"
           }
         ]
       },
@@ -7686,7 +7686,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -7695,7 +7695,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           },
           {
             "templateId": "lingua.stage-handoff.v1",
@@ -7705,7 +7705,7 @@
               "actfl.world-languages.K.communication",
               "prek.world-languages.greeting"
             ],
-            "contentHash": "sha256:8646e232fe21ce2f"
+            "contentHash": "sha256:b21eed4a42ddf134"
           },
           {
             "templateId": "lingua.all-tutors.v1",
@@ -7715,7 +7715,7 @@
               "actfl.world-languages.1.communication",
               "prek.world-languages.greeting"
             ],
-            "contentHash": "sha256:f3d610376cdfc4e8"
+            "contentHash": "sha256:d641b0c0d5357a07"
           }
         ]
       },
@@ -7769,7 +7769,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -7778,7 +7778,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           },
           {
             "templateId": "lingua.stage-handoff.v1",
@@ -7788,7 +7788,7 @@
               "actfl.world-languages.K.communication",
               "prek.world-languages.greeting"
             ],
-            "contentHash": "sha256:8646e232fe21ce2f"
+            "contentHash": "sha256:b21eed4a42ddf134"
           },
           {
             "templateId": "lingua.all-tutors.v1",
@@ -7798,7 +7798,7 @@
               "actfl.world-languages.1.communication",
               "prek.world-languages.greeting"
             ],
-            "contentHash": "sha256:f3d610376cdfc4e8"
+            "contentHash": "sha256:d641b0c0d5357a07"
           }
         ]
       },
@@ -7852,7 +7852,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -7861,7 +7861,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           }
         ]
       },
@@ -7915,7 +7915,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -7924,7 +7924,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           }
         ]
       },
@@ -7978,7 +7978,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -7987,7 +7987,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           }
         ]
       },
@@ -8041,7 +8041,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -8050,7 +8050,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           }
         ]
       },
@@ -8104,7 +8104,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -8113,7 +8113,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           }
         ]
       },
@@ -8167,7 +8167,7 @@
               "actfl.nl.com.greet",
               "actfl.world-languages.K.communication"
             ],
-            "contentHash": "sha256:726d0fc270801832"
+            "contentHash": "sha256:95a5063aa65127be"
           },
           {
             "templateId": "lingua.cat-drinks-milk.v1",
@@ -8176,7 +8176,7 @@
             "objectiveIds": [
               "actfl.world-languages.2.communication"
             ],
-            "contentHash": "sha256:98b572bca0cd4246"
+            "contentHash": "sha256:3ae78aaea813dcef"
           }
         ]
       },
@@ -8402,7 +8402,7 @@
               "ngss.engineering.K.ETS1",
               "prek.stem-engineering.build-test"
             ],
-            "contentHash": "sha256:075e9fb20055dcb4"
+            "contentHash": "sha256:ad9232deaba23a23"
           },
           {
             "templateId": "forge.all-tutors.v1",
@@ -8412,7 +8412,7 @@
               "ngss.engineering.1.ETS1",
               "prek.stem-engineering.build-test"
             ],
-            "contentHash": "sha256:ddbcc1b6eb82448c"
+            "contentHash": "sha256:09b2582e62d9d0fc"
           }
         ]
       },
@@ -8466,7 +8466,7 @@
               "ngss.engineering.K.ETS1",
               "prek.stem-engineering.build-test"
             ],
-            "contentHash": "sha256:075e9fb20055dcb4"
+            "contentHash": "sha256:ad9232deaba23a23"
           },
           {
             "templateId": "forge.all-tutors.v1",
@@ -8476,7 +8476,7 @@
               "ngss.engineering.1.ETS1",
               "prek.stem-engineering.build-test"
             ],
-            "contentHash": "sha256:ddbcc1b6eb82448c"
+            "contentHash": "sha256:09b2582e62d9d0fc"
           }
         ]
       },
@@ -8530,7 +8530,7 @@
               "ngss.engineering.K.ETS1",
               "prek.stem-engineering.build-test"
             ],
-            "contentHash": "sha256:075e9fb20055dcb4"
+            "contentHash": "sha256:ad9232deaba23a23"
           },
           {
             "templateId": "forge.all-tutors.v1",
@@ -8540,7 +8540,7 @@
               "ngss.engineering.1.ETS1",
               "prek.stem-engineering.build-test"
             ],
-            "contentHash": "sha256:ddbcc1b6eb82448c"
+            "contentHash": "sha256:09b2582e62d9d0fc"
           }
         ]
       },
@@ -8593,7 +8593,7 @@
             "objectiveIds": [
               "ngss.eng.3-5.ETS1-1"
             ],
-            "contentHash": "sha256:8808f2e03fe34f3a"
+            "contentHash": "sha256:d411c5c8f9ff8cf5"
           },
           {
             "templateId": "forge.bridge-test-lab.v1",
@@ -8602,7 +8602,7 @@
             "objectiveIds": [
               "ngss.eng.3-5.ETS1-3.test"
             ],
-            "contentHash": "sha256:0cc4d34beffbc217"
+            "contentHash": "sha256:07c065cf420b2789"
           }
         ]
       },
@@ -8655,7 +8655,7 @@
             "objectiveIds": [
               "ngss.eng.3-5.ETS1-3.test"
             ],
-            "contentHash": "sha256:0cc4d34beffbc217"
+            "contentHash": "sha256:07c065cf420b2789"
           }
         ]
       },
@@ -8708,7 +8708,7 @@
             "objectiveIds": [
               "ngss.eng.3-5.ETS1-3.test"
             ],
-            "contentHash": "sha256:0cc4d34beffbc217"
+            "contentHash": "sha256:07c065cf420b2789"
           }
         ]
       },
@@ -9063,7 +9063,7 @@
               "executive-function.K.sequence",
               "prek.executive-function.follow-routine"
             ],
-            "contentHash": "sha256:305cb44c3ed06fe5"
+            "contentHash": "sha256:28341d1001846cf1"
           },
           {
             "templateId": "compass.all-tutors.v1",
@@ -9073,7 +9073,7 @@
               "executive-function.K.sequence",
               "prek.executive-function.follow-routine"
             ],
-            "contentHash": "sha256:26d36558e1ea1956"
+            "contentHash": "sha256:eaff42c16ec26f6a"
           }
         ]
       },
@@ -9127,7 +9127,7 @@
               "executive-function.K.sequence",
               "prek.executive-function.follow-routine"
             ],
-            "contentHash": "sha256:305cb44c3ed06fe5"
+            "contentHash": "sha256:28341d1001846cf1"
           },
           {
             "templateId": "compass.all-tutors.v1",
@@ -9137,7 +9137,7 @@
               "executive-function.K.sequence",
               "prek.executive-function.follow-routine"
             ],
-            "contentHash": "sha256:26d36558e1ea1956"
+            "contentHash": "sha256:eaff42c16ec26f6a"
           }
         ]
       },
@@ -9191,7 +9191,7 @@
               "executive-function.K.sequence",
               "prek.executive-function.follow-routine"
             ],
-            "contentHash": "sha256:305cb44c3ed06fe5"
+            "contentHash": "sha256:28341d1001846cf1"
           },
           {
             "templateId": "compass.all-tutors.v1",
@@ -9201,7 +9201,7 @@
               "executive-function.K.sequence",
               "prek.executive-function.follow-routine"
             ],
-            "contentHash": "sha256:26d36558e1ea1956"
+            "contentHash": "sha256:eaff42c16ec26f6a"
           }
         ]
       },
@@ -9297,7 +9297,7 @@
             "objectiveIds": [
               "executive-function.4.working-memory"
             ],
-            "contentHash": "sha256:e43931664e9188dd"
+            "contentHash": "sha256:4503749007ee36b0"
           }
         ]
       },
@@ -9350,7 +9350,7 @@
             "objectiveIds": [
               "executive-function.5.monitor"
             ],
-            "contentHash": "sha256:bd50e55a9cea4670"
+            "contentHash": "sha256:abc3211c7e2400fa"
           }
         ]
       },
@@ -10264,7 +10264,7 @@
               "ncas.arts.k2.create.imagine",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:75c64ed522f8ee61"
+            "contentHash": "sha256:156cb454f82d4c67"
           },
           {
             "templateId": "muse.morning-picture.v1",
@@ -10273,7 +10273,7 @@
             "objectiveIds": [
               "ncas.arts.k2.create.draft"
             ],
-            "contentHash": "sha256:c1d2e3b7fad41577"
+            "contentHash": "sha256:137612fdc19cfd56"
           },
           {
             "templateId": "muse.stage-handoff.v1",
@@ -10283,7 +10283,7 @@
               "ncas.arts.k2.create.imagine",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:df9cce4417b725e5"
+            "contentHash": "sha256:b435bc020ef8dce0"
           },
           {
             "templateId": "muse.all-tutors.v1",
@@ -10293,7 +10293,7 @@
               "ncas.arts.k2.create.draft",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:565bb3a5873fe930"
+            "contentHash": "sha256:175670f3bcacf109"
           }
         ]
       },
@@ -10347,7 +10347,7 @@
               "ncas.arts.k2.create.imagine",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:75c64ed522f8ee61"
+            "contentHash": "sha256:156cb454f82d4c67"
           },
           {
             "templateId": "muse.morning-picture.v1",
@@ -10356,7 +10356,7 @@
             "objectiveIds": [
               "ncas.arts.k2.create.draft"
             ],
-            "contentHash": "sha256:c1d2e3b7fad41577"
+            "contentHash": "sha256:137612fdc19cfd56"
           },
           {
             "templateId": "muse.stage-handoff.v1",
@@ -10366,7 +10366,7 @@
               "ncas.arts.k2.create.imagine",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:df9cce4417b725e5"
+            "contentHash": "sha256:b435bc020ef8dce0"
           },
           {
             "templateId": "muse.all-tutors.v1",
@@ -10376,7 +10376,7 @@
               "ncas.arts.k2.create.draft",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:565bb3a5873fe930"
+            "contentHash": "sha256:175670f3bcacf109"
           }
         ]
       },
@@ -10430,7 +10430,7 @@
               "ncas.arts.k2.create.imagine",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:75c64ed522f8ee61"
+            "contentHash": "sha256:156cb454f82d4c67"
           },
           {
             "templateId": "muse.morning-picture.v1",
@@ -10439,7 +10439,7 @@
             "objectiveIds": [
               "ncas.arts.k2.create.draft"
             ],
-            "contentHash": "sha256:c1d2e3b7fad41577"
+            "contentHash": "sha256:137612fdc19cfd56"
           },
           {
             "templateId": "muse.stage-handoff.v1",
@@ -10449,7 +10449,7 @@
               "ncas.arts.k2.create.imagine",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:df9cce4417b725e5"
+            "contentHash": "sha256:b435bc020ef8dce0"
           },
           {
             "templateId": "muse.all-tutors.v1",
@@ -10459,7 +10459,7 @@
               "ncas.arts.k2.create.draft",
               "prek.creative-arts.explore-material"
             ],
-            "contentHash": "sha256:565bb3a5873fe930"
+            "contentHash": "sha256:175670f3bcacf109"
           }
         ]
       },
