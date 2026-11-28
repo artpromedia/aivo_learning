@@ -23,7 +23,7 @@ Key handling, for every signer:
 | `aivo-tutor` (Qwen3.5-35B-A3B-FP8) | `ml/approvals/qwen3.5-35b-a3b-fp8/` | 00-04 signed | `shadow`, synthetic traffic only (`internal_eval`) |
 | `aivo-reasoner` (Qwen3.8-27B) | `ml/approvals/qwen3.8-27b/` | 00-04 signed | `shadow`, synthetic traffic only (`adaptation_only`) |
 
-Both models can run in **shadow on staging** under the signatures that already exist. Shadow mirrors synthetic turns, so the demo can show owned inference, latency and the guardrail and receipt path while learners stay on the Anthropic backup. Getting there takes operator work only (track B1-B6), no new signature.
+Both models can run in **shadow on staging** under the signatures that already exist. As of 2026-11-28 they are parked for hosted-only testing (section 5).
 
 ## 2. To let demo learners see owned output: lift the `aivo-tutor` ceiling
 
@@ -66,13 +66,30 @@ No measured serving scorecard exists for the reasoner. Lift condition: a measure
 | `aivo-vision` (homework OCR) | Not acquired | Nothing to sign. OCR returns `ocr_unavailable`; photos never go to a hosted model (LJ-D4/LJ-D6) | n/a |
 | `qwen3.5-35b-a3b` (bf16), `ministral-3-8b-base-2512`, `qwen3.5-9b-base` | Partial ladders (rungs 01-02) | Not used by any learner-facing surface today | n/a |
 
-## 5. What the demo can truthfully show today
+## 5. What staging serves today (hosted-only testing)
 
-| Surface | Served by | Signature status |
+Decision for 2026-11-28: test the product end to end on hosted vendors and park the self-hosted models. Guardrails get tightened again once the system is verified. Production is unchanged: the test bridge and OpenAI TTS both refuse to boot there.
+
+Staging settings (`infra/helm/aivo-service/values-staging-ai-svc.yaml`, Vault `secret/aivo-staging/ai`):
+- `AIVO_SELF_HOSTED_FIRST: "off"`. Owned inference is skipped and text goes straight to the Anthropic test bridge.
+- `AIVO_TEST_BRIDGE_TENANTS=*`, in Vault. Every staging tenant is admitted.
+- `SPEECH_BUDDY_TTS_PROVIDER: "openai"`. Speech Buddy voice is served by OpenAI TTS.
+
+The per-learner guardian `third_party_ai` consent is still required; there is no bypass. A learner without it is refused. Grant it from the parent app's AI processing toggle or the onboarding AI opt-in.
+
+| Surface | Served by on staging | Signature status |
 | --- | --- | --- |
-| Tutoring, hints, homework chat text | Anthropic `claude-opus-5-5` backup, for the allow-listed demo tenant with guardian `third_party_ai` consent | No model signature required. Needs the Vault tenant list and the consent record. |
-| Owned tutor and reasoner | Shadow on staging, synthetic turns, metrics on screen | Existing signatures cover it |
-| Owned tutor to demo learners | Only after section 2 is complete | New verdict set from all four signers |
-| Lesson generation | Authored lessons. Never a hosted fallback (D1). | n/a |
-| Homework photos | `ocr_unavailable`, typed entry | n/a |
+| Tutoring, hints, homework chat text | Anthropic `claude-opus-5-5` via the test bridge, any staging tenant, with guardian `third_party_ai` consent | None required |
+| Lesson generation | Anthropic via the test bridge (`lesson_generation` role) | None required |
+| Speech Buddy voice | OpenAI TTS | None required |
+| Owned tutor and reasoner | Parked (`AIVO_SELF_HOSTED_FIRST=off`). Set it back to `"on"` to resume shadow under the existing signatures. | Existing signatures cover shadow |
+| Owned tutor to learners | Only after section 2 is complete | New verdict set from all four signers |
+| Homework photos | `ocr_unavailable`, typed entry. Never sent to a hosted model. | n/a |
 | Video | Narrated slideshow | n/a |
+
+Consent records written for testing are tagged `evidence_ref = 'staging-operator-test:user-authorized-2026-11-28'` in `aivo_web_staging.consents`. To revoke them, run in one transaction:
+
+```sql
+UPDATE consents SET status = 'revoked', revoked_at = now()
+WHERE evidence_ref = 'staging-operator-test:user-authorized-2026-11-28' AND status = 'active';
+```
