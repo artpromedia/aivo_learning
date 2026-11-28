@@ -44,7 +44,8 @@ import {
   lessonStudioAssignments,
   type GoverningProfileLookup,
 } from "@aivo/db";
-import { getSubjectsForTutor, isTutorKey, type TutorKey } from "@aivo/billing-entitlements";
+import { ALL_SUBJECT_IDS, getSubjectMeta, getSubjectsForTutor, getTutorKeyForSubject, isSubjectId, isTutorKey, type TutorKey } from "@aivo/billing-entitlements";
+import { normalizeCurriculumSkillId, SERVING_GRAPHS, type Skill } from "@aivo/skill-graphs";
 import { breakDownTask, type TaskBreakdown } from "@aivo/executive-function";
 import { applyRequiredSupportFloor, resolveAccessLevel, type AccessPlan } from "@aivo/pedagogy";
 import { stableStringify } from "@aivo/lesson-shell";
@@ -52,7 +53,7 @@ import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } 
 import type { ModelLessonContext, TrustedLessonPlan } from "./generated-studio-v1/index.js";
 import type { GeneratedTool } from "./generated-studio-v1/model-kit/validate.js";
 import type { Instrument } from "./generated-studio-v1/src/core/instrument.js";
-import { canonicalSubjectKey } from "@aivo/scoring";
+import { canonicalSubjectKey, umbrellaSubjectKeys } from "@aivo/scoring";
 import { activeAppliedVariation, appliedVariationRecordedAt, completedLessonsSince, type ActiveAppliedVariation } from "./applied-variations.js";
 import { lookupGoverningProfile } from "./governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "./governed-planning-inputs.js";
@@ -732,8 +733,13 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   if (!targetGrade) return { ok: false, code: "lesson_generation_unavailable", reason: "grade_target_unresolvable" };
   const deliveryLevels = (alignment.delivery_levels ?? {}) as Record<string, unknown>;
   const subjectKey = planRecord.subjectSlug;
+  // SUB-05: read the level under every key a writer uses for this subject (the probe and the finalizer write
+  // canonical keys; Compass writes its umbrella domain's key).
+  const keyedDeliveryLevel = deliveryLevelKeysFor(planRecord)
+    .map((key) => deliveryLevels[key])
+    .find((level): level is string => typeof level === "string");
   const storedDeliveryLevel =
-    (typeof deliveryLevels[subjectKey] === "string" ? (deliveryLevels[subjectKey] as string) : null) ??
+    (keyedDeliveryLevel ?? null) ??
     (typeof alignment.delivery_level === "string" ? alignment.delivery_level : null) ??
     (targetGrade === "Pre-K" ? "K" : targetGrade);
   // D-08: an approved difficulty variation (smaller_step, later_start,
@@ -947,9 +953,40 @@ const CANONICAL_SUBJECT_LABELS: Record<string, string> = {
   art: "Art",
   sel: "Social-Emotional Learning",
   life_skills: "Life Skills",
+  life: "Life Skills",
+  executive_function: "Executive Function",
   speech: "Speech & Language",
   health: "Health & Wellness",
 };
+
+function deliveryLevelKeysFor(plan: Pick<StudioPlanRecord, "subject" | "subjectSlug">): string[] {
+  const meta = isSubjectId(plan.subjectSlug) ? getSubjectMeta(plan.subjectSlug) : null;
+  const keys = [
+    plan.subjectSlug,
+    canonicalSubjectKey(plan.subjectSlug),
+    canonicalSubjectKey(plan.subject),
+    ...(meta ? [canonicalSubjectKey(meta.name), canonicalSubjectKey(meta.domain)] : []),
+    ...umbrellaSubjectKeys(plan.subject),
+  ].filter((key): key is string => typeof key === "string" && key.length > 0);
+  return [...new Set(keys.flatMap((key) => [key, key.replace(/-/g, "_")]))];
+}
+
+let servingSkills: Map<string, Skill> | null = null;
+function servingSkillById(id: string): Skill | null {
+  if (!servingSkills) {
+    servingSkills = new Map();
+    for (const graph of SERVING_GRAPHS) for (const skill of graph.skills) {
+      const key = normalizeCurriculumSkillId(skill.id);
+      if (!servingSkills.has(key)) servingSkills.set(key, skill);
+    }
+  }
+  return servingSkills.get(normalizeCurriculumSkillId(id)) ?? null;
+}
+
+function tutorSubjectKeys(subjectId: string): Array<string | null> {
+  const meta = isSubjectId(subjectId) ? getSubjectMeta(subjectId) : null;
+  return [canonicalSubjectKey(subjectId), ...(meta ? [canonicalSubjectKey(meta.name)] : [])];
+}
 
 function subjectDisplayForSlug(slug: string): string {
   const key = slug.trim().toLowerCase().replace(/[\s-]+/g, "_");
@@ -1007,12 +1044,32 @@ export async function ensureStudioAssignmentForOccurrence(
   }
 
   const tutorSlug = occurrence.tutorSlug as TutorKey;
-  let subjectSlug: string = getSubjectsForTutor(tutorSlug)[0] ?? "math";
+  // SUB-05: the subject is the one of the tutor's subjects the skill belongs to, not always the first.
+  // STU-02: the objective is the skill graph's title and description, never the raw id; a skill of a subject
+  // another tutor teaches gets no studio assignment from this one.
+  const tutorSubjects: string[] = getSubjectsForTutor(tutorSlug);
+  const graphSkill = occurrence.graphSkillId ? servingSkillById(occurrence.graphSkillId) : null;
+  const skillSubjectKey = graphSkill ? canonicalSubjectKey(graphSkill.subject) : null;
+  const skillSubject = skillSubjectKey ? tutorSubjects.find((s) => tutorSubjectKeys(s).includes(skillSubjectKey)) : undefined;
+  const otherTutorsSubject =
+    !skillSubject && skillSubjectKey
+      ? ALL_SUBJECT_IDS.find((id) => getTutorKeyForSubject(id) !== tutorSlug && tutorSubjectKeys(id).includes(skillSubjectKey))
+      : undefined;
+  if (otherTutorsSubject) {
+    learningRouteLog.logger.warn(
+      { event: "lesson_studio.objective_subject_mismatch", tutorSlug, graphSkillId: occurrence.graphSkillId, skillSubject: skillSubjectKey },
+      "studio assignment not created: the skill is not in a subject this tutor teaches",
+    );
+    return null;
+  }
+  let subjectSlug: string = skillSubject ?? tutorSubjects[0] ?? "math";
   let subject = subjectDisplayForSlug(subjectSlug);
   let targetGrade: string | null = null;
-  let objectiveText = occurrence.graphSkillId
-    ? `Demonstrate mastery of curriculum skill ${occurrence.graphSkillId}`
-    : `Demonstrate mastery of assigned ${subject} objective`;
+  let objectiveText = graphSkill
+    ? `${graphSkill.title}: ${graphSkill.description}`
+    : occurrence.graphSkillId
+      ? `Demonstrate mastery of curriculum skill ${occurrence.graphSkillId}`
+      : `Demonstrate mastery of assigned ${subject} objective`;
   const standardCodes: string[] = [];
 
   if (occurrence.objectiveId && UUID_RE.test(occurrence.objectiveId)) {
@@ -1031,7 +1088,7 @@ export async function ensureStudioAssignmentForOccurrence(
       if (curriculumRow) {
         const rawSubject = String(curriculumRow.subject ?? "").trim();
         if (rawSubject) {
-          subjectSlug = rawSubject.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || subjectSlug;
+          subjectSlug = canonicalSubjectKey(rawSubject) ?? subjectSlug;
           subject = subjectDisplayForSlug(rawSubject);
         }
         if (curriculumRow.gradeLevel) targetGrade = String(curriculumRow.gradeLevel);

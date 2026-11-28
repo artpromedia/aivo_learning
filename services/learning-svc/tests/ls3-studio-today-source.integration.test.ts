@@ -97,3 +97,24 @@ test("STU-01: under authored_only Today keeps the lesson-shell target and prepar
   const back = await call(t.h, fam.learnerToken, "GET", `${BASE}/today-source`);
   assert.equal(TodayLessonStudioSourceSchema.parse(back.body).taskOccurrenceIds.length, 1, "a studio-serving mode attaches it again");
 });
+
+test("STU-02 + SUB-05: a Today studio assignment takes its objective from the skill graph and its subject from the skill; another tutor's skill gets none", { skip: SKIP }, async () => {
+  const { learnerPlanTaskOccurrences } = await import("@aivo/db");
+  const { ensureStudioAssignmentForOccurrence } = await import("../src/services/lesson-studio-plan.js");
+  const fam = await learner(t.h);
+  const occurrence = async (tutorSlug: string, graphSkillId: string) => {
+    const [row] = await t.h.db
+      .insert(learnerPlanTaskOccurrences)
+      .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, planId: `plan-stu02-${randomUUID()}`, civilDay: "2026-11-18", slotKey: `slot-${randomUUID()}`, category: "required", targetKind: "lesson", tutorSlug, graphSkillId, evidenceMode: "scored", state: "ready" })
+      .returning();
+    return row!.id as string;
+  };
+  const made = await ensureStudioAssignmentForOccurrence(t.h.db, { tenantId: fam.tenantId, learnerId: fam.learnerId, taskOccurrenceId: await occurrence("sage", "prek.writing.make-a-mark") });
+  assert.ok(made);
+  const objective = made.assignment.objective as { text: string; graphSkillId: string };
+  assert.equal(objective.text, "Use marks to share an idea: " + objective.text.split(": ").slice(1).join(": "));
+  assert.ok(!objective.text.includes("prek.writing.make-a-mark"), "never the raw skill id");
+  assert.equal((made.assignment.plan as { subjectSlug: string }).subjectSlug, "writing", "Sage's second subject, not its first");
+  const foreign = await ensureStudioAssignmentForOccurrence(t.h.db, { tenantId: fam.tenantId, learnerId: fam.learnerId, taskOccurrenceId: await occurrence("nova", "prek.writing.make-a-mark") });
+  assert.equal(foreign, null, "a writing skill is not a math studio lesson");
+});

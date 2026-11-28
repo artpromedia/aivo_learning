@@ -44,7 +44,7 @@ import {
 } from "@aivo/lesson-studio";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
-import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
+import { gateServedStudioLesson, studioEnvelopeGateMeasured, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
 import { lessonDeliveryDocument } from "../services/generated-studio-wire.js";
 import type { CompiledLesson, StoredGeneratedLesson } from "../services/generated-studio-v1/index.js";
 import type { ServedLessonDelivery } from "../services/generated-studio-v1/src/core/projectServedLesson.js";
@@ -243,7 +243,8 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     const ctx = await studioStepContext(request, db, { ...pins, generationId: expectedGenerationId }, { action: "read", compile: true });
     if (isRefusal(ctx)) return sendRefusal(reply, ctx);
     // Defect #11: a studio-served step clears the same unified gate as a lesson-shell serve, or is refused.
-    if (unifiedEnvelopeGatesEnabled()) {
+    const enforceEnvelopeGate = unifiedEnvelopeGatesEnabled();
+    if (enforceEnvelopeGate || studioEnvelopeGateMeasured()) {
       const resolved = ctx.resolved!;
       const gate = await gateServedStudioLesson(db, {
         tenantId: ctx.assignment.tenantId,
@@ -268,7 +269,9 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
         requiredAccommodations: resolved.requiredAccommodations,
         contentModel: ctx.generation.modelVersion ?? null,
       });
-      if (!gate.ok) {
+      if (!gate.ok && !enforceEnvelopeGate) {
+        learningRouteLog.logger.warn({ event: "lesson_studio_envelope_gate_measured", outcome: "failed", generationId: ctx.generation.generationId, failedGates: gate.failedGates }, "studio delivery failed the envelope gate (measure-only; served)");
+      } else if (!gate.ok) {
         learningRouteLog.logger.warn({ event: "lesson_studio_envelope_gate_failed", generationId: ctx.generation.generationId, failedGates: gate.failedGates }, "studio delivery failed the unified envelope gate; refusing to serve");
         return reply.code(503).send({ error: "lesson_gate_failed", code: "lesson_gate_failed", retryable: true, failedGates: gate.failedGates });
       }

@@ -78,7 +78,7 @@ import { registerLessonStudioWorkRoutes } from "./lesson-studio-work.js";
 import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, studioReserveForIepOutage, type IepOutageStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
 import { backgroundRefillEnabled, enqueueReserveWork, lessonFreshDeadlineMs, readyTutorsFor, reserveProfileRevision } from "../services/lesson-reserve.js";
 import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
-import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
+import { gateServedStudioLesson, studioEnvelopeGateMeasured, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
 import { shuffleStudioDelivery } from "../services/studio-choice-shuffle.js";
 import { choiceShuffleEnabled } from "./lesson-shell.js";
 import { getTutorShell } from "@aivo/lesson-shell";
@@ -660,7 +660,8 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       evidence: result.evidence,
     });
     let envelope: LessonEnvelope | undefined;
-    if (unifiedEnvelopeGatesEnabled()) {
+    const enforceEnvelopeGate = unifiedEnvelopeGatesEnabled();
+    if (enforceEnvelopeGate || studioEnvelopeGateMeasured()) {
       const gate = await gateServedStudioLesson(db, {
         tenantId: who.tenantId,
         envelopeId: `lesson-studio:${result.stored.generationId}`,
@@ -689,7 +690,12 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         requiredAccommodations: runPlan.requiredAccommodations,
         contentModel: result.stored.modelVersion ?? null,
       });
-      if (!gate.ok) {
+      if (!gate.ok && !enforceEnvelopeGate) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_studio_prepare_envelope_gate_measured", outcome: "failed", generationId: result.stored.generationId, failedGates: gate.failedGates },
+          "studio prepare failed the envelope gate (measure-only; served)",
+        );
+      } else if (!gate.ok) {
         learningRouteLog.logger.warn(
           {
             event: "lesson_studio_prepare_envelope_gate_failed",
@@ -705,7 +711,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
           failedGates: gate.failedGates,
         });
       }
-      envelope = gate.envelope;
+      if (enforceEnvelopeGate) envelope = gate.envelope ?? undefined;
     }
     // An adult-only provenance receipt rides with a reserve serve; the lesson renders as normal.
     const document = reserveServed
