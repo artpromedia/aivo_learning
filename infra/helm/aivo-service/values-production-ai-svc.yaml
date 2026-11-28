@@ -61,7 +61,9 @@ env:
   # this flag and roll ai-svc once the owned models reliably serve traffic.
   # ANTHROPIC_API_KEY comes from existing secret imports, never this file.
   AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"
-  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-sonnet-4-6"
+  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5-5"
+  # Guardian third_party_ai consent lives in the web app's database.
+  AIVO_CONSENT_DATABASE_NAME: "aivo_web"
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-prod-speech-buddy-transcripts"
