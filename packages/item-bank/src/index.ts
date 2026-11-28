@@ -161,3 +161,9 @@ export {
   type OrderingItemOption,
   type OrderingItemSpec,
 } from "./interactive-item-schema.js";
+export {
+  UNMEASURED_BASELINE_SUBJECTS,
+  UNMEASURED_SUBJECT_FIELD_TEST_ITEMS,
+  type FieldTestItemCandidate,
+  type UnmeasuredBaselineSubject,
+} from "./field-test-unmeasured-subjects.js";

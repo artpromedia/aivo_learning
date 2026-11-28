@@ -386,6 +386,8 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     responseMisconceptions: _responseMisconceptions,
     // LS2: the subject checker's spec holds the accepted answers.
     subjectCheck: _subjectCheck,
+    // LJ WS6: rubric + model_review criteria stay server-held.
+    rubricReview: _rubricReview,
     // generated-activity/v1: the rubric is server-held; the rest of the
     // work contract is what a client mounts its workspace from.
     activity,

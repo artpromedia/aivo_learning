@@ -476,6 +476,49 @@ export const stepSchema = z.object({
   subjectCheck: z
     .custom<SubjectCheckSpec>((v) => typeof v === "object" && v !== null && typeof (v as { kind?: unknown }).kind === "string")
     .optional(),
+  /**
+   * LJ WS6 (SUB-04), SERVER-HELD: rubric + model_review specification for
+   * open-ended scored steps where deterministic checking is impossible.
+   * Stripped from the wire like `subjectCheck`.
+   */
+  rubricReview: z
+    .object({
+      subject: z.string().min(1),
+      rubricCriteria: z.array(z.string().min(1)).min(1).max(6),
+      requiresModelReview: z.literal(true),
+      modelReviewMode: z.enum(["model_review", "adult_or_model_review"]).default("model_review"),
+    })
+    .optional(),
+  /**
+   * LJ WS6 (SUB-04): explicit justification when a step of a normally-scored
+   * kind is intentionally unscored (e.g., pure breathing/warm-up check-in).
+   */
+  unscoredReason: z.string().min(1).optional(),
+  /**
+   * LJ WS6 (SUB-06): canonical Studio tool kind including speech, listening,
+   * movement, and performance modalities for non-core subjects.
+   */
+  studioToolKind: z
+    .enum([
+      "welcome",
+      "teach",
+      "story",
+      "game",
+      "mark",
+      "order",
+      "model",
+      "board",
+      "sketch",
+      "observe",
+      "instruments",
+      "compose",
+      "speak",
+      "speech",
+      "listening",
+      "movement",
+      "performance",
+    ])
+    .optional(),
   responseMisconceptions: z
     .array(z.object({ value: z.union([z.number(), z.string()]), id: z.string().min(1), feedback: z.string().min(1) }))
     .max(8)
@@ -704,7 +747,7 @@ export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "activity" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "rubricReview" | "activity" | StepServerHeldCopyField> & {
   /** Input format only. The checker, target answer and rubric stay on the server. */
   subjectResponseKind?: SubjectCheckSpec["kind"];
   /** generated-activity/v1 without its server-held rubric. */

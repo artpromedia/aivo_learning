@@ -35,6 +35,7 @@ import { learnerSceneSkill } from "../answer-key.js";
 import { getStudioPracticeTemplateById } from "../studio-practice.js";
 import { getScoredLessonTemplateById } from "../scored-lessons/registry.js";
 import { buildDeterministicGameTemplate, buildDeterministicStoryTemplate } from "./story-and-game.js";
+import { defaultRubricReviewForTutor, hasExplicitScoringContract } from "../renderable-lesson-contract.js";
 
 /** The Learner Stage handoff lesson for one tutor (design-approved copy). */
 function handoffFor(slug: TutorKey): LessonTemplate[] {
@@ -58,12 +59,24 @@ function allTutorsFor(slug: TutorKey): LessonTemplate[] {
 function withLearnerSceneSkills(templates: LessonTemplate[]): LessonTemplate[] {
   return templates.map((template) => {
     const steps = template.lesson.steps;
-    if (!steps.some((step) => step.scene && learnerSceneSkill(step.scene) !== step.scene.skill)) return template;
+    const needsSceneFix = steps.some((step) => step.scene && learnerSceneSkill(step.scene) !== step.scene.skill);
+    const needsScoringContract = steps.some((step) => !hasExplicitScoringContract(step));
+    if (!needsSceneFix && !needsScoringContract) return template;
     return {
       ...template,
       lesson: {
         ...template.lesson,
-        steps: steps.map((step) => (step.scene ? { ...step, scene: { ...step.scene, skill: learnerSceneSkill(step.scene) } } : step)),
+        steps: steps.map((step) => {
+          const withScene =
+            step.scene && learnerSceneSkill(step.scene) !== step.scene.skill
+              ? { ...step, scene: { ...step.scene, skill: learnerSceneSkill(step.scene) } }
+              : step;
+          if (hasExplicitScoringContract(withScene)) return withScene;
+          return {
+            ...withScene,
+            rubricReview: defaultRubricReviewForTutor(template.tutorSlug, withScene),
+          };
+        }),
       },
     };
   });
