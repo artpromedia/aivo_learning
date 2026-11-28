@@ -52,13 +52,17 @@ test("the job has PostgreSQL over TCP and a DATABASE_URL, and the proof follows 
   const ownSuites = job.steps.findIndex((s) => /db-certification\.mjs run --service/.test(String(s.run ?? "")) || /\btest\b/.test(String(s.run ?? "")));
   assert.ok(ownSuites >= 0 && ownSuites < at, "the job's own suites run first");
   const step = job.steps[at];
-  assert.equal(step.if, undefined, "the proof always runs with the job");
+  assert.equal(step.if, "matrix.shard == 2", "the proof runs on the reused learning shard");
+  assert.ok(job.strategy.matrix.shard.includes(2), "the designated shard is in the matrix");
   assert.equal(step["continue-on-error"], undefined, "the proof is blocking");
 });
 
-test("the job is required: verify depends on it", () => {
+test("verify requires the fan-in that requires the shard matrix", () => {
   const [name] = holders[0];
-  assert.ok((ci.jobs.verify.needs ?? []).includes(name), `${name} is in verify's needs`);
+  const fanIn = ci.jobs["db-certification-learning"];
+  assert.ok(fanIn.needs.includes(name), `${name} is required by the learning fan-in`);
+  assert.match(fanIn.steps.map((step) => step.run ?? "").join("\n"), /\[ "\$SHARDS_RESULT" != success \]/);
+  assert.ok(ci.jobs.verify.needs.includes("db-certification-learning"), "verify requires the learning fan-in");
 });
 
 test("the step fails when the script is missing, and does not reach node", () => {

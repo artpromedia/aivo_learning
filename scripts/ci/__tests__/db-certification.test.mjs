@@ -63,6 +63,7 @@ const JOURNAL = {
     { tag: "0002_head", when: 3000 },
   ],
   sha256: "journal-digest",
+  latestHash: "migration-hash",
   latest: { tag: "0002_head", when: 3000 },
 };
 /** The web-shaped service's OWN journal (apps/web keeps a second one). */
@@ -249,7 +250,7 @@ const fixtureRunnerVersion = (cli) => Object.entries(FIXTURE_RUNNER_VERSIONS).fi
  * `concurrency` is the CLI's --concurrency; `onExecute` sees what the real
  * executor would be handed.
  */
-function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover, runnerVersion = fixtureRunnerVersion, concurrency, onExecute } = {}) {
+function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover, runnerVersion = fixtureRunnerVersion, concurrency, shard, onExecute } = {}) {
   const svc = svcOf(m, id);
   let executed = false;
   const att = cert.certifyService({
@@ -258,6 +259,7 @@ function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra
     env: env(envExtra),
     rawDir: SCRATCH,
     concurrency,
+    shard,
     deps: {
       repoRoot: "/fixture-root",
       psql: db.q,
@@ -1099,6 +1101,98 @@ describe("combine (fan-in) + verify (release binding)", () => {
   });
 });
 
+describe("isolated database certification shards", () => {
+  const m = manifest();
+  const svc = svcOf(m, "fam");
+  delete svc.runtimeRole;
+  svc.shardConcurrency = [2, 1];
+  svc.acceptance["all-fixture-files"] = svc.suites.map((suite) => suite.file);
+  svc.suites.forEach((suite, i) => { suite.shard = i === 1 ? 2 : 1; });
+
+  function certifyShard(shard) {
+    const files = svc.suites.filter((suite) => suite.shard === shard).map((s) => s.file);
+    const report = mutateNdjson(readFix("node-test-pass.ndjson"), (e) =>
+      e.event === "summary" || files.some((file) => e.file.endsWith(`/${file}`)) ? e : null,
+    );
+    return certify("fam", {
+      m, shard, report, run: { processTreeReaped: true },
+      envExtra: { GITHUB_RUN_ATTEMPT: String(shard) },
+      onExecute(s) {
+        assert.deepEqual(s.suites.map((suite) => suite.file), files);
+        assert.equal(s.concurrency, svc.shardConcurrency[shard - 1]);
+      },
+    }).att;
+  }
+
+  const all = () => [certifyShard(1), certifyShard(2)];
+  const combine = (atts) => cert.combineShards(atts, { svc, manifestInfo: MANIFEST_INFO, expectSha: SHA, journal: JOURNAL, env: env({ GITHUB_RUN_ATTEMPT: "2" }) });
+
+  test("validates the full manifest, runs only assigned files and rejoins them for the release gate", () => {
+    assert.deepEqual(cert.validateManifest(m), []);
+    const [a, b] = all();
+    assert.equal(a.schema, cert.SHARD_SCHEMA);
+    assert.equal(a.verdict, "PASS");
+    assert.equal(b.verdict, "PASS");
+    assert.deepEqual(a.runner.tools, {});
+    assert.deepEqual(b.runner.tools, { tesseract: true });
+    // Failed-job retries can mix artifacts from different attempts of the same run.
+    const merged = combine([b, a]);
+    assert.deepEqual(merged.failures, []);
+    assert.equal(merged.schema, cert.ATTESTATION_SCHEMA);
+    assert.equal(merged.subject.runAttempt, "2");
+    assert.deepEqual(merged.suites.map((suite) => suite.file), svc.suites.map((suite) => suite.file));
+    assert.deepEqual(merged.totals, { suites: 3, cases: 8, executed: 8, passed: 8, failed: 0, skipped: 0, todo: 0 });
+    assert.equal(merged.acceptance.find((group) => group.name === "all-fixture-files").executedCases, 8);
+    const options = { manifest: { ...m, services: [svc] }, manifestSha: MANIFEST_INFO.sha256, expectSha: SHA };
+    assert.equal(cert.combineAttestations([merged], options).doc.verdict, "PASS");
+    assert.equal(cert.combineAttestations([a, b], options).doc.verdict, "FAIL");
+  });
+
+  test("refuses a missing, extra, or repeated shard and a missing, misplaced, or repeated suite", () => {
+    const [a, b] = all();
+    assert.ok(combine([a]).failures.some((f) => f.code === "shard.missing"));
+    assert.ok(combine([a, b, a]).failures.some((f) => f.code === "shard.duplicate"));
+    assert.ok(combine([a, b, { ...b, shard: 3 }]).failures.some((f) => f.code === "shard.invalid"));
+    assert.ok(combine([{ ...a, suites: a.suites.slice(1) }, b]).failures.some((f) => f.code === "shard.suite-missing"));
+    for (const wrong of [a.suites[0], b.suites[0]]) {
+      assert.ok(combine([{ ...a, suites: [...a.suites, wrong] }, b]).failures.some((f) => f.code === "shard.unexpected-suite"));
+    }
+  });
+
+  test("refuses mismatched run, SHA, manifest and database revision on a passing shard", () => {
+    const [a, b] = all();
+    for (const [code, patch] of [
+      ["shard.run-mismatch", { subject: { ...b.subject, runId: "other" } }],
+      ["shard.sha-mismatch", { subject: { ...b.subject, sha: "other" } }],
+      ["shard.manifest-mismatch", { manifest: { sha256: "other" } }],
+      ["shard.schema-mismatch", { schemaRevision: { ...b.schemaRevision, latestMigrationHash: "other" } }],
+      ["shard.schema-mismatch", { schemaRevision: { ...b.schemaRevision, complete: false } }],
+      ["shard.run-failed", { runner: { ...b.runner, processTreeReaped: false } }],
+      ["shard.run-failed", { runner: { ...b.runner, concurrency: 2 } }],
+    ]) {
+      const merged = combine([a, { ...b, ...patch }]);
+      assert.equal(merged.verdict, "FAIL");
+      assert.ok(merged.failures.some((f) => f.code === code), JSON.stringify(merged.failures));
+    }
+  });
+
+  test("refuses a passing verdict if a suite's cases are missing, skipped, todo or failed", () => {
+    const [a, b] = all();
+    const row = b.suites[0];
+    for (const cases of [[], ...["skipped", "todo", "failed"].map((outcome) => [{ ...row.cases[0], outcome }, ...row.cases.slice(1)])]) {
+      assert.ok(combine([a, { ...b, suites: [{ ...row, cases }] }]).failures.some((f) => f.code === "shard.suite-failed"));
+    }
+  });
+
+  test("refuses an unassigned file or an empty configured shard and prevents worker cap overrides", () => {
+    const invalid = structuredClone(m);
+    svcOf(invalid, "fam").suites[1].shard = 9;
+    assert.ok(cert.validateManifest(invalid).some((problem) => /must name a configured shard/.test(problem)));
+    assert.ok(cert.validateManifest(invalid).some((problem) => /each configured shard must contain a suite/.test(problem)));
+    assert.throws(() => certify("fam", { m, shard: 2, concurrency: 2 }), /allows at most 1 workers/);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // reporter + sanitizer + provisioning helpers
 // ---------------------------------------------------------------------------
@@ -1565,7 +1659,7 @@ describe("the committed certification (real repository)", () => {
     assert.equal(job["continue-on-error"], undefined);
   });
 
-  test("ci.yml: one postgres:16 leg per manifest service, each fed to the fan-in, and `verify` cannot pass without them", () => {
+  test("ci.yml: isolated postgres:16 jobs cover each manifest service and feed the required fan-in", () => {
     const py = spawnSync(
       "python3",
       ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", path.join(REPO_ROOT, ".github", "workflows", "ci.yml")],
@@ -1589,7 +1683,7 @@ describe("the committed certification (real repository)", () => {
     const globRe = new RegExp(`^${String(download.with.pattern).split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
     for (const [job, service] of Object.entries(legs)) {
       const svc = cert.serviceConfig(real.manifest, service);
-      const j = jobs[job];
+      const j = jobs[svc.shardConcurrency ? `${job}-shards` : job];
       assert.ok(j, `ci.yml job ${job} missing`);
       assert.match(j.services.postgres.image, /^postgres:16(\b|-)/);
       assert.equal(j["continue-on-error"], undefined);
@@ -1607,8 +1701,40 @@ describe("the committed certification (real repository)", () => {
       assert.doesNotMatch(runs, /--disposable-cluster/, `${job}: CI provisions only its own loopback service container`);
       assert.match(runs, new RegExp(`db-certification\\.mjs run --service ${service} `));
       assert.ok(j.steps.every((s) => s["continue-on-error"] === undefined), `${job}: no tolerated step failure`);
-      const upload = j.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
+      let upload = j.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
       assert.equal(upload?.if, "always()");
+      if (svc.shardConcurrency) {
+        const matrixJob = `${job}-shards`;
+        assert.deepEqual(j.strategy.matrix.shard, svc.shardConcurrency.map((_, i) => i + 1));
+        assert.equal(j.strategy["fail-fast"], false);
+        assert.match(runs, /run --service learning-svc --shard \$\{\{ matrix\.shard \}\}/);
+        assert.equal(upload.with.name, "learning-certification-shard-${{ matrix.shard }}");
+        assert.doesNotMatch(upload.with.name, globRe, "partial attestations never reach the global fan-in");
+        assert.equal(upload.with.overwrite, true);
+        const merge = jobs[job];
+        assert.deepEqual(merge.needs, [matrixJob]);
+        assert.match(String(merge.if), /always\(\)/);
+        assert.equal(merge["continue-on-error"], undefined);
+        assert.ok(merge.steps.every((s) => s["continue-on-error"] === undefined));
+        const status = merge.steps.find((s) => s.env?.SHARDS_RESULT);
+        assert.equal(status?.env.SHARDS_RESULT, `\${{ needs.${matrixJob}.result }}`);
+        assert.match(status?.run, /\[ "\$SHARDS_RESULT" != success \]; then[\s\S]*exit 1/);
+        const mergeDownload = merge.steps.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact"));
+        assert.equal(mergeDownload.with.pattern, "learning-certification-shard-*");
+        const mergeRuns = merge.steps.map((s) => s.run ?? "").join("\n");
+        assert.match(mergeRuns, /db-certification\.mjs combine-shards --service learning-svc/);
+        upload = merge.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
+        assert.equal(upload.with.overwrite, true);
+
+        const renderer = j.steps.find((s) => /apt-get install.*ffmpeg/.test(s.run ?? ""));
+        const rendererShards = new Set(svc.suites.filter((suite) => suite.tools?.includes("ffmpeg")).map((suite) => suite.shard));
+        assert.equal(rendererShards.size, 1);
+        assert.equal(renderer?.if, `matrix.shard == ${[...rendererShards][0]}`);
+        for (const file of ["tests/lesson-explainer.test.ts", "tests/lx-content-reviews.integration.test.ts"]) {
+          const suite = svc.suites.find((suite) => suite.file === file);
+          assert.equal(svc.shardConcurrency[suite.shard - 1], 1, `${file} cannot run alongside other tests on its database`);
+        }
+      }
       assert.equal(upload.with.name, `db-certification-${service}`);
       assert.match(upload.with.name, globRe, `the fan-in downloads ${upload.with.name}`);
     }
@@ -1630,7 +1756,7 @@ describe("the committed certification (real repository)", () => {
   test("ci.yml: no db-certification leg comment states a suite or case count the manifest owns", () => {
     const lines = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8").split("\n");
     const jobRe = /^  ([A-Za-z0-9_-]+):\s*$/;
-    const legIds = real.manifest.services.map((s) => `db-certification-${s.id.replace(/-svc$/, "")}`);
+    const legIds = real.manifest.services.map((s) => `db-certification-${s.id.replace(/-svc$/, "")}${s.shardConcurrency ? "-shards" : ""}`);
     const found = [];
     for (const id of legIds) {
       const at = lines.findIndex((l) => l === `  ${id}:`);

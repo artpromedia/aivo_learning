@@ -6,10 +6,10 @@
  * tool states (scripts/release/generated-lesson-promotion.mjs,
  * `pins.<env>.servingEnv`), not one typed in here:
  *
- *   1. INELIGIBLE — the committed evidence, today's reality. The tool moves
- *      neither pin, so staging and production keep the incumbent mode: an
- *      authored lesson whose receipt says pending certification, and no
- *      model call.
+ *   1. INELIGIBLE — the committed evidence moves neither pin. The authored
+ *      baseline in both environments serves an authored lesson whose receipt
+ *      says pending certification, and makes no model call. The baseline
+ *      fixture supplies the authored values during temporary bridge windows.
  *   2. ELIGIBLE — TEST SCENARIO only. The promoted environment serves a
  *      lesson with generated provenance under `llm_required`.
  *   3. ROLLBACK BY PAUSE — the kill switch the tool names. The session
@@ -215,18 +215,17 @@ after(async () => {
   await new Promise<void>((resolve) => (stubModel ? stubModel.close(() => resolve()) : resolve()));
 });
 
-test("ineligible (the committed evidence): neither pin moves, and both environments serve the incumbent authored lesson, labelled pending certification", { skip: SKIP }, async () => {
+test("ineligible: committed evidence moves neither pin, and the authored baseline serves pending certification", { skip: SKIP }, async () => {
   const decision = decideCommittedEvidence();
+  const authoredBaseline = decideTestScenario({ scorecard: null });
   assert.equal(decision.scope.counts.eligible, 0);
   for (const environment of ["staging", "production"] as const) {
     const pin = decision.pins[environment];
     assert.equal(pin.mayMove, false);
     assert.equal(pin.servingEnv.afterPromotion, null, "there is no promoted environment to serve from");
-    if (pin.servingEnv.source[LESSON_SCRIPT_MODE_ENV] === "llm_test_bridge") {
-      // Both environments run the interim test bridge during the hosted-vendor window.
-      continue;
-    }
-    useServingEnv(pin.servingEnv.source);
+    const authoredEnv = authoredBaseline.pins[environment].servingEnv.source;
+    assert.equal(authoredEnv[LESSON_SCRIPT_MODE_ENV], "authored_only", environment);
+    useServingEnv(authoredEnv);
     const callsBefore = stubCalls;
     // Grade 3: nova has an authored lesson there.
     const learner = await seedLearner("3");

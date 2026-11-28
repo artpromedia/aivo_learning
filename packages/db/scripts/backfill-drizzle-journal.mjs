@@ -219,7 +219,7 @@ const QNAME = String.raw`(?:("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)\s*\.\s*)?("[^"]+"|
 // learning_content_reviews_content_kind_check with two new kinds, the old
 // check was still live, and the name alone classified 0393 as applied — a
 // backfill would have recorded it without ever widening the check.
-function replacementUnits(units) {
+function replacementUnits(units, probesByUnit) {
   const dropped = new Map();
   const replacements = new Map();
   const dropIndexRe = new RegExp(
@@ -236,7 +236,7 @@ function replacementUnits(units) {
     if (dropIndex) dropped.set(`index:${unq(dropIndex[2]).toLowerCase()}`, i);
     const dropCon = dropConRe.exec(s);
     if (dropCon) dropped.set(`constraint:${unq(dropCon[3]).toLowerCase()}`, i);
-    for (const probe of extractProbes(unit)) {
+    for (const probe of probesByUnit[i]) {
       if (probe.kind !== "index" && probe.kind !== "constraint") continue;
       const key = probeKey(probe);
       const at = dropped.get(`${probe.kind}:${key}`);
@@ -323,10 +323,16 @@ function extractProbes(sql) {
     probes.push({ kind: "function", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
 
   const rlsRe = new RegExp(
-    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+(?:FORCE|ENABLE)\s+ROW\s+LEVEL\s+SECURITY`,
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+(FORCE|ENABLE)\s+ROW\s+LEVEL\s+SECURITY`,
     "gi",
   );
-  while ((m = rlsRe.exec(s))) probes.push({ kind: "rls", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+  while ((m = rlsRe.exec(s)))
+    probes.push({
+      kind: "rls",
+      schema: unq(m[1]) ?? "public",
+      name: unq(m[2]),
+      forced: m[3].toUpperCase() === "FORCE",
+    });
 
   const viewRe = new RegExp(
     String.raw`CREATE\s+(?:OR\s+REPLACE\s+)?(?:MATERIALIZED\s+)?VIEW\s+(?:IF\s+NOT\s+EXISTS\s+)?${QNAME}`,
@@ -423,95 +429,137 @@ function probeLabel(p) {
     case "trigger":
       return `trigger ${p.name} on ${p.table}`;
     case "rls":
-      return `row-level security on ${p.name}`;
+      return `${p.forced ? "forced" : "enabled"} row-level security on ${p.name}`;
     default:
       return `${p.kind} ${p.name}`;
   }
 }
 
-async function probeExists(sql, p) {
-  switch (p.kind) {
-    case "table": {
-      const r = await sql`SELECT to_regclass(${`"${p.schema}"."${p.name}"`}) IS NOT NULL AS ok`;
-      return r[0].ok;
-    }
-    case "column": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM information_schema.columns
-          WHERE table_schema = ${p.schema} AND table_name = ${p.table} AND column_name = ${p.name}
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "index": {
-      const r = await sql`
-        SELECT EXISTS (SELECT 1 FROM pg_class WHERE relname = ${p.name} AND relkind = 'i') AS ok`;
-      return r[0].ok;
-    }
-    case "type": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
-          WHERE t.typname = ${p.name} AND n.nspname = ${p.schema}
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "enum-value": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_enum e
-          JOIN pg_type t ON t.oid = e.enumtypid
-          JOIN pg_namespace n ON n.oid = t.typnamespace
-          WHERE t.typname = ${p.type} AND n.nspname = ${p.schema} AND e.enumlabel = ${p.name}
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "constraint": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_constraint c
-          JOIN pg_class rel ON rel.oid = c.conrelid
-          WHERE c.conname = ${p.name} AND rel.relname = ${p.table}
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "policy": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_policies WHERE policyname = ${p.name} AND tablename = ${p.table}
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "trigger": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_trigger t
-          JOIN pg_class rel ON rel.oid = t.tgrelid
-          WHERE t.tgname = ${p.name} AND rel.relname = ${p.table} AND NOT t.tgisinternal
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "function": {
-      const r = await sql`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_proc f
-          JOIN pg_namespace n ON n.oid = f.pronamespace
-          WHERE f.proname = ${p.name} AND n.nspname = ${p.schema}
-        ) AS ok`;
-      return r[0].ok;
-    }
-    case "rls": {
-      const r = await sql`
-        SELECT COALESCE((
-          SELECT c.relrowsecurity FROM pg_class c
-          JOIN pg_namespace n ON n.oid = c.relnamespace
-          WHERE c.relname = ${p.name} AND n.nspname = ${p.schema}
-        ), false) AS ok`;
-      return r[0].ok;
-    }
-    default:
-      return false;
+function probeIdentity(p) {
+  return JSON.stringify([p.kind, p.schema, p.table, p.type, p.name, p.forced]);
+}
+
+function probeIsSuperseded(later, p) {
+  return later.has(probeKey(p)) || (p.table && later.has(p.table.toLowerCase()));
+}
+
+// One read-only query for all distinct probes in this phase, so each sees the
+// same catalog snapshot and the staging tunnel pays for one round trip.
+// The name types preserve PostgreSQL's identifier truncation rules.
+async function readCatalogPresence(sql, probes) {
+  const distinct = new Map(probes.map((p) => [probeIdentity(p), p]));
+  if (distinct.size === 0) return new Set();
+  const keys = [...distinct.keys()];
+  const requested = JSON.stringify([...distinct.values()].map((p, id) => ({ ...p, id })));
+  const rows = await sql`
+    SELECT probe.id, CASE probe.kind
+      WHEN 'table' THEN to_regclass(format('%I.%I', probe.schema, probe.name)) IS NOT NULL
+      WHEN 'column' THEN EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = probe.schema AND table_name = probe."table" AND column_name = probe.name
+      )
+      WHEN 'index' THEN EXISTS (SELECT 1 FROM pg_class WHERE relname = probe.name AND relkind = 'i')
+      WHEN 'type' THEN EXISTS (
+        SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+        WHERE t.typname = probe.name AND n.nspname = probe.schema
+      )
+      WHEN 'enum-value' THEN EXISTS (
+        SELECT 1 FROM pg_enum e
+        JOIN pg_type t ON t.oid = e.enumtypid
+        JOIN pg_namespace n ON n.oid = t.typnamespace
+        WHERE t.typname = probe.type AND n.nspname = probe.schema AND e.enumlabel = probe.name
+      )
+      WHEN 'constraint' THEN EXISTS (
+        SELECT 1 FROM pg_constraint c JOIN pg_class rel ON rel.oid = c.conrelid
+        WHERE c.conname = probe.name AND rel.relname = probe."table"
+      )
+      WHEN 'policy' THEN EXISTS (
+        SELECT 1 FROM pg_policies WHERE policyname = probe.name AND tablename = probe."table"
+      )
+      WHEN 'trigger' THEN EXISTS (
+        SELECT 1 FROM pg_trigger t JOIN pg_class rel ON rel.oid = t.tgrelid
+        WHERE t.tgname = probe.name AND rel.relname = probe."table" AND NOT t.tgisinternal
+      )
+      WHEN 'function' THEN EXISTS (
+        SELECT 1 FROM pg_proc f JOIN pg_namespace n ON n.oid = f.pronamespace
+        WHERE f.proname = probe.name AND n.nspname = probe.schema
+      )
+      WHEN 'rls' THEN EXISTS (
+        SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE c.relname = probe.name AND n.nspname = probe.schema
+          AND CASE WHEN probe.forced THEN c.relforcerowsecurity ELSE c.relrowsecurity END
+      )
+      ELSE false
+    END AS ok
+    FROM jsonb_to_recordset(${requested}::text::jsonb)
+      AS probe(id integer, kind text, schema name, "table" name, type name, name name, forced boolean)`;
+  return new Set(rows.filter((r) => r.ok).map((r) => keys[r.id]));
+}
+
+export async function classifyEntries(sql, entries, maxDb) {
+  // Ignore objects later migrations intentionally remove or rename.
+  const supersededAfter = new Array(entries.length);
+  let removed = new Set();
+  for (let i = entries.length - 1; i >= 0; i--) {
+    supersededAfter[i] = removed;
+    removed = new Set([...removed, ...extractSupersessions(entries[i].sql)]);
   }
+
+  const checks = [];
+  const classified = entries.map((e) => {
+    const recorded = maxDb !== null && e.when <= maxDb;
+    const later = supersededAfter[e.pos];
+    const superseded = [];
+    const probesByUnit = e.units.map(extractProbes);
+    const replacements = recorded ? new Map() : replacementUnits(e.units, probesByUnit);
+    const unitStates = probesByUnit.map((probes, i) => {
+      const state = { i, state: null, present: [], missing: [] };
+      const replacement = replacements.get(i);
+      // An old index or constraint with the same name does not prove an
+      // unrecorded DROP/CREATE replacement ran. Replay both statements.
+      if (replacement && !later.has(replacement.key)) {
+        state.missing.push(replacement.label);
+        return state;
+      }
+      for (const probe of probes) {
+        if (probeIsSuperseded(later, probe)) superseded.push(probeLabel(probe));
+        else checks.push({ probe, state });
+      }
+      return state;
+    });
+    return {
+      pos: e.pos,
+      tag: e.tag,
+      when: e.when,
+      status: recorded ? "recorded" : null,
+      present: [],
+      missing: [],
+      superseded,
+      unitStates,
+    };
+  });
+
+  const found = await readCatalogPresence(sql, checks.map(({ probe }) => probe));
+  for (const { probe, state } of checks) {
+    const target = found.has(probeIdentity(probe)) ? state.present : state.missing;
+    target.push(probeLabel(probe));
+  }
+  for (const rec of classified) {
+    for (const unit of rec.unitStates) {
+      if (unit.present.length && unit.missing.length) unit.state = "mixed";
+      else if (unit.present.length) unit.state = "present";
+      else if (unit.missing.length) unit.state = "missing";
+      else unit.state = "data"; // nothing probeable (data-only or noise)
+      rec.present.push(...unit.present);
+      rec.missing.push(...unit.missing);
+    }
+    if (rec.status === "recorded") continue;
+    if (rec.present.length && rec.missing.length) rec.status = "mixed";
+    else if (rec.present.length) rec.status = "applied";
+    else if (rec.missing.length) rec.status = "pending";
+    else rec.status = "unknown";
+  }
+  return { classified, supersededAfter };
 }
 
 // ---------------------------------------------------------------------------
@@ -662,68 +710,14 @@ async function main() {
       return;
     }
 
-    // Build supersession sets so a probe dropped/renamed by a LATER migration
-    // is never counted as missing evidence.
-    const supersededAfter = new Array(entries.length);
-    let acc = new Set();
-    for (let i = entries.length - 1; i >= 0; i--) {
-      supersededAfter[i] = acc;
-      acc = new Set([...acc, ...extractSupersessions(entries[i].sql)]);
-    }
-
     // Classify each entry, probing at STATEMENT granularity so a partially
     // applied migration can be healed surgically — execute only the
     // statements whose objects are missing.
-    const classified = [];
-    for (const e of entries) {
-      const rec = {
-        pos: e.pos,
-        tag: e.tag,
-        when: e.when,
-        status: null,
-        present: [],
-        missing: [],
-        superseded: [],
-        unitStates: [], // { i, state: present|missing|data, present:[], missing:[] }
-      };
-      const recorded = maxDb !== null && e.when <= maxDb; // migrator already skips it
-      const later = supersededAfter[e.pos];
-      const replacements = replacementUnits(e.units);
-      for (let i = 0; i < e.units.length; i++) {
-        const cs = { i, state: null, present: [], missing: [] };
-        const replacement = replacements.get(i);
-        // An old index or constraint with the same name does not prove an
-        // unrecorded DROP/CREATE replacement ran. Replay both statements.
-        const replay = !recorded && replacement && !later.has(replacement.key);
-        if (replay) cs.missing.push(replacement.label);
-        for (const p of replay ? [] : extractProbes(e.units[i])) {
-          const key = probeKey(p);
-          // A dropped/renamed table also supersedes probes for its columns
-          // and constraints.
-          const parentKey = p.table ? p.table.toLowerCase() : null;
-          if (later.has(key) || (parentKey && later.has(parentKey))) {
-            rec.superseded.push(probeLabel(p));
-            continue;
-          }
-          if (await probeExists(sql, p)) cs.present.push(probeLabel(p));
-          else cs.missing.push(probeLabel(p));
-        }
-        if (cs.present.length && cs.missing.length) cs.state = "mixed";
-        else if (cs.present.length) cs.state = "present";
-        else if (cs.missing.length) cs.state = "missing";
-        else cs.state = "data"; // nothing probeable (data-only or noise)
-        rec.unitStates.push(cs);
-        rec.present.push(...cs.present);
-        rec.missing.push(...cs.missing);
-      }
-      if (recorded) rec.status = "recorded";
-      else if (rec.present.length && rec.missing.length) rec.status = "mixed";
-      else if (rec.present.length) rec.status = "applied";
-      else if (rec.missing.length) rec.status = "pending";
-      else rec.status = "unknown";
-      classified.push(rec);
-      report.entries.push({ ...rec, unitStates: rec.unitStates.map(({ i, state }) => ({ i, state })) });
-    }
+    const { classified, supersededAfter } = await classifyEntries(sql, entries, maxDb);
+    report.entries = classified.map((rec) => ({
+      ...rec,
+      unitStates: rec.unitStates.map(({ i, state }) => ({ i, state })),
+    }));
 
     const byStatus = (s) => classified.filter((c) => c.status === s);
     console.log(
@@ -853,17 +847,19 @@ async function main() {
 
       // Verify healing actually produced the missing objects before the
       // bookkeeping is written — a heal that did not converge aborts the txn.
+      const healChecks = [];
       for (const p of healSet) {
         const later = supersededAfter[p.pos];
         for (const i of p.execUnits) {
           for (const probe of extractProbes(p.entry.units[i])) {
-            const key = probeKey(probe);
-            const parentKey = probe.table ? probe.table.toLowerCase() : null;
-            if (later.has(key) || (parentKey && later.has(parentKey))) continue;
-            if (!(await probeExists(tx, probe)))
-              throw new Error(`heal verification failed: ${p.tag} still lacks ${probeLabel(probe)}`);
+            if (!probeIsSuperseded(later, probe)) healChecks.push({ tag: p.tag, probe });
           }
         }
+      }
+      const postHeal = await readCatalogPresence(tx, healChecks.map(({ probe }) => probe));
+      for (const { tag, probe } of healChecks) {
+        if (!postHeal.has(probeIdentity(probe)))
+          throw new Error(`heal verification failed: ${tag} still lacks ${probeLabel(probe)}`);
       }
 
       for (const p of rowSet)

@@ -1,6 +1,6 @@
 /**
- * Planner tests for backfill-drizzle-journal.mjs (pure: planEntries and
- * unmatchedRows take classified entries / rows, no database).
+ * Planner tests for backfill-drizzle-journal.mjs. The catalog regression
+ * also runs against the disposable PostgreSQL in the migration cycle.
  *
  * D4: an unrecorded data-only entry (nothing probeable -> status "unknown")
  * below later schema evidence was ASSUMED applied and given a bookkeeping
@@ -14,7 +14,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planEntries, unmatchedRows } from "../backfill-drizzle-journal.mjs";
+import postgres from "postgres";
+import { classifyEntries, planEntries, unmatchedRows } from "../backfill-drizzle-journal.mjs";
+import { assertThrowawayDbName, dbNameOf } from "../lib/cycle-lib.mjs";
 
 const HEAD = 1794499200000; // 0394_baseline_finalization_state recorded
 
@@ -136,4 +138,57 @@ test("unmatched bookkeeping rows are reported by when and by hash", () => {
     { createdAt: 1792526404499, hash: "cc", reason: "no journal entry has this when" },
   ]);
   assert.deepEqual(unmatchedRows([{ created_at: 10, hash: "aa" }], entries), []);
+});
+
+const cycleUrl = process.env.CYCLE_DB_URL;
+
+test("catalog probes distinguish enabled and forced RLS and batch duplicate checks", { skip: !cycleUrl }, async () => {
+  assertThrowawayDbName(dbNameOf(cycleUrl));
+  const sql = postgres(cycleUrl, { max: 1, onnotice: () => {} });
+  const rollback = new Error("rollback catalog probe fixtures");
+  const enable = "ALTER TABLE probe_catalog.protected ENABLE ROW LEVEL SECURITY";
+  const force = "ALTER TABLE probe_catalog.protected FORCE ROW LEVEL SECURITY";
+  const later = "CREATE TABLE probe_catalog.later (id integer)";
+  // PostgreSQL stores identifiers at NAMEDATALEN - 1 bytes. The catalog
+  // query must interpret a long journal identifier the same way as DDL.
+  const constraint = `ALTER TABLE probe_catalog.later ADD CONSTRAINT ${"long_constraint_".repeat(5)} CHECK (id > 0)`;
+  const entries = [[enable], [force, force], [later, constraint]].map((units, pos) => ({
+    pos,
+    tag: `catalog-probe-${pos}`,
+    when: HEAD + pos,
+    sql: units.join(";\n"),
+    units,
+  }));
+
+  try {
+    await assert.rejects(sql.begin(async (tx) => {
+      await tx`CREATE SCHEMA probe_catalog`;
+      await tx`CREATE TABLE probe_catalog.protected (id integer)`;
+      await tx.unsafe(enable);
+      await tx.unsafe(later);
+      await tx.unsafe(constraint);
+
+      const batches = [];
+      function captureQuery(parts, ...values) {
+        batches.push(JSON.parse(values[0]));
+        return tx(parts, ...values);
+      }
+
+      const enabledOnly = await classifyEntries(captureQuery, entries, null);
+      assert.deepEqual(enabledOnly.classified.map((record) => record.status), ["applied", "pending", "applied"]);
+      assert.deepEqual(tags(planEntries(enabledOnly.classified).healSet), [entries[1].tag]);
+      assert.equal(batches.length, 1);
+      assert.deepEqual(batches[0].filter((probe) => probe.kind === "rls").map((probe) => probe.forced), [false, true]);
+      assert.equal(batches[0].length, 4);
+
+      await tx.unsafe(force);
+      const forced = await classifyEntries(captureQuery, entries, null);
+      assert.deepEqual(forced.classified.map((record) => record.status), ["applied", "applied", "applied"]);
+      assert.deepEqual(planEntries(forced.classified).healSet, []);
+      assert.equal(batches.length, 2);
+      throw rollback;
+    }), (error) => error === rollback);
+  } finally {
+    await sql.end();
+  }
 });

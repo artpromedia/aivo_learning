@@ -18,6 +18,26 @@ trap cleanup EXIT
 # turns it on and proves the shuffle end to end.
 export LESSON_CHOICE_SHUFFLE="${LESSON_CHOICE_SHUFFLE:-off}"
 
+if [[ "${AIVO_LEARNING_EXCLUDE_DB_CERTIFICATION:-0}" == 1 ]]; then
+  remaining=$(node - "$@" <<'NODE'
+const { services } = require("../../scripts/ci/db-certification-manifest.json");
+const suites = services.find(({ id }) => id === "learning-svc")?.suites;
+if (!suites?.length) throw new Error("The learning-svc certification manifest is empty");
+
+const all = process.argv.slice(2);
+const certified = new Set(suites.map(({ file }) => file));
+const missing = [...certified].filter((file) => !all.includes(file));
+if (missing.length) throw new Error(`Certified files missing from the learning-svc test list: ${missing.join(", ")}`);
+
+const remaining = all.filter((file) => !certified.has(file));
+if (!remaining.length) throw new Error("No learning-svc test files remain after certification filtering");
+process.stdout.write(remaining.join("\n"));
+NODE
+  ) || exit 1
+  mapfile -t remaining_tests <<<"$remaining"
+  set -- "${remaining_tests[@]}"
+fi
+
 parallel_tests=()
 isolated_tests=()
 for test_file in "$@"; do

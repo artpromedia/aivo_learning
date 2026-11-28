@@ -1095,6 +1095,7 @@
         "dbSuiteSkip("
       ],
       "concurrency": 3,
+      "shardConcurrency": [3, 3, 1],
       "timeoutMinutes": 55,
       "acceptance": {
         "p04-durable-completion-and-recovery": [
@@ -1204,678 +1205,848 @@
       "suites": [
         {
           "file": "src/routes/__tests__/test-helpers.test.ts",
+          "shard": 2,
           "minCases": 9
         },
         {
           "file": "tests/a03-science-cells-entry-check.integration.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/a06-adaptive-actions.integration.test.ts",
+          "shard": 1,
           "minCases": 6
         },
         {
           "file": "tests/adaptive-routes.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/adaptive-teaching-prepare.integration.test.ts",
+          "shard": 3,
           "minCases": 5
         },
         {
           "file": "tests/addon-grace-expiry-gate.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/agentic-prepare.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/authored-variant-gate.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/b01-lesson-readiness.integration.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/b03-intake-assignment-binding.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/b05-speech-target.integration.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/b10-lingua-speech-capture.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/b11-completion-exactly-once.integration.test.ts",
+          "shard": 3,
           "minCases": 8
         },
         {
           "file": "tests/b13-safe-error-masking.test.ts",
+          "shard": 2,
           "minCases": 2
         },
         {
           "file": "tests/b16-grouped-board-studio.integration.test.ts",
+          "shard": 2,
           "minCases": 5
         },
         {
           "file": "tests/b18-studio-model-constraints.integration.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/b23-honest-grade-serving.integration.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/b3-concept-intake.integration.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/banked-domain-answer-route.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/bk-f2-readable-skills.test.ts",
+          "shard": 1,
           "minCases": 7
         },
         {
           "file": "tests/bx03-intake-open-topic.integration.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/bx03-pregenerate-promote.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/bx06-syllabus-steering.test.ts",
+          "shard": 1,
           "minCases": 9
         },
         {
           "file": "tests/bx07-show-me-exposure.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/bx08-break-target.test.ts",
+          "shard": 1,
           "minCases": 11
         },
         {
           "file": "tests/bx10-state-order-prepare.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/c15-harmony-body-clues-prepare.integration.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/c16-studio-practice-turn-routes.test.ts",
+          "shard": 1,
           "minCases": 14
         },
         {
           "file": "tests/c17-studio-practice-try.integration.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/c17-studio-response.integration.test.ts",
+          "shard": 2,
           "minCases": 14
         },
         {
           "file": "tests/c17-work-evidence.integration.test.ts",
+          "shard": 1,
           "minCases": 17
         },
         {
           "file": "tests/c19-typed-homework-routes.test.ts",
+          "shard": 2,
           "minCases": 9
         },
         {
           "file": "tests/c22-c23-constructed-response.integration.test.ts",
+          "shard": 3,
           "minCases": 16
         },
         {
           "file": "tests/c24-two-sample-forms.integration.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/c7-pe-movement-participation.integration.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/c8-derivative-forms.integration.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/c9-generated-activity-route.integration.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/completion-reconciler.test.ts",
+          "shard": 3,
           "minCases": 2
         },
         {
           "file": "tests/content-review-identity.integration.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/cra-frontend-contract-routes.test.ts",
+          "shard": 2,
           "minCases": 14
         },
         {
           "file": "tests/cre-generated-only-starts.integration.test.ts",
+          "shard": 3,
           "minCases": 11
         },
         {
           "file": "tests/cross-domain-governance.integration.test.ts",
+          "shard": 2,
           "minCases": 5
         },
         {
           "file": "tests/cross-domain-support.integration.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/d02-domain-response.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/d05-assignment-entry.test.ts",
+          "shard": 3,
           "minCases": 2
         },
         {
           "file": "tests/d07-d08-studio-prepare-gates.integration.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/d1-project-capabilities-auth.test.ts",
+          "shard": 3,
           "minCases": 4
         },
         {
           "file": "tests/d10-plan-brain-state-seq-pin.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/d2-summaries-month.test.ts",
+          "shard": 3,
           "minCases": 4
         },
         {
           "file": "tests/db-certification-gate.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/discovery-release-learning-surfaces.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/domain-item-list-route.test.ts",
+          "shard": 3,
           "minCases": 11
         },
         {
           "file": "tests/domain-item-scoring.test.ts",
+          "shard": 3,
           "minCases": 8
         },
         {
           "file": "tests/domain-review-integrity.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/entitlement-runtime-tenant-rows.test.ts",
+          "shard": 2,
           "minCases": 14
         },
         {
           "file": "tests/entry-check.integration.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/explainer-quota-freshness.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/f1-learning-corrections.test.ts",
+          "shard": 2,
           "minCases": 5
         },
         {
           "file": "tests/fx08-break-mode.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/g4-objective-packs-and-isolation.integration.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/generated-lessons-resilience.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/generation-current-mastery.integration.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/golden-path-adaptive.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/governance-erase-adaptive.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/governance-erase-learner-evidence.test.ts",
+          "shard": 2,
           "minCases": 2
         },
         {
           "file": "tests/governance-erase-tutor-agent.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/homework-ink-erasure.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/hw01-homework-intake-task-text.test.ts",
+          "shard": 2,
           "minCases": 6
         },
         {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/ix02-mastery-carry-over.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/ix03-learner-payload-levels.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/ix03-objective-coverage.test.ts",
+          "shard": 1,
           "minCases": 8
         },
         {
           "file": "tests/ix04-homework-producer-db.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/ix04-lms-lesson-event.test.ts",
+          "shard": 3,
           "minCases": 13
         },
         {
           "file": "tests/journey-server-evidence-export.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/k-progress.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/k-summative-reviews.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/k12-7-evidence-pathways.integration.test.ts",
+          "shard": 3,
           "minCases": 6
         },
         {
           "file": "tests/k12-7-evidence-scope.integration.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/k12-7-readiness-prepare-parity.integration.test.ts",
+          "shard": 2,
           "minCases": 6
         },
         {
           "file": "tests/k12-7-replay-recovery.integration.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/k12-7-science-bridge.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/language-context.test.ts",
+          "shard": 2,
           "minCases": 16
         },
         {
           "file": "tests/learner-access-relationship.test.ts",
+          "shard": 2,
           "minCases": 9
         },
         {
           "file": "tests/learner-completion-recognition.test.ts",
+          "shard": 3,
           "minCases": 5
         },
         {
           "file": "tests/learner-work-routes.test.ts",
+          "shard": 2,
           "minCases": 10
         },
         {
           "file": "tests/lesson-explainer.test.ts",
+          "shard": 3,
           "minCases": 11
         },
         {
           "file": "tests/lesson-mission-routes.test.ts",
+          "shard": 1,
           "minCases": 7
         },
         {
           "file": "tests/lesson-promotion-serving.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/lesson-reserve-studio.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/lesson-reserve.integration.test.ts",
+          "shard": 2,
           "minCases": 14
         },
         {
           "file": "tests/lesson-serving-mode.test.ts",
+          "shard": 3,
           "minCases": 12
         },
         {
           "file": "tests/lesson-shell-answer-keys.test.ts",
+          "shard": 2,
           "minCases": 10
         },
         {
           "file": "tests/lesson-shell-answer-receipts.test.ts",
+          "shard": 2,
           "minCases": 8
         },
         {
           "file": "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts",
+          "shard": 3,
           "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/lesson-shell-c04-fix2-locked-writers.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c04-fix3-adjust-slot.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c04-fix4-forged-attempt-row.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c04-probe-attempt-keys.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/lesson-shell-c04-probe-concurrent-writers.test.ts",
+          "shard": 2,
           "minCases": 2
         },
         {
           "file": "tests/lesson-shell-c04-probe-replay-siblings.test.ts",
+          "shard": 3,
           "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c04-probe-verify3-forged-attempt.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/lesson-shell-curriculum.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/lesson-shell-d01-practice-on-wire.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/lesson-shell-p04-durable-completion.test.ts",
+          "shard": 2,
           "minCases": 11
         },
         {
           "file": "tests/lesson-shell-quarantine.test.ts",
+          "shard": 2,
           "minCases": 2
         },
         {
           "file": "tests/lesson-shell-worked-example-practice.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/lesson-shell.test.ts",
+          "shard": 2,
           "minCases": 9
         },
         {
           "file": "tests/lesson-source-provenance.test.ts",
+          "shard": 2,
           "minCases": 17
         },
         {
           "file": "tests/ls3-studio-discovery-release.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/ls3-studio-generation.integration.test.ts",
+          "shard": 1,
           "minCases": 13
         },
         {
           "file": "tests/ls3-studio-journey.integration.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/ls3-studio-today-source.integration.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/ls3-studio-work.integration.test.ts",
+          "shard": 2,
           "minCases": 10
         },
         {
           "file": "tests/ls4-choice-shuffle.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/lx-a01-connected-journey.integration.test.ts",
+          "shard": 3,
           "minCases": 2
         },
         {
           "file": "tests/lx-a20-learning-experience-lifecycle.integration.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/lx-content-reviews.integration.test.ts",
+          "shard": 3,
           "minCases": 4
         },
         {
           "file": "tests/lx-e1-co-learning.integration.test.ts",
+          "shard": 1,
           "minCases": 9
         },
         {
           "file": "tests/lx-e2-projects-portfolio.integration.test.ts",
+          "shard": 2,
           "minCases": 11
         },
         {
           "file": "tests/lx-e3-classroom-live.integration.test.ts",
+          "shard": 2,
           "minCases": 6
         },
         {
           "file": "tests/lx-e4-offline-artifact-provenance.integration.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/lx-e4-offline-packages.integration.test.ts",
+          "shard": 1,
           "minCases": 6
         },
         {
           "file": "tests/math-surface-api.test.ts",
+          "shard": 1,
           "minCases": 11
         },
         {
           "file": "tests/n5-learning-lifecycle.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/p2-served-surface-projection.test.ts",
+          "shard": 3,
           "minCases": 1
         },
         {
           "file": "tests/p3-engagement-events.test.ts",
+          "shard": 1,
           "minCases": 2
         },
         {
           "file": "tests/p4-representations.test.ts",
+          "shard": 2,
           "minCases": 3
         },
         {
           "file": "tests/p6-objective-pin.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/pixel-code-receipt-scoring.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/placement-deferral-prepare.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/placement-probe.integration.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/pr2-assignment-targets.integration.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/practice-run-routes.test.ts",
+          "shard": 1,
           "minCases": 13
         },
         {
           "file": "tests/project-media-hardening.test.ts",
+          "shard": 3,
           "minCases": 4
         },
         {
           "file": "tests/pv-media.integration.test.ts",
+          "shard": 1,
+          "tools": ["ffmpeg"],
           "minCases": 8
         },
         {
           "file": "tests/pv-oversight.integration.test.ts",
+          "shard": 2,
           "minCases": 6
         },
         {
           "file": "tests/pv-supports.integration.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/r15-k-photo-erasure.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/r2-entry-integrity.integration.test.ts",
+          "shard": 1,
           "minCases": 3
         },
         {
           "file": "tests/s5-studio-adult-review.integration.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/s8-studio-reserve-verified.integration.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/scored-lessons.integration.test.ts",
+          "shard": 1,
           "minCases": 12
         },
         {
           "file": "tests/sg07-weekly-evidence-identity.test.ts",
+          "shard": 1,
           "minCases": 9
         },
         {
           "file": "tests/studio-authored-only-prepare.integration.test.ts",
+          "shard": 2,
           "minCases": 6
         },
         {
           "file": "tests/studio-practice-prepare.integration.test.ts",
+          "shard": 1,
           "minCases": 6
         },
         {
           "file": "tests/task-support-runtime.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/teacher-target-preview-coteacher.test.ts",
+          "shard": 1,
           "minCases": 1
         },
         {
           "file": "tests/teacher-target-preview.test.ts",
+          "shard": 3,
           "minCases": 3
         },
         {
           "file": "tests/teaching-program-prepare.integration.test.ts",
+          "shard": 3,
           "minCases": 3
         },
         {
           "file": "tests/teaching-reading-demand-copy.integration.test.ts",
+          "shard": 1,
           "minCases": 5
         },
         {
           "file": "tests/teaching-runtime.integration.test.ts",
+          "shard": 1,
           "minCases": 4
         },
         {
           "file": "tests/today-resume-routes.test.ts",
+          "shard": 1,
           "minCases": 12
         },
         {
           "file": "tests/usage-ledger.test.ts",
+          "shard": 1,
           "minCases": 7
         },
         {
           "file": "tests/web-learner-self-classroom-live.integration.test.ts",
+          "shard": 2,
           "minCases": 2
         },
         {
           "file": "tests/weekly-plan-target.test.ts",
+          "shard": 3,
           "minCases": 6
         },
         {
           "file": "tests/whole-learner-district-approval.test.ts",
+          "shard": 2,
           "minCases": 4
         },
         {
           "file": "tests/whole-learner-free-text-safety.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/whole-learner-item-bank-policy-topic.test.ts",
+          "shard": 2,
           "minCases": 1
         },
         {
           "file": "tests/whole-learner-not-yet-route.test.ts",
+          "shard": 2,
           "minCases": 2
         },
         {
           "file": "tests/whole-learner-policy-resolution.test.ts",
+          "shard": 2,
           "minCases": 7
         },
         {
           "file": "tests/whole-learner-share-delivery.test.ts",
+          "shard": 3,
           "minCases": 4
         },
         {
           "file": "tests/ws5-mobile-read-states.test.ts",
+          "shard": 3,
           "minCases": 5
         }
       ]

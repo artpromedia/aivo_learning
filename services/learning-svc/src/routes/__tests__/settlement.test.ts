@@ -47,15 +47,32 @@ interface FakeRow {
 }
 
 /**
- * A fake drizzle handle serving BOTH query shapes this route touches:
- * requireLearnerAccess's learners lookup (select with a column spec) and
- * the settlement queries (bare select). Insert enforces the commandId
- * unique index like the real table does.
+ * A fake Drizzle handle for learner access, settlement and audit queries.
+ * Settlement inserts enforce commandId uniqueness. The audit transaction
+ * keeps its hash chain in a separate table.
  */
 function makeDb(learnerTenants: Record<string, string>, seed: FakeRow[] = []) {
   const rows: FakeRow[] = [...seed];
+  const auditRows: Record<string, unknown>[] = [];
+  const auditTransaction = {
+    // appendAudit acquires an advisory lock and then selects the latest row.
+    // The lock query's result is unused.
+    execute: async () => auditRows.slice(-1),
+    insert() {
+      return {
+        values: (row: Record<string, unknown>) => ({
+          returning: async () => {
+            auditRows.push(row);
+            return [row];
+          },
+        }),
+      };
+    },
+  };
   return {
     _rows: rows,
+    _auditRows: auditRows,
+    transaction: <T>(fn: (tx: typeof auditTransaction) => Promise<T>) => fn(auditTransaction),
     select(cols?: unknown) {
       const isLearnerLookup = cols !== undefined;
       return {
@@ -148,6 +165,7 @@ describe("idempotent ingestion", () => {
     assert.equal(receipt.durableState.key, "cmd-0001-abcdef");
     assert.equal(receipt.durableState.version, receipt.receiptId);
     assert.equal(db._rows.length, 1);
+    assert.deepEqual(db._auditRows.map((row) => row.eventType), ["SETTLEMENT_COMMAND_RECORDED"]);
   });
 
   it("identical replay returns the ORIGINAL receipt, never a second settlement", async () => {

@@ -60,7 +60,8 @@
 //                          ALTERs the CLUSTER-WIDE role: refused unless the
 //                          target is a GitHub Actions job's own loopback
 //                          service container or --disposable-cluster is given
-//   run --service <id> --out <dir> [--concurrency <n>] [--raw-dir <dir>]
+//   run --service <id> --out <dir> [--shard <n>] [--concurrency <n>] [--raw-dir <dir>]
+//   combine-shards --service <id> --expect-sha <sha> --out <file> <shard.json...>
 //   combine --expect-sha <sha> --out <file> <attestation.json...>
 //   verify --file <combined.json> --expect-sha <sha>
 // Common: --manifest <path> (default: the committed manifest).
@@ -72,6 +73,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 import { groupAlive, signalGroup } from "./db-certification-supervisor.mjs";
 
@@ -82,6 +84,7 @@ export const NODE_REPORTER = path.join(REPO_ROOT, "scripts", "ci", "db-certifica
 export const SUPERVISOR = path.join(REPO_ROOT, "scripts", "ci", "db-certification-supervisor.mjs");
 export const MANIFEST_SCHEMA = "aivo.db-certification.manifest/v1";
 export const ATTESTATION_SCHEMA = "aivo.db-certification.attestation/v1";
+export const SHARD_SCHEMA = "aivo.db-certification.shard/v1";
 export const COMBINED_SCHEMA = "aivo.db-certification.combined/v1";
 export const ARTIFACT_NAME = "db-certification-attestation";
 export const STRICT_ENV = "AIVO_REQUIRE_DB_CERTIFICATION";
@@ -226,6 +229,15 @@ export function validateManifest(m) {
       if (typeof r?.usedBySuites !== "boolean") problems.push(`${where}: runtimeRole.usedBySuites must be boolean`);
     }
     if (!Array.isArray(s.suites) || s.suites.length === 0) { problems.push(`${where}: suites must be non-empty`); continue; }
+    const shardConcurrency = s.shardConcurrency;
+    if (shardConcurrency !== undefined && (
+      !Array.isArray(shardConcurrency) || shardConcurrency.length < 2 ||
+      !shardConcurrency.every((n) => Number.isInteger(n) && n > 0) || s.runner !== "node-test" || s.runtimeRole
+    )) {
+      problems.push(`${where}: shardConcurrency must list worker caps for a node-test service without a runtime role`);
+    }
+    const shardCount = Array.isArray(shardConcurrency) ? shardConcurrency.length : 0;
+    const populatedShards = new Set();
     const files = new Set();
     for (const suite of s.suites) {
       if (!suite || typeof suite.file !== "string") { problems.push(`${where}: suite without file`); continue; }
@@ -233,7 +245,13 @@ export function validateManifest(m) {
       files.add(suite.file);
       if (!Number.isInteger(suite.minCases) || suite.minCases < 1) problems.push(`${where}: ${suite.file} minCases must be an integer >= 1`);
       if (suite.tools !== undefined && (!Array.isArray(suite.tools) || !suite.tools.every((t) => /^[a-z0-9][a-z0-9._-]*$/i.test(t)))) problems.push(`${where}: ${suite.file} tools must be binary names`);
+      if (shardCount > 0 || suite.shard !== undefined) {
+        if (!Number.isInteger(suite.shard) || suite.shard < 1 || suite.shard > shardCount) {
+          problems.push(`${where}: ${suite.file} must name a configured shard`);
+        } else populatedShards.add(suite.shard);
+      }
     }
+    if (populatedShards.size !== shardCount) problems.push(`${where}: each configured shard must contain a suite`);
     if (s.runnerEnv !== undefined) {
       if (!s.runnerEnv || typeof s.runnerEnv !== "object" || Array.isArray(s.runnerEnv)) problems.push(`${where}: runnerEnv must be an object`);
       else {
@@ -278,6 +296,18 @@ export function serviceConfig(manifest, id) {
   const svc = manifest.services.find((s) => s.id === id);
   if (!svc) throw new Error(`unknown service ${id}; manifest has ${manifest.services.map((s) => s.id).join(", ")}`);
   return svc;
+}
+
+function selectShard(svc, shard) {
+  const concurrency = Number.isInteger(shard) && svc.shardConcurrency?.[shard - 1];
+  if (!concurrency) throw new Error(`${svc.id}: shard must be one of 1..${svc.shardConcurrency?.length ?? 0}`);
+  const suites = svc.suites.filter((suite) => suite.shard === shard);
+  const files = new Set(suites.map((suite) => suite.file));
+  const acceptance = Object.fromEntries(Object.entries(svc.acceptance ?? {}).flatMap(([name, list]) => {
+    const selected = list.filter((file) => files.has(file));
+    return selected.length ? [[name, selected]] : [];
+  }));
+  return { ...svc, suites, acceptance, concurrency };
 }
 
 // ---------------------------------------------------------------------------
@@ -876,15 +906,19 @@ export function evaluateService(svc, { drift = [], prereqFailures = [], subjectF
     failures.push(failure("run.nonzero-exit", `${svc.id}: the ${svc.runner} run exited ${run.exitCode} although no case failed (unhandled error outside a test?)`));
   }
 
-  const acceptance = Object.entries(svc.acceptance ?? {}).map(([name, files]) => {
-    const rows = suites.filter((s) => files.includes(s.file));
-    const executed = rows.reduce((n, s) => n + s.counts.executed, 0);
-    return { name, suites: files, executedCases: executed, verdict: rows.length === files.length && executed > 0 && rows.every((s) => s.verdict === "PASS") ? "PASS" : "FAIL" };
-  });
+  const acceptance = evaluateAcceptance(svc, suites);
   for (const a of acceptance) {
     if (a.verdict !== "PASS") failures.push(failure("acceptance.failed", `${svc.id}: acceptance group ${a.name} is not certified (${a.executedCases} executed case(s))`));
   }
   return { failures, suites, totals, acceptance, unexpectedFiles: unexpected };
+}
+
+function evaluateAcceptance(svc, suites) {
+  return Object.entries(svc.acceptance ?? {}).map(([name, files]) => {
+    const rows = suites.filter((s) => files.includes(s.file));
+    const executed = rows.reduce((n, s) => n + s.counts.executed, 0);
+    return { name, suites: files, executedCases: executed, verdict: rows.length === files.length && executed > 0 && rows.every((s) => s.verdict === "PASS") ? "PASS" : "FAIL" };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1145,9 +1179,13 @@ function report(att) {
   );
 }
 
-export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurrency }) {
+export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurrency, shard }) {
   const { subject, failures: subjectFailures } = collectSubject(env, deps.git);
   const drift = checkDrift(svc, deps.discover ? deps.discover(svc) : discoverService(deps.repoRoot, svc));
+  if (shard !== undefined) {
+    svc = selectShard(svc, shard);
+    if (concurrency > svc.concurrency) throw new Error(`${svc.id}: shard ${shard} allows at most ${svc.concurrency} workers`);
+  }
   const prereqs = collectPrerequisites(svc, { ...deps, env });
   let run = null;
   let parsed = null;
@@ -1158,7 +1196,11 @@ export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurren
   }
   const evaluation = evaluateService(svc, { drift, prereqFailures: prereqs.failures, subjectFailures, run, parsed, secrets: prereqs.secrets });
   const verdictFailures = [...evaluation.failures, ...(rlsProbe?.failures ?? [])];
-  return buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures });
+  const att = buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures });
+  return shard === undefined ? att : {
+    ...att, schema: SHARD_SCHEMA, shard,
+    runner: { ...att.runner, concurrency: concurrency ?? svc.concurrency },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1296,6 +1338,125 @@ export function provisionRuntimeRole(svc, { env, q, validForMinutes, disposableC
 // ---------------------------------------------------------------------------
 // combine + verify (the fan-in and the P01 release binding)
 // ---------------------------------------------------------------------------
+
+function totalSuiteCounts(suites) {
+  const totals = { suites: suites.length, cases: 0, executed: 0, passed: 0, failed: 0, skipped: 0, todo: 0 };
+  for (const suite of suites) {
+    for (const key of Object.keys(suite.counts)) totals[key] += suite.counts[key];
+  }
+  return totals;
+}
+
+function validateShardSuites(selected, att, failures) {
+  const shard = `${selected.id} shard ${att.shard}`;
+  const expected = new Map(selected.suites.map((suite) => [suite.file, suite]));
+  const suites = new Map();
+  for (const suite of Array.isArray(att.suites) ? att.suites : []) {
+    const { file, counts, cases } = suite ?? {};
+    const requirement = expected.get(file);
+    if (!requirement || suites.has(file)) {
+      failures.push(failure("shard.unexpected-suite", `${shard}: unexpected or duplicate suite ${file ?? "unknown"}`));
+      continue;
+    }
+    const n = Array.isArray(cases) ? cases.length : 0;
+    const passCounts = { cases: n, executed: n, passed: n, failed: 0, skipped: 0, todo: 0 };
+    if (suite.verdict !== "PASS" || suite.minCases !== requirement.minCases || n < requirement.minCases ||
+        !cases.every((testCase) => testCase?.outcome === "passed") || !isDeepStrictEqual(counts, passCounts) ||
+        !isDeepStrictEqual(suite.tools, requirement.tools ?? [])) {
+      failures.push(failure("shard.suite-failed", `${shard}: ${file} lacks its required passing cases or tool evidence`));
+      continue;
+    }
+    suites.set(file, suite);
+  }
+  for (const file of expected.keys()) {
+    if (!suites.has(file)) failures.push(failure("shard.suite-missing", `${shard}: no passing attestation for ${file}`));
+  }
+  if (!isDeepStrictEqual(att.totals, totalSuiteCounts([...suites.values()]))) {
+    failures.push(failure("shard.counts-mismatch", `${shard}: total counts do not match the passing suites`));
+  }
+  return suites;
+}
+
+/** Reassemble a sharded service into the same full attestation as an unsharded run. */
+export function combineShards(atts, { svc, manifestInfo, expectSha, journal, env = {} }) {
+  if (!svc.shardConcurrency) throw new Error(`${svc.id}: no shards are configured`);
+  const failures = [];
+  const seen = new Map();
+  const rows = new Map();
+  const tools = {};
+  for (const att of atts) {
+    if (att?.schema !== SHARD_SCHEMA || att.service !== svc.id ||
+        !Number.isInteger(att.shard) || !svc.shardConcurrency[att.shard - 1]) {
+      failures.push(failure("shard.invalid", `input is not a configured ${svc.id} shard attestation`));
+      continue;
+    }
+    const label = `${svc.id} shard ${att.shard}`;
+    if (seen.has(att.shard)) {
+      failures.push(failure("shard.duplicate", `${label}: more than one attestation`));
+      continue;
+    }
+    const baseline = seen.values().next().value;
+    seen.set(att.shard, att);
+    if (att.verdict !== "PASS" || !isDeepStrictEqual(att.failures, [])) {
+      failures.push(failure("shard.failed", `${label}: shard verdict is ${att.verdict}`));
+    }
+    if (att.subject?.sha !== expectSha || att.subject?.trackedTreeClean !== true) {
+      failures.push(failure("shard.sha-mismatch", `${label}: expected a clean checkout of ${expectSha}`));
+    }
+    if (env.GITHUB_RUN_ID && att.subject?.runId !== env.GITHUB_RUN_ID) {
+      failures.push(failure("shard.run-mismatch", `${label}: expected workflow run ${env.GITHUB_RUN_ID}`));
+    }
+    if (att.manifest?.sha256 !== manifestInfo.sha256) {
+      failures.push(failure("shard.manifest-mismatch", `${label}: required-suite manifest differs`));
+    }
+    const revision = att.schemaRevision;
+    if (!revision?.complete || revision.journal !== journalPathOf(svc) ||
+        revision.journalSha256 !== journal.sha256 || revision.journalLatest !== journal.latest.tag ||
+        revision.latestMigration !== journal.latest.tag || revision.latestMigrationWhen !== journal.latest.when ||
+        revision.appliedCount !== journal.entries.length || revision.journalCount !== journal.entries.length ||
+        revision.latestMigrationHash !== journal.latestHash || (baseline && !isDeepStrictEqual(revision, baseline.schemaRevision))) {
+      failures.push(failure("shard.schema-mismatch", `${label}: schema differs from the complete migration journal or another shard`));
+    }
+    const runner = att.runner;
+    const selected = selectShard(svc, att.shard);
+    if (runner?.kind !== svc.runner || !runner.version || (baseline && runner.version !== baseline.runner?.version) ||
+        !Number.isInteger(runner.concurrency) || runner.concurrency < 1 || runner.concurrency > selected.concurrency ||
+        runner.strictEnv !== `${STRICT_ENV}=1` || runner.exitCode !== 0 || runner.timedOut !== false ||
+        runner.processTreeReaped !== true || !isDeepStrictEqual(att.unexpectedFiles, [])) {
+      failures.push(failure("shard.run-failed", `${label}: required runner evidence is missing, inconsistent or failed`));
+    }
+    for (const tool of new Set(selected.suites.flatMap((suite) => suite.tools ?? []))) {
+      if (runner?.tools?.[tool] !== true) failures.push(failure("shard.tool-missing", `${label}: ${tool} was unavailable`));
+      else tools[tool] = true;
+    }
+    for (const [file, suite] of validateShardSuites(selected, att, failures)) rows.set(file, suite);
+  }
+  for (const [i] of svc.shardConcurrency.entries()) {
+    if (!seen.has(i + 1)) failures.push(failure("shard.missing", `${svc.id} shard ${i + 1}: no attestation`));
+  }
+  const suites = svc.suites.map((suite) => rows.get(suite.file)).filter(Boolean);
+  const acceptance = evaluateAcceptance(svc, suites);
+  for (const group of acceptance) {
+    if (group.verdict !== "PASS") failures.push(failure("acceptance.failed", `${svc.id}: acceptance group ${group.name} is not certified`));
+  }
+  const first = seen.get(1) ?? seen.values().next().value;
+  const runners = [...seen.values()].map((att) => att.runner);
+  return buildAttestation({
+    svc, manifestInfo,
+    subject: { ...first?.subject, job: env.GITHUB_JOB ?? first?.subject?.job ?? null, runAttempt: env.GITHUB_RUN_ATTEMPT ?? first?.subject?.runAttempt ?? null },
+    prereqs: { schemaRevision: first?.schemaRevision, database: first?.database, runnerVersion: first?.runner?.version, tools },
+    evaluation: { suites, acceptance, totals: totalSuiteCounts(suites), unexpectedFiles: [] },
+    run: {
+      command: `tsx --test (${seen.size} shards)`,
+      exitCode: failures.length ? 1 : 0,
+      timedOut: runners.some((runner) => runner?.timedOut),
+      strayProcesses: runners.reduce((total, runner) => total + (runner?.strayProcesses ?? 0), 0),
+      processTreeReaped: runners.length > 0 && runners.every((runner) => runner?.processTreeReaped === true),
+      durationMs: Math.max(0, ...runners.map((runner) => runner?.durationMs ?? 0)),
+    },
+    verdictFailures: failures,
+  });
+}
 
 export function verifyCombined(doc, { expectSha, manifest, manifestSha }) {
   const failures = [];
@@ -1481,19 +1642,31 @@ export function main(argv, env = process.env) {
       return 2;
     }
     const concurrency = args.concurrency !== undefined ? Number(args.concurrency) : undefined;
+    if (args.shard !== undefined && !/^[1-9]\d*$/.test(String(args.shard))) {
+      console.error("::error::run --shard needs a configured shard number");
+      return 2;
+    }
+    const shard = args.shard !== undefined ? Number(args.shard) : undefined;
     const rawDir = typeof args["raw-dir"] === "string" ? args["raw-dir"] : fs.mkdtempSync(path.join(os.tmpdir(), `db-cert-${svc.id}-`));
-    const att = certifyService({ svc, manifestInfo, env, deps: realDeps(), rawDir, concurrency });
-    writeJson(path.join(outDir, `${svc.id}.attestation.json`), att);
+    let att;
+    try {
+      att = certifyService({ svc, manifestInfo, env, deps: realDeps(), rawDir, concurrency, shard });
+    } catch (err) {
+      console.error(`::error title=db-certification run::${sanitize(err.message)}`);
+      return 1;
+    }
+    const file = shard === undefined ? `${svc.id}.attestation.json` : `${svc.id}.shard-${shard}.attestation.json`;
+    writeJson(path.join(outDir, file), att);
     writeStepSummary(att);
     report(att);
     return att.verdict === "PASS" ? 0 : 1;
   }
 
-  if (cmd === "combine") {
+  if (cmd === "combine" || cmd === "combine-shards") {
     const expectSha = typeof args["expect-sha"] === "string" ? args["expect-sha"] : null;
     const out = typeof args.out === "string" ? args.out : null;
     if (!expectSha || !out) {
-      console.error("::error::combine needs --expect-sha <sha> --out <file> <attestation.json...>");
+      console.error(`::error::${cmd} needs --expect-sha <sha> --out <file> <attestation.json...>`);
       return 2;
     }
     const atts = args._.slice(1).map((f) => {
@@ -1503,6 +1676,23 @@ export function main(argv, env = process.env) {
         return null;
       }
     });
+    if (cmd === "combine-shards") {
+      try {
+        const svc = serviceConfig(manifest, String(args.service));
+        const journalPath = journalPathOf(svc);
+        const journal = loadJournal(REPO_ROOT, journalPath);
+        const migrationFile = path.join(REPO_ROOT, path.dirname(journalPath), "..", `${journal.latest.tag}.sql`);
+        journal.latestHash = sha256(fs.readFileSync(migrationFile));
+        const att = combineShards(atts, { svc, manifestInfo, expectSha, journal, env });
+        writeJson(out, att);
+        writeStepSummary(att);
+        report(att);
+        return att.verdict === "PASS" ? 0 : 1;
+      } catch (err) {
+        console.error(`::error title=db-certification combine-shards::${sanitize(err.message)}`);
+        return 1;
+      }
+    }
     const { doc, failures } = combineAttestations(atts, { manifest, manifestSha: manifestInfo.sha256, expectSha });
     writeJson(out, doc);
     for (const f of failures) console.error(`::error title=db-certification (${f.code})::${f.message}`);
@@ -1531,7 +1721,7 @@ export function main(argv, env = process.env) {
     return 0;
   }
 
-  console.error("usage: db-certification.mjs <discover|check-manifest|migrate|provision-runtime-role|run|combine|verify> [options]");
+  console.error("usage: db-certification.mjs <discover|check-manifest|migrate|provision-runtime-role|run|combine-shards|combine|verify> [options]");
   return 2;
 }
 

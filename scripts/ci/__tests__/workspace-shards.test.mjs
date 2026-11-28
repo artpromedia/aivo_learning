@@ -641,6 +641,30 @@ test("verify-test and verify-build are fail-closed fan-ins over every shard, and
   assert.equal(JOBS.verify.if, "${{ always() }}");
 });
 
+test("billing integration runs the remaining learning suites and requires learning certification", () => {
+  const matrix = JOBS["billing-integration-suites"];
+  assert.equal(matrix.strategy.matrix.include.find(({ leg }) => leg === "learning").packages, "");
+  const learning = matrix.steps.find((step) => step.if === "matrix.leg == 'learning'");
+  assert.equal(learning.run, "pnpm --filter @aivo/learning-svc test");
+  assert.equal(learning.env.AIVO_REQUIRE_REAL_DB, "1");
+  assert.equal(learning.env.AIVO_LEARNING_EXCLUDE_DB_CERTIFICATION, "1");
+
+  const fanIn = JOBS["billing-integration"];
+  assert.deepEqual(needsOf(fanIn).sort(), ["billing-integration-suites", "db-certification-learning"]);
+  assert.equal(fanIn.if, "always()");
+  const [enforce] = fanIn.steps;
+  assert.equal(enforce.env.LEARNING_RESULT, "${{ needs.db-certification-learning.result }}");
+  const judge = (legs, cert) => spawnSync("bash", ["-c", enforce.run], {
+    env: { ...process.env, LEGS_RESULT: legs, LEARNING_RESULT: cert },
+    encoding: "utf8",
+  }).status;
+  assert.equal(judge("success", "success"), 0);
+  for (const verdict of ["failure", "cancelled", "skipped", ""]) {
+    assert.equal(judge(verdict, "success"), 1);
+    assert.equal(judge("success", verdict), 1);
+  }
+});
+
 // T12: the three older fan-ins (ci.yml verify and db-certification,
 // security.yml security-gate) judged `needs` through `done < <(... | jq ...)`,
 // which stays green when jq fails. Each script is executed here against
