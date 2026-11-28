@@ -91,6 +91,7 @@ describe("Onboarding consent start intent", () => {
     try {
       render(<Onboarding onDone={jest.fn()} onCancel={jest.fn()} initialLearnerId="learner-1" initialName="Maya" />);
       fireEvent.press(await screen.findByTestId("onboarding-assessment-form"));
+      fireEvent.press(await screen.findByTestId("baseline-start"));
       expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
     } finally {
       getAdaptiveOnboardingProjection.mockResolvedValue({ status: "success", data: { stages: [] } });

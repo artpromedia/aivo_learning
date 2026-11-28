@@ -667,12 +667,32 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
     if auth.role in _DISTRICT_BRAIN_APPROVER_ROLES and getattr(auth, "tenant_id", None):
         # S11 / D-14: a district learner with no parent on record is brain-approvable
         # by their district approver (admin/SPED lead in the same district tenant,
-        # or assigned teacher/caseload staff). Placement changes remain parent-only (D-23).
+        # or assigned teacher/caseload staff). Because learners.parent_id is NOT NULL,
+        # district roster provisioning represents "no parent on record" with an
+        # email-less placeholder PARENT user and no active learner_parents guardian seat.
+        # Placement changes remain parent-only (D-23).
         row = db.execute(
             text("""
-                SELECT l.parent_id, l.tenant_id, t.type AS tenant_type
+                SELECT
+                    l.parent_id,
+                    l.tenant_id,
+                    t.type AS tenant_type,
+                    p.email AS parent_email,
+                    EXISTS (
+                        SELECT 1
+                        FROM learner_parents lp
+                        LEFT JOIN users lpu ON lpu.id = lp.user_id
+                        WHERE lp.learner_id = l.id
+                          AND lp.status IN ('ACTIVE', 'ACCEPTED')
+                          AND lp.revoked_at IS NULL
+                          AND (
+                              (lp.parent_email IS NOT NULL AND btrim(lp.parent_email) <> '')
+                              OR (lpu.email IS NOT NULL AND btrim(lpu.email) <> '')
+                          )
+                    ) AS has_active_guardian_seat
                 FROM learners l
                 JOIN tenants t ON t.id = l.tenant_id
+                LEFT JOIN users p ON p.id = l.parent_id
                 WHERE l.id = :lid
             """),
             {"lid": learner_id},
@@ -681,13 +701,26 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
         auth_tenant = getattr(auth, "tenant_id", None)
         row_tenant_type = row.get("tenant_type") if row is not None and hasattr(row, "get") else None
         row_parent_id = row.get("parent_id") if row is not None and hasattr(row, "get") else None
+        has_parent_email_col = row is not None and hasattr(row, "get") and "parent_email" in row
+        row_parent_email = row.get("parent_email") if has_parent_email_col else None
+        row_has_active_guardian_seat = bool(
+            row.get("has_active_guardian_seat") if row is not None and hasattr(row, "get") else False
+        )
+        has_parent_on_record = (
+            row_has_active_guardian_seat
+            or (
+                bool(str(row_parent_email or "").strip())
+                if has_parent_email_col
+                else row_parent_id is not None
+            )
+        )
         if (
             row
             and row_tenant is not None
             and auth_tenant is not None
             and str(row_tenant) == str(auth_tenant)
             and str(row_tenant_type or "").upper() in ("B2B_DISTRICT", "B2B_SCHOOL")
-            and row_parent_id is None
+            and not has_parent_on_record
         ):
             if auth.role in ("DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"):
                 return

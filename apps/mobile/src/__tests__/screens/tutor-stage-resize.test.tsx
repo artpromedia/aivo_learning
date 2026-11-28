@@ -37,6 +37,7 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@mobile/i18n", () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),
 }));
 
 jest.mock("@mobile/useData", () => ({

@@ -122,6 +122,9 @@ export default defineConfig({
         // exclusively against live staging via their dedicated configs.
         /adaptive-persona(?:\.service)?\.spec\.ts$/,
         /district-learner-adoption\.spec\.ts$/,
+        // LS5 Studio matrix launches Chromium via its dedicated config
+        // (playwright.studio-matrix.config.ts); the api project installs no browser.
+        /learning-studio-matrix\.spec\.ts$/,
       ],
     },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the

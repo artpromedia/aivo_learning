@@ -18,10 +18,18 @@ import logging
 import os
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from mastery_svc.models.tables import LearnerSkillMastery
+
+httpx: Any
+try:
+    import httpx as _httpx
+    httpx = _httpx
+except ImportError:  # pragma: no cover — optional in ML-only environments without HTTP deps
+    httpx = None
 
 logger = logging.getLogger("mastery-svc.aggregate")
 BRAIN_SVC_URL = os.environ.get("BRAIN_SVC_URL", "http://localhost:3002")
@@ -80,10 +88,13 @@ def sync_brain_state_aggregate(db: Session, learner_id: str, subject: str) -> di
     except Exception:
         db.rollback()
         return None
-    if not tenant_id or not INTERNAL_SERVICE_TOKEN:
+    if not tenant_id or not INTERNAL_SERVICE_TOKEN or httpx is None:
         logger.warning(
-            json.dumps({"event": "mastery.brain_aggregate_skipped", "learnerId": learner_id,
-                        "reason": "no_tenant" if not tenant_id else "no_service_token"})
+            json.dumps({
+                "event": "mastery.brain_aggregate_skipped",
+                "learnerId": learner_id,
+                "reason": "no_tenant" if not tenant_id else ("no_httpx" if httpx is None else "no_service_token"),
+            })
         )
         return None
     command = {
@@ -95,8 +106,6 @@ def sync_brain_state_aggregate(db: Session, learner_id: str, subject: str) -> di
         "observedAt": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "payload": {"subjectKey": subject},
     }
-    import httpx
-
     try:
         res = httpx.post(
             f"{BRAIN_SVC_URL.rstrip('/')}/api/brain/inbox/commands",
