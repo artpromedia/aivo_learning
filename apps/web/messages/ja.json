@@ -7209,7 +7209,9 @@
         "processing": "リクエストは処理中です。",
         "held": "リクエストは保留中です。保持要件により消去が遅れる可能性があります。",
         "completed": "リクエストは完了です。学校が管理する記録が残る場合があります。",
-        "cancelled": "リクエストは取り下げられました。"
+        "cancelled": "リクエストは取り下げられました。",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "レコードスキップ",
       "up": "上へ",
       "down": "ダウン",
-      "skippedStep": "ステップがスキップされました ( {reason} )"
+      "skippedStep": "ステップがスキップされました ( {reason} )",
+      "storyRetellQuestion": "このお話の場面で何が起きたか、一文で伝えてください。",
+      "storyRetellPlaceholder": "お話の要約や大事な手がかりを入力してください...",
+      "saved": "保存しました",
+      "shareMyRetell": "まとめを送る",
+      "gameRound": "ゲームラウンド",
+      "practiceChallenge": "練習チャレンジ",
+      "movesTried": "試した回数: {count}",
+      "movesTriedWithTarget": "試した回数: {count} · 目標: {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "家族の下書きを保存する",
         "confirmSchedule": "書類と照らし合わせてスケジュールを確認する",
         "documentDate": "文書に記載されている年次レビュー日",
-        "verifiedMinutes": "{service} の文書化されたスケジュールから確認された週ごとの分"
+        "verifiedMinutes": "{service} の文書化されたスケジュールから確認された週ごとの分",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "元の文書",
@@ -27026,7 +27037,8 @@
         "localDateTime": "YYYY-MM-DD HH:mm を使用して現地の日付と時刻を入力します。",
         "goalOption": "目標 {number} を達成",
         "makeupFor": "{date}にスケジュールされたセッションを補います",
-        "receipt": "領収書{id}"
+        "receipt": "領収書{id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "受領証",

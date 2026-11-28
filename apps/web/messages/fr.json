@@ -7209,7 +7209,9 @@
         "processing": "La demande est en cours de traitement.",
         "held": "La demande est en attente. Les exigences de conservation peuvent retarder l’effacement.",
         "completed": "La demande est complète. Les dossiers contrôlés par l'école peuvent rester.",
-        "cancelled": "La demande a été retirée."
+        "cancelled": "La demande a été retirée.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "Saut d'enregistrement",
       "up": "Vers le haut",
       "down": "Vers le bas",
-      "skippedStep": "Étape ignorée ( {reason} )"
+      "skippedStep": "Étape ignorée ( {reason} )",
+      "storyRetellQuestion": "En une phrase, que s’est-il passé dans cette partie de l’histoire ?",
+      "storyRetellPlaceholder": "Écris ton résumé ou un indice clé de l’histoire...",
+      "saved": "Enregistré",
+      "shareMyRetell": "Partager mon résumé",
+      "gameRound": "Manche de jeu",
+      "practiceChallenge": "Défi d’entraînement",
+      "movesTried": "Coups essayés : {count}",
+      "movesTriedWithTarget": "Coups essayés : {count} · Objectif : {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "Enregistrer le brouillon de ma famille",
         "confirmSchedule": "Confirmer le planning par rapport au document",
         "documentDate": "Date de révision annuelle indiquée dans le document",
-        "verifiedMinutes": "Minutes hebdomadaires confirmées à partir du calendrier documenté pour {service}"
+        "verifiedMinutes": "Minutes hebdomadaires confirmées à partir du calendrier documenté pour {service}",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "Document source",
@@ -27026,7 +27037,8 @@
         "localDateTime": "Saisissez la date et l’heure locales en utilisant AAAA-MM-JJ HH:mm.",
         "goalOption": "Objectif {number} atteint",
         "makeupFor": "Rattraper la séance prévue pour {date}",
-        "receipt": "Reçu {id}"
+        "receipt": "Reçu {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "Reçu",

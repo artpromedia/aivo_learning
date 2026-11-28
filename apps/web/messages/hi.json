@@ -7209,7 +7209,9 @@
         "processing": "अनुरोध पर कार्रवाई की जा रही है.",
         "held": "अनुरोध होल्ड पर है. अवधारण आवश्यकताओं के कारण मिटाने में देरी हो सकती है.",
         "completed": "अनुरोध पूरा हो गया है. स्कूल-नियंत्रित रिकॉर्ड बने रह सकते हैं.",
-        "cancelled": "अनुरोध वापस ले लिया गया."
+        "cancelled": "अनुरोध वापस ले लिया गया.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "रिकॉर्ड छोड़ें",
       "up": "ऊपर",
       "down": "नीचे",
-      "skippedStep": "चरण छोड़ा गया ({reason})"
+      "skippedStep": "चरण छोड़ा गया ({reason})",
+      "storyRetellQuestion": "एक वाक्य में बताइए, कहानी के इस हिस्से में क्या हुआ?",
+      "storyRetellPlaceholder": "कहानी का अपना सार या मुख्य संकेत लिखें...",
+      "saved": "सहेजा गया",
+      "shareMyRetell": "मेरा सार साझा करें",
+      "gameRound": "खेल का दौर",
+      "practiceChallenge": "अभ्यास चुनौती",
+      "movesTried": "आजमाए गए प्रयास: {count}",
+      "movesTriedWithTarget": "आजमाए गए प्रयास: {count} · लक्ष्य: {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "मेरे परिवार का ड्राफ्ट सहेजें",
         "confirmSchedule": "दस्तावेज़ के विरुद्ध शेड्यूल की पुष्टि करें",
         "documentDate": "दस्तावेज़ में दर्शाई गई वार्षिक समीक्षा तिथि",
-        "verifiedMinutes": "{service} के लिए प्रलेखित शेड्यूल से साप्ताहिक मिनटों की पुष्टि की गई"
+        "verifiedMinutes": "{service} के लिए प्रलेखित शेड्यूल से साप्ताहिक मिनटों की पुष्टि की गई",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "स्रोत दस्तावेज़",
@@ -27026,7 +27037,8 @@
         "localDateTime": "YYYY-MM-DD HH:mm का उपयोग करके स्थानीय दिनांक और समय दर्ज करें।",
         "goalOption": "लक्ष्य {number} को संबोधित किया गया",
         "makeupFor": "{date} के लिए निर्धारित सत्र पूरा करें",
-        "receipt": "रसीद {id}"
+        "receipt": "रसीद {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "रसीद",

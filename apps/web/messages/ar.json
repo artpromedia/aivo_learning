@@ -7209,7 +7209,9 @@
         "processing": "جاري معالجة الطلب.",
         "held": "الطلب معلق. قد تؤدي متطلبات الاحتفاظ إلى تأخير عملية المحو.",
         "completed": "الطلب كامل. قد تبقى السجلات التي تسيطر عليها المدرسة.",
-        "cancelled": "تم سحب الطلب."
+        "cancelled": "تم سحب الطلب.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "سجل تخطي",
       "up": "لأعلى",
       "down": "أسفل",
-      "skippedStep": "تم تخطي الخطوة ( {reason} )"
+      "skippedStep": "تم تخطي الخطوة ( {reason} )",
+      "storyRetellQuestion": "في جملة واحدة، ماذا حدث في هذا الجزء من القصة؟",
+      "storyRetellPlaceholder": "اكتب ملخصك أو دليلاً مهماً من القصة...",
+      "saved": "تم الحفظ",
+      "shareMyRetell": "مشاركة ملخصي",
+      "gameRound": "جولة اللعبة",
+      "practiceChallenge": "تحدي التدريب",
+      "movesTried": "المحاولات المجربة: {count}",
+      "movesTriedWithTarget": "المحاولات المجربة: {count} · الهدف: {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "حفظ مسودة عائلتي",
         "confirmSchedule": "قم بتأكيد الجدول الزمني مقابل المستند",
         "documentDate": "تاريخ المراجعة السنوية الموضح في الوثيقة",
-        "verifiedMinutes": "الدقائق الأسبوعية المؤكدة من الجدول الموثق لـ {service}"
+        "verifiedMinutes": "الدقائق الأسبوعية المؤكدة من الجدول الموثق لـ {service}",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "المستند المصدر",
@@ -27026,7 +27037,8 @@
         "localDateTime": "أدخل التاريخ والوقت المحلي باستخدام YYYY-MM-DD HH:mm.",
         "goalOption": "تم معالجة الهدف {number}",
         "makeupFor": "قم بتكوين الجلسة المقررة لـ {date}",
-        "receipt": "استلام {id}"
+        "receipt": "استلام {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "إيصال",

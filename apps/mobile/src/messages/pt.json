@@ -4140,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "Voltar para Hoje"
+    "backToToday": "Voltar para Hoje",
+    "offlineReserveBanner": "Lição de reserva offline — suas respostas ficam salvas criptografadas neste dispositivo e serão sincronizadas quando você se reconectar."
   },
   "discoveryHold": {
     "loadingTitle": "Verificando sua configuração de aprendizagem…",

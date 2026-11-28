@@ -7209,7 +7209,9 @@
         "processing": "正在处理该请求。",
         "held": "该请求已被搁置。保留要求可能会延迟擦除。",
         "completed": "请求已完成。学校控制的记录可能会保留。",
-        "cancelled": "该请求已被撤回。"
+        "cancelled": "该请求已被撤回。",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "记录跳过",
       "up": "向上",
       "down": "向下",
-      "skippedStep": "跳过步骤 ({reason})"
+      "skippedStep": "跳过步骤 ({reason})",
+      "storyRetellQuestion": "用一句话说说故事这一部分发生了什么？",
+      "storyRetellPlaceholder": "输入你的复述或故事中的关键线索...",
+      "saved": "已保存",
+      "shareMyRetell": "分享我的复述",
+      "gameRound": "游戏回合",
+      "practiceChallenge": "练习挑战",
+      "movesTried": "已尝试步数：{count}",
+      "movesTriedWithTarget": "已尝试步数：{count} · 目标：{target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "保存我的家庭草稿",
         "confirmSchedule": "根据文件确认时间表",
         "documentDate": "文件中显示的年度审核日期",
-        "verifiedMinutes": "根据 {service} 记录的时间表确认的每周分钟数"
+        "verifiedMinutes": "根据 {service} 记录的时间表确认的每周分钟数",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "源文档",
@@ -27026,7 +27037,8 @@
         "localDateTime": "使用 YYYY-MM-DD HH:mm 输入本地日期和时间。",
         "goalOption": "解决目标 {number}",
         "makeupFor": "补上安排在 {date} 的会议",
-        "receipt": "收据{id}"
+        "receipt": "收据{id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "回执",

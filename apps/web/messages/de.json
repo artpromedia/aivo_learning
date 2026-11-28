@@ -7209,7 +7209,9 @@
         "processing": "Die Anfrage wird bearbeitet.",
         "held": "Die Anfrage wird zurückgestellt. Aufbewahrungspflichten können die Löschung verzögern.",
         "completed": "Die Anfrage ist abgeschlossen. Von der Schule kontrollierte Aufzeichnungen können bestehen bleiben.",
-        "cancelled": "Der Antrag wurde zurückgezogen."
+        "cancelled": "Der Antrag wurde zurückgezogen.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "Aufnahme überspringen",
       "up": "Auf",
       "down": "Runter",
-      "skippedStep": "Schritt übersprungen ( {reason} )"
+      "skippedStep": "Schritt übersprungen ( {reason} )",
+      "storyRetellQuestion": "Was ist in diesem Teil der Geschichte in einem Satz passiert?",
+      "storyRetellPlaceholder": "Schreibe deine Nacherzählung oder einen wichtigen Hinweis...",
+      "saved": "Gespeichert",
+      "shareMyRetell": "Meine Nacherzählung teilen",
+      "gameRound": "Spielrunde",
+      "practiceChallenge": "Übungsaufgabe",
+      "movesTried": "Versuchte Züge: {count}",
+      "movesTriedWithTarget": "Versuchte Züge: {count} · Ziel: {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "Speichern Sie meinen Familienentwurf",
         "confirmSchedule": "Bestätigen Sie den Zeitplan anhand des Dokuments",
         "documentDate": "Jährliches Überprüfungsdatum, das im Dokument angegeben ist",
-        "verifiedMinutes": "Wöchentliche Minuten, bestätigt aus dem dokumentierten Zeitplan für {service}"
+        "verifiedMinutes": "Wöchentliche Minuten, bestätigt aus dem dokumentierten Zeitplan für {service}",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "Quelldokument",
@@ -27026,7 +27037,8 @@
         "localDateTime": "Geben Sie das lokale Datum und die lokale Uhrzeit im Format JJJJ-MM-TT HH:mm ein.",
         "goalOption": "Ziel {number} angesprochen",
         "makeupFor": "Stellen Sie die für {date} geplante Sitzung nach",
-        "receipt": "Quittung {id}"
+        "receipt": "Quittung {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "Beleg",

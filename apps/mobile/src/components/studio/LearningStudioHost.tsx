@@ -163,6 +163,7 @@ function DefaultNativeWorkspace({
   onSelectChoice,
   onSubmit,
 }: DefaultNativeWorkspaceProps) {
+  const t = useTranslations("mobile.learningStudio");
   const tool = resolveEffectiveTool(step);
   const meta = (step.metadata ?? {}) as Record<string, unknown>;
 
@@ -176,8 +177,8 @@ function DefaultNativeWorkspace({
     const fromMeta = stringArray(meta.counters ?? meta.options);
     if (fromMeta.length > 0) return fromMeta;
     if (choices.length > 0) return choices.map((c) => c.label);
-    return ["Units"];
-  }, [meta.counters, meta.options, choices]);
+    return [t("units")];
+  }, [meta.counters, meta.options, choices, t]);
   const [counters, setCounters] = React.useState<Record<string, number>>(() =>
     Object.fromEntries(counterLabels.map((label) => [label, 0])),
   );
@@ -186,15 +187,15 @@ function DefaultNativeWorkspace({
     const fromMeta = stringArray(meta.pieces ?? meta.options);
     if (fromMeta.length > 0) return fromMeta;
     if (choices.length > 0) return choices.map((c) => c.label);
-    return ["Marker"];
-  }, [meta.pieces, meta.options, choices]);
-  const [activePiece, setActivePiece] = React.useState<string>(boardPieces[0] ?? "Marker");
+    return [t("marker")];
+  }, [meta.pieces, meta.options, choices, t]);
+  const [activePiece, setActivePiece] = React.useState<string>(boardPieces[0] ?? t("marker"));
   const [boardCells, setBoardCells] = React.useState<Record<string, string>>({});
 
   const composeFields = React.useMemo(() => {
     const fromMeta = stringArray(meta.fields ?? meta.options);
-    return fromMeta.length > 0 ? fromMeta : ["Your response"];
-  }, [meta.fields, meta.options]);
+    return fromMeta.length > 0 ? fromMeta : [t("yourResponse")];
+  }, [meta.fields, meta.options, t]);
   const [fieldValues, setFieldValues] = React.useState<Record<string, string>>({});
   const [selectedTokens, setSelectedTokens] = React.useState<string[]>([]);
   const [measurement, setMeasurement] = React.useState("");
@@ -203,13 +204,13 @@ function DefaultNativeWorkspace({
   React.useEffect(() => {
     setOrderedItems(initialOrderItems);
     setCounters(Object.fromEntries(counterLabels.map((label) => [label, 0])));
-    setActivePiece(boardPieces[0] ?? "Marker");
+    setActivePiece(boardPieces[0] ?? t("marker"));
     setBoardCells({});
     setFieldValues({});
     setSelectedTokens([]);
     setMeasurement("");
     setGameAttempts(0);
-  }, [step.id, initialOrderItems, counterLabels, boardPieces]);
+  }, [step.id, initialOrderItems, counterLabels, boardPieces, t]);
 
   if (tool === "welcome" || tool === "teach") {
     return (
@@ -221,7 +222,7 @@ function DefaultNativeWorkspace({
           style={styles.submitButton}
         >
           <Text style={styles.submitButtonText}>
-            {isSubmitted ? "Recorded — ready to continue" : tool === "welcome" ? "Start lesson" : "I understand — continue"}
+            {isSubmitted ? t("readyToContinue") : tool === "welcome" ? t("startLesson") : t("understoodContinue")}
           </Text>
         </Pressable>
       </View>
@@ -275,7 +276,7 @@ function DefaultNativeWorkspace({
               style={[styles.submitButton, !selectedChoiceId && styles.buttonDisabled]}
             >
               <Text style={styles.submitButtonText}>
-                {isSubmitted ? "Story choice submitted" : "Submit story choice"}
+                {isSubmitted ? t("storyChoiceSubmitted") : t("submitStoryChoice")}
               </Text>
             </Pressable>
           </View>
@@ -285,7 +286,7 @@ function DefaultNativeWorkspace({
               testID="studio-story-retell-input"
               value={retell}
               onChangeText={(value) => setFieldValues((prev) => ({ ...prev, retell: value }))}
-              placeholder="Retell what happened in this scene..."
+              placeholder={t("retellPrompt")}
               style={styles.textInput}
             />
             <Pressable
@@ -296,7 +297,7 @@ function DefaultNativeWorkspace({
               style={[styles.submitButton, retell.trim().length < 2 && styles.buttonDisabled]}
             >
               <Text style={styles.submitButtonText}>
-                {isSubmitted ? "Retell saved" : "Submit retell"}
+                {isSubmitted ? t("retellSaved") : t("submitRetell")}
               </Text>
             </Pressable>
           </View>
@@ -313,10 +314,13 @@ function DefaultNativeWorkspace({
       goalLabel?: string;
       rules?: string[];
     };
+    const roundBadge = gameRound.roundNumber
+      ? t("round", { current: gameRound.roundNumber, total: gameRound.totalRounds ?? 1 })
+      : t("practiceGame");
     return (
       <View testID="studio-workspace-game" style={styles.workspaceBox}>
         <Text style={styles.themeBadge}>
-          {gameRound.roundNumber ? `Round ${gameRound.roundNumber} of ${gameRound.totalRounds ?? 1}` : "Practice Game"} · Moves played: {gameAttempts}
+          {`${roundBadge} · ${t("movesPlayed", { count: gameAttempts })}`}
         </Text>
         {gameRound.goalLabel ? <Text style={styles.subHeading}>{gameRound.goalLabel}</Text> : null}
         {Array.isArray(gameRound.rules) &&
@@ -362,7 +366,7 @@ function DefaultNativeWorkspace({
           }}
           style={[styles.submitButton, !selectedChoiceId && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Move recorded" : "Play move"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("moveRecorded") : t("playMove")}</Text>
         </Pressable>
       </View>
     );
@@ -391,7 +395,7 @@ function DefaultNativeWorkspace({
               onPress={() => moveItem(idx, -1)}
               style={[styles.smallBtn, idx === 0 && styles.buttonDisabled]}
             >
-              <Text style={styles.smallBtnText}>Up</Text>
+              <Text style={styles.smallBtnText}>{t("up")}</Text>
             </Pressable>
             <Pressable
               testID={`studio-order-down-${idx}`}
@@ -399,7 +403,7 @@ function DefaultNativeWorkspace({
               onPress={() => moveItem(idx, 1)}
               style={[styles.smallBtn, idx === orderedItems.length - 1 && styles.buttonDisabled]}
             >
-              <Text style={styles.smallBtnText}>Down</Text>
+              <Text style={styles.smallBtnText}>{t("down")}</Text>
             </Pressable>
           </View>
         ))}
@@ -410,7 +414,7 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: "order", orderedItems })}
           style={[styles.submitButton, orderedItems.length === 0 && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Order submitted" : "Submit order"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("orderSubmitted") : t("submitOrder")}</Text>
         </Pressable>
       </View>
     );
@@ -447,7 +451,7 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: "model", counters })}
           style={styles.submitButton}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Model submitted" : "Submit model"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("modelSubmitted") : t("submitModel")}</Text>
         </Pressable>
       </View>
     );
@@ -502,7 +506,7 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: "board", boardCells })}
           style={[styles.submitButton, Object.keys(boardCells).length === 0 && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Board submitted" : "Submit board"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("boardSubmitted") : t("submitBoard")}</Text>
         </Pressable>
       </View>
     );
@@ -536,7 +540,7 @@ function DefaultNativeWorkspace({
           testID="studio-sketch-description"
           value={description}
           onChangeText={(value) => setFieldValues((prev) => ({ ...prev, sketchDescription: value }))}
-          placeholder="Label or describe your diagram..."
+          placeholder={t("sketchPlaceholder")}
           style={styles.textInput}
         />
         <Pressable
@@ -546,7 +550,7 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: "sketch", tokens: selectedTokens, description: description.trim() })}
           style={[styles.submitButton, !canSubmit && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Sketch submitted" : "Submit sketch"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("sketchSubmitted") : t("submitSketch")}</Text>
         </Pressable>
       </View>
     );
@@ -578,7 +582,7 @@ function DefaultNativeWorkspace({
           testID="studio-observe-note"
           value={note}
           onChangeText={(value) => setFieldValues((prev) => ({ ...prev, observation: value }))}
-          placeholder="Record what you demonstrated or observed..."
+          placeholder={t("observePlaceholder")}
           style={styles.textInput}
         />
         <Pressable
@@ -588,22 +592,22 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: "observe", observations: selectedTokens, note: note.trim() })}
           style={[styles.submitButton, !canSubmit && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Observation recorded" : "Record observation"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("observationRecorded") : t("recordObservation")}</Text>
         </Pressable>
       </View>
     );
   }
 
   if (tool === "instruments") {
-    const instrumentName = typeof meta.instrumentRef === "string" ? meta.instrumentRef : "Lab Instrument";
+    const instrumentName = typeof meta.instrumentRef === "string" ? meta.instrumentRef : t("labInstrument");
     return (
       <View testID="studio-workspace-instruments" style={styles.workspaceBox}>
-        <Text style={styles.themeBadge}>Instrument: {instrumentName}</Text>
+        <Text style={styles.themeBadge}>{t("instrumentLabel", { name: instrumentName })}</Text>
         <TextInput
           testID="studio-instrument-input"
           value={measurement}
           onChangeText={setMeasurement}
-          placeholder="Enter measurement or reading with units..."
+          placeholder={t("measurementPlaceholder")}
           style={styles.textInput}
         />
         <Pressable
@@ -613,7 +617,7 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: "instruments", instrumentRef: instrumentName, measurement: measurement.trim() })}
           style={[styles.submitButton, measurement.trim().length < 1 && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Reading recorded" : "Record reading"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("readingRecorded") : t("recordReading")}</Text>
         </Pressable>
       </View>
     );
@@ -641,7 +645,7 @@ function DefaultNativeWorkspace({
           onPress={() => onSubmit({ kind: tool, fields: fieldValues })}
           style={[styles.submitButton, !allFilled && styles.buttonDisabled]}
         >
-          <Text style={styles.submitButtonText}>{isSubmitted ? "Response submitted" : "Submit response"}</Text>
+          <Text style={styles.submitButtonText}>{isSubmitted ? t("responseSubmitted") : t("submitResponse")}</Text>
         </Pressable>
       </View>
     );
@@ -686,7 +690,7 @@ function DefaultNativeWorkspace({
         onPress={() => selectedChoiceId && onSubmit({ kind: tool, choiceId: selectedChoiceId })}
         style={[styles.submitButton, !selectedChoiceId && styles.buttonDisabled]}
       >
-        <Text style={styles.submitButtonText}>{isSubmitted ? "Answer submitted" : "Submit answer"}</Text>
+        <Text style={styles.submitButtonText}>{isSubmitted ? t("answerSubmitted") : t("submitAnswer")}</Text>
       </Pressable>
     </View>
   );
@@ -1031,7 +1035,7 @@ export function LearningStudioHost({
 
             {skippedSteps[activeStep.id] ? (
               <Text testID="studio-step-skipped-banner" style={styles.extraWaitText}>
-                Step skipped ({skippedSteps[activeStep.id]})
+                {t("skippedStep", { reason: skippedSteps[activeStep.id] })}
               </Text>
             ) : null}
 
@@ -1039,12 +1043,12 @@ export function LearningStudioHost({
               <View style={styles.workspaceBox}>
                 {!skipOpen ? (
                   <EnvelopeButton
-                    accessibilityLabel="Skip this step (requires reason)"
+                    accessibilityLabel={t("skipStep")}
                     testID="studio-skip-step-button"
                     accessibilityRole="button"
                     onPress={() => setSkipOpen(true)}
                   >
-                    <Text style={styles.skipLink}>Skip this step (requires reason)</Text>
+                    <Text style={styles.skipLink}>{t("skipStep")}</Text>
                   </EnvelopeButton>
                 ) : (
                   <View style={styles.workspaceBox}>
@@ -1052,18 +1056,18 @@ export function LearningStudioHost({
                       testID="studio-skip-reason-input"
                       value={skipReason}
                       onChangeText={setSkipReason}
-                      placeholder="Why are you skipping this step?"
+                      placeholder={t("skipReason")}
                       style={styles.textInput}
                     />
                     <EnvelopeButton
-                      accessibilityLabel="Record skip"
+                      accessibilityLabel={t("recordSkip")}
                       testID="studio-confirm-skip-button"
                       accessibilityRole="button"
                       disabled={skipReason.trim().length < 3}
                       onPress={handleConfirmSkip}
                       style={[styles.secondaryButton, skipReason.trim().length < 3 && styles.buttonDisabled]}
                     >
-                      <Text style={styles.secondaryButtonText}>Record skip</Text>
+                      <Text style={styles.secondaryButtonText}>{t("recordSkip")}</Text>
                     </EnvelopeButton>
                   </View>
                 )}

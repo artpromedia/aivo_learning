@@ -4140,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "Back to Today"
+    "backToToday": "Back to Today",
+    "offlineReserveBanner": "Offline reserve lesson — your answers are saved encrypted on this device and will sync when you reconnect."
   },
   "evidenceForm": {
     "title": "Show your work",

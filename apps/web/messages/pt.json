@@ -7209,7 +7209,9 @@
         "processing": "A solicitação está sendo processada.",
         "held": "A solicitação está em espera. Os requisitos de retenção podem atrasar o apagamento.",
         "completed": "A solicitação está concluída. Os registros controlados pela escola podem permanecer.",
-        "cancelled": "O pedido foi retirado."
+        "cancelled": "O pedido foi retirado.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -25177,7 +25179,15 @@
       "recordSkip": "Pular registro",
       "up": "Acima",
       "down": "Para baixo",
-      "skippedStep": "Etapa ignorada ( {reason} )"
+      "skippedStep": "Etapa ignorada ( {reason} )",
+      "storyRetellQuestion": "Em uma frase, o que aconteceu nesta parte da história?",
+      "storyRetellPlaceholder": "Escreva seu resumo ou pista principal da história...",
+      "saved": "Salvo",
+      "shareMyRetell": "Compartilhar meu resumo",
+      "gameRound": "Rodada do jogo",
+      "practiceChallenge": "Desafio de prática",
+      "movesTried": "Jogadas tentadas: {count}",
+      "movesTriedWithTarget": "Jogadas tentadas: {count} · Meta: {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "Salvar meu rascunho familiar",
         "confirmSchedule": "Confirme o cronograma em relação ao documento",
         "documentDate": "Data de revisão anual mostrada no documento",
-        "verifiedMinutes": "Minutos semanais confirmados a partir da programação documentada para {service}"
+        "verifiedMinutes": "Minutos semanais confirmados a partir da programação documentada para {service}",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "Documento de origem",
@@ -27026,7 +27037,8 @@
         "localDateTime": "Insira a data e hora local usando AAAA-MM-DD HH:mm.",
         "goalOption": "Meta {number} abordada",
         "makeupFor": "Marque a sessão agendada para {date}",
-        "receipt": "Recibo {id}"
+        "receipt": "Recibo {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "Recibo",

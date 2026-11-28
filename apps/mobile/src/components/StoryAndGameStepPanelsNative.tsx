@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { AnswerRequest, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell/client";
+import { useTranslations } from "@mobile/i18n";
 import { Text, TextInput } from "./ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
 
@@ -33,6 +34,7 @@ export function StoryStepPanelNative({
   onAnswer,
   onReadAloud,
 }: StoryStepPanelNativeProps) {
+  const t = useTranslations("mobile.learningStudio");
   const [retellText, setRetellText] = React.useState("");
   const [submitted, setSubmitted] = React.useState(false);
 
@@ -78,7 +80,7 @@ export function StoryStepPanelNative({
             onPress={() => onReadAloud(fullNarration)}
             style={styles.readAloudBtn}
           >
-            <Text style={styles.readAloudText}>Read aloud</Text>
+            <Text style={styles.readAloudText}>{t("readAloud")}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -133,7 +135,7 @@ export function StoryStepPanelNative({
       ) : (
         <View style={styles.retellBox}>
           <Text style={styles.retellLabel}>
-            In one sentence, what happened in this part of the story?
+            {t("storyRetellQuestion")}
           </Text>
           <TextInput
             testID="story-retell-input"
@@ -141,7 +143,7 @@ export function StoryStepPanelNative({
             onChangeText={setRetellText}
             editable={!awaitingNext && !submitted}
             multiline
-            placeholder="Type your retell or key clue from the story..."
+            placeholder={t("storyRetellPlaceholder")}
             style={styles.retellInput}
           />
           <Pressable
@@ -155,7 +157,7 @@ export function StoryStepPanelNative({
             ]}
           >
             <Text style={styles.primaryBtnText}>
-              {submitted ? "Saved" : "Share my retell"}
+              {submitted ? t("saved") : t("shareMyRetell")}
             </Text>
           </Pressable>
         </View>
@@ -190,6 +192,7 @@ export function GameStepPanelNative({
   pickMode,
   onAnswer,
 }: GameStepPanelNativeProps) {
+  const t = useTranslations("mobile.learningStudio");
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
   const [movesAttempted, setMovesAttempted] = React.useState(0);
 
@@ -229,16 +232,17 @@ export function GameStepPanelNative({
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
           <Text style={styles.badge}>
-            {round ? `Round ${round.roundNumber} of ${round.totalRounds}` : "Game Round"}
+            {round ? t("round", { current: round.roundNumber, total: round.totalRounds }) : t("gameRound")}
           </Text>
           <Text style={[styles.title, largeText && styles.titleLarge]}>
-            {round?.goalLabel ?? step.title ?? "Practice Challenge"}
+            {round?.goalLabel ?? step.title ?? t("practiceChallenge")}
           </Text>
         </View>
         <View testID="game-moves-counter" style={styles.counterPill}>
           <Text style={styles.counterText}>
-            Moves tried: {movesAttempted}
-            {round?.scoreTarget ? ` · Target: ${round.scoreTarget}` : ""}
+            {round?.scoreTarget
+              ? t("movesTriedWithTarget", { count: movesAttempted, target: round.scoreTarget })
+              : t("movesTried", { count: movesAttempted })}
           </Text>
         </View>
       </View>
@@ -296,7 +300,7 @@ export function GameStepPanelNative({
           (awaitingNext || selectedIndex === null) && styles.disabled,
         ]}
       >
-        <Text style={styles.primaryBtnText}>Play move</Text>
+        <Text style={styles.primaryBtnText}>{t("playMove")}</Text>
       </Pressable>
     </View>
   );
