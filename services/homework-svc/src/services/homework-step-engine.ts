@@ -1,10 +1,17 @@
 /**
  * Four-step homework helper engine: UNDERSTAND -> PLAN -> SOLVE -> CHECK.
  *
- * The engine owns the state of a homework session's step progression.
- * Step transitions are explicit so the UI cannot accidentally skip the
- * Understand phase or jump to a final answer before the learner attempts
- * the problem.
+ * WHAT THIS IS AND IS NOT (LJ WS5, HW-05 / HW-14):
+ *   - The live Homework Helper (web and mobile) runs in tutor-svc. Its step
+ *     plan is services/tutor-svc/src/lib/homework-step-plan.ts, which carries
+ *     this engine and, unlike it, reads progress from the learner's stored
+ *     turns: a step is done only after the learner's own attempt on it.
+ *   - This copy serves homework-svc's own routes only (the Classroom Sync
+ *     companion flow, flagged off in production). Here a step advances on
+ *     any POST /api/homework-sessions/:id/step, with no learner input, and
+ *     `isFinalAnswerGuardSatisfied` is not called by any route: it is a
+ *     helper, not an enforced policy. Do not cite it as evidence for the live
+ *     path.
  */
 
 export type HomeworkStep = "understand" | "plan" | "solve" | "check" | "complete";
