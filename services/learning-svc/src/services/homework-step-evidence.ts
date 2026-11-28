@@ -90,7 +90,7 @@ export const HOMEWORK_STAGE_COACHING_LINES = {
 type CoachingLineKey = keyof typeof HOMEWORK_STAGE_COACHING_LINES;
 
 /** D-22: the same coaching lines in Spanish, for a lesson taught in `es` / `es-*`. */
-export const HOMEWORK_STAGE_COACHING_LINES_ES = {
+const HOMEWORK_STAGE_COACHING_LINES_ES = {
   answer_on_attempt: {
     feedback: "No puedo resolverlo por ti. Tu respuesta tiene que ser tuya.",
     question: "¿Cuál es un primer paso que podrías intentar?",

@@ -217,7 +217,7 @@ export function feedbackLanguageOf(locale: string | null | undefined): FeedbackL
   return typeof locale === "string" && /^es(?:[-_]|$)/i.test(locale.trim()) ? "es" : "en";
 }
 
-export const SPEECH_FEEDBACK_LINES = {
+const SPEECH_FEEDBACK_LINES = {
   en: {
     saved: "Your voice is saved. Nice speaking!",
     unclear: "I couldn't hear that clearly enough to check it. Your try is saved — we can say it again or tap the words.",

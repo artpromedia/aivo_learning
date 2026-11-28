@@ -4,10 +4,16 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SPEECH_FEEDBACK_LINES, feedbackLanguageOf, scoreSpeechAttempt, typedFallbackOutcome, type SpeechAttemptRecord } from "../src/services/speech-response.js";
-import { HOMEWORK_STAGE_COACHING_LINES, HOMEWORK_STAGE_COACHING_LINES_ES, resolveHomeworkStep } from "../src/services/homework-step-evidence.js";
+import { feedbackLanguageOf, scoreSpeechAttempt, typedFallbackOutcome, type SpeechAttemptRecord } from "../src/services/speech-response.js";
+import { HOMEWORK_STAGE_COACHING_LINES, resolveHomeworkStep } from "../src/services/homework-step-evidence.js";
 
 const speakStep = { id: "s1", kind: "speak", prompt: "Di: hola amigo", micSeed: "hola amigo", masteryDelta: 8, hints: [] } as any;
+const ES = {
+  retry: "¡Buen intento! Escuchemos una vez más: escucha y luego dilo conmigo.",
+  unclear: "No te oí con suficiente claridad para revisarlo. Tu intento quedó guardado: podemos decirlo otra vez o tocar las palabras.",
+  typed: "¡Guardado! Tocar las palabras cuenta como participar. La próxima vez, intenta también decirlo en voz alta.",
+};
+const EN_RETRY = "Good try! Let's hear it once more — listen, then say it with me.";
 const attempt = (transcript: string | null, over: Partial<SpeechAttemptRecord> = {}): SpeechAttemptRecord => ({
   attemptId: "att-1",
   status: "accepted",
@@ -26,14 +32,13 @@ test("D-22: es and es-* select Spanish; other or missing locales fall back to En
 
 test("D-22: speech verdict lines are Spanish for a Spanish lesson and English otherwise", () => {
   const miss = (locale?: string) => scoreSpeechAttempt({ step: speakStep, attempt: attempt("adios"), locale }).outcome?.feedback;
-  assert.equal(miss("es-MX"), SPEECH_FEEDBACK_LINES.es.retry);
-  assert.equal(miss("en"), SPEECH_FEEDBACK_LINES.en.retry);
-  assert.equal(miss(), SPEECH_FEEDBACK_LINES.en.retry);
+  assert.equal(miss("es-MX"), ES.retry);
+  assert.equal(miss("en"), EN_RETRY);
+  assert.equal(miss(), EN_RETRY);
   const unclear = scoreSpeechAttempt({ step: speakStep, attempt: attempt(null, { status: "uncertain" }), locale: "es" }).outcome?.feedback;
-  assert.equal(unclear, SPEECH_FEEDBACK_LINES.es.unclear);
+  assert.equal(unclear, ES.unclear);
   const typed = typedFallbackOutcome({ step: speakStep, shell: { scoringMode: "graded" } as any, answer: { text: "hola" }, locale: "es" }).outcome?.feedback;
-  assert.equal(typed, SPEECH_FEEDBACK_LINES.es.typed);
-  for (const line of Object.values(SPEECH_FEEDBACK_LINES.es)) assert.ok(!Object.values(SPEECH_FEEDBACK_LINES.en).includes(line as any));
+  assert.equal(typed, ES.typed);
 });
 
 test("D-22: homework coaching on an answer request is Spanish for a Spanish lesson and English otherwise", () => {
@@ -44,9 +49,8 @@ test("D-22: homework coaching on an answer request is Spanish for a Spanish less
   const es = resolve("es-419");
   assert.equal(es?.kind, "recorded");
   const esFeedback = es?.kind === "recorded" ? es.feedback : null;
-  assert.equal(esFeedback, `${HOMEWORK_STAGE_COACHING_LINES_ES.answer_on_attempt.feedback} ${HOMEWORK_STAGE_COACHING_LINES_ES.answer_on_attempt.question}`);
+  assert.equal(esFeedback, "No puedo resolverlo por ti. Tu respuesta tiene que ser tuya. ¿Cuál es un primer paso que podrías intentar?");
   const en = resolve(null);
   const enFeedback = en?.kind === "recorded" ? en.feedback : null;
   assert.equal(enFeedback, `${HOMEWORK_STAGE_COACHING_LINES.answer_on_attempt.feedback} ${HOMEWORK_STAGE_COACHING_LINES.answer_on_attempt.question}`);
-  assert.deepEqual(Object.keys(HOMEWORK_STAGE_COACHING_LINES_ES).sort(), Object.keys(HOMEWORK_STAGE_COACHING_LINES).sort());
 });

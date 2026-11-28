@@ -338,7 +338,7 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
   }
 }
 
-export const STUDIO_UTTERANCE_SCORER = "studio-utterance-match/1" as const;
+const STUDIO_UTTERANCE_SCORER = "studio-utterance-match/1" as const;
 
 const utteranceWords = (text: string): string[] =>
   text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
