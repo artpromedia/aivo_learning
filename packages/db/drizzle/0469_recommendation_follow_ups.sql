@@ -30,3 +30,22 @@ DROP POLICY IF EXISTS "recommendation_follow_ups_tenant" ON "recommendation_foll
 CREATE POLICY "recommendation_follow_ups_tenant" ON "recommendation_follow_ups"
   USING ("tenant_id" = nullif(current_setting('app.tenant_id', true), '')::uuid)
   WITH CHECK ("tenant_id" = nullif(current_setting('app.tenant_id', true), '')::uuid);
+--> statement-breakpoint
+-- Privacy-erasure fence: writes for a subject under erasure are refused on
+-- recommendation_follow_ups, matching every other subject-keyed table (0353 / 0366 / 0425).
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace pn ON pn.oid = p.pronamespace
+     WHERE pn.nspname = 'public' AND p.proname = 'aivo_check_privacy_fence'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM pg_trigger g
+      JOIN pg_class r ON r.oid = g.tgrelid
+      JOIN pg_namespace n ON n.oid = r.relnamespace
+     WHERE n.nspname = 'public' AND r.relname = 'recommendation_follow_ups'
+       AND g.tgname = 'aivo_privacy_erasure_fence'
+  ) THEN
+    CREATE TRIGGER aivo_privacy_erasure_fence
+      BEFORE INSERT OR UPDATE ON public.recommendation_follow_ups
+      FOR EACH ROW EXECUTE FUNCTION public.aivo_check_privacy_fence();
+  END IF;
+END $$;

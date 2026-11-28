@@ -26,6 +26,7 @@ import {
   _resetHomeworkConsumerForTests,
 } from "../services/homework/homeworkEvents";
 import { registerProgressSync, _resetProgressSyncForTests } from "../services/iep/progressSync";
+import { __setIepCutoverLoaderForTests } from "../services/iep/cutover";
 
 const T = "tenant-homework-chain";
 const LEARNER = "learner-homework-1";
@@ -129,11 +130,13 @@ beforeEach(async () => {
   _resetSubscribers();
   _resetHomeworkConsumerForTests();
   _resetProgressSyncForTests();
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
 });
 afterEach(() => {
   _resetSubscribers();
   _resetHomeworkConsumerForTests();
   _resetProgressSyncForTests();
+  __setIepCutoverLoaderForTests(null);
 });
 
 describe("homework.session.completed mastery write-back chain", () => {
@@ -206,9 +209,9 @@ describe("homework.session.completed mastery write-back chain", () => {
     expect(bySkill.get("multiplication-facts")).toMatchObject({ before: 0.5, after: 0.62, subject: "math" });
     expect(bySkill.get("place-value")).toMatchObject({ before: 0, after: 0.55, subject: "math" });
 
+    // progressSync requires an explicit goalId link; unlinked homework mastery stays on brain_states + event_log.
     const progress = await goalProgressRows();
-    expect(progress.length).toBe(2);
-    expect(progress.every((r) => r.source === "ai")).toBe(true);
+    expect(progress.length).toBe(0);
 
     const xp = await xpEvents();
     expect(xp).toHaveLength(1);

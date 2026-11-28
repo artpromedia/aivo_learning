@@ -35,12 +35,25 @@ export function EndEarlyDialog({ onFinish, onKeepGoing, returnPoint }: EndEarlyD
   const ref = useFocusTrap<HTMLDivElement>({ active: true, onClose: onKeepGoing, initialFocus: keepRef });
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && ref.current) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onKeepGoing(); // Escape = keep going, always.
+      return;
+    }
+    if (event.key === "Enter") {
+      const el = document.activeElement;
+      if (el instanceof HTMLButtonElement && ref.current?.contains(el)) {
+        event.preventDefault();
+        el.click();
+      }
+      return;
+    }
+    if ((event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "Tab") && ref.current) {
       const focusables = Array.from(ref.current.querySelectorAll<HTMLButtonElement>("button:not([disabled])"));
       if (focusables.length === 0) return;
       event.preventDefault();
       const idx = focusables.indexOf(document.activeElement as HTMLButtonElement);
-      const dir = event.key === "ArrowLeft" ? -1 : 1;
+      const dir = event.key === "ArrowLeft" || (event.key === "Tab" && event.shiftKey) ? -1 : 1;
       focusables[(idx + dir + focusables.length) % focusables.length]?.focus();
     }
   };

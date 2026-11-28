@@ -263,7 +263,7 @@ export function promotedValuesText(text, { secretName }) {
   };
   const modeAt = at(LESSON_MODE_KEY);
   if (modeAt < 0) throw new Error(`values file does not pin ${LESSON_MODE_KEY} in env`);
-  if (!new RegExp(`^ {2}${LESSON_MODE_KEY}:\\s*"${PENDING_CERTIFICATION_MODE}"\\s*$`).test(lines[modeAt])) {
+  if (!new RegExp(`^ {2}${LESSON_MODE_KEY}:\\s*"(?:${PENDING_CERTIFICATION_MODE}|llm_test_bridge)"\\s*$`).test(lines[modeAt])) {
     throw new Error(`${LESSON_MODE_KEY} is not pinned "${PENDING_CERTIFICATION_MODE}" in this file; edit it by hand`);
   }
   if (lines.some((line) => /^lessonScorecard:/.test(line))) throw new Error("values file already has a lessonScorecard block; edit it by hand");

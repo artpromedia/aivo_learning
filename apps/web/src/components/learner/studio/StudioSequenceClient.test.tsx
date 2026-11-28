@@ -6,6 +6,10 @@ import { StudioSequenceClient } from "./StudioSequenceClient";
 
 const { prepare } = vi.hoisted(() => ({ prepare: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next-intl", () => ({
+  useLocale: () => "en",
+  useTranslations: () => (key: string) => key,
+}));
 vi.mock("@aivo/studio-slices/web", () => ({
   LessonSequenceScreen: ({ sequence }: { sequence: { title: string } }) => <div data-testid="served-sequence">{sequence.title}</div>,
   StudioStatusScreen: ({ status, retryable, onRetry, onBack, backLabel = "Back to Today" }: {
@@ -17,9 +21,13 @@ vi.mock("@aivo/studio-slices/web", () => ({
     {onBack && <button onClick={onBack}>{backLabel}</button>}
   </main>,
 }));
-vi.mock("@aivo/studio-slices/core", () => ({
-  createServedPorts: () => ({ host: {}, ports: {}, journey: {} }),
-}));
+vi.mock("@aivo/studio-slices/core", async () => {
+  const ReactModule = await import("react");
+  return {
+    createServedPorts: () => ({ host: {}, ports: {}, journey: {} }),
+    StudioPracticeCoach: ReactModule.createContext(null),
+  };
+});
 vi.mock("@/lib/studio-slices/api", () => ({
   createLessonStudioApi: () => ({ prepare, dispose: vi.fn() }),
 }));

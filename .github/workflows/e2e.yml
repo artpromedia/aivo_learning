@@ -820,6 +820,7 @@ jobs:
       E2E_BASELINE_STACK: "1"
       DISCOVERY_UI_MIN_PASSED: "12"
       DISCOVERY_UI_SKIP_WEB_BUILD: "1"
+      NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED: "true"
       REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v4

@@ -420,7 +420,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:2669fbb11e3bad1c"
+            "contentHash": "sha256:f515e35c776aa66e"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -430,7 +430,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:fbedf556db780aa0"
+            "contentHash": "sha256:d75cfbce5364bd77"
           }
         ]
       },
@@ -484,7 +484,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:2669fbb11e3bad1c"
+            "contentHash": "sha256:f515e35c776aa66e"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -494,7 +494,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:fbedf556db780aa0"
+            "contentHash": "sha256:d75cfbce5364bd77"
           }
         ]
       },
@@ -548,7 +548,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:2669fbb11e3bad1c"
+            "contentHash": "sha256:f515e35c776aa66e"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -558,7 +558,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:fbedf556db780aa0"
+            "contentHash": "sha256:d75cfbce5364bd77"
           }
         ]
       },
@@ -611,7 +611,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:2dab2f055263a56d"
+            "contentHash": "sha256:49e5cd4ee8d214bb"
           },
           {
             "templateId": "nova.fractions-number-line.v1",
@@ -620,7 +620,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:8c5c791cf8a2a165"
+            "contentHash": "sha256:a02e4182bded784c"
           },
           {
             "templateId": "nova.unit-fractions.v1",
@@ -629,7 +629,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:2d1ddaacc7232e09"
+            "contentHash": "sha256:cd3e39d0c6fab163"
           }
         ]
       },
@@ -680,7 +680,7 @@
             "version": 1,
             "gradeBand": "4",
             "objectiveIds": [],
-            "contentHash": "sha256:a647311bb174a4a9"
+            "contentHash": "sha256:5a9cd1dd6e9a37c1"
           }
         ]
       },
@@ -776,7 +776,7 @@
             "objectiveIds": [
               "ccss-math.6.EE.B.5"
             ],
-            "contentHash": "sha256:b414e3d0c419372b"
+            "contentHash": "sha256:b71cb88584ba3c55"
           },
           {
             "templateId": "nova.coordinate-plane.v1",
@@ -785,7 +785,7 @@
             "objectiveIds": [
               "ccss-math.5.G.A.1"
             ],
-            "contentHash": "sha256:82fcc2714e024f20"
+            "contentHash": "sha256:7b9875574e4da995"
           }
         ]
       },
@@ -924,7 +924,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:d70b1e594938b67f"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -977,7 +977,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:d70b1e594938b67f"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -1030,7 +1030,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:d70b1e594938b67f"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -1083,7 +1083,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:d70b1e594938b67f"
+            "contentHash": "sha256:340fbb9eae6b8df6"
           }
         ]
       },
@@ -1137,7 +1137,7 @@
               "ccss-ela.K.RF.2",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:d50f4fd4762887bb"
+            "contentHash": "sha256:527b5d757048bb4d"
           },
           {
             "templateId": "sage.all-tutors.v1",
@@ -1147,7 +1147,7 @@
               "ccss-ela.K.RF.3",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:325b581c77fdbe9c"
+            "contentHash": "sha256:848924342154b138"
           }
         ]
       },
@@ -1201,7 +1201,7 @@
               "ccss-ela.K.RF.2",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:d50f4fd4762887bb"
+            "contentHash": "sha256:527b5d757048bb4d"
           },
           {
             "templateId": "sage.all-tutors.v1",
@@ -1211,7 +1211,7 @@
               "ccss-ela.K.RF.3",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:325b581c77fdbe9c"
+            "contentHash": "sha256:848924342154b138"
           }
         ]
       },
@@ -1265,7 +1265,7 @@
               "ccss-ela.K.RF.2",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:d50f4fd4762887bb"
+            "contentHash": "sha256:527b5d757048bb4d"
           },
           {
             "templateId": "sage.all-tutors.v1",
@@ -1275,7 +1275,7 @@
               "ccss-ela.K.RF.3",
               "prek.ela.listen-respond"
             ],
-            "contentHash": "sha256:325b581c77fdbe9c"
+            "contentHash": "sha256:848924342154b138"
           }
         ]
       },
@@ -1328,7 +1328,7 @@
             "objectiveIds": [
               "ccss-ela.3.RI.7"
             ],
-            "contentHash": "sha256:9ff1301f1ad77603"
+            "contentHash": "sha256:63186aa2efa7fb9a"
           },
           {
             "templateId": "sage.reading-for-meaning.v1",
@@ -1337,7 +1337,7 @@
             "objectiveIds": [
               "ccss-ela.3.RL.2"
             ],
-            "contentHash": "sha256:625226064d95b559"
+            "contentHash": "sha256:82f2e441a71ad3da"
           }
         ]
       },
@@ -2337,7 +2337,7 @@
               "ngss.K-PS2-1",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:9f641aac97366135"
+            "contentHash": "sha256:54ddd74106eadaaa"
           },
           {
             "templateId": "spark.all-tutors.v1",
@@ -2347,7 +2347,7 @@
               "ngss.K-PS2-2",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:45c0bdd83e9c705d"
+            "contentHash": "sha256:6f1a760ad21cc088"
           }
         ]
       },
@@ -2401,7 +2401,7 @@
               "ngss.K-PS2-1",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:9f641aac97366135"
+            "contentHash": "sha256:54ddd74106eadaaa"
           },
           {
             "templateId": "spark.all-tutors.v1",
@@ -2411,7 +2411,7 @@
               "ngss.K-PS2-2",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:45c0bdd83e9c705d"
+            "contentHash": "sha256:6f1a760ad21cc088"
           }
         ]
       },
@@ -2464,7 +2464,7 @@
             "objectiveIds": [
               "ngss.2-PS1-1"
             ],
-            "contentHash": "sha256:4f3e68a63410b670"
+            "contentHash": "sha256:23f73fcc32cbca1f"
           },
           {
             "templateId": "spark.stage-handoff.v1",
@@ -2474,7 +2474,7 @@
               "ngss.K-PS2-1",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:9f641aac97366135"
+            "contentHash": "sha256:54ddd74106eadaaa"
           },
           {
             "templateId": "spark.all-tutors.v1",
@@ -2484,7 +2484,7 @@
               "ngss.K-PS2-2",
               "prek.science.observe"
             ],
-            "contentHash": "sha256:45c0bdd83e9c705d"
+            "contentHash": "sha256:6f1a760ad21cc088"
           }
         ]
       },
@@ -2537,7 +2537,7 @@
             "objectiveIds": [
               "ngss.3-LS1-1"
             ],
-            "contentHash": "sha256:1c3396d9230b5688"
+            "contentHash": "sha256:92b698e94e8ce9f1"
           }
         ]
       },

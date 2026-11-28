@@ -100,7 +100,13 @@ export function testTeachingScope(notServed = () => false) {
 export function baselineValuesText(environment) {
   const source = readPinSource({ environment, root: ROOT });
   const text = source.layers.find((layer) => layer.file === source.file).text;
-  return source.mode.value === TARGET_MODE ? returnedValuesText(text) : text;
+  if (source.mode.value === TARGET_MODE) return returnedValuesText(text);
+  if (source.mode.value === "llm_test_bridge") {
+    return text
+      .replace(/^ {2}AIVO_FEATURE_GENERATED_LESSONS:\s*"true"\s*\n/m, "")
+      .replace(/^ {2}AIVO_LESSON_SCRIPT_MODE:\s*"llm_test_bridge"\s*$/m, '  AIVO_LESSON_SCRIPT_MODE: "authored_only"');
+  }
+  return text;
 }
 
 /** The same file carrying the promotion edit. */

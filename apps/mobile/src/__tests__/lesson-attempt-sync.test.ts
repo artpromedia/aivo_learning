@@ -691,10 +691,10 @@ test("fix 7 (verify-6 F1): an attempt rebuilt from the device record is presente
 test("fix 8 (verify-7 F1): the verdict the hook's own resend lands for a RESTORED attempt is rendered by the Stage on both platforms — applied to the fresh board once the learner is working, never skipping the beats, once per key; an unmarked verdict still needs a held snapshot", () => {
   // The shared hook (consumed by the native stage by alias) marks exactly that verdict.
   const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
-  assert.match(hook, /lastAnswer: \{ attemptKey: string; verdict: AnswerResponse; restored\?: boolean \} \| null;/, "the view type carries the mark");
+  assert.match(hook, /lastAnswer: \{ (?:submittedAt\?: number; )?attemptKey: string; verdict: AnswerResponse; restored\?: boolean \} \| null;/, "the view type carries the mark");
   assert.match(
     hook,
-    /setLastAnswer\(\{ attemptKey: clientEventId, verdict, \.\.\.\(restored \? \{ restored: true \} : \{\}\) \}\);/,
+    /setLastAnswer\(\{ (?:\.\.\.\(!restored && !hookResend \? \{ submittedAt \} : \{\}\), )?attemptKey: clientEventId, verdict, \.\.\.\(restored \? \{ restored: true \} : \{\}\) \}\);/,
     "the landed verdict carries the fix-7 mark only when the hook resent a restored attempt itself",
   );
   const screen = read("apps/mobile/src/screens/TutorStage.tsx");

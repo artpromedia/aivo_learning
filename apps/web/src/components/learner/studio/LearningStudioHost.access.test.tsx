@@ -11,7 +11,7 @@ vi.mock('../stage/webMediaPort', () => ({ speakThroughStageOwner: vi.fn(() => tr
 vi.mock('../media/ContentPackMediaActivity', () => ({ ContentPackMediaActivity: () => null }));
 vi.mock('@/hooks/useLearnerReadingPrefs', () => ({ useLearnerAccessibilityProfile: () => null }));
 vi.mock('@/lib/api/wire/base', () => ({ apiUrl: (url: string) => url, authHeaders: () => ({}) }));
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next-intl', () => ({ useLocale: () => 'en', useTranslations: () => (key: string) => key }));
 vi.mock('@/components/primitives/Button', () => ({ Button: ({ children, onClick, disabled }: React.ComponentProps<'button'>) =>
   <button onClick={onClick} disabled={disabled}>{children}</button> }));
 

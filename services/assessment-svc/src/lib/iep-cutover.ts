@@ -63,8 +63,12 @@ export function __setIepCutoverLoaderForTests(
   resolver = loader ? createTenantFlagResolver({ loadOverrides: loader, cacheTtlMs: 0, requireOverrideRead: true }) : null;
 }
 
-export async function isIepCanonicalCutoverEnabled(tenantId: string | null | undefined): Promise<boolean> {
+export async function isIepCanonicalCutoverEnabled(
+  tenantId: string | null | undefined,
+  db?: unknown,
+): Promise<boolean> {
   if (!tenantId) return false;
+  if (db && !gateDb) gateDb = db;
   const flags = await getResolver().resolveForTenant(tenantId);
   return !!flags.iepCanonicalCutover;
 }

@@ -16,6 +16,7 @@ import { LearningStudioHost } from "./LearningStudioHost";
 import { StepActivity } from "../lesson-shell/StepActivity";
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string) => key,
 }));
 vi.mock("../stage/webMediaPort", () => ({

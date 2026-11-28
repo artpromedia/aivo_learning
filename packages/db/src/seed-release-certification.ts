@@ -28,6 +28,7 @@ import {
   learnerProfiles,
   iepProfiles,
   schoolAdminAssignments,
+  tenantStudentDataConsent,
 } from "./schema/index.js";
 import {
   CERT_ASSIGNMENTS,
@@ -97,6 +98,20 @@ async function seedReleaseCertification() {
         : {}),
     } as any);
   }
+  await db.insert(tenantStudentDataConsent).values([
+    {
+      tenantId: CERT_TENANTS.districtA.id,
+      basis: "ferpa_school_official",
+      recordedByUserId: CERT_USERS.districtAdminA.id,
+      evidenceRef: "CERT-DPA-DISTRICT-A",
+    },
+    {
+      tenantId: CERT_TENANTS.districtB.id,
+      basis: "ferpa_school_official",
+      recordedByUserId: CERT_USERS.districtAdminB.id,
+      evidenceRef: "CERT-DPA-DISTRICT-B",
+    },
+  ] as any);
 
   // Rosters: deterministic zero-padded names; the first N learners carry a
   // real baseline row, the first M of those a finalised IEP (the

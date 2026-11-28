@@ -20,7 +20,7 @@ test(
       facilitatorSessionCheckins,
       emailOutbox,
     } = await import("@aivo/db");
-    const { eq } = await import("drizzle-orm");
+    const { eq, sql } = await import("drizzle-orm");
     const { signJWT } = await import("@aivo/security");
     const { internalSenderSecret } = await import("@aivo/security/internal-service-token");
     const { registerCommunityFacilitatorRoutes } = await import("../src/routes/community-facilitator.js");
@@ -283,6 +283,7 @@ test(
         await db.delete(sponsorCohortAssignments).where(eq(sponsorCohortAssignments.tenantId, tenantId));
         await db.delete(sponsorCohorts).where(eq(sponsorCohorts.tenantId, tenantId));
         await db.delete(learners).where(eq(learners.tenantId, tenantId));
+        await db.execute(sql`DELETE FROM district_admin_invites WHERE tenant_id = ${tenantId}`);
         await db.delete(users).where(eq(users.tenantId, tenantId));
         await db.delete(tenants).where(eq(tenants.id, tenantId));
       }

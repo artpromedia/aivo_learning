@@ -74,17 +74,18 @@ test("tenant subscription past current_period_end resolves as expired (no tutor 
   const { db, tenantId } = await seedTenantWithSubscription(-24 * 3600 * 1000); // ended yesterday
   try {
     const effective = await loadLearnerEffectivePlan(db, LEARNER_EXPIRY_ID, tenantId);
-    assert.equal(effective.source, "tenant");
-    assert.equal(effective.status, "expired");
+    // D-24 / J1.5: expired enterprise sponsorship falls back to the universal Free floor.
+    assert.equal(effective.source, "none");
+    assert.equal(effective.planId, "free");
 
     const { access } = await resolveAccess(db, {
       learnerId: LEARNER_EXPIRY_ID,
       tenantId,
-      tutorKey: "nova",
-      subjectId: "math",
+      tutorKey: "atlas",
+      subjectId: "social_studies",
       requestedAt: new Date(),
     });
-    assert.equal(access.allowed, false, "expired pilot entitlement must not grant tutor access");
+    assert.equal(access.allowed, false, "expired pilot entitlement must not grant paid-only tutor access");
   } finally {
     await closeDb(db);
   }

@@ -120,13 +120,7 @@ describe("teaching-runtime/v1 (web-local)", () => {
 
     for (let i = 0; i < checkIdx; i += 1) {
       const st = lesson.steps[i]!;
-      const ans = st.choices?.length
-        ? correctAnswerFor(st)
-        : st.kind === "speak"
-          ? { spoken: true }
-          : (st.kind as string) === "type"
-            ? { text: "answer" }
-            : {};
+      const ans = correctAnswerFor(st);
       const r = await postAnswer(sessionId, { stepId: st.id, response: ans, hintsUsed: 0, inputMode: "tap", clientEventId: `d6-pre-${i}` });
       expect(r.status).toBe(200);
     }

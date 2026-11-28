@@ -2,7 +2,7 @@
 import hmac
 import os
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -22,7 +22,7 @@ from mastery_svc.models.tables import (
 )
 
 router = APIRouter()
-_LEARNER_STORES = (
+_LEARNER_STORES: tuple[Any, ...] = (
     MasteryObservationAdjudication, LearnerSkillMasteryRecompute, MasteryObservationIntake,
     MasteryObservation, LearnerSkillMemory, LearnerSkillMastery, ShadowModelEstimate,
 )

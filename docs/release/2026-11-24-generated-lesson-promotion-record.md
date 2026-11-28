@@ -8,7 +8,7 @@ Decided at 2026-11-24T00:00:00.000Z. Target mode for every environment: `llm_req
 
 - Eligible scope: 0 of 672 journeys.
 - Held: 672 of 672 journeys.
-- staging pin (`infra/helm/aivo-service/values-staging-learning-svc.yaml`): STAYS at `authored_only`.
+- staging pin (`infra/helm/aivo-service/values-staging-learning-svc.yaml`): STAYS at `llm_test_bridge`.
 - production pin (`infra/helm/aivo-service/values-production-learning-svc.yaml`): STAYS at `authored_only`.
 - Nothing was deployed and no pin was changed by producing this record.
 
@@ -63,7 +63,7 @@ For this decision the eligible cohort advances by: `nothing_to_advance`.
 
 ## Staging pin
 
-File `infra/helm/aivo-service/values-staging-learning-svc.yaml`, key `env.AIVO_LESSON_SCRIPT_MODE`. Today: `authored_only` (pinned in `infra/helm/aivo-service/values-staging-learning-svc.yaml`; CI gate: `pending_certification`). Target: `llm_required`.
+File `infra/helm/aivo-service/values-staging-learning-svc.yaml`, key `env.AIVO_LESSON_SCRIPT_MODE`. Today: `llm_test_bridge` (pinned in `infra/helm/aivo-service/values-staging-learning-svc.yaml`; CI gate: `test_bridge`). Target: `llm_required`.
 
 **The pin does not move.**
 
@@ -76,16 +76,16 @@ Lesson-serving settings the committed files give the pod:
 
 | Variable | From source today | After promotion |
 | --- | --- | --- |
-| AIVO_LESSON_SCRIPT_MODE | `authored_only` | not promoted |
-| AIVO_FEATURE_GENERATED_LESSONS | `true` (infra/helm/aivo-service/values-staging.yaml) | not promoted |
+| AIVO_LESSON_SCRIPT_MODE | `llm_test_bridge` | not promoted |
+| AIVO_FEATURE_GENERATED_LESSONS | `true` (infra/helm/aivo-service/values-staging-learning-svc.yaml) | not promoted |
 | AIVO_KILL_GENERATED_LESSONS | unset | not promoted |
 
 Exact values a promotion changes (one edit; none of it is applied by this record):
 
 | File | Key | From | To | Note |
 | --- | --- | --- | --- | --- |
-| infra/helm/aivo-service/values-staging-learning-svc.yaml | env.AIVO_LESSON_SCRIPT_MODE | "authored_only" | "llm_required" |  |
-| infra/helm/aivo-service/values-staging-learning-svc.yaml | env.AIVO_FEATURE_GENERATED_LESSONS | not set | "true" | not stated in this file today; the effective value is "true" from infra/helm/aivo-service/values-staging.yaml |
+| infra/helm/aivo-service/values-staging-learning-svc.yaml | env.AIVO_LESSON_SCRIPT_MODE | "llm_test_bridge" | "llm_required" |  |
+| infra/helm/aivo-service/values-staging-learning-svc.yaml | env.AIVO_FEATURE_GENERATED_LESSONS | "true" | "true" |  |
 | infra/helm/aivo-service/values-staging-learning-svc.yaml | lessonScorecard.enabled | "false" | "true" | today from infra/helm/aivo-service/values.yaml |
 | infra/helm/aivo-service/values-staging-learning-svc.yaml | lessonScorecard.secretName | "" | "lesson-eval-scorecard" | today from infra/helm/aivo-service/values.yaml |
 

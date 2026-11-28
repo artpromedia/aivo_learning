@@ -14,7 +14,6 @@ import os
 import time
 
 import httpx
-import jwt
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -84,6 +83,8 @@ def require_auth(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Cannot verify tokens: identity service unavailable",
         )
+    import jwt
+
     try:
         payload = jwt.decode(
             credentials.credentials, public_key, algorithms=["RS256"], issuer="aivo:identity-svc"

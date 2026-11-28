@@ -590,7 +590,7 @@ export async function loadBaselineAccessContext(
   // The tenant's plane decides which store is the school plan (see
   // evidence-bundle-loader.ts). A canonical tenant reads ONLY the version in
   // force today, so an amendment that took effect governs this run.
-  const canonical = await isIepCanonicalCutoverEnabled(tenantId);
+  const canonical = await isIepCanonicalCutoverEnabled(tenantId, db);
   const bundle = await loadOfficialEvidenceBundle(db, learnerId, { tenantId, canonical });
   const iepEntries: unknown[] =
     bundle.officialPlane === "canonical_sped"

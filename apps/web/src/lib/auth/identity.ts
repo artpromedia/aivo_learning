@@ -4,6 +4,7 @@
  * then carries and the BFF forwards. This is what resolves the session → tenant-UUID gap: the token
  * identity-svc mints already carries the services' UUID `tenant_id`.
  */
+import { isPlatformRole } from "@aivo/security";
 import type { Role } from "@/lib/contracts/types";
 import { clientIpFromHeaders } from "@/lib/client-ip";
 
@@ -393,6 +394,22 @@ function mapMfaVerifySuccess(body: {
   }
   const mappedRole = mapIdentityRoleStrict(body.user.role);
   if (!mappedRole) {
+    // Platform-plane staff roles (e.g. SUPPORT, SALES, SECURITY) are handled by
+    // redirectIfPlatformIdentity in actions.ts (which redirects to /platform-handoff
+    // without ever writing a customer session). Any other unknown role fails closed.
+    if (isPlatformRole(body.user.role)) {
+      return {
+        ok: true,
+        userId: body.user.id,
+        role: "platform_admin",
+        rawRole: body.user.role,
+        tenantId: body.user.tenantId,
+        accessToken: body.accessToken,
+        ...(body.user.email ? { email: body.user.email } : {}),
+        ...(body.user.name ? { name: body.user.name } : {}),
+        ...(body.usedRecoveryCode ? { usedRecoveryCode: true } : {}),
+      };
+    }
     return {
       ok: false,
       status: 403,
