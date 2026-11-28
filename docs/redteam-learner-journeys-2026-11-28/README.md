@@ -138,17 +138,17 @@ Of the prior review's findings, these are now fixed: finalize aborts on `write_f
 | HW-08 | P1 | Children's photos stored unredacted, base64 in Postgres, no tenant column, no RLS, no retention | `services/tutor-svc/src/routes/homework.ts:1647-1660`, `packages/db/src/schema/homework.ts:56-79` |
 | HW-09 to HW-14 | P2 | HEIC and scanned PDFs refused; summary does not feed mastery; no verified "correct"; weak integrity signal for adults; time allowance ignores extended time; homework-svc docs mislead | see evidence |
 
-## 5. Product decisions needed before the work starts
+## 5. Product decisions (recorded 2026-11-28)
 
-These change what the agents build. Each has a recommendation; a named product owner should record the answer in this file before the LJ wave starts.
+The product owner accepted all five recommendations on 2026-11-28. They are binding for the LJ wave. IDs use the `LJ-D` prefix so they are not confused with finding severities or with decisions D1 to D7 of the 2026-11-27 review, which all still stand.
 
-| # | Question | Recommendation | Why |
+| # | Question | Recorded answer | What it means for the work |
 | --- | --- | --- | --- |
-| P1 | What is served between discovery and the parent's placement consent (A-01)? Decision D2 says a placement change needs consent. | Ask for consent **before** discovery, at onboarding: "If discovery finds a different working level, may AIVO start there? You can change it any time." Learners whose parent says yes start at the v2 band. For the rest, serve v1 marked `provisional` and send reminders at 24 h and 72 h. | Keeps D2 intact (the parent consents before the change) and removes the window in which a grade-5 learner gets grade-7 math. |
-| P2 | Should caregiver concerns change what the baseline measures (B-04)? | Yes, within Rule A. A caregiver concern may add items to a flagged subject (more precision) and set the subject order. It may never set θ, priors or placement. | Gives caregivers the influence the product promises without letting opinion move an ability estimate. |
-| P3 | Worked-solution reveal in Homework Helper (HW-03) | Default off. A parent or teacher can turn it on per learner. When on, it requires a verified attempt and is logged for adults. | Matches the "teach, don't do" promise and the GATE-A plan that was never built. |
-| P4 | Photo intake while `aivo-vision` is not serving (HW-01) | Hide camera and upload when the capability endpoint reports OCR unavailable, and offer typed entry with a short explanation. Do not route children's photos to a hosted model. | A button that always fails is worse than no button. |
-| P5 | Band step-ups that no adult answers (A-06) | Keep adult approval (D3). Add reminders and a weekly digest; never auto-apply. | D3 stands; the gap is that unanswered recommendations go nowhere. |
+| LJ-D1 | What is served between discovery and the parent's placement consent (A-01)? D2 says a placement change needs consent. | Ask for consent **before** discovery, at onboarding: "If discovery finds a different working level, may AIVO start there? You can change it any time." | Learners whose parent says yes start at the v2 band as soon as discovery finishes. For the rest, serve v1 marked `provisional`, keep v2 as `pending_consent`, and remind the parent at 24 h and 72 h. D2 holds, because the parent consents before the change. |
+| LJ-D2 | Should caregiver concerns change what the baseline measures (B-04)? | Yes, within Rule A. A caregiver concern may add items to a flagged subject and set the subject order. | Caregiver input never sets θ, priors or placement. It only changes the item budget and the order of subjects. |
+| LJ-D3 | Worked-solution reveal in Homework Helper (HW-03) | Off by default. A parent or teacher can turn it on per learner. | When on, a reveal still requires a verified attempt and is logged for adults. |
+| LJ-D4 | Photo intake while `aivo-vision` is not serving (HW-01) | Hide camera and upload until a vision model can serve. | The capability endpoint reports OCR availability, and the UI leads with typed entry and a short explanation. Children's photos are never routed to a hosted model. |
+| LJ-D5 | Band step-ups that no adult answers (A-06) | Keep adult approval (D3) and add reminders. | Reminders and a weekly digest go to every approver D3 names. A step-up is never applied automatically. |
 
 ## 6. LJ wave plan: five workstreams, four agents, one lead
 
@@ -220,7 +220,7 @@ Commit subjects follow `commitlint.config.cjs`, for example `feat(learning): int
 Run on staging with production flags, except where a decision in section 5 says otherwise:
 
 - **Persona 1** (grade 7, math at grade 5): after discovery and onboarding consent, the first math lesson's contract has target grade 7, delivery level 5, a target skill from grade 7, measured readability at or below grade 6.5, and numbers within the grade-5 math-load band. The parent summary describes it truthfully.
-- **Persona 1:** three mastered skills raise a step-up recommendation. One approval moves delivery to grade 6 with no other manual step. A re-baseline does not undo it.
+- **Persona 1:** three mastered skills raise a step-up recommendation. While it is open, approvers get reminders and it appears in the weekly digest, and nothing applies on its own. One approval moves delivery to grade 6 with no other manual step. A re-baseline does not undo it.
 - **Persona 2** (motor access, reads on grade): discovery runs scored items in partner mode and produces a measured reading level.
 - A kindergartner can hear every answer choice without tapping a control. No engineering text appears on any learner screen.
 - Every lesson host shows a teach step before the first independent scored step, and a guided step that differs from independent practice.
@@ -234,13 +234,13 @@ Each workstream has one goal and four tasks. Paste the shared preamble below at 
 
 ### WS1: teach at the functional level and climb toward the enrolled grade
 
-Closes A-01 to A-12. Evidence: [A](evidence/A-lesson-level.md). Depends on decision P1.
+Closes A-01 to A-12. Evidence: [A](evidence/A-lesson-level.md). Implements decisions LJ-D1 and LJ-D5.
 
 **Step 0 (Devin, contract):** in `packages/api-client`, add the served lesson contract fields: `targetObjective` (skill id, grade), `bridgeSkills[]`, `deliveryLevel`, `placementStatus` (`measured | provisional | pending_consent | parent_approved`), and `levelNotice`.
 
 **Devin, `wip/devin-lj-ws1`**
 
-1. Implement decision P1. Add an onboarding pre-consent flag in assessment-svc. When it is set, finalize serves the v2 band. When it is not, finalize serves v1 marked `provisional`, writes v2 into governed `academicPlacements` with `pending_consent`, and enqueues reminders at 24 h and 72 h (A-01).
+1. Implement decision LJ-D1. Add an onboarding pre-consent flag in assessment-svc. When it is set, finalize serves the v2 band. When it is not, finalize serves v1 marked `provisional`, writes v2 into governed `academicPlacements` with `pending_consent`, and enqueues reminders at 24 h and 72 h (A-01).
 2. Keep any parent-approved band on re-baseline, and file the new measurement as a recommendation only (A-05).
 3. Retire `projectOperationalBandShadowV2` from `subject-measurement.ts` so only one v2 formula exists.
 4. In learning-svc, make `lessonTarget.targetObjective` the instruction contract's `targetSkill`, with the walked skill as a bridge. Key the certified-variant lookup on the target objective. Send `target_objective`, `bridge_skills` and a topic built from the objective to ai-svc (A-02).
@@ -251,7 +251,8 @@ Closes A-01 to A-12. Evidence: [A](evidence/A-lesson-level.md). Depends on decis
 9. Emit "kept the Grade N goal" only when the target skill is at the enrolled grade (A-08).
 10. Make `learner_not_found` and `grade_band_unresolvable` finalize failures, with a counter (A-09).
 11. Write migrations adding RLS with `FORCE` on `learners`, `learner_adaptive_profiles`, `profile_recommendations_v2` and `content_variant_requests`. Use `withTenantContext` in their readers (A-10).
-12. Done when: a route-level test through lesson-shell prepare for Persona 1 asserts target grade 7, delivery 5, a grade-7 target skill, and readability and math load within band. A re-baseline test keeps an approved band.
+12. Implement decision LJ-D5 in recommendation-svc. When a step-up or step-down recommendation stays open, send reminders through the existing outbox to every approver D3 names, and add open recommendations to a weekly digest. Never apply a recommendation without an approval. Expose `remindersSent` and `nextReminderAt` on the recommendation (A-06).
+13. Done when: a route-level test through lesson-shell prepare for Persona 1 asserts target grade 7, delivery 5, a grade-7 target skill, and readability and math load within band. A re-baseline test keeps an approved band. A recommendation test shows reminders sent and no automatic apply.
 
 **Claude Code, `wip/claude-lj-ws1`**
 
@@ -271,15 +272,16 @@ Closes A-01 to A-12. Evidence: [A](evidence/A-lesson-level.md). Depends on decis
 
 **Codex, `wip/codex-lj-ws1`**
 
-1. Add the onboarding pre-consent question (decision P1) to web and mobile onboarding, in English and Spanish.
+1. Add the onboarding pre-consent question (decision LJ-D1) to web and mobile onboarding, in English and Spanish.
 2. Extend the placement-consent cards that `b46ee2a07` added (`apps/web/src/components/brain/ParentPlacementConsent.tsx`, mobile `LearnerDetail.tsx`). Say plainly what discovery found, what changes, and that it can be undone. Show reminders.
 3. Show `levelNotice` and `placementStatus` to adults where a lesson runs on a provisional or unmeasured level.
 4. Show the target objective and bridge framing to parents ("building block toward grade 7").
-5. Done when: component tests cover each `placementStatus`, and the strings are in `en.json` and `es.json`.
+5. Implement decision LJ-D5 on the adult side. Show open step-up recommendations, their reminder state and the weekly digest to parents, teachers and designated caregivers, on web and mobile.
+6. Done when: component tests cover each `placementStatus` and an open recommendation with reminders, and the strings are in `en.json` and `es.json`.
 
 ### WS2: tie discovery to what caregivers report
 
-Closes B-01 to B-15. Evidence: [B](evidence/B-baseline-caregiver.md). Depends on decision P2. Rule A (ADR 0009) stays: adult reports never set θ, priors or placement.
+Closes B-01 to B-15. Evidence: [B](evidence/B-baseline-caregiver.md). Implements decision LJ-D2. Rule A (ADR 0009) stays: adult reports never set θ, priors or placement.
 
 **Step 0 (Antigravity, contract):** in `packages/prelearner`, publish a construct crosswalk. For every caregiver item it records: instrument, item id, construct, the baseline domain or profile field it informs, its scale, and its consumer. Items with no consumer are marked `retire` or `wire`.
 
@@ -287,7 +289,7 @@ Closes B-01 to B-15. Evidence: [B](evidence/B-baseline-caregiver.md). Depends on
 
 1. Derive PRE_SYMBOLIC only from `communicationMode === "pre_symbolic"`. Device interaction alone selects partner or switch presentation on the scored run (B-01).
 2. Mark baseline neutral defaults as defaults, and let adult evidence win over them in the synthesizer (B-03).
-3. Implement decision P2. A caregiver concern on a subject raises that subject's item budget and its place in the order, through the runner's subject list (B-04).
+3. Implement decision LJ-D2. A caregiver concern on a subject raises that subject's item budget and its place in the order, through the runner's subject list (B-04).
 4. Wire every crosswalk item marked `wire` (B-05).
 5. Build a parent-versus-baseline comparison from the role instrument's fields on a shared scale. Show disagreements to adults; never feed them to θ (B-06).
 6. Re-run synthesis at finalize (B-07). Weight evidence by how it was gathered, not by role label (B-08). Map counseling to SEL (B-09). Exclude revoked contributors (B-14).
@@ -400,7 +402,7 @@ Closes C-B1 to C-B7. Evidence: [C, journey 2](evidence/C-assessment-ux-teach-pra
 
 ### WS5: a Homework Helper that tutors and does not do the work
 
-Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Depends on decisions P3 and P4.
+Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Implements decisions LJ-D3 and LJ-D4.
 
 **Step 0 (Claude Code, contract):**
 
@@ -410,11 +412,11 @@ Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Depends on 
 
 **Claude Code, `wip/claude-lj-ws5`** (main lane for this workstream)
 
-1. Report OCR availability from the capability endpoint. Keep `aivo-vision` out of production values until it is qualified, and add the overlay and runbook for turning it on (HW-01, decision P4).
+1. Report OCR availability from the capability endpoint. Keep `aivo-vision` out of production values until it is qualified, and add the overlay and runbook for turning it on (HW-01, decision LJ-D4).
 2. Stop storing raw worksheet text as "adapted" when adaptation fails, and return the reviewed `cue` (HW-02).
 3. Move the UNDERSTAND, PLAN, SOLVE, CHECK step engine from homework-svc into tutor-svc. Build a step plan per confirmed problem. The learner attempts each step, and "why?" and "show me another way" do not consume hints (HW-05).
 4. Send typed homework through tutor-svc's `textInput` path, so it gets the same tutor (HW-06).
-5. Implement decision P3: solution reveal off by default, adult-controlled, and requiring a verified attempt (HW-03).
+5. Implement decision LJ-D3: solution reveal off by default, adult-controlled, and requiring a verified attempt (HW-03).
 6. Extend answer withholding. Compute the expected answer with the solver for keyless word problems and block replies that contain it. Add a semantic-overlap check for prose answers. Make responsible-ai-svc run an independent check, not the same `checkReply` (HW-04).
 7. Count homework time against the allowance with extended-time accommodations applied (HW-13).
 8. Correct the homework-svc docs (HW-14).
@@ -434,7 +436,7 @@ Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Depends on 
 4. Handle the 503 `cue`.
 5. Convert HEIC on the device before upload, and give a clear message for scanned PDFs (HW-09).
 6. Show a verified result only when the solver checked it (HW-11).
-7. Add the adult reveal-policy setting and an integrity view for parents and teachers (HW-12, decision P3).
+7. Add the adult reveal-policy setting and an integrity view for parents and teachers (HW-12, decision LJ-D3).
 8. Do all of this on web and mobile.
 9. Done when: component tests cover OCR-unavailable, the step plan, read-aloud and the reveal setting, and the strings are in `en.json` and `es.json`.
 
