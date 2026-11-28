@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scoreStudioStep, studioVerdict } from "../src/services/lesson-studio-work.js";
 import { STUDIO_HOST_KEY_CONTRACT, type StudioHostKey } from "../src/services/lesson-studio-plan.js";
+import { studioCheckStatusFor } from "@aivo/lesson-studio";
 
 type Input = Parameters<typeof studioVerdict>[0];
 
@@ -69,4 +70,45 @@ test("complete unscored work waits for review with a prompt to strengthen it", (
   assert.equal(speak.check.status, "review");
   assert.equal(speak.receipt.reasonCode, "adult_review_pending");
   assert.match(speak.check.subject?.revisionPrompt ?? "", /You can still change it/);
+});
+
+test("typed compose work with no subject key asks for more when it is too short", () => {
+  const typed = verdict("compose", workOf({ fields: { o1: "four" } }));
+  assert.equal(typed.check.status, "review");
+  assert.equal(typed.check.subject?.misconception, "answer_too_short");
+  assert.match(typed.check.message, /give your answer and one reason/);
+});
+
+test("no constructed-work step dead-ends on adult_review_pending without a prompt", () => {
+  const cases: Array<[string, Input["work"], string | undefined]> = [
+    ["compose", workOf({ fields: { o1: "one fourth because there are four equal parts" } }), undefined],
+    ["compose", workOf({ fields: { o1: "one fourth because there are four equal parts" } }), "type"],
+    ["compose", workOf({ fields: { o1: "one fourth of the bar" }, strokes: [[{ x: 0.1, y: 0.1 }]] }), "ink"],
+    ["compose", workOf({ fields: { o1: "one fourth because four equal parts" } }), "dictate"],
+    ["sketch", workOf({ description: "the bar has four equal parts and one is shaded", strokes: [[{ x: 0.1, y: 0.1 }]] }), undefined],
+  ];
+  for (const [tool, work, mode] of cases) {
+    const v = verdict(tool, work, mode);
+    if (!v.attempt) continue;
+    if (v.receipt.reasonCode !== "adult_review_pending") continue;
+    assert.ok((v.check.subject?.revisionPrompt ?? "").length > 0, `${tool}/${mode ?? "default"} has no revision prompt`);
+    assert.ok(v.check.message.length > 0, `${tool}/${mode ?? "default"} has no message`);
+  }
+});
+
+test("every constructed-work check status agrees with its receipt, so the /check document parses", () => {
+  const cases: Array<[string, Input["work"], string | undefined]> = [
+    ["sketch", workOf({ strokes: [[{ x: 0.1, y: 0.1 }]] }), undefined],
+    ["sketch", workOf({ description: "parts", strokes: [[{ x: 0.1, y: 0.1 }]] }), undefined],
+    ["compose", workOf({ fields: { o1: "" }, strokes: [[{ x: 0.1, y: 0.1 }]] }), "ink"],
+    ["compose", workOf({ fields: { o1: "four" } }), "dictate"],
+    ["compose", workOf({ fields: { o1: "four" } }), undefined],
+    ["compose", workOf({ fields: { o1: "one fourth because four equal parts" } }), "type"],
+  ];
+  for (const [tool, work, mode] of cases) {
+    const v = verdict(tool, work, mode);
+    if (!v.attempt) continue;
+    assert.equal(v.check.status, studioCheckStatusFor(v.receipt), `${tool}/${mode ?? "default"}`);
+    if (v.check.status === "revise") assert.equal(v.receipt.reasonCode, "revision_requested");
+  }
 });

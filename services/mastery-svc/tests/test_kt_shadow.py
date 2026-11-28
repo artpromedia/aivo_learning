@@ -999,6 +999,8 @@ def test_grep_gate_the_owner_write_paths_do_not_know_the_shadow_and_vice_versa()
         "routes/kt_shadow.py",
         "models/shadow_estimates.py",
         "main.py",
+        # Family erasure deletes every learner store, the shadow's rows included.
+        "routes/governance.py",
     }
     referencing = set()
     for path in SRC.rglob("*.py"):

@@ -5765,8 +5765,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // choice-shuffle/v1: keyed choices go out in a per-serve seeded order. The
     // stored lesson is the shuffled one, so grading, reveals and the
     // reduced-choice subset read the same indexes the client submits.
+    // S4: the session id is minted here, so the order is a pure function of
+    // (learnerId, sessionId, stepId) and a re-render of the session matches it.
+    const preparedSessionId = randomUUID();
     const choiceShuffle = choiceShuffleEnabled()
-      ? shuffleLessonChoices(composed.lesson, { learnerId, attempt: randomUUID() })
+      ? shuffleLessonChoices(composed.lesson, { learnerId, attempt: preparedSessionId })
       : null;
     if (choiceShuffle) composed = { ...composed, lesson: choiceShuffle.lesson };
 
@@ -5870,6 +5873,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const [row] = await tx
         .insert(lessonSessions)
         .values({
+          id: preparedSessionId,
           tenantId,
           learnerId,
           tutorSku,

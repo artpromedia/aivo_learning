@@ -360,14 +360,19 @@ function unscoredWorkGuidance(
     }
     return { revise: false, subject: { misconception: null, revisionPrompt: "Check that every part of your sketch is labelled. You can still change it before it is reviewed." } };
   }
-  if (studio.tool !== "compose") return null;
+  if (studio.tool !== "compose") {
+    return { revise: false, subject: { misconception: null, revisionPrompt: "Look over your work once more and fix anything that does not match the task. You can still change it before it is reviewed." } };
+  }
   if (inputMode === "ink" && !written.trim()) {
     return { revise: true, subject: { misconception: "ink_unreadable", revisionPrompt: "Write your answer in words or numbers in the answer box so it can be checked." } };
   }
   if (inputMode === "dictate" && wordCount(written) < 4) {
     return { revise: true, subject: { misconception: "spoken_answer_too_short", revisionPrompt: "Say a little more: tell your answer and one reason for it." } };
   }
-  if (inputMode === "ink" || inputMode === "dictate") {
+  if (inputMode !== "ink" && inputMode !== "dictate" && wordCount(written) < 3) {
+    return { revise: false, subject: { misconception: "answer_too_short", revisionPrompt: "Write a little more: give your answer and one reason for it." } };
+  }
+  if (inputMode === "ink" || inputMode === "dictate" || written.trim()) {
     return { revise: false, subject: { misconception: null, revisionPrompt: "Read your answer back and check it answers the question. You can still change it before it is reviewed." } };
   }
   return null;
@@ -446,6 +451,9 @@ export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
         workSubject = guidance.subject;
         workFeedback = guidance.subject.revisionPrompt;
         revisionNeeded = guidance.revise;
+        // S5: incomplete work goes back to the learner, not to an adult; the
+        // receipt says so too, so its check status reads "revise".
+        if (guidance.revise) facts = { ...base, result: "incorrect", masteryDelta: 0, reasonCode: "revision_requested", countsTowardMastery: false };
       }
     } else if (score.outcome === "outside_rubric") {
       scorer = score.scorer;
