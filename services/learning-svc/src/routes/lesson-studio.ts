@@ -338,6 +338,9 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
   }, async (request, reply) => {
     const self = await resolveSelfLearner(db, request, reply);
     if (!self) return;
+    // STU-01: Today attaches the studio target only where prepare would serve it. When a fresh studio lesson
+    // cannot be served for this tenant, only an assignment that already holds its generation (a reopen) opens.
+    const canServeFresh = studioServingRefusal(lessonServingDecision(), process.env, { tenantId: self.tenantId }) === null;
     const rows: Array<{ taskOccurrenceId: string | null }> = await db
       .select({ taskOccurrenceId: lessonStudioAssignments.taskOccurrenceId })
       .from(lessonStudioAssignments)
@@ -346,6 +349,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         eq(lessonStudioAssignments.learnerId, self.learnerId),
         eq(lessonStudioAssignments.status, "active"),
         isNotNull(lessonStudioAssignments.taskOccurrenceId),
+        ...(canServeFresh ? [] : [isNotNull(lessonStudioAssignments.authorizedGenerationId)]),
       ))
       .limit(50);
     return {
@@ -484,6 +488,9 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       )
       .limit(1)) as StudioAssignmentRow[];
     if (!assignment && body.taskOccurrenceId) {
+      // STU-01: never create a studio assignment the studio could not serve.
+      const unservable = studioServingRefusal(lessonServingDecision(), process.env, { tenantId: who.tenantId });
+      if (unservable) return sendRefusal(reply, unservable);
       try {
         const materialized = await ensureStudioAssignmentForOccurrence(db, {
           tenantId: who.tenantId,

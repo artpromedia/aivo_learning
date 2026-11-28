@@ -80,6 +80,7 @@ import {
 import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
+import { studioServingRefusal } from "./lesson-studio-generation.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { lessonReserveDepth, recordReserveFill, recordReserveInvalidated } from "../lib/metrics.js";
 
@@ -1382,6 +1383,10 @@ export async function sweepReserveOnce(db: any, opts: SweepOptions = {}): Promis
         decision.state === "paused";
       if (!keepReserveInMode) {
         await invalidate("serving_mode_changed", sql`true`);
+      } else if (decision.state !== "paused" && studioServingRefusal(decision, process.env, { tenantId })) {
+        // STU-03: studio rows are useless where the studio cannot serve this tenant (authored_only, or a non-bridge
+        // tenant under llm_test_bridge); shell rows stay.
+        await invalidate("serving_mode_changed", sql`r.format = 'lesson_studio_v1'`);
       }
 
       await invalidate("prompt_version_changed", sql`r.format = 'lesson_shell' AND r.prompt_version <> ${LESSON_PROMPT_VERSION}`);

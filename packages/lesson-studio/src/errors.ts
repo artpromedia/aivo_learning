@@ -180,7 +180,8 @@ export const readyTutorOfferSchema = z
 export type ReadyTutorOffer = z.infer<typeof readyTutorOfferSchema>;
 
 export const lessonErrorSchema = z.discriminatedUnion("code", [
-  z.object({ ...base("lesson_generation_unavailable"), readyTutors: z.array(readyTutorOfferSchema).max(3).optional() }).strict(),
+  // `retryable: false` when no retry can serve (e.g. reason `authored_only_no_studio_equivalent`).
+  z.object({ ...base("lesson_generation_unavailable"), retryable: z.boolean(), readyTutors: z.array(readyTutorOfferSchema).max(3).optional() }).strict(),
   z.object(base("lesson_generation_paused")).strict(),
   z.object(base("lesson_generation_withheld")).strict(),
   z
@@ -248,6 +249,10 @@ export function readLessonError(httpStatus: number, body: unknown): { code: Less
   const named = body && typeof body === "object" ? ((body as { code?: unknown }).code ?? (body as { error?: unknown }).error) : undefined;
   if (typeof named === "string" && Object.hasOwn(LESSON_ERROR_STATES, named)) {
     const code = named as LessonErrorCode;
+    // A server that says no retry can succeed is believed: never a retry loop.
+    if (code === "lesson_generation_unavailable" && (body as { retryable?: unknown }).retryable === false) {
+      return { code, ...LESSON_ERROR_STATES[code], retryable: false, clientAction: "show_unavailable_keep_saved_work" } as never;
+    }
     return { code, ...LESSON_ERROR_STATES[code] };
   }
   if (httpStatus === 401) return { code: "unauthorized", ...LESSON_ERROR_STATES.unauthorized };
