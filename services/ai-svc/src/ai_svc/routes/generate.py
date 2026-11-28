@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 from ..audit import emit_ai_audit
 from ..internal_secret import internal_sender_secret
@@ -70,6 +70,12 @@ from ..services.instructional_context import (
     strict_mode,
 )
 from ..services.lesson_shell_activities import validate_activity_plan, validate_learner_context
+from ..services.lesson_target import (
+    MAX_BRIDGE_SKILLS,
+    BridgeSkill,
+    PresentationRules,
+    TargetObjective,
+)
 from ..services.llm_gateway import (
     generate_chat_completion,
     generate_completion,
@@ -89,6 +95,8 @@ from ..services.prompt_builder import (
     build_content_generation_prompt,
     build_tutor_system_prompt,
     explicit_response_locale,
+    resolve_objective_topic,
+    validate_topic_matches_grade_target,
 )
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
@@ -225,6 +233,50 @@ class ContentRequest(BaseModel):
     # When sent, they must equal the messages this service builds or nothing
     # is sent to a model (422).
     studio_message_digests: dict | None = None
+    # LJ WS1 (services/lesson_target.py): the enrolled-grade objective the
+    # lesson teaches, the lower-grade skills it may use as scaffolds, and the
+    # delivery-level presentation rules (presentation-rules/1). When sent, the
+    # topic/grade guard checks the objective and the system prompt states both
+    # the objective and the rules. Absent: the prompt is built as before.
+    target_objective: TargetObjective | None = None
+    bridge_skills: list[BridgeSkill] | None = Field(default=None, max_length=MAX_BRIDGE_SKILLS)
+    presentation_rules: PresentationRules | None = None
+
+    def lesson_target_kwargs(self) -> dict[str, Any]:
+        """The three fields as the plain camelCase dicts prompt_builder reads."""
+        return {
+            "target_objective": (
+                self.target_objective.model_dump(by_alias=True, exclude_none=True)
+                if self.target_objective is not None
+                else None
+            ),
+            "bridge_skills": (
+                [b.model_dump(by_alias=True, exclude_none=True) for b in self.bridge_skills]
+                if self.bridge_skills is not None
+                else None
+            ),
+            "presentation_rules": (
+                self.presentation_rules.model_dump(by_alias=True, exclude_none=True)
+                if self.presentation_rules is not None
+                else None
+            ),
+        }
+
+
+def _topic_grade_mismatch(err: ValueError) -> HTTPException:
+    """A topic or target objective that names another grade than grade_target.
+
+    A producer bug (the WS2.2 contradiction: a grade-5 bridge title sent as the
+    topic of a grade-7 lesson). Refused before any model call.
+    """
+    return HTTPException(
+        status_code=422,
+        detail={
+            "error": "topic_grade_mismatch",
+            "message": str(err),
+            "problems": [{"path": "topic", "rule": "topic_grade_mismatch"}],
+        },
+    )
 
 
 class ContentResponse(BaseModel):
@@ -406,22 +458,28 @@ async def generate_content(req: ContentRequest):
                 detail={"error": "invalid learner_context", "problems": context_problems[:8]},
             )
 
-    system_prompt, user_prompt = build_content_generation_prompt(
-        subject=req.subject,
-        topic=req.topic,
-        grade_target=req.grade_target,
-        delivery_level=gate_level,
-        functioning_level=req.functioning_level,
-        brain_context=req.brain_context,
-        content_type=req.content_type,
-        attempts_on_current_topic=req.attempts_on_current_topic,
-        mastery_trend=req.mastery_trend,
-        current_mastery=req.current_mastery,
-        curriculum_context=req.curriculum_context,
-        locale=response_locale,
-        activity_plan=req.activity_plan,
-        learner_context=req.learner_context if req.content_type == "LESSON_SHELL" else None,
-    )
+    try:
+        system_prompt, user_prompt = build_content_generation_prompt(
+            subject=req.subject,
+            topic=req.topic,
+            grade_target=req.grade_target,
+            delivery_level=gate_level,
+            functioning_level=req.functioning_level,
+            brain_context=req.brain_context,
+            content_type=req.content_type,
+            attempts_on_current_topic=req.attempts_on_current_topic,
+            mastery_trend=req.mastery_trend,
+            current_mastery=req.current_mastery,
+            curriculum_context=req.curriculum_context,
+            locale=response_locale,
+            activity_plan=req.activity_plan,
+            learner_context=req.learner_context if req.content_type == "LESSON_SHELL" else None,
+            **req.lesson_target_kwargs(),
+        )
+    except ValueError as e:
+        if "topic_grade_mismatch" not in str(e):
+            raise
+        raise _topic_grade_mismatch(e) from e
     if gate_ctx.ctx is not None:
         system_prompt += "\n\n" + render_instructional_context_block(gate_ctx.ctx)
     if scope.contract is not None:
@@ -1001,6 +1059,29 @@ async def _generate_lesson_studio(
                     "problems": [{"path": name, "rule": "not_part_of_studio_request"}],
                 },
             )
+    if req.presentation_rules is not None:
+        # The studio system message is the kit's, verbatim: presentation rules
+        # could not reach the model, so accepting them would only pretend.
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "invalid studio_request",
+                "problems": [{"path": "presentation_rules", "rule": "not_part_of_studio_request"}],
+            },
+        )
+    if req.target_objective is not None or req.bridge_skills is not None:
+        # The studio prompt does not go through prompt_builder's topic guard,
+        # so run it here: the objective must name the request's grade_target.
+        lesson_target = req.lesson_target_kwargs()
+        try:
+            validate_topic_matches_grade_target(
+                resolve_objective_topic(req.topic, lesson_target["target_objective"]),
+                req.grade_target,
+                lesson_target["target_objective"],
+                check_standard_code=True,
+            )
+        except ValueError as e:
+            raise _topic_grade_mismatch(e) from e
     if req.studio_request is None:
         request, problems = None, [{"path": "studio_request", "rule": "required"}]
     else:
