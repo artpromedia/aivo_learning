@@ -1,6 +1,7 @@
 import { ALL_TUTOR_KEYS } from "./types.js";
 import { SCRATCH_PAD_MODES } from "./mode-registry.js";
 import { SCRATCH_PAD_TEMPLATES } from "./template-registry.js";
+import { resolveScratchPadPolicyForWorkMode } from "./recognition.js";
 const SUPPORT_LEVELS = new Set(["high", "moderate", "light", "independent"]);
 const RECOGNITION_POLICIES = new Set(["none", "assistive", "scored", "human_review"]);
 export function validateActivityRequest(request) {
@@ -70,11 +71,16 @@ export function validateActivityRequest(request) {
 }
 /**
  * Builds a validated request, defaulting template + recognition policy from
- * the mode registry. Throws on invalid combinations so tutor planners fail
- * fast in tests rather than emitting broken surfaces to learners.
+ * the mode registry (and resolving `"scored"` / `"human_review"` when a step
+ * supplies `workMode: "show_work" | "answer_by_ink"`). Throws on invalid
+ * combinations so tutor planners fail fast in tests rather than emitting
+ * broken surfaces to learners.
  */
 export function buildActivityRequest(input) {
     const mode = SCRATCH_PAD_MODES[input.mode];
+    const defaultPolicy = input.workMode && mode
+        ? resolveScratchPadPolicyForWorkMode(input.workMode, mode.defaultRecognitionPolicy, mode.recognitionEnabled)
+        : (mode?.defaultRecognitionPolicy ?? "none");
     const request = {
         tutorKey: input.tutorKey,
         subjectId: input.subjectId,
@@ -86,7 +92,8 @@ export function buildActivityRequest(input) {
         template: input.template ?? mode?.canvasTemplate ?? "blank",
         prompt: input.prompt,
         expectedEvidence: input.expectedEvidence,
-        recognitionPolicy: input.recognitionPolicy ?? mode?.defaultRecognitionPolicy ?? "none",
+        recognitionPolicy: input.recognitionPolicy ?? defaultPolicy,
+        ...(input.workMode ? { workMode: input.workMode } : {}),
         maxTimeSeconds: input.maxTimeSeconds,
         supportLevel: input.supportLevel ?? "moderate",
     };

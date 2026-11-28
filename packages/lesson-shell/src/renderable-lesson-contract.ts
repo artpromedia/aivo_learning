@@ -162,7 +162,7 @@ function hasClosedFormKey(step: Step): boolean {
 function requiresScoringContract(step: Step): boolean {
   if (isScoredKind(step.kind)) return true;
   if (
-    (step.kind === "write" || step.kind === "ink" || step.kind === "move" || step.kind === "pads") &&
+    (step.kind === "ink" || step.kind === "move" || step.kind === "pads") &&
     (step.stage === "guided" || step.stage === "practice" || step.stage === "show")
   ) {
     return true;

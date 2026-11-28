@@ -67,6 +67,11 @@ export type ScratchPadSessionStatus = "draft" | "active" | "submitted" | "review
 export type ScratchPadSupportLevel = "high" | "moderate" | "light" | "independent";
 export type ScratchPadRecognitionPolicy = "none" | "assistive" | "scored" | "human_review";
 /**
+ * LJ WS7 (INK-01, INK-05): working-surface mode declared by a lesson step.
+ * Mirrors `WorkMode` in `@aivo/lesson-shell` without taking a cross-package dep.
+ */
+export type ScratchPadWorkMode = "none" | "scratch" | "show_work" | "answer_by_ink";
+/**
  * Confidence classification for every recognition pass. Low confidence must
  * NEVER auto-mark an answer wrong — it routes to confirmation instead.
  */
@@ -150,6 +155,7 @@ export interface ScratchPadActivityRequest {
     prompt: string;
     expectedEvidence: string[];
     recognitionPolicy: ScratchPadRecognitionPolicy;
+    workMode?: ScratchPadWorkMode;
     maxTimeSeconds?: number;
     supportLevel: ScratchPadSupportLevel;
 }

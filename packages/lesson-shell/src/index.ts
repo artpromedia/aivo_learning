@@ -134,6 +134,51 @@ export * from "./scored-lessons/index.js";
 // WS7: deterministic story and game step-set templates + gate.
 export * from "./templates/story-and-game.js";
 // LJ WS6: unified renderable lesson contract across all 16 subjects & Studio tools.
-export * from "./renderable-lesson-contract.js";
+export {
+  RENDERABLE_LESSON_CONTRACT,
+  RENDERABLE_STEP_KINDS,
+  STUDIO_TOOL_KINDS,
+  SUBJECT_CHECKER_KINDS,
+  CANONICAL_16_SUBJECTS,
+  ALL_16_SUBJECT_CHECK_ROUTING,
+  rubricReviewSchema,
+  renderableLessonContractSchema,
+  hasExplicitScoringContract,
+  validateRenderableLesson,
+  defaultRubricReviewForTutor,
+  type CanonicalSubject,
+  type RenderableLessonEnvelope,
+  type RenderableLessonValidation,
+  type RenderableStepKind,
+  type RubricReviewSpec,
+  type StudioToolKind,
+  type SubjectCheckerKind,
+  type SubjectRoutingEntry,
+} from "./renderable-lesson-contract.js";
 // LJ WS7: lesson-step workMode and work-turn-in/1 contract.
-export * from "./work-mode.js";
+export {
+  WORK_TURN_IN_CONTRACT,
+  WORK_MODES,
+  TURN_IN_WORK_MODES,
+  CONFIRMED_ANSWER_INPUT_MODES,
+  EXPECTED_ANSWER_FORMS,
+  workModeSchema,
+  expectedAnswerFormSchema,
+  workTurnInStrokesRefSchema,
+  workTurnInConfirmedAnswerSchema,
+  workTurnInRecognitionProposalSchema,
+  workTurnInSchema,
+  validateWorkTurnIn,
+  inferDefaultWorkModeForStep,
+  type ConfirmedAnswerInputMode,
+  type ExpectedAnswerForm,
+  type StepWorkModeDefaults,
+  type TurnInWorkMode,
+  type WorkMode,
+  type WorkTurnIn,
+  type WorkTurnInConfirmedAnswer,
+  type WorkTurnInIssue,
+  type WorkTurnInRecognitionProposal,
+  type WorkTurnInStrokesRef,
+  type WorkTurnInValidation,
+} from "./work-mode.js";

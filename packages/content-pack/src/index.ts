@@ -302,4 +302,8 @@ export {
   type LeveledVariantLessonStep,
   type LeveledVariantObjectiveSpec,
 } from "./leveled-variants/math-g7-at-g5-candidates.js";
-export * from "./coverage-floor/lj-d7-floor-candidates.js";
+export {
+  LJ_D7_FLOOR_CANDIDATES,
+  type LjD7BandGroup,
+  type LjD7FloorCandidate,
+} from "./coverage-floor/lj-d7-floor-candidates.js";

@@ -40,7 +40,7 @@ describe("LJ WS6: unified renderable lesson contract, 16-subject check routing, 
       steps: [
         { id: "s1", stage: "ready", kind: "welcome", prompt: "Hi", hints: [] },
         { id: "s2", stage: "learn", kind: "teach", prompt: "Model", hints: [] },
-        { id: "s3", stage: "practice", kind: "write", prompt: "Write a paragraph", hints: [] },
+        { id: "s3", stage: "practice", kind: "ink", prompt: "Write a paragraph", hints: [] },
         { id: "s4", stage: "reflect", kind: "reflect", prompt: "Done", hints: [] },
       ],
       nextUp: "Next",
@@ -65,7 +65,7 @@ describe("LJ WS6: unified renderable lesson contract, 16-subject check routing, 
         {
           id: "s3",
           stage: "practice",
-          kind: "write",
+          kind: "ink",
           prompt: "Draft a debatable claim.",
           hints: [],
           rubricReview: {
