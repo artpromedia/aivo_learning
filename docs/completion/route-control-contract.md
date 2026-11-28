@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 398 | 307 | 773 |
+| apps/web | 400 | 308 | 773 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 119 (119 registered) | — | 304 |
-| **Repo** | **497 + 119 screens** | **336** | **1854** |
+| apps/mobile | 119 (119 registered) | — | 305 |
+| **Repo** | **499 + 119 screens** | **337** | **1855** |
 
 ## apps/web
 
@@ -52,6 +52,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/launch/[screen]` | district_admin | — |
 | `/admin/district/learners` | district_admin | getDistrictSettings (service → services/identity-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictSchools (service → services/identity-svc) |
 | `/admin/district/learners/[id]` | district_admin | getDistrictBrainStatusCounts (next-local → web-bff)<br>getDistrictLearner (service → services/identity-svc)<br>getDistrictLearnerBrainStatus (next-local → web-bff)<br>getDistrictSettings (service → services/identity-svc)<br>overrideLearnerCurriculum (service → services/identity-svc) |
+| `/admin/district/learners/[id]/brain` | district_admin | — |
 | `/admin/district/learners/provision` | district_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/admin/district/measurement` | district_admin | getMeasurementProtocols (service → services/research-svc) |
 | `/admin/district/measurement/[protocolId]` | district_admin | getMeasurementProtocol (service → services/research-svc)<br>getMeasurementProtocolExport (service → services/research-svc) |
@@ -352,6 +353,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/staff/iep/import/[reviewId]` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff)<br>getIepIngestion (next-local → web-bff) |
 | `/staff/iep/new` | staff | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff) |
 | `/staff/me/caseload` | staff | — |
+| `/staff/me/caseload/[learnerId]/brain` | staff | — |
 | `/staff/provider` | staff | — |
 | `/staff/teacher` | staff | listStudentsForTeacher (service → services/family-svc) |
 | `/staff/teacher/adaptive` | staff | — |
@@ -606,7 +608,7 @@ this contract — drift means an unreviewed surface shipped.
 | IepLivingCanonical | yes | — |
 | InviteGate | yes | — |
 | LearnerBaseline | yes | — |
-| LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
+| LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | LearnerDownloads | yes | — |
 | LearnerHome | yes | getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | LearnerMyWork | yes | — |

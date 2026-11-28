@@ -189,7 +189,6 @@ export default defineConfig({
       name: "staging-homework-oversight-chromium",
       testMatch: HOMEWORK_OVERSIGHT_SPEC,
       retries: 0,
-      timeout: 120_000,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

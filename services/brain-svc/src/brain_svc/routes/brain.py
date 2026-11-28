@@ -702,7 +702,7 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
         row_tenant_type = row.get("tenant_type") if row is not None and hasattr(row, "get") else None
         row_parent_id = row.get("parent_id") if row is not None and hasattr(row, "get") else None
         has_parent_email_col = row is not None and hasattr(row, "get") and "parent_email" in row
-        row_parent_email = row.get("parent_email") if has_parent_email_col else None
+        row_parent_email = row.get("parent_email") if row is not None and has_parent_email_col else None
         row_has_active_guardian_seat = bool(
             row.get("has_active_guardian_seat") if row is not None and hasattr(row, "get") else False
         )

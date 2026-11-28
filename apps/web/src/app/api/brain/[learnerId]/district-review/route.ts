@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { appendAudit } from "@/server/core/audit";
 import { authorize, fail, guard, ok } from "@/server/core/http";
+import { getDb } from "@/server/db/client";
 import { canonicalApproveBrain, canonicalDistrictBrainReview, CanonicalBrainWriteError } from "@/server/services/brain/canonicalWrites";
 
 export const runtime = "nodejs";
@@ -58,6 +60,18 @@ export function POST(request: Request, { params }: Route) {
       const after = await canonicalDistrictBrainReview(learnerId, tenantId);
       if (after.approvalStatus !== "approved" || after.version <= before.version) {
         return fail("DISTRICT_REVIEW_NOT_CONFIRMED", "Brain approval could not be confirmed", 503);
+      }
+      try {
+        await appendAudit(await getDb(), {
+          tenantId,
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: "district_brain_approved",
+          resource: `brain/${learnerId}`,
+          metadata: { previousVersion: before.version, approvedVersion: after.version },
+        });
+      } catch {
+        // Canonical approval already persisted in brain-svc; local audit write is best-effort.
       }
       return ok(after);
     } catch (error) {
