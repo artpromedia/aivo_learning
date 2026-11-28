@@ -70,7 +70,7 @@ function brainBase(op: CanonicalBrainWriteError["operation"]): string {
 
 /** The upstream review endpoint verifies district enrollment, staff scope and
  * absence of a parent. Keep the broader upstream review document server-side. */
-export async function canonicalDistrictBrainReview(learnerId: string) {
+export async function canonicalDistrictBrainReview(learnerId: string, tenantId: string) {
   const base = brainBase("review");
   const token = await bearerToken("review");
   let response: Response;
@@ -83,8 +83,13 @@ export async function canonicalDistrictBrainReview(learnerId: string) {
     throw new CanonicalBrainWriteError("review", "unreachable");
   }
   if (!response.ok) throw new CanonicalBrainWriteError("review", `http_${response.status}`, response.status);
-  const row = await response.json().catch(() => null) as { learner_id?: unknown; version?: unknown; approval_status?: unknown } | null;
-  if (row?.learner_id !== learnerId || typeof row.version !== "number" ||
+  const row = await response.json().catch(() => null) as {
+    learner_id?: unknown;
+    tenant_id?: unknown;
+    version?: unknown;
+    approval_status?: unknown;
+  } | null;
+  if (row?.learner_id !== learnerId || row.tenant_id !== tenantId || typeof row.version !== "number" ||
       !Number.isSafeInteger(row.version) || row.version < 1 || typeof row.approval_status !== "string") {
     throw new CanonicalBrainWriteError("review", "invalid_response");
   }

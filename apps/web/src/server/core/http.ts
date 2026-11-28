@@ -5,7 +5,7 @@
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
-import { type Actor, type Permission, can, isAdmin, DEFAULT_TENANT_ID } from "./rbac";
+import { type Actor, type Permission, can, canWriteDistrictBrainReview, isAdmin, DEFAULT_TENANT_ID } from "./rbac";
 import { verifyServiceToken } from "@/lib/services/auth";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import { openSession } from "@/lib/auth/cookie-crypto";
@@ -167,10 +167,16 @@ export function failTyped(
  * 401 if unauthenticated, 403 if the actor lacks the permission, 429 if over the per-actor rate
  * budget, else returns the actor. Deny-by-default: every enterprise route calls this first.
  */
-export async function authorize(perm: Permission): Promise<{ actor: Actor } | NextResponse> {
+export async function authorize(
+  perm: Permission,
+  scope?: "district-brain-review",
+): Promise<{ actor: Actor } | NextResponse> {
   const actor = await getActor();
   if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
-  if (!can(actor, perm)) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
+  const allowed = scope === "district-brain-review" && perm === "brain:write"
+    ? canWriteDistrictBrainReview(actor)
+    : can(actor, perm);
+  if (!allowed) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
   // Distributed budget, most-restrictive-of: per-actor (normal abuse) + per-tenant (a botnet of
   // actors inside one tenant). Shared across replicas via Redis; fails closed in production.
   const rl = await checkRateLimitPolicy([

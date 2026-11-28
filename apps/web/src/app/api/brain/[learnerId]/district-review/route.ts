@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Route = { params: Promise<{ learnerId: string }> };
-const staff = new Set(["teacher", "district_admin"]);
+const staff = new Set(["district_admin", "school_admin", "sped_lead", "teacher", "case_manager", "counselor"]);
 
 function serviceFailure(error: unknown) {
   if (error instanceof CanonicalBrainWriteError) {
@@ -24,9 +24,11 @@ export function GET(_request: Request, { params }: Route) {
   return guard(async () => {
     const permission = await authorize("brain:read");
     if (permission instanceof NextResponse) return permission;
-    if (!staff.has(permission.actor.role)) return fail("FORBIDDEN", "District staff access required", 403);
+    const { actor } = permission;
+    if (!staff.has(actor.role)) return fail("FORBIDDEN", "District staff access required", 403);
+    const tenantId = actor.tenantId;
     try {
-      return ok(await canonicalDistrictBrainReview((await params).learnerId));
+      return ok(await canonicalDistrictBrainReview((await params).learnerId, tenantId));
     } catch (error) {
       return serviceFailure(error);
     }
@@ -35,9 +37,10 @@ export function GET(_request: Request, { params }: Route) {
 
 export function POST(request: Request, { params }: Route) {
   return guard(async () => {
-    const permission = await authorize("brain:write");
+    const permission = await authorize("brain:write", "district-brain-review");
     if (permission instanceof NextResponse) return permission;
-    if (!staff.has(permission.actor.role)) return fail("FORBIDDEN", "District staff access required", 403);
+    const { actor } = permission;
+    if (!staff.has(actor.role)) return fail("FORBIDDEN", "District staff access required", 403);
     const body = await request.json().catch(() => null);
     if (body?.schoolAuthorizationConfirmed !== true || body?.raiAcknowledged !== true ||
         !Number.isSafeInteger(body.version)) {
@@ -45,13 +48,14 @@ export function POST(request: Request, { params }: Route) {
     }
 
     const { learnerId } = await params;
+    const tenantId = actor.tenantId;
     try {
-      const before = await canonicalDistrictBrainReview(learnerId);
+      const before = await canonicalDistrictBrainReview(learnerId, tenantId);
       if (before.version !== body.version || before.approvalStatus !== "pending_parent_review") {
         return fail("DISTRICT_REVIEW_CHANGED", "Reload the brain review before trying again", 409);
       }
       await canonicalApproveBrain(learnerId);
-      const after = await canonicalDistrictBrainReview(learnerId);
+      const after = await canonicalDistrictBrainReview(learnerId, tenantId);
       if (after.approvalStatus !== "approved" || after.version <= before.version) {
         return fail("DISTRICT_REVIEW_NOT_CONFIRMED", "Brain approval could not be confirmed", 503);
       }
