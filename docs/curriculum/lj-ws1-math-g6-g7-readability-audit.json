@@ -1,0 +1,583 @@
+{
+  "schema": "aivo.curriculum.readability-audit/v1",
+  "generatedAt": "2026-11-28",
+  "workstream": "LJ-WS1",
+  "deliveryCeilingFk": 6.5,
+  "scorer": "@aivo/pedagogy fleschKincaidGrade",
+  "lessonShellGrade6And7Templates": [
+    {
+      "id": "nova.balance-equations.v1",
+      "gradeBand": "6",
+      "skillCode": "6.EE.B.7 — Solve one-step equations",
+      "graphSkillIds": [
+        "ccss-math.6.EE.B.5"
+      ],
+      "fkGrade": 2.92,
+      "words": 781,
+      "exceedsG5Ceiling6_5": false
+    },
+    {
+      "id": "nova.coordinate-plane.v1",
+      "gradeBand": "6",
+      "skillCode": "6.G.A.3 — Polygons in the coordinate plane",
+      "graphSkillIds": [
+        "ccss-math.5.G.A.1"
+      ],
+      "fkGrade": 3.1,
+      "words": 707,
+      "exceedsG5Ceiling6_5": false
+    }
+  ],
+  "contentPacks": {
+    "g6": {
+      "packId": "math-g6-lessons-fall-2026",
+      "gradeBand": "6",
+      "overallFkGrade": 6.54,
+      "totalSkills": 42,
+      "exceedingG5CeilingCount": 25,
+      "skills": [
+        {
+          "skillId": "ccss-math.6.EE.A.1",
+          "fkGrade": 7.88,
+          "words": 359,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.EE.A.2a",
+          "fkGrade": 5.79,
+          "words": 434,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.EE.A.2b",
+          "fkGrade": 6.78,
+          "words": 473,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.EE.A.2c",
+          "fkGrade": 6.24,
+          "words": 378,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.EE.A.3",
+          "fkGrade": 7.48,
+          "words": 409,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.EE.A.4",
+          "fkGrade": 7.9,
+          "words": 518,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.EE.B.5.inequalities",
+          "fkGrade": 7.03,
+          "words": 449,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.EE.B.6",
+          "fkGrade": 5.92,
+          "words": 469,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.EE.B.7",
+          "fkGrade": 4.32,
+          "words": 410,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.EE.B.8",
+          "fkGrade": 7.61,
+          "words": 533,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.EE.C.9",
+          "fkGrade": 8.27,
+          "words": 581,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.G.A.1",
+          "fkGrade": 7.4,
+          "words": 496,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.G.A.2",
+          "fkGrade": 6.94,
+          "words": 516,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.G.A.3",
+          "fkGrade": 6.74,
+          "words": 503,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.G.A.4",
+          "fkGrade": 6.63,
+          "words": 497,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.NS.A.1",
+          "fkGrade": 5.65,
+          "words": 435,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.B.2",
+          "fkGrade": 7.04,
+          "words": 416,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.NS.B.3",
+          "fkGrade": 6.95,
+          "words": 382,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.NS.B.4",
+          "fkGrade": 7.13,
+          "words": 506,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.5",
+          "fkGrade": 8.58,
+          "words": 562,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.6a",
+          "fkGrade": 4.77,
+          "words": 498,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.6b",
+          "fkGrade": 6.07,
+          "words": 441,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.6c",
+          "fkGrade": 6.02,
+          "words": 551,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.7a",
+          "fkGrade": 5.21,
+          "words": 490,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.7b",
+          "fkGrade": 6.46,
+          "words": 544,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.7c",
+          "fkGrade": 5.52,
+          "words": 466,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.7d",
+          "fkGrade": 5.11,
+          "words": 631,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.NS.C.8",
+          "fkGrade": 6.51,
+          "words": 483,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.1",
+          "fkGrade": 8.49,
+          "words": 563,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.2",
+          "fkGrade": 4.91,
+          "words": 481,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.3",
+          "fkGrade": 4.8,
+          "words": 534,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.3a",
+          "fkGrade": 6.7,
+          "words": 647,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.3c",
+          "fkGrade": 4.06,
+          "words": 440,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.3d",
+          "fkGrade": 6.41,
+          "words": 437,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.SP.A.1",
+          "fkGrade": 8.58,
+          "words": 589,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.SP.A.2",
+          "fkGrade": 8.63,
+          "words": 667,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.SP.A.3",
+          "fkGrade": 7.87,
+          "words": 576,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.SP.B.4",
+          "fkGrade": 7.63,
+          "words": 627,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.SP.B.5",
+          "fkGrade": 5.27,
+          "words": 489,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.SP.B.5.context",
+          "fkGrade": 8.02,
+          "words": 656,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.SP.B.5c",
+          "fkGrade": 6.91,
+          "words": 526,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.6.SP.B.5d",
+          "fkGrade": 8.82,
+          "words": 646,
+          "exceedsG5Ceiling6_5": true
+        }
+      ]
+    },
+    "g7": {
+      "packId": "math-g7-lessons-fall-2026",
+      "gradeBand": "7",
+      "overallFkGrade": 6.47,
+      "totalSkills": 36,
+      "exceedingG5CeilingCount": 16,
+      "skills": [
+        {
+          "skillId": "ccss-math.7.EE.A.1",
+          "fkGrade": 6.07,
+          "words": 396,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.EE.A.2",
+          "fkGrade": 5.21,
+          "words": 499,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.EE.B.3",
+          "fkGrade": 4.91,
+          "words": 463,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.EE.B.4a",
+          "fkGrade": 4.37,
+          "words": 517,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.EE.B.4b",
+          "fkGrade": 5.79,
+          "words": 502,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.G.A.1",
+          "fkGrade": 4.96,
+          "words": 533,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.G.A.2",
+          "fkGrade": 7.78,
+          "words": 552,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.G.A.3",
+          "fkGrade": 7.88,
+          "words": 500,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.G.B.4",
+          "fkGrade": 5.86,
+          "words": 476,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.G.B.5",
+          "fkGrade": 6.87,
+          "words": 457,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.G.B.6",
+          "fkGrade": 6.84,
+          "words": 550,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.1a",
+          "fkGrade": 5.77,
+          "words": 431,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.1b",
+          "fkGrade": 3.56,
+          "words": 434,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.1c",
+          "fkGrade": 5.6,
+          "words": 417,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.1d",
+          "fkGrade": 5.01,
+          "words": 367,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.2a",
+          "fkGrade": 6.48,
+          "words": 458,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.2b",
+          "fkGrade": 7.1,
+          "words": 418,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.2c",
+          "fkGrade": 5.97,
+          "words": 382,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.2d",
+          "fkGrade": 9.79,
+          "words": 372,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.NS.A.3",
+          "fkGrade": 4.86,
+          "words": 443,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.1",
+          "fkGrade": 5.81,
+          "words": 489,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.2",
+          "fkGrade": 7.34,
+          "words": 558,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.2c",
+          "fkGrade": 6.27,
+          "words": 481,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.2d",
+          "fkGrade": 6.06,
+          "words": 566,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.3",
+          "fkGrade": 6.36,
+          "words": 436,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.SP.A.1",
+          "fkGrade": 10.85,
+          "words": 593,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.A.2",
+          "fkGrade": 9.17,
+          "words": 544,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.B.3",
+          "fkGrade": 5.21,
+          "words": 583,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.SP.B.4",
+          "fkGrade": 8.31,
+          "words": 646,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.5",
+          "fkGrade": 7.97,
+          "words": 461,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.6",
+          "fkGrade": 8.53,
+          "words": 488,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.7a",
+          "fkGrade": 8.18,
+          "words": 511,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.7b",
+          "fkGrade": 6.97,
+          "words": 504,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.8a",
+          "fkGrade": 7.25,
+          "words": 467,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.8b",
+          "fkGrade": 7.48,
+          "words": 507,
+          "exceedsG5Ceiling6_5": true
+        },
+        {
+          "skillId": "ccss-math.7.SP.C.8c",
+          "fkGrade": 6.44,
+          "words": 599,
+          "exceedsG5Ceiling6_5": false
+        }
+      ]
+    },
+    "band68": {
+      "packId": "math-6-8-fall-2026",
+      "gradeBand": "6",
+      "overallFkGrade": 2.36,
+      "totalSkills": 9,
+      "exceedingG5CeilingCount": 0,
+      "skills": [
+        {
+          "skillId": "ccss-math.6.RP.A.1",
+          "fkGrade": 5.82,
+          "words": 224,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.2c",
+          "fkGrade": 2.84,
+          "words": 294,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.8.EE.B.6",
+          "fkGrade": 3.09,
+          "words": 327,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.8.F.B.4",
+          "fkGrade": 2.34,
+          "words": 493,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.3a",
+          "fkGrade": 2.65,
+          "words": 404,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.2",
+          "fkGrade": 0,
+          "words": 180,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.6.RP.A.3c",
+          "fkGrade": 0.38,
+          "words": 137,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.3",
+          "fkGrade": 2.67,
+          "words": 246,
+          "exceedsG5Ceiling6_5": false
+        },
+        {
+          "skillId": "ccss-math.7.RP.A.2d",
+          "fkGrade": 1.26,
+          "words": 161,
+          "exceedsG5Ceiling6_5": false
+        }
+      ]
+    }
+  },
+  "leveledG7AtG5CandidateCount": 16
+}

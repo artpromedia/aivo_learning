@@ -47,4 +47,9 @@ export * from "./legacy.js";
 export * from "./seat-rates.js";
 export * from "./offers.js";
 export * from "./homework-helper.js";
+export {
+  HOMEWORK_HELPER_EXTENDED_TIME_FACTOR,
+  HOMEWORK_HELPER_MAX_TIME_FACTOR,
+  homeworkHelperTimeFactor,
+} from "./homework-helper.js";
 export * from "./parent-iep-report.js";

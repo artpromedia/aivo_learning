@@ -33,7 +33,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY ml/runtime/requirements-media.txt ./requirements-media.txt
-RUN pip install --no-cache-dir --prefix=/install -r requirements-media.txt
+# The worker runs on CPU (AIVO_MEDIA_DEVICE=cpu). Install torch from the CPU-only
+# index first: the default PyPI wheel drags in several GB of CUDA libraries,
+# which exhausted runner disk. PYTHONPATH lets the second pip see that torch is
+# already satisfied so it is not replaced by the CUDA build.
+RUN pip install --no-cache-dir --prefix=/install \
+        --index-url https://download.pytorch.org/whl/cpu \
+        "$(grep -E '^torch[<>=]' requirements-media.txt)" \
+    && PYTHONPATH=/install/lib/python3.12/site-packages \
+        pip install --no-cache-dir --prefix=/install -r requirements-media.txt \
+    && ! ls /install/lib/python3.12/site-packages | grep -qiE '^(nvidia|triton|cuda)'
 
 # ── Runtime ───────────────────────────────────────────────────────────────────
 FROM python:3.12-slim

@@ -29,6 +29,7 @@ interface Case {
   rung?: string;
   choices?: string[];
   learner_text?: string;
+  source_text?: string;
   outcome: "pass" | "rewrite" | "block";
   codes?: string[];
 }
@@ -37,21 +38,29 @@ const fixture = JSON.parse(readFileSync(resolve(fixtures, "cases.json"), "utf8")
   version: string;
   cases: Case[];
 };
+const ljWs5Fixture = JSON.parse(readFileSync(resolve(fixtures, "lj-ws5-cases.json"), "utf8")) as {
+  version: string;
+  cases: Case[];
+};
+const allCases: Case[] = [...fixture.cases, ...ljWs5Fixture.cases];
 
 describe("answer-withholding/1 shared fixture", () => {
   it("is the version this package implements and holds at least 60 cases", () => {
     expect(fixture.version).toBe(VALIDATOR_VERSION);
+    expect(ljWs5Fixture.version).toBe(VALIDATOR_VERSION);
     expect(fixture.cases.length).toBeGreaterThanOrEqual(60);
-    expect(new Set(fixture.cases.map((c) => c.id)).size).toBe(fixture.cases.length);
+    expect(ljWs5Fixture.cases.length).toBe(24);
+    expect(new Set(allCases.map((c) => c.id)).size).toBe(allCases.length);
   });
 
-  it.each(fixture.cases.map((c) => [c.id, c] as const))("%s", (_id, c) => {
+  it.each(allCases.map((c) => [c.id, c] as const))("%s", (_id, c) => {
     const verdict = checkReply(c.reply, {
       expectedAnswer: c.expected_answer,
       problemText: c.problem_text,
       rung: c.rung,
       choices: c.choices,
       learnerText: c.learner_text,
+      sourceText: c.source_text,
     });
     expect(verdict.outcome).toBe(c.outcome);
     for (const code of c.codes ?? []) expect(verdict.codes).toContain(code);

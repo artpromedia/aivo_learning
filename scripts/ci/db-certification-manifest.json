@@ -1095,7 +1095,7 @@
         "dbSuiteSkip("
       ],
       "concurrency": 3,
-      "timeoutMinutes": 40,
+      "timeoutMinutes": 55,
       "acceptance": {
         "p04-durable-completion-and-recovery": [
           "tests/lesson-shell-p04-durable-completion.test.ts",
@@ -1676,7 +1676,7 @@
         },
         {
           "file": "tests/ls3-studio-today-source.integration.test.ts",
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "tests/ls3-studio-work.integration.test.ts",

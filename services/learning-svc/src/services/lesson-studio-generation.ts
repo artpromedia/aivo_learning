@@ -122,15 +122,19 @@ export interface LessonStudioRefusal {
 }
 
 /** The HTTP status and the validated `aivo.lesson-error.v1` body of a refusal. */
+const NON_RETRYABLE_STUDIO_REASONS: ReadonlySet<string> = new Set(["authored_only_no_studio_equivalent"]);
+
 export function lessonStudioErrorReply(refusal: LessonStudioRefusal): { status: number; body: Record<string, unknown> } {
   if (refusal.code === DISCOVERY_REVIEW_REQUIRED) return { status: 409, body: { error: DISCOVERY_REVIEW_REQUIRED, state: "missing_brain" } };
   const state = LESSON_ERROR_STATES[refusal.code];
   const reason = refusal.reason && /^[a-z][a-z0-9_]{0,79}$/.test(refusal.reason) ? refusal.reason : undefined;
+  // STU-01: a deployment with no studio equivalent never starts serving on a retry.
+  const retryable = reason && NON_RETRYABLE_STUDIO_REASONS.has(reason) ? false : state.retryable;
   const body = {
     contract: LESSON_ERROR_CONTRACT,
     error: refusal.code,
     code: refusal.code,
-    retryable: state.retryable,
+    retryable,
     state: state.state,
     ...(reason ? { reason } : {}),
     ...(refusal.extra ?? {}),
@@ -138,7 +142,7 @@ export function lessonStudioErrorReply(refusal: LessonStudioRefusal): { status: 
   const parsed = lessonErrorSchema.safeParse(body);
   if (!parsed.success) {
     // A refusal this service built wrongly is still answered with its code; never with an unchecked extra.
-    const bare = { contract: LESSON_ERROR_CONTRACT, error: refusal.code, code: refusal.code, retryable: state.retryable, state: state.state, ...(reason ? { reason } : {}) };
+    const bare = { contract: LESSON_ERROR_CONTRACT, error: refusal.code, code: refusal.code, retryable, state: state.state, ...(reason ? { reason } : {}) };
     return { status: state.httpStatus, body: bare };
   }
   return { status: state.httpStatus, body: parsed.data as Record<string, unknown> };

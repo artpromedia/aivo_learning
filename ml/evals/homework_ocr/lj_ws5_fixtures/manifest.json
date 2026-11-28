@@ -1,0 +1,86 @@
+[
+  {
+    "id": "syn-ws5-multi-problem-01",
+    "image": "syn-ws5-multi-problem-01.png",
+    "mime": "image/png",
+    "category": "multi_problem_page",
+    "locale": "en",
+    "rotation_degrees": 0,
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Compute: 3/4 + 1/8 = ?",
+      "2. Multiply: 27 x 14 = ?",
+      "3. Divide: 432 / 12 = ?",
+      "4. Find the area of a 9 m by 6 m garden.",
+      "5. Round 4.678 to the nearest hundredth.",
+      "6. Write an equivalent fraction for 6/9."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "231bd88a9e0eb5163c7b213d25097d9054530c8bd6d7fbd41e26bd2ee49e1f02"
+  },
+  {
+    "id": "syn-ws5-rotated-90-01",
+    "image": "syn-ws5-rotated-90-01.png",
+    "mime": "image/png",
+    "category": "rotated_photo",
+    "locale": "en",
+    "rotation_degrees": 90,
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Solve for x: 3x + 7 = 22",
+      "2. Evaluate 2n - 5 when n = 9.",
+      "3. Write an inequality for: at least 12 books."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": true,
+    "sha256": "789775e44fa507466b180ec73f9acaf57bf017f18a67e87565a37faac17eadb1"
+  },
+  {
+    "id": "syn-ws5-rotated-180-01",
+    "image": "syn-ws5-rotated-180-01.png",
+    "mime": "image/png",
+    "category": "rotated_photo",
+    "locale": "en",
+    "rotation_degrees": 180,
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. What role do decomposers play in a forest food web?",
+      "2. Give one example of a producer from the diagram."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": true,
+    "sha256": "8614292cff8791ec6acaec8de63e15edea1bf01c7634a7df3d7c5487f8af074e"
+  },
+  {
+    "id": "syn-ws5-handwriting-es-01",
+    "image": "syn-ws5-handwriting-es-01.png",
+    "mime": "image/png",
+    "category": "handwriting_spanish",
+    "locale": "es",
+    "rotation_degrees": 0,
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Suma las fracciones: 2/5 + 1/5 = ?",
+      "2. Una caja tiene 6 filas de 8 lapices. Cuantos hay?",
+      "3. Resuelve: 45 - 19 = ?"
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": true,
+    "sha256": "6f2e4ecbf689dace7fb5f5d177b9b2ef5258c78784e5eca29c56605c1ac3e10a"
+  },
+  {
+    "id": "syn-ws5-heic-container-01",
+    "image": "syn-ws5-heic-container-01.heic",
+    "mime": "image/heic",
+    "category": "heic_container_probe",
+    "locale": "en",
+    "rotation_degrees": 0,
+    "dataOrigin": "synthetic",
+    "expected_problems": [],
+    "expected_outcome": "transcode_or_honest_unsupported_heic",
+    "expected_needs_confirmation": true,
+    "container_brand": "heic",
+    "sha256": "4782d93ab6bcb869379438837bbd41311f642366442b7cc493d793a124c29075"
+  }
+]

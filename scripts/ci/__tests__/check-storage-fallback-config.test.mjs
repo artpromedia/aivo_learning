@@ -40,7 +40,7 @@ const layers = (envText, serviceText) => [
 test("the committed staging and production values give every SYLLABUS helper durable storage", () => {
   const { findings, report } = checkStorageFallbackConfig();
   assert.deepEqual(findings, [], JSON.stringify(findings, null, 2));
-  const enforced = report.filter((r) => r.enforced);
+  const enforced = report.filter((r) => r.enforced && r.bucketVar === "SYLLABUS_S3_BUCKET");
   const files = [...new Set(enforced.map((r) => r.file))].sort();
   assert.deepEqual(files, [
     "services/family-svc/src/lib/curriculum-storage.ts",
@@ -137,10 +137,79 @@ test("helpers outside the enforced set are reported, never failed", () => {
   const iep = { service: "assessment-svc", file: "services/assessment-svc/src/lib/iep-document-storage.ts", dirVar: "IEP_DOCS_DATA_DIR", fallback: ".data/iep-documents", bucketVar: "IEP_DOCS_S3_BUCKET" };
   const { findings, report } = checkStorageFallbackConfig({
     helpers: [SYLLABUS_HELPER, iep],
+    enforced: ["SYLLABUS_S3_BUCKET"],
     layersFor: () => layers('env:\n  SYLLABUS_S3_BUCKET: "b-1"\n'),
   });
   assert.deepEqual(findings, []);
   const iepRows = report.filter((r) => r.bucketVar === "IEP_DOCS_S3_BUCKET");
   assert.equal(iepRows.length, 2);
   assert.ok(iepRows.every((r) => r.enforced === false && r.configured === false));
+});
+
+// INK-03: learning-svc scratch pad turn-in and tutor-svc homework ink / K
+// photos fall back to ".data/scratch-pad" (relative to WORKDIR /app) on the
+// read-only root filesystem when SCRATCH_PAD_S3_BUCKET is unset.
+test("the committed values give the learning-svc and tutor-svc scratch pad stores a bucket", () => {
+  const { findings, report } = checkStorageFallbackConfig();
+  assert.deepEqual(findings, [], JSON.stringify(findings, null, 2));
+  const rows = report.filter((r) => r.bucketVar === "SCRATCH_PAD_S3_BUCKET");
+  assert.deepEqual([...new Set(rows.map((r) => r.file))].sort(), [
+    "services/learning-svc/src/lib/scratch-pad-storage.ts",
+    "services/tutor-svc/src/lib/k-artifact-storage.ts",
+  ]);
+  assert.equal(rows.length, 4);
+  for (const r of rows) {
+    assert.equal(r.enforced, true);
+    assert.equal(r.configured, true, `${r.service} ${r.environment}: ${r.via}`);
+    assert.match(r.via, new RegExp(`^SCRATCH_PAD_S3_BUCKET=aivo-${r.environment === "production" ? "prod" : "staging"}-scratch-pad$`));
+    assert.equal(r.source, `infra/helm/aivo-service/values-${r.environment}-${r.service}.yaml`);
+  }
+});
+
+test("without SCRATCH_PAD_* in the service values both scratch pad stores fail in both environments", () => {
+  const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+  const { findings } = checkStorageFallbackConfig({
+    layersFor: (environment, service) => {
+      const svcRel = `infra/helm/aivo-service/values-${environment}-${service}.yaml`;
+      let svcText;
+      try {
+        svcText = read(svcRel)
+          .split("\n")
+          .filter((l) => !/^\s+SCRATCH_PAD_/.test(l))
+          .join("\n");
+      } catch {
+        svcText = undefined;
+      }
+      return [
+        { file: "values.yaml", text: CHART_VALUES },
+        { file: `values-${environment}.yaml`, text: read(`infra/helm/aivo-service/values-${environment}.yaml`) },
+        ...(svcText === undefined ? [] : [{ file: svcRel, text: svcText }]),
+      ];
+    },
+  });
+  assert.equal(findings.length, 4, JSON.stringify(findings, null, 2)); // 2 helpers x 2 environments
+  assert.ok(findings.every((f) => f.rule === "STORAGE-FALLBACK-UNCONFIGURED"));
+  assert.ok(findings.some((f) => /learning-svc production: neither SCRATCH_PAD_S3_BUCKET nor SCRATCH_PAD_LOCAL_DIR is set/.test(f.message)));
+  assert.ok(findings.some((f) => /tutor-svc staging:/.test(f.message)));
+});
+
+test("findStorageHelpers recognises a relative string fallback and an injected env object", () => {
+  const learning = [
+    'const S3_BUCKET = process.env.SCRATCH_PAD_S3_BUCKET || "";',
+    'const LOCAL_DIR = process.env.SCRATCH_PAD_LOCAL_DIR || ".data/scratch-pad";',
+  ].join("\n");
+  assert.deepEqual(findStorageHelpers(learning), [
+    { dirVar: "SCRATCH_PAD_LOCAL_DIR", fallback: ".data/scratch-pad", bucketVar: "SCRATCH_PAD_S3_BUCKET" },
+  ]);
+  const tutor = [
+    'const bucket = () => env.SCRATCH_PAD_S3_BUCKET || "";',
+    'const localDir = () => resolve(env.SCRATCH_PAD_LOCAL_DIR || ".data/scratch-pad");',
+  ].join("\n");
+  assert.deepEqual(findStorageHelpers(tutor), [
+    { dirVar: "SCRATCH_PAD_LOCAL_DIR", fallback: ".data/scratch-pad", bucketVar: "SCRATCH_PAD_S3_BUCKET" },
+  ]);
+  // An absolute literal is not under the application directory.
+  assert.deepEqual(findStorageHelpers('process.env.X_S3_BUCKET; const d = process.env.X_DIR || "/var/lib/x";'), []);
+  // A name that only ends in "env" is not an env object.
+  assert.deepEqual(findStorageHelpers('myenv.X_S3_BUCKET; const d = myenv.X_DIR || ".data/x";'), []);
 });

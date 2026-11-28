@@ -342,6 +342,39 @@ test.beforeAll(async () => {
       );
       return;
     }
+    if (url.startsWith("/api/internal/iep/cutover")) {
+      // Tenant IEP cutover flag read by web's readDistrictIepSummary(): this
+      // hermetic harness exercises the web-local PGlite IEP compliance model.
+      const parsed = new URL(url, `http://127.0.0.1:${STUB_PORT}`);
+      const tenantId = parsed.searchParams.get("tenantId") ?? TENANT;
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ tenantId, enabled: false }));
+      return;
+    }
+    if (url.startsWith("/api/district/setup")) {
+      // DistrictFirstRunChecklist fetches setup state on /admin mount; answer
+      // with completed setup so the dashboard hygiene gate stays 404-free.
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          district: { id: TENANT, name: DISTRICT_NAME },
+          setupComplete: true,
+          canComplete: true,
+          counts: { schools: 24, staff: 3, learners: 12847, pendingInvites: 0 },
+          checklist: {
+            schools: true,
+            staff: true,
+            branding: true,
+            sso: true,
+            rostering: true,
+            dataAgreement: true,
+            seats: true,
+            learnerCredentials: true,
+          },
+        }),
+      );
+      return;
+    }
     if (url.includes("/overview")) {
       overviewHits += 1;
       switch (scenario) {

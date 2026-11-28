@@ -282,3 +282,28 @@ export { P5_SCIENCE_SKILL_GAPS } from "./scenes/science912.js";
 export * from "./p7-activities.js";
 export * from "./whole-learner-exemplars.js";
 export * from "./whole-learner-coverage.js";
+export {
+  MATH_LOAD_BANDS,
+  MATH_LOAD_BAND_ORDER,
+  getMathLoadBand,
+  checkMathLoadAgainstBand,
+  type MathLoadBand,
+  type MathLoadCheckInput,
+  type MathLoadCheckResult,
+  type MathLoadDecimalPolicy,
+  type MathLoadFractionPolicy,
+  type MathLoadGrade,
+  type MathLoadProseGuidance,
+  type MathLoadViolation,
+} from "./math-load-bands.js";
+export {
+  MATH_G7_AT_G5_VARIANT_CANDIDATES,
+  type LeveledVariantCandidate,
+  type LeveledVariantLessonStep,
+  type LeveledVariantObjectiveSpec,
+} from "./leveled-variants/math-g7-at-g5-candidates.js";
+export {
+  LJ_D7_FLOOR_CANDIDATES,
+  type LjD7BandGroup,
+  type LjD7FloorCandidate,
+} from "./coverage-floor/lj-d7-floor-candidates.js";

@@ -37,8 +37,8 @@ function DeletionForm({ learners }: { learners: Learner[] }) {
   return <View style={{ gap: 6 }}>
     <Text accessibilityRole="header">{t("title")}</Text>
     <Text>{t("impact")}</Text><Text>{t("billing")}</Text>
-    <Action label="App Store" onPress={() => openStore("https://apps.apple.com/account/subscriptions")} />
-    <Action label="Google Play" onPress={() => openStore("https://play.google.com/store/account/subscriptions")} />
+    <Action label={t("appStore")} onPress={() => openStore("https://apps.apple.com/account/subscriptions")} />
+    <Action label={t("googlePlay")} onPress={() => openStore("https://play.google.com/store/account/subscriptions")} />
     {linkFailed || failed || history.status === "error" ? <Text accessibilityRole="alert">{t("error")}</Text> : null}
     <Action label={t("refresh")} disabled={busy || history.status === "loading"} onPress={history.reload} />
     {history.status === "success" && <>

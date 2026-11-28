@@ -68,7 +68,7 @@ export function POST(request: Request, { params }: Route) {
           actorRole: actor.role,
           action: "district_brain_approved",
           resource: `brain/${learnerId}`,
-          metadata: { previousVersion: before.version, approvedVersion: after.version },
+          details: { previousVersion: before.version, approvedVersion: after.version },
         });
       } catch {
         // Canonical approval already persisted in brain-svc; local audit write is best-effort.

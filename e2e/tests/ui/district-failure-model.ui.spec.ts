@@ -88,11 +88,45 @@ function overviewBody(kind: "live" | "stale_lkg" | "one_source") {
       state: "ok",
       score: 92,
       calculationVersion: "district-evidence-v1",
-      controlModel: Array.from({ length: 16 }, (_, i) => `control-${i}`),
-      includedControls: Array.from({ length: 16 }, (_, i) => `control-${i}`),
+      controlModel: [
+        "dpa-status",
+        "ferpa-agreement",
+        "coppa-consent",
+        "data-residency",
+        "retention-configured",
+        "sso-enforcement",
+        "mfa-adoption",
+        "staff-access-reviews",
+        "staff-training",
+        "roster-accuracy",
+        "consent-coverage",
+        "iep-timeliness",
+        "dormant-accounts",
+        "export-hygiene",
+        "required-notices",
+        "policy-exceptions",
+      ],
+      includedControls: [
+        "dpa-status",
+        "ferpa-agreement",
+        "coppa-consent",
+        "data-residency",
+        "retention-configured",
+        "sso-enforcement",
+        "mfa-adoption",
+        "staff-access-reviews",
+        "staff-training",
+        "roster-accuracy",
+        "consent-coverage",
+        "iep-timeliness",
+        "dormant-accounts",
+        "export-hygiene",
+        "required-notices",
+        "policy-exceptions",
+      ],
       excludedControls: [],
       weights: {},
-      missingEvidence: ["control-3", "control-7"],
+      missingEvidence: ["mfa-adoption", "staff-training"],
       reasonCode: "",
       remediationPath: "/admin/district/settings",
     },
@@ -158,6 +192,11 @@ test.beforeAll(async () => {
       });
       return;
     }
+    if (url.startsWith("/api/comms/tasks")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ tasks: [], unread: 0 }));
+      return;
+    }
     if (url.startsWith("/api/auth/memberships")) {
       // identity-svc stays UP in every scenario: the header identity must
       // not depend on the analytics overview (WS-F).
@@ -165,6 +204,35 @@ test.beforeAll(async () => {
       res.end(
         JSON.stringify({
           workspaces: [{ tenantId: TENANT, tenantName: DISTRICT_NAME, type: "B2B_DISTRICT", role: "district_admin", current: true }],
+        }),
+      );
+      return;
+    }
+    if (url.startsWith("/api/internal/iep/cutover")) {
+      const parsed = new URL(url, `http://127.0.0.1:${STUB_PORT}`);
+      const tenantId = parsed.searchParams.get("tenantId") ?? TENANT;
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ tenantId, enabled: false }));
+      return;
+    }
+    if (url.startsWith("/api/district/setup")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          district: { id: TENANT, name: DISTRICT_NAME },
+          setupComplete: true,
+          canComplete: true,
+          counts: { schools: 24, staff: 3, learners: 12847, pendingInvites: 0 },
+          checklist: {
+            schools: true,
+            staff: true,
+            branding: true,
+            sso: true,
+            rostering: true,
+            dataAgreement: true,
+            seats: true,
+            learnerCredentials: true,
+          },
         }),
       );
       return;

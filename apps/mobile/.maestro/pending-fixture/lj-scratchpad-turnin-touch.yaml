@@ -1,0 +1,121 @@
+# LJ WS7 acceptance: a scrap pad that counts, finger (touch) on mobile.
+# INK-01, INK-02, INK-07, INK-09, INK-11; decision LJ-D6.
+#
+# A learner writes "12" with a finger on a lesson step that takes written work,
+# turns it in, confirms the answer through the normal input (the confirmed
+# answer is what is scored; handwriting never goes to a hosted model), sees
+# judged feedback, and the parent then sees the work, the step and the verdict.
+#
+# PENDING, like the other files in this directory: it lives in pending-fixture/
+# so config.yaml, the Mobile E2E flow selector, the journey-group map and the
+# testID audit do not pick it up. The testIDs below do not exist yet; the
+# mobile pad host and turn-in UI (Codex lane) add them, and the turn-in route
+# (Devin lane) must be on staging. Then move this file into flows/, add it to
+# a journey group in scripts/e2e-journey-groups.mjs, and run the mobile lane.
+# The same ids are used as data-testid on web (e2e/tests/lj/scratchpad-turnin.spec.ts).
+#
+# testID contract:
+#   work-capture        root of the step's turn-in area
+#   turnin-canvas       drawing surface
+#   turnin-stroke-count text node with the committed stroke count (accessibility value)
+#   turnin-submit       "Turn in"
+#   turnin-answer       learner-confirmed answer field (LJ-D6)
+#   turnin-confirm      confirm the answer
+#   turnin-feedback     judged feedback panel
+#   work-review-item-<scratchPadSessionId>   adult work list row
+#   work-review-preview / work-review-step / work-review-verdict   inside that row
+#
+# Variables (synthetic staging personas only, from the staging E2E secret store):
+#   MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD (read by the sign-in helper)
+#   MAESTRO_LJ_TURNIN_LEARNER_NAME, MAESTRO_LJ_TURNIN_PIN_D1..D4
+#   MAESTRO_LJ_TURNIN_LEARNER_ID
+#   MAESTRO_LJ_TURNIN_LESSON_LINK   aivo:// link that opens a show_work step
+#   MAESTRO_LJ_TURNIN_ANSWER        what the learner says they wrote, e.g. 12
+#
+# The parent work deep link (aivo://parent/learners/<id>/work, screen
+# "learner-work" in src/routeParity.ts) must resolve in the build under test;
+# the mobile lane confirms or corrects it when promoting this flow.
+appId: com.aivo.mobile
+name: lj-scratchpad-turnin-touch
+tags:
+  - learner
+  - lj-acceptance
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LJ_TURNIN_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LJ_TURNIN_PIN_D1}
+      PIN_D2: ${MAESTRO_LJ_TURNIN_PIN_D2}
+      PIN_D3: ${MAESTRO_LJ_TURNIN_PIN_D3}
+      PIN_D4: ${MAESTRO_LJ_TURNIN_PIN_D4}
+- openLink: ${MAESTRO_LJ_TURNIN_LESSON_LINK}
+- extendedWaitUntil:
+    visible:
+      id: work-capture
+    timeout: 30000
+- assertVisible:
+    id: turnin-canvas
+# "1": one vertical finger stroke (percent of the screen; the canvas sits in
+# the middle band of the step on phones).
+- swipe:
+    start: 30%, 45%
+    end: 30%, 62%
+    duration: 400
+# "2": top curve, then the diagonal, then the base.
+- swipe:
+    start: 42%, 47%
+    end: 55%, 47%
+    duration: 300
+- swipe:
+    start: 55%, 47%
+    end: 42%, 62%
+    duration: 300
+- swipe:
+    start: 42%, 62%
+    end: 58%, 62%
+    duration: 300
+# The strokes were committed as ink, not read as scrolls or taps.
+- assertNotVisible:
+    id: turnin-stroke-count
+    text: "0"
+- tapOn:
+    id: turnin-submit
+- extendedWaitUntil:
+    visible:
+      id: turnin-answer
+    timeout: 15000
+# LJ-D6: the learner states the answer; nothing is scored from a guess.
+- tapOn:
+    id: turnin-answer
+- eraseText: 20
+- inputText: ${MAESTRO_LJ_TURNIN_ANSWER}
+- hideKeyboard
+- tapOn:
+    id: turnin-confirm
+- extendedWaitUntil:
+    visible:
+      id: turnin-feedback
+    timeout: 30000
+# INK-07: feedback is a judgement, never "Scratch pad with N strokes."
+- assertNotVisible:
+    text: ".*[Ss]trokes?.*"
+    childOf:
+      id: turnin-feedback
+# The parent sees the work, the step and the verdict.
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink: aivo://parent/learners/${MAESTRO_LJ_TURNIN_LEARNER_ID}/work
+- extendedWaitUntil:
+    visible:
+      id: work-review-preview
+    timeout: 30000
+- assertVisible:
+    id: work-review-step
+- assertVisible:
+    id: work-review-verdict

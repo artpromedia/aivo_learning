@@ -7,7 +7,7 @@
  * lesson runtime uses to open the surface, and what tutor-svc echoes back
  * when feedback is generated.
  */
-import type { ScratchPadActivityRequest, ScratchPadMode, ScratchPadTemplate } from "./types.js";
+import type { ScratchPadActivityRequest, ScratchPadMode, ScratchPadTemplate, ScratchPadWorkMode } from "./types.js";
 export interface ActivityRequestIssue {
     code: string;
     detail: string;
@@ -29,13 +29,16 @@ export interface BuildActivityRequestInput {
     targetStandard?: string;
     skillId?: string;
     recognitionPolicy?: ScratchPadActivityRequest["recognitionPolicy"];
+    workMode?: ScratchPadWorkMode;
     maxTimeSeconds?: number;
     supportLevel?: ScratchPadActivityRequest["supportLevel"];
 }
 /**
  * Builds a validated request, defaulting template + recognition policy from
- * the mode registry. Throws on invalid combinations so tutor planners fail
- * fast in tests rather than emitting broken surfaces to learners.
+ * the mode registry (and resolving `"scored"` / `"human_review"` when a step
+ * supplies `workMode: "show_work" | "answer_by_ink"`). Throws on invalid
+ * combinations so tutor planners fail fast in tests rather than emitting
+ * broken surfaces to learners.
  */
 export declare function buildActivityRequest(input: BuildActivityRequestInput): ScratchPadActivityRequest;
 //# sourceMappingURL=activity-request.d.ts.map

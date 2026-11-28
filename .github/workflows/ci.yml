@@ -299,6 +299,12 @@ jobs:
           node scripts/ci/check-storage-fallback-config.mjs
           node --test scripts/ci/__tests__/check-storage-fallback-config.test.mjs
 
+      # INK-13: math-recognizer-svc's port and probe path must agree across
+      # ci/components.json, the chart, the kustomize base, the service-URL
+      # ConfigMap and learning-svc's MATH_RECOGNIZER_URL.
+      - name: math-recognizer-svc deploy shape
+        run: node --test scripts/ci/__tests__/math-recognizer-deploy-shape.test.mjs
+
       # Onboarding and discovery release ledger (briefs 02 to 04,
       # docs/release/onboarding-discovery-certification.json): the committed
       # ledger must be internally consistent. A path is certified only by
@@ -360,6 +366,15 @@ jobs:
       # environment was wrong.
       - name: Rendered web-pod environment gate
         run: node scripts/ci/verify-rendered-web-env.mjs
+
+      # STU-08: staging and production run the same promoted web digest, so
+      # an environment-specific NEXT_PUBLIC_* flag (the unified Studio host)
+      # must stay a runtime ConfigMap value read by server pages. A build
+      # ARG would make the staging value inert or ship it to production.
+      - name: Runtime NEXT_PUBLIC flag gate
+        run: |
+          node --test scripts/ci/__tests__/check-web-runtime-public-flags.test.mjs
+          node scripts/ci/check-web-runtime-public-flags.mjs
 
       # Native fetch stored bare on a property/field throws "Illegal
       # invocation" when invoked method-style in a browser (the 2026-08-21
@@ -1412,24 +1427,13 @@ jobs:
     runs-on: ubuntu-latest
     # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
     # here (db-certification.test.mjs refuses one), so this cannot drift from it.
-    # An earlier, smaller suite set took 304 s locally on a shared 4-CPU host
-    # at the manifest's concurrency 3 (440 s at concurrency 2 under heavier
-    # contention). On a hosted runner each tsx file process is slower: the
-    # service's whole 76-file test script took 982 s in billing-integration
-    # (CI 35904497320, job 107328878019), ~13 s per file; setup + install +
-    # migrate took ~4 min in the family leg of that run. The runner kills the
-    # whole suite process tree at the manifest's timeoutMinutes, now 40. Every
-    # suite process now loads the K12-9 pack registry: the certify step took
-    # 1066 s (CI 44757689812) and 1351 s (CI 44825439357), then passed the
-    # earlier 25 min limit on a slower runner, where the run was killed with
-    # part of the suite set never started (CI 44823464769, job 136589978157).
-    # CI 40388071842 (job 121801522185) hit a 40 min job limit with ZERO suite
-    # failures: the ffmpeg/fonts toolchain install alone took 1642 s on a slow
-    # mirror (26 s for family's apt step in the same run), so certify started
-    # 32 min in and was cancelled on pace at 509 s. Budget for both measured
-    # worst cases together (27 min install, 40 min suites, ~4 min setup), not
-    # the happy path.
-    timeout-minutes: 80
+    # CI #4501 and #4507 exhausted the 40-minute suite limit while tests were
+    # still passing. In CI #4506 certification took 35m40s and the reused-DB
+    # proof took another 90s. The manifest now allows 55 minutes for the suite
+    # run. The job also needs time for setup, the reused-DB proof, and the
+    # renderer install, which alone took 27 minutes on a slow mirror in
+    # CI run 40388071842.
+    timeout-minutes: 95
     services:
       postgres:
         image: postgres:16-alpine

@@ -1,0 +1,223 @@
+{
+  "schema": "aivo.math-load-bands/v1",
+  "version": "1.0.0",
+  "note": "Authoritative K-8 math-load presentation bands (LJ WS1 / A-03). Consumed by learning-svc grounding-gates.ts and ai-svc generation prompts.",
+  "bands": [
+    {
+      "grade": "K",
+      "gradeNumber": 0,
+      "maxOperand": 10,
+      "allowedFractions": {
+        "allowed": false,
+        "maxNumerator": 0,
+        "allowedDenominators": [],
+        "mixedNumbersAllowed": false,
+        "negativeFractionsAllowed": false
+      },
+      "decimals": {
+        "allowed": false,
+        "maxDecimalPlaces": 0,
+        "negativeAllowed": false
+      },
+      "maxStepsPerProblem": 1,
+      "requiredRepresentation": ["counters", "ten_frame", "picture_groups"],
+      "proseGuidance": {
+        "maxFleschKincaid": 1.5,
+        "maxSentenceWords": 8,
+        "vocabularyRegister": "concrete everyday words, single-clause sentences"
+      }
+    },
+    {
+      "grade": "1",
+      "gradeNumber": 1,
+      "maxOperand": 20,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 1,
+        "allowedDenominators": [2, 4],
+        "mixedNumbersAllowed": false,
+        "negativeFractionsAllowed": false
+      },
+      "decimals": {
+        "allowed": false,
+        "maxDecimalPlaces": 0,
+        "negativeAllowed": false
+      },
+      "maxStepsPerProblem": 1,
+      "requiredRepresentation": ["ten_frame", "number_path", "base_ten_blocks"],
+      "proseGuidance": {
+        "maxFleschKincaid": 2.5,
+        "maxSentenceWords": 10,
+        "vocabularyRegister": "everyday words, visual nouns, one action per sentence"
+      }
+    },
+    {
+      "grade": "2",
+      "gradeNumber": 2,
+      "maxOperand": 100,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 3,
+        "allowedDenominators": [2, 3, 4],
+        "mixedNumbersAllowed": false,
+        "negativeFractionsAllowed": false
+      },
+      "decimals": {
+        "allowed": false,
+        "maxDecimalPlaces": 0,
+        "negativeAllowed": false
+      },
+      "maxStepsPerProblem": 2,
+      "requiredRepresentation": ["base_ten_blocks", "open_number_line", "equal_groups_array"],
+      "proseGuidance": {
+        "maxFleschKincaid": 3.5,
+        "maxSentenceWords": 12,
+        "vocabularyRegister": "short familiar sentences, define math terms inline"
+      }
+    },
+    {
+      "grade": "3",
+      "gradeNumber": 3,
+      "maxOperand": 1000,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 8,
+        "allowedDenominators": [2, 3, 4, 6, 8],
+        "mixedNumbersAllowed": false,
+        "negativeFractionsAllowed": false
+      },
+      "decimals": {
+        "allowed": false,
+        "maxDecimalPlaces": 0,
+        "negativeAllowed": false
+      },
+      "maxStepsPerProblem": 2,
+      "requiredRepresentation": ["area_model", "fraction_bar", "number_line"],
+      "proseGuidance": {
+        "maxFleschKincaid": 4.5,
+        "maxSentenceWords": 14,
+        "vocabularyRegister": "plain explanations, pair every new math word with a visual example"
+      }
+    },
+    {
+      "grade": "4",
+      "gradeNumber": 4,
+      "maxOperand": 10000,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 12,
+        "allowedDenominators": [2, 3, 4, 5, 6, 8, 10, 12, 100],
+        "mixedNumbersAllowed": true,
+        "negativeFractionsAllowed": false
+      },
+      "decimals": {
+        "allowed": true,
+        "maxDecimalPlaces": 2,
+        "negativeAllowed": false
+      },
+      "maxStepsPerProblem": 2,
+      "requiredRepresentation": ["area_model", "tape_diagram", "number_line"],
+      "proseGuidance": {
+        "maxFleschKincaid": 5.5,
+        "maxSentenceWords": 15,
+        "vocabularyRegister": "direct active voice, concrete contexts before symbols"
+      }
+    },
+    {
+      "grade": "5",
+      "gradeNumber": 5,
+      "maxOperand": 100000,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 24,
+        "allowedDenominators": [2, 3, 4, 5, 6, 8, 10, 12, 16, 100],
+        "mixedNumbersAllowed": true,
+        "negativeFractionsAllowed": false
+      },
+      "decimals": {
+        "allowed": true,
+        "maxDecimalPlaces": 2,
+        "negativeAllowed": false
+      },
+      "maxStepsPerProblem": 2,
+      "requiredRepresentation": ["ratio_table", "tape_diagram", "number_line", "area_model"],
+      "proseGuidance": {
+        "maxFleschKincaid": 6.5,
+        "maxSentenceWords": 16,
+        "vocabularyRegister": "clear everyday contexts, short step labels, no nested clauses"
+      }
+    },
+    {
+      "grade": "6",
+      "gradeNumber": 6,
+      "maxOperand": 1000000,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 50,
+        "allowedDenominators": [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 25, 100],
+        "mixedNumbersAllowed": true,
+        "negativeFractionsAllowed": true
+      },
+      "decimals": {
+        "allowed": true,
+        "maxDecimalPlaces": 3,
+        "negativeAllowed": true
+      },
+      "maxStepsPerProblem": 3,
+      "requiredRepresentation": ["ratio_table", "double_number_line", "tape_diagram", "coordinate_grid"],
+      "proseGuidance": {
+        "maxFleschKincaid": 7.5,
+        "maxSentenceWords": 18,
+        "vocabularyRegister": "middle-grades math vocabulary with brief in-context glosses"
+      }
+    },
+    {
+      "grade": "7",
+      "gradeNumber": 7,
+      "maxOperand": 1000000,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 100,
+        "allowedDenominators": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 25, 50, 100],
+        "mixedNumbersAllowed": true,
+        "negativeFractionsAllowed": true
+      },
+      "decimals": {
+        "allowed": true,
+        "maxDecimalPlaces": 3,
+        "negativeAllowed": true
+      },
+      "maxStepsPerProblem": 3,
+      "requiredRepresentation": ["ratio_table", "number_line", "balance_model", "coordinate_grid"],
+      "proseGuidance": {
+        "maxFleschKincaid": 8.5,
+        "maxSentenceWords": 20,
+        "vocabularyRegister": "grade-7 math vocabulary with explicit proportional and signed-number cues"
+      }
+    },
+    {
+      "grade": "8",
+      "gradeNumber": 8,
+      "maxOperand": 10000000,
+      "allowedFractions": {
+        "allowed": true,
+        "maxNumerator": 100,
+        "allowedDenominators": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 25, 50, 100],
+        "mixedNumbersAllowed": true,
+        "negativeFractionsAllowed": true
+      },
+      "decimals": {
+        "allowed": true,
+        "maxDecimalPlaces": 4,
+        "negativeAllowed": true
+      },
+      "maxStepsPerProblem": 4,
+      "requiredRepresentation": ["coordinate_grid", "function_table", "balance_model", "geometric_diagram"],
+      "proseGuidance": {
+        "maxFleschKincaid": 9.5,
+        "maxSentenceWords": 22,
+        "vocabularyRegister": "grade-8 algebraic and geometric vocabulary with structured multi-step cues"
+      }
+    }
+  ]
+}

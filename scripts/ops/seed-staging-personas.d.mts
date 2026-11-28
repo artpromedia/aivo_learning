@@ -1,4 +1,6 @@
 /** Types for the staging persona manifest (seed-staging-personas.mjs), for TypeScript importers. */
+import type { P2LjMotorAccessPersona } from "./seed-staging-personas-lj.mjs";
+
 export interface PersonaUser {
   userId: string;
   slug?: string;
@@ -24,11 +26,22 @@ export interface PersonaLearner {
   thirdPartyAiConsent?: boolean;
 }
 
+/** An LJ wave persona: an extra learner inside an existing persona family (README 6.6). */
+export interface LjPersona {
+  key: string;
+  label: string;
+  tenantId: string;
+  guardianUserId: string;
+  learner: PersonaLearner;
+  expectedFirstMathLesson?: { targetGrade: string; deliveryLevel: string; readabilityCeilingFk: number };
+}
+
 export interface StagingPersonasManifest {
   schemaVersion: string;
   syntheticOnly: true;
   syntheticTenants: string[];
   testBridgeTenants: string[];
+  ljPersonas?: Record<string, LjPersona>;
   personas: {
     P1: { tenantId: string; planTier: string; guardian: PersonaUser; teacher: PersonaUser; caregiver: PersonaUser; learner: PersonaLearner };
     P2: {
@@ -58,10 +71,16 @@ export interface StagingPersonasManifest {
     P4: { tenantId: string; learner: PersonaLearner };
     P5: { tenantId: string; planTier: string; guardian: PersonaUser; learners: PersonaLearner[] };
   };
+  /** LJ wave personas. p1LjMathAtGrade5 is seeded on the WS1 branch. */
+  learnerJourneyPersonas: {
+    p2LjMotorAccess: P2LjMotorAccessPersona;
+  };
 }
 
 export const STAGING_PERSONA_IDS: Readonly<Record<string, Readonly<Record<string, string>>>>;
 export const PERSONA_EMAIL_DOMAIN: string;
+export const LJ_PERSONA_IDS: Readonly<Record<string, Readonly<{ learnerId: string; userId: string }>>>;
+export const LJ_REQUIRED_FIXTURE_PATHS: string[];
 export function buildStagingPersonasManifest(): StagingPersonasManifest;
 export function validatePersonasManifest(manifest: unknown): string[];
 export function p2StudentUserUuid(index1Based: number): string;

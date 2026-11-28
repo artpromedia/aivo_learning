@@ -106,7 +106,7 @@ function DeliveryForm({ rx, ledger, onLogged }: {
     }
   };
   return <View style={{ gap: 8 }}>
-    <MobileField label={t("scheduledLabel")} hint={t("localDateTime")} placeholder="YYYY-MM-DD HH:mm"
+    <MobileField label={t("scheduledLabel")} hint={t("localDateTime")} placeholder={t("dateTimeFormatPlaceholder")}
       editable={!busy} value={scheduledFor} onChangeText={setScheduled} autoCapitalize="none" />
     <Text>{t("outcomeLabel")}</Text>
     {(Object.keys(deliveryOutcomeLabels) as DeliveryOutcome[]).map(value =>

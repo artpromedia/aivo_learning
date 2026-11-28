@@ -41,6 +41,7 @@ import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } fr
 import { taskUnderstandingSchema } from "./task-support/understanding.js";
 import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
 import { teachingSegmentSchema } from "./teaching-segment.js";
+import { expectedAnswerFormSchema, workModeSchema } from "./work-mode.js";
 import type { SubjectCheckSpec } from "@aivo/scoring";
 
 // ---------------------------------------------------------------------------
@@ -476,6 +477,49 @@ export const stepSchema = z.object({
   subjectCheck: z
     .custom<SubjectCheckSpec>((v) => typeof v === "object" && v !== null && typeof (v as { kind?: unknown }).kind === "string")
     .optional(),
+  /**
+   * LJ WS6 (SUB-04), SERVER-HELD: rubric + model_review specification for
+   * open-ended scored steps where deterministic checking is impossible.
+   * Stripped from the wire like `subjectCheck`.
+   */
+  rubricReview: z
+    .object({
+      subject: z.string().min(1),
+      rubricCriteria: z.array(z.string().min(1)).min(1).max(6),
+      requiresModelReview: z.literal(true),
+      modelReviewMode: z.enum(["model_review", "adult_or_model_review"]).default("model_review"),
+    })
+    .optional(),
+  /**
+   * LJ WS6 (SUB-04): explicit justification when a step of a normally-scored
+   * kind is intentionally unscored (e.g., pure breathing/warm-up check-in).
+   */
+  unscoredReason: z.string().min(1).optional(),
+  /**
+   * LJ WS6 (SUB-06): canonical Studio tool kind including speech, listening,
+   * movement, and performance modalities for non-core subjects.
+   */
+  studioToolKind: z
+    .enum([
+      "welcome",
+      "teach",
+      "story",
+      "game",
+      "mark",
+      "order",
+      "model",
+      "board",
+      "sketch",
+      "observe",
+      "instruments",
+      "compose",
+      "speak",
+      "speech",
+      "listening",
+      "movement",
+      "performance",
+    ])
+    .optional(),
   responseMisconceptions: z
     .array(z.object({ value: z.union([z.number(), z.string()]), id: z.string().min(1), feedback: z.string().min(1) }))
     .max(8)
@@ -521,6 +565,14 @@ export const stepSchema = z.object({
    * independent constructed-response claim.
    */
   evidenceForm: evidenceFormSchema.optional(),
+  /**
+   * LJ WS7 (INK-01, INK-05, LJ-D6): working-surface mode for this step
+   * (`none` | `scratch` | `show_work` | `answer_by_ink`). Client-visible;
+   * carries no answer key.
+   */
+  workMode: workModeSchema.optional(),
+  /** LJ WS7: expected shape of the learner's turned-in ink/scratch work. */
+  expectedAnswerForm: expectedAnswerFormSchema.optional(),
   /** WS7: structured narrative episode beat for `story` steps. */
   storyBeat: z
     .object({
@@ -539,6 +591,23 @@ export const stepSchema = z.object({
       goalLabel: z.string().min(1),
       scoreTarget: z.number().int().min(1).optional(),
       rules: z.array(z.string().min(1)).min(1).max(4),
+    })
+    .optional(),
+  /** LJ WS4 Step 0 (C-B2): explicit guided worked-example semantics ("I'll start, you finish"). */
+  guidedWorkedExample: z
+    .object({
+      pattern: z.enum(["faded_worked_example", "i_start_you_finish"]),
+      tutorTurnPrompt: z.string().min(1),
+      learnerTurnPrompt: z.string().min(1),
+      blanks: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            hint: z.string().min(1).optional(),
+            expectedAnswer: z.string().min(1).optional(),
+          }),
+        )
+        .optional(),
     })
     .optional(),
 });
@@ -593,6 +662,32 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
     }
     if (!lesson.steps.some((s) => s.stage === "reflect")) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include a reflect-stage step" });
+    }
+    // LJ WS4 Step 0 (C-B1): require at least one non-scored teach step in the
+    // learn stage before the first independent scored step (practice/show, or
+    // any scored step placed in learn).
+    const firstTeachIdx = lesson.steps.findIndex(
+      (s) => s.stage === "learn" && !isScoredKind(s.kind),
+    );
+    const firstIndependentScoredIdx = lesson.steps.findIndex(
+      (s) =>
+        isScoredKind(s.kind) &&
+        s.kind !== "guided" &&
+        s.kind !== "exit" &&
+        (s.stage === "learn" || s.stage === "practice" || s.stage === "show"),
+    );
+    if (firstTeachIdx === -1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: "lesson must include at least one non-scored teach step in the learn stage before independent practice",
+      });
+    } else if (firstIndependentScoredIdx !== -1 && firstIndependentScoredIdx < firstTeachIdx) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: `step ${lesson.steps[firstIndependentScoredIdx]!.id}: independent scored step cannot appear before the learn-stage teach step`,
+      });
     }
     const scored = lesson.steps.filter((s) => isScoredKind(s.kind));
     if (scored.length === 0) {
@@ -661,7 +756,7 @@ export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "activity" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "rubricReview" | "activity" | StepServerHeldCopyField> & {
   /** Input format only. The checker, target answer and rubric stay on the server. */
   subjectResponseKind?: SubjectCheckSpec["kind"];
   /** generated-activity/v1 without its server-held rubric. */

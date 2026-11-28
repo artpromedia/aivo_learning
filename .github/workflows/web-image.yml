@@ -78,6 +78,13 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           # Exact-SHA identity: the runner exposes GIT_COMMIT as GIT_SHA and
           # /api/health reports it — the staging journey gate asserts the match.
+          # Environment flags are NOT build args. This one image is deployed
+          # to staging and the same digest is promoted to production, and
+          # Next.js inlines a NEXT_PUBLIC_* value set during `next build`.
+          # NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO therefore comes from the
+          # aivo-web-flags ConfigMap at runtime (staging overlay: "true") and
+          # is read by server pages (STU-08; held by
+          # scripts/ci/check-web-runtime-public-flags.mjs).
           build-args: |
             GIT_COMMIT=${{ github.sha }}
           cache-from: type=gha

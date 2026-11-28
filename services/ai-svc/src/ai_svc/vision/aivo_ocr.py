@@ -36,10 +36,14 @@ from ..routing.redaction import extract_text
 from ..services.ai_kill_switch import KILL_SWITCH_OUTCOME, ai_kill_switch_engaged
 from ..services.budget_caps import get_ledger, require_tenant_budget
 from ..services.self_hosted_route import (
+    default_self_hosted_model,
     gateway_auth_headers,
     gateway_url,
     post_gateway_invoke,
+    self_hosted_enabled,
+    self_hosted_models,
     should_try_self_hosted,
+    tenant_eligible,
 )
 
 logger = logging.getLogger("ai-svc.homework.ocr")
@@ -204,6 +208,43 @@ async def _try_test_bridge_ocr(
         provider=str(res.get("provider") or "anthropic"),
         served_by=SERVED_BY_TEST_BRIDGE,
     )
+
+
+#: LJ-D4: the reasons photo reading reads as unavailable, in check order.
+OCR_UNAVAILABLE_REASONS = (
+    "kill_switch",
+    "model_not_served",
+    "gateway_unconfigured",
+    "not_in_rollout",
+    "gateway_auth_unavailable",
+)
+
+
+def ocr_availability(tenant_id: str | None) -> tuple[str, str | None]:
+    """Whether a photo uploaded now for this tenant would be read by the
+    owned ``aivo-vision`` model: ``("available", None)`` or
+    ``("unavailable", reason)``.
+
+    Decided from the SAME configuration :func:`read_homework_image` uses
+    (kill switch, the served model list, the gateway, the tenant rollout,
+    gateway auth), without calling anything. The T0 test bridge is not
+    counted: decision LJ-D4 is that children's photos are never routed to a
+    hosted model, so the capability endpoint reports only the owned model.
+    """
+    if ai_kill_switch_engaged():
+        return "unavailable", "kill_switch"
+    if not self_hosted_enabled() or (
+        OCR_MODEL_ID not in self_hosted_models() and default_self_hosted_model() != OCR_MODEL_ID
+    ):
+        return "unavailable", "model_not_served"
+    if not gateway_url():
+        return "unavailable", "gateway_unconfigured"
+    if not tenant_eligible(OCR_MODEL_ID, tenant_id):
+        return "unavailable", "not_in_rollout"
+    _headers, blocker = gateway_auth_headers()
+    if blocker:
+        return "unavailable", "gateway_auth_unavailable"
+    return "available", None
 
 
 async def read_homework_image(

@@ -10,7 +10,7 @@
  *  3. Every result records confidence, model version, and whether human
  *     review is required, so downstream evidence is auditable.
  */
-import type { RecognitionConfidenceBand, ScratchPadRecognitionPolicy, ScratchPadRecognitionResult, ScratchPadRecognitionType } from "./types.js";
+import type { RecognitionConfidenceBand, ScratchPadRecognitionPolicy, ScratchPadRecognitionResult, ScratchPadRecognitionType, ScratchPadWorkMode } from "./types.js";
 export declare const CONFIDENCE_THRESHOLDS: {
     readonly recognized: 0.85;
     readonly uncertain: 0.5;
@@ -50,4 +50,16 @@ export declare function canRecordIncorrect(input: {
     learnerConfirmed: boolean;
     adultConfirmed: boolean;
 }): boolean;
+/**
+ * LJ WS7 (INK-05): resolves the runtime recognition policy for a lesson step's
+ * `workMode`. Previously every mode defaulted to `"assistive"` or `"none"`, so
+ * `"scored"` was unreachable from activity requests.
+ *
+ *   - `"show_work"` / `"answer_by_ink"`: `"scored"` when recognition is enabled
+ *     for the mode, otherwise `"human_review"` (never silently dropped to `"none"`).
+ *   - `"scratch"`: keeps the mode's default policy (or `"assistive"` if enabled
+ *     and the mode default was `"scored"`).
+ *   - `"none"`: `"none"`.
+ */
+export declare function resolveScratchPadPolicyForWorkMode(workMode: ScratchPadWorkMode, modeDefault: ScratchPadRecognitionPolicy, recognitionEnabled: boolean): ScratchPadRecognitionPolicy;
 //# sourceMappingURL=recognition.d.ts.map

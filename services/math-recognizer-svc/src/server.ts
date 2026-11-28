@@ -7,12 +7,15 @@ import { resolveMathProvider, resolutionForInjected } from "./services/provider-
 import { registerRecognizeRoutes } from "./routes/recognize.js";
 import { registerCapabilityRoutes } from "./routes/capabilities.js";
 import type { MathRecognizerProvider } from "./services/provider-interface.js";
+import { resolveHandwritingReader, type HandwritingResolution } from "./services/handwriting-provider.js";
 
 const logger = createLogger("math-recognizer-svc");
 
 export interface BuildAppOptions {
   provider?: MathRecognizerProvider;
   skipAuth?: boolean;
+  /** Owned handwriting reader slot (AIVO_HANDWRITING_PROVIDER); injected by tests. */
+  handwriting?: HandwritingResolution;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -47,7 +50,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return { counts: { retained_recognition_inputs: 0 }, bundle: {} };
   };
   registerGovernanceSubscriber(app, { service: "math-recognizer-svc", erase: stateless, export: stateless });
-  registerRecognizeRoutes(app, resolution);
-  registerCapabilityRoutes(app, resolution);
+  // Off by default everywhere (AIVO_HANDWRITING_PROVIDER=none): the read
+  // route then answers not_available. The reader keeps no state of its own.
+  const handwriting = options.handwriting ?? resolveHandwritingReader();
+  registerRecognizeRoutes(app, resolution, handwriting);
+  registerCapabilityRoutes(app, resolution, handwriting);
   return app;
 }

@@ -7209,7 +7209,9 @@
         "processing": "La demande est en cours de traitement.",
         "held": "La demande est en attente. Les exigences de conservation peuvent retarder l’effacement.",
         "completed": "La demande est complète. Les dossiers contrôlés par l'école peuvent rester.",
-        "cancelled": "La demande a été retirée."
+        "cancelled": "La demande a été retirée.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -7433,7 +7435,7 @@
         "progress": "Progression"
       },
       "title": "Rapports",
-      "trustBody": "Ces rapports regroupent les activités enregistrées de {learner}. Les rapports du PEI présentent les observations associées aux objectifs.",
+      "trustBody": "Ces rapports regroupent les activités enregistrées de {learner}. Les rapports de l’IEP présentent les observations associées aux objectifs.",
       "trustTitle": "Des rapports dignes de confiance",
       "view": "Voir",
       "noMatches": "Aucun rapport ne correspond à vos filtres",
@@ -8044,7 +8046,7 @@
         "upgradeBtn": "Passer à ce forfait",
         "viewInvoices": "Voir les factures",
         "whatYouLose": "À la fin de la période payée",
-        "whatYouLoseBody": "L’accès de {learner} aux fonctions payantes prend fin, y compris l’aide aux devoirs et les rapports du PEI. Sa progression enregistrée est conservée.",
+        "whatYouLoseBody": "L’accès de {learner} aux fonctions payantes prend fin, y compris l’aide aux devoirs et les rapports de l’IEP. Sa progression enregistrée est conservée.",
         "yearly": "Annuel",
         "noInvoices": "Aucune facture pour l’instant.",
         "contactSales": "Contacter les ventes"
@@ -11377,7 +11379,7 @@
         "tutors": "Des guides par matière adaptés à chaque apprenant",
         "teams": "Partager les progrès avec enseignants et thérapeutes",
         "insights": "Des bilans pour guider les adultes",
-        "iepSupport": "Suivi des objectifs du PEI",
+        "iepSupport": "Suivi des objectifs de l’IEP",
         "focus": "Option d’aide à l’attention et au rythme",
         "aivoPad": "Une tablette d’apprentissage conçue pour Aivo",
         "whyAivo": "Ce qui distingue Aivo"
@@ -11542,7 +11544,7 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Apprentissage par IA adaptatif pour les apprenants aux profils variés",
-      "description": "Votre famille peut suivre l’activité de l’apprenant. Les formules payantes incluent des rapports de progression du PEI.",
+      "description": "Votre famille peut suivre l’activité de l’apprenant. Les formules payantes incluent des rapports de progression de l’IEP.",
       "keywords": "apprentissage adaptatif, éducation aux profils variés, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs IEP, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage adaptatif"
     },
     "how": {
@@ -11590,7 +11592,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce qu’Aivo et comment ça fonctionne ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation d’Aivo aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité. Les familles peuvent consulter les activités et suivre les objectifs de l’IEP avec leur équipe.",
         "facts": [
           "Conçu pour les apprenants aux profils variés d'âge scolaire",
           "14 tuteurs par matière, plus un Cloud Coach",
@@ -11965,7 +11967,7 @@
     "tutorsPage": {
       "meta": {
         "title": "Rencontrez les tuteurs IA d’Aivo — 14 guides de matière adaptatifs pour les apprenants",
-        "description": "Les tuteurs guident les élèves dans les exercices de la bibliothèque. Les tuteurs accessibles dépendent de la formule choisie.",
+        "description": "Les tuteurs d’Aivo guident les élèves dans les exercices de la bibliothèque. Les tuteurs accessibles dépendent de la formule choisie.",
         "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage aux profils variés, tutorat adaptatif"
       },
       "breadcrumb": "Tuteurs IA",
@@ -11982,7 +11984,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les tuteurs IA d’Aivo ?",
-        "a": "Le catalogue compte 14 tuteurs par matière. Les tuteurs disponibles dépendent de votre formule. Les leçons sont actuellement en anglais.",
+        "a": "Le catalogue d’Aivo compte 14 tuteurs par matière. Les tuteurs disponibles dépendent de votre formule. Les leçons sont actuellement en anglais.",
         "facts": [
           "14 tuteurs par matière, plus un Cloud Coach",
           "Exercices guidés par matière",
@@ -12106,7 +12108,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment Aivo aide-t-il mon enfant ?",
-        "a": "Votre famille peut suivre l’activité de l’apprenant. Les formules payantes incluent des rapports de progression du PEI.",
+        "a": "Avec Aivo, votre famille peut suivre l’activité de l’apprenant. Les formules payantes incluent des rapports de progression de l’IEP.",
         "facts": [
           "Un espace calme et peu distrayant, sans pression temporelle",
           "Des tuteurs qui s’adaptent au rythme et aux centres d’intérêt de votre enfant",
@@ -12221,13 +12223,13 @@
     "schools": {
       "meta": {
         "title": "Aivo pour les écoles et les districts — Logiciel d’éducation spécialisée à grande échelle",
-        "description": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers du PEI.",
+        "description": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers de l’IEP.",
         "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel IEP, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts scolaires"
       },
       "breadcrumb": "Pour les écoles",
       "hero": {
         "eyebrow": "Pour les écoles et les districts",
-        "title": "Suivi des objectifs du PEI",
+        "title": "Suivi des objectifs de l’IEP",
         "sub": "Offrez à chaque apprenant une expérience personnalisée et neuro-affirmative — et donnez à vos équipes la gestion des effectifs, les contrôles et les rapports qu’exige un déploiement à l’échelle d’un district.",
         "ctaPrimary": "Parler à notre équipe",
         "ctaPrimaryHref": "/contact",
@@ -12252,7 +12254,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment Aivo fonctionne-t-il pour les écoles et les districts ?",
-        "a": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers du PEI.",
+        "a": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers de l’IEP.",
         "facts": [
           "Suivi des objectifs du PEI",
           "SSO et gestion des effectifs de classe pour les systèmes d’identité du district",
@@ -12379,14 +12381,14 @@
     "districts": {
       "meta": {
         "title": "Aivo pour les districts — L’éducation spécialisée à grande échelle, en toute sécurité",
-        "description": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers du PEI.",
+        "description": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers de l’IEP.",
         "keywords": "edtech district scolaire, éducation spécialisée à grande échelle, logiciel IEP district, FERPA DPA, SSO gestion des effectifs district, plateforme MTSS"
       },
       "breadcrumb": "Pour les districts",
       "hero": {
         "eyebrow": "Pour les districts",
         "title": "Une éducation spécialisée qui s’étend à chaque école",
-        "sub": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers du PEI.",
+        "sub": "Les établissements gèrent les comptes et les listes de classes. Les équipes autorisées consultent les progrès et les dossiers de l’IEP.",
         "ctaPrimary": "Parler à notre équipe",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -12537,7 +12539,7 @@
     },
     "specialEducation": {
       "meta": {
-        "title": "Suivi des objectifs du PEI",
+        "title": "Aivo pour l’éducation spécialisée — suivi des objectifs IEP",
         "description": "Aivo est conçu pour l’éducation spécialisée : un Cerveau Virtuel privé par apprenant, des tuteurs adaptatifs attentifs aux sens, des objectifs et un suivi des progrès alignés sur l’IEP, et des preuves prêtes pour les réunions d’IEP.",
         "keywords": "logiciel d’éducation spécialisée, suivi des objectifs IEP, apprentissage personnalisé, aménagements, suivi des progrès, enseignement adapté"
       },
@@ -12545,12 +12547,12 @@
       "hero": {
         "eyebrow": "Éducation spécialisée",
         "title": "Conçu pour l’éducation spécialisée, pas adapté à elle",
-        "sub": "Les apprenants peuvent utiliser les aides à la lecture et les réglages sensoriels disponibles pour l’activité.",
+        "sub": "Les apprenants peuvent utiliser les aides à la lecture et les réglages sensoriels disponibles pour l’activité. Leur équipe peut suivre les objectifs de l’IEP et consigner ses observations.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Aides à la lecture et réglages sensoriels",
+        "trust": "Aides à la lecture et réglages sensoriels · Suivi des objectifs IEP",
         "panelTitle": "Pourquoi les enseignants spécialisés choisissent Aivo",
         "highlights": [
           {
@@ -12570,7 +12572,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment Aivo soutient-il l’éducation spécialisée ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité. L’équipe éducative peut consulter les objectifs, les observations et les éléments consignés avant les réunions de l’IEP.",
         "facts": [
           "Conçu pour tous les niveaux de fonctionnement",
           "Des objectifs alignés sur l’IEP avec suivi des progrès",
@@ -12688,15 +12690,15 @@
     },
     "iepIntegration": {
       "meta": {
-        "title": "Suivi des objectifs du PEI",
+        "title": "Suivi des objectifs de l’IEP",
         "description": "Aivo aligne chaque séance sur les objectifs IEP et suit les progrès automatiquement — transformant l’apprentissage quotidien en preuves mesurables que votre équipe peut utiliser lors des bilans, avec exports et collaboration en équipe.",
         "keywords": "intégration IEP, alignement des objectifs IEP, suivi des progrès, données IEP, rapports d’éducation spécialisée, preuves pour les réunions d’IEP"
       },
       "breadcrumb": "Intégration IEP",
       "hero": {
         "eyebrow": "Intégration IEP",
-        "title": "Suivi des objectifs du PEI",
-        "sub": "Consultez les observations datées et les mesures que l’équipe a consignées pour chaque objectif du PEI.",
+        "title": "Suivi des objectifs de l’IEP",
+        "sub": "Consultez les observations datées et les mesures que l’équipe a consignées pour chaque objectif de l’IEP.",
         "ctaPrimary": "Parler à notre équipe",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -12721,7 +12723,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment Aivo s’intègre-t-il aux IEP ?",
-        "a": "L’équipe peut importer ou ajouter ses objectifs et réunir les observations associées dans un rapport pour la prochaine réunion.",
+        "a": "L’équipe peut importer ou ajouter ses objectifs et réunir les observations associées dans un rapport pour la prochaine réunion de l’IEP.",
         "facts": [
           "Importez ou ajoutez des objectifs de type IEP",
           "Observations et mesures par objectif",
@@ -12829,7 +12831,7 @@
         ]
       },
       "cta": {
-        "title": "Suivi des objectifs du PEI",
+        "title": "Suivi des objectifs de l’IEP",
         "body": "Parlez à notre équipe de l’intégration IEP, ou commencez gratuitement et alignez vos objectifs dès aujourd’hui.",
         "primary": "Parler à notre équipe",
         "primaryHref": "/contact",
@@ -12872,7 +12874,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce que la plateforme Aivo ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "Aivo réunit un profil privé pour chaque apprenant, des tuteurs par matière et une bibliothèque de leçons préparées. Les familles et le personnel éducatif peuvent suivre les activités et consulter les éléments consignés pour les objectifs de l’IEP.",
         "facts": [
           "Un Cerveau Virtuel privé par apprenant",
           "14 tuteurs par matière adaptatifs",
@@ -13325,7 +13327,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les niveaux de fonctionnement dans Aivo ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité. Votre équipe peut suivre séparément les aménagements et les objectifs de l’IEP.",
         "facts": [
           "Exercices guidés par matière",
           "Aides à la lecture et réglages sensoriels",
@@ -15035,7 +15037,7 @@
       "hero": {
         "eyebrow": "Apprentissage adaptatif et accompagnement des apprenants pensés pour la neurodiversité",
         "headline": "L'aide aux devoirs qui commence exactement là où votre enfant bloque.",
-        "body": "Votre famille peut suivre l’activité de l’élève. Les formules payantes incluent des rapports de progression du PEI.",
+        "body": "Votre famille peut suivre l’activité de l’élève. Les formules payantes incluent des rapports de progression de l’IEP.",
         "card": {
           "title": "Le plan du jour pour Maya",
           "subtitle": "Issu de son profil d'apprenant · mis à jour après chaque séance",
@@ -15995,7 +15997,7 @@
         "hero": {
           "eyebrow": "Pourquoi Aivo",
           "title": "Conçu pour les apprenants que l'enseignement classique laisse de côté",
-          "lede": "Les familles et les équipes éducatives peuvent examiner le profil et préparer ensemble la prochaine étape."
+          "lede": "Avec Aivo, les familles et les équipes éducatives peuvent examiner le profil et préparer ensemble la prochaine étape."
         },
         "close": {
           "title": "Jugez-nous sur la première semaine de votre apprenant",
@@ -16085,7 +16087,7 @@
       "iepNeurodiverse": {
         "meta": {
           "title": "Aivo pour les familles IEP et aux profils variés | Aivo Learning",
-          "description": "Consultez les observations datées et les mesures que l’équipe a consignées pour chaque objectif du PEI."
+          "description": "Consultez les observations datées et les mesures que l’équipe a consignées pour chaque objectif de l’IEP."
         },
         "breadcrumb": "Familles IEP et aux profils variés",
         "hero": {
@@ -16597,13 +16599,13 @@
       "specialEducation": {
         "meta": {
           "title": "Aivo pour l'éducation spécialisée et le MTSS | Aivo Learning",
-          "description": "L’équipe peut importer ou ajouter ses objectifs et réunir les observations associées dans un rapport pour la prochaine réunion."
+          "description": "L’équipe peut importer ou ajouter les objectifs de l’IEP et réunir les observations associées dans un rapport pour la prochaine réunion."
         },
         "breadcrumb": "Éducation spécialisée et MTSS",
         "hero": {
           "eyebrow": "Éducation spécialisée et MTSS",
           "title": "La couche quotidienne qui manquait à votre travail IEP et MTSS",
-          "lede": "Consultez les observations datées et les mesures que l’équipe a consignées pour chaque objectif du PEI."
+          "lede": "Aivo réunit les observations datées et les mesures que votre équipe a consignées pour chaque objectif de l’IEP afin de faciliter leur examen avant une réunion."
         },
         "close": {
           "title": "Offrez à votre équipe la couche quotidienne",
@@ -25177,7 +25179,15 @@
       "recordSkip": "Saut d'enregistrement",
       "up": "Vers le haut",
       "down": "Vers le bas",
-      "skippedStep": "Étape ignorée ( {reason} )"
+      "skippedStep": "Étape ignorée ( {reason} )",
+      "storyRetellQuestion": "En une phrase, que s’est-il passé dans cette partie de l’histoire ?",
+      "storyRetellPlaceholder": "Écris ton résumé ou un indice clé de l’histoire...",
+      "saved": "Enregistré",
+      "shareMyRetell": "Partager mon résumé",
+      "gameRound": "Manche de jeu",
+      "practiceChallenge": "Défi d’entraînement",
+      "movesTried": "Coups essayés : {count}",
+      "movesTriedWithTarget": "Coups essayés : {count} · Objectif : {target}"
     }
   },
   "homeworkHelper": {
@@ -26469,7 +26479,8 @@
         "savePrivate": "Enregistrer le brouillon de ma famille",
         "confirmSchedule": "Confirmer le planning par rapport au document",
         "documentDate": "Date de révision annuelle indiquée dans le document",
-        "verifiedMinutes": "Minutes hebdomadaires confirmées à partir du calendrier documenté pour {service}"
+        "verifiedMinutes": "Minutes hebdomadaires confirmées à partir du calendrier documenté pour {service}",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "Document source",
@@ -27026,7 +27037,8 @@
         "localDateTime": "Saisissez la date et l’heure locales en utilisant AAAA-MM-JJ HH:mm.",
         "goalOption": "Objectif {number} atteint",
         "makeupFor": "Rattraper la séance prévue pour {date}",
-        "receipt": "Reçu {id}"
+        "receipt": "Reçu {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "Reçu",
@@ -27182,7 +27194,7 @@
       "announceRestored": "Votre formulation précédente a été restaurée."
     },
     "familyTools": {
-      "label": "Actions du PEI familial",
+      "label": "Actions de la famille pour l’IEP",
       "upload": "Importer un IEP dans un brouillon privé",
       "request": "Envoyer ou suivre une demande à l'équipe IEP"
     },
@@ -30619,12 +30631,12 @@
         "offline": "Vous êtes hors ligne. Les rapports se chargeront quand vous serez de nouveau en ligne.",
         "openOnWeb": "Pour lire ou télécharger un rapport complet, ouvrez Rapports de progression sur le site web des familles.",
         "serviceMinutes": "{service} : minutes de service {minutes} délivrées",
-        "unnamedService": "Service PEI",
+        "unnamedService": "Service de l’IEP",
         "sessionExpired": "Votre session a expiré. Reconnectez-vous pour continuer.",
         "openFailed": "Impossible d’ouvrir ce rapport. Réessayez.",
         "viewedCopy": "Rapport de suivi consulté",
         "contentHash": "Empreinte {hash}",
-        "viewOnlyNote": "L’ouverture du rapport enregistre la consultation. Confirmer la réception, donner son consentement et signer le PEI sont des actions distinctes.",
+        "viewOnlyNote": "L’ouverture du rapport enregistre la consultation. Confirmer la réception, donner son consentement et signer le IEP sont des actions distinctes.",
         "actionNeeded": "Action requise",
         "viewReceipt": "Consulté le {date} (consultation seule)",
         "opening": "Ouverture…",
@@ -37181,31 +37193,31 @@
     "stages": {
       "gathering_input": {
         "title": "Collecte des informations fiables",
-        "caption": "Nous réunissons les informations qui aident Aivo à comprendre comment {name} apprend."
+        "caption": "Nous réunissons les informations qui aident AIVO à comprendre comment {name} apprend."
       },
       "checking_evidence": {
         "title": "Vérification et classement des éléments",
-        "caption": "Aivo distingue les résultats observés, les contributions de la famille et du personnel éducatif, les aides documentées et les points à éclaircir."
+        "caption": "AIVO distingue les résultats observés, les contributions de la famille et du personnel éducatif, les aides documentées et les points à éclaircir."
       },
       "finding_strengths": {
         "title": "Repérage des points forts et des points de départ",
-        "caption": "Aivo commence par repérer les acquis de {name} et le point de départ dans chaque matière."
+        "caption": "AIVO commence par repérer les acquis de {name} et le point de départ dans chaque matière."
       },
       "adding_supports": {
         "title": "Ajout d’aides à l’apprentissage",
-        "caption": "Aivo ajoute des aides pour faciliter l’accès à l’apprentissage."
+        "caption": "AIVO ajoute des aides pour faciliter l’accès à l’apprentissage."
       },
       "calibrating_tutors": {
         "title": "Ajustement des tuteurs",
-        "caption": "Chaque tuteur Aivo adapte son enseignement au profil personnalisé de {name}."
+        "caption": "Chaque tuteur AIVO adapte son enseignement au profil personnalisé de {name}."
       },
       "creating_brain": {
         "title": "Création du cerveau personnalisé",
-        "caption": "Le cerveau d’apprentissage de {name} prend forme avec ses propres couleurs et connexions."
+        "caption": "Le cerveau d’apprentissage AIVO de {name} prend forme avec ses propres couleurs et connexions."
       },
       "review_approval": {
         "title": "Vérifier et approuver",
-        "caption": "Avant d’approuver, vérifiez ce qu’Aivo a appris et comment les leçons évolueront."
+        "caption": "Avant d’approuver, vérifiez ce qu’AIVO a appris et comment les leçons évolueront."
       }
     },
     "sources": {
@@ -37215,7 +37227,7 @@
       "therapist_report": "Recommandation du thérapeute",
       "learner_baseline": "Observation initiale",
       "lesson_observation": "Observation pendant les leçons",
-      "iep_document": "Programme éducatif individualisé",
+      "iep_document": "Programme éducatif individualisé (IEP)",
       "support_plan": "Plan d’accompagnement",
       "accessibility_preference": "Préférences d’accessibilité",
       "curriculum_context": "Contexte pédagogique",
@@ -37268,7 +37280,7 @@
       "labels": {
         "readAloud": "support de lecture à haute voix",
         "extendedTime": "temps prolongé",
-        "aac": "Réponses à la CAA",
+        "aac": "Réponses en AAC",
         "sensoryBreaks": "pauses sensorielles",
         "movementBreak": "pause mouvement",
         "quietBreak": "pause tranquille",

@@ -209,7 +209,11 @@ describe("attachment outcome", () => {
     const unmapped = attachTeachingSegmentsWithOutcome(t.lesson, { tutorSlug: "compass", templateId: t.id, graphSkillIds: ["executive-function.99.not-a-skill"] });
     expect(unmapped.outcome).toMatchObject({ status: "not_attached", reason: "mapping_missing" });
     expect(unmapped.lesson).toBe(t.lesson);
-    const noTeach = attachTeachingSegmentsWithOutcome(HOMEWORK_TEMPLATE.lesson, { tutorSlug: "compass", templateId: HOMEWORK_TEMPLATE.id, graphSkillIds: ["executive-function.4.working-memory"] });
+    const lessonWithoutTeach = {
+      ...HOMEWORK_TEMPLATE.lesson,
+      steps: HOMEWORK_TEMPLATE.lesson.steps.filter((s) => s.kind !== "teach"),
+    };
+    const noTeach = attachTeachingSegmentsWithOutcome(lessonWithoutTeach, { tutorSlug: "compass", templateId: HOMEWORK_TEMPLATE.id, graphSkillIds: ["executive-function.4.working-memory"] });
     expect(noTeach.outcome.reason).toBe("no_teach_step");
     const noDomain = attachTeachingSegmentsWithOutcome(t.lesson, { tutorSlug: "homework", templateId: t.id });
     expect(noDomain.outcome.reason).toBe("no_teaching_domain");

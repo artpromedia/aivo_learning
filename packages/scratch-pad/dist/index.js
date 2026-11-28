@@ -4,7 +4,7 @@ export { SCRATCH_PAD_TEMPLATES, ALL_SCRATCH_PAD_TEMPLATES, getTemplateDefinition
 export { MAX_POINTS_PER_STROKE, MAX_STROKES_PER_PAGE, MAX_STROKE_WIDTH, MIN_STROKE_WIDTH, validateStroke, validateStrokes, simplifyPoints, computeStrokeStats, describeSnapshot, normalizeStrokePoint, normalizeStroke, normalizeStrokes, effectiveInkStrokes, } from "./stroke-model.js";
 export { MAX_UNDO_DEPTH, initialCanvasState, canvasReducer, canUndo, canRedo, } from "./canvas-reducer.js";
 export { resolveAdaptation, resolveTaskTimeLimit, DEFAULT_AUTOSAVE_INTERVAL_MS } from "./adaptation.js";
-export { CONFIDENCE_THRESHOLDS, classifyConfidence, decideRecognitionOutcome, buildRecognitionResult, canRecordIncorrect, } from "./recognition.js";
+export { CONFIDENCE_THRESHOLDS, classifyConfidence, decideRecognitionOutcome, buildRecognitionResult, canRecordIncorrect, resolveScratchPadPolicyForWorkMode, } from "./recognition.js";
 export { HANDWRITING_GLYPH_SETS, NUMBER_GLYPHS, glyphSetForLocale, nextGuideLevel, buildPracticeStep, buildHandwritingEvidence, deriveEducationalInsights, EDUCATIONAL_INSIGHT_KEYS, } from "./handwriting.js";
 export { validateActivityRequest, buildActivityRequest } from "./activity-request.js";
 export { AUTOSAVE_SCHEMA_VERSION, MAX_AUTOSAVE_BYTES, initialAutosaveCursor, buildAutosavePayload, autosaveIdempotencyKey, estimatePayloadBytes, canonicalAutosaveDelta, applyAutosavePayload, } from "./autosave.js";

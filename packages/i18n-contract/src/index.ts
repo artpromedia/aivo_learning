@@ -1045,6 +1045,7 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // after translation.
   "Signature",
   "YYYY-MM-DD",
+  "YYYY-MM-DD HH:mm",
   "Optional",
   "Version",
   "Document",

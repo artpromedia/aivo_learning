@@ -4140,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "返回今天"
+    "backToToday": "返回今天",
+    "offlineReserveBanner": "离线备用课程——你的作答已加密保存在此设备上，重新联网后将自动同步。"
   },
   "discoveryHold": {
     "loadingTitle": "正在检查你的学习设置…",

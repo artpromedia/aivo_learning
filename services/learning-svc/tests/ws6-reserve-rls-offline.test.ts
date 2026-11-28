@@ -538,8 +538,9 @@ function createRlsEnforcingFakeDb(opts: {
             return { rows: out };
           }
           if (reason === "serving_mode_changed") {
+            const studioOnly = /r\.format = 'lesson_studio_v1'/i.test(normalized);
             for (const r of vis) {
-              if (r.state === "ready") {
+              if (r.state === "ready" && (!studioOnly || r.format === "lesson_studio_v1")) {
                 r.state = "invalidated";
                 r.invalidated_reason = reason;
                 r.invalidated_at = new Date();
@@ -924,90 +925,34 @@ test("WS6.3 RLS enforcement (app_runtime semantics): unscoped query sees 0 rows 
   assert.equal(sweep.invalidated.learner_context_digest_changed, 3);
 });
 
-test("WS6.1 Studio reserve fills in authored_only mode inside withTenantContext with learnerContextDigest", async () => {
-  const prevUngated = process.env.AIVO_ALLOW_UNGATED_TUTORS;
-  process.env.AIVO_ALLOW_UNGATED_TUTORS = "true";
-  try {
-    const assignments = [1, 2, 3].map((n) => ({
-      civilDay: `2026-12-0${n}`,
-      assignment: {
-        id: `asgn-${n}`,
-        tenantId: TENANT_A,
-        learnerId: LEARNER_A,
-        tutorSlug: "nova",
-        status: "active",
-        authorizedGenerationId: null,
-        objective: { id: `obj-${n}`, version: 1, graphSkillId: `MATH.7.RP.${n}`, title: `Studio Lesson ${n}` },
-        rubric: { id: "rub-1", version: 1 },
-        plan: { subject: "Mathematics" },
-      },
-    }));
-    const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A], studioAssignments: assignments });
+test("STU-01: authored_only fills no studio reserve rows and creates no studio assignments", async () => {
+  const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A], studioAssignments: [] });
+  let resolved = 0;
+  const res = await fillStudioReserve(
+    fake.db,
+    { tenantId: TENANT_A, learnerId: LEARNER_A, trigger: "enrollment", learnerContextDigest: "sha256:studio-iep-v1", now: new Date("2026-12-01T12:00:00Z") },
+    { decision: AUTHORED_DECISION, resolve: async () => { resolved += 1; return { ok: false } as any; } },
+  );
+  assert.equal(res.skipped, "not_llm_required");
+  assert.equal(res.filled, 0);
+  assert.equal(resolved, 0, "no plan is resolved for a studio that cannot serve");
+  assert.equal(fake.rows.length, 0);
+});
 
-    const res = await fillStudioReserve(
-      fake.db,
-      {
-        tenantId: TENANT_A,
-        learnerId: LEARNER_A,
-        trigger: "enrollment",
-        learnerContextDigest: "sha256:studio-iep-v1",
-        now: new Date("2026-12-01T12:00:00Z"),
-      },
-      {
-        decision: AUTHORED_DECISION,
-        resolve: async (_db, assignment: any) =>
-          ({
-            ok: true,
-            server: { targetGrade: "7" },
-            plan: {
-              request: {
-                learnerKey: LEARNER_A,
-                assignmentId: assignment.id,
-                occurrenceKey: `occ-${assignment.id}`,
-                profileRevision: "rev:studio-1",
-                objectiveId: assignment.objective.id,
-                objectiveVersion: 1,
-                rubricId: "rub-1",
-                rubricVersion: 1,
-              },
-            },
-          }) as any,
-      },
-    );
-
-    assert.equal(res.skipped, undefined);
-    assert.equal(res.filled, 3);
-    assert.equal(res.depth, 3);
-    assert.equal(fake.rows.length, 3);
-    assert.ok(fake.rows.every((r) => r.format === "lesson_studio_v1"));
-    assert.ok(fake.rows.every((r) => r.learner_context_digest === "sha256:studio-iep-v1"));
-    assert.ok(fake.setTenantCalls.includes(TENANT_A));
-
-    // Confirm studioReserveMatch carries learnerContextDigest
-    const m = studioReserveMatch(
-      assignments[0]!.assignment as any,
-      {
-        server: { targetGrade: "7" },
-        plan: {
-          request: {
-            learnerKey: LEARNER_A,
-            assignmentId: "asgn-1",
-            occurrenceKey: "occ-asgn-1",
-            profileRevision: "rev:studio-1",
-            objectiveId: "obj-1",
-            objectiveVersion: 1,
-            rubricId: "rub-1",
-            rubricVersion: 1,
-          },
-        },
-      } as any,
-      { learnerContextDigest: "sha256:studio-iep-v1" },
-    );
-    assert.equal(m.learnerContextDigest, "sha256:studio-iep-v1");
-  } finally {
-    if (prevUngated === undefined) delete process.env.AIVO_ALLOW_UNGATED_TUTORS;
-    else process.env.AIVO_ALLOW_UNGATED_TUTORS = prevUngated;
-  }
+test("STU-03: an authored_only sweep invalidates hollow studio rows and keeps lesson-shell rows", async () => {
+  const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A], profileRevisions: { [TENANT_A]: "rev:prof-1" } });
+  const digest = "sha256:iep-v1";
+  await fillShellReserve(
+    fake.db,
+    { tenantId: TENANT_A, learnerId: LEARNER_A, tutorSlug: "nova", subject: "Mathematics", profileRevision: "rev:prof-1", learnerContextDigest: digest, cell: makeCell(), trigger: "enrollment", now: new Date("2026-11-30T12:00:00Z") },
+    { decision: AUTHORED_DECISION },
+  );
+  assert.equal(fake.rows.length, 3);
+  fake.rows.push({ ...fake.rows[0]!, id: "studio-hollow-1", format: "lesson_studio_v1", state: "ready" });
+  const sweep = await sweepReserveOnce(fake.db, { tenantId: TENANT_A, decision: AUTHORED_DECISION, resolveLearnerContextDigest: async () => digest });
+  assert.equal(sweep.invalidated.serving_mode_changed, 1);
+  assert.equal(fake.rows.find((r) => r.id === "studio-hollow-1")!.state, "invalidated");
+  assert.equal(fake.rows.filter((r) => r.format === "lesson_shell" && r.state === "ready").length, 3);
 });
 
 test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESERVE_MIN_LESSONS (2)", async () => {

@@ -42,6 +42,30 @@ env:
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "true"
   PROJECT_MEDIA_S3_BUCKET: "aivo-staging-project-media"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-staging-explainer-media"
+  # INK-03 — scratch pad artifact storage (SCRATCH_PAD_S3_*). learning-svc (lib/scratch-pad-storage.ts)
+  # writes to S3 when SCRATCH_PAD_S3_BUCKET is set and otherwise to
+  # SCRATCH_PAD_LOCAL_DIR || .data/scratch-pad under WORKDIR /app, which the
+  # chart's readOnlyRootFilesystem refuses (EROFS) and which would split work
+  # across replicas. Same pattern as SYLLABUS_S3_* in values-staging.yaml:
+  # plain names here, credentials from the AWS SDK default chain
+  # (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, ExternalSecret remoteRef
+  # aivo-staging/storage/app-shared), because the client passes explicit keys
+  # only when SCRATCH_PAD_S3_ACCESS_KEY_ID is set. No new Vault field and no
+  # new remoteRef, so nothing can stall a secret sync. Encryption at rest is
+  # the bucket's default SSE-KMS. The bucket must exist before turn-in works:
+  # operator steps in infra/terraform/README.md "Scratch pad artifact bucket
+  # (INK-03)". Until it exists a submit fails with NoSuchBucket, not EROFS.
+  SCRATCH_PAD_S3_BUCKET: "aivo-staging-scratch-pad"
+  SCRATCH_PAD_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
+  SCRATCH_PAD_S3_REGION: "us-east-1"
+  SCRATCH_PAD_S3_FORCE_PATH_STYLE: "true"
+  # INK-04 / INK-13 — learning-svc's scratch pad recognizer reads
+  # MATH_RECOGNIZER_URL (services/learning-svc/src/services/
+  # scratch-pad-recognizer.ts) while the aivo-svc-urls ConfigMap sets
+  # MATH_RECOGNIZER_SVC_URL. Until learning-svc reads the ConfigMap name, set
+  # the name it reads here so either works. Same in-cluster service and port
+  # the chart deploys (http :3000).
+  MATH_RECOGNIZER_URL: "http://math-recognizer-svc:3000"
   AIVO_OWNED_TTS_ENABLED: "true"
   AIVO_OWNED_TTS_URL: "http://ai-svc:3000"
   EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"
@@ -69,8 +93,10 @@ resources:
     memory: "1280Mi"
 
 # -----------------------------------------------------------------------------
-# AIVO_LESSON_SCRIPT_MODE above is "authored_only" because staging is PENDING
-# CERTIFICATION. It is not the steady state. TARGET: "llm_required" — every
+# AIVO_LESSON_SCRIPT_MODE above is "llm_test_bridge": Vault-listed bridge
+# tenants generate through ai-svc, every other tenant gets authored lessons.
+# Staging is still PENDING CERTIFICATION for the steady state, and
+# "llm_test_bridge" is not that state either. TARGET: "llm_required" — every
 # lesson generated for the learner (learning profile, and IEP goals where the
 # learner has them), or an honest typed unavailable state; never an authored
 # substitute. Before the pin moves (exact commands:

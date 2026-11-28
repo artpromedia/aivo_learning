@@ -19,7 +19,10 @@
  * What it does:
  *   1. Scans services/<svc>/src/**\/*.ts (tests excluded) for a helper whose
  *      local directory is `process.env.<…DIR> || / ?? path.resolve|join(process.cwd(), …)`
- *      and that reads a `process.env.<X>_S3_BUCKET` in the same file.
+ *      or a relative string literal (`env.<…DIR> || ".data/x"`, resolved
+ *      against the working directory), and that reads a
+ *      `process.env.<X>_S3_BUCKET` (or an injected `env.<X>_S3_BUCKET`) in the
+ *      same file.
  *   2. Resolves the helper's service env per environment exactly as the
  *      deploy layers it — values.yaml → values-<env>.yaml →
  *      values-<env>-<svc>.yaml, later files winning per key, "" counting as
@@ -29,7 +32,8 @@
  *      set, or its directory variable points inside a mounted volume.
  *
  * Enforcement is limited to ENFORCED_BUCKET_VARS (the SYLLABUS family the
- * curriculum incident proved); every other helper of the same shape is
+ * curriculum incident proved, and SCRATCH_PAD for learner turn-in, INK-03);
+ * every other helper of the same shape is
  * reported with its status and never fails the gate. Only committed values
  * are trusted: a variable delivered solely through the aivo-common-env
  * Secret is invisible to review and does not count.
@@ -51,13 +55,18 @@ import { parseTopLevelEnv } from "./check-learning-svc-lesson-mode.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CHART_REL = "infra/helm/aivo-service";
 export const ENVIRONMENTS = ["staging", "production"];
-export const ENFORCED_BUCKET_VARS = ["SYLLABUS_S3_BUCKET"];
+export const ENFORCED_BUCKET_VARS = ["SYLLABUS_S3_BUCKET", "SCRATCH_PAD_S3_BUCKET"];
 
 const finding = (file, rule, message) => ({ severity: "P0", file, rule, message });
 
 const DIR_FALLBACK_RE =
   /process\.env\.([A-Z][A-Z0-9_]*DIR)\s*(?:\|\||\?\?)\s*path\.(?:resolve|join)\(\s*process\.cwd\(\)\s*(?:,\s*([^)]*))?\)/g;
-const BUCKET_RE = /process\.env\.([A-Z][A-Z0-9_]*_S3_BUCKET)\b/g;
+// A relative string literal is resolved against process.cwd() (WORKDIR /app),
+// so it lands on the read-only root filesystem just like path.resolve(cwd).
+const DIR_LITERAL_FALLBACK_RE =
+  /\benv\.([A-Z][A-Z0-9_]*DIR)\s*(?:\|\||\?\?)\s*["'`]((?!\/)[^"'`$]+)["'`]/g;
+// `process.env.X` and an injected `env.X` (helpers that take `env = process.env`).
+const BUCKET_RE = /\benv\.([A-Z][A-Z0-9_]*_S3_BUCKET)\b/g;
 
 /**
  * Storage helpers in one source text: [{dirVar, fallback, bucketVar}] for
@@ -70,6 +79,9 @@ export function findStorageHelpers(sourceText) {
   for (const m of text.matchAll(DIR_FALLBACK_RE)) {
     const args = (m[2] ?? "").split(",").map((a) => a.trim().replace(/^["'`]|["'`]$/g, "")).filter(Boolean);
     if (!dirs.has(m[1])) dirs.set(m[1], args.join("/"));
+  }
+  for (const m of text.matchAll(DIR_LITERAL_FALLBACK_RE)) {
+    if (!dirs.has(m[1])) dirs.set(m[1], m[2].replace(/^\.\//, ""));
   }
   const buckets = [...new Set([...text.matchAll(BUCKET_RE)].map((m) => m[1]))];
   const out = [];

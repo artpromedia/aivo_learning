@@ -32,6 +32,10 @@ export type TutorAuditEventType =
   // CR-F: the worked solution of one homework question was shown (a separate,
   // recorded action). Details carry ids, revisions, versions and codes only.
   | "TUTOR_HOMEWORK_SOLUTION_REVEALED"
+  // LJ-D3: a parent or teacher turned the worked-solution reveal on or off for a learner.
+  | "TUTOR_HOMEWORK_REVEAL_POLICY_CHANGED"
+  // LJ WS5: homework ink turned in with the learner-confirmed answer (ids, revisions, verdict only).
+  | "TUTOR_HOMEWORK_WORK_TURNED_IN"
   // Learner safety route served (deterministic safe line; escalation is the caller's).
   | "TUTOR_SAFETY_ROUTE_SERVED"
   | "TUTOR_SAFETY_INTERVENTION"

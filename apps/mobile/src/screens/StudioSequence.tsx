@@ -131,7 +131,7 @@ export function StudioSequence() {
           style={{ paddingHorizontal: 14, paddingVertical: 8 }}
         >
           <Text>
-            Offline reserve lesson — your answers are saved encrypted on this device and will sync when you reconnect.
+            {t("offlineReserveBanner")}
           </Text>
         </View>
         <LearningStudioHost

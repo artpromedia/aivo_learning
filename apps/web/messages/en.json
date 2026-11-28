@@ -4619,7 +4619,9 @@
         "processing": "The request is being processed.",
         "held": "The request is on hold. Retention requirements can delay erasure.",
         "completed": "The request is complete. School-controlled records may remain.",
-        "cancelled": "The request was withdrawn."
+        "cancelled": "The request was withdrawn.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       },
       "subtitle": "Manage consent, export your data, and request deletion — you’re always in control.",
       "cards": {
@@ -26329,7 +26331,15 @@
       "recordSkip": "Record skip",
       "up": "Up",
       "down": "Down",
-      "skippedStep": "Step skipped ({reason})"
+      "skippedStep": "Step skipped ({reason})",
+      "storyRetellQuestion": "In one sentence, what happened in this part of the story?",
+      "storyRetellPlaceholder": "Type your retell or key clue from the story...",
+      "saved": "Saved",
+      "shareMyRetell": "Share my retell",
+      "gameRound": "Game Round",
+      "practiceChallenge": "Practice Challenge",
+      "movesTried": "Moves tried: {count}",
+      "movesTriedWithTarget": "Moves tried: {count} · Target: {target}"
     }
   },
   "iep": {
@@ -26533,7 +26543,8 @@
         "confirmSchedule": "Confirm the schedule against the document",
         "documentDate": "Annual review date shown in the document",
         "verifiedMinutes": "Weekly minutes confirmed from the documented schedule for {service}",
-        "finishNoAccepted": "Accept at least one item before adding this record."
+        "finishNoAccepted": "Accept at least one item before adding this record.",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "item": {
         "accept": "Accept",
@@ -27010,7 +27021,8 @@
         "successNoMakeup": "Session recorded. No make-up obligation was created for this delivery.",
         "errorBootTitle": "Could not load your service workspace",
         "errorUnreachable": "Could not reach the canonical IEP plane.",
-        "errorLogGeneric": "Could not log this session."
+        "errorLogGeneric": "Could not log this session.",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "Receipt",

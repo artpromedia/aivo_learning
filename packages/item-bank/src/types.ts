@@ -1,5 +1,7 @@
 export type ItemVariantStatus = "active" | "retired" | "experimental";
 
+export type ReadingLoadTag = "light" | "heavy";
+
 export interface ItemVariant {
   /** Stable id, unique within the bank — typically `${itemId}@${version}`. */
   id: string;
@@ -31,6 +33,8 @@ export interface ItemVariant {
     | "audio";
   /** Optional variant assets used by surface renderers. */
   assets?: ItemAsset[];
+  /** LJ WS2 reading density tag ('light' vs 'heavy' reading load). */
+  readingLoad?: ReadingLoadTag;
 }
 
 export type ItemAsset =

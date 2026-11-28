@@ -11,10 +11,12 @@ import type {
   ScratchPadActivityRequest,
   ScratchPadMode,
   ScratchPadTemplate,
+  ScratchPadWorkMode,
 } from "./types.js";
 import { ALL_TUTOR_KEYS } from "./types.js";
 import { SCRATCH_PAD_MODES } from "./mode-registry.js";
 import { SCRATCH_PAD_TEMPLATES } from "./template-registry.js";
+import { resolveScratchPadPolicyForWorkMode } from "./recognition.js";
 
 export interface ActivityRequestIssue {
   code: string;
@@ -113,19 +115,30 @@ export interface BuildActivityRequestInput {
   targetStandard?: string;
   skillId?: string;
   recognitionPolicy?: ScratchPadActivityRequest["recognitionPolicy"];
+  workMode?: ScratchPadWorkMode;
   maxTimeSeconds?: number;
   supportLevel?: ScratchPadActivityRequest["supportLevel"];
 }
 
 /**
  * Builds a validated request, defaulting template + recognition policy from
- * the mode registry. Throws on invalid combinations so tutor planners fail
- * fast in tests rather than emitting broken surfaces to learners.
+ * the mode registry (and resolving `"scored"` / `"human_review"` when a step
+ * supplies `workMode: "show_work" | "answer_by_ink"`). Throws on invalid
+ * combinations so tutor planners fail fast in tests rather than emitting
+ * broken surfaces to learners.
  */
 export function buildActivityRequest(
   input: BuildActivityRequestInput,
 ): ScratchPadActivityRequest {
   const mode = SCRATCH_PAD_MODES[input.mode];
+  const defaultPolicy =
+    input.workMode && mode
+      ? resolveScratchPadPolicyForWorkMode(
+          input.workMode,
+          mode.defaultRecognitionPolicy,
+          mode.recognitionEnabled,
+        )
+      : (mode?.defaultRecognitionPolicy ?? "none");
   const request: ScratchPadActivityRequest = {
     tutorKey: input.tutorKey,
     subjectId: input.subjectId,
@@ -137,7 +150,8 @@ export function buildActivityRequest(
     template: input.template ?? mode?.canvasTemplate ?? "blank",
     prompt: input.prompt,
     expectedEvidence: input.expectedEvidence,
-    recognitionPolicy: input.recognitionPolicy ?? mode?.defaultRecognitionPolicy ?? "none",
+    recognitionPolicy: input.recognitionPolicy ?? defaultPolicy,
+    ...(input.workMode ? { workMode: input.workMode } : {}),
     maxTimeSeconds: input.maxTimeSeconds,
     supportLevel: input.supportLevel ?? "moderate",
   };

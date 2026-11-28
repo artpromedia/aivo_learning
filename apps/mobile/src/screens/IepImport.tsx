@@ -303,7 +303,7 @@ function ReviewPhase({ ing, busy, requireSchedule, privateFamily, onDecide, onFi
       {ing.items.map((it) => <ReviewItem key={it.id} it={it} onDecide={onDecide} />)}
       {requireSchedule && <Card>
         <Text style={s.cardHead}>{t("review.documentDate")}</Text>
-        <TextInput accessibilityLabel={t("review.documentDate")} placeholder="YYYY-MM-DD" value={reviewDate} onChangeText={setReviewDate} style={s.editInput} />
+        <TextInput accessibilityLabel={t("review.documentDate")} placeholder={t("review.dateFormatPlaceholder")} value={reviewDate} onChangeText={setReviewDate} style={s.editInput} />
         {unresolved.map((item) => <View key={item.id}>
           <Text>{t("review.verifiedMinutes", { service: item.text })}</Text>
           <TextInput accessibilityLabel={t("review.verifiedMinutes", { service: item.text })} keyboardType="number-pad" value={weeklyMinutes[item.id] ? String(weeklyMinutes[item.id]) : ""}

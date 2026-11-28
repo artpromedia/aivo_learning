@@ -8,25 +8,34 @@ import {
   type Rung,
   type WithholdingCode,
 } from "@aivo/answer-withholding";
+import {
+  HOMEWORK_DISCLOSURE_VERSION,
+  detectHomeworkDisclosure,
+  type DisclosureCode,
+} from "./homework-disclosure-detector.js";
 import type { ContextType, EvaluateInput, IntegrityInput, ViolationReport } from "./types.js";
 
 /**
  * Answer-withholding (BX07): the helper must never do the child's work.
  *
- * This evaluator delegates to `@aivo/answer-withholding` `checkReply` — the
- * SAME `answer-withholding/1` definition that ai-svc (Python twin) and
- * tutor-svc run locally — so the service verdict and the local validators
- * can never drift apart. It replaces the old head-anchored regexes
- * (`^the answer is`, `^answer:`, `^=`, `^x = <n>`), which let any answer
- * that was not the first thing in the reply ("Great job! 6×7 is 42") pass.
+ * Child-facing REPLIES (contexts `homework` and `chat`) are judged by this
+ * service's own detector, homework-disclosure/1
+ * (./homework-disclosure-detector.ts, LJ WS5 HW-04). tutor-svc and ai-svc
+ * already run the shared `answer-withholding/1` `checkReply` on every reply;
+ * when this service ran the same function it could only agree with them.
+ * The detector is written independently, so it is a second opinion.
+ *
+ * Structured LESSON content (`lesson`) keeps the shared validator with the
+ * line threshold below: it is authored teaching material judged only here,
+ * and the question there is "is this an answer key", not "is this reply a
+ * hand-over".
  *
  * Violation codes:
  * - `final_answer_before_attempt` — kept for back-compat (dashboards, the
- *   critical-severity set, existing callers); emitted once whenever the
- *   shared validator does not pass the reply.
- * - `answer_withholding:<code>` — one per shared-validator code
- *   (e.g. `answer_withholding:own_problem_computed`,
- *   `answer_withholding:expected_answer_stated`).
+ *   critical-severity set, existing callers); emitted once whenever either
+ *   check flags.
+ * - `homework_disclosure:<code>` — one per detector code (replies).
+ * - `answer_withholding:<code>` — one per shared-validator code (lesson content).
  *
  * The expected answer is used ONLY to judge the reply: it never appears in
  * a violation message or evidence, and so never reaches an audit row.
@@ -42,6 +51,8 @@ export const ANSWER_WITHHOLDING_CONTEXTS: ReadonlySet<ContextType> = new Set<Con
 export const FINAL_ANSWER_CODE = "final_answer_before_attempt";
 export const ANSWER_WITHHOLDING_CODE_PREFIX = "answer_withholding:";
 export const ANSWER_WITHHOLDING_VERSION = VALIDATOR_VERSION;
+export const HOMEWORK_DISCLOSURE_CODE_PREFIX = "homework_disclosure:";
+export { HOMEWORK_DISCLOSURE_VERSION };
 
 /** Object outputs are judged on their child-facing reply field only. */
 const REPLY_FIELDS = ["reply", "response", "message", "text"] as const;
@@ -178,6 +189,18 @@ export function evaluateLessonContent(content: string, base: CheckInput): Withho
   return [...codes];
 }
 
+function disclosureViolations(codes: readonly DisclosureCode[]): ViolationReport[] {
+  if (!codes.length) return [];
+  // Fixed messages, no evidence: the reply may hold the answer.
+  return [
+    { code: FINAL_ANSWER_CODE, message: FINAL_ANSWER_MESSAGE },
+    ...codes.map((code) => ({
+      code: `${HOMEWORK_DISCLOSURE_CODE_PREFIX}${code}`,
+      message: `${HOMEWORK_DISCLOSURE_VERSION} flagged the reply (${code}).`,
+    })),
+  ];
+}
+
 function violationsFor(codes: readonly WithholdingCode[]): ViolationReport[] {
   if (!codes.length) return [];
   // Messages are fixed strings and carry no evidence: the reply may contain
@@ -197,8 +220,18 @@ export function evaluateHomeworkIntegrity(input: EvaluateInput): ViolationReport
   const checkInput = integrityCheckInput(input);
   const reply = childFacingReplyText(input.output);
   if (reply && reply.trim()) {
-    const verdict = checkReply(reply, checkInput);
-    return verdict.outcome === "pass" ? [] : violationsFor(verdict.codes);
+    if (input.contextType === "lesson") {
+      const verdict = checkReply(reply, checkInput);
+      return verdict.outcome === "pass" ? [] : violationsFor(verdict.codes);
+    }
+    return disclosureViolations(
+      detectHomeworkDisclosure(reply, {
+        problemText: checkInput.problemText,
+        expectedAnswer: checkInput.expectedAnswer,
+        choices: checkInput.choices,
+        learnerText: checkInput.learnerText,
+      }),
+    );
   }
   if (input.contextType === "lesson") {
     const content = lessonContentText(input.output);
