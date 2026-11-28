@@ -26431,9 +26431,9 @@
   },
   "iep": {
     "familyTools": {
-      "label": "Acciones familiares del PEI",
-      "upload": "Importar un PEI a un borrador privado",
-      "request": "Enviar o consultar una solicitud al equipo del PEI"
+      "label": "Acciones del IEP para familias",
+      "upload": "Importar un IEP a un borrador privado",
+      "request": "Enviar o consultar una solicitud al equipo del IEP"
     },
     "familyNoticeReceipt": {
       "issuedDate": "Emitido el {date}",
@@ -27050,7 +27050,7 @@
       },
       "providerWorkspace": {
         "loadingServices": "Cargando servicios asignados…",
-        "notEnabled": "Tu distrito aún no ha habilitado el registro de servicios del PEI.",
+        "notEnabled": "Tu distrito aún no ha habilitado el registro de servicios del IEP.",
         "retry": "Reintentar",
         "prescribed": "{minutes} minutos prescritos",
         "localDateTime": "Introduce la fecha y hora local con el formato AAAA-MM-DD HH:mm.",
@@ -30665,7 +30665,7 @@
       },
       "reports": {
         "serviceMinutes": "{service}: {minutes} minutos de servicio prestados",
-        "unnamedService": "Servicio del PEI",
+        "unnamedService": "Servicio del IEP",
         "sessionExpired": "Su sesión ha caducado. Vuelva a iniciar sesión para continuar.",
         "openFailed": "No se pudo abrir este informe. Inténtelo de nuevo.",
         "viewedCopy": "Informe de progreso consultado",
@@ -37193,31 +37193,31 @@
     "stages": {
       "gathering_input": {
         "title": "Reuniendo información de confianza",
-        "caption": "Reunimos la información que ayuda a Aivo a entender cómo aprende {name}."
+        "caption": "Reunimos la información que ayuda a AIVO a entender cómo aprende {name}."
       },
       "checking_evidence": {
         "title": "Revisando y organizando la evidencia",
-        "caption": "Aivo distingue los resultados observados, la información de las familias y docentes, los apoyos documentados y las áreas que requieren más evidencia."
+        "caption": "AIVO distingue los resultados observados, la información de las familias y docentes, los apoyos documentados y las áreas que requieren más evidencia."
       },
       "finding_strengths": {
         "title": "Identificando fortalezas y puntos de partida",
-        "caption": "Primero, Aivo identifica lo que {name} ya hace bien y por dónde empezar en cada materia."
+        "caption": "Primero, AIVO identifica lo que {name} ya hace bien y por dónde empezar en cada materia."
       },
       "adding_supports": {
         "title": "Añadiendo apoyos para el aprendizaje",
-        "caption": "Aivo añade apoyos que facilitan el acceso al aprendizaje."
+        "caption": "AIVO añade apoyos que facilitan el acceso al aprendizaje."
       },
       "calibrating_tutors": {
         "title": "Ajustando los tutores",
-        "caption": "Cada tutor de Aivo adapta su enseñanza al perfil personalizado de {name}."
+        "caption": "Cada tutor de AIVO adapta su enseñanza al perfil personalizado de {name}."
       },
       "creating_brain": {
         "title": "Creando el cerebro personalizado",
-        "caption": "El cerebro de aprendizaje de {name} toma forma con sus propios colores y conexiones."
+        "caption": "El cerebro de aprendizaje de {name} en AIVO toma forma con sus propios colores y conexiones."
       },
       "review_approval": {
         "title": "Revisar y aprobar",
-        "caption": "Antes de aprobar, revisa lo que aprendió Aivo y cómo cambiarán las lecciones."
+        "caption": "Antes de aprobar, revisa lo que aprendió AIVO y cómo cambiarán las lecciones."
       }
     },
     "sources": {
@@ -37280,7 +37280,7 @@
       "labels": {
         "readAloud": "lectura en voz alta",
         "extendedTime": "tiempo adicional",
-        "aac": "respuestas mediante CAA",
+        "aac": "respuestas mediante AAC",
         "sensoryBreaks": "pausas sensoriales",
         "movementBreak": "pausa con movimiento",
         "quietBreak": "pausa en silencio",

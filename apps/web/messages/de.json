@@ -11592,7 +11592,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was ist Aivo und wie funktioniert es?",
-        "a": "Die Einstufung hilft beim Einstieg. Lernende üben mit vorab erstellten englischen Lektionen und den Hilfen der jeweiligen Aktivität.",
+        "a": "Aivo nutzt eine Einstufung, um einen Ausgangspunkt zu bestimmen. Lernende üben mit vorbereiteten Lektionen und wählen aus den verfügbaren Hilfen. Familien können Lernaktivitäten einsehen und IEP-Ziele gemeinsam mit ihrem Team verfolgen.",
         "facts": [
           "Für mit vielfältigen Lernprofilen Lernende entwickelt",
           "14 Fachtutoren plus ein Cloud Coach",
@@ -11967,7 +11967,7 @@
     "tutorsPage": {
       "meta": {
         "title": "Lernen Sie die Aivo-KI-Tutoren kennen — 14 adaptive Fachbegleiter für Lernende",
-        "description": "Die Fachtutoren begleiten Übungen aus der Lektionsbibliothek. Welche Tutoren verfügbar sind, hängt vom Tarif ab.",
+        "description": "Entdecken Sie die Fachtutoren von Aivo und ihre Übungsangebote. Welche Tutoren verfügbar sind, hängt vom Tarif ab.",
         "keywords": "KI-Tutoren, adaptives Tutoring, Mathe-Tutor, Lese-Tutor, Naturwissenschafts-Tutor, Sonderpädagogik, mit vielfältigen Lernprofilen Lernen, adaptives Tutoring"
       },
       "breadcrumb": "KI-Tutoren",
@@ -11984,7 +11984,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was sind Aivos KI-Tutoren?",
-        "a": "Der Katalog enthält 14 Fachtutoren. Die verfügbaren Tutoren richten sich nach Ihrem Tarif. Lektionen gibt es derzeit auf Englisch.",
+        "a": "Der Katalog von Aivo enthält 14 Fachtutoren und einen Cloud Coach. Welche Tutoren Sie nutzen können, hängt von Ihrem Tarif ab. Lernende üben mit vorbereiteten Lektionen auf Englisch. Live-Sprachaufnahmen sind derzeit nicht verfügbar.",
         "facts": [
           "14 Fachtutoren, plus ein Cloud Coach",
           "Geführte Übungen nach Fach",
@@ -12108,7 +12108,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Wie hilft Aivo meinem Kind?",
-        "a": "Familien können Lernaktivitäten einsehen. Die kostenpflichtigen Tarife enthalten Berichte zum IEP-Fortschritt.",
+        "a": "Mit Aivo erhält Ihr Kind ein Lernprofil und angeleitete Übungen aus einer Bibliothek mit vorbereiteten Lektionen. Sie können Lernaktivitäten einsehen und die verfügbaren sensorischen Einstellungen nutzen. Kostenpflichtige Familientarife enthalten Berichte zum IEP-Fortschritt.",
         "facts": [
           "Ein ruhiger, ablenkungsarmer Raum ohne Zeitdruck",
           "Tutoren passen sich dem Tempo und den Interessen Ihres Kindes an",
@@ -12539,7 +12539,7 @@
     },
     "specialEducation": {
       "meta": {
-        "title": "IEP-Ziele verfolgen",
+        "title": "Aivo für die Sonderpädagogik: Lernhilfen und IEP-Unterlagen",
         "description": "Aivo ist für die Sonderpädagogik gebaut: ein privates Virtuelles Gehirn pro Lernendem, sensorisch bewusste adaptive Tutoren, IEP-konforme Ziele und Fortschrittsüberwachung sowie Belege, die für IEP-Besprechungen bereitstehen.",
         "keywords": "Sonderpädagogik-Software, IEP-Zielverfolgung, mit vielfältigen Lernprofilen Lernen, Nachteilsausgleiche, Fortschrittsüberwachung, Lernen bei Autismus, ADHS und Dyslexie"
       },
@@ -12547,12 +12547,12 @@
       "hero": {
         "eyebrow": "Sonderpädagogik",
         "title": "Für die Sonderpädagogik gebaut, nicht dafür angepasst",
-        "sub": "Lernende können die für die Aktivität verfügbaren Lesehilfen und sensorischen Einstellungen nutzen.",
+        "sub": "Lernende können beim Üben Lesehilfen und sensorische Einstellungen nutzen. Ihre Teams können IEP-Ziele verfolgen und Beobachtungen festhalten.",
         "ctaPrimary": "Mit Free starten",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert Aivo",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Lesehilfen und sensorische Einstellungen",
+        "trust": "Sensorische Einstellungen · Verfolgung von IEP-Zielen · Ziel für Barrierefreiheit: WCAG 2.2 AA",
         "panelTitle": "Warum sich Sonderpädagog:innen für Aivo entscheiden",
         "highlights": [
           {
@@ -12572,7 +12572,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Wie unterstützt Aivo die Sonderpädagogik?",
-        "a": "Die Einstufung hilft beim Einstieg. Lernende üben mit vorab erstellten englischen Lektionen und den Hilfen der jeweiligen Aktivität.",
+        "a": "Lernende üben mit vorbereiteten Lektionen und nutzen die verfügbaren Lesehilfen und sensorischen Einstellungen. Fallmanager und Lehrkräfte können vor IEP-Besprechungen Ziele, Beobachtungen und festgehaltene Belege einsehen.",
         "facts": [
           "Für alle Funktionsniveaus konzipiert",
           "IEP-konforme Ziele mit Fortschrittsüberwachung",
@@ -12723,7 +12723,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Wie lässt sich Aivo in IEPs integrieren?",
-        "a": "Das Team kann Ziele importieren oder hinzufügen und die zugehörigen Beobachtungen für das nächste Treffen in einem Bericht zusammenstellen.",
+        "a": "Familien und Schulen können Ziele importieren oder ergänzen, Beobachtungen festhalten und die Belege zu einem Ziel prüfen. Berichte fassen diese Informationen für IEP-Besprechungen zusammen. Lernende üben mit Lektionen aus der vorhandenen Bibliothek.",
         "facts": [
           "IEP-artige Ziele importieren oder ergänzen",
           "Beobachtungen und Messwerte je Ziel",
@@ -12874,7 +12874,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was ist die Aivo-Plattform?",
-        "a": "Die Einstufung hilft beim Einstieg. Lernende üben mit vorab erstellten englischen Lektionen und den Hilfen der jeweiligen Aktivität.",
+        "a": "Aivo vereint ein privates Lernprofil, Fachtutoren und eine Bibliothek mit vorbereiteten Lektionen. Familien und pädagogische Fachkräfte können Lernaktivitäten verfolgen und die Belege zu IEP-Zielen einsehen.",
         "facts": [
           "Ein privates Virtuelles Gehirn pro Lernendem",
           "14 adaptive Fachtutoren",
@@ -13327,7 +13327,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was sind Funktionsniveaus in Aivo?",
-        "a": "Die Einstufung hilft beim Einstieg. Lernende üben mit vorab erstellten englischen Lektionen und den Hilfen der jeweiligen Aktivität.",
+        "a": "Die Einstufung hilft, einen Ausgangspunkt fürs Üben zu finden. Lernende bearbeiten vorbereitete Aufgaben und können die jeweils verfügbaren Hilfen nutzen. Ihr Team kann Nachteilsausgleiche und IEP-Ziele getrennt verfolgen.",
         "facts": [
           "Geführte Übungen nach Fach",
           "Lesehilfen und sensorische Einstellungen",
@@ -15997,7 +15997,7 @@
         "hero": {
           "eyebrow": "Warum Aivo",
           "title": "Entwickelt für die Lernenden, die der herkömmliche Unterricht übersieht",
-          "lede": "Familien und pädagogische Teams können das Lernprofil prüfen und gemeinsam den nächsten Schritt planen."
+          "lede": "Aivo vereint Übungen, Lernprofile und gemeinsame Fortschrittsdaten für die Erwachsenen, die ein Kind beim Lernen begleiten."
         },
         "close": {
           "title": "Beurteilen Sie uns nach der ersten Woche Ihres Lernenden",
@@ -16599,13 +16599,13 @@
       "specialEducation": {
         "meta": {
           "title": "Aivo für Sonderpädagogik & MTSS | Aivo Learning",
-          "description": "Das Team kann Ziele importieren oder hinzufügen und die zugehörigen Beobachtungen für das nächste Treffen in einem Bericht zusammenstellen."
+          "description": "Verfolgen Sie IEP-Ziele, halten Sie Beobachtungen fest und prüfen Sie gemeinsam mit Ihrem Team die Belege zum Fortschritt."
         },
         "breadcrumb": "Sonderpädagogik & MTSS",
         "hero": {
           "eyebrow": "Sonderpädagogik & MTSS",
           "title": "Die tägliche Ebene, die Ihrer IEP- und MTSS-Arbeit gefehlt hat",
-          "lede": "Sehen Sie sich die datierten Beobachtungen und Messwerte an, die das Team für jedes IEP-Ziel erfasst hat."
+          "lede": "Aivo führt IEP-Ziele und datierte Beobachtungen zusammen, damit Ihr Team vor einer Besprechung die Belege prüfen kann."
         },
         "close": {
           "title": "Geben Sie Ihrem Team die tägliche Ebene",
@@ -37193,31 +37193,31 @@
     "stages": {
       "gathering_input": {
         "title": "Verlässliche Informationen sammeln",
-        "caption": "Wir sammeln Informationen dazu, wie {name} lernt."
+        "caption": "Wir sammeln Informationen, die AIVO helfen, zu verstehen, wie {name} lernt."
       },
       "checking_evidence": {
         "title": "Belege prüfen und ordnen",
-        "caption": "Aivo unterscheidet beobachtete Ergebnisse, Angaben von Familie und Lehrkräften, dokumentierte Hilfen und Bereiche mit Klärungsbedarf."
+        "caption": "AIVO unterscheidet beobachtete Ergebnisse, Angaben von Familie und Lehrkräften, dokumentierte Hilfen und Bereiche mit Klärungsbedarf."
       },
       "finding_strengths": {
         "title": "Stärken und Ausgangspunkte finden",
-        "caption": "Aivo ermittelt zuerst, was {name} bereits gut kann und wo jedes Fach beginnen sollte."
+        "caption": "AIVO ermittelt zuerst, was {name} bereits gut kann und wo jedes Fach beginnen sollte."
       },
       "adding_supports": {
         "title": "Lernhilfen hinzufügen",
-        "caption": "Aivo fügt Hilfen hinzu, die den Zugang zum Lernen erleichtern."
+        "caption": "AIVO fügt Hilfen hinzu, die den Zugang zum Lernen erleichtern."
       },
       "calibrating_tutors": {
         "title": "Tutoren abstimmen",
-        "caption": "Jeder Aivo-Tutor passt seinen Unterricht an das Lernprofil von {name} an."
+        "caption": "Jeder AIVO-Tutor passt seinen Unterricht an das Lernprofil von {name} an."
       },
       "creating_brain": {
         "title": "Das persönliche Lerngehirn erstellen",
-        "caption": "Das Lerngehirn von {name} nimmt mit eigenen Farben und Verbindungen Gestalt an."
+        "caption": "Das AIVO-Lerngehirn von {name} nimmt mit eigenen Farben und Verbindungen Gestalt an."
       },
       "review_approval": {
         "title": "Prüfen und genehmigen",
-        "caption": "Prüfen Sie vor der Genehmigung, was Aivo gelernt hat und wie sich die Lektionen ändern."
+        "caption": "Prüfen Sie vor der Genehmigung, was AIVO gelernt hat und wie sich die Lektionen ändern."
       }
     },
     "sources": {
@@ -37227,7 +37227,7 @@
       "therapist_report": "Therapeutische Empfehlung",
       "learner_baseline": "Beobachtung bei der Ersteinschätzung",
       "lesson_observation": "Beobachtung in den Lektionen",
-      "iep_document": "Individueller Bildungsplan",
+      "iep_document": "Individueller Bildungsplan (IEP)",
       "support_plan": "Förderplan",
       "accessibility_preference": "Einstellungen zur Barrierefreiheit",
       "curriculum_context": "Lehrplankontext",
