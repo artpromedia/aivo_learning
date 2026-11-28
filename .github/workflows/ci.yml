@@ -299,6 +299,12 @@ jobs:
           node scripts/ci/check-storage-fallback-config.mjs
           node --test scripts/ci/__tests__/check-storage-fallback-config.test.mjs
 
+      # INK-13: math-recognizer-svc's port and probe path must agree across
+      # ci/components.json, the chart, the kustomize base, the service-URL
+      # ConfigMap and learning-svc's MATH_RECOGNIZER_URL.
+      - name: math-recognizer-svc deploy shape
+        run: node --test scripts/ci/__tests__/math-recognizer-deploy-shape.test.mjs
+
       # Onboarding and discovery release ledger (briefs 02 to 04,
       # docs/release/onboarding-discovery-certification.json): the committed
       # ledger must be internally consistent. A path is certified only by
