@@ -12,6 +12,7 @@ The Claude Code lane for all seven workstreams is done and pushed. You are the o
 | `wip/devin-lj-ws6` | `f471ddf07` | Devin WS6: STU-01, STU-03, STU-09 (migration `0470`), STU-02 partial, SUB-05, STU-04. |
 | `wip/claude-lj-ws1` | `8c7cbdcf4` | Functional-level generation inputs in ai-svc, measure-only gate flags, Persona 1 seed, persona E2E, opt-in release receipt. |
 | `wip/claude-lj-ws5` | `2f753f3fd` | Homework Helper: OCR capability, step plan, typed path, reveal policy (LJ-D3), answer withholding, ink turn-in. |
+| `wip/claude-lj-ws5-api-client` | `848f3e45a` | WS5 plus the regenerated tutor-svc API client (section 7). Merge this instead of `wip/claude-lj-ws5` to keep `api:check` green. |
 | `wip/claude-lj-ws6` | `cffb99137` | Per-subject activity catalog, Studio flag CI guard, Today and subject-matrix E2E. **Contains WS1.** |
 | `wip/claude-lj-ws7` | `4cba18bfb` | Scratch pad storage values, recognizer port fix, owned handwriting slot (off), stage-engine `not_assessed`, turn-in E2E. |
 | `wip/claude-lj-ws2` | `f9bd4c09b` | Persona 2 seed, caregiver-linkage E2E. **Contains WS1** (seeder conflict already resolved). |
@@ -29,7 +30,7 @@ If a tip above has moved, use the newer one and read its handoff note again.
 - **Trial merge.** On `release/completeness` at `079b5aca6`, merging in this order gave no conflicts:
   1. `claude/cool-dirac-sci3yr`
   2. `wip/devin-lj-ws6`
-  3. `wip/claude-lj-ws1`, `ws5`, `ws6`, `ws7`, `ws2`, `ws3`, `ws4`
+  3. `wip/claude-lj-ws1`, `ws5` (or `ws5-api-client`), `ws6`, `ws7`, `ws2`, `ws3`, `ws4`
   4. `wip/antigravity-lj-ws1` to `ws4`
 - **DB certification manifest.** On that merged tree, `node scripts/ci/db-certification.mjs check-manifest` passed: "manifest matches source discovery" for all eight services.
 - **Fixes I made while reviewing:**
@@ -87,14 +88,21 @@ These failed at base `96c5678aa` before any LJ change. Do not try to fix them as
 
 | Item | Why | What to do |
 | --- | --- | --- |
-| `api:check` in `ci.yml` (`packages/api-client`) | WS5 adds tutor-svc routes: reveal-policy GET/PUT and ink turn-in POST, plus optional `intent` and `stepPhase` on the message route. The generated client is Devin's lane. | See section 7. Either take the regenerated client from the branch named there (generated output only), or have Devin regenerate it, before you dispatch `ci.yml`. |
+| `api:check` in `ci.yml` (`packages/api-client`) | WS5 adds tutor-svc routes: reveal-policy GET/PUT and ink turn-in POST, plus optional `intent` and `stepPhase` on the message route. The generated client is Devin's lane. | Merge `wip/claude-lj-ws5-api-client` instead of `wip/claude-lj-ws5` (section 7), or have Devin regenerate before you dispatch `ci.yml`. |
 | ai-svc prompt change | WS1 adds a lesson-target block, and WS6 adds a per-subject catalog block and bumps `content_generation` to `2026-11-28.1`. | Devin should bump `LESSON_PROMPT_VERSION` in `services/learning-svc/src/services/lesson-script-versions.ts` so cached scripts re-key. Not a CI failure. |
 | `ix03-contract-answer-withholding` | WS5 replies add `helper` and `stepPlan` fields. The test accepts them until Codex adds them to `FIXTURE_HOMEWORK_HELP_REPLY` in `packages/ui-state-contracts`. | No action for CI. |
 | Persona gate S2 on a dispatched staging run | WS1 now expects math at grade 5 for the P1 fresh learner. | Before the next dispatched staging run, update the staging `p1.discovery` answers in `E2E_PERSONA_FIXTURES_JSON` so they place math at grade 5. |
 
 ## 7. Generated API client
 
-Status: in progress. I am building the seven OpenAPI services and running `api:generate` on the WS5 tree to produce the client update WS5 needs. When it is pushed, this section names the branch. It is generated output only, in Devin's lane, offered so CI can go green. Take it, or ask Devin to regenerate; do not hand-edit it.
+Done. Branch `wip/claude-lj-ws5-api-client` at `848f3e45a` is `wip/claude-lj-ws5` plus one commit of generated output in `packages/api-client` (`openapi/tutor-svc.json`, `src/tutor-svc.ts`).
+
+- **How it was made:** `pnpm turbo build` of the seven OpenAPI services (56/56 tasks), then `pnpm --filter @aivo/api-client api:generate`.
+- **Before:** on `wip/claude-lj-ws5`, `api:check` failed on exactly those two files and nothing else.
+- **After:** on this branch, `api:check` prints "generated outputs match the committed files" (exit 0).
+- **What changed:** 812 lines added, none removed. It adds the reveal-policy and ink turn-in routes.
+
+`packages/api-client` is Devin's lane. Merge this branch in place of `wip/claude-lj-ws5` if you want `ci.yml` green now, or have Devin regenerate. Do not hand-edit it. If Devin's later work changes tutor-svc routes again, regenerate.
 
 ## 8. Needs an owner (not code, not you unless you choose)
 
@@ -121,7 +129,7 @@ Exact shapes and paths are in each `ws<N>-claude.md`.
   - B-01 and B-13 (WS2).
   - Access barriers must not count toward the skip streak (WS3).
   - Studio teach phase (WS4).
-  - The `homework_reveal_policies` migration with forced RLS, HW-08, HW-10, and the API client regeneration (WS5).
+  - The `homework_reveal_policies` migration with forced RLS, HW-08, HW-10 (WS5). The API client regeneration is on `wip/claude-lj-ws5-api-client` if Devin wants to take it.
   - Bump `LESSON_PROMPT_VERSION` (WS6).
   - Storage boot check and typed error, read `MATH_RECOGNIZER_SVC_URL`, turn-in judging, the `supported` flag, INK-08, INK-09, INK-12 (WS7).
 - **Codex:**
