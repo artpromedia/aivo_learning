@@ -361,6 +361,15 @@ jobs:
       - name: Rendered web-pod environment gate
         run: node scripts/ci/verify-rendered-web-env.mjs
 
+      # STU-08: staging and production run the same promoted web digest, so
+      # an environment-specific NEXT_PUBLIC_* flag (the unified Studio host)
+      # must stay a runtime ConfigMap value read by server pages. A build
+      # ARG would make the staging value inert or ship it to production.
+      - name: Runtime NEXT_PUBLIC flag gate
+        run: |
+          node --test scripts/ci/__tests__/check-web-runtime-public-flags.test.mjs
+          node scripts/ci/check-web-runtime-public-flags.mjs
+
       # Native fetch stored bare on a property/field throws "Illegal
       # invocation" when invoked method-style in a browser (the 2026-08-21
       # Clerk exchange outage class, fixed at 9a6c1ba). Node's undici
