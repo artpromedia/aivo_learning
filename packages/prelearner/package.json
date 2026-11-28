@@ -25,6 +25,10 @@
     "./draft-session": {
       "types": "./dist/draft-session.d.ts",
       "default": "./dist/draft-session.js"
+    },
+    "./crosswalk": {
+      "types": "./dist/crosswalk.d.ts",
+      "default": "./dist/crosswalk.js"
     }
   },
   "files": [

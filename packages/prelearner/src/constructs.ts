@@ -742,7 +742,7 @@ export const THERAPY_DISCIPLINE_CANONICAL: Record<string, string> = {
   "Occupational therapy": "occupational",
   "Physical therapy": "physical",
   "Behavior (BCBA)": "behavioral",
-  Counseling: "other",
+  Counseling: "sel",
   Other: "other",
 };
 
