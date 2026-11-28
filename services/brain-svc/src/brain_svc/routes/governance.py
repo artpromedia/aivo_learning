@@ -2,7 +2,7 @@
 
 import hmac
 import os
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NoReturn
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -54,7 +54,7 @@ _ADULT_REFS = (
 )
 
 
-def _conflict(reason: str):
+def _conflict(reason: str) -> NoReturn:
     raise HTTPException(409, reason)
 
 
@@ -87,9 +87,10 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
 
     def remove(table: str, predicate: str):
         # Both SQL identifiers and predicates come exclusively from the inventory above.
-        counts[table] = db.execute(
+        res = db.execute(
             text(f"DELETE FROM {table} WHERE {predicate}"), values  # noqa: S608
-        ).rowcount
+        )
+        counts[table] = int(getattr(res, "rowcount", 0) or 0)
 
     # Serialize with both existing outbox delivery and the clone-job executor
     # before removing in-flight work. Contention yields a retry.
@@ -147,13 +148,14 @@ def _erase_child(db: Session, values: dict) -> dict[str, int]:
     remove("school_calendars", private_calendar)
     # A district/classroom receipt belongs to many learners. Remove only this
     # pending learner's IDs, retaining the aggregate counters and all other work.
-    counts["pacing_pending_references"] = db.execute(
+    pacing_res = db.execute(
         text(f"""
         UPDATE pacing_application_receipts SET pending_learner_ids=pending_learner_ids - CAST(:aliases AS text[])
         WHERE ({_TENANT} OR tenant_id IS NULL) AND pending_learner_ids ?| CAST(:aliases AS text[])
     """),  # noqa: S608
         values,
-    ).rowcount
+    )
+    counts["pacing_pending_references"] = int(getattr(pacing_res, "rowcount", 0) or 0)
     remove(
         "pacing_application_receipts",
         f"({_TENANT} OR tenant_id IS NULL) AND scope_type='LEARNER' AND scope_id=ANY(CAST(:aliases AS text[]))",

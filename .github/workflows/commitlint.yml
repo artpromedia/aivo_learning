@@ -150,6 +150,13 @@ jobs:
             "feat(studio,web,mobile,learning): mount unified LearningStudioHost, wire story/game renderers, signed certification, and planner assignment materialization (LS1)"
             "feat(db,security,admin,identity,family,web): sync classroom rosters to learner_teachers, add caseload staff roles, fail-closed unknown roles, and wire district first-run checklist (J2)"
             "feat(learning,media,web,mobile): wire WS6 lookahead reserve sync/API/SW/purge and WS7 multi-language owned TTS + timeout storyboard fallback"
+            "Wire family erasure, provider service minutes, family reports and canonical IEP cutover"
+            "Add family deletion, IEP notice receipt and private import migrations"
+            "Use goal-linked observations for IEP progress and authenticate photo OCR"
+            "feat(billing,identity,family,iep,web): implement one seat model, per-learner contract assignments, sponsor vouchers, aggregate privacy, and universal expiry floor (J1)"
+            "Add family-controlled homework oversight and learner-specific downgrade and cancellation"
+            "Wire parent-started care-team messages and adult difficulty decisions"
+            "feat(ai,learning,assessment): implement interim Anthropic test bridge (Prompt T0 / D7)"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

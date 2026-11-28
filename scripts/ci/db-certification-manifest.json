@@ -2773,6 +2773,118 @@
           "minCases": 1
         }
       ]
+    },
+    {
+      "id": "recommendation-svc",
+      "dir": "services/recommendation-svc",
+      "runner": "vitest",
+      "testRoot": [
+        "src/__tests__"
+      ],
+      "recursive": true,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "process.env.DATABASE_URL",
+        "process.env.AIVO_TEST_DATABASE_URL"
+      ],
+      "runtimeRole": {
+        "env": "AIVO_RLS_RUNTIME_DATABASE_URL",
+        "role": "app_runtime",
+        "usedBySuites": false,
+        "probeTables": [
+          "recommendation_follow_ups"
+        ]
+      },
+      "fileParallelism": false,
+      "timeoutMinutes": 10,
+      "acceptance": {
+        "d08-follow-up-declines-force-rls": [
+          "src/__tests__/d08-follow-up-declines.db.test.ts"
+        ],
+        "apply-persistence-and-concurrency": [
+          "src/__tests__/apply-persistence.test.ts",
+          "src/__tests__/decision-concurrency.test.ts"
+        ],
+        "support-cases-and-transfer-trials": [
+          "src/__tests__/support-cases.pg.test.ts",
+          "src/__tests__/transfer-trials.db.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [],
+      "suites": [
+        {
+          "file": "src/__tests__/apply-persistence-accommodations.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "src/__tests__/apply-persistence-regulation.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/__tests__/apply-persistence.test.ts",
+          "minCases": 22
+        },
+        {
+          "file": "src/__tests__/brain-command-delivery.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/__tests__/d08-follow-up-declines.db.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/__tests__/decision-concurrency.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "src/__tests__/downward-delivery.db.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/__tests__/main-brain-e2e.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/__tests__/main-brain-monitor-lesson-evidence.db.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "src/__tests__/monitor-agent-runtime.db.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "src/__tests__/monitor-agent.test.ts",
+          "minCases": 12
+        },
+        {
+          "file": "src/__tests__/notification-retry.db.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/__tests__/notifier-deep-links.db.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/__tests__/observation-notify.db.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/__tests__/placement-probe-consent-apply.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/__tests__/released-learner-interventions.db.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/__tests__/support-cases.pg.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/__tests__/transfer-trials.db.test.ts",
+          "minCases": 7
+        }
+      ]
     }
   ]
 }

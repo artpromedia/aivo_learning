@@ -64,16 +64,17 @@ async def _synthesize_speech(
             slow_talk=body.slowTalk,
         )
     except MediaEgressFailed as exc:
+        reason = str(exc.last_error) if exc.last_error is not None else str(exc)
         logger.warning(
             "owned_tts_refused",
-            extra={"language": locale, "voice": voice, "reason": str(exc.cause)},
+            extra={"language": locale, "voice": voice, "reason": reason},
         )
         raise HTTPException(
             status_code=503,
-            detail={"code": "owned_tts_unavailable", "reason": str(exc.cause)},
+            detail={"code": "owned_tts_unavailable", "reason": reason},
         ) from exc
 
-    audio_bytes = result.media.audio_bytes or b""
+    audio_bytes = result.output.audio_bytes or b""
     if not audio_bytes:
         raise HTTPException(
             status_code=503,
@@ -81,7 +82,7 @@ async def _synthesize_speech(
         )
     return {
         "audioBase64": base64.b64encode(audio_bytes).decode("ascii"),
-        "mimeType": result.media.mime_type or "audio/wav",
+        "mimeType": result.output.mime_type or "audio/wav",
         "engine": "aivo-tts",
         "voice": voice,
         "language": locale,
