@@ -61,9 +61,14 @@ function collectParams(node: unknown, out: unknown[] = []): unknown[] {
   return out;
 }
 
-function createInMemoryRosterDb(initialUsers: MockUser[], initialLinks: MockLink[] = []) {
+function createInMemoryRosterDb(
+  initialUsers: MockUser[],
+  initialLinks: MockLink[] = [],
+  initialLearners?: Array<{ id: string; tenantId: string }>,
+) {
   const userRows = [...initialUsers];
   const linkRows = [...initialLinks];
+  const learnerRows = initialLearners ? [...initialLearners] : null;
   let linkSeq = 1;
 
   const db = {
@@ -73,6 +78,18 @@ function createInMemoryRosterDb(initialUsers: MockUser[], initialLinks: MockLink
         const tableName = String((table as Record<symbol, unknown>)[Symbol.for("drizzle:Name")] ?? "");
         const runWhere = (whereExpr: unknown) => {
           const params = collectParams(whereExpr);
+          if (tableName === "learners") {
+            const tenantParam = params.find((p) => p === TENANT_A || p === TENANT_B);
+            const idParams = params.filter((p): p is string => typeof p === "string" && p !== tenantParam);
+            if (learnerRows) {
+              return learnerRows.filter(
+                (l) =>
+                  (!tenantParam || l.tenantId === tenantParam) &&
+                  (idParams.length === 0 || idParams.includes(l.id)),
+              );
+            }
+            return idParams.map((id) => ({ id, tenantId: tenantParam ?? TENANT_A }));
+          }
           if (tableName === "users") {
             const tenantParam = params.find((p) => p === TENANT_A || p === TENANT_B);
             const idParams = params.filter((p) => typeof p === "string" && p !== tenantParam);
@@ -167,6 +184,7 @@ describe("Prompt J2.1 — Class rosters as the canonical source of teacher acces
           source: "parent_invited",
         },
       ],
+      [...learners30, parentInvitedLearner].map((id) => ({ id, tenantId: TENANT_A })),
     );
 
     // 1. Roster class of 30 learners for TEACHER_1

@@ -354,21 +354,113 @@ test("erasure removes an attachment's bytes and metadata only for its bound tena
   } finally { await closeAll(); }
 });
 
-// Opt in with DATABASE_URL and AIVO_TEST_IEP_S3_{ENDPOINT,BUCKET,ACCESS_KEY_ID,SECRET_ACCESS_KEY}.
-// The bucket must already have versioning enabled on a disposable loopback S3 server.
-// From services/assessment-svc: node --import tsx --test --test-name-pattern='versioned S3' test/iep-documents.test.ts
+function xmlEscape(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+async function startLoopbackVersionedS3(bucketName: string): Promise<string> {
+  type Entry = { versionId: string; isDeleteMarker: boolean; body: Buffer; contentType: string };
+  const store = new Map<string, Entry[]>();
+  let seq = 1;
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    const prefix = `/${bucketName}`;
+    const rawKey = url.pathname.startsWith(`${prefix}/`)
+      ? decodeURIComponent(url.pathname.slice(prefix.length + 1))
+      : "";
+    if (req.method === "GET" && url.searchParams.has("versioning")) {
+      res.writeHead(200, { "content-type": "application/xml" });
+      res.end('<?xml version="1.0" encoding="UTF-8"?><VersioningConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Status>Enabled</Status></VersioningConfiguration>');
+      return;
+    }
+    if (req.method === "GET" && url.searchParams.has("versions")) {
+      const keyPrefix = url.searchParams.get("prefix") ?? "";
+      const chunks = ['<?xml version="1.0" encoding="UTF-8"?><ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">', `<Name>${xmlEscape(bucketName)}</Name>`, "<IsTruncated>false</IsTruncated>"];
+      for (const [key, entries] of store.entries()) {
+        if (keyPrefix && !key.startsWith(keyPrefix)) continue;
+        entries.forEach((e, idx) => {
+          const isLatest = idx === entries.length - 1 ? "true" : "false";
+          if (e.isDeleteMarker) {
+            chunks.push(`<DeleteMarker><Key>${xmlEscape(key)}</Key><VersionId>${xmlEscape(e.versionId)}</VersionId><IsLatest>${isLatest}</IsLatest></DeleteMarker>`);
+          } else {
+            chunks.push(`<Version><Key>${xmlEscape(key)}</Key><VersionId>${xmlEscape(e.versionId)}</VersionId><IsLatest>${isLatest}</IsLatest><Size>${e.body.length}</Size></Version>`);
+          }
+        });
+      }
+      chunks.push("</ListVersionsResult>");
+      res.writeHead(200, { "content-type": "application/xml" });
+      res.end(chunks.join(""));
+      return;
+    }
+    if (req.method === "PUT" && rawKey) {
+      const parts: Buffer[] = [];
+      req.on("data", (c) => parts.push(Buffer.from(c)));
+      req.on("end", () => {
+        const versionId = `v-${seq++}`;
+        const list = store.get(rawKey) ?? [];
+        list.push({ versionId, isDeleteMarker: false, body: Buffer.concat(parts), contentType: String(req.headers["content-type"] ?? "application/octet-stream") });
+        store.set(rawKey, list);
+        res.writeHead(200, { "x-amz-version-id": versionId, etag: `"${versionId}"` });
+        res.end();
+      });
+      return;
+    }
+    if ((req.method === "GET" || req.method === "HEAD") && rawKey) {
+      const entries = store.get(rawKey) ?? [];
+      const versionId = url.searchParams.get("versionId");
+      const entry = versionId ? entries.find((e) => e.versionId === versionId) : entries[entries.length - 1];
+      if (!entry || entry.isDeleteMarker) {
+        res.writeHead(404, { "content-type": "application/xml" });
+        res.end(req.method === "HEAD" ? undefined : "<Error><Code>NoSuchKey</Code></Error>");
+        return;
+      }
+      res.writeHead(200, { "content-type": entry.contentType, "content-length": String(entry.body.length), "x-amz-version-id": entry.versionId });
+      res.end(req.method === "HEAD" ? undefined : entry.body);
+      return;
+    }
+    if (req.method === "DELETE" && rawKey) {
+      const entries = store.get(rawKey) ?? [];
+      const versionId = url.searchParams.get("versionId");
+      if (versionId) {
+        const next = entries.filter((e) => e.versionId !== versionId);
+        if (next.length > 0) store.set(rawKey, next);
+        else store.delete(rawKey);
+        res.writeHead(204, { "x-amz-version-id": versionId });
+        res.end();
+        return;
+      }
+      const markerId = `dm-${seq++}`;
+      entries.push({ versionId: markerId, isDeleteMarker: true, body: Buffer.alloc(0), contentType: "" });
+      store.set(rawKey, entries);
+      res.writeHead(204, { "x-amz-delete-marker": "true", "x-amz-version-id": markerId });
+      res.end();
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const addr = server.address() as net.AddressInfo;
+  closers.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  return `http://127.0.0.1:${addr.port}/`;
+}
+
+// Uses an external loopback S3 server when AIVO_TEST_IEP_S3_ENDPOINT is set, or
+// starts a disposable in-process loopback versioned S3 server otherwise so DB
+// certification verifies versioned S3 erasure with zero skips.
 test("versioned S3 erasure purges all child attachment versions and preserves the sibling's copies", {
-  skip: !process.env.AIVO_TEST_IEP_S3_ENDPOINT,
+  skip: SKIP,
 }, async () => {
   assert.ok(process.env.DATABASE_URL, "Set DATABASE_URL to the migrated assessment test database");
-  const endpoint = new URL(process.env.AIVO_TEST_IEP_S3_ENDPOINT!);
+  const hasExternal = Boolean(process.env.AIVO_TEST_IEP_S3_ENDPOINT);
+  const bucket = hasExternal ? process.env.AIVO_TEST_IEP_S3_BUCKET! : "iep-test-versioned";
+  const endpoint = new URL(hasExternal ? process.env.AIVO_TEST_IEP_S3_ENDPOINT! : await startLoopbackVersionedS3(bucket));
   assert.ok(["http:", "https:"].includes(endpoint.protocol)
     && ["127.0.0.1", "[::1]", "localhost"].includes(endpoint.hostname)
     && !endpoint.username && !endpoint.password && endpoint.pathname === "/" && !endpoint.search && !endpoint.hash,
   "AIVO_TEST_IEP_S3_ENDPOINT must name a local disposable S3 server");
-  const bucket = process.env.AIVO_TEST_IEP_S3_BUCKET;
-  const accessKeyId = process.env.AIVO_TEST_IEP_S3_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.AIVO_TEST_IEP_S3_SECRET_ACCESS_KEY;
+  const accessKeyId = hasExternal ? process.env.AIVO_TEST_IEP_S3_ACCESS_KEY_ID : "test-access-key";
+  const secretAccessKey = hasExternal ? process.env.AIVO_TEST_IEP_S3_SECRET_ACCESS_KEY : "test-secret-key";
   assert.ok(bucket && accessKeyId && secretAccessKey, "Set the local versioned bucket and its test access keys");
 
   const { S3Client, GetBucketVersioningCommand, ListObjectVersionsCommand, DeleteObjectCommand } =

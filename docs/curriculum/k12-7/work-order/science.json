@@ -6477,7 +6477,7 @@
         "version": 1,
         "gradeBand": "K-2",
         "evidenceRole": "graph",
-        "scoredSteps": 3,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -6769,7 +6769,7 @@
         "version": 1,
         "gradeBand": "K-2",
         "evidenceRole": "graph",
-        "scoredSteps": 3,
+        "scoredSteps": 4,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -12635,7 +12635,7 @@
         "version": 1,
         "gradeBand": "2",
         "evidenceRole": "graph",
-        "scoredSteps": 5,
+        "scoredSteps": 7,
         "checks": 1,
         "reviewOfRecord": null
        }

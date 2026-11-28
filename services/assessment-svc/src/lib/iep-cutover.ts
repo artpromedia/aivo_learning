@@ -68,7 +68,7 @@ export async function isIepCanonicalCutoverEnabled(
   db?: unknown,
 ): Promise<boolean> {
   if (!tenantId) return false;
-  if (db && !gateDb) gateDb = db;
+  if (db) gateDb = db;
   const flags = await getResolver().resolveForTenant(tenantId);
   return !!flags.iepCanonicalCutover;
 }

@@ -14,7 +14,6 @@ import os
 import time
 
 import httpx
-from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -48,6 +47,8 @@ def _fetch_public_key():
     if _cached_public_key and (now - _cached_at) < CACHE_TTL:
         return _cached_public_key
     try:
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
         resp = httpx.get(f"{IDENTITY_SVC_URL}/api/auth/public-key", timeout=5)
         if resp.status_code == 200:
             pem = resp.json()["publicKey"].encode()

@@ -3922,7 +3922,7 @@
         "version": 1,
         "gradeBand": "K-2",
         "evidenceRole": "graph",
-        "scoredSteps": 3,
+        "scoredSteps": 4,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -9871,7 +9871,7 @@
         "version": 1,
         "gradeBand": "K-2",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -24965,7 +24965,7 @@
         "version": 1,
         "gradeBand": "3",
         "evidenceRole": "graph",
-        "scoredSteps": 6,
+        "scoredSteps": 8,
         "checks": 2,
         "reviewOfRecord": null
        },
@@ -24975,7 +24975,7 @@
         "version": 1,
         "gradeBand": "3",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        },
@@ -24988,7 +24988,7 @@
         "teachingProgram": "nova.unit-fractions@1",
         "gate": "AIVO_FEATURE_TEACHING_PROGRAMS",
         "gateOpenInCommittedConfig": false,
-        "scoredSteps": 5,
+        "scoredSteps": 6,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -30416,7 +30416,7 @@
         "version": 1,
         "gradeBand": "4",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -30650,7 +30650,7 @@
         "version": 1,
         "gradeBand": "4",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -30884,7 +30884,7 @@
         "version": 1,
         "gradeBand": "4",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -36680,7 +36680,7 @@
         "version": 1,
         "gradeBand": "6",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -46550,7 +46550,7 @@
         "version": 1,
         "gradeBand": "6",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -47025,7 +47025,7 @@
         "version": 1,
         "gradeBand": "6",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -48086,7 +48086,7 @@
         "version": 1,
         "gradeBand": "6",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }
@@ -79418,7 +79418,7 @@
         "version": 1,
         "gradeBand": "9-12",
         "evidenceRole": "graph",
-        "scoredSteps": 4,
+        "scoredSteps": 5,
         "checks": 1,
         "reviewOfRecord": null
        }

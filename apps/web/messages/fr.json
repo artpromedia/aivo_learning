@@ -11517,13 +11517,13 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Apprentissage par IA adaptatif pour les apprenants aux profils variés",
-      "description": "Votre famille peut suivre l’activité de l’élève. Les formules payantes incluent des rapports de progression du PEI.",
+      "description": "Votre famille peut suivre l’activité de l’apprenant. Les formules payantes incluent des rapports de progression du PEI.",
       "keywords": "apprentissage adaptatif, éducation aux profils variés, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs IEP, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage adaptatif"
     },
     "how": {
       "meta": {
         "title": "Comment fonctionne Aivo — Apprentissage par IA adaptatif pour les apprenants aux profils variés",
-        "description": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’élève.",
+        "description": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’apprenant.",
         "keywords": "plateforme d’apprentissage adaptatif, éducation aux profils variés, tuteur IA, Cerveau Virtuel, suivi des objectifs IEP, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Comment ça marche",
@@ -11565,7 +11565,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce qu’Aivo et comment ça fonctionne ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les élèves travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
         "facts": [
           "Conçu pour les apprenants aux profils variés d'âge scolaire",
           "14 tuteurs par matière, plus un Cloud Coach",
@@ -11947,7 +11947,7 @@
       "hero": {
         "eyebrow": "Tuteurs IA",
         "title": "Quatorze tuteurs patients. Un pour chaque matière.",
-        "sub": "Les tuteurs guident les élèves dans les exercices de la bibliothèque. Les tuteurs accessibles dépendent de la formule choisie.",
+        "sub": "Les tuteurs guident les apprenants dans les exercices de la bibliothèque. Les tuteurs accessibles dépendent de la formule choisie.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -12081,7 +12081,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment Aivo aide-t-il mon enfant ?",
-        "a": "Votre famille peut suivre l’activité de l’élève. Les formules payantes incluent des rapports de progression du PEI.",
+        "a": "Votre famille peut suivre l’activité de l’apprenant. Les formules payantes incluent des rapports de progression du PEI.",
         "facts": [
           "Un espace calme et peu distrayant, sans pression temporelle",
           "Des tuteurs qui s’adaptent au rythme et aux centres d’intérêt de votre enfant",
@@ -12520,7 +12520,7 @@
       "hero": {
         "eyebrow": "Éducation spécialisée",
         "title": "Conçu pour l’éducation spécialisée, pas adapté à elle",
-        "sub": "Les élèves peuvent utiliser les aides à la lecture et les réglages sensoriels disponibles pour l’activité.",
+        "sub": "Les apprenants peuvent utiliser les aides à la lecture et les réglages sensoriels disponibles pour l’activité.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -12545,7 +12545,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment Aivo soutient-il l’éducation spécialisée ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les élèves travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
         "facts": [
           "Conçu pour tous les niveaux de fonctionnement",
           "Des objectifs alignés sur l’IEP avec suivi des progrès",
@@ -12847,7 +12847,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce que la plateforme Aivo ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les élèves travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
         "facts": [
           "Un Cerveau Virtuel privé par apprenant",
           "14 tuteurs par matière adaptatifs",
@@ -13116,15 +13116,15 @@
     },
     "virtualBrain": {
       "meta": {
-        "title": "Le profil de l’élève",
-        "description": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’élève.",
+        "title": "Le profil de l’apprenant",
+        "description": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’apprenant.",
         "keywords": "Cerveau Virtuel, modèle d’apprentissage adaptatif, IA d’apprentissage personnalisé, profil d’apprenant, personnalisation aux profils variés, confidentialité"
       },
       "breadcrumb": "Le Cerveau Virtuel",
       "hero": {
         "eyebrow": "Le Cerveau Virtuel",
         "title": "Un modèle privé de la meilleure façon d’apprendre de votre enfant",
-        "sub": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’élève.",
+        "sub": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’apprenant.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -13149,7 +13149,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce que le Cerveau Virtuel ?",
-        "a": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’élève.",
+        "a": "Le profil rassemble le point de départ, les apprentissages enregistrés et les préférences de soutien de l’apprenant.",
         "facts": [
           "Un modèle vivant et propre à chaque apprenant",
           "Construit à partir d’une évaluation et d’une référence",
@@ -13275,7 +13275,7 @@
       "hero": {
         "eyebrow": "Niveaux de fonctionnement",
         "title": "Un apprentissage qui rejoint chaque élève là où il en est",
-        "sub": "Les élèves peuvent utiliser les aides à la lecture et les réglages sensoriels disponibles pour l’activité.",
+        "sub": "Les apprenants peuvent utiliser les aides à la lecture et les réglages sensoriels disponibles pour l’activité.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -13300,7 +13300,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les niveaux de fonctionnement dans Aivo ?",
-        "a": "L’évaluation aide à choisir un point de départ. Les élèves travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
+        "a": "L’évaluation aide à choisir un point de départ. Les apprenants travaillent avec des leçons préparées en anglais et les aides disponibles dans chaque activité.",
         "facts": [
           "Exercices guidés par matière",
           "Aides à la lecture et réglages sensoriels",

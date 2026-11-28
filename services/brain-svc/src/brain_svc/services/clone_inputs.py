@@ -20,6 +20,7 @@ Adult input shapes supports only; it never touches mastery (ADR 0009).
 from __future__ import annotations
 
 import logging
+from contextlib import AbstractContextManager, nullcontext
 from typing import Any
 
 from sqlalchemy import text
@@ -150,10 +151,10 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
     if not request.iep_accommodations:
         canonical_loaded = False
         try:
+            ctx: AbstractContextManager[Any]
             if hasattr(db, "begin_nested"):
                 ctx = db.begin_nested()
             else:
-                from contextlib import nullcontext
                 ctx = nullcontext()
             with ctx:
                 canonical_plan = _first(
@@ -196,12 +197,12 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
 
         if not canonical_loaded:
             try:
+                legacy_ctx: AbstractContextManager[Any]
                 if hasattr(db, "begin_nested"):
-                    ctx = db.begin_nested()
+                    legacy_ctx = db.begin_nested()
                 else:
-                    from contextlib import nullcontext
-                    ctx = nullcontext()
-                with ctx:
+                    legacy_ctx = nullcontext()
+                with legacy_ctx:
                     iep = _first(
                         db,
                         """SELECT id, accommodations, recommended_functioning_level FROM iep_profiles

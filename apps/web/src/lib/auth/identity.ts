@@ -4,7 +4,7 @@
  * then carries and the BFF forwards. This is what resolves the session → tenant-UUID gap: the token
  * identity-svc mints already carries the services' UUID `tenant_id`.
  */
-import { isPlatformRole } from "@aivo/security";
+import { isPlatformRole } from "@aivo/security/platform";
 import type { Role } from "@/lib/contracts/types";
 import { clientIpFromHeaders } from "@/lib/client-ip";
 

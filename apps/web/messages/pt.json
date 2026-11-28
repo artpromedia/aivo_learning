@@ -11517,13 +11517,13 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Aprendizagem adaptativa com IA para aprendizagem personalizada",
-      "description": "A família pode acompanhar a atividade do estudante. Os planos pagos incluem relatórios de progresso do PEI.",
+      "description": "A família pode acompanhar a atividade do aluno. Os planos pagos incluem relatórios de progresso do PEI.",
       "keywords": "aprendizagem adaptativa, educação neurodivergente, tutor de IA, software de educação especial, acompanhamento de metas IEP, COPPA, FERPA, WCAG 2.2 AA, plataforma de aprendizagem adaptativa"
     },
     "how": {
       "meta": {
         "title": "Como a Aivo funciona — Aprendizagem adaptativa com IA para aprendizagem personalizada",
-        "description": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante.",
+        "description": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "keywords": "plataforma de aprendizagem adaptativa, educação neurodivergente, tutor de IA, Cérebro Virtual, acompanhamento de metas IEP, software de educação especial, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Como funciona",
@@ -11565,7 +11565,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é a Aivo e como ela funciona?",
-        "a": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
+        "a": "A avaliação ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
         "facts": [
           "Criada para alunos neurodivergentes em idade escolar",
           "14 tutores por matéria mais um Cloud Coach",
@@ -12081,7 +12081,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo ajuda o meu filho?",
-        "a": "A família pode acompanhar a atividade do estudante. Os planos pagos incluem relatórios de progresso do PEI.",
+        "a": "A família pode acompanhar a atividade do aluno. Os planos pagos incluem relatórios de progresso do PEI.",
         "facts": [
           "Um espaço tranquilo e com poucas distrações, sem pressão de tempo",
           "Os tutores se adaptam ao ritmo e aos interesses do seu filho",
@@ -12520,7 +12520,7 @@
       "hero": {
         "eyebrow": "Educação especial",
         "title": "Feita para a educação especial, não adaptada a ela",
-        "sub": "Os estudantes podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade.",
+        "sub": "Os alunos podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
@@ -12545,7 +12545,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo apoia a educação especial?",
-        "a": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
+        "a": "A avaliação ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
         "facts": [
           "Projetada para todos os níveis de funcionamento",
           "Metas alinhadas ao IEP com acompanhamento de progresso",
@@ -12847,7 +12847,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é a plataforma Aivo?",
-        "a": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
+        "a": "A avaliação ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
         "facts": [
           "Um Cérebro Virtual privado por aluno",
           "14 tutores adaptativos por matéria",
@@ -13116,15 +13116,15 @@
     },
     "virtualBrain": {
       "meta": {
-        "title": "Perfil do estudante",
-        "description": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante.",
+        "title": "Perfil do aluno",
+        "description": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "keywords": "Cérebro Virtual, modelo de aprendizagem adaptativa, IA de aprendizagem personalizada, perfil do aluno, personalização neurodivergente, privacidade"
       },
       "breadcrumb": "O Cérebro Virtual",
       "hero": {
         "eyebrow": "O Cérebro Virtual",
         "title": "Um modelo privado de como o seu filho aprende melhor",
-        "sub": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante.",
+        "sub": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
@@ -13149,7 +13149,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é o Cérebro Virtual?",
-        "a": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante.",
+        "a": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "facts": [
           "Um modelo vivo, por aluno",
           "Construído a partir de avaliação + base",
@@ -13275,7 +13275,7 @@
       "hero": {
         "eyebrow": "Níveis de funcionamento",
         "title": "Aprendizagem que atende cada aluno onde ele está",
-        "sub": "Os estudantes podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade.",
+        "sub": "Os alunos podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
@@ -13300,7 +13300,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que são os níveis de funcionamento na Aivo?",
-        "a": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
+        "a": "A avaliação ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
         "facts": [
           "Prática guiada por matéria",
           "Apoios de leitura e ajustes sensoriais",

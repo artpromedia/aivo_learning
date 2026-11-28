@@ -157,23 +157,25 @@ describeDb("D-08 post-approval follow-up declines (Postgres, FORCE RLS)", () => 
 
   afterAll(async () => {
     for (const app of apps) await app.close();
-    for (const [tenantId, recId] of [
-      [tenantA, recA],
-      [tenantB, recB],
-    ] as const) {
-      if (!recId) continue;
-      await withTenantContext(db, tenantId, (tx) =>
-        tx.delete(recommendationFollowUps).where(eq(recommendationFollowUps.recommendationId, recId)),
-      );
+    if (process.env.AIVO_REQUIRE_DB_CERTIFICATION !== "1") {
+      for (const [tenantId, recId] of [
+        [tenantA, recA],
+        [tenantB, recB],
+      ] as const) {
+        if (!recId) continue;
+        await withTenantContext(db, tenantId, (tx) =>
+          tx.delete(recommendationFollowUps).where(eq(recommendationFollowUps.recommendationId, recId)),
+        );
+      }
+      const learnerIds = [learnerA, learnerB];
+      for (const table of [profileRecommendationSnapshots, profileRecommendationsV2, learnerAdaptiveProfiles, brainStates] as const) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await db.delete(table as any).where(inArray((table as any).learnerId, learnerIds));
+      }
+      await db.delete(learners).where(inArray(learners.id, learnerIds));
+      await db.delete(users).where(inArray(users.id, [parentA, parentB]));
+      await db.delete(tenants).where(inArray(tenants.id, [tenantA, tenantB]));
     }
-    const learnerIds = [learnerA, learnerB];
-    for (const table of [profileRecommendationSnapshots, profileRecommendationsV2, learnerAdaptiveProfiles, brainStates] as const) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await db.delete(table as any).where(inArray((table as any).learnerId, learnerIds));
-    }
-    await db.delete(learners).where(inArray(learners.id, learnerIds));
-    await db.delete(users).where(inArray(users.id, [parentA, parentB]));
-    await db.delete(tenants).where(inArray(tenants.id, [tenantA, tenantB]));
     await (db as unknown as { $client?: { end?: () => Promise<void> } }).$client?.end?.();
   });
 

@@ -120,7 +120,7 @@ export default defineConfig({
         /iep-canonical\.e2e\.spec\.ts/,
         // WS8 adaptive-persona & PR2 district-adoption release gates run
         // exclusively against live staging via their dedicated configs.
-        /adaptive-persona\.spec\.ts$/,
+        /adaptive-persona(?:\.service)?\.spec\.ts$/,
         /district-learner-adoption\.spec\.ts$/,
       ],
     },
