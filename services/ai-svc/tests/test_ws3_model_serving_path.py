@@ -67,10 +67,12 @@ TEXT = "Try drawing two circles. What do you notice?"
 
 def _vendor_reply(content: str = TEXT):
     return SimpleNamespace(
-        choices=[
-            SimpleNamespace(message=SimpleNamespace(content=content), finish_reason="stop")
-        ],
-        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20),
+        id="msg_test_1",
+        model="claude-sonnet-4-6",
+        content=[SimpleNamespace(type="text", text=content)],
+        stop_reason="end_turn",
+        stop_details=None,
+        usage=SimpleNamespace(input_tokens=100, output_tokens=20),
     )
 
 
@@ -94,7 +96,7 @@ def ws3_bridge(monkeypatch):
     ledger = SimpleNamespace(check=AsyncMock(), record=AsyncMock())
     receipts = Mock(return_value="receipt-ws3")
     perm = AsyncMock(return_value=True)
-    monkeypatch.setattr(gateway.litellm, "acompletion", vendor)
+    monkeypatch.setattr(gateway, "_anthropic_fallback_messages", vendor)
     monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway.hosted_reservations, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", receipts)
