@@ -173,7 +173,9 @@ export interface ScoreOutcome {
    * credit is the ¼ "shown" tier and the runtime classifies the attempt as
    * guided practice (`answer_exposed_by_support`).
    */
-  creditBasis?: "shown";
+  creditBasis?: "shown" | "guided";
+  /** LJ WS4 (C-B2): separates guided/supported practice from independent mastery evidence. */
+  evidenceClassification?: "independent" | "supported_guided";
   /** 0, ¼, ½ or full masteryDelta. */
   masteryDelta: number;
   starsDelta: number;
@@ -532,7 +534,23 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       return {
         result: "correct",
         creditBasis: "shown",
+        evidenceClassification: "supported_guided",
         masteryDelta: Math.round(fullDelta * 0.25),
+        starsDelta: 1,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: true,
+        feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
+      };
+    }
+    // LJ WS4 (C-B2): guided practice is supported co-work ("we do"), never
+    // full independent mastery credit.
+    if (step.kind === "guided" || step.stage === "guided") {
+      return {
+        result: "correct",
+        creditBasis: "guided",
+        evidenceClassification: "supported_guided",
+        masteryDelta: Math.round(fullDelta * 0.5),
         starsDelta: 1,
         revealHint: null,
         revealAnotherWay: null,
@@ -546,6 +564,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
     const credit = usedHelp && !forgiveFirstHint ? 0.5 : 1;
     return {
       result: "correct",
+      evidenceClassification: credit === 1 ? "independent" : "supported_guided",
       masteryDelta: Math.round(fullDelta * credit),
       starsDelta: 1,
       revealHint: null,
