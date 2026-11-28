@@ -24,6 +24,7 @@ from .ai_kill_switch import refuse_if_ai_killed
 from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
 from .anthropic_test_bridge import (
     SERVED_BY_TEST_BRIDGE,
+    TestBridgeBudgetUnavailable,
     TestBridgeConfig,
     TestBridgeDegraded,
     TestBridgeRefusal,
@@ -1650,6 +1651,14 @@ async def _anthropic_test_bridge_completion(
             receipt_id=receipt_id,
             model_version=model,
             provider_request_id=exc.request_id,
+        ) from None
+    except TestBridgeBudgetUnavailable:
+        # D-21: the fleet daily cap could not be read; refuse (retryable) rather than spend.
+        raise AnthropicFallbackUnavailable(
+            attempted=[
+                *attempted,
+                {"model": model, "outcome": "test_bridge_fleet_budget_unavailable"},
+            ]
         ) from None
     except TestBridgeUnavailable:
         raise AnthropicFallbackUnavailable(

@@ -527,3 +527,147 @@ def test_http_routes_return_test_bridge_labels_for_chat_ocr_and_status(bridge_en
         assert status_body["testBridge"]["servedBy"] == "test_bridge"
         assert status_body["testBridge"]["activeTenantCount"] == 2
         assert status_body["testBridge"]["metrics"]["tenants"]["tenant-ws8-family"]["requests"] >= 2
+
+
+# ── 7. D-21: fleet budget fails closed; usage.iterations billed per attempt ──
+
+
+def _unreadable_fleet_ledger():
+    from ai_svc.services.budget_caps import FleetBudgetLedger, FleetBudgetUnavailable
+
+    ledger = object.__new__(FleetBudgetLedger)  # no engine: status() is the only call made
+    ledger.status = AsyncMock(side_effect=FleetBudgetUnavailable("Fleet budget unavailable"))
+    return ledger
+
+
+@pytest.mark.asyncio
+async def test_unreadable_fleet_budget_fails_closed_before_any_anthropic_call(
+    bridge_env, monkeypatch, caplog
+):
+    from ai_svc.routing.errors import AnthropicFallbackUnavailable
+    from ai_svc.services import budget_caps
+
+    monkeypatch.setattr(budget_caps, "get_ledger", _unreadable_fleet_ledger)
+    routing = RoutingContext(
+        signals=RoutingSignals(task_type="tutor_conversation"),
+        learner_ref="persona-ws8-grade7-soccer",
+    )
+    with (
+        caplog.at_level("ERROR", logger="ai-svc.anthropic_test_bridge"),
+        pytest.raises(AnthropicFallbackUnavailable) as exc,
+    ):
+        await gateway.generate_completion(
+            "Teach.", "Hi", max_tokens=200, tenant_id="tenant-ws8-family", routing=routing
+        )
+    assert exc.value.attempted[-1]["outcome"] == "test_bridge_fleet_budget_unavailable"
+    assert exc.value.envelope()["retryable"] is True
+    assert bridge_env.client.create_calls == [] and bridge_env.client.stream_calls == []
+    assert any("test_bridge_fleet_budget_unavailable" in r.message for r in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_unreadable_fleet_budget_raises_typed_retryable_bridge_error(bridge_env, monkeypatch):
+    from ai_svc.services import budget_caps
+
+    monkeypatch.setattr(budget_caps, "get_ledger", _unreadable_fleet_ledger)
+    config = tb.test_bridge_config()
+    with pytest.raises(tb.TestBridgeBudgetUnavailable) as exc:
+        await tb.invoke_test_bridge(
+            config=config,
+            tenant_id="tenant-ws8-family",
+            role="tutor",
+            system_prompt="Teach.",
+            user_prompt="Hi",
+        )
+    assert isinstance(exc.value, tb.TestBridgeUnavailable)
+    assert exc.value.retryable is True
+    assert exc.value.error_type == "fleet_budget_unavailable"
+
+
+def _iteration(
+    kind: str, *, model: str | None = None, input_tokens: int = 0, output_tokens: int = 0
+):
+    entry = SimpleNamespace(type=kind, input_tokens=input_tokens, output_tokens=output_tokens)
+    if model is not None:
+        entry.model = model
+    return entry
+
+
+def test_usage_iterations_bill_each_attempt_at_its_own_model_rate():
+    # Opus 5.5 declines after reading 100K tokens; Opus 4.8 serves the fallback.
+    usage = SimpleNamespace(
+        input_tokens=100_000,
+        output_tokens=10_000,
+        iterations=[
+            _iteration("message", model="claude-opus-5-5", input_tokens=100_000),
+            _iteration(
+                "fallback_message",
+                model="claude-opus-4-8",
+                input_tokens=100_000,
+                output_tokens=10_000,
+            ),
+        ],
+    )
+    # $0.40 (Opus 5.5 input) + $0.50 + $0.25 (Opus 4.8 input + output) = $1.15
+    assert tb._bridge_usage_cost_cents(usage, "claude-opus-4-8") == 115
+    # Top-level usage alone would have billed only the served attempt.
+    assert (
+        tb._bridge_usage_cost_cents(
+            SimpleNamespace(input_tokens=100_000, output_tokens=10_000), "claude-opus-4-8"
+        )
+        == 75
+    )
+
+
+def test_usage_iteration_without_a_model_bills_at_the_served_model():
+    usage = SimpleNamespace(
+        iterations=[
+            _iteration("compaction", input_tokens=50_000, output_tokens=2_000),
+            _iteration("message", input_tokens=10_000, output_tokens=1_000),
+        ],
+    )
+    # Opus 5.5: 60K input x $4/M = $0.24, 3K output x $20/M = $0.06
+    assert tb._bridge_usage_cost_cents(usage, "claude-opus-5-5") == 30
+
+
+def test_usage_without_iterations_and_dict_usage_are_billed_the_same():
+    attrs = SimpleNamespace(
+        input_tokens=1_000_000, output_tokens=0, cache_read_input_tokens=1_000_000
+    )
+    as_dict = {"input_tokens": 1_000_000, "output_tokens": 0, "cache_read_input_tokens": 1_000_000}
+    # Opus 5.5: $4 input + $0.20 cache reads
+    assert tb._bridge_usage_cost_cents(attrs, "claude-opus-5-5") == 420
+    assert tb._bridge_usage_cost_cents(as_dict, "claude-opus-5-5") == 420
+
+
+def test_bridge_prices_match_published_rates_for_fallback_models():
+    one_m = 1_000_000
+    assert tb.calculate_bridge_cost_cents("claude-opus-5", one_m, one_m) == 500 + 2500
+    assert tb.calculate_bridge_cost_cents("claude-opus-4-8", one_m, one_m) == 500 + 2500
+    assert tb.calculate_bridge_cost_cents("claude-sonnet-5", one_m, one_m) == 200 + 1000
+    assert tb.calculate_bridge_cost_cents("claude-sonnet-5-5", 0, 0, cache_read_tokens=one_m) == 10
+
+
+@pytest.mark.asyncio
+async def test_bridge_response_cost_includes_every_fallback_attempt(bridge_env):
+    message = _fake_sdk_message(
+        model="claude-opus-4-8",
+        input_tokens=100_000,
+        output_tokens=10_000,
+        cache_read_input_tokens=0,
+    )
+    message.usage.iterations = [
+        _iteration("message", model="claude-opus-5-5", input_tokens=100_000),
+        _iteration(
+            "fallback_message", model="claude-opus-4-8", input_tokens=100_000, output_tokens=10_000
+        ),
+    ]
+    bridge_env.client.message = message
+    result = await tb.invoke_test_bridge(
+        config=tb.test_bridge_config(),
+        tenant_id="tenant-ws8-family",
+        role="tutor",
+        system_prompt="Teach.",
+        user_prompt="Hi",
+    )
+    assert result["cost_cents"] == 115
