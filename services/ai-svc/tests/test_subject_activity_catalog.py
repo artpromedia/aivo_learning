@@ -1,4 +1,4 @@
-"""subject-activity-catalog/1 — one activity catalog per subject for LESSON_SHELL prompts.
+"""subject-activity-catalog/1: one activity catalog per subject for LESSON_SHELL prompts.
 
 Pinned here:
 

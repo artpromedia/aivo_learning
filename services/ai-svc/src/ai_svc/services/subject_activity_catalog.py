@@ -1,4 +1,4 @@
-"""subject-activity-catalog/1 — how each subject fills the generated-activity templates.
+"""subject-activity-catalog/1: how each subject fills the generated-activity templates.
 
 ``lesson_shell_activities.TEMPLATES`` is one generic library: the same eleven
 templates, with the same placeholder wording, for every subject. learning-svc's
@@ -9,17 +9,17 @@ pinned to ``packages/lesson-shell/fixtures/generated-activity-contract.json``).
 What it adds is the subject's own catalog, rendered as one extra prompt block
 after the template rules:
 
-* ``guidance`` — for EVERY template, what that template is in this subject
+* ``guidance``: for EVERY template, what that template is in this subject
   (a sort in music sorts instruments or note values, a sort in speech sorts
   words by sound). Whatever plan arrives, each planned step gets a subject
   line.
-* ``native`` — the subject's own kinds of work (speaking, listening, moving,
+* ``native``: the subject's own kinds of work (speaking, listening, moving,
   performing, making), each mapped onto the closest template the contract
   already accepts, with the instruction that makes the stand-in honest.
   When the subject really needs a carrier the generated contract does not
   have, ``missing_kind`` names it (see ``MISSING_KINDS``): that is a request
   to the contract and renderer owners, not something this module invents.
-* ``rules`` — subject-wide safety and honesty rules (no equipment for a PE
+* ``rules``: subject-wide safety and honesty rules (no equipment for a PE
   move, no disclosure in SEL, no real personal details in life skills).
 
 An unknown subject gets no block: the generic template rules alone apply,
