@@ -80,7 +80,8 @@ describe("D-02 staging persona fixture routes (/api/__test__/personas/{seed,rese
     expect(body1.ok).toBe(true);
     expect(body1.mode).toBe("seed");
     expect(body1.seeded.tenants).toBe(5);
-    expect(body1.seeded.people).toBe(8);
+    // P1, P3 and P5 guardians plus the six P2 staff (the district approver signs in for S11).
+    expect(body1.seeded.people).toBe(9);
     expect(body1.seeded.learners).toBe(34);
     expect(body1.seeded.teacherLinks).toBe(30);
     expect(body1.seeded.planAssignments).toBe(34);

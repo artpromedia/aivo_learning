@@ -244,6 +244,13 @@ export function registerLearnerImportRoutes(
                   ? `seat limit reached (${seat.seatLimit}) — ${r.externalId} not provisioned; upgrade seats to add more`
                   : `promotion failed for ${r.externalId}: ${r.error ?? "unknown"}`,
               );
+            // D-13: a learner identity-svc created without a contract seat is
+            // provisioned but resolves to no paid plan; say so on the job.
+            for (const r of promotion.results) {
+              if (r.status !== "failed" && r.seat && r.seat.assigned === false) {
+                promotionErrors.push(`${r.externalId} provisioned without a contract seat (${r.seat.reason})`);
+              }
+            }
             job.status = promotion.failed > 0 && promotion.promoted === 0 ? "failed" : "done";
             job.errors = promotionErrors.length ? promotionErrors : null;
             await store.saveJob(job);
@@ -272,6 +279,7 @@ export function registerLearnerImportRoutes(
                 ...finalProgress,
                 promoted: promotion.promoted,
                 promotionFailed: promotion.failed,
+                promotedWithoutSeat: promotion.seatless,
                 totalRows: validation.summary.totalRows,
                 errorRows: validation.summary.errorRows,
                 warningRows: validation.summary.warningRows,
@@ -326,6 +334,7 @@ export function registerLearnerImportRoutes(
                 job.status === "done"
                   ? `${promotion.promoted} learners provisioned` +
                     (promotion.failed > 0 ? `, ${promotion.failed} failed` : "") +
+                    (promotion.seatless > 0 ? `, ${promotion.seatless} without a contract seat` : "") +
                     ` (job ${job.jobId}).`
                   : `No learners were provisioned (job ${job.jobId}). Open the import console for row-level errors.`,
               path: "/admin/school/import",

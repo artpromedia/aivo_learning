@@ -191,6 +191,7 @@ jobs:
           node scripts/ci/check-learning-svc-lesson-mode.mjs
           node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
           node scripts/ops/seed-staging-personas.mjs --self-test
+          node --test scripts/ops/__tests__/seed-staging-personas.test.mjs
 
       - name: Upload WS9 calibration sensitivity report
         if: always()

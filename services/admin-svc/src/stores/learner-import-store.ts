@@ -42,11 +42,15 @@ export interface PromotionRowResult {
   status: "created" | "updated" | "failed";
   learnerId?: string;
   error?: string;
+  /** D-13: the contract seat identity-svc reported; absent when it reported none. */
+  seat?: RosterStudentSeat;
 }
 
 export interface PromotionResult {
   promoted: number;
   failed: number;
+  /** D-13: promoted learners identity-svc created or updated without a contract seat. */
+  seatless: number;
   results: PromotionRowResult[];
 }
 
@@ -90,10 +94,21 @@ export function planSeatAllocation(
   return { allowed: [...updates, ...allowedNew], rejected };
 }
 
+/** The contract seat identity-svc reports for a rostered student (D-13). */
+export type RosterStudentSeat = { assigned: true } | { assigned: false; reason: string };
+
 /** The outcome identity-svc's roster upsert gives one CSV student. */
 export type RosterStudentOutcome =
-  | { ok: true; learnerId: string; created: boolean }
+  | { ok: true; learnerId: string; created: boolean; seat?: RosterStudentSeat }
   | { ok: false; code: string };
+
+function parseRosterSeat(raw: unknown): RosterStudentSeat | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const seat = raw as { assigned?: unknown; reason?: unknown };
+  if (seat.assigned === true) return { assigned: true };
+  if (seat.assigned === false) return { assigned: false, reason: typeof seat.reason === "string" ? seat.reason : "unknown" };
+  return undefined;
+}
 
 /** Writes one CSV student through identity-svc's roster upsert. */
 export interface RosterStudentWriter {
@@ -148,7 +163,7 @@ function httpRosterStudentWriter(opts: { baseUrl?: string; fetchImpl?: typeof fe
       }
       const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (res.ok && body.ok === true && typeof body.learnerId === "string") {
-        return { ok: true, learnerId: body.learnerId, created: body.created === true };
+        return { ok: true, learnerId: body.learnerId, created: body.created === true, seat: parseRosterSeat(body.seat) };
       }
       if (res.ok && body.skipped) return { ok: false, code: String(body.skipped) };
       const code = typeof body.code === "string" ? body.code : typeof body.error === "string" ? body.error : `identity_http_${res.status}`;
@@ -241,7 +256,7 @@ export class InMemoryLearnerImportStore implements LearnerImportStore {
       promoted += 1;
       results.push({ externalId, status: existing ? "updated" : "created", learnerId: id });
     }
-    return { promoted, failed, results };
+    return { promoted, failed, seatless: 0, results };
   }
 
   async countLearners(schoolId: string): Promise<number> {
@@ -370,7 +385,7 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
   }
 
   async promoteLearners(schoolId: string, externalIds: string[]): Promise<PromotionResult> {
-    if (externalIds.length === 0) return { promoted: 0, failed: 0, results: [] };
+    if (externalIds.length === 0) return { promoted: 0, failed: 0, seatless: 0, results: [] };
 
     const [school] = await this.db
       .select({ id: schools.id, tenantId: schools.tenantId })
@@ -381,6 +396,7 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
       return {
         promoted: 0,
         failed: externalIds.length,
+        seatless: 0,
         results: externalIds.map((externalId) => ({ externalId, status: "failed" as const, error: "school_not_found" })),
       };
     }
@@ -416,7 +432,12 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
         continue;
       }
       accepted.push({ row, learnerId: outcome.learnerId, created: outcome.created });
-      results.push({ externalId, status: outcome.created ? "created" : "updated", learnerId: outcome.learnerId });
+      results.push({
+        externalId,
+        status: outcome.created ? "created" : "updated",
+        learnerId: outcome.learnerId,
+        ...(outcome.seat ? { seat: outcome.seat } : {}),
+      });
     }
 
     // 2. Keep the school's import directory row only for learners that exist.
@@ -445,7 +466,8 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
     }
 
     const promoted = results.filter((r) => r.status !== "failed").length;
-    return { promoted, failed: results.length - promoted, results };
+    const seatless = results.filter((r) => r.status !== "failed" && r.seat?.assigned === false).length;
+    return { promoted, failed: results.length - promoted, seatless, results };
   }
 
   async countLearners(schoolId: string): Promise<number> {

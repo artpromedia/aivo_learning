@@ -179,6 +179,9 @@ export type LearnerPlanResolutionErrorCode =
 export class LearnerPlanResolutionError extends Error {
   readonly code: LearnerPlanResolutionErrorCode;
   readonly learnerId: string;
+  /** Fastify answers an uncaught instance as a typed, retryable 503 with `code`. */
+  readonly statusCode = 503;
+  readonly retryable = true;
   constructor(code: LearnerPlanResolutionErrorCode, learnerId: string, message: string, options?: { cause?: unknown }) {
     super(message, options);
     this.name = "LearnerPlanResolutionError";

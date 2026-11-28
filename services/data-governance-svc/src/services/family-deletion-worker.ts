@@ -4,6 +4,12 @@ import {
   alertFamilyDeletionDeadline,
   resolveStagingDeletionFastPath,
 } from "./family-deletion-queue.js";
+import { runAuthorizedErasure } from "./family-erasure.js";
+import {
+  STAGING_SYNTHETIC_OPERATOR_ID,
+  advanceSyntheticDsars,
+  resolveStagingSyntheticOperator,
+} from "./staging-synthetic-dsar.js";
 function boundedSetting(raw: string | undefined, fallback: number, min: number, max: number) {
   const value = Number(raw);
   return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
@@ -29,6 +35,18 @@ export function startFamilyDeletionWorker(db: any) {
       "Family deletion worker running with staging-only synthetic tenant grace override",
     );
   }
+  const syntheticOperator = resolveStagingSyntheticOperator();
+  if (syntheticOperator) {
+    dataGovernanceRouteLog.logger.info(
+      {
+        event: "staging_synthetic_dsar_operator_active",
+        syntheticTenantCount: syntheticOperator.tenantIds.length,
+        // The actor and assignee id on every DSAR event this operator writes.
+        operatorId: STAGING_SYNTHETIC_OPERATOR_ID,
+      },
+      "Family deletion worker will advance synthetic persona DSARs (staging only)",
+    );
+  }
   let running: Promise<void> | null = null;
   const tick = () => {
     if (!running)
@@ -39,6 +57,15 @@ export function startFamilyDeletionWorker(db: any) {
           dataGovernanceRouteLog.logger.error({ err: error }, "Family deletion deadline alert failed");
         }
         for (let i = 0; i < 20; i++) if (!(await advanceFamilyDeletion(db))) break;
+        // S15 (staging only): walk synthetic persona DSARs through the
+        // operator steps; the queue picks up their receipts on its next pass.
+        if (syntheticOperator) {
+          try {
+            await advanceSyntheticDsars(db, (req) => runAuthorizedErasure(db, req));
+          } catch (error) {
+            dataGovernanceRouteLog.logger.error({ err: error }, "Synthetic DSAR operator could not advance");
+          }
+        }
       })()
         .catch((err) =>
           dataGovernanceRouteLog.logger.error({ err }, "Family deletion queue could not advance"),

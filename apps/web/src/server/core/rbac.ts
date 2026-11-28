@@ -72,7 +72,9 @@ const ALL: Permission[] = [
 // (their core domain) and learner participation, but denied billing, device, and
 // integration management — those are principal/district powers (section 5 of
 // admin-review). The owning backend service re-enforces school scope; this is
-// the UX-layer default.
+// the UX-layer default. `brain:write` lets a SPED lead approve the Virtual
+// Brain of a district learner with no parent on record (S11 / D-14); brain-svc
+// admits SPED_LEAD as a district approver and enforces the tenant itself.
 const P = CanonicalPermission;
 const ROLE_PERMS: Record<Role, Permission[]> = {
   teacher: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
@@ -103,7 +105,7 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,
-  sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.AuditRead, P.AuditWrite],
+  sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.AuditRead, P.AuditWrite],
 };
 
 export interface Actor {

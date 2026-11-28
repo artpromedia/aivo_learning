@@ -44,6 +44,19 @@ import {
   type PlanId,
   type SubjectId,
 } from "@aivo/billing-entitlements";
+import { LearnerPlanResolutionError } from "@aivo/entitlement-runtime";
+import { billingRouteLog } from "./route-log.js";
+
+/**
+ * D-13: true only for Postgres `undefined_table` (SQLSTATE 42P01), which is
+ * what a minimal unit-test database without the seat tables raises. Every
+ * other read failure means the learner's plan is unknown and must not
+ * resolve to Free.
+ */
+function isUndefinedTable(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "42P01" || e?.cause?.code === "42P01";
+}
 
 const ACTIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"];
 
@@ -499,7 +512,16 @@ export async function loadLearnerEffectivePlan(
               .where(eq(seatPools.tenantId, contract.tenantId))
               .limit(1);
             poolPlanId = pool?.planId ?? null;
-          } catch {
+          } catch (err) {
+            if (!isUndefinedTable(err)) {
+              billingRouteLog.logger.error({ err, learnerId }, "seat pool read failed while resolving a learner plan");
+              throw new LearnerPlanResolutionError(
+                "seat_pool_lookup_failed",
+                learnerId,
+                "The contract's seat pool could not be read, so the learner's plan tier is unknown.",
+                { cause: err },
+              );
+            }
             poolPlanId = null;
           }
           const norm = normalizeStoredPlan(poolPlanId ?? "enterprise");
@@ -522,8 +544,18 @@ export async function loadLearnerEffectivePlan(
         }
       }
     }
-  } catch {
-    // Table absent in minimal unit-test mocks — continue to tenant fallback.
+  } catch (err) {
+    if (err instanceof LearnerPlanResolutionError) throw err;
+    if (!isUndefinedTable(err)) {
+      billingRouteLog.logger.error({ err, learnerId }, "enterprise seat read failed while resolving a learner plan");
+      throw new LearnerPlanResolutionError(
+        "enterprise_seat_lookup_failed",
+        learnerId,
+        "The learner's enterprise seat could not be read, so their plan is unknown.",
+        { cause: err },
+      );
+    }
+    // Seat tables absent (minimal unit-test database): continue to the tenant fallback.
   }
 
   // Fall back to the tenant subscription (legacy/grandfathered) — but never

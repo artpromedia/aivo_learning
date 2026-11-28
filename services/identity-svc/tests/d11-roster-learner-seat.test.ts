@@ -147,6 +147,8 @@ test("D-11: the admin CSV payload through /internal/roster/users/upsert makes a 
     const body = res.json();
     assert.equal(body.ok, true);
     assert.equal(body.created, true);
+    // D-13: the response carries the seat so the CSV import can report it.
+    assert.equal(body.seat?.assigned, true);
     const [learner] = await d.db.select().from(learners).where(eq(learners.id, body.learnerId));
     assert.equal(learner.schoolId, d.school.id);
     const seats = await d.db.select().from(enterpriseSeatAssignments).where(eq(enterpriseSeatAssignments.learnerId, body.learnerId));

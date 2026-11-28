@@ -275,7 +275,13 @@ async function upsertStudentRecord(
   if (!result.ok) {
     return reply.status(result.error.status).send({ error: result.error.code });
   }
-  return { ok: true, userId: result.user.id, learnerId: result.learner.id, created: result.created };
+  // D-13: report the learner's seat so a CSV or SIS import can show a
+  // learner rostered without one instead of counting it as fully imported.
+  const seat = result.seat ?? null;
+  if (seat && !seat.assigned) {
+    req.log?.warn?.({ tenantId, learnerId: result.learner.id, reason: seat.reason }, "roster learner has no contract seat");
+  }
+  return { ok: true, userId: result.user.id, learnerId: result.learner.id, created: result.created, seat };
 }
 
 export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {

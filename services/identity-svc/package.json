@@ -11,6 +11,7 @@
     "verify:clerk-schema": "tsx scripts/verify-clerk-schema.ts",
     "report:grade-backfill": "tsx scripts/grade-backfill-report.ts",
     "rollover:school-year": "tsx scripts/school-year-rollover.ts",
+    "seed:staging-personas": "tsx scripts/seed-staging-personas.ts",
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && tsx --test tests/*.test.ts"
   },
   "dependencies": {

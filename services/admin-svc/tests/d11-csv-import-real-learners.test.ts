@@ -33,7 +33,12 @@ test("D-11: promotion creates real learners through identity-svc and records ref
         async upsertStudent({ tenantId, orgSourcedId, sourcedId, row }) {
           calls.push({ tenantId, orgSourcedId, sourcedId, first: row.first_name });
           if (row.external_id === "S-3") return { ok: false as const, code: "seat_pool_exhausted" };
-          return { ok: true as const, learnerId: `00000000-0000-4000-8000-00000000000${row.external_id.slice(-1)}`, created: true };
+          const learnerId = `00000000-0000-4000-8000-00000000000${row.external_id.slice(-1)}`;
+          // D-13: identity-svc made S-2 without a contract seat (no pool).
+          if (row.external_id === "S-2") {
+            return { ok: true as const, learnerId, created: true, seat: { assigned: false as const, reason: "tenant_not_seat_licensed_or_no_pool" } };
+          }
+          return { ok: true as const, learnerId, created: true, seat: { assigned: true as const } };
         },
       },
     });
@@ -60,6 +65,10 @@ test("D-11: promotion creates real learners through identity-svc and records ref
     assert.equal(byId["S-3"].status, "failed");
     assert.equal(byId["S-3"].error, "seat_pool_exhausted");
     assert.equal(byId["S-missing"].error, "not_in_staging");
+    // D-13: the seatless learner is promoted but reported, not counted as fully imported.
+    assert.equal(result.seatless, 1);
+    assert.deepEqual(byId["S-2"].seat, { assigned: false, reason: "tenant_not_seat_licensed_or_no_pool" });
+    assert.deepEqual(byId["S-1"].seat, { assigned: true });
 
     // identity-svc was asked once per staged row, in the school's tenant.
     assert.deepEqual(

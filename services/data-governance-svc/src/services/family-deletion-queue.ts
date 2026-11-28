@@ -56,7 +56,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
  * Production is HARD-LOCKED to the 30-day grace window regardless of env vars.
  * In non-production (staging/test) only, when `AIVO_STAGING_DELETION_GRACE_SECONDS`
  * is explicitly set (0..2592000) and synthetic tenant UUIDs are allow-listed via
- * `AIVO_STAGING_DELETION_FAST_PATH_TENANTS` (or `AIVO_TEST_BRIDGE_TENANTS`),
+ * `AIVO_STAGING_DELETION_FAST_PATH_TENANTS` (or `AIVO_STAGING_SYNTHETIC_TENANTS`,
+ * then `AIVO_TEST_BRIDGE_TENANTS`),
  * those synthetic tenants may advance past the grace hold inside a single
  * staging acceptance run while every non-listed tenant keeps the 30-day hold.
  */
@@ -73,7 +74,10 @@ export function resolveStagingDeletionFastPath(
     return null;
   }
   const rawTenants =
-    env.AIVO_STAGING_DELETION_FAST_PATH_TENANTS ?? env.AIVO_TEST_BRIDGE_TENANTS ?? "";
+    env.AIVO_STAGING_DELETION_FAST_PATH_TENANTS ??
+    env.AIVO_STAGING_SYNTHETIC_TENANTS ??
+    env.AIVO_TEST_BRIDGE_TENANTS ??
+    "";
   const tenantIds = [
     ...new Set(
       rawTenants
