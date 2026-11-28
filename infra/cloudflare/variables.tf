@@ -10,18 +10,36 @@ variable "cloudflare_zone_id" {
 
 variable "idp_id" {
   type        = string
-  description = "Cloudflare Access identity-provider ID (the approved AIVO IdP)."
+  default     = ""
+  description = "Cloudflare Access identity-provider ID (optional until external SSO is connected)."
 }
 
 variable "platform_admin_idp_group_id" {
   type        = string
-  description = "IdP group object ID whose members are authorized Platform Admins."
+  default     = ""
+  description = "Platform Admin IdP group object ID (optional until external SSO is connected)."
+}
+
+variable "platform_admin_emails" {
+  type        = list(string)
+  default     = []
+  description = "Explicit admin email allowlist for Cloudflare One-Time PIN login."
+
+  validation {
+    condition     = alltrue([for email in var.platform_admin_emails : can(regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", trimspace(email)))])
+    error_message = "platform_admin_emails must contain only non-empty email addresses."
+  }
 }
 
 variable "break_glass_emails" {
   type        = list(string)
   default     = []
   description = "Optional short break-glass email allowlist. Keep minimal; every use is audited."
+
+  validation {
+    condition     = alltrue([for email in var.break_glass_emails : can(regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", trimspace(email)))])
+    error_message = "break_glass_emails must contain only non-empty email addresses."
+  }
 }
 
 variable "require_device_posture" {
