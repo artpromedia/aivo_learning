@@ -242,12 +242,41 @@ def _resolve_rung(homework_context: dict[str, Any]) -> tuple[str, int]:
     return ("scaffold" if hint_count >= 2 else "prompt"), hint_count
 
 
-def _render_rung_block(rung: str, hint_count: int) -> str:
-    return (
-        "## Where the student is on the CURRENT problem (server-tracked — follow it)\n"
-        f"- Hints already given on this problem: {hint_count}\n"
-        f"- {_RUNG_GUIDANCE.get(rung, _RUNG_GUIDANCE['prompt'])}"
-    )
+#: LJ WS5 (HW-05): the server-held plan step the learner is on. Closed
+#: vocabulary from tutor-svc; anything else adds nothing.
+_STEP_GUIDANCE = {
+    "understand": "UNDERSTAND: help the student say what the problem asks. Do not plan or solve yet.",
+    "plan": "PLAN: help the student choose what to do with the facts. Do not carry it out.",
+    "solve": "SOLVE: the student does the work; respond to their step, never do the next one for them.",
+    "check": "CHECK: help the student check their own answer another way. Never confirm or give it.",
+}
+#: What the learner asked for on this turn. "why" and "another_way" do not
+#: use up a hint (tutor-svc keeps the ladder where it was).
+_INTENT_GUIDANCE = {
+    "why": (
+        "The student asked WHY. Explain the idea behind the current step in one short sentence, "
+        "without the result, then ask one question."
+    ),
+    "another_way": (
+        "The student asked for ANOTHER WAY. Offer one different strategy for the current step "
+        "(a picture, smaller numbers, a different order), without the result, then ask one question."
+    ),
+}
+
+
+def _render_rung_block(
+    rung: str, hint_count: int, step_phase: Any = None, helper_intent: Any = None
+) -> str:
+    lines = [
+        "## Where the student is on the CURRENT problem (server-tracked — follow it)",
+        f"- Hints already given on this problem: {hint_count}",
+        f"- {_RUNG_GUIDANCE.get(rung, _RUNG_GUIDANCE['prompt'])}",
+    ]
+    if isinstance(step_phase, str) and step_phase in _STEP_GUIDANCE:
+        lines.append(f"- Plan step: {_STEP_GUIDANCE[step_phase]}")
+    if isinstance(helper_intent, str) and helper_intent in _INTENT_GUIDANCE:
+        lines.append(f"- {_INTENT_GUIDANCE[helper_intent]}")
+    return "\n".join(lines)
 
 
 def _current_choices(homework_context: dict[str, Any]) -> list[str] | None:
@@ -972,7 +1001,12 @@ async def homework_chat(body: HomeworkChatRequest):
             f"{tutor_system}"
         ),
         homework_summary=homework_summary or "No specific homework loaded yet.",
-        rung_block=_render_rung_block(rung, hint_count),
+        rung_block=_render_rung_block(
+            rung,
+            hint_count,
+            body.homework_context.get("step_phase"),
+            body.homework_context.get("helper_intent"),
+        ),
     )
 
     if body.profile_state in ("stale", "unavailable"):
