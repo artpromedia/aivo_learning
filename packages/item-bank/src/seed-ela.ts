@@ -6,6 +6,7 @@
  * object literals so the audit's `{ id ... skillId }` regex matches.
  */
 import type { Item, ItemVariant } from "./types.js";
+import { classifyReadingLoad } from "./reading-load.js";
 
 const PUBLISHED = "2026-05-25T00:00:00Z";
 
@@ -14,6 +15,7 @@ function v(
   body: Record<string, unknown>,
   surfaceType: NonNullable<ItemVariant["surfaceType"]>,
 ): ItemVariant[] {
+  const readingLoad = classifyReadingLoad(body);
   return [
     {
       id: `${itemId}@1.0.0`,
@@ -22,14 +24,15 @@ function v(
       status: "active",
       cohortWeight: 1,
       publishedAt: PUBLISHED,
-      body,
+      body: { ...body, readingLoad },
       defectCount: 0,
       surfaceType,
+      readingLoad,
     },
   ];
 }
 
-export const ELA_PRODUCTION_ITEMS: readonly Item[] = [
+const RAW_ELA_PRODUCTION_ITEMS: readonly Item[] = [
   // Kindergarten
   {
     id: "ela.k.rf.1.print-direction",
@@ -636,3 +639,15 @@ export const ELA_PRODUCTION_ITEMS: readonly Item[] = [
     ],
   },
 ];
+
+export const ELA_PRODUCTION_ITEMS: readonly Item[] = RAW_ELA_PRODUCTION_ITEMS.map((item) => ({
+  ...item,
+  variants: item.variants.map((variant) => {
+    const readingLoad = variant.readingLoad ?? classifyReadingLoad(variant.body);
+    return {
+      ...variant,
+      readingLoad,
+      body: { ...variant.body, readingLoad },
+    };
+  }),
+}));
