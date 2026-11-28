@@ -57,6 +57,7 @@ PROVIDER_ANTHROPIC = "anthropic"
 DEFAULT_BRIDGE_MODEL = "claude-opus-5-5"
 SERVER_SIDE_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 INFERENCE_GEO = "us"
+TENANT_WILDCARD = "*"
 
 BRIDGE_ROLES: tuple[str, ...] = (
     "tutor",
@@ -173,12 +174,17 @@ class TestBridgeConfig:
     efforts_by_role: Mapping[str, str]
 
     def allows(self, tenant_id: str | None) -> bool:
-        """True only when enabled, tenant is listed, and tenant is not cut over."""
+        """True only when enabled, tenant is listed, and tenant is not cut over.
+
+        ``*`` in ``AIVO_TEST_BRIDGE_TENANTS`` lists every tenant. The bridge is
+        refused at boot in production, so the wildcard is staging/test only;
+        per-learner third_party_ai consent is still required on every call.
+        """
         if not self.enabled or not tenant_id or not self.tenants:
             return False
         if tenant_id in self.cutover_tenants:
             return False
-        return tenant_id in self.tenants
+        return TENANT_WILDCARD in self.tenants or tenant_id in self.tenants
 
     def model_for_role(self, role: str) -> str:
         return self.models_by_role.get(role, DEFAULT_BRIDGE_MODEL)

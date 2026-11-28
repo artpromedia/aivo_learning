@@ -54,6 +54,8 @@ env:
   # Interim Anthropic test bridge (Prompt T0 / D7) — staging only.
   # ANTHROPIC_API_KEY and AIVO_TEST_BRIDGE_TENANTS arrive from Vault
   # (ai-common-secrets); never commit keys or tenant lists here.
+  # AIVO_TEST_BRIDGE_TENANTS="*" admits every staging tenant; each call still
+  # needs the learner's guardian third_party_ai consent.
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"
   # Same temporary text fallback as production; key comes from secret imports.
@@ -64,6 +66,10 @@ env:
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"
+  # Staging testing on hosted vendors: Speech Buddy voice via OpenAI TTS
+  # (OPENAI_API_KEY from ai-common-secrets). Refused at boot in production,
+  # which stays on owned TTS.
+  SPEECH_BUDDY_TTS_PROVIDER: "openai"
   # X13: the last-resort local copy of a Speech Buddy hard flag that reached
   # neither comms-svc nor its durable queue (safety_hard_flag_queue). The root
   # file system is read-only, so it lives on the pod's /tmp emptyDir: it
@@ -92,7 +98,10 @@ env:
   # values-production-ai-svc.yaml (they equal ai-svc's code defaults).
   AIVO_KILL_DUAL_MODEL_ROUTING: "false"
   AIVO_DUAL_MODEL_DEFAULT_MODEL_ID: "aivo-tutor"
-  AIVO_SELF_HOSTED_FIRST: "on"
+  # Self-hosted models are parked for staging testing: owned inference is
+  # skipped and text goes straight to the Anthropic test bridge above.
+  # Flip back to "on" to re-enable the owned plane.
+  AIVO_SELF_HOSTED_FIRST: "off"
   AIVO_SELF_HOSTED_ROLLOUT_PERCENT: "100"
   AIVO_SELF_HOSTED_ROLLOUT_PERCENT_AIVO_TUTOR: "100"
   AIVO_SELF_HOSTED_TENANTS: "*"

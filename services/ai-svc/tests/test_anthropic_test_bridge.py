@@ -33,6 +33,8 @@ from ai_svc.routing.taxonomy import RoutingSignals
 from ai_svc.services import anthropic_test_bridge as tb, llm_gateway as gateway, moderation_client
 from ai_svc.services.anthropic_fallback import assert_anthropic_fallback_boot_viable
 
+_REAL_SELF_HOSTED = gateway.generate_completion_self_hosted
+
 PNG_1X1_B64 = base64.b64encode(
     base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
@@ -426,6 +428,42 @@ async def test_cutover_list_returns_tenant_to_owned_routing(bridge_env, monkeypa
             routing=routing,
         )
     assert len(bridge_env.client.create_calls) == 0
+
+
+@pytest.mark.asyncio
+async def test_wildcard_tenant_list_serves_any_tenant_with_self_hosted_off(bridge_env, monkeypatch):
+    from ai_svc.services import third_party_ai_permission as permissions
+
+    monkeypatch.setenv("AIVO_TEST_BRIDGE_TENANTS", "*")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_FIRST", "off")
+    monkeypatch.setattr(gateway, "generate_completion_self_hosted", _REAL_SELF_HOSTED)
+    routing = RoutingContext(
+        signals=RoutingSignals(task_type="tutor_conversation"),
+        learner_ref="persona-any-tenant",
+    )
+    res = await gateway.generate_completion(
+        "Teach.", "Explain ratios.", max_tokens=200, tenant_id="tenant-never-listed", routing=routing
+    )
+    assert res["served_by"] == tb.SERVED_BY_TEST_BRIDGE
+    assert len(bridge_env.client.create_calls) == 1
+    bridge_env.litellm_spy.assert_not_awaited()
+
+    monkeypatch.setenv("AIVO_TEST_BRIDGE_CUTOVER_TENANTS", "tenant-never-listed")
+    with pytest.raises(SelfHostedUnavailable):
+        await gateway.generate_completion(
+            "Teach.", "Hi", max_tokens=200, tenant_id="tenant-never-listed", routing=routing
+        )
+    monkeypatch.delenv("AIVO_TEST_BRIDGE_CUTOVER_TENANTS")
+
+    monkeypatch.setattr(
+        permissions, "has_third_party_ai_permission", AsyncMock(return_value=False)
+    )
+    with pytest.raises(SelfHostedUnavailable) as exc:
+        await gateway.generate_completion(
+            "Teach.", "Hi", max_tokens=200, tenant_id="tenant-never-listed", routing=routing
+        )
+    assert exc.value.attempted[-1]["outcome"] == "third_party_ai_permission_missing"
+    assert len(bridge_env.client.create_calls) == 1
 
 
 @pytest.mark.asyncio
