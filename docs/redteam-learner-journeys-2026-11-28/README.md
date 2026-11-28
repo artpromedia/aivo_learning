@@ -1,6 +1,6 @@
 # Red-team review: learner journeys
 
-Branch reviewed: `release/completeness` at `32cfd1e7`, rechecked at `b46ee2a07` (see 1.1). Date: 2026-11-28.
+Branch reviewed: `release/completeness` at `32cfd1e7`, rechecked at `b46ee2a07` and `88f310241` (see 1.1 and 1.2). Date: 2026-11-28.
 Team: UX/UI, database, AI/ML and infrastructure engineers, working as four investigators in parallel, one per journey.
 
 This review checks eight things a learner should get from AIVO. Items 6 to 8 were added on 2026-11-28 after the first pass.
@@ -43,6 +43,20 @@ I checked whether `main` holds fixes that `release/completeness` lacks, because 
 - None of the 74 changed files is a file behind a finding. The persona spec change does not add the A-11 assertions. Every finding still stands at `b46ee2a07`.
 - Codex has used the name "Wave 5" for that integration. The plan in section 6 is therefore called the **LJ wave** (learner journeys), and its branches use `lj`.
 - WS1's Codex task builds on the new `ParentPlacementConsent` components rather than starting over.
+
+### 1.2 Recheck at `88f310241`
+
+`release/completeness` moved again during the second pass, with three commits:
+
+- `766d2cd80`, Devin Wave 5: verified reserve, Studio adult review, Spanish feedback and TTS;
+- `22971b976`, Claude Code Wave 5 fixes;
+- `88f310241`, CI fixes.
+
+Six cited files changed. What that does to the findings:
+
+- **STU-03 is partly fixed.** Studio reserve rows no longer carry hard-coded passing gates: authored rows say `not_reviewed` with `allPassed: false`, and generated rows pass the unified gate before they are stored. Hollow rows are still created under `authored_only`.
+- **SUB-04 and INK-09 moved a little.** Studio compose steps can now be scored against expected words (`studio-utterance-match/1`). Adults can accept or send back Studio work that waits for review. Neither turns in pen strokes or reads handwriting.
+- **Everything else stands**, including STU-01: `lesson-studio-reserve.ts:223, 256` and `lesson-studio-generation.ts:347` are unchanged in substance. A-01's file changed only in an export.
 
 The test persona from the 2026-11-27 review is reused here, with math functioning at grade 5: enrolled grade 7, math at grade 5, ELA on grade, IEP with read-aloud and extended time, interested in soccer, Spanish-speaking parent. A second persona covers B-01: a grade-4 learner with a physical disability who reads on grade level and uses a device with a partner's help.
 
@@ -163,7 +177,7 @@ The full 16-subject by 7-capability matrix is in evidence E, section 3.
 | SUB-04 | P1 | Subject answer checkers exist for 6 subjects and run for none; Today Studio assignments are created with `scoring: null` | `packages/scoring/src/subject-checkers.ts:14-45`, `services/learning-svc/src/services/lesson-studio-plan.ts:1083` |
 | SUB-05 | P1 | The Studio uses only a tutor's first subject, misses multi-word subject keys, and reads Compass under the wrong key | `lesson-studio-plan.ts:729-731, 1005, 1029` |
 | STU-02 | P1 | Studio lessons from Today are generated from a raw skill id, with no subject-accuracy check or second reviewer | `lesson-studio-plan.ts:1008-1010`, `lesson-studio-generation.ts:461`, `lesson-studio-review.ts:37-39` |
-| STU-03 | P1 | The `authored_only` Studio reserve stores hollow lessons with hard-coded passing gates that survive a mode switch | `lesson-studio-reserve.ts:162-199` |
+| STU-03 | P1 | The `authored_only` Studio reserve stores hollow lessons. Partly fixed at `88f310241`: the gates now say `not_reviewed` instead of passing, but the rows are still created | `lesson-studio-reserve.ts:162-199` |
 | STU-04 | P1 | No single validation stands between a generated lesson and the screen when the unified host is off | `routes/lesson-studio.ts:623-669`, `apps/web/src/components/learner/studio/StudioSequenceClient.tsx:121-145` |
 | STU-05 | P1 | The unified Studio host cannot render `manipulate`, `ink`, `move`, `pads` or teaching segments, and offline lessons use it | `apps/web/src/components/learner/studio/LearningStudioHost.tsx:754, 785-786` |
 | SUB-06, STU-06 to STU-09 | P2 | No speech, listening, movement or performance tool in the Studio; raw error codes shown to children and the `readyTutors` offer unused; video and audio only in the unified host; staging Studio flag probably inert at build; Studio tables enable but do not force RLS | see evidence |
@@ -519,7 +533,7 @@ Closes STU-01 to STU-09 and SUB-01 to SUB-06. Evidence: [E](evidence/E-subjects-
 **Devin, `wip/devin-lj-ws6`**
 
 1. STU-01, first and on its own commit. Fill the Studio reserve and create Studio assignments only when the Studio can serve the tenant. Make `today-source` attach the Studio target only when prepare would serve it; otherwise Today keeps the lesson-shell target. Mark `authored_only_no_studio_equivalent` as not retryable.
-2. Stop storing hollow reserve lessons. Invalidate any that exist when the serving mode changes (STU-03).
+2. Stop creating hollow reserve rows under `authored_only`, building on the `not_reviewed` receipts `766d2cd80` added. Invalidate any that exist when the serving mode changes (STU-03).
 3. Build the Studio objective from the skill graph's title and description, not the raw id. Add a subject-accuracy check and register the second reviewer slot from decision D6 (STU-02).
 4. Run the envelope gate on every Studio serve, measure-only in production behind a new flag that stays off, enforced in staging (STU-04).
 5. Use every subject of a tutor, normalise subject keys, and read Compass under the key the probe writes (SUB-05).
