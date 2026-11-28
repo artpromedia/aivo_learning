@@ -30,6 +30,8 @@ import { AdultEntryCheckSummary } from "@/components/learner/entry-check/AdultEn
 import { ObjectivePinSection } from "@/components/adaptive/ObjectivePinSection";
 import { OversightPanel } from "@/components/oversight/OversightPanel";
 import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEntryCard";
+import { DistrictBrainReview } from "@/components/brain/DistrictBrainReview";
+import { listTeacherRoster } from "@/lib/api";
 
 /** Admin 3: the teacher's objective pins across this learner's domains. */
 function TeacherObjectivePins({ learnerId, supportReasonRequired }: { learnerId: string; supportReasonRequired: boolean }) {
@@ -67,7 +69,10 @@ function StaffEntryCheckSummaries({ learnerId }: { learnerId: string }) {
 export default function TeacherAdaptiveView({ supportReasonRequired = false }: { supportReasonRequired?: boolean }) {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("brain.teacher");
+  const roster = useResult(() => listTeacherRoster(), []);
   if (!learnerId) return null;
+  const canInvitePlacementParent = roster.status === "success" && Boolean(roster.data?.some((row) =>
+    row.learnerId === learnerId && row.source !== "parent_invite" && row.parentEmail === null));
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
       <header className="flex items-center gap-2">
@@ -110,7 +115,8 @@ export default function TeacherAdaptiveView({ supportReasonRequired = false }: {
           the SAME recommendation-svc store the parent card uses; the re-teach
           ledger is the per-learner drill-in over recorded ADAPT/RETEACH
           branches. Both stay silent when there is nothing real to show. */}
-      <TeacherRecommendationDecisions learnerId={learnerId} />
+      <TeacherRecommendationDecisions learnerId={learnerId} canInvitePlacementParent={canInvitePlacementParent} />
+      {canInvitePlacementParent ? <DistrictBrainReview key={learnerId} learnerId={learnerId} /> : null}
       <ReteachLedgerPanel learnerId={learnerId} />
       <FindingsFeed learnerId={learnerId} includeResolved />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />

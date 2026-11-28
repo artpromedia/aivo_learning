@@ -8,12 +8,16 @@ import { NativePreparation } from "./NativePreparation";
 import { validHeld } from "./requestLink";
 
 const key = "aivo.preparation.link.v1";
-export function usePreparationLink() {
+export function usePreparationLink(attempt = 0) {
+  const [readState, setReadState] = React.useState<"pending" | "ready" | "failed">("pending");
+  const settled = React.useRef(false);
   const [token, setToken] = React.useState<string | null>(null);
   const epoch = React.useRef(0),
     writes = React.useRef(Promise.resolve());
   const remember = React.useCallback((v: string | null) => {
     epoch.current++;
+    settled.current = true;
+    setReadState("ready");
     setToken(v);
     writes.current = writes.current
       .catch(() => {})
@@ -31,7 +35,9 @@ export function usePreparationLink() {
       .catch(() => {});
   }, []);
   React.useEffect(() => {
+    if (settled.current) return;
     let live = true;
+    setReadState("pending");
     const seq = epoch.current;
     void SecureStore.getItemAsync(key)
       .then((raw) => {
@@ -42,13 +48,14 @@ export function usePreparationLink() {
         } catch {}
         if (validHeld(parsed)) setToken(parsed.token);
         else remember(null);
-      })
-      .catch(() => {});
+      }).then(() => {
+        if (live) { settled.current = true; setReadState("ready"); }
+      }).catch(() => { if (live && seq === epoch.current) setReadState("failed"); });
     return () => {
       live = false;
     };
-  }, [remember]);
-  return { token, remember };
+  }, [remember, attempt]);
+  return { token, remember, readState };
 }
 export function RequestEntry({
   token,

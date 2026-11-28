@@ -12,6 +12,9 @@
  * server-rendered sign-in page. A Next.js `route.ts` may only export HTTP handlers + route config;
  * exporting these here keeps the route file valid.
  */
+import { SignJWT, jwtVerify } from "jose";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
+import { sessionSecret } from "@/lib/auth/cookie-crypto";
 import { and, inArray, isNotNull, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -19,6 +22,8 @@ import { type Db } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 
 export const DEVICE_PROFILES_COOKIE = "aivo_learner_profiles";
+export const PAIRED_PROFILES_COOKIE = "aivo_paired_profiles";
+const pairingAudience = "aivo:paired-learner-device";
 export const MAX_PROFILES = 12; // sane cap for a shared family device
 
 export interface DeviceLearnerProfile {
@@ -30,16 +35,35 @@ export interface DeviceLearnerProfile {
 
 /** Read + sanitize the device's stored learner ids from the httpOnly cookie. */
 export async function readCookieIds(): Promise<string[]> {
-  const raw = (await cookies()).get(DEVICE_PROFILES_COOKIE)?.value;
-  if (!raw) return [];
+  const store = await cookies();
   try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    // de-dupe, keep only non-empty strings, cap length
-    return Array.from(new Set(parsed.filter((x): x is string => typeof x === "string" && x.length > 0))).slice(0, MAX_PROFILES);
+    let parsed: unknown;
+    if (accessEntryEnabled()) {
+      const paired = store.get(PAIRED_PROFILES_COOKIE)?.value;
+      if (!paired) return [];
+      const {payload} = await jwtVerify(paired, sessionSecret(), {algorithms:["HS256"],audience:pairingAudience});
+      parsed = payload.profileIds;
+    } else {
+      const raw = store.get(DEVICE_PROFILES_COOKIE)?.value;
+      if (!raw) return [];
+      parsed = JSON.parse(raw);
+    }
+    return sanitizeIds(parsed);
   } catch {
     return [];
   }
+}
+
+function sanitizeIds(value:unknown):string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 128))].slice(0, MAX_PROFILES);
+}
+
+/** These candidates may be untrusted. Only an authenticated, scoped re-pair may resolve them. */
+export async function readPreviousPairingCandidates():Promise<string[]> {
+  const raw=(await cookies()).get(DEVICE_PROFILES_COOKIE)?.value;
+  if (!raw) return [];
+  try {return sanitizeIds(JSON.parse(raw));} catch {return [];}
 }
 
 const initialsOf = (first: string, last: string) => `${first.slice(0, 1)}${last.slice(0, 1)}`.trim().toUpperCase() || first.slice(0, 1).toUpperCase();
@@ -79,12 +103,19 @@ export async function resolveDeviceProfiles(db: Db): Promise<{ profiles: DeviceL
 }
 
 /** Persist the (pruned) id list back onto the httpOnly device cookie. */
-export function writeProfilesCookie(res: NextResponse, ids: string[]) {
-  res.cookies.set(DEVICE_PROFILES_COOKIE, JSON.stringify(ids), {
+export async function writeProfilesCookie(res: NextResponse, ids: string[]) {
+  const options = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 365, // 1 year — this is a durable per-device registry
-  });
+    maxAge: 60 * 60 * 24 * 365,
+  };
+  if (accessEntryEnabled()) {
+    // Only scoped onboarding writes and pruning of prior signed IDs can reach here.
+    const proof = await new SignJWT({profileIds:ids}).setProtectedHeader({alg:"HS256"})
+      .setAudience(pairingAudience).setIssuedAt().setExpirationTime("365d").sign(sessionSecret());
+    res.cookies.set(PAIRED_PROFILES_COOKIE,proof,options);
+  }
+  res.cookies.set(DEVICE_PROFILES_COOKIE,JSON.stringify(ids),options);
 }

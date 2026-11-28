@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
@@ -523,13 +524,11 @@ function CancellationImpactModal({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const dialog = useFocusTrap<HTMLDivElement>({
+    active: true,
+    onClose: () => { if (!busy) onClose(); },
+    fallbackFocus: "container",
+  });
 
   async function confirm() {
     setBusy(true);
@@ -551,10 +550,12 @@ function CancellationImpactModal({
       className="fixed inset-0 z-50 grid place-items-center bg-slate-900/55 p-4"
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (!busy && e.target === e.currentTarget) onClose();
       }}
     >
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cancel-preview-h"
@@ -564,6 +565,7 @@ function CancellationImpactModal({
           {t("cancelModal.title", { name: learner.name })}
         </h2>
 
+        <p className="mt-2 text-sm text-muted-strong">{t("cancelModal.records")}</p>
         {preview.status === "loading" && <Loading label={t("cancelModal.loading")} />}
         {preview.status === "error" && (
           <ErrorState onRetry={preview.reload} retryLabel={t("tryAgain")} helpLabel={t("getHelp")} />
@@ -665,6 +667,7 @@ function CancellationImpactModal({
               <button
                 type="button"
                 onClick={onClose}
+                disabled={busy}
                 className="flex-1 rounded-pill border-2 border-default bg-card py-3 font-heading text-sm font-bold text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("cancelModal.keep", { name: learner.name })}

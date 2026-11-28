@@ -1,0 +1,3861 @@
+{
+  "schema": "aivo.leveled-variant-candidates/v1",
+  "candidates": [
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-g-a-2.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.78,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.G.A.2",
+        "targetStandardCode": "7.G.A.2",
+        "targetGrade": "7",
+        "objectiveTitle": "Draw and test triangles from given side lengths and angles",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "area_model",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-g-a-2-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Build triangles from side lengths. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-2-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Three strips make a triangle only when the two short strips add up to more than the long strip. Test 3 cm, 4 cm, and 5 cm: 3 + 4 = 7, and 7 is more than 5.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-2-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "Can strips of 2 cm, 3 cm, and 6 cm close into a triangle?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "No, because 2 + 3 is less than 6"
+            },
+            {
+              "id": "c2",
+              "label": "Yes, because 6 is even"
+            },
+            {
+              "id": "c3",
+              "label": "Yes, because all three are small"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-2-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "Which set of strip lengths can form one closed triangle?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "4 cm, 5 cm, 8 cm"
+            },
+            {
+              "id": "c2",
+              "label": "2 cm, 2 cm, 5 cm"
+            },
+            {
+              "id": "c3",
+              "label": "1 cm, 4 cm, 6 cm"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-2-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Two sides of a triangle are 5 in and 6 in. Which length works for the third side?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "9 in"
+            },
+            {
+              "id": "c2",
+              "label": "12 in"
+            },
+            {
+              "id": "c3",
+              "label": "1 in"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-2-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-g-a-2-g7-at-g5",
+        "title": "Build triangles from side lengths (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.G.A.2"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-g-a-2-g7-at-g5-guided",
+            "title": "Build triangles from side lengths — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.A.2",
+            "phase": "guided_practice",
+            "prompt": "Three strips make a triangle only when the two short strips add up to more than the long strip. Test 3 cm, 4 cm, and 5 cm: 3 + 4 = 7, and 7 is more than 5. Can strips of 2 cm, 3 cm, and 6 cm close into a triangle?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "No, because 2 + 3 is less than 6",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Yes, because 6 is even",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "Yes, because all three are small",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-a-2-g7-at-g5-practice",
+            "title": "Build triangles from side lengths — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.A.2",
+            "phase": "independent_practice",
+            "prompt": "Which set of strip lengths can form one closed triangle?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "4 cm, 5 cm, 8 cm",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "2 cm, 2 cm, 5 cm",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1 cm, 4 cm, 6 cm",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-a-2-g7-at-g5-check",
+            "title": "Build triangles from side lengths — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.A.2",
+            "phase": "formative_check",
+            "prompt": "Two sides of a triangle are 5 in and 6 in. Which length works for the third side?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "9 in",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "12 in",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1 in",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-g-a-3.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.88,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.G.A.3",
+        "targetStandardCode": "7.G.A.3",
+        "targetGrade": "7",
+        "objectiveTitle": "Describe flat shapes made by slicing right prisms and pyramids",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "area_model",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-g-a-3-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Slice a 3D box or prism. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-3-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Think of slicing a stick of butter straight down. A slice flat with the base makes the same shape as the base. A brick has rectangle faces, so a flat slice is a rectangle.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-3-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "You slice a box straight across, parallel to its bottom face. What flat shape do you see?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "A rectangle"
+            },
+            {
+              "id": "c2",
+              "label": "A circle"
+            },
+            {
+              "id": "c3",
+              "label": "A star"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-3-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A pyramid has a square base. You slice it straight across, flat with the base. What shape is the slice?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "A smaller square"
+            },
+            {
+              "id": "c2",
+              "label": "A circle"
+            },
+            {
+              "id": "c3",
+              "label": "A ring"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-3-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "You slice a triangular prism straight across, flat with its triangle end. What flat shape do you get?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "A triangle"
+            },
+            {
+              "id": "c2",
+              "label": "A circle"
+            },
+            {
+              "id": "c3",
+              "label": "A pentagon"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-a-3-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-g-a-3-g7-at-g5",
+        "title": "Slice a 3D box or prism (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.G.A.3"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-g-a-3-g7-at-g5-guided",
+            "title": "Slice a 3D box or prism — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.A.3",
+            "phase": "guided_practice",
+            "prompt": "Think of slicing a stick of butter straight down. A slice flat with the base makes the same shape as the base. A brick has rectangle faces, so a flat slice is a rectangle. You slice a box straight across, parallel to its bottom face. What flat shape do you see?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "A rectangle",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "A circle",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "A star",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-a-3-g7-at-g5-practice",
+            "title": "Slice a 3D box or prism — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.A.3",
+            "phase": "independent_practice",
+            "prompt": "A pyramid has a square base. You slice it straight across, flat with the base. What shape is the slice?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "A smaller square",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "A circle",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "A ring",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-a-3-g7-at-g5-check",
+            "title": "Slice a 3D box or prism — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.A.3",
+            "phase": "formative_check",
+            "prompt": "You slice a triangular prism straight across, flat with its triangle end. What flat shape do you get?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "A triangle",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "A circle",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "A pentagon",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-g-b-5.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 6.87,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.G.B.5",
+        "targetStandardCode": "7.G.B.5",
+        "targetGrade": "7",
+        "objectiveTitle": "Use angle facts for straight lines and right angles to find unknown angles",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "tape_diagram",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-g-b-5-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Find a missing angle on a line. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-5-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Angles on a straight line add up to 180 degrees. Angles that make a square corner add up to 90 degrees. Use a tape bar to find the missing part.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-5-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "Two angles sit on a straight line. One angle is 110 degrees. What is the other angle?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "70 degrees"
+            },
+            {
+              "id": "c2",
+              "label": "90 degrees"
+            },
+            {
+              "id": "c3",
+              "label": "290 degrees"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-5-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "Two angles make a right angle of 90 degrees. One angle is 35 degrees. Find the missing angle.",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "55 degrees"
+            },
+            {
+              "id": "c2",
+              "label": "65 degrees"
+            },
+            {
+              "id": "c3",
+              "label": "125 degrees"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-5-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Two angles sit on a straight line. One angle is 45 degrees. What is the other angle?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "135 degrees"
+            },
+            {
+              "id": "c2",
+              "label": "45 degrees"
+            },
+            {
+              "id": "c3",
+              "label": "90 degrees"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-5-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-g-b-5-g7-at-g5",
+        "title": "Find a missing angle on a line (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.G.B.5"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-g-b-5-g7-at-g5-guided",
+            "title": "Find a missing angle on a line — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.B.5",
+            "phase": "guided_practice",
+            "prompt": "Angles on a straight line add up to 180 degrees. Angles that make a square corner add up to 90 degrees. Use a tape bar to find the missing part. Two angles sit on a straight line. One angle is 110 degrees. What is the other angle?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "70 degrees",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "90 degrees",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "290 degrees",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-b-5-g7-at-g5-practice",
+            "title": "Find a missing angle on a line — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.B.5",
+            "phase": "independent_practice",
+            "prompt": "Two angles make a right angle of 90 degrees. One angle is 35 degrees. Find the missing angle.",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "55 degrees",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "65 degrees",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "125 degrees",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-b-5-g7-at-g5-check",
+            "title": "Find a missing angle on a line — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.B.5",
+            "phase": "formative_check",
+            "prompt": "Two angles sit on a straight line. One angle is 45 degrees. What is the other angle?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "135 degrees",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "45 degrees",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "90 degrees",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-g-b-6.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 6.84,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.G.B.6",
+        "targetStandardCode": "7.G.B.6",
+        "targetGrade": "7",
+        "objectiveTitle": "Solve real-world area, surface area, and volume problems for polygons and prisms",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "area_model",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-g-b-6-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Find area and box volume. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-6-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Split a big floor shape into two rectangles, find each area, and add them. For a box, multiply length, width, and height.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-6-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "A storage box is 4 ft long, 3 ft wide, and 2 ft tall. What is its volume?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "24 cubic feet"
+            },
+            {
+              "id": "c2",
+              "label": "9 cubic feet"
+            },
+            {
+              "id": "c3",
+              "label": "18 cubic feet"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-6-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A soccer banner is a rectangle 6 ft by 3 ft with a 2 ft by 2 ft patch added on the side. What is the total area?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "22 square feet"
+            },
+            {
+              "id": "c2",
+              "label": "18 square feet"
+            },
+            {
+              "id": "c3",
+              "label": "13 square feet"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-6-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "A snack box is 5 in long, 2 in wide, and 4 in tall. How many cubic inches fit inside?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "40 cubic inches"
+            },
+            {
+              "id": "c2",
+              "label": "11 cubic inches"
+            },
+            {
+              "id": "c3",
+              "label": "20 cubic inches"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-g-b-6-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-g-b-6-g7-at-g5",
+        "title": "Find area and box volume (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.G.B.6"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-g-b-6-g7-at-g5-guided",
+            "title": "Find area and box volume — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.B.6",
+            "phase": "guided_practice",
+            "prompt": "Split a big floor shape into two rectangles, find each area, and add them. For a box, multiply length, width, and height. A storage box is 4 ft long, 3 ft wide, and 2 ft tall. What is its volume?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "24 cubic feet",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "9 cubic feet",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "18 cubic feet",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-b-6-g7-at-g5-practice",
+            "title": "Find area and box volume — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.B.6",
+            "phase": "independent_practice",
+            "prompt": "A soccer banner is a rectangle 6 ft by 3 ft with a 2 ft by 2 ft patch added on the side. What is the total area?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "22 square feet",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "18 square feet",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "13 square feet",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-g-b-6-g7-at-g5-check",
+            "title": "Find area and box volume — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.G.B.6",
+            "phase": "formative_check",
+            "prompt": "A snack box is 5 in long, 2 in wide, and 4 in tall. How many cubic inches fit inside?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "40 cubic inches",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "11 cubic inches",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "20 cubic inches",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-ns-a-2b.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.1,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.NS.A.2b",
+        "targetStandardCode": "7.NS.A.2b",
+        "targetGrade": "7",
+        "objectiveTitle": "Understand division of integers and write quotients as fractions",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "tape_diagram",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-ns-a-2b-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Share a total into equal parts. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2b-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Sharing 3 pizzas among 4 players gives each player 3/4 of a pizza. Dividing two whole numbers writes a fraction: top divided by bottom.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2b-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "Five granola bars are shared equally by 4 teammates. Which fraction shows each player's share?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "5/4"
+            },
+            {
+              "id": "c2",
+              "label": "4/5"
+            },
+            {
+              "id": "c3",
+              "label": "1/5"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2b-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A team loses 12 yards over 3 equal plays. How many yards did the team lose on each play?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "4 yards lost per play"
+            },
+            {
+              "id": "c2",
+              "label": "9 yards lost per play"
+            },
+            {
+              "id": "c3",
+              "label": "36 yards lost per play"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2b-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Eight liters of water fill 4 equal jugs. How many liters go in each jug?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "2 liters"
+            },
+            {
+              "id": "c2",
+              "label": "4 liters"
+            },
+            {
+              "id": "c3",
+              "label": "12 liters"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2b-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "tape_diagram",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-ns-a-2b-g7-at-g5",
+        "title": "Share a total into equal parts (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.NS.A.2b"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-ns-a-2b-g7-at-g5-guided",
+            "title": "Share a total into equal parts — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.NS.A.2b",
+            "phase": "guided_practice",
+            "prompt": "Sharing 3 pizzas among 4 players gives each player 3/4 of a pizza. Dividing two whole numbers writes a fraction: top divided by bottom. Five granola bars are shared equally by 4 teammates. Which fraction shows each player's share?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "5/4",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "4/5",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/5",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-ns-a-2b-g7-at-g5-practice",
+            "title": "Share a total into equal parts — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.NS.A.2b",
+            "phase": "independent_practice",
+            "prompt": "A team loses 12 yards over 3 equal plays. How many yards did the team lose on each play?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "4 yards lost per play",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "9 yards lost per play",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "36 yards lost per play",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-ns-a-2b-g7-at-g5-check",
+            "title": "Share a total into equal parts — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.NS.A.2b",
+            "phase": "formative_check",
+            "prompt": "Eight liters of water fill 4 equal jugs. How many liters go in each jug?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "2 liters",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "4 liters",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "12 liters",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-ns-a-2d.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 9.79,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.NS.A.2d",
+        "targetStandardCode": "7.NS.A.2d",
+        "targetGrade": "7",
+        "objectiveTitle": "Convert rational fractions to terminating or repeating decimals",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "number_line",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-ns-a-2d-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Turn fractions into decimals. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2d-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "A fraction means divide the top number by the bottom number. On a number line, 1/4 sits at 0.25 and 1/2 sits at 0.50.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2d-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "What decimal matches the fraction 3/4 on a number line?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "0.75"
+            },
+            {
+              "id": "c2",
+              "label": "0.34"
+            },
+            {
+              "id": "c3",
+              "label": "3.4"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2d-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "Turn 2/5 into a decimal. Think: 2/5 = 4/10.",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "0.4"
+            },
+            {
+              "id": "c2",
+              "label": "0.25"
+            },
+            {
+              "id": "c3",
+              "label": "2.5"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2d-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Which fraction equals the decimal 0.5?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "1/2"
+            },
+            {
+              "id": "c2",
+              "label": "1/5"
+            },
+            {
+              "id": "c3",
+              "label": "5/2"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-ns-a-2d-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-ns-a-2d-g7-at-g5",
+        "title": "Turn fractions into decimals (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.NS.A.2d"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-ns-a-2d-g7-at-g5-guided",
+            "title": "Turn fractions into decimals — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.NS.A.2d",
+            "phase": "guided_practice",
+            "prompt": "A fraction means divide the top number by the bottom number. On a number line, 1/4 sits at 0.25 and 1/2 sits at 0.50. What decimal matches the fraction 3/4 on a number line?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "0.75",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "0.34",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "3.4",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-ns-a-2d-g7-at-g5-practice",
+            "title": "Turn fractions into decimals — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.NS.A.2d",
+            "phase": "independent_practice",
+            "prompt": "Turn 2/5 into a decimal. Think: 2/5 = 4/10.",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "0.4",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "0.25",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "2.5",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-ns-a-2d-g7-at-g5-check",
+            "title": "Turn fractions into decimals — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.NS.A.2d",
+            "phase": "formative_check",
+            "prompt": "Which fraction equals the decimal 0.5?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "1/2",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1/5",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "5/2",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-rp-a-2.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.34,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.RP.A.2",
+        "targetStandardCode": "7.RP.A.2",
+        "targetGrade": "7",
+        "objectiveTitle": "Recognize and represent proportional relationships between quantities",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "ratio_table",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-rp-a-2-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Spot equal rates in a table. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-rp-a-2-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "In a fair rate table, every row multiplies by the same unit rate. If 1 soccer ball costs $6, then 2 cost $12 and 3 cost $18.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-rp-a-2-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "A snack stand sells 1 water for $2, 2 waters for $4, and 4 waters for $8. What is the cost per water?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "$2 per water"
+            },
+            {
+              "id": "c2",
+              "label": "$4 per water"
+            },
+            {
+              "id": "c3",
+              "label": "$8 per water"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-rp-a-2-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A bike goes 10 miles in 1 hour and 20 miles in 2 hours. At the same rate, how far does it go in 5 hours?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "50 miles"
+            },
+            {
+              "id": "c2",
+              "label": "25 miles"
+            },
+            {
+              "id": "c3",
+              "label": "15 miles"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-rp-a-2-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Which table keeps the same unit rate in every row?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "1->3, 2->6, 3->9"
+            },
+            {
+              "id": "c2",
+              "label": "1->3, 2->5, 3->9"
+            },
+            {
+              "id": "c3",
+              "label": "1->4, 2->6, 3->8"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-rp-a-2-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-rp-a-2-g7-at-g5",
+        "title": "Spot equal rates in a table (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.RP.A.2"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-rp-a-2-g7-at-g5-guided",
+            "title": "Spot equal rates in a table — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.RP.A.2",
+            "phase": "guided_practice",
+            "prompt": "In a fair rate table, every row multiplies by the same unit rate. If 1 soccer ball costs $6, then 2 cost $12 and 3 cost $18. A snack stand sells 1 water for $2, 2 waters for $4, and 4 waters for $8. What is the cost per water?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "$2 per water",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "$4 per water",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "$8 per water",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-rp-a-2-g7-at-g5-practice",
+            "title": "Spot equal rates in a table — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.RP.A.2",
+            "phase": "independent_practice",
+            "prompt": "A bike goes 10 miles in 1 hour and 20 miles in 2 hours. At the same rate, how far does it go in 5 hours?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "50 miles",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "25 miles",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "15 miles",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-rp-a-2-g7-at-g5-check",
+            "title": "Spot equal rates in a table — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.RP.A.2",
+            "phase": "formative_check",
+            "prompt": "Which table keeps the same unit rate in every row?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "1->3, 2->6, 3->9",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1->3, 2->5, 3->9",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1->4, 2->6, 3->8",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-a-1.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 10.85,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.A.1",
+        "targetStandardCode": "7.SP.A.1",
+        "targetGrade": "7",
+        "objectiveTitle": "Understand how random samples represent a full population",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "ratio_table",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-a-1-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Pick a fair survey group. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-1-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "A fair sample mixes people from the whole school so everyone has a fair chance to be picked. Asking only one club leaves out other kids.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-1-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "You want to know the whole school's favorite lunch. Which group is the fairest sample?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "Pick 30 names at random from all grades"
+            },
+            {
+              "id": "c2",
+              "label": "Ask only the soccer team"
+            },
+            {
+              "id": "c3",
+              "label": "Ask only 5 friends at your table"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-1-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "Maya asks 20 students picked at random from the school list about music class. Why is this sample fair?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "Every student had an equal chance to be picked"
+            },
+            {
+              "id": "c2",
+              "label": "Only music fans were asked"
+            },
+            {
+              "id": "c3",
+              "label": "Twenty is bigger than the whole school"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-1-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Which survey group would give a skewed answer about the best school sport?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "Asking only fans inside the basketball gym"
+            },
+            {
+              "id": "c2",
+              "label": "Drawing 40 student IDs from a hat"
+            },
+            {
+              "id": "c3",
+              "label": "Picking 5 students at random from each homeroom"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-1-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-a-1-g7-at-g5",
+        "title": "Pick a fair survey group (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.A.1"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-a-1-g7-at-g5-guided",
+            "title": "Pick a fair survey group — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.A.1",
+            "phase": "guided_practice",
+            "prompt": "A fair sample mixes people from the whole school so everyone has a fair chance to be picked. Asking only one club leaves out other kids. You want to know the whole school's favorite lunch. Which group is the fairest sample?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "Pick 30 names at random from all grades",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Ask only the soccer team",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "Ask only 5 friends at your table",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-a-1-g7-at-g5-practice",
+            "title": "Pick a fair survey group — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.A.1",
+            "phase": "independent_practice",
+            "prompt": "Maya asks 20 students picked at random from the school list about music class. Why is this sample fair?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "Every student had an equal chance to be picked",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Only music fans were asked",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "Twenty is bigger than the whole school",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-a-1-g7-at-g5-check",
+            "title": "Pick a fair survey group — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.A.1",
+            "phase": "formative_check",
+            "prompt": "Which survey group would give a skewed answer about the best school sport?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "Asking only fans inside the basketball gym",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Drawing 40 student IDs from a hat",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "Picking 5 students at random from each homeroom",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-a-2.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 9.17,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.A.2",
+        "targetStandardCode": "7.SP.A.2",
+        "targetGrade": "7",
+        "objectiveTitle": "Use data from a random sample to draw inferences about a population",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "ratio_table",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-a-2-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Use a fair sample to estimate. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-2-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Use a ratio table to scale a fair sample up to the whole school. If 3 out of 10 kids pick soccer, then out of 100 kids about 30 will pick soccer.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-2-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "In a fair sample of 20 kids, 5 walk to school. About how many of 100 kids walk to school?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "About 25 kids"
+            },
+            {
+              "id": "c2",
+              "label": "About 5 kids"
+            },
+            {
+              "id": "c3",
+              "label": "About 80 kids"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-2-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "In a random sample of 10 lunch trays, 4 have apples. Out of 200 trays, about how many have apples?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "About 80 trays"
+            },
+            {
+              "id": "c2",
+              "label": "About 40 trays"
+            },
+            {
+              "id": "c3",
+              "label": "About 160 trays"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-2-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "In a fair sample of 25 students, 10 read comics. About how many of 50 students read comics?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "About 20 students"
+            },
+            {
+              "id": "c2",
+              "label": "About 10 students"
+            },
+            {
+              "id": "c3",
+              "label": "About 35 students"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-a-2-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-a-2-g7-at-g5",
+        "title": "Use a fair sample to estimate (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.A.2"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-a-2-g7-at-g5-guided",
+            "title": "Use a fair sample to estimate — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.A.2",
+            "phase": "guided_practice",
+            "prompt": "Use a ratio table to scale a fair sample up to the whole school. If 3 out of 10 kids pick soccer, then out of 100 kids about 30 will pick soccer. In a fair sample of 20 kids, 5 walk to school. About how many of 100 kids walk to school?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "About 25 kids",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "About 5 kids",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "About 80 kids",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-a-2-g7-at-g5-practice",
+            "title": "Use a fair sample to estimate — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.A.2",
+            "phase": "independent_practice",
+            "prompt": "In a random sample of 10 lunch trays, 4 have apples. Out of 200 trays, about how many have apples?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "About 80 trays",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "About 40 trays",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "About 160 trays",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-a-2-g7-at-g5-check",
+            "title": "Use a fair sample to estimate — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.A.2",
+            "phase": "formative_check",
+            "prompt": "In a fair sample of 25 students, 10 read comics. About how many of 50 students read comics?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "About 20 students",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "About 10 students",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "About 35 students",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-b-4.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 8.31,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.B.4",
+        "targetStandardCode": "7.SP.B.4",
+        "targetGrade": "7",
+        "objectiveTitle": "Use center and spread to compare two numerical data sets",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "number_line",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-b-4-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Compare two teams with averages. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-b-4-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Compare two sets of scores on a number line. Look at the middle value (average) and how spread out the scores are.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-b-4-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "Team A scores 2, 3, 4 goals (average 3). Team B scores 5, 6, 7 goals (average 6). Which team scores more on average?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "Team B by 3 goals"
+            },
+            {
+              "id": "c2",
+              "label": "Team A by 3 goals"
+            },
+            {
+              "id": "c3",
+              "label": "Both teams have the same average"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-b-4-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "Class 1 read 10, 12, 14 pages. Class 2 read 2, 12, 22 pages. Both average 12 pages. Which class is more spread out?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "Class 2, from 2 to 22"
+            },
+            {
+              "id": "c2",
+              "label": "Class 1, from 10 to 14"
+            },
+            {
+              "id": "c3",
+              "label": "Neither class has any spread"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-b-4-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "Runner A ran 4, 5, 6 laps. Runner B ran 7, 8, 9 laps. How much higher is Runner B's average?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "3 laps higher"
+            },
+            {
+              "id": "c2",
+              "label": "1 lap higher"
+            },
+            {
+              "id": "c3",
+              "label": "6 laps higher"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-b-4-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-b-4-g7-at-g5",
+        "title": "Compare two teams with averages (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.B.4"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-b-4-g7-at-g5-guided",
+            "title": "Compare two teams with averages — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.B.4",
+            "phase": "guided_practice",
+            "prompt": "Compare two sets of scores on a number line. Look at the middle value (average) and how spread out the scores are. Team A scores 2, 3, 4 goals (average 3). Team B scores 5, 6, 7 goals (average 6). Which team scores more on average?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "Team B by 3 goals",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Team A by 3 goals",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "Both teams have the same average",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-b-4-g7-at-g5-practice",
+            "title": "Compare two teams with averages — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.B.4",
+            "phase": "independent_practice",
+            "prompt": "Class 1 read 10, 12, 14 pages. Class 2 read 2, 12, 22 pages. Both average 12 pages. Which class is more spread out?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "Class 2, from 2 to 22",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Class 1, from 10 to 14",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "Neither class has any spread",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-b-4-g7-at-g5-check",
+            "title": "Compare two teams with averages — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.B.4",
+            "phase": "formative_check",
+            "prompt": "Runner A ran 4, 5, 6 laps. Runner B ran 7, 8, 9 laps. How much higher is Runner B's average?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "3 laps higher",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1 lap higher",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "6 laps higher",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-c-5.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.97,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.C.5",
+        "targetStandardCode": "7.SP.C.5",
+        "targetGrade": "7",
+        "objectiveTitle": "Understand probability as a number between 0 and 1",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "number_line",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-c-5-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Measure chance from 0 to 1. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-5-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Chance sits on a number line from 0 to 1. Zero means impossible. Half (1/2) means an even chance. One means certain.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-5-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "A bag holds only red marbles. What is the chance of pulling a red marble?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "1 (certain)"
+            },
+            {
+              "id": "c2",
+              "label": "0 (impossible)"
+            },
+            {
+              "id": "c3",
+              "label": "1/2 (even chance)"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-5-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A fair coin has 1 heads side and 1 tails side. Where does landing on heads sit on the chance line?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "At 1/2"
+            },
+            {
+              "id": "c2",
+              "label": "At 0"
+            },
+            {
+              "id": "c3",
+              "label": "At 1"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-5-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "A bag has 4 blue cards and 0 green cards. What is the chance of pulling a green card?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "0"
+            },
+            {
+              "id": "c2",
+              "label": "1/4"
+            },
+            {
+              "id": "c3",
+              "label": "1"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-5-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "number_line",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-c-5-g7-at-g5",
+        "title": "Measure chance from 0 to 1 (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.C.5"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-c-5-g7-at-g5-guided",
+            "title": "Measure chance from 0 to 1 — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.5",
+            "phase": "guided_practice",
+            "prompt": "Chance sits on a number line from 0 to 1. Zero means impossible. Half (1/2) means an even chance. One means certain. A bag holds only red marbles. What is the chance of pulling a red marble?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "1 (certain)",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "0 (impossible)",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/2 (even chance)",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-5-g7-at-g5-practice",
+            "title": "Measure chance from 0 to 1 — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.5",
+            "phase": "independent_practice",
+            "prompt": "A fair coin has 1 heads side and 1 tails side. Where does landing on heads sit on the chance line?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "At 1/2",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "At 0",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "At 1",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-5-g7-at-g5-check",
+            "title": "Measure chance from 0 to 1 — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.5",
+            "phase": "formative_check",
+            "prompt": "A bag has 4 blue cards and 0 green cards. What is the chance of pulling a green card?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "0",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1/4",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-c-6.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 8.53,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.C.6",
+        "targetStandardCode": "7.SP.C.6",
+        "targetGrade": "7",
+        "objectiveTitle": "Predict approximate relative frequency from probability over many trials",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "ratio_table",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-c-6-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Predict outcomes from chance. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-6-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "Multiply the chance of one win by the total number of tries. If a spinner lands on green 1/4 of the time, in 40 spins expect about 10 greens.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-6-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "A fair coin lands on heads 1/2 of the time. In 20 flips, about how many heads should you expect?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "About 10 heads"
+            },
+            {
+              "id": "c2",
+              "label": "About 2 heads"
+            },
+            {
+              "id": "c3",
+              "label": "About 20 heads"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-6-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A 4-part spinner has 1 blue slice (chance 1/4). In 12 spins, about how many times should it hit blue?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "About 3 times"
+            },
+            {
+              "id": "c2",
+              "label": "About 6 times"
+            },
+            {
+              "id": "c3",
+              "label": "About 12 times"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-6-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "A number cube rolls a 6 with chance 1/6. In 60 rolls, about how many 6s should you expect?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "About 10"
+            },
+            {
+              "id": "c2",
+              "label": "About 6"
+            },
+            {
+              "id": "c3",
+              "label": "About 30"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-6-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-c-6-g7-at-g5",
+        "title": "Predict outcomes from chance (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.C.6"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-c-6-g7-at-g5-guided",
+            "title": "Predict outcomes from chance — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.6",
+            "phase": "guided_practice",
+            "prompt": "Multiply the chance of one win by the total number of tries. If a spinner lands on green 1/4 of the time, in 40 spins expect about 10 greens. A fair coin lands on heads 1/2 of the time. In 20 flips, about how many heads should you expect?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "About 10 heads",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "About 2 heads",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "About 20 heads",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-6-g7-at-g5-practice",
+            "title": "Predict outcomes from chance — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.6",
+            "phase": "independent_practice",
+            "prompt": "A 4-part spinner has 1 blue slice (chance 1/4). In 12 spins, about how many times should it hit blue?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "About 3 times",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "About 6 times",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "About 12 times",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-6-g7-at-g5-check",
+            "title": "Predict outcomes from chance — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.6",
+            "phase": "formative_check",
+            "prompt": "A number cube rolls a 6 with chance 1/6. In 60 rolls, about how many 6s should you expect?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "About 10",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "About 6",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "About 30",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-c-7a.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 8.18,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.C.7a",
+        "targetStandardCode": "7.SP.C.7a",
+        "targetGrade": "7",
+        "objectiveTitle": "Develop a uniform probability model for equally likely outcomes",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "area_model",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-c-7a-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Find exact chance for equal parts. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7a-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "When every slice is the same size, count the winning slices over the total slices. One blue slice out of 5 equal slices gives 1/5.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7a-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "A spinner has 8 equal slices. Three slices are yellow. What is the chance of landing on yellow?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "3/8"
+            },
+            {
+              "id": "c2",
+              "label": "3/5"
+            },
+            {
+              "id": "c3",
+              "label": "8/3"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7a-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A jar holds 2 red balls, 3 blue balls, and 5 green balls (10 total). What is the chance of picking a blue ball?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "3/10"
+            },
+            {
+              "id": "c2",
+              "label": "3/5"
+            },
+            {
+              "id": "c3",
+              "label": "1/3"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7a-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "A fair cube has faces 1 to 6. Three faces are even (2, 4, 6). What is the chance of rolling an even number?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "3/6 (or 1/2)"
+            },
+            {
+              "id": "c2",
+              "label": "1/6"
+            },
+            {
+              "id": "c3",
+              "label": "2/6"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7a-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-c-7a-g7-at-g5",
+        "title": "Find exact chance for equal parts (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.C.7a"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-c-7a-g7-at-g5-guided",
+            "title": "Find exact chance for equal parts — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.7a",
+            "phase": "guided_practice",
+            "prompt": "When every slice is the same size, count the winning slices over the total slices. One blue slice out of 5 equal slices gives 1/5. A spinner has 8 equal slices. Three slices are yellow. What is the chance of landing on yellow?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "3/8",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "3/5",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "8/3",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-7a-g7-at-g5-practice",
+            "title": "Find exact chance for equal parts — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.7a",
+            "phase": "independent_practice",
+            "prompt": "A jar holds 2 red balls, 3 blue balls, and 5 green balls (10 total). What is the chance of picking a blue ball?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "3/10",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "3/5",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/3",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-7a-g7-at-g5-check",
+            "title": "Find exact chance for equal parts — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.7a",
+            "phase": "formative_check",
+            "prompt": "A fair cube has faces 1 to 6. Three faces are even (2, 4, 6). What is the chance of rolling an even number?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "3/6 (or 1/2)",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1/6",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "2/6",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-c-7b.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 6.97,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.C.7b",
+        "targetStandardCode": "7.SP.C.7b",
+        "targetGrade": "7",
+        "objectiveTitle": "Develop a probability model from observed data when outcomes may not be equally likely",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "ratio_table",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-c-7b-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Use test results to estimate chance. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7b-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "When parts are not equal, run a test and count. Put the times it happened over the total tries to estimate its chance.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7b-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "You toss a paper cup 12 times. It lands on its side 9 times. What is the estimated chance it lands on its side?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "9/12 (or 3/4)"
+            },
+            {
+              "id": "c2",
+              "label": "3/12"
+            },
+            {
+              "id": "c3",
+              "label": "1/2"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7b-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A bent coin landed heads 7 times out of 10 tosses. What fraction estimates the chance of heads?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "7/10"
+            },
+            {
+              "id": "c2",
+              "label": "3/10"
+            },
+            {
+              "id": "c3",
+              "label": "1/10"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7b-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "A soccer kicker scored 8 out of 10 practice kicks. What fraction estimates the chance of scoring the next kick?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "8/10 (or 4/5)"
+            },
+            {
+              "id": "c2",
+              "label": "2/10"
+            },
+            {
+              "id": "c3",
+              "label": "1/8"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-7b-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-c-7b-g7-at-g5",
+        "title": "Use test results to estimate chance (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.C.7b"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-c-7b-g7-at-g5-guided",
+            "title": "Use test results to estimate chance — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.7b",
+            "phase": "guided_practice",
+            "prompt": "When parts are not equal, run a test and count. Put the times it happened over the total tries to estimate its chance. You toss a paper cup 12 times. It lands on its side 9 times. What is the estimated chance it lands on its side?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "9/12 (or 3/4)",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "3/12",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/2",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-7b-g7-at-g5-practice",
+            "title": "Use test results to estimate chance — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.7b",
+            "phase": "independent_practice",
+            "prompt": "A bent coin landed heads 7 times out of 10 tosses. What fraction estimates the chance of heads?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "7/10",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "3/10",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/10",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-7b-g7-at-g5-check",
+            "title": "Use test results to estimate chance — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.7b",
+            "phase": "formative_check",
+            "prompt": "A soccer kicker scored 8 out of 10 practice kicks. What fraction estimates the chance of scoring the next kick?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "8/10 (or 4/5)",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "2/10",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/8",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-c-8a.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.25,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.C.8a",
+        "targetStandardCode": "7.SP.C.8a",
+        "targetGrade": "7",
+        "objectiveTitle": "Understand compound event probability as a fraction of all outcomes in the sample space",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "area_model",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-c-8a-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Find chance of two events together. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8a-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "List all pairs for two quick events. Flipping two coins has 4 equal pairs: HH, HT, TH, TT. Only 1 pair is HH, so its chance is 1/4.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8a-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "You flip two fair coins. The 4 pairs are HH, HT, TH, TT. What is the chance both coins land on tails (TT)?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "1/4"
+            },
+            {
+              "id": "c2",
+              "label": "1/2"
+            },
+            {
+              "id": "c3",
+              "label": "3/4"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8a-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "You pick 1 shirt (red or blue) and 1 hat (cap or beanie). That makes 4 equal outfits. What is the chance of red shirt + cap?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "1/4"
+            },
+            {
+              "id": "c2",
+              "label": "2/4"
+            },
+            {
+              "id": "c3",
+              "label": "1/2"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8a-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "You flip a coin (H or T) and spin 3 equal colors (red, blue, green) for 6 equal pairs. What is the chance of H + green?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "1/6"
+            },
+            {
+              "id": "c2",
+              "label": "1/3"
+            },
+            {
+              "id": "c3",
+              "label": "1/2"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8a-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "area_model",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-c-8a-g7-at-g5",
+        "title": "Find chance of two events together (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.C.8a"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-c-8a-g7-at-g5-guided",
+            "title": "Find chance of two events together — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.8a",
+            "phase": "guided_practice",
+            "prompt": "List all pairs for two quick events. Flipping two coins has 4 equal pairs: HH, HT, TH, TT. Only 1 pair is HH, so its chance is 1/4. You flip two fair coins. The 4 pairs are HH, HT, TH, TT. What is the chance both coins land on tails (TT)?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "1/4",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1/2",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "3/4",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-8a-g7-at-g5-practice",
+            "title": "Find chance of two events together — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.8a",
+            "phase": "independent_practice",
+            "prompt": "You pick 1 shirt (red or blue) and 1 hat (cap or beanie). That makes 4 equal outfits. What is the chance of red shirt + cap?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "1/4",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "2/4",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/2",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-8a-g7-at-g5-check",
+            "title": "Find chance of two events together — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.8a",
+            "phase": "formative_check",
+            "prompt": "You flip a coin (H or T) and spin 3 equal colors (red, blue, green) for 6 equal pairs. What is the chance of H + green?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "1/6",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "1/3",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "1/2",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    },
+    {
+      "templateId": "lj-ws1.nova.ccss-math-7-sp-c-8b.g7-at-g5.v1",
+      "reviewStatus": "pending_human_review",
+      "approvedBy": null,
+      "sourceFkGrade": 7.48,
+      "deliveryLevel": "5",
+      "objective": {
+        "tutorSlug": "nova",
+        "subjectId": "math",
+        "skillCode": "ccss-math.7.SP.C.8b",
+        "targetStandardCode": "7.SP.C.8b",
+        "targetGrade": "7",
+        "objectiveTitle": "Represent sample spaces for compound events using organized lists, tables, and tree diagrams",
+        "locale": "en",
+        "responseMode": "any",
+        "contentVersion": "lj-ws1-g7-at-g5/1"
+      },
+      "representations": [
+        "ratio_table",
+        "number_line"
+      ],
+      "maxStepCount": 2,
+      "lessonSteps": [
+        {
+          "id": "ccss-math-7-sp-c-8b-0",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "Today we work on a Grade 7 math goal: Count all pairs with a table. We will use simple steps and clear pictures.",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8b-1",
+          "stage": "learn",
+          "kind": "explain",
+          "prompt": "A small table shows every pair without missing any. Multiply the first choices by the second choices to find the total pairs.",
+          "hints": [
+            "Read each short step and check the visual model."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8b-2",
+          "stage": "guided",
+          "kind": "choice",
+          "prompt": "A lunch menu has 2 mains (soup, wrap) and 3 fruits (apple, pear, plum). How many meal pairs are in the table?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "6 pairs"
+            },
+            {
+              "id": "c2",
+              "label": "5 pairs"
+            },
+            {
+              "id": "c3",
+              "label": "3 pairs"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Use the model to compare the parts."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8b-3",
+          "stage": "practice",
+          "kind": "choice",
+          "prompt": "A game uses 2 spinners: one has 3 colors and one has 4 numbers. How many total pairs can happen?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "12 pairs"
+            },
+            {
+              "id": "c2",
+              "label": "7 pairs"
+            },
+            {
+              "id": "c3",
+              "label": "4 pairs"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Break the problem into two clear steps."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8b-4",
+          "stage": "check",
+          "kind": "choice",
+          "prompt": "You pick 1 drink (water, milk) and 1 snack (pretzels, fruit, cheese). How many drink-and-snack pairs exist?",
+          "choices": [
+            {
+              "id": "c1",
+              "label": "6 pairs"
+            },
+            {
+              "id": "c2",
+              "label": "5 pairs"
+            },
+            {
+              "id": "c3",
+              "label": "2 pairs"
+            }
+          ],
+          "correctChoiceId": "c1",
+          "hints": [
+            "Check whether your choice matches the rule."
+          ],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        },
+        {
+          "id": "ccss-math-7-sp-c-8b-5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "prompt": "Which step helped you solve this Grade 7 goal today?",
+          "hints": [],
+          "representations": [
+            "ratio_table",
+            "number_line"
+          ]
+        }
+      ],
+      "contentPack": {
+        "id": "leveled-ccss-math-7-sp-c-8b-g7-at-g5",
+        "title": "Count all pairs with a table (Grade 7 goal, Grade 5 reading)",
+        "version": "0.1.0-draft.1",
+        "schemaVersion": 1,
+        "subject": "math",
+        "gradeBand": "7",
+        "skillGraphRefs": [
+          "ccss-math.7.SP.C.8b"
+        ],
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "publisher": {
+          "name": "AIVO Curriculum Candidate Queue (pending review)"
+        },
+        "license": "proprietary-internal-draft",
+        "assets": [],
+        "activities": [
+          {
+            "id": "leveled-ccss-math-7-sp-c-8b-g7-at-g5-guided",
+            "title": "Count all pairs with a table — Guided practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.8b",
+            "phase": "guided_practice",
+            "prompt": "A small table shows every pair without missing any. Multiply the first choices by the second choices to find the total pairs. A lunch menu has 2 mains (soup, wrap) and 3 fruits (apple, pear, plum). How many meal pairs are in the table?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "6 pairs",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "5 pairs",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "3 pairs",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-8b-g7-at-g5-practice",
+            "title": "Count all pairs with a table — Practice",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.8b",
+            "phase": "independent_practice",
+            "prompt": "A game uses 2 spinners: one has 3 colors and one has 4 numbers. How many total pairs can happen?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "12 pairs",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "7 pairs",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "4 pairs",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          },
+          {
+            "id": "leveled-ccss-math-7-sp-c-8b-g7-at-g5-check",
+            "title": "Count all pairs with a table — Check",
+            "type": "multiple_choice",
+            "skillId": "ccss-math.7.SP.C.8b",
+            "phase": "formative_check",
+            "prompt": "You pick 1 drink (water, milk) and 1 snack (pretzels, fruit, cheese). How many drink-and-snack pairs exist?",
+            "choices": [
+              {
+                "id": "c1",
+                "label": "6 pairs",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "5 pairs",
+                "correct": false
+              },
+              {
+                "id": "c3",
+                "label": "2 pairs",
+                "correct": false
+              }
+            ],
+            "difficulty": "core"
+          }
+        ]
+      }
+    }
+  ]
+}

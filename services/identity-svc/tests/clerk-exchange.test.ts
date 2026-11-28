@@ -46,11 +46,11 @@ function newSubject(): string {
 
 async function signSessionToken(
   subject: string,
-  opts: { expiresInSeconds?: number; sid?: string } = {},
+  opts: { expiresInSeconds?: number; sid?: string; fva?: [number, number] } = {},
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   const { expiresInSeconds = 600, sid = `sess_2x${crypto.randomBytes(8).toString("hex")}` } = opts;
-  return new SignJWT({ sid, azp: AZP })
+  return new SignJWT({ sid, azp: AZP, ...(opts.fva ? { fva: opts.fva } : {}) })
     .setProtectedHeader({ alg: "RS256", typ: "JWT" })
     .setSubject(subject)
     .setIssuer(ISSUER)
@@ -2298,3 +2298,199 @@ test("per-subject limiter without a db: 31st exchange is 429 with retry-after 60
     await teardownStub(app);
   }
 });
+
+test("email-first entry requires explicit signup, verified email and a separate invitation claim", { skip: SKIP }, async () => {
+  await withFlags({ AIVO_AUTH_ENTRY_V2: "true", CLERK_PARENT_SIGNUP_ENABLED: "true" }, async () => {
+    const { app, db } = await bootstrap({ withAuthRoutes: true });
+    const subject = newSubject();
+    const email = `family-${stamp()}@example.test`;
+    const token = await signSessionToken(subject);
+    const createdUsers: string[] = [];
+    const createdTenants: string[] = [];
+    try {
+      registerProfile(subject, { verifiedPhones: ["+12025550123"] });
+      assertRefusal(await exchange(app, token, { intent: "family_signup" }), 403, "signup_disabled");
+      registerProfile(subject, { verifiedEmails: [email] });
+      assertRefusal(await exchange(app, token), 403, "signup_disabled");
+      const registered = await exchange(app, token, { intent: "family_signup", role: "DISTRICT_ADMIN" });
+      assert.equal(registered.statusCode, 200, registered.body);
+      const user = registered.json().user;
+      createdUsers.push(user.id);
+      createdTenants.push(user.tenantId);
+      assert.equal(user.role, "PARENT");
+
+      const district = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+      createdTenants.push(district.id);
+      const inviter = await seedUser(db, district.id, { role: "DISTRICT_ADMIN" });
+      createdUsers.push(inviter.id);
+      const { rawToken } = await seedInvite(db, { tenantId: district.id, inviterId: inviter.id, email, role: "TEACHER" });
+      const context = await app.inject({ method: "POST", url: "/api/auth/invitations/context", payload: { token: rawToken } });
+      assert.equal(context.statusCode, 200, context.body);
+      assert.equal(context.json().email, email);
+      assert.equal(context.json().role, "TEACHER");
+      const accept = () => app.inject({ method: "POST", url: "/api/auth/clerk/accept-invite",
+        headers: { authorization: `Bearer ${token}` }, payload: { token: rawToken } });
+      const accepted = await accept();
+      assert.equal(accepted.statusCode, 200, accepted.body);
+      const active = accepted.json().user;
+      assert.equal(active.tenantId, district.id);
+      assert.equal(active.role, "TEACHER");
+      const home = await exchange(app, token);
+      assert.equal(home.json().user.tenantId, user.tenantId);
+      assert.equal(home.json().user.role, "PARENT");
+      assert.equal(home.json().contexts.workspaces.length, 2);
+      assert.equal((await accept()).json().alreadyAccepted, true);
+      const privileged = await seedInvite(db, { tenantId: district.id, inviterId: inviter.id, email, role: "SCHOOL_ADMIN" });
+      const stale = await app.inject({ method: "POST", url: "/api/auth/clerk/accept-invite",
+        headers: { authorization: `Bearer ${await signSessionToken(subject, { fva: [1, 11] })}` },
+        payload: { token: privileged.rawToken } });
+      assertRefusal(stale, 403, "mfa_required");
+    } finally {
+      await cleanup(db, { userIds: createdUsers, tenantIds: createdTenants });
+      await teardown(app, db);
+    }
+  });
+});
+
+test("a migrated-password action clears only on provider-confirmed password presence", { skip: SKIP }, async () => {
+  await withFlags({ AIVO_AUTH_ENTRY_V2: "true" }, async () => {
+    const { app, db } = await bootstrap();
+    const tenant = await seedTenant(db);
+    const user = await seedUser(db, tenant.id);
+    const subject = newSubject();
+    const link = await seedLink(db, { userId: user.id, tenantId: tenant.id, subject });
+    const { identityLinks } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    try {
+      await db.update(identityLinks).set({ metadata: { passwordSetupRequired: true } }).where(eq(identityLinks.id, link.id));
+      const token = await signSessionToken(subject);
+      registerProfile(subject, { verifiedEmails: [user.email], passwordEnabled: false });
+      const first = await exchange(app, token);
+      assert.equal(first.statusCode, 200, first.body);
+      assert.deepEqual(first.json().onboarding.requiredActions, ["set_migrated_password"]);
+      registerProfile(subject, { verifiedEmails: [user.email], passwordEnabled: true });
+      const completed = await exchange(app, token);
+      assert.equal(completed.statusCode, 200, completed.body);
+      assert.equal(completed.json().onboarding.requiredActions, undefined);
+      const [saved] = await db.select().from(identityLinks).where(eq(identityLinks.id, link.id));
+      assert.equal(saved.metadata.passwordSetupRequired, undefined);
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  });
+});
+
+test("email-first customer admins need signed second factor proof and legacy registration is neutral", { skip: SKIP }, async () => {
+  await withFlags({ AIVO_AUTH_ENTRY_V2: "true" }, async () => {
+    const { app, db } = await bootstrap({ withAuthRoutes: true });
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const user = await seedUser(db, tenant.id, { role: "SCHOOL_ADMIN" });
+    const subject = newSubject();
+    await seedLink(db, { userId: user.id, tenantId: tenant.id, subject });
+    try {
+      const noMfa = await exchange(app, await signSessionToken(subject, { fva: [1, -1] }));
+      assertRefusal(noMfa, 403, "mfa_required");
+      const proved = await exchange(app, await signSessionToken(subject, { fva: [1, 1] }));
+      assert.equal(proved.statusCode, 200, proved.body);
+      const claims = decodeClaims(proved.json().accessToken);
+      assert.equal(claims.acr, "aal2");
+      assert.ok(Number(claims.auth_time) <= Math.floor(Date.now() / 1000) - 60);
+      assertRefusal(await exchange(app, await signSessionToken(subject, { fva: [0, 721] })), 403, "mfa_required");
+      const { users, userRoles } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      await db.update(users).set({ role: "PARENT" }).where(eq(users.id, user.id));
+      await db.insert(userRoles).values({ userId: user.id, tenantId: tenant.id, role: "SPED_LEAD" });
+      assertRefusal(await exchange(app, await signSessionToken(subject, { fva: [0, -1] })), 403, "mfa_required");
+      const secondRole = await exchange(app, await signSessionToken(subject, { fva: [2, 1] }));
+      assert.equal(secondRole.statusCode, 200, secondRole.body);
+      assert.ok(secondRole.json().availableRoles.includes("SPED_LEAD"));
+      await db.delete(userRoles).where(eq(userRoles.userId, user.id));
+      const register = async (email: string) => app.inject({ method: "POST", url: "/api/auth/register",
+        payload: { role: "SCHOOL_ADMIN", email, password: "not-an-existing-password", name: "Adult" } });
+      const known = await register(user.email);
+      const unknown = await register(`unknown-${stamp()}@example.test`);
+      assert.equal(known.statusCode, 410);
+      assert.equal(known.statusCode, unknown.statusCode);
+      assert.deepEqual(known.json(), unknown.json());
+      const staff = await app.inject({ method: "POST", url: "/api/auth/admin-login", payload: { email: user.email, password: "test" } });
+      assert.equal(staff.statusCode, 403);
+      assert.equal(staff.json().error, "workforce_sso_required");
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  });
+});
+
+test("CMP1: co-parent linked via active learner_parents resolves family learners and stays active (not parent_onboarding)", { skip: SKIP }, async () => {
+  await withFlags({ AIVO_AUTH_ENTRY_V2: "true" }, async () => {
+    const { app, db } = await bootstrap();
+    const { learners, learnerParents } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2C_FAMILY", authProvider: "dual" });
+    const primaryParent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const coParent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const learnerUser = await seedUser(db, tenant.id, { role: "LEARNER" });
+    const learnerId = crypto.randomUUID();
+    const revokedLearnerUser = await seedUser(db, tenant.id, { role: "LEARNER" });
+    const revokedLearnerId = crypto.randomUUID();
+    const subject = newSubject();
+    await seedLink(db, { userId: coParent.id, tenantId: tenant.id, subject });
+    try {
+      await db.insert(learners).values([
+        {
+          id: learnerId,
+          tenantId: tenant.id,
+          userId: learnerUser.id,
+          parentId: primaryParent.id,
+          name: "Leo CoParentTest",
+          gradeLevel: "2",
+        } as any,
+        {
+          id: revokedLearnerId,
+          tenantId: tenant.id,
+          userId: revokedLearnerUser.id,
+          parentId: primaryParent.id,
+          name: "Revoked LearnerTest",
+          gradeLevel: "5",
+        } as any,
+      ]);
+      await db.insert(learnerParents).values([
+        {
+          tenantId: tenant.id,
+          learnerId,
+          userId: coParent.id,
+          parentEmail: coParent.email,
+          isPrimary: false,
+          source: "family_invitation",
+          status: "ACTIVE",
+        } as any,
+        {
+          tenantId: tenant.id,
+          learnerId: revokedLearnerId,
+          userId: coParent.id,
+          parentEmail: coParent.email,
+          isPrimary: false,
+          source: "family_invitation",
+          status: "REVOKED",
+        } as any,
+      ]);
+
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json();
+      assert.equal(body.onboarding.state, "active");
+      assert.deepEqual(body.contexts.learners, [{ id: learnerId, name: "Leo CoParentTest" }]);
+    } finally {
+      await db.delete(learnerParents).where(eq(learnerParents.tenantId, tenant.id));
+      await db.delete(learners).where(eq(learners.tenantId, tenant.id));
+      await cleanup(db, {
+        userIds: [primaryParent.id, coParent.id, learnerUser.id, revokedLearnerUser.id],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  });
+});
+

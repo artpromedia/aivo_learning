@@ -2,10 +2,10 @@
  "schema": "aivo.objective-delivery-validation/1",
  "note": "Static delivery validation with generation OFF. Witnessed counts only passed signed-in client receipts. model_required objectives have no lesson without a served model and are not counted as valid.",
  "inputs": {
-  "workOrderManifestSha256": "8bdcd84f62c0a29124298126ed512b5e9010085fa6ca8d4f9c09656cde556046",
+  "workOrderManifestSha256": "03f07e2fcd7b9e3d9dc32b121ef5432d8f2ee4eb410fa4028ff65e98cea00d37",
   "rendererSources": {
-   "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "8287ba5898c97ca1f89236e076c8d4fd8d081293bc31c598e59b968f4a89d9db",
-   "apps/mobile/src/components/lessonShell.tsx": "358f6e6f389d0995620676966ba859eb13cc03327cecca78f765b426785523ce",
+   "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "1d02c0a58b820493e50a071c1ce6f7d0c379cd3136fe289ea6f6d2de054f6d13",
+   "apps/mobile/src/components/lessonShell.tsx": "75a2b737e7c2caabd0fe23e83bb6c232f4745630f76ec9f7b1c5d077f75b260b",
    "apps/web/src/components/learner/stage/band/index.tsx": "5c4580269725985f82391b57a61cd3821d64df50eae488dbffe5cc453eedea94",
    "apps/mobile/src/components/stage/band/BandActivityNative.tsx": "1d151c5a2c20a544e02539f0e96ae1f0c844bd1cb24f51f3ae48b2943d275524",
    "apps/web/src/components/learner/kindergarten/kModel.ts": "44f84699625aeb8f0401434b5eef95ec70a48364635edf70698d98c9794f4707",
@@ -18,6 +18,7 @@
    "stepKinds": [
     "checkin",
     "exit",
+    "game",
     "guided",
     "ink",
     "intake",
@@ -28,6 +29,7 @@
     "pads",
     "reflect",
     "speak",
+    "story",
     "teach",
     "welcome"
    ],
@@ -85,6 +87,7 @@
    "stepKinds": [
     "checkin",
     "exit",
+    "game",
     "guided",
     "ink",
     "intake",
@@ -95,6 +98,7 @@
     "pads",
     "reflect",
     "speak",
+    "story",
     "teach",
     "welcome"
    ],

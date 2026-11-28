@@ -1,4 +1,4 @@
-import { and, arrayContains, eq, inArray } from "drizzle-orm";
+import { and, arrayContains, eq, inArray, sql } from "drizzle-orm";
 import { resolveGradeForCreate, parseStoredGradeLevel, toStoredGradeLevel, type GradeResolution } from "@aivo/grade-placement";
 import { authorize, fail, failTyped, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
@@ -149,6 +149,7 @@ type ProvisionOutcome =
   | { kind: "unavailable" }
   | { kind: "limit" }
   | { kind: "conflict" }
+  | { kind: "duplicate"; learnerId: string }
   | { kind: "rejected"; rejection: IdentityRejection };
 
 /**
@@ -164,6 +165,7 @@ async function provisionLearnerInIdentitySvc(
   input: {
     firstName: string;
     operationKey: string;
+    allowDuplicate?: boolean;
     reportedIepStatus?: string;
     /** Validated, normalized `YYYY-MM-DD`; the only place the date leaves the BFF. */
     dateOfBirth: string | null;
@@ -186,6 +188,7 @@ async function provisionLearnerInIdentitySvc(
     headers: { "idempotency-key": input.operationKey },
     body: {
       name: input.firstName,
+      ...(input.allowDuplicate ? { allowDuplicate: true } : {}),
       reportedIepStatus: input.reportedIepStatus,
       ...(input.dateOfBirth ? { dateOfBirth: input.dateOfBirth } : {}),
       ...(input.gradeLevel ? { gradeLevel: input.gradeLevel } : {}),
@@ -198,8 +201,11 @@ async function provisionLearnerInIdentitySvc(
     },
   });
   if (call.kind !== "response") return call;
-  const body = (call.json ?? {}) as { error?: unknown; code?: unknown; learner?: IdentityLearnerWire; requiresParentConsent?: unknown };
+  const body = (call.json ?? {}) as { error?: unknown; code?: unknown; existingLearnerId?: unknown; learner?: IdentityLearnerWire; requiresParentConsent?: unknown };
   if (call.status === 409) {
+    if (body.code === "duplicate_learner" && typeof body.existingLearnerId === "string" && body.existingLearnerId) {
+      return { kind: "duplicate", learnerId: body.existingLearnerId };
+    }
     if (body.error === "idempotency_conflict" || body.code === "IDEMPOTENCY_CONFLICT") return { kind: "conflict" };
     // Seat/plan limit reached — surface it, don't silently create an orphan local record.
     const said = String(body.error ?? "").toLowerCase();
@@ -372,6 +378,11 @@ export async function GET() {
  * band keeps its LOWEST grade (`legacy_band`); nothing at all is refused
  * (400 GRADE_OR_DOB_REQUIRED). There is no default grade any more.
  */
+function duplicateLearnerResponse(learnerId: string) {
+  return failTyped("DUPLICATE_LEARNER", "This guardian already has a learner profile matching these details.", 409,
+    { retryable: false, extra: { details: { existingLearnerId: learnerId } } });
+}
+
 export async function POST(req: Request) {
   return guard(async () => {
     const auth = await authorize("brain:write");
@@ -385,6 +396,7 @@ export async function POST(req: Request) {
           iep?: string;
           reportedIepStatus?: string;
           dateOfBirth?: unknown;
+          allowDuplicate?: boolean;
           supportPreferences?: Record<string, unknown>;
           zipCode?: unknown;
           zip?: unknown;
@@ -441,6 +453,7 @@ export async function POST(req: Request) {
     const provisioned = await provisionLearnerInIdentitySvc(auth.actor, {
       firstName,
       operationKey: idemKey,
+      ...(body?.allowDuplicate === true ? { allowDuplicate: true } : {}),
       reportedIepStatus: body?.reportedIepStatus ?? (body?.iep === "yes" || body?.iep === "no" ? body.iep : "unknown"),
       dateOfBirth: resolution.dateOfBirth,
       gradeLevel: forwardedGradeLevel(body?.grade),
@@ -458,6 +471,7 @@ export async function POST(req: Request) {
     if (provisioned.kind === "conflict") return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
     if (provisioned.kind === "limit") return fail("LEARNER_LIMIT", "This account’s contract seat limit has been reached. Contact your school or district administrator to add seats.", 409);
     // identity-svc refused for certain (4xx): its status and code, never 503.
+    if (provisioned.kind === "duplicate") return duplicateLearnerResponse(provisioned.learnerId);
     if (provisioned.kind === "rejected") return identityRejectedResponse(provisioned.rejection);
 
     // CM-15 fix: a canonical-create FAILURE is a visible, retryable error —
@@ -544,75 +558,87 @@ export async function POST(req: Request) {
     // same-key, different-body request is the same 409 the identity path
     // answers — otherwise the client's retry flow cannot be exercised in the
     // identity-unconfigured (dev/PGlite) topology.
-    const bodyHash = hashLearnerCreateBody(body);
-    const [priorOp] = await db
-      .select()
-      .from(learnerCreateOperations)
-      .where(and(
-        eq(learnerCreateOperations.tenantId, auth.actor.tenantId),
-        eq(learnerCreateOperations.guardianId, auth.actor.id),
-        eq(learnerCreateOperations.operationKey, idemKey),
-      ))
-      .limit(1);
-    if (priorOp) {
-      if (priorOp.bodyHash !== bodyHash) {
-        return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
-      }
-      const [existing] = await db
+    return storeWrite(() => db.transaction(async (tx) => {
+      // Serialize distinct operation keys for the same guardian as well as retries.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${"web-learner-create:" + auth.actor.tenantId + ":" + auth.actor.id}, 0))`);
+      const bodyHash = hashLearnerCreateBody(body);
+      const [priorOp] = await tx
         .select()
-        .from(learners)
-        .where(and(eq(learners.id, priorOp.learnerId), eq(learners.tenantId, auth.actor.tenantId)))
+        .from(learnerCreateOperations)
+        .where(and(
+          eq(learnerCreateOperations.tenantId, auth.actor.tenantId),
+          eq(learnerCreateOperations.guardianId, auth.actor.id),
+          eq(learnerCreateOperations.operationKey, idemKey),
+        ))
         .limit(1);
-      // Replay of the committed save: the first learner, no second row, no
-      // second audit event.
-      if (existing) return ok(toLearnerDto(existing, { hasIep: false, setupComplete: false }));
-      // The first effect no longer exists (row removed in a dev store):
-      // clear the stale record and run the create afresh below.
-      await storeWrite(() => db.delete(learnerCreateOperations).where(eq(learnerCreateOperations.id, priorOp.id)));
-    }
+      if (priorOp) {
+        if (priorOp.bodyHash !== bodyHash) {
+          return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
+        }
+        const [existing] = await tx
+          .select()
+          .from(learners)
+          .where(and(eq(learners.id, priorOp.learnerId), eq(learners.tenantId, auth.actor.tenantId)))
+          .limit(1);
+        // Replay of the committed save: the first learner, no second row, no
+        // second audit event.
+        if (existing) return ok(toLearnerDto(existing, { hasIep: false, setupComplete: false }));
+        // The first effect no longer exists (row removed in a dev store):
+        // clear the stale record and run the create afresh below.
+        await tx.delete(learnerCreateOperations).where(eq(learnerCreateOperations.id, priorOp.id));
+      }
 
-    // No local learner cap: subscriptions are per learner (see the note
-    // above), so the local insert path admits any number of learners for a
-    // family guardian. Seat-licensed tenants are capped upstream in
-    // identity-svc; this path exists ONLY when identity-svc is not
-    // configured — a topology that only exists for family/dev contexts.
-    const [row] = await storeWrite(() =>
-      db
-        .insert(learners)
-        .values({
-          tenantId: auth.actor.tenantId,
-          firstName,
-          lastName: String(body?.lastName ?? "").trim(),
-          grade: resolution.gradeLevel,
-          guardianIds: [auth.actor.id],
-          ...columns,
-        })
-        .returning(),
-    );
-    await storeWrite(() =>
-      db
-        .insert(learnerCreateOperations)
-        .values({
-          tenantId: auth.actor.tenantId,
-          guardianId: auth.actor.id,
-          operationKey: idemKey,
-          bodyHash,
-          learnerId: row.id,
-        })
-        .onConflictDoNothing(),
-    );
+      if (body?.allowDuplicate !== true) {
+        const [match] = await tx.select({ id: learners.id }).from(learners).where(and(
+          eq(learners.tenantId, auth.actor.tenantId), arrayContains(learners.guardianIds, [auth.actor.id]),
+          sql`lower(btrim(${learners.firstName})) = ${firstName.toLowerCase()}`,
+          sql`lower(btrim(${learners.lastName})) = ${String(body?.lastName ?? "").trim().toLowerCase()}`,
+          resolution.dateOfBirth
+            ? sql`(${learners.dateOfBirth} = ${resolution.dateOfBirth}::date OR (${learners.dateOfBirth} IS NULL AND ${learners.grade} = ${resolution.gradeLevel}))`
+            : eq(learners.grade, resolution.gradeLevel),
+        )).limit(1);
+        if (match) return duplicateLearnerResponse(match.id);
+      }
 
-    await appendAudit(db, {
-      tenantId: auth.actor.tenantId,
-      actorId: auth.actor.id,
-      actorRole: auth.actor.role,
-      action: "learner_created",
-      resource: `learner/${row.id}`,
-      subjectId: row.id,
-      details: auditDetails("local", resolution.gradeLevel, resolution.gradeSource),
-    });
+      // No local learner cap: subscriptions are per learner (see the note
+      // above), so the local insert path admits any number of learners for a
+      // family guardian. Seat-licensed tenants are capped upstream in
+      // identity-svc; this path exists ONLY when identity-svc is not
+      // configured — a topology that only exists for family/dev contexts.
+      const [row] = await tx
+          .insert(learners)
+          .values({
+            tenantId: auth.actor.tenantId,
+            firstName,
+            lastName: String(body?.lastName ?? "").trim(),
+            grade: resolution.gradeLevel,
+            guardianIds: [auth.actor.id],
+            ...columns,
+          })
+          .returning();
+      await tx
+          .insert(learnerCreateOperations)
+          .values({
+            tenantId: auth.actor.tenantId,
+            guardianId: auth.actor.id,
+            operationKey: idemKey,
+            bodyHash,
+            learnerId: row.id,
+          })
+          .onConflictDoNothing();
 
-    // A just-created learner has no assessment or baseline yet: setup pending.
-    return ok(toLearnerDto(row, { hasIep: false, setupComplete: false }));
+      await appendAudit(tx, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "learner_created",
+        resource: `learner/${row.id}`,
+        subjectId: row.id,
+        details: auditDetails("local", resolution.gradeLevel, resolution.gradeSource),
+      });
+
+      // A just-created learner has no assessment or baseline yet: setup pending.
+      return ok(toLearnerDto(row, { hasIep: false, setupComplete: false }));
+    }));
   });
 }

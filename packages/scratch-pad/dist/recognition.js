@@ -99,4 +99,27 @@ export function canRecordIncorrect(input) {
     const decision = decideRecognitionOutcome(input.policy, input.confidence);
     return decision.mayMarkIncorrect;
 }
+/**
+ * LJ WS7 (INK-05): resolves the runtime recognition policy for a lesson step's
+ * `workMode`. Previously every mode defaulted to `"assistive"` or `"none"`, so
+ * `"scored"` was unreachable from activity requests.
+ *
+ *   - `"show_work"` / `"answer_by_ink"`: `"scored"` when recognition is enabled
+ *     for the mode, otherwise `"human_review"` (never silently dropped to `"none"`).
+ *   - `"scratch"`: keeps the mode's default policy (or `"assistive"` if enabled
+ *     and the mode default was `"scored"`).
+ *   - `"none"`: `"none"`.
+ */
+export function resolveScratchPadPolicyForWorkMode(workMode, modeDefault, recognitionEnabled) {
+    if (workMode === "none")
+        return "none";
+    if (workMode === "show_work" || workMode === "answer_by_ink") {
+        return recognitionEnabled ? "scored" : "human_review";
+    }
+    // workMode === "scratch": ungraded rough work never forces scored grading.
+    if (modeDefault === "scored") {
+        return recognitionEnabled ? "assistive" : "none";
+    }
+    return modeDefault;
+}
 //# sourceMappingURL=recognition.js.map

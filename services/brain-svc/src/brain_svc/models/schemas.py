@@ -55,6 +55,8 @@ class BrainCloneRequest(BaseModel):
     iep_profile_id: str | None = None
     discovery_results: DiscoveryResults | None = None
     parent_assessment_data: ParentAssessmentData | None = None
+    # J4 "Adjust details": the parent's note, folded into the rebuild under review.
+    parent_adjustment_note: str | None = None
     # ADR 0009 §6 — the PRIMARY clone input: a human-approved
     # learner-adaptive-profile revision (id + version + pinned evidence
     # bundle). When present, the clone records it on brain_states and folds
@@ -65,6 +67,12 @@ class BrainCloneRequest(BaseModel):
     # Multi-informant contributions travel ON the contract (not a DB
     # side-channel): teacher/therapist/caregiver evidence, role-tagged.
     informant_assessments: list[InformantAssessmentData] = []
+    # J4: the baseline result (learner_profiles theta + per-subject) and the
+    # finalised IEP's accommodations, loaded by `hydrate_clone_request`.
+    baseline_placement: dict | None = None
+    iep_accommodations: list[str] = []
+    # J4 / S3 — liked interest slugs from learner_interest_signals (polarity +1).
+    interest_signals: list[str] = []
 
 class BrainStateResponse(BaseModel):
     id: str
@@ -107,6 +115,10 @@ class ParentModification(BaseModel):
     parent_value: float | str | bool | None = None
     parent_note: str | None = None
     modified_at: str | None = None
+
+class BrainAdjustRequest(BaseModel):
+    note: str
+
 
 class BrainApproveRequest(BaseModel):
     parent_notes: str | None = None

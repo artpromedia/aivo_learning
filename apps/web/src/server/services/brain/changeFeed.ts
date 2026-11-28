@@ -20,7 +20,7 @@
 
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { brainStates, brainStateSnapshots } from "../../db/schema";
+import { auditEvents, brainStates, brainStateSnapshots } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import type { BrainProfileChangeRecord } from "@/lib/brain-clone";
 
@@ -48,6 +48,28 @@ export async function deriveBrainProfileChanges(
     .orderBy(desc(brainStateSnapshots.createdAt))
     .limit(50);
 
+  const ackRows = await db
+    .select({ resource: auditEvents.resource, occurredAt: auditEvents.occurredAt })
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.tenantId, actor.tenantId),
+        eq(auditEvents.action, "ack_brain_profile_change"),
+        eq(auditEvents.subjectId, learnerId),
+      ),
+    )
+    .orderBy(desc(auditEvents.occurredAt))
+    .limit(50);
+  const ackByResource = new Map<string, string>();
+  for (const ack of ackRows) {
+    if (!ackByResource.has(ack.resource)) {
+      ackByResource.set(
+        ack.resource,
+        (ack.occurredAt instanceof Date ? ack.occurredAt : new Date(ack.occurredAt)).toISOString(),
+      );
+    }
+  }
+
   const rows: BrainProfileChangeRecord[] = [];
   const pendingReview = state?.approvalStatus === "pending_parent_review";
   let servedPendingRebuild = false;
@@ -55,6 +77,7 @@ export async function deriveBrainProfileChanges(
   for (const snap of snapshots) {
     const createdAt = (snap.createdAt instanceof Date ? snap.createdAt : new Date()).toISOString();
     const revision = snapshotVersion(snap.snapshot) ?? state?.version ?? 1;
+    const ackedAt = ackByResource.get(`brain/${learnerId}/changes/${snap.id}`);
 
     if (snap.trigger === "adaptation_applied") {
       // Observed-only movement from real lessons — quiet row, never gated on the parent.
@@ -68,6 +91,7 @@ export async function deriveBrainProfileChanges(
         requiresAck: false,
         createdAt,
         revision,
+        ...(ackedAt ? { ackedAt } : {}),
       });
       continue;
     }
@@ -89,6 +113,7 @@ export async function deriveBrainProfileChanges(
         requiresAck: false,
         createdAt,
         revision,
+        ...(ackedAt ? { ackedAt } : {}),
       });
     }
   }

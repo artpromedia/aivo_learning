@@ -17,6 +17,7 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import {
   districtSettings,
+  verifyMigrationParityReceipt,
   iepGoals,
   iepPresentLevels,
   iepProfiles,
@@ -185,10 +186,28 @@ export async function loadPlanningContext(db: Database, run: SpedMigrationRunRow
     if (key && c.resolution) resolutions.set(key, c.resolution);
   }
   const landedVersions = new Map<string, string>();
-  const versionIds = snapshot.records.map((r) => canonicalIdFor(snapshot.tenantId, snapshot.sourceSystem, r.sourceTable, r.sourceId, "sped_iep_versions"));
+  const sourceByVersion = new Map(snapshot.records.map((r) => [canonicalIdFor(run.tenantId, snapshot.sourceSystem, r.sourceTable, r.sourceId, "sped_iep_versions"), r]));
+  const versionIds = [...sourceByVersion.keys()];
   for (let i = 0; i < versionIds.length; i += 500) {
-    const rows = await db.select({ id: spedIepVersions.id, planId: spedIepVersions.planId }).from(spedIepVersions).where(and(eq(spedIepVersions.tenantId, run.tenantId), inArray(spedIepVersions.id, versionIds.slice(i, i + 500))));
-    for (const row of rows) landedVersions.set(row.id, row.planId);
+    const landed = await db.select({ id: spedIepVersions.id, runId: spedIepVersions.migrationRunId }).from(spedIepVersions)
+      .where(and(eq(spedIepVersions.tenantId, run.tenantId), inArray(spedIepVersions.id, versionIds.slice(i, i + 500))));
+    const runIds = [...new Set(landed.flatMap((v) => v.runId ? [v.runId] : []))];
+    const attachments = runIds.length ? await db.select().from(spedMigrationConflicts).where(and(
+      eq(spedMigrationConflicts.tenantId, run.tenantId), inArray(spedMigrationConflicts.runId, runIds),
+      eq(spedMigrationConflicts.state, "resolved"), eq(spedMigrationConflicts.resolution, "attach_to_existing_plan"),
+    )) : [];
+    // The approved disposition pins the intended plan. Reading the planId from
+    // the migrated version itself would accept a version moved to another plan.
+    const approved = new Map<string, string>();
+    for (const conflict of attachments) {
+      const ids = (conflict.detail as { canonicalPlanIds?: unknown[] } | null)?.canonicalPlanIds;
+      if (ids?.length === 1 && typeof ids[0] === "string") approved.set(`${conflict.runId}|${conflict.sourceTable}|${conflict.sourceId}`, ids[0]);
+    }
+    for (const version of landed) {
+      const r = sourceByVersion.get(version.id)!;
+      const intended = approved.get(`${version.runId}|${r.sourceTable}|${r.sourceId}`);
+      landedVersions.set(version.id, intended ?? canonicalIdFor(run.tenantId, snapshot.sourceSystem, r.sourceTable, r.sourceId, "sped_iep_plans"));
+    }
   }
   return { runId: run.id, learnerScopes, canonicalPlans, resolutions, landedVersions };
 }
@@ -240,7 +259,7 @@ export async function applyBackfill(tx: Tx, run: SpedMigrationRunRow, plan: Back
     if (existing) continue;
     if (p.attachedToExistingPlan) {
       // The plan head is someone else's row: held, checked, never rewritten.
-      const [head] = await tx.select({ id: spedIepPlans.id }).from(spedIepPlans).where(and(eq(spedIepPlans.id, p.planId), eq(spedIepPlans.tenantId, run.tenantId))).for("update");
+      const [head] = await tx.select({ id: spedIepPlans.id }).from(spedIepPlans).where(and(eq(spedIepPlans.id, p.planId), eq(spedIepPlans.tenantId, run.tenantId), eq(spedIepPlans.learnerId, p.learnerId), eq(spedIepPlans.districtId, p.scope.districtId), eq(spedIepPlans.schoolId, p.scope.schoolId))).for("update");
       const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(spedIepVersions).where(eq(spedIepVersions.planId, p.planId));
       if (!head || Number(n) > 0) throw new BackfillPreconditionError(`plan ${p.planId} is no longer an empty plan head`);
     } else {
@@ -295,13 +314,22 @@ const PARITY_FIELDS: Record<string, readonly string[]> = {
 };
 
 /** Every canonical row the run wrote, with the fields the transform planned. */
-export async function loadMigratedRows(db: Database | Tx, runId: string): Promise<CanonicalMigratedRow[]> {
+export async function loadMigratedRows(db: Database | Tx, run: SpedMigrationRunRow): Promise<CanonicalMigratedRow[]> {
   const out: CanonicalMigratedRow[] = [];
+  const scopeFields = ["tenantId", "districtId", "schoolId", "learnerId"];
   const tables: [string, Tx][] = [["sped_iep_plans", spedIepPlans], ["sped_iep_versions", spedIepVersions], ...Object.entries(TABLES)];
   for (const [canonicalTable, table] of tables) {
-    const rows: Record<string, unknown>[] = await db.select().from(table).where(eq(table.migrationRunId, runId));
+    const where = and(eq(table.migrationRunId, run.id), eq(table.tenantId, run.tenantId));
+    const rows: Record<string, unknown>[] = canonicalTable === "sped_iep_versions"
+      ? (await db.select({ version: spedIepVersions, planLearnerId: spedIepPlans.learnerId, planTenantId: spedIepPlans.tenantId,
+          planDistrictId: spedIepPlans.districtId, planSchoolId: spedIepPlans.schoolId }).from(spedIepVersions)
+          .leftJoin(spedIepPlans, and(eq(spedIepPlans.id, spedIepVersions.planId), eq(spedIepPlans.tenantId, run.tenantId))).where(where))
+          .map(({ version, ...head }: { version: Record<string, unknown> }) => ({ ...version, ...head }))
+      : await db.select().from(table).where(where);
+    const links = canonicalTable === "sped_iep_plans" ? [] : canonicalTable === "sped_iep_versions"
+      ? ["planId", "planLearnerId", "planTenantId", "planDistrictId", "planSchoolId"] : ["planId", "versionId"];
+    const fields = [...scopeFields, ...links, ...(PARITY_FIELDS[canonicalTable] ?? [])];
     for (const row of rows) {
-      const fields = PARITY_FIELDS[canonicalTable] ?? [];
       out.push({ canonicalTable, id: row.id as string, sourceTable: (row.sourceTable as string) ?? null, sourceId: (row.sourceId as string) ?? null, sourceDigest: (row.sourceDigest as string) ?? null, values: Object.fromEntries(fields.map((f) => [f, row[f] ?? null])) });
     }
   }
@@ -403,13 +431,7 @@ export interface CutoverReadiness {
   migratedPlans: number;
 }
 
-function parseCleanParityTimestamp(ref: string | null | undefined): Date | null {
-  if (!ref || !ref.startsWith("parity:clean:0:")) return null;
-  const isoStr = ref.slice("parity:clean:0:".length).trim();
-  if (!isoStr) return null;
-  const parsed = new Date(isoStr);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
+
 
 /**
  * Whether the tenant can retire its legacy IEP writers. Ready means: a
@@ -503,19 +525,12 @@ export async function cutoverReadiness(db: Database, tenantId: string): Promise<
         blockers.push(`missing_migration_receipt:${run.id}`);
       }
 
-      if (!run.reconciliationReportRef) {
-        blockers.push(`parity_not_run:${run.id}`);
+      const parity = await verifyMigrationParityReceipt(db, run);
+      if ("blocker" in parity) {
+        blockers.push(parity.blocker);
         continue;
       }
-      if (!run.reconciliationReportRef.startsWith("parity:clean:0:")) {
-        blockers.push(`parity_drift:${run.id}`);
-        continue;
-      }
-      const parityAt = parseCleanParityTimestamp(run.reconciliationReportRef);
-      if (!parityAt) {
-        blockers.push(`invalid_parity_timestamp:${run.id}`);
-        continue;
-      }
+      const parityAt = parity.at;
 
       const [driftedProfiles, driftedGoals, driftedRecords] = await Promise.all([
         db

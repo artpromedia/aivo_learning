@@ -12,7 +12,9 @@
  *     answer gets the Socratic reply, eligible or not.
  *
  * Order of one request (nothing is charged, stored or generated before the
- * step that needs it):
+ * step that needs it). LJ-D3: after a stored reveal is returned (4), a
+ * learner whose parent or teacher has not turned the reveal on is refused
+ * with 409 `solution_reveal_off` before anything else; it is off by default.
  *
  *   1. the caller's write authority over the session, exactly as the message
  *      route decides it (the learner, the owning parent, an audited admin);
@@ -77,6 +79,7 @@ import {
   type SolutionRevealSessionRow,
 } from "../lib/homework-solution-reveal.js";
 import { homeworkActor, homeworkTurnGate, loadHomeworkRecognition, recognitionItem } from "../lib/homework-work.js";
+import { loadHomeworkRevealPolicy } from "../lib/homework-reveal-policy.js";
 import { namedResponseLanguage, responseLanguageField } from "../lib/response-language.js";
 import { tutorsHomeworkSessionBySessionIdSolutionRevealSchema } from "./schemas.js";
 
@@ -125,6 +128,8 @@ export interface HomeworkSolutionRouteDeps {
 /** The learner-facing lines of this route's refusals. Neutral: none says which condition is missing. */
 export const SOLUTION_REVEAL_MESSAGES = {
   notEligible: "Keep going. Try the next step, and ask for a hint if you get stuck.",
+  /** LJ-D3: the reveal is off for this learner (the default). */
+  off: "Worked solutions are turned off. Keep going, and ask for a hint if you get stuck.",
   inProgress: "Your solution is on its way. Try again in a moment.",
   unavailable: "The solution isn't ready right now. Try again in a moment.",
   verificationRequired: "A checked solution isn't ready yet. Try again in a moment.",
@@ -224,10 +229,25 @@ export function registerHomeworkSolutionRoutes(app: FastifyInstance, db: any, de
       const inProgress = () =>
         reply.code(409).send({ error: SOLUTION_REVEAL_MESSAGES.inProgress, code: "solution_reveal_in_progress", retryable: true, sessionId });
 
+      // LJ-D3: off unless the learner's parent or teacher turned it on.
+      const [policyTenant] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId));
+      const policy = await loadHomeworkRevealPolicy(db, { learnerId, tenantId: policyTenant?.tenantId ?? null });
+
       // A reveal on record is returned as stored; eligibility is read from stored rows.
-      const before = solutionRevealItemStatus({ rows: await loadRows(db, assignmentId, learnerId, false), recognition, itemNumber, item, now: new Date() });
+      const before = solutionRevealItemStatus({ rows: await loadRows(db, assignmentId, learnerId, false), recognition, itemNumber, item, now: new Date(), policy });
       if (before.revealed) return revealBody(before.revealed, true);
       if (before.pending) return inProgress();
+      if (!policy.enabled) {
+        revealTotal.increment(1, { outcome: "policy_off", verification: "none" });
+        logger.info("solution reveal refused: off for this learner", { sessionId, itemNumber });
+        return reply.code(409).send({
+          error: SOLUTION_REVEAL_MESSAGES.off,
+          code: "solution_reveal_off",
+          retryable: false,
+          sessionId,
+          solutionReveal: { contract: SOLUTION_REVEAL_CONTRACT, itemNumber, state: "keep_going", available: false },
+        });
+      }
       if (!before.decision.available) {
         logger.info("solution reveal refused: not eligible (codes only)", { sessionId, itemNumber, reasons: before.decision.reasons });
         return notEligible();
@@ -292,7 +312,7 @@ export function registerHomeworkSolutionRoutes(app: FastifyInstance, db: any, de
         const stale = gateOf(locked, mine.runtimeState);
         if (stale) return { kind: "refused", status: stale.status, body: stale.body };
         const now = new Date();
-        const status = solutionRevealItemStatus({ rows, recognition: locked, itemNumber, item: deps.resolveItem(current, itemNumber), now });
+        const status = solutionRevealItemStatus({ rows, recognition: locked, itemNumber, item: deps.resolveItem(current, itemNumber), now, policy });
         if (status.revealed) return { kind: "replay", view: status.revealed };
         if (status.pending) return { kind: "in_progress" };
         const rItem = recognitionItem(locked, itemNumber);
@@ -415,6 +435,7 @@ export function registerHomeworkSolutionRoutes(app: FastifyInstance, db: any, de
 
       const shownText = [...solution.steps.flatMap((s) => [s.say, s.work ?? ""]), solution.finalAnswer ?? ""].filter(Boolean).join("\n");
       const rai = await deps.evaluateResponsibleAi({ learnerId, inputSummary: "", output: shownText, contextType: "homework_solution" });
+      if (rai.outcome === "unavailable") return unavailable("responsible_ai_unavailable");
       if (rai.outcome === "deny") return blocked("responsible_ai_denied", deps.safetyLine);
 
       const requirement = solutionRevealRequirement();

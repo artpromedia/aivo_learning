@@ -5,6 +5,7 @@ import rateLimit from "@fastify/rate-limit";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { installHomeworkSafetyPager } from "./lib/homework-safety-alert.js";
 import { startRateLimitCleanup } from "@aivo/rate-limit";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerStoreRoutes } from "./routes/store.js";
@@ -198,7 +199,8 @@ export async function buildApp() {
 
 async function start() {
   const app = await buildApp();
-  await bootstrapOpsAlerts({ service: "tutor-svc", app, beforeExit: () => app.close() });
+  const { client } = await bootstrapOpsAlerts({ service: "tutor-svc", app, beforeExit: () => app.close() });
+  installHomeworkSafetyPager(client);
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Tutor service listening on port ${PORT}`);

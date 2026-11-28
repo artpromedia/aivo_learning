@@ -30,6 +30,7 @@ import {
   type ClerkTerminalReason,
   type ClerkTokenSource,
 } from "@mobile/clerkExchange";
+import { LAUNCH_RETRY_MS } from "./launch/launchState";
 import { fetchRetryingLostConnection } from "./net/retry-lost-connection";
 
 /**
@@ -165,6 +166,22 @@ function expiresWithin(token: string, windowMs: number): boolean {
  */
 type RefreshOutcome = "refreshed" | "terminal" | "transient" | "no-token";
 
+// Native fetch and the provider token source can both outlive a disconnected
+// launch. Release single-flight on timeout so the visible Retry actually
+// starts a new attempt; a timeout is a transport failure, never sign-out.
+function boundedRenewal<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Session renewal timed out"));
+    }, LAUNCH_RETRY_MS);
+    void Promise.resolve().then(() => work(controller.signal)).then(resolve, reject)
+      .finally(() => clearTimeout(timer));
+  });
+}
+
+
 // SINGLE-FLIGHT guard: concurrent callers (a screen's fetch hitting 401, the
 // AppState 'active' hook, and restoreSession can all fire together) share ONE
 // in-flight request instead of racing identity-svc with the same token.
@@ -196,11 +213,12 @@ async function doRefresh(): Promise<RefreshOutcome> {
     // unauthenticated transport as pin-login/verify-mfa). The `{ refreshToken }`
     // body is the native variant of the web's cookie — the server funnels both
     // into the identical sessions-table lookup.
-    res = await fetch(apiUrl("/api/bff/identity/api/auth/refresh"), {
+    res = await boundedRenewal(signal => fetch(apiUrl("/api/bff/identity/api/auth/refresh"), {
+      signal,
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
       body: JSON.stringify({ refreshToken: token }),
-    });
+    }));
   } catch {
     // Offline / DNS / timeout: transient by definition. Keep the session so
     // the next foreground or API call can retry — clearing here would sign
@@ -243,7 +261,7 @@ async function doRefresh(): Promise<RefreshOutcome> {
 const clerkExchangeClient = createClerkExchangeClient({
   // Deferred, not `fetchFn: fetch`: resolving the global per call keeps any
   // later instrumentation of `fetch` in effect for the exchange transport.
-  fetchFn: (input, init) => fetch(input, init),
+  fetchFn: (input, init) => boundedRenewal(signal => fetch(input, { ...init, signal })),
   store: {
     getItem: (k) => SecureStore.getItemAsync(k),
     setItem: (k, v) => SecureStore.setItemAsync(k, v),
@@ -260,11 +278,18 @@ const clerkExchangeClient = createClerkExchangeClient({
 // sign-out to fire when the AIVO session ends. Both are null while the Clerk
 // tree is unmounted (legacy builds, or before ClerkProvider loads).
 let clerkTokenSource: ClerkTokenSource | null = null;
+const clerkReadyListeners = new Set<() => void>();
 let clerkSignOutCallback: (() => Promise<void>) | null = null;
 
 /** Register/clear the Clerk token source (React layer only). */
 export function setClerkTokenSource(fn: ClerkTokenSource | null): void {
   clerkTokenSource = fn;
+  if (fn) for (const notify of clerkReadyListeners) notify();
+}
+export function whenClerkReady(notify: () => void): () => void {
+  clerkReadyListeners.add(notify);
+  if (clerkTokenSource) queueMicrotask(() => { if (clerkReadyListeners.has(notify)) notify(); });
+  return () => { clerkReadyListeners.delete(notify); };
 }
 
 /** Register/clear the Clerk-side sign-out callback (React layer only). */
@@ -275,6 +300,7 @@ export function setClerkSignOut(fn: (() => Promise<void>) | null): void {
 /** How exchangeClerkSession ended, with `user` narrowed to the app's shape. */
 export type ClerkSessionOutcome =
   | { status: "ok"; user: AuthUser; parentOnboarding: boolean; isNewUser: boolean }
+  | { status: "password-required" }
   | { status: "no-clerk-session" }
   | { status: "terminal"; reason: ClerkTerminalReason }
   | { status: "collision" }
@@ -291,7 +317,7 @@ export type ClerkSessionOutcome =
  */
 export async function exchangeClerkSession(
   getClerkToken?: ClerkTokenSource,
-  opts?: { plan?: string },
+  opts?: import("@mobile/clerkExchange").ClerkExchangeOptions,
 ): Promise<ClerkSessionOutcome> {
   const source = getClerkToken ?? clerkTokenSource;
   if (!source) return { status: "no-clerk-session" };
@@ -346,7 +372,14 @@ export async function requestClerkIdentityReview(
  */
 async function runClerkRefresh(): Promise<RefreshOutcome> {
   if (!clerkTokenSource) return "transient";
-  const outcome = await exchangeClerkSession(clerkTokenSource);
+  const source = clerkTokenSource;
+  let sourceFailed = false;
+  const outcome = await exchangeClerkSession(async opts => {
+    try { return await boundedRenewal(() => source(opts)); }
+    catch { sourceFailed = true; return null; }
+  });
+  // Losing connectivity to the provider cannot revoke a saved AIVO session.
+  if (sourceFailed && outcome.status === "no-clerk-session") return "transient";
   if (outcome.status === "ok") return "refreshed";
   if (outcome.status === "terminal" || outcome.status === "collision" || outcome.status === "no-clerk-session") {
     await signOut();
@@ -439,7 +472,8 @@ export function consumePersistenceCleared(): boolean {
   return v;
 }
 
-export async function restoreSession(): Promise<AuthUser | null> {
+export type RestoreIssue = "storage" | "renewing" | "provider" | "unavailable";
+export async function restoreSession(onIssue?: (issue: RestoreIssue) => void, isCurrent: () => boolean = () => true): Promise<AuthUser | null> {
   persistenceClearedFlag = false;
   let savedSignInExisted = false;
   try {
@@ -449,8 +483,12 @@ export async function restoreSession(): Promise<AuthUser | null> {
       SecureStore.getItemAsync(USER_KEY),
       SecureStore.getItemAsync(AUTH_PROVIDER_KEY),
     ]);
+    if (!isCurrent()) return null;
     savedSignInExisted = reads.slice(0, 3).some((read) => read.status === "fulfilled" && read.value != null);
-    if (reads.some((read) => read.status === "rejected")) throw new Error("Session storage unavailable");
+    if (reads.some((read) => read.status === "rejected")) {
+      onIssue?.("storage");
+      return null; // A locked keychain does not prove the remaining records are corrupt.
+    }
     const [tok, refreshTok, userJson, provider] = reads.map((read) => read.status === "fulfilled" ? read.value : null);
     if (!tok || !userJson) {
       if (savedSignInExisted) throw new Error("Incomplete saved session");
@@ -471,11 +509,44 @@ export async function restoreSession(): Promise<AuthUser | null> {
     // token is dead with nothing to refresh with) and every credential has
     // already been cleared — report no session, fail closed. A transient
     // "stale" keeps the session: the app comes up and retries on first use.
-    if ((await ensureFreshToken()) === "signed-out") return null;
-    const available = user.availableRoles ?? [user.role];
-    const storedActive = (await SecureStore.getItemAsync(ACTIVE_ROLE_KEY)) as Role | null;
+    if (expiresWithin(tok, 0)) {
+      if (sessionProvider === "clerk" && !clerkTokenSource && onIssue) {
+        onIssue("provider");
+        return null;
+      }
+      onIssue?.("renewing");
+    }
+    const freshness = await ensureFreshToken();
+    if (!isCurrent()) return null;
+    if (freshness === "signed-out") return null;
+    if (freshness === "stale" && expiresWithin(tok, 0)) {
+      onIssue?.("unavailable");
+      return null;
+    }
+    // A renewed provider session may belong to a different person, tenant or
+    // seat than the retained display record. Never combine their identities.
+    const claims = decodeJwtPayload(accessToken ?? "");
+    const subject = claims?.sub;
+    const learner = user.role === "learner" && typeof claims?.learnerId === "string" ? claims.learnerId : null;
+    if ((typeof subject === "string" && subject !== user.userId && learner !== user.userId) ||
+      (typeof claims?.role === "string" && roleFromIdentity(claims.role) !== user.role) ||
+      (typeof claims?.tenantId === "string" && user.tenantId && claims.tenantId !== user.tenantId) ||
+      (claims?.token_use != null && claims.token_use !== "access")) {
+      onIssue?.("storage");
+      return null;
+    }
+    const verifiedRoles = accessToken ? decodeAvailableRoles(accessToken) : [];
+    const available = verifiedRoles.length ? [...new Set(verifiedRoles.map(roleFromIdentity))] : [user.role];
+    let storedActive: Role | null;
+    try {
+      storedActive = await SecureStore.getItemAsync(ACTIVE_ROLE_KEY) as Role | null;
+    } catch {
+      onIssue?.("storage");
+      return null;
+    }
+    if (!isCurrent()) return null;
     activeRole = storedActive && available.includes(storedActive) ? storedActive : user.role;
-    return user;
+    return { ...user, userId: learner ?? user.userId, availableRoles: available };
   } catch {
     // A storage exception alone is not evidence that a saved sign-in existed.
     if (savedSignInExisted) {
@@ -485,6 +556,7 @@ export async function restoreSession(): Promise<AuthUser | null> {
         persistenceClearedFlag = remaining.every((value) => value == null);
       } catch { /* A reset cannot be confirmed while storage is unavailable. */ }
     }
+    if (!persistenceClearedFlag) onIssue?.("storage");
     return null;
   }
 }
@@ -500,7 +572,7 @@ export type SignInResult =
    * `message` is a fallback for callers that don't render the challenge.
    */
   | { ok: false; mfaPending: true; mfaToken: string; mfaMethod: MfaMethod; status: number; message: string }
-  | { ok: false; mfaPending?: false; status: number; message: string };
+  | { ok: false; mfaPending?: false; status: number; message: string; retryAfterSeconds?: number };
 
 /** Exchange email/password for an access token (POST /api/auth/token) and persist the session. */
 export async function signIn(email: string, password: string): Promise<SignInResult> {
@@ -707,7 +779,7 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
     return { ok: false, status: 0, message: "Network error — check your connection." };
   }
   const body = (await res.json().catch(() => null)) as
-    | { user?: { id: string; learnerId?: string; name?: string; tenantId?: string }; accessToken?: string; refreshToken?: string; error?: string }
+    | { user?: { id: string; learnerId?: string; name?: string; tenantId?: string }; accessToken?: string; refreshToken?: string; error?: string; retryAfterSeconds?: number }
     | null;
   if (!res.ok || !body?.accessToken || !body.user) {
     const message =
@@ -715,7 +787,8 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
       : res.status === 429 ? "Too many tries — take a short break, then try again."
       : res.status === 404 ? "No PIN set yet — ask a grown-up to set one up."
       : "Couldn't sign in — try again.";
-    return { ok: false, status: res.status, message };
+    const retryAfterSeconds = body?.retryAfterSeconds;
+    return { ok: false, status: res.status, message, ...(res.status === 429 && typeof retryAfterSeconds === "number" && Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0 ? {retryAfterSeconds} : {}) };
   }
   accessToken = body.accessToken;
   // Learner tokens live 2h; the refresh token lets the kid's session survive

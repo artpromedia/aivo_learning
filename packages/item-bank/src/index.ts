@@ -17,7 +17,8 @@
  * uses these primitives to choose the variant for each learner-attempt.
  * This package is pure and storage-agnostic.
  */
-export type { Item, ItemVariant, ItemBank, ItemDefect, ItemVariantStatus } from "./types.js";
+export type { Item, ItemVariant, ItemBank, ItemDefect, ItemVariantStatus, ReadingLoadTag } from "./types.js";
+export { classifyReadingLoad } from "./reading-load.js";
 export { pickVariant, registerDefect, retireVariant } from "./routing.js";
 export {
   validateItemVariant,
@@ -141,3 +142,28 @@ export {
   type PickFallbackBaselineParams,
   type PickFallbackBaselineResult,
 } from "./seed-baseline-fallback.js";
+export {
+  deriveSpanishTranslationStatus,
+  enrichItemForWs3,
+  isK2Item,
+  validateK2ChoiceMedia,
+  type ChoiceMediaDescriptor,
+  type K2MediaValidationIssue,
+  type SpanishTranslationStatus,
+} from "./k2-choice-media.js";
+export {
+  scoreNumberLineResponse,
+  scoreOrderingResponse,
+  validateNumberLineItem,
+  validateOrderingItem,
+  type InteractiveItemSpec,
+  type NumberLineItemSpec,
+  type OrderingItemOption,
+  type OrderingItemSpec,
+} from "./interactive-item-schema.js";
+export {
+  UNMEASURED_BASELINE_SUBJECTS,
+  UNMEASURED_SUBJECT_FIELD_TEST_ITEMS,
+  type FieldTestItemCandidate,
+  type UnmeasuredBaselineSubject,
+} from "./field-test-unmeasured-subjects.js";

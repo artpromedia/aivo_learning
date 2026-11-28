@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
@@ -11,7 +12,7 @@ export default async function SigninRecoveryPage() {
   await redirectForwardIfSignedIn();
   return (
     <AuthScreenShell>
-      <RecoveryScreen capabilities={serverAuthCapabilities()} />
+      <RecoveryScreen capabilities={serverAuthCapabilities()} emailOnly={accessEntryEnabled()} />
     </AuthScreenShell>
   );
 }

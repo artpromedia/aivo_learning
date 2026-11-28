@@ -38,6 +38,15 @@ vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: toas
 const listPending = vi.fn();
 const decide = vi.fn();
 const dismiss = vi.fn();
+const inviteParent = vi.fn();
+const getDistrictBrainReview = vi.fn();
+const approveDistrictBrainReview = vi.fn();
+vi.mock("@/lib/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/api")>(),
+  inviteParent: (...args: unknown[]) => inviteParent(...args),
+  getDistrictBrainReview: (...args: unknown[]) => getDistrictBrainReview(...args),
+  approveDistrictBrainReview: (...args: unknown[]) => approveDistrictBrainReview(...args),
+}));
 vi.mock("@/lib/api/recommendation-approvals", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/recommendation-approvals")>(
     "@/lib/api/recommendation-approvals",
@@ -51,6 +60,7 @@ vi.mock("@/lib/api/recommendation-approvals", async () => {
 });
 
 import { TeacherRecommendationDecisions } from "./TeacherRecommendationDecisions";
+import { DistrictBrainReview } from "./DistrictBrainReview";
 
 const REC: ProfileRecommendation = {
   id: "rec-1",
@@ -103,6 +113,58 @@ afterEach(() => {
 });
 
 describe("TeacherRecommendationDecisions", () => {
+  it("keeps placement parent-only and submits a learner-scoped parent invitation", async () => {
+    listPending.mockResolvedValue({ status: "success", data: [{
+      ...REC, proposedValue: { changeKind: "placement_probe_consent" },
+    }] });
+    inviteParent.mockResolvedValue({ status: "success", data: { sent: true, emailDelivery: "failed" } });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" canInvitePlacementParent />);
+    expect(el.textContent).toContain("Parent consent needed");
+    expect([...el.querySelectorAll("button")].map((control) => control.textContent)).toEqual(["Invite parent"]);
+    await act(async () => button("Invite parent").click());
+    const field = el.querySelector<HTMLInputElement>('input[type="email"]')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "parent@example.test");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => button("Send invitation").click());
+    expect(inviteParent).toHaveBeenCalledWith({ learnerId: "learner-1", parentEmail: "parent@example.test" });
+    expect(el.querySelector('[role="status"]')?.textContent).toContain("Email delivery could not be confirmed.");
+    expect(decide).not.toHaveBeenCalled();
+    expect(dismiss).not.toHaveBeenCalled();
+  });
+
+  it("requires both confirmations, then accepts only a newer canonical approval", async () => {
+    getDistrictBrainReview.mockResolvedValue({ status: "success", data: {
+      learnerId: "learner-1", version: 3, approvalStatus: "pending_parent_review",
+    } });
+    approveDistrictBrainReview.mockResolvedValueOnce({ status: "success", data: {
+      learnerId: "learner-1", version: 3, approvalStatus: "approved",
+    } }).mockResolvedValueOnce({ status: "success", data: {
+      learnerId: "learner-1", version: 4, approvalStatus: "approved",
+    } });
+    const el = await render(<DistrictBrainReview learnerId="learner-1" />);
+    const [authorized, raised] = [...el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    expect(button("Approve Virtual Brain").disabled).toBe(true);
+    await act(async () => authorized.click());
+    expect(button("Approve Virtual Brain").disabled).toBe(true);
+    await act(async () => raised.click());
+    await act(async () => button("Approve Virtual Brain").click());
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain("Approval could not be confirmed.");
+    expect(el.querySelector('[data-testid="district-brain-approved"]')).toBeNull();
+    await act(async () => button("Approve Virtual Brain").click());
+    expect(approveDistrictBrainReview).toHaveBeenLastCalledWith("learner-1", 3);
+    expect(el.querySelector('[data-testid="district-brain-approved"]')?.getAttribute("data-brain-version")).toBe("4");
+  });
+
+  it("keeps approval unavailable when the canonical review denies access", async () => {
+    getDistrictBrainReview.mockResolvedValue({ status: "error", error: { code: "DISTRICT_REVIEW_NOT_AVAILABLE" } });
+    const el = await render(<DistrictBrainReview learnerId="learner-1" />);
+    expect(el.textContent).toContain("Virtual Brain review is unavailable for this learner.");
+    expect(el.querySelector("button")).toBeNull();
+    expect(approveDistrictBrainReview).not.toHaveBeenCalled();
+  });
+
   it("renders nothing when the recommendation service is UNCONFIGURED (PGlite topology)", async () => {
     listPending.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "off" } });
     const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);

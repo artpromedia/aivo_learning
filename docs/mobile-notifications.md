@@ -6,8 +6,7 @@ pending.**
 ## Current state
 
 - `ParentNotifications` renders an in-app list from `api.listNotifications()`
-  (shared client). Caregiver/teacher/therapist notification tabs map to
-  `StandardPage` placeholders.
+  (shared client). The `StandardPage` placeholders described in earlier versions of this doc are gone.
 - **Backend (already exists):** comms-svc owns push —
   `POST /api/comms/devices` registers a native token (`registerDeviceToken`,
   `schemas.registerDeviceSchema`: `{ token, kind: fcm|apns, platform }`),
@@ -17,19 +16,13 @@ pending.**
 - **Push client (done, ships disabled-by-default):** `apps/mobile/src/push.ts`
   `registerForPush()` is called lazily after sign-in (`App.tsx`). It loads
   `expo-notifications` with a **guarded require** — if the module isn't installed
-  (its current state), it is a **safe no-op**; otherwise it requests permission,
+  it is a **safe no-op**; otherwise it requests permission,
   acquires the **native** device token (`getDevicePushTokenAsync` → kind
   apns/fcm), and POSTs it to comms via the BFF proxy
   (`/api/bff/comms/api/comms/devices`). Sign-out de-registers the token.
   Notification taps deep-link through the same handler as email links (see
   [deep linking](./mobile-deep-linking.md)).
-- **Enablement (one step, intentionally not committed here):** add
-  `expo-notifications` to `apps/mobile/package.json` + the `expo-notifications`
-  plugin to `app.json`, then `pnpm install` and rebuild. This was left out of the
-  repo because the package could not be resolved through this environment's
-  registry proxy, and committing it would drift `pnpm-lock.yaml` and break a
-  frozen-lockfile install. The client code is in place and guarded, so enablement
-  is the dep + plugin + a native build.
+- **Enablement:** done. `expo-notifications` is in `apps/mobile/package.json` and its plugin is in `apps/mobile/app.json`.
 - **Event → push emission (done, single chokepoint):** comms-svc's
   `/api/comms/internal/in-app-notify` now also fans out to the user's devices via
   `pushToUser` (`device-tokens.ts`) right after creating the in-app row. Every

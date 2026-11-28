@@ -4,7 +4,9 @@ import {
   mayAutoAcceptInvite,
   type ExistingInvitee,
 } from "../lib/invite-eligibility.js";
-import { FastifyInstance } from "fastify";
+import { type FastifyInstance, type FastifyReply } from "fastify";
+import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
+import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 import { emailLogHash, matchesLegacyInternalSecret } from "@aivo/security";
 import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
@@ -51,6 +53,7 @@ import {
   authorizeLearnerReadTiers,
   listCareTeamLearnerIds,
   sendLearnerReadDenied,
+  type LearnerReadDecision,
   CLINICAL_PROFILE_READ,
   IEP_GOALS_READ,
   IEP_PROFILE_READ,
@@ -110,6 +113,40 @@ import {
   collaborationInviteRevokeSchema,
 } from "./schemas.js";
 
+const unavailableIep = {
+  error: "IEP data is temporarily unavailable",
+  code: "iep_read_unavailable",
+  retryable: true,
+};
+
+function denyCollaborationBrainRead(
+  reply: FastifyReply,
+  decision: Extract<LearnerReadDecision, { allow: false }>,
+) {
+  if (decision.reason === "authorization_unavailable") return reply.code(503).send(unavailableIep);
+  return sendLearnerReadDenied(reply, decision);
+}
+
+/** Keep unrelated progress and therapy fields available on a confirmed plan denial. */
+async function collaborationIep(
+  db: Parameters<typeof canonicalFamilyIep>[0],
+  claims: AuthUser,
+  learnerId: string,
+  via: string,
+) {
+  const withheld = Symbol("IEP entitlement denied");
+  try {
+    return await canonicalFamilyIep(db, claims, learnerId, "profile", async () => {
+      const denial = await familyIepAccessDenial(db, claims, learnerId, via);
+      if (denial?.retryable) throw new Error("IEP entitlement unavailable");
+      if (denial) throw withheld;
+    });
+  } catch (error) {
+    if (error === withheld) return "withheld" as const;
+    return "unavailable" as const;
+  }
+}
+
 const INVITE_TTL_HOURS = 72;
 
 /**
@@ -137,6 +174,72 @@ export {
 } from "../lib/invite-rate-limit.js";
 import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { familyRouteLog } from "../lib/route-log.js";
+import { callInternalService } from "@aivo/security";
+import { createCounter } from "@aivo/observability";
+
+/**
+ * D-13: a teacher-enrolled learner in a contracted (district or sponsor)
+ * tenant must hold a contract seat, or they resolve to the Free plan. The
+ * seat is assigned by billing-svc, which owns the seat pool. It runs after the
+ * enrollment commits (billing-svc must see the learner row). An outcome
+ * without a seat is never silent: it is counted, logged and returned to the
+ * enrolling teacher.
+ */
+const teacherEnrollSeatUnassigned = createCounter("family_teacher_enroll_seat_unassigned_total", ["reason"]);
+
+type TeacherEnrollSeat =
+  | { assigned: true; contractId?: string }
+  | { assigned: false; reason: string };
+
+async function assignTeacherEnrolledSeat(input: {
+  tenantId: string;
+  learnerId: string;
+  schoolId: string | null;
+  accountOwnerId: string | null;
+  assignedBy: string;
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+}): Promise<TeacherEnrollSeat> {
+  const env = input.env ?? process.env;
+  const base = (env.BILLING_SVC_URL || "").trim().replace(/\/$/, "");
+  let seat: TeacherEnrollSeat;
+  if (!base) {
+    seat = { assigned: false, reason: "seat_service_unconfigured" };
+  } else {
+    const result = await callInternalService<{ contractId?: string; seat?: { contractId?: string } }>({
+      serviceName: "family-svc",
+      audience: "billing-svc",
+      method: "POST",
+      url: `${base}/api/billing/internal/seats/${input.tenantId}/assign`,
+      tenantId: input.tenantId,
+      idempotencyKey: `teacher-enroll-seat:${input.learnerId}`,
+      body: {
+        learnerId: input.learnerId,
+        learnerTenantId: input.tenantId,
+        accountOwnerId: input.accountOwnerId,
+        schoolId: input.schoolId,
+        assignedBy: input.assignedBy,
+      },
+      fetchImpl: input.fetchImpl,
+    });
+    if (result.ok) {
+      const data = (result.data ?? {}) as { contractId?: string; seat?: { contractId?: string } };
+      seat = { assigned: true, contractId: data.contractId ?? data.seat?.contractId };
+    } else {
+      const excerpt = result.bodyExcerpt ?? "";
+      const code = /"code"\s*:\s*"([a-z_]+)"/.exec(excerpt)?.[1];
+      seat = { assigned: false, reason: code ?? (result.status ? `seat_service_http_${result.status}` : "seat_service_unavailable") };
+    }
+  }
+  if (!seat.assigned) {
+    // seat_pool_not_found is expected for a tenant without a contract
+    // (a family or homeschool teacher); it is still counted and logged.
+    teacherEnrollSeatUnassigned.increment(1, { reason: seat.reason });
+    const level = seat.reason === "seat_pool_not_found" ? "info" : "warn";
+    familyRouteLog.logger[level]({ learnerId: input.learnerId, tenantId: input.tenantId, reason: seat.reason }, "teacher-enrolled learner has no contract seat");
+  }
+  return seat;
+}
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -1332,12 +1435,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // tombstone-aware teacher relationship, an active caseload, or a
       // clinical-category grant), never on an ACCEPTED legacy link alone.
       const decision = await authorizeLearnerRead(db, claims, learnerId, IEP_PROFILE_READ);
-      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
+      if (!decision.allow) return denyCollaborationBrainRead(reply, decision);
       const isParent = decision.via === "owner" || decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
       if (brain.length === 0) return { brainState: null };
 
+      const canonical = await collaborationIep(db, claims, learnerId, decision.via);
+      if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
       const state = brain[0];
       // ADR 0042 §5 — a teacher (not the parent) reading a child's profile is a
       // FERPA cross-role disclosure. Record it (append-only, queryable).
@@ -1356,11 +1461,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       return {
         brainState: {
           masteryLevels: state.masteryLevels,
-          activeAccommodations: state.activeAccommodations,
+          ...(canonical === "withheld" ? {} : {
+            activeAccommodations: canonical ? canonical.profile?.accommodations ?? [] : state.activeAccommodations,
+          }),
           curriculumAlignment: state.curriculumAlignment,
           activeTutors: state.activeTutors,
           version: state.version,
         },
+        ...(canonical === "withheld" ? { withheld: ["activeAccommodations"] } : {}),
         readOnly: true,
       };
     },
@@ -1382,12 +1490,16 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const tiered = await authorizeLearnerReadTiers(db, claims, learnerId, PROGRESS_READ, {
         accommodations: CLINICAL_PROFILE_READ,
       });
-      if (!tiered.allow) return sendLearnerReadDenied(reply, tiered.decision);
+      if (!tiered.allow) return denyCollaborationBrainRead(reply, tiered.decision);
       const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
       if (brain.length === 0) return { summary: null };
 
+      const canonical = tiered.extras.accommodations
+        ? await collaborationIep(db, claims, learnerId, tiered.decision.via)
+        : "withheld";
+      if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
       // ADR 0042 §5 — a caregiver (not the parent) reading a child's profile
       // summary is a FERPA cross-role disclosure.
       if (!isParent) {
@@ -1420,12 +1532,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         summary: {
           overallMastery: avgMastery,
           subjectCount: subjects.length,
-          ...(tiered.extras.accommodations
-            ? { activeAccommodationCount: ((state.activeAccommodations as unknown[]) || []).length }
-            : {}),
+          ...(canonical === "withheld" ? {} : {
+            activeAccommodationCount: canonical
+              ? canonical.profile?.accommodations.length ?? 0
+              : ((state.activeAccommodations as unknown[]) || []).length,
+          }),
           activeTutorCount: ((state.activeTutors as unknown[]) || []).length,
         },
-        ...(tiered.extras.accommodations ? {} : { withheld: ["activeAccommodationCount"] }),
+        ...(canonical === "withheld" ? { withheld: ["activeAccommodationCount"] } : {}),
         readOnly: true,
       };
     },
@@ -1456,18 +1570,36 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         iepGoals: IEP_GOALS_READ,
         therapyGoals: THERAPY_GOALS_READ,
       });
-      if (!tiered.allow) return sendLearnerReadDenied(reply, tiered.decision);
+      if (!tiered.allow) return denyCollaborationBrainRead(reply, tiered.decision);
       const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
-      const goals = tiered.extras.iepGoals
-        ? await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
-        : null;
+      const canonical = await collaborationIep(db, claims, learnerId, tiered.decision.via);
+      if (canonical === "unavailable") return reply.code(503).send(unavailableIep);
+      let goals = null;
+      if (tiered.extras.iepGoals && canonical !== "withheld") {
+        goals = canonical
+          ? canonical.goals.map((goal) => ({
+              id: goal.id,
+              learnerId: goal.learnerId,
+              iepProfileId: goal.iepProfileId,
+              goalText: goal.goalText,
+              domain: goal.domain,
+              baseline: goal.baseline,
+              targetCriteria: goal.targetCriteria,
+              currentProgress: goal.currentProgress,
+              status: goal.status,
+              createdAt: goal.createdAt,
+              updatedAt: goal.updatedAt,
+            }))
+          : await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      }
       const tGoals = tiered.extras.therapyGoals
         ? await db.select().from(therapyGoals).where(eq(therapyGoals.learnerId, learnerId))
         : null;
       const withheld = [
-        ...(tiered.extras.iepGoals ? [] : ["iepGoals"]),
+        ...(canonical === "withheld" ? ["iepProfile", "activeAccommodations"] : []),
+        ...(goals ? [] : ["iepGoals"]),
         ...(tiered.extras.therapyGoals ? [] : ["therapyGoals"]),
       ];
 
@@ -1488,14 +1620,30 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       }
 
       const state = brain[0] || null;
+      let profile: unknown = state?.iepProfile;
+      if (canonical && canonical !== "withheld") {
+        profile = canonical.profile
+          ? {
+              source: canonical.profile.source,
+              accommodations: canonical.profile.accommodations,
+              ...(goals ? { goals: goals.map((goal) => goal.goalText) } : {}),
+            }
+          : null;
+      } else if (!goals && profile && typeof profile === "object" && !Array.isArray(profile)) {
+        // The legacy snapshot can embed goals even when the separate goal tier is withheld.
+        const { goals: _goals, ...permitted } = profile as Record<string, unknown>;
+        profile = permitted;
+      }
 
       return {
         brainState: state
           ? {
               functioningLevelProfile: state.functioningLevelProfile,
-              iepProfile: state.iepProfile,
+              ...(canonical === "withheld" ? {} : {
+                iepProfile: profile,
+                activeAccommodations: canonical ? canonical.profile?.accommodations ?? [] : state.activeAccommodations,
+              }),
               sensoryProfile: state.sensoryProfile,
-              activeAccommodations: state.activeAccommodations,
               disabilitySignals: state.disabilitySignals,
               version: state.version,
             }
@@ -3526,6 +3674,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       token: rawToken,
     });
 
+    const seat = await assignTeacherEnrolledSeat({
+      tenantId: claims.tenantId,
+      learnerId: created.learner.id,
+      schoolId: created.schoolId ?? null,
+      accountOwnerId: null,
+      assignedBy: claims.sub,
+    });
+
     await emitFamilyAudit({
       db,
       request,
@@ -3533,11 +3689,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       tenantId: claims.tenantId,
       learnerId: created.learner.id,
       resourceId: created.classroomId,
-      details: { via: "teacher_enroll", parentEmail, inviteId: invite.id },
+      details: { via: "teacher_enroll", parentEmail, inviteId: invite.id, seat },
       actor: { userId: claims.sub, role: claims.role },
     });
 
     return reply.code(201).send({
+      seat,
       learner: {
         id: created.learner.id,
         name: created.learner.name,

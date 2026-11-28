@@ -41,6 +41,7 @@ import {
   StaffStateBlock,
 } from "@/components/staff-iep/ui/StaffPage";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import type { ReviewedImportSchedule } from "@/lib/iep/import-schedule";
 import { ReviewPhase } from "@/components/iep/IepIngestionFlow";
 import { useToast } from "@/components/primitives/Toast";
 
@@ -87,10 +88,10 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
     else toast(errorText(result.error, t("decideFailed")), { tone: "error" });
   };
 
-  const finish = async () => {
+  const finish = async (schedule: ReviewedImportSchedule) => {
     if (!ing) return;
     setBusy(true);
-    const result = await api.finalizeIepIngestion(ing.id);
+    const result = await api.finalizeIepIngestion(ing.id, schedule);
     setBusy(false);
     if (result.status === "success") setDone(true);
     else toast(errorText(result.error, t("finalizeFailed")), { tone: "error" });
@@ -135,7 +136,7 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
         back={{ href: "/staff/iep/new", label: t("back") }}
         meta={<span className="text-xs font-semibold text-muted-strong">{t("auditNote")}</span>}
       />
-      <ReviewPhase ing={ing} sourceText={ing.sourceText} busy={busy} onDecide={(id, d, edited) => void decide(id, d, edited)} onFinish={() => void finish()} />
+      <ReviewPhase key={ing.id} requireSchedule ing={ing} sourceText={ing.sourceText} busy={busy} onDecide={(id, d, edited) => void decide(id, d, edited)} onFinish={(schedule) => void finish(schedule)} />
     </StaffPage>
   );
 }

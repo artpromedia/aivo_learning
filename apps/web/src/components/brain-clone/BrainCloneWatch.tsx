@@ -17,6 +17,7 @@
  * §4 next steps, §5 governance (doc 02 page structure).
  */
 
+import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, ShieldCheck } from "lucide-react";
@@ -49,7 +50,7 @@ import {
   PROFILE_CATEGORIES,
 } from "@/lib/brain-clone";
 import { getParentInsightSummary } from "@/lib/api/parent-insights";
-import { CATEGORY_COLOR, signatureForLearner } from "./brain-visual";
+import { CATEGORY_COLOR, signatureForBrain } from "./brain-visual";
 import { BrainCloneHero } from "./BrainCloneHero";
 import { BrainInsightCard } from "./BrainInsightCard";
 import { BrainInsightChip } from "./BrainInsightChip";
@@ -183,6 +184,10 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
 
 export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const router = useRouter();
+  const locale = useLocale();
+  const narration = useTranslations("brainNarration");
+  const decisionCopy = useTranslations("brainNarration.decisions");
+  const masteryCopy = useTranslations("common.mastery");
   const { toast } = useToast();
   const reducedMotion = usePrefersReducedMotion();
 
@@ -208,7 +213,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const [adjustNote, setAdjustNote] = React.useState("");
   const [adjustSaving, setAdjustSaving] = React.useState(false);
 
-  const firstName = learner.data?.firstName ?? "Your learner";
+  const firstName = learner.data?.firstName ?? narration("learner");
   const label = learnerLabel(firstName);
   const profile = brain.data;
   const ready = readiness.data;
@@ -221,22 +226,28 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const inFlight = IN_FLIGHT_STATUSES.includes(status);
   const delayed = useStallObservation(status, mode === "live" && inFlight);
 
-  const signature = React.useMemo(() => signatureForLearner(learnerId), [learnerId]);
+  const signature = React.useMemo(
+    () => signatureForBrain(learnerId, profile?.visualIdentity),
+    [learnerId, profile?.visualIdentity],
+  );
 
   const storyboard = React.useMemo(() => {
     if (!profile) return null;
     // BrainProfile is structurally compatible with ProfileLike (MasteryLevel ⊆ string).
     const decisions: Decision[] = profileToDecisions(profile, {
       hasIep: ready?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false,
+      completeSources: ready?.sources.filter((s) => s.status === "complete").map((s) => s.type),
+      localization: { locale, translate: decisionCopy, mastery: masteryCopy },
     });
     return buildStoryboard({
       learnerFirstName: firstName,
       mode,
       decisions,
       visualSignature: signature,
+      localization: { locale, translate: narration },
       live: mode === "live" ? { status, failed } : undefined,
     });
-  }, [profile, ready, firstName, mode, signature, status, failed]);
+  }, [profile, ready, firstName, mode, signature, status, failed, locale, narration, decisionCopy, masteryCopy]);
 
   // LIVE: poll the durable status; advance is driven by the backend, never a timer.
   React.useEffect(() => {
@@ -452,7 +463,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
     .slice(0, 3)
     .map((labelText, i) => ({ category: currentStage.decisions[i]?.category ?? "strengths", label: labelText }));
 
-  const fullText = textAlternative({ learnerFirstName: firstName, mode, stages: storyboard.stages });
+  const fullText = textAlternative({ learnerFirstName: firstName, mode, stages: storyboard.stages, localization: { locale, translate: narration } });
 
   const approve = async () => {
     setApproving(true);
@@ -486,7 +497,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   };
 
   return (
-    <main className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4"
+      data-testid="brain-clone-watch" data-watch-mode={mode} data-brain-status={status}>
       {/* §1 hero */}
       <BrainCloneHero
         learnerFirstName={firstName}
@@ -523,7 +535,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       {/* text alternative for the whole sequence */}
       {showText && (
         <Card padding="md">
-          <div className="mb-1  font-extrabold uppercase tracking-wide text-muted">Text version</div>
+          <div className="mb-1  font-extrabold uppercase tracking-wide text-muted">{narration("textVersion")}</div>
           <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-muted-strong">{fullText}</pre>
         </Card>
       )}
@@ -735,7 +747,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
           className="min-h-[80px] w-full rounded-input border border-default bg-card px-3.5 py-2.5 text-base text-ink outline-none transition-shadow placeholder:text-muted focus:border-action focus:ring-4 focus:ring-action/15"
         />
       </Modal>
-    </main>
+    </div>
   );
 }
 

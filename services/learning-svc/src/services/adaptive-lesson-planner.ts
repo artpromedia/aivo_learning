@@ -51,6 +51,7 @@ import {
   type NextSkillChoice,
   type SkillSequencerDecision,
 } from "./skill-sequencer.js";
+import { skillIdsInStrand } from "./applied-variations.js";
 import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.js";
 import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan } from "./foundation-plan.js";
 import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
@@ -175,6 +176,12 @@ export interface PlanAdaptiveLessonInput {
    * the target. The sequencer's focus becomes the state's NEXT standard.
    */
   stateOrder?: StateOrder | null;
+  /**
+   * D-08: an approved `narrower_scope` variation's skill strand. With no
+   * published or intake focus, the walk focuses on this subject's skills in
+   * that strand (a skill's sub-domain or its standard-code domain).
+   */
+  scopeSkillStrand?: string | null;
 }
 
 export interface ConceptTargetInput {
@@ -356,6 +363,185 @@ export interface PlannedAdaptiveLesson {
   breakPreview?: BreakPreviewRecord | null;
   /** BX10: the state standard that set the focus (curriculumProvenance.stateStandard). */
   stateStandard?: Omit<StateStandardFocus, "crosswalkCodes" | "matchedSkillIds"> & { crosswalkCodes: string[] } | null;
+  /**
+   * WS2.1: Explicit enrolled-grade target + delivery level + prerequisite
+   * bridge on-ramps + scaffold plan. `targetObjective` is ALWAYS anchored to
+   * the enrolled grade; `bridgeSkills` come from @aivo/skill-graphs.
+   */
+  lessonTarget?: LessonTarget | null;
+}
+
+export interface LessonTargetObjective {
+  skillId: string;
+  title: string;
+  gradeBand: string;
+  standardCode: string | null;
+  framework: string | null;
+}
+
+export interface LessonTargetBridgeSkill {
+  skillId: string;
+  title: string;
+  gradeBand: string;
+  standardCode: string | null;
+}
+
+export interface LessonTargetScaffoldPlan {
+  deliveryLevel: string;
+  readingDemand: string;
+  scaffoldRung: number;
+  bridgeCount: number;
+  strategy: "certified_variant" | "leveled_generation" | "bridge_fallback";
+  fallbackReason?: string;
+}
+
+export interface LessonTarget {
+  targetObjective: LessonTargetObjective;
+  deliveryLevel: string;
+  bridgeSkills: LessonTargetBridgeSkill[];
+  scaffoldPlan: LessonTargetScaffoldPlan;
+}
+
+/**
+ * WS2.1: Build a `LessonTarget` whose `targetObjective` is ALWAYS selected from
+ * the learner's enrolled grade (`enrolledGrade`) in `@aivo/skill-graphs` and
+ * whose `bridgeSkills[]` are the unmastered prerequisite on-ramps between
+ * `deliveryLevel` and `enrolledGrade`.
+ */
+export function resolveLessonTarget(args: {
+  subject: string;
+  enrolledGrade: string;
+  deliveryLevel: string;
+  readingDemand: string;
+  scaffoldRung: number;
+  sequencedSkill: NextSkillChoice | null;
+  masteredSkillIds: ReadonlySet<string>;
+  strategy?: LessonTargetScaffoldPlan["strategy"];
+  fallbackReason?: string;
+}): LessonTarget | null {
+  const enrolled = normalizeGradeBand(args.enrolledGrade);
+  const delivery = normalizeGradeBand(args.deliveryLevel);
+  if (!enrolled || !delivery) return null;
+
+  const enrolledIdx = gradeBandIndex(enrolled);
+  const deliveryIdx = gradeBandIndex(delivery);
+  const graphs = graphsForSubject(args.subject);
+  const allSkills = graphs.flatMap((g) =>
+    g.skills.map((sk) => ({
+      skill: sk,
+      framework: sk.frameworkRefs?.[0]?.framework ?? g.framework ?? null,
+      standardCode: sk.frameworkRefs?.[0]?.code ?? null,
+    })),
+  );
+  if (allSkills.length === 0) return null;
+
+  const byId = new Map(allSkills.map((e) => [e.skill.id, e]));
+
+  // 1) Find an enrolled-grade target objective:
+  //    - If the sequenced skill is already at the enrolled grade, use it;
+  //    - Otherwise prefer an unmastered enrolled-grade skill that depends on
+  //      (or is in the same domain/strand as) the sequenced skill, else the
+  //      first unmastered enrolled-grade skill in topological order.
+  const enrolledCandidates = allSkills.filter((e) => {
+    const band = normalizeGradeBand(e.skill.gradeBand);
+    return band === enrolled;
+  });
+
+  let chosen = args.sequencedSkill ? byId.get(args.sequencedSkill.skillId) ?? null : null;
+  if (!chosen || normalizeGradeBand(chosen.skill.gradeBand) !== enrolled) {
+    const sequencedId = args.sequencedSkill?.skillId ?? null;
+    const unmasteredEnrolled = enrolledCandidates.filter(
+      (e) => !args.masteredSkillIds.has(e.skill.id),
+    );
+    const pool = unmasteredEnrolled.length > 0 ? unmasteredEnrolled : enrolledCandidates;
+    chosen =
+      (sequencedId
+        ? pool.find((e) => (e.skill.prerequisites ?? []).includes(sequencedId))
+        : undefined) ??
+      pool[0] ??
+      chosen;
+  }
+  if (!chosen) return null;
+
+  // 2) Collect prerequisite bridge skills from @aivo/skill-graphs between
+  //    deliveryLevel and enrolledGrade (lowest band first).
+  const visited = new Set<string>();
+  const bridgeEntries: Array<{ idx: number; entry: LessonTargetBridgeSkill }> = [];
+  const queue = [...(chosen.skill.prerequisites ?? [])];
+  while (queue.length > 0) {
+    const pid = queue.shift()!;
+    if (visited.has(pid)) continue;
+    visited.add(pid);
+    const node = byId.get(pid);
+    if (!node) continue;
+    const nBand = normalizeGradeBand(node.skill.gradeBand);
+    const nIdx = nBand ? gradeBandIndex(nBand) : null;
+    if (
+      nBand &&
+      nIdx !== null &&
+      nIdx >= deliveryIdx &&
+      nIdx < enrolledIdx &&
+      !args.masteredSkillIds.has(node.skill.id)
+    ) {
+      bridgeEntries.push({
+        idx: nIdx,
+        entry: {
+          skillId: node.skill.id,
+          title: node.skill.title,
+          gradeBand: nBand,
+          standardCode: node.standardCode,
+        },
+      });
+    }
+    for (const gp of node.skill.prerequisites ?? []) {
+      if (!visited.has(gp)) queue.push(gp);
+    }
+  }
+  // If graph prerequisite edges didn't reach all the way down to deliveryLevel,
+  // include the sequenced lower-grade skill as an explicit on-ramp bridge.
+  if (
+    args.sequencedSkill &&
+    args.sequencedSkill.skillId !== chosen.skill.id &&
+    !bridgeEntries.some((b) => b.entry.skillId === args.sequencedSkill!.skillId)
+  ) {
+    const seqNode = byId.get(args.sequencedSkill.skillId);
+    const seqBand = normalizeGradeBand(seqNode?.skill.gradeBand ?? args.sequencedSkill.gradeBand);
+    const seqIdx = seqBand ? gradeBandIndex(seqBand) : deliveryIdx;
+    if (seqBand && seqIdx < enrolledIdx) {
+      bridgeEntries.push({
+        idx: seqIdx,
+        entry: {
+          skillId: args.sequencedSkill.skillId,
+          title: seqNode?.skill.title ?? args.sequencedSkill.title,
+          gradeBand: seqBand,
+          standardCode: seqNode?.standardCode ?? null,
+        },
+      });
+    }
+  }
+
+  bridgeEntries.sort((a, b) => a.idx - b.idx);
+  const bridgeSkills = bridgeEntries.map((b) => b.entry);
+
+  return {
+    targetObjective: {
+      skillId: chosen.skill.id,
+      title: chosen.skill.title,
+      gradeBand: enrolled,
+      standardCode: chosen.standardCode,
+      framework: chosen.framework,
+    },
+    deliveryLevel: delivery,
+    bridgeSkills,
+    scaffoldPlan: {
+      deliveryLevel: delivery,
+      readingDemand: args.readingDemand,
+      scaffoldRung: args.scaffoldRung,
+      bridgeCount: bridgeSkills.length,
+      strategy: args.strategy ?? "leveled_generation",
+      ...(args.fallbackReason ? { fallbackReason: args.fallbackReason } : {}),
+    },
+  };
 }
 
 /** BX08: what the planner did with a break preview (adult provenance). */
@@ -502,12 +688,44 @@ export function alignmentWithGovernedPlacements(
   return baseAlignment;
 }
 
+const gradeTargetFallbackCounts = new Map<string, number>();
+
+/** WS1.3: Observable counter of grade-target fallback occurrences by reason. */
+export function getGradeTargetFallbackCounts(): Record<string, number> {
+  return Object.fromEntries(gradeTargetFallbackCounts.entries());
+}
+
+/** Reset fallback counters (tests). */
+export function resetGradeTargetFallbackCounts(): void {
+  gradeTargetFallbackCounts.clear();
+}
+
 export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdaptiveLesson | null {
   const effectiveAlignment = alignmentWithGovernedPlacements(input.alignment, input.academicPlacements);
   const resolvedTargets = resolveGradeTargets({
     alignment: effectiveAlignment,
     learnerGradeLevel: input.learnerGradeLevel,
     subject: input.subject,
+    onFallback: (event) => {
+      gradeTargetFallbackCounts.set(
+        event.reason,
+        (gradeTargetFallbackCounts.get(event.reason) ?? 0) + 1,
+      );
+      // Structured observability signal so missing/deferred placements are never silent.
+      if (process.env.NODE_ENV !== "test") {
+        // eslint-disable-next-line no-console
+        console.warn(
+          JSON.stringify({
+            event: "adaptive_lesson_planner.grade_target_fallback",
+            reason: event.reason,
+            subject: event.subject,
+            gradeTarget: event.gradeTarget,
+            deliveryLevel: event.deliveryLevel,
+            measurementNotice: "level_not_yet_measured",
+          }),
+        );
+      }
+    },
   });
   if (!resolvedTargets.ok) return null;
 
@@ -556,6 +774,10 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   // state's NEXT standard; the window and BX06 path/bridge rules unchanged.
   let focusSets = canonicalFocusSets(canonical);
   let stateFocus: StateStandardFocus | null = null;
+  if (!concept && !intakeTarget && input.scopeSkillStrand && !focusSets.focusSkillIds && !focusSets.focusStandardCodes) {
+    const strandSkills = skillIdsInStrand(input.subject, input.scopeSkillStrand);
+    if (strandSkills.size > 0) focusSets = { focusSkillIds: strandSkills };
+  }
   if (!concept && !intakeTarget && !preview && input.stateOrder && !focusSets.focusSkillIds && !focusSets.focusStandardCodes) {
     stateFocus = selectStateStandardFocus(input.stateOrder, input.subject, input.masteredSkillIds);
     if (stateFocus) focusSets = { focusStandardCodes: new Set(stateFocus.crosswalkCodes) };
@@ -928,6 +1150,16 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
       })
     : null;
 
+  const lessonTarget = resolveLessonTarget({
+    subject: input.subject,
+    enrolledGrade: targets.gradeTarget,
+    deliveryLevel: targets.deliveryLevel,
+    readingDemand: accessPlan.readingDemand,
+    scaffoldRung,
+    sequencedSkill: skill,
+    masteredSkillIds: input.masteredSkillIds,
+  });
+
   return {
     targets,
     objectiveBinding,
@@ -954,6 +1186,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
           crosswalkCodes: stateFocus.crosswalkCodes,
         }
       : null,
+    lessonTarget,
   };
 }
 

@@ -28,6 +28,8 @@ import {
   spedPresentLevels,
   spedTasks,
   users,
+  verifyCanonicalIepCutoverReadiness,
+  spedMigrationRuns,
 } from "@aivo/db";
 import { signJWT } from "@aivo/security";
 import { LEGACY_SNAPSHOT_FORMAT, canonicalIdFor, type LegacyIepSnapshot } from "../../domain/migration-backfill.js";
@@ -313,6 +315,56 @@ describe("cohort cutover rehearsal", () => {
     expect(reapplied.statusCode, reapplied.body).toBe(200);
     const [again] = await s.db.select().from(spedIepPlans).where(eq(spedIepPlans.id, planId));
     expect(again).toMatchObject({ migrationRunId: rerun, lifecycleState: "archived" });
+  });
+
+  it("detects a swap between two learners with equal totals and refuses the existing clean cutover receipt", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const first = await seedIdentity(s.db, { bootstrap: false });
+    const second = await addLearner(s, first, "Second synthetic learner");
+    const admin = await districtAdmin(s, first.tenantId);
+    const a = await seedLegacyIep(s, first.learnerId, "archived");
+    const b = await seedLegacyIep(s, second, "archived");
+    const runId = await createRun(s, admin);
+    const request = api(s, admin);
+    await request.post(`/runs/${runId}/dry-run`, { source: PLATFORM });
+    expect((await request.post(`/runs/${runId}/apply`, { signedByName: "District Admin", source: PLATFORM })).statusCode).toBe(200);
+    const parity = () => request.post(`/runs/${runId}/parity`, { source: PLATFORM });
+    const inspect = async () => [
+      (await request.get("/cutover-readiness")).json(),
+      await verifyCanonicalIepCutoverReadiness(s.db, first.tenantId),
+    ];
+    const baseline = (await parity()).json();
+    expect(baseline.clean).toBe(true);
+    expect(baseline.learners).toHaveLength(2);
+    for (const summary of baseline.learners) {
+      expect(summary.expectedRows).toBeGreaterThan(0);
+      expect(summary.canonicalRows).toBe(summary.expectedRows);
+      expect(summary.driftCount).toBe(0);
+    }
+    for (const gate of await inspect()) expect(gate.ready).toBe(true);
+
+    // This preserves district totals, per-learner counts and all instructional text.
+    const [goalA] = await s.db.select().from(spedGoals).where(eq(spedGoals.sourceId, a.goalIds[0]!));
+    const [goalB] = await s.db.select().from(spedGoals).where(eq(spedGoals.sourceId, b.goalIds[0]!));
+    const owner = (goal: typeof goalA) => ({ learnerId: goal!.learnerId, planId: goal!.planId, versionId: goal!.versionId });
+    await s.db.update(spedGoals).set(owner(goalB)).where(eq(spedGoals.id, goalA!.id));
+    await s.db.update(spedGoals).set(owner(goalA)).where(eq(spedGoals.id, goalB!.id));
+    for (const gate of await inspect()) expect(gate).toMatchObject({ ready: false, blockers: [`parity_drift:${runId}`] });
+    const drift = (await parity()).json();
+    expect(drift).toMatchObject({ clean: false, findingCount: 2 });
+    expect(drift.findings.every((f: { detail: { fields: string[] } }) => f.detail.fields.join() === "learnerId,planId,versionId")).toBe(true);
+    for (const summary of drift.learners) {
+      expect(summary.canonicalRows).toBe(summary.expectedRows);
+      expect(summary.driftCount).toBe(2);
+    }
+    await s.db.update(spedGoals).set(owner(goalA)).where(eq(spedGoals.id, goalA!.id));
+    await s.db.update(spedGoals).set(owner(goalB)).where(eq(spedGoals.id, goalB!.id));
+    expect((await parity()).json().learners).toEqual(baseline.learners);
+
+    // A historical clean marker predates the ownership check and needs a fresh rehearsal.
+    await s.db.update(spedMigrationRuns).set({ reconciliationReportRef: `parity:clean:0:${new Date().toISOString()}` }).where(eq(spedMigrationRuns.id, runId));
+    for (const gate of await inspect()) expect(gate.blockers).toContain(`ownership_parity_required:${runId}`);
   });
 
   it("leaves the legacy store exactly as it found it", async (ctx) => {

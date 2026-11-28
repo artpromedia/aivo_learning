@@ -49,6 +49,24 @@ env:
   NODE_OPTIONS: "--max-old-space-size=1024"
   TUTOR_AGENTIC_ENABLED: "1"
   AGENT_ENABLED_TUTORS: "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse"
+  # INK-03 — scratch pad artifact storage (SCRATCH_PAD_S3_*). tutor-svc
+  # homework ink and K photo capture (lib/k-artifact-storage.ts
+  # scratchPadKArtifactStore) share learning-svc's store. It writes to S3 when SCRATCH_PAD_S3_BUCKET is set and otherwise to
+  # SCRATCH_PAD_LOCAL_DIR || .data/scratch-pad under WORKDIR /app, which the
+  # chart's readOnlyRootFilesystem refuses (EROFS) and which would split work
+  # across replicas. Same pattern as SYLLABUS_S3_* in values-staging.yaml:
+  # plain names here, credentials from the AWS SDK default chain
+  # (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, ExternalSecret remoteRef
+  # aivo-staging/storage/app-shared), because the client passes explicit keys
+  # only when SCRATCH_PAD_S3_ACCESS_KEY_ID is set. No new Vault field and no
+  # new remoteRef, so nothing can stall a secret sync. Encryption at rest is
+  # the bucket's default SSE-KMS. The bucket must exist before turn-in works:
+  # operator steps in infra/terraform/README.md "Scratch pad artifact bucket
+  # (INK-03)". Until it exists a submit fails with NoSuchBucket, not EROFS.
+  SCRATCH_PAD_S3_BUCKET: "aivo-staging-scratch-pad"
+  SCRATCH_PAD_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
+  SCRATCH_PAD_S3_REGION: "us-east-1"
+  SCRATCH_PAD_S3_FORCE_PATH_STYLE: "true"
 
 # The seeded lesson-pack registry (@aivo/content-pack) loads in full at boot.
 # After the K12-9 waves it holds about 430 MiB of heap, and this service idles

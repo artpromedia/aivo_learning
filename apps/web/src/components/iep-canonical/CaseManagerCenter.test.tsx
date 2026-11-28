@@ -137,6 +137,15 @@ describe("CaseManagerCenter — per-learner rows, lifecycle, evidence gaps, deep
     expect(text()).toMatch(/awaiting a team decision/);
     expect(container!.querySelector(`a[href="/learners/${L1}/iep"]`)).toBeTruthy();
     expect(container!.querySelector(`a[href="/learners/${L2}/iep"]`)).toBeTruthy();
+    expect(container!.querySelector('a[href^="/staff/me/caseload/"]')).toBeNull();
+  });
+
+  it("links each learner to the localized Virtual Brain review when the role can open it", async () => {
+    await render(<CaseManagerCenter showBrainReviewLink />);
+    for (const learnerId of [L1, L2]) {
+      const link = container!.querySelector(`a[href="/staff/me/caseload/${learnerId}/brain"]`);
+      expect(link?.textContent).toBe(enMessages.brain.districtReview.reviewLink);
+    }
   });
 
   it("renders the real learner name — never a truncated id — falling back to the localized placeholder when the backend has none", async () => {

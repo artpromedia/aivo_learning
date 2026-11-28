@@ -12,6 +12,14 @@
 #   4. the GPU/CPU runtime is deployed in-namespace.
 # Deploying the model and the GPU are human steps; nothing here turns them on.
 #
+# Who may enable it, and how it shows (decision LJ-D4): see
+# docs/runbooks/homework-photo-reading-and-reveal-lj-ws5.md. Until the
+# blocks below are merged, ai-svc GET /api/ai/homework/capabilities reports
+# `ocr: unavailable` (`model_not_served`), tutor-svc's
+# /api/tutors/homework/capabilities passes that on, and clients hide camera
+# and gallery and lead with typed entry. Children's photos are never routed
+# to a hosted model; the T0 test bridge never counts as photo reading.
+#
 # The photo never leaves Aivo: ai-svc → model-serving-svc (workload-
 # authenticated gateway, binding + scorecard + admission + kill switch) →
 # the private OCR runtime below. There is no public URL and no third-party host.

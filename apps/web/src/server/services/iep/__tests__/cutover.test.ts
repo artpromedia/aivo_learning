@@ -213,10 +213,11 @@ describe("isIepCanonicalEnabledForTenant — the canonical screens' read-side ga
     await expect(isIepCanonicalEnabledForTenant(undefined)).resolves.toBe(false);
   });
 
-  it("a loader failure degrades to OFF, matching the write-side resolver's own fail-open-to-env-default contract", async () => {
+  it("an unreadable tenant decision holds both records and writes", async () => {
     __setIepCutoverLoaderForTests(async () => {
       throw new Error("identity-svc unreachable");
     });
-    await expect(isIepCanonicalEnabledForTenant(T)).resolves.toBe(false);
+    await expect(isIepCanonicalEnabledForTenant(T)).rejects.toMatchObject({ statusCode: 503 });
+    await expect(assertLegacyIepWritesAllowed(T, "POST /api/iep/plans")).rejects.toMatchObject({ statusCode: 503 });
   });
 });

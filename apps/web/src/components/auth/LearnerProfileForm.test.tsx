@@ -49,8 +49,10 @@ vi.mock("next/link", () => ({
 }));
 
 const signIn = vi.fn<(fd: FormData) => Promise<{ ok: false; error: string } | void>>();
+const signInBadge = vi.fn<(fd: FormData) => Promise<{ ok: false; error: "invalid_badge" | "unavailable" } | void>>();
 vi.mock("@/lib/auth/actions", () => ({
   signInLearner: (fd: FormData) => signIn(fd),
+  signInLearnerWithBadge: (fd: FormData) => signInBadge(fd),
 }));
 
 import {
@@ -439,5 +441,74 @@ describe("LearnerProfileForm: no hardcoded English", () => {
   it("has no em-dash anywhere on the surface", () => {
     render(<LearnerProfileForm profiles={PROFILES} />);
     expect(readableText(host)).not.toContain("—");
+  });
+});
+
+describe("approved learner PIN entry", () => {
+  it.each(["4826", "48261", "482610"])("waits for Done before submitting a %s sample PIN", async pin => {
+    render(<LearnerProfileForm profiles={PROFILES} accessV2 />);
+    act(() => radios()[1].click());
+    typePin(pin);
+    expect(signIn).not.toHaveBeenCalled();
+    expect(submitButton().textContent).toContain("auth.access.done");
+    await submitForm();
+    expect(signIn).toHaveBeenCalledTimes(1);
+    const data = signIn.mock.calls[0][0];
+    expect(data.get("learnerId")).toBe(PROFILES[1].id);
+    expect(data.get("pin")).toBe(pin);
+  });
+});
+
+
+describe("finding an existing profile on a shared device", () => {
+  it.each([false, true])("opens learner ID and PIN on an empty device (accessV2=%s)", async (accessV2) => {
+    render(<LearnerProfileForm profiles={[]} accessV2={accessV2} />);
+    act(() => host.querySelector<HTMLButtonElement>('[data-testid="existing-learner-pin-toggle"]')!.click());
+    const field = host.querySelector<HTMLInputElement>("#existing-learner-id")!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "existing-child");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    typePin("416293");
+    await submitForm();
+    expect(signIn).toHaveBeenCalledTimes(1);
+    expect(signIn.mock.calls[0]![0].get("learnerId")).toBe("existing-child");
+    expect(signIn.mock.calls[0]![0].get("pin")).toBe("416293");
+  });
+
+  it("reads a photographed QR through the same badge exchange and closes the bitmap", async () => {
+    const issued = "aivo://badge?t=aivo_badge_v1.photo.signature";
+    const bitmap = { close:vi.fn() };
+    const detect = vi.fn(async () => [{rawValue:issued}]);
+    vi.stubGlobal("BarcodeDetector", class { detect = detect; });
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => bitmap));
+    try {
+      render(<LearnerProfileForm profiles={[]} accessV2 />);
+      act(() => host.querySelector<HTMLButtonElement>('[data-testid="school-badge-toggle"]')!.click());
+      const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(input, "files", {value:[new File(["photo"],"badge.png",{type:"image/png"})]});
+      await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+      await settle();
+      expect(detect).toHaveBeenCalledWith(bitmap);
+      expect(signInBadge.mock.calls.at(-1)?.[0].get("badgeToken")).toBe(issued);
+      expect(bitmap.close).toHaveBeenCalledOnce();
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("keeps teacher-issued badges available when another learner is paired", async () => {
+    render(<LearnerProfileForm profiles={PROFILES} accessV2 />);
+    act(() => host.querySelector<HTMLButtonElement>('[data-testid="school-badge-toggle"]')!.click());
+    const form = host.querySelector<HTMLFormElement>('[data-testid="school-badge-form"]')!;
+    const field = form.elements.namedItem("badgeToken") as HTMLInputElement;
+    const issued = "aivo://badge?t=aivo_badge_v1.example.signature";
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, issued);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    signInBadge.mockResolvedValueOnce({ ok:false, error:"invalid_badge" });
+    await act(async () => form.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
+    expect(signInBadge.mock.calls.at(-1)?.[0].get("badgeToken")).toBe(issued);
+    expect(form.querySelector('[role="alert"]')?.textContent).toContain("auth.profile.schoolBadgeInvalid");
+    expect(signIn).not.toHaveBeenCalled();
   });
 });

@@ -19,6 +19,8 @@ import type { TutorAdaptationProfile, Lesson, LessonTemplate, Step } from "./typ
 import { lessonSchema } from "./types.js";
 import { attachTeachingSegmentsWithOutcome } from "./teaching-generators.js";
 import type { TeachingAttachContext, TeachingAttachmentOutcome, TeachingBoundRole } from "./teaching/domains/types.js";
+import { defaultRubricReviewForTutor, hasExplicitScoringContract } from "./renderable-lesson-contract.js";
+import { inferDefaultWorkModeForStep } from "./work-mode.js";
 
 export const COMPOSER_MODEL = { name: "lesson-composer", version: "1" } as const;
 
@@ -138,9 +140,38 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
       : { ...step, brainWhy: DEFAULT_BRAIN_WHY },
   );
 
+  const enrichedSteps = steps.map((step) => {
+    const defaults = inferDefaultWorkModeForStep(
+      template.tutorSlug === "nova" && template.id.startsWith("homework")
+        ? "homework"
+        : template.tutorSlug,
+      {
+        stage: step.stage,
+        kind: step.kind,
+        prompt: step.prompt,
+        gradeBand: template.gradeBand,
+        workMode: step.workMode,
+        expectedAnswerForm: step.expectedAnswerForm,
+        evidenceForm: step.evidenceForm,
+      },
+    );
+    const withWork: Step = {
+      ...step,
+      workMode: step.workMode ?? defaults.workMode,
+      ...(step.expectedAnswerForm || defaults.expectedAnswerForm
+        ? { expectedAnswerForm: step.expectedAnswerForm ?? defaults.expectedAnswerForm }
+        : {}),
+    };
+    if (hasExplicitScoringContract(withWork)) return withWork;
+    return {
+      ...withWork,
+      rubricReview: defaultRubricReviewForTutor(template.tutorSlug, withWork),
+    };
+  });
+
   const lesson: Lesson = {
     ...template.lesson,
-    steps,
+    steps: enrichedSteps,
   };
   const { lesson: withTeaching, outcome: teachingAttachment } = attachTeachingSegmentsWithOutcome(
     lesson,

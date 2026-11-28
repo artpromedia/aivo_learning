@@ -177,6 +177,7 @@ function lesson(t: TourTranslate): Lesson {
     skillCode: "MATH.K2.EQUAL-SHARING",
     steps: [
       { id: "tour-welcome", stage: "ready", kind: "welcome", prompt: t("lesson.welcome"), hints: [] },
+      { id: "tour-learn", stage: "learn", kind: "teach", prompt: t("lesson.why"), hints: [] },
       demoStep(t),
       { id: "tour-reflect", stage: "reflect", kind: "reflect", prompt: t("lesson.reflect"), hints: [] },
     ],
@@ -193,7 +194,7 @@ export function buildTourFixture(t: TourTranslate): TourFixture {
     reason: t("reason"),
     renderProfiles: { focus: renderProfile("focus", t), aac: renderProfile("aac", t) },
     lesson: lesson(t),
-    demoStepIndex: 1,
+    demoStepIndex: 2,
     summary: SUMMARY_ROWS.map((row) => ({ ...row, text: t(`summary.rows.${row.id}`) })),
     facts: TOUR_FACTS,
   };

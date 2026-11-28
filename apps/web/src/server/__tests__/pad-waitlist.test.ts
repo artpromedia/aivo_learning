@@ -116,6 +116,9 @@ describe("POST /api/waitlist", () => {
   });
 
   it("deposit-plan duplicate returns the existing sign-up id (upgrade path) and honors the new color", async () => {
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID = "true";
+    process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED = "true";
     const { POST } = await import("../../app/api/waitlist/route");
     const first = await POST(post("/api/waitlist", validBody("upgrade@example.com")));
     const firstId = String((await envelope(first)).data?.waitlistId);
@@ -144,7 +147,20 @@ describe("POST /api/waitlist/deposit", () => {
     return String((await envelope(res)).data?.waitlistId);
   }
 
+  it("fails closed with 503 DEPOSITS_CLOSED while production Focus / managed Android deposit flags are off", async () => {
+    delete process.env.AIVO_FEATURE_FOCUS_SESSIONS;
+    delete process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID;
+    delete process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED;
+    const { POST } = await import("../../app/api/waitlist/deposit/route");
+    const res = await POST(post("/api/waitlist/deposit", { waitlistId: "any", amount: 100 }));
+    expect(res.status).toBe(503);
+    expect((await envelope(res)).error?.code).toBe("DEPOSITS_CLOSED");
+  });
+
   it("blocks amounts under the minimum deposit", async () => {
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID = "true";
+    process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED = "true";
     const id = await signup("lowball@example.com");
     const { POST } = await import("../../app/api/waitlist/deposit/route");
     const res = await POST(post("/api/waitlist/deposit", { waitlistId: id, amount: 50 }));
@@ -153,6 +169,9 @@ describe("POST /api/waitlist/deposit", () => {
   });
 
   it("holds a sandbox deposit with the country's gateway (KE → mpesa) and correct cents", async () => {
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID = "true";
+    process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED = "true";
     const id = await signup("kenya@example.com", "KE");
     const { POST } = await import("../../app/api/waitlist/deposit/route");
     const res = await POST(post("/api/waitlist/deposit", { waitlistId: id, amount: 100 }));
@@ -165,6 +184,9 @@ describe("POST /api/waitlist/deposit", () => {
   });
 
   it("404s an unknown waitlistId", async () => {
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID = "true";
+    process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED = "true";
     const { POST } = await import("../../app/api/waitlist/deposit/route");
     const res = await POST(post("/api/waitlist/deposit", { waitlistId: "nope", amount: 100 }));
     expect(res.status).toBe(404);
@@ -173,6 +195,9 @@ describe("POST /api/waitlist/deposit", () => {
 
 describe("reservation reads + refunds", () => {
   it("lists own deposits masked, scoped by email, and refunds exactly once", async () => {
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    process.env.AIVO_FEATURE_FOCUS_MANAGED_ANDROID = "true";
+    process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED = "true";
     const { POST: signupRoute } = await import("../../app/api/waitlist/route");
     const { POST: depositRoute } = await import("../../app/api/waitlist/deposit/route");
     const sign = await signupRoute(post("/api/waitlist", validBody("owner@example.com", { plan: "deposit", preferredColor: "midnight-navy" })));

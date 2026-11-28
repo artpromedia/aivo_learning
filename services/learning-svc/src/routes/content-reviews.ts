@@ -1,38 +1,36 @@
 /**
- * Qualified human content review (master prompt §9) — operator routes.
+ * Content review routes (master prompt §9 + ADR 0028 decision D6).
  *
  *   GET  /api/learning/content-reviews/items — every reviewable item with its
  *        current version, digest, required reviewer groups, checklist,
  *        effective status (what is still missing) and each reviewer's latest
  *        decision on the current digest. PLATFORM_ADMIN or a named internal
  *        service (content tooling).
- *   POST /api/learning/content-reviews — record ONE human reviewer's decision
- *        on ONE exact content version. PLATFORM_ADMIN with a user token only:
- *        a service token (and therefore an agent) can never record a review,
- *        nor can a support view session.
- *        The digest must match the current content; a stale packet is refused
- *        (409 review_digest_mismatch) so nobody approves wording that changed.
- *        Reviewer identity (migration 0451): the reviewer IS the caller. The
- *        caller's account must be bound to an active `content_reviewers`
- *        entry (403 reviewer_not_registered / reviewer_inactive) that holds
- *        the qualification claimed (403 reviewer_qualification_not_held); a
- *        body `reviewer.id` naming anyone else is refused (403
- *        reviewer_identity_mismatch); the recorded name and qualification
- *        detail come from the registry. One approval per person per digest
- *        (409 reviewer_already_approved, backed by a unique index), so one
- *        person never supplies two required approvals.
- *   POST /api/learning/content-reviewers — register a reviewer bound to their
- *        own `userId` account. A platform admin cannot register (or edit the
- *        entry of) their own account (403 reviewer_self_registration).
- *
- * Recording a review is applied automatically: the capability matrix, rubric
- * evidence qualification, the co-learning follow-up and the generic cue
- * policy all read the effective status from the same record.
+ *   POST /api/learning/content-reviews — record ONE reviewer's decision on ONE
+ *        exact content version:
+ *        (1) Human path (default, migration 0451): PLATFORM_ADMIN with a user
+ *            token only, bound to an active `content_reviewers` entry holding
+ *            the qualification claimed. A generic service token or support
+ *            view session is refused (403 human_operator_required /
+ *            support_read_only).
+ *        (2) Automated Red-Team Review Agent path (ADR 0028): an authenticated
+ *            internal service explicitly declaring
+ *            `reviewerOfRecord: "automated_redteam_review_agent"` and carrying
+ *            a valid, cryptographically signed structured `RedteamReviewVerdict`
+ *            (`verdictId: rtv_*`) bound to `contentDigest` from an independent
+ *            reviewer model family. Unsigned, stale, or same-family verdicts
+ *            are refused fail-closed (403 invalid_redteam_verdict).
+ *   POST /api/learning/content-reviews/report-lesson — parent/teacher/admin
+ *        "report this lesson" path (ADR 0028): records the report, enqueues
+ *        high-priority educator audit, and recalls matching `ready` rows from
+ *        `lesson_reserve_items` across all learners holding that lesson.
+ *   POST /api/learning/content-reviewers — register a human reviewer bound to
+ *        their own `userId` account.
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import { appendAudit, auditEvents, learningContentReviews, users } from "@aivo/db";
-import { CLIENT_KEY_RE, callerOf, refuse } from "../lib/learning-experience.js";
+import { CLIENT_KEY_RE, callerOf, isAdultCaller, refuse } from "../lib/learning-experience.js";
 import { CONTENT_REVIEW_KINDS, REVIEWER_QUALIFICATIONS, findReviewableItem, listReviewableItems } from "../services/content-review/registry.js";
 import { approvalProblem, deriveItemState, listItemReviewRecords, loadReviewerSubjects } from "../services/content-review/status.js";
 import {
@@ -47,8 +45,25 @@ import {
 } from "../services/content-review/queue.js";
 import { contentReviewAssignments, contentReviewers } from "@aivo/db";
 import { learningRouteLog } from "../lib/route-log.js";
+import {
+  REDTEAM_AGENT_REVIEWER_OF_RECORD,
+  VERDICT_ID_RE,
+  checkReviewerIndependence,
+  verifyRedteamVerdict,
+  type RedteamReviewVerdict,
+} from "../services/redteam-review-agent.js";
+import {
+  reportLessonAndRecallFromReserve,
+  type ReserveRecallStore,
+  type ReviewAuditQueue,
+} from "../services/review-audit-queue.js";
 
 const CONTRACT = "learning-content-review/v1";
+const GENERATED_ARTIFACT_REVIEW_KINDS = [
+  "generated_lesson",
+  "generated_variant",
+  "generated_video_clip",
+] as const;
 /** A support view-session token (identity-svc impersonation) never writes here. */
 const isImpersonation = (request: unknown) => {
   const auth = (request as { auth?: { imp?: unknown; imp_sid?: unknown } }).auth;
@@ -56,7 +71,45 @@ const isImpersonation = (request: unknown) => {
 };
 const DIGEST_RE = /^[0-9a-f]{64}$/;
 
-export function registerContentReviewRoutes(app: FastifyInstance, db: any): void {
+interface RecordedAgentReview {
+  clientRequestId: string;
+  contentKind: string;
+  contentKey: string;
+  contentVersion: number;
+  contentDigest: string;
+  decision: "approved" | "changes_requested";
+  verdictId: string;
+  reviewerOfRecord: typeof REDTEAM_AGENT_REVIEWER_OF_RECORD;
+  reviewerModelId: string;
+  reviewerModelFamily: string;
+  reviewerRevision: string;
+  generatorModelId: string;
+  generatorModelFamily: string;
+  rubricVersion: string;
+  recordedAt: string;
+}
+
+const recordedAgentReviewsByRequestId = new Map<string, RecordedAgentReview>();
+
+/** Tests only: clear in-process idempotency cache for automated agent reviews. */
+export function _resetAutomatedAgentReviewCache(): void {
+  recordedAgentReviewsByRequestId.clear();
+}
+
+export interface ContentReviewRouteOptions {
+  /** Optional injectable reserve recall store (defaults to Postgres `lesson_reserve_items`). */
+  reserveStore?: ReserveRecallStore;
+  /** Optional injectable audit queue instance (defaults to `defaultReviewAuditQueue`). */
+  auditQueue?: ReviewAuditQueue;
+  /** Optional override secret for verifying signed red-team verdicts. */
+  verdictSigningSecret?: string;
+}
+
+export function registerContentReviewRoutes(
+  app: FastifyInstance,
+  db: any,
+  options: ContentReviewRouteOptions = {},
+): void {
   app.get("/api/learning/content-reviews/items", async (request, reply) => {
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
@@ -92,10 +145,203 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
   app.post("/api/learning/content-reviews", async (request, reply) => {
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
-    if (caller.isService) return refuse(reply, 403, "human_operator_required", "a review is recorded by an authenticated person, never a service");
+    const b = (request.body ?? {}) as Record<string, any>;
+
+    // ADR 0028 (decision D6): allow the automated red-team review agent as
+    // reviewer of record ONLY when explicitly declared AND carrying a valid,
+    // cryptographically signed structured verdict bound to the exact content
+    // digest from an independent reviewer model family. Any other service
+    // caller is still refused with 403 human_operator_required.
+    if (caller.isService) {
+      if (b.reviewerOfRecord !== REDTEAM_AGENT_REVIEWER_OF_RECORD) {
+        return refuse(reply, 403, "human_operator_required", "a review is recorded by an authenticated person, never a service");
+      }
+      const fields: string[] = [];
+      if (!CLIENT_KEY_RE.test(String(b.clientRequestId ?? ""))) fields.push("clientRequestId");
+      const allowedKinds: readonly string[] = [...CONTENT_REVIEW_KINDS, ...GENERATED_ARTIFACT_REVIEW_KINDS];
+      if (!allowedKinds.includes(String(b.contentKind ?? ""))) fields.push("contentKind");
+      if (typeof b.contentKey !== "string" || !b.contentKey.trim()) fields.push("contentKey");
+      if (!Number.isInteger(b.contentVersion) || b.contentVersion < 1) fields.push("contentVersion");
+      if (!DIGEST_RE.test(String(b.contentDigest ?? ""))) fields.push("contentDigest");
+      if (!["approved", "changes_requested"].includes(String(b.decision ?? ""))) fields.push("decision");
+      const verdict = b.redteamVerdict as Partial<RedteamReviewVerdict> | undefined;
+      if (!verdict || typeof verdict !== "object") fields.push("redteamVerdict");
+      if (fields.length) return refuse(reply, 400, "invalid_review", "some fields are missing or invalid", { fields });
+
+      const v = verdict as RedteamReviewVerdict;
+      if (!VERDICT_ID_RE.test(String(v.verdictId ?? "")) || !verifyRedteamVerdict(v, options.verdictSigningSecret)) {
+        return refuse(
+          reply,
+          403,
+          "invalid_redteam_verdict",
+          "automated red-team review requires a valid, signed structured verdict",
+          { retryable: false },
+        );
+      }
+      if (v.lessonDigest !== b.contentDigest) {
+        return refuse(
+          reply,
+          409,
+          "review_digest_mismatch",
+          "the signed red-team verdict digest does not match contentDigest",
+          { retryable: false, verdictDigest: v.lessonDigest },
+        );
+      }
+      const independence = checkReviewerIndependence({
+        generatorModelId: v.generatorModelId,
+        generatorModelFamily: v.generatorModelFamily,
+        reviewerModelId: v.reviewerModelId,
+        reviewerModelFamily: v.reviewerModelFamily,
+        solvePasses: v.independence?.requiredSolvePasses,
+      });
+      if (!independence.ok) {
+        return refuse(
+          reply,
+          403,
+          "invalid_redteam_verdict",
+          `reviewer independence violated: ${independence.message}`,
+          { retryable: false, independenceCode: independence.code },
+        );
+      }
+      if (b.decision === "approved" && v.outcome !== "passed") {
+        return refuse(
+          reply,
+          403,
+          "invalid_redteam_verdict",
+          "an approved review decision requires a passed red-team verdict",
+          { retryable: false, verdictOutcome: v.outcome },
+        );
+      }
+      if (b.decision === "changes_requested" && v.outcome !== "rejected") {
+        return refuse(
+          reply,
+          403,
+          "invalid_redteam_verdict",
+          "a changes_requested decision requires a rejected red-team verdict",
+          { retryable: false, verdictOutcome: v.outcome },
+        );
+      }
+
+      // If targeting a shipped static registry item, bind strictly to its live version and digest.
+      if ((CONTENT_REVIEW_KINDS as readonly string[]).includes(b.contentKind)) {
+        const item = findReviewableItem(b.contentKind, b.contentKey);
+        if (!item) return refuse(reply, 404, "content_item_not_found", "unknown reviewable item");
+        if (b.contentVersion !== item.version || b.contentDigest !== item.digest) {
+          return refuse(
+            reply,
+            409,
+            "review_digest_mismatch",
+            "the content changed since this packet was generated; re-review the current wording",
+            {
+              retryable: false,
+              current: { version: item.version, digest: item.digest },
+              recovery: { action: "regenerate_review_packet" },
+            },
+          );
+        }
+      }
+
+      const prior = recordedAgentReviewsByRequestId.get(b.clientRequestId);
+      if (prior) {
+        const same =
+          prior.contentKind === b.contentKind &&
+          prior.contentKey === b.contentKey &&
+          prior.contentVersion === b.contentVersion &&
+          prior.contentDigest === b.contentDigest &&
+          prior.verdictId === v.verdictId &&
+          prior.decision === b.decision;
+        if (!same) {
+          return refuse(reply, 409, "idempotency_key_conflict", "this request id was used for a different automated review");
+        }
+        return reply.code(200).send({
+          contract: CONTRACT,
+          replayed: true,
+          reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
+          verdictId: prior.verdictId,
+          decision: prior.decision,
+          item: { kind: prior.contentKind, key: prior.contentKey, version: prior.contentVersion, digest: prior.contentDigest },
+          reviewerModel: {
+            id: prior.reviewerModelId,
+            family: prior.reviewerModelFamily,
+            revision: prior.reviewerRevision,
+            rubricVersion: prior.rubricVersion,
+          },
+          recordedAt: prior.recordedAt,
+        });
+      }
+
+      const recordedAt = new Date().toISOString();
+      const record: RecordedAgentReview = {
+        clientRequestId: b.clientRequestId,
+        contentKind: b.contentKind,
+        contentKey: b.contentKey,
+        contentVersion: b.contentVersion,
+        contentDigest: b.contentDigest,
+        decision: b.decision,
+        verdictId: v.verdictId,
+        reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
+        reviewerModelId: v.reviewerModelId,
+        reviewerModelFamily: v.reviewerModelFamily,
+        reviewerRevision: v.reviewerRevision,
+        generatorModelId: v.generatorModelId,
+        generatorModelFamily: v.generatorModelFamily,
+        rubricVersion: v.rubricVersion,
+        recordedAt,
+      };
+      recordedAgentReviewsByRequestId.set(b.clientRequestId, record);
+
+      if (db && typeof db.insert === "function") {
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: caller.tenantId ?? null,
+            userId: null,
+            onBehalfOfId: null,
+            eventType: "AUTOMATED_REDTEAM_CONTENT_REVIEW_RECORDED",
+            resourceType: "redteam_review_verdict",
+            resourceId: v.verdictId,
+            details: {
+              contentKind: record.contentKind,
+              contentKey: record.contentKey,
+              contentVersion: record.contentVersion,
+              contentDigest: record.contentDigest,
+              decision: record.decision,
+              reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
+              verdictId: v.verdictId,
+              generatorModelId: v.generatorModelId,
+              generatorModelFamily: v.generatorModelFamily,
+              reviewerModelId: v.reviewerModelId,
+              reviewerModelFamily: v.reviewerModelFamily,
+              reviewerRevision: v.reviewerRevision,
+              rubricVersion: v.rubricVersion,
+              serviceName: caller.serviceName,
+            },
+            ipAddress: request.ip ?? null,
+            userAgent: request.headers["user-agent"] ?? null,
+          });
+        } catch (err) {
+          learningRouteLog.logger.warn({ err }, "automated redteam content review audit append failed");
+        }
+      }
+
+      return reply.code(201).send({
+        contract: CONTRACT,
+        replayed: false,
+        reviewerOfRecord: REDTEAM_AGENT_REVIEWER_OF_RECORD,
+        verdictId: record.verdictId,
+        decision: record.decision,
+        item: { kind: record.contentKind, key: record.contentKey, version: record.contentVersion, digest: record.contentDigest },
+        reviewerModel: {
+          id: record.reviewerModelId,
+          family: record.reviewerModelFamily,
+          revision: record.reviewerRevision,
+          rubricVersion: record.rubricVersion,
+        },
+        recordedAt,
+      });
+    }
+
     if (isImpersonation(request)) return refuse(reply, 403, "support_read_only", "a support view session cannot record a review");
     if (caller.role !== "PLATFORM_ADMIN") return refuse(reply, 403, "platform_admin_required", "only a platform admin records content reviews");
-    const b = (request.body ?? {}) as Record<string, any>;
     const reviewer = (b.reviewer ?? {}) as Record<string, any>;
     const fields: string[] = [];
     if (!CLIENT_KEY_RE.test(String(b.clientRequestId ?? ""))) fields.push("clientRequestId");
@@ -360,4 +606,78 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     return { contract: CONTRACT, assignment: row };
   });
 
+  // -------------------------------------------------------------------------
+  // Parent / teacher "report this lesson" recall path (WS9 / ADR 0028)
+  // -------------------------------------------------------------------------
+  app.post("/api/learning/content-reviews/report-lesson", async (request, reply) => {
+    const caller = callerOf(request);
+    if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
+    if (isImpersonation(request)) {
+      return refuse(reply, 403, "support_read_only", "a support view session cannot submit a lesson report");
+    }
+    const allowedCaller = isAdultCaller(caller) || (caller.isService && Boolean(caller.serviceName));
+    if (!allowedCaller) {
+      return refuse(reply, 403, "adult_reporter_required", "only a parent, caregiver, teacher, or authorized operator may report a lesson");
+    }
+
+    const b = (request.body ?? {}) as Record<string, any>;
+    const lessonDigest = typeof b.lessonDigest === "string" ? b.lessonDigest.trim() : undefined;
+    const generationId = typeof b.generationId === "string" ? b.generationId.trim() : undefined;
+    const verdictId = typeof b.verdictId === "string" ? b.verdictId.trim() : undefined;
+    const reason = typeof b.reason === "string" ? b.reason.trim() : "";
+    const details = typeof b.details === "string" ? b.details.trim() : undefined;
+
+    const fields: string[] = [];
+    if (!lessonDigest && !generationId && !verdictId) fields.push("lessonDigest|generationId|verdictId");
+    if (lessonDigest && !DIGEST_RE.test(lessonDigest)) fields.push("lessonDigest");
+    if (generationId && generationId.length > 128) fields.push("generationId");
+    if (verdictId && !VERDICT_ID_RE.test(verdictId)) fields.push("verdictId");
+    if (reason.length < 3 || reason.length > 500) fields.push("reason");
+    if (details && details.length > 2000) fields.push("details");
+    if (fields.length > 0) {
+      return refuse(reply, 400, "invalid_lesson_report", "some lesson report fields are missing or invalid", { fields });
+    }
+
+    const report = await reportLessonAndRecallFromReserve({
+      db,
+      reserveStore: options.reserveStore,
+      auditQueue: options.auditQueue,
+      lessonDigest,
+      generationId,
+      verdictId,
+      reporterUserId: caller.sub,
+      reporterRole: caller.isService ? `service:${caller.serviceName}` : caller.role,
+      reason,
+      details,
+    });
+
+    if (db && typeof db.insert === "function") {
+      try {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: caller.tenantId ?? null,
+          userId: caller.isService ? null : caller.sub,
+          onBehalfOfId: null,
+          eventType: "LESSON_REPORTED_AND_RECALLED",
+          resourceType: "lesson_report",
+          resourceId: report.reportId,
+          details: {
+            lessonDigest: report.lessonDigest,
+            generationId: report.generationId,
+            verdictId: report.verdictId,
+            reason: report.reason,
+            recalledReserveCount: report.recalledReserveCount,
+            affectedLearnerCount: report.affectedLearnerIds.length,
+            invalidatedReason: report.invalidatedReason,
+            auditQueueEntryId: report.auditQueueEntryId,
+          },
+          ipAddress: request.ip ?? null,
+          userAgent: request.headers["user-agent"] ?? null,
+        });
+      } catch (err) {
+        learningRouteLog.logger.warn({ err }, "lesson report audit append failed");
+      }
+    }
+
+    return reply.code(201).send({ contract: CONTRACT, report });
+  });
 }

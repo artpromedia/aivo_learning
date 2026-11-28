@@ -11,8 +11,8 @@ import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { registerAssignmentRoutes } from "../assignments.js";
 
-const TEACHER = "11111111-1111-1111-1111-111111111111";
-const TENANT = "00000000-0000-0000-0000-000000000000";
+const TEACHER = "11111111-1111-4111-8111-111111111111";
+const TENANT = "00000000-0000-4000-8000-000000000001";
 
 interface Row {
   id: string;
@@ -33,6 +33,8 @@ function makeDb(seed: Row[] = []) {
   const rows = [...seed];
   return {
     _rows: rows,
+    execute: async () => [],
+    transaction<T>(work: (tx: any) => Promise<T>) { return work(this); },
     select() {
       return {
         from() {

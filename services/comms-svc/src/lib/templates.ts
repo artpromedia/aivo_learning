@@ -260,8 +260,8 @@ function renderWelcome(data: TemplateData) {
   const steps = [
     "Add your child's profile",
     "Complete the parent assessment",
-    "Watch as AIVO builds a personalized Brain Clone",
-    "Start learning with 14 AI tutors",
+    "Watch as AIVO builds a personalized Virtual Brain",
+    "Start learning with your AIVO tutors",
   ]
     .map(
       (label, i) =>
@@ -704,15 +704,15 @@ function renderTrialEnding(data: TemplateData) {
   const html = simpleArchetype({
     subject: `Your AIVO free trial ends ${whenText}`,
     heading: `Your free trial ends ${esc(whenText)}`,
-    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} free trial ends <b style="color:#0F172A;">${esc(whenText)}</b> (${esc(trialEndDate)}). To keep your learner's personalized tutors, Brain Clone, and progress without interruption, add a plan before it ends.`,
-    notice: { tone: "neutral", html: `✓&nbsp;&nbsp;Personalized AI tutors &nbsp;&nbsp; ✓&nbsp;&nbsp;Brain Clone &nbsp;&nbsp; ✓&nbsp;&nbsp;Saved progress` },
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} free trial ends <b style="color:#0F172A;">${esc(whenText)}</b> (${esc(trialEndDate)}). Your learner’s saved progress stays with your account. To keep using paid features, review your plan options.`,
+    notice: { tone: "neutral", html: `Your trial ending does not delete your learner’s progress.` },
     cta: renewalUrl ? { href: esc(renewalUrl), label: "Choose a plan" } : undefined,
-    footerLines: ["If you've already added a plan, you can ignore this email. Paid plans include a 30-day money-back guarantee."],
+    footerLines: ["If you have already chosen a paid plan, you can review its terms in your billing settings."],
   });
   return {
     subject: `Your AIVO free trial ends ${whenText}`,
     html,
-    text: `Your AIVO Learning free trial ends ${whenText} (${trialEndDate}). Add a plan to keep your learner's tutors and progress${renewalUrl ? `: ${renewalUrl}` : "."}`,
+    text: `Your AIVO Learning free trial ends ${whenText} (${trialEndDate}). Your learner’s saved progress stays with your account. Review your plan options${renewalUrl ? `: ${renewalUrl}` : "."}`,
   };
 }
 
@@ -754,15 +754,27 @@ const FREE_TUTOR_DISPLAY_NAMES: Record<string, string> = {
   nova: "Nova — Mathematics",
 };
 
-// Trial variant of the subscription confirmation: the card is on file but the
-// first charge is deferred, so the copy must state the 30-day term, the exact
-// no-charge-until date, the automatic conversion, and how to cancel.
+// Trial variant of the subscription confirmation: honors the no-card trial
+// offer by default (no automatic billing when hasCardOnFile is false), and
+// states the deferred charge date only when a card-on-file trial is explicit.
 function renderTrialStarted(data: TemplateData) {
   const name = (data.name as string) || "there";
   const planLabel = (data.planLabel as string) || "AIVO";
-  const firstChargeDate = formatDateLong(data.trialEndsAt, "the end of your trial");
+  const trialEndsDate = formatDateLong(data.trialEndsAt, "the end of your trial");
+  const hasCardOnFile = data.hasCardOnFile === true;
   const manageBillingLink = ctaUrl("trial_started", data.manageBillingLink);
   const subject = `Your 30-day AIVO ${planLabel} trial has started`;
+  const noticeHtml = hasCardOnFile
+    ? `Your card on file will <b>not be charged until ${esc(trialEndsDate)}</b>. At the end of the trial your plan converts to a paid ${esc(planLabel)} subscription unless you cancel first.`
+    : `No credit card is required and your trial will <b>not auto-renew or charge you automatically</b> on ${esc(trialEndsDate)}. Choose a paid plan anytime if you decide to continue.`;
+  const noticeText = hasCardOnFile
+    ? `Your trial lasts 30 days and your card on file will not be charged until ${trialEndsDate}. At the end of the trial your plan converts to a paid ${planLabel} subscription unless you cancel first.`
+    : `Your trial lasts 30 days with no credit card required and no automatic charge on ${trialEndsDate}. Choose a paid plan anytime if you decide to continue.`;
+  const footerLine = hasCardOnFile
+    ? manageBillingLink
+      ? `To cancel anytime before ${esc(trialEndsDate)}, open <a href="${escUrl(manageBillingLink)}" style="color:#94A3B8;text-decoration:underline;">Manage billing</a> and choose Cancel — you won't be charged.`
+      : `To cancel anytime before ${esc(trialEndsDate)}, open Manage billing in your account settings and choose Cancel — you won't be charged.`
+    : `Your trial ends automatically on ${esc(trialEndsDate)} with no charge unless you choose a paid plan.`;
   const html = simpleArchetype({
     subject,
     emoji: "🎉",
@@ -770,19 +782,19 @@ function renderTrialStarted(data: TemplateData) {
     subheading: `Hi ${esc(name)} — your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> free trial is live. Your trial lasts <b style="color:#0F172A;">30 days</b>: set up your learners and explore everything ${esc(planLabel)} offers.`,
     notice: {
       tone: "info",
-      html: `Your card on file will <b>not be charged until ${esc(firstChargeDate)}</b>. At the end of the trial your plan converts to a paid ${esc(planLabel)} subscription automatically unless you cancel first.`,
+      html: noticeHtml,
     },
     cta: manageBillingLink ? { href: escUrl(manageBillingLink), label: "Manage your subscription" } : undefined,
-    footerLines: [
-      manageBillingLink
-        ? `To cancel anytime before ${esc(firstChargeDate)}, open <a href="${escUrl(manageBillingLink)}" style="color:#94A3B8;text-decoration:underline;">Manage billing</a> and choose Cancel — you won't be charged.`
-        : `To cancel anytime before ${esc(firstChargeDate)}, open Manage billing in your account settings and choose Cancel — you won't be charged.`,
-    ],
+    footerLines: [footerLine],
   });
   return {
     subject,
     html,
-    text: `Your 30-day AIVO ${planLabel} trial has started.\n\nYour trial lasts 30 days and your card on file will not be charged until ${firstChargeDate}. At the end of the trial your plan converts to a paid ${planLabel} subscription automatically unless you cancel first.\n\nTo cancel anytime before ${firstChargeDate}, open Manage billing${manageBillingLink ? `: ${manageBillingLink}` : " in your account settings."}`,
+    text: `Your 30-day AIVO ${planLabel} trial has started.\n\n${noticeText}\n\n${
+      hasCardOnFile
+        ? `To cancel anytime before ${trialEndsDate}, open Manage billing${manageBillingLink ? `: ${manageBillingLink}` : " in your account settings."}`
+        : `Manage your plan anytime${manageBillingLink ? `: ${manageBillingLink}` : " in your account settings."}`
+    }`,
   };
 }
 
@@ -797,14 +809,14 @@ function renderTrialConverted(data: TemplateData) {
     emoji: "✅",
     emojiBg: "#ECFDF5",
     heading: `Your ${esc(planLabel)} subscription is now active`,
-    subheading: `Hi ${esc(name)} — your trial ended and your first charge has been made. Your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> subscription is now active.`,
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> paid subscription is now active after upgrading from your free trial.`,
     bodyHtml: `<div style="text-align:center;">Next renewal: <b style="color:#0F172A;">${esc(renewalDate)}</b>.</div>`,
     cta: manageBillingLink ? { href: escUrl(manageBillingLink), label: "Manage billing" } : undefined,
   });
   return {
     subject,
     html,
-    text: `Your AIVO ${planLabel} subscription is now active — your trial ended and your first charge has been made. Next renewal ${renewalDate}.${manageBillingLink ? `\n\nManage billing: ${manageBillingLink}` : ""}`,
+    text: `Your AIVO ${planLabel} paid subscription is now active after upgrading from your free trial. Next renewal ${renewalDate}.${manageBillingLink ? `\n\nManage billing: ${manageBillingLink}` : ""}`,
   };
 }
 
@@ -1021,7 +1033,7 @@ function renderRenewalReminder(data: TemplateData) {
     subheading: `Hi ${esc(name)} — your ${BRAND_NAME} subscription renews on <b style="color:#0F172A;">${esc(renewalDate)}</b>. No action is needed if your plan and payment details are up to date.`,
     notice: {
       tone: "neutral",
-      html: `✓&nbsp;&nbsp;Personalized AI tutors &nbsp;&nbsp; ✓&nbsp;&nbsp;Brain Clone &nbsp;&nbsp; ✓&nbsp;&nbsp;Saved progress`,
+      html: `Your trial ending does not delete your learner’s progress.`,
     },
     cta: renewalUrl ? { href: escUrl(renewalUrl), label: "Review your plan" } : undefined,
     footerLines: [
@@ -1045,6 +1057,8 @@ function renderRenewalReminder(data: TemplateData) {
 // addons.ts header forbids independent price literals).
 
 function renderFocusAddonPurchased(data: TemplateData) {
+  // Only a learner who actually has an AIVO Pad hears about Focus on the Pad.
+  const hasPad = data.learnerHasAivoPad === true;
   const name = (data.name as string) || "there";
   const learnerName = (data.learnerName as string) || "your learner";
   const renewalDate = formatDateLong(data.currentPeriodEnd, "your next billing date");
@@ -1061,7 +1075,7 @@ function renderFocusAddonPurchased(data: TemplateData) {
     emoji: "🎯",
     emojiBg: "#ECFDF5",
     heading: `AIVO Focus is active for ${esc(learnerName)}`,
-    subheading: `Hi ${esc(name)} — your <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> is now active${priceLine ? ` at <b style="color:#0F172A;">${esc(priceLine)}</b>` : ""}. One subscription covers ${esc(learnerName)}'s linked personal devices, and the AIVO Pad already includes Focus on the Pad.`,
+    subheading: `Hi ${esc(name)} — your <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> is now active${priceLine ? ` at <b style="color:#0F172A;">${esc(priceLine)}</b>` : ""}. One subscription covers ${esc(learnerName)}'s linked personal devices${hasPad ? ", and Focus is included on their AIVO Pad" : ""}.`,
     notice: {
       tone: "neutral",
       html: `Focus changes no learning content — ${esc(learnerName)}'s tutors, subjects, and minutes stay exactly the same. It renews on <b>${esc(renewalDate)}</b>, and you can cancel anytime, independently of your base plan.`,
@@ -1071,11 +1085,13 @@ function renderFocusAddonPurchased(data: TemplateData) {
   return {
     subject,
     html,
-    text: `Your AIVO Focus add-on for ${learnerName} is now active${priceLine ? ` at ${priceLine}` : ""}. One subscription covers ${learnerName}'s linked personal devices, and the AIVO Pad already includes Focus on the Pad.\n\nFocus changes no learning content — ${learnerName}'s tutors, subjects, and minutes stay exactly the same. It renews on ${renewalDate}, and you can cancel anytime, independently of your base plan.${manageBillingLink ? `\n\nManage Focus: ${manageBillingLink}` : ""}`,
+    text: `Your AIVO Focus add-on for ${learnerName} is now active${priceLine ? ` at ${priceLine}` : ""}. One subscription covers ${learnerName}'s linked personal devices${hasPad ? ", and Focus is included on their AIVO Pad" : ""}.\n\nFocus changes no learning content — ${learnerName}'s tutors, subjects, and minutes stay exactly the same. It renews on ${renewalDate}, and you can cancel anytime, independently of your base plan.${manageBillingLink ? `\n\nManage Focus: ${manageBillingLink}` : ""}`,
   };
 }
 
 function renderFocusAddonCancelScheduled(data: TemplateData) {
+  // Only a learner who actually has an AIVO Pad hears about Focus on the Pad.
+  const hasPad = data.learnerHasAivoPad === true;
   const name = (data.name as string) || "there";
   const learnerName = (data.learnerName as string) || "your learner";
   const effective = formatDateLong(data.effectiveAt, "the end of your billing period");
@@ -1087,7 +1103,7 @@ function renderFocusAddonCancelScheduled(data: TemplateData) {
     subheading: `Hi ${esc(name)} — we've scheduled the <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> to cancel. Focus stays on until <b style="color:#0F172A;">${esc(effective)}</b>.`,
     notice: {
       tone: "info",
-      html: `${esc(learnerName)}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes. If ${esc(learnerName)} uses an AIVO Pad, Focus stays included on the Pad.`,
+      html: `${esc(learnerName)}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes.${hasPad ? ` Focus stays included on ${esc(learnerName)}'s AIVO Pad.` : ""}`,
     },
     bodyHtml: `<div style="text-align:center;">Changed your mind? You can resume Focus anytime before ${esc(effective)} and nothing will be interrupted.</div>`,
     cta: manageBillingLink ? { href: escUrl(manageBillingLink), label: "Resume Focus" } : undefined,
@@ -1095,7 +1111,7 @@ function renderFocusAddonCancelScheduled(data: TemplateData) {
   return {
     subject,
     html,
-    text: `Your AIVO Focus cancellation for ${learnerName} is confirmed. Focus stays on until ${effective}.\n\n${learnerName}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes. If ${learnerName} uses an AIVO Pad, Focus stays included on the Pad.\n\nYou can resume Focus anytime before that date${manageBillingLink ? `: ${manageBillingLink}` : "."}`,
+    text: `Your AIVO Focus cancellation for ${learnerName} is confirmed. Focus stays on until ${effective}.\n\n${learnerName}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes.${hasPad ? ` Focus stays included on ${learnerName}'s AIVO Pad.` : ""}\n\nYou can resume Focus anytime before that date${manageBillingLink ? `: ${manageBillingLink}` : "."}`,
   };
 }
 
@@ -1310,7 +1326,7 @@ function renderBrainProfileReady(data: TemplateData) {
     ${reviewUrl ? `<div style="text-align:center;">${pillButton(escUrl(reviewUrl), "See what we learned")}</div>` : ""}`;
   const rows = [
     brandHeader({ width: 118 }),
-    heroBand({ emoji: "🧠", title: `${lName}'s learning profile is ready`, subtitle: "A digital twin of how they learn best — built from your input and their first activities." }),
+    heroBand({ emoji: "🧠", title: `${lName}'s learning profile is ready`, subtitle: "A Virtual Brain profile of how they learn best — built from your input and their first activities." }),
     bodyCard(body),
     brandFooter({ lines: [`Take your time — there's no deadline.${unsubscribeUrl ? ` If you'd rather not get these emails, <a href="${escUrl(unsubscribeUrl)}" style="color:#94A3B8;text-decoration:underline;">turn them off</a>.` : ""}`], links: [] }),
   ].join("\n");

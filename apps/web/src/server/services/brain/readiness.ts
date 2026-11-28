@@ -31,7 +31,14 @@ import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
-import { evaluateReadiness, type CloneStatus, type ReadinessReport } from "@/lib/brain-clone";
+import {
+  CLONE_STATUSES,
+  IN_FLIGHT_STATUSES,
+  evaluateReadiness,
+  type CloneStatus,
+  type ReadinessReport,
+} from "@/lib/brain-clone";
+import { fetchLatestCloneJobStatus } from "./canonicalWrites";
 import { fetchApprovedProfileRevision, fetchLatestRevisionReviewStatus } from "./profileRevision";
 import { fetchCareTeamReadiness } from "./careTeam";
 
@@ -48,6 +55,27 @@ function mapApprovalStatus(approvalStatus: string): CloneStatus {
     default:
       return "review_required";
   }
+}
+
+/**
+ * J4: combine the live brain-svc job status with the brain's approval state.
+ * A running or failed (re)build is shown as it is — a failed build no longer
+ * reads as "ready to build" — while an approved brain stays approved unless a
+ * rebuild is actually running.
+ */
+export function cloneStatusFor(
+  approvalStatus: string | null | undefined,
+  jobStatus: string | null | undefined,
+): CloneStatus | undefined {
+  const job = (CLONE_STATUSES as readonly string[]).includes(jobStatus ?? "")
+    ? (jobStatus as CloneStatus)
+    : null;
+  const teachReady = approvalStatus === "approved" || approvalStatus === "amended";
+  if (job && IN_FLIGHT_STATUSES.includes(job)) return job;
+  if (job === "failed" && !teachReady) return job;
+  if (approvalStatus) return mapApprovalStatus(approvalStatus);
+  if (job === "awaiting_required_inputs") return job;
+  return undefined;
 }
 
 /**
@@ -142,6 +170,8 @@ export async function getBrainCloneReadiness(
     )
     .limit(1);
 
+  const jobStatus = cloneStatusFor(row?.approvalStatus ?? null, await fetchLatestCloneJobStatus(learnerId));
+
   await appendAudit(db, {
     tenantId,
     actorId: actor.id,
@@ -160,8 +190,9 @@ export async function getBrainCloneReadiness(
     contributors: careTeam.contributors,
     requiredContributions: careTeam.requiredContributions,
     requiredContributionsUnavailable: careTeam.status === "unavailable",
-    // Only a real build carries a job status; without a row the report stays in
-    // its pre-build state driven by the prerequisites above.
-    ...(row ? { jobStatus: mapApprovalStatus(row.approvalStatus) } : {}),
+    // Only a real build (a brain row or a brain-svc job) carries a job status;
+    // otherwise the report stays in its pre-build state driven by the
+    // prerequisites above.
+    ...(jobStatus ? { jobStatus } : {}),
   });
 }

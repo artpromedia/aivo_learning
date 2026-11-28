@@ -140,7 +140,7 @@ const PARENT = [{ email: "parent@test.local", name: "Jordan" }];
 
 // ─── Trial-variant subscription confirmation ───────────────────────────────
 
-test("confirmation with isTrial renders trial terms incl. the no-charge-until date", async () => {
+test("confirmation with isTrial renders no-card trial terms by default and deferred-charge terms when hasCardOnFile=true", async () => {
   const { app, db } = await bootstrap(PARENT);
   try {
     const res = await post(app, "parent.subscription_confirmation", {
@@ -158,14 +158,13 @@ test("confirmation with isTrial renders trial terms incl. the no-charge-until da
     const email = db.emails[0]!;
     assert.equal(email.subject, "Your 30-day AIVO Premium trial has started");
     assert.equal(email.dedupe_key, "subscription_confirmation:sub_trial_1");
-    // The trial terms: 30 days, no charge until the formatted date, automatic
-    // conversion, and the cancel path via the manage-billing link.
+    // Default family trial: 30 days, no credit card required, no auto-charge.
     assert.match(email.text_body!, /30 days/);
-    assert.match(email.text_body!, /will not be charged until August 1, 2026/);
-    assert.match(email.text_body!, /converts to a paid Premium subscription automatically unless you cancel/);
+    assert.match(email.text_body!, /no credit card required/i);
+    assert.match(email.text_body!, /no automatic charge on August 1, 2026/i);
     assert.ok(email.text_body!.includes("https://app.test/parent/billing"));
     assert.ok(email.html_body!.includes("August 1, 2026"));
-    assert.match(email.html_body!, /not be charged until/);
+    assert.match(email.html_body!, /not auto-renew or charge you automatically/i);
 
     assert.equal(db.inApp.length, 1, "one in-app notification");
     assert.equal(db.inApp[0]!.template, "trial_started");

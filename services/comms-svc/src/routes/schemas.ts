@@ -609,6 +609,33 @@ export const listThreadsSchema = {
   },
 } as const;
 
+const parentThreadParams = {
+  type: "object", required: ["learnerId"],
+  properties: { learnerId: { type: "string", format: "uuid" } },
+} as const;
+
+export const parentRecipientsSchema = {
+  tags: ["Comms"], operationId: "listParentMessageRecipients", params: parentThreadParams,
+  response: {
+    200: { type: "object", required: ["recipients"], properties: { recipients: { type: "array", items: {
+      type: "object", required: ["userId", "name", "role"],
+      properties: { userId: { type: "string" }, name: { type: "string" }, role: { type: "string" } },
+    } } } }, 400: errorResponse, 401: errorResponse, 403: errorResponse,
+  },
+} as const;
+
+export const startParentThreadSchema = {
+  tags: ["Comms"], operationId: "startParentMessageThread", params: parentThreadParams,
+  body: { type: "object", additionalProperties: false, required: ["subject", "body", "participantUserIds", "operationKey"],
+    properties: {
+      subject: { type: "string", pattern: "\\S", maxLength: 200 }, body: { type: "string", pattern: "\\S", maxLength: 4000 },
+      participantUserIds: { type: "array", minItems: 1, maxItems: 1, items: { type: "string", format: "uuid" } },
+      operationKey: { type: "string", pattern: "^[A-Za-z0-9_.:-]{16,128}$" },
+    } },
+  response: { 201: { type: "object", required: ["threadId"], properties: { threadId: { type: "string" } } },
+    400: errorResponse, 401: errorResponse, 403: errorResponse, 409: errorResponse },
+} as const;
+
 export const createThreadSchema = {
   tags: ["Comms"],
   operationId: "createMessageThread",

@@ -8,6 +8,7 @@
  * `@/server/auth/device-learner-profiles` so it can ALSO back the server-rendered sign-in page —
  * a Next.js `route.ts` may only export HTTP handlers + route config, so shared helpers cannot live here.
  */
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -19,7 +20,10 @@ import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import {
   MAX_PROFILES,
+  DEVICE_PROFILES_COOKIE,
+  PAIRED_PROFILES_COOKIE,
   readCookieIds,
+  readPreviousPairingCandidates,
   resolveDeviceProfiles,
   resolveDeviceProfilesFrom,
   writeProfilesCookie,
@@ -36,7 +40,7 @@ export async function GET() {
     const res = ok(profiles);
     // Self-heal: if some stored ids no longer resolve (learner deleted / PIN cleared), prune them.
     const stored = await readCookieIds();
-    if (liveIds.length !== stored.length) writeProfilesCookie(res, liveIds);
+    if (liveIds.length !== stored.length) await writeProfilesCookie(res, liveIds);
     return res;
   });
 }
@@ -87,7 +91,41 @@ export async function POST(req: Request) {
     }
     const { profiles, liveIds } = await resolveDeviceProfilesFrom(db, next);
     const res = ok(profiles);
-    writeProfilesCookie(res, liveIds);
+    await writeProfilesCookie(res, liveIds);
     return res;
+  });
+}
+
+
+/** Forget pairing on this browser. The remote learner, PIN and other devices are unaffected. */
+export async function DELETE() {
+  return guard(async () => {
+    if (!accessEntryEnabled()) return fail("NOT_FOUND","Unavailable",404);
+    const actor = await getActor();
+    if (!actor || actor.role !== "parent") return fail("FORBIDDEN","A guardian session is required",403);
+    const res = ok({removed:true});
+    res.cookies.delete(PAIRED_PROFILES_COOKIE);
+    res.cookies.delete(DEVICE_PROFILES_COOKIE);
+    return res;
+  });
+}
+
+/** A guardian explicitly confirms an older, unsigned device registry before it can appear pre-auth. */
+export async function PATCH() {
+  return guard(async () => {
+    if (!accessEntryEnabled()) return fail("NOT_FOUND","Unavailable",404);
+    const actor = await getActor();
+    if (!actor || actor.role !== "parent") return fail("FORBIDDEN","A guardian session is required",403);
+    const db=await getDb();
+    const permitted = await readCookieIds();
+    for(const id of await readPreviousPairingCandidates()) {
+      if (permitted.length < MAX_PROFILES && !permitted.includes(id) && await assertCanReadLearner(db,actor,id)) {
+        permitted.push(id);
+      }
+    }
+    const {liveIds}=await resolveDeviceProfilesFrom(db,permitted);
+    const response=ok({paired:true});
+    await writeProfilesCookie(response,liveIds);
+    return response;
   });
 }

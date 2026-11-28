@@ -32,7 +32,7 @@ overview surfaces "N degraded" and the chart cards fall back to error/empty stat
 
 | Failure | Where to look | Likely env / cause |
 |---|---|---|
-| Subscription / invite email not delivered | `/platform/emails` (status, attempts, provider error) → Resend | `POSTMARK_*`, comms-svc outbox worker |
+| Subscription / invite email not delivered | `/platform/emails` (status, attempts, provider error) → Postmark or SendGrid (comms-svc `EMAIL_PROVIDER_PRIMARY`; the other is failover, `services/comms-svc/src/lib/channels.ts`) | `POSTMARK_*`, comms-svc outbox worker |
 | Pilot provisioning failed | wizard error message → `/platform/audit`, `/platform/pilots` | `BILLING_SVC_URL`, internal service token — see `admin-provisioning-flow.md` |
 | Background job stuck | `/platform/jobs` (last run, status) → Run now (answers `ran` or `skipped` + reason, e.g. `not-leader`) | owning service `*_URL` for `/internal/jobs/:name/run-now`; `AIVO_INTERNAL_SECRET` on admin-svc and the owning service (the route answers 503 without it, 401 on a mismatch) |
 | Tenant/learner counts wrong or zero | `/platform/system-health` `issues[]` | partial migration / dropped grant on a specific table |

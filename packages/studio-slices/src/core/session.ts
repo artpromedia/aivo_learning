@@ -5,6 +5,7 @@ import { cloneWork, draftKey, emptySession, hasAnyWork, hasWork } from './work';
 type SaveState = 'loading' | 'saving' | 'saved' | 'error';
 type State = {
   session: Session;
+  practiceAttempt?: import("./practiceCoach").PracticeAttempt;
   ready: boolean;
   busy: boolean;
   error: string;
@@ -158,6 +159,7 @@ export class StudioController {
       });
       return;
     }
+    const submittedAt = Date.now();
     const n = ++this.checkNumber,
       edit = this.editNumber,
       copy = cloneWork(work);
@@ -180,7 +182,9 @@ export class StudioController {
         throw new Error('Invalid check.');
       const attempt = { work: copy, check, hintUsed };
       const old = this.state.session;
-      this.update({ busy: false });
+      this.update({ busy: false, practiceAttempt: check.status === 'revise' || check.status === 'matched'
+        ? { id: String(n), at: submittedAt, outcome: check.status, choice: this.studio.tool === 'mark' }
+        : undefined });
       this.store(
         check.status === 'empty'
           ? { ...old, check }

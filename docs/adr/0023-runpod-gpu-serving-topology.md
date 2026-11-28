@@ -1,6 +1,12 @@
+---
+status: current
+owner: model-program
+last_verified: 2026-11-27
+---
+
 # ADR 0023 — Runpod GPU serving topology: two RTX 6000 Ada replicas
 
-- **Status:** accepted
+- **Status:** superseded in part by [ADR 0024](./0024-dual-model-tutoring-routing.md) (`infra/runpod/fleet.json` has been retired in favor of `infra/runpod/deployments/dual-model/*.json`; current execution truth lives in `docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json`)
 - **Date:** 2026-08-27
 - **Owners:** model program / platform infrastructure
 

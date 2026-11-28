@@ -38,6 +38,7 @@ import { registerParentIepReportRoutes } from "./routes/parent-iep-reports.js";
 import { registerTransitionRoutes } from "./routes/transition.js";
 import { registerLanguageProfileRoutes } from "./routes/language-profile.js";
 import { registerDataExportRoutes } from "./routes/data-export.js";
+import { registerFamilyGovernanceRoutes } from "./routes/governance.js";
 import { registerParentDashboardRoutes } from "./routes/parent-dashboard.js";
 import { registerObservationRoutes } from "./routes/observations.js";
 import { registerTaskRequestRoutes } from "./routes/task-requests.js";
@@ -194,6 +195,9 @@ export async function buildApp() {
   await registerInternalGuardianRoutes(app);
   await registerWeeklyHighlightsRoutes(app);
   await registerWebHandoffRoutes(app);
+  await registerFamilyGovernanceRoutes(app);
+  const { registerCommunityFacilitatorRoutes } = await import("./routes/community-facilitator.js");
+  await registerCommunityFacilitatorRoutes(app);
   // Test-only seed helpers (no-op unless FAMILY_TEST_MODE=1 outside production).
   registerTestHelperRoutes(app);
 

@@ -363,6 +363,14 @@ export function loadBaseline(path = BASELINE_PATH) {
  * a component missing on the platform still throws (fail-closed).
  */
 export const COMPOSED_FLOW_BOUNDS = {
+  "persona-s8-reserve": {
+    of: ["login-learner", "offline-resume", "offline-resume", "offline-resume"],
+    why: "learner sign-in plus three opens after airplane mode and a cold app resume",
+  },
+  "persona-s13-high-support": {
+    of: ["login-learner", "learner-lesson-lock"],
+    why: "learner sign-in followed by the authored Studio task and single-switch response",
+  },
   "entry-check-rhythm": {
     of: ["login-learner", "offline-resume"],
     why: "the measured learner PIN sign-in plus a learner-shell walk bounds the entry-check open/tap/submit path; the bound adds the timing-task interaction",

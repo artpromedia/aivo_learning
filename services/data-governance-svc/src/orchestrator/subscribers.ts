@@ -130,6 +130,16 @@ export const GOVERNANCE_OWNERS: readonly GovernanceOwner[] = [
     devPort: 3080,
     dataClasses: ["speech_eval_attempts"],
   },
+  {
+    // Adult-journey authority records (migration 0430: contact requests,
+    // invitations, memberships, verified parents, roster contacts, onboarding
+    // requests, ownership cases, and audit trail). family-svc mounts
+    // `/__governance/export` and `/__governance/erase`.
+    name: "family-svc",
+    envVar: "FAMILY_SVC_URL",
+    devPort: 3007,
+    dataClasses: ["adult_journey_records"],
+  },
 ];
 
 /** Every data-owner name the fan-out must reach for a complete DSAR. */

@@ -34,18 +34,54 @@
  */
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
-import { brainStates, learners, type lessonStudioAssignments } from "@aivo/db";
+import {
+  brainStates,
+  curriculumUnitObjectives,
+  curriculumVersions,
+  curriculumVersionUnits,
+  learnerPlanTaskOccurrences,
+  learners,
+  lessonStudioAssignments,
+  type GoverningProfileLookup,
+} from "@aivo/db";
+import { ALL_SUBJECT_IDS, getSubjectMeta, getSubjectsForTutor, getTutorKeyForSubject, isSubjectId, isTutorKey, type TutorKey } from "@aivo/billing-entitlements";
+import { normalizeCurriculumSkillId, SERVING_GRAPHS, type Skill } from "@aivo/skill-graphs";
+import { breakDownTask, type TaskBreakdown } from "@aivo/executive-function";
 import { applyRequiredSupportFloor, resolveAccessLevel, type AccessPlan } from "@aivo/pedagogy";
 import { stableStringify } from "@aivo/lesson-shell";
 import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } from "@aivo/lesson-studio";
 import type { ModelLessonContext, TrustedLessonPlan } from "./generated-studio-v1/index.js";
 import type { GeneratedTool } from "./generated-studio-v1/model-kit/validate.js";
 import type { Instrument } from "./generated-studio-v1/src/core/instrument.js";
+import { canonicalSubjectKey, umbrellaSubjectKeys } from "@aivo/scoring";
+import { activeAppliedVariation, appliedVariationRecordedAt, completedLessonsSince, type ActiveAppliedVariation } from "./applied-variations.js";
 import { lookupGoverningProfile } from "./governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "./governed-planning-inputs.js";
-import { createLearnerContextResolver, type GenerationLearnerContext, type LoadGovernedIepGoalsDeps } from "./generation-learner-context.js";
-import { iepGoalSupportsForLessonStudio } from "./iep-goal-summary.js";
+import {
+  assertIepContextServable,
+  createLearnerContextResolver,
+  type GenerationLearnerContext,
+  type LoadGovernedIepGoalsDeps,
+  functioningLevelSupports,
+} from "./generation-learner-context.js";
+import {
+  LESSON_STUDIO_DENY_SENSITIVE,
+  LESSON_STUDIO_SUPPORT_MAX_CHARS,
+  iepGoalSupportsForLessonStudio,
+  redactTextWithLearnerDenylist,
+  screenTextForPromptInjectionSync,
+  type LearnerPiiDenylist,
+  type PromptInjectionClassifier,
+} from "./iep-goal-summary.js";
+import {
+  verifyAccommodationsOnLesson,
+  type AccommodationVerificationOptions,
+  type AccommodationVerificationResult,
+  type VerifiableLesson,
+  type VerifiableRenderProfile,
+} from "./accommodation-verifier.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import type { SubjectCheckSpec } from "@aivo/scoring";
 
 export const LESSON_STUDIO_PLAN_VERSION = "aivo.lesson-studio-plan/1" as const;
 export const STUDIO_HOST_KEY_CONTRACT = "aivo.studio-host-key.v1" as const;
@@ -135,6 +171,17 @@ export interface StudioHostKey {
    * entry the key also names) is met; there is no single canonical model.
    */
   constraints?: StudioModelConstraint[];
+  /**
+   * LS2 compose: the subject-native checker (`@aivo/scoring` subject-checker/1)
+   * that reads the learner's written work — math equivalence, science CER,
+   * ELA text evidence, traced code output, a rhythm or a world-language phrase.
+   */
+  subject?: SubjectCheckSpec;
+  /**
+   * S5 compose answered in ink or aloud: the utterances a met answer says (any
+   * one of them, every word, punctuation and case ignored).
+   */
+  utterances?: string[];
 }
 
 /** One linear constraint over a model's counters (`aivo.studio-host-key.v1` `constraints`). */
@@ -214,21 +261,31 @@ export interface StudioPresentationFacts {
  * accepts. Null when no mode is left (the learner's approved route is not
  * one this rubric takes as evidence).
  */
-export function studioPresentationFor(input: { access: AccessPlan; accommodations: readonly string[]; rubricModes: readonly StudioResponseMode[]; plan: Pick<StudioPlanRecord, "allowedTools" | "maxChoices"> }): StudioPresentationFacts | null {
+export function studioPresentationFor(input: { functioningLevel?: TrustedLessonPlan["presentation"]["functioningLevel"]; access: AccessPlan; accommodations: readonly string[]; rubricModes: readonly StudioResponseMode[]; plan: Pick<StudioPlanRecord, "allowedTools" | "maxChoices"> }): StudioPresentationFacts | null {
   const tokens = input.accommodations.map((token) => token.toLowerCase());
   const has = (pattern: RegExp) => tokens.some((token) => pattern.test(token));
   const modes = new Set<StudioResponseMode>(MODES_FOR_RESPONSE[input.access.responseMode] ?? MODES_FOR_RESPONSE.typing);
   if (has(/dictat|speech_to_text|voice/)) modes.add("dictate");
   if (has(/scribe|partner/)) modes.add("partner");
   if (has(/\baac\b|aac_/)) modes.add("aac");
+  if (input.functioningLevel === "NON_VERBAL") modes.add("aac");
   const inputModes = STUDIO_RESPONSE_MODES.filter((mode) => modes.has(mode) && input.rubricModes.includes(mode));
   if (inputModes.length === 0) return null;
   const markAllowed = input.plan.allowedTools.includes("mark");
   const cap = markAllowed ? Math.min(input.plan.maxChoices ?? 12, Math.max(2, input.access.choiceCount)) : input.plan.maxChoices;
   const access = input.access;
+  const baseChunkSize = CHUNK_FOR_STEP_SIZE[access.stepSize] ?? 3;
+  const chunkSize = has(/micro_?step/)
+    ? 1
+    : has(/chunk|small_?step|checklist/)
+      ? Math.min(baseChunkSize, 2)
+      : baseChunkSize;
   return {
     presentation: {
-      chunkSize: CHUNK_FOR_STEP_SIZE[access.stepSize] ?? 3,
+      chunkSize,
+      ...(input.functioningLevel ? { functioningLevel: input.functioningLevel } : {}),
+      ...(access.responseMode === "switch" || has(/(?:^|_)switch(?:_|$)/) ? { switchScan: true } : {}),
+      ...(has(/^(extended[_ -]?time|extra[_ -]?wait[_ -]?time|additional[_ -]?time)$/i) ? { extraWaitTime: true } : {}),
       readAloud: access.audioSupport || has(/read_?aloud|text_to_speech|tts/),
       reducedMotion: has(/reduced_?motion|motion/),
       focusMode: has(/focus|distraction/) || access.breakPolicy === "frequent",
@@ -270,6 +327,67 @@ export function accessPlanSupports(facts: StudioPresentationFacts): string[] {
 }
 
 /* ------------------------------- Plan build ------------------------------- */
+
+const GRADE_ORDER: readonly Grade[] = ["Pre-K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as Grade[];
+
+/** D-08 stretch: a delivery level at most one band above the enrolled grade. */
+function withinStretchLimit(level: string, enrolled: Grade | null): string {
+  const at = gradeOf(level);
+  if (!at || !enrolled) return level;
+  const limit = Math.min(GRADE_ORDER.length - 1, GRADE_ORDER.indexOf(enrolled) + 1);
+  return GRADE_ORDER.indexOf(at) > limit ? GRADE_ORDER[limit]! : level;
+}
+
+const VARIATION_SUPPORT_LINES: Record<string, string> = {
+  more_visual_support: "Lead each step with a picture, diagram or model before the words.",
+  shorter_sessions: "Keep the lesson short: fewer, smaller tasks.",
+  slower_pacing: "Give extra time between steps; never rush the learner.",
+  extra_worked_examples: "Show one more worked example before the learner tries alone.",
+  read_aloud_emphasis: "Write directions so they read clearly aloud.",
+  fewer_items_per_page: "Show one item at a time.",
+  check_in_breaks: "Offer a short check-in break between tasks.",
+};
+
+/** D-08: what an approved variation tells generation, as support lines. */
+function appliedVariationSupports(variation: ActiveAppliedVariation | null): string[] {
+  if (!variation) return [];
+  const lines: string[] = [];
+  if (variation.kind === "smaller_step") lines.push("Approved smaller step: break every task into one action at a time, with a check after each.");
+  if (variation.kind === "narrower_scope" && variation.skillStrand) {
+    lines.push(`Approved narrower scope: keep every task inside the ${variation.skillStrand} strand of this objective.`);
+  }
+  if (variation.kind === "later_start" && variation.deferred) lines.push("Approved later start: stay at the current level; the new level has not begun yet.");
+  for (const token of variation.supports) {
+    const line = VARIATION_SUPPORT_LINES[token];
+    if (line) lines.push(line);
+  }
+  return lines.map((line) => safeStudioSupportLine(line)).filter((line): line is string => Boolean(line));
+}
+
+/** D-08: the approved presentation with a variation's render flags turned on (never off). */
+function presentationWithAppliedVariation(facts: StudioPresentationFacts, variation: ActiveAppliedVariation | null): StudioPresentationFacts {
+  if (!variation || variation.renderFlags.length === 0) return facts;
+  const flags = new Set(variation.renderFlags);
+  const p = facts.presentation;
+  return {
+    ...facts,
+    presentation: {
+      ...p,
+      ...(flags.has("chunking") && p.chunkSize > 2 ? { chunkSize: 2 as typeof p.chunkSize } : {}),
+      ...(flags.has("readAloudAuto") ? { readAloud: true } : {}),
+      ...(flags.has("extraWaitTime") ? { extraWaitTime: true } : {}),
+    },
+  };
+}
+
+const STUDIO_LANGUAGE_CODES: Record<string, string> = { english: "en", spanish: "es", "español": "es", french: "fr", "français": "fr" };
+
+/** D-07: the BCP-47 code of a plan's instruction language ("English" -> "en"). An unknown name stays as given, so readability reports it unsupported and fails closed. */
+export function studioLocaleCode(language: string | null | undefined): string {
+  const value = (language ?? "").trim().toLowerCase();
+  if (!value) return "en";
+  return STUDIO_LANGUAGE_CODES[value] ?? value.replace(/_/g, "-");
+}
 
 function gradeOf(value: string | null | undefined): Grade | null {
   if (!value) return null;
@@ -314,6 +432,17 @@ export function authorizedAssets(resources: StudioResources | undefined): NonNul
 
 export type StudioPlanRefusal = { ok: false; code: LessonErrorCode; reason: string; permitted?: StudioResponseMode[] };
 
+/** Executive-function supports derived via `@aivo/executive-function` (`breakDownTask`). */
+export interface StudioExecutiveFunctionPlan {
+  chunkingRequired: boolean;
+  chunkSize: number;
+  maxStepCount: number;
+  breakdown: TaskBreakdown;
+  checklist: string[];
+  /** Model-facing executive-function supports appended to `ModelLessonContext.supports`. */
+  supports: string[];
+}
+
 export interface ResolvedStudioPlan {
   ok: true;
   plan: TrustedLessonPlan;
@@ -322,6 +451,12 @@ export interface ResolvedStudioPlan {
   /** The de-identified goal statements generation was told (for the review's disclosure check). Never logged. */
   goalStatements: string[];
   iepInForce: boolean;
+  /** Governed interest theme passed into generation context (setting only), or null. */
+  interestTheme: string | null;
+  /** Executive-function task breakdown, step bounds, and micro-step checklist (`@aivo/executive-function`). */
+  executiveFunction: StudioExecutiveFunctionPlan;
+  /** Required accommodations from the governing profile + active accommodations that must be verified on output. */
+  requiredAccommodations: string[];
   /** Ids for the server's own records (lesson_sessions columns). Never sent to a client or a model. */
   server: {
     profileRevisionId: string | null;
@@ -329,6 +464,12 @@ export interface ResolvedStudioPlan {
     brainVersion: number | null;
     functioningLevel: string;
     targetGrade: Grade;
+    /** D-07: the grade the readability gate measures against ("K", "1"…"12"), never a descriptive phrase. */
+    readingLevel: string;
+    /** D-07: the BCP-47 code of the instruction language ("en", "es"). */
+    locale: string;
+    /** D-08: the approved difficulty variation this plan applied, if any. */
+    appliedVariation: Pick<ActiveAppliedVariation, "kind" | "recommendationId" | "servedBand" | "deferred"> | null;
     learnerContextFingerprint: string | null;
   };
 }
@@ -338,6 +479,209 @@ export interface ResolveStudioPlanOptions {
   iepDeps?: LoadGovernedIepGoalsDeps;
   /** The generation id to reopen (a pinned resume). */
   expectedGenerationId?: string;
+  /** WS4.7: custom governed interest-theme resolver; defaults to reading profile/brain context if available. */
+  resolveInterestTheme?: () => Promise<string | null>;
+  /** WS4.1: optional learner-context resolver override (tests can inject a throwing or fixed resolver). */
+  learnerContextResolver?: (lesson: { skillCode: string; standardCodes: readonly string[] }) => Promise<GenerationLearnerContext>;
+  /** WS4.6: optional expanded per-learner PII denylist merged with profile records. */
+  learnerPiiDenylist?: LearnerPiiDenylist | null;
+  /** WS4.5: optional pluggable prompt-injection classifier hook for IEP goal statements. */
+  injectionClassifier?: PromptInjectionClassifier;
+  /** Optional override for governing-profile lookup (for unit tests without a database). */
+  lookupProfile?: (db: any, args: { tenantId: string; learnerId: string }) => Promise<GoverningProfileLookup>;
+  /** Optional override for accessibility preference lookup (for unit tests without a database). */
+  readAccessibilityPrefs?: (db: any, learnerId: string) => ReturnType<typeof readLearnerAccessibilityPrefs>;
+}
+
+const CHUNKING_ACCOMMODATION_PATTERN = /chunk|micro_?step|small_?step|checklist|executive_?function|task_?breakdown/i;
+
+function stringListOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).map((s) => s.trim());
+}
+
+/** Sanitize a candidate interest theme so only a short, safe, non-injection plain phrase reaches the model. */
+function sanitizeInterestTheme(raw: unknown, denylist: LearnerPiiDenylist | null): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned || cleaned.length > 40) return null;
+  if (LESSON_STUDIO_DENY_SENSITIVE.test(cleaned)) return null;
+  if (screenTextForPromptInjectionSync(cleaned).flagged) return null;
+  const redacted = denylist ? redactTextWithLearnerDenylist(cleaned, denylist) : cleaned;
+  if (!redacted || /\[redacted\]|\b(the learner|a family member|the school)\b/i.test(redacted)) return null;
+  return redacted.slice(0, 40);
+}
+
+/** Extract an interest theme from learner support preferences or brain state visual identity / alignment, if present. */
+export function extractInterestThemeFromProfile(input: {
+  learnerRow?: Record<string, unknown> | null;
+  brainRow?: Record<string, unknown> | null;
+  denylist?: LearnerPiiDenylist | null;
+}): string | null {
+  const supportPrefs = (input.learnerRow?.supportPreferences ?? {}) as Record<string, unknown>;
+  const visualIdentity = (input.brainRow?.visualIdentity ?? {}) as Record<string, unknown>;
+  const alignment = (input.brainRow?.curriculumAlignment ?? input.learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+  const interests = stringListOf(supportPrefs.interests ?? visualIdentity.interests);
+  const candidates: unknown[] = [
+    supportPrefs.interestTheme,
+    supportPrefs.preferredInterestTheme,
+    visualIdentity.interestTheme,
+    visualIdentity.theme,
+    alignment.interestTheme,
+    interests[0],
+  ];
+  for (const candidate of candidates) {
+    const safe = sanitizeInterestTheme(candidate, input.denylist ?? null);
+    if (safe) return safe;
+  }
+  return null;
+}
+
+/** Build a merged per-learner PII denylist from learner records and any caller-provided override. */
+export function extractLearnerPiiDenylist(input: {
+  learnerId: string;
+  learnerRow?: Record<string, unknown> | null;
+  override?: LearnerPiiDenylist | null;
+}): LearnerPiiDenylist {
+  const supportPrefs = (input.learnerRow?.supportPreferences ?? {}) as Record<string, unknown>;
+  const externalSchool = (input.learnerRow?.externalSchool ?? null) as Record<string, unknown> | null;
+  const legalName =
+    input.override?.legalName ??
+    (typeof input.learnerRow?.name === "string" ? input.learnerRow.name : null);
+  const preferredName =
+    input.override?.preferredName ??
+    (typeof supportPrefs.preferredName === "string" ? supportPrefs.preferredName : null);
+  const nicknames = [
+    ...stringListOf(supportPrefs.nicknames),
+    ...(input.override?.nicknames ?? []),
+  ];
+  const guardianNames = [
+    ...stringListOf(supportPrefs.guardianNames),
+    ...(input.override?.guardianNames ?? []),
+  ];
+  const siblingNames = [
+    ...stringListOf(supportPrefs.siblingNames),
+    ...(input.override?.siblingNames ?? []),
+  ];
+  const schoolName =
+    input.override?.schoolName ??
+    (typeof externalSchool?.name === "string" ? externalSchool.name : null) ??
+    (typeof supportPrefs.schoolName === "string" ? supportPrefs.schoolName : null);
+  const identifiers = [
+    input.learnerId,
+    ...stringListOf(supportPrefs.identifiers),
+    ...(input.override?.identifiers ?? []),
+  ];
+  return { legalName, preferredName, nicknames, guardianNames, siblingNames, schoolName, identifiers };
+}
+
+function safeStudioSupportLine(line: string): string | null {
+  const cleaned = line
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return null;
+  const bounded = cleaned.length <= LESSON_STUDIO_SUPPORT_MAX_CHARS ? cleaned : `${cleaned.slice(0, LESSON_STUDIO_SUPPORT_MAX_CHARS - 1).trimEnd()}.`;
+  if (bounded.length > LESSON_STUDIO_SUPPORT_MAX_CHARS || LESSON_STUDIO_DENY_SENSITIVE.test(bounded)) return null;
+  return bounded;
+}
+
+/**
+ * Derive executive-function supports (`@aivo/executive-function` `breakDownTask`)
+ * for a Studio assignment: chunking flag, max step count, micro-step breakdown,
+ * checklist, and model-facing support lines.
+ */
+export function buildStudioExecutiveFunctionPlan(input: {
+  assignmentId: string;
+  objectiveText: string;
+  planStepCount: number;
+  presentation: StudioPresentationFacts;
+  accommodations: readonly string[];
+}): StudioExecutiveFunctionPlan {
+  const chunkSize = input.presentation.presentation.chunkSize;
+  const hasChunkToken = input.accommodations.some((token) => CHUNKING_ACCOMMODATION_PATTERN.test(token));
+  const chunkingRequired = chunkSize <= 2 || input.presentation.presentation.focusMode || hasChunkToken;
+  const breakdown = breakDownTask({
+    taskId: input.assignmentId,
+    title: input.objectiveText,
+  });
+  const checklist = breakdown.steps.map((step) => step.label);
+  const maxStepCount = chunkingRequired
+    ? Math.max(1, Math.min(input.planStepCount, chunkSize <= 1 || hasChunkToken ? breakdown.steps.length : 6))
+    : input.planStepCount;
+
+  const supports: string[] = [];
+  if (chunkingRequired) {
+    const chunkDirective = safeStudioSupportLine(
+      `Chunk tasks into short micro-steps (at most ${maxStepCount} steps, chunk size ${chunkSize}).`,
+    );
+    if (chunkDirective) supports.push(chunkDirective);
+    const checklistDirective = safeStudioSupportLine(
+      `Provide a step-by-step micro-step checklist: ${checklist.join("; ")}.`,
+    );
+    if (checklistDirective) supports.push(checklistDirective);
+  }
+  return {
+    chunkingRequired,
+    chunkSize,
+    maxStepCount,
+    breakdown,
+    checklist,
+    supports,
+  };
+}
+
+/**
+ * Verify a generated or authored Studio lesson against the resolved plan's
+ * required accommodations and executive-function chunking bounds (WS4.4 / WS4.7).
+ */
+export function verifyStudioLessonAccommodations(
+  resolved: ResolvedStudioPlan,
+  lesson: VerifiableLesson,
+  renderProfileOverrides: Partial<VerifiableRenderProfile> = {},
+  options: AccommodationVerificationOptions = {},
+): AccommodationVerificationResult {
+  const effectiveRenderProfile: VerifiableRenderProfile = {
+    readAloud: resolved.presentation.presentation.readAloud,
+    readAloudAuto: resolved.presentation.presentation.readAloud,
+    reducedMotion: resolved.presentation.presentation.reducedMotion,
+    chunking: resolved.executiveFunction.chunkingRequired,
+    chunkSize: resolved.executiveFunction.chunkSize,
+    visualsFirst:
+      resolved.presentation.access.visualSupport === "high" ||
+      resolved.presentation.access.visualSupport === "moderate",
+    ...renderProfileOverrides,
+  };
+  const enrichedLesson: VerifiableLesson = {
+    ...lesson,
+    presentation: {
+      chunkSize: resolved.presentation.presentation.chunkSize,
+      readAloud: resolved.presentation.presentation.readAloud,
+      reducedMotion: resolved.presentation.presentation.reducedMotion,
+      focusMode: resolved.presentation.presentation.focusMode,
+      ...(lesson.presentation ?? {}),
+    },
+    executiveFunction: lesson.executiveFunction ?? {
+      chunked: resolved.executiveFunction.chunkingRequired,
+      chunkSize: resolved.executiveFunction.chunkSize,
+      maxStepCount: resolved.executiveFunction.maxStepCount,
+      checklist: resolved.executiveFunction.checklist,
+    },
+  };
+  const required = [...resolved.requiredAccommodations];
+  if (resolved.executiveFunction.chunkingRequired && !required.some((t) => CHUNKING_ACCOMMODATION_PATTERN.test(t))) {
+    required.push("chunking");
+  }
+  return verifyAccommodationsOnLesson(enrichedLesson, effectiveRenderProfile, required, {
+    ...(resolved.presentation.maxChoices !== undefined ? { maxChoices: resolved.presentation.maxChoices } : {}),
+    maxStepsForChunking: resolved.executiveFunction.maxStepCount,
+    ...options,
+  });
 }
 
 /**
@@ -353,7 +697,14 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const planRecord = assignment.plan as StudioPlanRecord;
 
   const [learnerRow] = await db
-    .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+    .select({
+      id: learners.id,
+      name: learners.name,
+      gradeLevel: learners.gradeLevel,
+      curriculumAlignment: learners.curriculumAlignment,
+      supportPreferences: learners.supportPreferences,
+      externalSchool: learners.externalSchool,
+    })
     .from(learners)
     .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
     .limit(1);
@@ -366,11 +717,13 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     return { ok: false, code: "lesson_generation_unavailable", reason: "pending_parent_approval" };
   }
 
-  const lookup = await lookupGoverningProfile(db, { tenantId, learnerId });
+  const lookup = await (options.lookupProfile ?? lookupGoverningProfile)(db, { tenantId, learnerId });
   if (lookup.status === "temporarily_unavailable") return { ok: false, code: "lesson_generation_unavailable", reason: "profile_temporarily_unavailable" };
   if (lookup.status === "authority_withdrawn") return { ok: false, code: "lesson_generation_withheld", reason: "profile_authority_withdrawn" };
 
-  const prefs = await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
+  const prefs = options.readAccessibilityPrefs
+    ? await options.readAccessibilityPrefs(db, learnerId)
+    : await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
   const brainAccommodations = ((brainRow.activeAccommodations as string[] | null) ?? []).filter((token) => typeof token === "string");
   const governed = governedPlanningInputs({ lookup, tutorSlug: assignment.tutorSlug, brainAccommodations, prefs });
 
@@ -380,10 +733,28 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   if (!targetGrade) return { ok: false, code: "lesson_generation_unavailable", reason: "grade_target_unresolvable" };
   const deliveryLevels = (alignment.delivery_levels ?? {}) as Record<string, unknown>;
   const subjectKey = planRecord.subjectSlug;
-  const deliveryLevel =
-    (typeof deliveryLevels[subjectKey] === "string" ? (deliveryLevels[subjectKey] as string) : null) ??
+  // SUB-05: read the level under every key a writer uses for this subject (the probe and the finalizer write
+  // canonical keys; Compass writes its umbrella domain's key).
+  const keyedDeliveryLevel = deliveryLevelKeysFor(planRecord)
+    .map((key) => deliveryLevels[key])
+    .find((level): level is string => typeof level === "string");
+  const storedDeliveryLevel =
+    (keyedDeliveryLevel ?? null) ??
     (typeof alignment.delivery_level === "string" ? alignment.delivery_level : null) ??
     (targetGrade === "Pre-K" ? "K" : targetGrade);
+  // D-08: an approved difficulty variation (smaller_step, later_start,
+  // narrower_scope, same_level_with_supports) decides this subject's served
+  // band and its supports; an approved stretch never passes one band above
+  // the enrolled grade.
+  const variationSubject = canonicalSubjectKey(planRecord.subject) ?? subjectKey;
+  const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
+  const appliedVariation = activeAppliedVariation(
+    learnerRow.curriculumAlignment,
+    variationSubject,
+    new Date(),
+    variationRecordedAt ? await completedLessonsSince(db, learnerId, planRecord.subject, variationRecordedAt) : null,
+  );
+  const deliveryLevel = withinStretchLimit(appliedVariation?.servedBand ?? storedDeliveryLevel, enrolled);
   const functioningLevel = ((brainRow.functioningLevelProfile as { level?: string } | null)?.level as string | undefined) ?? "STANDARD";
 
   const { plan: rawAccess } = resolveAccessLevel({
@@ -398,37 +769,88 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     scaffoldRung: 1,
   });
   const access = applyRequiredSupportFloor(rawAccess, governed.earlySupports);
-  const presentation = studioPresentationFor({ access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
-  if (!presentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
+  const reportedLevel = (brainRow.functioningLevelProfile as { level?: unknown } | null)?.level;
+  const approvedLevel = (["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const).find(level => level === reportedLevel);
+  const approvedPresentation = studioPresentationFor({ functioningLevel: approvedLevel, access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
+  if (!approvedPresentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
+  const presentation = presentationWithAppliedVariation(approvedPresentation, appliedVariation);
 
-  // CR-E: the de-identified goal statements, for the model payload only.
-  let learnerContext: GenerationLearnerContext | null = null;
-  try {
-    const resolve = createLearnerContextResolver(db, {
-      tenantId,
-      learnerId,
-      subject: planRecord.subject,
-      lookup,
-      accessPlan: access,
-      functioningLevel,
-      activeAccommodations: governed.plannerInputs.activeAccommodations,
-      // No interest theme: the studio context carries no scenario theme.
-      resolveInterestTheme: async () => null,
-      learnerNames: [learnerRow.name],
-      ...(options.iepDeps ? { iepDeps: options.iepDeps } : {}),
+  const learnerPiiDenylist = extractLearnerPiiDenylist({
+    learnerId,
+    learnerRow: learnerRow as Record<string, unknown>,
+    override: options.learnerPiiDenylist ?? null,
+  });
+
+  const defaultResolveInterestTheme = async (): Promise<string | null> =>
+    extractInterestThemeFromProfile({
+      learnerRow: learnerRow as Record<string, unknown>,
+      brainRow: brainRow as Record<string, unknown>,
+      denylist: learnerPiiDenylist,
     });
+
+  // WS4.1 + CR-E: resolve learner context and fail closed on any thrown error
+  // or unavailable IEP — never catch-to-null and generate without IEP context.
+  let learnerContext: GenerationLearnerContext;
+  try {
+    const resolve =
+      options.learnerContextResolver ??
+      createLearnerContextResolver(db, {
+        tenantId,
+        learnerId,
+        subject: planRecord.subject,
+        lookup,
+        accessPlan: access,
+        functioningLevel,
+        activeAccommodations: governed.plannerInputs.activeAccommodations,
+        resolveInterestTheme: options.resolveInterestTheme ?? defaultResolveInterestTheme,
+        learnerNames: [learnerRow.name],
+        learnerPiiDenylist,
+        ...(options.injectionClassifier ? { injectionClassifier: options.injectionClassifier } : {}),
+        ...(options.iepDeps ? { iepDeps: options.iepDeps } : {}),
+      });
     learnerContext = await resolve({ skillCode: objective.graphSkillId ?? objective.id, standardCodes: objective.standardCodes ?? [] });
   } catch {
-    learnerContext = null;
+    return { ok: false, code: "lesson_generation_unavailable", reason: "learner_context_resolver_failed" };
   }
-  if (learnerContext?.iep.state === "unavailable") {
+  const servable = assertIepContextServable(learnerContext);
+  if (!servable.ok) {
     // The IEP could not be read: a lesson is never generated without what the plan requires.
-    return { ok: false, code: "lesson_generation_unavailable", reason: "iep_temporarily_unavailable" };
+    return { ok: false, code: servable.code, reason: servable.reason };
   }
-  const goalSupports = iepGoalSupportsForLessonStudio(learnerContext);
-  const goalStatements = learnerContext?.iep.state === "in_force" ? [...learnerContext.iep.goalSummary.statements] : [];
 
-  const supports = [...new Set([...accessPlanSupports(presentation), ...(planRecord.supports ?? []), ...goalSupports])].slice(0, 18);
+  const goalSupports = iepGoalSupportsForLessonStudio(learnerContext);
+  const goalStatements = learnerContext.iep.state === "in_force" ? [...learnerContext.iep.goalSummary.statements] : [];
+
+  // WS4.7: wire governed interest theme and @aivo/executive-function supports.
+  const interestTheme = sanitizeInterestTheme(learnerContext.interestTheme, learnerPiiDenylist);
+  const themeSupports: string[] = [];
+  if (interestTheme) {
+    const line = safeStudioSupportLine(
+      `Scenario theme (setting only; never change the task or objective): ${interestTheme}.`,
+    );
+    if (line) themeSupports.push(line);
+  }
+
+  const executiveFunction = buildStudioExecutiveFunctionPlan({
+    assignmentId: assignment.assignmentId,
+    objectiveText: objective.text,
+    planStepCount: planRecord.stepCount,
+    presentation,
+    accommodations: governed.plannerInputs.activeAccommodations,
+  });
+
+  // Variation lines come first so the 18-line cap never drops them.
+  const supports = [
+    ...new Set([
+      ...appliedVariationSupports(appliedVariation),
+      ...accessPlanSupports(presentation),
+      ...executiveFunction.supports,
+      ...themeSupports,
+      ...(planRecord.supports ?? []),
+      ...goalSupports,
+      ...functioningLevelSupports(approvedLevel),
+    ]),
+  ].slice(0, 18);
   const readingGrade = gradeOf(access.readingDemand) ?? targetGrade;
   const instructionalLevel =
     readingGrade === targetGrade ? gradePhrase(targetGrade) : `${gradePhrase(readingGrade)} reading level; ${gradePhrase(targetGrade)} objective`;
@@ -439,7 +861,8 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     revision: governed.plannerInputs.profileRevision,
     access: { presentation: presentation.presentation, access: presentation.access, maxChoices: presentation.maxChoices ?? null, supports },
   });
-  const stepOccurrences = (assignment.stepOccurrences as string[]).slice(0, planRecord.stepCount);
+  const effectiveStepCount = Math.min(planRecord.stepCount, executiveFunction.maxStepCount);
+  const stepOccurrences = (assignment.stepOccurrences as string[]).slice(0, effectiveStepCount);
 
   const plan: TrustedLessonPlan = {
     request: {
@@ -475,20 +898,33 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     ...(planRecord.sourceMaterials?.length ? { sourceMaterials: planRecord.sourceMaterials.map((m) => ({ label: m.label, text: m.text })) } : {}),
   };
 
+  const requiredAccommodations =
+    lookup.status === "approved"
+      ? [...new Set([...lookup.requiredAccommodations])]
+      : [];
+
   return {
     ok: true,
     plan,
     context,
     presentation,
     goalStatements,
-    iepInForce: learnerContext?.iep.state === "in_force",
+    iepInForce: learnerContext.iep.state === "in_force",
+    interestTheme,
+    executiveFunction,
+    requiredAccommodations,
     server: {
       profileRevisionId: governed.plannerInputs.profileRevision?.id ?? null,
       brainStateId: brainRow.id ? String(brainRow.id) : null,
       brainVersion: typeof brainRow.version === "number" ? brainRow.version : null,
       functioningLevel,
       targetGrade,
-      learnerContextFingerprint: learnerContext?.fingerprint ?? null,
+      readingLevel: readingGrade === "Pre-K" ? "K" : readingGrade,
+      locale: studioLocaleCode(planRecord.language),
+      appliedVariation: appliedVariation
+        ? { kind: appliedVariation.kind, recommendationId: appliedVariation.recommendationId, servedBand: appliedVariation.servedBand, deferred: appliedVariation.deferred }
+        : null,
+      learnerContextFingerprint: learnerContext.fingerprint ?? null,
     },
   };
 }
@@ -497,6 +933,233 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
 export function stepEvidenceCeilings(planRecord: Pick<StudioPlanRecord, "practiceStepIndexes">, tools: readonly GeneratedTool[]): Array<"practice" | "observed" | "review"> {
   const practice = new Set(planRecord.practiceStepIndexes ?? []);
   return tools.map((tool, index) => (practice.has(index) ? "practice" : tool === "observe" ? "observed" : "review"));
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const CANONICAL_SUBJECT_LABELS: Record<string, string> = {
+  math: "Mathematics",
+  mathematics: "Mathematics",
+  ela: "English Language Arts",
+  reading: "Reading",
+  writing: "Writing",
+  science: "Science",
+  social_studies: "Social Studies",
+  history: "History",
+  spanish: "Spanish",
+  world_languages: "World Languages",
+  computer_science: "Computer Science",
+  music: "Music",
+  art: "Art",
+  sel: "Social-Emotional Learning",
+  life_skills: "Life Skills",
+  life: "Life Skills",
+  executive_function: "Executive Function",
+  speech: "Speech & Language",
+  health: "Health & Wellness",
+};
+
+function deliveryLevelKeysFor(plan: Pick<StudioPlanRecord, "subject" | "subjectSlug">): string[] {
+  const meta = isSubjectId(plan.subjectSlug) ? getSubjectMeta(plan.subjectSlug) : null;
+  const keys = [
+    plan.subjectSlug,
+    canonicalSubjectKey(plan.subjectSlug),
+    canonicalSubjectKey(plan.subject),
+    ...(meta ? [canonicalSubjectKey(meta.name), canonicalSubjectKey(meta.domain)] : []),
+    ...umbrellaSubjectKeys(plan.subject),
+  ].filter((key): key is string => typeof key === "string" && key.length > 0);
+  return [...new Set(keys.flatMap((key) => [key, key.replace(/-/g, "_")]))];
+}
+
+let servingSkills: Map<string, Skill> | null = null;
+function servingSkillById(id: string): Skill | null {
+  if (!servingSkills) {
+    servingSkills = new Map();
+    for (const graph of SERVING_GRAPHS) for (const skill of graph.skills) {
+      const key = normalizeCurriculumSkillId(skill.id);
+      if (!servingSkills.has(key)) servingSkills.set(key, skill);
+    }
+  }
+  return servingSkills.get(normalizeCurriculumSkillId(id)) ?? null;
+}
+
+function tutorSubjectKeys(subjectId: string): Array<string | null> {
+  const meta = isSubjectId(subjectId) ? getSubjectMeta(subjectId) : null;
+  return [canonicalSubjectKey(subjectId), ...(meta ? [canonicalSubjectKey(meta.name)] : [])];
+}
+
+function subjectDisplayForSlug(slug: string): string {
+  const key = slug.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return CANONICAL_SUBJECT_LABELS[key] ?? slug.trim();
+}
+
+/**
+ * LS1.5 — Ensure an active `lesson_studio_assignments` row exists for a Today
+ * `learner_plan_task_occurrences` record.
+ *
+ * Reads the subject and objective from the objective's structured curriculum
+ * record (`curriculum_unit_objectives` -> `curriculum_version_units` ->
+ * `curriculum_versions`) or the canonical tutor-to-subject registry
+ * (`getSubjectsForTutor`), never by guessing from free text. Idempotent per
+ * `(tenantId, learnerId, taskOccurrenceId)`.
+ */
+export async function ensureStudioAssignmentForOccurrence(
+  db: any,
+  input: {
+    tenantId: string;
+    learnerId: string;
+    taskOccurrenceId: string;
+    createdBy?: string;
+  },
+): Promise<{ outcome: "existing" | "created"; assignment: StudioAssignmentRow } | null> {
+  const [existing] = (await db
+    .select()
+    .from(lessonStudioAssignments)
+    .where(
+      and(
+        eq(lessonStudioAssignments.tenantId, input.tenantId),
+        eq(lessonStudioAssignments.learnerId, input.learnerId),
+        eq(lessonStudioAssignments.taskOccurrenceId, input.taskOccurrenceId),
+        eq(lessonStudioAssignments.status, "active"),
+      ),
+    )
+    .limit(1)) as StudioAssignmentRow[];
+  if (existing) return { outcome: "existing", assignment: existing };
+
+  if (!UUID_RE.test(input.taskOccurrenceId)) return null;
+
+  const [occurrence] = await db
+    .select()
+    .from(learnerPlanTaskOccurrences)
+    .where(
+      and(
+        eq(learnerPlanTaskOccurrences.id, input.taskOccurrenceId),
+        eq(learnerPlanTaskOccurrences.tenantId, input.tenantId),
+        eq(learnerPlanTaskOccurrences.learnerId, input.learnerId),
+      ),
+    )
+    .limit(1);
+  if (!occurrence || !occurrence.tutorSlug || !isTutorKey(occurrence.tutorSlug)) {
+    return null;
+  }
+
+  const tutorSlug = occurrence.tutorSlug as TutorKey;
+  // SUB-05: the subject is the one of the tutor's subjects the skill belongs to, not always the first.
+  // STU-02: the objective is the skill graph's title and description, never the raw id; a skill of a subject
+  // another tutor teaches gets no studio assignment from this one.
+  const tutorSubjects: string[] = getSubjectsForTutor(tutorSlug);
+  const graphSkill = occurrence.graphSkillId ? servingSkillById(occurrence.graphSkillId) : null;
+  const skillSubjectKey = graphSkill ? canonicalSubjectKey(graphSkill.subject) : null;
+  const skillSubject = skillSubjectKey ? tutorSubjects.find((s) => tutorSubjectKeys(s).includes(skillSubjectKey)) : undefined;
+  const otherTutorsSubject =
+    !skillSubject && skillSubjectKey
+      ? ALL_SUBJECT_IDS.find((id) => getTutorKeyForSubject(id) !== tutorSlug && tutorSubjectKeys(id).includes(skillSubjectKey))
+      : undefined;
+  if (otherTutorsSubject) {
+    learningRouteLog.logger.warn(
+      { event: "lesson_studio.objective_subject_mismatch", tutorSlug, graphSkillId: occurrence.graphSkillId, skillSubject: skillSubjectKey },
+      "studio assignment not created: the skill is not in a subject this tutor teaches",
+    );
+    return null;
+  }
+  let subjectSlug: string = skillSubject ?? tutorSubjects[0] ?? "math";
+  let subject = subjectDisplayForSlug(subjectSlug);
+  let targetGrade: string | null = null;
+  let objectiveText = graphSkill
+    ? `${graphSkill.title}: ${graphSkill.description}`
+    : occurrence.graphSkillId
+      ? `Demonstrate mastery of curriculum skill ${occurrence.graphSkillId}`
+      : `Demonstrate mastery of assigned ${subject} objective`;
+  const standardCodes: string[] = [];
+
+  if (occurrence.objectiveId && UUID_RE.test(occurrence.objectiveId)) {
+    try {
+      const [curriculumRow] = await db
+        .select({
+          objectiveText: curriculumUnitObjectives.objectiveText,
+          subject: curriculumVersions.subject,
+          gradeLevel: curriculumVersions.gradeLevel,
+        })
+        .from(curriculumUnitObjectives)
+        .innerJoin(curriculumVersionUnits, eq(curriculumVersionUnits.id, curriculumUnitObjectives.unitId))
+        .innerJoin(curriculumVersions, eq(curriculumVersions.id, curriculumVersionUnits.versionId))
+        .where(eq(curriculumUnitObjectives.id, occurrence.objectiveId))
+        .limit(1);
+      if (curriculumRow) {
+        const rawSubject = String(curriculumRow.subject ?? "").trim();
+        if (rawSubject) {
+          subjectSlug = canonicalSubjectKey(rawSubject) ?? subjectSlug;
+          subject = subjectDisplayForSlug(rawSubject);
+        }
+        if (curriculumRow.gradeLevel) targetGrade = String(curriculumRow.gradeLevel);
+        if (curriculumRow.objectiveText) objectiveText = String(curriculumRow.objectiveText);
+      }
+    } catch {
+      /* curriculum tables optional in lightweight unit test DBs; tutor subject registry remains authoritative */
+    }
+  }
+
+  const assignmentId = `planner:${occurrence.assignmentId ?? occurrence.planId}:${occurrence.slotKey}`;
+  const occurrenceId = occurrence.id;
+  const stepCount = 4;
+  const objective: StudioObjective = {
+    id: occurrence.objectiveId ?? occurrence.graphSkillId ?? `obj:${occurrence.slotKey}`,
+    version: occurrence.contentVersion ?? "1",
+    text: objectiveText,
+    graphSkillId: occurrence.graphSkillId ?? null,
+    standardCodes,
+  };
+  const rubric: StudioRubric = {
+    id: `rubric:${subjectSlug}:v1`,
+    version: "1",
+    source: "host_authored",
+    criteria: [
+      {
+        id: "c1",
+        text: `Produce observable evidence demonstrating: ${objectiveText}`.slice(0, 450),
+        tools: ["mark", "order", "model", "compose", "sketch", "board"],
+      },
+    ],
+    allowedModes: ["manipulate", "type", "ink", "dictate"],
+  };
+  const plan: StudioPlanRecord = {
+    subject,
+    subjectSlug,
+    ...(targetGrade ? { targetGrade } : {}),
+    stepCount,
+    allowedTools: ["mark", "order", "model", "compose", "sketch", "board"],
+  };
+
+  const inserted = await db
+    .insert(lessonStudioAssignments)
+    .values({
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      assignmentId,
+      occurrenceId,
+      taskOccurrenceId: occurrence.id,
+      tutorSlug,
+      status: "active",
+      objective,
+      rubric,
+      scoring: null,
+      plan,
+      stepOccurrences: [],
+      createdBy: (input.createdBy ?? "planner").slice(0, 64),
+    })
+    .returning();
+  const row = inserted[0] as StudioAssignmentRow | undefined;
+  if (!row) return null;
+  const stepOccurrences = studioStepOccurrences(row.id, stepCount);
+  const updated = await db
+    .update(lessonStudioAssignments)
+    .set({ stepOccurrences })
+    .where(eq(lessonStudioAssignments.id, row.id))
+    .returning();
+  return {
+    outcome: "created",
+    assignment: (updated[0] as StudioAssignmentRow | undefined) ?? { ...row, stepOccurrences },
+  };
 }
 
 export { sha256 as studioSha256 };

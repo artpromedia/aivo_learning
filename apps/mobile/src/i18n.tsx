@@ -70,12 +70,20 @@ import mobileJa from "./messages/ja.json";
 import mobileKo from "./messages/ko.json";
 import mobileAr from "./messages/ar.json";
 import mobileHi from "./messages/hi.json";
+import accountEntry from "./messages/account-entry/catalog.json";
+
+function mobileCatalog(locale: SupportedLocale, shared: unknown, overlay: { mobile: Record<string, unknown> }) {
+  return mergeCatalogOverlay(shared, {
+    ...overlay,
+    mobile: { ...overlay.mobile, accountEntry: accountEntry[locale] },
+  });
+}
 
 /** Every supported catalog, keyed by locale id. English is the source/fallback. */
 const CATALOGS: Record<SupportedLocale, unknown> = {
-  en: mergeCatalogOverlay(en, mobileEn), es: mergeCatalogOverlay(es, mobileEs), fr: mergeCatalogOverlay(fr, mobileFr),
-  de: mergeCatalogOverlay(de, mobileDe), pt: mergeCatalogOverlay(pt, mobilePt), zh: mergeCatalogOverlay(zh, mobileZh),
-  ja: mergeCatalogOverlay(ja, mobileJa), ko: mergeCatalogOverlay(ko, mobileKo), ar: mergeCatalogOverlay(ar, mobileAr), hi: mergeCatalogOverlay(hi, mobileHi),
+  en: mobileCatalog("en", en, mobileEn), es: mobileCatalog("es", es, mobileEs), fr: mobileCatalog("fr", fr, mobileFr),
+  de: mobileCatalog("de", de, mobileDe), pt: mobileCatalog("pt", pt, mobilePt), zh: mobileCatalog("zh", zh, mobileZh),
+  ja: mobileCatalog("ja", ja, mobileJa), ko: mobileCatalog("ko", ko, mobileKo), ar: mobileCatalog("ar", ar, mobileAr), hi: mobileCatalog("hi", hi, mobileHi),
 };
 
 /** Look a key up in the active locale, falling back to English per key. */
@@ -101,6 +109,7 @@ export function detectDeviceLocale(): SupportedLocale {
 /* ------------------------------- locale context ------------------------------ */
 
 export interface LocaleContextValue {
+  localeReady: boolean;
   locale: SupportedLocale;
   setLocale: (locale: string) => void;
   dir: "ltr" | "rtl";
@@ -114,6 +123,7 @@ export interface LocaleContextValue {
 }
 
 const LocaleContext = createContext<LocaleContextValue>({
+  localeReady: true,
   locale: DEFAULT_LOCALE,
   setLocale: () => {},
   dir: "ltr",
@@ -232,6 +242,7 @@ export function LocaleProvider({
     () => ({
       locale,
       setLocale,
+      localeReady,
       dir: isRTL(locale) ? "rtl" : "ltr",
       layoutDirection,
       needsRestart,
@@ -239,7 +250,7 @@ export function LocaleProvider({
       supportedLocales: SUPPORTED_LOCALES,
       nativeName: (l) => LOCALE_NATIVE_NAMES[l],
     }),
-    [locale, setLocale, needsRestart, layoutDirection, awaitPersistedLocale],
+    [locale, localeReady, setLocale, needsRestart, layoutDirection, awaitPersistedLocale],
   );
 
   return (

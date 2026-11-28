@@ -140,12 +140,17 @@ export function resolveLearnerTutorAccess(
     sponsorshipType = n.sponsorshipType;
   }
 
-  // Consumer floor (`downgraded_to_free`): a Pro/Premium learner whose
-  // subscription lapsed (trial expired without a card, cancellation took
-  // effect, terminal payment failure) is resolved as Free — Sage + Nova on
-  // the weekly 60-minute pool — never as "no access". Learner data and the
-  // core-tutor promise survive every consumer lifecycle exit.
-  if (planId === "pro" || planId === "premium") {
+  // Consumer & sponsorship expiry floor (`downgraded_to_free`):
+  //   - A Pro/Premium learner whose subscription lapsed is resolved as Free.
+  //   - An enterprise/sponsored learner whose contract has EXPIRED (past term
+  //     and grace) also floors to Free — Sage + Nova on the weekly 60-minute
+  //     pool — so learner data stays with the family and learning is never
+  //     locked out (J1.5). Explicitly SUSPENDED contracts remain denied.
+  if (sponsorshipType === "enterprise" && input.enterpriseContract?.status === "expired") {
+    downgradedFromPlanId = planId;
+    planId = "free";
+    sponsorshipType = "free";
+  } else if (planId === "pro" || planId === "premium") {
     const status = input.subscriptionStatus;
     const active =
       status !== "missing" &&

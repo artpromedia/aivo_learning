@@ -35,6 +35,7 @@ import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle, tutorInk } from "../identity";
+import { explainerMediaHref } from "@/lib/api/profile-visibility";
 import { ExplainerPlayer, type ExplainerPlayerStats } from "./ExplainerPlayer";
 
 const REPORT_CATEGORIES = [
@@ -79,7 +80,12 @@ export function ExplainerCard({
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [reportOpen, setReportOpen] = React.useState(false);
   const [reportSent, setReportSent] = React.useState(false);
+  const [videoFailed, setVideoFailed] = React.useState(false);
   const reportInvokerRef = React.useRef<HTMLButtonElement | null>(null);
+
+  React.useEffect(() => {
+    setVideoFailed(false);
+  }, [explainer.explainerId]);
 
   // Offer shown → one engagement event (never learning evidence).
   const shownLoggedRef = React.useRef(false);
@@ -194,26 +200,98 @@ export function ExplainerCard({
 
   // ---- playing ----------------------------------------------------------
   if (view === "playing") {
+    const forceStoryboard =
+      videoFailed ||
+      explainer.playbackMode === "storyboard_client_tts" ||
+      Boolean(explainer.fallbackReason);
+    const readyVideo =
+      !forceStoryboard && explainer.render?.status === "ready"
+        ? (explainer.media ?? []).find(
+            (m) => (m.kind === "mp4" || m.kind === "low_data_mp4") && Boolean(explainerMediaHref(m.endpoint)),
+          ) ?? null
+        : null;
+    const videoSrc = readyVideo ? explainerMediaHref(readyVideo.endpoint) : null;
+    const captionsRendition = readyVideo
+      ? (explainer.media ?? []).find(
+          (m) => m.kind === "captions" && Boolean(explainerMediaHref(m.endpoint)),
+        ) ?? null
+      : null;
+    const captionsSrc = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
+    const effectivePlaybackMode = videoSrc ? "encoded_video" : "storyboard_client_tts";
+
     return (
       <section
+        data-testid="explainer-playing-surface"
+        data-playback-mode={effectivePlaybackMode}
+        data-fallback-reason={explainer.fallbackReason ?? ""}
         className="rounded-lg border p-3"
         style={{ background: tutor.tint, borderColor: tutor.border }}
       >
-        {/* Skip lives INSIDE the player chrome now (board 2g): always
-            visible, one tap, no confirmation, and it travels with the
-            player into fullscreen. */}
-        <ExplainerPlayer
-          script={script}
-          tutorColor={tutor.color}
-          tutorInk={tutorInk(tutor)}
-          tutorName={tutor.name}
-          largeText={largeText}
-          captionsLocked={captionsLocked}
-          reducedMotionPreferred={reducedMotionPreferred}
-          onComplete={onComplete}
-          onSkip={onSkip}
-          onEvent={onEvent}
-        />
+        {videoSrc ? (
+          <div className="space-y-2">
+            <video
+              data-testid="explainer-encoded-video"
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full rounded-lg bg-black"
+              src={videoSrc}
+              onEnded={() =>
+                onComplete({ watchedPct: 100, speedUsed: 1, captionsOn: true })
+              }
+              onError={() => {
+                setVideoFailed(true);
+                onEvent("explainer_fallback_used", {
+                  fallbackKind: "storyboard_client_tts",
+                  cause: "video_error",
+                });
+              }}
+            >
+              {captionsSrc && captionsRendition ? (
+                <track
+                  kind="captions"
+                  default
+                  src={captionsSrc}
+                  srcLang={captionsRendition.language ?? script.locale ?? "en"}
+                  label={t("captionsOnChip")}
+                />
+              ) : null}
+            </video>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-muted">
+                {t("captionsOnChip")}
+              </span>
+              <button
+                type="button"
+                data-testid="explainer-video-skip"
+                onClick={() => onSkip("playing", 0)}
+                className={cn(
+                  "min-h-[44px] rounded-lg border border-subtle bg-white px-3 text-xs font-extrabold text-ink",
+                  FOCUS_RING,
+                )}
+                style={ringStyle(tutor.color)}
+              >
+                {t("skip")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Skip lives INSIDE the player chrome now (board 2g): always
+             visible, one tap, no confirmation, and it travels with the
+             player into fullscreen. */
+          <ExplainerPlayer
+            script={script}
+            tutorColor={tutor.color}
+            tutorInk={tutorInk(tutor)}
+            tutorName={tutor.name}
+            largeText={largeText}
+            captionsLocked={captionsLocked}
+            reducedMotionPreferred={reducedMotionPreferred}
+            onComplete={onComplete}
+            onSkip={onSkip}
+            onEvent={onEvent}
+          />
+        )}
         {reportRow}
         {reportDialog}
       </section>

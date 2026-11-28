@@ -287,6 +287,21 @@ export function compileTeachingLesson(
           objectiveRole: "target",
           constructId: program.objective.targetSkillId,
         });
+        // The learner says the idea back before the model: production between
+        // two teaching steps, never a check.
+        steps.push({
+          id: `${node.id}~say`,
+          stage: "learn",
+          kind: "speak",
+          prompt: "Say the big idea back in your own words.",
+          micSeed: r.explain.chunks[r.explain.chunks.length - 1] ?? r.explain.prompt,
+          masteryDelta: 0,
+          hints: [],
+          purpose: "practice",
+          objectiveRole: "target",
+          constructId: program.objective.targetSkillId,
+          brainWhy: "Saying it back helps it stick. This one is practice, not a test.",
+        });
         break;
       case "model": {
         const last = node.beats[node.beats.length - 1]!;

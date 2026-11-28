@@ -61,7 +61,10 @@ def trace_span(name: str, correlation_id: str, **attrs: object) -> Iterator[Span
             # Best-effort attribute enrichment: an unserializable attr value
             # must never break the traced operation itself.
             with contextlib.suppress(Exception):
-                otel_span.set_attribute(k, v)
+                if isinstance(v, (bool, str, bytes, int, float)):
+                    otel_span.set_attribute(k, v)
+                elif v is not None:
+                    otel_span.set_attribute(k, str(v))
     try:
         yield span
     except Exception as exc:

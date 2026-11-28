@@ -2,7 +2,7 @@ import { subjectFor, type EventName } from "@aivo/events";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions, matchesLegacyInternalSecret, resolveServiceIdentity } from "@aivo/security";
-import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
+import { DEFAULT_PUBLIC_PATHS, registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
 import {
@@ -11,11 +11,13 @@ import {
   startSafeCron,
 } from "@aivo/scheduling";
 import { registerRecommendationRoutes, defaultStore } from "./routes/recommendations.js";
+import { registerFamilyRecommendationErasure } from "./routes/governance.js";
 import { registerCandidateRoutes } from "./routes/candidates.js";
 import { registerProposeRoute } from "./routes/propose.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerInternalEvidenceCorrectionRoutes } from "./routes/internal-evidence-corrections.js";
 import { registerInternalRebaselineRoutes } from "./routes/internal-rebaseline-requests.js";
+import { registerInternalPlacementConsentRoutes } from "./routes/internal-placement-consent.js";
 import { registerInternalTransferTrialRoutes } from "./routes/internal-transfer-trials.js";
 import { registerSupportCaseRoutes, type SupportCaseRouteDeps } from "./routes/support-cases.js";
 import { runSupportCaseSweepOnce } from "./services/support-cases/sweep.js";
@@ -23,6 +25,7 @@ import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-st
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
 import { createObservationConsumer } from "./services/observation-consumer.js";
 import { dedupeAgainstPending } from "./services/progression-candidates.js";
+import { loadTenantEnrollmentFromDb } from "./services/difficulty-approvers.js";
 import { notifyCareTeamOfPending } from "./services/recommendation-notifier.js";
 import { retryFailedNotificationDeliveriesOnce } from "./services/notification-retry.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
@@ -67,6 +70,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
     registerEnterpriseAuthHook(app, {
       sourceService: SERVICE_NAME,
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/__governance/erase"],
       resolveService: (headers) =>
         resolveServiceIdentity(headers, { audience: SERVICE_NAME }),
       ...(internalToken
@@ -100,12 +104,20 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     );
   }
   const db = databaseUrl ? createDb(databaseUrl) : undefined;
+  registerFamilyRecommendationErasure(app, db);
   const store: RecommendationStore | undefined =
     options.store ?? (db ? new DrizzleRecommendationStore(db) : undefined);
 
   if (store) {
     const profiles = new ProfileStore();
-    registerRecommendationRoutes(app, { store, profiles, db });
+    registerRecommendationRoutes(app, {
+      store,
+      profiles,
+      db,
+      // WS1.6 (D3): every delivery-level decision resolves its approvers from
+      // the tenant's enrollment, not only D2 placement consent.
+      ...(db ? { loadTenantEnrollment: (tenantId: string) => loadTenantEnrollmentFromDb(db, tenantId) } : {}),
+    });
     registerCandidateRoutes(app, {
       store,
       db,
@@ -126,6 +138,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // F1 — owner-side supersede after evidence corrections (docs/product-success/feature-contracts.md#f1).
   registerInternalEvidenceCorrectionRoutes(app, db ?? null);
   registerInternalRebaselineRoutes(app, db ?? null);
+  registerInternalPlacementConsentRoutes(app, db ?? null);
   registerInternalTransferTrialRoutes(app, db ?? null);
   // F5 — human case resolution (docs/product-success/feature-contracts.md#f5):
   // Drizzle store + canonical learner-access resolver over the same db; the

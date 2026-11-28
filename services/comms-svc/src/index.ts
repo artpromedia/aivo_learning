@@ -19,6 +19,7 @@ import {
 } from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
 import { bootEnvContract } from "./boot-env.js";
+import { registerCommsErasure } from "./routes/governance.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
 import {
@@ -139,6 +140,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerActiveRoleHook(app);
 
   registerHealthRoutes(app, db);
+  registerCommsErasure(app, db);
   registerNotificationRoutes(app, db);
   registerNotificationTaskRoutes(app, db);
   registerBillingNotificationRoutes(app, db);

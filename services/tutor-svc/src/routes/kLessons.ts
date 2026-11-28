@@ -888,12 +888,14 @@ async function persistExtendedAttempt(db: any, input: PersistExtendedInput): Pro
 
 function historyOf(rows: AnswerRow[], projection: KProjection) {
   const servedStepIds = new Set(rows.map((r) => r.stepId));
+  const missesByStepId = new Map<string, number>();
   let lastMainStepId: string | null = null;
   for (const r of rows) {
+    if (r.result === "incorrect" || r.result === "support") missesByStepId.set(r.stepId, (missesByStepId.get(r.stepId) ?? 0) + 1);
     const served = projection.byId.get(r.stepId);
     if (served && served.order !== null) lastMainStepId = r.stepId;
   }
-  return { servedStepIds, lastMainStepId };
+  return { servedStepIds, lastMainStepId, missesByStepId };
 }
 
 /** Supported = guided phase, or a reteach already served for the skill in this session. */

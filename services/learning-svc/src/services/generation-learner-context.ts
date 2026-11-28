@@ -67,9 +67,22 @@ import {
 } from "@aivo/db";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { readBooleanFromSource } from "@aivo/feature-flags";
 import type { AccessPlan } from "@aivo/pedagogy";
 import { activityGradeNumber, type ActivityProfileInput, type LearnerWorkResponseMode } from "@aivo/lesson-shell";
-import { deidentifyGoalStatement, learnerNameParts, selectIepGoalSummary, type IepGoalSummary } from "./iep-goal-summary.js";
+import {
+  buildLearnerPiiDenylistTerms,
+  deidentifyGoalStatement,
+  deidentifyGoalStatementAsync,
+  learnerNameParts,
+  redactTextWithLearnerDenylist,
+  selectIepGoalSummary,
+  type IepGoalSummary,
+  type LearnerPiiDenylist,
+  type PromptInjectionClassifier,
+} from "./iep-goal-summary.js";
+
+export { buildLearnerPiiDenylistTerms, redactTextWithLearnerDenylist, type LearnerPiiDenylist };
 
 // /2 (order CR-E) adds `iep.goalSummary`. ai-svc reads /2 and still reads /1.
 export const GENERATION_LEARNER_CONTEXT_VERSION = "generation-learner-context/2" as const;
@@ -193,10 +206,26 @@ export interface LoadGovernedIepGoalsDeps {
   readLegacyGoals?: (db: unknown, learnerId: string) => Promise<LegacyGoalForGeneration[]>;
 }
 
-async function tenantIepPlane(db: any, tenantId: string): Promise<"canonical" | "legacy" | null> {
+async function tenantIepPlane(
+  db: any,
+  tenantId: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<"canonical" | "legacy" | null> {
+  // D-15: the same boolean spellings iep-svc accepts (true/1/yes/on).
+  if (readBooleanFromSource(env, "AIVO_KILL_IEP_CANONICAL_CUTOVER", false)) {
+    return "legacy";
+  }
   try {
-    const [row] = await db.select({ featureOverrides: districtSettings.featureOverrides }).from(districtSettings).where(eq(districtSettings.tenantId, tenantId)).limit(1);
-    return ((row?.featureOverrides ?? {}) as Record<string, unknown>).iepCanonicalCutover === true ? "canonical" : "legacy";
+    const [row] = await db
+      .select({ featureOverrides: districtSettings.featureOverrides })
+      .from(districtSettings)
+      .where(eq(districtSettings.tenantId, tenantId))
+      .limit(1);
+    const overrides = (row?.featureOverrides ?? {}) as Record<string, unknown>;
+    if (typeof overrides.iepCanonicalCutover === "boolean") {
+      return overrides.iepCanonicalCutover ? "canonical" : "legacy";
+    }
+    return readBooleanFromSource(env, "AIVO_FEATURE_IEP_CANONICAL_CUTOVER", false) ? "canonical" : "legacy";
   } catch {
     return null;
   }
@@ -276,24 +305,50 @@ async function legacyGoalsForGeneration(db: any, learnerId: string): Promise<Leg
  * counts, and on the legacy plane only the newest finalised IEP's active
  * goals carry text. A failed read is `unavailable`, never "no IEP".
  *
- * `learnerNames` is the learner's name as the learner record holds it. With
- * no name, no statement can be de-identified and none is returned.
+ * `learnerNames` is the learner's name as the learner record holds it, and
+ * `learnerPiiDenylist` carries preferred names, nicknames, guardians, siblings,
+ * school name, and id-linked identifiers. When `learnerNames` is empty,
+ * id-linked identifiers and standard PII redaction still apply instead of
+ * dropping every goal (WS4.3 / WS4.6).
  *
  * This is the one caller of
  * `readEffectiveCanonicalIepGoalStatementsForLessonGeneration`.
  */
 export async function loadGovernedIepGoalsForGeneration(
   db: unknown,
-  args: { tenantId: string; learnerId: string; lookup: PlannableLookup; learnerNames: readonly (string | null | undefined)[] },
+  args: {
+    tenantId: string;
+    learnerId: string;
+    lookup: PlannableLookup;
+    learnerNames: readonly (string | null | undefined)[];
+    learnerPiiDenylist?: LearnerPiiDenylist | null;
+    injectionClassifier?: PromptInjectionClassifier;
+  },
   deps: LoadGovernedIepGoalsDeps = {},
 ): Promise<GovernedIepLinks> {
   if (args.lookup.status !== "approved") return { state: "not_read" };
   const nameParts = learnerNameParts(args.learnerNames);
-  const withStatement = (links: IepGoalLink[], statements: readonly unknown[]): IepGoalForGeneration[] =>
-    links.map((link, index) => {
-      const result = deidentifyGoalStatement(statements[index], nameParts);
+  const denylist: LearnerPiiDenylist = {
+    ...(args.learnerPiiDenylist ?? {}),
+    identifiers: [...(args.learnerPiiDenylist?.identifiers ?? []), args.learnerId],
+  };
+  const withStatement = async (links: IepGoalLink[], statements: readonly unknown[]): Promise<IepGoalForGeneration[]> => {
+    if (args.injectionClassifier) {
+      return Promise.all(
+        links.map(async (link, index) => {
+          const result = await deidentifyGoalStatementAsync(statements[index], nameParts, {
+            denylist,
+            classifier: args.injectionClassifier,
+          });
+          return { ...link, statement: result.ok ? result.statement : null };
+        }),
+      );
+    }
+    return links.map((link, index) => {
+      const result = deidentifyGoalStatement(statements[index], nameParts, { denylist });
       return { ...link, statement: result.ok ? result.statement : null };
     });
+  };
   try {
     const plane = await (deps.readPlane ?? tenantIepPlane)(db, args.tenantId);
     if (plane === null) return { state: "unavailable" };
@@ -301,10 +356,10 @@ export async function loadGovernedIepGoalsForGeneration(
       const read = await (deps.readCanonicalGoals ?? readEffectiveCanonicalIepGoalStatementsForLessonGeneration)(db, { tenantId: args.tenantId, learnerId: args.learnerId });
       if (!read.inForce) return { state: "none" };
       const rows = read.goals.filter((g) => g && typeof g === "object").slice(0, 40);
-      return { state: "in_force", goals: withStatement(projectGoalLinks(rows), rows.map((g) => g.statement)) };
+      return { state: "in_force", goals: await withStatement(projectGoalLinks(rows), rows.map((g) => g.statement)) };
     }
     const rows = (await (deps.readLegacyGoals ?? legacyGoalsForGeneration)(db, args.learnerId)).filter((g) => g && typeof g === "object").slice(0, 40);
-    return rows.length > 0 ? { state: "in_force", goals: withStatement(projectGoalLinks(rows), rows.map((g) => g.statement)) } : { state: "none" };
+    return rows.length > 0 ? { state: "in_force", goals: await withStatement(projectGoalLinks(rows), rows.map((g) => g.statement)) } : { state: "none" };
   } catch {
     return { state: "unavailable" };
   }
@@ -452,6 +507,65 @@ export function learnerContextKeyPart(context: GenerationLearnerContext | null |
   return `sha256:${sha256Hex(stableStringify({ version: context.version, beyondRequired, interestTheme: context.interestTheme, iep }))}`;
 }
 
+export type IepContextServability =
+  | { ok: true; state: "in_force" | "none" | "not_read"; iepDigest: string | null }
+  | {
+      ok: false;
+      code: "lesson_generation_unavailable";
+      reason: "iep_temporarily_unavailable" | "learner_context_missing";
+      /**
+       * Callers may only fall back to a pre-generated reserve row that carries
+       * a known-good IEP digest; otherwise they MUST refuse generation.
+       */
+      allowReserveWithKnownGoodDigest: boolean;
+    };
+
+/**
+ * WS4.2 fail-closed gate for both Studio and lesson-shell callers:
+ * refuses generation when learnerContext is missing or `iep.state === "unavailable"`.
+ * Callers may only fall back to a reserve row whose digest matches a known-good
+ * IEP snapshot, else they must return `lesson_generation_unavailable`.
+ */
+export function assertIepContextServable(
+  learnerContext: GenerationLearnerContext | null | undefined,
+): IepContextServability {
+  if (!learnerContext) {
+    return {
+      ok: false,
+      code: "lesson_generation_unavailable",
+      reason: "learner_context_missing",
+      allowReserveWithKnownGoodDigest: true,
+    };
+  }
+  if (learnerContext.iep.state === "unavailable") {
+    return {
+      ok: false,
+      code: "lesson_generation_unavailable",
+      reason: "iep_temporarily_unavailable",
+      allowReserveWithKnownGoodDigest: true,
+    };
+  }
+  return {
+    ok: true,
+    state: learnerContext.iep.state,
+    iepDigest: learnerContext.iep.state === "in_force" ? learnerContext.fingerprint : null,
+  };
+}
+
+/**
+ * Checks whether a reserve row may be served during a transient IEP read outage:
+ * only rows built with a non-empty digest matching the learner's known-good IEP
+ * context digest (and never a row built while IEP was unavailable) are eligible.
+ */
+export function isReserveRowEligibleForUnavailableIep(
+  row: { learnerContextFingerprint?: string | null; iepState?: string | null } | null | undefined,
+  knownGoodIepDigest: string | null | undefined,
+): boolean {
+  if (!row || !knownGoodIepDigest || !knownGoodIepDigest.startsWith("sha256:")) return false;
+  if (row.iepState === "unavailable") return false;
+  return row.learnerContextFingerprint === knownGoodIepDigest;
+}
+
 export interface LearnerContextResolverInput {
   tenantId: string;
   learnerId: string;
@@ -464,9 +578,13 @@ export interface LearnerContextResolverInput {
   resolveInterestTheme: () => Promise<string | null>;
   /**
    * The learner's name from the learner record (`learners.name`), used ONLY
-   * to remove it from goal statements. With none, no goal statement is sent.
+   * to remove it from goal statements.
    */
   learnerNames: readonly (string | null | undefined)[];
+  /** WS4.6 expanded per-learner PII denylist (preferred name, nicknames, guardians, siblings, school). */
+  learnerPiiDenylist?: LearnerPiiDenylist | null;
+  /** WS4.5 optional pluggable prompt-injection classifier hook. */
+  injectionClassifier?: PromptInjectionClassifier;
   iepDeps?: LoadGovernedIepGoalsDeps;
 }
 
@@ -480,9 +598,30 @@ export function createLearnerContextResolver(db: unknown, input: LearnerContextR
   let loaded: Promise<{ iep: GovernedIepLinks; interestTheme: string | null }> | null = null;
   const load = () =>
     (loaded ??= Promise.all([
-      loadGovernedIepGoalsForGeneration(db, { tenantId: input.tenantId, learnerId: input.learnerId, lookup: input.lookup, learnerNames: input.learnerNames }, input.iepDeps),
+      loadGovernedIepGoalsForGeneration(
+        db,
+        {
+          tenantId: input.tenantId,
+          learnerId: input.learnerId,
+          lookup: input.lookup,
+          learnerNames: input.learnerNames,
+          ...(input.learnerPiiDenylist ? { learnerPiiDenylist: input.learnerPiiDenylist } : {}),
+          ...(input.injectionClassifier ? { injectionClassifier: input.injectionClassifier } : {}),
+        },
+        input.iepDeps,
+      ),
       input.resolveInterestTheme().catch(() => null),
-    ]).then(([iep, interestTheme]) => ({ iep, interestTheme })));
+    ]).then(([iep, rawTheme]) => {
+      const redactedTheme =
+        rawTheme && input.learnerPiiDenylist
+          ? redactTextWithLearnerDenylist(rawTheme, input.learnerPiiDenylist)
+          : rawTheme;
+      const interestTheme =
+        redactedTheme && !/\[(redacted)\]|\b(the learner|a family member|the school)\b/i.test(redactedTheme)
+          ? redactedTheme
+          : null;
+      return { iep, interestTheme };
+    }));
   return async (lesson) => {
     const { iep, interestTheme } = await load();
     return buildGenerationLearnerContext({
@@ -495,4 +634,13 @@ export function createLearnerContextResolver(db: unknown, input: LearnerContextR
       lesson: { subject: input.subject, skillCode: lesson.skillCode, standardCodes: lesson.standardCodes },
     });
   };
+}
+
+/**
+ * S13: the learner's functioning level as a studio support line (the vendored
+ * model kit's context has no field for it). STANDARD or unknown adds nothing.
+ */
+export function functioningLevelSupports(level: string | undefined): string[] {
+  if (!level || level === "STANDARD") return [];
+  return [`Learner functioning level: ${level}. Design every step for how this learner responds.`];
 }

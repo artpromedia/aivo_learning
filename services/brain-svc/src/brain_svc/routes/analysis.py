@@ -171,6 +171,8 @@ async def _generate(scope: GenerationScope, system_prompt: str, user_prompt: str
 async def generate_brain_summary(
     learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)
 ):
+    # Access (and the learner's RLS tenant) is settled before the brain is read.
+    resolve_learner_generation_grant(db, auth, learner_id)
     brain = (
         db.execute(
             text(
@@ -182,8 +184,6 @@ async def generate_brain_summary(
         .first()
     )
     if not brain:
-        # Access is still verified first so a stranger cannot probe existence.
-        resolve_learner_generation_grant(db, auth, learner_id)
         raise HTTPException(status_code=404, detail="Brain state not found")
 
     scope = _build_scope(db, auth, learner_id, "brain_analysis_summary", brain)

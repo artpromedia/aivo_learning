@@ -1,7 +1,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createHash } from "node:crypto";
-import { eq, and, desc, inArray, sql } from "drizzle-orm";
+import { eq, and, desc, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   homeworkArtifacts,
   homeworkAssignments,
@@ -15,16 +15,18 @@ import {
   users,
   districtLearnerFilter,
   authorizeLearnerRead,
+  resolveTeacherLink,
   CAREGIVER_ASSIGNMENTS_READ,
   isTenantContextId,
   withTenantContext,
 } from "@aivo/db";
 import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
-import { createLogger } from "@aivo/observability";
+import { createCounter, createLogger } from "@aivo/observability";
 import { checkReplyLanguage, namedResponseLanguage, responseLanguageField } from "../lib/response-language.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { reportHomeworkSafetyOutage } from "../lib/homework-safety-alert.js";
 import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
 import {
   classifyHomeworkTurn,
@@ -103,12 +105,39 @@ import {
   revealedItemNumbers,
   solutionRevealBlock,
   solutionRevealItemStatus,
+  solutionRevealRequirement,
   solutionRevealSummary,
   withoutSolutionRevealLedger,
   withoutSolutionRevealTurns,
   type SolutionRevealSessionRow,
 } from "../lib/homework-solution-reveal.js";
 import { loadSolutionRevealRows, registerHomeworkSolutionRoutes } from "./homework-solution.js";
+import {
+  HOMEWORK_CAPABILITIES_CONTRACT,
+  HOMEWORK_HELPER_REPLY_CONTRACT,
+  HOMEWORK_OCR_UNAVAILABLE_REASONS,
+  type HomeworkAdaptationReason,
+  type HomeworkAdaptationState,
+  type HomeworkCapabilities,
+  type HomeworkHelperIntent,
+  type HomeworkHelperReplyMeta,
+  type HomeworkOcrUnavailableReason,
+  type HomeworkStepPhase,
+  type HomeworkStepPlan,
+} from "../lib/homework-contracts.js";
+import {
+  buildHomeworkStepPlan,
+  currentStepPhase,
+  homeworkHelperIntent,
+  homeworkStepPlans,
+  homeworkStepProgress,
+  intentConsumesHint,
+  isStepPhase,
+  withTurnInProgress,
+  type StepPlanItem,
+} from "../lib/homework-step-plan.js";
+import { homeworkRevealPolicyView, loadHomeworkRevealPolicy } from "../lib/homework-reveal-policy.js";
+import { registerHomeworkRevealPolicyRoutes } from "./homework-reveal-policy.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import {
   brainIdentityFrom,
@@ -140,6 +169,7 @@ import {
 } from "../lib/entitlements.js";
 import {
   heartbeatUsageForLessonSession,
+  readHomeworkHelperBalance,
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { getTutorKeyForTutorSku, isTutorSku, type SubjectId } from "@aivo/billing-entitlements";
@@ -156,6 +186,8 @@ import {
   tutorsHomeworkCorrectionSchema,
   getTutorsHomeworkRecognitionSchema,
   getTutorsHomeworkArtifactSchema,
+  getTutorsHomeworkOversightSchema,
+  patchTutorsHomeworkSharingSchema,
   tutorsHomeworkCancelSchema,
   getTutorsHomeworkLearnerByLearnerIdSchema,
   getTutorsHomeworkByAssignmentIdSchema,
@@ -319,6 +351,10 @@ async function callScienceSolver(input: {
 // ---- Sprint 10 adapter: responsible-AI evaluation -----------------------
 const RESPONSIBLE_AI_SVC_URL = process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071";
 
+const HOMEWORK_EVALUATOR_TIMEOUT_MS = 5_000;
+const evaluatorUnavailable = createCounter("homework_safety_evaluator_unavailable_total");
+evaluatorUnavailable.increment(0);
+
 function responsibleAiGuardrailsEnabled(): boolean {
   const raw = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
   if (!raw) return false;
@@ -342,6 +378,18 @@ async function evaluateResponsibleAiHomework(input: {
   inputSummary: string;
   output: unknown;
   /**
+   * HW-04: what responsible-ai-svc's own disclosure check judges the reply
+   * against (the server-resolved problem, its key, choices, rung and the
+   * learner's message). Used only to judge; never echoed by the service.
+   */
+  integrity?: {
+    problemText?: string | null;
+    expectedAnswer?: string | null;
+    choices?: readonly string[] | null;
+    rung?: string | null;
+    learnerText?: string | null;
+  };
+  /**
    * CR-F: "homework" (the default) runs the homework-integrity evaluator,
    * which keeps an answer out of a reply. A solution reveal is evaluated as
    * "homework_solution": every other policy runs, that one does not.
@@ -356,25 +404,33 @@ async function evaluateResponsibleAiHomework(input: {
       // (require-service-token.ts). The pre-fix call sent content-type only,
       // so every evaluation 401'd and read as "unavailable".
       headers: internalServiceHeaders(),
+      signal: AbortSignal.timeout(HOMEWORK_EVALUATOR_TIMEOUT_MS),
       body: JSON.stringify({
         learnerId: input.learnerId,
         contextType: input.contextType ?? "homework",
         inputSummary: input.inputSummary,
         output: input.output,
+        ...(input.integrity ? { integrity: input.integrity } : {}),
         // Red-team HW-06: a mandatory-policy denial is ENFORCED by the
         // caller (the flagged reply is replaced before display/persist) —
         // warn mode logged the denial and served the output anyway.
         policyMode: "enforce",
       }),
     });
-    if (!res.ok) return { outcome: "unavailable" };
-    const data = (await res.json()) as { allowed?: boolean; severity?: string; recommendedAction?: string };
+    if (!res.ok) throw new Error("Evaluator returned an unsuccessful status");
+    const data = (await res.json()) as { allowed?: unknown; severity?: unknown; recommendedAction?: unknown } | null;
+    if (typeof data?.allowed !== "boolean") throw new Error("Evaluator returned no decision");
     return {
-      outcome: data.allowed === false ? "deny" : "pass",
-      severity: data.severity,
-      recommendedAction: data.recommendedAction,
+      outcome: data.allowed ? "pass" : "deny",
+      severity: typeof data.severity === "string" ? data.severity : undefined,
+      recommendedAction: typeof data.recommendedAction === "string" ? data.recommendedAction : undefined,
     };
   } catch {
+    evaluatorUnavailable.increment(1);
+    reportHomeworkSafetyOutage();
+    logger.error("Homework reply held because the safety evaluator is unavailable", {
+      contextType: input.contextType ?? "homework",
+    });
     return { outcome: "unavailable" };
   }
 }
@@ -490,6 +546,71 @@ export function homeworkReleaseItems(
   return { items, resolveItem };
 }
 
+/**
+ * HW-02: the problem rows a client is shown: the adapted rows, or, for an
+ * assignment whose adaptation failed, the recognized rows as they were read
+ * (flagged `adaptation.state: "unadapted"` beside them). The recognized rows
+ * are never stored as adapted.
+ */
+export function servedProblemRows(assignment: { adaptedProblems?: unknown; extractedProblems?: unknown } | null | undefined): unknown[] {
+  const adapted = Array.isArray(assignment?.adaptedProblems) ? (assignment!.adaptedProblems as unknown[]) : [];
+  if (adapted.length > 0) return adapted;
+  return Array.isArray(assignment?.extractedProblems) ? (assignment!.extractedProblems as unknown[]) : [];
+}
+
+export function homeworkAdaptationOf(
+  assignment: { adaptedProblems?: unknown } | null | undefined,
+  reason: HomeworkAdaptationReason | null = null,
+): HomeworkAdaptationState {
+  const adapted = Array.isArray(assignment?.adaptedProblems) && (assignment!.adaptedProblems as unknown[]).length > 0;
+  return adapted ? { state: "adapted", reason: null } : { state: "unadapted", reason };
+}
+
+const OCR_CAPABILITY_TIMEOUT_MS = 3_000;
+
+/**
+ * LJ-D4: whether photos can be read now for this tenant, as ai-svc decides
+ * it from the configuration its OCR path uses. Anything but a clear
+ * "available" (an error, a timeout, an unknown answer) reads as unavailable.
+ */
+export async function fetchHomeworkOcrAvailability(
+  tenantId: string | null,
+): Promise<{ ocr: "available" | "unavailable"; ocrReason: HomeworkOcrUnavailableReason | null }> {
+  try {
+    const qs = tenantId ? `?tenant_id=${encodeURIComponent(tenantId)}` : "";
+    const res = await fetch(`${AI_SVC_URL}/api/ai/homework/capabilities${qs}`, {
+      headers: { "X-Internal-Auth": INTERNAL_AI_TOKEN },
+      signal: AbortSignal.timeout(OCR_CAPABILITY_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`ai-svc capabilities ${res.status}`);
+    const body = (await res.json()) as { ocr?: unknown; ocr_reason?: unknown } | null;
+    if (body?.ocr === "available") return { ocr: "available", ocrReason: null };
+    const reason = (HOMEWORK_OCR_UNAVAILABLE_REASONS as readonly unknown[]).includes(body?.ocr_reason)
+      ? (body!.ocr_reason as HomeworkOcrUnavailableReason)
+      : "capability_check_failed";
+    return { ocr: "unavailable", ocrReason: reason };
+  } catch {
+    return { ocr: "unavailable", ocrReason: "capability_check_failed" };
+  }
+}
+
+/** HW-05: the plan items of an assignment: the recognition items, else its stored rows. */
+function stepPlanItemsOf(
+  recognition: Awaited<ReturnType<typeof loadHomeworkRecognition>> | null | undefined,
+  assignment: { adaptedProblems?: unknown; extractedProblems?: unknown } | null | undefined,
+): StepPlanItem[] {
+  if (recognition?.items?.length) {
+    return recognition.items.map((item) => ({
+      itemNumber: item.itemNumber,
+      questionId: item.questionId,
+      revision: item.revision,
+      coachingBlocked: item.coachingBlocked,
+      text: item.question.text,
+    }));
+  }
+  return homeworkReleaseItems(assignment).items.map((item) => ({ itemNumber: String(item.itemNumber), text: item.text ?? null }));
+}
+
 /** C3: most earlier hints, and most characters of each, sent to ai-svc for its early cumulative check. */
 const AI_DISPLAYED_HINTS_MAX = 24;
 const AI_DISPLAYED_HINT_CHARS = 600;
@@ -504,8 +625,12 @@ export function homeworkHintCount(messages: unknown, itemNumber: string | null):
   let n = 0;
   for (const m of messages) {
     if (!m || typeof m !== "object") continue;
-    const row = m as { role?: unknown; safetyRoute?: unknown; problemNumber?: unknown };
+    const row = m as { role?: unknown; safetyRoute?: unknown; problemNumber?: unknown; consumesHint?: unknown };
     if (row.role !== "assistant" || row.safetyRoute === true) continue;
+    // HW-05: a reply to "why?", "another way" or the learner's own work is
+    // stamped `consumesHint: false` and does not move the ladder. Turns stored
+    // before the stamp existed count as before.
+    if (row.consumesHint === false) continue;
     const stamped = row.problemNumber == null ? null : String(row.problemNumber);
     if (stamped === itemNumber) n += 1;
   }
@@ -675,7 +800,10 @@ async function loadInstructionLanguage(db: any, learnerId: string): Promise<stri
 async function homeworkSessionReleaseView(
   db: any,
   input: {
-    assignment: { id?: string | null; adaptedProblems?: unknown; extractedProblems?: unknown } | null | undefined;
+    assignment:
+      | { id?: string | null; adaptedProblems?: unknown; extractedProblems?: unknown; subject?: string | null; detectedSubject?: string | null }
+      | null
+      | undefined;
     sessionId: string;
     learnerId: string;
     messages: unknown;
@@ -687,16 +815,19 @@ async function homeworkSessionReleaseView(
   messages: unknown[];
   exampleCards: ReturnType<typeof homeworkExampleCardRelease>;
   solutionReveal: ReturnType<typeof solutionRevealBlock>;
+  stepPlans: Record<string, HomeworkStepPlan>;
 }> {
   const locale = await loadInstructionLanguage(db, input.learnerId);
   const { items, resolveItem } = homeworkReleaseItems(input.assignment);
   const assignmentId = input.assignment?.id ?? null;
   // CR-F: the reveal state of every item, from the stored rows of every
   // session this learner has on the assignment. Rows that cannot be read
-  // offer nothing: every item reads "keep_going".
+  // offer nothing: every item reads "keep_going". LJ-D3: nor does a learner
+  // whose adults have not turned the reveal on.
   const revealRows: SolutionRevealSessionRow[] = assignmentId
     ? await loadSolutionRevealRows(db, assignmentId, input.learnerId).catch(() => [])
     : [];
+  const revealPolicy = await loadHomeworkRevealPolicy(db, { learnerId: input.learnerId });
   const solutionReveal = solutionRevealBlock({
     rows: revealRows.some((row) => row.id === input.sessionId)
       ? revealRows
@@ -704,6 +835,16 @@ async function homeworkSessionReleaseView(
     recognition: input.recognition ?? null,
     items,
     now: new Date(),
+    policy: revealPolicy,
+  });
+  // HW-05: the step plan of every question the learner can be coached on,
+  // with the steps they have done, from this attempt's stored turns.
+  const stepPlans = homeworkStepPlans({
+    items: stepPlanItemsOf(input.recognition, input.assignment),
+    turns: currentCoachingTurns(Array.isArray(input.messages) ? input.messages : [], input.recognition ?? null),
+    subject: input.assignment?.detectedSubject ?? input.assignment?.subject ?? null,
+    locale,
+    runtimeState: input.runtimeState,
   });
   // A stored solution is not a chat turn: a client reads it from
   // `solutionReveal`, never from `messages`.
@@ -726,6 +867,7 @@ async function homeworkSessionReleaseView(
     messages: transcript.messages,
     exampleCards: homeworkExampleCardRelease(items, { assignmentId, sessionId: input.sessionId, locale }),
     solutionReveal,
+    stepPlans,
   };
 }
 
@@ -927,6 +1069,7 @@ async function authorizeHomeworkLearnerRead(
   learnerId: string,
   authUser: JWTPayload,
   request: FastifyRequest,
+  assignmentId: string | null,
 ): Promise<HomeworkReadDecision> {
   const role = String(authUser.role ?? "");
   if (role === "PLATFORM_ADMIN" || role === "DISTRICT_ADMIN") {
@@ -936,6 +1079,21 @@ async function authorizeHomeworkLearnerRead(
     return ownership === "audit_unavailable"
       ? { allow: false, reason: null, auditUnavailable: true }
       : { allow: false, reason: null };
+  }
+  if (role.toUpperCase() === "TEACHER") {
+    try {
+      const link = await resolveTeacherLink(db, { sub: authUser.sub, tenantId: String(authUser.tenantId ?? "") }, learnerId);
+      if (!link.allow) return { allow: false, reason: link.reason };
+      // The list filters in SQL. A direct read must independently check the
+      // selected assignment, including artifact, session-state and ink reads.
+      if (assignmentId === null) return { allow: true };
+      const [shared] = await db.select({ id: homeworkAssignments.id }).from(homeworkAssignments).where(and(
+        eq(homeworkAssignments.id, assignmentId), eq(homeworkAssignments.learnerId, learnerId), isNotNull(homeworkAssignments.teacherReviewSharedAt),
+      )).limit(1);
+      return shared ? { allow: true } : { allow: false, reason: "homework_family_access_required" };
+    } catch {
+      return { allow: false, reason: "authorization_unavailable" };
+    }
   }
   if ((await verifyLearnerOwnership(db, learnerId, authUser, request)) === "allowed") return { allow: true };
   try {
@@ -991,6 +1149,9 @@ function sendHomeworkReadDenied(reply: FastifyReply, access: HomeworkReadDecisio
   // X30: an admitted admin read that could not be audited is not a denial
   // of authority; it is the audited read being unavailable.
   if (!access.allow && access.auditUnavailable) return sendAuditUnavailable(reply);
+  if (!access.allow && access.reason === "authorization_unavailable") {
+    return reply.code(503).send({ error: "Homework access could not be checked", code: "authorization_unavailable", retryable: true });
+  }
   return reply.code(403).send({
     error,
     code: "learner_access_denied",
@@ -1433,6 +1594,18 @@ async function loadAssignmentVersion(db: any, assignment: any, version: number):
   };
 }
 
+/** One stored item with its server-held key and where the key came from (the reveal and the turn-in judge read it). */
+function resolveSolutionItem(assignment: any, itemNumber: unknown) {
+  const item = homeworkReleaseItems(assignment).resolveItem(itemNumber == null ? null : String(itemNumber));
+  if (!item) return null;
+  // Where the stored key came from, when the row says (nothing writes it
+  // today; see AUTHORITATIVE_KEY_SOURCES in lib/homework-solution-reveal.ts).
+  const rows = servedProblemRows(assignment);
+  const row = rows.find((candidate, i) => normalizeHomeworkProblem(candidate, i + 1).itemNumber === item.itemNumber);
+  const source = row && typeof row === "object" ? (row as Record<string, unknown>).expected_answer_source : null;
+  return { ...item, expectedAnswerSource: typeof source === "string" ? source : null };
+}
+
 export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
   app.post(
     "/api/tutors/homework/upload",
@@ -1581,6 +1754,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         });
 
         let adaptedProblems: any[] = [];
+        // HW-02: why the stored problems are not adapted, when they are not.
+        let adaptationReason: HomeworkAdaptationReason | null = null;
+        if (!ocrData.problems || ocrData.problems.length === 0) adaptationReason = "no_problems";
         if (ocrData.problems && ocrData.problems.length > 0) {
           try {
             const adaptRes = await fetch(`${AI_SVC_URL}/api/ai/homework/adapt`, {
@@ -1600,9 +1776,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             if (adaptRes.ok) {
               const adaptData: any = await adaptRes.json();
               adaptedProblems = adaptData.adapted_problems || [];
+              if (adaptedProblems.length === 0) adaptationReason = "adapter_empty";
+            } else {
+              adaptationReason = adaptRes.status === 503 ? "adapter_unavailable" : "adapter_error";
             }
           } catch (err) {
-            logger.error("Adaptation failed, using raw problems", { err: String(err) });
+            adaptationReason = "adapter_unavailable";
+            logger.error("Adaptation failed; the recognized problems are stored unadapted", { err: String(err) });
           }
         }
 
@@ -1625,10 +1805,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           artifactId = artifact?.id ?? null;
         }
 
+        // HW-02: recognized text is never stored as "adapted". A failed
+        // adaptation stores no adapted rows; readers serve the recognized rows
+        // (servedProblemRows) and say they are unadapted.
         const storedAdapted =
-          adaptedProblems.length > 0
-            ? withholdAnswerInGuides(withServerAnswerKeys(adaptedProblems), { record: true })
-            : rawProblems;
+          adaptedProblems.length > 0 ? withholdAnswerInGuides(withServerAnswerKeys(adaptedProblems), { record: true }) : [];
+        const adaptation: HomeworkAdaptationState =
+          adaptedProblems.length > 0 ? { state: "adapted", reason: null } : { state: "unadapted", reason: adaptationReason ?? "adapter_empty" };
+        if (adaptation.state === "unadapted" && rawProblems.length > 0) {
+          logger.warn("homework problems stored unadapted", { reason: adaptation.reason, problemCount: rawProblems.length });
+        }
 
         const [assignment] = await db
           .insert(homeworkAssignments)
@@ -1684,6 +1870,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               confirmThreshold: ocrData.confirm_threshold ?? null,
               confidence: ocrData.detected_subject?.confidence ?? null,
             },
+            // HW-02: whether the problems were adapted to the learner's level, and why not.
+            adaptation,
             ...(uploadUnderContract ? { confirmation: { contract: HOMEWORK_CONFIRMATION_CONTRACT } } : {}),
           },
           createdBy: authUser.sub,
@@ -1719,6 +1907,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             detectedSubject,
             problemCount: rawProblems.length,
             adaptedCount: adaptedProblems.length,
+            adaptation,
             createdAt: assignment.createdAt,
             version: 1,
             artifactId,
@@ -1764,12 +1953,28 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
-      return {
+      // LJ-D4: photos only while the owned reading model serves this tenant;
+      // LJ-D3: the learner's reveal policy (off unless an adult turned it on).
+      const [capTenant] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId));
+      const capTenantId: string | null = capTenant?.tenantId ?? null;
+      const [ocr, revealPolicy] = await Promise.all([
+        fetchHomeworkOcrAvailability(capTenantId),
+        loadHomeworkRevealPolicy(db, { learnerId, tenantId: capTenantId }),
+      ]);
+      const forLearner = authUser.sub === learnerId || authUser.learnerId === learnerId || String(authUser.role ?? "").toUpperCase() === "LEARNER";
+      const capabilities: HomeworkCapabilities = {
+        contract: HOMEWORK_CAPABILITIES_CONTRACT,
+        ocr: ocr.ocr,
+        ocrReason: ocr.ocrReason,
+        typedEntry: true,
+        revealPolicy: homeworkRevealPolicyView(revealPolicy, solutionRevealRequirement(), { forLearner }),
         uploadSubjects: [...CANONICAL_UPLOAD_SUBJECTS],
         typedSubjects: [...CANONICAL_UPLOAD_SUBJECTS, "OTHER"],
         multiPage: false,
         maxPages: 1,
+        pdf: { textLayer: true, scanned: false, maxPages: 10 },
       };
+      return capabilities;
     },
   );
 
@@ -2112,7 +2317,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               tutorSlug,
               recognition,
               selectedProblem,
-              adaptedProblems: stripAnswerKeys(mutated.adaptedProblems),
+              adaptedProblems: stripAnswerKeys(servedProblemRows(mutated)),
               intakeId,
               provenance,
               // C18: the questions this correction changed, and every
@@ -2178,7 +2383,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request, assignment.id);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
       const wanted = typeof version === "number" ? version : (assignment.currentVersion ?? 1);
       const row = await loadAssignmentVersion(db, assignment, wanted);
@@ -2267,7 +2472,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request, assignment.id);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
       if (!assignment.artifactId) return reply.code(404).send({ error: "No uploaded artifact for this assignment" });
       const [artifact] = await db
@@ -2340,13 +2545,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
 
-      const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request, null);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
 
       const assignments = await db
         .select()
         .from(homeworkAssignments)
-        .where(eq(homeworkAssignments.learnerId, learnerId))
+        .where(and(eq(homeworkAssignments.learnerId, learnerId),
+          String(authUser.role).toUpperCase() === "TEACHER" ? isNotNull(homeworkAssignments.teacherReviewSharedAt) : undefined))
         .orderBy(desc(homeworkAssignments.createdAt))
         .limit(20);
       const reveals = await homeworkSolutionRevealSummaries(db, learnerId, assignments.map((a: any) => a.id));
@@ -2370,6 +2576,88 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  app.patch("/api/tutors/homework/:assignmentId/teacher-sharing", { schema: patchTutorsHomeworkSharingSchema }, async (request, reply) => {
+    const user = await extractAuth(request);
+    if (!user) return reply.code(401).send({ error: "Authentication required" });
+    if (!["PARENT", "GUARDIAN"].includes(String(user.role).toUpperCase())) return reply.code(403).send({ error: "Parent access is required" });
+    const { assignmentId } = request.params as { assignmentId: string };
+    const { shared } = request.body as { shared: boolean };
+    return db.transaction(async (tx: any) => {
+      const [record] = await tx.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, assignmentId)).for("update");
+      if (!record) return reply.code(404).send({ error: "Assignment not found" });
+      const owner = await authorizeLearnerRead(tx, { sub: user.sub, tenantId: user.tenantId, role: "PARENT" }, record.learnerId, { actions: [], allowTeacher: false });
+      if (!owner.allow || owner.via !== "owner") {
+        return sendHomeworkReadDenied(reply, { allow: false, reason: owner.allow ? null : owner.reason }, "Parent access is required");
+      }
+      if (Boolean(record.teacherReviewSharedAt) !== shared) {
+        await tx.update(homeworkAssignments).set({ teacherReviewSharedAt: shared ? new Date() : null }).where(eq(homeworkAssignments.id, assignmentId));
+        await emitTutorAudit({ db: tx, request, eventType: "TUTOR_HOMEWORK_SHARING_CHANGED", learnerId: record.learnerId,
+          tenantId: isTenantContextId(user.tenantId) ? user.tenantId : null, resourceType: "homework_assignment",
+          sessionId: assignmentId, details: { shared, actorId: user.sub }, strict: true });
+      }
+      return { assignmentId, sharedWithTeachers: shared };
+    });
+  });
+
+  app.get("/api/tutors/homework/:assignmentId/oversight", { schema: getTutorsHomeworkOversightSchema }, async (request, reply) => {
+    const user = await extractAuth(request);
+    if (!user) return reply.code(401).send({ error: "Authentication required" });
+    const role = String(user.role).toUpperCase();
+    if (role !== "PARENT" && role !== "GUARDIAN" && role !== "TEACHER") {
+      return reply.code(403).send({ error: "A parent or teacher account is required" });
+    }
+    const { assignmentId } = request.params as { assignmentId: string };
+    const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, assignmentId));
+    if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
+    const { learnerId } = assignment;
+    if (role === "TEACHER") {
+      const access = await authorizeHomeworkLearnerRead(db, learnerId, user, request, assignmentId);
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "The family has not shared this homework");
+    } else {
+      const owner = await authorizeLearnerRead(db, {
+        sub: user.sub, role: "PARENT", tenantId: String(user.tenantId ?? ""),
+      }, learnerId, { actions: [], allowTeacher: false });
+      if (!owner.allow || owner.via !== "owner") {
+        return sendHomeworkReadDenied(reply, { allow: false, reason: owner.allow ? null : owner.reason }, "Parent access is required");
+      }
+    }
+    const rows = await db.select().from(homeworkSessions)
+      .where(and(eq(homeworkSessions.homeworkAssignmentId, assignmentId), eq(homeworkSessions.learnerId, learnerId)))
+      .orderBy(desc(homeworkSessions.startedAt));
+    const locale = await loadInstructionLanguage(db, learnerId);
+    const { resolveItem } = homeworkReleaseItems(assignment);
+    const sessions = rows.map((row: typeof homeworkSessions.$inferSelect) => {
+      const { messages } = releaseTranscriptView(row.messages, { assignmentId, sessionId: row.id, resolveItem, locale });
+      const hints = messages.flatMap((candidate) => {
+        if (!candidate || typeof candidate !== "object") return [];
+        const turn = candidate as Record<string, unknown>;
+        return turn.role === "assistant" && turn.safetyRoute !== true && typeof turn.content === "string"
+          ? [{ text: turn.content, item: turn.problemNumber == null ? null : String(turn.problemNumber) }]
+          : [];
+      });
+      return { id: row.id, startedAt: row.startedAt, hints, solutionReveals: solutionRevealSummary([row], null).length };
+    });
+    const rawProblems: unknown[] = Array.isArray(assignment.extractedProblems) && assignment.extractedProblems.length
+      ? assignment.extractedProblems : Array.isArray(assignment.adaptedProblems) ? assignment.adaptedProblems : [];
+    const problems = rawProblems.map((problem, index) => normalizeHomeworkProblem(problem, index + 1).text).filter(Boolean);
+    if (!problems.length && assignment.extractedText) problems.push(assignment.extractedText);
+    // The family's plan and monthly use are private. A teacher sees only the worksheet and help.
+    let balance = null;
+    if (role !== "TEACHER") {
+      const [learner] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId));
+      if (!learner) return reply.code(404).send({ error: "Learner not found" });
+      try {
+        const usage = await readHomeworkHelperBalance(db, { learnerId, tenantId: learner.tenantId });
+        balance = { state: usage.state, remainingSeconds: usage.remainingSeconds };
+      } catch {
+        logger.error("Homework review could not read its monthly balance");
+        return reply.code(503).send({ error: "Homework balance could not be loaded", code: "homework_balance_unavailable", retryable: true });
+      }
+    }
+    reply.header("Cache-Control", "private, no-store");
+    return { assignmentId, sharedWithTeachers: Boolean(assignment.teacherReviewSharedAt), createdAt: assignment.createdAt, hasPhoto: Boolean(assignment.artifactId), problems, sessions, balance };
+  });
+
   app.get(
     "/api/tutors/homework/:assignmentId",
     { schema: getTutorsHomeworkByAssignmentIdSchema },
@@ -2387,13 +2675,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request, assignment.id);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
 
       return {
         ...assignment,
         extractedProblems: stripAnswerKeys(assignment.extractedProblems),
-        adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+        // HW-02: an unadapted assignment is shown its recognized rows, flagged.
+        adaptedProblems: stripAnswerKeys(servedProblemRows(assignment)),
+        adaptation: homeworkAdaptationOf(assignment),
         // CR-F: every solution reveal on this assignment (question, time, how far it was checked).
         solutionReveals: (await homeworkSolutionRevealSummaries(db, assignment.learnerId, [assignment.id]))[assignment.id] ?? [],
       };
@@ -2410,6 +2700,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const { assignmentId, learnerId, expectedVersion, questionIndex, forceNew } = (request.body ?? {}) as any;
       if (!assignmentId || !learnerId) {
         return reply.code(400).send({ error: "assignmentId and learnerId required" });
+      }
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(assignmentId))) {
+        return reply.code(404).send({ error: "Assignment not found" });
       }
 
       const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
@@ -2492,6 +2785,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           return reply.code(409).send({ error: "Homework session start is already in progress", code: "idempotency_in_progress", retryable: true });
         }
         if (reserved.kind === "replay") {
+          // A cached resume may contain a transcript projected by an older release.
+          const cached = reserved.body as { sessionId?: unknown; messages?: unknown } | null;
+          if (typeof cached?.sessionId === "string" && Array.isArray(cached.messages) && cached.messages.length > 0) {
+            const { messages } = releaseTranscriptView(cached.messages, {
+              sessionId: cached.sessionId,
+              assignmentId,
+              resolveItem: homeworkReleaseItems(assignment).resolveItem,
+              locale: await loadInstructionLanguage(db, learnerId),
+            });
+            return reply.code(reserved.status as 200).send({ ...cached, messages });
+          }
           return reply.code(reserved.status as 200).send(reserved.body);
         }
       }
@@ -2583,12 +2887,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               subject: assignment.subject,
               detectedSubject: assignment.detectedSubject ?? null,
               extractedProblems: stripAnswerKeys(assignment.extractedProblems),
-              adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+              adaptedProblems: stripAnswerKeys(servedProblemRows(assignment)),
+              adaptation: homeworkAdaptationOf(assignment),
               messages: resumedRelease.messages,
               // C3: which client example cards are cleared for each item.
               exampleCards: resumedRelease.exampleCards,
               // CR-F: per item, whether the solution reveal is available, and a reveal already made.
               solutionReveal: resumedRelease.solutionReveal,
+          // HW-05: the step plan of each question (homework-step-plan/1).
+          stepPlans: resumedRelease.stepPlans,
               runtimeState: sanitizeClientRuntimeState(resumedRuntime),
               recognition: clientRecognition(startRecognition),
               work: homeworkWorkView({
@@ -2791,7 +3098,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           subject: assignment.subject,
           detectedSubject: assignment.detectedSubject ?? null,
           extractedProblems: stripAnswerKeys(assignment.extractedProblems),
-          adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+          adaptedProblems: stripAnswerKeys(servedProblemRows(assignment)),
+          adaptation: homeworkAdaptationOf(assignment),
           messages: [],
           // C3: which client example cards (worked example, guided prompts,
           // suggested replies) are cleared for each item. A card that is
@@ -2800,6 +3108,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // CR-F: a reveal made in an earlier session on this assignment is
           // still a reveal here; otherwise every item reads "keep_going".
           solutionReveal: startRelease.solutionReveal,
+          // HW-05: the step plan of each question (homework-step-plan/1).
+          stepPlans: startRelease.stepPlans,
           runtimeState: sanitizeClientRuntimeState(initialRuntimeState),
           recognition: clientRecognition(startRecognition),
           work: homeworkWorkView({
@@ -2847,7 +3157,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       // READ (decision 3, workstream G): the same decision as the list.
       // Sending a message, completing or starting a session stay owner-only.
-      const access = await authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      const access = await authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request, session.homeworkAssignmentId);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this session");
       // The session state replays helper turns, examples and solutions: learning content.
       if (await holdUntilDiscoveryReleased(db, reply as FastifyReply, session.learnerId)) return;
@@ -2881,7 +3191,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         subject: assignment?.subject || "",
         detectedSubject: assignment?.detectedSubject || null,
         extractedProblems: stripAnswerKeys(assignment?.extractedProblems),
-        adaptedProblems: stripAnswerKeys(assignment?.adaptedProblems),
+        adaptedProblems: stripAnswerKeys(servedProblemRows(assignment)),
+        adaptation: homeworkAdaptationOf(assignment),
         messages: stateRelease.messages,
         exampleCards: stateRelease.exampleCards,
         // CR-F: whether a solution reveal is available per item, and every
@@ -2889,6 +3200,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         // solution). The same readers as the rest of this state: the learner
         // and the adults who may read the session.
         solutionReveal: stateRelease.solutionReveal,
+          // HW-05: the step plan of each question (homework-step-plan/1).
+          stepPlans: stateRelease.stepPlans,
         runtimeState: sanitizeClientRuntimeState((session as { runtimeState?: unknown }).runtimeState),
         // C18: the confirmed question each item is on, and the attempt's saved work.
         recognition: stateRecognition ? clientRecognition(stateRecognition) : null,
@@ -3090,6 +3403,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         currentProblemNumber: requestedProblemNumber,
         studioPhase,
         clientEventId: bodyEventId,
+        // HW-05 (optional): the learner's explicit action ("why", "another_way",
+        // "hint", "work") and the plan step they picked.
+        intent: requestedIntent,
+        stepPhase: requestedStepPhase,
       } = (request.body ?? {}) as any;
       const trimmedMessage = typeof message === "string" ? message.trim() : "";
       if (!trimmedMessage) return reply.code(400).send({ error: "message required" });
@@ -3165,6 +3482,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             ...(priorAssistant.coaching ? { coaching: priorAssistant.coaching } : {}),
             ...(priorAssistant.release ? { release: priorAssistant.release } : {}),
             ...(priorAssistant.rung ? { rung: priorAssistant.rung } : {}),
+            ...(priorAssistant.helper ? { helper: priorAssistant.helper } : {}),
             ...(priorAssistant.integrityGated ? { integrityGated: true } : {}),
             ...(priorAssistant.policyOutcome ? { policyOutcome: priorAssistant.policyOutcome } : {}),
           };
@@ -3369,6 +3687,49 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const withholdingProblemText =
         currentItem?.text || normalizedProblems[0]?.text || trimmedMessage;
 
+      // HW-05: what this turn asks for, and the plan step it is on. Only a
+      // hint request consumes a hint; "why?", "another way" and the learner's
+      // own work are answered at the current rung and leave the ladder alone.
+      const helperIntent: HomeworkHelperIntent = homeworkHelperIntent(trimmedMessage, {
+        explicit: requestedIntent,
+        attempt: (userTurn.workCheck as { kind?: string } | undefined)?.kind === "attempt",
+      });
+      const consumesHint = intentConsumesHint(helperIntent);
+      userTurn.intent = helperIntent;
+      if (isStepPhase(requestedStepPhase)) userTurn.stepPhase = requestedStepPhase;
+      const stepsDoneBefore =
+        currentProblemNumber == null ? new Set<HomeworkStepPhase>() : homeworkStepProgress(coachingTurns.slice(0, -1), currentProblemNumber);
+      const turnStepPhase: HomeworkStepPhase | null =
+        currentProblemNumber == null
+          ? null
+          : isStepPhase(requestedStepPhase)
+            ? requestedStepPhase
+            : helperIntent === "work" && (userTurn.workCheck as { kind?: string } | undefined)?.kind === "attempt"
+              ? "solve"
+              : currentStepPhase(stepsDoneBefore);
+      const stepItem = currentProblemNumber == null ? null : recognition?.items.find((item) => item.itemNumber === currentProblemNumber) ?? null;
+      const stepSubject = assignment?.detectedSubject ?? assignment?.subject ?? null;
+      const stepPlanFor = (turns: readonly unknown[]): HomeworkStepPlan | null =>
+        currentProblemNumber == null || stepItem?.coachingBlocked
+          ? null
+          : buildHomeworkStepPlan({
+              itemNumber: currentProblemNumber,
+              questionId: stepItem?.questionId ?? null,
+              questionRevision: stepItem?.revision ?? null,
+              subject: stepSubject,
+              questionText: stepItem?.question.text ?? currentItem?.text ?? null,
+              locale: typeof locale === "string" ? locale : null,
+              done: withTurnInProgress(homeworkStepProgress(turns, currentProblemNumber), runtimeState, currentProblemNumber, stepItem?.revision),
+            });
+      const helperMeta = (cue?: string): HomeworkHelperReplyMeta => ({
+        contract: HOMEWORK_HELPER_REPLY_CONTRACT,
+        rung,
+        consumesHint,
+        intent: helperIntent,
+        stepPhase: turnStepPhase,
+        ...(cue !== undefined ? { cue } : {}),
+      });
+
       const brainFetch = await fetchBrainContextDetailed(session.learnerId);
       const functioningLevel = homeworkFunctioningLevel(brainFetch);
       const profileState = homeworkProfileStateOf(brainFetch.state);
@@ -3572,6 +3933,29 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const authorizedDisclosure =
         authorizedSolution && authorizedSolution.itemId === coachingContext.item_id ? { itemId: authorizedSolution.itemId } : null;
 
+      const sendUnavailable = (error: string, failure: { policyOutcome: "unavailable" } | { detail: string }) => {
+        recordCoachingOutcome("unavailable", "reviewed_cue");
+        // C3: the cue beside the "try again" state goes through the same
+        // release decision as a served reply (it is a reviewed ladder line;
+        // its worked example is dropped when it would not be released).
+        const unavailableCue = releaseHomeworkText(
+          neutralCoachingCue(rung, { problemText: withholdingProblemText, locale: releaseLocale }),
+          { item: releaseItem, displayed: displayedHints, rung, locale: releaseLocale, channel: "hint", record: false },
+        );
+        return reply.code(503).send({
+          error,
+          code: "homework_chat_unavailable",
+          retryable: true,
+          ...failure,
+          // This reviewed cue can accompany the retry state without creating a hint.
+          coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
+          cue: unavailableCue.text,
+          release: unavailableCue.release,
+          // HW-02: the reviewed next step, and that nothing was spent (no turn is stored).
+          helper: { ...helperMeta(unavailableCue.text), consumesHint: false },
+        });
+      };
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
@@ -3586,7 +3970,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             homework_context: assignment
               ? {
                   subject: assignment.subject,
-                  adapted_problems: stripAnswerKeys(assignment.adaptedProblems),
+                  // HW-02: an unadapted assignment's recognized rows, said to be unadapted.
+                  adapted_problems: stripAnswerKeys(servedProblemRows(assignment)),
+                  adaptation_state: homeworkAdaptationOf(assignment).state,
                   adaptation_stale: adaptationStale,
                   ...(currentProblemNumber != null
                     ? { current_problem_number: currentProblemNumber }
@@ -3597,6 +3983,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   current_choices: currentItem?.choices ?? null,
                   rung,
                   hint_count: hintCount,
+                  // HW-05: the plan step this turn is on and what the learner asked for.
+                  ...(turnStepPhase ? { step_phase: turnStepPhase } : {}),
+                  helper_intent: helperIntent,
                   break_due: breakDue,
                   ...(userTurn.analysis ? { latest_analysis: userTurn.analysis } : {}),
                 }
@@ -3688,9 +4077,23 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // CR-F: on an item whose solution the server already showed, the
           // homework-integrity evaluator (which keeps an answer out of a
           // reply) does not apply; every other policy does.
-          ...(authorizedDisclosure ? { contextType: "homework_solution" } : {}),
+          ...(authorizedDisclosure
+            ? { contextType: "homework_solution" }
+            : {
+                // HW-04: the service's own disclosure check judges against the real problem.
+                integrity: {
+                  problemText: withholdingProblemText,
+                  expectedAnswer: currentItem?.expectedAnswer ?? null,
+                  choices: currentItem?.choices ?? null,
+                  rung,
+                  learnerText: trimmedMessage,
+                },
+              }),
         });
         const policyOutcome = rai.outcome;
+        if (rai.outcome === "unavailable") {
+          return sendUnavailable("Homework Helper is paused. Please try again in a moment.", { policyOutcome: rai.outcome });
+        }
         if (rai.outcome === "deny") {
           logger.warn("responsible-AI denied homework chat reply (enforced)", {
             sessionId,
@@ -3711,6 +4114,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           choices: currentItem?.choices ?? null,
           learnerText: trimmedMessage,
           locale: typeof locale === "string" && locale ? locale : null,
+          // HW-04: the worksheet as recognized: a reply restating its answer-bearing sentence is a leak.
+          sourceText: typeof assignment?.extractedText === "string" ? assignment.extractedText : null,
         });
         // CR-F: a reply that refers to a solution the server already showed
         // for this item is not a leak of it.
@@ -3795,6 +4200,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // the stored turn is the ledger entry of this hint.
           release: released.release,
           rung,
+          // HW-05: whether this reply counts toward the hint ladder, and the step it was on.
+          consumesHint,
+          helper: helperMeta(),
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
@@ -3856,6 +4264,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                 itemNumber: currentProblemNumber,
                 item: currentItem,
                 now: revealNow,
+                policy: await loadHomeworkRevealPolicy(db, { learnerId: session.learnerId, tenantId: msgTenantId }),
               });
 
         return {
@@ -3877,12 +4286,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // which condition is missing, and nothing about the answer.
           ...(revealStatus?.client ? { solutionReveal: { contract: SOLUTION_REVEAL_CONTRACT, ...revealStatus.client } } : {}),
           rung,
+          // HW-05: what this reply spent and the step plan after it (homework-step-plan/1).
+          helper: helperMeta(),
+          ...(() => {
+            const plan = stepPlanFor(currentCoachingTurns(finalMessages, recognition));
+            return plan ? { stepPlan: plan } : {};
+          })(),
           profileState,
           learnerContext: homeworkLearnerContextView(learnerContext),
           breakPrompt: { due: breakDue, cadenceMinutes: breakCadence },
           ...(readaptedProblems ? { readapted: true, adaptedProblems: stripAnswerKeys(readaptedProblems) } : {}),
           adaptationStale,
-          ...(data.presentation ? { presentation: data.presentation } : {}),
+          ...(!integrityGated && data.presentation ? { presentation: data.presentation } : {}),
           ...(usage ? { usage } : {}),
           // The monthly Homework Helper balance after this turn. When
           // `exhausted` is true this was the last turn of the month: the
@@ -3893,27 +4308,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         };
       } catch (err: any) {
         logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
-        recordCoachingOutcome("unavailable", "reviewed_cue");
-        // C3: the cue beside the "try again" state goes through the same
-        // release decision as a served reply (it is a reviewed ladder line;
-        // its worked example is dropped when it would not be released).
-        const unavailableCue = releaseHomeworkText(
-          neutralCoachingCue(rung, { problemText: withholdingProblemText, locale: releaseLocale }),
-          { item: releaseItem, displayed: displayedHints, rung, locale: releaseLocale, channel: "hint", record: false },
-        );
-        return reply.code(503).send({
-          error: "Homework chat failed",
-          code: "homework_chat_unavailable",
-          retryable: true,
-          detail: err.message,
-          // C2: an unavailable model is said so. No model reply exists; the
-          // reviewed ladder step for the learner's rung rides along so a
-          // client can show a coaching cue beside the "try again" state. It
-          // is not stored and is not counted as a hint.
-          coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
-          cue: unavailableCue.text,
-          release: unavailableCue.release,
-        });
+        return sendUnavailable("Homework chat failed", { detail: err.message });
       }
     },
   );
@@ -4359,21 +4754,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
     aiSvcUrl: AI_SVC_URL,
     internalAiToken: INTERNAL_AI_TOKEN,
     generalPersonaSku: HOMEWORK_GENERAL_PERSONA_SKU,
-    resolveItem: (assignment, itemNumber) => {
-      const item = homeworkReleaseItems(assignment).resolveItem(itemNumber == null ? null : String(itemNumber));
-      if (!item) return null;
-      // Where the stored key came from, when the row says (nothing writes it
-      // today; see AUTHORITATIVE_KEY_SOURCES in lib/homework-solution-reveal.ts).
-      const rows: unknown[] =
-        Array.isArray(assignment?.adaptedProblems) && assignment.adaptedProblems.length > 0
-          ? assignment.adaptedProblems
-          : Array.isArray(assignment?.extractedProblems)
-            ? assignment.extractedProblems
-            : [];
-      const row = rows.find((candidate, i) => normalizeHomeworkProblem(candidate, i + 1).itemNumber === item.itemNumber);
-      const source = row && typeof row === "object" ? (row as Record<string, unknown>).expected_answer_source : null;
-      return { ...item, expectedAnswerSource: typeof source === "string" ? source : null };
-    },
+    resolveItem: resolveSolutionItem,
     validItemNumbers: (assignment) => homeworkReleaseItems(assignment).items.map((item) => item.itemNumber),
     focusSubject: (assignment) =>
       HOMEWORK_SUBJECT_TO_FOCUS[normalizeSubjectKey(assignment?.detectedSubject || "OTHER")] ||
@@ -4391,7 +4772,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
   });
 
   // ---- C18: the confirmed question and the learner's work (./homework-work.ts)
+  // LJ-D3: the adult reveal setting.
+  registerHomeworkRevealPolicyRoutes(app, db, { extractAuth });
+
   registerHomeworkWorkRoutes(app, db, {
+    resolveItem: resolveSolutionItem,
     extractAuth,
     verifyLearnerOwnership,
     authorizeHomeworkLearnerRead,

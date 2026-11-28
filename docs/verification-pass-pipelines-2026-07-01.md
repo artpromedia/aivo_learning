@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Verification Pass — Core Learning Pipelines (2026-07-01)
 
 Branch: `claude/aivo-production-readiness-8iwsok`. This doc records the code-level state of the platform's core learning-science and commerce pipelines after the adversarial re-audit + fix pass, with file:line evidence. It complements (does not replace) the domain audits under `docs/brain/`, `docs/tutor-plan-entitlement-audit.md`, and `docs/assessment-port-and-agentic-baseline-audit.md`.

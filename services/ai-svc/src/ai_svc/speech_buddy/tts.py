@@ -189,6 +189,55 @@ class OwnedTTS:
         )
 
 
+class TTSConfigurationError(RuntimeError):
+    """Startup configuration error for Speech Buddy TTS provider routing."""
+
+
+_PRODUCTION_ENV_KEYS = ("NODE_ENV", "ENV", "AIVO_ENV", "APP_ENV", "ENVIRONMENT", "DEPLOY_ENV")
+
+
+def validate_tts_startup_config(env: dict[str, str] | None = None) -> str:
+    """Validate Speech Buddy TTS provider configuration at service startup.
+
+    Fails fast with :class:`TTSConfigurationError` instead of deferring a broken
+    configuration until the first child turn hits ``OwnedTTS.synthesize``:
+      * ``SPEECH_BUDDY_TTS_PROVIDER=owned`` requires ``aivo-tts`` in
+        ``AIVO_SELF_HOSTED_MODELS`` and an ``AIVO_MODEL_GATEWAY_URL`` binding.
+      * In production, only ``owned`` is permitted (``mock`` and ``openai`` are
+        refused at startup).
+      * Outside production, ``openai`` requires ``OPENAI_API_KEY``, and ``mock``
+        remains allowed for local dev and unit tests.
+    """
+    from ..services.owned_media import owned_media_binding_issues
+
+    e = os.environ if env is None else env
+    raw_provider = (e.get("SPEECH_BUDDY_TTS_PROVIDER") or "").strip().lower()
+    provider = raw_provider or "mock"
+    prod_like = any(
+        (e.get(k) or "").strip().lower() in {"production", "prod"} for k in _PRODUCTION_ENV_KEYS
+    )
+
+    if provider not in {"owned", "openai", "mock"}:
+        raise TTSConfigurationError(
+            f"Unknown SPEECH_BUDDY_TTS_PROVIDER={provider!r}; expected one of 'owned', 'openai', 'mock'"
+        )
+    if provider == "owned":
+        issues = owned_media_binding_issues("speech", env=e)
+        if issues:
+            raise TTSConfigurationError(
+                "SPEECH_BUDDY_TTS_PROVIDER=owned cannot start without a bound aivo-tts route: "
+                + "; ".join(issues)
+            )
+        return provider
+    if prod_like:
+        raise TTSConfigurationError(
+            f"SPEECH_BUDDY_TTS_PROVIDER=owned is required in production; {provider!r} TTS is forbidden"
+        )
+    if provider == "openai" and not (e.get("OPENAI_API_KEY") or "").strip():
+        raise TTSConfigurationError("SPEECH_BUDDY_TTS_PROVIDER=openai requires OPENAI_API_KEY")
+    return provider
+
+
 def get_default_tts() -> TTSAdapter:
     provider = (os.environ.get("SPEECH_BUDDY_TTS_PROVIDER") or "mock").lower()
     if provider == "owned":
@@ -196,11 +245,11 @@ def get_default_tts() -> TTSAdapter:
     if provider == "openai" and (
         os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
     ):
-        raise RuntimeError("SPEECH_BUDDY_TTS_PROVIDER=owned is required in production")
+        raise TTSConfigurationError("SPEECH_BUDDY_TTS_PROVIDER=owned is required in production")
     if provider == "openai":
         return LitellmTTS()
     if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
-        raise RuntimeError(
+        raise TTSConfigurationError(
             "SPEECH_BUDDY_TTS_PROVIDER=owned is required in production; mock TTS is forbidden"
         )
     return MockTTS()
@@ -213,8 +262,11 @@ __all__ = [
     "VOICE_PRESETS",
     "LitellmTTS",
     "MockTTS",
+    "OwnedTTS",
     "TTSAdapter",
+    "TTSConfigurationError",
     "TTSResult",
     "VoicePreset",
     "get_default_tts",
+    "validate_tts_startup_config",
 ]

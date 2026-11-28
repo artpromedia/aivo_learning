@@ -40,6 +40,7 @@ export const iepSourceDocuments = pgTable(
       .references(() => learners.id)
       .notNull(),
     uploadedBy: uuid("uploaded_by"),
+    privateFamily: boolean("private_family").notNull().default(false),
     /** Sanitized display name — never used in storage paths. */
     fileName: varchar("file_name", { length: 255 }).notNull(),
     mimeType: varchar("mime_type", { length: 128 }).notNull(),

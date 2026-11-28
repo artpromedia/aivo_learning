@@ -90,12 +90,7 @@ export function revalidateCursor(
     return { step: "authority", updatedAt: now };
   if (!truth.learnerExists)
     return { step: "learnerBasics", substep: "basics", updatedAt: now };
-  if (truth.snapshotAnsweredCount < 6)
-    return {
-      step: "snapshot",
-      questionIndex: Math.min(Math.max(truth.snapshotAnsweredCount, 0), 5),
-      updatedAt: now,
-    };
+  // Optional profile detail remains available in the parent setup checklist.
   if (!truth.previewReady) return { step: "preview", updatedAt: now };
   if (!truth.planResolved) return { step: "plan", updatedAt: now };
   if (!truth.firstSessionDone) return { step: "handoff", updatedAt: now };

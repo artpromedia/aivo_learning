@@ -3,7 +3,6 @@
 # =============================================================================
 # Brings up the minimal graph to exercise:
 #   teacher "Generate with AI"  -> assessment-svc -> ai-svc -> Postgres
-#   mastery change              -> iep-progress-sync -> Postgres -> brain-svc
 #
 # Usage:
 #   docker compose -f docker/docker-compose.iep.yml up --build --wait
@@ -109,21 +108,3 @@ services:
       timeout: 3s
       retries: 30
       start_period: 10s
-
-  iep-progress-sync:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.python-service
-      args:
-        SERVICE_NAME: brain-svc           # reuse the brain-svc image
-    entrypoint: ["/app/iep-progress-sync.entrypoint.sh"]
-    volumes:
-      - ./iep-progress-sync.entrypoint.sh:/app/iep-progress-sync.entrypoint.sh:ro
-    environment:
-      ENV: development
-      DATABASE_URL: postgresql://aivo:aivo@postgres:5432/aivo_iep
-      # Run once and exit in local mode (CI smoke invokes it directly).
-      IEP_PROGRESS_SYNC_ONCE: "1"
-      IEP_PROGRESS_SYNC_MIN_DELTA: "0.05"
-    depends_on:
-      postgres: { condition: service_healthy }

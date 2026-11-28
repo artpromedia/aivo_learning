@@ -135,6 +135,8 @@ def load_model_registry(root: Path | None = None) -> tuple[dict[str, dict[str, A
     if not base.is_dir():
         return records, [f"model-registry-dir-missing:{base}"]
     for path in sorted(base.glob("*.json")):
+        if path.name == "owned-role-split.json":
+            continue
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:

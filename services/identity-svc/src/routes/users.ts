@@ -18,7 +18,7 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   inviteGuardianForLearner,
   sendTeacherProvisionInvite,
@@ -675,33 +675,45 @@ export async function registerUserRoutes(app: FastifyInstance) {
         //     (NULL = unlimited); one seat maps to one learner.
         // We read the tenant licensing tier inside the handler instead of
         // caching so a tier upgrade takes effect on the next request.
-        const [tenantRow] = await db
-          .select({
-            type: tenants.type,
-            licensingTier: tenants.licensingTier,
-            seatLimit: tenants.seatLimit,
-          })
-          .from(tenants)
-          .where(eq(tenants.id, tenantId))
-          .limit(1);
-        const tier =
-          tenantRow?.licensingTier ||
-          (tenantRow?.type === "B2C_FAMILY" ? "B2C_PARENT_PAY" : "B2B_SEAT_LICENSED");
-        if (tier === "B2B_SEAT_LICENSED" && typeof tenantRow?.seatLimit === "number") {
-          // A learner released from the district (left / graduated) no
-          // longer holds a seat (round 2 / R): only unreleased learners count.
-          const tenantLearners = await db
-            .select({ id: learners.id })
-            .from(learners)
-            .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
-          if (tenantLearners.length >= tenantRow.seatLimit) {
-            return reply.status(409).send({
-              error: "Seat limit reached for this district plan.",
-              licensingTier: tier,
-              seatLimit: tenantRow.seatLimit,
-              currentSeats: tenantLearners.length,
-            });
-          }
+        // J1.1: One seat model — B2B_SEAT_LICENSED tenants enforce capacity
+        // against the locked `seat_pools` row (not lock-free `tenants.seat_limit`).
+        // B2C_FAMILY tenants remain strictly per-learner with unlimited children.
+        const { checkTenantSeatCapacityLocked, claimEnterpriseSeatForLearner } = await import(
+          "../lib/enterprise-seat-claim.js"
+        );
+        const capCheck =
+          typeof db.transaction === "function"
+            ? await db.transaction((tx: any) => checkTenantSeatCapacityLocked(tx, tenantId))
+            : await checkTenantSeatCapacityLocked(db, tenantId);
+        if (!capCheck.ok) {
+          return reply.status(409).send({
+            error: capCheck.error,
+            code: capCheck.code,
+            licensingTier: "B2B_SEAT_LICENSED",
+            seatLimit: capCheck.total,
+            currentSeats: capCheck.used,
+          });
+        }
+
+        // runProvisionOperation locks the tenant row before entering this transaction.
+        // Only this guardian's children can be proposed as an existing profile.
+        if (body.allowDuplicate !== true && typeof body.name === "string" && body.name.trim()) {
+          const name = body.name.trim().toLowerCase();
+          const candidates = await db.select({
+            id: learners.id, dateOfBirth: learners.dateOfBirth, gradeLevel: learners.gradeLevel,
+          }).from(learners).where(and(
+            eq(learners.tenantId, tenantId), eq(learners.parentId, parentUserId), isNull(learners.districtReleasedAt),
+            sql`lower(btrim(${learners.name})) = ${name}`,
+          ));
+          const match = candidates.find((row: { dateOfBirth: string | null; gradeLevel: string | null }) => {
+            if (placed.dateOfBirth && row.dateOfBirth) return placed.dateOfBirth === row.dateOfBirth;
+            return (body.checkDuplicate === true || typeof body.gradeLevel === "string")
+              && row.gradeLevel != null && row.gradeLevel === placed.gradeLevel;
+          });
+          if (match) return reply.status(409).send({
+            code: "duplicate_learner", existingLearnerId: match.id,
+            error: "This guardian already has a learner profile matching these details.",
+          });
         }
 
         const [learnerUser] = await db
@@ -764,6 +776,25 @@ export async function registerUserRoutes(app: FastifyInstance) {
               ),
             })
             .returning();
+
+        // J1.2: Bind B2B learners to their organization's seat pool + contract
+        // plan assignment atomically (skipped cleanly for B2C_FAMILY tenants).
+        const seatClaim = await claimEnterpriseSeatForLearner(db, {
+          tenantId,
+          learnerId: learner.id,
+          accountOwnerId: parentUserId,
+          schoolId: schoolMeta?.id ?? null,
+          assignedBy: user?.sub ?? null,
+        });
+        if (!seatClaim.ok) {
+          return reply.status(409).send({
+            error: seatClaim.error,
+            code: seatClaim.code,
+            licensingTier: "B2B_SEAT_LICENSED",
+            seatLimit: seatClaim.total,
+            currentSeats: seatClaim.used,
+          });
+        }
 
 
         if (body.preferredLanguage) {

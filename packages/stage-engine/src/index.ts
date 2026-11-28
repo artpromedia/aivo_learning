@@ -25,8 +25,10 @@ export {
 } from "./sound.js";
 export {
   StubInkAssessor,
+  isConfidentInkReading,
   type InkAssessment,
   type InkAssessor,
+  type InkNotAssessedReason,
   type InkStroke,
 } from "./ink.js";
 export {

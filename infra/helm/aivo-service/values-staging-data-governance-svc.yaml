@@ -9,3 +9,27 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+  - secretRef:
+      name: aivo-test-bridge-secrets
+      optional: true
+
+env:
+  # staging: platform works (INFRA-0 item 4 / J3 & S15 deletion processing)
+  ACCOUNT_DELETION_WORKER_ENABLED: "true"
+  ACCOUNT_DELETION_POLL_INTERVAL_MS: "5000"
+  ACCOUNT_DELETION_JOB_TIMEOUT_MS: "120000"
+  ACCOUNT_DELETION_MAX_ATTEMPTS: "5"
+  ACCOUNT_DELETION_MAX_QUEUE_DEPTH: "100"
+  ACCOUNT_DELETION_DEAD_LETTER_ENABLED: "true"
+  ACCOUNT_DELETION_SLA_HOURS: "24"
+  # S15 staging-only: allow allow-listed synthetic tenants from Vault
+  # (AIVO_TEST_BRIDGE_TENANTS) to advance past the 30-day grace hold inside a
+  # single acceptance run. Hard-ignored in production by family-deletion-queue.ts.
+  AIVO_STAGING_DELETION_GRACE_SECONDS: "0"
+  # S15 staging-only: the synthetic persona tenants seeded by
+  # services/identity-svc/scripts/seed-staging-personas.ts (manifest
+  # syntheticTenants). The family deletion worker walks their erasure DSARs
+  # through the operator steps (staging-synthetic-dsar.ts); a tenant must also
+  # carry settings.syntheticPersona=true, which only that seed writes. This list
+  # also drives the grace fast path above. Ignored unless NODE_ENV is staging.
+  AIVO_STAGING_SYNTHETIC_TENANTS: "a1b00000-0001-4000-8000-000000000001,a1b00000-0002-4000-8000-000000000002,a1b00000-0003-4000-8000-000000000001,a1b00000-0003-4000-8000-000000000002,a1b00000-0005-4000-8000-000000000001"

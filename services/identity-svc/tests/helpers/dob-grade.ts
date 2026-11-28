@@ -116,7 +116,7 @@ export async function createLearner(app: any, token: string, payload: Record<str
     method: "POST",
     url: "/api/users/learners",
     headers: { authorization: `Bearer ${token}`, "idempotency-key": `dob-${crypto.randomUUID()}` },
-    payload: { name: "Avery Test", ...payload },
+    payload: { name: `Avery Test ${crypto.randomUUID().slice(0, 8)}`, ...payload },
   });
 }
 

@@ -13,12 +13,15 @@ export type {
   LessonSequence,
   LessonJourneyHost,
 } from '../core/lessonSequence';
-export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
+export function LessonSequenceScreen(props: LessonSequenceScreenProps & {
+  onActiveStepChange?: (index: number | null) => void;
+}) {
   const {
     sequence,
     host,
     journey,
     onBack,
+    onActiveStepChange,
     backLabel = 'Back to Today',
     ...workspace
   } = props;
@@ -32,6 +35,10 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
     revisit,
     trace,
   } = useLessonSequence(props);
+  const activeStepIndex = panel.status === 'working' ? panel.stepIndex : null;
+  React.useEffect(() => {
+    onActiveStepChange?.(activeStepIndex);
+  }, [activeStepIndex, onActiveStepChange]);
   const count = Array.isArray(sequence?.steps) ? sequence.steps.length : 0,
     number = panel.stepIndex + 1;
   return (

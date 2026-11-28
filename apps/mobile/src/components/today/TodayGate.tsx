@@ -1,5 +1,6 @@
 import * as React from "react";
 import { View } from "react-native";
+import { useNetworkState } from "expo-network";
 import type { SourceEnvelope } from "@aivo/adaptive-states";
 import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { isLearnerPresentationProfile } from "@aivo/learner-ui/presentation";
@@ -12,6 +13,7 @@ import { TodayScreen } from "./TodayScreen";
 import { ClassroomLearnerBanner } from "@mobile/components/learning-experience/ClassroomLearnerBanner";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
+import { peekOfflineMobileReserveEnvelope } from "@mobile/lib/offline";
 import { TodayTasksEntry } from "./TodayTasksEntry";
 
 /**
@@ -45,10 +47,27 @@ import { TodayTasksEntry } from "./TodayTasksEntry";
  * `envelope` null forever — a permanent skeleton with no error and no retry.
  */
 export function TodayGate({ tablet }: { tablet?: boolean }) {
-  const { currentUser } = useApp();
-  const enabled = useLearnerStageFlag(false, `${currentUser?.userId}:${currentUser?.tenantId}:${currentUser?.role}`);
-  return enabled && currentUser?.tenantId && currentUser.role === "learner"
-    ? <TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} />
+  const { currentUser, role } = useApp();
+  const { isConnected, isInternetReachable } = useNetworkState();
+  const offline = isConnected === false || isInternetReachable === false;
+  const learnerId = role === "learner" && currentUser?.role === "learner" ? currentUser.userId : undefined;
+  const tenantId = currentUser?.tenantId;
+  const identity = JSON.stringify([learnerId, tenantId]);
+  const enabled = useLearnerStageFlag(false, identity);
+  const [offlineIdentity, setOfflineIdentity] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    setOfflineIdentity(null);
+    if (enabled || !offline || !learnerId || !tenantId) return;
+    let active = true;
+    // The session provider binds the durable account in its mount effect.
+    void Promise.resolve().then(() => peekOfflineMobileReserveEnvelope(learnerId, tenantId)).then(reserve => {
+      if (active && reserve) setOfflineIdentity(identity);
+    });
+    return () => { active = false; };
+  }, [enabled, identity, learnerId, offline, tenantId]);
+  const canRestoreOffline = offline && offlineIdentity === identity;
+  return (enabled || canRestoreOffline) && learnerId && tenantId
+    ? <TodayTasksEntry scope={{ accountId: learnerId, tenantId, learnerId }} offline={offline} />
     : <LegacyTodayGate tablet={tablet} />;
 }
 

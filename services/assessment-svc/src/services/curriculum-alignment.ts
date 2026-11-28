@@ -11,8 +11,9 @@
  * Split for testability (this service's tests are pure node:test, no DB):
  *   - `buildBaselineAlignmentPatch` — pure policy, fully unit-tested
  *   - `applyBaselineDeliveryLevel` — thin Drizzle writer that updates the
- *     learners row AND the learner's latest brain_states row (so an already
- *     -cloned brain picks up the placement without waiting for a re-clone)
+ *     learners row and enqueues a brain-svc inbox command that merges the
+ *     placement into the latest brain_states row (brain-svc is the only
+ *     brain_states writer), so an already-cloned brain picks it up
  *
  * SEL / Speech (four-area Discovery contract §1.2, critic N-C): an academic
  * θ never produces a delivery band for `social` (SEL) or `speech`. New
@@ -25,8 +26,8 @@
  * audit rows keep what they recorded; only the live alignment stops carrying
  * the ignored keys.
  */
-import { eq, sql } from "drizzle-orm";
-import { learners, brainStates } from "@aivo/db";
+import { eq } from "drizzle-orm";
+import { OWNER_COMMAND_TARGETS, enqueueOwnerCommand, learners } from "@aivo/db";
 import {
   DELIVERY_POLICY_V2_VERSION,
   DELIVERY_POLICY_VERSION,
@@ -209,6 +210,13 @@ export function buildBaselineAlignmentPatch(opts: {
   /** Env override for tests; defaults to process.env. */
   env?: Record<string, string | undefined>;
   /**
+   * D-05 / D2 parent-only placement consent: when true (set by baseline
+   * finalization), delivery-policy/2 bands are recorded as shadow
+   * recommendations with `delivery_level_v2_pending_consent: true` and are NOT
+   * served until a parent approves the D2 placement recommendation.
+   */
+  holdPolicyV2ForConsent?: boolean;
+  /**
    * BX02 item 1/4 & C5 — per-subject placement statuses. When present, EVERY
    * academic tutor subject gets an entry in `delivery_levels` (measured band,
    * or the enrolled grade for insufficient_items / not_measured / deferred)
@@ -254,12 +262,15 @@ export function buildBaselineAlignmentPatch(opts: {
     };
   }
   // BX02 item 7: with a ladder bank, both policies' global bands are known —
-  // the flag decides which one SERVES; the other is recorded as the shadow.
+  // the flag decides which one SERVES unless holdPolicyV2ForConsent holds
+  // delivery-policy/2 in shadow pending D2 parent consent (D-05).
   const ladder = opts.ladder ?? null;
   const policy = ladder ? resolveDeliveryPolicyVersion(opts.env ?? process.env) : 1;
+  const holdV2ForConsent = opts.holdPolicyV2ForConsent === true && policy === 2 && ladder !== null;
+  const servePolicy = holdV2ForConsent ? 1 : policy;
   const v1Band = deliveryLevelFromTheta(opts.theta, gradeBand);
   const v2Band = ladder ? projectOperationalBandV2(opts.theta, gradeBand, ladder).band : null;
-  const deliveryLevel = policy === 2 && v2Band !== null ? v2Band : v1Band;
+  const deliveryLevel = servePolicy === 2 && v2Band !== null ? v2Band : v1Band;
 
   const now = (opts.now ?? new Date()).toISOString();
   // K1: a learner who came up from the PreK observational interim is now
@@ -288,12 +299,14 @@ export function buildBaselineAlignmentPatch(opts: {
     delivery_level_theta: opts.theta,
     delivery_level_updated_at: now,
     delivery_level_estimator: opts.estimator ?? null,
-    delivery_level_policy: policy === 2 ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION,
+    delivery_level_policy: servePolicy === 2 ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION,
     // Cutover data (contract §5.3): the band the OTHER policy would serve.
     ...(ladder && v2Band !== null
       ? {
-          delivery_level_shadow: policy === 2 ? v1Band : v2Band,
-          delivery_level_shadow_policy: policy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION,
+          delivery_level_shadow: servePolicy === 2 ? v1Band : v2Band,
+          delivery_level_shadow_policy:
+            servePolicy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION,
+          ...(holdV2ForConsent ? { delivery_level_v2_pending_consent: true } : {}),
         }
       : {}),
   };
@@ -307,12 +320,12 @@ export function buildBaselineAlignmentPatch(opts: {
   let deliveryLevels: Record<string, GradeBand> | undefined;
   if (Object.keys(academicThetas).length > 0) {
     deliveryLevels =
-      policy === 2 && ladder
+      servePolicy === 2 && ladder
         ? deliveryLevelsFromThetasV2(academicThetas, gradeBand, ladder)
         : deliveryLevelsFromThetas(academicThetas, gradeBand);
     // Cutover data: the per-subject bands the OTHER policy would serve.
     const shadowLevels = ladder
-      ? policy === 2
+      ? servePolicy === 2
         ? deliveryLevelsFromThetas(academicThetas, gradeBand)
         : deliveryLevelsFromThetasV2(academicThetas, gradeBand, ladder)
       : null;
@@ -342,13 +355,16 @@ export function buildBaselineAlignmentPatch(opts: {
       alignment.delivery_levels_source = source;
       // The operational policy the bands were projected with (contract §5.3).
       alignment.delivery_levels_policy =
-        policy === 2 && ladder ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION;
+        servePolicy === 2 && ladder ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION;
       alignment.delivery_levels_updated_at = now;
       alignment.delivery_levels_estimator = opts.subjectEstimator ?? opts.estimator ?? null;
       if (shadowLevels && Object.keys(shadowLevels).length > 0) {
         alignment.delivery_levels_shadow = shadowLevels;
         alignment.delivery_levels_shadow_policy =
-          policy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION;
+          servePolicy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION;
+        if (holdV2ForConsent) {
+          alignment.delivery_levels_v2_pending_consent = true;
+        }
       }
     }
   }
@@ -561,6 +577,52 @@ export function buildPrekObservationalAlignmentPatch(opts: {
   return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
 }
 
+/**
+ * J4 — the observational placement for a PRE_SYMBOLIC learner at any grade.
+ * No scored item is served, so no subject is measured: delivery is the
+ * enrolled grade, every academic subject `not_measured`, labelled
+ * `pre_symbolic_observational` (never `baseline_theta`). The team's
+ * observations, not a θ, inform the level from here.
+ */
+export function buildPreSymbolicObservationalAlignmentPatch(opts: {
+  currentAlignment: unknown;
+  enrolledBand: GradeBand;
+  now?: Date;
+}): AlignmentPatch {
+  const base: Record<string, unknown> =
+    opts.currentAlignment && typeof opts.currentAlignment === "object"
+      ? { ...(opts.currentAlignment as Record<string, unknown>) }
+      : {};
+  const now = (opts.now ?? new Date()).toISOString();
+  const gradeBand = opts.enrolledBand;
+  const statuses: Record<string, SubjectPlacementStatus> = {};
+  const levels: Record<string, GradeBand> = {};
+  for (const key of ACADEMIC_PLACEMENT_SUBJECT_KEYS) {
+    statuses[key] = "not_measured";
+    levels[key] = gradeBand;
+  }
+  for (const key of IGNORED_DELIVERY_LEVEL_KEYS) statuses[key] = "not_measured";
+  const source = "pre_symbolic_observational";
+  const alignment: Record<string, unknown> = {
+    ...base,
+    grade_band: gradeBand,
+    delivery_level: gradeBand,
+    delivery_level_source: source,
+    delivery_level_updated_at: now,
+    delivery_levels: {
+      ...(base.delivery_levels && typeof base.delivery_levels === "object"
+        ? (base.delivery_levels as Record<string, unknown>)
+        : {}),
+      ...levels,
+    },
+    delivery_levels_status: statuses,
+    delivery_levels_source: source,
+    delivery_levels_updated_at: now,
+    observational_placement: { pathway: "pre_symbolic", recordedAt: now },
+  };
+  return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
+}
+
 export async function applyBaselineDeliveryLevel(
   dbLike: DbLike,
   log: LogLike,
@@ -574,6 +636,8 @@ export async function applyBaselineDeliveryLevel(
     /** BX02 item 7 — see buildBaselineAlignmentPatch. */
     ladder?: Readonly<AuthoredGradeLadder> | null;
     env?: Record<string, string | undefined>;
+    /** D-05 / D2 parent-only placement consent — see buildBaselineAlignmentPatch. */
+    holdPolicyV2ForConsent?: boolean;
     /** BX02 item 1/4 & C5 — see buildBaselineAlignmentPatch. */
     placement?: {
       bankSubjectItemCounts: Record<string, number>;
@@ -596,6 +660,7 @@ export async function applyBaselineDeliveryLevel(
     const [learner] = await db
       .select({
         id: learners.id,
+        tenantId: learners.tenantId,
         gradeLevel: learners.gradeLevel,
         curriculumAlignment: learners.curriculumAlignment,
       })
@@ -620,6 +685,7 @@ export async function applyBaselineDeliveryLevel(
       subjectEstimator: opts.subjectEstimator,
       ladder: opts.ladder,
       env: opts.env,
+      holdPolicyV2ForConsent: opts.holdPolicyV2ForConsent,
       placement: opts.placement,
     });
     if (!result.ok) {
@@ -639,19 +705,23 @@ export async function applyBaselineDeliveryLevel(
       .set({ curriculumAlignment: result.patch.alignment, updatedAt: new Date() })
       .where(eq(learners.id, opts.learnerId));
 
-    // Patch the LATEST brain state in place so learning-svc (which reads the
-    // brain context, not the learners row) sees the placement immediately —
-    // without this, a learner whose brain was cloned before the baseline
-    // would keep generating at the stale (empty) alignment until a re-clone.
-    await db
-      .update(brainStates)
-      .set({ curriculumAlignment: result.patch.alignment, updatedAt: new Date() })
-      .where(
-        eq(
-          brainStates.id,
-          sql`(SELECT id FROM brain_states WHERE learner_id = ${opts.learnerId} ORDER BY version DESC, created_at DESC LIMIT 1)`,
-        ),
-      );
+    // learning-svc reads the brain context, so the latest brain state needs
+    // the placement too; brain-svc (the single writer, J4.2) applies it from
+    // its inbox.
+    const observedAt = new Date();
+    await enqueueOwnerCommand(db, {
+      target: OWNER_COMMAND_TARGETS.brainStateCommands,
+      commandType: "brain.recommendation_effect.apply",
+      tenantId: learner.tenantId,
+      learnerId: opts.learnerId,
+      sourceService: "assessment-svc",
+      observedAt,
+      payload: {
+        recommendationType: "baseline_delivery_level",
+        effects: [{ kind: "merge", field: "curriculumAlignment", patch: result.patch.alignment }],
+      },
+      idempotencyKey: `baseline_delivery_level:${opts.learnerId}:${observedAt.getTime()}`,
+    });
 
     log.info(
       {

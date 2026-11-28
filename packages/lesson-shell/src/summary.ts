@@ -27,10 +27,18 @@ export interface BuildSummaryInput {
   completed: boolean;
   /** Lesson source template id (provenance) — optional; absent = not stamped. */
   templateId?: string;
+  /** LJ WS4 (C-B7): BCP-47 locale for localized summary lines (en default; es / es-* Spanish). */
+  locale?: string;
+}
+
+function isSpanishLocale(locale: string | undefined): boolean {
+  const base = (locale ?? "").trim().toLowerCase().split(/[-_]/)[0];
+  return base === "es";
 }
 
 export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   const { state, lesson, shell } = input;
+  const es = isSpanishLocale(input.locale);
 
   const flags: string[] = [];
   const supportSteps = state.outcomes.filter((o) => o.result === "support").length;
@@ -40,13 +48,37 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   const checkOutcomes = state.outcomes.filter((o) => o.isCheck && !o.skipped);
   const checksRight = checkOutcomes.filter((o) => o.result === "correct").length;
   if (checkOutcomes.length > 0) {
-    flags.push(`Got ${checksRight} of ${checkOutcomes.length} show-what-you-know checks right`);
+    flags.push(
+      es
+        ? `Acertó ${checksRight} de ${checkOutcomes.length} comprobaciones de lo aprendido`
+        : `Got ${checksRight} of ${checkOutcomes.length} show-what-you-know checks right`,
+    );
   }
-  if (state.hintsUsed > 0) flags.push(`Used ${state.hintsUsed} hint${state.hintsUsed === 1 ? "" : "s"}`);
-  if (supportSteps > 0) flags.push(`Solved ${supportSteps} step${supportSteps === 1 ? "" : "s"} together with ${shell.name}`);
-  if (state.breaks > 0) flags.push(`Took ${state.breaks} break${state.breaks === 1 ? "" : "s"} and came back`);
+  if (state.hintsUsed > 0) {
+    flags.push(
+      es
+        ? `Usó ${state.hintsUsed} pista${state.hintsUsed === 1 ? "" : "s"}`
+        : `Used ${state.hintsUsed} hint${state.hintsUsed === 1 ? "" : "s"}`,
+    );
+  }
+  if (supportSteps > 0) {
+    flags.push(
+      es
+        ? `Resolvió ${supportSteps} paso${supportSteps === 1 ? "" : "s"} junto con ${shell.name}`
+        : `Solved ${supportSteps} step${supportSteps === 1 ? "" : "s"} together with ${shell.name}`,
+    );
+  }
+  if (state.breaks > 0) {
+    flags.push(
+      es
+        ? `Tomó ${state.breaks} descanso${state.breaks === 1 ? "" : "s"} y regresó`
+        : `Took ${state.breaks} break${state.breaks === 1 ? "" : "s"} and came back`,
+    );
+  }
   const spoke = state.outcomes.some((o) => o.kind === "speak");
-  if (spoke) flags.push("Explained thinking out loud");
+  if (spoke) {
+    flags.push(es ? "Explicó su razonamiento en voz alta" : "Explained thinking out loud");
+  }
   // ADAPT/RETEACH evidence: adults see the branch AND how the reassessment
   // landed — struggle is never hidden, and neither is the recovery.
   for (const r of state.reteach?.entries ?? []) {
@@ -55,18 +87,36 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
         ? r.practice === "guided"
           ? // C03: the re-asked item is the one the explainer narrated — the
             // pass counts as guided practice, never as an independent check.
-            "Missed a check, was retaught another way, then passed it with the worked example's support"
-          : "Missed a check, was retaught another way, then passed it independently"
+            es
+              ? "Falló una comprobación, recibió otra explicación y la completó con apoyo del ejemplo resuelto"
+              : "Missed a check, was retaught another way, then passed it with the worked example's support"
+          : es
+            ? "Falló una comprobación, recibió otra explicación y luego la resolvió de forma independiente"
+            : "Missed a check, was retaught another way, then passed it independently"
         : r.passed === false
-          ? "Missed a check and was retaught another way — still working on it"
-          : "Missed a check and was retaught another way",
+          ? es
+            ? "Falló una comprobación y recibió otra explicación — sigue practicando"
+            : "Missed a check and was retaught another way — still working on it"
+          : es
+            ? "Falló una comprobación y recibió otra explicación"
+            : "Missed a check and was retaught another way",
     );
   }
   // task-support@v1: what each attempt evidenced (selection vs model
   // reconstruction vs own production), from the persisted receipts.
   flags.push(...taskEvidenceFlags(state.outcomes));
-  if (skippedSteps > 0) flags.push(`Skipped ${skippedSteps} step${skippedSteps === 1 ? "" : "s"} without answering (not scored)`);
-  if (flags.length === 0) flags.push("Worked straight through without extra help");
+  if (skippedSteps > 0) {
+    flags.push(
+      es
+        ? `Saltó ${skippedSteps} paso${skippedSteps === 1 ? "" : "s"} sin responder (sin calificación)`
+        : `Skipped ${skippedSteps} step${skippedSteps === 1 ? "" : "s"} without answering (not scored)`,
+    );
+  }
+  if (flags.length === 0) {
+    flags.push(
+      es ? "Trabajó toda la lección sin ayuda adicional" : "Worked straight through without extra help",
+    );
+  }
 
   // ---- Spec 4 panel (b): per-session scaffold counts from REAL state only.
   // No cross-week fading claim is derivable here, so none is fabricated —
@@ -79,15 +129,17 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
 
   // ---- Spec 4 panel (c): independent vs supported over graded work.
   // Solo = solved correctly with no hints and no solve-together; supported =
-  // solve-together steps plus correct answers that needed hints. Supported
-  // work is "growing" on adult surfaces and never credits mastery there.
+  // solve-together steps, guided-kind steps (C-B2), plus correct answers that
+  // needed hints. Supported work is "growing" on adult surfaces and never
+  // credits independent mastery there.
   const graded = state.outcomes.filter(
     (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
   );
-  // C03: a correct answer on a step whose key was narrated beforehand (the
-  // explainer's worked example) is GUIDED practice, not fresh independent
-  // mastery of that item — it lands under `supported`, never `solo`.
-  const guided = (o: StepOutcome) => o.practice === "guided";
+  // C03 + LJ WS4 (C-B2): both narrated worked-example passes and authored
+  // guidedWorkedExample steps land under `supported`, never `solo`.
+  const stepById = new Map(lesson.steps.map((s) => [s.id, s]));
+  const guided = (o: StepOutcome) =>
+    o.practice === "guided" || Boolean(stepById.get(o.stepId)?.guidedWorkedExample);
   const solo = graded.filter((o) => o.result === "correct" && o.hintsUsed === 0 && !guided(o)).length;
   const supported = graded.filter(
     (o) => o.result === "support" || (o.result === "correct" && (o.hintsUsed > 0 || guided(o))),

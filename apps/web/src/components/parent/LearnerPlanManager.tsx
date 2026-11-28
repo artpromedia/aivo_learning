@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { SponsorVoucher } from "./SponsorVoucher";
 import { FamilyTrialButton } from "./FamilyTrialButton";
 import * as React from "react";
 import { FAMILY_TRIAL_OFFER_VERSION, PLAN_CATALOG } from "@aivo/billing-entitlements";
@@ -37,12 +38,17 @@ export function LearnerPlanManager({
   learnerId,
   tenantId,
   targetPlan,
+  voucherCode,
 }: {
   learnerId: string;
   tenantId?: string;
+  voucherCode?: string;
   targetPlan?: "pro" | "premium";
 }) {
+  const tv = useTranslations("familyVoucher");
+  const td = useTranslations("billing.household.downgrade");
   const tf = useTranslations("billing.familyTrial");
+  const tb = useTranslations("mobile.pages.billing");
   const locale = useLocale();
   const plan = useResult(() => api.getLearnerPlan(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
@@ -116,7 +122,7 @@ export function LearnerPlanManager({
             <div className="text-sm text-muted">{p.isFamilyTrial ? tf("freeDuringTrial") : p.priceLabel}</div>
           </div>
           <span className="rounded-pill bg-surface px-3 py-1 text-xs font-bold text-muted-strong">
-            {p.status === "trialing" ? "Trial" : p.status}
+            {p.status === "trialing" ? tb("trial") : p.status}
           </span>
         </div>
         {p.status === "trialing" && (
@@ -124,21 +130,45 @@ export function LearnerPlanManager({
             {p.isFamilyTrial
               ? tf("activeNotice", {
                   plan: p.displayName,
-                  endsAt: periodEndDateTime ?? periodEndDate ?? "the end of the trial period",
+                  endsAt: periodEndDateTime ?? periodEndDate ?? tb("trialEndFallback"),
                 })
-              : `Trial ends ${periodEndDate ?? "at the end of the trial period"}. See your subscription for renewal terms.`}
+              : tb("trialNote", { date: periodEndDate ?? tb("trialEndFallback") })}
           </p>
         )}
         {p.cancelAtPeriodEnd && (
           <p className="mt-3 text-sm font-semibold text-amber-700">
-            Won&apos;t renew after {periodEndDate ?? "the current period"}.
+            {tb("cancelNote", { date: periodEndDate ?? tb("currentPeriodFallback") })}
           </p>
         )}
         {hasSeparateCoverage && (
-          <p className="mt-3 text-sm text-muted">
-            This learner is sponsored by an organization. Contact your school or district
-            administrator to change access.
-          </p>
+          <div
+            data-testid="sponsor-coverage-summary"
+            className="mt-3 space-y-2 rounded-xl border border-default bg-surface p-3.5 text-sm"
+          >
+            <p className="font-semibold text-ink">
+              {tv("coverage", { name: p.sponsor?.name ?? tv("organization"), tier: p.sponsor?.tierDisplayName ?? p.displayName })}
+            </p>
+            {p.collaborationLimits && (
+              <p className="text-muted">
+                {tv("seats", Object.fromEntries(Object.entries(p.collaborationLimits).map(([role, count]) => [role, count ?? tv("unlimited")])))}
+              </p>
+            )}
+            <div className="border-t border-default pt-2">
+              <div className="text-xs font-bold uppercase tracking-wide text-muted">
+                {tv("privacyTitle")}
+              </div>
+              <p className="mt-0.5 text-muted">
+                {p.sponsor?.whatSponsorSees === "consented_summary"
+                  ? tv("consented", { name: p.sponsor.name })
+                  : tv("privacy")}
+              </p>
+              {p.sponsor?.termEndsAt && (
+                <p className="mt-1 text-xs text-muted">
+                  {tv("term", { date: new Date(p.sponsor.termEndsAt).toLocaleDateString(locale) })}
+                </p>
+              )}
+            </div>
+          </div>
         )}
         {!canManage && !hasSeparateCoverage && (
           <p className="mt-3 text-sm text-muted">{tf("coParentNotice")}</p>
@@ -181,6 +211,24 @@ export function LearnerPlanManager({
           data={subjects.data}
           onSaved={() => subjects.reload()}
         />
+      )}
+
+      {canManage && !hasSeparateCoverage && p.planId === "premium" && !p.isFamilyTrial && !p.cancelAtPeriodEnd && (
+        <Card padding="lg">
+          <h2 className="font-heading text-base font-bold text-ink">{td("title")}</h2>
+          <p className="my-2 text-sm text-muted">{td("impact")}</p>
+          <Button disabled={checkoutBusy !== null} onClick={async () => {
+            setCheckoutBusy("pro"); setCheckoutError(null);
+            const result = await api.reviewLearnerDowngrade(learnerId);
+            if (result.status === "success" && result.data?.portalUrl) {
+              window.location.assign(result.data.portalUrl);
+              return;
+            }
+            setCheckoutBusy(null);
+            setCheckoutError(td("unavailable"));
+          }}>{td("review")}</Button>
+          {checkoutError && <p role="alert">{checkoutError}</p>}
+        </Card>
       )}
 
       {upgradeTargets.length > 0 && tenantId && canManage && (
@@ -287,7 +335,10 @@ export function LearnerPlanManager({
           so we don't gate this on the current plan. Hidden for org-sponsored
           learners, whose access is managed by the sponsoring organization. */}
       {tenantId && p.sponsorshipType !== "enterprise" && (
-        <CouponRedemptionCard tenantId={tenantId} />
+        <>
+          {canManage && <SponsorVoucher key={learnerId} learnerId={learnerId} refresh={plan.reload} initialCode={voucherCode} />}
+          <CouponRedemptionCard tenantId={tenantId} />
+        </>
       )}
     </div>
   );

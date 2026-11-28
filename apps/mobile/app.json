@@ -15,11 +15,6 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/cloud-coach.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FBFAFE"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -30,7 +25,8 @@
         "applinks:app.aivolearning.com"
       ],
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIStatusBarStyle": "UIStatusBarStyleDarkContent"
       }
     },
     "android": {
@@ -149,6 +145,34 @@
     },
     "newArchEnabled": false,
     "plugins": [
+      "./plugins/withLaunchStatusBar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FBFAFE",
+          "resizeMode": "contain",
+          "ios": {
+            "image": "./assets/launch/aivo-launch-ios.png",
+            "imageWidth": 128
+          },
+          "android": {
+            "image": "./assets/launch/aivo-launch-android.png",
+            "imageWidth": 288
+          }
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/family-editorial/AivoBody.ttf",
+            "./assets/family-editorial/AivoHeading.ttf",
+            "./assets/family-editorial/AivoLabel.ttf",
+            "./assets/family-editorial/AivoButton.ttf",
+            "./assets/family-editorial/AivoEyebrow.ttf"
+          ]
+        }
+      ],
       [
         "expo-build-properties",
         {
@@ -205,6 +229,10 @@
       "eas": {
         "projectId": "fb7fb48b-4d54-42f5-af77-eeaff23cb2e1"
       }
+    },
+    "androidStatusBar": {
+      "barStyle": "dark-content",
+      "backgroundColor": "#FBFAFE"
     }
   }
 }

@@ -47,9 +47,13 @@ export function reconcileLessonSupports(
   sessionId: string,
   body: { clientCapabilities?: Record<string, boolean> } = {},
 ): Promise<Result<SupportReconcileResponse>> {
+  // The renderer flag selects lesson content at prepare. Reconciliation only
+  // reads support capabilities, and older servers reject renderer keys here.
+  const clientCapabilities = { ...body.clientCapabilities };
+  delete clientCapabilities.evidence_form;
   return jsonCall<SupportReconcileResponse>(
     `${BFF}/api/learning/lesson-shell/${enc(sessionId)}/reconcile`,
-    body,
+    body.clientCapabilities ? { ...body, clientCapabilities } : body,
     "POST",
     "SUPPORT",
   );

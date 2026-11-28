@@ -127,7 +127,7 @@ export function AdminStatStrip({
           />
           <span>{tf("source", { service: provenance.source })}</span>
           <span aria-hidden>·</span>
-          <span>{t("readAt", { time: time(provenance.readAt) })}</span>
+          <span suppressHydrationWarning>{t("readAt", { time: time(provenance.readAt) })}</span>
         </p>
       ) : null}
     </section>

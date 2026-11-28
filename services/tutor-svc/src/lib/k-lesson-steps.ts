@@ -13,7 +13,7 @@
  *   - `resultFor` / `nextStepAfter`: the result vocabulary the screens expect
  *     (a miss on guided practice is "support", never "incorrect") and the
  *     server-decided routing (a miss on practice/check → the skill's reteach
- *     step once, then resume after the step that missed).
+ *     step once, then one more try at the step that missed, then on).
  *
  * Nothing here touches the database or a model.
  */
@@ -468,13 +468,22 @@ export interface KRoutingHistory {
   servedStepIds: ReadonlySet<string>;
   /** The most recently answered MAIN-sequence step id (for resuming after a reteach). */
   lastMainStepId: string | null;
+  /**
+   * Missed attempts ("incorrect" or "support" rows) per step id in this
+   * session. When given, the retry after a reteach is offered only while the
+   * missed step has exactly one miss; when absent, the reteach being served
+   * once per skill is the only cap.
+   */
+  missesByStepId?: ReadonlyMap<string, number>;
 }
 
 /**
  * Server-decided next step. Plan order, except a miss on practice / check
  * routes to the skill's reteach step when one exists and has not been
- * served yet; after the reteach, the sequence resumes after the step that
- * missed. The last step → null.
+ * served yet; after the reteach, the learner gets one more try at the step
+ * that missed (C-B4), and the sequence then resumes after it. The retry is
+ * capped at one: a miss on the retry finds the reteach already served and
+ * moves on. The last step → null.
  */
 export function nextStepAfter(
   projection: Pick<KProjection, "sequence" | "reteachBySkill" | "byId">,
@@ -487,9 +496,12 @@ export function nextStepAfter(
     return projection.sequence[served.order + 1]?.step.stepId ?? null;
   };
   if (current.order === null) {
-    // A routed reteach: resume after the step that missed.
+    // A routed reteach: one more try at the step that missed, then resume after it.
     const missed = history.lastMainStepId ? projection.byId.get(history.lastMainStepId) : null;
-    if (missed) return after(missed);
+    if (missed) {
+      const misses = history.missesByStepId?.get(missed.step.stepId) ?? 1;
+      return misses === 1 ? missed.step.stepId : after(missed);
+    }
     const firstUnserved = projection.sequence.find((s) => !history.servedStepIds.has(s.step.stepId));
     return firstUnserved?.step.stepId ?? null;
   }

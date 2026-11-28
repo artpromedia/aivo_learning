@@ -99,6 +99,7 @@ ${
 <section aria-labelledby="evidence">
 <h2 id="evidence">What was observed</h2>
 <p>${esc(ev.sessionCount ?? 0)} completed practice sessions, ${esc(ev.activeMinutes ?? 0)} minutes in total, and ${esc(ev.noteCount ?? 0)} notes.</p>
+${typeof ev.deliveredServiceMinutes === "number" ? `<p>IEP service minutes delivered during this period: ${esc(ev.deliveredServiceMinutes)}.</p>` : ""}
 </section>
 <section aria-labelledby="recommendations">
 <h2 id="recommendations">Recommendations</h2>
@@ -222,6 +223,9 @@ export async function registerParentIepReportRoutes(app: FastifyInstance) {
             { err: err?.message, learnerId: access.learner.id },
             "parent IEP report catch-up on read failed",
           );
+          return reply.code(503).send({
+            code: "iep_reports_unavailable", error: "Your IEP reports could not be refreshed. Please try again.", retryable: true,
+          });
         }
       }
 

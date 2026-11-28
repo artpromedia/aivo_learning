@@ -6,7 +6,7 @@ same exact-candidate release manifest, requires a finished rollout, and checks
 the ADR 0024 default-pool controls, self-hosted tutor eligibility, gateway origin,
 cohort, and kill-switch configuration. An unused gateway pool cannot qualify
 the learner route. Missing permission, indirect `envFrom`/`valueFrom` route
-controls, disabled or partial rollout, or the existing educore-only allowlist
+controls, disabled or partial rollout, or the production self-hosted allowlist (`AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner"`, `infra/helm/aivo-service/values-production-ai-svc.yaml`)
 remain HOLD. Make route controls explicit in an operator-reviewed plan; this
 audit never changes them or authorizes their activation. Diagnostic scopes do
 not replace the committed release scope.

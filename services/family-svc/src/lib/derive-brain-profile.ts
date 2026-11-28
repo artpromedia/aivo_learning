@@ -14,6 +14,14 @@ export interface BrainStateInput {
   activeTutors?: unknown;
   sensoryProfile?: { pattern?: string; sensitivities?: string[] } | null;
   approvalStatus?: string | null;
+  /** brain-svc's computed visual_identity (J4: the brain's look comes from the child's data). */
+  visualIdentity?: unknown;
+}
+
+export interface BrainVisualIdentity {
+  primaryHue: string;
+  secondaryHues: string[];
+  pulseRate: number | null;
 }
 
 export interface DerivedBrainProfile {
@@ -28,6 +36,21 @@ export interface DerivedBrainProfile {
   superpowers: string[];
   supportAreas: string[];
   status: "draft" | "pending_review" | "approved";
+  visualIdentity?: BrainVisualIdentity;
+}
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+function visualIdentityOf(raw: unknown): BrainVisualIdentity | null {
+  if (!raw || typeof raw !== "object") return null;
+  const v = raw as Record<string, unknown>;
+  if (typeof v.primaryHue !== "string" || !HEX.test(v.primaryHue)) return null;
+  const secondaryHues = Array.isArray(v.secondaryHues)
+    ? v.secondaryHues.filter((h): h is string => typeof h === "string" && HEX.test(h)).slice(0, 3)
+    : [];
+  const pulseRate =
+    typeof v.pulseRate === "number" && Number.isFinite(v.pulseRate) && v.pulseRate > 0 ? v.pulseRate : null;
+  return { primaryHue: v.primaryHue, secondaryHues, pulseRate };
 }
 
 const LABELS: Record<string, string> = {
@@ -118,6 +141,7 @@ export function deriveBrainProfile(
     bs?.approvalStatus === "approved" ? "approved" : "pending_review";
   const tutorPersona = arr(bs?.activeTutors)[0] ?? TUTOR_FOR_SUBJECT[focusIds[0] ?? ""] ?? "Nova";
 
+  const visualIdentity = visualIdentityOf(bs?.visualIdentity);
   return {
     learnerId,
     tutorPersona,
@@ -130,5 +154,6 @@ export function deriveBrainProfile(
     superpowers: interestIds.map(label),
     supportAreas: goalIds.length ? goalIds.map(label) : focusIds.map(label),
     status,
+    ...(visualIdentity ? { visualIdentity } : {}),
   };
 }

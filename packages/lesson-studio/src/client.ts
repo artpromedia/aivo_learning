@@ -12,3 +12,4 @@ export * from "./studio-response.js";
 export * from "./documents.js";
 export * from "./errors.js";
 export * from "./learner-safety.js";
+export * from "./envelope.js";

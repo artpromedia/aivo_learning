@@ -40,8 +40,42 @@ envFrom:
 env:
   NODE_OPTIONS: "--max-old-space-size=1024"
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  # LJ WS1 (A-03): the unified envelope gate in MEASURE-ONLY mode on served
+  # lesson-shell lessons. When "true", learning-svc runs the gate, records
+  # verdicts and metrics, and never refuses or changes a serve. Stated "false"
+  # on purpose: only the owner named in
+  # docs/runbooks/envelope-gate-measure-mode.md may switch it on, and only once
+  # learning-svc reads this flag. AIVO_UNIFIED_ENVELOPE_GATES (enforcing) stays
+  # unset (off) in production.
+  AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE: "false"
+  # Same measure-only mode for Learning Studio serves (WS6); kept off in production.
+  AIVO_STUDIO_ENVELOPE_GATE_MEASURE: "false"
   PROJECT_MEDIA_S3_BUCKET: "aivo-prod-project-media"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-prod-explainer-media"
+  # INK-03 — scratch pad artifact storage (SCRATCH_PAD_S3_*). learning-svc (lib/scratch-pad-storage.ts)
+  # writes to S3 when SCRATCH_PAD_S3_BUCKET is set and otherwise to
+  # SCRATCH_PAD_LOCAL_DIR || .data/scratch-pad under WORKDIR /app, which the
+  # chart's readOnlyRootFilesystem refuses (EROFS) and which would split work
+  # across replicas. Same pattern as SYLLABUS_S3_* in values-production.yaml:
+  # plain names here, credentials from the AWS SDK default chain
+  # (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, ExternalSecret remoteRef
+  # aivo-prod/storage/app-shared), because the client passes explicit keys
+  # only when SCRATCH_PAD_S3_ACCESS_KEY_ID is set. No new Vault field and no
+  # new remoteRef, so nothing can stall a secret sync. Encryption at rest is
+  # the bucket's default SSE-KMS. The bucket must exist before turn-in works:
+  # operator steps in infra/terraform/README.md "Scratch pad artifact bucket
+  # (INK-03)". Until it exists a submit fails with NoSuchBucket, not EROFS.
+  SCRATCH_PAD_S3_BUCKET: "aivo-prod-scratch-pad"
+  SCRATCH_PAD_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
+  SCRATCH_PAD_S3_REGION: "us-east-1"
+  SCRATCH_PAD_S3_FORCE_PATH_STYLE: "true"
+  # INK-04 / INK-13 — learning-svc's scratch pad recognizer reads
+  # MATH_RECOGNIZER_URL (services/learning-svc/src/services/
+  # scratch-pad-recognizer.ts) while the aivo-svc-urls ConfigMap sets
+  # MATH_RECOGNIZER_SVC_URL. Until learning-svc reads the ConfigMap name, set
+  # the name it reads here so either works. Same in-cluster service and port
+  # the chart deploys (http :3000).
+  MATH_RECOGNIZER_URL: "http://math-recognizer-svc:3000"
 
 readinessProbe:
   httpGet:

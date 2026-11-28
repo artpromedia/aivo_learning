@@ -35,6 +35,8 @@ const repoRoot = path.join(__dirname, "..");
 
 const STAGING_FIXTURE_SPECS =
   /tests[\\/]staging[\\/](focus-browser-strict-lock|notification-destinations|invitation-identity-acceptance|invitation-collaboration-acceptance)\.spec\.ts/;
+const HOMEWORK_OVERSIGHT_SPEC =
+  /tests[\\/]staging[\\/]homework-oversight[\\/]family-sharing\.spec\.ts$/;
 
 /**
  * Browser-provisioning escape hatch. CI runs `npx playwright install chromium`,
@@ -83,6 +85,7 @@ export default defineConfig({
     baseURL,
     extraHTTPHeaders: { "content-type": "application/json" },
     trace: "retain-on-failure",
+    video: "retain-on-failure",
   },
   projects: [
     // Non-browser project: specs use the APIRequestContext only.
@@ -97,6 +100,10 @@ export default defineConfig({
         /tests[\\/]ui[\\/]/,
         /tests[\\/]staging[\\/]/,
         /tests[\\/]plane[\\/]/,
+        // LJ wave acceptance journeys (tests/lj/): gated on AIVO_LJ_ACCEPTANCE=1
+        // and run only through their own configs (e.g.
+        // playwright.lj-scratchpad-turnin.config.ts) against staging.
+        /tests[\\/]lj[\\/]/,
         // Full-stack certification journeys have their OWN harness
         // (playwright.fullstack.config.ts, booted by e2e/fullstack/run.sh):
         // the specs hard-fail without that stack by design, so they must
@@ -109,6 +116,9 @@ export default defineConfig({
         // reads DISCOVERY_UI_RUNTIME_JSON at load, so collecting it here fails
         // the whole api run before any test starts.
         /tests[\\/]discovery-ui[\\/]/,
+        // LJ wave acceptance journeys: own configs (playwright.lj-discovery.config.ts,
+        // playwright.lj-staging.config.ts), gated on AIVO_LJ_ACCEPTANCE=1; CI only typechecks them.
+        /tests[\\/]learner-journeys[\\/]/,
         // Investor case study screens: a browser suite with its own config
         // (playwright.investor-case-study.config.ts, `pnpm test:case-study-e2e`),
         // which starts the web app and launches Chromium. This project installs
@@ -117,6 +127,16 @@ export default defineConfig({
         /tests[\\/]investor-case-study[\\/]/,
         /public-enquiry-platform-lead\.e2e\.spec\.ts$/,
         /iep-canonical\.e2e\.spec\.ts/,
+        // WS8 adaptive-persona & PR2 district-adoption release gates run
+        // exclusively against live staging via their dedicated configs.
+        /adaptive-persona(?:\.service)?\.spec\.ts$/,
+        /district-learner-adoption\.spec\.ts$/,
+        // LS5 Studio matrix launches Chromium via its dedicated config
+        // (playwright.studio-matrix.config.ts); the api project installs no browser.
+        /learning-studio-matrix\.spec\.ts$/,
+        // LJ WS6 learner journeys: browser specs gated by AIVO_LJ_ACCEPTANCE,
+        // run through playwright.learner-journeys.config.ts only.
+        /tests[\\/]learner-journeys[\\/]/,
       ],
     },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the
@@ -164,7 +184,21 @@ export default defineConfig({
         /exchange-contract-live\.spec\.ts/,
         /exchange-fault-isolated\.spec\.ts/,
         STAGING_FIXTURE_SPECS,
+        HOMEWORK_OVERSIGHT_SPEC,
       ],
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // This journey mutates a disposable worksheet's sharing grant. Keep it
+    // out of the read-only staging certification run.
+    {
+      name: "staging-homework-oversight-chromium",
+      testMatch: HOMEWORK_OVERSIGHT_SPEC,
+      retries: 0,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

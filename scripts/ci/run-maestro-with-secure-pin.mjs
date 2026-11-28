@@ -49,6 +49,8 @@
  */
 import { spawn } from "node:child_process";
 import process from "node:process";
+import { deriveDeviceCollabEmail, deriveCollabPassword } from "./collab-credentials.mjs";
+export { DEVICE_COLLAB_EMAIL_TAG as COLLAB_EMAIL_TAG, COLLAB_PASSWORD_SUFFIX } from "./collab-credentials.mjs";
 
 /** Env names this wrapper owns end-to-end. Everything matching is redacted in diagnostics. */
 export const PIN_ENV_NAMES = [
@@ -58,9 +60,6 @@ export const PIN_ENV_NAMES = [
   "MAESTRO_LEARNER_PIN_D3",
   "MAESTRO_LEARNER_PIN_D4",
 ];
-
-export const COLLAB_PASSWORD_SUFFIX = "Cb7!";
-export const COLLAB_EMAIL_TAG = "e2e-collab";
 
 /**
  * Derive the collaboration account exactly as the staging fixture controller
@@ -75,18 +74,14 @@ export function deriveCollabCredentials(env) {
     typeof parentEmail === "string" &&
     parentEmail !== ""
   ) {
-    const at = parentEmail.indexOf("@");
-    const email = at < 0
-      ? `${parentEmail}+${COLLAB_EMAIL_TAG}`
-      : `${parentEmail.slice(0, at)}+${COLLAB_EMAIL_TAG}@${parentEmail.slice(at + 1)}`;
-    derived.MAESTRO_COLLAB_EMAIL = email.trim().toLowerCase();
+    derived.MAESTRO_COLLAB_EMAIL = deriveDeviceCollabEmail(parentEmail);
   }
   if (
     (env.MAESTRO_COLLAB_PASSWORD === undefined || env.MAESTRO_COLLAB_PASSWORD === "") &&
     typeof parentPassword === "string" &&
     parentPassword !== ""
   ) {
-    derived.MAESTRO_COLLAB_PASSWORD = `${parentPassword}${COLLAB_PASSWORD_SUFFIX}`;
+    derived.MAESTRO_COLLAB_PASSWORD = deriveCollabPassword(parentPassword);
   }
   return derived;
 }

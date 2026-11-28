@@ -174,12 +174,16 @@ async function answer(
 }
 
 /** The STORED (keyed) lesson + cursor — the copy the answer route grades from. */
-async function storedShell(sessionId: string): Promise<{ lesson: Lesson; stepIndex: number }> {
+async function storedShell(sessionId: string): Promise<{ lesson: Lesson; stepIndex: number; masteryEst: number }> {
   const { lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
   const shell = (row.sessionData as any).lessonShell;
-  return { lesson: shell.lesson as Lesson, stepIndex: shell.state.stepIndex as number };
+  return {
+    lesson: shell.lesson as Lesson,
+    stepIndex: shell.state.stepIndex as number,
+    masteryEst: shell.state.masteryEst as number,
+  };
 }
 
 async function storedLesson(sessionId: string): Promise<Lesson> {
@@ -368,18 +372,28 @@ test("the server grades from the stored key; a wire-derived guess earns nothing"
   assert.ok(right.body.masteryDelta > 0);
   const masteryAfterRight = right.body.masteryEst as number;
 
-  // The best a client can do from the wire is guess; here the guess is wrong.
-  const target = await advanceTo(fam, sessionId, "key", gradedChoiceStep);
+  // The best a client can do from the wire is guess. Because choice-shuffle/v1
+  // shuffles choices per serve, advance to a graded choice step whose shuffled
+  // key is not index 0 when one exists (falling back to an explicit wrong
+  // choice if every remaining step shuffled its key to index 0).
+  const beforeTarget = await storedShell(sessionId);
+  const nonZeroKeyStep = (s: Step) =>
+    gradedChoiceStep(s) && (s.choices ?? []).findIndex((c) => c.correct) !== 0;
+  const hasNonZeroKey = beforeTarget.lesson.steps.slice(beforeTarget.stepIndex).some(nonZeroKeyStep);
+  const target = await advanceTo(fam, sessionId, "key", hasNonZeroKey ? nonZeroKeyStep : gradedChoiceStep);
   assert.notEqual(target.id, first.id);
   const wireStep = wire.steps.find((s) => s.id === target.id)!;
   assert.equal(wireStep.choices!.every((c) => c.correct === undefined), true, "wire step carries no key");
-  const guess = correctAnswerFor(wireStep) as Record<string, unknown>;
+  const wireFallback = correctAnswerFor(wireStep) as Record<string, unknown>;
+  const guess = hasNonZeroKey ? wireFallback : { choiceIndex: wrongChoiceOf(target) };
   assert.notDeepEqual(guess, correctAnswerFor(target), "the wire-derived guess differs from the stored key");
+  const masteryBeforeGuess = (await storedShell(sessionId)).masteryEst;
+  assert.ok(masteryBeforeGuess >= masteryAfterRight);
 
   const guessed = await answer(fam, sessionId, target, guess, "key-guess");
   assert.equal(guessed.body.result, "incorrect", JSON.stringify(guessed.body));
   assert.equal(guessed.body.masteryDelta, 0);
-  assert.equal(guessed.body.masteryEst, masteryAfterRight, "a wrong guess moves mastery by nothing");
+  assert.equal(guessed.body.masteryEst, masteryBeforeGuess, "a wrong guess moves mastery by nothing");
   assert.equal(guessed.body.advance, false);
 });
 

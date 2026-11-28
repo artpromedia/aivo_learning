@@ -11,6 +11,8 @@
  * over-credit scaffolded work.
  */
 
+import { gradeBandIndex, normalizeGradeBand } from "./delivery-level.js";
+
 export type MasteryLevel =
   | "not_started"
   | "emerging"
@@ -18,11 +20,46 @@ export type MasteryLevel =
   | "on_grade_level"
   | "stretching";
 
-/** Canonical level bucketing — matches the web mastery store exactly. */
-export function masteryLevelFromScore(score: number): MasteryLevel {
+export interface MasteryGradeContext {
+  /** Grade band of the skill being assessed (e.g. "3", "4", "7"). */
+  skillGradeBand?: string | null;
+  /** Learner's current operational delivery band for this subject. */
+  deliveryBand?: string | null;
+}
+
+/**
+ * Returns true when mastery evidence from `skillGradeBand` can count toward an
+ * upward delivery-level step from `deliveryBand` (WS1.4).
+ *
+ * Mastering a skill strictly below the learner's current delivery band (e.g. a
+ * grade-3 skill while delivered at grade 4) must never count as "on grade" or
+ * drive a step-up recommendation. When either band is absent/unparseable,
+ * returns true to preserve backward compatibility with legacy callers.
+ */
+export function isMasteryEligibleForStepUp(ctx?: MasteryGradeContext | null): boolean {
+  if (!ctx?.skillGradeBand || !ctx?.deliveryBand) return true;
+  const skill = normalizeGradeBand(ctx.skillGradeBand);
+  const delivery = normalizeGradeBand(ctx.deliveryBand);
+  if (!skill || !delivery) return true;
+  return gradeBandIndex(skill) >= gradeBandIndex(delivery);
+}
+
+/**
+ * Canonical level bucketing — matches the web mastery store and enforces
+ * grade-aware classification when `gradeContext` is provided (WS1.4):
+ * a high score on a skill strictly below `deliveryBand` caps at `"approaching"`
+ * so mastering lower-grade skills never masquerades as `"on_grade_level"`.
+ */
+export function masteryLevelFromScore(
+  score: number,
+  gradeContext?: MasteryGradeContext | null,
+): MasteryLevel {
   if (score < 0.15) return "not_started";
   if (score < 0.4) return "emerging";
   if (score < 0.65) return "approaching";
+  if (!isMasteryEligibleForStepUp(gradeContext)) {
+    return "approaching";
+  }
   if (score < 0.9) return "on_grade_level";
   return "stretching";
 }

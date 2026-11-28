@@ -74,12 +74,15 @@ export const ENVIRONMENTS = ["staging", "production"];
 export const LESSON_MODE_KEY = "AIVO_LESSON_SCRIPT_MODE";
 export const KILL_SWITCH_FLAG_KEY = "AIVO_FEATURE_GENERATED_LESSONS";
 export const KILL_SWITCH_KEY = "AIVO_KILL_GENERATED_LESSONS";
+export const TEST_BRIDGE_ENABLED_KEY = "AIVO_TEST_BRIDGE_ENABLED";
 export const SCORECARD_ENV_KEYS = ["LESSON_SCORECARD_PATH", "LESSON_IMAGE_DIGEST"];
-/** The current pin: pending certification. */
+/** The current production pin: pending certification. */
 export const PENDING_CERTIFICATION_MODE = "authored_only";
+/** Interim tenant-scoped staging/pilot test bridge (Prompt T0 / Decision D7). */
+export const TEST_BRIDGE_MODE = "llm_test_bridge";
 /** The target for every environment. */
 export const TARGET_MODE = "llm_required";
-export const ALLOWED_MODES = [PENDING_CERTIFICATION_MODE, TARGET_MODE];
+export const ALLOWED_MODES = [PENDING_CERTIFICATION_MODE, TEST_BRIDGE_MODE, TARGET_MODE];
 export const serviceValuesRel = (environment) => `${CHART_REL}/values-${environment}-${SERVICE}.yaml`;
 /** Kept for callers that only ever asked about production. */
 export const ENVIRONMENT = "production";
@@ -200,6 +203,37 @@ function requiredModeWiringFindings(pinLayer, environment) {
   return out;
 }
 
+/**
+ * What a file that pins llm_test_bridge must carry: explicit AIVO_TEST_BRIDGE_ENABLED="true"
+ * and AIVO_FEATURE_GENERATED_LESSONS stated in the same file (never embedding secrets/tenants).
+ */
+function testBridgeModeWiringFindings(pinLayer, environment) {
+  const out = [];
+  const file = pinLayer.file;
+  const env = parseTopLevelEnv(pinLayer.text) ?? {};
+  const bridgeEnabled = String(env[TEST_BRIDGE_ENABLED_KEY] ?? "").toLowerCase();
+  if (!TRUTHY.has(bridgeEnabled)) {
+    out.push(
+      finding(
+        file,
+        "LESSON-MODE-TEST-BRIDGE-UNWIRED",
+        `${LESSON_MODE_KEY}="${TEST_BRIDGE_MODE}" for ${SERVICE} in ${environment} requires ${TEST_BRIDGE_ENABLED_KEY}="true" in the same file (${file}).`,
+      ),
+    );
+  }
+  const flag = env[KILL_SWITCH_FLAG_KEY];
+  if (flag === undefined || flag === "") {
+    out.push(
+      finding(
+        file,
+        "LESSON-MODE-KILL-SWITCH-UNSTATED",
+        `${file} pins "${TEST_BRIDGE_MODE}" without stating ${KILL_SWITCH_FLAG_KEY}. State it in the same env block.`,
+      ),
+    );
+  }
+  return out;
+}
+
 /** "serving" | "paused" for an llm_required pin, from the switches the pin file states. */
 function statedKillSwitchState(pinLayer) {
   const env = parseTopLevelEnv(pinLayer.text) ?? {};
@@ -215,6 +249,7 @@ function statedKillSwitchState(pinLayer) {
  * files (tests); `requireServiceFile` defaults to true for the on-disk run.
  * `status` is what the environment is configured to serve:
  *   pending_certification  authored_only — the current pin, target llm_required
+ *   test_bridge            llm_test_bridge — bridge-scoped staging/pilot testing (Prompt T0)
  *   generated_required     llm_required, wired, kill switch released
  *   generated_paused       llm_required, wired, deployed with the kill switch engaged
  *   rejected               anything with a finding
@@ -245,7 +280,7 @@ export function checkLearningSvcLessonMode(options = {}) {
         serviceFile,
         "LESSON-MODE-UNPINNED",
         `${LESSON_MODE_KEY} is not set for ${SERVICE} in ${environment} — the pod would fall back to the code default; pin ` +
-          `"${PENDING_CERTIFICATION_MODE}" (pending certification) or "${TARGET_MODE}" (with the sealed-scorecard wiring) explicitly in env.`,
+          `"${PENDING_CERTIFICATION_MODE}" (pending certification), "${TEST_BRIDGE_MODE}" (bridge tenants), or "${TARGET_MODE}" (with the sealed-scorecard wiring) explicitly in env.`,
       ),
     );
   } else if (value === "llm_preferred") {
@@ -273,6 +308,13 @@ export function checkLearningSvcLessonMode(options = {}) {
     if (wiring.length === 0) {
       status = statedKillSwitchState(pinLayer) === "paused" ? "generated_paused" : "generated_required";
     }
+  } else if (value === TEST_BRIDGE_MODE) {
+    const pinLayer = layers.find((l) => l.file === source);
+    const wiring = testBridgeModeWiringFindings(pinLayer, environment);
+    findings.push(...wiring);
+    if (wiring.length === 0) {
+      status = statedKillSwitchState(pinLayer) === "paused" ? "generated_paused" : "test_bridge";
+    }
   } else if (findings.length === 0) {
     status = "pending_certification";
   }
@@ -289,6 +331,9 @@ export function describeResult(result) {
   const head = `check-learning-svc-lesson-mode: ${SERVICE} ${result.environment} ${LESSON_MODE_KEY}=${result.resolved} (pinned in ${result.source})`;
   if (result.status === "pending_certification") {
     return `${head} — PENDING CERTIFICATION, target ${result.target}: authored lessons serve only until a sealed generated-lesson scorecard exists and this pin moves.`;
+  }
+  if (result.status === "test_bridge") {
+    return `${head} — TEST BRIDGE (Prompt T0 / D7), target ${result.target}: allow-listed bridge tenants generate via ai-svc; all other tenants serve authored templates.`;
   }
   if (result.status === "generated_paused") {
     return `${head} — generated-only, deployed PAUSED by the kill switch (fresh lessons answer 503 lesson_generation_paused).`;

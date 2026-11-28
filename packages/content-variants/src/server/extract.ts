@@ -422,12 +422,19 @@ const STEP_TRANSLATABLE = new Set([
   "teaching.model.variants[].label", "teaching.model.variants[].intro", "teaching.model.variants[].nouns.whole",
   "teaching.model.variants[].nouns.wholes", "teaching.model.variants[].nouns.part",
   "teaching.model.variants[].nouns.parts",
+  // LJ WS4/WS6: guided worked-example prompts/hints and rubric review criteria.
+  "guidedWorkedExample.tutorTurnPrompt", "guidedWorkedExample.learnerTurnPrompt",
+  "guidedWorkedExample.blanks[].hint", "rubricReview.rubricCriteria[]", "unscoredReason",
 ]);
 const STEP_FIXED = new Set([
   "id", "stage", "kind", "difficultyTier", "purpose", "constructId", "objectiveRole", "choices[].e", "items[].e",
   "subjects[].e", "visual.type", "visual.emoji", "visual.bars[].color", "visual.numberline.points[].color",
   "mouthCue.glyph", "speechTarget.lang", "speechTarget.voiceHint", "domainTask.schema", "domainTask.construct",
   "domainTask.itemRef.itemKey",
+  // LJ WS4/WS6/WS7 step contract tokens (machine-read identifiers/enums, never translated).
+  "workMode", "expectedAnswerForm", "studioToolKind",
+  "rubricReview.subject", "rubricReview.modelReviewMode",
+  "guidedWorkedExample.pattern", "guidedWorkedExample.blanks[].id", "guidedWorkedExample.blanks[].expectedAnswer",
   // Worked-model structure: the renderer draws from these semantic tokens, so
   // translating them would break the drawing.
   "teachingModel.schema", "teachingModel.mode", "teachingModel.programId", "teachingModel.nodeId",

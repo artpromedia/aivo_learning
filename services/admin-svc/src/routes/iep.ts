@@ -1,8 +1,7 @@
 /**
  * IEP oversight (read-only).
  *
- * Reads the real Postgres IEP tables (@aivo/db): `iep_evaluations` (the SPED
- * evaluation workflow) and `iep_profiles` (active IEPs + annual review dates).
+ * Reads each tenant’s selected legal IEP plane and assessment-owned evidence.
  * No new tables, no mock — the IEP authoring/evaluation flow owns the writes;
  * this surface is admin oversight only.
  *
@@ -12,8 +11,7 @@
  * Platform admins see every tenant; district admins are scoped to their own.
  */
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, lt, sql } from "drizzle-orm";
-import { iepEvaluations, iepProfiles } from "@aivo/db";
+import { evaluationOversight, profileOversight } from "../lib/iep-oversight.js";
 import { verifyJWT } from "@aivo/security";
 import { requireDistrictAdminPolicy, requirePlatformPermissionPolicy } from "../lib/owner-route-policy.js";
 
@@ -46,21 +44,6 @@ async function requireIepAdmin(req: any, reply: any): Promise<boolean> {
   }
 }
 
-const num = (v: unknown): number => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-};
-
-function iso(v: any): string | null {
-  return v?.toISOString?.() ?? (v ? String(v) : null);
-}
-
-function countsFrom(rows: Array<{ key: unknown; n: unknown }>): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const row of rows) out[String(row.key)] = num(row.n);
-  return out;
-}
-
 export function registerIepRoutes(app: FastifyInstance, db: any): void {
   app.get(
     "/api/admin-svc/iep/evaluations",
@@ -73,47 +56,9 @@ export function registerIepRoutes(app: FastifyInstance, db: any): void {
       if (!IEP_CUSTOMER_ROLES.has(actor.role as string)) {
         return reply.status(403).send({ error: "District admin access required" });
       }
-      const scope = eq(iepEvaluations.tenantId, actor.tenantId);
-
-      const countRows = await db
-        .select({ key: iepEvaluations.status, n: sql<number>`count(*)` })
-        .from(iepEvaluations)
-        .where(scope)
-        .groupBy(iepEvaluations.status);
-
-      const rows = await db
-        .select({
-          id: iepEvaluations.id,
-          learnerId: iepEvaluations.learnerId,
-          tenantId: iepEvaluations.tenantId,
-          status: iepEvaluations.status,
-          referralReason: iepEvaluations.referralReason,
-          decisionEligible: iepEvaluations.decisionEligible,
-          submittedAt: iepEvaluations.submittedAt,
-          decidedAt: iepEvaluations.decidedAt,
-          createdAt: iepEvaluations.createdAt,
-          updatedAt: iepEvaluations.updatedAt,
-        })
-        .from(iepEvaluations)
-        .where(scope)
-        .orderBy(desc(iepEvaluations.updatedAt))
-        .limit(200);
-
-      return {
-        counts: countsFrom(countRows),
-        evaluations: rows.map((r: any) => ({
-          id: r.id,
-          learnerId: r.learnerId,
-          tenantId: r.tenantId ?? null,
-          status: r.status,
-          referralReason: r.referralReason ?? null,
-          decisionEligible: r.decisionEligible ?? null,
-          submittedAt: iso(r.submittedAt),
-          decidedAt: iso(r.decidedAt),
-          createdAt: iso(r.createdAt),
-          updatedAt: iso(r.updatedAt),
-        })),
-      };
+      if (!actor.tenantId) return reply.status(403).send({ error: "District tenant required" });
+      try { return await evaluationOversight(db, actor.tenantId); }
+      catch { return reply.status(503).send({ code: "iep_oversight_unavailable", retryable: true }); }
     },
   );
 
@@ -129,40 +74,8 @@ export function registerIepRoutes(app: FastifyInstance, db: any): void {
         return reply.status(403).send({ error: "Platform admin access required" });
       }
 
-      const countRows = await db
-        .select({ key: iepProfiles.lifecycleState, n: sql<number>`count(*)` })
-        .from(iepProfiles)
-        .groupBy(iepProfiles.lifecycleState);
-
-      const now = new Date();
-      const dueRows = await db
-        .select({
-          id: iepProfiles.id,
-          learnerId: iepProfiles.learnerId,
-          gradeLevel: iepProfiles.gradeLevel,
-          placement: iepProfiles.placement,
-          lifecycleState: iepProfiles.lifecycleState,
-          reviewDate: iepProfiles.reviewDate,
-          revisionCounter: iepProfiles.revisionCounter,
-        })
-        .from(iepProfiles)
-        .where(and(lt(iepProfiles.reviewDate, now)))
-        .orderBy(iepProfiles.reviewDate)
-        .limit(200);
-
-      return {
-        counts: countsFrom(countRows),
-        reviewDue: dueRows.length,
-        profiles: dueRows.map((r: any) => ({
-          id: r.id,
-          learnerId: r.learnerId,
-          gradeLevel: r.gradeLevel ?? null,
-          placement: r.placement ?? null,
-          lifecycleState: r.lifecycleState,
-          reviewDate: iso(r.reviewDate),
-          revisionCounter: num(r.revisionCounter),
-        })),
-      };
+      try { return await profileOversight(db); }
+      catch { return reply.status(503).send({ code: "iep_oversight_unavailable", retryable: true }); }
     },
   );
 }

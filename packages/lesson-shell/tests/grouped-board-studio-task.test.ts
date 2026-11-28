@@ -169,7 +169,7 @@ describe("sort-into-groups as a grouped board", () => {
 });
 
 describe("build-the-model as a grouped board", () => {
-  const { steps, plan, lesson } = realize("29-nova-g10-standard-standard");
+  const { steps, plan, lesson } = realize("23-nova-g10-standard-standard");
   const model = steps.find((s) => s.id === "s5")!;
   const task = model.studioTask as StudioTaskV1;
 
@@ -183,7 +183,7 @@ describe("build-the-model as a grouped board", () => {
   });
 
   it("carries no key: re-pairing the parts with the roles projects to the identical task", () => {
-    const repaired = realize("29-nova-g10-standard-standard", (raw) => {
+    const repaired = realize("23-nova-g10-standard-standard", (raw) => {
       const parts = raw[4]!.activity.parts as Array<{ label: string; role: string }>;
       const labels = parts.map((p) => p.label);
       // Rotate the labels over the roles: every part now does something else.
@@ -204,7 +204,7 @@ describe("build-the-model as a grouped board", () => {
 
 describe("the Stage scene of a grouped board (clients that do not mount the studio task)", () => {
   it("serves the sources in piece-id order and maps a Stage placement back to the stored scene", () => {
-    for (const prefix of ["1-nova-gK-standard-standard", "29-nova-g10-standard-standard"]) {
+    for (const prefix of ["1-nova-gK-standard-standard", "23-nova-g10-standard-standard"]) {
       const step = realize(prefix).steps.find((s) => s.id === "s5")!;
       const order = groupedBoardWireOrder(step)!;
       const wire = projectStepForClient(step).scene!;

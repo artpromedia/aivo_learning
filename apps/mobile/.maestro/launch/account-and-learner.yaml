@@ -1,0 +1,103 @@
+# Run on a disposable release-build test device. The parent must be provisioned in
+# the Clerk test instance with its actual AIVO learner linked to the same household.
+appId: com.aivo.mobile
+name: launch-adult-family-and-learner
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: auth-entry-continue
+    timeout: 25000
+- assertNotVisible:
+    id: auth-splash
+- tapOn:
+    id: auth-entry-email-input
+- inputText: ${MAESTRO_PARENT_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: auth-entry-continue
+- tapOn:
+    id: auth-entry-password-input
+- inputText: ${MAESTRO_PARENT_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: auth-entry-password-submit
+- extendedWaitUntil:
+    visible:
+      id: shell-body-parent
+    timeout: 45000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: shell-body-parent
+    timeout: 25000
+- assertNotVisible:
+    id: auth-entry-continue
+# Pair explicitly through authenticated account security. Login by itself should
+# never authorize this device to display family profiles on future launches.
+- runFlow:
+    when:
+      visible:
+        id: nav-tab-more
+    commands:
+      - tapOn:
+          id: nav-tab-more
+      - tapOn:
+          id: more-item-settings
+- runFlow:
+    when:
+      visible:
+        id: nav-tab-settings
+    commands:
+      - tapOn:
+          id: nav-tab-settings
+- scrollUntilVisible:
+    element: "Show learner profiles when this device opens"
+    direction: DOWN
+    timeout: 25000
+- tapOn: "Show learner profiles when this device opens"
+- extendedWaitUntil:
+    visible: "This device is ready for your learners."
+    timeout: 25000
+- tapOn:
+    id: auth-sign-out
+- extendedWaitUntil:
+    visible:
+      id: auth-learner-profile-${MAESTRO_LEARNER_ID}
+    timeout: 30000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: auth-learner-profile-${MAESTRO_LEARNER_ID}
+    timeout: 25000
+- assertNotVisible:
+    id: auth-entry-continue
+- tapOn:
+    id: auth-learner-profile-${MAESTRO_LEARNER_ID}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_LEARNER_PIN_D1}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_LEARNER_PIN_D2}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_LEARNER_PIN_D3}
+- tapOn:
+    id: auth-pin-key-${MAESTRO_LEARNER_PIN_D4}
+- tapOn:
+    id: auth-pin-done
+- extendedWaitUntil:
+    visible:
+      id: shell-body-learner
+    timeout: 30000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: shell-body-learner
+    timeout: 25000
+- assertNotVisible:
+    id: shell-body-parent
+- assertNotVisible:
+    id: auth-entry-continue

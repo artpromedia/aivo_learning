@@ -30,6 +30,15 @@ describe("missingRequiredSecrets", () => {
     expect(missingRequiredSecrets({ NODE_ENV: "development" } as unknown as NodeJS.ProcessEnv)).toEqual([]);
   });
 
+  it("requires workforce SSO configuration before a rollout pod can receive traffic", () => {
+    const missing = missingRequiredSecrets({ NODE_ENV: "production", AIVO_AUTH_ENTRY_V2: "true" });
+    expect(missing).toContain("PLATFORM_SSO_AUTHORIZE_URL");
+    expect(missing).toContain("WORKFORCE_PHISHING_RESISTANT_ACR");
+    expect(missing).toContain("JWT_PUBLIC_KEY");
+    expect(missing).toContain("IDENTITY_SVC_URL");
+    expect(new Set(missing).size).toBe(missing.length);
+  });
+
   it("in production, reports COOKIE_SECRET, PLATFORM_SESSION_KEY, JWT_PRIVATE_KEY and INTERNAL_SERVICE_KEY when absent", () => {
     const missing = missingRequiredSecrets({ NODE_ENV: "production" } as unknown as NodeJS.ProcessEnv);
     expect(missing).toContain("COOKIE_SECRET");

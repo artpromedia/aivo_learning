@@ -39,7 +39,7 @@ vi.mock("./learner-pin-remote", () => ({ verifyLearnerPinRemote: remote.fn }));
 import { createTestDb, type Db } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { hashPin } from "@/server/core/learner-pin";
-import { signInLearner } from "./actions";
+import { signInLearner, signInLearnerWithBadge } from "./actions";
 import { SESSION_COOKIE } from "./session";
 // The session cookie is a SIGNED JWS now (F-01); decode it via the real verifier.
 import { openSession } from "./cookie-crypto";
@@ -92,6 +92,13 @@ describe("signInLearner → identity-svc delegation", () => {
     expect(session).not.toBeNull();
     expect(session!.role).toBe("learner");
     expect(session!.tenantId).toBe("tenant-identity"); // authoritative store wins
+  });
+
+  it("rejects a PIN verdict for a different learner ID", async () => {
+    const id = await makeLearner({ tenantId: "tenant-school", firstName: "Sam", pin:null });
+    remote.fn.mockResolvedValue({ status:"ok", learnerId:"other-learner", tenantId:"tenant-school", name:"Other" });
+    expect(await attempt(id,"4162")).toEqual({ ok:false, error:"unavailable" });
+    expect(cookieStore.has(SESSION_COOKIE)).toBe(false);
   });
 
   it("returns locked when identity-svc reports a lockout", async () => {
@@ -173,5 +180,30 @@ describe("signInLearner → PRODUCTION fails closed (WS2, no web-local session)"
     expect("redirect" in res && res.redirect).toBe("/learner");
     const session = await openSession<{ tenantId?: string }>(cookieStore.get(SESSION_COOKIE));
     expect(session!.tenantId).toBe("tenant-identity");
+  });
+});
+
+
+describe("teacher badge exchange on a shared device", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  const form = () => { const fd = new FormData(); fd.set("badgeToken", "aivo://badge?t=teacher-token"); return fd; };
+  it("uses the verified learner row and forwards the service's bearer", async () => {
+    vi.stubEnv("IDENTITY_SVC_URL", "https://identity.example");
+    const learner = { id: "learner-row", userId: "learner-user", name: "Alex", tenantId: "school", role: "LEARNER" };
+    const claims = { sub: learner.userId, learnerId: learner.id, tenantId: learner.tenantId, role: learner.role, exp: Math.floor(Date.now()/1000)+900 };
+    const accessToken = "eyJhbGciOiJIUzI1NiJ9." + Buffer.from(JSON.stringify(claims)).toString("base64url") + ".test";
+    const service = vi.fn(async () => Response.json({ ok:true, learner, accessToken }));
+    vi.stubGlobal("fetch", service);
+    await expect(signInLearnerWithBadge(form())).rejects.toMatchObject({ url: "/learner" });
+    expect(service).toHaveBeenCalledWith("https://identity.example/api/auth/learner-badge/login", expect.objectContaining({ body: JSON.stringify({badgeToken:"aivo://badge?t=teacher-token"}) }));
+    expect(await openSession(cookieStore.get(SESSION_COOKIE))).toMatchObject({
+      userId:learner.id, learnerId:learner.id, name:"Alex", role:"learner", tenantId:"school", accessToken,
+    });
+  });
+  it.each([[403,"invalid_badge"],[503,"unavailable"],[200,"unavailable"]])("does not write a session on unusable identity response %s", async (status, error) => {
+    vi.stubEnv("IDENTITY_SVC_URL", "https://identity.example");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ok:true, user:{id:"other"}}, {status:Number(status)})));
+    expect(await signInLearnerWithBadge(form())).toEqual({ok:false, error});
+    expect(cookieStore.has(SESSION_COOKIE)).toBe(false);
   });
 });

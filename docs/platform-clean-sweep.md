@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # AIVO Platform Clean Sweep — 2026-06-25
 
 Sweep ID: `platform-2026-06-25`. Working artifacts in `.sweep/`. Source-of-truth machine-readable mirror: [`docs/platform-clean-sweep.json`](./platform-clean-sweep.json).

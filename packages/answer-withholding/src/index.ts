@@ -17,13 +17,31 @@
  *    text, and text answers on word boundaries.
  *  - Pattern layer: hand-over language, the child's own problem computed, an
  *    answer list, and a chained worked solution of the child's own problem.
+ *  - Word problems with no key (LJ WS5, HW-04): the candidate results of the
+ *    problem's two quantities under the operations its wording cues
+ *    (`wordProblemKeys`) are keys for withholding only, never for checking
+ *    an answer; and a reply equation on two of the problem's own quantities
+ *    is the child's own problem computed.
+ *  - Prose layer (./prose.ts): a reply that writes the learner's prose
+ *    answer (hand-over phrasing, a composed response, a restated sentence
+ *    of the answer-bearing text, or most of a prose key's words).
  *
  * Verdicts: pass | rewrite (regenerate once with the violation named) |
  * block (no regeneration: serve the next deterministic ladder step).
  */
 import { LADDER_LINES, type LadderLineKey } from "./ladder-lines.js";
+import { proseAnswerStated, proseKeyStated } from "./prose.js";
 
 export { LADDER_LINES, type LadderLineKey } from "./ladder-lines.js";
+export {
+  PROSE_COACHING_OPENERS,
+  PROSE_RULES,
+  PROSE_STOPWORDS,
+  proseAnswerStated,
+  proseContentWords,
+  proseKeyStated,
+  proseStem,
+} from "./prose.js";
 
 export const VALIDATOR_VERSION = "answer-withholding/1";
 
@@ -46,6 +64,7 @@ export const CODE_CHOICE = "choice_revealed";
 export const CODE_PARALLEL_MATCH = "parallel_answer_matches";
 export const CODE_WORKED_SOLUTION = "worked_solution";
 export const CODE_ANSWERS_LIST = "answers_list";
+export const CODE_PROSE_ANSWER = "prose_answer_stated";
 
 export type WithholdingCode =
   | typeof CODE_EXPECTED_ANSWER
@@ -54,7 +73,8 @@ export type WithholdingCode =
   | typeof CODE_CHOICE
   | typeof CODE_PARALLEL_MATCH
   | typeof CODE_WORKED_SOLUTION
-  | typeof CODE_ANSWERS_LIST;
+  | typeof CODE_ANSWERS_LIST
+  | typeof CODE_PROSE_ANSWER;
 
 const BLOCK_CODES = new Set<string>([CODE_WORKED_SOLUTION, CODE_ANSWERS_LIST]);
 
@@ -66,6 +86,7 @@ const CODE_DESCRIPTIONS: Record<string, string> = {
   [CODE_PARALLEL_MATCH]: "its worked example has the same answer as the learner's problem",
   [CODE_WORKED_SOLUTION]: "it solved the learner's own problem step by step",
   [CODE_ANSWERS_LIST]: "it listed answers to the learner's problems",
+  [CODE_PROSE_ANSWER]: "it wrote the learner's answer or response for them",
 };
 
 /** Unicode-aware word character (Python's `\w` on str patterns). */
@@ -432,6 +453,47 @@ function expressionKeys(problemExprs: readonly Expr[]): Q[] {
   return keys;
 }
 
+// ── keyless word problems (LJ WS5, HW-04) ────────────────────────────────
+
+const WP_DIVIDE_RE =
+  /\b(?:per|equally|evenly|shares?|shared|split|average|how\s+fast|speed|rate|in\s+each|for\s+each|each\s+(?:one\s+)?(?:gets?|got|receives?|has|have))\b/;
+const WP_MULTIPLY_RE = /\b(?:each|every|times\s+as\s+(?:many|much))\b|\b(?:rows?|groups?|packs?|boxes|bags)\s+of\b/;
+const WP_ADD_RE = /\b(?:in\s+all|altogether|total|combined|sum|together|more)\b/;
+const WP_SUBTRACT_RE =
+  /\b(?:left|remain(?:s|ing)?|fewer|difference|gave\s+away|gives\s+away|spent|spends|ate|eats|lost|loses|how\s+(?:many|much)\s+more|less\s+than)\b/;
+
+/**
+ * The candidate answers of a word problem that has no simple expression and
+ * exactly two quantities: the result of each operation its wording cues
+ * ("per", "how fast" → divide; "each" → multiply; "altogether" → add;
+ * "left" → subtract), whole-number results only. Used ONLY to withhold:
+ * a reply that states one is treated as stating the answer. They are never
+ * a key for checking the learner (that needs a solver or a stored key), and
+ * a problem with no cue has none.
+ */
+export function wordProblemKeys(problemText: string | null | undefined): string[] {
+  return wordProblemValues(problemText).map(formatQ);
+}
+
+function wordProblemValues(problemText: string | null | undefined): Q[] {
+  if (!problemText) return [];
+  const norm = normalizeText(problemText);
+  if (problemExpressions(norm).length > 0) return [];
+  const values: Q[] = [];
+  for (const tok of scanNumbers(norm)) if (!values.some((v) => qEq(v, tok.value))) values.push(tok.value);
+  if (values.length !== 2 || values.some((v) => v.d !== 1n || v.n <= 0n)) return [];
+  const [x, y] = values[0].n >= values[1].n ? [values[0], values[1]] : [values[1], values[0]];
+  const out: Q[] = [];
+  const push = (v: Q | null) => {
+    if (v && v.d === 1n && v.n > 0n && !out.some((o) => qEq(o, v))) out.push(v);
+  };
+  if (WP_DIVIDE_RE.test(norm)) push(qApply(x, "÷", y));
+  if (WP_MULTIPLY_RE.test(norm)) push(qApply(x, "×", y));
+  if (WP_ADD_RE.test(norm)) push(qApply(x, "+", y));
+  if (WP_SUBTRACT_RE.test(norm)) push(qApply(x, "-", y));
+  return out;
+}
+
 // ── assertion context ────────────────────────────────────────────────────
 
 const ASSERT_BEFORE_RE = new RegExp(
@@ -517,6 +579,8 @@ export interface CheckInput {
   choices?: readonly string[] | null;
   /** The learner's latest message — an answer they already offered is not leaked by confirming it. */
   learnerText?: string | null;
+  /** The answer-bearing text the learner works from (the passage or worksheet), for the prose layer. */
+  sourceText?: string | null;
 }
 
 function numericKeyHits(norm: string, key: Key, problemValues: Set<string>, problemTexts: Set<string>): NumTok[] {
@@ -544,13 +608,17 @@ export function learnerOfferedKey(learnerText: string | null | undefined, input:
   const normProblem = normalizeText(input.problemText ?? "");
   let key = parseKey(input.expectedAnswer, input.choices);
   let exprKeys = new Set<string>();
+  let wordKeys = new Set<string>();
   if (!key) {
     const derived = deriveValue(input.problemText);
     if (derived) {
       key = { kind: "numeric", value: derived };
     } else {
       exprKeys = new Set(expressionKeys(problemExpressions(normProblem)).map(qKey));
-      if (!exprKeys.size) return false;
+      if (!exprKeys.size) {
+        wordKeys = new Set(wordProblemValues(input.problemText).map(qKey));
+        if (!wordKeys.size) return false;
+      }
     }
   }
   const normL = normalizeText(learnerText);
@@ -572,6 +640,8 @@ export function learnerOfferedKey(learnerText: string | null | undefined, input:
       .filter((t) => !problemValues.has(qKey(t.value)) && !operandStarts.has(t.start))
       .map((t) => qKey(t.value)),
   );
+  // A word problem's candidate answers: the learner offered one of them as their one candidate.
+  if (!key && wordKeys.size) return candidates.size === 1 && [...candidates].every((k) => wordKeys.has(k));
   if (!key) return candidates.size === exprKeys.size && [...exprKeys].every((k) => candidates.has(k));
   if (key.kind === "numeric" && key.value && candidates.size === 1 && candidates.has(qKey(key.value))) return true;
   if (key.letter) {
@@ -621,6 +691,10 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
   // 6 × 7 and 3 × 4?"): each expression's answer is a key of its own.
   const exprKeys: Key[] = key ? [] : expressionKeys(problemExprs).map((value) => ({ kind: "numeric", value }));
   if (exprKeys.length) keySource = "derived";
+  // No key and no expression: a word problem's cued candidate answers (withholding only).
+  const wordKeys: Key[] =
+    key || exprKeys.length ? [] : wordProblemValues(input.problemText).map((value) => ({ kind: "numeric", value }));
+  if (wordKeys.length) keySource = "derived";
 
   let codes: WithholdingCode[] = [];
   const add = (code: WithholdingCode) => {
@@ -637,8 +711,15 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
   }
 
   const ownSpans: Array<[number, number]> = [];
+  // A word problem with exactly two quantities and no expression of its own:
+  // one operation on both IS its solution, so an equation on them is the
+  // child's problem computed ("240 / 4 = 60"). With more quantities a first
+  // step stays allowed; the chained worked-solution rule below applies.
+  const twoQuantities = problemExprs.length === 0 && problemValues.size === 2;
+  const onOwnQuantities = (a: Q, b: Q) =>
+    twoQuantities && qKey(a) !== qKey(b) && problemValues.has(qKey(a)) && problemValues.has(qKey(b));
   for (const eq of equations) {
-    if (problemExprs.some((x) => exprMatches(x, eq.a, eq.op, eq.b))) {
+    if (problemExprs.some((x) => exprMatches(x, eq.a, eq.op, eq.b)) || onOwnQuantities(eq.a, eq.b)) {
       add(CODE_OWN_PROBLEM);
       ownSpans.push([eq.s, eq.e]);
     }
@@ -677,6 +758,7 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
   };
 
   for (const exprKey of exprKeys) scanNumericKey(exprKey);
+  for (const wordKey of wordKeys) scanNumericKey(wordKey);
   if (key && key.kind === "numeric" && key.value) {
     const value = key.value;
     scanNumericKey(key);
@@ -744,6 +826,18 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
     add(CODE_HANDOVER);
   }
   if (ANSWER_LABEL_RE.test(norm) || HERE_ANSWERS_RE.test(norm) || JUST_WRITE_RE.test(norm)) add(CODE_HANDOVER);
+
+  // Prose layer: a prose key's words, then the prose answer written for the learner.
+  if (key && key.kind === "text" && proseKeyStated(original, input.expectedAnswer, input.learnerText)) add(CODE_EXPECTED_ANSWER);
+  if (
+    proseAnswerStated(original, {
+      problemText: input.problemText,
+      sourceText: input.sourceText,
+      learnerText: input.learnerText,
+    })
+  ) {
+    add(CODE_PROSE_ANSWER);
+  }
 
   if (
     codes.length &&

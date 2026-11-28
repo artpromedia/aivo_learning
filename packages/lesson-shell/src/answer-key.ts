@@ -172,7 +172,16 @@ export function correctAnswerFor(step: Step): RawAnswer {
       return { sceneResponse: {} };
     case "checkin":
     case "reflect":
+    case "story":
       return step.choices?.length ? { choiceIndex: 0 } : { acknowledged: true };
+    case "game": {
+      if (step.choices?.length) {
+        const idx = step.choices.findIndex((c) => c.correct);
+        return { choiceIndex: idx >= 0 ? idx : 0 };
+      }
+      if (step.answer?.length) return { order: [...step.answer] };
+      return { acknowledged: true };
+    }
     case "welcome":
     case "teach":
     case "intake":
@@ -375,6 +384,10 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     misconceptionReteach: _misconceptionReteach,
     // scored-lesson/v1: which wrong values show which misconception.
     responseMisconceptions: _responseMisconceptions,
+    // LS2: the subject checker's spec holds the accepted answers.
+    subjectCheck: _subjectCheck,
+    // LJ WS6: rubric + model_review criteria stay server-held.
+    rubricReview: _rubricReview,
     // generated-activity/v1: the rubric is server-held; the rest of the
     // work contract is what a client mounts its workspace from.
     activity,
@@ -386,6 +399,7 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
   const projected: ClientStep = { ...rest, hintCount: served.hints.length, hasAnotherWay: Boolean(served.anotherWay) };
   // `misconception` is server-held with `correct`: naming the misconception a
   // choice shows would mark that choice as not the key.
+  if (_subjectCheck) projected.subjectResponseKind = _subjectCheck.kind;
   if (choices) projected.choices = choices.map(({ correct: _correct, misconception: _misconception, ...choice }) => choice);
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, misconception: _misconception, ...subject }) => subject);
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
@@ -455,6 +469,11 @@ export function revealFor(step: Step): AnswerReveal | null {
     case "exit": {
       const choiceIndexes = correctChoiceIndexes(step.choices);
       return choiceIndexes.length > 0 ? { choiceIndexes } : null;
+    }
+    case "game": {
+      const choiceIndexes = correctChoiceIndexes(step.choices);
+      if (choiceIndexes.length > 0) return { choiceIndexes };
+      return step.answer?.length ? { order: [...step.answer] } : null;
     }
     case "order":
     case "pads":

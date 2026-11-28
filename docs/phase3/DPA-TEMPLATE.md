@@ -87,7 +87,7 @@ form's revision date it comprises:
 | Sub-processor | Purpose | Location | Safeguards |
 |---|---|---|---|
 | Amazon Web Services, Inc. | Cloud hosting and storage | United States | Encryption at rest; access controls; AWS DPA incorporated |
-| Anthropic, PBC | AI lesson generation and tutor dialogue (pseudonymized) | United States | No training on learner data (contractual); zero-retention API terms |
+| Anthropic, PBC | Tutor dialogue and Homework Helper, consent-gated (pseudonymized); not used for lesson generation | United States | No training on learner data (contractual); zero-retention API terms |
 | Transactional email provider | Account and service notices to adults | United States | No learner content; contract being reconciled — see the Trust Center register for the current status |
 | Functional Software, Inc. (Sentry) | Error monitoring (personal information scrubbed) | United States | No learner content; short retention |
 | Expo (650 Industries, Inc.) | Mobile push notification delivery | United States | Device push tokens only; no learner content |

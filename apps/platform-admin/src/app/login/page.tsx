@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentPlatformUser } from "@/lib/auth/session";
-import { platformSsoConfigured } from "@/lib/auth/sso";
+import { platformSsoConfigured, staffSsoRequired } from "@/lib/auth/sso-config";
 import { languageAnnouncements } from "@/i18n/announcements";
 import { AdminLanguagePicker } from "@/components/language/AdminLanguagePicker";
 import { AuthScreenFrame } from "./AuthScreenFrame";
@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <AuthScreenFrame
       languageSlot={<AdminLanguagePicker announcements={announcements} variant="light" align="end" testIdPrefix="pa-lang-login" />}
     >
-      <SignInForm next={next} initialError={error} ssoEnabled={platformSsoConfigured()} />
+      <SignInForm next={next} initialError={error} ssoEnabled={platformSsoConfigured()} ssoOnly={staffSsoRequired()} />
     </AuthScreenFrame>
   );
 }

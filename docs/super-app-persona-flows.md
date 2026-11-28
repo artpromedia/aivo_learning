@@ -11,11 +11,7 @@ invitations, curriculum and audit are identical. See
 - `App.tsx` is a role-gated shell. After sign-in, `AppContext` holds the active
   role and routes to the learner shell or the adult shell
   (parent/caregiver/teacher/therapist), phone or tablet layout.
-- **Today**: one role per session. A user with multiple roles (e.g. parent *and*
-  therapist) or who needs to jump between learner tenants signs in to one context.
-- **Planned (P0)**: a post-login **role + learner-tenant switcher** grouped by
-  context — "My children", "Learners I teach", "Learners I support", "Learners I
-  care for" — with the active tenant re-validated server-side on every call.
+- **Today**: a user with several roles or learner tenants switches between them after sign-in (`availableRoles` / `switchRole` in `apps/mobile/src/AppContext.tsx`); the active tenant is re-validated server-side on every call.
 
 ## Learner
 

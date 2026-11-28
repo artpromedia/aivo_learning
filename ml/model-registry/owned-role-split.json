@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "aivo.owned-role-split/1",
+  "decision": "D1",
+  "description": "Canonical owned open-weight role split across Qwen (approved_for_adaptation controls) and Omni-Edu (challengers pending acquisition). Lesson generation, content leveling, and tutoring must resolve only to owned roles declared in this file; hosted vendor model IDs are forbidden in lesson-generation chains.",
+  "speechRoute": "separate_owned_asr_tts",
+  "roles": {
+    "aivo-tutor": {
+      "roleId": "aivo-tutor",
+      "family": "qwen",
+      "upstreamModel": "Qwen3.5-35B-A3B-FP8",
+      "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+      "pool": "default-tutoring",
+      "canonicalModelId": "aivo-tutor",
+      "registryRef": "ml/model-registry/aivo-tutor.json",
+      "readinessStatus": "approved_for_adaptation",
+      "servingCeiling": "internal_eval",
+      "responsibilities": [
+        "lesson_script_generation",
+        "content_leveling",
+        "routine_tutoring",
+        "accessibility_adaptation"
+      ]
+    },
+    "aivo-reasoner": {
+      "roleId": "aivo-reasoner",
+      "family": "qwen",
+      "upstreamModel": "Qwen3.8-27B",
+      "modelRef": "hf:Qwen/Qwen3.8-27B",
+      "pool": "advanced-reasoning",
+      "canonicalModelId": "aivo-reasoner",
+      "registryRef": "ml/model-registry/aivo-reasoner.json",
+      "readinessStatus": "approved_for_adaptation",
+      "servingCeiling": "adaptation_only",
+      "responsibilities": [
+        "lesson_script_generation_escalation",
+        "deeper_teaching_tutoring",
+        "complex_stem_tutoring",
+        "misconception_diagnosis",
+        "iep_adaptation",
+        "cross_family_review_candidate"
+      ]
+    },
+    "omniedu-9b-routine-tutor": {
+      "roleId": "omniedu-9b-routine-tutor",
+      "family": "omni-edu",
+      "upstreamModel": "Omni-Edu-9B",
+      "modelRef": "hf:lhpku20010120/Omni-Edu-9B",
+      "pool": "default-tutoring",
+      "canonicalModelId": "aivo-tutor",
+      "candidateRef": "ml/model-stack-candidates/omni-edu-9b.json",
+      "readinessStatus": "challenger_pending_acquisition",
+      "servingCeiling": "unacquired",
+      "responsibilities": [
+        "routine_tutoring",
+        "content_leveling"
+      ]
+    },
+    "omniedu-27b-deeper-teaching": {
+      "roleId": "omniedu-27b-deeper-teaching",
+      "family": "omni-edu",
+      "upstreamModel": "Omni-Edu-27B",
+      "modelRef": "hf:lhpku20010120/Omni-Edu-27B",
+      "pool": "advanced-reasoning",
+      "canonicalModelId": "aivo-reasoner",
+      "candidateRef": "ml/model-stack-candidates/omni-edu-27b.json",
+      "readinessStatus": "challenger_pending_acquisition",
+      "servingCeiling": "unacquired",
+      "responsibilities": [
+        "deeper_teaching_tutoring",
+        "lesson_script_generation",
+        "cross_family_review_candidate"
+      ]
+    }
+  },
+  "taskRoleAssignments": {
+    "lessonScriptGeneration": {
+      "primary": [
+        "aivo-tutor",
+        "aivo-reasoner"
+      ],
+      "challengers": [
+        "omniedu-27b-deeper-teaching"
+      ],
+      "hostedFallbackAllowed": false,
+      "note": "Lesson script generation runs on aivo-tutor with escalation to aivo-reasoner (and omniedu-27b-deeper-teaching once acquired and qualified). Hosted providers are permanently excluded."
+    },
+    "contentLeveling": {
+      "primary": [
+        "aivo-tutor"
+      ],
+      "challengers": [
+        "omniedu-9b-routine-tutor"
+      ],
+      "escalation": [
+        "aivo-reasoner"
+      ],
+      "hostedFallbackAllowed": false,
+      "note": "Readability/grade-band leveling runs on the default-tutoring pool (aivo-tutor / omniedu-9b-routine-tutor), escalating to advanced-reasoning only when accessibility or multi-step complexity requires it."
+    },
+    "tutoring": {
+      "routine": [
+        "aivo-tutor",
+        "omniedu-9b-routine-tutor"
+      ],
+      "deeperTeaching": [
+        "aivo-reasoner",
+        "omniedu-27b-deeper-teaching"
+      ],
+      "note": "Routine tutoring stays on default-tutoring; persistent misconceptions, complex STEM, and multi-step scaffolding escalate to advanced-reasoning."
+    },
+    "crossFamilyReview": {
+      "lineageAuditStatus": "open_pending_acquisition",
+      "independenceVerified": false,
+      "candidatePairs": [
+        {
+          "generatorRole": "aivo-tutor",
+          "generatorFamily": "qwen",
+          "reviewerRole": "omniedu-27b-deeper-teaching",
+          "reviewerFamily": "omni-edu",
+          "independenceVerified": false
+        },
+        {
+          "generatorRole": "aivo-reasoner",
+          "generatorFamily": "qwen",
+          "reviewerRole": "omniedu-27b-deeper-teaching",
+          "reviewerFamily": "omni-edu",
+          "independenceVerified": false
+        }
+      ],
+      "note": "Cross-family review pairing requires verified base-model lineage independence. WS9 baseModelLineageAudit must inspect Omni-Edu-9B and Omni-Edu-27B config.json and safetensors metadata after live acquisition to confirm whether Omni-Edu derives from Qwen before granting cross-family review credit."
+    }
+  },
+  "lessonGenerationAllowedRoleIds": [
+    "aivo-tutor",
+    "aivo-reasoner",
+    "omniedu-9b-routine-tutor",
+    "omniedu-27b-deeper-teaching"
+  ],
+  "forbiddenHostedPrefixes": [
+    "anthropic/",
+    "openai/",
+    "gemini/",
+    "groq/",
+    "mistral/",
+    "cohere/"
+  ]
+}

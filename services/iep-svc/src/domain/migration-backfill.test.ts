@@ -149,14 +149,15 @@ describe("snapshot inventory and validation", () => {
 
 describe("compareParity", () => {
   const plan = planBackfill(snapshot([record()]), context());
+  const p = plan.plans[0]!;
   const landed = (): CanonicalMigratedRow[] => [
-    { canonicalTable: "sped_iep_plans", id: plan.plans[0]!.planId, sourceTable: "iep_profiles", sourceId: "p1", sourceDigest: plan.plans[0]!.planProvenance.sourceDigest, values: { ...plan.plans[0]!.planValues } },
-    { canonicalTable: "sped_iep_versions", id: plan.plans[0]!.versionId, sourceTable: "iep_profiles", sourceId: "p1", sourceDigest: plan.plans[0]!.planProvenance.sourceDigest, values: {} },
-    ...plan.plans[0]!.rows.map((r) => ({ canonicalTable: r.canonicalTable, id: r.id, sourceTable: r.provenance.sourceTable, sourceId: r.provenance.sourceId, sourceDigest: r.provenance.sourceDigest, values: { ...r.values } })),
+    { canonicalTable: "sped_iep_plans", id: plan.plans[0]!.planId, sourceTable: "iep_profiles", sourceId: "p1", sourceDigest: plan.plans[0]!.planProvenance.sourceDigest, values: { ...p.scope, ...p.planValues } },
+    { canonicalTable: "sped_iep_versions", id: plan.plans[0]!.versionId, sourceTable: "iep_profiles", sourceId: "p1", sourceDigest: p.versionProvenance.sourceDigest, values: { ...p.scope, planId: p.planId, planLearnerId: p.learnerId, planTenantId: p.scope.tenantId, planDistrictId: p.scope.districtId, planSchoolId: p.scope.schoolId } },
+    ...plan.plans[0]!.rows.map((r) => ({ canonicalTable: r.canonicalTable, id: r.id, sourceTable: r.provenance.sourceTable, sourceId: r.provenance.sourceId, sourceDigest: r.provenance.sourceDigest, values: { ...p.scope, planId: p.planId, versionId: p.versionId, ...r.values } })),
   ];
 
   it("is clean when the canonical rows are what the transform planned", () => {
-    expect(compareParity(plan, landed())).toEqual({ findings: [], compared: 4 });
+    expect(compareParity(plan, landed())).toEqual({ findings: [], compared: 5, learners: [{ learnerId: p.learnerId, expectedRows: 5, canonicalRows: 5, driftCount: 0 }] });
   });
 
   it("reports a missing row, edited migrated content, a moved source and a stray row — each as its own finding", () => {

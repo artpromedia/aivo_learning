@@ -31,6 +31,8 @@
  * null (the teacher surface is embedded).
  */
 import * as React from "react";
+import { DifficultyDecisionForm } from "./DifficultyDecisionForm";
+import { ParentPlacementConsent } from "./ParentPlacementConsent";
 import { useTranslations } from "next-intl";
 import { Check, CloudOff, Lightbulb, X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -42,6 +44,7 @@ import {
   decisionConflict,
   dismissProfileRecommendationForNow,
   listPendingProfileRecommendations,
+  requiresPlacementConsent,
   suppressionActive,
   type DecisionConflict,
   type ProfileRecommendation,
@@ -61,11 +64,14 @@ export function decisionSummary(rec: ProfileRecommendation): string {
 export function TeacherRecommendationDecisions({
   learnerId,
   curriculumHref = "/teacher/syllabus",
+  canInvitePlacementParent = false,
 }: {
   learnerId: string;
   curriculumHref?: string;
+  canInvitePlacementParent?: boolean;
 }) {
   const t = useTranslations("brain.teacher.recommendations");
+  const td = useTranslations("difficultyReview");
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -134,20 +140,22 @@ export function TeacherRecommendationDecisions({
       </section>
     );
   }
-  const items = recs.data ?? [];
+  const items = (recs.data ?? []).filter((rec) => rec.learnerId === learnerId);
   if (items.length === 0) return null;
+  const canRespond = items.some((rec) => !requiresPlacementConsent(rec));
 
   return (
     <section className="rounded-lg border border-default bg-card p-5 shadow-card">
       <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-primary">
         <Lightbulb className="h-4 w-4" aria-hidden />
-        {t("title")}
+        {canRespond ? t("title") : td("placementTitle")}
       </h2>
-      <p className="mt-1 text-xs text-muted-faint">{t("note")}</p>
+      {canRespond ? <p className="mt-1 text-xs text-muted-faint">{t("note")}</p> : null}
       <ul className="mt-3 flex flex-col gap-2.5">
         {items.map((rec) => {
           const outcome = decided[rec.id];
           const busy = busyId === rec.id;
+          const placementConsent = requiresPlacementConsent(rec);
           return (
             <li key={rec.id} className="rounded-lg border border-subtle bg-surface p-4">
               <div className="text-sm font-extrabold text-ink">{rec.title}</div>
@@ -158,7 +166,9 @@ export function TeacherRecommendationDecisions({
                 <ConfidencePhrase confidence={rec.confidence} />
               </div>
 
-              {!outcome && (
+              {placementConsent ? <ParentPlacementConsent learnerId={learnerId} canInvite={canInvitePlacementParent} /> : null}
+              {!placementConsent && rec.difficultyDecision && <DifficultyDecisionForm recommendation={rec} reload={recs.reload} />}
+              {!placementConsent && !rec.difficultyDecision && !outcome && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -215,7 +225,7 @@ export function TeacherRecommendationDecisions({
           );
         })}
       </ul>
-      <p className="mt-3 text-xs font-bold leading-relaxed text-muted-faint">{t("footer")}</p>
+      {canRespond ? <p className="mt-3 text-xs font-bold leading-relaxed text-muted-faint">{t("footer")}</p> : null}
     </section>
   );
 }

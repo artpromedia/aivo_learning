@@ -255,7 +255,8 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
     readiness.data?.status ??
     (b.status === "approved" ? "approved" : b.status === "pending_review" ? "review_required" : "ready_to_build");
   const hasIep = readiness.data?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false;
-  const decisions = profileToDecisions(b, { hasIep });
+  const completeSources = readiness.data?.sources.filter((s) => s.status === "complete").map((s) => s.type);
+  const decisions = profileToDecisions(b, { hasIep, completeSources });
   const decisionFor = (path: CorrectableFieldPath): Decision | null => {
     const id = FIELD_DECISION_IDS[path];
     return id ? (decisions.find((d) => d.id === id) ?? null) : null;

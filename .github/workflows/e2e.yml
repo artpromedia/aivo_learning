@@ -149,6 +149,13 @@ jobs:
           done
           exit "$status"
 
+      # LJ wave acceptance journeys (tests/lj/) are gated on AIVO_LJ_ACCEPTANCE=1
+      # until the pad UI and turn-in route land in their lanes. CI only proves
+      # they load: typecheck above, and collection here. Never executed here.
+      - name: Collect the gated LJ scrap pad turn-in journey (list only)
+        working-directory: e2e
+        run: npx playwright test --config=playwright.lj-scratchpad-turnin.config.ts --list
+
       # The deterministic fixture manifest (journey-fixture.schema.json) is
       # consumable by Playwright: staging-lane specs read it through
       # e2e/utils/fixture-manifest.ts when JOURNEY_FIXTURE_MANIFEST points at a
@@ -820,6 +827,7 @@ jobs:
       E2E_BASELINE_STACK: "1"
       DISCOVERY_UI_MIN_PASSED: "12"
       DISCOVERY_UI_SKIP_WEB_BUILD: "1"
+      NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED: "true"
       REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v4

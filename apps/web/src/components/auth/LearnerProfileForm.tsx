@@ -33,9 +33,10 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, Delete, Plus } from "lucide-react";
-import { signInLearner } from "@/lib/auth/actions";
+import { Bird, Cat, Check, Cloud, Delete, Dog, Fish, Flower2, Moon, Plus, Rabbit, Snail, Star, Sun, Turtle, Volume2 } from "lucide-react";
+import { signInLearner, signInLearnerWithBadge } from "@/lib/auth/actions";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
 import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-analytics";
@@ -43,6 +44,7 @@ import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-anal
 /** Digits 1 to 9. Zero sits in the last row, between clear and delete. */
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const PIN_LENGTH = 4;
+const PICTURE_CHOICES = [Cat, Dog, Bird, Fish, Turtle, Rabbit, Snail, Flower2, Star, Sun, Moon, Cloud];
 /**
  * Wrong tries before the screen offers a grown-up. Five is late enough that an
  * ordinary slip does not trigger it, and early enough that a learner who
@@ -86,9 +88,26 @@ export interface LearnerProfileSummary {
   initials?: string;
 }
 
-export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly LearnerProfileSummary[] }) {
+export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profiles?: readonly LearnerProfileSummary[]; accessV2?: boolean }) {
+  const access = useTranslations("auth.access");
+  const [findExisting, setFindExisting] = React.useState(false);
+  const [learnerId, setLearnerId] = React.useState("");
+  const maxDigits = accessV2 || findExisting ? 6 : PIN_LENGTH;
   const t = useTranslations("auth.profile");
   const [profile, setProfile] = React.useState<string>(profiles[0]?.id ?? "");
+  const [showPin, setShowPin] = React.useState(!accessV2);
+  const [canSpeak, setCanSpeak] = React.useState(false);
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
+  const learnerIdRef = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (!accessV2 || !window.speechSynthesis) return;
+    const update = () => setCanSpeak(window.speechSynthesis.getVoices().some(voice => voice.localService && voice.lang.toLowerCase().split("-")[0] === document.documentElement.lang.toLowerCase().split("-")[0]));
+    update();
+    window.speechSynthesis.addEventListener("voiceschanged", update);
+    return () => { window.speechSynthesis.removeEventListener("voiceschanged", update); window.speechSynthesis.cancel(); };
+  }, [accessV2]);
+  React.useEffect(() => { if (accessV2) titleRef.current?.focus(); }, [accessV2,showPin]);
+  React.useEffect(() => { if (findExisting) learnerIdRef.current?.focus(); }, [findExisting]);
   const [pin, setPin] = React.useState("");
   const [err, setErr] = React.useState<SignInFailure | null>(null);
   const [hint, setHint] = React.useState<string | null>(null);
@@ -116,7 +135,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
 
   const press = (d: string) => {
     setHint(null);
-    setPin((p) => (p + d).slice(0, PIN_LENGTH));
+    setPin((p) => (p + d).slice(0, maxDigits));
   };
   const back = () => {
     setHint(null);
@@ -136,8 +155,35 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
     else if (e.key === "End") next = ids.length - 1;
     if (next < 0) return;
     e.preventDefault();
+    setPin("");
+    setErr(null);
+    setHint(null);
     setProfile(ids[next]);
     radioRefs.current[next]?.focus();
+  };
+
+  const toggleExisting = (open: boolean) => {
+    setFindExisting(open);
+    setLearnerId("");
+    setPin("");
+    setErr(null);
+    setHint(null);
+    setShowPin(open || !accessV2);
+  };
+
+  const pickProfile = (id: string) => {
+    setPin(""); setErr(null); setHint(null);
+    if (accessV2) setShowPin(true);
+    setProfile(id);
+  };
+
+  const speakInstructions = () => {
+    const lang = document.documentElement.lang;
+    const voice = window.speechSynthesis.getVoices().find(item => item.localService && item.lang.split("-")[0].toLowerCase() === lang.split("-")[0].toLowerCase());
+    if (!voice) return;
+    const message = new SpeechSynthesisUtterance(showPin ? access("pinHint") : profiles.length ? t("subtitle") : t("sharedDeviceHint"));
+    message.voice = voice; message.lang = lang;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(message);
   };
 
   const askForHelp = () => {
@@ -151,12 +197,12 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
     // Nothing here is disabled into a dead end for a switch user, so an
     // incomplete entry is answered on the client with a plain instruction
     // rather than sent to the server and returned as "that PIN did not work".
-    if (!profile) {
-      setHint(t("pickFirst"));
+    if (!(findExisting ? learnerId.trim() : profile)) {
+      setHint(t(findExisting ? "learnerIdHint" : "pickFirst"));
       return;
     }
-    if (pin.length !== PIN_LENGTH) {
-      setHint(t("pinIncomplete", { total: PIN_LENGTH }));
+    if (pin.length < PIN_LENGTH || pin.length > maxDigits) {
+      setHint(accessV2 || findExisting ? access("pinHint") : t("pinIncomplete", { total: PIN_LENGTH }));
       return;
     }
     setHint(null);
@@ -188,12 +234,13 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
 
   return (
     <>
-      <h1 id={headingId} className="text-center font-heading text-3xl font-bold text-ink">
-        {t("title")}
+      <h1 ref={titleRef} tabIndex={accessV2 ? -1 : undefined} id={headingId} className="text-center font-heading text-3xl font-bold text-ink">
+        {accessV2 ? (showPin ? t("enterPin") : access("who")) : t("title")}
       </h1>
-      <p className="mt-1.5 text-center text-base text-muted">{t("subtitle")}</p>
+      <p className="mt-1.5 text-center text-base text-muted">{findExisting ? access("pinHint") : !profiles.length ? t("sharedDeviceHint") : accessV2 && showPin ? access("pinHint") : t("subtitle")}</p>
 
-      <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
+      {accessV2 && canSpeak && <div className="text-center"><button type="button" className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center font-bold text-primary" aria-label={access("listen")} onClick={speakInstructions}><Volume2 aria-hidden /></button></div>}
+      {!findExisting && (!accessV2 || !showPin) && <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
         {profiles.length > 0 && (
           <div
             role="radiogroup"
@@ -203,6 +250,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
           >
             {profiles.map((u, i) => {
               const on = profile === u.id;
+              const Picture = PICTURE_CHOICES[i % PICTURE_CHOICES.length]!;
               return (
                 <button
                   key={u.id}
@@ -214,7 +262,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
                   aria-checked={on}
                   // Roving tabindex: the group is one stop, arrows move inside it.
                   tabIndex={i === checkedIndex ? 0 : -1}
-                  onClick={() => setProfile(u.id)}
+                  onClick={() => pickProfile(u.id)}
                   className={cn(
                     "relative flex w-[92px] flex-col items-center gap-2 rounded-lg p-2.5",
                     "transition-colors duration-[var(--dur-fast)] motion-reduce:transition-none",
@@ -242,7 +290,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
                         )}
                         aria-hidden
                       >
-                        {u.initials ?? u.name.slice(0, 1).toUpperCase()}
+                        {accessV2 ? <Picture aria-hidden className="size-10" /> : (u.initials ?? u.name.slice(0, 1).toUpperCase())}
                       </span>
                     )}
                     {on && (
@@ -265,21 +313,34 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
             add-learner onboarding step, and say so honestly below. It sits
             OUTSIDE the radiogroup: it is a link to somewhere else, not one of
             the people who could be learning. */}
-        <Link href="/signin?returnTo=/onboarding/learner/new" className={ADD_PROFILE}>
-          <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
-          <span className="text-sm font-bold">{t("addProfile")}</span>
-        </Link>
-      </div>
-      <p className="mx-auto mt-3 max-w-[430px] text-center text-sm font-semibold text-muted">
-        {t("addProfileNote")}
-      </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-testid="existing-learner-pin-toggle" className={ADD_PROFILE} onClick={() => toggleExisting(true)}>{t("existingPinToggle")}</button>
+          <SchoolBadgeSignInToggle />
+          {(!accessV2 || profiles.length === 0) && (
+            <Link href="/signin?returnTo=/onboarding/learner/new" className={ADD_PROFILE}>
+              <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
+              <span className="text-sm font-bold">{t("addProfile")}</span>
+            </Link>
+          )}
+        </div>
+      </div>}
+      {!accessV2 && <p className="mx-auto mt-3 max-w-[430px] text-center text-sm font-semibold text-muted">{t("addProfileNote")}</p>}
 
-      <form action={submit} className="mt-6 flex flex-col items-center">
-        <input type="hidden" name="learnerId" value={profile} />
+      {(!accessV2 || showPin) && <form action={submit} className="mt-6 flex flex-col items-center">
+        {findExisting ? (
+          <div className="mb-4 w-full max-w-[430px]">
+            <label htmlFor="existing-learner-id" className="block font-semibold text-ink">{t("learnerIdLabel")}</label>
+            <input ref={learnerIdRef} id="existing-learner-id" name="learnerId" value={learnerId} maxLength={128} autoComplete="off"
+              autoCapitalize="none" spellCheck={false} aria-describedby="existing-learner-id-hint"
+              className={cn("mt-1 min-h-[48px] w-full rounded-lg border border-default px-3", FOCUS_RING)}
+              onChange={(event) => { setLearnerId(event.target.value); setPin(""); setErr(null); setHint(null); }} />
+            <p id="existing-learner-id-hint" className="mt-1 text-sm text-muted">{t("learnerIdHint")}</p>
+          </div>
+        ) : <input type="hidden" name="learnerId" value={profile} />}
         <input type="hidden" name="pin" value={pin} />
         <p className="mb-3 font-heading text-base font-semibold text-slate-700">{t("enterPin")}</p>
         <div className="mb-4 flex items-center gap-3" aria-hidden>
-          {Array.from({ length: PIN_LENGTH }, (_, i) => (
+          {Array.from({ length: maxDigits }, (_, i) => (
             <span
               key={i}
               className={cn(
@@ -292,7 +353,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
         </div>
         {/* The dots are decorative, so the count is spoken instead. */}
         <p className="sr-only" role="status">
-          {t("pinProgress", { count: pin.length, total: PIN_LENGTH })}
+          {accessV2 || findExisting ? access("pinProgress", { count: pin.length }) : t("pinProgress", { count: pin.length, total: PIN_LENGTH })}
         </p>
         {/* Both regions are in the DOM from the first render, empty. A live
             region created at the same moment as its text is the classic way
@@ -364,10 +425,18 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
           className="mt-5 max-w-[430px]"
           leftIcon={<Check className="size-5" aria-hidden />}
         >
-          {t("signin")}
+          {accessV2 ? access("done") : t("signin")}
         </Button>
-      </form>
+      </form>}
 
+      {findExisting && <button type="button" onClick={() => toggleExisting(false)}
+        className={cn("mx-auto mt-3 block min-h-[48px] font-bold text-primary", FOCUS_RING)}>{t("existingPinCancel")}</button>}
+
+      {accessV2 && <nav className="mt-3 flex flex-wrap items-center justify-center gap-4">
+        {showPin && !findExisting && <button type="button" className="inline-flex min-h-[48px] items-center font-bold text-primary" onClick={() => {setPin("");setShowPin(false);setErr(null);setHint(null);}}>{access("who")}</button>}
+        <Link className="inline-flex min-h-[48px] items-center font-bold text-primary" href="/signin?adult=1">{access("adult")}</Link>
+        {profiles.length > 0 && <Link className="inline-flex min-h-[48px] items-center font-bold text-primary" href="/signin?adult=1&returnTo=/parent/home" onClick={askForHelp}>{access("forgotPin")}</Link>}
+      </nav>}
       <p className="mx-auto mt-4 max-w-[430px] text-center text-sm font-bold text-muted">
         <span aria-hidden>🙋</span> {t("helpLine")}
       </p>
@@ -396,5 +465,137 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * Shared-device school badge sign-in toggle (PR2). Lets a rostered student
+ * sign in with a teacher-issued revocable QR or badge code without creating a
+ * new learner record. All strings come from auth.profile i18n keys.
+ */
+function SchoolBadgeSignInToggle() {
+  const t = useTranslations("auth.profile");
+  const [open, setOpen] = React.useState(false);
+  const [badgeCode, setBadgeCode] = React.useState("");
+  const [badgeErr, setBadgeErr] = React.useState<"invalid_badge" | "unavailable" | "unreadable" | null>(null);
+  const [canReadPhoto, setCanReadPhoto] = React.useState(false);
+  type Reader = { detect(source: ImageBitmap): Promise<{ rawValue: string }[]> };
+  const reader = React.useRef<Reader | null>(null);
+  React.useEffect(() => {
+    const Detector = (window as Window & { BarcodeDetector?: new (opts: { formats: string[] }) => Reader }).BarcodeDetector;
+    if (!Detector || typeof createImageBitmap !== "function") return;
+    try { reader.current = new Detector({ formats: ["qr_code"] }); setCanReadPhoto(true); } catch { /* Code entry remains available. */ }
+  }, []);
+  const [pending, setPending] = React.useState(false);
+
+  async function redeem(code: string) {
+    setBadgeErr(null);
+    const trimmed = code.trim();
+    if (!trimmed) {
+      setBadgeErr("invalid_badge");
+      return;
+    }
+    setPending(true);
+    try {
+      const fd = new FormData();
+      fd.set("badgeToken", trimmed);
+      const res = await signInLearnerWithBadge(fd);
+      if (res && !res.ok) {
+        setBadgeErr(res.error);
+      }
+    } catch (error) {
+      unstable_rethrow(error);
+      setBadgeErr("unavailable");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        data-testid="school-badge-toggle"
+        onClick={() => {
+          setBadgeErr(null);
+          setOpen(true);
+        }}
+        className={ADD_PROFILE}
+      >
+        <span className="text-sm font-bold">{t("schoolBadgeToggle")}</span>
+      </button>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={(event) => { event.preventDefault(); void redeem(badgeCode); }}
+      data-testid="school-badge-form"
+      className="mt-2 flex w-full max-w-[430px] flex-col gap-2 rounded-lg border border-default bg-surface p-3"
+    >
+      <label htmlFor="learner-school-badge-input" className="text-sm font-bold text-ink">
+        {t("schoolBadgeTitle")}
+      </label>
+      <input
+        id="learner-school-badge-input"
+        name="badgeToken"
+        type="text"
+        autoComplete="off"
+        value={badgeCode}
+        onChange={(e) => {
+          setBadgeCode(e.target.value);
+          setBadgeErr(null);
+        }}
+        placeholder={t("schoolBadgePlaceholder")}
+        aria-label={t("schoolBadgeLabel")}
+        className={cn(
+          "min-h-[44px] w-full rounded-md border border-default bg-card px-3 text-sm text-ink",
+          FOCUS_RING,
+        )}
+      />
+      {canReadPhoto && <label className="text-sm font-bold">
+        {t("scanBadge")}
+        <input type="file" accept="image/*" capture="environment" disabled={pending}
+          className={cn("mt-1 block min-h-[44px] w-full", FOCUS_RING)}
+          onChange={async (event) => {
+            const image = event.target.files?.[0];
+            event.target.value = "";
+            if (!image || !reader.current) return;
+            setBadgeErr(null);
+            setPending(true);
+            let bitmap: ImageBitmap | undefined;
+            try {
+              bitmap = await createImageBitmap(image);
+              const codes = await reader.current.detect(bitmap);
+              if (codes.length !== 1 || !codes[0]?.rawValue) { setBadgeErr("unreadable"); return; }
+              await redeem(codes[0].rawValue);
+            } catch (error) { unstable_rethrow(error); setBadgeErr("unreadable"); }
+            finally { bitmap?.close(); setPending(false); }
+          }} />
+      </label>}
+      <div role="alert">
+        {badgeErr && (
+          <p className="text-xs font-bold text-red-600">
+            {t(badgeErr === "unreadable" ? "unreadableBadge" : badgeErr === "unavailable" ? "schoolBadgeUnavailable" : "schoolBadgeInvalid")}
+          </p>
+        )}
+      </div>
+      <div className="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setBadgeCode("");
+            setBadgeErr(null);
+          }}
+          className={cn("min-h-[44px] rounded-pill px-4 text-xs font-bold text-muted hover:text-ink", FOCUS_RING)}
+        >
+          {t("schoolBadgeCancel")}
+        </button>
+        <Button type="submit" size="sm" disabled={pending} loading={pending}>
+          {t("schoolBadgeSubmit")}
+        </Button>
+      </div>
+    </form>
   );
 }

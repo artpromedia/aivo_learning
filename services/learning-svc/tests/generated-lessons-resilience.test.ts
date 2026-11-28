@@ -34,6 +34,8 @@ import {
 } from "../src/services/lesson-script-mode.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip();
 

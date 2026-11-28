@@ -35,6 +35,10 @@ stubbed; that is the only evidence behind them.
 | Values of `lessonSessionId`, `binding` and `workDigest` inside the receipt | Final (see "Receipt values") |
 | Today resume target for a studio occurrence (R10) | Final (built; see section 9) |
 | Asset delivery (how a `uri` in a step is authorized and served) | Authorization final: a `uri` comes only from the assignment's resource map, `ready` entries only, and an audio entry only when every clip carries its text equivalent. Serving the media files themselves is the host's existing static or media route and is not part of this contract |
+| Unified `LearningStudioHost` mounting & progression gate (LS1.1–LS1.2) | Wired on web (`StudioSequenceClient`, `LessonShellClient`) and mobile (`StudioSequence`, `TutorStage`) behind `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO` / `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`; fail-closed on missing/invalid `gateReceipts`, Next Step disabled until submit or skip-with-reason, future step pills locked |
+| Story & Game step renderers (LS1.3) | Wired on web (`StoryStepPanel`, `GameStepPanel`) and mobile (`StoryStepPanelNative`, `GameStepPanelNative`); deterministic story/game templates resolved via `getTemplateById` |
+| Signed Studio certification (`aivo.studio-certification.v1`, LS1.4) | Verified fail-closed in `lessonStudioCertification` (prompt SHA, review policy version, distinct generator/reviewer families, WS9 calibration, LS5 gate, non-stale expiry, HMAC-SHA256 signature); `test_bridge` restricted to allowlisted tenants |
+| Planner & reserve assignment materialization (LS1.5) | `ensureStudioAssignmentForOccurrence` materializes active `lesson_studio_assignments` from Today `learner_plan_task_occurrences` + structured curriculum records inside `fillStudioReserve` and `POST /api/learning/lesson-studio/prepare` |
 
 ## Routes
 

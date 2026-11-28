@@ -202,4 +202,24 @@ describe("BFF client header allowlist", () => {
     expect(prod.status).toBe(404);
     expect(prod.headers).toBeNull();
   });
+
+  it("forwards the JWT role claim in x-aivo-active-role when web maps sponsor admins to district_admin", async () => {
+    vi.stubEnv("FAMILY_SVC_URL", "http://family-svc.internal");
+    const { sealSession } = await import("../../lib/auth/cookie-crypto");
+    const headerB64 = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const payloadB64 = Buffer.from(
+      JSON.stringify({ sub: USER, role: "NONPROFIT_ADMIN", exp: Math.floor(Date.now() / 1000) + 3600 }),
+    ).toString("base64url");
+    const nonprofitJwt = `${headerB64}.${payloadB64}.sig`;
+    currentCookie = await sealSession({
+      userId: USER,
+      role: "district_admin",
+      tenantId: "00000000-0000-4000-8000-000000000099",
+      accessToken: nonprofitJwt,
+    });
+    const { headers: h } = await forwarded("family", ["api", "family", "sponsor", "facilitators"], {});
+    expect(h).not.toBeNull();
+    expect(h!.get("x-aivo-active-role")).toBe("nonprofit_admin");
+    expect(h!.get("authorization")).toBe(`Bearer ${nonprofitJwt}`);
+  });
 });

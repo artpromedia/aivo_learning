@@ -25,8 +25,8 @@ tenant scoping actually hold.
 ## Running
 
 ```bash
-# whole suite (config.yaml scopes the runnable flows to flows/*.yaml)
-maestro test apps/mobile/.maestro \
+# Run the standard flows locally.
+maestro test apps/mobile/.maestro --exclude-tags persona-acceptance \
   -e MAESTRO_PARENT_EMAIL=… -e MAESTRO_PARENT_PASSWORD=… \
   -e MAESTRO_LEARNER_NAME=… -e MAESTRO_LEARNER_PIN_D1=1 … 
 
@@ -34,11 +34,17 @@ maestro test apps/mobile/.maestro \
 maestro test apps/mobile/.maestro/flows/parent-pro-subject-selection.yaml -e …
 
 # on iOS simulators, skip the airplane-mode flow (setAirplaneMode is Android-only)
-maestro test apps/mobile/.maestro --exclude-tags android-only -e …
+maestro test apps/mobile/.maestro --exclude-tags android-only,persona-acceptance -e …
 ```
 
 `helpers/` holds sign-in subflows used via `runFlow`; they are excluded from the
 top-level run by `config.yaml` and are not meant to run standalone.
+
+Use the Mobile E2E workflow’s `persona-acceptance` suite against a staged release
+with the seeded Studio tasks. Android runs S8 and S13. iOS runs S13. The selected
+learner needs three reserve lessons with the prompts configured as
+`MAESTRO_S8_PROMPT_1` through `MAESTRO_S8_PROMPT_3`, and the single-switch task
+configured as `MAESTRO_S13_TASK_ID`.
 
 ## FD-2 discovery journeys (pending staging fixtures)
 

@@ -18,10 +18,11 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { explainProfileRecommendationApprovalRefusal, type TenantRole } from "@aivo/enterprise-core";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import {
   RECOMMENDATION_ENGAGEMENT_KINDS,
   recommendationEngagements,
+  recommendationFollowUps,
   resolveLearnerAccess,
   selectGoverningRevision,
   type LearnerAccessDecision,
@@ -53,6 +54,21 @@ import {
   persistAppliedRecommendation,
   type DbLike,
 } from "../services/apply-persistence.js";
+import {
+  type ApproverContextInput,
+  authorizeDifficultyApproval,
+  type DifficultyApprovalRuleId,
+  type DifficultyVariation,
+  evaluateDifficultyConflict,
+  extractModelSafeGenerationContext,
+  isPlacementConsentRecommendation,
+  type RecordedApproverFollowUp,
+  resolveDifficultyApprovers,
+  sanitizeApproverContext,
+  type SanitizedApproverContext,
+  type TenantEnrollmentInfo,
+  validateDifficultyVariation,
+} from "../services/difficulty-approvers.js";
 import { notifyDecisionOutcome } from "../services/recommendation-notifier.js";
 import {
   boundedFailureReason,
@@ -83,6 +99,10 @@ export function clearRecommendationStoreForTest(): void {
 interface DecisionBody {
   amendedValue?: unknown;
   reason?: string;
+  /** WS1.6 (D3): structured variation for approve_with_variation. */
+  variation?: DifficultyVariation;
+  /** WS1.6 (D3): approver context (freeText for audit/approvers only; structuredOptions for generation). */
+  context?: ApproverContextInput;
 }
 
 export interface RecommendationRouteDeps {
@@ -96,6 +116,11 @@ export interface RecommendationRouteDeps {
    * resolveLearnerAccess over `db`). Injectable for route tests.
    */
   resolveAccess?: (input: LearnerAccessInput) => Promise<LearnerAccessDecision>;
+  /**
+   * WS1.6 (D3): Injectable tenant enrollment resolver for `resolveDifficultyApprovers`.
+   * Defaults to reading `tenants` via `db`.
+   */
+  loadTenantEnrollment?: (tenantId: string) => Promise<TenantEnrollmentInfo | null>;
 }
 
 /** Roles that may DECIDE a recommendation (subject to policy + relationship). */
@@ -179,6 +204,96 @@ export function registerRecommendationRoutes(
   const store = deps.store ?? defaultStore;
   const profiles = deps.profiles ?? defaultProfiles;
   const db = deps.db ?? null;
+  const loadTenantEnrollment = deps.loadTenantEnrollment;
+  const followUpResponsesByRecId = new Map<string, RecordedApproverFollowUp[]>();
+
+  /** Read durable post-approval follow-ups from Postgres (migration 0469 / D-08), falling back to memory only when db is absent. */
+  async function listFollowUpResponses(
+    recommendationId: string,
+    tenantId: string,
+  ): Promise<RecordedApproverFollowUp[]> {
+    if (!db) return [...(followUpResponsesByRecId.get(recommendationId) ?? [])];
+    return await (db as any).transaction(async (tx: any) => {
+      await tx.execute(sql`SELECT set_config('app.tenant_id', ${tenantId}, true)`);
+      const rows = await tx
+        .select()
+        .from(recommendationFollowUps)
+        .where(
+          and(
+            eq(recommendationFollowUps.tenantId, tenantId),
+            eq(recommendationFollowUps.recommendationId, recommendationId),
+          ),
+        )
+        .orderBy(asc(recommendationFollowUps.recordedAt));
+      return rows.map((row: any) => ({
+        actorId: String(row.actorId),
+        actorRole: String(row.actorRole),
+        responseType: "decline" as const,
+        context: (row.contextJson ?? {}) as RecordedApproverFollowUp["context"],
+        recordedAt:
+          row.recordedAt instanceof Date ? row.recordedAt.toISOString() : String(row.recordedAt),
+        approvalStood: row.approvalStood !== false,
+      }));
+    });
+  }
+
+  /** Durably record a post-approval decline in Postgres (migration 0469 / D-08), returning the updated chronological list. */
+  async function recordFollowUpResponse(
+    rec: ProfileRecommendation,
+    followUp: RecordedApproverFollowUp,
+  ): Promise<RecordedApproverFollowUp[]> {
+    if (!db) {
+      const list = followUpResponsesByRecId.get(rec.id) ?? [];
+      list.push(followUp);
+      followUpResponsesByRecId.set(rec.id, list);
+      return [...list];
+    }
+    return await (db as any).transaction(async (tx: any) => {
+      await tx.execute(sql`SELECT set_config('app.tenant_id', ${rec.tenantId}, true)`);
+      await tx.insert(recommendationFollowUps).values({
+        recommendationId: rec.id,
+        tenantId: rec.tenantId,
+        learnerId: rec.learnerId,
+        actorId: followUp.actorId,
+        actorRole: followUp.actorRole,
+        responseType: followUp.responseType,
+        contextJson: followUp.context ?? {},
+        approvalStood: followUp.approvalStood,
+        recordedAt: new Date(followUp.recordedAt),
+      });
+      const rows = await tx
+        .select()
+        .from(recommendationFollowUps)
+        .where(
+          and(
+            eq(recommendationFollowUps.tenantId, rec.tenantId),
+            eq(recommendationFollowUps.recommendationId, rec.id),
+          ),
+        )
+        .orderBy(asc(recommendationFollowUps.recordedAt));
+      return rows.map((row: any) => ({
+        actorId: String(row.actorId),
+        actorRole: String(row.actorRole),
+        responseType: "decline" as const,
+        context: (row.contextJson ?? {}) as RecordedApproverFollowUp["context"],
+        recordedAt:
+          row.recordedAt instanceof Date ? row.recordedAt.toISOString() : String(row.recordedAt),
+        approvalStood: row.approvalStood !== false,
+      }));
+    });
+  }
+
+  /** The learner's enrolled grade from the learner record, or null without a db. */
+  async function enrolledGradeOf(learnerId: string): Promise<string | null> {
+    if (!db) return null;
+    const { learners } = await import("@aivo/db");
+    const [row] = await (db as any)
+      .select({ gradeLevel: learners.gradeLevel })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    return row?.gradeLevel == null ? null : String(row.gradeLevel);
+  }
   const resolveAccess =
     deps.resolveAccess ??
     (db ? (input: LearnerAccessInput) => resolveLearnerAccess(db as never, input) : null);
@@ -314,25 +429,69 @@ export function registerRecommendationRoutes(
     return false;
   }
 
+  async function projectAdultRead(
+    recommendations: ProfileRecommendation[],
+    role: TenantRole,
+    scope: { relationship: LearnerRelationship; relationships: LearnerRelationship[] },
+  ) {
+    // Lists may contain several recommendations for one enrollment. Resolve
+    // its policy once for this request; every write rechecks the relationship.
+    const resolutions = new Map<string, ReturnType<typeof resolveDifficultyApprovers>>();
+    return Promise.all(recommendations.map(async (rec) => {
+      const projected = projectForRelationship(rec, scope.relationship);
+      if (rec.type !== "delivery_level_change" || isPlacementConsentRecommendation(rec)) return projected;
+      let resolution = resolutions.get(rec.tenantId);
+      if (!resolution) {
+        resolution = resolveDifficultyApprovers(rec.learnerId, rec.tenantId, { db, loadTenantEnrollment });
+        resolutions.set(rec.tenantId, resolution);
+      }
+      const rule = await resolution;
+      const canRespond = !rec.safety.affectsIEP &&
+        !(rec.decisionScope === "school_governed" && role === "parent") &&
+        authorizeDifficultyApproval({ actorRole: role, activeRelationships: scope.relationships, resolution: rule }).allowed;
+      const approved = rec.status === "APPROVED" || rec.status === "AMENDED" || rec.status === "APPLIED";
+      return {
+        ...projected,
+        difficultyDecision: {
+          canDecide: rec.status === "PENDING" && canRespond,
+          ...(approved && { canRecordFollowUp: canRespond }),
+          rule: rule.rule,
+        },
+        ...(approved && canRespond && { followUpResponses: await listFollowUpResponses(rec.id, rec.tenantId) }),
+      };
+    }));
+  }
+
   app.get<{ Params: { id: string } }>("/api/recommendations/:id", async (request, reply) => {
     const recommendation = await store.get(request.params.id);
     if (!recommendation) return reply.code(404).send({ error: "Not found" });
     const scope = await requireAdultLearnerScope(request, reply, recommendation.learnerId);
     if (!scope) return;
-    return projectForRelationship(recommendation, scope.relationship);
+    const [projected] = await projectAdultRead([recommendation], request.enterpriseContext!.actorRole!, scope);
+    const followUpResponses =
+      recommendation.type === "delivery_level_change" &&
+      (recommendation.status === "APPROVED" || recommendation.status === "AMENDED" || recommendation.status === "APPLIED")
+        ? await listFollowUpResponses(recommendation.id, recommendation.tenantId)
+        : [];
+    return followUpResponses.length > 0 ? { ...projected, followUpResponses } : projected;
   });
 
-  app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
+  app.get<{ Params: { learnerId: string }; Querystring: { status?: string; includeDifficultyFollowUps?: string } }>(
     "/api/recommendations/learner/:learnerId",
     async (request, reply) => {
       const scope = await requireAdultLearnerScope(request, reply, request.params.learnerId);
       if (!scope) return;
       const all = await store.listByLearner(request.params.learnerId);
       const status = request.query?.status;
-      const filtered = status ? all.filter((r) => r.status === status) : all;
+      const filtered = request.query?.includeDifficultyFollowUps === "true"
+        ? all.filter(r => r.status === "PENDING" || (
+          r.type === "delivery_level_change" && !isPlacementConsentRecommendation(r) &&
+          (r.status === "APPROVED" || r.status === "AMENDED" || r.status === "APPLIED")
+        ))
+        : status ? all.filter(r => r.status === status) : all;
       filtered.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       return {
-        recommendations: filtered.map((r) => projectForRelationship(r, scope.relationship)),
+        recommendations: await projectAdultRead(filtered, request.enterpriseContext!.actorRole!, scope),
       };
     },
   );
@@ -478,7 +637,11 @@ export function registerRecommendationRoutes(
     request: FastifyRequest,
     reply: FastifyReply,
     recommendation: ProfileRecommendation,
-  ): Promise<{ actorId: string; actorRole: TenantRole } | null> {
+  ): Promise<{
+    actorId: string;
+    actorRole: TenantRole;
+    approvalRule?: DifficultyApprovalRuleId;
+  } | null> {
     const ctx = request.enterpriseContext;
     const role = ctx?.actorRole;
     const actorId = ctx?.actorId;
@@ -526,6 +689,37 @@ export function registerRecommendationRoutes(
       void reply.code(403).send({ error: "school_governed_decision" });
       return null;
     }
+
+    // WS1.2 (D2) & WS1.6 (D3): Delivery-level changes resolve approver
+    // eligibility from the tenant whose lessons are being adjusted via the
+    // single canonical `resolveDifficultyApprovers` function.
+    const isPlacementConsent = isPlacementConsentRecommendation(recommendation);
+    if (
+      recommendation.type === "delivery_level_change" &&
+      (isPlacementConsent || loadTenantEnrollment !== undefined)
+    ) {
+      const resolution = await resolveDifficultyApprovers(
+        recommendation.learnerId,
+        recommendation.tenantId,
+        { db, loadTenantEnrollment, isPlacementConsent },
+      );
+      const auth = authorizeDifficultyApproval({
+        actorRole: role,
+        activeRelationships: scope.relationships,
+        resolution,
+      });
+      if (!auth.allowed) {
+        void reply.code(403).send({
+          error: auth.code,
+          code: auth.code,
+          reason: auth.reason,
+          rule: resolution.rule,
+        });
+        return null;
+      }
+      return { actorId, actorRole: role, approvalRule: auth.rule };
+    }
+
     try {
       requireApprovalPermission(
         role,
@@ -718,9 +912,17 @@ export function registerRecommendationRoutes(
   async function finalizeDecision(
     request: FastifyRequest,
     recommendation: ProfileRecommendation,
-    actor: { actorId: string; actorRole: TenantRole },
+    actor: {
+      actorId: string;
+      actorRole: TenantRole;
+      approvalRule?: DifficultyApprovalRuleId;
+    },
     action: "approved" | "amended" | "declined",
-    opts: { persist?: boolean } = {},
+    opts: {
+      persist?: boolean;
+      variation?: DifficultyVariation;
+      context?: SanitizedApproverContext;
+    } = {},
   ): Promise<void> {
     if (opts.persist !== false) {
       await store.update(recommendation.id, {
@@ -736,7 +938,14 @@ export function registerRecommendationRoutes(
       });
     }
     recommendationDecisionsTotal.increment(1, { action, role: actor.actorRole });
-    // Verified-actor audit (never body-derived).
+    const responseType =
+      action === "approved"
+        ? "approve"
+        : action === "amended"
+          ? "approve_with_variation"
+          : "decline";
+    // Verified-actor audit (never body-derived). Context free-text lives ONLY
+    // in audit log & approver views — never forwarded to models.
     void emitAuditEvent({
       tenantId: recommendation.tenantId,
       actorRole: actor.actorRole,
@@ -749,6 +958,16 @@ export function registerRecommendationRoutes(
         recommendationType: recommendation.type,
         outcome: recommendation.status,
         decidedBy: actor.actorId,
+        approverRole: actor.actorRole,
+        responseType,
+        ...(actor.approvalRule ? { approvalRule: actor.approvalRule } : {}),
+        ...(opts.variation ? { variation: opts.variation } : {}),
+        ...(opts.context
+          ? {
+              contextFreeText: opts.context.freeText,
+              contextStructuredOptions: opts.context.structuredOptions,
+            }
+          : {}),
       },
     });
     if (db) {
@@ -799,11 +1018,41 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      const sanitizedContext = request.body?.context
+        ? sanitizeApproverContext(request.body.context)
+        : undefined;
+      if (recommendation.type === "delivery_level_change") {
+        const conflict = evaluateDifficultyConflict({
+          currentStatus: recommendation.status,
+          incomingAction: "accept",
+        });
+        if (conflict.outcome === "refuse_closed_declined") {
+          return reply.code(409).send({
+            error: conflict.error,
+            reason: conflict.reason,
+            status: recommendation.status,
+          });
+        }
+      }
       if (answerDecidedState(reply, recommendation, actor, "accept", "APPROVED")) return;
       const fromStatus = recommendation.status;
+      if (
+        sanitizedContext &&
+        sanitizedContext.structuredOptions.length > 0 &&
+        recommendation.proposedValue &&
+        typeof recommendation.proposedValue === "object"
+      ) {
+        // Only allow-listed structured options reach generation; never freeText.
+        recommendation.proposedValue = {
+          ...(recommendation.proposedValue as Record<string, unknown>),
+          structuredSupports: extractModelSafeGenerationContext(sanitizedContext).structuredOptions,
+        };
+      }
       const outcome = await applyDecision(request, recommendation, actor, "APPROVED", fromStatus);
       if (answerApplyOutcome(reply, outcome, recommendation, actor, "accept", "APPROVED")) return;
-      await finalizeDecision(request, recommendation, actor, "approved");
+      await finalizeDecision(request, recommendation, actor, "approved", {
+        context: sanitizedContext,
+      });
       return { recommendation, result: { status: recommendation.status } };
     },
   );
@@ -814,12 +1063,76 @@ export function registerRecommendationRoutes(
       if (rejectBodyActorRole(request, reply)) return;
       const recommendation = await store.get(request.params.id);
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
-      if (request.body?.amendedValue === undefined) {
-        return reply.code(400).send({ error: "amendedValue is required" });
+      const hasVariation = request.body?.variation !== undefined;
+      if (request.body?.amendedValue === undefined && !hasVariation) {
+        return reply.code(400).send({ error: "amendedValue or variation is required" });
       }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
-      const amendedValue = request.body.amendedValue;
+      const sanitizedContext = request.body?.context
+        ? sanitizeApproverContext(request.body.context)
+        : undefined;
+      if (recommendation.type === "delivery_level_change") {
+        const conflict = evaluateDifficultyConflict({
+          currentStatus: recommendation.status,
+          incomingAction: "amend",
+        });
+        if (conflict.outcome === "refuse_closed_declined") {
+          return reply.code(409).send({
+            error: conflict.error,
+            reason: conflict.reason,
+            status: recommendation.status,
+          });
+        }
+      }
+
+      let amendedValue: unknown = request.body?.amendedValue;
+      let validatedVariation: DifficultyVariation | undefined;
+      if (hasVariation && request.body?.variation) {
+        const proposedObj =
+          recommendation.proposedValue && typeof recommendation.proposedValue === "object"
+            ? (recommendation.proposedValue as Record<string, unknown>)
+            : {};
+        const fromBand = String(proposedObj.from ?? recommendation.currentValue ?? "");
+        const proposedToBand = String(proposedObj.to ?? "");
+        // D-08: the stretch limit is measured from the learner's enrolled grade
+        // on the server's learner record, never from the request body.
+        const enrolledBand = String(
+          (await enrolledGradeOf(recommendation.learnerId)) ?? proposedObj.enrolledBand ?? proposedToBand,
+        );
+        const validation = validateDifficultyVariation(request.body.variation, {
+          fromBand,
+          proposedToBand,
+          enrolledBand,
+          recommendedSubjectKey:
+            typeof proposedObj.subjectKey === "string" ? proposedObj.subjectKey : null,
+        });
+        if (!validation.ok) {
+          return reply.code(400).send({
+            error: validation.code,
+            code: validation.code,
+            reason: validation.reason,
+          });
+        }
+        validatedVariation = validation.normalized;
+        const baseAmended =
+          amendedValue && typeof amendedValue === "object"
+            ? (amendedValue as Record<string, unknown>)
+            : { ...proposedObj };
+        const structuredSupports = [
+          ...new Set([
+            ...(validatedVariation.addedSupports ?? []),
+            ...(sanitizedContext?.structuredOptions ?? []),
+          ]),
+        ];
+        amendedValue = {
+          ...baseAmended,
+          to: validation.effectiveBand,
+          variation: validatedVariation,
+          ...(structuredSupports.length > 0 ? { structuredSupports } : {}),
+        };
+      }
+
       if (answerDecidedState(reply, recommendation, actor, "amend", "AMENDED", amendedValue)) {
         return;
       }
@@ -831,8 +1144,15 @@ export function registerRecommendationRoutes(
       ) {
         return;
       }
-      await finalizeDecision(request, recommendation, actor, "amended");
-      return { recommendation, result: { status: recommendation.status } };
+      await finalizeDecision(request, recommendation, actor, "amended", {
+        variation: validatedVariation,
+        context: sanitizedContext,
+      });
+      return {
+        recommendation,
+        result: { status: recommendation.status },
+        ...(validatedVariation ? { variation: validatedVariation } : {}),
+      };
     },
   );
 
@@ -844,6 +1164,59 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      const sanitizedContext = request.body?.context
+        ? sanitizeApproverContext(request.body.context)
+        : sanitizeApproverContext({ freeText: request.body?.reason });
+
+      // WS1.6 (D3): First decision applies. If already approved (with or
+      // without variation), a later decline is recorded in the audit log and
+      // shown to other approvers, and does NOT undo the approval.
+      if (recommendation.type === "delivery_level_change") {
+        const conflict = evaluateDifficultyConflict({
+          currentStatus: recommendation.status,
+          incomingAction: "decline",
+        });
+        if (conflict.outcome === "record_post_approval_decline") {
+          const recordedAt = new Date().toISOString();
+          const followUp: RecordedApproverFollowUp = {
+            actorId: actor.actorId,
+            actorRole: actor.actorRole,
+            responseType: "decline",
+            context: sanitizedContext,
+            recordedAt,
+            approvalStood: true,
+          };
+          const list = await recordFollowUpResponse(recommendation, followUp);
+          void emitAuditEvent({
+            tenantId: recommendation.tenantId,
+            actorRole: actor.actorRole,
+            action: "profile_recommendation_post_approval_decline_recorded",
+            resourceType: "profile_recommendation",
+            resourceId: recommendation.id,
+            learnerId: recommendation.learnerId,
+            reason: sanitizedContext.freeText ?? request.body?.reason,
+            metadata: {
+              recommendationType: recommendation.type,
+              existingStatus: recommendation.status,
+              decidedBy: actor.actorId,
+              approverRole: actor.actorRole,
+              responseType: "decline",
+              approvalStands: true,
+              ...(actor.approvalRule ? { approvalRule: actor.approvalRule } : {}),
+              contextFreeText: sanitizedContext.freeText,
+              contextStructuredOptions: sanitizedContext.structuredOptions,
+            },
+          });
+          return reply.code(200).send({
+            recommendation,
+            recorded: true,
+            approvalStands: true,
+            followUp,
+            followUpResponses: list,
+          });
+        }
+      }
+
       if (answerDecidedState(reply, recommendation, actor, "decline", "DECLINED")) return;
       const fromStatus = recommendation.status;
       const now = new Date().toISOString();
@@ -878,7 +1251,10 @@ export function registerRecommendationRoutes(
       }
       // The CAS write already persisted the decision — finalize only audits
       // and notifies (persist:false avoids a second, unguarded write).
-      await finalizeDecision(request, declined, actor, "declined", { persist: false });
+      await finalizeDecision(request, declined, actor, "declined", {
+        persist: false,
+        context: sanitizedContext,
+      });
       return { recommendation: declined };
     },
   );

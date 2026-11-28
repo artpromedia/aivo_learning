@@ -20,6 +20,7 @@ import {
   type HolidayFocusMode,
   type TeacherHolidaySummary,
 } from "@aivo/aivo-intelligence-contracts";
+import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
 import { authenticateRequest, isUuid } from "../auth.js";
 import {
   authorizeLearnerReadTiers,
@@ -137,7 +138,7 @@ function projectRosterRow(f: RosterLearnerFacts) {
     initials: initials(f.name),
     avatarColor: COLORS[f.name.length % COLORS.length],
     focus: gradeBandLabel(f.gradeLevel) || "Learner",
-    hasIep: f.goalsCount > 0,
+    hasIep: f.hasIep ?? (f.goalsCount > 0),
     // null, never 0, when there is no evidence — and the status says why.
     masteryPct: f.mastery.value,
     masteryLevel: level(f.mastery.value),
@@ -180,7 +181,7 @@ class CalendarSourceError extends Error {
  * that no source stores.
  */
 export const TEACHER_CALENDAR_COVERAGE = [
-  { kind: "iep", time: false, duration: false, location: false, reason: "derived annual review date (latest IEP goal update + 1 year); no meeting time, length or room is stored" },
+  { kind: "iep", time: false, duration: false, location: false, reason: "annual review date from the in-force plan, or the goal-update anniversary on the legacy workspace; no meeting time, length or room is stored" },
   { kind: "meetings", time: true, duration: false, location: false, reason: "parent-invite expiry is a deadline instant; it has no length and no place" },
   { kind: "lessons", time: true, duration: true, location: false, reason: "lesson sessions store start and completion; duration is null until the session completes; lessons are in-app, no location is stored" },
 ] as const;
@@ -228,7 +229,11 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   ): Promise<RosterFacts | null> {
     try {
       return await rosterFacts(teacher);
-    } catch {
+    } catch (err) {
+      if ((err as { statusCode?: number })?.statusCode === 503) {
+        reply.code(503).send({ code: "iep_workspace_unavailable", retryable: true });
+        return null;
+      }
       sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
       return null;
     }
@@ -421,7 +426,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     const facts = await rosterFactsOr403(claims, reply);
     if (!facts) return;
     const students = facts.learners;
-    const withIep = students.filter((s) => s.goalsCount > 0).length;
+    const withIep = students.filter((s) => s.hasIep).length;
     // Averaged over the learners actually MEASURED, not over the roster: the
     // old denominator was students.length, so every unassessed learner pulled
     // the class average down as if they had scored 0 — and with nobody
@@ -545,7 +550,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       },
       {
         label: "On IEP",
-        value: String(students.filter((s) => s.goalsCount > 0).length),
+        value: String(students.filter((s) => s.hasIep).length),
         partial: facts.truncated,
       },
     ];
@@ -690,8 +695,9 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     if (!tiers.allow && !enrolled) return sendLearnerReadDenied(reply, tiers.decision);
     const iepAllowed = tiers.allow ? tiers.extras.iep : enrolled;
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    const current = iepAllowed ? await canonicalFamilyIep(db, claims, learnerId) : null;
     const goals = iepAllowed
-      ? await db
+      ? current?.goals ?? await db
           .select({
             domain: iepGoals.domain,
             goalText: iepGoals.goalText,
@@ -718,7 +724,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       // placeholder "no IEP") and named in `withheld`.
       ...(goals
         ? {
-            hasIep: goals.length > 0,
+            hasIep: onRoster.hasIep,
             goals: goals.map((g) => ({
               domain: g.domain ?? "General",
               goal: g.goalText,
@@ -734,7 +740,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   });
 
   // Teacher calendar (listTeacherCalendar) — real, derived events across the roster:
-  //  • iep      — annual IEP review due (latest goal update + 1 year) for learners on an IEP
+  //  • iep      — the recorded annual review date, or the goal anniversary for a legacy plan
   //  • meetings — pending parent-invite expiries (actionable deadlines)
   //  • lessons  — recent lesson sessions
   // Returns ISO-dated events; the frontend buckets them by day for the month grid + an
@@ -756,9 +762,9 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       familyRouteLog.logger.warn({ source, err: (err as Error)?.message }, "teacher calendar source unavailable");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", source, retryable: true });
     };
-    let students: RosterRow[];
+    let students: RosterLearnerFacts[];
     try {
-      students = (await rosterFacts(claims)).learners.map(projectRosterRow);
+      students = (await rosterFacts(claims)).learners;
     } catch (err) {
       return calendarUnavailable("roster", err);
     }
@@ -777,7 +783,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     }
   }
 
-  async function buildTeacherCalendar(claims: { sub: string; tenantId: string }, students: RosterRow[]) {
+  async function buildTeacherCalendar(claims: { sub: string; tenantId: string }, students: RosterLearnerFacts[]) {
     const nameById = new Map(students.map((s) => [s.id, s.name]));
     type CalendarEvent = {
       id: string;
@@ -792,39 +798,14 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     };
     const events: CalendarEvent[] = [];
 
-    // IEP reviews — annual cadence from the most recent goal update. ONE
-    // aggregate for the whole roster; this used to be an ordered read per
-    // learner on an already per-learner-assembled roster. A derived DATE:
-    // no time of day, duration or place is stored for it.
-    const iepLearnerIds = students.filter((s) => s.hasIep).map((s) => s.id);
-    if (iepLearnerIds.length) {
-      const latest = await readSource("iep", () =>
-        db
-          .select({
-            learnerId: iepGoals.learnerId,
-            updatedAt: sql<Date | null>`max(${iepGoals.updatedAt})`,
-          })
-          .from(iepGoals)
-          .where(inArray(iepGoals.learnerId, iepLearnerIds))
-          .groupBy(iepGoals.learnerId),
-      );
-      for (const row of latest as Array<{ learnerId: string; updatedAt: Date | null }>) {
-        if (!row.updatedAt) continue;
-        const due = new Date(row.updatedAt);
-        if (Number.isNaN(due.getTime())) continue;
-        due.setFullYear(due.getFullYear() + 1);
-        events.push({
-          id: `iep-${row.learnerId}`,
-          title: `IEP review — ${nameById.get(row.learnerId) ?? "Learner"}`,
-          date: due.toISOString(),
-          kind: "iep",
-          learnerId: row.learnerId,
-          startsAt: null,
-          allDay: true,
-          durationMinutes: null,
-          location: null,
-        });
-      }
+    for (const student of students) {
+      const due = student.iepReviewDate;
+      if (!due || Number.isNaN(due.getTime())) continue;
+      events.push({
+        id: `iep-${student.id}`, title: `IEP review — ${student.name}`,
+        date: due.toISOString(), kind: "iep", learnerId: student.id,
+        startsAt: null, allDay: true, durationMinutes: null, location: null,
+      });
     }
 
     // Meetings — pending parent invites expire (the teacher should follow up).

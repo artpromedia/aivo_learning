@@ -2,6 +2,8 @@ import { FastifyInstance } from "fastify";
 import { eq, and, desc, inArray } from "drizzle-orm";
 import {
   iepGoals,
+  spedGoals,
+  withTenantContext,
   therapyGoals,
   therapySessions,
   goalProgressMeasurements,
@@ -36,6 +38,8 @@ import {
   validateDimensionInput,
   type RubricDimensionRow,
 } from "../services/rubric-state.js";
+import { partitionRosterIep } from "../lib/roster-iep.js";
+import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getIepGoalsSchema,
@@ -100,31 +104,105 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const access = await accessibleLearnerIds(claims, IEP_GOALS_READ);
-    if (!access.ok) return sendLearnerReadDenied(reply, { allow: false, reason: access.reason });
-    const learnerIds = access.learnerIds;
-    if (learnerIds.length === 0) return { goals: [] };
+    try {
+      const access = await accessibleLearnerIds(claims, IEP_GOALS_READ);
+      if (!access.ok) throw new Error("IEP goal authorization is unavailable");
+      const learnerIds = access.learnerIds;
+      if (learnerIds.length === 0) return { goals: [] };
+      const roster = await runScoped(db, claims, (tx) =>
+        tx
+          .select({ id: learners.id, tenantId: learners.tenantId })
+          .from(learners)
+          .where(inArray(learners.id, learnerIds)),
+      );
+      if (roster.length !== learnerIds.length) throw new Error("Incomplete authorized learner roster");
+      const { legacy, canonical } = await partitionRosterIep(db, roster);
+      const rows: {
+        id: string;
+        learnerId: string;
+        title: string;
+        progressPct: number | null;
+        status: string;
+        createdAt: Date;
+      }[] = [];
+      if (legacy.length) {
+        const goals = await runScoped(db, claims, (tx) =>
+          tx.select().from(iepGoals).where(inArray(iepGoals.learnerId, legacy)),
+        );
+        rows.push(
+          ...goals.map((g) => ({
+            id: g.id,
+            learnerId: g.learnerId,
+            title: g.goalText,
+            progressPct: g.currentProgress ?? 0,
+            status: g.status ?? "active",
+            createdAt: g.createdAt,
+          })),
+        );
+      }
 
-    const rows = await db
-      .select()
-      .from(iepGoals)
-      .where(inArray(iepGoals.learnerId, learnerIds))
-      .orderBy(desc(iepGoals.createdAt));
-
-    const goals = rows.map((g) => ({
-      id: g.id,
-      learnerId: g.learnerId,
-      title: g.goalText,
-      // currentProgress is an integer 0–100 in iep_goals.
-      progressPct: typeof g.currentProgress === "number" ? g.currentProgress : 0,
-      // Per-goal IEP target dates aren't on the row today; fall back to the
-      // updated timestamp so the UI has *something* sortable. The dashboards
-      // tolerate `targetDate?` being absent.
-      targetDate: undefined,
-      status: g.status ?? "active",
-    }));
-
-    return { goals };
+      const allowed = new Map<string, string[]>();
+      for (const [learnerId, version] of canonical) {
+        const grant = await authorizeLearnerRead(db, claims, learnerId, IEP_GOALS_READ);
+        if (!grant.allow) {
+          if (grant.reason === "authorization_unavailable")
+            throw new Error("IEP goal authorization is unavailable");
+          continue;
+        }
+        const denial = await familyIepAccessDenial(db, claims, learnerId, grant.via);
+        if (denial?.retryable) throw new Error("IEP access could not be resolved");
+        if (denial) continue;
+        const ids = allowed.get(version.tenantId) ?? [];
+        ids.push(learnerId);
+        allowed.set(version.tenantId, ids);
+      }
+      for (const [tenantId, ids] of allowed) {
+        const goals = await withTenantContext(db, tenantId, (tx) =>
+          tx
+            .select({
+              id: spedGoals.id,
+              learnerId: spedGoals.learnerId,
+              versionId: spedGoals.versionId,
+              planId: spedGoals.planId,
+              title: spedGoals.statement,
+              createdAt: spedGoals.createdAt,
+            })
+            .from(spedGoals)
+            .where(
+              and(
+                eq(spedGoals.tenantId, tenantId),
+                inArray(spedGoals.learnerId, ids),
+                inArray(
+                  spedGoals.versionId,
+                  ids.map((id) => canonical.get(id)!.versionId),
+                ),
+              ),
+            ),
+        );
+        for (const goal of goals) {
+          const effective = canonical.get(goal.learnerId);
+          if (effective?.versionId === goal.versionId && effective.planId === goal.planId)
+            rows.push({
+              id: goal.id,
+              learnerId: goal.learnerId,
+              title: goal.title,
+              progressPct: null,
+              status: "active",
+              createdAt: goal.createdAt,
+            });
+        }
+      }
+      rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id));
+      return { goals: rows.map(({ createdAt, ...goal }) => goal) };
+    } catch {
+      return reply
+        .code(503)
+        .send({
+          error: "IEP goals are temporarily unavailable",
+          code: "iep_read_unavailable",
+          retryable: true,
+        });
+    }
   });
 
   app.get(

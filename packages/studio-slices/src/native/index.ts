@@ -33,3 +33,6 @@ export {
   type LessonSequence,
   type LessonJourneyHost,
 } from './LessonSequenceScreen';
+
+export { StudioActionScanContext } from './StudioUI';
+export { StudioPresentationObserver, StudioVocabularyContext } from './StudioSymbolField';

@@ -24,6 +24,7 @@ variable "platform_admin_emails" {
   type        = list(string)
   default     = []
   description = "Explicit admin email allowlist for Cloudflare One-Time PIN login."
+  sensitive   = true
 
   validation {
     condition     = alltrue([for email in var.platform_admin_emails : can(regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", trimspace(email)))])
@@ -35,6 +36,7 @@ variable "break_glass_emails" {
   type        = list(string)
   default     = []
   description = "Optional short break-glass email allowlist. Keep minimal; every use is audited."
+  sensitive   = true
 
   validation {
     condition     = alltrue([for email in var.break_glass_emails : can(regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", trimspace(email)))])

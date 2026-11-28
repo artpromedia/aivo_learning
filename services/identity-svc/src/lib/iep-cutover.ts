@@ -1,33 +1,5 @@
-/**
- * iep_canonical_cutover — per-tenant legacy-IEP-write retirement gate
- * (docs/iep-platform/DATA_MIGRATION_PLAN.md §Pipeline step 7).
- *
- * `district_settings.feature_overrides` (the same per-tenant override store
- * routes/feature-flags.ts already serves for the admin flag console) is the
- * SINGLE source of truth for whether a tenant has cut over. This module is
- * the one place identity-svc resolves it, so three consumers never disagree:
- *   1. The admin flag console (/api/users/me/flags, /api/admin/tenants/:id/flags)
- *      — generic, needs no changes: it already iterates every registered
- *      ENTERPRISE_FLAG_ENV_VARS key, iepCanonicalCutover included.
- *   2. routes/internal-iep-cutover.ts — the cross-service read apps/web and
- *      family-svc call (they hold no district_settings access of their own;
- *      apps/web's Living IEP store is a physically separate database per
- *      the migration plan's store #1).
- *   3. This service's OWN legacy writer, routes/district.ts's
- *      `POST /api/district/iep` — guarded via `assertLegacyIepWritesAllowed`
- *      below, in-process, no HTTP hop needed.
- *
- * Cache: createTenantFlagResolver's default 30s per-tenant TTL (same as
- * every other consumer of this package). An admin PATCH to
- * .../flags/iepCanonicalCutover invalidates the feature-flags.ts route's OWN
- * resolver instance immediately; THIS module's resolver (a separate
- * instance, needed because feature-flags.ts does not export its own) only
- * sees the change on its next per-tenant cache expiry — so
- * routes/feature-flags.ts also calls invalidate() here after every write.
- * The residual staleness window is bounded by the 30s TTL either way, which
- * matches the eventual-consistency the dual-read comparator already expects
- * around a cutover flip (DATA_MIGRATION_PLAN.md §Drift measurement).
- */
+/** The authoritative tenant cutover decision fences the legacy IEP store.
+ * An unavailable setting stops the operation until it can be retried. */
 import { eq } from "drizzle-orm";
 import {
   districtSettings,
@@ -42,7 +14,7 @@ import {
   type TenantOverrides,
 } from "@aivo/feature-flags";
 
-let resolver: TenantFlagResolver | null = null;
+let resolvers = new WeakMap<object, TenantFlagResolver>();
 
 async function readDistrictOverrides(db: unknown, tenantId: string): Promise<TenantOverrides> {
   const [settings] = await (db as any)
@@ -59,23 +31,28 @@ async function readDistrictOverrides(db: unknown, tenantId: string): Promise<Ten
 }
 
 function getResolver(db: unknown): TenantFlagResolver {
+  const handle = db as object;
+  let resolver = resolvers.get(handle);
   if (!resolver) {
     resolver = createTenantFlagResolver({
-      loadOverrides: (tenantId: string) => readDistrictOverrides(db, tenantId),
+      requireOverrideRead: true, cacheTtlMs: 0,
+      loadOverrides: (tenantId) => readDistrictOverrides(handle, tenantId),
     });
+    resolvers.set(handle, resolver);
   }
   return resolver;
 }
 
 /** Called from routes/feature-flags.ts after an admin PATCH so both resolver
  *  instances drop their cache for the tenant together, not just one. */
-export function invalidateIepCutoverCache(tenantId?: string): void {
-  resolver?.invalidate(tenantId);
+export function invalidateIepCutoverCache(_tenantId?: string): void {
+  // Strict IEP decisions bypass the TTL and are read again on every request.
+  resolvers = new WeakMap();
 }
 
 /** Test-only: drop the module-level singleton so each test starts clean. */
 export function __resetIepCutoverResolverForTests(): void {
-  resolver = null;
+  resolvers = new WeakMap();
 }
 
 export async function resolveTenantFlagsInternal(

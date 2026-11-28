@@ -41,7 +41,7 @@
 import { execSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, createWriteStream, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
@@ -438,7 +438,9 @@ export async function runFlows(opts) {
       break;
     }
 
-    const flowPath = join(flowsDir, flow);
+    const standardPath = join(flowsDir, flow);
+    const acceptancePath = join(dirname(flowsDir), "acceptance", flow);
+    const flowPath = !existsSync(standardPath) && existsSync(acceptancePath) ? acceptancePath : standardPath;
     const stem = basename(flow, ".yaml");
     let final = null;
     for (let attempt = 1; attempt <= 2; attempt++) {

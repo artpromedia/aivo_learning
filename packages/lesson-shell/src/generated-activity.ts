@@ -454,15 +454,18 @@ export function planLessonActivities(input: LessonActivityPlanInput): LessonActi
   const primary = inferred ?? defaults[seed % defaults.length]!;
   const primaryTemplate = templateForEvidence(primary);
 
-  // One unscored production step at most: when the first practice slot is a
-  // drawing or an explanation the second is keyed, and the other way round
-  // the second may be the production step. No lesson asks for a drawing AND
-  // a spoken or typed explanation.
+  // LS4 participation (>= 40% of guided, practice and check steps produce):
+  // the second practice slot is always a production step — arrangement,
+  // manipulation, a drawing or an explanation, never another selection.
+  // After a drawing or an explanation it is a keyed one, so the lesson still
+  // has a keyed check; after a selection primary it is keyed too, and it
+  // becomes the independent check (a selection lesson would otherwise be
+  // three taps and one production step).
   const secondaryPool = SECONDARY_BY_BAND[band].filter((evidence) => {
     if (evidence === primary || !eligibleInBand(evidence, band)) return false;
     const candidate = templateForEvidence(evidence);
-    if (candidate.demand === primaryTemplate.demand) return false;
-    return primaryTemplate.scoring === "unscored" ? candidate.scoring === "keyed" : true;
+    if (candidate.demand === primaryTemplate.demand || candidate.demand === "selection") return false;
+    return primaryTemplate.scoring === "unscored" || primaryTemplate.demand === "selection" ? candidate.scoring === "keyed" : true;
   });
   // The learner's profile picks among those options. A learner who answers
   // by voice or by typing gets the explanation; a learner who answers by
@@ -511,7 +514,9 @@ export function planLessonActivities(input: LessonActivityPlanInput): LessonActi
   // cannot score (a drawing, an explanation) is checked through its keyed
   // alternate; the production work itself stays unassessed.
   const check: ActivitySlot =
-    primaryTemplate.scoring === "keyed"
+    primaryTemplate.scoring === "keyed" && primaryTemplate.demand === "selection" && secondaryTemplate.scoring === "keyed" && secondaryTemplate.demand !== "selection"
+      ? { id: "s7", stage: "show", role: "independent_check", ...slotFor(secondaryTemplate) }
+      : primaryTemplate.scoring === "keyed"
       ? { id: "s7", stage: "show", role: "independent_check", ...slotFor(primaryTemplate) }
       : { id: "s7", stage: "show", role: "independent_check", kind: chooseAnswer.carrier, template: refOf(chooseAnswer), alternateOf: { template: refOf(primaryTemplate), reason: "unscored_construct" } };
 

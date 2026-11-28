@@ -1,3 +1,4 @@
+import { useLessonCountdownHidden } from "@mobile/lib/studioSlices/lessonTiming";
 import * as React from "react";
 import { View, Pressable, Modal, StyleSheet, AppState as RNAppState } from "react-native";
 import { Text } from "./ApprovedType";
@@ -272,6 +273,7 @@ const ROLE_KEYS: Readonly<Record<string, string>> = Object.freeze({
 /* ------------------------------------------------------------------ */
 
 export function FocusStatusChip() {
+  const untimed = useLessonCountdownHidden();
   const t = useTranslations("learner.focus");
   const { snapshot } = useFocusSession();
   const app = useApp();
@@ -284,10 +286,10 @@ export function FocusStatusChip() {
   // honest without a re-fetch.
   const hasSomething = read.focus !== null || LOCALLY_ENGAGED.has(snapshot.state);
   React.useEffect(() => {
-    if (!hasSomething) return;
+    if (!hasSomething || untimed) return;
     const timer = setInterval(forceTick, 30_000);
     return () => clearInterval(timer);
-  }, [hasSomething]);
+  }, [hasSomething, untimed]);
 
   const now = Date.now();
   const chip = focusStateChip(read.focus, now);
@@ -297,7 +299,7 @@ export function FocusStatusChip() {
     const tone = FOCUS_STATE_TONE[chip.state];
     const label = t(focusChipLabelKey(chip.state, chip.scope));
     const a11y =
-      chip.minutesLeft === null
+      untimed || chip.minutesLeft === null
         ? t("chip.a11yState", { state: label })
         : t("chip.a11yStateTime", { state: label, minutes: chip.minutesLeft });
     return (
@@ -315,7 +317,7 @@ export function FocusStatusChip() {
               {FOCUS_STATE_EMOJI[chip.state]}
             </Text>
             <Text style={[s.chipText, { color: tone.fg }]}>{label}</Text>
-            {chip.minutesLeft !== null ? (
+            {!untimed && chip.minutesLeft !== null ? (
               <Text style={[s.chipMinutes, { color: tone.fg }]}>
                 · {t("chip.minutesLeft", { minutes: chip.minutesLeft })}
               </Text>
@@ -407,12 +409,12 @@ export function FocusStatusChip() {
     <View
       style={s.chip}
       accessibilityRole="text"
-      accessibilityLabel={t("chip.a11y", { tier: "", minutes })}
+      accessibilityLabel={untimed ? t("chip.on") : t("chip.a11y", { tier: "", minutes })}
       accessibilityLiveRegion="polite"
     >
       <View style={s.chipDot} />
       <Text style={[s.chipText, { color: C.primary }]}>{t("chip.on")}</Text>
-      <Text style={[s.chipMinutes, { color: C.ink2 }]}>{t("chip.minutesLeft", { minutes })}</Text>
+      {!untimed && <Text style={[s.chipMinutes, { color: C.ink2 }]}>{t("chip.minutesLeft", { minutes })}</Text>}
     </View>
   );
 }

@@ -531,7 +531,7 @@ describe("runner invocation — the worker flags match the installed runner (vit
   test("real repository: each vitest leg's LOCKED vitest accepts every worker flag the certifier would pass it", () => {
     const real = cert.loadManifest().manifest;
     const vitestLegs = real.services.filter((s) => s.runner === "vitest");
-    assert.deepEqual(vitestLegs.map((s) => s.id).sort(), ["iep-svc", "integration-svc", "web"]);
+    assert.deepEqual(vitestLegs.map((s) => s.id).sort(), ["iep-svc", "integration-svc", "recommendation-svc", "web"]);
     for (const svc of vitestLegs) {
       const version = lockedVersion(svc.dir, "vitest");
       assert.match(version ?? "", /^\d+\.\d+\.\d+$/, `${svc.id}: vitest is locked in pnpm-lock.yaml`);
@@ -1350,7 +1350,7 @@ describe("the committed certification (real repository)", () => {
   });
 
   test("CLI: removing the database (and runtime credential) makes EVERY real leg FAIL without running anything", () => {
-    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc", "tutor-svc"]);
+    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc", "tutor-svc", "recommendation-svc"]);
     for (const svc of real.manifest.services) {
       const service = svc.id;
       const out = fs.mkdtempSync(path.join(SCRATCH, `cli-${service}-`));
@@ -1581,6 +1581,7 @@ describe("the committed certification (real repository)", () => {
       "db-certification-integration": "integration-svc",
       "db-certification-assessment": "assessment-svc",
       "db-certification-tutor": "tutor-svc",
+      "db-certification-recommendation": "recommendation-svc",
     };
     assert.deepEqual(Object.values(legs).sort(), real.manifest.services.map((s) => s.id).sort(), "a leg for every manifest service, and no other");
     const fan = jobs["db-certification"];

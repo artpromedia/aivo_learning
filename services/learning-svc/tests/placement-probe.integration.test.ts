@@ -79,7 +79,7 @@ async function boot() {
 before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
 
-test("Pixel (coding, 0 bank items) serves a labelled probe; completion writes provisional delivery_levels.coding", { skip: SKIP }, async () => {
+test("Pixel (coding, 0 bank items) serves a labelled probe; completion requests placement consent for the band", { skip: SKIP }, async () => {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
@@ -142,8 +142,27 @@ test("Pixel (coding, 0 bank items) serves a labelled probe; completion writes pr
 
   const [learnerNow] = await db.select({ curriculumAlignment: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learner.id));
   const now = (learnerNow.curriculumAlignment ?? {}) as Record<string, any>;
-  assert.equal(now.delivery_levels_status?.coding, "provisional", JSON.stringify(now));
-  assert.equal(now.delivery_levels_reason?.coding, "placement_probe", JSON.stringify(now));
-  assert.equal(now.delivery_levels_source_by_subject?.coding, "placement_probe");
-  assert.equal(typeof now.delivery_levels?.coding, "string");
+  // J4 / D2: the band waits for consent — the slot keeps its backfill and a
+  // pending marker stops the probe being served again.
+  assert.equal(now.delivery_levels_status?.coding, "not_measured", JSON.stringify(now));
+  assert.equal(now.delivery_levels?.coding, grade);
+  const pending = now.placement_probe_pending?.coding;
+  assert.equal(typeof pending?.band, "string", JSON.stringify(now));
+  assert.equal(pending?.sessionId, sessionId);
+
+  const { adaptiveEventOutbox } = await import("@aivo/db");
+  const outbox = await db.select().from(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.idempotencyKey, `placement_probe_consent:${sessionId}:coding`));
+  assert.equal(outbox.length, 1);
+  assert.equal(outbox[0].audience, "recommendation-svc");
+  assert.equal(outbox[0].targetPath, "/api/recommendations/internal/placement-consent");
+  assert.deepEqual((outbox[0].payload as any).probe, { subjectKey: "coding", band: pending.band, currentBand: grade, reason: "not_measured", sessionId });
+
+  const again = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers: { authorization: `Bearer ${token}` },
+    payload: { learnerId: learner.id, tutorSlug: "pixel", mode: "lesson", startFresh: true },
+  });
+  assert.equal(again.statusCode, 200, again.body);
+  assert.notEqual(again.json().lessonGoal?.kind, "probe", "a probe waiting for consent is not served again");
 });

@@ -1,4 +1,29 @@
 {
+  "homeworkOversight": {
+    "title": "Revisar tarefa",
+    "sharedHomework": "Tarefas compartilhadas",
+    "noSharedHomework": "A família ainda não compartilhou nenhuma tarefa.",
+    "share": "Compartilhar esta folha de exercícios e suas dicas com os professores vinculados",
+    "revoke": "Parar de compartilhar esta folha de exercícios com os professores",
+    "shareFailed": "Não foi possível salvar a alteração de compartilhamento.",
+    "uploaded": "Data da tarefa",
+    "problems": "Enunciado",
+    "photo": "Foto da tarefa",
+    "help": "Ajuda recebida",
+    "noHints": "Nenhuma dica foi dada.",
+    "noSessions": "Ainda não há sessões.",
+    "noProblems": "O texto do exercício não está disponível.",
+    "shown": "Uma solução foi exibida.",
+    "withheld": "Nenhuma solução foi exibida.",
+    "balance": "Minutos de ajuda com a tarefa restantes neste mês · {minutes}",
+    "unlimited": "Sem limite",
+    "unavailable": "Sem acesso no momento",
+    "failure": "Não foi possível carregar a tarefa.",
+    "denied": "Esta tarefa não foi compartilhada com você.",
+    "retry": "Tentar novamente",
+    "loading": "Carregando tarefa…",
+    "imageError": "Não foi possível carregar a foto."
+  },
   "adultEvidence": {
     "title": "Entenda as evidências da sessão",
     "completedAt": "Concluída: {date}",
@@ -785,9 +810,9 @@
     },
     "status": {
       "certified": "Certificado",
-      "certifiedDescription": "Pronto para menus, aulas, mensagens e provas.",
-      "lessonsOnly": "Apenas aulas",
-      "lessonsOnlyDescription": "Pronto para menus, aulas e mensagens. As provas continuam em um idioma certificado.",
+      "certifiedDescription": "Os menus e as mensagens estão disponíveis. Por enquanto, as aulas e avaliações estão em inglês.",
+      "lessonsOnly": "Menus e mensagens",
+      "lessonsOnlyDescription": "Os menus e as mensagens estão disponíveis. Por enquanto, as aulas e avaliações estão em inglês.",
       "beingAdded": "Em preparação",
       "beingAddedDescription": "Ainda estamos preparando este idioma.",
       "unavailableForOrg": "Ainda não disponível na sua escola",
@@ -959,7 +984,8 @@
       "caregiver": "Cuidador",
       "teacher": "Professor",
       "therapist": "Terapeuta",
-      "learner": "Aluno"
+      "learner": "Aluno",
+      "community_facilitator": "Facilitador comunitário"
     },
     "adultPanel": {
       "heading": "Estamos aqui para ajudar seu aluno a prosperar.",
@@ -989,7 +1015,25 @@
         "title": "Quer a ajuda de um adulto?",
         "body": "Um adulto pode criar um PIN novo para você. Nada se perde e seu trabalho está seguro.",
         "cta": "Um adulto pode entrar aqui"
-      }
+      },
+      "schoolBadgeToggle": "Usar crachá escolar",
+      "schoolBadgeTitle": "Entrar com seu crachá escolar",
+      "schoolBadgePlaceholder": "Escaneie ou cole o código do crachá",
+      "schoolBadgeLabel": "Código do crachá escolar",
+      "schoolBadgeSubmit": "Entrar com crachá",
+      "schoolBadgeCancel": "Usar PIN em vez disso",
+      "schoolBadgeInvalid": "Esse crachá escolar não funcionou. Peça um novo ao seu professor.",
+      "schoolBadgeUnavailable": "O acesso por crachá escolar está indisponível no momento. Tente novamente em breve.",
+      "existingPinToggle": "Usar meu ID de aluno e PIN",
+      "learnerIdLabel": "ID de login do aluno",
+      "learnerIdHint": "Um pai pode encontrar esse ID no seu perfil de aluno.",
+      "existingPinCancel": "Voltar aos perfis salvos",
+      "duplicateLearner": "Um aluno com esses dados já possui um perfil na sua família.",
+      "useExistingProfile": "Faça login no perfil existente",
+      "scanBadge": "Digitalize uma foto de crachá",
+      "unreadableBadge": "Não conseguimos ler aquele código QR. Experimente outra foto ou digite o código do seu professor.",
+      "createDifferentLearner": "Estes são alunos diferentes. Crie um perfil separado.",
+      "sharedDeviceHint": "Use seu ID de aluno e PIN ou um crachá do seu professor."
     },
     "admin": {
       "badge": "Administrador",
@@ -1313,7 +1357,6 @@
       "passwordLabel": "Senha",
       "cta": "Entrar",
       "noMatch": "Esse e-mail e essa senha não conferem com nossos registros. Tente novamente ou receba um código por e-mail.",
-      "noPassword": "Esta conta entra com um código, não com senha. Envie um código para o seu e-mail — leva só alguns segundos.",
       "serviceError": "Estamos com problemas para fazer seu login neste momento. Sua conta está segura — tente novamente em alguns minutos.",
       "emailCodeInstead": "Prefiro receber um código por e-mail",
       "allOptions": "Todas as opções de login"
@@ -2046,9 +2089,10 @@
       "inControlTitle": "Você continua no controle",
       "intro": "Combinamos suas percepções com a descoberta de base de {name}. Revise o perfil, ajuste o que não parecer certo e aprove para começar a aprender!",
       "pacingLevel": "Nível de ritmo",
-      "preClone": "Revisão pré-clonagem",
+      "preClone": "Revisão do Cérebro Virtual",
       "ready": "Estou pronto! 🧠",
       "removedNote": "{count, plural, one {# sugestão removida} other {# sugestões removidas}} — a Aivo não vai usá-las",
+      "removalsSent": "Suas remoções foram enviadas. A Aivo revisará o Cérebro Virtual e o trará de volta para sua aprovação — ele não ensinará até você aprovar a versão revisada.",
       "requestChanges": "Solicitar alterações",
       "securePrivate": "Seguro e privado",
       "sendToAivo": "Enviar para a Aivo",
@@ -2369,7 +2413,7 @@
       "surfacesTitle": "Desenhe e resolva",
       "surfacesBody": "Tinta, formas, retas numéricas e um rascunho.",
       "supportTitle": "Apoio à aprendizagem",
-      "supportBody": "Ajuda na leitura, prática da fala, concentração e emoções.",
+      "supportBody": "Apoios de leitura e ajustes sensoriais",
       "mission": {
         "continue": "Continuar",
         "start": "Começar {title}",
@@ -3168,7 +3212,7 @@
       "completeQueuedBody": "Você está sem internet. Sua lição terminada está salva neste aparelho e será sincronizada quando você voltar a ficar online.",
       "completeRefusedBody": "Não conseguimos terminar esta lição. Volte para o seu mundo e comece uma nova.",
       "completeDeferredBody": "Suas respostas chegaram até nós. Ainda não conseguimos terminar de salvar esta lição, então vamos terminar por você. Você pode continuar aprendendo.",
-      "offlineBanner": "📡 Sem internet — sua lição salva continua funcionando. O progresso sincroniza quando você voltar a ficar online.",
+      "offlineBanner": "Você está sem conexão. Reconecte-se para carregar uma aula e salvar seu progresso.",
       "completeConfidence": "Como foi: {start} → {end}",
       "hearItFirst": "Ouça primeiro",
       "aacTitle": "Palavras rápidas (AAC)",
@@ -6561,7 +6605,7 @@
         "personaBody": "Criado a partir da avaliação de {name}, do IEP compartilhado e das evidências de sessões reais — revise o perfil abaixo e ajuste o que não corresponder.",
         "adjustPlaceholder": "Diga-nos o que ajustar para {name} — ritmo, apoios, motivadores…",
         "reading": "Leitura",
-        "regenBody": "Isto reconstrói o modelo a partir da sua avaliação e do IEP mais recentes. O clone volta para revisão antes de ser aplicado.",
+        "regenBody": "Isto reconstrói o Cérebro Virtual a partir da sua avaliação mais recente e do IEP. Ele volta para a sua revisão antes de ser usado no ensino.",
         "regenerate": "Regenerar",
         "regenError": "Não conseguimos regenerar o perfil agora. Tente novamente.",
         "regenNow": "Regenerar agora",
@@ -6752,7 +6796,19 @@
         "note": "A lição de casa é leve e opcional — uma prática curta e tranquila que dá continuidade ao que {name} fez na aula. Sem pressão.",
         "start": "Começar",
         "view": "Ver",
-        "solutionViewed": "Solução vista na questão {n}"
+        "solutionViewed": "Solução vista na questão {n}",
+        "uploadComplete": "Prática concluída",
+        "uploadProgress": "Em andamento",
+        "uploadReady": "Preparar",
+        "uploadProcessing": "Processamento",
+        "uploadFailed": "Precisa de uma foto mais nítida",
+        "partialError": "Alguns registros de trabalhos de casa não puderam ser carregados no momento.",
+        "uploadsLabel": "Planilhas de lição de casa enviadas",
+        "uploadsHeading": "Lição de casa e planilhas guiadas carregadas",
+        "assisted": "Prática assistida · excluída do domínio independente",
+        "subjectHomework": "Lição de casa {subject}",
+        "guidedQuestions": "Perguntas: {count} · Prática guiada do tutor",
+        "runsLabel": "Aulas e exercícios práticos do tutor"
       },
       "iep": {
         "accommodations": "Acomodações ativas",
@@ -6942,6 +6998,21 @@
           "learner": "aluno",
           "staff": "equipe"
         }
+      },
+      "start": {
+        "open": "Nova mensagem",
+        "heading": "Mensagem sobre {learner}",
+        "recipient": "Enviar para",
+        "choose": "Escolha um membro da equipe de atendimento",
+        "learner": "Escolha o aluno a quem esta mensagem se refere.",
+        "subject": "Assunto",
+        "body": "Mensagem",
+        "loading": "Carregando sua equipe de atendimento…",
+        "none": "Nenhum membro da equipe de atendimento está disponível para enviar mensagens sobre este aluno.",
+        "loadError": "Sua equipe de atendimento não pôde ser carregada.",
+        "failed": "A mensagem não pôde ser confirmada. Revise o destinatário e tente novamente.",
+        "sending": "Enviando…",
+        "sent": "Sua mensagem foi enviada."
       }
     },
     "notifications": {
@@ -7113,6 +7184,34 @@
           "substance_use": "Álcool, tabaco e drogas",
           "personal_safety_abuse_prevention": "Segurança pessoal"
         }
+      },
+      "childDeletion": {
+        "reviewOwnership": "A equipe de privacidade está verificando quais registros sua família controla.",
+        "reviewIdentity": "A equipe de privacidade está verificando a identidade antes de confirmar a exclusão.",
+        "reviewApproval": "A solicitação está aguardando um revisor autorizado.",
+        "reviewRecords": "A exclusão aguarda confirmação dos sistemas ou dispositivos que contêm esses registros.",
+        "reviewBilling": "O provedor de cobrança ainda não confirmou a alteração da assinatura.",
+        "reviewLegal": "Uma retenção legal exige que alguns registros sejam mantidos.",
+        "schoolRetention": "Os registros controlados pela escola permanecem com a escola ou distrito.",
+        "title": "Excluir os dados familiares de um aluno",
+        "impact": "Selecione a criança cujos dados gerenciados pela família você deseja apagar. Sua conta e outras crianças permanecem ativas. Os registros controlados por uma escola ou distrito permanecem com a escola. Você pode retirar uma solicitação pendente durante o período de espera de 30 dias.",
+        "billing": "Para assinaturas adquiridas pela Apple ou Google, use a loja que cobra para interromper a renovação. Verifique sua página de faturamento familiar para outras assinaturas.",
+        "refresh": "Atualizar status da solicitação",
+        "error": "Não foi possível concluir esta ação. Verifique sua conexão e tente novamente.",
+        "choose": "Escolha um aluno",
+        "confirm": "Para solicitar a exclusão de {name}, digite DELETE.",
+        "request": "Solicitar exclusão deste aluno",
+        "record": "Solicitar {id}",
+        "receipt": "Recibo: {id}",
+        "withdraw": "Solicitação de retirada",
+        "eligible": "O apagamento pode começar em {date}.",
+        "pending": "Aguardando o término do período de carência.",
+        "processing": "A solicitação está sendo processada.",
+        "held": "A solicitação está em espera. Os requisitos de retenção podem atrasar o apagamento.",
+        "completed": "A solicitação está concluída. Os registros controlados pela escola podem permanecer.",
+        "cancelled": "O pedido foi retirado.",
+        "appStore": "App Store",
+        "googlePlay": "Google Play"
       }
     },
     "recommendations": {
@@ -7336,7 +7435,7 @@
         "progress": "Progresso"
       },
       "title": "Relatórios",
-      "trustBody": "Todos os números são lidos de dados reais de aprendizagem e alinhados às metas de IEP de {learner} — pontos de partida para o planejamento, nunca notas.",
+      "trustBody": "Estes relatórios mostram a atividade registrada de {learner}. Os relatórios do IEP apresentam as observações relacionadas às metas.",
       "trustTitle": "Relatórios em que você pode confiar",
       "view": "Visualizar",
       "noMatches": "Nenhum relatório corresponde aos seus filtros",
@@ -7946,9 +8045,9 @@
         "updatePayment": "Atualizar forma de pagamento",
         "upgradeBtn": "Mudar para este plano",
         "viewInvoices": "Ver faturas",
-        "whatYouLose": "O que você perderá:",
-        "whatYouLoseBody": "lições de IA personalizadas, acompanhamento de progresso do IEP, colaboração com a equipe de apoio e o histórico de aprendizagem de {learner} após o fim do período.",
-        "yearly": "Anual · economize 20%",
+        "whatYouLose": "Ao fim do período pago",
+        "whatYouLoseBody": "O acesso de {learner} aos recursos pagos termina, incluindo a ajuda com as tarefas e os relatórios do IEP. O progresso salvo é mantido.",
+        "yearly": "Anual",
         "noInvoices": "Ainda não há faturas.",
         "contactSales": "Falar com vendas"
       },
@@ -11151,6 +11250,36 @@
         "conflict": "Esta tarefa mudou desde que você a abriu. Recarregue e tente novamente.",
         "notFound": "Esta tarefa não está mais disponível.",
         "generic": "Não foi possível salvar a alteração. Tente novamente."
+      },
+      "create": {
+        "open": "Atribuir habilidade adaptativa",
+        "close": "Fechar",
+        "submit": "Criar atribuição adaptativa",
+        "success": "Atribuição adaptativa criada",
+        "subject": "Assunto",
+        "search": "Habilidades ou padrões de pesquisa",
+        "skill": "Habilidade curricular",
+        "chooseSkill": "Escolha uma habilidade",
+        "standard": "Padrão",
+        "skillOnly": "Use a habilidade selecionada",
+        "title": "Título da tarefa (opcional)",
+        "due": "Data de vencimento (opcional)",
+        "classroom": "Aula",
+        "chooseClass": "Escolha uma aula",
+        "target": "Atribuir a",
+        "class": "Turma inteira",
+        "group": "Grupo instrucional",
+        "learner": "Aluno individual",
+        "chooseGroup": "Escolha um grupo",
+        "chooseLearner": "Escolha um aluno",
+        "emptyTargets": "Nenhum destinatário elegível nesta classe.",
+        "noSkills": "Nenhuma habilidade curricular correspondente.",
+        "loadError": "Não foi possível carregar as opções de atribuição.",
+        "math": "Matemática",
+        "ela": "Ler e escrever",
+        "science": "Ciência",
+        "socialStudies": "Estudos sociais",
+        "selectMembers": "Selecione os membros do grupo desta turma"
       }
     },
     "reviewQueue": {
@@ -11250,7 +11379,7 @@
         "tutors": "Guias por matéria que se adaptam ao aluno",
         "teams": "Compartilhe o progresso com professores e terapeutas",
         "insights": "Resumos de progresso para orientar adultos",
-        "iepSupport": "Prática e registros alinhados às metas do IEP",
+        "iepSupport": "Acompanhamento das metas do IEP",
         "focus": "Recurso adicional para atenção e ritmo",
         "aivoPad": "Um tablet de aprendizagem feito para a Aivo",
         "whyAivo": "O que torna a Aivo diferente"
@@ -11293,7 +11422,7 @@
       "openNewTab": "Abrir em uma nova aba"
     },
     "footer": {
-      "tagline": "Cada aluno compreendido. Cada lição adaptada. Cada adulto alinhado.",
+      "tagline": "Famílias e equipes escolares podem consultar o perfil e planejar juntas o próximo passo.",
       "platform": "Plataforma",
       "solutions": "Soluções",
       "company": "Empresa",
@@ -11367,7 +11496,7 @@
       "features": [
         "Explica os conceitos de várias formas até fazer sentido",
         "Sugere pausas sensoriais quando a frustração aumenta",
-        "Conecta matemática e leitura a interesses especiais (como trens ou dinossauros!)"
+        "Exemplos do dia a dia"
       ],
       "cta": "Conheça todos os nossos personagens de IA",
       "bubble": "Você está indo muito bem! ☀️ Quer uma pequena pausa mental?"
@@ -11386,7 +11515,7 @@
         {
           "emoji": "📘",
           "title": "Para professores",
-          "body": "Um assistente mágico para a sua sala de aula inclusiva. Diferencie o ensino automaticamente para cada IEP.",
+          "body": "Registre as metas do plano e as observações relacionadas a elas.",
           "href": "/for-schools"
         },
         {
@@ -11415,20 +11544,20 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Aprendizagem adaptativa com IA para aprendizagem personalizada",
-      "description": "A Aivo cria um Cérebro Virtual privado para cada aluno e 14 tutores de IA que se adaptam em tempo real, com progresso alinhado ao IEP para famílias, professores e escolas. Comece grátis.",
+      "description": "A família pode acompanhar a atividade do aluno. Os planos pagos incluem relatórios de progresso do IEP.",
       "keywords": "aprendizagem adaptativa, educação neurodivergente, tutor de IA, software de educação especial, acompanhamento de metas IEP, COPPA, FERPA, WCAG 2.2 AA, plataforma de aprendizagem adaptativa"
     },
     "how": {
       "meta": {
         "title": "Como a Aivo funciona — Aprendizagem adaptativa com IA para aprendizagem personalizada",
-        "description": "Veja como a Aivo transforma uma breve avaliação em um Cérebro Virtual privado, adapta 14 tutores de IA em tempo real e mantém famílias, professores e redes de ensino alinhados com um progresso pronto para o IEP, de forma privada e segura.",
+        "description": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "keywords": "plataforma de aprendizagem adaptativa, educação neurodivergente, tutor de IA, Cérebro Virtual, acompanhamento de metas IEP, software de educação especial, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Como funciona",
       "hero": {
         "eyebrow": "Como funciona",
-        "title": "Uma avaliação. Um Cérebro Virtual. Uma experiência de aprendizagem que se adapta a cada criança.",
-        "sub": "A Aivo cria um modelo privado de como cada aluno aprende e, então, permite que 14 tutores de IA ensinem com base nele — adaptando ritmo, modalidade e carga sensorial em tempo real, com um progresso alinhado ao IEP que todos podem ver.",
+        "title": "Do perfil aos primeiros exercícios",
+        "sub": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Fale com a nossa equipe",
@@ -11452,7 +11581,7 @@
           },
           {
             "label": "Tutores de IA",
-            "note": "Adaptação em tempo real"
+            "note": "Prática guiada por matéria"
           },
           {
             "label": "Progresso",
@@ -11463,11 +11592,11 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é a Aivo e como ela funciona?",
-        "a": "A Aivo é uma plataforma de aprendizagem adaptativa com IA criada para alunos neurodivergentes em idade escolar. Um pai, mãe ou professor preenche uma avaliação breve e tranquila. A Aivo a utiliza para criar um Cérebro Virtual — um modelo vivo de como uma criança aprende melhor — e 14 tutores por matéria adaptam ritmo, exemplos e apresentação sensorial a esse perfil em tempo real. O progresso é mapeado para metas no estilo IEP e compartilhado com famílias, professores e escolas. Os dados dos alunos nunca são usados para treinar modelos de IA de terceiros.",
+        "a": "A avaliação da Aivo ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade. As famílias podem acompanhar as atividades e as metas do IEP com a equipe.",
         "facts": [
           "Criada para alunos neurodivergentes em idade escolar",
           "14 tutores por matéria mais um Cloud Coach",
-          "Adapta ritmo, modalidade e carga sensorial ao vivo",
+          "Prática guiada por matéria",
           "Metas alinhadas ao IEP e acompanhamento do progresso",
           "Alinhada à COPPA e à FERPA; sem rastreamento de anúncios"
         ]
@@ -11508,14 +11637,14 @@
           },
           {
             "title": "A criança aprende com um tutor",
-            "body": "O Cloud Coach e 14 tutores por matéria ensinam com base no Cérebro Virtual, adaptando exemplos, ritmo e pausas em tempo real — sem cronômetros, sem pressão.",
+            "body": "Os tutores orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido.",
             "detail": "Os modos sensorialmente acolhedores reduzem o ruído visual e o movimento, enquanto a supervisão humana, a filtragem de conteúdo e a minimização de prompts mantêm a experiência segura.",
             "outcome": "Ensino personalizado em tempo real"
           },
           {
             "title": "Todos veem o progresso",
             "body": "Painéis claros e metas alinhadas ao IEP mantêm famílias, professores e escolas em sintonia sobre o que está funcionando — e o que tentar a seguir.",
-            "detail": "O acompanhamento do progresso é mapeado para metas mensuráveis, de modo que revisões e relatórios se baseiam em evidências, e não em suposições.",
+            "detail": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI.",
             "outcome": "Insights compartilhados e prontos para o IEP"
           }
         ]
@@ -11526,11 +11655,11 @@
         "items": [
           {
             "title": "O Cérebro Virtual",
-            "body": "Um modelo por aluno que capta como uma criança aprende e ajusta cada sessão a isso."
+            "body": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante."
           },
           {
             "title": "14 tutores adaptativos",
-            "body": "Especialistas por matéria que ajustam ritmo, exemplos e modalidade ao aluno em tempo real."
+            "body": "Os tutores orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido."
           },
           {
             "title": "Design consciente do sensorial",
@@ -11560,7 +11689,7 @@
           },
           {
             "title": "Usados para personalizar",
-            "body": "Esses sinais impulsionam o Cérebro Virtual do aluno e a adaptação em tempo real dos tutores."
+            "body": "Famílias e equipes escolares podem consultar o perfil e planejar juntas o próximo passo."
           },
           {
             "title": "Mantidos privados",
@@ -11651,7 +11780,7 @@
           },
           {
             "q": "Como a Aivo personaliza a aprendizagem?",
-            "a": "Os 14 tutores por matéria da Aivo ensinam com base no Cérebro Virtual, ajustando dificuldade, ritmo, exemplos, modalidade e apresentação sensorial em tempo real. Não há cronômetros nem pressão de tempo, e os modos sensorialmente acolhedores reduzem o ruído visual e o movimento."
+            "a": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade."
           },
           {
             "q": "A Aivo é adequada para alunos neurodivergentes?",
@@ -11838,14 +11967,14 @@
     "tutorsPage": {
       "meta": {
         "title": "Conheça os tutores de IA da Aivo — 14 guias de matéria adaptativos para estudantes",
-        "description": "Explore os 14 tutores de IA da Aivo — do Nova para matemática ao Sage para leitura. Cada um ensina com base no Cérebro Virtual do seu filho, adaptando ritmo, exemplos e carga sensorial, com um progresso alinhado ao IEP.",
+        "description": "Os tutores da Aivo orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido.",
         "keywords": "tutores de IA, tutoria adaptativa, tutor de matemática, tutor de leitura, tutor de ciências, educação especial, aprendizagem neurodivergente, tutoria adaptativa"
       },
       "breadcrumb": "Tutores de IA",
       "hero": {
         "eyebrow": "Tutores de IA",
         "title": "Catorze tutores pacientes. Um para cada matéria.",
-        "sub": "Cada tutor da Aivo domina a sua área e ensina com base no Cérebro Virtual do seu filho — adaptando exemplos, ritmo e carga sensorial em tempo real. Sem pressa, sempre com gentileza.",
+        "sub": "Os tutores orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
@@ -11855,10 +11984,10 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que são os tutores de IA da Aivo?",
-        "a": "Os tutores de IA da Aivo são 14 especialistas que cobrem 16 matérias — matemática, leitura, escrita, ciências, estudos sociais, programação, fala, aprendizagem socioemocional, geografia, música, educação física, línguas do mundo, engenharia, função executiva, habilidades para a vida e arte — além de um Cloud Coach. Cada tutor ensina com base no Cérebro Virtual de um aluno, adaptando ritmo, exemplos, modalidade e apresentação sensorial em tempo real. Os tutores compartilham um único perfil privado do aluno, então o apoio permanece consistente entre as matérias e o progresso se conecta a metas no estilo do IEP.",
+        "a": "O catálogo da Aivo inclui 14 tutores por matéria. Os tutores disponíveis dependem do plano. No momento, as aulas estão em inglês.",
         "facts": [
           "14 tutores por matéria, mais um Cloud Coach",
-          "Adaptam ritmo, exemplos e carga sensorial ao vivo",
+          "Prática guiada por matéria",
           "Compartilham um único Cérebro Virtual privado",
           "Sem cronômetros e sem pressão de tempo",
           "Progresso alinhado ao IEP para os adultos"
@@ -11869,12 +11998,12 @@
         "sub": "Uma equipe, uma compreensão compartilhada do seu aluno.",
         "items": [
           {
-            "title": "Eles ensinam com base no Cérebro Virtual",
-            "body": "Cada tutor lê o mesmo modelo de aluno privado, de modo que um ponto forte em uma matéria orienta o apoio em outra."
+            "title": "Perfil do estudante",
+            "body": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante."
           },
           {
-            "title": "Eles se adaptam em tempo real",
-            "body": "Ritmo, exemplos, modalidade e carga sensorial se ajustam ao momento — nunca um roteiro fixo."
+            "title": "Prática guiada por matéria",
+            "body": "Os estudantes podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade."
           },
           {
             "title": "Eles mantêm a tranquilidade",
@@ -11882,7 +12011,7 @@
           },
           {
             "title": "Eles reportam aos adultos",
-            "body": "O progresso é consolidado em painéis em linguagem simples e metas alinhadas ao IEP."
+            "body": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           }
         ]
       },
@@ -11896,7 +12025,7 @@
         "items": [
           {
             "q": "Quantos tutores de IA a Aivo tem?",
-            "a": "A Aivo tem 14 tutores por matéria que cobrem 16 matérias — matemática, leitura, escrita, ciências, estudos sociais, programação, fala, aprendizagem socioemocional, geografia, música, educação física, línguas do mundo, engenharia, função executiva, habilidades para a vida e arte — além de um Cloud Coach que orienta a experiência como um todo."
+            "a": "O catálogo inclui 14 tutores por matéria. Os tutores disponíveis dependem do plano. No momento, as aulas estão em inglês."
           },
           {
             "q": "O meu filho pode trabalhar com mais de um tutor?",
@@ -11912,7 +12041,7 @@
           },
           {
             "q": "Os tutores apoiam as metas do IEP?",
-            "a": "Sim. A aprendizagem com qualquer tutor é mapeada para metas no estilo IEP, de modo que o progresso é mensurável e fácil de compartilhar nas revisões."
+            "a": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           }
         ]
       },
@@ -11979,7 +12108,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo ajuda o meu filho?",
-        "a": "A Aivo cria um Cérebro Virtual privado — um modelo de como o seu filho aprende melhor — e 14 tutores de IA pacientes ensinam com base nele, adaptando ritmo, exemplos e carga sensorial em tempo real. Não há cronômetros nem pressão, um Espaço de Calma está sempre a um toque de distância, e você acompanha o progresso real em linguagem simples, alinhado às metas do IEP do seu filho. Os dados do seu filho nunca são vendidos nem usados para treinar modelos de IA externos.",
+        "a": "Com a Aivo, a família pode acompanhar a atividade do aluno. Os planos pagos incluem relatórios de progresso do IEP.",
         "facts": [
           "Um espaço tranquilo e com poucas distrações, sem pressão de tempo",
           "Os tutores se adaptam ao ritmo e aos interesses do seu filho",
@@ -11998,7 +12127,7 @@
           },
           {
             "title": "Tutores de IA pacientes",
-            "body": "14 tutores por matéria que nunca apressam, nunca julgam e sempre se adaptam."
+            "body": "Os tutores orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido."
           },
           {
             "title": "Um espaço de calma, sempre",
@@ -12078,7 +12207,7 @@
           },
           {
             "q": "Como isso é diferente de um app de aprendizagem comum?",
-            "a": "A Aivo cria um modelo privado de como o seu filho aprende e adapta cada sessão a ele, com design sensorialmente acolhedor e progresso alinhado ao IEP — e não lições padronizadas para todos."
+            "a": "Famílias e equipes escolares podem consultar o perfil e planejar juntas o próximo passo."
           }
         ]
       },
@@ -12094,13 +12223,13 @@
     "schools": {
       "meta": {
         "title": "Aivo para Escolas e Redes de Ensino — Software de educação especial em escala",
-        "description": "A Aivo ajuda as redes de ensino a oferecer uma aprendizagem neuroafirmativa e alinhada ao IEP em escala — com SSO e gestão de turmas, administração baseada em funções, alinhamento à COPPA/FERPA e um programa SOC 2 em andamento.",
+        "description": "As escolas gerenciam contas e listas de alunos. As equipes autorizadas consultam o progresso e os registros do IEP.",
         "keywords": "software de educação especial, edtech para redes de ensino, software de IEP, plataforma de aprendizagem atenta à FERPA, SSO gestão de turmas, MTSS, redes de ensino"
       },
       "breadcrumb": "Para escolas",
       "hero": {
         "eyebrow": "Para escolas e redes de ensino",
-        "title": "Apoio escalável e alinhado para cada IEP",
+        "title": "Acompanhamento das metas do IEP",
         "sub": "Ofereça a cada aluno uma experiência personalizada e neuroafirmativa — e dê às suas equipes a gestão de turmas, os controles e os relatórios que a implementação em uma rede de ensino exige.",
         "ctaPrimary": "Fale com a nossa equipe",
         "ctaPrimaryHref": "/contact",
@@ -12125,9 +12254,9 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo funciona para escolas e redes de ensino?",
-        "a": "A Aivo oferece a cada aluno um Cérebro Virtual privado e 14 tutores adaptativos que personalizam a aprendizagem e a mapeiam para metas do IEP, enquanto os administradores recebem provisionamento centralizado, SSO e gestão de turmas, painéis baseados em funções e relatórios de progresso. A Aivo atua como funcionária da escola segundo a FERPA, alinha-se à COPPA e oferece um Acordo de Rede e um Adendo de Tratamento de Dados. Os dados dos alunos nunca são vendidos nem usados para treinar modelos de IA de terceiros.",
+        "a": "As escolas gerenciam contas e listas de alunos. As equipes autorizadas consultam o progresso e os registros do IEP.",
         "facts": [
-          "Aprendizagem personalizada e alinhada ao IEP para cada aluno",
+          "Acompanhamento das metas do PEI",
           "SSO e gestão de turmas para os sistemas de identidade da rede de ensino",
           "Administração baseada em funções para redes de ensino, escolas e professores",
           "Alinhada à COPPA e à FERPA; DPA disponível",
@@ -12143,8 +12272,8 @@
             "body": "Provisione escolas, administradores e licenças de forma centralizada com SSO e gestão de turmas."
           },
           {
-            "title": "Alinhada ao IEP por padrão",
-            "body": "Diferencie para cada aluno e acompanhe o alcance de metas entre as turmas."
+            "title": "Acompanhamento das metas do PEI",
+            "body": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           },
           {
             "title": "Painéis baseados em funções",
@@ -12252,14 +12381,14 @@
     "districts": {
       "meta": {
         "title": "Aivo para Redes de Ensino — Educação especial em escala, com segurança",
-        "description": "A Aivo ajuda as redes de ensino a oferecer uma aprendizagem neuroafirmativa e alinhada ao IEP em todas as escolas — com provisionamento central, SSO e gestão de turmas, relatórios baseados em funções, alinhamento à COPPA/FERPA e um DPA.",
+        "description": "As escolas gerenciam contas e listas de alunos. As equipes autorizadas consultam o progresso e os registros do IEP.",
         "keywords": "edtech para redes de ensino, educação especial em escala, software de IEP para redes de ensino, FERPA DPA, SSO gestão de turmas rede de ensino, plataforma MTSS"
       },
       "breadcrumb": "Para distritos",
       "hero": {
         "eyebrow": "Para distritos",
         "title": "Educação especial que escala por todas as escolas",
-        "sub": "Ofereça a cada escola a mesma experiência adaptativa e alinhada ao IEP — e dê à sua equipe central o provisionamento, os controles, a segurança e os relatórios que uma implementação em toda a rede de ensino exige.",
+        "sub": "As escolas gerenciam contas e listas de alunos. As equipes autorizadas consultam o progresso e os registros do IEP.",
         "ctaPrimary": "Fale com a nossa equipe",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Como a Aivo funciona",
@@ -12284,7 +12413,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo funciona para toda uma rede de ensino?",
-        "a": "A Aivo oferece a cada aluno da rede de ensino um Cérebro Virtual privado e 14 tutores adaptativos que personalizam a aprendizagem e a mapeiam para metas do IEP, enquanto uma equipe central provisiona escolas, administradores e licenças a partir de um único console. Ela se conecta à identidade e à gestão de turmas da rede de ensino, oferece painéis baseados em funções e relatórios entre escolas, e é regida por um Acordo de Rede e um DPA — com alinhamento à COPPA e à FERPA e sem treinamento de modelos de terceiros com dados dos alunos.",
+        "a": "As escolas gerenciam contas e listas de alunos. As equipes autorizadas consultam o progresso e os registros do PEI.",
         "facts": [
           "Provisionamento central em todas as escolas",
           "SSO e gestão automatizada de turmas",
@@ -12319,7 +12448,7 @@
           },
           {
             "title": "Neuroafirmativa para todos",
-            "body": "Aprendizagem tranquila, consciente do sensorial e alinhada ao IEP para cada aluno da rede de ensino."
+            "body": "Registre as metas do plano e as observações relacionadas a elas."
           }
         ]
       },
@@ -12347,7 +12476,7 @@
           },
           {
             "title": "Governança de dados",
-            "body": "Práticas claras de retenção, desidentificação, opções de residência e subprocessadores."
+            "body": "Consulte as informações sobre hospedagem nos Estados Unidos, retenção de dados e suboperadores."
           },
           {
             "title": "Uma IA em que você pode confiar",
@@ -12383,7 +12512,7 @@
           },
           {
             "q": "Onde ficam os dados dos alunos e quem pode vê-los?",
-            "a": "Os dados dos alunos são criptografados em trânsito e em repouso, nunca vendidos e nunca usados para treinar modelos de IA de terceiros. O acesso baseado em funções controla a visibilidade, e a residência, a retenção e os subprocessadores estão documentados na Central de Confiança."
+            "a": "Consulte as informações sobre hospedagem nos Estados Unidos, retenção de dados e suboperadores."
           },
           {
             "q": "Quais relatórios os líderes de redes de ensino recebem?",
@@ -12410,7 +12539,7 @@
     },
     "specialEducation": {
       "meta": {
-        "title": "Aivo para Educação Especial — Aprendizagem neuroafirmativa e alinhada ao IEP",
+        "title": "Aivo para educação especial — acompanhamento das metas do IEP",
         "description": "A Aivo foi feita para a educação especial: um Cérebro Virtual privado por aluno, tutores adaptativos conscientes do sensorial, metas e acompanhamento de progresso alinhados ao IEP, e evidências prontas para as reuniões de IEP.",
         "keywords": "software de educação especial, acompanhamento de metas de IEP, aprendizagem neurodivergente, acomodações, acompanhamento de progresso, aprendizagem autismo TDAH dislexia"
       },
@@ -12418,12 +12547,12 @@
       "hero": {
         "eyebrow": "Educação especial",
         "title": "Feita para a educação especial, não adaptada a ela",
-        "sub": "A Aivo foi projetada para alunos neurodivergentes desde a base — consciente do sensorial, alinhada ao IEP e tranquila por padrão — para que cada aluno receba um apoio que se ajusta ao seu jeito de aprender.",
+        "sub": "Os alunos podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade. A equipe pode acompanhar as metas do IEP e registrar observações.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Feita para todos os níveis de funcionamento · Alinhada ao IEP · WCAG 2.2 AA",
+        "trust": "Apoios de leitura e ajustes sensoriais · Acompanhamento das metas do IEP",
         "panelTitle": "Por que os educadores especiais escolhem a Aivo",
         "highlights": [
           {
@@ -12443,7 +12572,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo apoia a educação especial?",
-        "a": "A Aivo cria um Cérebro Virtual privado para cada aluno e adapta ritmo, exemplos, modalidade e carga sensorial em tempo real entre os níveis de funcionamento. A aprendizagem é mapeada para metas no estilo IEP com acompanhamento de progresso, de modo que gestores de caso e professores tenham evidências mensuráveis para as revisões. Ela oferece suporte a acomodações como texto para fala e carga visual reduzida, funciona com supervisão humana e nunca usa os dados dos alunos para treinar modelos de IA de terceiros.",
+        "a": "A avaliação ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade. A equipe escolar pode consultar metas, observações e evidências registradas antes das reuniões do IEP.",
         "facts": [
           "Projetada para todos os níveis de funcionamento",
           "Metas alinhadas ao IEP com acompanhamento de progresso",
@@ -12462,7 +12591,7 @@
           },
           {
             "title": "Metas alinhadas ao IEP",
-            "body": "Mapeie a aprendizagem para as metas que o aluno já possui e acompanhe o alcance delas."
+            "body": "Registre as metas do plano e as observações relacionadas a elas."
           },
           {
             "title": "Design consciente do sensorial",
@@ -12526,7 +12655,7 @@
         "items": [
           {
             "q": "Os alunos precisam de um diagnóstico ou IEP para usar a Aivo?",
-            "a": "Não. A Aivo ajuda qualquer aluno que se beneficie de uma abordagem mais tranquila e personalizada — um diagnóstico ou IEP não é necessário, embora a Aivo se alinhe a eles quando existem."
+            "a": "Não. Os estudantes podem usar os apoios disponíveis com ou sem diagnóstico ou PEI."
           },
           {
             "q": "Quais níveis de funcionamento a Aivo apoia?",
@@ -12538,7 +12667,7 @@
           },
           {
             "q": "Como a Aivo ajuda nas reuniões de IEP?",
-            "a": "A aprendizagem é mapeada para metas no estilo IEP com acompanhamento de progresso, produzindo evidências mensuráveis e em linguagem simples que você pode revisar e exportar para as reuniões."
+            "a": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           },
           {
             "q": "Terapeutas e prestadores de serviços relacionados podem participar?",
@@ -12561,20 +12690,20 @@
     },
     "iepIntegration": {
       "meta": {
-        "title": "Integração com IEP — Alinhe a aprendizagem às metas e automatize o progresso",
+        "title": "Acompanhamento das metas do IEP",
         "description": "A Aivo alinha cada sessão às metas do IEP e acompanha o progresso automaticamente — transformando a aprendizagem diária em evidências mensuráveis que a sua equipe pode usar nas revisões, com exportações e colaboração em equipe.",
         "keywords": "integração com IEP, alinhamento de metas de IEP, acompanhamento de progresso, dados de IEP, relatórios de educação especial, evidências para reuniões de IEP"
       },
       "breadcrumb": "Integração com IEP",
       "hero": {
         "eyebrow": "Integração com IEP",
-        "title": "Transforme a aprendizagem do dia a dia em evidências para o IEP",
-        "sub": "A Aivo mapeia cada sessão para as metas do IEP do seu aluno e acompanha o progresso automaticamente — para que revisões e relatórios se baseiem em evidências mensuráveis, e não em suposições.",
+        "title": "Acompanhamento das metas do IEP",
+        "sub": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do IEP.",
         "ctaPrimary": "Fale com a nossa equipe",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Como a Aivo funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Metas alinhadas ao IEP · Acompanhamento automático de progresso · Evidências exportáveis",
+        "trust": "Observações e medições por meta",
         "panelTitle": "Por que as equipes escolhem a Aivo para os IEPs",
         "highlights": [
           {
@@ -12582,7 +12711,7 @@
             "label": "importe ou adicione metas de IEP"
           },
           {
-            "value": "Automático",
+            "value": "Observações datadas",
             "label": "acompanhamento de progresso"
           },
           {
@@ -12594,13 +12723,13 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Como a Aivo se integra aos IEPs?",
-        "a": "A Aivo permite que famílias e escolas alinhem a aprendizagem a metas no estilo IEP — importe metas existentes ou adicione novas — e então mapeia cada sessão de tutoria para essas metas e acompanha o progresso automaticamente. O resultado são evidências mensuráveis e em linguagem simples que toda a equipe pode revisar e exportar para as reuniões de IEP e os relatórios, enquanto pais e educadores permanecem no controle.",
+        "a": "A equipe pode importar ou adicionar metas e reunir as observações relacionadas em um relatório para a próxima reunião do IEP.",
         "facts": [
           "Importe ou adicione metas no estilo IEP",
-          "Cada sessão é mapeada para as metas",
-          "Acompanhamento automático de progresso",
+          "Observações e medições por meta",
+          "Observações datadas",
           "Evidências em linguagem simples e exportáveis",
-          "Compartilhadas com toda a equipe de apoio"
+          "O acesso aos registros depende da função e das permissões de cada pessoa."
         ]
       },
       "features": {
@@ -12609,11 +12738,11 @@
         "items": [
           {
             "title": "Alinhamento de metas",
-            "body": "Importe metas de IEP existentes ou adicione novas, e vincule a aprendizagem a cada uma."
+            "body": "Registre as metas do plano e as observações relacionadas a elas."
           },
           {
-            "title": "Acompanhamento automático de progresso",
-            "body": "Cada sessão contribui com dados mensuráveis para as metas relevantes."
+            "title": "Acompanhamento das metas do PEI",
+            "body": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           },
           {
             "title": "Evidências para as revisões",
@@ -12621,7 +12750,7 @@
           },
           {
             "title": "Colaboração em equipe",
-            "body": "Famílias, professores e terapeutas veem as mesmas metas e o mesmo progresso."
+            "body": "O acesso aos registros depende da função e das permissões de cada pessoa."
           },
           {
             "title": "Acomodações respeitadas",
@@ -12641,11 +12770,11 @@
         "items": [
           {
             "title": "Metas mensuráveis",
-            "body": "A aprendizagem é mapeada para metas no estilo IEP específicas e mensuráveis."
+            "body": "Registre as metas do plano e as observações relacionadas a elas."
           },
           {
             "title": "Acompanhamento transparente",
-            "body": "Veja como cada sessão contribui para o progresso, em linguagem simples."
+            "body": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           },
           {
             "title": "Registros exportáveis",
@@ -12677,11 +12806,11 @@
         "items": [
           {
             "q": "Posso importar as nossas metas de IEP existentes?",
-            "a": "Sim. Você pode importar metas no estilo IEP existentes ou adicionar novas, e a Aivo vincula a aprendizagem a cada meta."
+            "a": "Registre as metas do plano e as observações relacionadas a elas."
           },
           {
             "q": "Como o progresso é medido?",
-            "a": "Cada sessão de tutoria contribui com dados mensuráveis para as metas relevantes, que a Aivo acompanha automaticamente e resume em linguagem simples."
+            "a": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           },
           {
             "q": "Posso exportar evidências para as reuniões de IEP?",
@@ -12702,7 +12831,7 @@
         ]
       },
       "cta": {
-        "title": "Faça cada sessão contar para o plano",
+        "title": "Acompanhamento das metas do IEP",
         "body": "Fale com a nossa equipe sobre a integração com IEP, ou comece grátis e alinhe as metas hoje.",
         "primary": "Fale com a nossa equipe",
         "primaryHref": "/contact",
@@ -12745,7 +12874,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é a plataforma Aivo?",
-        "a": "A Aivo é uma plataforma de aprendizagem adaptativa com IA para alunos neurodivergentes em idade escolar. Ela cria um Cérebro Virtual privado para cada criança e, então, permite que 14 tutores por matéria ensinem com base nele — adaptando ritmo, exemplos, modalidade e carga sensorial em tempo real. A aprendizagem é mapeada para metas no estilo IEP com painéis em linguagem simples para famílias e educadores, e a IA funciona com supervisão humana e sem treinamento de modelos de terceiros.",
+        "a": "A Aivo reúne um perfil privado para cada aluno, tutores por matéria e uma biblioteca de aulas preparadas. Famílias e educadores podem acompanhar as atividades e consultar as evidências registradas para as metas do IEP.",
         "facts": [
           "Um Cérebro Virtual privado por aluno",
           "14 tutores adaptativos por matéria",
@@ -12760,11 +12889,11 @@
         "items": [
           {
             "title": "O Cérebro Virtual",
-            "body": "Um modelo por aluno que capta como uma criança aprende e ajusta cada sessão a isso."
+            "body": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante."
           },
           {
             "title": "14 tutores adaptativos",
-            "body": "Especialistas por matéria que ajustam ritmo, exemplos e modalidade ao aluno em tempo real."
+            "body": "Os tutores orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido."
           },
           {
             "title": "Design consciente do sensorial",
@@ -12772,7 +12901,7 @@
           },
           {
             "title": "Metas alinhadas ao IEP",
-            "body": "Mapeie a aprendizagem para metas mensuráveis e acompanhe o progresso em relação ao plano da criança."
+            "body": "Registre as metas do plano e as observações relacionadas a elas."
           },
           {
             "title": "Painéis de insights",
@@ -12828,7 +12957,7 @@
         "items": [
           {
             "q": "Quais matérias a Aivo abrange?",
-            "a": "A Aivo tem 14 tutores por matéria que cobrem 16 matérias: matemática, leitura, escrita, ciências, estudos sociais, programação, fala, aprendizagem socioemocional, geografia, música, educação física, línguas do mundo, engenharia, função executiva, habilidades para a vida e arte."
+            "a": "O catálogo inclui 14 tutores por matéria. Os tutores disponíveis dependem do plano. No momento, as aulas estão em inglês."
           },
           {
             "q": "Para quem é a Aivo?",
@@ -12863,8 +12992,8 @@
     },
     "focus": {
       "meta": {
-        "title": "Aivo Focus — Aivo Learning sem distrações",
-        "description": "O Aivo Focus é um complemento opcional por aluno que mantém as lições, tarefas e questionários do Aivo em primeiro plano nos dispositivos do seu filho. Proteção honesta conforme o dispositivo — funciona com Free, Pro e Premium, e o Aivo Pad já o inclui.",
+        "title": "Disponibilidade do Aivo Focus",
+        "description": "Consulte a disponibilidade do Aivo Focus e os planos atuais para famílias.",
         "keywords": "Aivo Focus, modo foco, aprendizado sem distrações, complemento de foco, fixação de tela, Tempo de Uso, Aivo Pad"
       },
       "breadcrumb": "Aivo Focus",
@@ -13014,15 +13143,15 @@
     },
     "virtualBrain": {
       "meta": {
-        "title": "O Cérebro Virtual — Como a Aivo personaliza cada sessão",
-        "description": "O Cérebro Virtual é o modelo privado da Aivo, por aluno, de como uma criança aprende melhor. Veja como ele é construído, como adapta o ritmo e a carga sensorial em tempo real e como permanece privado.",
+        "title": "Perfil do aluno",
+        "description": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "keywords": "Cérebro Virtual, modelo de aprendizagem adaptativa, IA de aprendizagem personalizada, perfil do aluno, personalização neurodivergente, privacidade"
       },
       "breadcrumb": "O Cérebro Virtual",
       "hero": {
         "eyebrow": "O Cérebro Virtual",
         "title": "Um modelo privado de como o seu filho aprende melhor",
-        "sub": "O Cérebro Virtual é o coração da Aivo — um perfil vivo do ritmo, das modalidades e do conforto sensorial de cada aluno, com base no qual todos os tutores ensinam, e que permanece privado para o aluno e seus responsáveis.",
+        "sub": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
@@ -13047,7 +13176,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é o Cérebro Virtual?",
-        "a": "O Cérebro Virtual é o modelo privado da Aivo, por aluno, de como uma criança aprende melhor — seu ritmo, suas modalidades preferidas e seu conforto sensorial. Ele é construído a partir de uma breve avaliação e de uma base suave, atualiza-se continuamente conforme o aluno trabalha e é o perfil com base no qual cada um dos 14 tutores da Aivo ensina. Ele ajusta dificuldade, ritmo, modalidade e apresentação sensorial em tempo real, e os dados dos alunos nunca são vendidos nem usados para treinar modelos de IA de terceiros.",
+        "a": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do aluno.",
         "facts": [
           "Um modelo vivo, por aluno",
           "Construído a partir de avaliação + base",
@@ -13069,8 +13198,8 @@
             "body": "Capta ritmo, modalidades preferidas e conforto sensorial entre as matérias."
           },
           {
-            "title": "Adapta-se em tempo real",
-            "body": "Ajusta dificuldade, ritmo, modalidade e carga sensorial ao momento."
+            "title": "Do perfil aos primeiros exercícios",
+            "body": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade."
           },
           {
             "title": "Aprende continuamente",
@@ -13129,8 +13258,8 @@
         "sub": "O que famílias e educadores mais perguntam.",
         "items": [
           {
-            "q": "O Cérebro Virtual é o mesmo que um \"Brain Clone\"?",
-            "a": "Sim. Brain Clone foi um nome anterior que você ainda pode ver em materiais antigos. O nome do produto é Cérebro Virtual (Virtual Brain): o perfil governado por aluno da Aivo, que sua família revisa, corrige, exporta e pode excluir."
+            "q": "Nossa família pode consultar o perfil do estudante?",
+            "a": "Sim. Você pode consultar, corrigir ou exportar o perfil, ou solicitar a exclusão."
           },
           {
             "q": "Quais dados o Cérebro Virtual usa?",
@@ -13173,7 +13302,7 @@
       "hero": {
         "eyebrow": "Níveis de funcionamento",
         "title": "Aprendizagem que atende cada aluno onde ele está",
-        "sub": "As lições se adaptam à forma como cada criança se comunica e aprende. Estamos ampliando o suporte para mais séries e disciplinas.",
+        "sub": "Os alunos podem usar os apoios de leitura e os ajustes sensoriais disponíveis na atividade.",
         "ctaPrimary": "Começar com Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a Aivo funciona",
@@ -13198,10 +13327,10 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que são os níveis de funcionamento na Aivo?",
-        "a": "A Aivo adapta a experiência a cada aluno em vez de presumir um padrão único. As lições se adaptam à forma como cada criança se comunica e aprende, ajustando dificuldade, ritmo, modalidade e carga sensorial. Um ponto de partida não é um rótulo: o Virtual Brain continua se ajustando à medida que o aluno cresce. Estamos ampliando o suporte para mais séries e disciplinas.",
+        "a": "A avaliação ajuda a escolher um ponto de partida. Os alunos praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade. Sua equipe pode acompanhar separadamente as adaptações e as metas do IEP.",
         "facts": [
-          "Adapta-se ao jeito de cada criança se comunicar",
-          "Ajusta dificuldade, ritmo e modalidade",
+          "Prática guiada por matéria",
+          "Apoios de leitura e ajustes sensoriais",
           "Ajusta a carga sensorial por aluno",
           "Um ponto de partida, não um rótulo fixo",
           "Sempre alinhada ao IEP"
@@ -13233,7 +13362,7 @@
           },
           {
             "title": "Sempre alinhada ao IEP",
-            "body": "Cada nível é mapeado para as metas e acomodações do aluno."
+            "body": "Registre as metas do plano e as observações relacionadas a elas."
           }
         ]
       },
@@ -13281,7 +13410,7 @@
         "items": [
           {
             "q": "Quais níveis de funcionamento a Aivo apoia?",
-            "a": "As lições se adaptam à forma como cada criança se comunica e aprende. Estamos ampliando o suporte para mais séries e disciplinas."
+            "a": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade."
           },
           {
             "q": "Um nível de funcionamento é um rótulo permanente?",
@@ -13297,7 +13426,7 @@
           },
           {
             "q": "Os níveis funcionam com as metas do IEP?",
-            "a": "Sim. A adaptação entre os níveis é mapeada para metas no estilo IEP e acomodações, de modo que o apoio se ajuste ao plano do aluno."
+            "a": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI."
           },
           {
             "q": "O nível pode mudar com o tempo?",
@@ -13819,7 +13948,7 @@
           },
           {
             "heading": "Seus controles",
-            "body": "Controles de exportação, exclusão e consentimento estão disponíveis para as famílias; as redes de ensino recebem DPAs, garantias de residência de dados e registros de auditoria de administração."
+            "body": "As famílias podem gerenciar o consentimento e solicitar a exportação ou exclusão dos dados. A documentação descreve a hospedagem nos Estados Unidos."
           }
         ]
       }
@@ -13872,7 +14001,7 @@
         "summary": "Spark é o tutor de ciências da Aivo. Ele transforma perguntas em investigações práticas e visuais que fazem os conceitos fazerem sentido.",
         "adapts": [
           "Começa com recursos visuais, modelos e experimentos simples",
-          "Conecta as lições aos interesses reais do aluno",
+          "Exemplos do dia a dia",
           "Verifica a compreensão com previsões sem pressão"
         ],
         "focus": [
@@ -13893,7 +14022,7 @@
         "adapts": [
           "Apresenta os acontecimentos como histórias com causa e efeito claros",
           "Usa linhas do tempo visuais para organizar quando as coisas aconteceram",
-          "Liga a história a temas com os quais o aluno já se importa"
+          "Eventos e temas históricos"
         ],
         "focus": [
           "Linhas do tempo",
@@ -13928,8 +14057,8 @@
       },
       "echo": {
         "subject": "Fala",
-        "tagline": "Sons e linguagem, em um ritmo confortável.",
-        "summary": "Echo é o tutor de fala e linguagem da Aivo. Ele pratica sons, palavras e comunicação com gentileza e repetição, sem nunca apressar.",
+        "tagline": "Tutor de comunicação",
+        "summary": "O catálogo inclui um tutor de comunicação. A gravação de voz e a avaliação de pronúncia não estão disponíveis no momento.",
         "adapts": [
           "Modela os sons devagar, com pistas visuais da boca",
           "Repete e reforça sem pressão",
@@ -13943,7 +14072,7 @@
         ],
         "example": {
           "prompt": "O som do 'r' é difícil.",
-          "reply": "É um som complicado — muita gente pratica ele por um tempo. Vamos tentar juntos, devagar, e seguir no ritmo que for confortável para você."
+          "reply": "Você pode praticar esse som com um adulto. Aqui eu não consigo ouvir nem avaliar sua pronúncia."
         }
       },
       "harmony": {
@@ -13972,7 +14101,7 @@
         "summary": "Atlas é o tutor de geografia da Aivo. Ele explora lugares, mapas e culturas com imagens ricas e um senso de encantamento.",
         "adapts": [
           "Ancora a aprendizagem em mapas e imagens",
-          "Conecta os lugares aos interesses e às raízes familiares do aluno",
+          "Mapas e exemplos de vários países",
           "Desenvolve a compreensão espacial passo a passo"
         ],
         "focus": [
@@ -14151,7 +14280,7 @@
       {
         "bg": "#FCE7F3",
         "color": "#EC4899",
-        "desc": "Pratica sons e linguagem em um ritmo confortável.",
+        "desc": "O catálogo inclui um tutor de comunicação. A gravação de voz e a avaliação de pronúncia não estão disponíveis no momento.",
         "emoji": "🗣️",
         "name": "Echo",
         "subject": "Fala"
@@ -14159,7 +14288,7 @@
       {
         "bg": "#F3EEFE",
         "color": "#8B5CF6",
-        "desc": "Nomeia sentimentos e desenvolve uma autorregulação calma e confiante.",
+        "desc": "O currículo de aprendizagem socioemocional não está disponível no momento.",
         "emoji": "💜",
         "name": "Harmony",
         "subject": "Socioemocional"
@@ -14236,21 +14365,21 @@
         "dismiss": "Dispensar aviso"
       },
       "hero": {
-        "eyebrow": "Aivo Hardware",
+        "eyebrow": "Prévia do tablet",
         "tagline": "Um jeito mais calmo e pessoal de aprender.",
-        "support": "Criado especialmente para alunos neurodivergentes, o Aivo Pad reúne hardware acolhedor, ferramentas de aprendizagem adaptativa e a Aivo Learning Suite em uma experiência única e focada.",
+        "support": "O Aivo Pad é um tablet em desenvolvimento. Entre na lista de espera gratuita para receber novidades sobre preço e disponibilidade.",
         "availability": "Lista de espera aberta",
         "colorLabel": "Cor",
         "chooseColor": "Escolha uma cor",
         "selectColor": "Selecionar a cor {name}",
         "viewSpecs": "Ver especificações",
-        "trustDeposit": "Participar é grátis — ou reserve com um depósito reembolsável de {amount}.",
+        "trustDeposit": "A lista de espera é gratuita. Se as reservas abrirem, o depósito opcional e reembolsável será de pelo menos {amount}.",
         "trustFree": "Nenhum pagamento é necessário para entrar na lista de espera.",
         "depositLine": "Opcional: reserve hoje com um depósito reembolsável a partir de {amount} e tenha acesso prioritário quando os pedidos abrirem.",
         "depositCta": "Reservar com depósito →",
         "mock": {
           "greeting": "Oi, Jay! Pronto para a leitura?",
-          "lockPill": "Trava de Lição ativada",
+          "lockPill": "Prévia do tablet",
           "step": "Passo 2 de 6 · Juntando sons",
           "note": "Todo o resto pode esperar. Agora é só você e a lição."
         }
@@ -14515,7 +14644,7 @@
               },
               {
                 "k": "Foco",
-                "v": "Ferramentas de gerenciamento de distrações e pausas Brain Break"
+                "v": "Controles de foco previstos para dispositivos gerenciados"
               }
             ]
           },
@@ -14840,11 +14969,11 @@
       "teaser": {
         "eyebrow": "Apresentando o Aivo Pad",
         "title": "Feito para aprender, não para distrair",
-        "sub": "Nosso tablet dedicado à aprendizagem abre direto na Aivo e permanece nela. A Trava de Lição mantém todos os outros apps fora de alcance até a sessão terminar.",
+        "sub": "O Aivo Pad é um tablet em desenvolvimento. Entre na lista de espera gratuita para receber novidades sobre preço e disponibilidade.",
         "cta": "Conheça o Aivo Pad",
-        "point1": "Trava de Lição até a sessão ser concluída",
-        "point2": "Senha de destravamento para professores e responsáveis",
-        "point3": "Lista de espera gratuita aberta · depósito reembolsável opcional"
+        "point1": "Prévia do tablet",
+        "point2": "Novidades sobre preço e disponibilidade",
+        "point3": "Lista de espera gratuita"
       }
     },
     "cta": {
@@ -14908,7 +15037,7 @@
       "hero": {
         "eyebrow": "Aprendizagem adaptativa e apoio ao aluno com foco na neurodiversidade",
         "headline": "Ajuda na lição de casa que começa exatamente onde seu filho trava.",
-        "body": "Assistente de tarefas passo a passo, aulas diárias adaptadas e relatórios claros de progresso do IEP para manter pais e equipe alinhados.",
+        "body": "A família pode acompanhar a atividade do estudante. Os planos pagos incluem relatórios de progresso do IEP.",
         "card": {
           "title": "Plano de hoje para Maya",
           "subtitle": "Do Perfil do Aluno dela · atualizado após cada sessão",
@@ -14994,7 +15123,7 @@
             "chatbot": "Respostas, não instrução",
             "practice": "Sequências fixas",
             "singleSubject": "Dentro de uma matéria",
-            "aivo": "Cada lição se adapta: ritmo, modalidade, apoios"
+            "aivo": "Prática guiada por matéria"
           },
           "alignment": {
             "label": "Alinhamento com os adultos",
@@ -15060,9 +15189,9 @@
           "trial": "Os detalhes do plano são exibidos antes da escolha.",
           "annualPending": "Preço mensal exibido. O preço anual aparecerá quando o checkout anual estiver disponível de ponta a ponta.",
           "inclusions": {
-            "free": "{tutors} tutores · {minutes} minutos ativos por semana · 1 conta de responsável",
+            "free": "{tutors} tutores · {minutes} minutos ativos por semana · acesso para responsáveis",
             "pro": "Leitura + matemática, além de {selectable} matérias à sua escolha · tempo ilimitado · equipe de apoio de {seats}",
-            "premium": "Todos os {tutors} tutores, todas as matérias, incl. fala e SEL · equipe de apoio maior"
+            "premium": "Catálogo com {tutors} tutores · equipe de apoio ampliada"
           },
           "heading": "Um plano por aluno. Mais economia à medida que sua família cresce.",
           "headingNoDiscount": "Um plano por aluno. Adicione quantos alunos quiser.",
@@ -15265,7 +15394,7 @@
         "title": "Uma aprendizagem que continua se adaptando, com os adultos por dentro",
         "adapt": {
           "title": "Continua se adaptando",
-          "body": "Cada sessão atualiza o perfil, para que a prática de amanhã corresponda a onde seu filho realmente está, com pausas e retomada integradas."
+          "body": "Famílias e equipes escolares podem consultar o perfil e planejar juntas o próximo passo."
         },
         "loop": {
           "title": "Você fica por dentro",
@@ -15348,7 +15477,7 @@
         "sections": [
           {
             "title": "Tudo começa com compreensão, não com conteúdo",
-            "body": "Toda jornada da Aivo começa com o Perfil de Aprendizagem Adaptativa da Aivo: um registro controlado de como seu aluno aprende melhor, criado a partir de uma sessão inicial e aprimorado por cada lição. Os tutores se adaptam ao perfil; o perfil nunca para de aprender.",
+            "body": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante.",
             "items": [
               {
                 "title": "Perfil de Aprendizagem Adaptativa da Aivo",
@@ -15356,7 +15485,7 @@
               },
               {
                 "title": "Tutores Aivo",
-                "body": "Catorze especialistas que adaptam cada lição ao perfil em tempo real, uma disciplina de cada vez."
+                "body": "Os tutores orientam a prática com atividades da biblioteca. Os tutores disponíveis dependem do plano escolhido."
               }
             ]
           },
@@ -15479,7 +15608,7 @@
           },
           {
             "title": "Como os tutores o utilizam",
-            "body": "Cada sessão começa a partir do perfil: o tutor retoma o ritmo, a modalidade e o último ponto de paragem, adapta a lição em tempo real e regista observações honestas. O perfil torna-se mais útil a cada sessão e acompanha o aluno em todas as disciplinas."
+            "body": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante."
           }
         ]
       },
@@ -15868,7 +15997,7 @@
         "hero": {
           "eyebrow": "Por que Aivo",
           "title": "Feito para os alunos que o ensino convencional deixa passar",
-          "lede": "Cada aluno compreendido. Cada lição adaptada. Cada adulto alinhado. Essa é a empresa inteira em três frases, e esta página é o que elas significam."
+          "lede": "Na Aivo, famílias e equipes escolares podem consultar o perfil e planejar juntas o próximo passo."
         },
         "close": {
           "title": "Julgue-nos pela primeira semana do seu aluno",
@@ -15941,7 +16070,7 @@
             "items": [
               {
                 "title": "Um aluno que é compreendido",
-                "body": "O Perfil do Aluno capta como seu filho trabalha melhor e adapta cada sessão a isso."
+                "body": "O perfil reúne o ponto de partida, a atividade de aprendizagem registrada e as preferências de apoio do estudante."
               },
               {
                 "title": "Um progresso em que você pode confiar",
@@ -15958,7 +16087,7 @@
       "iepNeurodiverse": {
         "meta": {
           "title": "Aivo para IEP e famílias neurodivergentes | Aivo Learning",
-          "description": "Prática diária alinhada às metas do IEP do seu filho, documentação honesta do progresso e todos os adultos em sintonia. Grátis para começar."
+          "description": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do IEP."
         },
         "breadcrumb": "IEP e famílias neurodivergentes",
         "hero": {
@@ -15991,7 +16120,7 @@
         "sections": [
           {
             "title": "É entre as reuniões que o progresso acontece",
-            "body": "Uma reunião do IEP acontece algumas vezes por ano; a aprendizagem acontece todos os dias. A Aivo preenche esse intervalo: prática alinhada aos objetivos, observações que se acumulam com datas e contexto, e resumos que toda a equipe pode ler antes da próxima reunião.",
+            "body": "A equipe pode importar ou adicionar metas e reunir as observações relacionadas em um relatório para a próxima reunião.",
             "items": [
               {
                 "title": "Sessões diárias alinhadas aos objetivos",
@@ -16343,7 +16472,7 @@
               },
               {
                 "title": "Educação especial e MTSS",
-                "body": "Prática e documentação alinhadas às metas, que atendem às equipes de IEP e aos modelos de apoio em níveis."
+                "body": "Observações e medições por meta"
               },
               {
                 "title": "Prestadores e organizações de defesa de direitos",
@@ -16470,13 +16599,13 @@
       "specialEducation": {
         "meta": {
           "title": "Aivo para educação especial e MTSS | Aivo Learning",
-          "description": "Prática diária alinhada a objetivos, documentação que se escreve sozinha e evidências honestas de progresso para equipas de IEP e modelos de apoio em níveis."
+          "description": "A equipe pode importar ou adicionar as metas do IEP e reunir as observações relacionadas em um relatório para a próxima reunião."
         },
         "breadcrumb": "Educação especial e MTSS",
         "hero": {
           "eyebrow": "Educação especial e MTSS",
           "title": "A camada diária que faltava ao seu trabalho de IEP e MTSS",
-          "lede": "A Aivo alinha a prática adaptativa diária aos objetivos do IEP e às intervenções por níveis, e transforma a prática em documentação datada e organizada que a sua equipa pode defender."
+          "lede": "A Aivo reúne as observações datadas e as medições que sua equipe registrou para cada meta do IEP, facilitando a análise antes de uma reunião."
         },
         "close": {
           "title": "Dê à sua equipa a camada diária",
@@ -16523,7 +16652,7 @@
         "hero": {
           "eyebrow": "Prestadores e organizações de defesa",
           "title": "Amplie o seu impacto para os dias entre as visitas",
-          "lede": "A sua sessão dura uma hora; a aprendizagem é todos os dias. A Aivo leva os seus objetivos para a prática adaptativa diária e traz observações honestas de volta para si."
+          "lede": "Registre as metas do plano e as observações relacionadas a elas."
         },
         "close": {
           "title": "Converse sobre o seu modelo",
@@ -17327,12 +17456,12 @@
         "areas": [
           {
             "title": "Ensino adaptativo",
-            "body": "As sessões adaptam o ritmo, a modalidade e a dificuldade ao perfil individual do aluno em tempo real.",
+            "body": "A avaliação ajuda a escolher um ponto de partida. Os estudantes praticam com aulas já preparadas em inglês e os apoios disponíveis em cada atividade.",
             "level": "recurso"
           },
           {
             "title": "Prática alinhada ao IEP",
-            "body": "A prática diária corresponde aos objetivos ativos do IEP com documentação de progresso datada.",
+            "body": "Consulte as observações datadas e as medições que a equipe registrou para cada meta do PEI.",
             "level": "recurso"
           },
           {
@@ -17367,7 +17496,7 @@
         "pro": {
           "for": "Para avançar com foco",
           "points": [
-            "Prática e documentação de IEP alinhadas aos objetivos",
+            "Relatório mensal de progresso do PEI para os responsáveis",
             "Relatórios completos com exportação"
           ]
         },
@@ -17393,7 +17522,7 @@
           "Funciona com Free, Pro e Premium",
           "Não muda nenhum conteúdo de aprendizado — nem tutores, nem matérias, nem minutos",
           "Uma assinatura cobre os dispositivos pessoais vinculados do aluno",
-          "O Aivo Pad inclui o Focus no Pad — nada extra para comprar",
+          "Os recursos disponíveis dependem do dispositivo e de como ele é gerenciado.",
           "Enterprise: incluído quando o contrato da sua escola ou distrito prevê",
           "Os detalhes do plano são exibidos antes da escolha.",
           "Cancele quando quiser, independentemente do plano base"
@@ -17536,7 +17665,11 @@
         "school_admin": "{inviter} convidou-o a administrar a conta escolar de {learner} na Aivo.",
         "district_admin": "{inviter} convidou-o a administrar a conta do distrito de {learner} na Aivo.",
         "sped_lead": "{inviter} convidou-o a liderar o apoio de educação especial de {learner} na Aivo.",
-        "platform_admin": "{inviter} convidou-o para uma função de administração da plataforma Aivo na organização de {learner}."
+        "platform_admin": "{inviter} convidou-o para uma função de administração da plataforma Aivo na organização de {learner}.",
+        "community_facilitator": "{inviter} convidou você para apoiar {learner} como facilitador comunitário na turma atribuída no Aivo — cobrança, consentimentos e registros IEP permanecem privados.",
+        "counselor": "Apoie o bem-estar escolar do aluno e coordene com sua equipe.",
+        "paraprofessional": "Fornecer suporte de aprendizagem no dia a dia como parte da equipe da escola.",
+        "case_manager": "Coordene o plano do aluno e faça o acompanhamento com sua equipe."
       },
       "dashboardCta": "Ir para o meu painel",
       "decline": "Recusar convite",
@@ -18416,7 +18549,7 @@
       "levelsCovered": "{n} níveis",
       "modelVersion": "Versão do modelo",
       "pendingN": "{n} pendente(s)",
-      "privacyDefault": "O cérebro mestre mantém modelos de currículo e priores de rastreamento de conhecimento — nunca dados pessoais de crianças. Cada clone de aluno é isolado por locatário, e apenas padrões anonimizados e aprovados por humanos chegam a informar o mestre.",
+      "privacyDefault": "O cérebro mestre contém modelos de currículo e priors de rastreamento de conhecimento — nunca dados pessoais de crianças. O Cérebro Virtual de cada aluno é um perfil de aprendizagem privado, e apenas padrões aprovados por pessoas e desidentificados informam o mestre.",
       "privacyTitle": "Privacidade por design",
       "queue": "Aguardando uma decisão humana",
       "stage": {
@@ -19265,7 +19398,8 @@
       "supportCases": "Casos de apoio",
       "continuity": "Continuidade",
       "complianceHub": "Conformidade",
-      "wholeLearnerContent": "Conteúdo de saúde e SEL"
+      "wholeLearnerContent": "Conteúdo de saúde e SEL",
+      "facilitators": "Facilitadores"
     },
     "overview": {
       "activeLearners": "Alunos ativos",
@@ -20866,6 +21000,19 @@
       "stepUpAction": "Aprovar uma exceção de política"
     },
     "schoolLearners": {
+      "planLabel": "Plano de aprendizagem",
+      "plans": {
+        "loading": "Consultando o plano…",
+        "unavailable": "Plano indisponível",
+        "covered": "Plano do contrato · {tier}",
+        "unassigned": "Sem vaga ativa no contrato",
+        "tiers": {
+          "free": "Gratuito",
+          "pro": "Plano Pro",
+          "premium": "Plano Premium",
+          "enterprise": "Empresarial"
+        }
+      },
       "heading": "Alunos",
       "count": "{count, plural, one {# aluno} other {# alunos}}",
       "announceCount": "{count, plural, one {# aluno exibido} other {# alunos exibidos}}",
@@ -22832,7 +22979,7 @@
         "waitingBody": "Conclua o pagamento no seu navegador e volte aqui. Pagamento ainda não confirmado — pode levar um minuto após o pagamento; seu plano é atualizado assim que estiver ativo.",
         "checkAgain": "Verificar novamente",
         "backToPlans": "Voltar aos planos",
-        "trialNote": "Teste — termina em {date}. Nada será cobrado antes disso.",
+        "trialNote": "O período de teste termina em {date}. Consulte as condições de renovação nas configurações de cobrança.",
         "learnersLoadFailed": "Não foi possível carregar seus alunos — toque para tentar de novo.",
         "addLearnerFirst": "Os planos são por aluno — adicione um aluno antes de iniciar um plano.",
         "planFor": "Este plano é para",
@@ -23167,7 +23314,15 @@
         "brainReadyReview": "O cérebro de aprendizagem de {name} está pronto para revisão",
         "approving": "Aprovando…",
         "approveProfile": "Aprovar perfil",
-        "reviewCorrect": "Revisar e corrigir"
+        "reviewCorrect": "Revisar e corrigir",
+        "buildNow": "Criar o Cérebro Virtual",
+        "buildStarting": "Iniciando…",
+        "adjustDetails": "Ajustar detalhes",
+        "adjustLabel": "O que a Aivo deve mudar?",
+        "adjustSend": "Enviar para nova revisão",
+        "adjustSending": "Enviando…",
+        "adjustSent": "Obrigado — sua nota foi salva e o Cérebro Virtual voltou para revisão.",
+        "adjustFailed": "Não foi possível salvar sua nota. Tente novamente."
       },
       "provisionLearner": {
         "enterName": "Digite o nome do aluno.",
@@ -24576,6 +24731,27 @@
         "applied": "As alterações começam na próxima lição.",
         "applyFailed": "Não foi possível aplicar a alteração.",
         "suppressed": "A Aivo não voltará a sugerir isto durante 2 semanas."
+      },
+      "facilitator": {
+        "title": "Facilitador comunitário",
+        "welcome": "Boas-vindas, {name}",
+        "subtitleFallback": "Espaço da turma patrocinada",
+        "loading": "Carregando turma atribuída…",
+        "loadError": "Não foi possível carregar o espaço do facilitador.",
+        "saveError": "Não foi possível registrar o acompanhamento.",
+        "savedFor": "Acompanhamento salvo para {name}.",
+        "assignedLearners": "Alunos atribuídos",
+        "checkinsWeek": "Registros (semana)",
+        "calmSupport": "Apoio calmo",
+        "checkinHeading": "Registrar: {name}",
+        "checkinHelper": "Nota não clínica de presença e engajamento (visível ao responsável)",
+        "notePlaceholder": "Ex.: Concluiu 20 min de leitura com temporizador visual.",
+        "saving": "Salvando…",
+        "saveCheckin": "Salvar registro auditado",
+        "rosterTitle": "Lista da turma atribuída",
+        "emptyRoster": "Nenhum aluno está atribuído às suas turmas ativas no momento.",
+        "learnerSummary": "{count} registro(s) · {cue}",
+        "checkinButton": "Registrar"
       }
     },
     "roleName": {
@@ -24587,7 +24763,8 @@
       "platform_admin": "Administrador da plataforma",
       "district_admin": "Administrador do distrito",
       "school_admin": "Administrador da escola",
-      "sped_lead": "Responsável pela educação especial"
+      "sped_lead": "Responsável pela educação especial",
+      "community_facilitator": "Facilitador comunitário"
     },
     "roleSwitcher": {
       "title": "Trocar de função"
@@ -24897,6 +25074,120 @@
     },
     "errors": {
       "generic": "Algo deu errado. Tente novamente."
+    },
+    "mediaActivity": {
+      "pause": "Pausar",
+      "playVideo": "Reproduzir vídeo",
+      "playAudio": "Reproduzir áudio",
+      "pauseVideoA11y": "Pausar vídeo",
+      "pauseAudioA11y": "Pausar áudio",
+      "finished": "Concluído",
+      "done": "Pronto",
+      "markFinishedA11y": "Marcar mídia como concluída",
+      "unavailableFallback": "A mídia está indisponível no momento. Abra a transcrição abaixo para continuar.",
+      "visualDescriptionLabel": "Descrição visual: {description}",
+      "captionsAlwaysOn": "Legendas: Sempre ativadas",
+      "captionsOn": "Legendas: Ativadas",
+      "captionsOff": "Legendas: Desativadas",
+      "turnCaptionsOffA11y": "Desativar legendas",
+      "turnCaptionsOnA11y": "Ativar legendas",
+      "hideTranscript": "Ocultar transcrição",
+      "showTranscript": "Mostrar transcrição",
+      "transcriptA11y": "Transcrição"
+    },
+    "learningStudio": {
+      "refusedTitle": "Não é possível abrir a lição agora",
+      "refusedBody": "Esta lição não passou nas verificações obrigatórias de segurança e qualidade.",
+      "backToToday": "Voltar para Hoje",
+      "back": "Voltar",
+      "readAloud": "Ler em voz alta",
+      "extraWaitTime": "Vá no seu ritmo. Não há cronômetro nem pressa nesta etapa.",
+      "previous": "Anterior",
+      "nextStep": "Próxima etapa",
+      "finishLesson": "Concluir lição",
+      "theme": {
+        "standard": "Estúdio de aprendizagem",
+        "kindergarten": "Estúdio de jardim de infância",
+        "homework": "Estúdio de lição de casa"
+      },
+      "progress": {
+        "standard": "Etapa {current} de {total}",
+        "kindergarten": "Estrela {current} de {total}",
+        "homework": "Etapa do problema {current} de {total}"
+      },
+      "lessonVisual": "Lição visual",
+      "lessonVideo": "Vídeo da aula",
+      "lessonAudio": "Áudio da aula",
+      "captions": "Legendas",
+      "units": "Unidades",
+      "marker": "Marcador",
+      "yourResponse": "Sua resposta",
+      "occupiedCell": "Linha {row} Coluna {column}: {marker}",
+      "boardCell": "Linha {row} Coluna {column}",
+      "instrumentLabel": "Instrumento: {name}",
+      "labInstrument": "Instrumento de laboratório",
+      "round": "Rodada {current} de {total}",
+      "practiceGame": "Jogo de prática",
+      "movesPlayed": "Movimentos realizados: {count}",
+      "stepAccessibility": "Acessibilidade de etapas",
+      "readDirections": "Leia as instruções em voz alta",
+      "readChoices": "Leia as escolhas em voz alta",
+      "audioUnavailable": "A leitura em voz alta não está disponível neste dispositivo.",
+      "readPart": "Leia a peça {number} em voz alta",
+      "communicationSymbols": "Use símbolos de comunicação",
+      "readyToContinue": "Gravado – pronto para continuar",
+      "startLesson": "Iniciar aula",
+      "understoodContinue": "Eu entendo – continue",
+      "storyChoices": "Escolhas de história",
+      "storyChoiceSubmitted": "Escolha de história enviada",
+      "submitStoryChoice": "Enviar escolha de história",
+      "retellPrompt": "Reconte o que aconteceu nesta cena",
+      "retellSaved": "Recontar salvo",
+      "submitRetell": "Enviar recontagem",
+      "gameMoves": "Movimentos do jogo",
+      "moveRecorded": "Movimento gravado",
+      "playMove": "Jogar movimento",
+      "orderSubmitted": "Pedido enviado",
+      "submitOrder": "Enviar pedido",
+      "modelSubmitted": "Modelo enviado",
+      "submitModel": "Enviar modelo",
+      "placementBoard": "Quadro de colocação 6 por 4",
+      "boardSubmitted": "Diretoria enviada",
+      "submitBoard": "Enviar quadro",
+      "sketchPlaceholder": "Rotule ou descreva seu diagrama...",
+      "sketchSubmitted": "Esboço enviado",
+      "submitSketch": "Enviar esboço",
+      "observePlaceholder": "Registre o que você demonstrou ou observou...",
+      "observationRecorded": "Observação registrada",
+      "recordObservation": "Registrar observação",
+      "measurementPlaceholder": "Insira medição ou leitura com unidades...",
+      "readingRecorded": "Leitura gravada",
+      "recordReading": "Gravar leitura",
+      "responseSubmitted": "Resposta enviada",
+      "submitResponse": "Enviar resposta",
+      "choices": "Escolhas",
+      "answerSubmitted": "Resposta enviada",
+      "submitAnswer": "Enviar resposta",
+      "lessonSteps": "Etapas da lição",
+      "skipStep": "Pule esta etapa (requer motivo)",
+      "skipReason": "Por que você está pulando esta etapa?",
+      "skipReasons": {
+        "another_way": "Quero tentar de outra forma",
+        "need_a_break": "Preciso de uma pausa",
+        "activity_inaccessible": "Não consigo usar esta atividade"
+      },
+      "recordSkip": "Pular registro",
+      "up": "Acima",
+      "down": "Para baixo",
+      "skippedStep": "Etapa ignorada ( {reason} )",
+      "storyRetellQuestion": "Em uma frase, o que aconteceu nesta parte da história?",
+      "storyRetellPlaceholder": "Escreva seu resumo ou pista principal da história...",
+      "saved": "Salvo",
+      "shareMyRetell": "Compartilhar meu resumo",
+      "gameRound": "Rodada do jogo",
+      "practiceChallenge": "Desafio de prática",
+      "movesTried": "Jogadas tentadas: {count}",
+      "movesTriedWithTarget": "Jogadas tentadas: {count} · Meta: {target}"
     }
   },
   "homeworkHelper": {
@@ -25195,6 +25486,18 @@
     }
   },
   "brain": {
+    "districtReview": {
+      "title": "Revisão distrital do Cérebro Virtual",
+      "reviewLink": "Rever o Cérebro Virtual",
+      "pending": "A aprovação do Cérebro Virtual está pendente.",
+      "authorized": "Confirmo que a escola tem autorização para aprovar este Cérebro Virtual.",
+      "acknowledged": "Reconheço as diretrizes para o uso responsável da IA.",
+      "approve": "Aprovar o Cérebro Virtual",
+      "approving": "Aprovação do Cérebro Virtual em andamento…",
+      "approved": "Cérebro Virtual aprovado.",
+      "unavailable": "A revisão do Cérebro Virtual está indisponível para este aluno.",
+      "approvalFailed": "Não foi possível confirmar a aprovação. Recarregue a revisão e tente novamente."
+    },
     "console": {
       "back": "Administração da plataforma",
       "badge": {
@@ -26142,7 +26445,11 @@
       "done": {
         "body": "{count} itens foram importados como rascunho. Agora segue para a equipe revisar, concordar e assinar — ainda não está ativo.",
         "open": "Abrir o rascunho de IEP",
-        "title": "Rascunho de IEP criado"
+        "title": "Rascunho de IEP criado",
+        "privateTitle": "Seu rascunho privado foi salvo",
+        "privateBody": "Somente você pode ver este rascunho. Compartilhe os itens revisados ​​se quiser que sua equipe escolar os considere.",
+        "share": "Compartilhar itens avaliados com minha escola",
+        "shared": "Itens revisados ​​​​compartilhados com a equipe da sua escola"
       },
       "errors": {
         "empty": "Adicione primeiro algum texto do IEP.",
@@ -26168,7 +26475,12 @@
         "pending": "{count} para revisar",
         "rejected": "{count} rejeitados",
         "finishBlocked": "{count, plural, one {# item ainda precisa de decisão} other {# itens ainda precisam de decisão}}",
-        "finishNoAccepted": "Aceite pelo menos um item antes de adicionar este documento."
+        "finishNoAccepted": "Aceite pelo menos um item antes de adicionar este documento.",
+        "savePrivate": "Salvar meu rascunho familiar",
+        "confirmSchedule": "Confirme o cronograma em relação ao documento",
+        "documentDate": "Data de revisão anual mostrada no documento",
+        "verifiedMinutes": "Minutos semanais confirmados a partir da programação documentada para {service}",
+        "dateFormatPlaceholder": "YYYY-MM-DD"
       },
       "source": {
         "title": "Documento de origem",
@@ -26717,7 +27029,16 @@
         "successNoMakeup": "Sessão registrada. Nenhuma obrigação de reposição foi criada para esta entrega.",
         "errorBootTitle": "Não foi possível carregar seu espaço de trabalho de serviços",
         "errorUnreachable": "Não foi possível acessar o sistema canônico de IEP.",
-        "errorLogGeneric": "Não foi possível registrar esta sessão."
+        "errorLogGeneric": "Não foi possível registrar esta sessão.",
+        "loadingServices": "Carregando prescrições atribuídas…",
+        "notEnabled": "Seu distrito não ativou o registro do serviço IEP.",
+        "retry": "Tentar novamente",
+        "prescribed": "Minutos {minutes} prescritos",
+        "localDateTime": "Insira a data e hora local usando AAAA-MM-DD HH:mm.",
+        "goalOption": "Meta {number} abordada",
+        "makeupFor": "Marque a sessão agendada para {date}",
+        "receipt": "Recibo {id}",
+        "dateTimeFormatPlaceholder": "YYYY-MM-DD HH:mm"
       },
       "receipt": {
         "id": "Recibo",
@@ -26871,6 +27192,23 @@
       "announceUnavailable": "Ajuda para escrever indisponível. Continue escrevendo manualmente.",
       "announceInserted": "Texto sugerido inserido no seu rascunho. Nada foi enviado.",
       "announceRestored": "Seu texto anterior foi restaurado."
+    },
+    "familyTools": {
+      "label": "Ações do IEP familiar",
+      "upload": "Importe um IEP para um rascunho privado",
+      "request": "Envie ou acompanhe uma solicitação para a equipe do IEP"
+    },
+    "familyNoticeReceipt": {
+      "issuedDate": "Emitido {date}",
+      "purpose": "Confirme o recebimento somente se você recebeu este documento. Sua decisão sobre os serviços do IEP é separada.",
+      "rights": "Recebi este aviso de salvaguardas processuais (direitos dos pais).",
+      "pwn": "Recebi este aviso prévio por escrito.",
+      "recorded": "Seu recibo está registrado.",
+      "error": "Não foi possível confirmar seu recebimento. Por favor, tente novamente.",
+      "signatureIntent": "Estou assinando minha própria linha para esta versão do IEP.",
+      "consentLink": "Revise as decisões de consentimento",
+      "signatureLink": "Revise sua assinatura",
+      "noticesLink": "Reconhecer os direitos dos pais ou aviso prévio por escrito"
     }
   },
   "staffIep": {
@@ -27418,6 +27756,25 @@
         "dataFreshAsOf": "Dados de progresso em {time}",
         "progressReadFailed": "O progresso desta meta não pôde ser carregado — {reason}"
       },
+      "reports": {
+        "title": "Relatórios de progresso",
+        "periodLabel": "Período do relatório",
+        "periodStart": "Data de início do período",
+        "periodEnd": "Data de fim do período",
+        "goalNarrative": "Nota de progresso para {goal}",
+        "saveDraft": "Salvar rascunho do relatório",
+        "draft": "Rascunho",
+        "release": "Publicar para a família",
+        "released": "Publicado",
+        "empty": "Nenhum relatório de progresso foi salvo.",
+        "loadFailed": "Não foi possível carregar os relatórios de progresso.",
+        "draftInvalid": "Informe o período do relatório, uma data de fim igual ou posterior à de início e uma nota para pelo menos uma meta.",
+        "missingSnapshot": "Falta um registro de progresso para uma meta selecionada. Abra o progresso da meta e tente novamente.",
+        "draftFailed": "Não foi possível salvar o rascunho do relatório.",
+        "draftSaved": "Rascunho do relatório salvo.",
+        "releaseFailed": "Não foi possível publicar o relatório.",
+        "releaseSaved": "Relatório publicado para a família."
+      },
       "team": {
         "roster": "Equipe",
         "rosterFooter": "Papéis e autoridades vêm das participações na equipe registradas no plano.",
@@ -27798,7 +28155,9 @@
       "kind_review_started": "Análise iniciada",
       "kind_staff_response": "A escola respondeu",
       "kind_closed": "Encerrada",
-      "kind_other": "Atualização"
+      "kind_other": "Atualização",
+      "adoptReviewed": "Adicionar itens revisados ​​ao rascunho escolar",
+      "adoptionResult": "Novos itens {imported} adicionados. Os serviços {services} precisam de um provedor, duração da sessão e frequência no rascunho."
     }
   },
   "integrations": {
@@ -30270,7 +30629,19 @@
         "deniedTitle": "Você não pode ver estes relatórios",
         "deniedBody": "Os relatórios estão disponíveis para o pai, a mãe ou o responsável do aluno. Se você acha que isso é um engano, entre em contato com a escola.",
         "offline": "Você está offline. Os relatórios serão carregados quando você voltar a ficar online.",
-        "openOnWeb": "Para ler ou baixar um relatório completo, abra Relatórios de progresso no site para famílias."
+        "openOnWeb": "Para ler ou baixar um relatório completo, abra Relatórios de progresso no site para famílias.",
+        "serviceMinutes": "{service}: minutos de serviço {minutes} entregues",
+        "unnamedService": "Serviço IEP",
+        "sessionExpired": "Sua sessão expirou. Entre novamente para continuar.",
+        "openFailed": "Não foi possível abrir este relatório. Tente novamente.",
+        "viewedCopy": "Relatório de progresso consultado",
+        "contentHash": "Código de verificação {hash}",
+        "viewOnlyNote": "Ao abrir o relatório, a visualização é registrada. Confirmar o recebimento, dar consentimento e assinar o IEP são ações separadas.",
+        "actionNeeded": "Ação necessária",
+        "viewReceipt": "Visualizado em {date} (apenas registro de visualização)",
+        "opening": "Abrindo…",
+        "view": "Ver relatório",
+        "viewedOn": "Visualizado {date}"
       }
     }
   },
@@ -33967,7 +34338,14 @@
         "scheduling": "Agendando…",
         "confirm": "Cancelar no fim do período",
         "restoreNote": "Sem taxas nem cobrança proporcional. Você pode restaurar o plano de {name} até {date} e nada muda.",
-        "periodEndsFallback": "o fim do período"
+        "periodEndsFallback": "o fim do período",
+        "records": "O cancelamento mantém o progresso salvo e os dados familiares do aluno. Os recursos pagos terminam quando o período de cobertura termina. Você pode solicitar a exclusão de dados separadamente em Privacidade."
+      },
+      "downgrade": {
+        "title": "Mudar para Profissional",
+        "impact": "O Pro altera o acesso do professor do aluno, o subsídio para ajudante de lição de casa e vagas na equipe de atendimento. Sua conta, trabalho anterior e progresso são mantidos. Revise o preço e quando ele entrará em vigor antes de confirmar com seu provedor de cobrança.",
+        "review": "Revise a mudança para Pro",
+        "unavailable": "Não foi possível abrir uma mudança de plano. Verifique o provedor de faturamento mostrado para este aluno e tente novamente."
       }
     },
     "addLearner": {
@@ -36686,5 +37064,256 @@
     "getHint": "Pedir uma dica",
     "noScore": "Este passo não muda sua pontuação",
     "supported": "Concluído com ajuda"
+  },
+  "adultWorkspace": {
+    "entry": {
+      "chooseLearner": "Escolher um espaço do aluno",
+      "chooseCare": "Escolher um espaço de cuidado",
+      "chooseTherapy": "Escolher um espaço de terapia",
+      "reviewTeaching": "Revisar espaços de ensino e turma",
+      "schoolSupportAssignments": "Minhas atribuições de apoio escolar",
+      "schoolSupportTeam": "Equipe de apoio escolar",
+      "guardianContactRequest": "Solicitação de contato com responsável",
+      "familyAccessHeading": "Acesso familiar",
+      "familyAccessBody": "Escolha o aluno e a conta cuja equipe você deseja gerenciar."
+    }
+  },
+  "subjectResponse": {
+    "math_equivalence": "Sua resposta matemática",
+    "science_cer": "Sua afirmação, evidência e raciocínio",
+    "ela_evidence": "Sua resposta e evidências do texto",
+    "code_output": "Saída do programa, uma linha por vez",
+    "rhythm_pattern": "Seu padrão (1 para uma batida, 0 para uma pausa)",
+    "language_acceptance": "Sua frase",
+    "beat": "Adicionar batida",
+    "rest": "Adicionar descanso",
+    "undo": "Desfaça a última batida ou descanse",
+    "submit": "Confira meu trabalho"
+  },
+  "firstLessonSetup": {
+    "later": "Detalhes opcionais que você pode adicionar após a primeira lição"
+  },
+  "familyVoucher": {
+    "title": "Use um voucher de patrocinador",
+    "code": "Código do voucher do patrocinador",
+    "redeem": "Resgatar voucher",
+    "privacyTitle": "O que seu patrocinador vê",
+    "privacy": "Seu patrocinador vê os totais para grupos de cinco ou mais. Sua família é proprietária da conta e dos dados do seu filho. Trabalho individual, registros IEP e bate-papos privados permanecem privados.",
+    "consented": "Você concordou em compartilhar um resumo do progresso não clínico com {name}. Os registros do IEP, os perfis sensoriais e os bate-papos privados permanecem privados.",
+    "coverage": "Patrocinado por {name} ({tier})",
+    "choose": "Escolha a criança que este voucher abrange",
+    "add": "Adicionar um filho",
+    "reload": "Tente novamente",
+    "attest": "Eu atendo aos requisitos de elegibilidade para este voucher.",
+    "waitlist": "{name} colocou esta criança na lista de espera na posição {position}.",
+    "failed": "Não foi possível resgatar este voucher. Verifique o código e tente novamente.",
+    "organization": "sua organização",
+    "unlimited": "Ilimitado",
+    "seats": "Lugares incluídos: pais {parent}, cuidadores {caregiver}, terapeutas {therapist} e professores {teacher}.",
+    "term": "A cobertura passa por {date}. Se terminar, sua família mantém seus dados de aprendizagem e continua no Aivo Free."
+  },
+  "practiceCoach": {
+    "feedback": "Feedback sobre seu trabalho",
+    "pause": "Reserve um momento para analisar as escolhas. Você pode tentar novamente quando estiver pronto.",
+    "effort": "Você começou. Escolha uma parte para trabalhar a seguir.",
+    "revised": "Sua mudança funcionou. Compare com sua primeira tentativa.",
+    "revise": "Revise minha resposta",
+    "hint": "Dica: {hint}",
+    "optional": "Você gostaria de explicar seu pensamento? Você pode pular isso.",
+    "write": "Escrever",
+    "voice": "Ditar",
+    "aac": "Usar símbolos",
+    "reflection": "Minha explicação",
+    "dictate": "Com este campo selecionado, use o controle de ditado do teclado ou o atalho de digitação por voz do seu dispositivo. Você pode editar as palavras antes de mantê-las.",
+    "keep": "Continue para esta etapa",
+    "myNote": "Minha explicação: {note}",
+    "noticed": "Percebi",
+    "changed": "eu mudei",
+    "compared": "eu comparei",
+    "checked": "eu verifiquei"
+  },
+  "difficultyReview": {
+    "placementTitle": "Revisão do nível de aprendizagem",
+    "parentConsentNeeded": "É necessário o consentimento de um responsável",
+    "parentConsentPlacement": "O nível do aluno permanece igual até que um responsável aprove a alteração.",
+    "inviteDeliveryUnconfirmed": "O convite foi salvo. Não foi possível confirmar o envio do e-mail.",
+    "title": "Revisão de dificuldade",
+    "level": "Nível de instrução: {from} a {to}",
+    "accept": "Aprovar a alteração proposta",
+    "decline": "Recusar a mudança",
+    "smallerStep": "Dê um passo menor",
+    "slowerPacing": "Mantenha esse nível e diminua o ritmo",
+    "extraExamples": "Mantenha este nível e adicione exemplos resolvidos",
+    "note": "Contexto opcional para a equipe assistencial",
+    "choice": "Escolha uma resposta",
+    "submit": "Decisão recorde",
+    "busy": "Salvando decisão…",
+    "saved": "Sua decisão foi registrada.",
+    "failed": "A decisão não pôde ser confirmada. Tente novamente.",
+    "closed": "Outro adulto já respondeu ou o perfil do aluno mudou. Atualize para ver a recomendação atual.",
+    "forbidden": "Você pode ver esta recomendação. Outro adulto autorizado deve decidir.",
+    "retry": "Recarregar recomendações",
+    "select": "Selecione uma resposta",
+    "offline": "Conecte-se para revisar recomendações de dificuldade.",
+    "narrower_scope": "Limite a mudança a um assunto ou habilidade",
+    "slower_pace": "Use um ritmo mais lento",
+    "extra_scaffolding": "Adicione exemplos guiados",
+    "modality_preference": "Leia as instruções em voz alta",
+    "skillStrand": "Assunto ou vertente de habilidade",
+    "approvalStands": "A aprovação original permanece em vigor.",
+    "followUpResponses": "Quedas de acompanhamento registradas",
+    "recordFollowUp": "Registre uma recusa de acompanhamento"
+  },
+  "storyRetell": {
+    "title": "Cena da história",
+    "readAloud": "Ler em voz alta",
+    "prompt": "Em uma frase, o que aconteceu nesta parte da história?",
+    "placeholder": "Digite sua recontagem ou pista principal da história…",
+    "failed": "Não foi possível confirmar sua resposta. Tente novamente.",
+    "saved": "Salvo",
+    "sending": "Enviando…",
+    "submit": "Compartilhe minha recontagem"
+  },
+  "brainNarration": {
+    "learner": "seu aluno",
+    "stage": "Etapa {index} de 7. {title}.",
+    "pending": "Ainda não comecei.",
+    "progress": "Isso está em andamento.",
+    "basedOn": "baseado em {sources}",
+    "replayAdded": "{items} foram adicionados para {name}.",
+    "adding": "Adicionando {items} para {name}.",
+    "added": "{items} adicionado para {name}.",
+    "opening": "À esquerda está o Aivo Main Brain – a base de ensino compartilhada usada por todos os tutores da Aivo. À direita está o Learning Brain do {name}, que começa como um contorno escuro e ganha suas próprias cores e conexões à medida que Aivo personaliza a base. As informações se movem da esquerda para a direita: Aivo sintetiza um perfil de aprendizagem para {name} a partir da evidência que você autorizou e ajusta-a para se adequar. O Cérebro de Aprendizagem do {name} torna-se visivelmente distinto – este é um perfil de aprendizagem educacional, não uma cópia de um cérebro biológico.",
+    "replay": "Esta repetição explica como o perfil foi construído. Leia cada passo abaixo.",
+    "live": "Aivo está construindo o perfil agora. As etapas são atualizadas à medida que cada uma é alcançada.",
+    "evidence": "Fonte: {sources}.",
+    "confidence": "Confiança: {confidence}.",
+    "moreEvidence": "Aivo precisa de mais evidências aqui.",
+    "textVersion": "Versão de texto",
+    "stages": {
+      "gathering_input": {
+        "title": "Reunindo informações confiáveis",
+        "caption": "Estamos reunindo informações que ajudam a AIVO a entender como {name} aprende."
+      },
+      "checking_evidence": {
+        "title": "Verificando e organizando evidências",
+        "caption": "A AIVO distingue resultados observados, contribuições da família e de educadores, apoios documentados e pontos que precisam de mais evidências."
+      },
+      "finding_strengths": {
+        "title": "Identificando pontos fortes e pontos de partida",
+        "caption": "Primeiro, a AIVO identifica o que {name} já faz bem e por onde começar em cada matéria."
+      },
+      "adding_supports": {
+        "title": "Adicionando apoios à aprendizagem",
+        "caption": "A AIVO acrescenta apoios que facilitam o acesso à aprendizagem."
+      },
+      "calibrating_tutors": {
+        "title": "Ajustando os tutores",
+        "caption": "Cada tutor da AIVO adapta seu ensino ao perfil personalizado de {name}."
+      },
+      "creating_brain": {
+        "title": "Criando o cérebro personalizado",
+        "caption": "O cérebro de aprendizagem AIVO de {name} ganha forma com suas próprias cores e conexões."
+      },
+      "review_approval": {
+        "title": "Revisar e aprovar",
+        "caption": "Antes de aprovar, revise o que a AIVO aprendeu e como as aulas vão mudar."
+      }
+    },
+    "sources": {
+      "parent_report": "Avaliação da família",
+      "caregiver_report": "Relato da pessoa cuidadora",
+      "teacher_report": "Relato docente",
+      "therapist_report": "Recomendação do terapeuta",
+      "learner_baseline": "Observação na avaliação inicial",
+      "lesson_observation": "Observação durante as aulas",
+      "iep_document": "Plano educacional individualizado (IEP)",
+      "support_plan": "Plano de apoio",
+      "accessibility_preference": "Preferências de acessibilidade",
+      "curriculum_context": "Contexto curricular",
+      "system_inference": "Inferência da Aivo"
+    },
+    "confidenceLevel": {
+      "high": "alto",
+      "medium": "médio",
+      "low": "baixo",
+      "needs_more_evidence": "precisa de mais evidências"
+    },
+    "decisions": {
+      "strengthTitle": "Força {label}",
+      "strengthSummary": "A Aivo aproveitará esta força: {label}.",
+      "strengthEffect": "Lidere com {label} onde ajuda no engajamento",
+      "readingTitle": "Ponto de partida da leitura",
+      "readingSummary": "A leitura começa no nível {level} para que as aulas pareçam alcançáveis.",
+      "readingEffect": "Comece a ler onde o sucesso é provável",
+      "mathTitle": "Ponto de partida da matemática",
+      "mathSummary": "A matemática começa no nível {level}, então as aulas parecem viáveis.",
+      "mathEffect": "Comece a matemática onde o sucesso é provável",
+      "adjustEvidence": "Ajuste conforme Aivo vê mais evidências",
+      "supportTitle": "{label} adicionado",
+      "supportSummary": "Aivo está adicionando {label} para que o aprendizado seja mais fácil de acessar.",
+      "communicationEffect": "Aceite {label} como uma forma válida de responder",
+      "keepTargets": "Mantenha metas de aprendizagem por série",
+      "offerWhenNeeded": "Ofereça {label} quando necessário",
+      "reduceSensoryLoad": "Reduza a carga sensorial sem diminuir as expectativas",
+      "applySupport": "Aplicar {label}",
+      "shorterSegments": "Divida as aulas em segmentos mais curtos",
+      "offerSupport": "Oferta {label}",
+      "reduceUnnecessaryLoad": "Reduza a carga desnecessária em assuntos não alvo",
+      "applyWhereUseful": "Aplique {label} onde ajudar",
+      "sensoryTitle": "Apresentação sensorial afinada",
+      "sensorySummary": "Modo de apresentação: {pattern}. Sensibilidades consideradas: {sensitivities}.",
+      "sensorySummaryWithoutDetails": "Modo de apresentação: {pattern}.",
+      "sensoryComfort": "Ajuste recursos visuais, som e movimento para conforto",
+      "sensoryBreaks": "Ofereça pausas sensoriais",
+      "pacingTitle": "Ritmo definido para focar janelas",
+      "pacingSummary": "Cerca de {minutes} minutos de concentração. Tipo de pausa: {style}.",
+      "pacingSegments": "Mantenha os segmentos próximos aos minutos {minutes}",
+      "pacingBreaks": "Ofereça pausas antes da fadiga",
+      "motivationTitle": "Conjunto de temas motivacionais",
+      "motivationSummary": "Lições extraídas do {themes}.",
+      "motivationEffect": "Atividades temáticas em torno do {themes}",
+      "tutorTitle": "Estilo do professor: {style}",
+      "tutorSummary": "Aivo sugere o estilo de tutoria {style} e fará ajustes à medida que aprende mais.",
+      "sameProfile": "Cada tutor usa o mesmo perfil",
+      "subjectProfile": "Cada um destaca o que é importante para seu assunto",
+      "labels": {
+        "readAloud": "suporte para leitura em voz alta",
+        "extendedTime": "tempo prolongado",
+        "aac": "Respostas AAC",
+        "sensoryBreaks": "pausas sensoriais",
+        "movementBreak": "pausa de movimento",
+        "quietBreak": "pausa tranquila",
+        "shortBreak": "pequena pausa",
+        "quietSpace": "espaço tranquilo",
+        "shortTasks": "tarefas curtas",
+        "visualTimer": "temporizador visual",
+        "fidgetTool": "ferramenta de inquietação",
+        "rewards": "ganhando recompensas",
+        "loudNoises": "barulhos altos",
+        "brightLights": "luzes brilhantes",
+        "crowdedSpaces": "espaços lotados",
+        "textures": "certas texturas",
+        "smells": "cheiros fortes",
+        "touch": "toque inesperado",
+        "highlySensitive": "altamente sensível",
+        "sensitive": "sensível",
+        "mild": "leve",
+        "balanced": "equilibrado",
+        "standard": "padrão",
+        "lowStimulation": "baixa estimulação",
+        "books": "livros e histórias",
+        "building": "construindo coisas",
+        "art": "arte e desenho",
+        "music": "música",
+        "space": "espaço sideral",
+        "sports": "esportes",
+        "soccer": "futebol"
+      }
+    }
+  },
+  "studioAccess": {
+    "switch1": "A varredura avança automaticamente. Pressione Espaço ou Enter para selecionar.",
+    "switch2": "Pressione a seta direita para avançar e Espaço ou Enter para selecionar."
   }
 }

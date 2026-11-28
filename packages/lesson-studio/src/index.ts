@@ -12,4 +12,5 @@
  * kit under `kit/` is the reference copy of its schema and prompt.
  */
 export * from "./client.js";
+export * from "./envelope.js";
 export * from "./runtime-errors.js";

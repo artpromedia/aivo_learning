@@ -18,6 +18,7 @@ from brain_svc.routes import (
     curriculum,
     curriculum_context,
     curriculum_entities,
+    governance,
     health,
     inbox,
     pacing,
@@ -205,6 +206,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(governance.router, tags=["Governance"])
 app.include_router(health.router, tags=["Health"])
 app.include_router(health.router, prefix="/api/brain", tags=["Health"])
 app.include_router(brain.router, prefix="/api/brain", tags=["Brain"])

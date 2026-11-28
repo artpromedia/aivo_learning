@@ -1,5 +1,6 @@
 "use client";
 
+import { SubjectResponse } from "./SubjectResponse";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -22,6 +23,8 @@ import { WelcomeCard } from "./WelcomeCard";
 import { EvidenceFormActivity } from "./EvidenceFormActivity";
 import { GeneratedActivityWorkspace } from "./GeneratedActivityWorkspace";
 import { GeneratedStudioWorkspace } from "./GeneratedStudioWorkspace";
+import { StoryStepPanel } from "./StoryStepPanel";
+import { GameStepPanel } from "./GameStepPanel";
 
 const CodeGrid = dynamic(() => import("../stage/CodeGrid").then((module) => module.CodeGrid), { ssr: false });
 const InkPanel = dynamic(() => import("../stage/InkPanel").then((module) => module.InkPanel), { ssr: false });
@@ -312,6 +315,10 @@ export function StepActivity({
   // "Look or choose" asks for the biggest targets the grid can give.
   const bigTargets = responseMethod === "look";
 
+  if (step.subjectResponseKind) {
+    return <SubjectResponse key={step.id} kind={step.subjectResponseKind} disabled={awaitingNext}
+      onCheck={text => onAnswer({ text }, "type")} />;
+  }
   switch (step.kind) {
     case "welcome":
       return (
@@ -549,6 +556,31 @@ export function StepActivity({
           tutor={tutor}
           awaitingNext={awaitingNext}
           largeText={largeText}
+          onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
+        />
+      );
+    case "story":
+      return (
+        <StoryStepPanel
+          step={step}
+          tutor={tutor}
+          largeText={largeText}
+          reducedChoices={!!renderProfile?.reducedChoices}
+          awaitingNext={awaitingNext}
+          pickMode={pickMode}
+          onAnswer={onAnswer}
+          onReadAloud={speak ? (text) => speak(text) : undefined}
+        />
+      );
+    case "game":
+      return (
+        <GameStepPanel
+          step={step}
+          tutor={tutor}
+          largeText={largeText}
+          reducedChoices={!!renderProfile?.reducedChoices}
+          awaitingNext={awaitingNext}
+          pickMode={pickMode}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
         />
       );

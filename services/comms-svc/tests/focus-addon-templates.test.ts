@@ -36,14 +36,25 @@ test("focus_addon_purchased renders the price from the passed cents, plus the ad
   // Price comes from the variable (999 cents), formatted per learner per month.
   assert.ok(r.html.includes("$9.99 per learner per month"), "formatted per-learner price present");
   assert.ok(r.text.includes("$9.99 per learner per month"));
-  // The add-on facts: devices covered, Pad included, no content change,
-  // renewal date, independent cancellation.
+  // The add-on facts: devices covered, no content change, renewal date,
+  // independent cancellation. The Pad is not mentioned for a learner without one.
   assert.match(r.text, /linked personal devices/);
-  assert.match(r.text, /AIVO Pad already includes Focus/);
+  assert.doesNotMatch(r.text, /AIVO Pad/);
+  assert.doesNotMatch(r.html, /AIVO Pad/);
   assert.match(r.text, /changes no learning content/);
   assert.ok(r.text.includes("September 1, 2026"), "renewal date formatted");
   assert.match(r.text, /cancel anytime, independently of your base plan/);
   assert.ok(r.html.includes("https://app.aivolearning.com/parent/settings?tab=billing"), "manage CTA link");
+});
+
+test("focus_addon emails mention the AIVO Pad only for a learner who has one", () => {
+  const withPad = renderTemplate("focus_addon_purchased", { name: "Jordan", learnerName: "Maya", learnerHasAivoPad: true });
+  assert.match(withPad.text, /Focus is included on their AIVO Pad/);
+  const cancelWithPad = renderTemplate("focus_addon_cancel_scheduled", { name: "Jordan", learnerName: "Maya", learnerHasAivoPad: true });
+  assert.match(cancelWithPad.text, /Focus stays included on Maya's AIVO Pad/);
+  const cancelNoPad = renderTemplate("focus_addon_cancel_scheduled", { name: "Jordan", learnerName: "Maya" });
+  assert.doesNotMatch(cancelNoPad.text, /AIVO Pad/);
+  assert.doesNotMatch(cancelNoPad.html, /AIVO Pad/);
 });
 
 test("focus_addon_purchased never invents a price when no amount is passed", () => {

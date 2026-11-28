@@ -3,6 +3,7 @@
 import { ScreenBrand } from './AivoBrand';
 import * as React from 'react';
 import type { ScreenProps, Studio } from '../core/types';
+import { StudioPracticeCoach } from '../core/practiceCoach';
 import { useStudioSession } from '../core/session';
 import { draftKey, emptyWork, hasWork } from '../core/work';
 import {
@@ -12,6 +13,8 @@ import {
 } from './StudioLibraryScreen';
 import { StudioAudioClips, useStudioAudio } from './StudioAudio';
 import { StudioRevision } from './StudioRevision';
+import { useStudioSwitchRequirement } from './StudioAccessRegion';
+import { CommunicationBoard, symbolWork } from './CommunicationBoard';
 import { StudioWorkSurface } from './StudioWorkSurface';
 import { StudioInstrument } from './StudioInstrument';
 import { instrumentFor } from '../reference/special';
@@ -149,14 +152,23 @@ function NewTask({
         </select>
       </label>
       {mode === 'text' ? (
-        <label className="aivo-field">
+        <><label className="aivo-field">
           <span>My fresh response</span>
           <textarea
             rows={3}
             value={s.transferText}
-            onChange={(e) => view.setTransferText(e.currentTarget.value)}
+            onChange={(e) => {
+              view.setTransferText(e.currentTarget.value);
+              if (work.aacSymbols?.fresh?.length) view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, fresh: [] } });
+            }}
           />
         </label>
+        {presentation?.inputModes.includes('aac') && <CommunicationBoard fringe={studio.options} sequence={work.aacSymbols?.fresh ?? []}
+          onChange={sequence => {
+            const next = symbolWork({ ...work, fields: { ...work.fields, fresh: s.transferText } }, 'fresh', sequence);
+            view.setTransferWork(next);
+            view.setTransferText(next.fields.fresh);
+          }} />}</>
       ) : (
         <StudioWorkSurface
           studio={newItem}
@@ -195,6 +207,8 @@ function Workspace({
   backLabel,
   ...audioPorts
 }: LessonWorkspaceScreenProps) {
+  useStudioSwitchRequirement(presentation?.switchScan);
+  const Coach = React.useContext(StudioPracticeCoach);
   const view = useStudioSession(studio, learnerKey, ports);
   const { session: s, saveState, ready, busy, error } = view;
   React.useEffect(() => {
@@ -222,7 +236,7 @@ function Workspace({
         window.speechSynthesis &&
         window.SpeechSynthesisUtterance),
   );
-  const canRead = !presentation || (presentation.readAloud && speechAvailable);
+  const canRead = !presentation || speechAvailable;
 
   const appearance = studioAppearance(studio.slug);
   const instrumentKind = instrumentFor(studio)?.kind;
@@ -297,7 +311,9 @@ function Workspace({
         : '';
   return (
     <section
-      className="aivo-workspace"
+      className="aivo-workspace" data-playable-lesson={ready || undefined}
+      data-functioning-level={presentation?.functioningLevel}
+      data-extra-wait-time={presentation?.extraWaitTime || undefined}
       data-reduced-motion={presentation?.reducedMotion || undefined}
     >
       <ScreenBrand />
@@ -495,7 +511,7 @@ function Workspace({
                 </button>
               )}
             </div>
-            {presentation?.readAloud && !speechAvailable && (
+            {presentation && !speechAvailable && (
               <p className="aivo-minor">
                 Read-aloud is unavailable on this device. A partner can read the
                 material with you.
@@ -517,6 +533,7 @@ function Workspace({
               <aside className="aivo-hint" id={hintId} role="status">
                 <strong>Hint</strong>
                 <p>{studio.hint}</p>
+                {canRead && <button type="button" onClick={() => audio.play({ label: 'Hint', text: studio.hint, language: 'en' })}>Hear the hint</button>}
               </aside>
             )}
             {presentation ? (
@@ -603,6 +620,8 @@ function Workspace({
                     </button>
                   )}
                 </div>
+                {Coach && <Coach attempt={view.practiceAttempt} canRevise={s.check?.status === "revise"}
+                  onRevise={() => view.edit(s.work)} />}
                 {s.check && (
                   <div
                     className="aivo-check"
@@ -610,6 +629,7 @@ function Workspace({
                     role="status"
                   >
                     <p>{s.check.message}</p>
+                    {canRead && <button type="button" onClick={() => audio.play({ label: 'Feedback', text: [s.check?.message, accepted && studio.feedback].filter(Boolean).join(' '), language: 'en' })}>Hear feedback</button>}
                     {accepted &&
                       studio.feedback &&
                       s.check.message !== studio.feedback && (

@@ -54,14 +54,15 @@ describe("FamilyReleasedReports", () => {
     canonical.getFamilyProgressReport.mockResolvedValue(
       ok({
         id: "report-1",
-        periodLabel: "Fall 2026",
+        reportingPeriod: { start: "2026-10-01", end: "2026-10-31", label: "Fall 2026" },
+        services: [{ serviceType: "speech", deliveredMinutes: 45 }],
         releasedAt: "2026-11-01T15:00:00.000Z",
         contentHash: "hash-v1",
         viewedAt: "2026-11-02T09:15:00.000Z",
         acknowledgedAt: null,
         summary: "Steady gains in oral reading fluency.",
         goals: [
-          { goalId: "g1", domain: "reading", statement: "Read grade-level passages", progress: "on track", snapshotAsOf: "2026-10-30T00:00:00.000Z" },
+          { goalId: "g1", domain: "reading", statement: "Read an adapted passage aloud", progress: "on track", narrative: "The team reviewed three recent samples.", snapshotAsOf: "2026-10-30T00:00:00.000Z" },
         ],
       }),
     );
@@ -70,10 +71,13 @@ describe("FamilyReleasedReports", () => {
       .mockResolvedValue(ok({ reports: [report({ viewedAt: "2026-11-02T09:15:00.000Z", acknowledgedAt: null })] }));
 
     render(<FamilyReleasedReports learnerId="learner-1" />);
-    fireEvent.click(await screen.findByRole("button", { name: /View report/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^familyIep\.engage\.reports\.view\b/ }));
 
     expect(canonical.getFamilyProgressReport).toHaveBeenCalledWith("report-1");
     expect(await screen.findByText("Steady gains in oral reading fluency.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Read an adapted passage aloud" })).toBeTruthy();
+    expect(screen.getByText("The team reviewed three recent samples.")).toBeTruthy();
+    expect(screen.getByText(`${R}.serviceMinutes:speech,45`)).toBeTruthy();
     expect(document.querySelector('[data-viewed-report="report-1"]')).toBeTruthy();
     // Separate viewed receipt shown, while acknowledge button remains independent (not acknowledged yet).
     await waitFor(() => expect(document.querySelector("[data-viewed]")).toBeTruthy());
@@ -93,7 +97,7 @@ describe("FamilyReleasedReports", () => {
       }),
     );
     const view = render(<FamilyReleasedReports learnerId="learner-1" />);
-    fireEvent.click(await screen.findByRole("button", { name: /View report/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^familyIep\.engage\.reports\.view\b/ }));
     expect(await screen.findByText("Learner 1 confidential summary")).toBeTruthy();
 
     canonical.listFamilyProgressReports.mockResolvedValue(ok({ reports: [] }));

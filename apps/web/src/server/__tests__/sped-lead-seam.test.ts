@@ -50,6 +50,9 @@ describe("SPED_LEAD admin-auth seam", () => {
     expect(can(sped, "progress:read")).toBe(true);
     expect(can(sped, "progress:write")).toBe(true);
     expect(can(sped, "audit:write")).toBe(true);
+    // D-14: a SPED lead is a district brain approver for a learner with no parent.
+    expect(can(sped, "brain:read")).toBe(true);
+    expect(can(sped, "brain:write")).toBe(true);
     // Denied by default — these are principal/district powers per the plan.
     expect(can(sped, "billing:manage")).toBe(false);
     expect(can(sped, "device:manage")).toBe(false);

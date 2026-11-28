@@ -34,11 +34,28 @@ export type ProfileRecommendationStatus =
 export type RecommendationDecisionScope = "family_b2c" | "school_governed";
 
 /** Wire shape of recommendation-svc's ProfileRecommendation (services/recommendation-svc/src/services/types.ts). */
+export interface DifficultyFollowUp {
+  actorId: string;
+  actorRole: string;
+  responseType: "decline";
+  context: { freeText: string | null };
+  recordedAt: string;
+  approvalStood: true;
+}
+
+export function difficultyApprovalStands(status?: string) {
+  return status === "APPROVED" || status === "AMENDED" || status === "APPLIED";
+}
+
 export interface ProfileRecommendation {
   id: string;
   learnerId: string;
   type: string; // e.g. "delivery_level_change" | "rebaseline_request"
+  policyVersion?: string;
   title: string;
+  /** Present on a D3 difficulty decision; derived from the viewer's verified relationship. */
+  difficultyDecision?: { canDecide: boolean; canRecordFollowUp?: boolean; rule: string };
+  followUpResponses?: DifficultyFollowUp[];
   parentSummary: string;
   /** Teacher projection of the same candidate; only sent to teacher relationships. */
   teacherSummary?: string | null;
@@ -85,6 +102,16 @@ export interface ProfileRecommendation {
   appliedAt?: string | null;
 }
 
+/** Read the D2 placement flag from the recommendation-svc projection. */
+export function requiresPlacementConsent(rec: ProfileRecommendation): boolean {
+  if (rec.type !== "delivery_level_change") return false;
+  const proposed = rec.proposedValue && typeof rec.proposedValue === "object"
+    ? rec.proposedValue as Record<string, unknown>
+    : null;
+  return rec.policyVersion === "delivery-policy/2" || proposed?.policyVersion === "delivery-policy/2" ||
+    proposed?.changeKind === "baseline_placement_v2_consent" || proposed?.changeKind === "placement_probe_consent";
+}
+
 const SVC = "recommendations";
 
 function ok<T>(data: T): Promise<Result<T>> {
@@ -115,13 +142,14 @@ function recommendationsUnavailable<T>(): Result<T> {
 /** Pending (parent-approval-gated) candidates for one learner, newest first. */
 export async function listPendingProfileRecommendations(
   learnerId: string,
+  includeDifficultyFollowUps = false,
 ): Promise<Result<ProfileRecommendation[]>> {
   const r = await viaService<
     { recommendations?: ProfileRecommendation[] },
     ProfileRecommendation[]
   >(
     SVC,
-    `/api/recommendations/learner/${encodeURIComponent(learnerId)}?status=PENDING`,
+    `/api/recommendations/learner/${encodeURIComponent(learnerId)}?${includeDifficultyFollowUps ? "includeDifficultyFollowUps=true" : "status=PENDING"}`,
     (w) => (Array.isArray(w?.recommendations) ? w.recommendations : []),
     // Fixture fallback (dev/demo runs only) keeps the historic empty list.
     () => ok<ProfileRecommendation[]>([]),
@@ -244,6 +272,46 @@ export function amendProfileRecommendation(
     `/api/recommendations/${encodeURIComponent(recommendationId)}/amend`,
     { method: "POST", body: { amendedValue } },
     (w) => w?.recommendation ?? null,
+    () => ok<ProfileRecommendation | null>(null),
+  );
+}
+
+export const difficultyVariations = {
+  smallerStep: { kind: "smaller_step", presentationStep: "half_band" },
+  slowerPacing: { kind: "same_level_with_supports", addedSupports: ["slower_pacing"] },
+  extraExamples: { kind: "same_level_with_supports", addedSupports: ["extra_worked_examples"] },
+  narrower_scope: { kind: "narrower_scope" },
+  slower_pace: { kind: "same_level_with_supports", addedSupports: ["slower_pacing"] },
+  extra_scaffolding: { kind: "same_level_with_supports", addedSupports: ["extra_worked_examples"] },
+  modality_preference: { kind: "same_level_with_supports", addedSupports: ["read_aloud_emphasis"] },
+} as const;
+
+export type DifficultyChoice = "accept" | "decline" | keyof typeof difficultyVariations;
+
+/** Context accompanies the decision for adult review; only the structured
+ * variation is eligible to change lesson generation. */
+export function decideDifficulty(
+  id: string,
+  choice: DifficultyChoice,
+  note: string,
+  skillStrand?: string,
+): Promise<Result<ProfileRecommendation | null>> {
+  const context = note.trim() ? { freeText: note.trim() } : undefined;
+  const varies = choice !== "accept" && choice !== "decline";
+  const variation = varies
+    ? { ...difficultyVariations[choice], ...(choice === "narrower_scope" ? { skillStrand } : {}) }
+    : undefined;
+  return viaServiceWrite<{
+    recommendation?: ProfileRecommendation;
+    approvalStands?: boolean;
+    followUpResponses?: DifficultyFollowUp[];
+  }, ProfileRecommendation | null>(
+    SVC,
+    `/api/recommendations/${encodeURIComponent(id)}/${varies ? "amend" : choice}`,
+    { method: "POST", body: { ...(variation ? { variation } : {}), ...(context ? { context } : {}) } },
+    (wire) => wire?.recommendation
+      ? { ...wire.recommendation, ...(wire.approvalStands && { followUpResponses: wire.followUpResponses }) }
+      : null,
     () => ok<ProfileRecommendation | null>(null),
   );
 }

@@ -68,6 +68,7 @@ export {
 } from "./adaptive/curriculum-target.js";
 export {
   resolveGradeTargets,
+  type GradeTargetFallbackReason,
   type GradeTargetResolution,
   type GradeTargetSource,
 } from "./adaptive/grade-target.js";

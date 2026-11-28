@@ -1,4 +1,7 @@
 import * as React from "react";
+import { AccountSecurity } from "./AccountSecurity";
+import { accountEntryEnabled } from "@mobile/accountEntry";
+import { clerkEnabled } from "@mobile/authProvider";
 import { View, Pressable, Switch, Share, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
@@ -367,14 +370,15 @@ export function Settings({ tablet }: { tablet?: boolean }) {
           <MobileCard style={!tablet ? { marginTop: 14 } : undefined}>
             <Text style={s.cardTitle}>{t("security")}</Text>
             <Text style={s.cardSub}>{t("securitySub")}</Text>
-            <Pressable onPress={() => setScreen("change-password")} accessibilityRole="button" style={s.linkRow}>
+            {(!accountEntryEnabled() || !clerkEnabled() || role === "learner") && <Pressable onPress={() => setScreen("change-password")} accessibilityRole="button" style={s.linkRow}>
               <Icon name="lock" size={18} color={C.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={s.rowTitle}>{t("changePassword")}</Text>
                 <Text style={s.rowSub}>{t("changePasswordSub")}</Text>
               </View>
               <Icon name="chevron" size={15} color={C.slateMutedLight} />
-            </Pressable>
+            </Pressable>}
+            {accountEntryEnabled() && clerkEnabled() && role !== "learner" && <AccountSecurity />}
             <ResultState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
               {(list) => {
                 const ordered = [...list].sort(

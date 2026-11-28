@@ -4,7 +4,8 @@ import { AppState as RNAppState, BackHandler } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { useLaunch } from "./launch/launchContext";
+import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, whenClerkReady, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { todayHintCache } from "@mobile/lib/todayCache";
 import { purgeNativeStageJournals } from "@mobile/lib/stageJournalStorage";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
@@ -32,6 +33,7 @@ import {
   SessionNavAuthority,
   type SessionOrigin,
 } from "@mobile/navigation/sessionLifecycle";
+import { accountEntryEnabled } from "@mobile/accountEntry";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { navIntent, type RouteIntent } from "@mobile/routeParity";
 import { commandLedger } from "@mobile/routeCommand";
@@ -97,7 +99,11 @@ export interface DetailRef {
   startAt?: "consent";
 }
 
+type LaunchSession = "pending" | "provider" | "renewing" | "ready" | "storage" | "unavailable";
 interface AppState {
+  launchSession: LaunchSession;
+  launchNavigationReady: boolean;
+  restartSignIn: () => void;
   /** The signed-in role, or null when on the login screen. The app is gated to this one role. */
   authRole: Role | null;
   /** Real authenticated user (id / role / tenant). Set by every sign-in path;
@@ -222,6 +228,12 @@ interface AppState {
 const Ctx = React.createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const { attempt } = useLaunch();
+  const [launchSession, setLaunchSession] = React.useState<LaunchSession>("pending");
+  const sessionComplete = React.useRef(false);
+  const [providerRevision, setProviderRevision] = React.useState(0);
+  const [resolvedNav, setResolvedNav] = React.useState<string | null>(null);
+  const [resolvedLearner, setResolvedLearner] = React.useState<string | null>(null);
   const [authRole, setAuthRole] = React.useState<Role | null>(null);
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
   const [nav, setNav] = React.useState<NavState>(() => initialNavState("home"));
@@ -550,6 +562,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // persist effect below may begin (overwriting the stale trail is the
       // correct outcome for a new explicit session).
       restoreDecision.current = { key, decided: true };
+      setResolvedNav(key);
       emitNavEvent("nav_source", { rung: "P4" });
       emitLaunchDecision({ origin: authority.current.origin, role: authRole, heldInvite: pendingInviteTokenRef.current, restoreOutcome: null });
       return;
@@ -568,6 +581,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // itself is stale (`alive` false / superseded).
       if (restoreDecision.current?.key === key) restoreDecision.current = { key, decided: true };
       if (!alive) return;
+      setResolvedNav(key);
       if (outcome.kind === "restored") {
         setNav(outcome.nav);
         emitNavEvent("nav_source", { rung: "P3" });
@@ -602,22 +616,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     void SecureStore.setItemAsync(key, serializeNav(nav)).catch(() => {});
   }, [nav, currentUser?.userId, authRole]);
 
-  // Rehydrate a persisted token on cold start (the Splash covers this latency).
-  // This is the ONE session start that may resume a persisted trail — and only
-  // if no explicit sign-in beat it to establishing the session.
+  // Cold restoration never exposes an expired token or a prior user's trail.
   React.useEffect(() => {
+    if (sessionComplete.current) return;
     let alive = true;
-    restoreSession().then((u) => {
+    let issue: "storage" | "provider" | "unavailable" | null = null;
+    setLaunchSession("pending");
+    restoreSession((reason) => {
+      if (!alive) return;
+      if (reason === "renewing") setLaunchSession("renewing");
+      else issue = reason;
+    }, () => alive).then((u) => {
       if (!alive) return;
       if (!u && consumePersistenceCleared()) setPersistenceCleared(true);
-      if (!u) return;
-      if (authority.current.origin !== null) return; // an explicit session already owns navigation
-      authority.current.beginSession("cold_restore");
-      setCurrentUser(u);
-      setAuthRole(currentActiveRole() ?? u.role);
-    });
+      if (issue) { setLaunchSession(issue); return; }
+      sessionComplete.current = true;
+      if (u && authority.current.origin === null) {
+        authority.current.beginSession("cold_restore");
+        setCurrentUser(u);
+        setAuthRole(currentActiveRole() ?? u.role);
+      }
+      setLaunchSession("ready");
+    }).catch(() => { if (alive) setLaunchSession("storage"); });
     return () => { alive = false; };
-  }, []);
+  }, [attempt, providerRevision]);
+  React.useEffect(() => {
+    if (launchSession !== "provider") return;
+    return whenClerkReady(() => setProviderRevision(revision => revision + 1));
+  }, [launchSession]);
+
+  const restartSignIn = React.useCallback(() => {
+    // Only a settled, failed restore can be expressly abandoned. The existing
+    // interceptor still governs protected sessions. Held links remain intact.
+    if ((launchSession !== "storage" && launchSession !== "unavailable") ||
+      !interceptNav({ kind: "logout", targetScreen: null })) return;
+    setLaunchSession("pending");
+    void authSignOut().then(() => {
+      sessionComplete.current = true;
+      setLaunchSession("ready");
+    }).catch(() => setLaunchSession("storage"));
+  }, [launchSession, interceptNav]);
 
   // Restore the persisted learner selection once we know who is signed in.
   React.useEffect(() => {
@@ -633,7 +671,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {
         /* storage unavailable — selection stays session-only, which still works */
-      });
+      }).finally(() => { if (alive) setResolvedLearner(userId); });
     return () => {
       alive = false;
     };
@@ -784,7 +822,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // flag that is the redesigned activation journey (consent → quick
         // start → starter profile → first activity → plans AFTER the
         // preview); the legacy wizard remains the default and the rollback.
-        if (opts?.parentOnboarding) navigate(activationV2Enabled() ? "activation" : "onboarding");
+        if (opts?.parentOnboarding) navigate((activationV2Enabled() || accountEntryEnabled()) ? "activation" : "onboarding");
       }
     },
     [resetNav, navigate],
@@ -894,9 +932,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [authRole, availableRoles, currentUser, resetNav, interceptNav, resetLearnerSelection]);
 
+  const launchNavigationReady = !authRole || (!!currentUser && resolvedNav === navStateKey(currentUser.userId, authRole) && resolvedLearner === currentUser.userId);
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, authorityUnverified, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, authorityUnverified, scenario],
+    () => ({ launchSession, launchNavigationReady, restartSignIn, authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, authorityUnverified, scenario, setScenario }),
+    [launchSession, launchNavigationReady, restartSignIn, authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, authorityUnverified, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

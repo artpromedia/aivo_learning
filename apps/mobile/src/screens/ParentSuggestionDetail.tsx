@@ -1,4 +1,5 @@
 import * as React from "react";
+import { DifficultyDecision } from "@mobile/components/DifficultyDecision";
 import { View } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -6,8 +7,8 @@ import { useTranslations } from "@mobile/i18n";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { decideProfileRecommendation, amendProfileRecommendation, dismissProfileRecommendationForNow, decisionConflict, suppressionActive, listRecommendationEngagements, type RecommendationEngagement, type ProfileRecommendation } from "@/lib/api/recommendation-approvals";
 import type { Result } from "@/lib/contracts/types";
-import { renderSuggestionValue, usePendingSuggestions, useSuggestionConnection, validSuggestionId, type ParentSuggestion } from "@mobile/lib/parentSuggestions";
-import { SuggestionButton, SuggestionChange, SuggestionState, suggestionStyles as s } from "./ParentSuggestions";
+import { renderSuggestionValue, useSuggestionConnection, validSuggestionId, type ParentSuggestion } from "@mobile/lib/parentSuggestions";
+import { SuggestionButton, SuggestionChange, SuggestionState, suggestionStyles as s, useSuggestionsWithFollowUps } from "./ParentSuggestions";
 
 type Decision = "approve" | "amend" | "decline" | "notNow";
 type Attempt = { decision: Decision; value: string };
@@ -26,7 +27,8 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
   const { navigate } = useApp();
   const t = useTranslations("mobile.pages.parentSuggestions");
   const connection = useSuggestionConnection();
-  const { result, reload } = usePendingSuggestions(learnerId, connection.offline);
+  const validId = validSuggestionId(id);
+  const { result, reload } = useSuggestionsWithFollowUps(validId ? learnerId : "", connection.offline);
   const [mode, setMode] = React.useState<Decision | null>(null);
   const [value, setValue] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -90,7 +92,7 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
   };
 
   const back = <SuggestionButton id="suggestions-back" label={t("back")} disabled={busy} onPress={() => navigate("parent-suggestions")} />;
-  if (!validSuggestionId(id)) return <SuggestionState kind="notFound" />;
+  if (!validId) return <SuggestionState kind="notFound" />;
   if (connection.offline && !row && !receipt) return <SuggestionState kind="offline" onRetry={retryConnection} />;
   if (!receipt && !row && (!result || result.status === "loading")) return <SuggestionState kind="loading" />;
   if (!receipt && !row && result?.status === "error") {
@@ -109,6 +111,11 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
     {suppressionActive(receipt) ? <Text testID="suggestions-suppressed" style={s.text}>{t("suppressed")}</Text> : null}{history}{back}
   </View>;
   if (!row) return null;
+  if (row.difficultyDecision) return <View testID="suggestions-detail" style={s.stack}>
+    <Text style={s.heading}>{row.title}</Text><Text style={s.text}>{row.parentSummary}</Text>
+    <DifficultyDecision key={row.id} row={row} offline={connection.offline} reload={reload} />
+    {history}{back}
+  </View>;
   const status: string = row.status;
   const terminal = state && !["failed", "unknownAck"].includes(state);
   const blocked = row.safety.affectsIEP ? "iep" : row.decisionScope === "school_governed" ? "school" : status === "EXPIRED" ? "expired" : status !== "PENDING" ? "notFound" : null;

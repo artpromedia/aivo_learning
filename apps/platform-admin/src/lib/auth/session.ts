@@ -1,3 +1,4 @@
+import { staffSsoRequired } from "./sso-config";
 import { isWorkforceSession, currentWorkforceSession } from "./workforce-session";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -59,7 +60,9 @@ export async function clearPlatformSession(): Promise<void> {
 async function openedCookie(): Promise<PlatformSession | null> {
   const store = await cookies();
   const raw = store.get(SESSION.cookieName)?.value;
-  return openPlatformSession<PlatformSession>(raw);
+  const session = await openPlatformSession<PlatformSession>(raw);
+  if (session && staffSsoRequired() && !isWorkforceSession(session)) return null;
+  return session;
 }
 
 /** Ordinary legacy consumers never receive a workforce bearer or a locally promotable workforce session. */

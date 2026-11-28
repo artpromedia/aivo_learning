@@ -1,6 +1,12 @@
+---
+status: current
+owner: model-program
+last_verified: 2026-11-27
+---
+
 # ADR 0024 — Dual-model tutoring inference: a default pool and an advanced pool with deterministic routing
 
-- **Status:** accepted (implementation landed behind a disabled flag; the two base models are NOT approved — see "Human governance still required")
+- **Status:** accepted — `AIVO_FEATURE_DUAL_MODEL_ROUTING: "true"` is configured at `stage: "internal_eval"`, `percent: "0"` with zero live learner traffic (`activeTrafficBindings: 0` in `docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json`); three base models (`hf:Qwen/Qwen2.5-7B-Instruct`, `hf:Qwen/Qwen3.8-27B`, `hf:Qwen/Qwen3.5-35B-A3B-FP8`) are listed in `APPROVED_BASE_MODELS`, `infra/runpod/fleet.json` has been retired in favor of `infra/runpod/deployments/dual-model/*.json`, and serving promotion remains `BLOCKED_REAL_ENV`
 - **Date:** 2026-09-08
 - **Owners:** model program / ai-svc platform / platform infrastructure
 

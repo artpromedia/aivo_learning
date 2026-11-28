@@ -281,9 +281,14 @@ test("readability: note self-describes as a heuristic, not a linguistic review",
   assert.match(v.note, /not a linguistic review/i);
 });
 
-test("readability never appears in hasHardFailure's key set (soft gate)", () => {
+test("WS2.5: readability-heuristic is a HARD gate for generated content", () => {
   const failing = { validatorKey: "readability-heuristic", version: "x", verdict: "fail" as const, note: "n" };
-  assert.equal(hasHardFailure([failing]), false);
+  assert.equal(hasHardFailure([failing]), true);
+
+  // Unsupported locale marks not-run (never auto-certified).
+  const unsupported = runReadabilityGate(lessonWith(), "4", "ja");
+  assert.equal(unsupported.verdict, "not-run");
+  assert.match(unsupported.note, /not_run/i);
 });
 
 // ---------------------------------------------------------------------------
@@ -354,14 +359,44 @@ test("runGroundingGates: hardFailure is false when every hard gate passes/not-ru
     lesson,
     target: { skillCode: "4.NF.2" },
     servedSkillCode: "4.NF.2",
-    requestedReadingDemand: "K", // near-certain readability "fail" for adult prose
+    requestedReadingDemand: "4",
     pinnedSources: [],
     citedSourceChunkIds: [],
   });
   assert.equal(hardFailure, false);
   const readability = verdicts.find((v) => v.validatorKey === "readability-heuristic")!;
-  // whatever readability found, it never blocks
-  assert.ok(readability.verdict === "pass" || readability.verdict === "fail" || readability.verdict === "not-run");
+  assert.equal(readability.verdict, "pass");
+
+  // WS2.5: Off-level prose at a strict Kindergarten delivery band is now a HARD block.
+  const complexLesson = lessonWith({
+    steps: [
+      { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+      {
+        id: "s2",
+        stage: "practice",
+        kind: "mcq",
+        prompt:
+          "Evaluate the proportional relationship systematically across multifaceted denominators to determine which fractional representation exhibits a strictly greater magnitude.",
+        simplePrompt: "Which is bigger?",
+        choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
+        hints: ["Compare the parts."],
+      },
+      { id: "s3", stage: "reflect", kind: "reflect", prompt: "r", choices: [{ t: "Fine" }, { t: "More" }], hints: [] },
+    ],
+  });
+  const blocked = runGroundingGates({
+    lesson: complexLesson,
+    target: { skillCode: "4.NF.2" },
+    servedSkillCode: "4.NF.2",
+    requestedReadingDemand: "K",
+    pinnedSources: [],
+    citedSourceChunkIds: [],
+  });
+  assert.equal(blocked.hardFailure, true);
+  assert.equal(
+    blocked.verdicts.find((v) => v.validatorKey === "readability-heuristic")?.verdict,
+    "fail",
+  );
 });
 
 test("runGroundingGates: hardFailure true when the answer key is objectively wrong", () => {

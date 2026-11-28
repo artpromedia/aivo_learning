@@ -47,6 +47,8 @@ export interface Result<T> {
 }
 
 export type Role = "learner" | "parent" | "caregiver" | "teacher" | "therapist"
+  | "counselor" | "paraprofessional" | "case_manager"
+  | "community_facilitator"
   | "platform_admin" | "district_admin" | "school_admin" | "sped_lead";
 
 export type FunctioningLevel = 1 | 2 | 3 | 4 | 5; // 1 = standard … 5 = pre-symbolic
@@ -339,6 +341,8 @@ export interface BrainProfile {
    * Optional for backward compatibility with older projections.
    */
   evidence?: { sensoryReported: boolean; energyReported: boolean; interestsReported: boolean; guideChosen: boolean };
+  /** J4: brain-svc's visual_identity — hex hues + pulse derived from the child's evidence. */
+  visualIdentity?: { primaryHue: string; secondaryHues: string[]; pulseRate: number | null };
 }
 
 // ---------- assessment ----------
@@ -1116,6 +1120,14 @@ export interface LearnerPlanInfo {
   priceLabel: string;
   amountCents?: number | null;
   sponsorshipType: "free" | "consumer" | "enterprise";
+  sponsor?: {
+    name: string;
+    contractId: string | null;
+    tierDisplayName: string;
+    termEndsAt: string | null;
+    whatSponsorSees: "aggregate_only" | "consented_summary";
+    dataOwnership: "family";
+  } | null;
   status: string;
   source: "assignment" | "tenant" | "none";
   cancelAtPeriodEnd: boolean;

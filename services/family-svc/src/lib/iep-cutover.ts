@@ -1,29 +1,13 @@
-/**
- * iep_canonical_cutover legacy-write guard (family-svc side).
+/** The authoritative tenant cutover decision fences the legacy IEP store.
+ * An unavailable setting stops the operation until it can be retried.
  *
- * docs/iep-platform/DATA_MIGRATION_PLAN.md §Pipeline step 7: a per-tenant
- * flag that, when ON, retires every legacy IEP WRITE route as a typed 410
- * naming the canonical services/iep-svc replacement. family-svc has no
- * write access of its own to identity-svc's district_settings (that
- * per-tenant override store — Sprint B2, services/identity-svc/src/routes
- * /feature-flags.ts), so this consults identity-svc's internal cross-service
- * read (GET /api/internal/iep/cutover) through @aivo/feature-flags'
- * storage-agnostic createTenantFlagResolver — SAME kill-switch > tenant-
- * override > env-default precedence and SAME 30s cache every other
- * consumer of that package gets. A loader failure (identity-svc
- * unreachable/unconfigured) degrades to the env default (OFF), the same
- * fail-open contract createTenantFlagResolver documents for every caller —
- * never a crash on a parent's contribution.
- *
- * Durability: this module has no @aivo/db / drizzle import of its own —
- * family-svc's request-time write path never touches identity-svc's
- * Postgres directly. The tenant override cached here is NOT in-memory-only
- * truth: `district_settings.feature_overrides` is a real drizzle-orm table
- * (@aivo/db) that identity-svc's `GET /api/internal/iep/cutover` and
- * `PATCH /api/admin/tenants/:id/flags/:flagKey` read and write, so the
- * override survives a family-svc pod restart exactly as any other
- * `district_settings`-backed flag does.
- */
+ * Durability: this module does not connect to identity-svc's Postgres. The
+ * resolver's loadOverrides reads identity-svc's internal
+ * `GET /api/internal/iep/cutover`, which reads the durable
+ * `district_settings.feature_overrides` row through `@aivo/db` / `drizzle-orm`
+ * (`services/identity-svc/src/lib/iep-cutover.ts`). `cacheTtlMs: 0` and
+ * `requireOverrideRead: true` mean every call reads that row and a failed read
+ * is an error, so no tenant override lives only in this pod's memory. */
 import { createTenantFlagResolver, type TenantFlagResolver } from "@aivo/feature-flags";
 import { internalServiceToken } from "@aivo/security";
 
@@ -43,20 +27,21 @@ export class IepCanonicalCutoverError extends Error {
 
 async function loadOverrides(tenantId: string): Promise<{ iepCanonicalCutover: boolean } | null> {
   const base = identitySvcUrl();
-  if (!base) return null; // unconfigured (dev/test without IDENTITY_SVC_URL) → env default (OFF)
+  if (!base) throw new Error("Identity service URL is required for IEP routing");
   const url = `${base}/api/internal/iep/cutover?tenantId=${encodeURIComponent(tenantId)}`;
   const res = await fetch(url, {
     headers: { "x-internal-key": internalServiceToken() },
     signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) throw new Error(`identity-svc iep-cutover read failed: ${res.status}`);
-  const body = (await res.json()) as { enabled?: boolean };
-  return { iepCanonicalCutover: !!body.enabled };
+  const body = (await res.json()) as { tenantId?: unknown; enabled?: unknown } | null;
+  if (body?.tenantId !== tenantId || typeof body.enabled !== "boolean") throw new Error("Invalid tenant cutover decision");
+  return { iepCanonicalCutover: body.enabled };
 }
 
 let resolver: TenantFlagResolver | null = null;
 function getResolver(): TenantFlagResolver {
-  if (!resolver) resolver = createTenantFlagResolver({ loadOverrides });
+  if (!resolver) resolver = createTenantFlagResolver({ loadOverrides, cacheTtlMs: 0, requireOverrideRead: true });
   return resolver;
 }
 
@@ -70,7 +55,7 @@ export function __resetIepCutoverResolverForTests(): void {
 export function __setIepCutoverLoaderForTests(
   loader: ((tenantId: string) => Promise<{ iepCanonicalCutover: boolean } | null>) | null,
 ): void {
-  resolver = loader ? createTenantFlagResolver({ loadOverrides: loader }) : null;
+  resolver = loader ? createTenantFlagResolver({ loadOverrides: loader, cacheTtlMs: 0, requireOverrideRead: true }) : null;
 }
 
 /**
@@ -83,8 +68,11 @@ export async function assertLegacyIepWritesAllowed(
   tenantId: string,
   canonical: string,
 ): Promise<void> {
-  const flags = await getResolver().resolveForTenant(tenantId);
-  if (flags.iepCanonicalCutover) {
+  if (await isIepCanonicalCutoverEnabled(tenantId)) {
     throw new IepCanonicalCutoverError(canonical);
   }
+}
+
+export async function isIepCanonicalCutoverEnabled(tenantId: string): Promise<boolean> {
+  return (await getResolver().resolveForTenant(tenantId)).iepCanonicalCutover;
 }

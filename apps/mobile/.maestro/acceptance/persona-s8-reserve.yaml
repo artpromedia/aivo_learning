@@ -1,0 +1,75 @@
+appId: com.aivo.mobile
+name: S8 opens three distinct learner lessons with the network disabled
+tags:
+  - persona-acceptance
+  - android-only
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- assertTrue: ${MAESTRO_S8_PROMPT_1 !== MAESTRO_S8_PROMPT_2 && MAESTRO_S8_PROMPT_2 !== MAESTRO_S8_PROMPT_3 && MAESTRO_S8_PROMPT_1 !== MAESTRO_S8_PROMPT_3}
+- scrollUntilVisible:
+    element:
+      id: "today-offline-reserve-depth-3"
+    direction: DOWN
+    timeout: 30000
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element:
+      id: "today-start-offline-reserve"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "today-start-offline-reserve"
+- extendedWaitUntil:
+    visible:
+      id: "studio-offline-reserve-banner"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "studio-active-prompt"
+      text: ${MAESTRO_S8_PROMPT_1}
+    timeout: 30000
+- back
+- scrollUntilVisible:
+    element:
+      id: "today-start-offline-reserve"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "today-start-offline-reserve"
+- extendedWaitUntil:
+    visible:
+      id: "studio-offline-reserve-banner"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "studio-active-prompt"
+      text: ${MAESTRO_S8_PROMPT_2}
+    timeout: 30000
+- back
+- scrollUntilVisible:
+    element:
+      id: "today-start-offline-reserve"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "today-start-offline-reserve"
+- extendedWaitUntil:
+    visible:
+      id: "studio-offline-reserve-banner"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "studio-active-prompt"
+      text: ${MAESTRO_S8_PROMPT_3}
+    timeout: 30000

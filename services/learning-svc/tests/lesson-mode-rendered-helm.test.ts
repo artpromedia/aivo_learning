@@ -136,9 +136,10 @@ const noScorecardOnDisk = () => {
 };
 
 for (const environment of ["staging", "production"] as const) {
-  test(`${environment}: the shared pin still renders authored_only, with no scorecard wiring, and the pod boots as pending certification`, { skip: SKIP }, () => {
+  test(`${environment}: the shared pin renders the expected mode, with no scorecard wiring, and boots honestly`, { skip: SKIP }, () => {
     const rendered = render(environment);
-    assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, "authored_only", "C10 must not move the shared pin");
+    const expectedMode = environment === "staging" ? "llm_test_bridge" : "authored_only";
+    assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, expectedMode, `${environment} must keep its approved pin`);
     assert.equal(rendered.env.NODE_ENV, environment, "the boot gate binds (prod-like NODE_ENV)");
     assert.equal(rendered.env.LESSON_SCORECARD_PATH, undefined);
     assert.equal(rendered.env.LESSON_IMAGE_DIGEST, undefined);
@@ -148,18 +149,30 @@ for (const environment of ["staging", "production"] as const) {
     assert.ok(rendered.envFromConfigMaps.includes("aivo-enterprise-flags"));
 
     const env = effectiveEnv(rendered);
-    const boot = verifyLessonScorecardBoot({ ...env }, noScorecardOnDisk, () => {});
-    assert.deepEqual(boot, { mode: "authored_only", certification: "not-required", errors: [] }, "the pin must keep booting");
+    // In staging, AIVO_TEST_BRIDGE_TENANTS is injected at runtime from Vault secret aivo-test-bridge-secrets.
+    const bootEnv = environment === "staging"
+      ? { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" }
+      : { ...env };
+    const boot = verifyLessonScorecardBoot(bootEnv, noScorecardOnDisk, () => {});
+    assert.deepEqual(
+      boot,
+      environment === "staging"
+        ? { mode: "llm_test_bridge", certification: "test-bridge", errors: [] }
+        : { mode: "authored_only", certification: "not-required", errors: [] },
+      "the pin must keep booting",
+    );
     const decision = lessonServingDecision(env);
-    assert.equal(decision.state, "authored_only");
-    assert.equal(decision.configuredMode, "authored_only");
-    assert.equal(decision.pendingCertification, true);
+    assert.equal(decision.state, expectedMode);
+    assert.equal(decision.configuredMode, expectedMode);
+    assert.equal(decision.pendingCertification, environment === "production");
     assert.equal(decision.targetMode, "llm_required");
-    assert.match(describeLessonServing(decision), /PENDING CERTIFICATION, target llm_required/);
+    if (environment === "production") {
+      assert.match(describeLessonServing(decision), /PENDING CERTIFICATION, target llm_required/);
+    }
     // The effective kill-switch source differs by environment and is stated,
     // not assumed: staging's shared values set the flag "true" in `env`
     // (which beats the ConfigMap's "false"); production inherits the
-    // ConfigMap's "false". Neither changes authored_only serving.
+    // ConfigMap's "false". Neither changes production's authored_only serving.
     assert.equal(decision.killSwitch, environment === "production" ? GENERATED_LESSONS_FLAG_ENV : null);
   });
 

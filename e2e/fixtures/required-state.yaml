@@ -81,7 +81,7 @@ canonical:
     # Derived-account local-part tags (parent+<tag>@domain). Accounts are never
     # deleted by any verb — the tags exist so the manifest can report which
     # identities are E2E-managed without ever printing an address.
-    accountTags: [e2e-foreign, e2e-collab, e2e-teacher, e2e-caregiver, e2e-therapist]
+    accountTags: [e2e-foreign, e2e-collab, e2e-collab-caregiver, e2e-teacher, e2e-caregiver, e2e-therapist]
     # TRANSIENT learners (mobile E2E P06): the onboarding-school journeys must
     # add a learner every run (they exercise "Add a learner"). Their per-run
     # names used to carry no marker (Ext<run>s<shard>), so nothing could ever

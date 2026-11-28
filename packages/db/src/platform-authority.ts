@@ -167,7 +167,7 @@ export async function checkAccessTokenAuthority(
                  sid
                    ? sql`EXISTS (SELECT 1 FROM sessions s
                           WHERE s.id = ${sid}::uuid AND s.user_id = u.id
-                            AND s.expires_at > now())`
+                            AND s.expires_at > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))`
                    : sql`NULL::boolean`
                } AS session_live,
                ${
@@ -212,7 +212,7 @@ export async function checkAccessTokenAuthority(
                  impersonatedBy && impersonatorSid
                    ? sql`EXISTS (SELECT 1 FROM sessions os
                           WHERE os.id = ${impersonatorSid}::uuid AND os.user_id = ${impersonatedBy}::uuid
-                            AND os.expires_at > now())`
+                            AND os.expires_at > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))`
                    : sql`NULL::boolean`
                } AS impersonator_session_live
           FROM users u

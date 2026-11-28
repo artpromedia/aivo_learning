@@ -10,6 +10,13 @@
 import { isHumanOrObserved } from "./provenance";
 import { type StoryboardStage, type WatchMode, type EvidenceRef } from "./types";
 
+export type NarrationTranslator = (key: string, values?: Record<string, string | number>) => string;
+
+interface NarrationLocalization {
+  locale: string;
+  translate: NarrationTranslator;
+}
+
 /** Join a list into "a, b, and c" / "a and b" / "a". */
 export function humanJoin(items: string[]): string {
   const xs = items.filter(Boolean);
@@ -39,7 +46,8 @@ function sourcePhrases(stage: StoryboardStage): string[] {
 }
 
 /** One screen-reader line for a stage: "Step N of M. Title. …". */
-export function narrateStage(stage: StoryboardStage, firstName: string, mode: WatchMode): string {
+export function narrateStage(stage: StoryboardStage, firstName: string, mode: WatchMode, localization?: NarrationLocalization): string {
+  if (localization) return localizedStage(stage, firstName, mode, localization);
   const name = firstName.trim() || "your learner";
   const head = `Step ${stage.index} of 7. ${stage.title}.`;
 
@@ -68,6 +76,24 @@ export function narrateStage(stage: StoryboardStage, firstName: string, mode: Wa
   return `${head} ${capitalize(items)} added for ${name}${basedOn}.`;
 }
 
+function localizedStage(stage: StoryboardStage, firstName: string, mode: WatchMode, { locale, translate: t }: NarrationLocalization) {
+  const name = firstName.trim() || t("learner");
+  const head = t("stage", { index: stage.index, title: stage.title });
+  if (mode === "live" && !stage.reached) return `${head} ${t("pending")}`;
+  const list = new Intl.ListFormat(locale);
+  const items = list.format(stage.decisions.map(d => d.title));
+  const lead = mode === "replay" ? "replayAdded" : stage.indeterminate ? "adding" : "added";
+  const body = items ? t(lead, { items, name }) : stage.caption;
+  const sources = [...new Set(stage.decisions.flatMap(d => d.provenance.sources)
+    .filter(s => isHumanOrObserved(s.source)).map(s => t(`sources.${s.source}`)))];
+  return [
+    head,
+    body,
+    sources.length ? t("evidence", { sources: list.format(sources) }) : "",
+    mode === "live" && stage.indeterminate ? t("progress") : "",
+  ].filter(Boolean).join(" ");
+}
+
 function capitalize(s: string): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
@@ -90,7 +116,23 @@ export function textAlternative(args: {
   learnerFirstName: string;
   mode: WatchMode;
   stages: StoryboardStage[];
+  localization?: NarrationLocalization;
 }): string {
+  if (args.localization) {
+    const { locale, translate: t } = args.localization;
+    const name = args.learnerFirstName.trim() || t("learner");
+    const list = new Intl.ListFormat(locale);
+    return [t("opening", { name }), t(args.mode), ...args.stages.flatMap(stage => [
+      narrateStage(stage, name, args.mode, args.localization),
+      ...stage.decisions.map(decision => {
+        const sources = list.format(decision.provenance.sources.map(source => t(`sources.${source.source}`)));
+        const confidence = decision.provenance.needsMoreEvidence
+          ? t("moreEvidence")
+          : t("confidence", { confidence: t(`confidenceLevel.${decision.provenance.confidence}`) });
+        return `• ${decision.title}. ${decision.summary} ${t("evidence", { sources })} ${confidence}`;
+      }),
+    ])].join("\n");
+  }
   const lines: string[] = [];
   lines.push(twoBrainDescription(args.learnerFirstName));
   lines.push(

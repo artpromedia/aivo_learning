@@ -147,6 +147,15 @@ export function validateIepUpload(name: string, contentType: string, body: Buffe
 
 // ── contract shape (matches the web review UI's IepIngestion type) ───────────
 
+/** A conditional finalize must see exactly the decisions and text the web
+ * draft preflight validated, regardless of the order returned by Postgres. */
+function reviewToken(items: any[]): string {
+  const fields = items.map((item) => [item.id, item.kind, item.decision,
+    item.decision === "amended" && item.editedText ? item.editedText : item.text]);
+  fields.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
+}
+
 function toIngestionContract(
   ing: any,
   items: any[],
@@ -174,6 +183,7 @@ function toIngestionContract(
     fileName: ing.sourceFileName,
     status: ing.status,
     sourceText,
+    reviewToken: reviewToken(items),
     items: itemsOut,
     counts: { accepted, pending: itemsOut.length - accepted - rejected, rejected },
     draftProfileId: ing.draftProfileId || undefined,
@@ -193,7 +203,7 @@ const DECISION_ALIAS: Record<string, string> = { accept: "accepted", edit: "amen
  * a reference to it on a family request only when it is scan-clean, was
  * uploaded for this purpose, and by the person sending the request.
  */
-const UPLOAD_PURPOSES = new Set(["iep_import", "family_request_attachment"]);
+const UPLOAD_PURPOSES = new Set(["iep_import", "family_request_attachment", "private_family_import"]);
 /** Kept until deleted by a person; the retention job has no clock for it. */
 const RECORD_ATTACHMENT_RETENTION = "record_attachment";
 
@@ -266,8 +276,10 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
 
       if (!learnerId) return reply.status(400).send({ error: "Missing learnerId field." });
       if (!UPLOAD_PURPOSES.has(purpose)) {
-        return reply.status(400).send({ error: "purpose must be iep_import or family_request_attachment.", code: "bad_purpose" });
+        return reply.status(400).send({ error: "Unknown IEP upload purpose.", code: "bad_purpose" });
       }
+      const privateFamily = purpose === "private_family_import";
+      if (privateFamily && user.role !== "PARENT") return reply.status(403).send({ error: "Only a guardian can create a private family import." });
       const isAttachment = purpose === "family_request_attachment";
       if (isAttachment) {
         // An attachment is part of the request it is sent with: it is kept
@@ -349,7 +361,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
             tenantId: learner.tenantId ?? null, learnerId: learner.id,
             uploadedBy: typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null,
             fileName: displayName, mimeType: fileMimetype || "application/octet-stream",
-            sizeBytes: fileBuffer.length, sha256: createHash("sha256").update(fileBuffer).digest("hex"), storageKey,
+            sizeBytes: fileBuffer.length, sha256: createHash("sha256").update(fileBuffer).digest("hex"), storageKey, privateFamily,
             scanStatus: "pending_scan", extractionStatus: "upload_pending", retentionMode,
             retainUntil: retentionMode === "retain_30d" ? new Date(now.getTime() + 30 * 86_400_000) : null,
           }).returning();
@@ -435,8 +447,14 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           }
         }
       } else {
-        // Images (mobile camera scans) go through the OCR provider ONLY.
-        const ocr = await ocrExtractText(fileBuffer, fileMimetype || "application/octet-stream");
+        // Images (mobile camera scans) go through the OCR provider (or the T0
+        // test bridge for allow-listed bridge tenants when OCR_SVC_URL is absent).
+        const ocr = await ocrExtractText(
+          fileBuffer,
+          fileMimetype || "application/octet-stream",
+          fetch,
+          { tenantId: learner.tenantId ?? null, learnerId: learner.id },
+        );
         if (ocr.ok) {
           documentText = ocr.text.replace(/\r\n/g, "\n");
           extractionStatus = "complete";
@@ -539,6 +557,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         .where(eq(iepIngestionItems.ingestionId, ing.id))
         .orderBy(asc(iepIngestionItems.createdAt));
       const sourceDoc = await loadDocument(db, ing.sourceDocumentId);
+      if (sourceDoc?.privateFamily && sourceDoc.uploadedBy !== user.sub) return reply.status(404).send({ error: "Not found" });
       // sourceText is returned only by the upload response (the web engine
       // behaved the same) — the stored bytes never re-enter read paths here.
       return {
@@ -586,6 +605,9 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       if (!learner || !(await checkIepAccess(db, user, learner)) || user.role === "LEARNER") {
         return reply.status(404).send({ error: "Not found" }); // non-disclosing
       }
+      const source = await loadDocument(db, ing.sourceDocumentId);
+      if (source?.privateFamily && source.uploadedBy !== user.sub) return reply.status(404).send({ error: "Not found" });
+      if (source?.privateFamily && ing.status === "done") return reply.status(409).send({ code: "family_review_saved", error: "This private review has already been saved." });
       const [item] = await db
         .select()
         .from(iepIngestionItems)
@@ -644,7 +666,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         security: [{ bearerAuth: [] }],
         body: {
           type: "object",
-          properties: { draftProfileId: { type: "string", maxLength: 64 } },
+          properties: { draftProfileId: { type: "string", maxLength: 64 }, expectedReview: { type: "string", pattern: "^[a-f0-9]{64}$" } },
         },
       },
       preHandler: authenticate,
@@ -653,7 +675,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const { id } = req.params as { id: string };
-      const body = (req.body ?? {}) as { draftProfileId?: string };
+      const body = (req.body ?? {}) as { draftProfileId?: string; expectedReview?: string };
       if (!/^[0-9a-f-]{36}$/i.test(id)) return reply.status(404).send({ error: "Not found" });
       const [ing] = await db.select().from(iepIngestions).where(eq(iepIngestions.id, id)).limit(1);
       if (!ing) return reply.status(404).send({ error: "Not found" });
@@ -662,10 +684,18 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         return reply.status(404).send({ error: "Not found" }); // non-disclosing
       }
 
+      // The materializer needs the REAL stored source document (id + sha256).
+      // Tombstoned rows keep both, so retention purges never block a replay.
+      const sourceDocument = await loadDocument(db, ing.sourceDocumentId);
+      if (!sourceDocument || sourceDocument.privateFamily) return reply.status(404).send({ error: "Not found" });
+
       const items = await db
         .select()
         .from(iepIngestionItems)
         .where(eq(iepIngestionItems.ingestionId, id));
+      if (body.expectedReview && body.expectedReview !== reviewToken(items)) {
+        return reply.status(409).send({ code: "review_changed", error: "The ingestion review changed. Reload it before creating a draft." });
+      }
       const accepted = items.filter((i: any) => i.decision === "accepted" || i.decision === "amended");
       if (accepted.length === 0) {
         return reply.status(400).send({ error: "Accept at least one item first.", code: "no_accepted_items" });
@@ -674,11 +704,6 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const alreadyFinalized = ing.status === "done";
       const draftProfileId =
         ing.draftProfileId || (body.draftProfileId ? String(body.draftProfileId).slice(0, 64) : "");
-
-      // The materializer needs the REAL stored source document (id + sha256).
-      // Tombstoned rows keep both, so retention purges never block a replay.
-      const sourceDocument = await loadDocument(db, ing.sourceDocumentId);
-      if (!sourceDocument) return reply.status(404).send({ error: "Not found" });
 
       const reviewerId =
         typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null;
@@ -761,7 +786,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const user = (req as any).user;
       const { id } = req.params as { id: string };
       const doc = await loadDocument(db, id);
-      if (!doc || doc.deletedAt) return reply.status(404).send({ error: "Not found" });
+      if (!doc || doc.deletedAt || (doc.privateFamily && doc.uploadedBy !== user.sub)) return reply.status(404).send({ error: "Not found" });
       const learner = await loadLearner(db, doc.learnerId);
       // Cross-tenant / unauthorized ids answer the SAME 404 — no existence oracle.
       if (!learner || !(await checkIepAccess(db, user, learner))) {
@@ -806,7 +831,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const user = (req as any).user;
       const { id } = req.params as { id: string };
       const doc = await loadDocument(db, id);
-      if (!doc || doc.deletedAt) return reply.status(404).send({ error: "Not found" });
+      if (!doc || doc.deletedAt || (doc.privateFamily && doc.uploadedBy !== user.sub)) return reply.status(404).send({ error: "Not found" });
       const learner = await loadLearner(db, doc.learnerId);
       if (!learner || !(await checkIepAccess(db, user, learner))) {
         return reply.status(404).send({ error: "Not found" }); // non-disclosing

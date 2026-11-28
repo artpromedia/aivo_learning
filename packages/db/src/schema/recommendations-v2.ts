@@ -201,3 +201,37 @@ export const recommendationEngagements = pgTable(
 );
 
 export type RecommendationEngagementRow = typeof recommendationEngagements.$inferSelect;
+
+/**
+ * Durable post-approval approver follow-up responses (migration 0469 / D-08).
+ * Records a later decline (with sanitized approver context) after a difficulty
+ * recommendation was already approved so other approvers see it across pod
+ * restarts without altering the governing decision or polluting evidence_json.
+ */
+export const recommendationFollowUps = pgTable(
+  "recommendation_follow_ups",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    recommendationId: uuid("recommendation_id")
+      .notNull()
+      .references(() => profileRecommendationsV2.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    actorId: text("actor_id").notNull(),
+    actorRole: varchar("actor_role", { length: 40 }).notNull(),
+    responseType: varchar("response_type", { length: 30 }).notNull().default("decline"),
+    contextJson: jsonb("context_json").notNull().default({}),
+    approvalStood: boolean("approval_stood").notNull().default(true),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("recommendation_follow_ups_tenant_rec_idx").on(
+      table.tenantId,
+      table.recommendationId,
+      table.recordedAt,
+    ),
+    index("recommendation_follow_ups_learner_idx").on(table.learnerId),
+  ],
+);
+
+export type RecommendationFollowUpRow = typeof recommendationFollowUps.$inferSelect;

@@ -8,7 +8,8 @@
  * learner's weekly minutes are not spent by homework.
  *
  *   Free     unavailable
- *   Pro      limited: 7,200 active seconds per subscription month
+ *   Pro      limited: 7,200 active seconds per subscription month, scaled by
+ *            an approved extended-time accommodation (HW-13, `timeFactor`)
  *   Premium  unlimited (no overage, no cap)
  *
  * under the November 2026 family offer. Under the baseline offer Homework
@@ -125,6 +126,35 @@ export interface ResolveHomeworkHelperInput {
   usedSeconds?: number;
   /** The current subscription month, when the plan is metered. */
   window?: SubscriptionMonthWindow | null;
+  /**
+   * HW-13: how much more time this learner's approved accommodations give
+   * (`homeworkHelperTimeFactor`). A limited allowance is scaled by it, so a
+   * learner with extended time gets the same amount of help, not less.
+   * Absent or 1: the allowance as the offer states it.
+   */
+  timeFactor?: number | null;
+}
+
+/** HW-13: the allowance scaling an approved extended-time accommodation gives (time and a half). */
+export const HOMEWORK_HELPER_EXTENDED_TIME_FACTOR = 1.5;
+/** The most any accommodation scales the allowance by (double time). */
+export const HOMEWORK_HELPER_MAX_TIME_FACTOR = 2;
+
+/**
+ * HW-13: the time factor for a learner, from their APPROVED access settings
+ * (the governed profile, never a client field). `extendedTime` alone gives
+ * time and a half; an explicit approved multiplier (for example 2 for double
+ * time) is used when given, clamped to 1..2. Anything else is 1.
+ */
+export function homeworkHelperTimeFactor(input: { extendedTime?: boolean | null; multiplier?: number | null } = {}): number {
+  const explicit = typeof input.multiplier === "number" && Number.isFinite(input.multiplier) ? input.multiplier : null;
+  if (explicit !== null && explicit > 1) return Math.min(HOMEWORK_HELPER_MAX_TIME_FACTOR, explicit);
+  return input.extendedTime === true ? HOMEWORK_HELPER_EXTENDED_TIME_FACTOR : 1;
+}
+
+function scaledLimit(limitSeconds: number, factor: number | null | undefined): number {
+  const f = typeof factor === "number" && Number.isFinite(factor) ? Math.min(HOMEWORK_HELPER_MAX_TIME_FACTOR, Math.max(1, factor)) : 1;
+  return Math.ceil(limitSeconds * f);
 }
 
 export interface HomeworkHelperEntitlement {
@@ -155,6 +185,8 @@ export interface HomeworkHelperEntitlement {
   drawsOnWeeklyLearningPool: boolean;
   /** The lowest plan that would lift the denial, or `null`. */
   recommendedPlanId: "pro" | "premium" | null;
+  /** HW-13: present (above 1) only when an accommodation scaled the limited allowance. */
+  timeFactor?: number;
 }
 
 export function resolveHomeworkHelperEntitlement(
@@ -239,7 +271,8 @@ export function resolveHomeworkHelperEntitlement(
     };
   }
 
-  const limitSeconds = hh.monthlyActiveSeconds ?? 0;
+  const baseLimit = hh.monthlyActiveSeconds ?? 0;
+  const limitSeconds = scaledLimit(baseLimit, input.timeFactor);
   const remainingSeconds = Math.max(0, limitSeconds - usedSeconds);
   const exhausted = remainingSeconds <= 0;
   return {
@@ -252,6 +285,7 @@ export function resolveHomeworkHelperEntitlement(
     periodStart: input.window ? input.window.periodStart.toISOString() : null,
     resetsAt: input.window ? input.window.periodEnd.toISOString() : null,
     recommendedPlanId: exhausted ? "premium" : null,
+    ...(limitSeconds > baseLimit ? { timeFactor: limitSeconds / baseLimit } : {}),
   };
 }
 

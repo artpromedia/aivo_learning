@@ -7,19 +7,33 @@ working — but now it is refreshed EVERY session instead of only at clone/recom
 which is what fixes the audit's "brain snapshot lags" gap. When the aggregate crosses a mastery
 band a `mastery_threshold` snapshot is written for the brain's version history.
 
-The pure helpers (`mean_p_by_subject`, `mastery_band`) are unit-tested; the brain-state write is
-best-effort (a missing brain_states row or table is a no-op, never an error on the hot path).
+The pure helpers (`mean_p_by_subject`, `mastery_band`) are unit-tested; the brain-state update is
+a best-effort command to brain-svc's inbox (brain-svc is the only brain_states writer), never an
+error on the hot path.
 """
 from __future__ import annotations
 
 import json
+import logging
+import os
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
-from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from mastery_svc.models.tables import LearnerSkillMastery
+
+httpx: Any
+try:
+    import httpx as _httpx
+    httpx = _httpx
+except ImportError:  # pragma: no cover — optional in ML-only environments without HTTP deps
+    httpx = None
+
+logger = logging.getLogger("mastery-svc.aggregate")
+BRAIN_SVC_URL = os.environ.get("BRAIN_SVC_URL", "http://localhost:3002")
+INTERNAL_SERVICE_TOKEN = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
 
 # Canonical bands — identical thresholds to @aivo/scoring masteryLevelFromScore.
 _BANDS = [(0.15, "not_started"), (0.40, "emerging"), (0.65, "approaching"), (0.90, "on_grade_level")]
@@ -54,55 +68,62 @@ def subject_mean(db: Session, learner_id: str, subject: str) -> float | None:
 
 
 def sync_brain_state_aggregate(db: Session, learner_id: str, subject: str) -> dict | None:
-    """Write the subject's mean-p aggregate back into the latest brain_states row, and snapshot it
-    when the band changed. Best-effort and self-contained: rolls back and returns None if brain_states
-    is absent (e.g. unit-test SQLite) so the caller's already-committed skill update is unaffected."""
+    """Ask brain-svc (the single brain_states writer, J4.2) to re-project the subject from the
+    canonical per-skill rows; brain-svc reads the mean itself and writes the band-crossing
+    snapshot. Best-effort: any failure returns None and the caller's committed skill update
+    is unaffected."""
     try:
         mean = subject_mean(db, learner_id, subject)
         if mean is None:
             return None
-        brain = db.execute(
-            text(
-                "SELECT id, version, mastery_levels FROM brain_states "
-                "WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"
-            ),
-            {"lid": learner_id},
-        ).mappings().first()
-        if not brain:
-            return None
-
-        levels = brain["mastery_levels"]
-        if isinstance(levels, str):
-            levels = json.loads(levels)
-        levels = dict(levels or {})
-        old = levels.get(subject)
-        old_val = float(old) if isinstance(old, (int, float)) else None
-        levels[subject] = mean
-
-        now = datetime.now(UTC).replace(tzinfo=None)
-        db.execute(
-            text("UPDATE brain_states SET mastery_levels = :ml, updated_at = :now WHERE id = :id"),
-            {"ml": json.dumps(levels), "now": now, "id": brain["id"]},
-        )
-
-        crossed = old_val is None or mastery_band(old_val) != mastery_band(mean)
-        if crossed:
-            db.execute(
-                text(
-                    "INSERT INTO brain_state_snapshots (id, brain_state_id, learner_id, version, trigger, snapshot, created_at) "
-                    "VALUES (:id, :bsid, :lid, :ver, 'mastery_threshold', :snap, :now)"
-                ),
-                {
-                    "id": str(uuid.uuid4()),
-                    "bsid": brain["id"],
-                    "lid": learner_id,
-                    "ver": int(brain["version"] or 1),
-                    "snap": json.dumps({"mastery_levels": levels, "subject": subject, "mean": mean, "band": mastery_band(mean)}),
-                    "now": now,
-                },
+        tenant_id = (
+            db.query(LearnerSkillMastery.tenant_id)
+            .filter(
+                LearnerSkillMastery.learner_id == learner_id,
+                LearnerSkillMastery.tenant_id.isnot(None),
             )
-        db.commit()
-        return {"subject": subject, "mean": mean, "band_crossed": crossed}
+            .limit(1)
+            .scalar()
+        )
     except Exception:
         db.rollback()
         return None
+    if not tenant_id or not INTERNAL_SERVICE_TOKEN or httpx is None:
+        logger.warning(
+            json.dumps({
+                "event": "mastery.brain_aggregate_skipped",
+                "learnerId": learner_id,
+                "reason": "no_tenant" if not tenant_id else ("no_httpx" if httpx is None else "no_service_token"),
+            })
+        )
+        return None
+    command = {
+        "commandType": "brain.mastery_aggregate.sync",
+        "idempotencyKey": f"mastery-aggregate:{learner_id}:{subject}:{uuid.uuid4().hex}",
+        "tenantId": str(tenant_id),
+        "learnerId": learner_id,
+        "sourceService": "mastery-svc",
+        "observedAt": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "payload": {"subjectKey": subject},
+    }
+    try:
+        res = httpx.post(
+            f"{BRAIN_SVC_URL.rstrip('/')}/api/brain/inbox/commands",
+            json=command,
+            headers={"x-service-token": INTERNAL_SERVICE_TOKEN},
+            timeout=3.0,
+        )
+    except httpx.HTTPError as exc:
+        logger.warning(
+            json.dumps({"event": "mastery.brain_aggregate_failed", "learnerId": learner_id,
+                        "error": exc.__class__.__name__})
+        )
+        return None
+    if res.status_code != 200:
+        logger.warning(
+            json.dumps({"event": "mastery.brain_aggregate_refused", "learnerId": learner_id,
+                        "status": res.status_code})
+        )
+        return None
+    result = (res.json() or {}).get("result") or {}
+    return {"subject": subject, "mean": mean, "band_crossed": bool(result.get("bandCrossed"))}

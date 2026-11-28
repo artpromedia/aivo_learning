@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 /**
  * Invitation acceptance bridge (ADR 0022 Phase 6, design contract screen F).
  *
@@ -5,9 +7,9 @@
  * with the server-minted Clerk session JWT to identity-svc
  * POST /api/auth/clerk/accept-invite, which validates the token, enforces the
  * identity match, and adopts the invited scope server-side (the invited
- * role/tenant/school are read exclusively from the invitation record — this
- * route never sends or mutates any of them). Status + JSON come back verbatim;
- * no cookies are written here — after a 200 the UI re-runs the session
+ * role/tenant/school are read exclusively from the invitation record). V2
+ * returns a minimal receipt and clears the consumed browser invitation.
+ * After a 200 the UI re-runs the session
  * exchange (/api/auth/clerk/session) so the aivo_session cookie picks up the
  * newly granted context through the one trusted mint path.
  */
@@ -41,13 +43,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!clerkToken) return err("unauthorized", 401);
 
   let token: string | null = null;
+  let contextId: unknown;
   try {
-    const body = (await req.json()) as { token?: unknown } | null;
+    const body = (await req.json()) as { token?: unknown; contextId?: unknown } | null;
+    contextId = body?.contextId;
     if (body && typeof body.token === "string" && body.token.trim().length > 0) {
       token = body.token.trim();
     }
   } catch {
     /* fall through to invite_invalid */
+  }
+  if (!token && accessEntryEnabled()) {
+    token = req.cookies.get("aivo_access_invitation")?.value ?? null;
+    if (!token || contextId !== createHash("sha256").update(token).digest("hex")) return err("invitation_changed", 409);
   }
   if (!token) return err("invite_invalid", 400);
 
@@ -55,6 +63,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     upstream = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/auth/clerk/accept-invite`, {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
       headers: {
         authorization: `Bearer ${clerkToken}`,
         "content-type": "application/json",
@@ -92,8 +102,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       /* audit append must never break acceptance */
     }
   }
-  return new NextResponse(text.length > 0 ? text : JSON.stringify({}), {
+  if (upstream.ok && accessEntryEnabled()) {
+    let receipt: {learnerId?: unknown; source?: unknown};
+    try {receipt = JSON.parse(text);} catch {return err("identity_temporarily_unavailable",502);}
+    const response = NextResponse.json({
+      ok: true, ...(typeof receipt.learnerId === "string" ? {learnerId:receipt.learnerId} : {}),
+      ...(receipt.source === "family" || receipt.source === "district" ? {source: receipt.source} : {}),
+    }, {headers:{"cache-control":"no-store","referrer-policy":"no-referrer"}});
+    response.cookies.delete("aivo_access_invitation");
+    response.cookies.delete("aivo_auth_state");
+    return response;
+  }
+  const response = new NextResponse(text.length > 0 ? text : JSON.stringify({}), {
     status: upstream.status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", "referrer-policy": "no-referrer" },
   });
+  return response;
 }

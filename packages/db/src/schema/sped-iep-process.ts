@@ -17,7 +17,7 @@
  *     are findings that feed human remediation — never a legal verdict.
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, date, foreignKey, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import {
   spedAudit,
   spedGovernance,
@@ -262,6 +262,18 @@ export const spedNotices = pgTable(
     index("sped_notices_tenant_learner_idx").on(t.tenantId, t.learnerId),
     index("sped_notices_delivery_idx").on(t.tenantId, t.deliveryState),
   ],
+);
+
+/** Each family member records only their own receipt of a particular issued notice. */
+export const spedNoticeFamilyReceipts = pgTable(
+  "sped_notice_family_receipts",
+  {
+    noticeId: uuid("notice_id").notNull().references(() => spedNotices.id, { onDelete: "cascade" }),
+    recipientId: uuid("recipient_id").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.noticeId, t.recipientId] })],
 );
 
 /**

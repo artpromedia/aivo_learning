@@ -1,17 +1,9 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
-import { FamilyIepCanonical } from "@/components/iep-canonical/FamilyIepCanonical";
+import { FamilyIepWorkspace } from "@/components/iep-canonical/FamilyIepWorkspace";
+import { isIepCanonicalEnabledForTenant } from "@/server/services/iep/cutover";
 
-/**
- * `/family/:learnerId/iep` — the canonical parent/guardian IEP experience
- * (design_handoff_iep_agent `01-information-architecture.md` "Parent /
- * student scope"). This is a NEW route (the existing legacy parent surface
- * lives at `/parent/learners/:learnerId/iep` and is untouched) so there is
- * no legacy fallback here: while `iep_canonical_cutover` is off for this
- * family's district, `FamilyIepCanonical` renders the honest "not enabled"
- * state rather than partial or fabricated data.
- */
 export default async function FamilyIepPage({ params }: { params: Promise<{ learnerId: string }> }) {
   const { learnerId } = await params;
   const user = await getCurrentUser();
@@ -28,5 +20,6 @@ export default async function FamilyIepPage({ params }: { params: Promise<{ lear
       </div>
     );
   }
-  return <FamilyIepCanonical learnerId={learnerId} />;
+  if (!(await isIepCanonicalEnabledForTenant(user.tenantId))) redirect(`/parent/learners/${encodeURIComponent(learnerId)}/iep`);
+  return <FamilyIepWorkspace key={learnerId} learnerId={learnerId} />;
 }

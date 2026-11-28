@@ -18,6 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
+import { assignmentPlannerTarget } from "../services/teacher-assignment-objective.js";
 import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -26,6 +27,8 @@ import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
+import type { LessonEnvelope } from "@aivo/lesson-studio";
+import { gateServedShellLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -107,6 +110,9 @@ import {
   planContinuation,
   HOMEWORK_TEMPLATE,
   projectLessonForClient,
+  shuffleLessonChoices,
+  shuffleInsertedSteps,
+  type ChoiceShuffleSeed,
   LEARNER_STAGE_CAPABILITIES,
   projectStepsForClient,
   projectSummaryForAudience,
@@ -314,6 +320,7 @@ import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitte
 import {
   deliverLessonCompletedNow,
   emitLessonCompletedEvent,
+  buildRampCurrentProfile,
   emitMasterySignals,
   emitMasteryObservations,
   type LessonCompletedEventPayload,
@@ -472,7 +479,7 @@ import {
   type LessonGenerationFailureReason,
   type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
-import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal } from "../lib/metrics.js";
+import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal, recordParticipationAdvisory } from "../lib/metrics.js";
 import {
   ensureExplainerForSession,
   explainerAdultRollupForSession,
@@ -497,6 +504,7 @@ import {
   LESSON_PLAN_UNAVAILABLE_REASON,
   NO_GENERATED_LESSON_REASON,
   generationOwnsLessonStart,
+  effectiveLessonScriptModeForTenant,
   lessonScriptMode,
   lessonServingDecision,
   type LessonScriptMode,
@@ -544,6 +552,15 @@ import {
 } from "../services/scaffold-fading.js";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import { answerNumeralLocale } from "../services/answer-locale.js";
+import { effortRewardFor, rapidGuessExemptAtServe, rapidGuessSlowdown } from "../services/answer-pace.js";
+import {
+  type ActiveAppliedVariation,
+  activeAppliedVariation,
+  alignmentWithAppliedVariation,
+  appliedVariationRecordedAt,
+  completedLessonsSince,
+  renderProfileWithAppliedVariation,
+} from "../services/applied-variations.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
@@ -553,6 +570,28 @@ import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+
+
+/** choice-shuffle/v1 is on unless `LESSON_CHOICE_SHUFFLE=off` (an operator kill switch). */
+export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.LESSON_CHOICE_SHUFFLE ?? "").trim().toLowerCase() !== "off";
+}
+
+/** The envelope render flags this serve's render profile turns on (the keys both contracts share). */
+function envelopeRenderProfileOf(profile: Record<string, unknown> | null | undefined): Partial<Record<string, boolean>> {
+  const keys = ["readAloudAuto", "largeText", "reducedChoices", "chunking", "extraWaitTime", "highContrast", "reducedMotion", "simplifiedCopy", "visualsFirst"];
+  return Object.fromEntries(keys.filter((k) => typeof profile?.[k] === "boolean").map((k) => [k, profile![k] as boolean]));
+}
+
+/** The seed for steps a session adds mid-lesson: the serve's own, or (for a session prepared before the shuffle) the session id. */
+function insertedStepShuffleSeed(
+  shell: { choiceShuffle?: { attempt: string } | null },
+  learnerId: string,
+  sessionId: string,
+): ChoiceShuffleSeed | null {
+  if (!choiceShuffleEnabled()) return null;
+  return { learnerId, attempt: shell.choiceShuffle?.attempt ?? sessionId };
+}
 
 /** IX04: the source of a session's mastery start (see `masteryStartBasis`). */
 export type MasteryStartBasis = "skill_evidence" | "subject_aggregate" | "neutral_prior";
@@ -575,6 +614,12 @@ export interface ShellSessionData {
      * sessions prepared before pins existed; those resume as stored.
      */
     servedContentPin?: ServedContentPin;
+    /**
+     * choice-shuffle/v1: the per-serve id keyed choices were shuffled with.
+     * Steps added mid-session are shuffled with the same seed. Absent on
+     * sessions prepared before the shuffle and when it is switched off.
+     */
+    choiceShuffle?: { version: string; attempt: string } | null;
     /**
      * Each teaching segment exactly as composed, by step id. JSONB does not
      * keep key order and some segment validators depend on it; this text is
@@ -603,6 +648,10 @@ export interface ShellSessionData {
      * seed). Absent on sessions prepared before IX04 recorded it.
      */
     masteryStartBasis?: MasteryStartBasis | null;
+    /** LS4: recorded at prepare — this learner is never flagged for rapid guessing (AAC, switch, NON_VERBAL, PRE_SYMBOLIC, extra wait time). */
+    rapidGuessExempt?: boolean;
+    /** D-08: the approved difficulty variation this serve applied. */
+    appliedVariation?: ActiveAppliedVariation | null;
     /** IX04: skill_evidence only — the skill key whose own evidence it is
      * (every other skill keyed this session borrowed that start). */
     masteryStartSkill?: string | null;
@@ -2409,12 +2458,39 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // A deferred placement plans placement-free at the enrolled grade's entry
     // level: no delivery band (nothing measured one) and no placement probe.
     const storedAlignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    const alignment = placementDeferral ? placementFreeAlignment(storedAlignment, placementDeferral) : storedAlignment;
+    // D-08: an approved difficulty variation decides this subject's served band.
+    const variationSubject = canonicalSubjectKey(identity.subject);
+    const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
+    const appliedVariation = placementDeferral
+      ? null
+      : activeAppliedVariation(
+          learnerRow.curriculumAlignment,
+          variationSubject,
+          new Date(),
+          variationRecordedAt ? await completedLessonsSince(db, learnerId, identity.subject, variationRecordedAt) : null,
+        );
+    const alignment = placementDeferral
+      ? placementFreeAlignment(storedAlignment, placementDeferral)
+      : alignmentWithAppliedVariation(storedAlignment, appliedVariation);
     // BX02 item 5: a subject the baseline could not measure (status
     // insufficient_items / not_measured) is NOT blocked — its first lesson
     // serves as a labelled PLACEMENT PROBE and the completion writes the
     // resulting band (see services/placement-probe.ts).
-    const placementProbe = placementProbeFor(alignment, canonicalSubjectKey(identity.subject), mode);
+    // The learner row carries a pending probe marker immediately; the brain
+    // mirror lands when brain-svc applies the inbox command (J4.2).
+    const learnerPending = ((learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>).placement_probe_pending;
+    const brainPending = alignment.placement_probe_pending;
+    const placementProbe = placementProbeFor(
+      {
+        ...alignment,
+        placement_probe_pending: {
+          ...(learnerPending && typeof learnerPending === "object" ? learnerPending : {}),
+          ...(brainPending && typeof brainPending === "object" ? brainPending : {}),
+        },
+      },
+      canonicalSubjectKey(identity.subject),
+      mode,
+    );
     const gradeLevel =
       (typeof alignment.grade_band === "string" && alignment.grade_band) ||
       (learnerRow.gradeLevel ?? null);
@@ -2937,6 +3013,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // when the brain-derived render profile lacks it, before composition
     // (chunking, reduced choices … shape the composed steps).
     adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs);
+    adaptation.renderProfile = renderProfileWithAppliedVariation(adaptation.renderProfile, appliedVariation);
 
     // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
     // authoritative target — live brain-svc resolver + policy-filtered
@@ -3115,7 +3192,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     /** B01: the empty-authored-cell path already resolved its certified/
      * generated serve; the normal generation branch below must not run. */
     let emptyCellGenerated = false;
-    const scriptMode = lessonScriptMode();
+    const scriptMode = effectiveLessonScriptModeForTenant(tenantId);
     /**
      * CR-E: under llm_required a concept request with a bundle is answered
      * with a GENERATED lesson for the concept's target, grounded in the
@@ -3123,7 +3200,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
      * lesson template, its prerequisite bridge lessons and its prerequisite
      * teaching steps are not served.
      */
-    const conceptLessonGenerated = conceptBundle !== null && mode === "lesson" && scriptMode === "llm_required";
+    const conceptLessonGenerated =
+      conceptBundle !== null &&
+      mode === "lesson" &&
+      (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
     let servedGraphSkillIds: string[] = [];
@@ -3283,44 +3363,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           );
         }
         const gapSkillIds = new Set([...prerequisiteEvidence].filter(([, st]) => st === "gap").map(([id]) => id));
-        // D-7: when a teacher-assigned start names verified graph skill ids and
-        // no higher-precedence target (holiday, published canonical, concept,
-        // intake, open-topic) is set, steer the planner when teacherAlignment is on.
+        // An explicitly assigned, reviewed graph objective takes priority on its own launch.
+        // The teacher-alignment policy and the learner’s delivery level still govern the lesson.
         let assignmentCanonicalTarget: Parameters<typeof planAdaptiveLesson>[0]["canonicalCurriculumTarget"] = null;
-        if (
-          assignmentEntry?.entrySource === "teacher_assigned" &&
-          !holidayLaunch &&
-          !targetBundle.canonicalForPlanner &&
-          !conceptTarget &&
-          !intakeObjectiveSkillId &&
-          !openTopicText
-        ) {
+        if (assignmentEntry?.entrySource === "teacher_assigned" && !holidayLaunch && !conceptTarget &&
+          !intakeObjectiveSkillId && !openTopicText) {
           const teacherPolicy = await readTeacherAlignmentPolicy(db, { tenantId, learnerId });
-          const obj = (assignmentEntry.objective ?? {}) as Record<string, unknown>;
-          const rawSkillIds = Array.isArray(obj.skillIds)
-            ? (obj.skillIds as unknown[]).filter((s): s is string => typeof s === "string" && s.length > 0)
-            : [];
-          const subjectGraph = walkGraphFor(identity.subject);
-          const matchedSkillIds = rawSkillIds.filter((id) => subjectGraph.has(id));
-          assignmentSteeringMeta = {
-            teacherAlignment: teacherPolicy.teacherAlignment,
-            matchedSkillIds,
-          };
-          if (teacherPolicy.teacherAlignment !== "off" && matchedSkillIds.length > 0) {
-            assignmentCanonicalTarget = {
-              curriculumVersionId: assignmentEntry.assignmentId ?? "teacher_assignment",
-              unitId: null,
-              unitTitle: null,
-              objectiveId: assignmentEntry.assignmentId,
-              objectiveText: typeof obj.objectiveText === "string" ? obj.objectiveText : null,
-              standardCodes: typeof obj.standardCode === "string" && obj.standardCode ? [obj.standardCode] : [],
-              framework: null,
-              gradeTarget: typeof obj.targetGrade === "string" && obj.targetGrade ? obj.targetGrade : (learnerRow.gradeLevel ?? null),
-              sourceType: "teacher_uploaded_plan",
-              skillRefs: matchedSkillIds,
-              mappingStatus: "confirmed",
-              unboundReason: null,
-            };
+          const bound = assignmentPlannerTarget({
+            subject: identity.subject, snapshot: assignmentEntry.objective ?? {}, assignmentId: assignmentEntry.assignmentId,
+            grade: learnerRow.gradeLevel ?? null, teacherAlignment: teacherPolicy.teacherAlignment,
+            hasPublishedTarget: Boolean(targetBundle.canonicalForPlanner),
+          });
+          if (bound) {
+            assignmentSteeringMeta = { teacherAlignment: teacherPolicy.teacherAlignment, matchedSkillIds: bound.matchedSkillIds };
+            assignmentCanonicalTarget = bound.target;
           }
         }
         const planInput: Parameters<typeof planAdaptiveLesson>[0] = {
@@ -3360,6 +3416,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // when the ZIP tier won and nothing published shaped the target.
           previewWindow: holidayLaunch ? null : targetBundle.previewWindow,
           stateOrder: holidayLaunch ? null : targetBundle.stateOrder,
+          scopeSkillStrand: appliedVariation?.kind === "narrower_scope" ? appliedVariation.skillStrand : null,
           schoolingMode:
             (targetBundle.provenance.schoolingMode as
               | "in_school"
@@ -3538,7 +3595,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // withdrawn consent returned before this line. Sent to ai-svc only,
       // never logged; the cache key carries its digest. The learner's name
       // is passed for one use: removing it from goal statements.
-      const generationLearnerContextFor = adaptivePlan
+      const baseLearnerContextResolver = adaptivePlan
         ? createLearnerContextResolver(db, {
             tenantId,
             learnerId,
@@ -3550,6 +3607,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             resolveInterestTheme: () => resolveHomeworkInterestTheme({ approvedTheme, tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
             learnerNames: [learnerRow.name],
           })
+        : null;
+      // WS4.2: Fail closed when the learner's IEP cannot be read — never pass
+      // `iep.state === "unavailable"` into live generation.
+      const generationLearnerContextFor = baseLearnerContextResolver
+        ? async (args: Parameters<typeof baseLearnerContextResolver>[0]) => {
+            const ctx = await baseLearnerContextResolver(args);
+            if (ctx.iep.state === "unavailable") {
+              const err = new Error("iep_temporarily_unavailable");
+              (err as Error & { code?: string }).code = "lesson_generation_unavailable";
+              throw err;
+            }
+            return ctx;
+          }
         : null;
       // BX06: the planner's verdict on the class objective (bound / bridge /
       // unbound) is persisted with the provenance, so the "Why this lesson"
@@ -4441,8 +4511,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // is cached by the resolver as an artifact; it is never swapped into a
         // session opened from the reserve.
         let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
+        const usesDeadlineAndReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
         if (!((scriptMode === "llm_preferred" && authoredBound) || certified)) {
-          if (scriptMode === "llm_required" && mode === "lesson") {
+          if (usesDeadlineAndReserve && mode === "lesson") {
             const deadlineMs = lessonFreshDeadlineMs();
             const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger), deadlineMs);
             if (raced.timedOut) {
@@ -4463,7 +4534,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             generated = await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
           }
         }
-        if (generated && generated.outcome === "failed" && scriptMode === "llm_required") {
+        if (generated && generated.outcome === "failed" && usesDeadlineAndReserve) {
           // A fresh lesson could not be produced in time: claim a reserve
           // lesson made ahead for exactly this plan and profile (one winner).
           try {
@@ -4481,7 +4552,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }
           }
         }
-        if (scriptMode === "llm_required" && !reserveFillRequest && !certified) {
+        if (usesDeadlineAndReserve && !reserveFillRequest && !certified) {
           reserveRefill = { ...reserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve" };
         }
         if (scriptMode === "llm_preferred" && authoredBound) {
@@ -5677,6 +5748,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(initialTeachingPicture ? { teaching: { variant: initialTeachingPicture, cursor: null, assistance: {} } } : {}),
     };
 
+    // choice-shuffle/v1: keyed choices go out in a per-serve seeded order. The
+    // stored lesson is the shuffled one, so grading, reveals and the
+    // reduced-choice subset read the same indexes the client submits.
+    // S4: the session id is minted here, so the order is a pure function of
+    // (learnerId, sessionId, stepId) and a re-render of the session matches it.
+    const preparedSessionId = randomUUID();
+    const choiceShuffle = choiceShuffleEnabled()
+      ? shuffleLessonChoices(composed.lesson, { learnerId, attempt: preparedSessionId })
+      : null;
+    if (choiceShuffle) composed = { ...composed, lesson: choiceShuffle.lesson };
+
     // served-content-pin/v1: what this session is actually served, by
     // identifier and digest (the generated or authored studio, a program's
     // qualified realization, bound bank items). Stored with the session and
@@ -5701,7 +5783,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         commandId: body.todayCommandId,
       };
     }
-    provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { servedContentPin: contentPin }) };
+    provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+      servedContentPin: contentPin,
+      ...(choiceShuffle ? { choiceShuffle: choiceShuffle.receipt } : {}),
+    }) };
 
     const sessionData: ShellSessionData = {
       lessonShell: {
@@ -5720,6 +5805,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         servedRole: openTopicServe ? ("open_topic" as const) : (contractConformance?.servedRole ?? null),
         graphSkillIds: servedGraphSkillIds,
         evidenceRole: servedEvidenceRole,
+        rapidGuessExempt: rapidGuessExemptAtServe({
+          accessClass: adaptivePlan ? classifyAccessPlan(adaptivePlan.accessPlan) : null,
+          functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
+          renderProfile: servedRenderProfile,
+        }),
+        appliedVariation,
         masteryStartBasis,
         masteryStartSkill: masteryStartBasis === "skill_evidence" ? servedPriorKey : null,
         placementProbe: placementProbe ? { ...placementProbe, deliveryLevel: probeServeLevel } : null,
@@ -5744,6 +5835,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         governingProfileRevisionId: approvedRevision?.id ?? null,
         supportLedger,
         servedContentPin: contentPin,
+        choiceShuffle: choiceShuffle ? { version: choiceShuffle.receipt.version, attempt: choiceShuffle.receipt.attempt } : null,
         teachingSegmentText: teachingSegmentTextOf(composed.lesson),
       },
     };
@@ -5767,6 +5859,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const [row] = await tx
         .insert(lessonSessions)
         .values({
+          id: preparedSessionId,
           tenantId,
           learnerId,
           tutorSku,
@@ -6263,6 +6356,55 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       whyLessonPanelEnabled: await isTenantFlagEnabled(db, tenantId, "whyLessonPanel"),
     });
 
+    // Defect #11: behind AIVO_UNIFIED_ENVELOPE_GATES the served lesson runs the
+    // unified gate (readability, grounding, WS4 accommodations, disclosure and
+    // a real WS9 verdict) and travels as the stamped envelope; a failed gate
+    // refuses the serve instead of rendering unverified content.
+    let servedEnvelope: LessonEnvelope | null = null;
+    if (unifiedEnvelopeGatesEnabled()) {
+      const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
+      const gate = await gateServedShellLesson(db, {
+        tenantId,
+        lesson: composed.lesson,
+        envelopeId: `lesson-shell:${session.id}`,
+        targetGrade: String(gradeTarget),
+        deliveryLevel: String(adaptivePlan?.accessPlan.readingDemand ?? gradeTarget),
+        locale: wholeLearnerSessionLocale(composed.lesson, (session as any)?.qualityGateResult) ?? "en",
+        learnerContextDigest: createHash("sha256")
+          .update(stableStringify({ learnerId, revision: approvedRevision?.id ?? null, requiredAccommodations }))
+          .digest("hex"),
+        requiredAccommodations,
+        renderProfile: envelopeRenderProfileOf(servedRenderProfile),
+        accessClass: adaptivePlan ? classifyAccessPlan(adaptivePlan.accessPlan) : null,
+        functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
+        switchAccess: (servedRenderProfile as { switchScan?: boolean } | null | undefined)?.switchScan === true,
+        certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
+        contentModel: provenance.contentModel,
+        contentSource: provenance.contentSource,
+      });
+      if (gate.ok && gate.participationAdvisory) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_participation_advisory_authored_legacy", learnerId, tutorSlug, contentSource: provenance.contentSource, note: gate.participationAdvisory },
+          "legacy authored lesson below the participation ratio served on the advisory rule",
+        );
+        recordParticipationAdvisory(tutorSlug, provenance.contentSource);
+      }
+      if (!gate.ok) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_envelope_gate_failed", learnerId, tutorSlug, failedGates: gate.failedGates },
+          "served lesson failed the unified envelope gate; refusing to serve",
+        );
+        await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, session.id));
+        return reply.code(503).send({
+          error: "lesson_gate_failed",
+          code: "lesson_gate_failed",
+          retryable: true,
+          failedGates: gate.failedGates,
+        });
+      }
+      servedEnvelope = gate.envelope;
+    }
+
     // Onboarding decision 5: the same served lesson, labelled honestly — the
     // bank cannot measure the enrolled grade yet, so nothing here is a
     // placement and the baseline is asked for again once it can.
@@ -6272,6 +6414,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
       ...teachingWireForLesson(shellState, composed.lesson),
       sessionId: session.id,
+      ...(servedEnvelope ? { envelope: servedEnvelope } : {}),
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
       // ever receives the projection (A06). Same rule on resume and GET.
@@ -6635,6 +6778,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // the task). A step with no `homework` field — every authored
         // lesson, and a program compiled under v1 — resolves to null and is
         // scored exactly as before. Codes only are logged.
+        // D-22: server feedback lines follow the lesson's instruction locale (English otherwise).
+        const feedbackLocale = wholeLearnerSessionLocale(lesson, locked.qualityGateResult);
         const homeworkStep = resolveHomeworkStep({
           step,
           state: prior,
@@ -6643,6 +6788,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           task: homeworkStageTaskOf(current),
           response: body.response,
           work: body.work?.value ?? null,
+          locale: feedbackLocale,
         });
         if (homeworkStep?.kind === "refused") throw new AnswerReject(homeworkStep.status, { ...homeworkStep.body, attemptKey });
         const homeworkRecorded = homeworkStep?.kind === "recorded" ? homeworkStep : null;
@@ -6804,13 +6950,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           if (!verified.ok) {
             throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
           }
-          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt });
+          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt, locale: feedbackLocale });
         } else if (step.kind === "speak" && !taskSchema && !domainUnscored && !evidenceOutcome) {
           speechScoring = typedFallbackOutcome({
             step,
             shell: shellDef,
             answer: (body.response ?? null) as { transcript?: unknown; text?: unknown; saidAloud?: unknown } | null,
             answerExposed: isItemExposed(prior, step.id),
+            locale: feedbackLocale,
           });
         }
         const speechEvidence = speechScoring?.evidence ?? null;
@@ -7217,6 +7364,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             freshRecheckVetted: freshRecheck !== null && scoredFreshChecks.some((c) => c.id === freshRecheck.id),
             now: new Date(),
           });
+          const shuffleSeed = insertedStepShuffleSeed(current, scope.learnerId, sessionId);
+          if (contPlan && shuffleSeed) contPlan = { ...contPlan, steps: shuffleInsertedSteps(contPlan.steps, shuffleSeed, lesson) };
           if (contPlan) {
             replacementSteps = contPlan.steps;
             finalState = contPlan.state;
@@ -7309,6 +7458,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // The verdict receipt: the row the tutor agent's decision record and
         // every replay resolve. Its payload snapshots the verdict so a lost
         // response is replayed verbatim, never re-derived.
+        // LS4: a second sub-2s wrong answer in a row gets a non-punitive
+        // slow-down cue; a wrong attempt revised into a correct one earns
+        // effort recognition. Neither changes the score.
+        const [previousAttempt] = await tx
+          .select({ payload: lessonShellEvents.payload })
+          .from(lessonShellEvents)
+          .where(and(eq(lessonShellEvents.lessonSessionId, sessionId), eq(lessonShellEvents.eventType, "response_submitted")))
+          .orderBy(desc(lessonShellEvents.createdAt))
+          .limit(1);
+        const rapidGuess = rapidGuessSlowdown({
+          exemptAtServe: current.rapidGuessExempt === true,
+          renderProfile: current.renderProfile,
+          inputMode: body.inputMode,
+          result: outcome.result,
+          clientMs: body.clientMs,
+          previous: (previousAttempt?.payload as Record<string, unknown> | undefined) ?? null,
+        });
+        const effortReward = effortRewardFor({ result: outcome.result, priorAttempts: prior.attempts });
+        const subjectCheck = "subjectCheck" in outcome ? outcome.subjectCheck : undefined;
+
         const verdictSnapshot: VerdictSnapshot = {
           result: outcome.result,
           scoringVersion: "scoringVersion" in outcome ? outcome.scoringVersion : undefined,
@@ -7323,6 +7492,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           advance: outcome.advance,
           nextStepIndex: applied.nextStepIndex,
           completed: applied.completedLesson,
+          ...(subjectCheck ? { subjectCheck } : {}),
+          ...(rapidGuess ? { rapidGuessSlowdown: true as const } : {}),
+          ...(effortReward ? { effortReward } : {}),
           // D01 §1 / C03: a guided pass (the item the explainer narrated) is
           // counted, never credited — the client reads it from here, never
           // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
@@ -7970,7 +8142,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           history: itemHistoryFor(shellData.state, step.id),
           prerequisiteAvailable: Boolean(ctx.prerequisite),
         });
-        const composed = composeAdaptation(ctx, decision, { nextPlanVersion: ledger.planVersion + 1, term });
+        const composedRaw = composeAdaptation(ctx, decision, { nextPlanVersion: ledger.planVersion + 1, term });
+        const adaptShuffleSeed = insertedStepShuffleSeed(shellData, row.learnerId, sessionId);
+        const composed = composedRaw && adaptShuffleSeed
+          ? { ...composedRaw, insertedSteps: shuffleInsertedSteps(composedRaw.insertedSteps, adaptShuffleSeed, shellData.lesson) }
+          : composedRaw;
 
         let lesson = shellData.lesson;
         let state = shellData.state;
@@ -8915,19 +9091,43 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const snapshotSubject = shellData.tutorSlug
         ? getTutorShell(shellData.tutorSlug as TutorKey)?.subject ?? null
         : null;
+      const subjectGraphsList = snapshotSubject ? graphsForSubject(snapshotSubject) : [];
       const subjectGraphIds = new Set(
-        (snapshotSubject ? graphsForSubject(snapshotSubject) : []).flatMap((g) =>
-          g.skills.map((sk) => sk.id),
-        ),
+        subjectGraphsList.flatMap((g) => g.skills.map((sk) => sk.id)),
       );
+      const subjectGraphBandById = new Map<string, string>(
+        subjectGraphsList.flatMap((g) => g.skills.map((sk) => [sk.id, sk.gradeBand] as const)),
+      );
+      for (const sm of signalMovements) {
+        const band = subjectGraphBandById.get(sm.skillId);
+        if (band) sm.skillGradeBand = band;
+      }
       const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
         .filter(
           ([skill, score]) =>
             subjectGraphIds.has(skill) && !sessionSkills.has(skill) && score / 100 >= 0.65,
         )
-        .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
+        .map(([skillId, score]) => ({
+          skillId,
+          score: Math.min(1, score / 100),
+          ...(subjectGraphBandById.has(skillId)
+            ? { skillGradeBand: subjectGraphBandById.get(skillId) }
+            : {}),
+        }));
 
-      const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      const rawAlignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      // WS1.5: Read the SAME governed placement overlay the planner uses
+      // (alignmentWithGovernedPlacements), never raw learners.curriculum_alignment alone.
+      const rampProfileLookup = await lookupGoverningProfile(db, {
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+      });
+      const rampGovernedPlacements =
+        rampProfileLookup.status === "approved"
+          ? ((rampProfileLookup.revision.academicPlacements ?? null) as Parameters<
+              typeof alignmentWithGovernedPlacements
+            >[1])
+          : null;
       const [profileNow] = await db
         .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
         .from(learnerProfiles)
@@ -8935,6 +9135,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const baselineCompletedAt = profileNow?.baselineCompletedAt
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
+      const rampCurrentProfile = buildRampCurrentProfile({
+        rawAlignment: rawAlignmentNow,
+        academicPlacements: rampGovernedPlacements,
+        learnerGradeLevel: learnerRow?.gradeLevel ?? null,
+        baselineCompletedAt,
+      });
+      const currentSubjectDeliveryBand =
+        (subjectKey ? rampCurrentProfile.deliveryLevels?.[subjectKey] : undefined) ??
+        rampCurrentProfile.deliveryLevel;
+      if (currentSubjectDeliveryBand) {
+        for (const sm of signalMovements) {
+          sm.deliveryBand = currentSubjectDeliveryBand;
+        }
+      }
 
       // Mastery-evidence inputs (spec §12/§16) — read-only lookups for both
       // governed completion projection (G3) and transactional writes below.
@@ -9456,19 +9670,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ? signalMovements
               : movements.map((m) => ({ ...m, subjectKey })),
           snapshots,
-          currentProfile: {
-            gradeBand:
-              typeof alignmentNow.grade_band === "string"
-                ? alignmentNow.grade_band
-                : (learnerRow?.gradeLevel ?? undefined),
-            deliveryLevel:
-              typeof alignmentNow.delivery_level === "string" ? alignmentNow.delivery_level : undefined,
-            deliveryLevels:
-              alignmentNow.delivery_levels && typeof alignmentNow.delivery_levels === "object"
-                ? (alignmentNow.delivery_levels as Record<string, string>)
-                : undefined,
-            ...(baselineCompletedAt ? { baselineCompletedAt } : {}),
-          },
+          currentProfile: rampCurrentProfile,
         });
         at("mastery_observations");
         // B11: observations need GRADED steps (guided ones ride as
@@ -10436,6 +10638,9 @@ type VerdictSnapshot = Pick<
   | "homeworkEvidence"
   | "practiceTurn"
   | "workEvidence"
+  | "subjectCheck"
+  | "rapidGuessSlowdown"
+  | "effortReward"
 >;
 
 interface AnswerCommit {

@@ -1,0 +1,396 @@
+name: Adaptive Persona Release Gate (WS8)
+
+# WS8: Release-branch gate for the adaptive lesson generation workstreams
+# (WS1-WS9) on the fixed persona: Persona 1 of the LJ wave (grade 7 enrolled,
+# math=5, ELA=7, IEP read_aloud + extended_time, soccer interest,
+# Spanish-speaking guardian; docs/redteam-learner-journeys-2026-11-28 README 6.6).
+#
+# - On push / pull_request to release/*: validates the in-repo WS1-WS9 contract
+#   suites plus WS8 Playwright spec typecheck, guards, and test collection
+#   (alongside ws9-review-agent-calibration).
+# - On workflow_dispatch: additionally runs the live staging Playwright gate
+#   (adaptive-persona-staging-e2e) once the release SHA and owned model
+#   bindings are deployed to staging. `lj_acceptance` (or the repository
+#   variable AIVO_LJ_ACCEPTANCE=1) also runs the LJ WS1 Persona 1 assertions.
+# - adaptive-persona-staging-receipt is the check release/* rulesets require
+#   (.github/rulesets/release-persona-gate.json). In a dispatch run it passes
+#   only when the staging job passed. On push / pull_request it passes only
+#   when a dispatched run for the SAME head SHA has a successful staging job.
+#   Runbook: docs/runbooks/release-persona-staging-gate.md.
+
+on:
+  push:
+    branches:
+      - "release/*"
+  pull_request:
+    branches:
+      - "release/*"
+  workflow_dispatch:
+    inputs:
+      matrix_mode:
+        description: "Studio matrix coverage"
+        type: choice
+        options: [sample, full]
+        default: sample
+      staging_url:
+        description: "Staging base URL with production flags"
+        required: false
+        type: string
+      lj_acceptance:
+        description: "Also run the LJ WS1 Persona 1 assertions (needs the LJ served contract on staging)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  adaptive-persona-release-gate:
+    name: adaptive-persona-release-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build WS1-WS9 workspace package dependencies
+        run: >
+          pnpm
+          --filter @aivo/learning-svc^...
+          --filter @aivo/assessment-svc^...
+          --filter @aivo/recommendation-svc^...
+          --filter @aivo/lesson-media-render^...
+          run build
+
+      - name: Run WS1-WS9 adaptive persona contract tests
+        run: |
+          set -euo pipefail
+          pnpm --filter @aivo/scoring exec vitest run src/__tests__/delivery-level-v1-vs-v2-table.test.ts
+          pnpm --filter @aivo/pedagogy exec vitest run src/__tests__/grade-target-explicit-fallbacks.test.ts
+          pnpm --filter @aivo/lesson-studio exec vitest run tests/ws5-lesson-envelope-contract.test.ts
+          pnpm --filter @aivo/lesson-shell exec vitest run tests/story-and-game.test.ts
+          pnpm --filter @aivo/lesson-media exec vitest run tests/ws7-generated-clip-contract.test.ts
+          pnpm --filter @aivo/lesson-media-render exec vitest run tests/ws7-narration-and-clips.test.ts
+          pnpm --filter @aivo/assessment-svc exec tsx --test test/ws1-finalize-write-failed.test.ts
+          pnpm --filter @aivo/recommendation-svc exec vitest run src/__tests__/ws1-placement-d2-d3.test.ts
+          pnpm --filter @aivo/learning-svc exec tsx --test \
+            tests/ws1-ramp-governed-overlay.test.ts \
+            tests/ws2-enrolled-grade-leveling.test.ts \
+            tests/ws4-iep-profile-enforcement.test.ts \
+            tests/ws5-unified-gate-runner.test.ts \
+            tests/ws6-reserve-rls-offline.test.ts \
+            tests/ws7-explainer-worker-and-clips.test.ts \
+            tests/ws9-redteam-review-agent.test.ts
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck and collect WS8 release gate spec
+        working-directory: e2e
+        run: |
+          npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck --types node tests/adaptive-persona.spec.ts playwright.adaptive-persona.config.ts
+          node typecheck-guards.mjs
+          npx playwright test --config=playwright.adaptive-persona.config.ts --list
+
+      - name: Record WS8 gate status summary
+        run: |
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ### Adaptive Persona Release Gate (WS8)
+          - WS1-WS9 in-repo contract suites: **passed**
+          - WS8 Playwright spec typecheck, guards, and collection: **passed**
+          - Live staging E2E (`adaptive-persona-staging-e2e`): gated to `workflow_dispatch` until `release/*` and owned model bindings are deployed to staging.
+          EOF
+
+  adaptive-persona-staging-e2e:
+    name: adaptive-persona-staging-e2e
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Install staging Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run S1–S16 through the staging user interface
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_PERSONA_FIXTURES_JSON: ${{ secrets.E2E_PERSONA_FIXTURES_JSON }}
+          AIVO_LJ_ACCEPTANCE: ${{ (inputs.lj_acceptance || vars.AIVO_LJ_ACCEPTANCE == '1') && '1' || '' }}
+        run: npx playwright test --config=playwright.adaptive-persona.config.ts --grep @persona-ui
+
+      - name: Run the existing WS8 service diagnostics
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_AUTH_TOKEN: ${{ secrets.STAGING_E2E_AUTH_TOKEN || secrets.FIXTURE_AUTH_TOKEN }}
+        run: npx playwright test --config=playwright.adaptive-persona.config.ts adaptive-persona.service.spec.ts --reporter=list --output=test-results/service-diagnostics
+
+      - name: Upload WS8 release gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws8-adaptive-persona-results
+          path: e2e/test-results/
+          if-no-files-found: ignore
+
+  adaptive-persona-staging-receipt:
+    name: adaptive-persona-staging-receipt
+    needs: [adaptive-persona-staging-e2e]
+    # always(): on push / pull_request the staging job is skipped, and this job
+    # must still run so the required check reports a real verdict, never "skipped".
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # listWorkflowRuns / listJobsForWorkflowRun on this workflow
+    steps:
+      - name: Require a passing staging persona run for this SHA
+        uses: actions/github-script@v7
+        env:
+          STAGING_RESULT: ${{ needs.adaptive-persona-staging-e2e.result }}
+          # Off until the release ruleset is applied (docs/runbooks/release-persona-staging-gate.md).
+          # While off, a push or pull request passes with a notice instead of failing on a missing receipt.
+          RECEIPT_ENFORCED: ${{ vars.AIVO_REQUIRE_STAGING_PERSONA_RECEIPT == '1' }}
+        with:
+          script: |
+            const job = "adaptive-persona-staging-e2e";
+            if (context.eventName === "workflow_dispatch") {
+              const result = process.env.STAGING_RESULT;
+              if (result === "success") {
+                core.info(`${job} passed in this run for ${context.sha}.`);
+                return;
+              }
+              core.setFailed(`${job} concluded '${result}' in this run; the staging receipt is not green.`);
+              return;
+            }
+            if (process.env.RECEIPT_ENFORCED !== "true") {
+              core.notice(
+                `Staging persona receipt not enforced yet (repo variable AIVO_REQUIRE_STAGING_PERSONA_RECEIPT is not "1"). ` +
+                  `No dispatched ${job} run was required for ${context.sha}.`,
+              );
+              return;
+            }
+            // For PRs the dispatch ran on the PR head, not the synthetic merge commit.
+            const headSha =
+              context.eventName === "pull_request" ? context.payload.pull_request.head.sha : context.sha;
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "adaptive-persona-release-gate.yml",
+              head_sha: headSha,
+              event: "workflow_dispatch",
+              status: "completed",
+              per_page: 100,
+            });
+            runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id);
+            for (const run of runs) {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                filter: "latest",
+                per_page: 100,
+              });
+              const staging = jobs.find((j) => j.name === job);
+              if (staging?.conclusion === "success") {
+                core.info(`${job} passed for ${headSha} in ${run.html_url}`);
+                return;
+              }
+            }
+            core.setFailed(
+              `No dispatched run of this workflow has a successful ${job} for ${headSha}. ` +
+                "Deploy this SHA to staging, run this workflow with workflow_dispatch on the same commit, " +
+                "then re-run this job (docs/runbooks/release-persona-staging-gate.md).",
+            );
+
+  ws9-review-agent-calibration:
+    name: ws9-review-agent-calibration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run WS9 360-lesson seeded-defect calibration suite
+        run: |
+          mkdir -p artifacts
+          pnpm --filter @aivo/learning-svc exec tsx ../../scripts/evals/review-agent-calibration.ts --self-test | tee artifacts/ws9-calibration-report.json
+
+      - name: Verify public claims registry honesty gate (includes .jsx & flag-backed claims)
+        run: node scripts/check-public-claims.mjs
+
+      - name: Run INFRA-0 staging config & persona manifest gates
+        run: |
+          node scripts/ci/check-learning-svc-lesson-mode.mjs
+          node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
+          node scripts/ops/seed-staging-personas.mjs --self-test
+          node --test scripts/ops/__tests__/seed-staging-personas.test.mjs
+          node scripts/ops/seed-staging-personas-lj.mjs --self-test
+          node --test scripts/ops/__tests__/seed-staging-personas-lj.test.mjs
+
+      - name: Upload WS9 calibration sensitivity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws9-calibration-report
+          path: artifacts/ws9-calibration-report.json
+          if-no-files-found: ignore
+
+  wiring-gate:
+    name: wiring-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Verify wiring gate self-test and unit suite
+        run: |
+          node scripts/ci/check-wiring-gate.mjs --self-test
+          node --test scripts/ci/__tests__/check-wiring-gate.test.mjs
+
+      - name: Enforce Rule 7 wiring gate on new exports under packages/*/src and services/*/src
+        run: |
+          BASE_REF="${{ github.event.pull_request.base.sha || github.event.before || '' }}"
+          if [ -z "$BASE_REF" ] || [ "$BASE_REF" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null; then
+            if git rev-parse --verify origin/main >/dev/null 2>&1; then
+              BASE_REF="$(git merge-base HEAD origin/main)"
+            elif git rev-parse --verify main >/dev/null 2>&1; then
+              BASE_REF="$(git merge-base HEAD main)"
+            else
+              BASE_REF="HEAD~1"
+            fi
+          fi
+          echo "Wiring gate base ref: $BASE_REF"
+          node scripts/ci/check-wiring-gate.mjs --base "$BASE_REF"
+
+  ls5-studio-matrix:
+    name: ls5-studio-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Studio contract packages
+        run: pnpm --filter @aivo/lesson-studio^... --filter @aivo/lesson-shell^... run build
+
+      - name: Typecheck and collect the studio matrix
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --resolveJsonModule --strict --skipLibCheck --types node tests/learning-studio-matrix.spec.ts studio-matrix/matrix.test.ts
+          node --experimental-strip-types --test studio-matrix/matrix.test.ts
+          LS5_MODE=full npx playwright test --config=playwright.studio-matrix.config.ts --list
+
+      - name: Run LS5 Studio contract & renderer matrix checks
+        run: |
+          pnpm --filter @aivo/lesson-studio exec vitest run tests/ws5-lesson-envelope-contract.test.ts
+          pnpm --filter @aivo/lesson-shell exec vitest run tests/story-and-game.test.ts
+
+  ls5-staging:
+    name: LS5 staging browser journeys
+    if: github.event_name == 'workflow_dispatch'
+    needs: ls5-studio-matrix
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+      - name: Run the requested studio matrix on staging
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          LS5_FIXTURES_JSON: ${{ secrets.LS5_FIXTURES_JSON }}
+          LS5_MODE: ${{ inputs.matrix_mode || 'sample' }}
+          LS5_ROTATION: ${{ github.run_number }}
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test --config=playwright.studio-matrix.config.ts
+
+      - name: Upload the matrix results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ls5-studio-results
+          path: e2e/test-results/ls5-matrix.json
+          if-no-files-found: ignore

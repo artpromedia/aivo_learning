@@ -13,7 +13,13 @@ test("uses alignment grade_band + delivery_level when both present", () => {
     alignment: { grade_band: "5", delivery_level: "3", delivery_level_source: "baseline_theta" },
     learnerGradeLevel: "5",
   });
-  assert.deepEqual(r, { ok: true, gradeTarget: "5", deliveryLevel: "3", source: "alignment" });
+  assert.deepEqual(r, {
+    ok: true,
+    gradeTarget: "5",
+    deliveryLevel: "3",
+    source: "alignment",
+    levelMeasured: true,
+  });
 });
 
 test("delivers at the enrolled grade when alignment has no placement yet", () => {
@@ -23,6 +29,9 @@ test("delivers at the enrolled grade when alignment has no placement yet", () =>
     gradeTarget: "4",
     deliveryLevel: "4",
     source: "alignment_partial",
+    levelMeasured: false,
+    fallbackReason: "alignment_without_placement",
+    measurementNotice: "level_not_yet_measured",
   });
 });
 
@@ -33,6 +42,9 @@ test("falls back to learners.grade_level for pre-alignment learners", () => {
     gradeTarget: "7",
     deliveryLevel: "7",
     source: "grade_level_fallback",
+    levelMeasured: false,
+    fallbackReason: "no_alignment",
+    measurementNotice: "level_not_yet_measured",
   });
 });
 
@@ -41,7 +53,13 @@ test("normalizes messy alignment values", () => {
     alignment: { grade_band: "grade 5", delivery_level: "3rd" },
     learnerGradeLevel: null,
   });
-  assert.deepEqual(r, { ok: true, gradeTarget: "5", deliveryLevel: "3", source: "alignment" });
+  assert.deepEqual(r, {
+    ok: true,
+    gradeTarget: "5",
+    deliveryLevel: "3",
+    source: "alignment",
+    levelMeasured: true,
+  });
 });
 
 test("returns a typed failure when nothing resolves — never a constant", () => {
@@ -58,7 +76,13 @@ test("kindergarten round-trips", () => {
     alignment: { grade_band: "K", delivery_level: "K" },
     learnerGradeLevel: null,
   });
-  assert.deepEqual(r, { ok: true, gradeTarget: "K", deliveryLevel: "K", source: "alignment" });
+  assert.deepEqual(r, {
+    ok: true,
+    gradeTarget: "K",
+    deliveryLevel: "K",
+    source: "alignment",
+    levelMeasured: true,
+  });
 });
 
 // ── Wave C (G1): per-subject delivery levels ───────────────────────────────
@@ -149,6 +173,9 @@ test("PI-03: unmeasured subject backfill in delivery_levels_status returns align
     gradeTarget: "6",
     deliveryLevel: "6",
     source: "alignment_partial",
+    levelMeasured: false,
+    fallbackReason: "alignment_without_placement",
+    measurementNotice: "level_not_yet_measured",
   });
 });
 
@@ -168,6 +195,7 @@ test("C5: provisional and deferred subjects never resolve as alignment_subject",
     gradeTarget: "6",
     deliveryLevel: "3",
     source: "alignment_partial",
+    levelMeasured: true,
   });
 
   const umbrellaMixed = resolveGradeTargets({
@@ -185,6 +213,7 @@ test("C5: provisional and deferred subjects never resolve as alignment_subject",
     gradeTarget: "6",
     deliveryLevel: "2",
     source: "alignment_partial",
+    levelMeasured: true,
   });
 
   const deferredSubject = resolveGradeTargets({
@@ -202,6 +231,9 @@ test("C5: provisional and deferred subjects never resolve as alignment_subject",
     gradeTarget: "6",
     deliveryLevel: "6",
     source: "alignment_partial",
+    levelMeasured: false,
+    fallbackReason: "placement_deferred",
+    measurementNotice: "level_not_yet_measured",
   });
 
   const deferredRun = resolveGradeTargets({
@@ -220,6 +252,9 @@ test("C5: provisional and deferred subjects never resolve as alignment_subject",
     gradeTarget: "9",
     deliveryLevel: "9",
     source: "alignment_partial",
+    levelMeasured: false,
+    fallbackReason: "placement_deferred",
+    measurementNotice: "level_not_yet_measured",
   });
 });
 

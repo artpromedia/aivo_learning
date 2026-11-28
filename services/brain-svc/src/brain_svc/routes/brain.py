@@ -25,16 +25,16 @@ from brain_svc.contracts.change_contract import (
 from brain_svc.internal_secret import internal_sender_secret
 from brain_svc.models.database import get_db
 from brain_svc.models.schemas import (
+    BrainAdjustRequest,
     BrainAmendRequest,
     BrainApproveRequest,
     BrainCloneRequest,
     BrainDeclineRequest,
     BrainRollbackRequest,
-    DiscoveryResults,
-    ParentAssessmentData,
 )
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.amendments import apply_parent_modifications
+from brain_svc.services.clone_inputs import hydrate_clone_request
 from brain_svc.services.clone_job_worker import (
     _has_active_consent,
     fetch_baseline_readiness,
@@ -42,7 +42,11 @@ from brain_svc.services.clone_job_worker import (
     recheck_learner_jobs,
     run_worker_pass,
 )
-from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
+from brain_svc.services.clone_pipeline import (
+    SEED_TEMPLATES,
+    clone_brain,
+    rebuild_brain_from_new_evidence,
+)
 from brain_svc.services.master_brain import (
     apply_master_upgrade,
     propagate_upgrade,
@@ -389,52 +393,14 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
 
     if not request.tenant_id:
         learner = db.execute(
-            text("SELECT tenant_id, functioning_level FROM learners WHERE id = :lid"),
+            text("SELECT tenant_id FROM learners WHERE id = :lid"),
             {"lid": request.learner_id}
         ).mappings().first()
         if not learner:
             raise HTTPException(status_code=404, detail="Learner not found")
-        request.tenant_id = learner["tenant_id"]
-        if not request.functioning_level or request.functioning_level == "STANDARD":
-            request.functioning_level = learner.get("functioning_level") or "STANDARD"
 
-    if not request.discovery_results:
-        attempt = db.execute(
-            text("""SELECT id, domain_scores, metadata FROM assessment_attempts
-                    WHERE learner_id = :lid AND type = 'discovery_adventure' AND status = 'COMPLETED'
-                    ORDER BY created_at DESC LIMIT 1"""),
-            {"lid": request.learner_id}
-        ).mappings().first()
-        if attempt:
-            request.assessment_id = attempt["id"]
-            meta = safe_json_parse(attempt.get("metadata"), {})
-            chapter_results = meta.get("chapterResults", [])
-            request.discovery_results = DiscoveryResults(
-                chapterResults=chapter_results,
-                totalCorrect=meta.get("totalCorrect", 0),
-                totalAttempts=meta.get("totalAttempts", 0),
-                xpEarned=meta.get("xpEarned", 0),
-                responseLatencies=meta.get("responseLatencies", []),
-            )
-
-    if not request.parent_assessment_data:
-        pa = db.execute(
-            text("""SELECT * FROM parent_assessments WHERE learner_id = :lid
-                    AND completed_at IS NOT NULL ORDER BY created_at DESC LIMIT 1"""),
-            {"lid": request.learner_id}
-        ).mappings().first()
-        if pa:
-            request.parent_assessment_id = pa["id"]
-            diagnoses = safe_json_parse(pa.get("diagnoses"), [])
-            responses = safe_json_parse(pa.get("responses"), {})
-            request.parent_assessment_data = ParentAssessmentData(
-                communicationMode=pa.get("communication_mode"),
-                deviceInteraction=pa.get("device_interaction"),
-                responseMethod=pa.get("response_method"),
-                attentionSpan=pa.get("attention_span"),
-                diagnoses=diagnoses,
-                responses=responses,
-            )
+    # J4: the same evidence loader the clone job worker uses.
+    hydrate_clone_request(db, request)
 
     result = clone_brain(db, request)
 
@@ -677,6 +643,16 @@ async def get_brain_state(
 
     return _to_camel_case(dict(result))
 
+_DISTRICT_BRAIN_APPROVER_ROLES = frozenset({
+    "DISTRICT_ADMIN",
+    "SCHOOL_ADMIN",
+    "SPED_LEAD",
+    "TEACHER",
+    "CASE_MANAGER",
+    "COUNSELOR",
+})
+
+
 def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_self_learner: bool = False):
     if auth.role in ("admin", "service", "PLATFORM_ADMIN"):
         return
@@ -688,6 +664,80 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
         if not learner or str(learner[0]) != auth.sub:
             raise HTTPException(status_code=403, detail="Not authorized for this learner")
         return
+    if auth.role in _DISTRICT_BRAIN_APPROVER_ROLES and getattr(auth, "tenant_id", None):
+        # S11 / D-14: a district learner with no parent on record is brain-approvable
+        # by their district approver (admin/SPED lead in the same district tenant,
+        # or assigned teacher/caseload staff). Because learners.parent_id is NOT NULL,
+        # district roster provisioning represents "no parent on record" with an
+        # email-less placeholder PARENT user and no active learner_parents guardian seat.
+        # Placement changes remain parent-only (D-23).
+        row = db.execute(
+            text("""
+                SELECT
+                    l.parent_id,
+                    l.tenant_id,
+                    t.type AS tenant_type,
+                    p.email AS parent_email,
+                    EXISTS (
+                        SELECT 1
+                        FROM learner_parents lp
+                        LEFT JOIN users lpu ON lpu.id = lp.user_id
+                        WHERE lp.learner_id = l.id
+                          AND lp.status IN ('ACTIVE', 'ACCEPTED')
+                          AND lp.revoked_at IS NULL
+                          AND (
+                              (lp.parent_email IS NOT NULL AND btrim(lp.parent_email) <> '')
+                              OR (lpu.email IS NOT NULL AND btrim(lpu.email) <> '')
+                          )
+                    ) AS has_active_guardian_seat
+                FROM learners l
+                JOIN tenants t ON t.id = l.tenant_id
+                LEFT JOIN users p ON p.id = l.parent_id
+                WHERE l.id = :lid
+            """),
+            {"lid": learner_id},
+        ).mappings().first()
+        row_tenant = row.get("tenant_id") if row is not None and hasattr(row, "get") else None
+        auth_tenant = getattr(auth, "tenant_id", None)
+        row_tenant_type = row.get("tenant_type") if row is not None and hasattr(row, "get") else None
+        row_parent_id = row.get("parent_id") if row is not None and hasattr(row, "get") else None
+        has_parent_email_col = row is not None and hasattr(row, "get") and "parent_email" in row
+        row_parent_email = row.get("parent_email") if row is not None and has_parent_email_col else None
+        row_has_active_guardian_seat = bool(
+            row.get("has_active_guardian_seat") if row is not None and hasattr(row, "get") else False
+        )
+        has_parent_on_record = (
+            row_has_active_guardian_seat
+            or (
+                bool(str(row_parent_email or "").strip())
+                if has_parent_email_col
+                else row_parent_id is not None
+            )
+        )
+        if (
+            row
+            and row_tenant is not None
+            and auth_tenant is not None
+            and str(row_tenant) == str(auth_tenant)
+            and str(row_tenant_type or "").upper() in ("B2B_DISTRICT", "B2B_SCHOOL")
+            and not has_parent_on_record
+        ):
+            if auth.role in ("DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"):
+                return
+            assigned = db.execute(
+                text("""
+                    SELECT 1 FROM learner_teachers
+                    WHERE learner_id = :lid
+                      AND teacher_user_id = :uid
+                      AND status = 'ACCEPTED'
+                      AND revoked_at IS NULL
+                    LIMIT 1
+                """),
+                {"lid": learner_id, "uid": auth.sub},
+            ).first()
+            if assigned:
+                return
+        raise HTTPException(status_code=403, detail="Not authorized for this learner")
     if allow_self_learner and auth.role == "LEARNER" and auth.sub == learner_id:
         return
     raise HTTPException(status_code=403, detail="Only parents can review brain clones")
@@ -1084,6 +1134,42 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         "rai_acknowledgement": rai_acknowledgement,
         "approval_record": approval_record.model_dump(),
     }
+
+@router.post("/{learner_id}/adjust")
+async def _adjust_brain(learner_id: str, request: BrainAdjustRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """J4 "Adjust details": rebuild the brain under review with the parent's note folded in.
+
+    The brain stays pending_parent_review — the parent approves the revised version.
+    """
+    _verify_parent_access(db, auth, learner_id)
+    _guard_discovery_mutation(db, learner_id)
+    note = (request.note or "").strip()[:2000]
+    if not note:
+        raise HTTPException(status_code=422, detail="note_required")
+    current = db.execute(
+        text("""SELECT approval_status, learning_profile_revision_id, learning_profile_version, bundle_snapshot_id
+                FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"""),
+        {"lid": learner_id},
+    ).mappings().first()
+    if not current:
+        raise HTTPException(status_code=404, detail="Brain state not found")
+    if current.get("approval_status") not in ("pending_parent_review", None):
+        raise HTTPException(status_code=409, detail=f"Brain already {current.get('approval_status')}")
+    clone_request = BrainCloneRequest(
+        learner_id=learner_id,
+        tenant_id=getattr(auth, "tenant_id", None),
+        parent_adjustment_note=note,
+        learning_profile_revision_id=current.get("learning_profile_revision_id"),
+        learning_profile_version=current.get("learning_profile_version"),
+        bundle_snapshot_id=current.get("bundle_snapshot_id"),
+    )
+    hydrate_clone_request(db, clone_request)
+    result = rebuild_brain_from_new_evidence(db, clone_request)
+    if isinstance(result, dict) and result.get("error"):
+        raise HTTPException(status_code=409, detail=result["error"])
+    db.commit()
+    return result
+
 
 @router.post("/{learner_id}/amend")
 async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):

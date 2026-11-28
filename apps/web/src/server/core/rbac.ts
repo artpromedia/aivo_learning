@@ -72,11 +72,16 @@ const ALL: Permission[] = [
 // (their core domain) and learner participation, but denied billing, device, and
 // integration management — those are principal/district powers (section 5 of
 // admin-review). The owning backend service re-enforces school scope; this is
-// the UX-layer default.
+// the UX-layer default. `brain:write` lets a SPED lead approve the Virtual
+// Brain of a district learner with no parent on record (S11 / D-14); brain-svc
+// admits SPED_LEAD as a district approver and enforces the tenant itself.
 const P = CanonicalPermission;
 const ROLE_PERMS: Record<Role, Permission[]> = {
   teacher: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
   therapist: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  counselor: [P.IepRead, P.ProgressRead, P.BrainRead, P.AuditWrite],
+  paraprofessional: [P.ProgressRead, P.BrainRead, P.LearnParticipate],
+  case_manager: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.AuditWrite],
   caregiver: [P.IepRead, P.ProgressRead, P.BrainRead, P.LearnParticipate, P.AuditWrite],
   // The parent is the billing owner of a consumer/family tenant: plan
   // selection, trial checkout, cancel/resume, and card management are theirs
@@ -93,10 +98,14 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   // learner read an ARBITRARY learnerId's legacy record, not just their own
   // (see `server/__tests__/route.test.ts`'s "learner has no iep:read" case).
   learner: [P.LearnParticipate],
+  // Community facilitators hold zero legacy IEP/billing/brain/device grants;
+  // their 4 least-privilege `facilitator:*` permissions come from @aivo/security
+  // and are enforced per active cohort assignment in family-svc.
+  community_facilitator: [],
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,
-  sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.AuditRead, P.AuditWrite],
+  sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.AuditRead, P.AuditWrite],
 };
 
 export interface Actor {
@@ -151,7 +160,10 @@ const PRODUCT_FACET: ReadonlySet<string> = new Set(ALL);
  * hand a teacher every permission in the app.
  */
 export function effectiveProductPermissions(actor: Pick<Actor, "role" | "permissions">): readonly string[] {
-  const baseline: readonly string[] = ROLE_PERMS[actor.role] ?? [];
+  return resolveProductPermissions(actor, ROLE_PERMS[actor.role] ?? []);
+}
+
+function resolveProductPermissions(actor: Pick<Actor, "permissions">, baseline: readonly string[]): readonly string[] {
   const bag = actor.permissions;
   if (bag == null) return baseline;
   if (bag.includes("*") && baseline === ALL) return ALL;
@@ -177,6 +189,14 @@ export function can(actor: Actor, perm: Permission): boolean {
   if (actor.denies?.includes(target)) return false;
   if (!PRODUCT_FACET.has(target)) return actor.permissions?.includes(target) ?? false;
   return effectiveProductPermissions(actor).includes(target);
+}
+
+/** The canonical district review can accept these staff approvals without
+ * granting write access to the other Brain routes. */
+export function canWriteDistrictBrainReview(actor: Actor): boolean {
+  if (actor.role !== "case_manager" && actor.role !== "counselor") return can(actor, P.BrainWrite);
+  return !actor.denies?.includes(P.BrainWrite) &&
+    resolveProductPermissions(actor, [...ROLE_PERMS[actor.role], P.BrainWrite]).includes(P.BrainWrite);
 }
 
 export function isAdmin(role: Role): boolean {

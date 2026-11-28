@@ -36,6 +36,14 @@ export {
   legacyCaregiverPermissionKeys,
 } from "./action-policy.js";
 export {
+  type RosterLinkSource,
+  type ValidatedTeacher,
+  type SyncClassroomTeacherLinksInput,
+  type SyncClassroomTeacherLinksResult,
+  validateClassroomTeacher,
+  syncClassroomTeacherLinks,
+} from "./roster-teacher-links.js";
+export {
   type LearnerReadPolicy,
   type LearnerReadDecision,
   PROGRESS_READ,

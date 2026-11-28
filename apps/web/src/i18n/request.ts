@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE, dirForLocale, type Locale } from "./config";
 import { EffectiveLanguageResolver } from "@aivo/i18n-contract/resolver";
 import { normalizeToSupported, readinessByLocale } from "@aivo/i18n-contract";
+import { loadCatalog } from "./catalog";
 import { countFallbacks, recordCatalogFallback } from "./fallbackTelemetry";
 
 // Re-export the locale API that server code and tests import from this module.
@@ -130,11 +131,11 @@ export function deepMerge(base: Messages, over: Messages): Messages {
  * supported locale, never evidence that the journey is translated.
  */
 export async function loadMessages(locale: Locale): Promise<Messages> {
-  const en = (await import("../../messages/en.json")).default as Messages;
+  const en = await loadCatalog(defaultLocale);
   if (locale === defaultLocale) return en;
   let translated: Messages;
   try {
-    translated = (await import(`../../messages/${locale}.json`)).default as Messages;
+    translated = await loadCatalog(locale);
   } catch {
     // No catalog for this locale: every key still resolves, in English. For a
     // SUPPORTED locale this is always unexpected, so it is reported as its own

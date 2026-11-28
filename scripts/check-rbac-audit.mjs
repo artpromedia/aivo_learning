@@ -136,6 +136,10 @@ const ALLOW_PATH_SUFFIXES = [
   // Web-LOCAL teach-ready brain fixture (Deploy — Staging journey evidence,
   // Focus lane): same fixtureRequestAllowed() gate and audit trail as above.
   "apps/web/src/app/api/e2e-fixtures/brain-state/route.ts",
+  // Staging synthetic persona seed/reset routes (D-02 / INFRA-0 item 5):
+  // same triple-gated fixtureRequestAllowed() guard + syntheticOnly=true check + audit trail.
+  "apps/web/src/app/api/e2e-fixtures/personas/seed/route.ts",
+  "apps/web/src/app/api/e2e-fixtures/personas/reset/route.ts",
 ];
 
 // Per-line evidence substrings to skip — for tightly-scoped false positives.
@@ -200,6 +204,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/logout",                     // logout invalidates session, pre-auth tolerant
   "/api/auth/send-verification-email",    // pre-auth email link sender
   "/api/auth/accept-invite",              // invite-token bearing pre-auth flow
+  "/api/family/facilitator/activate",     // invite-token bearing pre-auth facilitator activation (sha256 tokenHash matched against single-use unexpired district_admin_invites row)
   "/api/auth/discover",                   // pre-auth SSO discovery
   "/api/devices/enroll",                  // factory-device enrollment: the one-time, high-entropy, short-TTL, single-use code IS the credential (hash-compared, 10/min/IP rate-limited, generic 403) — same class as accept-invite; the response mints the device's enrollment token exactly once
   "/api/integrations/lti/session",        // LTI launch handoff: the signed aivo_lti_session token IS the credential (verified HS256, fail-closed in prod)
@@ -252,6 +257,7 @@ const INTERNAL_ROUTE_PATH_SUBSTRINGS = [
   "/internal/",                           // /api/<svc>/internal/*, /internal/jobs/*, /internal/roster/*
   "/api/comms/internal/",                 // comms-svc internal email/sms/push surfaces
   "/api/admin-svc/internal/",             // admin-svc internal moderation/jobs surfaces
+  "/__governance/",                       // data-governance-svc internal DSAR export/erase subscriber surfaces
 ];
 
 // ---------------------------------------------------------------------------
@@ -735,6 +741,7 @@ const AUTH_SIGNAL_PATTERNS = [
   // 401/503 and returns when the shared INTERNAL_SERVICE_TOKEN is missing
   // or mismatched.
   /\brequireServiceToken\b/,
+  /\bresolveServiceIdentity\b/,
   /\brequireInternalToken\b/,
   /\brequireInternalKey\b/,
   /\brequireAgsScoreAccess\s*\(/,
@@ -1211,6 +1218,7 @@ function isInternalServiceRoute(routePath, scopeText, fileText) {
   const haystackRoute = scopeText || "";
   const hasGateInScope =
     /\brequireServiceToken\b/.test(haystackRoute) ||
+    /\bresolveServiceIdentity\b/.test(haystackRoute) ||
     /\brequireInternalToken\b/.test(haystackRoute) ||
     /\brequireInternalKey\b/.test(haystackRoute) ||
     /\brequireAgsScoreAccess\b/.test(haystackRoute) ||
@@ -1232,6 +1240,7 @@ function isInternalServiceRoute(routePath, scopeText, fileText) {
     const fileHay = fileText || "";
     return (
       /\brequireServiceToken\b/.test(fileHay) ||
+      /\bresolveServiceIdentity\b/.test(fileHay) ||
       /\brequireInternalToken\b/.test(fileHay) ||
       /\brequireInternalKey\b/.test(fileHay) ||
       /\bx-service-token\b/i.test(fileHay) ||

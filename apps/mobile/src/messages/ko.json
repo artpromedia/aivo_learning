@@ -4077,6 +4077,7 @@
       "openFromRoster": "가족 또는 학급 명단에서 학습자를 여세요.",
       "reportChanged": "이 보고서가 변경되었습니다. 학습자의 현재 결과를 다시 여세요.",
       "approvalRecorded": "이 프로필 버전에 대한 승인이 기록되었습니다.",
+      "watchBrainBuild": "{name}의 가상 브레인이 만들어지는 과정 보기",
       "correctionSaved": "정정 내용이 저장되었습니다. 승인하기 전에 새 프로필 버전을 검토하세요.",
       "reopenBeforeSharing": "공유하기 전에 현재 결과를 다시 여세요.",
       "shareTitle": "Aivo 탐험 결과",
@@ -4139,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "오늘로 돌아가기"
+    "backToToday": "오늘로 돌아가기",
+    "offlineReserveBanner": "오프라인 예비 수업 — 답안은 이 기기에 암호화되어 저장되며 다시 연결되면 동기화됩니다."
   },
   "discoveryHold": {
     "loadingTitle": "학습 설정을 확인하는 중…",

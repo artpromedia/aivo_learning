@@ -41,11 +41,14 @@ def _reply():
 @pytest.fixture
 def bridge(monkeypatch):
     """The production shape: owned plane unavailable, Anthropic fallback on."""
+    from ai_svc.services import third_party_ai_permission as permissions
+
     monkeypatch.delenv(ENV, raising=False)
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_ENABLED", "true")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_MODEL", MODEL)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-secret")
-    monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", raising=False)
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "demo")
+    monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", raising=False)
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "0.02")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0.1")
     owned_plane = AsyncMock(return_value=None)  # the plane's HTTP leg
@@ -56,11 +59,17 @@ def bridge(monkeypatch):
     monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", Mock(return_value="receipt"))
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: False)
+    monkeypatch.setattr(
+        permissions, "has_third_party_ai_permission", AsyncMock(return_value=True)
+    )
     return SimpleNamespace(owned=owned_plane, vendor=vendor, ledger=ledger)
 
 
 def _routing():
-    return RoutingContext(signals=RoutingSignals(task_type="tutor_conversation"))
+    return RoutingContext(
+        signals=RoutingSignals(task_type="tutor_conversation"),
+        learner_ref="learner-1",
+    )
 
 
 # -- the switch value -------------------------------------------------------

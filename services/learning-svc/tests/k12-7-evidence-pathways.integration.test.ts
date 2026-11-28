@@ -73,6 +73,8 @@ import {
   acquireContentReviewReadLock,
   type ContentReviewLockHandle,
 } from "./helpers/content-review-lock.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip();
 const TEST_FILE = "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts";
@@ -269,7 +271,7 @@ test("case 3b: a failed check → hint, then solve-together and a recorded retea
   assert.equal(adjust[0].payload.reteach, true);
 
   const recheck = shell.lesson.steps.find((s: any) => s.id === "ba6~recheck");
-  const recheckIsSameItem = recheck.prompt === (check.simplePrompt ?? check.prompt) && JSON.stringify(recheck.choices) === JSON.stringify(check.choices);
+  const recheckIsSameItem = recheck.prompt === (check.simplePrompt ?? check.prompt) && JSON.stringify((recheck.choices ?? []).map((c: unknown) => JSON.stringify(c)).sort()) === JSON.stringify((check.choices ?? []).map((c: unknown) => JSON.stringify(c)).sort());
   const rest = await runCorrect(h, fam, sessionId);
   const recheckOutcome = rest.find((r) => r.stepId === "ba6~recheck")!;
   const guidedOutcome = rest.find((r) => r.stepId === "ba6~reteach-guided")!;

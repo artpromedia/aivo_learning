@@ -32,10 +32,12 @@
  * are content-free and are kept in the generation's provenance.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { and, eq, sql } from "drizzle-orm";
 import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lessonStudioReviews } from "@aivo/db";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
+import { timingSafeEqualString } from "@aivo/security";
 import {
   LESSON_ERROR_CONTRACT,
   LESSON_ERROR_FOR_COMPILE_ERROR,
@@ -63,7 +65,13 @@ import type { GeneratedLesson } from "./generated-studio-v1/model-kit/validate.j
 import { systemPrompt as STUDIO_SYSTEM_PROMPT } from "./generated-studio-v1/model-kit/prompt.js";
 import { generateLessonStudioTurn, type LessonStudioBlock } from "./content-generator.js";
 import { buildLessonServingDecisionReceipt, type LessonServingDecisionReceipt } from "./lesson-serving-receipt.js";
-import { lessonServingDecision, type EnvSource, type LessonServingDecision } from "./lesson-script-mode.js";
+import {
+  isTestBridgeTenant,
+  lessonScriptMode,
+  lessonServingDecision,
+  type EnvSource,
+  type LessonServingDecision,
+} from "./lesson-script-mode.js";
 import {
   LESSON_STUDIO_AUTOMATED_REVIEWER,
   LESSON_STUDIO_REVIEW_NOT_JUDGED,
@@ -76,6 +84,7 @@ import {
 } from "./lesson-studio-review.js";
 import {
   stepEvidenceCeilings,
+  studioLocaleCode,
   studioScopeFamily,
   studioScopeOf,
   type ResolvedStudioPlan,
@@ -86,6 +95,7 @@ import {
   type StudioRubric,
 } from "./lesson-studio-plan.js";
 import { constructedDefinitionFor } from "./work-evidence.js";
+import { studioParticipationCheck } from "./participation-gate.js";
 
 export const LESSON_STUDIO_SESSION_FORMAT = LESSON_STUDIO_FORMAT;
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex");
@@ -112,15 +122,19 @@ export interface LessonStudioRefusal {
 }
 
 /** The HTTP status and the validated `aivo.lesson-error.v1` body of a refusal. */
+const NON_RETRYABLE_STUDIO_REASONS: ReadonlySet<string> = new Set(["authored_only_no_studio_equivalent"]);
+
 export function lessonStudioErrorReply(refusal: LessonStudioRefusal): { status: number; body: Record<string, unknown> } {
   if (refusal.code === DISCOVERY_REVIEW_REQUIRED) return { status: 409, body: { error: DISCOVERY_REVIEW_REQUIRED, state: "missing_brain" } };
   const state = LESSON_ERROR_STATES[refusal.code];
   const reason = refusal.reason && /^[a-z][a-z0-9_]{0,79}$/.test(refusal.reason) ? refusal.reason : undefined;
+  // STU-01: a deployment with no studio equivalent never starts serving on a retry.
+  const retryable = reason && NON_RETRYABLE_STUDIO_REASONS.has(reason) ? false : state.retryable;
   const body = {
     contract: LESSON_ERROR_CONTRACT,
     error: refusal.code,
     code: refusal.code,
-    retryable: state.retryable,
+    retryable,
     state: state.state,
     ...(reason ? { reason } : {}),
     ...(refusal.extra ?? {}),
@@ -128,7 +142,7 @@ export function lessonStudioErrorReply(refusal: LessonStudioRefusal): { status: 
   const parsed = lessonErrorSchema.safeParse(body);
   if (!parsed.success) {
     // A refusal this service built wrongly is still answered with its code; never with an unchecked extra.
-    const bare = { contract: LESSON_ERROR_CONTRACT, error: refusal.code, code: refusal.code, retryable: state.retryable, state: state.state, ...(reason ? { reason } : {}) };
+    const bare = { contract: LESSON_ERROR_CONTRACT, error: refusal.code, code: refusal.code, retryable, state: state.state, ...(reason ? { reason } : {}) };
     return { status: state.httpStatus, body: bare };
   }
   return { status: state.httpStatus, body: parsed.data as Record<string, unknown> };
@@ -178,16 +192,167 @@ function prodLike(env: EnvSource): boolean {
  * Reopening a generation that was already accepted is not generation and is
  * not refused here.
  */
-export function lessonStudioCertification(env: EnvSource = process.env as EnvSource): { generate: true } | { generate: false; reason: "studio_prompt_not_certified" } {
-  return prodLike(env) ? { generate: false, reason: "studio_prompt_not_certified" } : { generate: true };
+export interface StudioCertificationRecord {
+  schemaVersion?: string;
+  status?: string;
+  kind?: string | null;
+  servedBy?: string | null;
+  promptVersion?: string;
+  reviewPolicyVersion?: string;
+  modelRoles?: {
+    generator?: { modelId?: string; family?: string };
+    reviewer?: { modelId?: string; family?: string };
+  };
+  ws9Calibration?: { passed?: boolean; precision?: number; recall?: number };
+  ls5Gate?: { passed?: boolean; matrixVersion?: string };
+  sealedAt?: string;
+  expiresAt?: string;
+  signature?: string;
 }
 
-/** The serving gate for a FRESH studio generation (C10). Null = generate. */
-export function studioServingRefusal(decision: LessonServingDecision, env: EnvSource = process.env as EnvSource): LessonStudioRefusal | null {
+export interface LessonStudioCertificationOptions {
+  tenantId?: string | null;
+  now?: Date;
+  certificationRecord?: StudioCertificationRecord | null;
+}
+
+function canonicalSortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalSortKeys);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const next = (value as Record<string, unknown>)[key];
+      if (next !== undefined) out[key] = canonicalSortKeys(next);
+    }
+    return out;
+  }
+  return value;
+}
+
+function computeStudioCertificationSignature(
+  record: StudioCertificationRecord,
+  secret: string,
+): string {
+  const { signature: _sig, ...unsigned } = record;
+  const canonical = JSON.stringify(canonicalSortKeys(unsigned));
+  const digest = createHmac("sha256", secret).update(canonical).digest("hex");
+  return `hmac-sha256:${digest}`;
+}
+
+function loadStudioCertificationRecord(
+  env: EnvSource,
+  options?: LessonStudioCertificationOptions,
+): StudioCertificationRecord | null {
+  if (options?.certificationRecord) return options.certificationRecord;
+  const certPath = env.LESSON_STUDIO_CERTIFICATION_PATH?.trim();
+  if (!certPath) return null;
+  try {
+    const raw = readFileSync(certPath, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as StudioCertificationRecord)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function verifySignedStudioCertification(
+  record: StudioCertificationRecord,
+  env: EnvSource,
+  now: Date,
+): { ok: true } | { ok: false; detail: string } {
+  if (record.schemaVersion !== "aivo.studio-certification.v1") {
+    return { ok: false, detail: "unsupported_schema_version" };
+  }
+  if (record.status !== "certified") {
+    return { ok: false, detail: "status_not_certified" };
+  }
+  if (record.promptVersion !== LESSON_STUDIO_SYSTEM_PROMPT_SHA256) {
+    return { ok: false, detail: "prompt_sha_mismatch" };
+  }
+  if (record.reviewPolicyVersion !== LESSON_STUDIO_REVIEW_POLICY_VERSION) {
+    return { ok: false, detail: "review_policy_mismatch" };
+  }
+  const genFamily = record.modelRoles?.generator?.family?.trim().toLowerCase() ?? "";
+  const revFamily = record.modelRoles?.reviewer?.family?.trim().toLowerCase() ?? "";
+  if (!genFamily || !revFamily || genFamily === revFamily) {
+    return { ok: false, detail: "reviewer_not_independent" };
+  }
+  if (record.ws9Calibration?.passed !== true) {
+    return { ok: false, detail: "ws9_calibration_failed" };
+  }
+  if (record.ls5Gate?.passed !== true) {
+    return { ok: false, detail: "ls5_gate_failed" };
+  }
+  const sealedMs = Date.parse(record.sealedAt ?? "");
+  const expiresMs = Date.parse(record.expiresAt ?? "");
+  const nowMs = now.getTime();
+  if (!Number.isFinite(sealedMs) || !Number.isFinite(expiresMs)) {
+    return { ok: false, detail: "invalid_timestamps" };
+  }
+  if (sealedMs > nowMs + 5 * 60_000) {
+    return { ok: false, detail: "sealed_in_future" };
+  }
+  if (expiresMs <= nowMs) {
+    return { ok: false, detail: "certification_expired" };
+  }
+  const secret =
+    env.AIVO_STUDIO_CERTIFICATION_SECRET?.trim() ||
+    env.AIVO_REDTEAM_VERDICT_SECRET?.trim() ||
+    "";
+  if (!secret) {
+    return { ok: false, detail: "certification_secret_missing" };
+  }
+  const provided = record.signature?.trim() ?? "";
+  const expected = computeStudioCertificationSignature(record, secret);
+  if (!timingSafeEqualString(provided, expected)) {
+    return { ok: false, detail: "signature_invalid" };
+  }
+  return { ok: true };
+}
+
+export function lessonStudioCertification(
+  env: EnvSource = process.env as EnvSource,
+  options?: LessonStudioCertificationOptions,
+):
+  | { generate: true; servedBy?: "test_bridge" | "certified" }
+  | { generate: false; reason: "studio_prompt_not_certified"; detail?: string } {
+  if (!prodLike(env)) return { generate: true };
+  // Prompt T0 item 4: accept a test_bridge certification record (or active
+  // llm_test_bridge mode) for explicitly allow-listed bridge tenants ONLY.
+  const bridgeTenant = isTestBridgeTenant(options?.tenantId, env);
+  const record = loadStudioCertificationRecord(env, options);
+  const recordIsTestBridge =
+    record?.kind === "test_bridge" || record?.servedBy === "test_bridge";
+  if (bridgeTenant && (lessonScriptMode(env) === "llm_test_bridge" || recordIsTestBridge)) {
+    return { generate: true, servedBy: "test_bridge" };
+  }
+  // LS1.4: Verify a signed, non-stale studio certification record with
+  // matching prompt SHA, independent model roles, WS9 calibration & LS5 gate.
+  if (record && !recordIsTestBridge) {
+    const verdict = verifySignedStudioCertification(record, env, options?.now ?? new Date());
+    if (verdict.ok) {
+      return { generate: true, servedBy: "certified" };
+    }
+    return { generate: false, reason: "studio_prompt_not_certified", detail: verdict.detail };
+  }
+  return { generate: false, reason: "studio_prompt_not_certified", detail: "certification_missing" };
+}
+
+/** The serving gate for a FRESH studio generation (C10 + Prompt T0). Null = generate. */
+export function studioServingRefusal(
+  decision: LessonServingDecision,
+  env: EnvSource = process.env as EnvSource,
+  options?: LessonStudioCertificationOptions,
+): LessonStudioRefusal | null {
   if (decision.state === "paused") return { code: "lesson_generation_paused", reason: "generation_paused" };
   // There is no authored equivalent of a generated studio lesson: an authored_only deployment has nothing to serve.
   if (decision.state === "authored_only") return { code: "lesson_generation_unavailable", reason: "authored_only_no_studio_equivalent" };
-  const cert = lessonStudioCertification(env);
+  if (decision.state === "llm_test_bridge" && !isTestBridgeTenant(options?.tenantId, env)) {
+    return { code: "lesson_generation_unavailable", reason: "authored_only_no_studio_equivalent" };
+  }
+  const cert = lessonStudioCertification(env, options);
   if (!cert.generate) return { code: "lesson_generation_unavailable", reason: cert.reason };
   return null;
 }
@@ -281,6 +446,12 @@ const requireContext = (): StudioGenerationContext => {
   return ctx;
 };
 
+/** The BCP-47 instruction language; a name with no code stays English, as before. */
+function instructionLanguageOf(language: string): string {
+  const code = studioLocaleCode(language);
+  return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(code) ? code : "en";
+}
+
 const LANGUAGE_CODE: Record<string, string> = { spanish: "es", español: "es", french: "fr", english: "en" };
 
 function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unknown> {
@@ -302,7 +473,7 @@ function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unkn
       stepSize: facts.access.stepSize,
       hintPolicy: facts.access.hintPolicy,
     },
-    instructionLanguage: LANGUAGE_CODE[ctx.resolved.context.language.toLowerCase()] ?? "en",
+    instructionLanguage: instructionLanguageOf(ctx.resolved.context.language),
   };
 }
 
@@ -322,7 +493,12 @@ function aiCallOf(attempt: number, httpStatus: number, studio: LessonStudioBlock
 
 const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessages, signal: AbortSignal) => {
   const ctx = requireContext();
-  const studioRequest = JSON.parse(messages.user) as { context: unknown; repair?: { issues: string[] } };
+  const kitRequest = JSON.parse(messages.user) as { context: Record<string, unknown>; repair?: { issues: string[] } };
+  // S13: the approved functioning level rides on the request itself, never
+  // only as a support line the 18-line cap can drop. The user message digest
+  // is of the bytes actually sent.
+  const studioRequest = { ...kitRequest, context: { ...kitRequest.context, functioningLevel: ctx.resolved.server.functioningLevel } };
+  const user = JSON.stringify(studioRequest);
   const attempt = ctx.calls.length + 1;
   const language = ctx.resolved.context.language.toLowerCase();
   const turn = await generateLessonStudioTurn({
@@ -335,7 +511,7 @@ const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessage
     curriculumContext: curriculumContextFor(ctx),
     ...(LANGUAGE_CODE[language] && LANGUAGE_CODE[language] !== "en" ? { responseLanguage: LANGUAGE_CODE[language] } : {}),
     studioRequest,
-    studioMessageDigests: { system_sha256: sha256(messages.system), user_sha256: sha256(messages.user) },
+    studioMessageDigests: { system_sha256: sha256(messages.system), user_sha256: sha256(user) },
     signal,
   });
   if (turn.status === "accepted") {
@@ -393,8 +569,10 @@ const reviewPort: GenerationPorts["review"] = async (plan: TrustedLessonPlan, le
     practiceStepIndexes: planRecord.practiceStepIndexes ?? [],
   };
   const policy = reviewStudioLesson(input);
-  const checks: StudioReviewCheck[] = [...policy.checks];
-  let decision = policy.decision;
+  // LS4: a generated lesson whose working steps are under 40% production is refused.
+  const participation = studioParticipationCheck(lesson);
+  const checks: StudioReviewCheck[] = [...policy.checks, participation];
+  let decision = participation.outcome === "failed" ? "rejected" : policy.decision;
   let reviewer: string = LESSON_STUDIO_AUTOMATED_REVIEWER;
   const second = lessonStudioSecondReviewer();
   if (decision === "accepted" && second) {

@@ -79,6 +79,11 @@
       "import": "./dist/gallery.js",
       "default": "./dist/gallery.js"
     },
+    "./math-load-bands": {
+      "types": "./dist/math-load-bands.d.ts",
+      "import": "./dist/math-load-bands.js",
+      "default": "./dist/math-load-bands.js"
+    },
     "./server": {
       "types": "./dist/server.d.ts",
       "react-server": "./dist/server.js",

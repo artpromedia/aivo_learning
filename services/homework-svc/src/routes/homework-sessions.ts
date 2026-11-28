@@ -445,6 +445,10 @@ export function registerHomeworkSessionRoutes(
     });
   });
 
+  // HW-14: this advances one step on ANY authorized POST, with no learner
+  // input. It serves the companion flow only. The live helper's steps
+  // (tutor-svc lib/homework-step-plan.ts) complete only on the learner's own
+  // attempt.
   app.post<{ Params: { id: string } }>(
     "/api/homework-sessions/:id/step",
     { schema: sessionOnlySchema },
@@ -708,11 +712,13 @@ export function registerHomeworkSessionRoutes(
         // only receives this publish when the NATS bridge is configured
         // (HOMEWORK_EVENTS_NATS_URL; the default publisher is in-memory).
         //
-        // The homework surface the web app actually uses (HomeworkSessionClient)
-        // completes via tutor-svc `/api/tutors/homework/session/:id/complete`,
-        // which writes mastery back to the learning-svc gradebook directly —
-        // that path does not depend on this event. This publish is the seam for
-        // event-driven consumers (mobile/legacy); keep the payload contract
+        // The homework surface the web and mobile apps actually use
+        // (HomeworkSessionClient, HomeworkSession) completes via tutor-svc
+        // `/api/tutors/homework/session/:id/complete`. That route writes NO
+        // mastery (HW-10: homework completion is participation evidence only;
+        // see tutor-svc routes/homework.ts) and does not depend on this event.
+        // This publish is the seam for event-driven consumers (the companion
+        // flow, legacy); keep the payload contract
         // (HomeworkSessionCompletedPayload) stable for them.
         // Best-effort: a publish failure must NEVER fail the completion response.
         try {

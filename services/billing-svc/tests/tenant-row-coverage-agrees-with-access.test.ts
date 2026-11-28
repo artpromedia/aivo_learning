@@ -84,9 +84,9 @@ const ROWS: ReadonlyArray<{
   // A family's ended sponsorship grants nothing: the child is on Free, never locked out.
   { type: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, source: "none", served: "free", covered: false },
   { type: "B2C_FAMILY", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, source: "none", served: "free", covered: false },
-  // An organization's ended sponsorship keeps governing: denied.
-  { type: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, source: "tenant", served: "denied", covered: false },
-  { type: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, source: "tenant", served: "denied", covered: false },
+  // J1.5 universal expiry floor: an ended organization sponsorship grants nothing paid and floors to Free.
+  { type: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, source: "none", served: "free", covered: false },
+  { type: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, source: "none", served: "free", covered: false },
   { type: "B2C_FAMILY", plan: "pro", stripeStatus: " active", periodEnd: 20 * DAY, source: "tenant", served: "pro", covered: true },
   { type: "B2C_FAMILY", plan: "pro", stripeStatus: "active", periodEnd: null, source: "tenant", served: "pro", covered: true },
   { type: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, source: "tenant", served: "enterprise", covered: true },

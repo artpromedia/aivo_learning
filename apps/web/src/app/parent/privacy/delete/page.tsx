@@ -7,18 +7,8 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, Trash2 } from "lucide-react";
 import { AccountDeletionSection } from "@/components/account/AccountDeletionSection";
 
-/**
- * Privacy center → Delete data. Hosts the REAL self-serve deletion flow: a
- * durable account deletion REQUEST (queued for the verified erasure workflow,
- * 30-day SLA) with type-to-confirm, pending state and self-cancel — the same
- * AccountDeletionSection as Settings → Account → Delete account.
- *
- * Per-learner erasure is intentionally NOT offered here: the erase endpoint
- * (`POST /api/learners/:id/data-rights {action:"erase"}`) is admin-gated
- * (FERPA — education records carry district/school governance). Parents who
- * want a single learner removed contact privacy@aivolearning.com (verified
- * path, delete-account.md §2) or their school admin.
- */
+import { LearnerDeletionSection } from "@/components/parent/privacy/LearnerDeletionSection";
+
 export default function PrivacyDeletePage() {
   const t = useTranslations("parent.privacy");
   return (
@@ -34,6 +24,7 @@ export default function PrivacyDeletePage() {
 
       <div className="mt-5 max-w-[880px]">
         <AccountDeletionSection />
+        <LearnerDeletionSection />
       </div>
     </div></ParentPageSurface>
   );

@@ -52,6 +52,7 @@ import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
 import { registerServiceCostRoutes } from "./routes/service-cost.js";
 import { registerEntitlementPreviewRoutes } from "./routes/entitlement-preview.js";
 import { registerDistrictReleaseRoutes } from "./routes/district-release.js";
+import { registerSponsorVoucherRoutes } from "./routes/sponsor-vouchers.js";
 import { drainOutboxOnce } from "./lib/outbox.js";
 import { runQuotaNotificationScan } from "./lib/quotaNotificationService.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
@@ -189,6 +190,8 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   // Round 2 / R — identity-svc's learner release ends the district's
   // coverage here (seat, sponsored plan) through its outbox.
   registerDistrictReleaseRoutes(app, db);
+  // J1.3 / J1.6 — sponsor license vouchers, waitlist, dashboard & impact reports.
+  registerSponsorVoucherRoutes(app, db);
 
   return app;
 }

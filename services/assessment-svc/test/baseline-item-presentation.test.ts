@@ -895,11 +895,12 @@ test("PRE_SYMBOLIC observational path never calls ai-svc, even under llm_require
     });
     assert.equal(start.statusCode, 200, start.body);
     const body = start.json() as any;
-    assert.equal(body.item.sourceMode, "observational");
+    assert.equal(body.done, true);
+    assert.equal(body.mode, "pre_symbolic_observational_v1");
+    assert.equal(body.itemsAnswered, 0);
+    assert.equal(body.item, undefined);
     const rows = await instancesFor(h.db, body.sessionId);
-    assert.equal(rows[0].sourceMode, "observational");
-    const events = await sourceEventsFor(h.db, h.learner.id);
-    assert.equal((events[0].payload as any).sourceMode, "observational");
+    assert.equal(rows.length, 0);
     assert.equal(h.ai.calls, 0, "the observational pathway NEVER reaches ai-svc");
   } finally {
     await h.done();

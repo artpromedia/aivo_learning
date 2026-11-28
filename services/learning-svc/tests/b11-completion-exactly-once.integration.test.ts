@@ -41,10 +41,10 @@
  *      freshness honestly (`pending` → `retrying` → per-row `delivered`,
  *      never "delivered" while any hop is still pending).
  *   8. placement probe — an unmeasured subject's first lesson is a labelled
- *      probe; its completion establishes `delivery_levels[subject]` with
- *      source `placement_probe` and status `placed` (no θ, no baseline
- *      timestamp, no standardized claim), and the next lesson is no longer
- *      a probe.
+ *      probe; its completion proposes the band for consent (J4 / D2: a
+ *      pending marker plus a recommendation-svc outbox request; no θ, no
+ *      baseline timestamp, no standardized claim, no silent band write), and
+ *      the next lesson is no longer a probe.
  *
  * DB cases skip without DATABASE_URL (and FAIL under
  * AIVO_REQUIRE_DB_CERTIFICATION=1). The mastery-model sink is enabled only in
@@ -808,7 +808,7 @@ test("B11-7 a failed outbox delivery (owner 500, then a network failure) retries
 // 8. Placement probe establishes a per-subject level without a baseline claim.
 // ---------------------------------------------------------------------------
 
-test("B11-8 a placement probe establishes the subject's level with source placement_probe (no θ, no baseline claim) and the next lesson is no longer a probe", { skip: SKIP }, async () => {
+test("B11-8 a placement probe proposes the subject's level for consent (no θ, no baseline claim, no silent write) and the next lesson is no longer a probe", { skip: SKIP }, async () => {
   const grade = "3";
   const fam = await seedFamily({
     grade,
@@ -827,13 +827,15 @@ test("B11-8 a placement probe establishes the subject's level with source placem
 
   const [learnerNow] = await db.select({ curriculumAlignment: dbm.learners.curriculumAlignment }).from(dbm.learners).where(orm.eq(dbm.learners.id, fam.learnerId));
   const alignment = (learnerNow.curriculumAlignment ?? {}) as Record<string, any>;
-  assert.equal(alignment.delivery_levels_status?.coding, "provisional");
-  assert.equal(alignment.delivery_levels_reason?.coding, "placement_probe");
-  assert.equal(alignment.delivery_levels_source_by_subject?.coding, "placement_probe", "the level is labelled as a coarse probe, never as a measured placement");
-  assert.equal(typeof alignment.delivery_levels?.coding, "string");
-  assert.ok(alignment.delivery_levels_updated_at);
-  const [brain] = await db.select({ curriculumAlignment: dbm.brainStates.curriculumAlignment }).from(dbm.brainStates).where(orm.eq(dbm.brainStates.learnerId, fam.learnerId)).orderBy(orm.desc(dbm.brainStates.version)).limit(1);
-  assert.equal((brain.curriculumAlignment as any).delivery_levels_source_by_subject?.coding, "placement_probe", "the brain mirror carries the same source label");
+  assert.equal(alignment.delivery_levels_status?.coding, "not_measured", "the band waits for consent; it is not written silently");
+  assert.equal(alignment.delivery_levels?.coding, grade);
+  assert.equal(typeof alignment.placement_probe_pending?.coding?.band, "string");
+  const mirror = await db.select().from(dbm.adaptiveEventOutbox).where(orm.eq(dbm.adaptiveEventOutbox.idempotencyKey, `placement_probe_pending:${sessionId}:coding`));
+  assert.equal(mirror.length, 1, "the brain mirror of the marker is an inbox command, not a direct brain_states write");
+  assert.equal((mirror[0].payload as any).commandType, "brain.recommendation_effect.apply");
+  assert.equal(typeof (mirror[0].payload as any).payload.effects[0].patch.placement_probe_pending.coding.band, "string");
+  const consent = await db.select().from(dbm.adaptiveEventOutbox).where(orm.eq(dbm.adaptiveEventOutbox.idempotencyKey, `placement_probe_consent:${sessionId}:coding`));
+  assert.equal(consent.length, 1, "completion requests placement consent from recommendation-svc");
   const [profile] = await db.select().from(dbm.learnerProfiles).where(orm.eq(dbm.learnerProfiles.learnerId, fam.learnerId));
   assert.equal(String(profile.baselineCompletedAt), String(profileBefore.baselineCompletedAt), "a probe never (re)stamps the baseline timestamp");
   assert.equal(profile.thetaPlacement, profileBefore.thetaPlacement, "a probe never moves θ");
@@ -842,7 +844,7 @@ test("B11-8 a placement probe establishes the subject's level with source placem
   // The outcome informs the next lesson: no probe is served again.
   const next = await L(fam.learnerToken, "POST", "/api/learning/lesson-shell/prepare", { learnerId: fam.learnerId, tutorSlug: "pixel", mode: "lesson", startFresh: true });
   assert.equal(next.status, 200, next.raw.slice(0, 300));
-  assert.notEqual(next.body.lessonGoal?.kind, "probe", "the placed level ends the probe");
+  assert.notEqual(next.body.lessonGoal?.kind, "probe", "a probe waiting for consent is not served again");
   assert.equal(next.body.placementProbe ?? null, null);
 
   // Completion effects once, like any other session.

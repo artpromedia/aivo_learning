@@ -22,6 +22,8 @@ import { signJWT, initKeys } from "@aivo/security";
 import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
@@ -235,15 +237,16 @@ test("scoring ladder: full credit, hint retry, solve-together, idempotent replay
   r = await answer(fam, sessionId, { stepId: lesson.steps[1].id, response: { choiceIndex: 1 }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-c" });
   assert.equal(r.body.result, "accepted");
 
-  // n3 warm-up mcq: correct answer is index 0 → full credit + star.
+  // n3 warm-up mcq: the keyed choice (served position from the row) → full credit + star.
   const warmup = lesson.steps[2];
-  r = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: 0 }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
+  const warmupKey = (await storedLesson(sessionId)).steps[2].choices.findIndex((c: any) => c.correct);
+  r = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: warmupKey }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
   assert.equal(r.body.result, "correct");
   assert.equal(r.body.stars, 1);
   assert.equal(r.body.advance, true);
 
   // Idempotent replay: same clientEventId returns a verdict without re-scoring.
-  const replay = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: 0 }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
+  const replay = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: warmupKey }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
   assert.equal(replay.body.stars, 1, "replay must not double-award stars");
 
   // teach step accepted

@@ -216,7 +216,7 @@ export const billingArticles = [
       ),
       note("We only say “locked” when a device is verifiably locked. Emergency exit, breaks, read-aloud, and accessibility tools are never blocked by Focus."),
       h2("Devices and the Aivo Pad"),
-      p("One Focus subscription covers the learner's **linked personal devices**. The **Aivo Pad includes Focus on the Pad at no extra charge** — a subscription is only needed for the learner's other devices."),
+      p("One Focus subscription covers the learner's **linked personal devices**. The Aivo Pad is on a waitlist and is not yet shipping; when it ships, it is planned to include Focus on the Pad at no extra charge, so a subscription would only be needed for the learner's other devices."),
       h2("Billing and cancellation"),
       ul(
         `Focus is priced **per learner** (${FOCUS.priceLabel}) — each learner's Focus is their own subscription, just like base plans.`,

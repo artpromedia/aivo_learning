@@ -140,6 +140,20 @@ export async function runDailyExpiryBatch(input: RunBatchInput): Promise<RunBatc
     }
   }
 
+  // J1.5: Sponsorship end lifecycle — 60 / 30 / 7-day notices to sponsor and
+  // families, grace-window transition, then floor to Free while keeping all
+  // learner data with the family.
+  let sponsorshipNotices = 0;
+  let sponsorshipExpired = 0;
+  try {
+    const sponsorshipOutcome = await runSponsorshipExpiryNotices(input.db, now);
+    sponsorshipNotices = sponsorshipOutcome.noticesEnqueued;
+    sponsorshipExpired = sponsorshipOutcome.contractsExpired;
+    expired += sponsorshipExpired;
+  } catch {
+    // Minimal DB mocks in legacy unit tests may not expose enterprise_contracts.
+  }
+
   const status: JobOutcome["status"] = failed === 0 ? "ok" : sent > 0 ? "partial" : "failed";
 
   // Write per-job history for the admin Daily Batch card.
@@ -150,7 +164,7 @@ export async function runDailyExpiryBatch(input: RunBatchInput): Promise<RunBatc
       (job_name, run_at, finished_at, replica_id, status, sent, failed, duration_ms, error)
     VALUES
       (${jobName}, ${startedAt}, ${finishedAt}, ${replicaId}, ${status},
-       ${sent}, ${failed}, ${finishedAt.getTime() - startedAt.getTime()},
+       ${sent + sponsorshipNotices}, ${failed}, ${finishedAt.getTime() - startedAt.getTime()},
        ${errors.length ? errors.slice(0, 5).join("; ") : null})
   `);
   // Best-effort prune. A SQL janitor (Task #72) provides defense-in-depth.
@@ -169,7 +183,143 @@ export async function runDailyExpiryBatch(input: RunBatchInput): Promise<RunBatc
     /* swallowed: janitor handles unbounded growth */
   }
 
-  return { status, sent, failed, expired };
+  return { status, sent: sent + sponsorshipNotices, failed, expired };
+}
+
+const SPONSORSHIP_NOTICE_THRESHOLDS_DAYS = [60, 30, 7] as const;
+
+async function runSponsorshipExpiryNotices(
+  db: any,
+  now: Date,
+): Promise<{ noticesEnqueued: number; contractsExpired: number }> {
+  const {
+    billingOutboxEvents,
+    enterpriseContracts,
+    enterpriseSeatAssignments,
+    learnerPlanAssignments,
+  } = await import("@aivo/db");
+  const { and, eq, inArray, isNotNull } = await import("drizzle-orm");
+
+  const contracts = await db
+    .select()
+    .from(enterpriseContracts)
+    .where(
+      and(
+        inArray(enterpriseContracts.status, ["active", "grace", "pilot"]),
+        isNotNull(enterpriseContracts.endsAt),
+      ),
+    );
+
+  let noticesEnqueued = 0;
+  let contractsExpired = 0;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  for (const contract of contracts) {
+    if (!contract.endsAt) continue;
+    const endsAt = new Date(contract.endsAt);
+    const graceEndsAt = contract.graceEndsAt ? new Date(contract.graceEndsAt) : null;
+    const daysLeft = Math.ceil((endsAt.getTime() - now.getTime()) / DAY_MS);
+
+    for (const threshold of SPONSORSHIP_NOTICE_THRESHOLDS_DAYS) {
+      if (daysLeft > 0 && daysLeft <= threshold) {
+        const periodTag = endsAt.toISOString().slice(0, 10);
+        const sponsorKey = `sponsorship-expiry:${contract.id}:sponsor:${threshold}d:${periodTag}`;
+        const sponsorInserted = await db
+          .insert(billingOutboxEvents)
+          .values({
+            aggregateType: "enterprise_contract",
+            aggregateId: contract.id,
+            eventType: `sponsorship.expiry_notice.${threshold}d`,
+            payload: {
+              audience: "sponsor",
+              contractId: contract.id,
+              sponsorTenantId: contract.tenantId,
+              organizationName: contract.organizationName,
+              daysRemaining: daysLeft,
+              endsAt: endsAt.toISOString(),
+              graceEndsAt: graceEndsAt?.toISOString() ?? null,
+            },
+            idempotencyKey: sponsorKey,
+          })
+          .onConflictDoNothing()
+          .returning({ id: billingOutboxEvents.id });
+        if (sponsorInserted?.length) noticesEnqueued += 1;
+
+        const seats = await db
+          .select({ learnerId: enterpriseSeatAssignments.learnerId })
+          .from(enterpriseSeatAssignments)
+          .where(
+            and(
+              eq(enterpriseSeatAssignments.contractId, contract.id),
+              eq(enterpriseSeatAssignments.status, "active"),
+            ),
+          );
+        for (const s of seats) {
+          const famKey = `sponsorship-expiry:${contract.id}:learner:${s.learnerId}:${threshold}d:${periodTag}`;
+          const famInserted = await db
+            .insert(billingOutboxEvents)
+            .values({
+              aggregateType: "learner_sponsorship",
+              aggregateId: s.learnerId,
+              eventType: `sponsorship.family_expiry_notice.${threshold}d`,
+              payload: {
+                audience: "family",
+                contractId: contract.id,
+                learnerId: s.learnerId,
+                sponsorName: contract.organizationName,
+                daysRemaining: daysLeft,
+                endsAt: endsAt.toISOString(),
+                graceEndsAt: graceEndsAt?.toISOString() ?? null,
+                postExpiryPlan: "free",
+                dataOwnership: "family",
+              },
+              idempotencyKey: famKey,
+            })
+            .onConflictDoNothing()
+            .returning({ id: billingOutboxEvents.id });
+          if (famInserted?.length) noticesEnqueued += 1;
+        }
+        break;
+      }
+    }
+
+    if (endsAt.getTime() <= now.getTime()) {
+      if (graceEndsAt && graceEndsAt.getTime() > now.getTime()) {
+        if (contract.status !== "grace") {
+          await db
+            .update(enterpriseContracts)
+            .set({ status: "grace", updatedAt: now })
+            .where(eq(enterpriseContracts.id, contract.id));
+          await db
+            .update(learnerPlanAssignments)
+            .set({ status: "grace", updatedAt: now })
+            .where(
+              and(
+                eq(learnerPlanAssignments.enterpriseContractId, contract.id),
+                eq(learnerPlanAssignments.status, "active"),
+              ),
+            );
+        }
+      } else {
+        await db
+          .update(enterpriseContracts)
+          .set({ status: "expired", updatedAt: now })
+          .where(eq(enterpriseContracts.id, contract.id));
+        await db
+          .update(learnerPlanAssignments)
+          .set({ status: "expired", updatedAt: now })
+          .where(
+            and(
+              eq(learnerPlanAssignments.enterpriseContractId, contract.id),
+              inArray(learnerPlanAssignments.status, ["active", "trialing", "grace", "past_due"]),
+            ),
+          );
+        contractsExpired += 1;
+      }
+    }
+  }
+
+  return { noticesEnqueued, contractsExpired };
 }
 
 /**

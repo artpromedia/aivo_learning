@@ -125,22 +125,12 @@ export interface TenantRowGrant {
  *
  * The status is `tenantSubscriptionStatusAt` (read-time period-end expiry).
  *
- * An ENDED sponsorship (an enterprise/district/school row past its period
- * end, or stored `expired`) on a FAMILY tenant grants nothing (h4, P05
- * verifier finding). Before, it resolved to an expired enterprise contract,
- * which denies every lesson, Free included, while Free activation answered
- * "activated". Families on an ended pilot or coupon grant were then locked
- * out of all learning despite an explicit Free choice. Now:
- *   - a family's child falls back to Free exactly as the loaders already
- *     treat an ended per-learner record (a non-live assignment is skipped),
- *     and as the resolver floors a lapsed consumer plan. This keeps account
- *     -> child -> explicit Free choice -> learning intact;
- *   - nothing is written, so a RENEWED sponsorship (a newer live row) governs
- *     again. No Free record can shadow a renewal;
- *   - on a school, district or sponsor-org tenant (or an unknown type) the
- *     ended contract keeps governing, and access stays denied. It is the
- *     organization's decision, and an ended district pilot must not grant
- *     tutor access.
+ * J1.5 (sponsorship expiry floor): an ENDED sponsorship (an enterprise,
+ * district, school, or sponsor-org row past its period end, or stored
+ * `expired`) grants nothing paid and floors to Free for EVERY tenant type.
+ * Learner data stays with the family and learning continues on the Free tier
+ * (Sage + Nova, 60 min/week, $0, no card). Nothing is written, so a RENEWED
+ * sponsorship (a newer live row) governs again immediately.
  *
  * Every other row is granted as stored: its normalized plan, with the
  * resolver applying the consumer floor and the contract state through
@@ -148,12 +138,12 @@ export interface TenantRowGrant {
  */
 export function tenantRowGrant(
   row: TenantSubscriptionRow,
-  tenantType: string | null | undefined,
+  _tenantType: string | null | undefined,
   now: Date = new Date(),
 ): TenantRowGrant | null {
   const norm = normalizeStoredPlan(row.plan);
   const status = tenantSubscriptionStatusAt(row, now);
-  if (norm.sponsorshipType === "enterprise" && isEnterpriseSponsorshipExpired(status) && isFamilyTenantType(tenantType)) {
+  if (norm.sponsorshipType === "enterprise" && isEnterpriseSponsorshipExpired(status)) {
     return null;
   }
   return { planId: norm.planId, storedPlan: row.plan ?? null, status, sponsorshipType: norm.sponsorshipType };

@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # K-T0: a per-language, per-subject switch, wired into serving (Gate A design note)
 
 Base: `origin/main` at `19996a54`. Branch `claude/kt0-locale-certification`.

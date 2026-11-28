@@ -463,7 +463,11 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       const school = await resolveSchool(req, reply);
       if (!school) return;
 
-      const { email, name } = (req.body || {}) as { email?: string; name?: string };
+      const { email, name, role: requestedRole } = (req.body || {}) as {
+        email?: string;
+        name?: string;
+        role?: string;
+      };
       const lowerEmail = (email || "").trim().toLowerCase();
       const displayName = (name || "").trim();
       if (!EMAIL_RE.test(lowerEmail)) {
@@ -473,13 +477,30 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "name is required" });
       }
 
+      const SCHOOL_STAFF_ROLES = [
+        "TEACHER",
+        "THERAPIST",
+        "CAREGIVER",
+        "SPED_LEAD",
+        "COUNSELOR",
+        "PARAPROFESSIONAL",
+        "CASE_MANAGER",
+      ] as const;
+      const inviteRole = requestedRole ? String(requestedRole).trim().toUpperCase() : "TEACHER";
+      if (!SCHOOL_STAFF_ROLES.includes(inviteRole as (typeof SCHOOL_STAFF_ROLES)[number])) {
+        return reply.status(400).send({
+          error: `Invalid role. Allowed: ${SCHOOL_STAFF_ROLES.join(", ")}`,
+          code: "invalid_staff_role",
+        });
+      }
+
       // Durable per-admin + per-tenant invite throttle (counts the attempt).
       if (!(await enforceInviteRateLimit(db, reply, req.user.sub, req.tenantId))) return;
 
       const rawToken = crypto.randomBytes(32).toString("base64url");
       const tokenHash = hashInviteToken(rawToken);
       const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
-      const inviteUrl = inviteUrlFor(rawToken);
+      const inviteUrl = `${inviteUrlFor(rawToken)}&role=${encodeURIComponent(inviteRole.toLowerCase())}`;
 
       // Durable-operation lifecycle (admin-estate Prompt 4): the invite row,
       // its hash-chained audit row, the operation receipt AND the outbox row
@@ -531,7 +552,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                 tenantId: req.tenantId,
                 email: lowerEmail,
                 name: displayName,
-                role: "TEACHER",
+                role: inviteRole as any,
                 schoolId: school.id,
                 invitedBy: req.user.sub,
                 tokenHash,
@@ -542,33 +563,27 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           },
           resourceIdOf: (invite) => invite.id,
           audit: {
-            action: "teacher.invited",
-            details: { email: lowerEmail, name: displayName },
+            action: "staff.invited",
+            details: { email: lowerEmail, name: displayName, role: inviteRole },
           },
           deliveries: (invite) => [
             {
               eventType: INVITE_EMAIL_EVENT,
               audience: "comms-svc",
-              // The RAW URL lives here (and nowhere durable else) because a
-              // retried delivery cannot rebuild it from the stored hash;
-              // scrubbed from the row once delivered. Never in the receipt,
-              // audit details, or idempotency snapshot.
               payload: {
                 inviteId: invite.id,
                 to: lowerEmail,
                 name: displayName,
+                role: inviteRole,
                 schoolName: school.name,
                 inviteUrl,
               },
             },
           ],
-          receipt: () => ({ actionLabel: "Invite teacher" }),
+          receipt: () => ({ actionLabel: `Invite ${inviteRole.toLowerCase().replace(/_/g, " ")}` }),
           idempotency: {
             route: "identity.school.teacher-invite",
             key: idempotencyKeyFrom(req),
-            // Replays deliberately EXCLUDE inviteUrl — the raw secret is
-            // handed out exactly once, in the fresh response; a later copy
-            // goes through the link endpoint, which rotates the token.
             response: (invite, operation, receipt) => ({
               status: 200,
               body: {
@@ -576,7 +591,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                   id: invite.id,
                   email: lowerEmail,
                   name: displayName,
-                  role: "TEACHER",
+                  role: inviteRole,
                   schoolId: school.id,
                   expiresAt,
                 },
@@ -600,7 +615,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             id: out.result.id,
             email: lowerEmail,
             name: displayName,
-            role: "TEACHER",
+            role: inviteRole,
             schoolId: school.id,
             expiresAt,
           },
@@ -1304,68 +1319,131 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       if (!placement.ok) return reply.status(placement.refusal.status).send(placement.refusal.body);
       const placed = placement.columns;
 
-      const [placeholderParent] = await db
-        .insert(users)
-        .values({
-          tenantId: req.tenantId,
-          name: `${displayName} Family`,
-          role: "PARENT",
-          schoolId: school.id,
-        } as any)
-        .returning();
-
-      const [learnerUser] = await db
-        .insert(users)
-        .values({
-          tenantId: req.tenantId,
-          name: displayName,
-          role: "LEARNER",
-          schoolId: school.id,
-        } as any)
-        .returning();
-
+      // D-11 / D-13: the placeholder family, the learner user, the learner and
+      // the district seat claim commit together. A refused or failed seat claim
+      // rolls the learner back, so a school can never leave an orphan learner
+      // that silently resolves to the Free plan.
+      class SeatClaimRefused extends Error {
+        constructor(readonly refusal: { code: string; error: string; total?: number; used?: number }) {
+          super(refusal.error);
+        }
+      }
+      let placeholderParent: any;
+      let learnerUser: any;
       let learner: any;
+      let seat: { assigned: boolean; reason?: string; contractId?: string; planId?: string };
       try {
-        [learner] = await db
-          .insert(learners)
-          .values({
+        ({ placeholderParent, learnerUser, learner, seat } = await db.transaction(async (tx: any) => {
+          const [parentRow] = await tx
+            .insert(users)
+            .values({
+              tenantId: req.tenantId,
+              name: `${displayName} Family`,
+              role: "PARENT",
+              schoolId: school.id,
+            } as any)
+            .returning();
+
+          const [learnerUserRow] = await tx
+            .insert(users)
+            .values({
+              tenantId: req.tenantId,
+              name: displayName,
+              role: "LEARNER",
+              schoolId: school.id,
+            } as any)
+            .returning();
+
+          const placeholderParent = parentRow;
+          const learnerUser = learnerUserRow;
+          let learnerRow: any;
+          try {
+            // A savepoint, so a failed extended insert does not abort the
+            // outer transaction before the minimal retry.
+            [learnerRow] = await tx.transaction(async (sp: any) =>
+              sp
+                .insert(learners)
+                .values({
+                  tenantId: req.tenantId,
+                  userId: learnerUser.id,
+                  parentId: placeholderParent.id,
+                  schoolId: school.id,
+                  name: displayName,
+                  dateOfBirth: placed.dateOfBirth ?? undefined,
+                  gradeLevel: placed.gradeLevel ?? undefined,
+                  gradeSource: placed.gradeSource,
+                  gradeSchoolYear: placed.gradeSchoolYear,
+                  gradeRuleVersion: placed.gradeRuleVersion,
+                  gradeNeedsConfirmation: placed.gradeNeedsConfirmation,
+                  functioningLevel: body.functioningLevel,
+                  communicationMode: body.communicationMode,
+                  diagnoses: body.diagnoses || [],
+                  zipCode: body.zipCode,
+                  country: body.country || "US",
+                  region: body.region,
+                  // Enrolled-grade keys so lesson generation has a real grade
+                  // target from day one (baseline later refines delivery_level).
+                  curriculumAlignment: alignmentWithEnrolledGrade(null, placed.gradeLevel),
+                } as any)
+                .returning(),
+            );
+          } catch (err) {
+            // The error's message can carry the query parameters (a date of
+            // birth among them): log its class and code only.
+            const e = err as { name?: string; code?: string; cause?: { code?: string } };
+            logger.warn("school learner extended insert failed", { err: e?.name, code: e?.code ?? e?.cause?.code });
+            [learnerRow] = await tx
+              .insert(learners)
+              .values({
+                tenantId: req.tenantId,
+                userId: learnerUser.id,
+                parentId: placeholderParent.id,
+                schoolId: school.id,
+                name: displayName,
+              } as any)
+              .returning();
+          }
+
+          // J1.2: assign the school-provisioned learner to the district's seat
+          // pool and write their per-learner contract plan assignment, inside
+          // this transaction.
+          const { claimEnterpriseSeatForLearner } = await import("../lib/enterprise-seat-claim.js");
+          const claimed = await claimEnterpriseSeatForLearner(tx, {
             tenantId: req.tenantId,
-            userId: learnerUser.id,
-            parentId: placeholderParent.id,
+            learnerId: learnerRow.id,
+            accountOwnerId: placeholderParent.id,
             schoolId: school.id,
-            name: displayName,
-            dateOfBirth: placed.dateOfBirth ?? undefined,
-            gradeLevel: placed.gradeLevel ?? undefined,
-            gradeSource: placed.gradeSource,
-            gradeSchoolYear: placed.gradeSchoolYear,
-            gradeRuleVersion: placed.gradeRuleVersion,
-            gradeNeedsConfirmation: placed.gradeNeedsConfirmation,
-            functioningLevel: body.functioningLevel,
-            communicationMode: body.communicationMode,
-            diagnoses: body.diagnoses || [],
-            zipCode: body.zipCode,
-            country: body.country || "US",
-            region: body.region,
-            // Enrolled-grade keys so lesson generation has a real grade
-            // target from day one (baseline later refines delivery_level).
-            curriculumAlignment: alignmentWithEnrolledGrade(null, placed.gradeLevel),
-          } as any)
-          .returning();
+            assignedBy: req.user?.sub ?? null,
+          });
+          if (!claimed.ok) throw new SeatClaimRefused(claimed);
+          const seatOutcome = claimed.skipped
+            ? { assigned: false, reason: "tenant_not_seat_licensed_or_no_pool" }
+            : { assigned: true, contractId: claimed.contractId, planId: claimed.planId };
+          return { placeholderParent, learnerUser, learner: learnerRow, seat: seatOutcome };
+        }));
       } catch (err) {
-        // The error's message can carry the query parameters (a date of
-        // birth among them): log its class and code only.
-        const e = err as { name?: string; code?: string; cause?: { code?: string } };
-        logger.warn("school learner extended insert failed", { err: e?.name, code: e?.code ?? e?.cause?.code });
-        [learner] = await db
-          .insert(learners)
-          .values({
-            tenantId: req.tenantId,
-            userId: learnerUser.id,
-            parentId: placeholderParent.id,
-            schoolId: school.id,
-            name: displayName,
-          } as any)
-          .returning();
+        if (err instanceof SeatClaimRefused) {
+          return reply.status(409).send({
+            error: err.refusal.error,
+            code: err.refusal.code,
+            seatLimit: err.refusal.total,
+            currentSeats: err.refusal.used,
+          });
+        }
+        logger.error("school learner create rolled back: seat claim or insert failed", { err: String(err) });
+        return reply.status(503).send({
+          error: "The learner could not be created because their district seat could not be assigned. Nothing was saved; try again.",
+          code: "seat_claim_failed",
+        });
+      }
+      if (!seat.assigned) {
+        // Visible, not silent: the learner exists but holds no contract seat,
+        // so they resolve to the Free plan until one is assigned.
+        logger.warn("school learner created without a contract seat", {
+          learnerId: learner.id,
+          tenantId: req.tenantId,
+          reason: seat.reason,
+        });
       }
 
       if (body.preferredLanguage) {
@@ -1378,6 +1456,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           } as any)
           .catch(() => {});
       }
+
 
       try {
         await appendAudit(db, "admin_audit_log", adminAuditLog, {
@@ -1400,6 +1479,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       return reply.status(201).send({
         learner: presentLearner(learner, { includeDateOfBirth: false }),
         user: { id: learnerUser.id, name: learnerUser.name, role: learnerUser.role },
+        seat,
         placeholderParent: { id: placeholderParent.id, name: placeholderParent.name },
       });
     },

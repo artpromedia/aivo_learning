@@ -64,6 +64,7 @@ test(
     const { eq } = await import("drizzle-orm");
     const { invalidateFamilyTenantFlagCache } = await import("../src/lib/tenant-flags.js");
 
+    const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
     const prevFlag = process.env.AIVO_FEATURE_LEARNER_VOICE;
     process.env.AIVO_FEATURE_LEARNER_VOICE = "false";
 
@@ -169,6 +170,7 @@ test(
           versionNumber: 1,
           state: "active",
           contentHash: "sha256:ws2-test-iep-v1",
+          activatedAt: new Date("2026-09-01T00:00:00Z"),
           reason: "initial",
           effectiveStart: "2026-09-01",
           createdBy: teacherOn.id,
@@ -261,6 +263,31 @@ test(
       assert.equal(offRes.statusCode, 503);
       assert.equal(offRes.json().error.code, "feature_disabled");
 
+      // Before cutover the legacy school goal still requires adult review.
+      const [legacyGoal] = await db.insert(s.iepGoals).values({
+        learnerId: learnerOn.id, status: "active", domain: "weaving", goalText: "Weave a tapestry",
+      }).returning();
+      const weavingGoal = (key: string) => app.inject({
+        method: "POST", url: "/api/family/learner/voice/goals",
+        headers: { authorization: `Bearer ${learnerOnJwt}` },
+        payload: { clientRequestId: key, statement: { mode: "text", value: "Skip weaving a tapestry", symbolRefs: [] } },
+      });
+      const legacy = await weavingGoal("legacy-weaving");
+      assert.equal(legacy.statusCode, 201, legacy.body);
+      assert.ok(legacy.json().reviewItems.some((item: any) =>
+        item.conflictMetadata?.source === "iep_goals" && item.conflictMetadata.conflictingIds.includes(legacyGoal.id)));
+
+      __setIepCutoverLoaderForTests(async tid => ({ iepCanonicalCutover: tid === tenantOn.id }));
+      const current = await weavingGoal("current-weaving");
+      assert.equal(current.statusCode, 201, current.body);
+      assert.equal(current.json().goal.status, "active");
+      assert.deepEqual(current.json().reviewItems, []);
+      __setIepCutoverLoaderForTests(async () => { throw new Error("decision unavailable"); });
+      const outage = await weavingGoal("outage-weaving");
+      assert.equal(outage.statusCode, 503, outage.body);
+      assert.equal((await db.select().from(s.learnerGoals).where(eq(s.learnerGoals.clientRequestId, "outage-weaving"))).length, 0);
+      __setIepCutoverLoaderForTests(async tid => ({ iepCanonicalCutover: tid === tenantOn.id }));
+
       // 2. Support card conflicting with IEP sped_accommodations (no_read_aloud) AND teacher pin preference
       const cardRes = await app.inject({
         method: "POST",
@@ -308,6 +335,7 @@ test(
       assert.ok(pinConflict);
       assert.equal(pinConflict.routedTo, "school_team_review");
       assert.equal(pinConflict.conflictMetadata.source, "teacher_objective_pins");
+      assert.notEqual(pinConflict.id, legacy.json().reviewItems[0].id, "the retired goal review belongs to a different request");
       assert.ok(pinConflict.conflictMetadata.conflictingIds.includes(pin.id));
 
       // 3. Goal submission conflicting with active sped_goals -> saved as "paused" (not auto-applied!), routed to school_team_review
@@ -386,6 +414,7 @@ test(
       });
       assert.equal(killedRes.statusCode, 503);
     } finally {
+      __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
       delete process.env.AIVO_KILL_LEARNER_VOICE;
       if (prevFlag === undefined) delete process.env.AIVO_FEATURE_LEARNER_VOICE;
       else process.env.AIVO_FEATURE_LEARNER_VOICE = prevFlag;

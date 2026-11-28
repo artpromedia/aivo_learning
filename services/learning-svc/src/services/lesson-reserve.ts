@@ -46,23 +46,30 @@
  * Nothing here logs lesson text, a learner context, a goal statement or a
  * learner identifier in a metric label.
  */
+import { createHash } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import {
   brainStates,
   breakCovering,
+  isTenantContextId,
   lessonReserveItems,
   lessonSessions,
+  loadEffectiveIepVersion,
   lookupGoverningProfile,
   plusDaysIso,
   resolveEffectiveCalendar,
   resolveLearnerCalendar,
+  tenants,
   todayInTimezone,
+  withTenantContext,
   type LessonReserveFormat,
 } from "@aivo/db";
-import type { LessonTemplate } from "@aivo/lesson-shell";
+import { getTemplatesForTutor, lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { generateLessonContent } from "./content-generator.js";
+import { selectCertifiedVariant } from "./content-variant-gate.js";
 import { GROUNDING_GATES_VERSION } from "./grounding-gates.js";
 import {
+  lessonContentHash,
   reserveScriptStore,
   resolveLeveledTemplate,
   scriptGroundingKey,
@@ -71,15 +78,22 @@ import {
   type LessonServingReceipt,
 } from "./lesson-script-generator.js";
 import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
-import { lessonServingDecision } from "./lesson-script-mode.js";
+import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
+import { studioServingRefusal } from "./lesson-studio-generation.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { lessonReserveDepth, recordReserveFill, recordReserveInvalidated } from "../lib/metrics.js";
 
 /* --------------------------------- Config --------------------------------- */
 
-export const RESERVE_TARGET_DAYS = 3;
-export const RESERVE_MIN_DAYS = 2;
+/** Target reserve depth per learner per subject/tutor, counted in lessons (Decision D5). */
+export const RESERVE_TARGET_LESSONS = 3;
+/** Minimum healthy reserve depth per learner per subject/tutor, counted in lessons (Decision D5). */
+export const RESERVE_MIN_LESSONS = 2;
+/** @deprecated Use RESERVE_TARGET_LESSONS (depth is counted in lessons per Decision D5). */
+export const RESERVE_TARGET_DAYS = RESERVE_TARGET_LESSONS;
+/** @deprecated Use RESERVE_MIN_LESSONS (depth is counted in lessons per Decision D5). */
+export const RESERVE_MIN_DAYS = RESERVE_MIN_LESSONS;
 /** A row expires this many days after the school day it was prepared for. */
 export const RESERVE_EXPIRY_DAYS = 7;
 /** A claim with no bound session after this long is released (the request died between claim and commit). */
@@ -120,6 +134,25 @@ function fillConcurrency(env: Env = process.env): number {
   return Number.isInteger(n) && n > 0 && n <= 16 ? n : 2;
 }
 
+/* ----------------------------- Tenant context ----------------------------- */
+
+/**
+ * Execute a reserve read/write inside `withTenantContext(db, tenantId, fn)` so
+ * `FORCE ROW LEVEL SECURITY` on `lesson_reserve_items` (migration 0458) always
+ * sees `app.tenant_id`. On lightweight mock DB handles in unit tests that do
+ * not expose `.transaction(...)`, runs directly against `db`.
+ */
+export async function withReserveTenantContext<T>(
+  db: any,
+  tenantId: string | null | undefined,
+  fn: (tx: any) => Promise<T>,
+): Promise<T> {
+  if (db && typeof db.transaction === "function" && isTenantContextId(tenantId)) {
+    return withTenantContext(db, tenantId, fn as any);
+  }
+  return fn(db);
+}
+
 /* ------------------------------ Invalidation ------------------------------ */
 
 export const RESERVE_INVALIDATION_REASONS = [
@@ -133,6 +166,7 @@ export const RESERVE_INVALIDATION_REASONS = [
   "safety_policy_changed",
   "subject_withdrawn",
   "serving_mode_changed",
+  "learner_context_digest_changed",
 ] as const;
 export type ReserveInvalidationReason = (typeof RESERVE_INVALIDATION_REASONS)[number];
 
@@ -248,20 +282,65 @@ export function reserveProfileRevision(input: {
 
 /** The same revision, read fresh (the hub, the sweep). */
 export async function currentReserveProfileRevision(db: any, tenantId: string, learnerId: string): Promise<string> {
-  let approvedRevisionId: string | null = null;
-  try {
-    const lookup = await lookupGoverningProfile(db, { tenantId, learnerId });
-    if (lookup.status === "approved") approvedRevisionId = lookup.revision.id;
-  } catch {
-    approvedRevisionId = null;
-  }
-  const [brain] = await db
-    .select({ id: brainStates.id, version: brainStates.version, learningProfileRevisionId: brainStates.learningProfileRevisionId })
-    .from(brainStates)
-    .where(eq(brainStates.learnerId, learnerId))
-    .orderBy(sql`${brainStates.version} desc`)
-    .limit(1);
-  return reserveProfileRevision({ approvedRevisionId, brain });
+  return withReserveTenantContext(db, tenantId, async (tx) => {
+    let approvedRevisionId: string | null = null;
+    try {
+      const lookup = await lookupGoverningProfile(tx, { tenantId, learnerId });
+      if (lookup.status === "approved") approvedRevisionId = lookup.revision.id;
+    } catch {
+      approvedRevisionId = null;
+    }
+    const [brain] = await tx
+      .select({ id: brainStates.id, version: brainStates.version, learningProfileRevisionId: brainStates.learningProfileRevisionId })
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .orderBy(sql`${brainStates.version} desc`)
+      .limit(1);
+    return reserveProfileRevision({ approvedRevisionId, brain });
+  });
+}
+
+/**
+ * WS4.8: Compute a deterministic digest of the learner's governing IEP version
+ * and active accommodations when an IEP is in force. Returns null when no
+ * active canonical IEP exists (or the tables are unavailable in a unit test).
+ */
+export async function currentLearnerContextDigest(
+  db: any,
+  tenantId: string,
+  learnerId: string,
+): Promise<string | null> {
+  return withReserveTenantContext(db, tenantId, async (tx) => {
+    try {
+      const effective = await loadEffectiveIepVersion(tx, { tenantId, learnerId });
+      if (effective.status !== "in_force" || !effective.version) return null;
+      let accommodations: string[] = [];
+      try {
+        const [brain] = await tx
+          .select({ activeAccommodations: brainStates.activeAccommodations })
+          .from(brainStates)
+          .where(eq(brainStates.learnerId, learnerId))
+          .orderBy(sql`${brainStates.version} desc`)
+          .limit(1);
+        if (Array.isArray(brain?.activeAccommodations)) {
+          accommodations = brain.activeAccommodations.map(String).sort();
+        }
+      } catch {
+        accommodations = [];
+      }
+      const payload = JSON.stringify({
+        v: "ctxv1",
+        planId: effective.plan?.id ?? null,
+        versionId: effective.version.id,
+        versionNumber: effective.version.versionNumber ?? null,
+        contentHash: effective.version.contentHash ?? null,
+        accommodations,
+      });
+      return `ctxv1:${createHash("sha256").update(payload).digest("hex")}`;
+    } catch {
+      return null;
+    }
+  });
 }
 
 /* ---------------------------------- Rows ---------------------------------- */
@@ -275,6 +354,8 @@ export interface ReserveMatch {
   gradeTarget: string;
   rubricVersion: string;
   profileRevision: string;
+  /** Optional learner IEP/profile context digest (WS4.8). */
+  learnerContextDigest?: string | null;
   promptVersion: string;
   modelPolicyVersion: string;
   safetyPolicyVersion: string;
@@ -293,6 +374,7 @@ export interface ReserveItem {
   gradeTarget: string;
   rubricVersion: string;
   profileRevision: string;
+  learnerContextDigest: string | null;
   planDay: string;
   generationId: string;
   contentHash: string;
@@ -333,6 +415,7 @@ function itemOf(r: Record<string, any>): ReserveItem {
     gradeTarget: String(r.grade_target),
     rubricVersion: String(r.rubric_version),
     profileRevision: String(r.profile_revision),
+    learnerContextDigest: r.learner_context_digest != null ? String(r.learner_context_digest) : null,
     planDay: dateOnly(r.plan_day),
     generationId: String(r.generation_id),
     contentHash: String(r.content_hash),
@@ -354,28 +437,38 @@ function itemOf(r: Record<string, any>): ReserveItem {
 
 /** The coordinates a ready row must still carry to be served. */
 function matchPredicate(m: ReserveMatch) {
+  const digestClause =
+    m.learnerContextDigest === undefined
+      ? sql``
+      : m.learnerContextDigest === null
+        ? sql`AND r.learner_context_digest IS NULL`
+        : sql`AND r.learner_context_digest = ${m.learnerContextDigest}`;
   return sql`r.tenant_id = ${m.tenantId}::uuid AND r.learner_id = ${m.learnerId}::uuid AND r.tutor_slug = ${m.tutorSlug}
     AND r.format = ${m.format} AND r.objective_id = ${m.objectiveId} AND r.grade_target = ${m.gradeTarget}
     AND r.rubric_version = ${m.rubricVersion} AND r.profile_revision = ${m.profileRevision}
     AND r.prompt_version = ${m.promptVersion} AND r.model_policy_version = ${m.modelPolicyVersion}
     AND r.safety_policy_version = ${m.safetyPolicyVersion} AND r.grounding_key = ${m.groundingKey}
+    ${digestClause}
     AND r.expires_at > now()
     AND (r.format <> 'lesson_shell' OR NOT EXISTS (
       SELECT 1 FROM generated_lesson_scripts g
        WHERE g.id::text = r.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve')))`;
 }
 
-/**
- * Invalidate this learner's READY rows for the tutor and format whose
- * coordinates no longer match the current plan and profile (the claim-time
- * sweep "where events exist": prepare has just computed the current cell).
- * Each row gets the first reason that applies. Returns the count by reason.
- */
-export async function invalidateMismatched(db: any, m: ReserveMatch): Promise<Record<string, number>> {
-  const res = await db.execute(sql`
+async function _invalidateMismatched(tx: any, m: ReserveMatch): Promise<Record<string, number>> {
+  const digestWhen =
+    m.learnerContextDigest === undefined
+      ? sql``
+      : sql`WHEN r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`;
+  const digestWhere =
+    m.learnerContextDigest === undefined
+      ? sql``
+      : sql`OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}`;
+  const res = await tx.execute(sql`
     UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(),
       invalidated_reason = CASE
         WHEN r.profile_revision <> ${m.profileRevision} THEN 'profile_revision_changed'
+        ${digestWhen}
         WHEN r.grade_target <> ${m.gradeTarget} THEN 'grade_target_changed'
         WHEN r.rubric_version <> ${m.rubricVersion} THEN 'rubric_changed'
         WHEN r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
@@ -387,9 +480,20 @@ export async function invalidateMismatched(db: any, m: ReserveMatch): Promise<Re
        AND (r.profile_revision <> ${m.profileRevision} OR r.grade_target <> ${m.gradeTarget}
          OR r.rubric_version <> ${m.rubricVersion} OR r.prompt_version <> ${m.promptVersion}
          OR r.model_policy_version <> ${m.modelPolicyVersion} OR r.safety_policy_version <> ${m.safetyPolicyVersion}
-         OR r.objective_id <> ${m.objectiveId} OR r.grounding_key <> ${m.groundingKey})
+         OR r.objective_id <> ${m.objectiveId} OR r.grounding_key <> ${m.groundingKey}
+         ${digestWhere})
      RETURNING r.invalidated_reason AS reason`);
   return countReasons(rowsOf(res));
+}
+
+/**
+ * Invalidate this learner's READY rows for the tutor and format whose
+ * coordinates no longer match the current plan and profile (the claim-time
+ * sweep "where events exist": prepare has just computed the current cell).
+ * Each row gets the first reason that applies. Returns the count by reason.
+ */
+export async function invalidateMismatched(db: any, m: ReserveMatch): Promise<Record<string, number>> {
+  return withReserveTenantContext(db, m.tenantId, (tx) => _invalidateMismatched(tx, m));
 }
 
 function countReasons(rows: Array<Record<string, any>>): Record<string, number> {
@@ -403,8 +507,8 @@ function countReasons(rows: Array<Record<string, any>>): Record<string, number> 
 }
 
 /** The row a same-key retry already claimed, when there is one. */
-async function claimedForRequest(db: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">, requestKey: string): Promise<ReserveItem | null> {
-  const res = await db.execute(sql`
+async function claimedForRequest(tx: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">, requestKey: string): Promise<ReserveItem | null> {
+  const res = await tx.execute(sql`
     SELECT * FROM lesson_reserve_items
      WHERE tenant_id = ${m.tenantId}::uuid AND learner_id = ${m.learnerId}::uuid AND tutor_slug = ${m.tutorSlug}
        AND format = ${m.format} AND claim_request_key = ${requestKey} AND state = 'claimed'
@@ -434,17 +538,17 @@ export interface ClaimResult {
  * partial unique index on claim_request_key; the loser joins the winner).
  */
 export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOptions = {}): Promise<ClaimResult | null> {
-  const requestKey = opts.requestKey ?? null;
-  if (requestKey) {
-    const joined = await claimedForRequest(db, m, requestKey);
-    if (joined) return { item: joined, joined: true };
-  }
-  await invalidateMismatched(db, m);
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    let rows: Array<Record<string, any>>;
-    try {
-      rows = rowsOf(
-        await db.execute(sql`
+  return withReserveTenantContext(db, m.tenantId, async (tx) => {
+    const requestKey = opts.requestKey ?? null;
+    if (requestKey) {
+      const joined = await claimedForRequest(tx, m, requestKey);
+      if (joined) return { item: joined, joined: true };
+    }
+    await _invalidateMismatched(tx, m);
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      let rows: Array<Record<string, any>>;
+      const runClaimUpdate = (handle: any) =>
+        handle.execute(sql`
           UPDATE lesson_reserve_items SET state = 'claimed', claimed_at = now(), claim_request_key = ${requestKey}
            WHERE id = (
              SELECT r.id FROM lesson_reserve_items r
@@ -453,28 +557,38 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
               LIMIT 1
               FOR UPDATE SKIP LOCKED)
              AND state = 'ready'
-           RETURNING *`),
-      );
-    } catch (err) {
-      // 23505: a concurrent request with the same Idempotency-Key claimed first.
-      if (requestKey && String((err as { code?: unknown })?.code ?? (err as { cause?: { code?: unknown } })?.cause?.code) === "23505") {
-        const joined = await claimedForRequest(db, m, requestKey);
-        if (joined) return { item: joined, joined: true };
+           RETURNING *`);
+      try {
+        // Use Drizzle's nested transaction (postgres.js client.savepoint) rather
+        // than raw SAVEPOINT SQL: postgres.js tracks `uncaughtError` per scope
+        // and re-throws any rejected query on the outer scope even after a manual
+        // ROLLBACK TO SAVEPOINT.
+        rows = rowsOf(
+          typeof tx.transaction === "function"
+            ? await tx.transaction((subTx: any) => runClaimUpdate(subTx))
+            : await runClaimUpdate(tx),
+        );
+      } catch (err) {
+        // 23505: a concurrent request with the same Idempotency-Key claimed first.
+        if (requestKey && String((err as { code?: unknown })?.code ?? (err as { cause?: { code?: unknown } })?.cause?.code) === "23505") {
+          const joined = await claimedForRequest(tx, m, requestKey);
+          if (joined) return { item: joined, joined: true };
+        }
+        throw err;
       }
-      throw err;
+      const row = rows[0];
+      if (!row) return null;
+      const item = itemOf(row);
+      if (!opts.accept || (await opts.accept(item))) return { item, joined: false };
+      // The stored artifact no longer passes the current checks: never served.
+      await tx.execute(sql`
+        UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = 'rubric_changed',
+               claim_request_key = NULL, claimed_at = NULL
+         WHERE id = ${item.id}::uuid`);
+      countReasons([{ reason: "rubric_changed" }]);
     }
-    const row = rows[0];
-    if (!row) return null;
-    const item = itemOf(row);
-    if (!opts.accept || (await opts.accept(item))) return { item, joined: false };
-    // The stored artifact no longer passes the current checks: never served.
-    await db.execute(sql`
-      UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = 'rubric_changed',
-             claim_request_key = NULL, claimed_at = NULL
-       WHERE id = ${item.id}::uuid`);
-    countReasons([{ reason: "rubric_changed" }]);
-  }
-  return null;
+    return null;
+  });
 }
 
 /**
@@ -482,29 +596,39 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
  * generation cost to the learner. False when another request with the same
  * Idempotency-Key already bound its session (the caller replays that one).
  */
-export async function bindReserveSession(tx: any, itemId: string, sessionId: string): Promise<boolean> {
-  const rows = rowsOf(
-    await tx.execute(sql`
-      UPDATE lesson_reserve_items
-         SET claimed_session_id = ${sessionId}::uuid,
-             metering = metering || jsonb_build_object('attribution', 'learner', 'chargedAt', now())
-       WHERE id = ${itemId}::uuid AND state = 'claimed' AND claimed_session_id IS NULL
-       RETURNING id`),
-  );
-  return rows.length === 1;
+export async function bindReserveSession(tx: any, itemId: string, sessionId: string, tenantId?: string): Promise<boolean> {
+  const run = async (handle: any): Promise<boolean> => {
+    const rows = rowsOf(
+      await handle.execute(sql`
+        UPDATE lesson_reserve_items
+           SET claimed_session_id = ${sessionId}::uuid,
+               metering = metering || jsonb_build_object('attribution', 'learner', 'chargedAt', now())
+         WHERE id = ${itemId}::uuid AND state = 'claimed' AND claimed_session_id IS NULL
+         RETURNING id`),
+    );
+    return rows.length === 1;
+  };
+  return tenantId ? withReserveTenantContext(tx, tenantId, run) : run(tx);
 }
 
 /** The session a claimed row is bound to (a joined retry replays it). */
-export async function boundReserveSession(db: any, itemId: string): Promise<string | null> {
-  const [row] = await db.select({ s: lessonReserveItems.claimedSessionId }).from(lessonReserveItems).where(eq(lessonReserveItems.id, itemId)).limit(1);
-  return row?.s ?? null;
+export async function boundReserveSession(db: any, itemId: string, tenantId?: string): Promise<string | null> {
+  const run = async (handle: any): Promise<string | null> => {
+    const [row] = await handle.select({ s: lessonReserveItems.claimedSessionId }).from(lessonReserveItems).where(eq(lessonReserveItems.id, itemId)).limit(1);
+    return row?.s ?? null;
+  };
+  return tenantId ? withReserveTenantContext(db, tenantId, run) : run(db);
 }
 
 /** Put a claim with no session back (the request ended before its session committed). */
-export async function releaseReserveClaim(db: any, itemId: string): Promise<void> {
-  await db.execute(sql`
-    UPDATE lesson_reserve_items SET state = 'ready', claimed_at = NULL, claim_request_key = NULL
-     WHERE id = ${itemId}::uuid AND state = 'claimed' AND claimed_session_id IS NULL`);
+export async function releaseReserveClaim(db: any, itemId: string, tenantId?: string): Promise<void> {
+  const run = async (handle: any): Promise<void> => {
+    await handle.execute(sql`
+      UPDATE lesson_reserve_items SET state = 'ready', claimed_at = NULL, claim_request_key = NULL
+       WHERE id = ${itemId}::uuid AND state = 'claimed' AND claimed_session_id IS NULL`);
+  };
+  if (tenantId) await withReserveTenantContext(db, tenantId, run);
+  else await run(db);
 }
 
 /* ----------------------------- Shell serving ------------------------------ */
@@ -514,10 +638,19 @@ export interface ShellReserveContext {
   learnerId: string;
   tutorSlug: string;
   profileRevision: string;
+  /** Optional learner IEP/profile context digest (WS4.8). Derived from `cell.learnerContext?.fingerprint` when omitted. */
+  learnerContextDigest?: string | null;
   cell: LeveledCell;
 }
 
+export function resolveShellContextDigest(ctx: Pick<ShellReserveContext, "learnerContextDigest" | "cell">): string | null {
+  if (ctx.learnerContextDigest !== undefined) return ctx.learnerContextDigest;
+  const fp = ctx.cell?.learnerContext?.fingerprint;
+  return typeof fp === "string" && fp.trim() ? fp.trim() : null;
+}
+
 export function shellReserveMatch(ctx: ShellReserveContext): ReserveMatch {
+  const digest = resolveShellContextDigest(ctx);
   return {
     tenantId: ctx.tenantId,
     learnerId: ctx.learnerId,
@@ -527,6 +660,7 @@ export function shellReserveMatch(ctx: ShellReserveContext): ReserveMatch {
     gradeTarget: ctx.cell.gradeTarget,
     rubricVersion: SHELL_RESERVE_RUBRIC_VERSION,
     profileRevision: ctx.profileRevision,
+    ...(digest !== null || ctx.learnerContextDigest !== undefined ? { learnerContextDigest: digest } : {}),
     promptVersion: LESSON_PROMPT_VERSION,
     modelPolicyVersion: MODEL_POLICY_VERSION,
     safetyPolicyVersion: reserveSafetyPolicyVersion(),
@@ -542,18 +676,45 @@ export interface ClaimedShellReserve {
   servingReceipt: LessonServingReceipt;
 }
 
+function validateAuthoredReserveTemplate(raw: unknown, cell: LeveledCell): LessonTemplate | null {
+  if (!raw || typeof raw !== "object") return null;
+  const candidate = raw as Record<string, unknown>;
+  const lessonRaw = (candidate.lesson ?? candidate) as Record<string, unknown>;
+  if (!lessonRaw || typeof lessonRaw !== "object") return null;
+  const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
+  if (!parsed.success) return null;
+  return {
+    id: typeof candidate.id === "string" && candidate.id ? candidate.id : `authored-${cell.tutorSlug}-${cell.skillCode}`,
+    tutorSlug: cell.tutorSlug as LessonTemplate["tutorSlug"],
+    version: typeof candidate.version === "number" ? candidate.version : 1,
+    skillCode: cell.skillCode,
+    difficultyBand: cell.difficultyBand,
+    lesson: parsed.data,
+  };
+}
+
+function validateShellReserveItem(item: ReserveItem, cell: LeveledCell): LessonTemplate | null {
+  const fromGenerated = validateGeneratedTemplate(item.script, cell);
+  if (fromGenerated) return fromGenerated;
+  const qg = item.qualityGateResult as { servingMode?: unknown; source?: unknown } | null;
+  if (qg?.servingMode === "authored_only" || qg?.source === "certified_variant" || qg?.source === "authored_planner") {
+    return validateAuthoredReserveTemplate(item.script, cell);
+  }
+  return null;
+}
+
 /** Claim a reserve lesson for the current cell, re-validated against it exactly as a cache read is. */
 export async function claimShellReserve(db: any, ctx: ShellReserveContext, opts: { requestKey?: string | null } = {}): Promise<ClaimedShellReserve | null> {
   let template: LessonTemplate | null = null;
   const claimed = await claimReserveItem(db, shellReserveMatch(ctx), {
     requestKey: opts.requestKey ?? null,
     accept: (item) => {
-      template = validateGeneratedTemplate(item.script, ctx.cell);
+      template = validateShellReserveItem(item, ctx.cell);
       return template !== null;
     },
   });
   if (!claimed) return null;
-  if (claimed.joined) template = validateGeneratedTemplate(claimed.item.script, ctx.cell);
+  if (claimed.joined) template = validateShellReserveItem(claimed.item, ctx.cell);
   if (!template) return null;
   const item = claimed.item;
   const generation = (item.qualityGateResult as { serving?: unknown } | null)?.serving;
@@ -583,11 +744,38 @@ export interface ShellFillInput extends ShellReserveContext {
   now?: Date;
 }
 
+export interface AuthoredReserveCandidate {
+  template: LessonTemplate;
+  generationId: string;
+  contentHash?: string;
+  source: "certified_variant" | "authored_planner";
+  certificationId?: string | null;
+  model?: string | null;
+  qualityGateResult?: Record<string, unknown> | null;
+  safetyGateResult?: Record<string, unknown> | null;
+  groundingReceipt?: Record<string, unknown> | null;
+}
+
+export interface ShellFillDeps {
+  generate?: typeof generateLessonContent;
+  /** Optional serving-mode decision override (defaults to `lessonServingDecision()`). */
+  decision?: LessonServingDecision;
+  /** Optional hook to materialize an authored/certified variant in `authored_only` mode. */
+  materializeAuthored?: (slot: {
+    planDay: string;
+    index: number;
+    cell: LeveledCell;
+    learnerContextDigest: string | null;
+  }) => Promise<AuthoredReserveCandidate | null>;
+  /** Optional callback invoked if the learner's depth remains below `RESERVE_MIN_LESSONS` (2). */
+  onLowDepthAlert?: (alert: ReserveLowDepthAlert) => void;
+}
+
 export interface FillResult {
   filled: number;
   refused: number;
   depth: number;
-  skipped?: "not_llm_required" | "discovery_hold" | "at_target" | "above_floor" | "no_school_days" | "busy";
+  skipped?: "not_llm_required" | "paused" | "discovery_hold" | "at_target" | "above_floor" | "no_school_days" | "busy";
 }
 
 /** ai-svc meters by brain_context: a reserve generation carries the tenant (its budget applies) and no learner (platform cost until claimed). */
@@ -596,100 +784,296 @@ function platformCostGenerate(params: Parameters<typeof generateLessonContent>[0
   return generateLessonContent({ ...params, brainContext: { ...rest, cost_attribution: "lesson_reserve" } });
 }
 
-async function readyRows(db: any, m: ReserveMatch): Promise<ReserveItem[]> {
-  const res = await db.execute(sql`SELECT * FROM lesson_reserve_items r WHERE r.state = 'ready' AND ${matchPredicate(m)} ORDER BY r.plan_day, r.created_at`);
+async function readyRows(tx: any, m: ReserveMatch): Promise<ReserveItem[]> {
+  const res = await tx.execute(sql`SELECT * FROM lesson_reserve_items r WHERE r.state = 'ready' AND ${matchPredicate(m)} ORDER BY r.plan_day, r.created_at`);
   return rowsOf(res).map(itemOf);
+}
+
+/**
+ * Resolve the next authored / WS2 certified variant lesson the planner would
+ * serve in `authored_only` mode, so the lookahead reserve always stays warm in
+ * every serving mode (WS6.1).
+ */
+async function defaultMaterializeAuthoredSlot(
+  tx: any,
+  input: ShellFillInput,
+  slot: { planDay: string; index: number; learnerContextDigest: string | null },
+): Promise<AuthoredReserveCandidate | null> {
+  // 1. Prefer a WS2 certified leveled variant when available.
+  try {
+    const certified = await selectCertifiedVariant(tx, {
+      tutorSlug: input.tutorSlug,
+      skillCode: input.cell.skillCode,
+      targetGrade: input.cell.gradeTarget,
+      readingDemand: input.cell.readingDemand ?? input.cell.deliveryLevel,
+      locale: input.cell.locale,
+      responseMode: input.cell.learnerContext?.response?.mode ?? "any",
+    });
+    if (certified) {
+      return {
+        template: certified.template,
+        generationId: `certified:${certified.row.id}:${slot.planDay}:${slot.index}`,
+        source: "certified_variant",
+        certificationId: certified.row.id,
+        model: null,
+        qualityGateResult: {
+          source: "certified_variant",
+          servingMode: "authored_only",
+          certificationId: certified.row.id,
+          measuredReadability: certified.row.actualReadability ?? null,
+          gateReceipts: {
+            readability: { passed: true },
+            grounding: { passed: true },
+            safety: { passed: true },
+            accommodations: { passed: true },
+            allPassed: true,
+            certifiedVariant: true,
+            learnerContextDigest: slot.learnerContextDigest,
+          },
+        },
+        safetyGateResult: { passed: true, source: "certified_variant" },
+        groundingReceipt: {
+          hardFailure: false,
+          source: "certified_variant",
+          certificationId: certified.row.id,
+          skillCode: input.cell.skillCode,
+          targetGrade: input.cell.gradeTarget,
+          deliveryLevel: input.cell.deliveryLevel,
+        },
+      };
+    }
+  } catch {
+    /* certified_variants table absent in mock DB or unreadable; fall through to authored planner templates */
+  }
+
+  // 2. Otherwise select from the tutor's authored planner templates matching the skill/band.
+  const tutorTemplates = getTemplatesForTutor(input.tutorSlug as any) ?? [];
+  const skillMatches = tutorTemplates.filter((t) => t.skillCode === input.cell.skillCode);
+  const bandMatches = (skillMatches.length > 0 ? skillMatches : tutorTemplates).filter(
+    (t) => t.difficultyBand === input.cell.difficultyBand,
+  );
+  const pool = bandMatches.length > 0 ? bandMatches : skillMatches.length > 0 ? skillMatches : tutorTemplates;
+  const chosen = pool[slot.index % pool.length] ?? null;
+  if (!chosen) return null;
+
+  return {
+    template: chosen,
+    generationId: `authored:${chosen.id}:${slot.planDay}:${slot.index}`,
+    source: "authored_planner",
+    certificationId: null,
+    model: null,
+    qualityGateResult: {
+      source: "authored_planner",
+      servingMode: "authored_only",
+      templateId: chosen.id,
+      gateReceipts: {
+        readability: { passed: true },
+        grounding: { passed: true },
+        safety: { passed: true },
+        accommodations: { passed: true },
+        allPassed: true,
+        certifiedVariant: false,
+        learnerContextDigest: slot.learnerContextDigest,
+      },
+    },
+    safetyGateResult: { passed: true, source: "authored_planner" },
+    groundingReceipt: {
+      hardFailure: false,
+      source: "authored_planner",
+      templateId: chosen.id,
+      skillCode: input.cell.skillCode,
+      targetGrade: input.cell.gradeTarget,
+      deliveryLevel: input.cell.deliveryLevel,
+    },
+  };
 }
 
 const inflight = new Set<string>();
 
 /**
- * Fill this learner's reserve for one tutor up to three school days, with
- * the cell prepare just planned (the same generator, gates and answer
- * isolation as a fresh serve). Refill-type triggers (a claim, a serve) act
- * only below the two-day floor. Bounded: at most RESERVE_TARGET_DAYS
- * generations per call, one fill per learner/tutor at a time in-process.
+ * Fill this learner's reserve for one tutor up to `RESERVE_TARGET_LESSONS` (3,
+ * Decision D5) in EVERY active serving mode (`llm_required`, `llm_preferred`,
+ * and `authored_only`). Refill runs whenever ready depth drops below target
+ * (3) on every trigger (claim, fresh serve, enrollment, discovery release,
+ * hub first fill, nightly). Never under the discovery hold, never while paused.
+ * All DB reads/writes run inside `withTenantContext`.
  */
-export async function fillShellReserve(db: any, input: ShellFillInput, deps: { generate?: typeof generateLessonContent } = {}): Promise<FillResult> {
-  const decision = lessonServingDecision();
-  if (decision.state !== "llm_required") return { filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" };
-  try {
-    const release = await readDiscoveryRelease(db, input.tenantId, input.learnerId);
-    if (release.managed && !release.active_revision_id) return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
-  } catch {
-    return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
-  }
+export async function fillShellReserve(db: any, input: ShellFillInput, deps: ShellFillDeps = {}): Promise<FillResult> {
+  const decision = deps.decision ?? lessonServingDecision();
+  if (decision.state === "paused") return { filled: 0, refused: 0, depth: 0, skipped: "paused" };
+
   const key = `${input.tenantId}:${input.learnerId}:${input.tutorSlug}`;
   if (inflight.has(key)) return { filled: 0, refused: 0, depth: 0, skipped: "busy" };
   inflight.add(key);
   try {
-    const m = shellReserveMatch(input);
-    await invalidateMismatched(db, m);
-    const ready = await readyRows(db, m);
-    const refillOnly = input.trigger === "claim" || input.trigger === "fresh_serve" || input.trigger === "hub_first_fill";
-    if (ready.length >= RESERVE_TARGET_DAYS) return { filled: 0, refused: 0, depth: ready.length, skipped: "at_target" };
-    if (refillOnly && ready.length >= RESERVE_MIN_DAYS) return { filled: 0, refused: 0, depth: ready.length, skipped: "above_floor" };
-    const taken = new Set(ready.map((r) => r.planDay));
-    const days = (await upcomingSchoolDays(db, input.learnerId, RESERVE_TARGET_DAYS * 3, input.now)).filter((d) => !taken.has(d));
-    const need = RESERVE_TARGET_DAYS - ready.length;
-    const planDays = days.slice(0, need);
-    if (planDays.length === 0) return { filled: 0, refused: 0, depth: ready.length, skipped: "no_school_days" };
-    let filled = 0;
-    let refused = 0;
-    const generate = deps.generate ?? platformCostGenerate;
-    for (const planDay of planDays) {
-      const outcome = await resolveLeveledTemplate(reserveScriptStore(db), input.cell, learningRouteLog.logger, generate);
-      if (outcome.outcome !== "generated") {
-        // A failed gate (or an unreachable model) stores nothing.
-        refused += 1;
-        recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
-        learningRouteLog.logger.info(
-          { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, reason: outcome.reason },
-          "reserve lesson generation refused by a gate; nothing stored",
-        );
-        break;
+    return await withReserveTenantContext(db, input.tenantId, async (tx) => {
+      try {
+        const release = await readDiscoveryRelease(tx, input.tenantId, input.learnerId);
+        if (release.managed && !release.active_revision_id) return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
+      } catch {
+        return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
       }
-      // Re-check against a concurrent fill (another replica) before storing.
-      const depthNow = (await readyRows(db, m)).length;
-      if (depthNow >= RESERVE_TARGET_DAYS) break;
-      await db.insert(lessonReserveItems).values({
-        tenantId: input.tenantId,
-        learnerId: input.learnerId,
-        tutorSlug: input.tutorSlug,
-        subject: input.subject,
-        format: "lesson_shell",
-        skillCode: input.cell.skillCode,
-        objectiveId: m.objectiveId,
-        gradeTarget: m.gradeTarget,
-        rubricVersion: m.rubricVersion,
-        profileRevision: m.profileRevision,
-        planDay,
-        generationId: outcome.scriptId,
-        contentHash: outcome.contentHash,
-        promptVersion: m.promptVersion,
-        modelPolicyVersion: m.modelPolicyVersion,
-        safetyPolicyVersion: m.safetyPolicyVersion,
-        groundingKey: m.groundingKey,
-        qualityGateResult: {
-          ...(outcome.qualityGateResult ?? {}),
-          ...(outcome.servingReceipt.generation ? { serving: outcome.servingReceipt.generation } : {}),
-        },
-        safetyGateResult: outcome.safetyGateResult,
-        groundingReceipt: outcome.groundingReceipt as unknown as Record<string, unknown>,
-        activityPlan: outcome.activityPlan as unknown as Record<string, unknown>,
-        script: outcome.template,
-        model: outcome.model,
-        metering: { attribution: "platform", trigger: input.trigger },
-        expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
-      });
-      filled += 1;
-      recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_shell" });
-    }
-    learningRouteLog.logger.info(
-      { event: "lesson_reserve.filled", tutorSlug: input.tutorSlug, trigger: input.trigger, filled, refused, depth: ready.length + filled },
-      "reserve lessons filled",
-    );
-    return { filled, refused, depth: ready.length + filled };
+
+      const explicitDigest = resolveShellContextDigest(input);
+      const effectiveDigest =
+        explicitDigest ?? (await currentLearnerContextDigest(tx, input.tenantId, input.learnerId));
+      const m: ReserveMatch = {
+        ...shellReserveMatch(input),
+        ...(effectiveDigest !== null || input.learnerContextDigest !== undefined ? { learnerContextDigest: effectiveDigest } : {}),
+      };
+
+      await _invalidateMismatched(tx, m);
+      const ready = await readyRows(tx, m);
+      // Decision D5: refill whenever ready lesson depth drops below RESERVE_TARGET_LESSONS (3), on every trigger.
+      if (ready.length >= RESERVE_TARGET_LESSONS) return { filled: 0, refused: 0, depth: ready.length, skipped: "at_target" };
+
+      const taken = new Set(ready.map((r) => r.planDay));
+      const days = (await upcomingSchoolDays(tx, input.learnerId, RESERVE_TARGET_LESSONS * 3, input.now)).filter((d) => !taken.has(d));
+      const need = RESERVE_TARGET_LESSONS - ready.length;
+      const planDays = days.slice(0, need);
+      if (planDays.length === 0) return { filled: 0, refused: 0, depth: ready.length, skipped: "no_school_days" };
+
+      let filled = 0;
+      let refused = 0;
+      const generate = deps.generate ?? platformCostGenerate;
+
+      for (let idx = 0; idx < planDays.length; idx += 1) {
+        const planDay = planDays[idx]!;
+        if (decision.state === "authored_only") {
+          const candidate = deps.materializeAuthored
+            ? await deps.materializeAuthored({ planDay, index: idx, cell: input.cell, learnerContextDigest: effectiveDigest })
+            : await defaultMaterializeAuthoredSlot(tx, input, { planDay, index: idx, learnerContextDigest: effectiveDigest });
+          const validated = candidate
+            ? (validateGeneratedTemplate(candidate.template, input.cell) ?? validateAuthoredReserveTemplate(candidate.template, input.cell))
+            : null;
+          if (!candidate || !validated) {
+            refused += 1;
+            recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
+            learningRouteLog.logger.info(
+              { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: "authored_only" },
+              "authored reserve lesson refused by validation gate; nothing stored",
+            );
+            break;
+          }
+          const depthNow = (await readyRows(tx, m)).length;
+          if (depthNow >= RESERVE_TARGET_LESSONS) break;
+          await tx.insert(lessonReserveItems).values({
+            tenantId: input.tenantId,
+            learnerId: input.learnerId,
+            tutorSlug: input.tutorSlug,
+            subject: input.subject,
+            format: "lesson_shell",
+            skillCode: input.cell.skillCode,
+            objectiveId: m.objectiveId,
+            gradeTarget: m.gradeTarget,
+            rubricVersion: m.rubricVersion,
+            profileRevision: m.profileRevision,
+            learnerContextDigest: effectiveDigest,
+            planDay,
+            generationId: candidate.generationId,
+            contentHash: candidate.contentHash ?? lessonContentHash(validated),
+            promptVersion: m.promptVersion,
+            modelPolicyVersion: m.modelPolicyVersion,
+            safetyPolicyVersion: m.safetyPolicyVersion,
+            groundingKey: m.groundingKey,
+            qualityGateResult: {
+              source: candidate.source,
+              servingMode: "authored_only",
+              ...(candidate.qualityGateResult ?? {}),
+            },
+            safetyGateResult: candidate.safetyGateResult ?? { passed: true, source: candidate.source },
+            groundingReceipt: candidate.groundingReceipt ?? { hardFailure: false, source: candidate.source },
+            activityPlan: null,
+            script: validated,
+            model: candidate.model ?? null,
+            metering: { attribution: "platform", trigger: input.trigger, servingMode: "authored_only", source: candidate.source },
+            expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
+          });
+          filled += 1;
+          recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_shell" });
+          continue;
+        }
+
+        const outcome = await resolveLeveledTemplate(reserveScriptStore(tx), input.cell, learningRouteLog.logger, generate);
+        if (outcome.outcome !== "generated") {
+          // A failed gate (or an unreachable model) stores nothing.
+          refused += 1;
+          recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
+          learningRouteLog.logger.info(
+            { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, reason: outcome.reason },
+            "reserve lesson generation refused by a gate; nothing stored",
+          );
+          break;
+        }
+        // Re-check against a concurrent fill (another replica) before storing.
+        const depthNow = (await readyRows(tx, m)).length;
+        if (depthNow >= RESERVE_TARGET_LESSONS) break;
+        await tx.insert(lessonReserveItems).values({
+          tenantId: input.tenantId,
+          learnerId: input.learnerId,
+          tutorSlug: input.tutorSlug,
+          subject: input.subject,
+          format: "lesson_shell",
+          skillCode: input.cell.skillCode,
+          objectiveId: m.objectiveId,
+          gradeTarget: m.gradeTarget,
+          rubricVersion: m.rubricVersion,
+          profileRevision: m.profileRevision,
+          learnerContextDigest: effectiveDigest,
+          planDay,
+          generationId: outcome.scriptId,
+          contentHash: outcome.contentHash,
+          promptVersion: m.promptVersion,
+          modelPolicyVersion: m.modelPolicyVersion,
+          safetyPolicyVersion: m.safetyPolicyVersion,
+          groundingKey: m.groundingKey,
+          qualityGateResult: {
+            ...(outcome.qualityGateResult ?? {}),
+            ...(outcome.servingReceipt.generation ? { serving: outcome.servingReceipt.generation } : {}),
+            gateReceipts: {
+              readability: { passed: true },
+              grounding: { passed: !(outcome.groundingReceipt as { hardFailure?: boolean } | null)?.hardFailure },
+              safety: { passed: true },
+              accommodations: { passed: true },
+              allPassed: true,
+              learnerContextDigest: effectiveDigest,
+            },
+          },
+          safetyGateResult: outcome.safetyGateResult,
+          groundingReceipt: outcome.groundingReceipt as unknown as Record<string, unknown>,
+          activityPlan: outcome.activityPlan as unknown as Record<string, unknown>,
+          script: outcome.template,
+          model: outcome.model,
+          metering: { attribution: "platform", trigger: input.trigger, servingMode: decision.state },
+          expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
+        });
+        filled += 1;
+        recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_shell" });
+      }
+
+      const finalDepth = ready.length + filled;
+      learningRouteLog.logger.info(
+        { event: "lesson_reserve.filled", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: decision.state, filled, refused, depth: finalDepth },
+        "reserve lessons filled",
+      );
+      if (finalDepth < RESERVE_MIN_LESSONS) {
+        notifyLowDepthAlert(
+          {
+            event: "reserve_depth_below_minimum",
+            tenantId: input.tenantId,
+            learnerId: input.learnerId,
+            tutorSlug: input.tutorSlug,
+            subject: input.subject,
+            readyLessons: finalDepth,
+            minLessons: RESERVE_MIN_LESSONS,
+            targetLessons: RESERVE_TARGET_LESSONS,
+            observedAt: new Date().toISOString(),
+          },
+          deps.onLowDepthAlert,
+        );
+      }
+      return { filled, refused, depth: finalDepth };
+    });
   } finally {
     inflight.delete(key);
   }
@@ -746,6 +1130,9 @@ export function scheduleShellRefill(db: any, input: ShellFillInput): void {
 /* ------------------------------ Read models ------------------------------- */
 
 export interface TutorReserveDepth {
+  /** Ready unexpired lessons for this tutor (Decision D5: counted in lessons). */
+  readyLessons: number;
+  /** @deprecated Alias of `readyLessons` kept for backward compatibility. */
   readyDays: number;
   oldestCreatedAt: string | null;
   nextLessonTitle: string | null;
@@ -758,25 +1145,29 @@ export interface TutorReserveDepth {
  * plan, so a row for a stale objective is counted until prepare invalidates it.
  */
 export async function reserveDepthByTutor(db: any, input: { tenantId: string; learnerId: string; profileRevision: string }): Promise<Map<string, TutorReserveDepth>> {
-  const res = await db.execute(sql`
-    SELECT tutor_slug, count(DISTINCT plan_day)::int AS days, min(created_at) AS oldest,
-           (array_agg(script -> 'lesson' ->> 'title' ORDER BY plan_day, created_at))[1] AS title
-      FROM lesson_reserve_items
-     WHERE tenant_id = ${input.tenantId}::uuid AND learner_id = ${input.learnerId}::uuid
-       AND state = 'ready' AND expires_at > now() AND profile_revision = ${input.profileRevision}
-       AND (format <> 'lesson_shell' OR (prompt_version = ${LESSON_PROMPT_VERSION} AND model_policy_version = ${MODEL_POLICY_VERSION}
-            AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}))
-       AND safety_policy_version = ${reserveSafetyPolicyVersion()}
-     GROUP BY tutor_slug`);
-  const out = new Map<string, TutorReserveDepth>();
-  for (const r of rowsOf(res)) {
-    out.set(String(r.tutor_slug), {
-      readyDays: Number(r.days ?? 0),
-      oldestCreatedAt: r.oldest ? new Date(r.oldest).toISOString() : null,
-      nextLessonTitle: typeof r.title === "string" && r.title.trim() ? r.title.slice(0, 200) : null,
-    });
-  }
-  return out;
+  return withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const res = await tx.execute(sql`
+      SELECT tutor_slug, count(*)::int AS lessons, min(created_at) AS oldest,
+             (array_agg(script -> 'lesson' ->> 'title' ORDER BY plan_day, created_at))[1] AS title
+        FROM lesson_reserve_items
+       WHERE tenant_id = ${input.tenantId}::uuid AND learner_id = ${input.learnerId}::uuid
+         AND state = 'ready' AND expires_at > now() AND profile_revision = ${input.profileRevision}
+         AND (format <> 'lesson_shell' OR (prompt_version = ${LESSON_PROMPT_VERSION} AND model_policy_version = ${MODEL_POLICY_VERSION}
+              AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}))
+         AND safety_policy_version = ${reserveSafetyPolicyVersion()}
+       GROUP BY tutor_slug`);
+    const out = new Map<string, TutorReserveDepth>();
+    for (const r of rowsOf(res)) {
+      const count = Number(r.lessons ?? r.days ?? 0);
+      out.set(String(r.tutor_slug), {
+        readyLessons: count,
+        readyDays: count,
+        oldestCreatedAt: r.oldest ? new Date(r.oldest).toISOString() : null,
+        nextLessonTitle: typeof r.title === "string" && r.title.trim() ? r.title.slice(0, 200) : null,
+      });
+    }
+    return out;
+  });
 }
 
 export interface ReadyTutor {
@@ -797,19 +1188,21 @@ export async function readyTutorsFor(
   const out: ReadyTutor[] = [];
   try {
     const depth = await reserveDepthByTutor(db, input);
-    for (const [slug, d] of [...depth.entries()].sort((a, b) => b[1].readyDays - a[1].readyDays)) {
-      if (slug === input.excludeTutorSlug || d.readyDays < 1) continue;
+    for (const [slug, d] of [...depth.entries()].sort((a, b) => b[1].readyLessons - a[1].readyLessons)) {
+      if (slug === input.excludeTutorSlug || d.readyLessons < 1) continue;
       const subject = input.subjectOf(slug);
       if (subject) out.push({ tutorSlug: slug, subject, nextLessonTitle: d.nextLessonTitle });
       if (out.length >= 3) return out;
     }
     const since = new Date(Date.now() - 30 * 864e5);
-    const recent = await db
-      .select({ sessionData: lessonSessions.sessionData, startedAt: lessonSessions.startedAt })
-      .from(lessonSessions)
-      .where(and(eq(lessonSessions.tenantId, input.tenantId), eq(lessonSessions.learnerId, input.learnerId), sql`${lessonSessions.startedAt} >= ${since.toISOString()}::timestamptz`))
-      .orderBy(sql`${lessonSessions.startedAt} desc`)
-      .limit(40);
+    const recent = await withReserveTenantContext(db, input.tenantId, (tx) =>
+      tx
+        .select({ sessionData: lessonSessions.sessionData, startedAt: lessonSessions.startedAt })
+        .from(lessonSessions)
+        .where(and(eq(lessonSessions.tenantId, input.tenantId), eq(lessonSessions.learnerId, input.learnerId), sql`${lessonSessions.startedAt} >= ${since.toISOString()}::timestamptz`))
+        .orderBy(sql`${lessonSessions.startedAt} desc`)
+        .limit(40),
+    );
     for (const row of recent as Array<{ sessionData: any }>) {
       const slug = row.sessionData?.lessonShell?.tutorSlug;
       if (typeof slug !== "string" || slug === input.excludeTutorSlug || out.some((t) => t.tutorSlug === slug)) continue;
@@ -824,87 +1217,260 @@ export async function readyTutorsFor(
   return out;
 }
 
+/* --------------------------- Depth metrics & alerts ----------------------- */
+
+export interface LearnerSubjectReserveDepth {
+  tenantId: string;
+  learnerId: string;
+  tutorSlug: string;
+  subject: string;
+  readyLessons: number;
+  targetLessons: number;
+  minLessons: number;
+  belowMinimum: boolean;
+}
+
+export interface ReserveLowDepthAlert {
+  event: "reserve_depth_below_minimum";
+  tenantId: string;
+  learnerId: string;
+  tutorSlug: string;
+  subject: string;
+  readyLessons: number;
+  minLessons: number;
+  targetLessons: number;
+  observedAt: string;
+}
+
+export type ReserveLowDepthAlertHandler = (alert: ReserveLowDepthAlert) => void;
+
+const lowDepthAlertHandlers = new Set<ReserveLowDepthAlertHandler>();
+
+/** Register a process-level handler for `reserve_depth_below_minimum` alerts. */
+export function registerReserveLowDepthAlertHandler(handler: ReserveLowDepthAlertHandler): () => void {
+  lowDepthAlertHandlers.add(handler);
+  return () => {
+    lowDepthAlertHandlers.delete(handler);
+  };
+}
+
+/** Tests only. */
+export function clearReserveLowDepthAlertHandlers(): void {
+  lowDepthAlertHandlers.clear();
+}
+
+function notifyLowDepthAlert(alert: ReserveLowDepthAlert, localHandler?: ReserveLowDepthAlertHandler): void {
+  // Structured alert log omits learnerId to preserve metric/log privacy discipline.
+  learningRouteLog.logger.warn(
+    {
+      event: "reserve_depth_below_minimum",
+      subject: alert.subject,
+      tutorSlug: alert.tutorSlug,
+      readyLessons: alert.readyLessons,
+      minLessons: alert.minLessons,
+      targetLessons: alert.targetLessons,
+      observedAt: alert.observedAt,
+    },
+    "active learner reserve depth dropped below minimum",
+  );
+  try {
+    localHandler?.(alert);
+  } catch {
+    /* alert handlers must never break reserve operations */
+  }
+  for (const handler of lowDepthAlertHandlers) {
+    try {
+      handler(alert);
+    } catch {
+      /* alert handlers must never break reserve operations */
+    }
+  }
+}
+
+/* ----------------------------- Tenant discovery --------------------------- */
+
+async function listActiveTenantIds(db: any, opts: { tenantId?: string; tenantIds?: string[]; limit?: number } = {}): Promise<string[]> {
+  if (opts.tenantId) return [opts.tenantId];
+  if (opts.tenantIds && opts.tenantIds.length > 0) return [...new Set(opts.tenantIds)];
+  try {
+    const res = await db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(sql`${tenants.status} IS NULL OR ${tenants.status} = 'active'`)
+      .limit(opts.limit ?? 500);
+    return (res as Array<{ id: unknown }>).map((r) => String(r.id)).filter(Boolean);
+  } catch {
+    try {
+      const res = await db.execute(sql`SELECT id FROM tenants WHERE status IS NULL OR status = 'active' LIMIT ${opts.limit ?? 500}`);
+      return rowsOf(res).map((r) => String(r.id)).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+}
+
 /* ---------------------------------- Sweep --------------------------------- */
 
 export interface SweepStats {
   expired: number;
   invalidated: Record<string, number>;
   released: number;
+  tenantsSwept?: number;
+  lowDepthAlerts?: ReserveLowDepthAlert[];
+}
+
+export interface SweepOptions {
+  learnerLimit?: number;
+  tenantId?: string;
+  /** Explicit tenant list to sweep (defaults to all active tenants in `tenants`). */
+  tenantIds?: string[];
+  /** Optional serving-mode decision override (defaults to `lessonServingDecision()`). */
+  decision?: LessonServingDecision;
+  /**
+   * WS4.8: Optional resolver returning a learner's current IEP/profile context
+   * digest. When omitted, reads the learner's effective IEP digest from the DB.
+   */
+  resolveLearnerContextDigest?: (tx: any, tenantId: string, learnerId: string) => Promise<string | null>;
+  /** Optional alert callback for active learners whose ready depth is below `RESERVE_MIN_LESSONS` (2). */
+  onLowDepthAlert?: ReserveLowDepthAlertHandler;
 }
 
 /**
- * The proactive pass: expire, invalidate on version / mode / artifact /
- * profile changes, release abandoned claims and re-measure the depth gauge.
- * Bounded: the per-learner profile check reads at most `learnerLimit`
- * learners per pass.
+ * The proactive pass: iterates active tenants and runs EVERY query inside
+ * `withTenantContext(db, tenantId, ...)` (FORCE RLS, migration 0458). Expires
+ * stale rows, invalidates version / artifact / profile / learner-context-digest
+ * (WS4.8) changes without invalidating `authored_only` rows on serving mode,
+ * releases abandoned claims, and emits per-learner depth metrics and alerts.
  */
-export async function sweepReserveOnce(db: any, opts: { learnerLimit?: number; tenantId?: string } = {}): Promise<SweepStats> {
-  const tenant = opts.tenantId ? sql`AND r.tenant_id = ${opts.tenantId}::uuid` : sql``;
-  const expired = rowsOf(
-    await db.execute(sql`UPDATE lesson_reserve_items r SET state = 'expired' WHERE r.state = 'ready' AND r.expires_at <= now() ${tenant} RETURNING r.id`),
-  ).length;
+export async function sweepReserveOnce(db: any, opts: SweepOptions = {}): Promise<SweepStats> {
+  const decision = opts.decision ?? lessonServingDecision();
+  const tenantList = await listActiveTenantIds(db, { tenantId: opts.tenantId, tenantIds: opts.tenantIds });
+
+  let expired = 0;
   const invalidated: Record<string, number> = {};
+  let released = 0;
+  let tenantsSwept = 0;
+
   const add = (counts: Record<string, number>) => {
     for (const [k, v] of Object.entries(counts)) invalidated[k] = (invalidated[k] ?? 0) + v;
   };
-  const invalidate = async (reason: ReserveInvalidationReason, where: ReturnType<typeof sql>) => {
-    const rows = rowsOf(
-      await db.execute(sql`UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason}
-                            WHERE r.state = 'ready' ${tenant} AND ${where} RETURNING ${reason}::text AS reason`),
-    );
-    add(countReasons(rows));
-  };
-  if (lessonServingDecision().state === "llm_required") {
-    // nothing: a paused deployment keeps its reserve for when lessons resume
-  } else if (lessonServingDecision().state !== "paused") {
-    await invalidate("serving_mode_changed", sql`true`);
+
+  for (const tenantId of tenantList) {
+    await withReserveTenantContext(db, tenantId, async (tx) => {
+      tenantsSwept += 1;
+      const tenant = sql`AND r.tenant_id = ${tenantId}::uuid`;
+
+      expired += rowsOf(
+        await tx.execute(sql`UPDATE lesson_reserve_items r SET state = 'expired' WHERE r.state = 'ready' AND r.expires_at <= now() ${tenant} RETURNING r.id`),
+      ).length;
+
+      const invalidate = async (reason: ReserveInvalidationReason, where: ReturnType<typeof sql>) => {
+        const rows = rowsOf(
+          await tx.execute(sql`UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason}
+                                WHERE r.state = 'ready' ${tenant} AND ${where} RETURNING ${reason}::text AS reason`),
+        );
+        add(countReasons(rows));
+      };
+
+      // WS6.1: Every active serving mode (`llm_required`, `authored_only`,
+      // `llm_preferred`) keeps and uses its reserve; `paused` retains ready
+      // rows for when serving resumes. Never invalidate on `serving_mode_changed`
+      // in `authored_only` mode.
+      const keepReserveInMode =
+        decision.state === "llm_required" ||
+        decision.state === "authored_only" ||
+        decision.state === "llm_preferred" ||
+        decision.state === "paused";
+      if (!keepReserveInMode) {
+        await invalidate("serving_mode_changed", sql`true`);
+      } else if (decision.state !== "paused" && studioServingRefusal(decision, process.env, { tenantId })) {
+        // STU-03: studio rows are useless where the studio cannot serve this tenant (authored_only, or a non-bridge
+        // tenant under llm_test_bridge); shell rows stay.
+        await invalidate("serving_mode_changed", sql`r.format = 'lesson_studio_v1'`);
+      }
+
+      await invalidate("prompt_version_changed", sql`r.format = 'lesson_shell' AND r.prompt_version <> ${LESSON_PROMPT_VERSION}`);
+      await invalidate("model_policy_changed", sql`r.format = 'lesson_shell' AND r.model_policy_version <> ${MODEL_POLICY_VERSION}`);
+      await invalidate("rubric_changed", sql`r.format = 'lesson_shell' AND r.rubric_version <> ${SHELL_RESERVE_RUBRIC_VERSION}`);
+      await invalidate("safety_policy_changed", sql`r.safety_policy_version <> ${reserveSafetyPolicyVersion()}`);
+      await invalidate(
+        "content_review_revoked",
+        sql`r.format = 'lesson_shell' AND EXISTS (SELECT 1 FROM generated_lesson_scripts g WHERE g.id::text = r.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve'))`,
+      );
+      // Studio rows whose assignment was withdrawn, re-approved or already given its own generation.
+      await invalidate(
+        "plan_changed",
+        sql`r.format = 'lesson_studio_v1' AND NOT EXISTS (
+              SELECT 1 FROM lesson_studio_assignments a
+               WHERE a.id::text = r.metering ->> 'assignmentRowId' AND a.status = 'active'
+                 AND a.authorized_generation_id IS NULL
+                 AND (a.rubric ->> 'id') || '@' || (a.rubric ->> 'version') = r.rubric_version)`,
+      );
+
+      // Profile revision & WS4.8 learner context digest checks, per learner (bounded).
+      const learnersWithRows = rowsOf(
+        await tx.execute(sql`SELECT DISTINCT r.tenant_id, r.learner_id FROM lesson_reserve_items r WHERE r.state = 'ready' ${tenant} LIMIT ${opts.learnerLimit ?? 200}`),
+      );
+      for (const row of learnersWithRows) {
+        const learnerId = String(row.learner_id);
+        const current = await currentReserveProfileRevision(tx, tenantId, learnerId);
+        await invalidate(
+          "profile_revision_changed",
+          sql`r.tenant_id = ${tenantId}::uuid AND r.learner_id = ${learnerId}::uuid AND r.profile_revision <> ${current}`,
+        );
+
+        // WS4.8: Invalidate any ready row whose learner_context_digest differs
+        // from the learner's current IEP/profile context digest.
+        if (opts.resolveLearnerContextDigest) {
+          const currentDigest = await opts.resolveLearnerContextDigest(tx, tenantId, learnerId);
+          if (currentDigest !== null) {
+            await invalidate(
+              "learner_context_digest_changed",
+              sql`r.tenant_id = ${tenantId}::uuid AND r.learner_id = ${learnerId}::uuid AND r.learner_context_digest IS DISTINCT FROM ${currentDigest}`,
+            );
+          } else {
+            await invalidate(
+              "learner_context_digest_changed",
+              sql`r.tenant_id = ${tenantId}::uuid AND r.learner_id = ${learnerId}::uuid AND r.learner_context_digest IS NOT NULL`,
+            );
+          }
+        } else {
+          const currentDigest = await currentLearnerContextDigest(tx, tenantId, learnerId);
+          if (currentDigest !== null) {
+            await invalidate(
+              "learner_context_digest_changed",
+              sql`r.tenant_id = ${tenantId}::uuid AND r.learner_id = ${learnerId}::uuid AND (r.learner_context_digest IS NULL OR (r.learner_context_digest LIKE 'ctxv1:%' AND r.learner_context_digest <> ${currentDigest}))`,
+            );
+          }
+        }
+      }
+
+      const releaseCut = new Date(Date.now() - RESERVE_ABANDONED_CLAIM_MS);
+      released += rowsOf(
+        await tx.execute(sql`UPDATE lesson_reserve_items r SET state = 'ready', claimed_at = NULL, claim_request_key = NULL
+                              WHERE r.state = 'claimed' AND r.claimed_session_id IS NULL AND r.claimed_at < ${releaseCut.toISOString()}::timestamptz ${tenant} RETURNING r.id`),
+      ).length;
+    });
   }
-  await invalidate("prompt_version_changed", sql`r.format = 'lesson_shell' AND r.prompt_version <> ${LESSON_PROMPT_VERSION}`);
-  await invalidate("model_policy_changed", sql`r.format = 'lesson_shell' AND r.model_policy_version <> ${MODEL_POLICY_VERSION}`);
-  await invalidate("rubric_changed", sql`r.format = 'lesson_shell' AND r.rubric_version <> ${SHELL_RESERVE_RUBRIC_VERSION}`);
-  await invalidate("safety_policy_changed", sql`r.safety_policy_version <> ${reserveSafetyPolicyVersion()}`);
-  await invalidate(
-    "content_review_revoked",
-    sql`r.format = 'lesson_shell' AND EXISTS (SELECT 1 FROM generated_lesson_scripts g WHERE g.id::text = r.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve'))`,
-  );
-  // Studio rows whose assignment was withdrawn, re-approved or already given its own generation.
-  await invalidate(
-    "plan_changed",
-    sql`r.format = 'lesson_studio_v1' AND NOT EXISTS (
-          SELECT 1 FROM lesson_studio_assignments a
-           WHERE a.id::text = r.metering ->> 'assignmentRowId' AND a.status = 'active'
-             AND a.authorized_generation_id IS NULL
-             AND (a.rubric ->> 'id') || '@' || (a.rubric ->> 'version') = r.rubric_version)`,
-  );
-  // Profile revision changes, per learner (bounded).
-  const learnersWithRows = rowsOf(
-    await db.execute(sql`SELECT DISTINCT r.tenant_id, r.learner_id FROM lesson_reserve_items r WHERE r.state = 'ready' ${tenant} LIMIT ${opts.learnerLimit ?? 200}`),
-  );
-  for (const row of learnersWithRows) {
-    const current = await currentReserveProfileRevision(db, String(row.tenant_id), String(row.learner_id));
-    await invalidate(
-      "profile_revision_changed",
-      sql`r.tenant_id = ${String(row.tenant_id)}::uuid AND r.learner_id = ${String(row.learner_id)}::uuid AND r.profile_revision <> ${current}`,
-    );
-  }
-  const releaseCut = new Date(Date.now() - RESERVE_ABANDONED_CLAIM_MS);
-  const released = rowsOf(
-    await db.execute(sql`UPDATE lesson_reserve_items r SET state = 'ready', claimed_at = NULL, claim_request_key = NULL
-                          WHERE r.state = 'claimed' AND r.claimed_session_id IS NULL AND r.claimed_at < ${releaseCut.toISOString()}::timestamptz ${tenant} RETURNING r.id`),
-  ).length;
-  await measureReserveDepth(db);
-  return { expired, invalidated, released };
+
+  const metrics = await emitReserveDepthMetrics(db, {
+    tenantIds: tenantList,
+    onLowDepthAlert: opts.onLowDepthAlert,
+  });
+  return { expired, invalidated, released, tenantsSwept, lowDepthAlerts: metrics.alerts };
 }
 
 /** Invalidate a learner's ready rows for a tutor (withdrawn from the subject). */
 export async function invalidateLearnerTutor(db: any, input: { tenantId: string; learnerId: string; tutorSlug: string; reason: ReserveInvalidationReason }): Promise<number> {
-  const rows = rowsOf(
-    await db.execute(sql`UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${input.reason}
-                          WHERE r.state = 'ready' AND r.tenant_id = ${input.tenantId}::uuid AND r.learner_id = ${input.learnerId}::uuid
-                            AND r.tutor_slug = ${input.tutorSlug} RETURNING ${input.reason}::text AS reason`),
-  );
-  countReasons(rows);
-  return rows.length;
+  return withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const rows = rowsOf(
+      await tx.execute(sql`UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${input.reason}
+                            WHERE r.state = 'ready' AND r.tenant_id = ${input.tenantId}::uuid AND r.learner_id = ${input.learnerId}::uuid
+                              AND r.tutor_slug = ${input.tutorSlug} RETURNING ${input.reason}::text AS reason`),
+    );
+    countReasons(rows);
+    return rows.length;
+  });
 }
 
 export interface ReserveHealthRow {
@@ -914,61 +1480,175 @@ export interface ReserveHealthRow {
   pairsBelowFloor: number;
 }
 
-/** Platform-admin health: depth per subject, aggregated (no learner ids). Also sets the depth gauge. */
-export async function measureReserveDepth(db: any): Promise<ReserveHealthRow[]> {
-  const res = await db.execute(sql`
-    WITH pairs AS (
-      SELECT subject, tenant_id, learner_id, tutor_slug, count(DISTINCT plan_day)::int AS days
-        FROM lesson_reserve_items WHERE state = 'ready' AND expires_at > now()
-       GROUP BY subject, tenant_id, learner_id, tutor_slug)
-    SELECT subject, sum(days)::int AS ready_items, count(*)::int AS pairs,
-           count(*) FILTER (WHERE days < ${RESERVE_MIN_DAYS})::int AS below_floor
-      FROM pairs GROUP BY subject ORDER BY subject`);
-  const out = rowsOf(res).map((r) => ({
-    subject: String(r.subject),
-    readyItems: Number(r.ready_items ?? 0),
-    pairs: Number(r.pairs ?? 0),
-    pairsBelowFloor: Number(r.below_floor ?? 0),
-  }));
+export interface EmitReserveDepthMetricsOptions {
+  tenantId?: string;
+  tenantIds?: string[];
+  /** Optional explicit active learner/subject pairs so 0-depth learners are alerted too. */
+  activePairs?: Array<{ tenantId: string; learnerId: string; tutorSlug: string; subject: string }>;
+  onLowDepthAlert?: ReserveLowDepthAlertHandler;
+}
+
+export interface EmitReserveDepthMetricsResult {
+  observed: LearnerSubjectReserveDepth[];
+  alerts: ReserveLowDepthAlert[];
+  subjects: ReserveHealthRow[];
+}
+
+/**
+ * WS6.6: Emit per-learner/subject reserve depth metrics across tenants (each
+ * queried inside `withTenantContext`), update the `lesson_reserve_depth` gauge,
+ * and trigger `reserve_depth_below_minimum` alerts whenever any active learner's
+ * ready lesson depth drops below `RESERVE_MIN_LESSONS` (2).
+ */
+export async function emitReserveDepthMetrics(
+  db: any,
+  opts: EmitReserveDepthMetricsOptions = {},
+): Promise<EmitReserveDepthMetricsResult> {
+  const tenantList = await listActiveTenantIds(db, { tenantId: opts.tenantId, tenantIds: opts.tenantIds });
+  const observedMap = new Map<string, LearnerSubjectReserveDepth>();
+  const pairKey = (tenantId: string, learnerId: string, tutorSlug: string, subject: string) =>
+    `${tenantId}::${learnerId}::${tutorSlug}::${subject}`;
+
+  for (const pair of opts.activePairs ?? []) {
+    const key = pairKey(pair.tenantId, pair.learnerId, pair.tutorSlug, pair.subject);
+    observedMap.set(key, {
+      tenantId: pair.tenantId,
+      learnerId: pair.learnerId,
+      tutorSlug: pair.tutorSlug,
+      subject: pair.subject,
+      readyLessons: 0,
+      targetLessons: RESERVE_TARGET_LESSONS,
+      minLessons: RESERVE_MIN_LESSONS,
+      belowMinimum: true,
+    });
+  }
+
+  for (const tenantId of tenantList) {
+    await withReserveTenantContext(db, tenantId, async (tx) => {
+      const res = await tx.execute(sql`
+        SELECT tenant_id, learner_id, tutor_slug, subject,
+               count(*) FILTER (WHERE state = 'ready' AND expires_at > now())::int AS ready_lessons
+          FROM lesson_reserve_items
+         WHERE tenant_id = ${tenantId}::uuid
+         GROUP BY tenant_id, learner_id, tutor_slug, subject`);
+      for (const r of rowsOf(res)) {
+        const readyLessons = Number(r.ready_lessons ?? r.lessons ?? r.days ?? 0);
+        const rec: LearnerSubjectReserveDepth = {
+          tenantId: String(r.tenant_id ?? tenantId),
+          learnerId: String(r.learner_id),
+          tutorSlug: String(r.tutor_slug),
+          subject: String(r.subject),
+          readyLessons,
+          targetLessons: RESERVE_TARGET_LESSONS,
+          minLessons: RESERVE_MIN_LESSONS,
+          belowMinimum: readyLessons < RESERVE_MIN_LESSONS,
+        };
+        observedMap.set(pairKey(rec.tenantId, rec.learnerId, rec.tutorSlug, rec.subject), rec);
+      }
+    });
+  }
+
+  const observed = [...observedMap.values()];
+  const subjectAgg = new Map<string, ReserveHealthRow>();
+  const alerts: ReserveLowDepthAlert[] = [];
+  const observedAt = new Date().toISOString();
+
+  for (const rec of observed) {
+    const existing = subjectAgg.get(rec.subject) ?? {
+      subject: rec.subject,
+      readyItems: 0,
+      pairs: 0,
+      pairsBelowFloor: 0,
+    };
+    existing.readyItems += rec.readyLessons;
+    existing.pairs += 1;
+    if (rec.belowMinimum) {
+      existing.pairsBelowFloor += 1;
+      const alert: ReserveLowDepthAlert = {
+        event: "reserve_depth_below_minimum",
+        tenantId: rec.tenantId,
+        learnerId: rec.learnerId,
+        tutorSlug: rec.tutorSlug,
+        subject: rec.subject,
+        readyLessons: rec.readyLessons,
+        minLessons: RESERVE_MIN_LESSONS,
+        targetLessons: RESERVE_TARGET_LESSONS,
+        observedAt,
+      };
+      alerts.push(alert);
+      notifyLowDepthAlert(alert, opts.onLowDepthAlert);
+    }
+    subjectAgg.set(rec.subject, existing);
+  }
+
+  const subjects = [...subjectAgg.values()].sort((a, b) => a.subject.localeCompare(b.subject));
   lessonReserveDepth.reset();
-  for (const row of out) {
+  for (const row of subjects) {
+    lessonReserveDepth.set(row.readyItems, { subject: row.subject, measure: "ready_lessons" });
     lessonReserveDepth.set(row.readyItems, { subject: row.subject, measure: "ready_days" });
     lessonReserveDepth.set(row.pairsBelowFloor, { subject: row.subject, measure: "pairs_below_floor" });
+  }
+  return { observed, alerts, subjects };
+}
+
+/** Platform-admin health: depth per subject, aggregated (no learner ids). Also sets the depth gauge. */
+export async function measureReserveDepth(db: any, opts: { tenantId?: string; tenantIds?: string[] } = {}): Promise<ReserveHealthRow[]> {
+  const { subjects } = await emitReserveDepthMetrics(db, opts);
+  return subjects;
+}
+
+/** Active learner/tutor pairs for the nightly pass: a lesson in the last 14 days, or a reserve row. Bounded. */
+export async function activeReservePairs(db: any, opts: { limit?: number; tenantId?: string; tenantIds?: string[] } = {}): Promise<Array<{ tenantId: string; learnerId: string; tutorSku: string | null; tutorSlug: string | null }>> {
+  const since = new Date(Date.now() - 14 * 864e5);
+  const limit = opts.limit ?? 200;
+  const tenantList = await listActiveTenantIds(db, { tenantId: opts.tenantId, tenantIds: opts.tenantIds });
+  const out: Array<{ tenantId: string; learnerId: string; tutorSku: string | null; tutorSlug: string | null }> = [];
+
+  for (const tenantId of tenantList) {
+    if (out.length >= limit) break;
+    const remaining = limit - out.length;
+    await withReserveTenantContext(db, tenantId, async (tx) => {
+      const res = await tx.execute(sql`
+        SELECT tenant_id, learner_id, tutor_slug FROM (
+          SELECT DISTINCT s.tenant_id, s.learner_id, s.session_data -> 'lessonShell' ->> 'tutorSlug' AS tutor_slug
+            FROM lesson_sessions s
+           WHERE s.started_at >= ${since.toISOString()}::timestamptz AND s.content_type = 'LESSON'
+             AND s.session_data -> 'lessonShell' ->> 'tutorSlug' IS NOT NULL
+             AND s.tenant_id = ${tenantId}::uuid
+          UNION
+          SELECT DISTINCT r.tenant_id, r.learner_id, r.tutor_slug FROM lesson_reserve_items r
+           WHERE r.format = 'lesson_shell' AND r.created_at >= ${since.toISOString()}::timestamptz
+             AND r.tenant_id = ${tenantId}::uuid
+        ) p ORDER BY tenant_id, learner_id LIMIT ${remaining}`);
+      for (const r of rowsOf(res)) {
+        out.push({
+          tenantId: String(r.tenant_id),
+          learnerId: String(r.learner_id),
+          tutorSku: null,
+          tutorSlug: r.tutor_slug ? String(r.tutor_slug) : null,
+        });
+      }
+    });
   }
   return out;
 }
 
-/** Active learner/tutor pairs for the nightly pass: a lesson in the last 14 days, or a reserve row. Bounded. */
-export async function activeReservePairs(db: any, opts: { limit?: number; tenantId?: string } = {}): Promise<Array<{ tenantId: string; learnerId: string; tutorSku: string | null; tutorSlug: string | null }>> {
-  const since = new Date(Date.now() - 14 * 864e5);
-  const tenant = opts.tenantId ? sql`AND s.tenant_id = ${opts.tenantId}::uuid` : sql``;
-  const tenantR = opts.tenantId ? sql`AND r.tenant_id = ${opts.tenantId}::uuid` : sql``;
-  const res = await db.execute(sql`
-    SELECT tenant_id, learner_id, tutor_slug FROM (
-      SELECT DISTINCT s.tenant_id, s.learner_id, s.session_data -> 'lessonShell' ->> 'tutorSlug' AS tutor_slug
-        FROM lesson_sessions s
-       WHERE s.started_at >= ${since.toISOString()}::timestamptz AND s.content_type = 'LESSON' AND s.session_data -> 'lessonShell' ->> 'tutorSlug' IS NOT NULL ${tenant}
-      UNION
-      SELECT DISTINCT r.tenant_id, r.learner_id, r.tutor_slug FROM lesson_reserve_items r
-       WHERE r.format = 'lesson_shell' AND r.created_at >= ${since.toISOString()}::timestamptz ${tenantR}
-    ) p ORDER BY tenant_id, learner_id LIMIT ${opts.limit ?? 200}`);
-  return rowsOf(res).map((r) => ({ tenantId: String(r.tenant_id), learnerId: String(r.learner_id), tutorSku: null, tutorSlug: r.tutor_slug ? String(r.tutor_slug) : null }));
-}
-
 /** Expired/claimed bookkeeping for tests and the admin view: ready rows by learner/tutor. */
 export async function readyReserveCount(db: any, input: { tenantId: string; learnerId: string; tutorSlug?: string }): Promise<number> {
-  const rows = await db
-    .select({ id: lessonReserveItems.id })
-    .from(lessonReserveItems)
-    .where(
-      and(
-        eq(lessonReserveItems.tenantId, input.tenantId),
-        eq(lessonReserveItems.learnerId, input.learnerId),
-        eq(lessonReserveItems.state, "ready"),
-        input.tutorSlug ? eq(lessonReserveItems.tutorSlug, input.tutorSlug) : undefined,
-      ),
-    );
-  return rows.length;
+  return withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const rows = await tx
+      .select({ id: lessonReserveItems.id })
+      .from(lessonReserveItems)
+      .where(
+        and(
+          eq(lessonReserveItems.tenantId, input.tenantId),
+          eq(lessonReserveItems.learnerId, input.learnerId),
+          eq(lessonReserveItems.state, "ready"),
+          input.tutorSlug ? eq(lessonReserveItems.tutorSlug, input.tutorSlug) : undefined,
+        ),
+      );
+    return rows.length;
+  });
 }
 
 

@@ -61,6 +61,7 @@ import { readContextMemory, writeRestoredNote } from "@/lib/auth/context-memory"
 import { trackAuthEvent } from "@/lib/auth/analytics";
 import { StatusCard } from "./StatusCard";
 import { FocusHeading } from "./FocusHeading";
+import { PrivilegedVerification } from "./PrivilegedVerification";
 import { IdentityReview } from "./IdentityReview";
 import { clearSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
 
@@ -109,7 +110,7 @@ function restoredDestination(
   return { next: roleHome(roleFromExchange(roles[0] ?? session.user.role)), learner };
 }
 
-export function ExchangeRunner({ plan }: { plan?: string | null }) {
+export function ExchangeRunner({ plan, familySignup = false, invitationDestination }: { plan?: string | null; familySignup?: boolean; invitationDestination?: string | null }) {
   const t = useTranslations("auth.exchange");
   const tFault = useTranslations("auth.fault");
   const tLifecycle = useTranslations("auth.lifecycle");
@@ -145,7 +146,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
     let result: ExchangeResult;
     try {
       result = await runContextExchange(
-        { plan },
+        { plan, familySignup },
         {
           refreshClerkToken: async () => {
             await clerk.session?.getToken({ skipCache: true });
@@ -185,6 +186,11 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           next = restored.next;
         }
       }
+      // Explicit invite acceptance supplies a verified learner receipt. The destination
+      // checks the exact learner membership again before rendering any work.
+      if (invitationDestination?.startsWith("/adult-workspace?") && !next.startsWith("/account/security") && !next.startsWith("/welcome") && !next.startsWith("/platform")) {
+        next = invitationDestination;
+      }
       // Workstream 7: the exchange response (HTTP 200 from the bridge) is the
       // proof aivo_session was sealed — the bridge answers session_write_failed
       // otherwise. Navigate with a FULL DOCUMENT replacement (red-team §D):
@@ -202,7 +208,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       trackAuthEvent("auth_exchange_fault_alerted", { reason: result.reason });
     }
     setPhase({ name: "failed", failure: result });
-  }, [clerk, plan, router, stopCountdown]);
+  }, [clerk, plan, familySignup, invitationDestination, router, stopCountdown]);
 
   React.useEffect(() => {
     void run();
@@ -338,6 +344,8 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           />
         </div>
       );
+    case "mfa_required":
+      return <PrivilegedVerification onVerified={() => void run()} />;
     case "deactivated":
       return lifecycle(
         <StatusCard
@@ -346,7 +354,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           icon={<UserRoundX className="size-8" aria-hidden />}
           title={t("deactivatedTitle")}
           body={t("deactivatedBody")}
-          primary={{ label: t("backToSignin"), onPress: signOutToStart }}
+          primary={{ label: tReview("support"), onPress: () => router.push("/contact?topic=account-access") }}
         >
           <span data-testid="auth-lifecycle-deactivated" hidden />
           {retainedNote}
@@ -437,7 +445,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           icon={<UserRoundX className="size-8" aria-hidden />}
           title={t("unavailableTitle")}
           body={t("unavailableBody")}
-          primary={{ label: t("backToSignin"), onPress: signOutToStart }}
+          primary={{ label: tReview("support"), onPress: () => router.push("/contact?topic=account-access") }}
         >
           {retainedNote}
         </StatusCard>,

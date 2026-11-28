@@ -183,6 +183,16 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // DB-backed by test/baseline-finalize-e2e.test.ts. This scanner resolves
   // only same-file delegation, so the emit is invisible at the route.
   "/api/baseline/:learnerId/finalize",
+  // Sponsor voucher / renewal routes delegate to services/billing-svc/src/lib/sponsor-vouchers.ts,
+  // which emits billing.sponsor.vouchers_issued, billing.sponsor.voucher_redeemed, and
+  // billing.sponsor.renewal_requested via emitBillingAudit() in that module.
+  "/api/billing/sponsors/:tenantId/vouchers",
+  "/api/billing/sponsors/vouchers/redeem",
+  "/api/billing/sponsors/:tenantId/renewal-request",
+  // Parent learner deletion-request BFF is a thin pass-through to data-governance-svc
+  // (/api/governance/family-deletion/:learnerId), where routes/family-deletion.ts appends
+  // hash-chained account_deletion_requested / account_deletion_cancelled audit rows atomically.
+  "/api/parent/learners/:learnerId/deletion-request",
   "/api/auth/send-verification-email",
   // Grade suggestion (onboarding, 5 Nov 2026): a pure computation from the
   // date of birth and ZIP the parent is typing. POST only so the child's date

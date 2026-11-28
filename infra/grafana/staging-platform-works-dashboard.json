@@ -1,0 +1,145 @@
+{
+  "uid": "aivo-staging-platform-works",
+  "title": "AIVO Staging — Platform Works (Phase 1)",
+  "description": "INFRA-0 §6 observability dashboard for staging: interim Anthropic test bridge traffic/spend/refusals/errors per tenant, lesson reserve depth per tenant, account deletion SLA, explainer render worker health/DLQ, and web/mobile client error rates.",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["aivo", "staging", "phase1", "test-bridge", "reserve", "explainer", "deletion"],
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "ai-svc Boot Failures (CrashLoopBackOff)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_container_status_waiting_reason{container=~\"ai-svc.*\",reason=\"CrashLoopBackOff\"}) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Account Deletion Overdue (>24h SLA)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(data_governance_deletion_requests_overdue_total) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Min Lesson Reserve Depth (Target >= 3)",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(learning_svc_lesson_reserve_depth)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Explainer Render Dead-Letters (15m)",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(learning_svc_explainer_render_dead_letter_total[15m])) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Test Bridge Traffic & Spend Cap Events by Tenant",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "requests {{tenant_id}}",
+          "expr": "sum by (tenant_id) (rate(ai_svc_test_bridge_requests_total[5m]))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "spend cents {{tenant_id}}",
+          "expr": "sum by (tenant_id) (ai_svc_test_bridge_daily_spend_cents)"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "cap exceeded {{tenant_id}}",
+          "expr": "sum by (tenant_id) (increase(ai_svc_test_bridge_cap_exceeded_total[15m]))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Test Bridge Refusals & SDK Errors by Tenant",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "refusals {{tenant_id}}",
+          "expr": "sum by (tenant_id) (rate(ai_svc_test_bridge_refusals_total[10m]))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "errors {{tenant_id}}",
+          "expr": "sum by (tenant_id) (rate(ai_svc_test_bridge_errors_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Lesson Reserve Depth by Tenant & Subject",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{tenant_id}} / {{subject}}",
+          "expr": "min by (tenant_id, subject) (learning_svc_lesson_reserve_depth)"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Client Errors (Web Sentry) & Mobile Native Crashes",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "web client errors/s",
+          "expr": "sum(rate(aivo_web_client_errors_total[5m]))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "mobile native crashes/s",
+          "expr": "sum(rate(aivo_mobile_native_crashes_total[15m]))"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Legacy Authored Participation Advisories by Tutor",
+      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 7 },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{tutor}} ({{content_source}})",
+          "expr": "sum by (tutor, content_source) (increase(lesson_participation_advisory_total[1h]))"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-11-26T20:36:16.995Z",
+  "allPassed": true,
+  "checks": {
+    "CMP1": {
+      "id": "CMP1",
+      "email": "cmp-second-parent+clerk_test@example.com",
+      "initialPath": "/context",
+      "parentHomeHttp": 200,
+      "redirectedToWelcome": false,
+      "hasHomeIdentity": true,
+      "learnersApiStatus": 200,
+      "learnerNames": [
+        "Leo",
+        "Nadia"
+      ],
+      "ok": true
+    },
+    "CMP2": {
+      "id": "CMP2",
+      "route": "/admin/district/scim",
+      "reloads": [
+        200,
+        200,
+        200
+      ],
+      "pageErrorCount": 0,
+      "hydrationErrorCount": 0,
+      "pageErrors": [],
+      "hydrationConsoleErrors": [],
+      "ok": true
+    },
+    "CMP4": {
+      "id": "CMP4",
+      "requestedRoute": "/assessment/ca000000-0000-4000-8000-100000000101",
+      "landedPath": "/learner",
+      "ok": true
+    },
+    "CMP6": {
+      "id": "CMP6",
+      "route": "/api/brain/ca000000-0000-4000-8000-100000000101/changes/stage4-smoke-change/ack",
+      "feedStatus": 200,
+      "ackStatus": 404,
+      "ackCode": "NOT_FOUND",
+      "not501": true,
+      "ok": true
+    },
+    "CMP7": {
+      "id": "CMP7",
+      "parentMemories": {
+        "route": "/parent/learners/ca000000-0000-4000-8000-100000000101/memories",
+        "httpStatus": 200,
+        "serverErrors": [],
+        "ok": true
+      },
+      "learnerRoutes": {
+        "routes": [
+          {
+            "route": "/learner/setup",
+            "httpStatus": 200,
+            "landedPath": "/learner/setup"
+          },
+          {
+            "route": "/learner/work",
+            "httpStatus": 200,
+            "landedPath": "/learner/work"
+          },
+          {
+            "route": "/learner/classwork/sample-id",
+            "httpStatus": 200,
+            "landedPath": "/learner/classwork/sample-id"
+          },
+          {
+            "route": "/learner/homework/sample-id",
+            "httpStatus": 200,
+            "landedPath": "/learner/homework/sample-id"
+          }
+        ],
+        "serverErrors": [],
+        "ok": true
+      },
+      "ok": true
+    },
+    "CMP10": {
+      "id": "CMP10",
+      "adminRoute": "/admin/sponsor/facilitators",
+      "adminHttp": 200,
+      "adminLogoLoaded": true,
+      "invitedFacilitatorActive": true,
+      "revokedFacilitatorVerified": true,
+      "facilitatorRoute": "/facilitator",
+      "facilitatorHttp": 200,
+      "facilitatorLogoLoaded": true,
+      "facilitatorHeadingOk": true,
+      "pageErrorCount": 0,
+      "pageErrors": [],
+      "ok": true
+    },
+    "CMP11": {
+      "id": "CMP11",
+      "parent": {
+        "route": "/parent/home",
+        "hasRawKeyLeak": false,
+        "bodyLength": 176,
+        "ok": true
+      },
+      "teacher": {
+        "route": "/teacher",
+        "hasRawKeyLeak": false,
+        "bodyLength": 698,
+        "ok": true
+      },
+      "ok": true
+    },
+    "CMP12": {
+      "id": "CMP12",
+      "route": "/signin",
+      "httpStatus": 200,
+      "authEntryV2Visible": true,
+      "hasMainLandmark": true,
+      "ok": true
+    },
+    "CMP13": {
+      "id": "CMP13",
+      "app": "apps/shop",
+      "pages": [
+        {
+          "route": "/help",
+          "httpStatus": 200,
+          "forbiddenMatches": [],
+          "ok": true
+        },
+        {
+          "route": "/policies/privacy",
+          "httpStatus": 200,
+          "forbiddenMatches": [],
+          "ok": true
+        },
+        {
+          "route": "/policies/terms",
+          "httpStatus": 200,
+          "forbiddenMatches": [],
+          "ok": true
+        }
+      ],
+      "ok": true
+    }
+  }
+}

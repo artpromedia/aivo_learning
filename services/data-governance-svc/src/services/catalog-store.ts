@@ -158,6 +158,15 @@ export const DATA_CATALOG: DataClass[] = [
     defaultRetentionDays: 2555,
     erasable: false,
   },
+  {
+    dataClass: "adult_journey_records",
+    owningService: "family-svc",
+    sensitivity: "high",
+    description:
+      "Adult-journey authority records (guardian contact requests, invitations, memberships, verified parent links, onboarding requests, ownership cases, and anonymized audit trail).",
+    defaultRetentionDays: 1095,
+    erasable: true,
+  },
 ];
 
 export function listCatalog(): DataClass[] {

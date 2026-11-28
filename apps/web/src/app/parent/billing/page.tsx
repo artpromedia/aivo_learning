@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { HouseholdBillingCenter } from "@/components/parent/billing/HouseholdBillingCenter";
+import { VoucherLearnerPicker } from "@/components/parent/VoucherLearnerPicker";
 import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusPanel";
 
 /**
@@ -13,11 +14,11 @@ import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusP
 export default async function ParentBillingCenterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ added?: string; learnerId?: string }>;
+  searchParams: Promise<{ added?: string; learnerId?: string; voucher?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/signin");
-  const { added, learnerId } = await searchParams;
+  const { added, learnerId, voucher } = await searchParams;
+  if (!user) redirect(voucher ? "/signin?returnTo=" + encodeURIComponent("/parent/billing?voucher=" + encodeURIComponent(voucher)) : "/signin");
   const t = await getTranslations("billing.page");
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6" data-testid="household-billing-root">
@@ -31,6 +32,7 @@ export default async function ParentBillingCenterPage({
           />
         </div>
       ) : null}
+      {voucher && <VoucherLearnerPicker code={voucher} />}
       <HouseholdBillingCenter parentId={user.id} />
     </div>
   );

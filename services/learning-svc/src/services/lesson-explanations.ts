@@ -71,25 +71,59 @@ function sha256Hex(input: string): string {
 /** Session-scoped, authenticated media endpoints for an asset's ready renditions. */
 export async function mediaForAsset(
   db: any,
-  args: { lessonSessionId: string; assetId: string; env?: EnvSource },
-): Promise<{ render: ExplainerRenderInfo; media?: ExplainerRendition[] }> {
+  args: { lessonSessionId: string; assetId: string; env?: EnvSource; now?: Date },
+): Promise<{
+  render: ExplainerRenderInfo;
+  media?: ExplainerRendition[];
+  fallbackReason?: "render_timeout" | "render_failed" | "render_dead_lettered";
+  playbackMode?: "encoded_video" | "storyboard_client_tts";
+}> {
   const state = await renderStateForAsset(db, args.assetId);
-  if (!state.job) return { render: { status: "not_requested", pending: false, narration: null } };
-  const pending = ["queued", "running", "quality_check"].includes(state.job.status);
+  if (!state.job) return { render: { status: "not_requested", pending: false, narration: null }, playbackMode: "storyboard_client_tts" };
+  const env = args.env ?? process.env;
+  const timeoutMsRaw = Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_MS);
+  const timeoutMs = Number.isFinite(timeoutMsRaw) && timeoutMsRaw > 0 ? timeoutMsRaw : 300_000;
+  const nowMs = (args.now ?? new Date()).getTime();
+  const isInFlight = ["queued", "running", "quality_check"].includes(state.job.status);
+  const startedOrQueued = state.job.startedAt ?? state.job.queuedAt;
+  const elapsedMs = startedOrQueued ? nowMs - new Date(startedOrQueued).getTime() : 0;
+  const timedOut = isInFlight && elapsedMs > timeoutMs;
+
+  if (timedOut) {
+    return {
+      render: {
+        status: "failed",
+        pending: false,
+        narration: null,
+        reasonCode: "render_timeout",
+      },
+      fallbackReason: "render_timeout",
+      playbackMode: "storyboard_client_tts",
+    };
+  }
+
   if (state.job.status !== "ready") {
+    const isFailed = state.job.status === "failed";
+    const isDeadLetter = isFailed && /dead_letter|max_attempts|timeout/i.test(String(state.job.lastError ?? ""));
     return {
       render: {
         status: state.job.status,
-        pending,
+        pending: isInFlight,
         narration: null,
         ...(state.job.status === "failed" || state.job.status === "cancelled" || state.job.status === "retired"
           ? { reasonCode: (state.job.lastError ?? state.job.status).split(":")[0]!.slice(0, 60) }
           : {}),
       },
+      ...(isFailed
+        ? {
+            fallbackReason: isDeadLetter ? ("render_dead_lettered" as const) : ("render_failed" as const),
+            playbackMode: "storyboard_client_tts" as const,
+          }
+        : {}),
     };
   }
   const media: ExplainerRendition[] = state.renditions
-    .filter((r) => !r.expiresAt || new Date(r.expiresAt).getTime() > Date.now())
+    .filter((r) => !r.expiresAt || new Date(r.expiresAt).getTime() > nowMs)
     .map((r) => ({
       kind: r.kind as ExplainerRendition["kind"],
       renditionId: r.id,
@@ -103,25 +137,33 @@ export async function mediaForAsset(
       language: r.language,
     }));
   return media.length > 0
-    ? { render: { status: "ready", pending: false, narration: "synthetic_voice" }, media }
-    : { render: { status: "retired", pending: false, narration: null, reasonCode: "renditions_expired" } };
+    ? { render: { status: "ready", pending: false, narration: "synthetic_voice" }, media, playbackMode: "encoded_video" }
+    : { render: { status: "retired", pending: false, narration: null, reasonCode: "renditions_expired" }, playbackMode: "storyboard_client_tts" };
 }
 
 /** Request a render (video mode only) and report the asset's media state. */
 export async function renderInfoFor(
   db: any,
-  args: { lessonSessionId: string; assetId: string; tenantId: string; request: boolean; env?: EnvSource },
-): Promise<{ render?: ExplainerRenderInfo; media?: ExplainerRendition[] }> {
+  args: { lessonSessionId: string; assetId: string; tenantId: string; request: boolean; env?: EnvSource; now?: Date },
+): Promise<{
+  render?: ExplainerRenderInfo;
+  media?: ExplainerRendition[];
+  fallbackReason?: "render_timeout" | "render_failed" | "render_dead_lettered";
+  playbackMode?: "encoded_video" | "storyboard_client_tts";
+}> {
   const env = args.env ?? process.env;
   if (!explainerVideoModeEnabled(env)) return {};
   let requested: RenderRequestOutcome | null = null;
   if (args.request) {
-    requested = await requestExplainerRender(db, { assetId: args.assetId, tenantId: args.tenantId, env });
+    requested = await requestExplainerRender(db, { assetId: args.assetId, tenantId: args.tenantId, env, now: args.now });
     if (requested.status === "unavailable") {
-      return { render: { status: "unavailable", pending: false, narration: null, reasonCode: requested.reasonCode } };
+      return {
+        render: { status: "unavailable", pending: false, narration: null, reasonCode: requested.reasonCode },
+        playbackMode: "storyboard_client_tts",
+      };
     }
   }
-  return mediaForAsset(db, { lessonSessionId: args.lessonSessionId, assetId: args.assetId, env });
+  return mediaForAsset(db, { lessonSessionId: args.lessonSessionId, assetId: args.assetId, env, now: args.now });
 }
 
 export interface EnsureExpandedArgs {

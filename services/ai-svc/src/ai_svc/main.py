@@ -22,19 +22,22 @@ from .routes.iep_agent import router as iep_agent_router
 from .routes.monitor_evaluate import router as monitor_evaluate_router
 from .routes.multimodal import router as multimodal_router
 from .routes.planning_assistant import router as planning_assistant_router
+from .routes.redteam_review import router as redteam_review_router
 from .routes.routing_admin import router as routing_admin_router
 from .routes.speech_buddy import router as speech_buddy_router
 from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
+from .routes.speech_tts import router as speech_tts_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
-from .services.anthropic_fallback import anthropic_fallback_config
+from .services.anthropic_fallback import assert_anthropic_fallback_boot_viable
 from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
 from .speech_buddy.events import (
     assert_safety_fallback_queue_writable,
     assert_safety_queue_insert_privilege,
 )
+from .speech_buddy.tts import validate_tts_startup_config
 
 app = FastAPI(
     # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
@@ -206,7 +209,10 @@ assert_agent_tiers_self_hosted()
 # staging refuses to boot on any mismatch; dev logs and disables the flag.
 # No-op while the flag is off. See docs/quality/agent-certification.md.
 verify_agentic_boot()
-anthropic_fallback_config(COST_PER_1K_TOKENS)
+assert_anthropic_fallback_boot_viable(COST_PER_1K_TOKENS)
+# WS3: fail fast at boot when SPEECH_BUDDY_TTS_PROVIDER=owned lacks a bound
+# aivo-tts model/gateway, or when production tries to use mock/openai TTS.
+validate_tts_startup_config()
 
 app.include_router(health_router)
 app.include_router(health_root_router)
@@ -222,11 +228,13 @@ app.include_router(curriculum_router)
 app.include_router(term_syllabus_router)
 app.include_router(speech_buddy_router)
 app.include_router(speech_buddy_dsar_router)
+app.include_router(speech_tts_router)
 app.include_router(budget_admin_router)
 # ADR 0024: dual-model routing status + the human review queue (internal auth).
 app.include_router(routing_admin_router)
 app.include_router(baseline_images_router)
 app.include_router(baseline_presentation_router)
 app.include_router(discovery_studio_router)
+app.include_router(redteam_review_router)
 app.include_router(multimodal_router)
 app.include_router(monitor_evaluate_router)

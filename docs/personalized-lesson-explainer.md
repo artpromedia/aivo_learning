@@ -327,13 +327,28 @@ setup-degrade), so dev/e2e exercise the full feature without learning-svc.
   other session wants; the idle-tick retention sweep purges bytes and stamps
   `purged_at` (0336).
 
+- **Multi-language owned TTS + timeout storyboard fallback (WS7)** — When
+  owned multi-language TTS is configured (`AIVO_OWNED_TTS_URL` or
+  `AIVO_OWNED_TTS_ENABLED=true` with `AIVO_MODEL_GATEWAY_URL`/`AI_SVC_URL`),
+  `requestExplainerRender` admits every language in
+  `PLATFORM_NARRATION_LANGUAGES` (including English `en`, Spanish `es`, and
+  world-language `lingua` tutors) and `resolveDefaultNarrationProvider` routes
+  synthesis to `OwnedTtsNarrationProvider`; without owned TTS it falls back to
+  English-only local `libflite` (`RENDER_LANGUAGES = ["en"]`). In-flight
+  renders that exceed `EXPLAINER_RENDER_JOB_TIMEOUT_MS` (default 300 000 ms) or
+  dead-letter after `EXPLAINER_RENDER_MAX_ATTEMPTS` clear `render.pending` to
+  `false` and return `fallbackReason: "render_timeout" | "render_dead_lettered"`
+  with `playbackMode: "storyboard_client_tts"` on both quick and expanded
+  descriptors so `"pending"` never lasts forever. Staging Helm values
+  (`values-staging-learning-svc.yaml` and
+  `values-staging-explainer-render-worker.yaml`) configure owned TTS + timeouts
+  without altering any production flag values.
+
 ## Deliberately deferred (recorded, not silently dropped)
 
-- HLS packaging and a CDN in front of the private media route; the render
-  worker's registration as a deployable component (ci/components.json, Helm
-  values, S3 credentials) — the image is built and self-checked in CI.
-- Narration in languages other than English (needs a qualified voice per
-  language; until then those explanations stay storyboard/transcript).
+- HLS packaging and a CDN in front of the private media route; production
+  rollout flag enablement (staging Helm values are wired in
+  `values-staging-explainer-render-worker.yaml`).
 - ai-svc `LESSON_EXPLAINER_STORYBOARD` generative narration (must consume
   the same whitelisted input and pass the same gates + a sealed scorecard).
 - Generative clips (`optional_generated_clip` is contract-reserved,

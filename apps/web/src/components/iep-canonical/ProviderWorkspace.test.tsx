@@ -217,6 +217,7 @@ describe("ProviderWorkspace — log session flow", () => {
     await act(async () => {
       setSelectValue(rx, RX1);
       setInputValue(scheduled, "2026-08-12T09:00");
+      setInputValue(container!.querySelector<HTMLInputElement>("#pw-minutes")!, "25");
     });
     const form = container!.querySelector("form")!;
     await act(async () => {
@@ -314,7 +315,7 @@ describe("ProviderWorkspace — scheduled prescriptions, goals, make-up linking,
     await act(async () => {
       setSelectValue(rx, RX_SCHED);
     });
-    expect(text()).toMatch(/Confirm you are not logging a current session against a future prescription/i);
+    expect(text()).toMatch(/Session logging opens when this version takes effect/i);
   });
 
   it("submits selected goalIds and makeupOfDeliveryId and renders the server delivery receipt ID", async () => {
@@ -360,6 +361,7 @@ describe("ProviderWorkspace — scheduled prescriptions, goals, make-up linking,
     await act(async () => {
       setSelectValue(rx, RX1);
       setInputValue(scheduled, "2026-08-12T09:00");
+      setInputValue(container!.querySelector<HTMLInputElement>("#pw-minutes")!, "25");
     });
 
     const goalCheckbox = container!.querySelector<HTMLInputElement>('input[type="checkbox"][value="goal-b"]')!;

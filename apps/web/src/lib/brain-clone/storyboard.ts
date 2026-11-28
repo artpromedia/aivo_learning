@@ -14,7 +14,7 @@
  */
 
 import { withName } from "./language";
-import { narrateStage } from "./narration";
+import { narrateStage, type NarrationTranslator } from "./narration";
 import { assertInferenceIntegrity } from "./provenance";
 import {
   type CloneStatus,
@@ -108,6 +108,7 @@ export interface StoryboardInput {
   /** Real profile conclusions, each with provenance. */
   decisions: Decision[];
   visualSignature: VisualSignature;
+  localization?: { locale: string; translate: NarrationTranslator };
   /** Present only in live mode — reflects real backend state. */
   live?: LiveContext;
 }
@@ -140,7 +141,7 @@ function activeIndexFor(live: LiveContext | undefined): number {
 export function buildStoryboard(input: StoryboardInput): Storyboard {
   for (const d of input.decisions) assertInferenceIntegrity(d);
 
-  const name = input.learnerFirstName.trim() || "your learner";
+  const name = input.learnerFirstName.trim() || input.localization?.translate("learner") || "your learner";
   const isReplay = input.mode === "replay";
   const buildFinished =
     isReplay ||
@@ -158,15 +159,15 @@ export function buildStoryboard(input: StoryboardInput): Storyboard {
     const stage: StoryboardStage = {
       id,
       index: idx,
-      title: STAGE_META[id].title,
-      caption: withName(STAGE_META[id].caption, name),
+      title: input.localization?.translate(`stages.${id}.title`) ?? STAGE_META[id].title,
+      caption: input.localization?.translate(`stages.${id}.caption`, { name }) ?? withName(STAGE_META[id].caption, name),
       narration: "", // filled below (needs the assembled stage)
       decisions,
       regionsIlluminated,
       indeterminate: isActive, // active live stage with unknown exact progress
       reached,
     };
-    stage.narration = narrateStage(stage, name, input.mode);
+    stage.narration = narrateStage(stage, name, input.mode, input.localization);
     return stage;
   });
 

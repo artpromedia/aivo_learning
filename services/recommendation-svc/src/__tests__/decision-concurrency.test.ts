@@ -465,7 +465,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect((list.json() as { engagements: unknown[] }).engagements).toHaveLength(1);
   });
 
-  it("caregiver reads its projection but cannot decide a non-approvable type", async () => {
+  it("caregiver reads its projection and decides a family learner's delivery level under D3", async () => {
     const rec = await store.create(
       baseRec("delivery_level_change", { to: "3" }),
     );
@@ -483,16 +483,15 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(view.evidence).toEqual([]);
     expect(view.title).toBe("Concurrency test recommendation");
 
-    // delivery_level_change is not caregiver-approvable even with the
-    // district's caregiverApproval flag on.
+    // WS1.6 (D3): on a family (B2C_FAMILY) tenant a designated caregiver may
+    // approve a delivery-level change; the server wires the enrollment lookup.
     const decide = await app.inject({
       method: "POST",
       url: `/api/recommendations/${rec.id}/accept`,
       headers: actorHeaders("caregiver", caregiverId, tenantId),
       payload: {},
     });
-    expect(decide.statusCode).toBe(403);
-    expect((decide.json() as { error: string }).error).toBe("approval_role_not_allowed");
+    expect(decide.statusCode, decide.body).toBe(200);
   });
 
   it("therapist reads its projection; decisions stay forbidden", async () => {

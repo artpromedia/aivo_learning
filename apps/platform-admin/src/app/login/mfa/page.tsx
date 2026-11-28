@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { staffSsoRequired } from "@/lib/auth/sso-config";
 import { cookies } from "next/headers";
 import { getCurrentPlatformUser } from "@/lib/auth/session";
 import { AuthScreenFrame } from "../AuthScreenFrame";
@@ -13,6 +14,7 @@ import { MfaForm, type MfaMethod } from "./MfaForm";
 export default async function MfaPage() {
   const user = await getCurrentPlatformUser();
   if (user) redirect("/platform");
+  if (staffSsoRequired()) redirect("/login");
 
   // The factor identity-svc issued the challenge for — set server-side by
   // /api/auth/login, never client input. Unknown/absent falls back to the

@@ -17,10 +17,17 @@ import { Icon } from "@mobile/icons";
 import { StageAction } from "./StageAction.native";
 
 const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
-export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate }: Omit<TodayTasksProps, "secondary"> & { secondary?: React.ReactNode; onNavigate: (path: string) => void; band?: StageBand; reducedMotion?: boolean }) {
+export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate, offlineReserve }: Omit<TodayTasksProps, "secondary"> & {
+  secondary?: React.ReactNode;
+  onNavigate: (path: string) => void;
+  band?: StageBand;
+  reducedMotion?: boolean;
+  offlineReserve?: { title: string; href: string; remainingCount: number } | null;
+}) {
   const t = useTranslations("todayTasks");
   const stageT = useTranslations("learnerStage");
   const statesT = useTranslations("common.states");
+  const missionT = useTranslations("learner.home.mission");
   const { locale } = useLocale();
   const [more, setMore] = React.useState(false);
   const [retryShown, setRetryShown] = React.useState(false);
@@ -30,12 +37,15 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const palette = T.themes[theme];
   const primary = vm?.primary;
   const disposition = todayDayDisposition(vm, failure);
+  const useReserve = offlineReserve && failure !== "permission" && failure !== "stale" && primary?.target.kind !== "discovery"
+    && (vm?.availability === "cached" || vm?.availability === "unavailable"
+      || failure === "offline" || failure === "unavailable" || failure === "timeout");
   const completed = todayCompletedTasks(vm);
   const nonWork = !primary || primary.target.kind === "calm" || primary.target.kind === "browse";
   const stopping = (disposition === "finished" || disposition === "deferred") && nonWork;
   const blocked = disposition === "unavailable" && nonWork;
   const visibleAdditional = (vm?.additional ?? []).filter((task) => !stopping || task.state !== "completed");
-  const spoken = disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
+  const spoken = useReserve ? offlineReserve.title : disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
   const artwork = (task: TodayTask, size: number) => "tutorId" in task.target ? <TodayTutorArt tutorId={task.target.tutorId} size={size} /> : <Icon name={task.target.kind === "calm" ? "calm" : "resources"} size={size} color={palette.ink} />;
   const preferences = { theme, band, reducedMotion, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: locale === "ar" ? "rtl" as const : "ltr" as const };
@@ -60,11 +70,16 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
-      <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}</View>
+      <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}
+        {offlineReserve && <Text testID={`today-offline-reserve-depth-${offlineReserve.remainingCount}`} style={text}>{missionT("readyOffline")}</Text>}
+      </View>
       <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: spoken.slice(0, 600), captionText: spoken.slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </View>
-    {primary && !stopping && !blocked ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
+    {useReserve ? <View testID="today-offline-reserve" style={panel}>
+      <Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{offlineReserve.title}</Text>
+      {button({ testID: "today-start-offline-reserve" }, t("start"), () => onNavigate(offlineReserve.href), true)}
+    </View> : primary && !stopping && !blocked ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
       <View style={{ flex: compact ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
         <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst || compact ? 96 : width >= 768 ? 128 : 112)}</View>
         {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}

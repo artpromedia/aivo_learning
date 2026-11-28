@@ -29,6 +29,7 @@
  * step key or an assignment that belongs to another learner or tenant is
  * answered exactly like one that does not exist (`generation_not_found`).
  */
+import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { learners, lessonStudioAssignments, lessonStudioGenerations } from "@aivo/db";
@@ -37,6 +38,7 @@ import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import {
   STUDIO_RESPONSE_MODES,
   lessonSequenceDocumentSchema,
+  type LessonEnvelope,
   type LessonErrorCode,
 } from "@aivo/lesson-studio";
 import { checkLearnerAccess } from "../lib/tenant.js";
@@ -51,13 +53,16 @@ import type { StoredGeneratedLesson } from "../services/generated-studio-v1/inde
 import {
   STUDIO_HOST_KEY_CONTRACT,
   STUDIO_TOOLS_ALL,
+  ensureStudioAssignmentForOccurrence,
   resolveStudioPlan,
   studioConstraintsKeptByZero,
   studioStepOccurrences,
   type ResolvedStudioPlan,
   type StudioAssignmentRow,
+  type StudioHostKey,
   type StudioModelConstraint,
   type StudioPlanRecord,
+  type StudioRubric,
 } from "../services/lesson-studio-plan.js";
 import {
   DISCOVERY_REVIEW_REQUIRED,
@@ -70,9 +75,12 @@ import {
   type LessonStudioRefusal,
 } from "../services/lesson-studio-generation.js";
 import { registerLessonStudioWorkRoutes } from "./lesson-studio-work.js";
-import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
+import { isFreshStudioFailure, fillStudioReserve, serveStudioReserve, studioReserveForIepOutage, type IepOutageStudioReserve, type ServedStudioReserve } from "../services/lesson-studio-reserve.js";
 import { backgroundRefillEnabled, enqueueReserveWork, lessonFreshDeadlineMs, readyTutorsFor, reserveProfileRevision } from "../services/lesson-reserve.js";
 import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
+import { gateServedStudioLesson, studioEnvelopeGateMeasured, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
+import { shuffleStudioDelivery } from "../services/studio-choice-shuffle.js";
+import { choiceShuffleEnabled } from "./lesson-shell.js";
 import { getTutorShell } from "@aivo/lesson-shell";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -147,6 +155,9 @@ export function unboundAssets(stored: StoredGeneratedLesson, resolved: ResolvedS
  * uses must still be authorized (checked first); an alias added since does
  * not disturb the stored generation's binding.
  */
+/** Thrown inside prepare's generation step under an IEP outage: the reserve path, never a generation. */
+const IEP_OUTAGE_RESERVE_ONLY = new Error("iep_outage_reserve_only");
+
 export function pinnedPlan(resolved: ResolvedStudioPlan, generation: { generationId: string; provenance: unknown }): ResolvedStudioPlan {
   const planAssets = (generation.provenance as { planAssets?: ResolvedStudioPlan["plan"]["assets"] } | null)?.planAssets;
   return {
@@ -210,6 +221,7 @@ const ASSIGNMENT_BODY = strict(
         choices: strict({ correct: { type: "array", minItems: 1, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } } }, ["correct"]),
         sequence: { type: "array", minItems: 2, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } },
         disclosures: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } },
+        utterances: { type: "array", minItems: 1, maxItems: 8, items: { type: "string", minLength: 1, maxLength: 200 } },
         constraints: {
           type: "array",
           minItems: 1,
@@ -222,6 +234,17 @@ const ASSIGNMENT_BODY = strict(
             },
             ["terms", "op", "value"],
           ),
+        },
+        // LS2: the subject-native checker for a compose step (`@aivo/scoring` subject-checker/1).
+        subject: {
+          oneOf: [
+            strict({ kind: { const: "math_equivalence" }, accept: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, operands: { type: "array", maxItems: 4, items: { type: "string", minLength: 1, maxLength: 80 } }, operation: { type: "string", enum: ["add", "subtract", "multiply", "divide"] }, simplest: { type: "boolean" }, variables: { type: "array", maxItems: 4, items: { type: "string", pattern: "^[a-z]$" } } }, ["kind", "accept"]),
+            strict({ kind: { const: "science_cer" }, claimTerms: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, evidence: { type: "array", minItems: 1, maxItems: 16, items: { type: ["string", "number"] } }, conceptTerms: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } } }, ["kind", "claimTerms", "evidence", "conceptTerms"]),
+            strict({ kind: { const: "ela_evidence" }, passage: { type: "string", minLength: 1, maxLength: 4000 }, claimTerms: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, minQuoteWords: { type: "integer", minimum: 2, maximum: 20 } }, ["kind", "passage"]),
+            strict({ kind: { const: "code_output" }, expected: { type: "string", minLength: 1, maxLength: 2000 }, caseSensitive: { type: "boolean" } }, ["kind", "expected"]),
+            strict({ kind: { const: "rhythm_pattern" }, target: { type: "array", minItems: 2, maxItems: 32, items: { type: "integer", enum: [0, 1] } } }, ["kind", "target"]),
+            strict({ kind: { const: "language_acceptance" }, accept: { type: "array", minItems: 1, maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } }, locale: { type: "string", maxLength: 35 } }, ["kind", "accept"]),
+          ],
         },
       },
     },
@@ -315,6 +338,9 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
   }, async (request, reply) => {
     const self = await resolveSelfLearner(db, request, reply);
     if (!self) return;
+    // STU-01: Today attaches the studio target only where prepare would serve it. When a fresh studio lesson
+    // cannot be served for this tenant, only an assignment that already holds its generation (a reopen) opens.
+    const canServeFresh = studioServingRefusal(lessonServingDecision(), process.env, { tenantId: self.tenantId }) === null;
     const rows: Array<{ taskOccurrenceId: string | null }> = await db
       .select({ taskOccurrenceId: lessonStudioAssignments.taskOccurrenceId })
       .from(lessonStudioAssignments)
@@ -323,6 +349,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         eq(lessonStudioAssignments.learnerId, self.learnerId),
         eq(lessonStudioAssignments.status, "active"),
         isNotNull(lessonStudioAssignments.taskOccurrenceId),
+        ...(canServeFresh ? [] : [isNotNull(lessonStudioAssignments.authorizedGenerationId)]),
       ))
       .limit(50);
     return {
@@ -451,7 +478,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     const who = await authorizeStudioLearner(request, db, body.learnerId, "write");
     if (isRefusal(who)) return sendRefusal(reply, who);
     const scope = and(eq(lessonStudioAssignments.tenantId, who.tenantId), eq(lessonStudioAssignments.learnerId, who.learnerId));
-    const [assignment] = (await db
+    let [assignment] = (await db
       .select()
       .from(lessonStudioAssignments)
       .where(
@@ -460,6 +487,22 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
           : and(scope, eq(lessonStudioAssignments.assignmentId, body.assignmentId!), eq(lessonStudioAssignments.occurrenceId, body.occurrenceId!)),
       )
       .limit(1)) as StudioAssignmentRow[];
+    if (!assignment && body.taskOccurrenceId) {
+      // STU-01: never create a studio assignment the studio could not serve.
+      const unservable = studioServingRefusal(lessonServingDecision(), process.env, { tenantId: who.tenantId });
+      if (unservable) return sendRefusal(reply, unservable);
+      try {
+        const materialized = await ensureStudioAssignmentForOccurrence(db, {
+          tenantId: who.tenantId,
+          learnerId: who.learnerId,
+          taskOccurrenceId: body.taskOccurrenceId,
+          createdBy: "prepare_planner",
+        });
+        if (materialized) assignment = materialized.assignment;
+      } catch {
+        /* occurrence table optional in unit tests */
+      }
+    }
     if (!assignment || assignment.status !== "active") return sendRefusal(reply, { code: "generation_not_found" });
 
     const decision = lessonServingDecision();
@@ -489,8 +532,22 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     }
 
     const resolvedOrRefusal = await resolveForAssignment(db, assignment);
-    if (isRefusal(resolvedOrRefusal)) return refuse(resolvedOrRefusal);
-    const resolved = resolvedOrRefusal;
+    // S8 / WS4.2: the IEP could not be read. Only a reserve lesson built under
+    // the last known-good IEP context may be served; otherwise the refusal stands.
+    let iepOutage: (IepOutageStudioReserve & { refusal: LessonStudioRefusal }) | null = null;
+    if (isRefusal(resolvedOrRefusal)) {
+      if (resolvedOrRefusal.reason !== "iep_temporarily_unavailable" || assignment.authorizedGenerationId) return refuse(resolvedOrRefusal);
+      const eligible = await studioReserveForIepOutage(db, { assignment }).catch(() => null);
+      if (!eligible) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_studio.iep_outage_no_eligible_reserve", assignmentId: assignment.assignmentId },
+          "IEP unreadable and no reserve lesson built under the known-good IEP context; refused",
+        );
+        return refuse(resolvedOrRefusal);
+      }
+      iepOutage = { ...eligible, refusal: resolvedOrRefusal };
+    }
+    const resolved = iepOutage ? iepOutage.resolved : (resolvedOrRefusal as Exclude<typeof resolvedOrRefusal, LessonStudioRefusal>);
     if (body.requestedInputModes?.some((mode) => !(resolved.plan.presentation.inputModes as readonly string[]).includes(mode))) {
       return refuse({ code: "response_mode_not_permitted", reason: "requested_mode_outside_plan", extra: { permitted: [...resolved.plan.presentation.inputModes] } });
     }
@@ -515,7 +572,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       runPlan = pinnedPlan(resolved, generation);
     } else {
       // A fresh generation (none yet, or the approved profile / access plan changed since): the serving gate first.
-      const gate = studioServingRefusal(decision);
+      const gate = studioServingRefusal(decision, process.env, { tenantId: who.tenantId });
       if (gate) return refuse(gate);
     }
 
@@ -526,13 +583,21 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     const requestKey = typeof idempotencyKeyRaw === "string" && idempotencyKeyRaw.trim() ? idempotencyKeyRaw.trim().slice(0, 200) : null;
     try {
       // Generated-lesson reserve: a fresh generation has a deadline; a reopen never generates and has none.
+      // Under an IEP outage nothing is generated: only the eligible reserve lesson.
+      if (iepOutage) throw IEP_OUTAGE_RESERVE_ONLY;
       result = await service.run({ db, assignment, resolved: runPlan, decision, ...(reopen ? {} : { signal: AbortSignal.timeout(deadlineMs) }) });
     } catch (err) {
-      if (reopen || !isFreshStudioFailure(err)) return refuse(refusalForRuntimeError(err));
+      if (reopen || (err !== IEP_OUTAGE_RESERVE_ONLY && !isFreshStudioFailure(err))) return refuse(refusalForRuntimeError(err));
       // The fresh lesson could not be produced in time: the reserve lesson
       // made ahead for THIS occurrence, published exactly as a fresh one.
       try {
-        reserveServed = await serveStudioReserve(db, { assignment, resolved, decision, requestKey });
+        reserveServed = await serveStudioReserve(db, {
+          assignment,
+          resolved,
+          decision,
+          requestKey,
+          ...(iepOutage ? { learnerContextDigest: iepOutage.learnerContextDigest, accept: iepOutage.accept } : {}),
+        });
       } catch (claimErr) {
         learningRouteLog.logger.warn({ event: "lesson_reserve.claim_failed", format: "LESSON_STUDIO_V1", err: claimErr }, "studio reserve claim failed");
         reserveServed = null;
@@ -540,6 +605,13 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       if (!reserveServed) {
         recordReserveEmpty({ tutorSlug: assignment.tutorSlug, format: "lesson_studio_v1" });
         learningRouteLog.logger.info({ event: "lesson_reserve_empty", format: "LESSON_STUDIO_V1", tutorSlug: assignment.tutorSlug }, "no matching studio reserve lesson was ready");
+        if (iepOutage) {
+          learningRouteLog.logger.warn(
+            { event: "lesson_studio.iep_outage_no_eligible_reserve", assignmentId: assignment.assignmentId },
+            "IEP unreadable and the eligible reserve lesson could not be claimed; refused",
+          );
+          return refuse(iepOutage.refusal);
+        }
         const refusal = refusalForRuntimeError(err);
         if (refusal.code === "lesson_generation_unavailable") {
           const readyTutors = await readyTutorsFor(db, {
@@ -587,10 +659,65 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
       stored: { generationId: result.stored.generationId, contentSha256: result.stored.contentSha256 },
       evidence: result.evidence,
     });
+    let envelope: LessonEnvelope | undefined;
+    const enforceEnvelopeGate = unifiedEnvelopeGatesEnabled();
+    if (enforceEnvelopeGate || studioEnvelopeGateMeasured()) {
+      const gate = await gateServedStudioLesson(db, {
+        tenantId: who.tenantId,
+        envelopeId: `lesson-studio:${result.stored.generationId}`,
+        // The envelope is of what the learner is served: the shuffled choice order.
+        deliveries: choiceShuffleEnabled()
+          ? result.compiled.steps.map((step) => shuffleStudioDelivery(step, { learnerId: who.learnerId, attempt: result.stored.generationId }))
+          : result.compiled.steps,
+        studioInput: {
+          plan: runPlan.plan,
+          lesson: result.stored.lesson,
+          publicContext: undefined,
+          criteria: (assignment.rubric as StudioRubric).criteria,
+          hostKey: (assignment.scoring as StudioHostKey | null) ?? null,
+          definitionValues: null,
+          goalStatements: runPlan.goalStatements,
+          siblings: [],
+          practiceStepIndexes: (assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
+        },
+        targetObjective: baseDocument.sequence.title,
+        targetGrade: String(runPlan.plan.grade),
+        deliveryLevel: runPlan.server.readingLevel,
+        locale: runPlan.server.locale,
+        learnerContextDigest:
+          runPlan.server.learnerContextFingerprint ??
+          createHash("sha256").update(`${who.learnerId}:${runPlan.plan.request.profileRevision}`).digest("hex"),
+        requiredAccommodations: runPlan.requiredAccommodations,
+        contentModel: result.stored.modelVersion ?? null,
+      });
+      if (!gate.ok && !enforceEnvelopeGate) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_studio_prepare_envelope_gate_measured", outcome: "failed", generationId: result.stored.generationId, failedGates: gate.failedGates },
+          "studio prepare failed the envelope gate (measure-only; served)",
+        );
+      } else if (!gate.ok) {
+        learningRouteLog.logger.warn(
+          {
+            event: "lesson_studio_prepare_envelope_gate_failed",
+            generationId: result.stored.generationId,
+            failedGates: gate.failedGates,
+          },
+          "studio prepare failed the unified envelope gate; refusing to serve",
+        );
+        return reply.code(503).send({
+          error: "lesson_gate_failed",
+          code: "lesson_gate_failed",
+          retryable: true,
+          failedGates: gate.failedGates,
+        });
+      }
+      if (enforceEnvelopeGate) envelope = gate.envelope ?? undefined;
+    }
     // An adult-only provenance receipt rides with a reserve serve; the lesson renders as normal.
     const document = reserveServed
       ? {
           ...baseDocument,
+          ...(envelope ? { envelope } : {}),
           serveState: "reserve" as const,
           servingReceipt: {
             origin: "reserve_generation" as const,
@@ -600,7 +727,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
             contentGeneratedAt: reserveServed.item.createdAt.toISOString(),
           },
         }
-      : baseDocument;
+      : { ...baseDocument, ...(envelope ? { envelope } : {}) };
     learningRouteLog.logger.info(
       {
         event: "lesson_serving_decided",

@@ -467,10 +467,12 @@ test("plan: the self-test suites it skips where CI ran them are exactly ci.yml's
   // Nothing fell out: together the two steps still run the full harness set.
   const all = [...suitesOf(always[0].run), ...skipped].sort();
   assert.equal(new Set(all).size, all.length, "no suite is listed twice");
-  assert.equal(all.length, 16);
+  assert.equal(all.length, 18);
   for (const suite of all) assert.ok(existsSync(join(ROOT, suite)), `${suite} exists`);
   for (const required of [
     "scripts/__tests__/staging-fixture-controller.test.mjs",
+    "scripts/__tests__/device-family-invitation.test.mjs",
+    "scripts/__tests__/device-invitation-issuer.test.mjs",
     "scripts/__tests__/fixture-lease.test.mjs",
     "scripts/ci/__tests__/mobile-e2e-verdict.test.mjs",
     "scripts/ci/__tests__/ios-driver-warmup-pin-scrub.test.mjs",

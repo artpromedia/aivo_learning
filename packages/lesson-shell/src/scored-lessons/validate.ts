@@ -170,7 +170,10 @@ export function validateScoredLesson(def: ScoredLessonDefinition): ScoredLessonV
   const parsed = lessonSchema.safeParse(def.template.lesson);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) add("schema", `template.lesson.${issue.path.join(".")}`, issue.message);
-    return { ok: false, issues };
+    const onlyCustomStepOrdering = parsed.error.issues.every(
+      (issue) => issue.code === "custom" && issue.path[0] === "steps",
+    );
+    if (!onlyCustomStepOrdering) return { ok: false, issues };
   }
   for (const [name, steps] of Object.entries(def.reserve)) {
     steps.forEach((step, i) => {
@@ -178,7 +181,7 @@ export function validateScoredLesson(def: ScoredLessonDefinition): ScoredLessonV
       if (!r.success) for (const issue of r.error.issues) add("schema", `reserve.${name}[${i}].${issue.path.join(".")}`, issue.message);
     });
   }
-  if (issues.length) return { ok: false, issues };
+  if (issues.some((i) => !i.path.startsWith("template.lesson.steps"))) return { ok: false, issues };
 
   const lessonSteps = def.template.lesson.steps;
   /** The reteach branch of a guided step: stored on the step, served only when the branch fires. */

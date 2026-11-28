@@ -100,6 +100,7 @@ CONTEXT_FIELDS: tuple[str, ...] = (
     "allowedTools",
     "stepCount",
     "allowedAssets",
+    "functioningLevel",
 )
 ENVELOPE_FIELDS: tuple[str, ...] = ("context", "repair")
 _RESERVED_ALIASES = frozenset({"constructor", "prototype", "__proto__"})
@@ -408,6 +409,7 @@ def _check_context(problems: _Problems, ctx: Any) -> None:
     text("language", 80)
     text("subject", 160)
     text("audienceBand", 160, optional=True)
+    text("functioningLevel", 40, optional=True)
     text("priorEvidence", 650, optional=True)
 
     grade = ctx.get("targetGrade")

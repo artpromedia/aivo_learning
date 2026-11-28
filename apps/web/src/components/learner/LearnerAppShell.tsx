@@ -25,6 +25,16 @@ import {
 } from "@/lib/learner-analytics";
 import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
 import { purgeBrowserTodayHints } from "@/lib/today-cache";
+import {
+  cacheReserveEnvelopesInWorker,
+  flushWebReserveResponses,
+  getCachedReserveEnvelopeFromWorker,
+  purgeLearnerReserveInWorker,
+  registerLessonReserveServiceWorker,
+  RESERVE_STUDIO_OCCURRENCE,
+  warmLearnerReserveShell,
+  type WebReserveEnvelope,
+} from "@/lib/offline/reserveServiceWorker";
 import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
 import { AivoLogo } from "@/components/brand/AivoLogo";
@@ -63,6 +73,7 @@ export function LearnerAppShell({
   workspaceTheme: WorkspaceTheme;
 }) {
   const t = useTranslations("learner");
+  const tToday = useTranslations("todayTasks");
   const tShell = useTranslations("auth.shell");
   const presentation = useLearnerPresentation(user.id);
   const profileName =
@@ -77,10 +88,11 @@ export function LearnerAppShell({
   // session (Save and exit is the way out; focus protection stays intact).
   const pathname = usePathname();
   const [stageOnly, setStageOnly] = React.useState(false);
+  const [reserveLink, setReserveLink] = React.useState<{ learnerId: string; href: string } | null>(null);
   // Tested on the LOGICAL path: a locale-prefixed URL ("/es/learner/stage/…") must hide
   // navigation and the language picker mid-session exactly like the unprefixed one.
-  const { path: logicalPath } = stripLocalePrefix(pathname || "/");
-  const inSession = /^\/learner\/(stage|homework)\//.test(logicalPath);
+  const { path: logicalPath, locale: routeLocale } = stripLocalePrefix(pathname || "/");
+  const inSession = /^\/learner\/(stage|homework|studio)\//.test(logicalPath);
 
   React.useEffect(() => {
     configureLearnerAnalytics({ surface: "web" });
@@ -97,6 +109,58 @@ export function LearnerAppShell({
   React.useEffect(() => {
     activateLessonShellAccount(user.id);
   }, [user.id]);
+
+  React.useEffect(() => {
+    if (!user.tenantId) return;
+    let cancelled = false;
+    const scope = { learnerId: user.id, tenantId: user.tenantId };
+    const prefix = stripLocalePrefix(window.location.pathname).locale;
+    const basePath = (prefix ? `/${prefix}` : "") + "/learner";
+    const studioHref = `${basePath}/studio/${RESERVE_STUDIO_OCCURRENCE}`;
+    const updateReadiness = async () => {
+      const ready = await getCachedReserveEnvelopeFromWorker(scope);
+      if (!cancelled) setReserveLink(ready ? { learnerId: scope.learnerId, href: studioHref } : null);
+    };
+    const refresh = async () => {
+      try {
+        if (!navigator.onLine) return;
+        void flushWebReserveResponses(user.id).catch(() => undefined);
+        const registered = await registerLessonReserveServiceWorker();
+        if (!registered || cancelled) return;
+        const res = await fetch(
+          `/api/bff/learning/api/learning/lesson-reserve/envelopes?learnerId=${encodeURIComponent(user.id)}`,
+          { credentials: "same-origin" },
+        );
+        if (cancelled) return;
+        if (res.status === 401 || res.status === 403) {
+          await purgeLearnerReserveInWorker(user.id);
+          return;
+        }
+        if (!res.ok) return;
+        const payload = (await res.json()) as { envelopes?: WebReserveEnvelope[] };
+        if (Array.isArray(payload?.envelopes) && payload.envelopes.length > 0 && !cancelled &&
+            await warmLearnerReserveShell({ ...scope, basePath }) && !cancelled) {
+          await cacheReserveEnvelopesInWorker({ ...scope, envelopes: payload.envelopes });
+        }
+      } finally {
+        if (!cancelled) await updateReadiness();
+      }
+    };
+    const onOnline = () => {
+      void refresh().catch(() => undefined);
+    };
+    const onOffline = () => {
+      void updateReadiness().catch(() => undefined);
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    onOnline();
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [routeLocale, user.id, user.tenantId]);
 
   const p = presentation.homePresentation({
     sideNavCapable: sideCapable,
@@ -119,6 +183,7 @@ export function LearnerAppShell({
       <StageLayoutContext.Provider value={setStageOnly}>
       <div
         data-learner-shell=""
+        data-offline-learner-scope={user.tenantId ? `${user.tenantId}:${user.id}` : undefined}
         className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
           bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
         }`}
@@ -181,7 +246,10 @@ export function LearnerAppShell({
                   release screen (/learner/exit), never a one-tap bypass. */}
               <Link
                 href="/learner/exit"
-                onClick={purgeBrowserTodayHints}
+                onClick={() => {
+                  purgeBrowserTodayHints();
+                  void purgeLearnerReserveInWorker(user.id).catch(() => undefined);
+                }}
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-orange-700 hover:bg-surface"
               >
                 <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
@@ -201,7 +269,18 @@ export function LearnerAppShell({
               hitTarget={presentation.density.hitTarget}
             />
           )}
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="min-w-0 flex-1">
+            {logicalPath === "/learner" && reserveLink?.learnerId === user.id && (
+              <a
+                href={reserveLink.href}
+                data-testid="studio-offline-reserve-start"
+                className="mx-4 mb-3 inline-flex min-h-11 items-center rounded-xl border border-default bg-card px-4 text-sm font-semibold text-ink"
+              >
+                {tToday("start")} · {t("home.mission.readyOffline")}
+              </a>
+            )}
+            {children}
+          </div>
         </div>
         {bottomNavVisible && (
           <LearnerNav

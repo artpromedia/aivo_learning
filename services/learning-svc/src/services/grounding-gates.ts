@@ -33,24 +33,18 @@ import {
   type Lesson,
   type LessonActivityPlan,
 } from "@aivo/lesson-shell";
+import type {
+  GroundingValidatorVerdict,
+  GroundingValidatorVerdictValue,
+} from "@aivo/aivo-intelligence-contracts";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-gate.js";
 import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 
 /**
- * Version pin for this gate chain. Kept as a plain exported literal (no
- * imports) so it can be read the same way LESSON_PROMPT_VERSION/
- * MODEL_POLICY_VERSION are: a bumpable identity every verdict is stamped
- * with.
- *
- * TODO(contract-import): once @aivo/aivo-intelligence-contracts ships a
- * GroundingReceipt/ValidatorVerdict shape and a policy-version registry
- * entry for it, register this version there (packages/aivo-intelligence-
- * contracts/src/policy-registry.ts POLICY_VERSION_REGISTRY) and drop the
- * local ValidatorVerdict/GateVerdict mirrors below in favor of the shared
- * contract types. Not done here: this workstream's ownership is scoped to
- * services/learning-svc + services/curriculum-svc; packages/** lands in a
- * parallel contracts workstream.
+ * Version pin for this gate chain. Kept as a plain exported literal so it can
+ * be read the same way LESSON_PROMPT_VERSION/MODEL_POLICY_VERSION are: a
+ * bumpable identity every verdict is stamped with.
  */
 // BX03 item 6 bumped /1 → /2: the scaffold-rungs HARD gate joined the set, so
 // scripts cached under /1 (no rung requirement) key differently and honestly
@@ -71,13 +65,10 @@ import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 // was never held to it; it keys differently and the cell regenerates.
 export const GROUNDING_GATES_VERSION = "grounding-gates/5";
 
-export type GateVerdict = "pass" | "fail" | "not-run";
+export type GateVerdict = GroundingValidatorVerdictValue;
 
-/** TODO(contract-import): @aivo/aivo-intelligence-contracts ValidatorVerdict. */
-export interface ValidatorVerdict {
-  validatorKey: string;
-  version: string;
-  verdict: GateVerdict;
+/** learning-svc validator verdict narrowing `note` to a non-null string. */
+export interface ValidatorVerdict extends Omit<GroundingValidatorVerdict, "note"> {
   note: string;
 }
 
@@ -107,6 +98,10 @@ const HARD_GATE_KEYS: ReadonlySet<string> = new Set([
   // CR-E: the lesson reveals what generation was told about the learner (a
   // goal statement, its measurement criterion) or names an individual plan.
   "learner-context-disclosure",
+  // WS2.5: Readability at the learner's delivery level is a HARD gate for
+  // generated content — a lesson written at grade-7 prose for a learner
+  // delivered at grade 4 is blocked.
+  "readability-heuristic",
 ]);
 
 export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
@@ -532,14 +527,45 @@ export function runAnswerKeyArithmeticGate(lesson: Pick<Lesson, "steps">): Valid
 // (c) readability gate — SOFT
 // ---------------------------------------------------------------------------
 
-/** Deterministic sentence-length/syllable (Flesch-Kincaid) heuristic vs the
- * requested reading-demand band. SOFT: the verdict is recorded honestly
- * (including "fail") but never blocks a serve on its own — the note says
- * so explicitly, matching the house convention that a heuristic never
- * masquerades as a linguistic review. */
+/**
+ * Deterministic Spanish readability grade estimate using the Fernández-Huerta
+ * formula (206.84 - 0.60 * P - 1.02 * F, mapped linearly onto US grade scale
+ * 0..12) so Spanish lessons can be measured honestly instead of applying
+ * English syllable rules.
+ */
+export function spanishReadabilityGrade(text: string): number {
+  const sentences = text
+    .split(/[.!?¡¿]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (words.length === 0) return 0;
+  const sentenceCount = Math.max(1, sentences.length);
+  let syllables = 0;
+  for (const w of words) {
+    const groups = w.toLowerCase().match(/[aeiouáéíóúü]+/g);
+    syllables += Math.max(1, groups ? groups.length : 1);
+  }
+  const p = (syllables / words.length) * 100; // syllables per 100 words
+  const f = (sentenceCount / words.length) * 100; // sentences per 100 words
+  const fhScore = 206.84 - 0.6 * p - 1.02 * f;
+  // Map Fernández-Huerta ease (100=very easy ~grade 1, 0=graduate ~grade 12).
+  const grade = Math.max(0, Math.min(12, ((100 - fhScore) / 100) * 12));
+  return Number(grade.toFixed(2));
+}
+
+export const READABILITY_SUPPORTED_LOCALES: ReadonlySet<string> = new Set(["en", "es"]);
+
+/**
+ * WS2.5: Hard readability gate for generated content using the learner's
+ * delivery level as target. Supports English (Flesch-Kincaid) and Spanish
+ * (Fernández-Huerta). Unsupported locales return `"not-run"` and MUST NOT be
+ * auto-certified.
+ */
 export function runReadabilityGate(
   lesson: Lesson,
   requestedReadingDemand: string | null | undefined,
+  locale: string | null | undefined = "en",
 ): ValidatorVerdict {
   const validatorKey = "readability-heuristic";
   const version = GROUNDING_GATES_VERSION;
@@ -551,6 +577,15 @@ export function runReadabilityGate(
       verdict: "not-run",
       note:
         "no requested reading-demand band was supplied to compare against (deterministic sentence-length/syllable heuristic only, not a linguistic review)",
+    };
+  }
+  const baseLocale = String(locale ?? "en").trim().toLowerCase().split(/[-_]/)[0] || "en";
+  if (!READABILITY_SUPPORTED_LOCALES.has(baseLocale)) {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note: `readability measurement not supported for locale "${locale}"; marked not_run and auto-certification refused (heuristic only, not a linguistic review)`,
     };
   }
   let prose: string;
@@ -572,13 +607,15 @@ export function runReadabilityGate(
       note: "no measurable learner-facing prose (heuristic sentence-length/syllable check)",
     };
   }
-  const measured = fleschKincaidGrade(prose);
+  const measured =
+    baseLocale === "es" ? spanishReadabilityGrade(prose) : fleschKincaidGrade(prose);
+  const formula = baseLocale === "es" ? "Fernández-Huerta (es)" : "Flesch-Kincaid (en)";
   const withinTolerance = measured <= demandGrade + READING_DEMAND_TOLERANCE_FK;
   return {
     validatorKey,
     version,
     verdict: withinTolerance ? "pass" : "fail",
-    note: `soft/heuristic Flesch-Kincaid sentence-length/syllable estimate, not a linguistic review: measured grade ${measured.toFixed(2)} (band ${readabilityBandFor(measured)}) vs requested demand band "${requestedReadingDemand}" (grade ${demandGrade}, tolerance ${READING_DEMAND_TOLERANCE_FK})`,
+    note: `hard/heuristic ${formula} sentence-length/syllable estimate, not a linguistic review: measured grade ${measured.toFixed(2)} (band ${readabilityBandFor(measured)}) vs requested delivery demand band "${requestedReadingDemand}" (grade ${demandGrade}, tolerance ${READING_DEMAND_TOLERANCE_FK})`,
   };
 }
 
@@ -838,7 +875,11 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runRenderCapabilityGate(input.lesson),
     runReflectionInteractionGate(input.lesson),
     runActivityContractGate(input.lesson, input.activity ?? null),
-    runReadabilityGate(input.lesson, input.requestedReadingDemand ?? null),
+    runReadabilityGate(
+      input.lesson,
+      input.requestedReadingDemand ?? null,
+      input.objectiveReference?.locale ?? "en",
+    ),
     runSourceIntegrityGate({
       pinnedSources: input.pinnedSources,
       citedSourceChunkIds: input.citedSourceChunkIds,

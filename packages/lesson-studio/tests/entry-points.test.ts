@@ -27,7 +27,7 @@ function graph(entry: string, seen = new Set<string>()): Set<string> {
 describe("entry points", () => {
   it("keeps the runtime failure table out of the client entry", () => {
     const reached = graph("client.ts");
-    expect([...reached].sort()).toEqual(["client.ts", "documents.ts", "errors.ts", "learner-safety.ts", "served.ts", "studio-response.ts", "work.ts"]);
+    expect([...reached].sort()).toEqual(["client.ts", "documents.ts", "envelope.ts", "errors.ts", "learner-safety.ts", "served.ts", "studio-response.ts", "work.ts"]);
     expect(graph("index.ts").has("runtime-errors.ts")).toBe(true);
     for (const name of ["GENERATION_ERROR_CODES", "LESSON_COMPILE_ERROR_CODES", "LESSON_ERROR_FOR_GENERATION_ERROR", "LESSON_ERROR_FOR_COMPILE_ERROR"]) {
       expect(name in client, name).toBe(false);

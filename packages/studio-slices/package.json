@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./core": "./src/core/index.ts",
+    "./web/access": "./src/web/access.ts",
     "./web": "./src/web/index.ts",
     "./web/served": "./src/web/ServedLessonScreen.tsx",
     "./web/sequence": "./src/web/LessonSequenceScreen.tsx",
@@ -16,6 +17,7 @@
     "react": "^19.0.0"
   },
   "dependencies": {
+    "@aivo/aac-bridge": "workspace:*",
     "@aivo/lesson-studio": "workspace:*"
   },
   "devDependencies": {

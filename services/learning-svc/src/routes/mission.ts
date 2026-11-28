@@ -19,13 +19,15 @@
  * tested. The honesty is a property of a function, not of a code review.
  */
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import {
   adaptiveNextActionDecisions,
   externalClassworkItems,
   externalLearnerAssignments,
+  lessonReserveItems,
   lessonSessions,
   teacherLessonAssignments,
+  withTenantContext,
 } from "@aivo/db";
 import type { LearnerBreakMode } from "@aivo/aivo-intelligence-contracts";
 import { isResumable, type Lesson, type LessonShellState } from "@aivo/lesson-shell";
@@ -187,6 +189,8 @@ export interface MissionEvidence {
    * mission withholds any `class_goal_focus` / `whyKey: "classGoal"` claim.
    */
   breakMode?: LearnerBreakMode | null;
+  /** S8: tutors with a ready, unexpired, verified reserve lesson held for this learner. */
+  reservedTutorSlugs?: readonly string[];
 }
 
 /** A due item is "imminent" inside this window (D2). */
@@ -430,7 +434,8 @@ export function deriveMission(evidence: MissionEvidence, now: Date): MissionDTO 
       kind: "start",
       tutorSlug: evidence.lastTutorSlug,
       nextExpectedAction: "start_lesson",
-      offlineAvailability: "requires_network",
+      // S8: a reserve lesson is already held for this tutor, so the start works offline.
+      offlineAvailability: evidence.reservedTutorSlugs?.includes(evidence.lastTutorSlug) ? "cached" : "requires_network",
       whyKey:
         recommendationReasonCode === "class_goal_focus"
           ? "classGoal"
@@ -690,6 +695,26 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
     // discovery_release_unavailable when the gate could not be read).
     const discoveryHold = await discoveryHoldFor(db, tenantId, learnerId);
 
+    // S8: which tutors hold a ready, unexpired reserve lesson for this learner.
+    let reservedTutorSlugs: string[] = [];
+    try {
+      const reserved = (await withTenantContext(db, tenantId, (tx: any) =>
+        tx
+          .selectDistinct({ tutorSlug: lessonReserveItems.tutorSlug })
+          .from(lessonReserveItems)
+          .where(and(
+            eq(lessonReserveItems.tenantId, tenantId),
+            eq(lessonReserveItems.learnerId, learnerId),
+            eq(lessonReserveItems.state, "ready"),
+            isNull(lessonReserveItems.invalidatedAt),
+            gt(lessonReserveItems.expiresAt, now),
+          )),
+      )) as Array<{ tutorSlug: string }>;
+      reservedTutorSlugs = reserved.map((row) => row.tutorSlug);
+    } catch (err) {
+      learningRouteLog.logger.warn({ event: "mission.reserve_read_failed", err }, "reserve read failed; offline availability stays requires_network");
+    }
+
     const mission = deriveMission(
       discovery.activeLearningPermitted && !discoveryHold
         ? {
@@ -698,6 +723,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
             decision,
             lastTutorSlug,
             breakMode,
+            reservedTutorSlugs,
           }
         : {
             resume: null,

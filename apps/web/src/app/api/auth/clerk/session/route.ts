@@ -1,3 +1,4 @@
+import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 /**
  * Session bridge: Clerk session → AIVO session cookie (ADR 0022 Phase 6).
  *
@@ -44,6 +45,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPlatformRole } from "@aivo/security";
 import { isBridgeFaultReason, recordBridgeFault } from "@/lib/auth/fault-metrics";
 import { authProviderMode } from "@/lib/auth/provider-mode";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { writeSession } from "@/lib/auth/session";
 import { supportRefFromRequestId } from "@/lib/auth/support-ref";
 import {
@@ -169,8 +171,10 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
   // identity-svc to validate against its own catalog. Roles/tenants are never
   // read from the body.
   let bodyPlan: string | undefined;
+  let familySignup = false;
   try {
-    const body = (await req.json()) as { plan?: unknown } | null;
+    const body = (await req.json()) as { plan?: unknown; intent?: unknown } | null;
+    familySignup = body?.intent === "family_signup";
     if (body && typeof body.plan === "string") bodyPlan = body.plan;
   } catch {
     /* empty body is fine */
@@ -179,6 +183,7 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
 
   const result = await exchangeClerkToken(baseUrl, clerkToken, {
     ...(plan ? { plan } : {}),
+    ...(accessEntryEnabled() ? { intent: (familySignup || state?.intent === "signup") ? "family_signup" as const : "sign_in" as const } : {}),
     requestId,
   });
   if (!result.ok) {
@@ -231,6 +236,9 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     });
   }
 
+  if (accessEntryEnabled() && !mapIdentityRoleStrict(result.data.user.role.toUpperCase())) {
+    return err("identity_review", 409);
+  }
   const session = {
     ...sessionFromClerkExchange(result.data),
     // Identity binding (red-team P1-2, exact since round 3): the cookie
@@ -291,5 +299,10 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
   // identity-svc's own data + the signature-verified state — never from a raw
   // client URL. The client treats it as the routing verdict; a same-site
   // validation on its side is defense-in-depth, not the authority.
-  return respond({ ...payload, next: nextRouteForExchange(payload) }, 200);
+  let next = nextRouteForExchange(payload);
+  if (accessEntryEnabled()) {
+    if (onboarding.requiredActions?.includes("set_migrated_password")) next = "/account/security?setup=password";
+    else if (next === "/context" && payload.state.returnTo) next = "/context?continue=" + encodeURIComponent(payload.state.returnTo);
+  }
+  return respond({ ...payload, next }, 200);
 }

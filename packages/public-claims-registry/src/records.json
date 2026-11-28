@@ -1365,6 +1365,56 @@
       "disclosure": null,
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "automated-lesson-review",
+      "category": "ai_governance",
+      "audience": [
+        "families",
+        "educators",
+        "districts",
+        "public",
+        "procurement"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "in_product"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "educator-reviewed",
+        "educator-reviewed lessons",
+        "human-reviewed lessons",
+        "every lesson is reviewed by a certified teacher",
+        "teacher-approved AI lessons",
+        "reviewed by educators before every lesson"
+      ],
+      "owner": "ai-governance",
+      "approvers": [],
+      "evidenceRefs": [
+        "repo:docs/adr/0028-automated-redteam-review-agent.md",
+        "repo:services/learning-svc/src/services/redteam-review-agent.ts",
+        "repo:services/learning-svc/src/services/review-audit-queue.ts",
+        "repo:scripts/evals/review-agent-calibration.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "planned",
+      "independentValidator": null,
+      "effectiveAt": "2026-11-27",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-27",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Planned — do not claim publicly until runRedteamReviewPipeline runs on the live lesson-serving path with generated lessons and video clips enabled in production, backed by a deployed AIVO_REDTEAM_VERDICT_SECRET and weekly educator audit sampling.",
+      "reportAvailability": "none",
+      "sourceSha": "eae6867eb7a69398dfbdf2fd8e22fc132239017d"
     }
   ]
 }

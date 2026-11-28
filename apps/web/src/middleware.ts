@@ -34,6 +34,7 @@ import {
   AUTH_STATE_TTL_SECONDS,
   authStateFromParams,
   encodeAuthState,
+  decodeAuthState,
   hasPreservableAuthContext,
 } from "@/lib/auth/signed-return";
 
@@ -359,7 +360,19 @@ async function withCapturedAuthState(req: NextRequest, res: NextResponse): Promi
   const seg = pathname.split("/")[1] ?? "";
   const unprefixed = isValidLocale(seg) ? pathname.slice(seg.length + 1) || "/" : pathname;
   if (unprefixed !== "/signin" && !unprefixed.startsWith("/signin/")) return res;
-  if (!hasPreservableAuthContext(searchParams)) return res;
+  if (!hasPreservableAuthContext(searchParams)) {
+    if (process.env.AIVO_AUTH_ENTRY_V2 === "true" && unprefixed === "/signin") {
+      const prior = await decodeAuthState(req.cookies.get(AUTH_STATE_COOKIE)?.value).catch(() => null);
+      if (prior?.intent === "signup") {
+        delete prior.intent;
+        if (Object.keys(prior).length) {
+          const sealed = await encodeAuthState(prior);
+          res.cookies.set(AUTH_STATE_COOKIE, sealed, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: AUTH_STATE_TTL_SECONDS });
+        } else res.cookies.delete(AUTH_STATE_COOKIE);
+      }
+    }
+    return res;
+  }
   try {
     const sealed = await encodeAuthState(authStateFromParams(searchParams));
     res.cookies.set(AUTH_STATE_COOKIE, sealed, {

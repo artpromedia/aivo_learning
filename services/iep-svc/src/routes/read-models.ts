@@ -20,6 +20,9 @@ import {
   spedMeasurementPlans,
   spedMeetings,
   spedNotices,
+  spedNoticeFamilyReceipts,
+  isTenantContextId,
+  withTenantContext,
   spedProgressReports,
   spedProgressSnapshots,
   spedRecommendationDecisions,
@@ -236,6 +239,10 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       if (!claims.tenantId || !claims.sub) return reply.status(403).send({ error: "Forbidden" });
 
       const weekStart = week ? new Date(week) : new Date();
+      if (!week) {
+        weekStart.setUTCHours(0, 0, 0, 0);
+        weekStart.setUTCDate(weekStart.getUTCDate() - (weekStart.getUTCDay() + 6) % 7);
+      }
       const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 3600 * 1000);
 
       const [prescriptions, sessions, makeupOwed] = await Promise.all([
@@ -243,11 +250,19 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         db
           .select()
           .from(spedServiceDeliveries)
-          .where(and(eq(spedServiceDeliveries.tenantId, claims.tenantId), eq(spedServiceDeliveries.providerId, claims.sub), gte(spedServiceDeliveries.scheduledFor, weekStart), lte(spedServiceDeliveries.scheduledFor, weekEnd))),
+          .where(and(eq(spedServiceDeliveries.tenantId, claims.tenantId), eq(spedServiceDeliveries.providerId, claims.sub), gte(spedServiceDeliveries.scheduledFor, weekStart), lt(spedServiceDeliveries.scheduledFor, weekEnd))),
         db
           .select()
           .from(spedServiceDeliveries)
-          .where(and(eq(spedServiceDeliveries.tenantId, claims.tenantId), eq(spedServiceDeliveries.providerId, claims.sub), eq(spedServiceDeliveries.makeupRequired, true), isNull(spedServiceDeliveries.makeupOfDeliveryId))),
+          .where(and(eq(spedServiceDeliveries.tenantId, claims.tenantId), eq(spedServiceDeliveries.providerId, claims.sub), eq(spedServiceDeliveries.makeupRequired, true), isNull(spedServiceDeliveries.makeupOfDeliveryId),
+            sql`(${spedServiceDeliveries.deliveredMinutes} + coalesce((
+              select sum(m.delivered_minutes) from sped_service_deliveries m
+              where m.tenant_id = ${spedServiceDeliveries.tenantId}
+                and m.service_prescription_id = ${spedServiceDeliveries.servicePrescriptionId}
+                and m.makeup_of_delivery_id = ${spedServiceDeliveries.id}
+            ), 0)) < (
+              select p.session_minutes from sped_service_prescriptions p where p.id = ${spedServiceDeliveries.servicePrescriptionId}
+            )`)),
       ]);
 
       // Current service lines only: prescriptions of each learner's version
@@ -258,7 +273,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const allowedVersionIds = new Map<string, "in_force" | "scheduled">();
       for (const learnerId of new Set(prescriptions.map((p) => p.learnerId))) {
         const selection = await loadEffectiveIepVersion(db, { tenantId: claims.tenantId, learnerId });
-        const inForce = selection.version?.id ?? (selection.status === "scheduled_only" ? selection.scheduled?.version.id : undefined);
+        const inForce = selection.status === "in_force" ? selection.version?.id : undefined;
         if (inForce) allowedVersionIds.set(inForce, "in_force");
         if (selection.scheduled && selection.scheduled.version.id !== inForce) allowedVersionIds.set(selection.scheduled.version.id, "scheduled");
       }
@@ -287,8 +302,6 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       // archived plans never govern. Tenant-scoped.
       const selection = await loadEffectiveIepVersion(db, { tenantId: access.learner.tenantId, learnerId });
       const plan = selection.plan ?? selection.newestPlan;
-      if (!plan) return reply.status(404).send({ error: "Not found" });
-
       const shownVersion = selection.version;
       const versionSummary = shownVersion
         ? { id: shownVersion.id, versionNumber: shownVersion.versionNumber, effectiveStart: shownVersion.effectiveStart, effectiveEnd: shownVersion.effectiveEnd }
@@ -300,7 +313,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       // Plan-level items the family is deliberately asked to act on (pending
       // consents, meetings) can belong to the plan in force OR to a newer
       // plan head under review — both are listed, never only one.
-      const contextPlans = [plan, ...(selection.newestPlan && selection.newestPlan.id !== plan.id ? [selection.newestPlan] : [])];
+      const contextPlans = plan ? [plan, ...(selection.newestPlan && selection.newestPlan.id !== plan.id ? [selection.newestPlan] : [])] : [];
       const [consentsPending, notices, meetings] = await Promise.all([
         // The learner's OWN pending consents (C07): tenant + learner + plan
         // scoped and re-resolved, never `plan_id` alone — a legacy row of
@@ -326,13 +339,27 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
           .limit(10),
       ]);
 
+      // A school may release safeguards or a notice before creating a plan.
+      if (!plan && !notices.length) return reply.status(404).send({ error: "Not found" });
+      const guardian = access.relationships.includes("guardian") && isTenantContextId(claims.sub);
+      const eligibleNoticeIds = notices.filter((n) => n.noticeType === "procedural_safeguards" || n.noticeType === "prior_written_notice").map((n) => n.id);
+      const receipts = guardian && eligibleNoticeIds.length
+        ? await withTenantContext(db, access.learner.tenantId, (tx) => tx.select({
+          noticeId: spedNoticeFamilyReceipts.noticeId, at: spedNoticeFamilyReceipts.acknowledgedAt,
+        }).from(spedNoticeFamilyReceipts).where(and(
+          eq(spedNoticeFamilyReceipts.tenantId, access.learner!.tenantId), eq(spedNoticeFamilyReceipts.recipientId, claims.sub),
+          inArray(spedNoticeFamilyReceipts.noticeId, eligibleNoticeIds),
+        )), { userId: claims.sub })
+        : [];
+      const received = new Map(receipts.map((r) => [r.noticeId, r.at]));
       const namesByLearner = await resolveLearnerNames(db, access.learner.tenantId, [learnerId]);
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_DRILLDOWN_READ", tenantId: claims.tenantId ?? null, learnerId, resourceId: plan.id, details: { route: "getIepFamilyOverview" } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_DRILLDOWN_READ", tenantId: claims.tenantId ?? null, learnerId, resourceId: plan?.id ?? null, details: { route: "getIepFamilyOverview" } });
       return reply.send({
         learnerId,
         learnerName: namesByLearner.get(learnerId) ?? null,
         version: versionSummary,
+        hasSchoolPlan: Boolean(plan),
         // Additive: why `version` is what it is, and the replacement already
         // agreed for a later date (shown as upcoming, never as current).
         planStatus: selection.status,
@@ -341,7 +368,8 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
           : null,
         goals: goalsWithProgress,
         consentsPending,
-        notices,
+        notices: notices.map((n) => ({ ...n, canAcknowledgeReceipt: guardian && eligibleNoticeIds.includes(n.id),
+          acknowledgedByMeAt: received.get(n.id) ?? null })),
         meetings,
       });
     },

@@ -88,7 +88,12 @@ const SEGMENT_PERSONAS = {
   // projection of the canonical plane, flag-gated by iep_canonical_cutover.
   family: "parent",
   onboarding: "parent",
+  // S14 sponsor voucher redemption entry (/redeem) — family/parent flow.
+  redeem: "parent",
   caregiver: "caregiver",
+  // CMP10 Community Facilitator cohort workspace (/facilitator) — gated to
+  // community_facilitator and sponsor/district admins.
+  facilitator: "any_authenticated",
   // W5 student participation view (/student/[learnerId]/plan) — the eligible
   // student's own-plan projection, scoped to the transition-authority reads.
   student: "learner",

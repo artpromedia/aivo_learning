@@ -375,6 +375,53 @@ describe("comments are skipped exactly — never a string, JSX text or copy afte
     const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": src } }));
     assert.equal(code, 0, JSON.stringify(report.findings));
   });
+
+  test("the cancellation dialog and its current billing namespace cannot promise disabled features", () => {
+    const copy = "Keep your plan for personalized AI lessons.";
+    const messages = JSON.stringify({ billing: { household: { cancellation: copy } } }, null, 2);
+    const dialog = "apps/web/src/components/parent/LearnerPlanManager.tsx";
+    const catalog = "apps/web/messages/en.json";
+    const { code, report } = runGate(fixtureRoot({ plant: {
+      [catalog]: messages,
+      [dialog]: `export const Dialog = () => <p>${copy}</p>;\n`,
+      "infra/k8s/base/enterprise/feature-flags-configmap.yaml": 'data:\n  AIVO_FEATURE_GENERATED_LESSONS: "false"\n',
+    } }));
+    assert.equal(code, 1);
+    for (const file of [catalog, dialog]) {
+      assert.ok(report.findings.some(f => f.file === file && f.message.includes('flag-backed claim "generated-ai-lessons"')), file);
+    }
+  });
+
+  test("PR1 / B7: planted false claim in a live .jsx marketing page (Pricing.jsx) FAILS the gate", () => {
+    const plantedJsx = [
+      "import React from 'react';",
+      "export default function Pricing() {",
+      '  return <main><p>{"Includes personalized AI lessons and every curriculum for all grades."}</p></main>;',
+      "}",
+      "",
+    ].join("\n");
+    const flagsYaml = [
+      "apiVersion: v1",
+      "kind: ConfigMap",
+      "data:",
+      '  AIVO_FEATURE_GENERATED_LESSONS: "false"',
+      '  AIVO_LESSON_SCRIPT_MODE: "authored_only"',
+      "",
+    ].join("\n");
+    const { code, report } = runGate(
+      fixtureRoot({
+        plant: {
+          "apps/web/src/components/marketing/approved-family/pages/Pricing.jsx": plantedJsx,
+          "infra/k8s/base/enterprise/feature-flags-configmap.yaml": flagsYaml,
+        },
+      }),
+    );
+    assert.equal(code, 1, "gate must fail on planted false claim in Pricing.jsx");
+    assert.ok(
+      report.findings.some((f) => f.file.endsWith("Pricing.jsx") && /flag-backed claim "generated-ai-lessons"/.test(f.message)),
+      JSON.stringify(report.findings),
+    );
+  });
 });
 
 describe("the real repository", () => {
@@ -391,5 +438,42 @@ describe("the real repository", () => {
     assert.equal(report.summary.p0, 0);
     assert.equal(report.summary.p1, 0);
     assert.deepEqual(report.launchScopeUnqualified, []);
+  });
+});
+
+describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claims", () => {
+  // Flag-backed checks need the production flag files in the fixture.
+  const prodFlags = () => ({
+    "infra/k8s/base/enterprise/feature-flags-configmap.yaml": readFileSync(join(ROOT, "infra/k8s/base/enterprise/feature-flags-configmap.yaml"), "utf8"),
+    "infra/helm/aivo-service/values-production-learning-svc.yaml": readFileSync(join(ROOT, "infra/helm/aivo-service/values-production-learning-svc.yaml"), "utf8"),
+  });
+  const JSX_PAGE = "apps/web/src/components/marketing/approved-family/pages/Probe.jsx";
+
+  test("a prohibited claim in a live marketing .jsx page FAILS", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { [JSX_PAGE]: 'export const P = () => <p>Aivo is SOC 2 certified.</p>;\n' } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.file === JSX_PAGE && /SOC 2/.test(f.message)), JSON.stringify(report.findings));
+  });
+
+  test("email copy in a comms-svc route file is scanned", () => {
+    const route = "services/comms-svc/src/routes/probe-notifications.ts";
+    const { code, report } = runGate(fixtureRoot({ plant: { [route]: 'export const body = "Every lesson is reviewed by a certified teacher.";\n' } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.file === route), JSON.stringify(report.findings));
+  });
+
+  test("a reworded offline claim FAILS while offline packages are off in production", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { ...prodFlags(), [JSX_PAGE]: "export const P = () => <p>Lessons work fully offline.</p>;\n" } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => /offline-learning-packages/.test(f.message)), JSON.stringify(report.findings));
+  });
+
+  test("an ungated 'Aivo Pad includes Focus' FAILS; the same copy on a listed gated surface passes", () => {
+    const help = "apps/help-center/src/content/articles/probe.ts";
+    const ungated = runGate(fixtureRoot({ plant: { ...prodFlags(), [help]: 'export const a = "The Aivo Pad includes Focus on the Pad at no extra charge.";\n' } }));
+    assert.equal(ungated.code, 1);
+    assert.ok(ungated.report.findings.some((f) => f.file === help && /focus-addon-and-pad-deposits/.test(f.message)));
+    const gated = runGate(fixtureRoot({ plant: { ...prodFlags(), "apps/web/messages/en.json": messages({ focus: { answer: { a: "The Aivo Pad includes Focus on the Pad at no extra charge." } } }) } }));
+    assert.ok(!gated.report.findings.some((f) => /focus-addon-and-pad-deposits/.test(f.message)), JSON.stringify(gated.report.findings));
   });
 });

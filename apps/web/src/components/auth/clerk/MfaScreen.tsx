@@ -8,6 +8,7 @@
  */
 import * as React from "react";
 import { useSignIn } from "@clerk/nextjs/legacy";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
@@ -27,7 +28,7 @@ type SecondFactor = {
   safeIdentifier?: string;
 };
 
-export function MfaScreen() {
+export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly?: boolean; invitation?: boolean } = {}) {
   const t = useTranslations("auth.mfa");
   const tCode = useTranslations("auth.code");
   const { signIn, isLoaded, setActive } = useSignIn();
@@ -49,9 +50,10 @@ export function MfaScreen() {
     () => (needsSecond ? ((signIn?.supportedSecondFactors ?? []) as SecondFactor[]) : []),
     [needsSecond, signIn],
   );
+  const access = useTranslations("auth.access");
   const has = React.useCallback(
-    (strategy: string) => factors.some((f) => f.strategy === strategy),
-    [factors],
+    (strategy: string) => !(emailOnly && strategy === "phone_code") && factors.some((f) => f.strategy === strategy),
+    [factors, emailOnly],
   );
 
   // Default to the strongest available factor.
@@ -102,6 +104,13 @@ export function MfaScreen() {
       .catch(() => setError("service"));
   }, [method, signIn, factors]);
 
+  if (phase === "exchange" && invitation) {
+    return (
+      <Link href="/invite/access" className="inline-flex min-h-[48px] items-center font-bold text-primary">
+        {access("acceptInvite")}
+      </Link>
+    );
+  }
   if (phase === "exchange") return <ExchangeRunner />;
 
   if (isLoaded && !needsSecond) {
@@ -227,6 +236,11 @@ export function MfaScreen() {
       </div>
 
       <div className="mt-4 flex flex-col items-center gap-1 text-sm">
+        {emailOnly && (
+          <Link href="/signin/recovery" className="inline-flex min-h-[48px] items-center font-bold text-primary">
+            {access("lostDevice")}
+          </Link>
+        )}
         {method !== "totp" && has("totp") && (
           <button type="button" onClick={() => { setMethod("totp"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
             {t("useTotp")}

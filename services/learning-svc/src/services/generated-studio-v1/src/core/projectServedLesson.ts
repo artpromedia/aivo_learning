@@ -34,6 +34,9 @@ export interface ServedLessonIdentity extends AssignmentPins {
 export interface LessonPresentation {
   /** Number of source blocks per visible chunk, independent of target grade. */
   chunkSize: number;
+  functioningLevel?: 'STANDARD' | 'SUPPORTED' | 'LOW_VERBAL' | 'NON_VERBAL' | 'PRE_SYMBOLIC';
+  switchScan?: boolean;
+  extraWaitTime?: boolean;
   readAloud: boolean;
   reducedMotion: boolean;
   focusMode: boolean;
@@ -111,6 +114,8 @@ function presentationFor(
 ): LessonPresentation {
   if (
     !value ||
+    (value.functioningLevel !== undefined && !["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"].includes(value.functioningLevel)) ||
+    [value.extraWaitTime, value.switchScan].some(flag => flag !== undefined && typeof flag !== 'boolean') ||
     !Number.isSafeInteger(value.chunkSize) ||
     value.chunkSize < 1 ||
     value.chunkSize > 100 ||
@@ -123,6 +128,9 @@ function presentationFor(
   if (inputModes.some((m) => !allowed.includes(m))) return invalid();
   return {
     chunkSize: value.chunkSize,
+    ...(value.functioningLevel !== undefined ? { functioningLevel: value.functioningLevel } : {}),
+    ...(value.switchScan !== undefined ? { switchScan: value.switchScan } : {}),
+    ...(value.extraWaitTime !== undefined ? { extraWaitTime: value.extraWaitTime } : {}),
     readAloud: value.readAloud,
     reducedMotion: value.reducedMotion,
     focusMode: value.focusMode,

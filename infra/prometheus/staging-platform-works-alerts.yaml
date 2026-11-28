@@ -1,0 +1,121 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-staging-platform-works-alerts
+  namespace: aivo-monitoring
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: aivo.staging.platform-works.observability
+      rules:
+        - alert: AiSvcBootFailure
+          expr: |
+            sum by (namespace, pod) (
+              kube_pod_container_status_waiting_reason{container=~"ai-svc.*",reason="CrashLoopBackOff"}
+            ) > 0
+          for: 2m
+          labels:
+            severity: critical
+            team: infra-ai
+          annotations:
+            summary: "ai-svc pod {{ $labels.pod }} is CrashLoopBackOff (boot failure)"
+            description: "ai-svc refused to boot or crashed on startup. Check B1/T0 boot guard logs (AIVO_TEST_BRIDGE_TENANTS, ANTHROPIC_API_KEY, guardrail flags)."
+            runbook_url: "docs/runbooks/staging-platform-works.md"
+
+        - alert: WebClientErrorRateHigh
+          expr: |
+            sum(rate(aivo_web_client_errors_total[5m])) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+            team: ui-ux
+          annotations:
+            summary: "Elevated web client error rate in staging"
+            description: "Web client unhandled errors exceed 0.5/sec over 5m. Inspect Sentry project and recent release SHA."
+            runbook_url: "docs/runbooks/staging-platform-works.md"
+
+        - alert: MobileNativeCrashRateHigh
+          expr: |
+            sum(rate(aivo_mobile_native_crashes_total[15m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            team: ui-ux
+          annotations:
+            summary: "Elevated mobile native crash rate"
+            description: "Mobile native crash capture reported >0.05 crashes/sec over 15m. Inspect Sentry mobile native crash stacktraces."
+            runbook_url: "docs/runbooks/staging-platform-works.md"
+
+        - alert: TestBridgeDailyCapExceeded
+          expr: |
+            increase(ai_svc_test_bridge_cap_exceeded_total[15m]) > 0
+          for: 1m
+          labels:
+            severity: warning
+            team: ai-ml
+          annotations:
+            summary: "Interim test bridge daily spend cap exceeded for tenant {{ $labels.tenant_id }}"
+            description: "Tenant {{ $labels.tenant_id }} hit AIVO_TEST_BRIDGE_DAILY_CAP_CENTS and degraded to deterministic/reserve/authored fallback."
+            runbook_url: "docs/runbooks/test-bridge.md"
+
+        - alert: TestBridgeRefusalSpike
+          expr: |
+            sum by (tenant_id) (rate(ai_svc_test_bridge_refusals_total[10m])) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+            team: ai-ml
+          annotations:
+            summary: "Test bridge refusal spike on tenant {{ $labels.tenant_id }}"
+            description: "Anthropic test bridge returned stop_reason=refusal at >0.1/s. Check stop_details_category logs."
+            runbook_url: "docs/runbooks/test-bridge.md"
+
+        - alert: TestBridgeErrorRateHigh
+          expr: |
+            sum by (tenant_id) (rate(ai_svc_test_bridge_errors_total[5m])) > 0.2
+          for: 5m
+          labels:
+            severity: warning
+            team: ai-ml
+          annotations:
+            summary: "High Anthropic test bridge SDK error rate"
+            description: "Test bridge requests are failing (>0.2/s). Check Anthropic API status, timeouts, and ANTHROPIC_API_KEY."
+            runbook_url: "docs/runbooks/test-bridge.md"
+
+        - alert: LessonReserveDepthLow
+          expr: |
+            min by (tenant_id) (learning_svc_lesson_reserve_depth) < 3
+          for: 15m
+          labels:
+            severity: warning
+            team: ai-ml
+          annotations:
+            summary: "Lesson reserve depth below target (3) for tenant {{ $labels.tenant_id }}"
+            description: "One or more learners in tenant {{ $labels.tenant_id }} have fewer than 3 lessons in reserve (WS6 / S8)."
+            runbook_url: "docs/runbooks/staging-platform-works.md"
+
+        - alert: AccountDeletionSlaBreach
+          expr: |
+            sum(data_governance_deletion_requests_overdue_total) > 0
+          for: 10m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "Account deletion requests exceeded 24h staging SLA"
+            description: "One or more rows in account_deletion_requests remain unprocessed past SLA (J3 / S15). Inspect data-governance-svc deletion worker logs and DLQ."
+            runbook_url: "docs/runbooks/staging-platform-works.md"
+
+        - alert: ExplainerRenderDeadLetterSpike
+          expr: |
+            increase(learning_svc_explainer_render_dead_letter_total[15m]) > 3
+          for: 5m
+          labels:
+            severity: warning
+            team: infra-ai
+          annotations:
+            summary: "Explainer render worker dead-letter spike"
+            description: "More than 3 explainer render jobs dead-lettered in 15m (WS7 / S9). Check explainer-render-worker pods and FFmpeg timeouts."
+            runbook_url: "docs/runbooks/staging-platform-works.md"

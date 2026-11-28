@@ -35,6 +35,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Bell,
@@ -198,12 +199,6 @@ const TONE_BADGE: Record<LifecycleStageInfo["tone"], string> = {
 };
 
 const AWAITING_PARENT = new Set(["approval_pending", "signature_pending"]);
-
-const SIGN_AFFIRMATIONS = [
-  "I consent to the services and supports described in this IEP.",
-  "I understand I can withdraw consent in writing at any time.",
-  "I received prior written notice and a copy of my parent rights.",
-];
 
 const CHANGE_SECTIONS: Array<{ key: string; label: string }> = [
   { key: "goals", label: "Goals and progress measurement" },
@@ -1286,7 +1281,7 @@ function FamilyInputAndRequestCard({
 
 /* ── Private plan-less family draft section ──────────────────────────────── */
 
-function PrivateFamilyDraftSection({
+export function PrivateFamilyDraftSection({
   learnerId,
   canonicalEnabled,
   hasSchoolPlan,
@@ -1578,6 +1573,7 @@ function DecisionSection({
   canonicalEnabled: boolean;
   onChanged: (announcement: string) => void;
 }) {
+  const tReceipt = useTranslations("iep.familyNoticeReceipt");
   const { toast } = useToast();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -1618,13 +1614,18 @@ function DecisionSection({
             href={`/family/${encodeURIComponent(learnerId)}/consent`}
             className="text-xs font-bold text-action underline underline-offset-2"
           >
-            Open canonical consent &amp; signature flow
+            {tReceipt("consentLink")}
           </Link>
         )}
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Reviewing, consenting, and signing are separate decisions. You can take your time, and no one else can sign your line.
       </p>
+
+      {canonicalEnabled && <div className="my-3 flex flex-wrap gap-4 text-sm">
+        <Link className="text-action underline" href={`/family/${encodeURIComponent(learnerId)}/signature`}>{tReceipt("signatureLink")}</Link>
+        <Link className="text-action underline" href={`/family/${encodeURIComponent(learnerId)}/iep#family-notices-heading`}>{tReceipt("noticesLink")}</Link>
+      </div>}
 
       {/* consent */}
       {me.canConsent && (
@@ -1814,6 +1815,7 @@ function SignDialog({
   onClose: () => void;
   onSigned: () => void;
 }) {
+  const t = useTranslations("iep.familyNoticeReceipt");
   const { toast } = useToast();
   const [typedName, setTypedName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -1830,7 +1832,7 @@ function SignDialog({
     if (!signer || typedName.trim().length < 3) return;
     setBusy(true);
     setError("");
-    const res = await api.captureIepSignature(learnerId, signer.id, typedName.trim(), SIGN_AFFIRMATIONS.join(" "));
+    const res = await api.captureIepSignature(learnerId, signer.id, typedName.trim(), t("signatureIntent"));
     setBusy(false);
     if (res.status === "success") {
       toast("Your signature is recorded.", { tone: "success" });
@@ -1866,13 +1868,7 @@ function SignDialog({
         </>
       }
     >
-      <ul className="flex flex-col gap-2 text-sm text-ink-2">
-        {SIGN_AFFIRMATIONS.map((line) => (
-          <li key={line} className="flex items-start gap-2 leading-relaxed">
-            <span className="font-bold text-emerald-700" aria-hidden>✓</span> {line}
-          </li>
-        ))}
-      </ul>
+      <p className="text-sm text-ink-2">{t("signatureIntent")}</p>
       <label className="mt-4 block text-xs font-bold text-ink-2" htmlFor="parent-sign-name">
         Type your full name as your signature
       </label>

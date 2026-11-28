@@ -1,11 +1,14 @@
+---
+status: current
+owner: model-program
+last_verified: 2026-11-27
+---
+
 # Architecture Ownership Map — Model & Adaptive-Intelligence Plane
 
-- **Starting commit:** `22a45266b1bfbb93537ec2dbd99dae5425be44bf` (branched from
-  `origin/main`).
 - **Purpose:** the authoritative map of which service owns which authority in
   the model / adaptive-intelligence plane, and where each ownership boundary is
-  actually enforced in code. Every row was verified against source at the
-  starting commit. "Enforced" means a code path refuses the violation;
+  actually enforced in code. "Enforced" means a code path refuses the violation;
   "convention" means only documentation or review protects it.
 
 ## 1. Ownership boundaries (no duplicate authority)
@@ -16,7 +19,7 @@
 | Mastery state + progression | `mastery-svc` | Local BKT/DKT writer; model output has no path to a mastery write route (same contract test). **CC-08:** the only writer of `learner_skill_mastery`; clients and services submit OBSERVATIONS to `POST /api/mastery/observations/intake` (`mastery_observation_intake` ledger: idempotent on `<session>:<attempt>`, tamper-evident on `evidence_hash`, closed refusal codes) — `scripts/check-mastery-write-authority.mjs`. |
 | Governed Brain representation + adaptive learner context | `brain-svc` | Owns the governed Brain; not a second learner-state DB or mastery writer. **CC-08:** the only writer of `brain_states`; learning-svc (scaffold ladder, session mastery fold) and recommendation-svc (approved effects) send typed commands to `POST /api/brain/inbox/commands` (`brain_state_commands`: idempotent, replayed in observed order, monotonic `brain_states.state_seq`) through the transactional outbox — `docs/brain/MASTERY_WRITE_AUTHORITY.md`. **CC-07:** not a model gateway — no provider SDK/credential; every completion goes through ai-svc's governed Brain generation route via `services/ai_svc_client.py` behind purpose/tenant/consent/readiness/minimized-context gates (§4a; `test_llm_gateway.py`, `test_ai_svc_client.py`, `check-no-hosted-sdk-imports.mjs`). |
 | Safe candidate learning activities | `learning-svc` | Proposes candidates; deterministic planner remains the decision-maker (shadow ranker is shadow-only). |
-| Prompt orchestration + response-quality workflows | `ai-svc` | Orchestrates; does **not** select external providers independently — routes self-hosted-first to the gateway, hosted cascade only as a logged fallback (`self_hosted_route.py`). |
+| Prompt orchestration + response-quality workflows | `ai-svc` | Orchestrates; does **not** select external providers independently — routes self-hosted-first to the gateway, with a bounded single-model Anthropic fallback (fail-closed tenant allowlist + per-learner `third_party_ai` consent; excludes lesson generation and high-impact IEP). |
 | **The only** model-inference boundary | `model-serving-svc` | `POST /api/model-serving/v1/{model_id}/invoke` is the single gateway; no other service defines a model `/invoke` route (`test_no_other_service_defines_a_model_invoke_gateway`). |
 | Approved curriculum content | curriculum / content services | Curriculum sync ships `modelTrainingUseAllowed=false`; retrieval ≠ training data. |
 | Safety / policy authority | safety / policy services | Authoritative; unchanged by the model plane. |
@@ -68,11 +71,10 @@ Verified holds:
   **no** learner / tenant / adapter dimension; `modelId` is constrained to the
   10-member `AIVO_MODEL_FAMILY` enum. A binding carrying `learnerId`/`tenantId`/
   `adapterId` is rejected (`redteam-foundation.test.ts`).
-- **No per-learner weights on the canonical path.** The web brain's per-student
-  LoRA is retired to a logged `legacy-opt-in` and returns null by default
-  (`PER_STUDENT_LORA_MIGRATION.md`). The production config validator refuses any
-  per-learner/per-tenant adapter registration
-  (`config_validator.py` → `PER-LEARNER-ADAPTER`).
+- **No per-learner weights.** Per-student LoRA serving has been removed from
+  `apps/web/src/server/brain/llm.ts`, and the config validator refuses any
+  per-learner/per-tenant adapter registration (`config_validator.py` →
+  `PER-LEARNER-ADAPTER`).
 - **14 tutor experiences are configurations, not models.** Tutors are
   capability-pack configurations over the shared governed portfolio and the one
   adaptive control plane; there is no per-tutor model.
@@ -84,13 +86,15 @@ learner request
    → ai-svc (prompt orchestration, response quality)
         → self_hosted_route: should_try_self_hosted(model, tenant)?
              yes → model-serving-svc  POST /v1/{model_id}/invoke   [the ONE boundary]
-                        → internal-token auth (P0: migrating to workload identity)
+                        → workload-identity / internal-token auth
                         → model-family membership + kill-switch
                         → active canary/production binding (real scorecard + rollback + verified receipt)
                         → egress check (denylist always wins; default-deny allowlist)
                         → runtime (vLLM/ONNX) via AIVO_MODEL_RUNTIME_<M>_URL
                         ← receipted proposal {output, deploymentId, artifactDigest, stage}
-             no / unavailable / halted → hosted cascade (LiteLLM), AIVO-family ids never sent to a vendor SDK
+             no / unavailable / halted → bounded single-model Anthropic fallback
+                (fail-closed tenant allowlist + per-learner third_party_ai consent;
+                 excludes lesson generation & high-impact IEP) → deterministic floor
    → proposal is adjudicated by the governed services; model never writes official state
 ```
 
@@ -114,7 +118,7 @@ brain-svc route (analysis / curriculum / pacing / operator playground)
         surface=brain-svc, purpose=brain_generic, prompt_version=brain-svc/<purpose>/v1
         model_family: AIVO family only (vendor selection refused)
         → ai-svc: central budget → self_hosted_route → model-serving-svc (the ONE boundary)
-                                                    ↘ hosted cascade = CENTRAL fallback decision
+                                                    ↘ bounded Anthropic fallback (when eligible & consented)
    ← text + provider-neutral routing receipt (receipt id, route, family|hosted, version hash,
      fallback class) → receipt_hash stored/returned with the artefact; prompts hashed, never kept
 ```

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, cleanup } from "@testing-libra
 
 const mockList = jest.fn();
 const mockDecide = jest.fn();
+const mockDifficulty = jest.fn();
 const mockAmend = jest.fn();
 const mockDismiss = jest.fn();
 const mockEngagements = jest.fn();
@@ -17,7 +18,9 @@ jest.mock("@mobile/components/LearnerPicker", () => ({
   ScopeGate: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock("@/lib/api/recommendation-approvals", () => ({
+  difficultyApprovalStands: jest.requireActual("@/lib/api/recommendation-approvals").difficultyApprovalStands,
   listPendingProfileRecommendations: (...args: unknown[]) => mockList(...args),
+  decideDifficulty: (...args: unknown[]) => mockDifficulty(...args),
   decideProfileRecommendation: (...args: unknown[]) => mockDecide(...args),
   amendProfileRecommendation: (...args: unknown[]) => mockAmend(...args),
   dismissProfileRecommendationForNow: (...args: unknown[]) => mockDismiss(...args),
@@ -141,4 +144,103 @@ test("history renders only matching server engagements", async () => {
   mockEngagements.mockResolvedValue(ok([{ id: "eng-1", recommendationId: "rec-1", learnerId: "learner-1", actorRole: "parent", kind: "comment", body: "Real note", createdAt: "server-time" }, { id: "foreign", recommendationId: "rec-1", learnerId: "learner-2" }])); await detail(); expect(await screen.findByTestId("suggestions-engagement-eng-1")).toBeTruthy(); expect(screen.getByText("Real note")).toBeTruthy(); expect(screen.queryByTestId("suggestions-engagement-foreign")).toBeNull();
 });
 test.each([ok([]), error("SVC_503")])("empty or failed history never invents entries", async response => { mockEngagements.mockResolvedValue(response); await detail(); await waitFor(() => expect(mockEngagements).toHaveBeenCalled()); expect(screen.queryByTestId("suggestions-history")).toBeNull(); });
-test("detail content also rejects malformed id", async () => { render(<SuggestionDetailContent learnerId="learner-1" id="bad/id" />); expect(screen.getByTestId("suggestions-notFound")).toBeTruthy(); });
+test("detail content also rejects malformed id before reading", () => {
+  render(<SuggestionDetailContent learnerId="learner-1" id="bad/id" />);
+  expect(screen.getByTestId("suggestions-notFound")).toBeTruthy();
+  expect(mockList).not.toHaveBeenCalled();
+});
+
+
+const difficulty = {
+  ...row,
+  proposedValue: { from: "4", to: "5" },
+  difficultyDecision: { canDecide: true, rule: "family_or_sponsored_parent_or_caregiver" },
+};
+
+test.each(["extraExamples", "slower_pace", "extra_scaffolding", "modality_preference"])("submits %s with optional context", async choice => {
+  mockList.mockResolvedValue(ok([difficulty]));
+  mockDifficulty.mockResolvedValue(ok({ ...difficulty, status: "AMENDED" }));
+  await detail();
+  fireEvent.press(screen.getByRole("radio", { name: choice }));
+  fireEvent.changeText(screen.getByLabelText("note"), "More time to read");
+  fireEvent.press(screen.getByTestId("difficulty-submit"));
+  expect(await screen.findByText("saved")).toBeTruthy();
+  expect(mockDifficulty).toHaveBeenCalledWith("rec-1", choice, "More time to read", "");
+});
+
+test("narrower scope requires a nonblank skill strand before sending the decision", async () => {
+  mockList.mockResolvedValue(ok([difficulty]));
+  mockDifficulty.mockResolvedValue(ok({ ...difficulty, status: "AMENDED" }));
+  await detail();
+  expect(screen.queryByLabelText("skillStrand")).toBeNull();
+  fireEvent.press(screen.getByRole("radio", { name: "narrower_scope" }));
+  const input = screen.getByLabelText("skillStrand");
+  fireEvent.changeText(input, "   ");
+  expect(screen.getByTestId("difficulty-submit").props.accessibilityState.disabled).toBe(true);
+  fireEvent.press(screen.getByTestId("difficulty-submit"));
+  expect(mockDifficulty).not.toHaveBeenCalled();
+
+  fireEvent.changeText(input, "  Reading fluency  ");
+  fireEvent.press(screen.getByTestId("difficulty-submit"));
+  expect(await screen.findByText("saved")).toBeTruthy();
+  expect(mockDifficulty).toHaveBeenCalledWith("rec-1", "narrower_scope", "", "Reading fluency");
+});
+
+const earlierFollowUp = {
+  actorId: "caregiver-1",
+  actorRole: "caregiver",
+  responseType: "decline",
+  context: { freeText: "A prior follow-up response" },
+  recordedAt: "2026-11-20T12:00:00Z",
+  approvalStood: true,
+};
+const approvedDifficulty = {
+  ...difficulty,
+  status: "APPLIED",
+  difficultyDecision: { ...difficulty.difficultyDecision, canDecide: false, canRecordFollowUp: true },
+  followUpResponses: [earlierFollowUp],
+};
+
+test("the suggestions screen fetches approved difficulty rows without adding them to the pending feed", async () => {
+  mockList.mockImplementation((_learnerId, includeFollowUps) => Promise.resolve(ok(includeFollowUps ? [approvedDifficulty] : [])));
+  const suggestions = render(<ParentSuggestions />);
+  expect(await screen.findByTestId("suggestion-row-rec-1")).toBeTruthy();
+  expect(mockList).toHaveBeenCalledWith("learner-1", true);
+  suggestions.unmount();
+
+  render(<PendingSuggestionEntries learnerId="learner-1" />);
+  expect(await screen.findByTestId("suggestions-empty")).toBeTruthy();
+  expect(mockList).toHaveBeenLastCalledWith("learner-1");
+});
+
+test("an approved difficulty allows a follow-up decline and shows both recorded responses", async () => {
+  const note = "Please review the pacing again";
+  mockList.mockImplementation((_learnerId, includeFollowUps) => Promise.resolve(ok(includeFollowUps ? [approvedDifficulty] : [])));
+  mockDifficulty.mockResolvedValue(ok({ ...approvedDifficulty, followUpResponses: [earlierFollowUp, {
+    ...earlierFollowUp, actorId: "parent-1", actorRole: "parent", recordedAt: "2026-11-21T12:00:00Z", context: { freeText: note },
+  }] }));
+  await detail();
+  expect(mockList).toHaveBeenCalledWith("learner-1", true);
+  expect(screen.getByText("approvalStands")).toBeTruthy();
+  expect(screen.getByText("followUpResponses")).toBeTruthy();
+  expect(screen.getByText(earlierFollowUp.context.freeText)).toBeTruthy();
+  expect(screen.queryAllByRole("radio")).toHaveLength(0);
+
+  fireEvent.changeText(screen.getByLabelText("note"), note);
+  fireEvent.press(screen.getByRole("button", { name: "recordFollowUp" }));
+  expect(await screen.findByText("saved")).toBeTruthy();
+  expect(screen.getByText(note)).toBeTruthy();
+  expect(screen.getByText(earlierFollowUp.context.freeText)).toBeTruthy();
+  expect(screen.getByText("approvalStands")).toBeTruthy();
+  expect(mockDifficulty).toHaveBeenCalledWith("rec-1", "decline", note, "");
+});
+
+test("an approval stays visible without allowing a follow-up the viewer cannot record", async () => {
+  mockList.mockResolvedValue(ok([{ ...approvedDifficulty, difficultyDecision: {
+    ...approvedDifficulty.difficultyDecision, canRecordFollowUp: false,
+  } }]));
+  await detail();
+  expect(screen.getByText("approvalStands")).toBeTruthy();
+  expect(screen.getByText("forbidden")).toBeTruthy();
+  expect(screen.queryByTestId("difficulty-submit")).toBeNull();
+});

@@ -30,6 +30,7 @@ import { AppState, Platform } from "react-native";
 import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
 import { apiUrl } from "@/lib/api/wire/base";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { useLaunch } from "../launch/launchContext";
 import { useApp } from "@mobile/AppContext";
 import {
   loadDeviceCredentials,
@@ -112,6 +113,7 @@ export type { FocusPairOutcome, FocusPairResultView } from "./deviceSetupModel.t
 import type { FocusPairResultView } from "./deviceSetupModel.ts";
 
 export interface FocusAgentContextValue {
+  launchGuard: "pending" | "ready" | "failed";
   /** Device credentials present (Pad-enrolled or BYOD-paired). */
   enrolled: boolean;
   deviceId: string | null;
@@ -200,6 +202,7 @@ const IDLE_SNAPSHOT: FocusMachineSnapshot = {
 const noopAsync = async () => {};
 
 const DEFAULT_AGENT: FocusAgentContextValue = {
+  launchGuard: "pending",
   enrolled: false,
   deviceId: null,
   capabilityReport: null,
@@ -301,6 +304,8 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
   const replayParkedRoutedIntentRef = React.useRef(replayParkedRoutedIntent);
   replayParkedRoutedIntentRef.current = replayParkedRoutedIntent;
 
+  const { attempt, opened } = useLaunch();
+  const [launchGuard, setLaunchGuard] = React.useState<FocusAgentContextValue["launchGuard"]>("pending");
   const [creds, setCreds] = React.useState<DeviceCredentials | null>(null);
   const [snapshot, setSnapshot] = React.useState<FocusMachineSnapshot>(IDLE_SNAPSHOT);
   const [storedPolicy, setStoredPolicy] = React.useState<StoredFocusPolicy | null>(null);
@@ -674,15 +679,12 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
   /* ------------------------------- boot ---------------------------- */
 
   React.useEffect(() => {
+    if (!recoveryPendingRef.current) return;
     let cancelled = false;
+    setLaunchGuard("pending");
     (async () => {
       try {
-        let loaded = await loadDeviceCredentials();
-        if (!loaded) {
-          // Aivo Pad zero-touch: redeem provisioning extras on first launch.
-          const outcome = await autoEnroll();
-          if (outcome === "enrolled") loaded = await loadDeviceCredentials();
-        }
+        const loaded = await loadDeviceCredentials();
         if (cancelled) return;
         credsRef.current = loaded;
         setCreds(loaded);
@@ -707,28 +709,33 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         // the guard blocks routed intents while recoveryPending is true, and
         // the intent it parked is re-issued below once recovery has settled.
         await machine.recover();
-      } catch {
-        /* pre-login resilience: the agent stays idle, never crashes */
-      } finally {
+        if (cancelled) return;
         recoveryPendingRef.current = false;
-        // The cold-start link replay (App.tsx, rung P2) can land while the
-        // native reconcile above is still in flight; a routed intent the
-        // guard parked in that window is re-issued now — through the guard
-        // again, so a recovered protected session still holds it.
-        if (!cancelled) replayParkedRoutedIntentRef.current();
-        if (!cancelled) {
-          try {
-            await sync();
-          } catch {
-            /* covered above */
-          }
-        }
+        setLaunchGuard("ready");
+        replayParkedRoutedIntentRef.current();
+      } catch {
+        if (!cancelled) setLaunchGuard("failed");
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [entitlementStore, machine, policyStore, sync]);
+    return () => { cancelled = true; };
+  }, [attempt, entitlementStore, machine, policyStore]);
+
+  // Enrollment redemption and server sync are background work. Local native
+  // lock reconciliation above still precedes routed intents and first paint.
+  React.useEffect(() => {
+    if (!opened || launchGuard !== "ready") return;
+    let alive = true;
+    void (async () => {
+      if (!credsRef.current && await autoEnroll() === "enrolled") {
+        const loaded = await loadDeviceCredentials();
+        if (!alive) return;
+        credsRef.current = loaded;
+        setCreds(loaded);
+      }
+      if (alive) await sync();
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, [opened, launchGuard, sync]);
 
   /* --------------------------- watchdogs --------------------------- */
 
@@ -874,6 +881,7 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
 
   const agentValue = React.useMemo<FocusAgentContextValue>(
     () => ({
+      launchGuard,
       enrolled: creds !== null,
       deviceId: creds?.deviceId ?? null,
       capabilityReport,
@@ -901,7 +909,7 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         void machine.adultRelease("local").catch(() => {});
       },
     }),
-    [creds, capabilityReport, pairDevice, sync, machine, lastBlocked],
+    [launchGuard, creds, capabilityReport, pairDevice, sync, machine, lastBlocked],
   );
 
   const sessionValue = React.useMemo<FocusSessionContextValue>(

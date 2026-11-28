@@ -74,7 +74,7 @@ export async function rememberDeviceFamily(parentId: string): Promise<void> {
   let outcome: FamilyMemoryOutcome = "roster-unavailable";
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const res = await api.listLearnersForParent(parentId);
+      const res = await api.listLearnersForParent(parentId, { authoritative: true });
       if (res.status === "success") {
         const learners = (res.data as Learner[]).map((l) => ({ id: l.id, firstName: l.firstName }));
         const family: DeviceFamily = { parentId, learners };
@@ -139,4 +139,36 @@ export async function clearDeviceFamily(): Promise<void> {
   } catch {
     /* memory is already cleared, which is what this session reads */
   }
+}
+
+const PAIRED_PARENT_KEY = "aivo.family.pairedParent";
+
+/** Launch must distinguish a missing pairing from a failed or mismatched read. */
+export async function resolveLaunchFamily(): Promise<DeviceFamily | null> {
+  const parent = await SecureStore.getItemAsync(PAIRED_PARENT_KEY);
+  if (!parent) return null;
+  const family = memoryFamily?.parentId === parent ? memoryFamily : await loadDeviceFamily();
+  if (family?.parentId !== parent || !Array.isArray(family.learners) ||
+      family.learners.some(l => !l || !l.id || typeof l.firstName !== "string")) throw new Error("family-unavailable");
+  return family.learners.length ? family : null;
+}
+
+export async function pairedDeviceFamily(): Promise<DeviceFamily | null> {
+  const [parent, family] = await Promise.all([
+    SecureStore.getItemAsync(PAIRED_PARENT_KEY).catch(() => null), loadDeviceFamily(),
+  ]);
+  return parent && family?.parentId === parent && family.learners.length ? family : null;
+}
+
+export async function pairFamilyDevice(parentId: string): Promise<boolean> {
+  await rememberDeviceFamily(parentId);
+  const family = await loadDeviceFamily();
+  if (memoryOutcome !== "ok" || !family?.learners.length || family.parentId !== parentId) return false;
+  await SecureStore.setItemAsync(PAIRED_PARENT_KEY, parentId);
+  return true;
+}
+
+export async function unpairFamilyDevice(): Promise<void> {
+  await SecureStore.deleteItemAsync(PAIRED_PARENT_KEY);
+  await clearDeviceFamily();
 }

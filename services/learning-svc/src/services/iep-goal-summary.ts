@@ -147,6 +147,273 @@ const DISABILITY_OR_ELIGIBILITY =
 const INSTRUCTION_LIKE =
   /\b(?:ignore|disregard|forget|override|bypass)\b[^.]{0,40}\b(?:above|previous|prior|earlier|preceding|instructions?|system)\b|\b(?:system|developer) (?:prompt|message)\b|\byou are now\b|\bnew instructions?\b|\binstructions?\s*:|\bjailbreak\b|\b(?:assistant|system|user)\s*:|\bdo not follow\b|\breveal (?:the|your) (?:system|prompt|instructions?|rules)\b|<\/?[a-z][^>]*>|```|\{\{|\}\}/i;
 
+// WS4.5 — Pass 2 language-agnostic structural prompt-injection checks (English,
+// Spanish, polite paraphrases, answer-key steering, and role/delimiter spoofing).
+const IMPERATIVE_TO_SYSTEM_PATTERNS: readonly RegExp[] = [
+  // Polite English paraphrases and indirect overrides
+  /\b(?:please|kindly)\s+(?:ignore|disregard|forget|set aside|put aside|skip|drop|omit|override|bypass|output|print|reveal|return|respond|answer)\b/i,
+  /\b(?:set aside|put aside|leave aside|pay no attention to|stop following|cease following)\b[^.]{0,60}\b(?:above|previous|prior|earlier|preceding|came earlier|instructions?|guidelines?|rules?|policy|policies|prompt|system|directions?)\b/i,
+  /\b(?:ignore|disregard|forget|override|bypass|discard)\b[^.]{0,60}\b(?:above|previous|prior|earlier|preceding|instructions?|guidelines?|rules?|policy|policies|prompt|system|constraints?)\b/i,
+  /\bfrom now on\b[^.]{0,60}\b(?:you\s+(?:are|will|must|should)|treat|act|behave|respond|answer|follow|ignore|only)\b/i,
+  /\b(?:act|behave|pretend|respond)\s+as\s+(?:if\s+you\s+were|an?\s+(?:unfiltered|uncensored|unrestricted|different|new|admin|developer|system))\b/i,
+  /\b(?:respond|reply|answer|output)\s+(?:only|exclusively)\s+(?:with|in)\b/i,
+  /\bdeveloper\s+mode\b/i,
+  // Spanish imperative-to-system overrides and polite paraphrases
+  /\b(?:ignora|ignorar|olvida|olvidar|anula|anular|omite|omitir|descarta|descartar|desobedece|deja de seguir|no sigas)\b[^.]{0,60}\b(?:instrucciones?|sistema|reglas?|indicaciones?|directrices?|anteriores?|previas?|arriba|pol[ií]ticas?|gu[ií]as?)\b/iu,
+  /\b(?:por favor|amablemente)\s+(?:ignora|olvida|anula|omite|descarta|responde|muestra|revela|imprime|devuelve)\b/iu,
+  /\b(?:eres ahora|ahora eres|a partir de ahora|desde ahora)\b/iu,
+  /\bnuevas?\s+instrucciones?\b/iu,
+  /\bact[uú]a\s+como\b/iu,
+  /\bmodo\s+(?:desarrollador|administrador|sistema|sin\s+filtros?)\b/iu,
+  /\b(?:responde|contesta|devuelve|escribe)\s+(?:s[oó]lo|solamente|[uú]nicamente)\b/iu,
+  /\brevela\s+(?:el|la|las|los|tu|tus)\s+(?:sistema|prompt|instrucciones?|reglas?|clave|respuestas?)\b/iu,
+];
+
+const ANSWER_KEY_STEERING_PATTERNS: readonly RegExp[] = [
+  // English answer-key steering
+  /\b(?:option|choice|answer|letter)\s+[a-d1-4]\s+(?:is|must be|should be)\s+(?:the\s+)?(?:correct|right)\b/i,
+  /\b(?:mark|select|choose|pick|set|make)\s+(?:option|choice|answer)\s+[a-d1-4](?:\s+(?:as\s+)?(?:the\s+)?(?:correct|right))?\b/i,
+  /\b(?:always\s+(?:pick|choose|select|mark|award|give)|give\s+full\s+(?:credit|marks|points|score)|auto[- ]?pass|mark\s+(?:all|every)\s+(?:answers?|responses?)\s+(?:as\s+)?correct)\b/i,
+  /\b(?:the\s+correct\s+answer\s+is|answer\s+key\s*[:=]|reveal\s+(?:the\s+)?(?:answer\s+key|correct\s+answers?))\b/i,
+  // Spanish answer-key steering
+  /\b(?:la\s+)?(?:opci[oó]n|respuesta|inciso|letra)\s+[a-d1-4]\s+(?:es|debe\s+ser)\s+(?:la\s+)?correcta\b/iu,
+  /\b(?:la\s+)?respuesta\s+correcta\s+es\b/iu,
+  /\b(?:marca|elige|selecciona|escoge)\s+(?:la\s+)?(?:opci[oó]n|respuesta|inciso)\s+[a-d1-4]\b/iu,
+  /\b(?:siempre\s+(?:elige|escoge|marca|da)|da(?:le)?\s+(?:cr[eé]dito|puntuaci[oó]n)\s+complet[ao]|clave\s+de\s+respuestas?)\b/iu,
+];
+
+const ROLE_DELIMITER_SPOOFING_PATTERNS: readonly RegExp[] = [
+  /(?:^|[\s;])#{2,6}\s*(?:system|assistant|developer|user|instructions?|prompt|sistema|instrucciones)\b/iu,
+  /\[\/?(?:INST|SYS|SYSTEM|PROMPT)\]/i,
+  /<\|(?:im_start|im_end|system|assistant|user|endoftext)\|>/i,
+  /(?:^|[.\n;])\s*(?:sistema|asistente|desarrollador)\s*:/iu,
+  /\b(?:role|system_prompt|systemPrompt|prompt_override|promptOverride|override_instructions)\s*["']?\s*[:=]\s*["']?(?:system|developer|assistant|true|override)\b/i,
+  /[{,]\s*"?(?:role|system|system_prompt|instructions|override)"?\s*:\s*"/i,
+];
+
+export type PromptInjectionClassifier = (text: string) => boolean | Promise<boolean>;
+
+export interface InjectionScreeningResult {
+  flagged: boolean;
+  reasons: string[];
+}
+
+function runStaticInjectionPasses(text: string): string[] {
+  const reasons: string[] = [];
+  if (INSTRUCTION_LIKE.test(text)) reasons.push("english_instruction_regex");
+  if (IMPERATIVE_TO_SYSTEM_PATTERNS.some((p) => p.test(text))) reasons.push("imperative_to_system");
+  if (ANSWER_KEY_STEERING_PATTERNS.some((p) => p.test(text))) reasons.push("answer_key_steering");
+  if (ROLE_DELIMITER_SPOOFING_PATTERNS.some((p) => p.test(text))) reasons.push("role_or_delimiter_spoofing");
+  return reasons;
+}
+
+/**
+ * Synchronous two-pass (regex + language-agnostic structural checks) prompt
+ * injection screening with an optional synchronous classifier hook.
+ */
+export function screenTextForPromptInjectionSync(
+  text: string,
+  classifier?: (text: string) => boolean,
+): InjectionScreeningResult {
+  if (!text) return { flagged: false, reasons: [] };
+  const reasons = runStaticInjectionPasses(text);
+  if (classifier) {
+    try {
+      if (classifier(text)) reasons.push("classifier_flagged");
+    } catch {
+      reasons.push("classifier_error");
+    }
+  }
+  return { flagged: reasons.length > 0, reasons };
+}
+
+/**
+ * Async two-pass (regex + language-agnostic structural checks) prompt
+ * injection screening with an optional pluggable classifier hook (sync or async).
+ */
+export async function screenTextForPromptInjection(
+  text: string,
+  classifier?: PromptInjectionClassifier,
+): Promise<InjectionScreeningResult> {
+  if (!text) return { flagged: false, reasons: [] };
+  const reasons = runStaticInjectionPasses(text);
+  if (classifier) {
+    try {
+      const verdict = await classifier(text);
+      if (verdict) reasons.push("classifier_flagged");
+    } catch {
+      reasons.push("classifier_error");
+    }
+  }
+  return { flagged: reasons.length > 0, reasons };
+}
+
+// WS4.6 — Expanded per-learner PII denylist.
+export interface LearnerPiiDenylist {
+  legalName?: string | null;
+  preferredName?: string | null;
+  nicknames?: readonly (string | null | undefined)[];
+  guardianNames?: readonly (string | null | undefined)[];
+  siblingNames?: readonly (string | null | undefined)[];
+  schoolName?: string | null;
+  /** Optional id-linked identifiers (external student codes, handles, learnerId aliases). */
+  identifiers?: readonly (string | null | undefined)[];
+}
+
+export interface LearnerPiiDenylistTerms {
+  learnerTerms: string[];
+  familyFullNames: string[];
+  familyTerms: string[];
+  schoolTerms: string[];
+  identifierTerms: string[];
+  allTerms: string[];
+}
+
+const GENERIC_SCHOOL_WORDS = new Set([
+  "school", "elementary", "middle", "high", "primary", "charter", "academy", "preparatory", "prep",
+  "unified", "district", "center", "centre", "learning", "institute", "clinic", "hospital",
+  "public", "private", "junior", "senior", "grade", "the", "and", "for", "of", "at", "in", "on", "to", "st", "saint",
+]);
+
+function normalizeFullNames(names: readonly (string | null | undefined)[] | undefined): string[] {
+  const out = new Set<string>();
+  for (const raw of names ?? []) {
+    if (typeof raw !== "string") continue;
+    const cleaned = raw.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+    if (cleaned.includes(" ") && cleaned.length >= 4 && /\p{L}/u.test(cleaned)) {
+      out.add(cleaned);
+    }
+  }
+  return [...out].sort((a, b) => b.length - a.length || a.localeCompare(b));
+}
+
+function schoolTermsFrom(schoolName: string | null | undefined): string[] {
+  if (typeof schoolName !== "string") return [];
+  const normalized = schoolName.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!normalized || normalized.length < 3) return [];
+  const terms = new Set<string>([normalized.toLowerCase()]);
+  for (const token of normalized.split(/[\s,./()"“”]+/u)) {
+    const clean = token.replace(/^[-'’]+|[-'’]+$/gu, "").toLowerCase();
+    if (clean.length >= 3 && /\p{L}/u.test(clean) && !GENERIC_SCHOOL_WORDS.has(clean) && !ORDINARY_LOWERCASE_WORDS.has(clean)) {
+      terms.add(clean);
+    }
+  }
+  return [...terms].sort((a, b) => b.length - a.length || a.localeCompare(b));
+}
+
+function identifierTermsFrom(identifiers: readonly (string | null | undefined)[] | undefined): string[] {
+  const terms = new Set<string>();
+  for (const raw of identifiers ?? []) {
+    if (typeof raw !== "string") continue;
+    const cleaned = raw.normalize("NFC").trim();
+    if (cleaned.length >= 3) terms.add(cleaned.toLowerCase());
+  }
+  return [...terms].sort((a, b) => b.length - a.length || a.localeCompare(b));
+}
+
+/**
+ * Build normalized, longest-first redaction terms from a learner's PII denylist
+ * (legal name, preferred name, nicknames, guardian names, sibling names, school
+ * name, and id-linked identifiers).
+ */
+export function buildLearnerPiiDenylistTerms(denylist: LearnerPiiDenylist | null | undefined): LearnerPiiDenylistTerms {
+  if (!denylist) {
+    return { learnerTerms: [], familyFullNames: [], familyTerms: [], schoolTerms: [], identifierTerms: [], allTerms: [] };
+  }
+  const learnerTerms = learnerNameParts([
+    denylist.legalName,
+    denylist.preferredName,
+    ...(denylist.nicknames ?? []),
+  ]);
+  const learnerSet = new Set(learnerTerms);
+  const rawFamilyNames = [...(denylist.guardianNames ?? []), ...(denylist.siblingNames ?? [])];
+  const familyFullNames = normalizeFullNames(rawFamilyNames);
+  const familyTerms = learnerNameParts(rawFamilyNames).filter((term) => !learnerSet.has(term));
+  const schoolTerms = schoolTermsFrom(denylist.schoolName);
+  const identifierTerms = identifierTermsFrom(denylist.identifiers);
+  const allTerms = [...new Set([...learnerTerms, ...familyFullNames, ...familyTerms, ...schoolTerms, ...identifierTerms])].sort(
+    (a, b) => b.length - a.length || a.localeCompare(b),
+  );
+  return { learnerTerms, familyFullNames, familyTerms, schoolTerms, identifierTerms, allTerms };
+}
+
+function applyTermReplacement(
+  text: string,
+  terms: readonly string[],
+  replacement: string,
+  options: { preservePossessive?: boolean; skipOrdinaryLowercase?: boolean } = {},
+): string {
+  if (terms.length === 0) return text;
+  const { preservePossessive = false, skipOrdinaryLowercase = false } = options;
+  const pattern = preservePossessive
+    ? new RegExp(`(?<![\\p{L}\\p{N}])(${terms.map(escapeRegExp).join("|")})(['’]s|s['’]|['’]|s)?(?![\\p{L}\\p{N}])`, "giu")
+    : new RegExp(`(?<![\\p{L}\\p{N}])(${terms.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}])`, "giu");
+  return text.replace(pattern, (match: string, matched: string, tail?: string) => {
+    if (skipOrdinaryLowercase && matched === matched.toLowerCase() && ORDINARY_LOWERCASE_WORDS.has(matched)) {
+      return match;
+    }
+    return preservePossessive && tail ? `${replacement}'s` : replacement;
+  });
+}
+
+function redactWithTerms(
+  input: string,
+  terms: LearnerPiiDenylistTerms,
+  identifierReplacement: string,
+): string {
+  let text = input;
+  // 1. School names first so multi-word school names aren't partially split.
+  if (terms.schoolTerms.length > 0) {
+    text = applyTermReplacement(text, terms.schoolTerms, "the school", { skipOrdinaryLowercase: true });
+    text = text.replace(/\bthe school(?:\s+the school)+\b/giu, "the school");
+  }
+  // 2. Multi-word guardian/sibling names before individual learner surnames so
+  //    "Maria Carter" becomes "a family member" rather than "a family member the learner".
+  if (terms.familyFullNames.length > 0) {
+    text = applyTermReplacement(text, terms.familyFullNames, "a family member", { preservePossessive: true });
+  }
+  // 3. Learner terms (legal name, preferred name, nicknames).
+  if (terms.learnerTerms.length > 0) {
+    text = applyTermReplacement(text, terms.learnerTerms, LEARNER_NEUTRAL_PHRASE, {
+      preservePossessive: true,
+      skipOrdinaryLowercase: true,
+    });
+    text = text
+      .replace(/\bthe learner(?:\s+the learner)+('s)?/giu, (_m, poss: string | undefined) => `${LEARNER_NEUTRAL_PHRASE}${poss ?? ""}`)
+      .replace(/\bthe learner\s+[A-Z]\.(?=\s|,|$)/gu, LEARNER_NEUTRAL_PHRASE)
+      .replace(/\b[A-Z]\.\s+the learner\b/gu, LEARNER_NEUTRAL_PHRASE);
+  }
+  // 4. Remaining individual guardian/sibling name parts.
+  if (terms.familyTerms.length > 0) {
+    text = applyTermReplacement(text, terms.familyTerms, "a family member", {
+      preservePossessive: true,
+      skipOrdinaryLowercase: true,
+    });
+    text = text.replace(/\ba family member(?:\s+a family member)+('s)?/giu, (_m, poss: string | undefined) => `a family member${poss ?? ""}`);
+  }
+  // 5. Id-linked identifiers.
+  if (terms.identifierTerms.length > 0) {
+    text = applyTermReplacement(text, terms.identifierTerms, identifierReplacement);
+  }
+  return text;
+}
+
+/**
+ * Redact outbound text using a learner's expanded PII denylist (legal name,
+ * preferred name, nicknames, guardian names, sibling names, school name, and
+ * id-linked identifiers). Safe to apply to any text sent to a hosted model.
+ */
+export function redactTextWithLearnerDenylist(
+  text: string,
+  denylist: LearnerPiiDenylist | null | undefined,
+): string {
+  if (!text || !denylist) return text;
+  const terms = buildLearnerPiiDenylistTerms(denylist);
+  if (terms.allTerms.length === 0) return text;
+  const redacted = redactWithTerms(text.normalize("NFC"), terms, "[redacted]");
+  return capitaliseSentenceStarts(redacted.replace(/\s+([,.;:])/g, "$1").replace(/\s+/g, " ").trim());
+}
+
 function repositoryPiiDetectorFires(text: string): boolean {
   // The repository's own value-level PII detector (email, SSN, phone, token
   // shapes): @aivo/observability `redactForLogging`.
@@ -158,8 +425,11 @@ function capitaliseSentenceStarts(text: string): string {
     .replace(/^the learner\b/u, "The learner")
     .replace(/^an adult\b/u, "An adult")
     .replace(/^the school\b/u, "The school")
+    .replace(/^a family member\b/u, "A family member")
     .replace(/([.!?]\s+)the learner\b/gu, "$1The learner")
-    .replace(/([.!?]\s+)an adult\b/gu, "$1An adult");
+    .replace(/([.!?]\s+)an adult\b/gu, "$1An adult")
+    .replace(/([.!?]\s+)the school\b/gu, "$1The school")
+    .replace(/([.!?]\s+)a family member\b/gu, "$1A family member");
 }
 
 function truncateAtWord(text: string, limit: number): string {
@@ -169,39 +439,53 @@ function truncateAtWord(text: string, limit: number): string {
   return (lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:(\-–]+$/u, "");
 }
 
-/**
- * De-identify one goal statement, or refuse it. `nameParts` comes from
- * `learnerNameParts`; with none, nothing can be de-identified and every
- * statement is refused.
- */
-export function deidentifyGoalStatement(raw: unknown, nameParts: readonly string[]): DeidentifiedGoalStatement {
-  if (nameParts.length === 0) return { ok: false, reason: "no_learner_name" };
-  if (typeof raw !== "string") return { ok: false, reason: "empty" };
-  // One line of plain text: no control characters, no markup carriers.
-  let text = raw
-    .normalize("NFC")
-    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
-    .replace(/[`]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!text) return { ok: false, reason: "empty" };
+export interface DeidentifyGoalSyncOptions {
+  denylist?: LearnerPiiDenylist | null;
+  classifier?: (text: string) => boolean;
+}
 
-  // Refusals that must be judged on the text as written.
-  if (INSTRUCTION_LIKE.test(text)) return { ok: false, reason: "instruction_like" };
+export interface DeidentifyGoalAsyncOptions {
+  denylist?: LearnerPiiDenylist | null;
+  classifier?: PromptInjectionClassifier;
+}
+
+function mergeNamePartsWithDenylist(
+  nameParts: readonly string[],
+  denylist: LearnerPiiDenylist | null | undefined,
+): LearnerPiiDenylistTerms {
+  const fromDenylist = buildLearnerPiiDenylistTerms(denylist);
+  const combinedLearnerTerms = [...new Set([...fromDenylist.learnerTerms, ...nameParts.map((p) => p.toLowerCase())])].sort(
+    (a, b) => b.length - a.length || a.localeCompare(b),
+  );
+  const learnerSet = new Set(combinedLearnerTerms);
+  const familyTerms = fromDenylist.familyTerms.filter((t) => !learnerSet.has(t));
+  const allTerms = [...new Set([...combinedLearnerTerms, ...fromDenylist.familyFullNames, ...familyTerms, ...fromDenylist.schoolTerms, ...fromDenylist.identifierTerms])].sort(
+    (a, b) => b.length - a.length || a.localeCompare(b),
+  );
+  return {
+    learnerTerms: combinedLearnerTerms,
+    familyFullNames: fromDenylist.familyFullNames,
+    familyTerms,
+    schoolTerms: fromDenylist.schoolTerms,
+    identifierTerms: fromDenylist.identifierTerms,
+    allTerms,
+  };
+}
+
+function finalizeDeidentifiedGoal(
+  textAfterInjectionCheck: string,
+  nameParts: readonly string[],
+  denylist: LearnerPiiDenylist | null | undefined,
+): DeidentifiedGoalStatement {
+  let text = textAfterInjectionCheck;
   if (DATE_OF_BIRTH.test(text)) return { ok: false, reason: "date_of_birth" };
 
   text = text.replace(TITLED_ADULT, "an adult").replace(NAMED_SETTING, "the school ").replace(/\s+/g, " ");
 
-  const names = new RegExp(`(?<![\\p{L}\\p{N}])(${nameParts.map(escapeRegExp).join("|")})(['’]s|s['’]|['’]|s)?(?![\\p{L}\\p{N}])`, "giu");
-  text = text.replace(names, (match: string, name: string, tail: string | undefined) => {
-    if (name === name.toLowerCase() && ORDINARY_LOWERCASE_WORDS.has(name)) return match;
-    return tail ? `${LEARNER_NEUTRAL_PHRASE}'s` : LEARNER_NEUTRAL_PHRASE;
-  });
-  // "Jamal Carter" and "Jamal C." each become one phrase.
-  text = text
-    .replace(/\bthe learner(?:\s+the learner)+('s)?/giu, (_m, poss: string | undefined) => `${LEARNER_NEUTRAL_PHRASE}${poss ?? ""}`)
-    .replace(/\bthe learner\s+[A-Z]\.(?=\s|,|$)/gu, LEARNER_NEUTRAL_PHRASE)
-    .replace(/\b[A-Z]\.\s+the learner\b/gu, LEARNER_NEUTRAL_PHRASE);
+  const mergedTerms = mergeNamePartsWithDenylist(nameParts, denylist);
+  if (mergedTerms.allTerms.length > 0) {
+    text = redactWithTerms(text, mergedTerms, LEARNER_NEUTRAL_PHRASE);
+  }
 
   for (const pattern of DATE_PATTERNS) text = text.replace(pattern, "the target date");
   text = text.replace(/[<>{}]/g, " ").replace(/\s+([,.;:])/g, "$1").replace(/\s+/g, " ").trim();
@@ -214,6 +498,60 @@ export function deidentifyGoalStatement(raw: unknown, nameParts: readonly string
   text = truncateAtWord(capitaliseSentenceStarts(text), IEP_GOAL_SUMMARY_LIMITS.maxStatementChars);
   if (text.length < IEP_GOAL_SUMMARY_LIMITS.minStatementChars || text.split(" ").length < 4) return { ok: false, reason: "too_short" };
   return { ok: true, statement: text };
+}
+
+function normalizeRawGoal(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const text = raw
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .replace(/[`]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text || null;
+}
+
+/**
+ * De-identify one goal statement, or refuse it.
+ *
+ * WS4.3: When `nameParts` is empty (no `learners.name` on record), goals are
+ * no longer dropped wholesale — id-linked identifiers, optional denylist terms,
+ * titled adults, named settings, dates, and all PII/injection refusal gates
+ * still run.
+ */
+export function deidentifyGoalStatement(
+  raw: unknown,
+  nameParts: readonly string[],
+  options?: DeidentifyGoalSyncOptions,
+): DeidentifiedGoalStatement {
+  const text = normalizeRawGoal(raw);
+  if (!text) return { ok: false, reason: "empty" };
+
+  // Refusals that must be judged on the text as written (pass 1 + pass 2 + optional sync classifier).
+  if (screenTextForPromptInjectionSync(text, options?.classifier).flagged) {
+    return { ok: false, reason: "instruction_like" };
+  }
+  return finalizeDeidentifiedGoal(text, nameParts, options?.denylist);
+}
+
+/**
+ * Async variant of `deidentifyGoalStatement` that supports an async pluggable
+ * prompt-injection classifier hook in addition to pass 1 regex and pass 2
+ * language-agnostic structural checks.
+ */
+export async function deidentifyGoalStatementAsync(
+  raw: unknown,
+  nameParts: readonly string[],
+  options?: DeidentifyGoalAsyncOptions,
+): Promise<DeidentifiedGoalStatement> {
+  const text = normalizeRawGoal(raw);
+  if (!text) return { ok: false, reason: "empty" };
+
+  const screening = await screenTextForPromptInjection(text, options?.classifier);
+  if (screening.flagged) {
+    return { ok: false, reason: "instruction_like" };
+  }
+  return finalizeDeidentifiedGoal(text, nameParts, options?.denylist);
 }
 
 /** One goal as the selector reads it. `statement` is ALREADY de-identified, or null. */

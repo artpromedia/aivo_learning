@@ -18,7 +18,7 @@ export async function assertLearnerLifecycleCoverage(
   )}]::text[]`;
   const probes = [];
   for (const [key, name, columns] of LEARNER_LIFECYCLE_INVENTORY) {
-    if (covered.has(name)) continue;
+    if (covered.has(name) || name === "account_deletion_requests") continue; // governance retains request receipts
     if (["iep_source_documents", "iep_ingestions"].includes(name)) continue; // assessment-svc confirms separately
     const table = tables[key];
     if (!table) throw new Error("learner_lifecycle_schema_unclassified");

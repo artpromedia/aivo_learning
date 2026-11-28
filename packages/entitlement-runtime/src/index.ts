@@ -7,9 +7,12 @@
  */
 
 export {
+  isLearnerPlanResolutionError,
+  LearnerPlanResolutionError,
   loadLearnerPlan,
   toSubscriptionStatus,
   type EffectivePlan,
+  type LearnerPlanResolutionErrorCode,
 } from "./learner-plan.js";
 
 export {

@@ -10,5 +10,9 @@ import { BrainCloneWatch } from "@/components/brain-clone/BrainCloneWatch";
  */
 export default function BrainCloneWatchPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
-  return <BrainCloneWatch learnerId={learnerId} />;
+  return (
+    <main>
+      <BrainCloneWatch learnerId={learnerId} />
+    </main>
+  );
 }

@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FLOWS_DIR = join(ROOT, ".maestro", "flows");
+const FLOW_DIRS = ["flows", "acceptance"].map(dir => join(ROOT, ".maestro", dir));
 
 /** The canonical parent's server-stored interface language (required-state accountLanguage). */
 export const LOCALE_DOMAIN = "parent.language-preferences";
@@ -209,6 +209,8 @@ export const JOURNEY_GROUPS = {
       "deeplink-learner-quiz-warm",
       "deeplink-stage-homework-mode",
       "offline-resume",
+      "persona-s8-reserve",
+      "persona-s13-high-support",
     ],
   },
   "role-journeys": {
@@ -332,7 +334,7 @@ export function groupOf(flowName) {
  */
 export function coverage() {
   const onDisk = new Set(
-    readdirSync(FLOWS_DIR)
+    FLOW_DIRS.flatMap(dir => readdirSync(dir))
       .filter((f) => f.endsWith(".yaml"))
       .map((f) => f.replace(/\.yaml$/, "")),
   );

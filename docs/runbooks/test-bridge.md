@@ -1,0 +1,83 @@
+---
+status: current
+owner: ai-ml-and-infra
+last_verified: 2026-11-27
+---
+
+# Interim Anthropic Test Bridge Runbook (Decision D7 / Prompt T0)
+
+## Purpose
+
+Until AIVO's owned Qwen and Omni-Edu serving roles go live, the interim Anthropic test bridge lets staging and explicitly allow-listed test/pilot tenants exercise every model-backed journey end to end (tutoring, Homework Helper including photo OCR, lesson generation, leveling variants, and the red-team review agent) using the official `anthropic` Python SDK Messages API (`services/ai-svc/src/ai_svc/services/anthropic_test_bridge.py`).
+
+Production defaults are **unchanged**: `AIVO_TEST_BRIDGE_ENABLED` defaults to `false`, and `AIVO_LESSON_SCRIPT_MODE` in `values-production-learning-svc.yaml` remains `authored_only`.
+
+---
+
+## Configuration Reference
+
+All secrets and tenant lists live in Vault (never in Helm values files):
+
+| Variable | Service(s) | Default | Description |
+|---|---|---|---|
+| `AIVO_TEST_BRIDGE_ENABLED` | `ai-svc`, `learning-svc`, `assessment-svc`, `platform-admin` | `false` | Master switch for the interim test bridge. |
+| `AIVO_TEST_BRIDGE_TENANTS` | `ai-svc`, `learning-svc`, `assessment-svc` | `""` (empty = deny all) | Comma-separated allow-list of synthetic/test/pilot tenant IDs injected from Vault. |
+| `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` | `ai-svc`, `learning-svc`, `assessment-svc` | `""` | Tenants cut over back to owned serving (overrides `AIVO_TEST_BRIDGE_TENANTS`). |
+| `AIVO_TEST_BRIDGE_KILL_SWITCH` | `ai-svc`, `learning-svc`, `assessment-svc` | `false` | Emergency kill switch; degrades bridge traffic cleanly to deterministic fallback / reserve / authored with a structured alert log. |
+| `AIVO_TEST_BRIDGE_DAILY_CAP_CENTS` | `ai-svc` | `5000` (\$50/day) | Per-tenant daily spend cap in USD cents; exceeding it emits `test_bridge_cost_cap_exceeded` alert and degrades to fallback. |
+| `AIVO_TEST_BRIDGE_MODEL` | `ai-svc` | `claude-opus-5-5` | Default model ID for all 6 roles. |
+| `AIVO_TEST_BRIDGE_MODEL_<ROLE>` | `ai-svc` | inherits `AIVO_TEST_BRIDGE_MODEL` | Per-role override for `TUTOR`, `HOMEWORK`, `LESSON_GENERATION`, `LEVELING`, `REVIEWER`, `VISION_OCR`. |
+| `AIVO_TEST_BRIDGE_EFFORT_<ROLE>` | `ai-svc` | `low` (tutor/homework/vision_ocr), `medium` (lesson_generation/leveling/reviewer) | Explicit `output_config.effort` per role (adaptive thinking; no temperature/top_p/top_k sent). |
+| `AIVO_LESSON_SCRIPT_MODE` | `learning-svc` | `authored_only` | Set to `llm_test_bridge` in staging to generate for bridge tenants (falling back to reserve, then authored) while serving authored lessons to non-bridge tenants. |
+| `ANTHROPIC_API_KEY` | `ai-svc` | required when enabled | Sourced from `ai-common-secrets` in Vault. |
+
+---
+
+## Operations
+
+### 1. Enable the Test Bridge for a Tenant
+
+1. Confirm the tenant is synthetic or an approved pilot tenant and every synthetic learner has third-party AI consent recorded (the bridge enforces `learner_ref` and `has_third_party_ai_permission` with zero bypasses).
+2. Add the tenant ID to `AIVO_TEST_BRIDGE_TENANTS` in Vault (staging: `secret/data/aivo/staging/ai-common-secrets`).
+3. Ensure `AIVO_TEST_BRIDGE_ENABLED=true` and `AIVO_LESSON_SCRIPT_MODE=llm_test_bridge` in staging values (`infra/helm/aivo-service/values-staging-ai-svc.yaml` and `values-staging-learning-svc.yaml`).
+4. Roll `ai-svc`, `learning-svc`, and `assessment-svc` so pods pick up the synced ExternalSecret.
+5. Verify health and run the smoke check:
+   ```bash
+   AI_SVC_URL=https://ai-svc.staging.internal \
+   INTERNAL_AI_TOKEN="$INTERNAL_AI_TOKEN" \
+   TEST_BRIDGE_TENANT_ID=a1b00000-0001-4000-8000-000000000001 \
+   TEST_BRIDGE_LEARNER_ID=a1b00003-0001-4000-8000-000000000001 \
+   node scripts/smoke/test-bridge.mjs
+   ```
+
+### 2. Cut a Tenant Over to Owned Models
+
+1. Confirm owned model bindings (`aivo-tutor`, `aivo-educore`, `aivo-reasoner`, `aivo-vision`) are active for the tenant.
+2. Add the tenant ID to `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` in Vault (no need to wait for removing it from `AIVO_TEST_BRIDGE_TENANTS`; cutover takes immediate precedence).
+3. Roll `ai-svc`, `learning-svc`, and `assessment-svc`.
+4. Verify via `GET /api/ai/routing/status` (`testBridge.cutoverTenantCount`) and confirm zero `test_bridge_completion` logs for that tenant.
+5. To roll back a single tenant to the bridge, remove its ID from `AIVO_TEST_BRIDGE_CUTOVER_TENANTS`.
+
+### 3. Turn the Bridge Off Globally
+
+- **Immediate incident stop (no Helm diff required):** set `AIVO_TEST_BRIDGE_KILL_SWITCH=true` in Vault and restart `ai-svc`/`learning-svc`. Bridge calls degrade cleanly to deterministic fallback / reserve / authored and emit `test_bridge_kill_switch_active` alert logs.
+- **Clean disable:** set `AIVO_TEST_BRIDGE_ENABLED=false` (and restore `AIVO_LESSON_SCRIPT_MODE=authored_only` or certified `llm_required`). Every tenant returns to its pre-bridge behavior.
+
+---
+
+## Understanding Bridge Labels
+
+Every response, generated lesson, leveling variant, reserve item, OCR reading, and red-team review verdict produced through the bridge carries:
+
+- `provider: "anthropic"`
+- `model: "<model-id>"` (e.g. `claude-opus-5-5`)
+- `served_by: "test_bridge"`
+
+Admin and QA views (`/platform/model-readiness` in `apps/platform-admin`) render a **"Test model"** badge whenever `served_by === "test_bridge"` or `AIVO_TEST_BRIDGE_ENABLED=true`. Bridge outputs must **never** be described publicly as owned AIVO models or counted toward production owned-model certification.
+
+---
+
+## Dashboards & Alerts
+
+- Grafana dashboard: `infra/grafana/test-bridge-ops.json` (traffic, 24h spend, refusals by `stop_details.category`, SDK errors, daily cap / kill-switch degradations).
+- Live operator snapshot: `GET /api/ai/routing/status` (`testBridge` key).

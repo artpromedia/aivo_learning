@@ -1,20 +1,20 @@
 import { CaseManagerCenter } from "@/components/iep-canonical/CaseManagerCenter";
+import { getCurrentUser } from "@/lib/auth/session";
+import { CASELOAD_BRAIN_REVIEW_ROLES } from "./review-access";
 
 /**
  * Case-manager command center — design_handoff_iep_agent
  * `01-information-architecture.md` `/staff/me/caseload`.
  *
- * Lives under the `(staff)` route group (so it inherits `RoleAppShell` /
- * `(staff)/layout.tsx`'s outer teacher-therapist-parent gate) but nested
- * inside a literal `staff/` segment — a route group's parens are stripped
- * from the URL, but a plain folder inside one is not, so this resolves to
- * `/staff/me/caseload` while `(staff)/staff/layout.tsx` narrows the gate
- * further to teacher/therapist (parent excluded — see that file).
+ * The staff layout supplies the signed-in user's shell and gates caseload
+ * access. Case managers and counselors can also open Virtual Brain review
+ * from the rows returned for their caseload.
  *
  * `CaseManagerCenter` is entirely client-fetched against the canonical IEP
  * plane and renders the honest "canonical plane not enabled" state itself
  * when `iep_canonical_cutover` is off for the tenant.
  */
-export default function StaffCaseloadPage() {
-  return <CaseManagerCenter />;
+export default async function StaffCaseloadPage() {
+  const user = await getCurrentUser();
+  return <CaseManagerCenter showBrainReviewLink={Boolean(user && CASELOAD_BRAIN_REVIEW_ROLES.includes(user.role))} />;
 }

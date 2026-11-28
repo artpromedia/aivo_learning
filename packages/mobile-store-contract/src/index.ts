@@ -755,3 +755,87 @@ export function releaseProfileForEnv(
 ): MobileReleaseProfile {
   return (env[FOCUS_ENABLED_ENV] ?? "").trim() === "true" ? "focus-future" : "initial";
 }
+
+/* --------------- Production Apple release boot-time check (PR1 / B6) --------------- */
+
+export const REQUIRED_PRODUCTION_APPLE_ENV_VARS = [
+  STORE_ENV_VARS.appleAppAppleId, // APPLE_APP_APPLE_ID
+  STORE_ENV_VARS.ascAppId, // ASC_APP_ID
+  STORE_ENV_VARS.appleTeamId, // NEXT_PUBLIC_APPLE_TEAM_ID
+] as const;
+
+const APPLE_NUMERIC_ID_RE = /^\d{6,15}$/;
+const APPLE_TEAM_ID_RE = /^[A-Z0-9]{10}$/;
+
+/**
+ * Validate the three production Apple release values required for StoreKit
+ * verification, App Store Connect submission, and Universal Links (AASA):
+ *   - APPLE_APP_APPLE_ID (6-15 digit App Store Connect numeric app id)
+ *   - ASC_APP_ID (6-15 digit App Store Connect numeric app id)
+ *   - NEXT_PUBLIC_APPLE_TEAM_ID (10-char alphanumeric Apple Developer Team ID)
+ */
+export function checkProductionAppleReleaseEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): StoreIdentityIssue[] {
+  const issues: StoreIdentityIssue[] = [];
+  const checkNumeric = (field: string) => {
+    const val = (env[field] ?? "").trim();
+    if (!val) {
+      issues.push({
+        field,
+        value: "",
+        problem: "required in production (missing or empty — inject from Vault / release vars)",
+      });
+    } else if (!APPLE_NUMERIC_ID_RE.test(val)) {
+      issues.push({
+        field,
+        value: val,
+        problem: "must be a 6-15 digit numeric App Store Connect app id",
+      });
+    }
+  };
+  checkNumeric(STORE_ENV_VARS.appleAppAppleId);
+  checkNumeric(STORE_ENV_VARS.ascAppId);
+
+  const teamId = (env[STORE_ENV_VARS.appleTeamId] ?? "").trim();
+  if (!teamId) {
+    issues.push({
+      field: STORE_ENV_VARS.appleTeamId,
+      value: "",
+      problem: "required in production for Universal Links (apple-app-site-association)",
+    });
+  } else if (!APPLE_TEAM_ID_RE.test(teamId) || teamId.includes("PLACEHOLDER")) {
+    issues.push({
+      field: STORE_ENV_VARS.appleTeamId,
+      value: teamId,
+      problem: "must be a 10-character uppercase alphanumeric Apple Developer Team ID",
+    });
+  }
+
+  const aId = (env[STORE_ENV_VARS.appleAppAppleId] ?? "").trim();
+  const ascId = (env[STORE_ENV_VARS.ascAppId] ?? "").trim();
+  if (aId && ascId && APPLE_NUMERIC_ID_RE.test(aId) && APPLE_NUMERIC_ID_RE.test(ascId) && aId !== ascId) {
+    issues.push({
+      field: STORE_ENV_VARS.appleAppAppleId,
+      value: aId,
+      problem: `must match ${STORE_ENV_VARS.ascAppId} (${ascId})`,
+    });
+  }
+  return issues;
+}
+
+/**
+ * Boot-time guard throwing a clear error listing every missing or malformed
+ * production Apple release identifier (APPLE_APP_APPLE_ID, ASC_APP_ID,
+ * NEXT_PUBLIC_APPLE_TEAM_ID).
+ */
+export function assertProductionAppleReleaseEnv(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): void {
+  const issues = checkProductionAppleReleaseEnv(env);
+  if (issues.length === 0) return;
+  const details = issues.map((i) => `  - ${i.field}: ${i.problem}`).join("\n");
+  throw new Error(
+    `Production Apple release environment check failed (PR1 / B6). Required values (${REQUIRED_PRODUCTION_APPLE_ENV_VARS.join(", ")}) are missing or invalid:\n${details}`,
+  );
+}

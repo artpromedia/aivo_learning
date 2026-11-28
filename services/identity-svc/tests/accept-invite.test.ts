@@ -818,6 +818,39 @@ test("request-new: rate-limited past the stricter per-IP cap", { skip: SKIP }, a
   }
 });
 
+test("invitation context records a private receipt only for a successful disclosure", { skip: SKIP }, async (t) => {
+  const { auditEvents, districtAdminInvites } = await import("@aivo/db");
+  const { eq, and } = await import("drizzle-orm");
+  const { app, db } = await bootstrap();
+  t.after(() => teardown(app, db));
+  const seed = await seedInvite(db, { role: "TEACHER" });
+  const flag = process.env.AIVO_AUTH_ENTRY_V2;
+  process.env.AIVO_AUTH_ENTRY_V2 = "true";
+  try {
+    const view = (token: string) => app.inject({
+      method: "POST", url: "/api/auth/invitations/context", remoteAddress: "192.0.2.9", payload: { token },
+    });
+    const ok = await view(seed.rawToken);
+    assert.equal(ok.statusCode, 200, ok.body);
+    assert.equal(ok.headers["cache-control"], "no-store");
+    assert.equal(ok.json().email, seed.email);
+    assert.equal(Object.hasOwn(ok.json(), "auditTenantId"), false);
+
+    await db.update(districtAdminInvites).set({ revokedAt: new Date() }).where(eq(districtAdminInvites.id, seed.inviteId));
+    assert.equal((await view(seed.rawToken)).statusCode, 410);
+    assert.equal((await view(crypto.randomBytes(32).toString("hex"))).statusCode, 404);
+    const receipts = await db.select({
+      actor: auditEvents.userId, resource: auditEvents.resourceType, resourceId: auditEvents.resourceId,
+      details: auditEvents.details, ip: auditEvents.ipAddress, agent: auditEvents.userAgent,
+    }).from(auditEvents).where(and(eq(auditEvents.tenantId, seed.tenantId), eq(auditEvents.eventType, "invitation_context_viewed")));
+    assert.deepEqual(receipts, [{ actor: null, resource: "invitation", resourceId: null, details: {}, ip: null, agent: null }]);
+  } finally {
+    if (flag === undefined) delete process.env.AIVO_AUTH_ENTRY_V2;
+    else process.env.AIVO_AUTH_ENTRY_V2 = flag;
+    await cleanup(db, seed);
+  }
+});
+
 // Kept LAST: it deliberately exhausts the preview bucket for this IP hash.
 test("invite preview: rate-limited past the per-IP cap with Retry-After", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();

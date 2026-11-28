@@ -71,6 +71,8 @@ import {
   MODEL_POLICY_VERSION,
 } from "../src/services/lesson-script-versions.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -171,7 +173,7 @@ test("a pause refuses exactly the starts generation writes", () => {
 // ---------------------------------------------------------------------------
 
 test("llm_preferred is rejected at boot for staging and production, with or without the kill switch", () => {
-  assert.deepEqual([...DEPLOYABLE_LESSON_SCRIPT_MODES], ["llm_required", "authored_only"]);
+  assert.deepEqual([...DEPLOYABLE_LESSON_SCRIPT_MODES], ["llm_required", "llm_test_bridge", "authored_only"]);
   for (const prodLike of [{ NODE_ENV: "staging" }, { NODE_ENV: "production" }, { ENV: "staging" }, { ENV: "production" }]) {
     for (const kill of [{}, { [GENERATED_LESSONS_KILL_ENV]: "true" }, { [GENERATED_LESSONS_FLAG_ENV]: "false" }]) {
       const env = { ...prodLike, ...kill, [LESSON_SCRIPT_MODE_ENV]: "llm_preferred" };
@@ -666,12 +668,14 @@ test("[stub generation] an in-flight generated session stays pinned across a pau
   assert.equal(resumed.body.lesson.title, "Stub Generated Lesson");
   assert.equal(resumed.body.stepIndex, 1);
 
-  // It is still graded against the script it was served.
+  // It is still graded against the script it was served (the keyed choice at its served position).
+  const [servedSession] = await sessionsOf(learner.learnerId);
+  const s2Key = (servedSession.sessionData as any).lessonShell.lesson.steps.find((s: any) => s.id === "s2").choices.findIndex((c: any) => c.correct);
   const answer = await app.inject({
     method: "POST",
     url: `/api/learning/lesson-shell/${sessionId}/answer`,
     headers: { authorization: `Bearer ${learner.token}` },
-    payload: { stepId: "s2", response: { choiceIndex: 0 }, clientEventId: `c10-ans-${randomUUID().slice(0, 8)}` },
+    payload: { stepId: "s2", response: { choiceIndex: s2Key }, clientEventId: `c10-ans-${randomUUID().slice(0, 8)}` },
   });
   assert.equal(answer.statusCode, 200);
   assert.equal(answer.json().result, "correct");

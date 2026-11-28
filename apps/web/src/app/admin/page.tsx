@@ -6,6 +6,7 @@ import { buildCustomerAdminDashboard } from "@/lib/admin-dashboard/build-dashboa
 import { AdminDashboardShell } from "@/components/admin/dashboard/AdminDashboardShell";
 import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
 import { PermissionChangedState } from "@/components/admin/dashboard/PermissionChangedState";
+import { DistrictFirstRunChecklist } from "@/components/admin/DistrictFirstRunChecklist";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,7 @@ export default async function AdminOverviewPage({
   // drawer (SPEC §12) — the truthful "why there is no score yet" record.
   return (
     <AdminDashboardShell vm={vm}>
+      {vm.role === "district_admin" && <DistrictFirstRunChecklist />}
       {vm.role === "district_admin" && <LaunchEntry area="district" />}
       {vm.role === "school_admin" && !!vm.scope.schoolId && <LaunchEntry area="school" school={vm.scope.schoolId} />}
       {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}

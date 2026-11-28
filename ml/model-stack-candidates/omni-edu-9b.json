@@ -107,5 +107,85 @@
       "runtimeImageDigest": null,
       "runtimeBuild": "llama.cpp-hip-pending-pin"
     }
+  ],
+  "acquisitionChecklist": {
+    "sourceRevisionPinning": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "40-character Hugging Face commit SHA pinned in sourceRevision from live quarantine fetch of hf:lhpku20010120/Omni-Edu-9B",
+      "owner": "ml-platform-engineer",
+      "verifiedAt": null
+    },
+    "weightLicenseAndLegalReview": {
+      "status": "open",
+      "blocking": true,
+      "publisherAccount": "lhpku20010120",
+      "publisherType": "personal_hf_account",
+      "requiredEvidence": "Captured LICENSE/NOTICE text digests (weightLicenseRecord.licenseTextDigest, noticeDigest) plus signed legal review confirming commercial and redistribution rights for a personal Hugging Face publisher",
+      "owner": "legal-reviewer",
+      "verifiedAt": null
+    },
+    "offlineSafetensorsVerification": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "Offline safetensors header/tensor verification and SHA-256 digests populated for bf16 weights, tokenizer, chat template, processor, and vision projector (GGUF remains inference-only)",
+      "owner": "security-reviewer",
+      "verifiedAt": null
+    },
+    "fourReviewerLadder": {
+      "status": "open",
+      "blocking": true,
+      "requiredRungs": [
+        "01-security",
+        "02-legal",
+        "03-educational",
+        "04-release"
+      ],
+      "completedRungs": [],
+      "requiredEvidence": "Four distinct human reviewer signatures advancing snapshot to approved_for_adaptation under ml/approvals/omni-edu-9b/",
+      "owner": "release-authority",
+      "verifiedAt": null
+    },
+    "baseModelLineageAudit": {
+      "status": "open",
+      "blocking": true,
+      "requiredBy": "WS9",
+      "requiredEvidence": "Inspect frozen config.json, tokenizer vocab, and architecture metadata to confirm whether Omni-Edu-9B derives from Qwen; required before claiming cross-family reviewer independence",
+      "derivedFromQwen": null,
+      "owner": "ml-platform-engineer",
+      "verifiedAt": null
+    }
+  },
+  "openItems": [
+    {
+      "id": "OMNI9B-ACQ-01",
+      "gate": "sourceRevisionPinning",
+      "status": "open",
+      "summary": "Pin sourceRevision to an immutable 40-char HF commit SHA via quarantine acquisition (live HF access required)."
+    },
+    {
+      "id": "OMNI9B-ACQ-02",
+      "gate": "weightLicenseAndLegalReview",
+      "status": "open",
+      "summary": "Capture verbatim weight license text + SHA-256 digest and complete legal review for personal HF publisher lhpku20010120 (commercial & redistribution terms)."
+    },
+    {
+      "id": "OMNI9B-ACQ-03",
+      "gate": "offlineSafetensorsVerification",
+      "status": "open",
+      "summary": "Verify BF16 safetensors weights offline and record pinned weightsDigest, tokenizerDigest, chatTemplateDigest, processorDigest, and runtimeImageDigest."
+    },
+    {
+      "id": "OMNI9B-ACQ-04",
+      "gate": "fourReviewerLadder",
+      "status": "open",
+      "summary": "Execute 4-distinct-reviewer approval ladder (security, legal, educational, release) to reach approved_for_adaptation."
+    },
+    {
+      "id": "OMNI9B-ACQ-05",
+      "gate": "baseModelLineageAudit",
+      "status": "open",
+      "summary": "WS9 lineage audit: confirm whether Omni-Edu-9B derives from Qwen before allowing cross-family review pairing with Qwen pools."
+    }
   ]
 }

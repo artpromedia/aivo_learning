@@ -13,6 +13,7 @@
  * useful account and security history (when they signed in, from where, what
  * passkeys and consents exist) with nothing usable to authenticate as them.
  */
+import { eraseFamilyIdentity } from "../services/family-identity-erasure.js";
 import type { FastifyInstance } from "fastify";
 import {
   exportProjection,
@@ -23,6 +24,7 @@ import {
 } from "@aivo/enterprise-core";
 import {
   users,
+  adultRecoveryPhones,
   learners,
   learnerProvisionOperations,
   notificationPushDispatches,
@@ -37,7 +39,7 @@ import {
   gradeRollovers,
   userOnboardingConfirmations,
 } from "@aivo/db";
-import { eq, or, and, inArray } from "drizzle-orm";
+import { eq, or, and, inArray, isNotNull } from "drizzle-orm";
 
 /**
  * Exportable fields per table. EXCLUDED on purpose, and why:
@@ -120,7 +122,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     service: "identity-svc",
 
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
-      if (!db) return { counts: {} };
+      if (!db) throw new Error("identity_governance_store_unavailable");
+      const family = await eraseFamilyIdentity(db, req);
+      if (family) return family;
       const uid = req.subjectId;
       const related = await db.select({ id: learners.id }).from(learners).where(or(eq(learners.id, uid), eq(learners.userId, uid), eq(learners.parentId, uid)));
       const operationScope = or(eq(learnerProvisionOperations.actorId, uid), inArray(learnerProvisionOperations.learnerId, [uid, ...related.map((r: any) => r.id)]));
@@ -130,6 +134,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
       // they parent) and their own welcome confirmations.
       const rollovers = await db.delete(gradeRollovers).where(inArray(gradeRollovers.learnerId, [uid, ...related.map((r: any) => r.id)])).returning({ id: gradeRollovers.id });
       const confirmations = await db.delete(userOnboardingConfirmations).where(eq(userOnboardingConfirmations.userId, uid)).returning({ id: userOnboardingConfirmations.id });
+
+      const recoveryContacts = await db.delete(adultRecoveryPhones)
+        .where(eq(adultRecoveryPhones.userId, uid)).returning({ id: adultRecoveryPhones.userId });
 
       const [sess, mfa, mfaRec, webauthn, pwHistory, pwReset, adminSess, consent, user] =
         await Promise.all([
@@ -164,6 +171,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          adult_recovery_contacts: recoveryContacts.length,
           learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
           grade_rollovers: rollovers.length,
@@ -197,6 +205,10 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
         .from(userOnboardingConfirmations)
         .where(eq(userOnboardingConfirmations.userId, uid));
 
+      const recoveryContacts = await db.select({
+        ending: adultRecoveryPhones.lastFour, verifiedAt: adultRecoveryPhones.verifiedAt,
+      }).from(adultRecoveryPhones).where(and(eq(adultRecoveryPhones.userId, uid), isNotNull(adultRecoveryPhones.verifiedAt)));
+
       // PROJECTED, not select-all: the excluded columns never leave the
       // database, so they cannot reach a heap dump or a logged object
       // either. An allowlist typo throws rather than silently dropping a
@@ -222,6 +234,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          adult_recovery_contacts: recoveryContacts.length,
           learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
           grade_rollovers: rollovers.length,
@@ -232,6 +245,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           consent_records: consent.length,
         },
         bundle: {
+          adult_recovery_contacts: recoveryContacts,
           learner_provision_operations: operationRows,
           notification_push_dispatches: pushDispatches,
           grade_rollovers: rollovers,

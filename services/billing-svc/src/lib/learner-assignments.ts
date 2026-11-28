@@ -23,8 +23,11 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { authorizeEnrollment, hasEnrollmentPolicy, withEnrollmentTransaction } from "./enrollment-qualification.js";
 import {
   effectiveLearnerPlanAssignments,
+  enterpriseContracts,
+  enterpriseSeatAssignments,
   learnerPlanAssignments,
   learnerSubjectSelections,
+  seatPools,
   subscriptions,
   learners,
   tenants,
@@ -41,6 +44,19 @@ import {
   type PlanId,
   type SubjectId,
 } from "@aivo/billing-entitlements";
+import { LearnerPlanResolutionError } from "@aivo/entitlement-runtime";
+import { billingRouteLog } from "./route-log.js";
+
+/**
+ * D-13: true only for Postgres `undefined_table` (SQLSTATE 42P01), which is
+ * what a minimal unit-test database without the seat tables raises. Every
+ * other read failure means the learner's plan is unknown and must not
+ * resolve to Free.
+ */
+function isUndefinedTable(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "42P01" || e?.cause?.code === "42P01";
+}
 
 const ACTIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"];
 
@@ -390,14 +406,50 @@ export interface EffectivePlan {
   accountOwnerId: string | null;
 }
 
+function isSponsoredAssignmentExpired(assignment: any, now: Date): boolean {
+  if (assignment?.sponsorshipType !== "enterprise") return false;
+  const status = String(assignment.status ?? "").trim().toLowerCase();
+  if (status === "expired" || status === "suspended") return true;
+  const graceEnd = assignment.graceEndsAt ? new Date(assignment.graceEndsAt).getTime() : null;
+  if (graceEnd != null && Number.isFinite(graceEnd)) return graceEnd <= now.getTime();
+  const periodEnd = assignment.currentPeriodEnd ? new Date(assignment.currentPeriodEnd).getTime() : null;
+  if (periodEnd != null && Number.isFinite(periodEnd)) return periodEnd <= now.getTime();
+  return false;
+}
+
+function contractLiveState(contract: any, now: Date): { live: boolean; status: string } {
+  const rawStatus = String(contract.status ?? "active").trim().toLowerCase();
+  if (rawStatus === "suspended" || rawStatus === "expired") return { live: false, status: rawStatus };
+  if (contract.startsAt && new Date(contract.startsAt).getTime() > now.getTime()) {
+    return { live: false, status: "pending" };
+  }
+  const endsAt = contract.endsAt ? new Date(contract.endsAt).getTime() : null;
+  const graceEndsAt = contract.graceEndsAt ? new Date(contract.graceEndsAt).getTime() : null;
+  if (endsAt != null && Number.isFinite(endsAt) && endsAt <= now.getTime()) {
+    if (graceEndsAt != null && Number.isFinite(graceEndsAt) && graceEndsAt > now.getTime()) {
+      return { live: true, status: "grace" };
+    }
+    return { live: false, status: "expired" };
+  }
+  if (rawStatus === "grace") {
+    if (graceEndsAt != null && Number.isFinite(graceEndsAt) && graceEndsAt <= now.getTime()) {
+      return { live: false, status: "expired" };
+    }
+    return { live: true, status: "grace" };
+  }
+  return { live: true, status: rawStatus === "pilot" ? "trialing" : "active" };
+}
+
 /**
- * The learner's effective plan: the per-learner assignment when present,
- * else the tenant subscription (grandfathered all-access), else Free.
+ * The learner's effective plan: the per-learner assignment (or active
+ * enterprise seat assignment) when present, else the tenant subscription
+ * (grandfathered single-learner fallback), else Free.
  */
 export async function loadLearnerEffectivePlan(
   db: any,
   learnerId: string,
   tenantId: string | null,
+  now: Date = new Date(),
 ): Promise<EffectivePlan> {
   const [assignment] = await db
     .select()
@@ -409,35 +461,105 @@ export async function loadLearnerEffectivePlan(
   const selections = await loadActiveSelections(db, learnerId);
 
   if (assignment && ACTIVE_ASSIGNMENT_STATUSES.includes(assignment.status)) {
-    return {
-      source: "assignment",
-      learnerId,
-      tenantId: assignment.tenantId ?? tenantId,
-      planId: assignment.planId as PlanId,
-      planVersion: assignment.planVersion,
-      isFamilyTrial: assignment.isFamilyTrial === true,
-      status: assignment.status,
-      sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
-      storedPlan: assignment.planId,
-      currentPeriodEnd: assignment.currentPeriodEnd ?? null,
-      cancelAtPeriodEnd: Boolean(assignment.cancelAtPeriodEnd),
-      enterpriseContractId: assignment.enterpriseContractId ?? null,
-      selectedSubjects: selections,
-      accountOwnerId: assignment.accountOwnerId ?? null,
-    };
+    if (!isSponsoredAssignmentExpired(assignment, now)) {
+      return {
+        source: "assignment",
+        learnerId,
+        tenantId: assignment.tenantId ?? tenantId,
+        planId: assignment.planId as PlanId,
+        planVersion: assignment.planVersion,
+        isFamilyTrial: assignment.isFamilyTrial === true,
+        status: assignment.status,
+        sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
+        storedPlan: assignment.planId,
+        currentPeriodEnd: assignment.currentPeriodEnd ?? null,
+        cancelAtPeriodEnd: Boolean(assignment.cancelAtPeriodEnd),
+        enterpriseContractId: assignment.enterpriseContractId ?? null,
+        selectedSubjects: selections,
+        accountOwnerId: assignment.accountOwnerId ?? null,
+      };
+    }
+  }
+
+  // J1.2: Active enterprise seat assignment covers learners 1..N under a
+  // district or sponsor contract without falling back to the 1-learner rule.
+  try {
+    const [seat] = await db
+      .select()
+      .from(enterpriseSeatAssignments)
+      .where(
+        and(
+          eq(enterpriseSeatAssignments.learnerId, learnerId),
+          eq(enterpriseSeatAssignments.status, "active"),
+        ),
+      )
+      .orderBy(desc(enterpriseSeatAssignments.assignedAt))
+      .limit(1);
+    if (seat) {
+      const [contract] = await db
+        .select()
+        .from(enterpriseContracts)
+        .where(eq(enterpriseContracts.id, seat.contractId))
+        .limit(1);
+      if (contract) {
+        const validity = contractLiveState(contract, now);
+        if (validity.live) {
+          let poolPlanId: string | null = null;
+          try {
+            const [pool] = await db
+              .select({ planId: seatPools.planId })
+              .from(seatPools)
+              .where(eq(seatPools.tenantId, contract.tenantId))
+              .limit(1);
+            poolPlanId = pool?.planId ?? null;
+          } catch (err) {
+            if (!isUndefinedTable(err)) {
+              billingRouteLog.logger.error({ err, learnerId }, "seat pool read failed while resolving a learner plan");
+              throw new LearnerPlanResolutionError(
+                "seat_pool_lookup_failed",
+                learnerId,
+                "The contract's seat pool could not be read, so the learner's plan tier is unknown.",
+                { cause: err },
+              );
+            }
+            poolPlanId = null;
+          }
+          const norm = normalizeStoredPlan(poolPlanId ?? "enterprise");
+          return {
+            source: "assignment",
+            learnerId,
+            tenantId: tenantId ?? contract.tenantId,
+            planId: norm.planId,
+            planVersion: PLAN_CATALOG[norm.planId].version,
+            isFamilyTrial: false,
+            status: validity.status,
+            sponsorshipType: "enterprise",
+            storedPlan: poolPlanId ?? norm.planId,
+            currentPeriodEnd: contract.endsAt ?? null,
+            cancelAtPeriodEnd: false,
+            enterpriseContractId: contract.id,
+            selectedSubjects: selections,
+            accountOwnerId: null,
+          };
+        }
+      }
+    }
+  } catch (err) {
+    if (err instanceof LearnerPlanResolutionError) throw err;
+    if (!isUndefinedTable(err)) {
+      billingRouteLog.logger.error({ err, learnerId }, "enterprise seat read failed while resolving a learner plan");
+      throw new LearnerPlanResolutionError(
+        "enterprise_seat_lookup_failed",
+        learnerId,
+        "The learner's enterprise seat could not be read, so their plan is unknown.",
+        { cause: err },
+      );
+    }
+    // Seat tables absent (minimal unit-test database): continue to the tenant fallback.
   }
 
   // Fall back to the tenant subscription (legacy/grandfathered) — but never
-  // in a way that lets ONE subscription cover TWO learners. Subscriptions
-  // are strictly per learner, so the fallback only applies while sharing is
-  // structurally impossible:
-  //   • 0 learner rows (district/pilot tenants whose roster lives elsewhere;
-  //     enterprise seat assignments govern those learners individually), or
-  //   • exactly 1 learner row AND it is this learner — the subscription
-  //     unambiguously belongs to them, so grandfathered access survives.
-  // With 2+ learners the tenant row can no longer answer "whose subscription
-  // is this?", so every learner without a per-learner assignment resolves to
-  // Free instead of all of them sharing one payment.
+  // in a way that lets ONE consumer subscription cover TWO learners.
   if (tenantId) {
     const tenantLearners = await db
       .select({ id: learners.id, releasedAt: learners.districtReleasedAt })

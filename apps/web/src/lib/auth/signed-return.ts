@@ -30,9 +30,10 @@ export interface AuthReturnState {
   org?: string;
   /** Locale active at entry. */
   locale?: string;
+  intent?: string;
 }
 
-const STATE_KEYS = ["returnTo", "plan", "invite", "org", "locale"] as const;
+const STATE_KEYS = ["returnTo", "plan", "invite", "org", "locale", "intent"] as const;
 const MAX_FIELD_LENGTH = 512;
 
 /**
@@ -56,6 +57,7 @@ function sanitize(state: AuthReturnState): AuthReturnState {
       out[key] = value;
     }
   }
+  if (state.intent === "signup") out.intent = "signup";
   return out;
 }
 

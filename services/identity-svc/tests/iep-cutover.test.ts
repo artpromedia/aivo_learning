@@ -132,6 +132,7 @@ async function cutOver(db: any, tables: any, tenantId: string): Promise<void> {
 
 async function seedCutoverReadiness(db: any, tables: any, tenantId: string, signedBy: string) {
   const { eq } = await import("drizzle-orm");
+  const { migrationOwnershipDigest } = await import("@aivo/db");
   const parityIso = new Date(Date.now() + 1_000).toISOString();
   const [run] = await db
     .insert(tables.spedMigrationRuns)
@@ -142,12 +143,12 @@ async function seedCutoverReadiness(db: any, tables: any, tenantId: string, sign
       dryRun: false,
       sourceFiles: [{ name: "iep_profiles", sha256: "00", rows: 0 }],
       tallies: { inventoried: 1, mapped: 1, imported: 1, rejected: 0, conflicts: 0, reconciled: 1 },
-      reconciliationReportRef: `parity:clean:0:${parityIso}`,
       signedBy,
       signedAt: new Date(),
       appliedAt: new Date(),
     } as any)
     .returning();
+  const reconciliationReportRef = `parity:clean:0:${parityIso}|ownership-v1=${await migrationOwnershipDigest(db, tenantId, run.id)}`;
   const [receipt] = await db
     .insert(tables.spedMigrationReceipts)
     .values({
@@ -159,14 +160,14 @@ async function seedCutoverReadiness(db: any, tables: any, tenantId: string, sign
       tallies: { inventoried: 1, mapped: 1, imported: 1, rejected: 0, conflicts: 0, reconciled: 1 },
       conflictSummary: {},
       dryRun: false,
-      reconciliationReportRef: `parity:clean:0:${parityIso}`,
+      reconciliationReportRef,
       signedBy,
       signedAt: new Date(),
     } as any)
     .returning();
   await db
     .update(tables.spedMigrationRuns)
-    .set({ rollbackRef: receipt.id })
+    .set({ rollbackRef: receipt.id, reconciliationReportRef })
     .where(eq(tables.spedMigrationRuns.id, run.id));
   return { run, receipt };
 }

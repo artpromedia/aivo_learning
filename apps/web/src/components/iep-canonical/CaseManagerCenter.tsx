@@ -87,7 +87,7 @@ interface LearnerRow {
 
 type Boot = "loading" | "ready" | "not_enabled" | "retired" | "unauthenticated" | "denied" | "error";
 
-export function CaseManagerCenter() {
+export function CaseManagerCenter({ showBrainReviewLink = false }: { showBrainReviewLink?: boolean }) {
   const t = useTranslations("iep.canonical.caseManager");
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
@@ -291,7 +291,7 @@ export function CaseManagerCenter() {
         {rows.length > 0 && (
           <ul className="flex min-w-0 flex-col gap-3">
             {sorted.map((r) => (
-              <LearnerActionCard key={r.learnerId} row={r} />
+              <LearnerActionCard key={r.learnerId} row={r} showBrainReviewLink={showBrainReviewLink} />
             ))}
           </ul>
         )}
@@ -300,9 +300,10 @@ export function CaseManagerCenter() {
   );
 }
 
-function LearnerActionCard({ row }: { row: LearnerRow }) {
+function LearnerActionCard({ row, showBrainReviewLink }: { row: LearnerRow; showBrainReviewLink: boolean }) {
   const t = useTranslations("iep.canonical.caseManager");
   const tName = useTranslations("iep.canonical");
+  const tBrain = useTranslations("brain.districtReview");
   return (
     <li className="rounded-lg border border-default bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -314,9 +315,16 @@ function LearnerActionCard({ row }: { row: LearnerRow }) {
             <span className="text-xs font-bold text-muted-strong">{t("lifecycleUnavailable")}</span>
           )}
         </div>
-        <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className={STAFF_LINK}>
-          {t("openLearnerIep")}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className={STAFF_LINK}>
+            {t("openLearnerIep")}
+          </Link>
+          {showBrainReviewLink && (
+            <Link href={`/staff/me/caseload/${encodeURIComponent(row.learnerId)}/brain`} className={STAFF_LINK}>
+              {tBrain("reviewLink")}
+            </Link>
+          )}
+        </div>
       </div>
 
       {row.actions.length === 0 ? (

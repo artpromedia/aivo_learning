@@ -123,6 +123,40 @@ jobs:
             "feat(learning-svc,ai-svc,db): send de-identified IEP goal statements to the lesson generator and reject a lesson that reveals them (CR-E)"
             "feat(learning-svc,ai-svc,lesson-shell): serve no authored lesson under llm_required, and name homework as the Socratic stage it is (CR-E)"
             "feat(tutor-svc,ai-svc): authorized solution reveal for the Homework Helper (CR-F)"
+            # Pushed on release/completeness before PR #505 ran commitlint;
+            # rewriting them would force-push the release branch. New commits
+            # use Conventional Commits with the ledger ID in the subject.
+            "CMP0: record integrated branches, launch decisions and runtime proof requirements"
+            "CMP0: enable approved account-entry flags in exact-release mobile test builds"
+            "CMP0: record current source heads, replacement mobile run and staging access"
+            "CMP0: record the manually dispatched build and live staging dependencies"
+            "CMP0: record unconfigured staff single sign-on and staging resume criteria"
+            "CMP0: record successful build certification and the newer release revision"
+            "CMP0: record Android invitation failure and verified web configuration check"
+            "CMP0: add staging-only workforce OIDC setup instructions"
+            "CMP0: add repeatable completeness audit tenant fixture and seed script"
+            "CMP0: mirror audit learners into apps/web DB for device pairing"
+            "CMP0: add local full-stack runner and Stage 0 Playwright verifier"
+            "CMP0: record Stage 0 live verification evidence and checkpoint"
+            "CMP0: record draft PR #505 in PROGRESS.md"
+            # Pushed on release/completeness with comma-joined scope; never rewrite history.
+            "fix(web,tutor,ci): CMP10 forward JWT role in BFF, guard homework UUID, allowlist audit seeder"
+            # Pushed on release/completeness during Phase 1 red-team integration (860c5063..ed3e9eef);
+            # rewriting pushed history would invalidate stacked peer wip/* branches. New commits use single scopes.
+            "Recheck mutable erasure owners and reject late writes to private family records"
+            "Use family sharing for teacher homework on mobile and refresh typed service clients"
+            "Use the in-force IEP across family and staff reporting and verify document erasure"
+            "Respect audit retention in family erasure and canonical learner-voice decisions"
+            "feat(studio,web,mobile,learning): mount unified LearningStudioHost, wire story/game renderers, signed certification, and planner assignment materialization (LS1)"
+            "feat(db,security,admin,identity,family,web): sync classroom rosters to learner_teachers, add caseload staff roles, fail-closed unknown roles, and wire district first-run checklist (J2)"
+            "feat(learning,media,web,mobile): wire WS6 lookahead reserve sync/API/SW/purge and WS7 multi-language owned TTS + timeout storyboard fallback"
+            "Wire family erasure, provider service minutes, family reports and canonical IEP cutover"
+            "Add family deletion, IEP notice receipt and private import migrations"
+            "Use goal-linked observations for IEP progress and authenticate photo OCR"
+            "feat(billing,identity,family,iep,web): implement one seat model, per-learner contract assignments, sponsor vouchers, aggregate privacy, and universal expiry floor (J1)"
+            "Add family-controlled homework oversight and learner-specific downgrade and cancellation"
+            "Wire parent-started care-team messages and adult difficulty decisions"
+            "feat(ai,learning,assessment): implement interim Anthropic test bridge (Prompt T0 / D7)"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

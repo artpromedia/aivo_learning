@@ -18,12 +18,12 @@ import { dbSuiteSkip } from "./helpers/db-gate.js";
 const SKIP = dbSuiteSkip();
 
 async function bootstrap() {
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: false }));
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase } = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
   const { registerTherapistRoutes } = await import("../src/routes/therapist.js");
-  const { __resetIepCutoverResolverForTests } = await import("../src/lib/iep-cutover.js");
-  __resetIepCutoverResolverForTests();
   await initKeys();
   const { db, teardown } = await provisionTestDatabase();
   const app = Fastify({ logger: false });
@@ -183,3 +183,128 @@ test(
     }
   },
 );
+
+
+test("teacher report and calendar and therapist caseload use the same in-force plan", { skip: SKIP }, async () => {
+  const { app, db, teardown } = await bootstrap();
+  const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
+  const teacherApp = (await import("fastify")).default({ logger: false });
+  try {
+    const { registerTeacherRoutes } = await import("../src/routes/teacher.js");
+    teacherApp.decorate("db", db);
+    await registerTeacherRoutes(teacherApp);
+    const { tenant, learner, token } = await seed(db);
+    const { iepGoals, spedGoals, spedIepPlans, spedIepVersions, users, learnerTeachers } =
+      await import("@aivo/db");
+    const teacherId = crypto.randomUUID();
+    const email = teacherId + "@example.test";
+    await db
+      .insert(users)
+      .values({ id: teacherId, tenantId: tenant.id, role: "TEACHER", name: "Roster Teacher", email });
+    await db
+      .insert(learnerTeachers)
+      .values({
+        tenantId: tenant.id,
+        learnerId: learner.id,
+        teacherEmail: email,
+        teacherUserId: teacherId,
+        invitedBy: learner.parentId,
+        status: "ACCEPTED",
+        acceptedAt: new Date(),
+      });
+    const teacherToken = await tokenFor({ sub: teacherId, tenantId: tenant.id, role: "TEACHER", email });
+    await db.insert(iepGoals).values({ learnerId: learner.id, goalText: "Legacy-only goal", domain: "reading" });
+    const scope = {
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      schoolId: crypto.randomUUID(),
+      districtId: tenant.id,
+    };
+    const [plan] = await db
+      .insert(spedIepPlans)
+      .values({ ...scope, lifecycleState: "active", annualReviewDue: "2032-03-17" })
+      .returning();
+    const [version] = await db
+      .insert(spedIepVersions)
+      .values({
+        ...scope,
+        planId: plan.id,
+        versionNumber: 1,
+        state: "active",
+        reason: "initial",
+        activatedAt: new Date("2025-03-17"),
+        contentHash: "current",
+      })
+      .returning();
+    const [draft] = await db
+      .insert(spedIepVersions)
+      .values({
+        ...scope,
+        planId: plan.id,
+        versionNumber: 2,
+        state: "draft",
+        reason: "amendment",
+        contentHash: "draft",
+      })
+      .returning();
+    const goal = {
+      ...scope,
+      planId: plan.id,
+      baselineStatement: "Baseline",
+      targetStatement: "Target",
+      domain: "reading",
+    };
+    await db.insert(spedGoals).values({ ...goal, versionId: draft.id, statement: "Unpublished draft goal" });
+    const teacher = (path: string) =>
+      teacherApp.inject({
+        method: "GET",
+        url: "/api/family/teacher/" + path,
+        headers: { authorization: "Bearer " + teacherToken },
+      });
+    const caseload = () =>
+      app.inject({
+        method: "GET",
+        url: "/api/family/therapist/caseload",
+        headers: { authorization: "Bearer " + token },
+      });
+    const report = () => teacher("reports/" + learner.id + "/data");
+    const before = await report();
+    assert.equal(before.statusCode, 200, before.body);
+    assert.match(before.body, /Legacy-only goal/);
+    __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
+    const empty = await caseload();
+    assert.equal(empty.statusCode, 200, empty.body);
+    assert.equal(empty.json()[0].hasIep, true);
+    assert.equal(empty.json()[0].goalsCount, 0);
+    await db.insert(spedGoals).values([
+      { ...goal, versionId: version.id, statement: "Current reading goal" },
+      { ...goal, versionId: version.id, statement: "Second current goal" },
+    ]);
+    const current = await report();
+    assert.equal(current.statusCode, 200, current.body);
+    assert.deepEqual(
+      current
+        .json()
+        .goals.map((g: { goal: string }) => g.goal)
+        .sort(),
+      ["Current reading goal", "Second current goal"],
+    );
+    assert.equal((await caseload()).json()[0].goalsCount, 2);
+    const calendar = await teacher("calendar");
+    assert.equal(calendar.statusCode, 200, calendar.body);
+    assert.equal(
+      calendar.json().events.find((e: { kind: string }) => e.kind === "iep")?.date,
+      "2032-03-17T00:00:00.000Z",
+    );
+    __setIepCutoverLoaderForTests(async () => {
+      throw new Error("offline");
+    });
+    assert.equal((await report()).statusCode, 503);
+    assert.equal((await caseload()).statusCode, 503);
+  } finally {
+    __setIepCutoverLoaderForTests(null);
+    await teacherApp.close();
+    await app.close();
+    await teardown();
+  }
+});

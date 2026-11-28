@@ -37,7 +37,7 @@ function prefsPath(learnerId: string): string {
 export function useLearnerAccessibilityProfile(
   learnerId: string | undefined,
 ): AccessibilityProfile | null {
-  const [profile, setProfile] = React.useState<AccessibilityProfile | null>(null);
+  const [profile, setProfile] = React.useState<{ learnerId: string; value: AccessibilityProfile } | null>(null);
 
   React.useEffect(() => {
     if (!learnerId) {
@@ -57,7 +57,7 @@ export function useLearnerAccessibilityProfile(
           if (!cancelled) setProfile(null);
           return;
         }
-        if (!cancelled) setProfile(resolveAccessibilityProfile(body.prefs));
+        if (!cancelled) setProfile({ learnerId, value: resolveAccessibilityProfile(body.prefs) });
       } catch {
         // network / service unreachable → keep defaults.
       }
@@ -67,7 +67,7 @@ export function useLearnerAccessibilityProfile(
     };
   }, [learnerId]);
 
-  return profile;
+  return profile?.learnerId === learnerId ? profile?.value ?? null : null;
 }
 
 export function useLearnerReadingPrefs(learnerId: string | undefined): LearnerPrefCssVars {

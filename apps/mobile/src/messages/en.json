@@ -4077,6 +4077,7 @@
       "openFromRoster": "Open the learner from your family or class roster.",
       "reportChanged": "This report changed. Reopen the learner’s current results.",
       "approvalRecorded": "Approval recorded for this profile version.",
+      "watchBrainBuild": "Watch {name}'s Virtual Brain build",
       "correctionSaved": "Your correction is saved. Review the new profile version before approving it.",
       "reopenBeforeSharing": "Reopen the current results before sharing.",
       "shareTitle": "Aivo discovery results",
@@ -4139,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "Back to Today"
+    "backToToday": "Back to Today",
+    "offlineReserveBanner": "Offline reserve lesson — your answers are saved encrypted on this device and will sync when you reconnect."
   },
   "evidenceForm": {
     "title": "Show your work",

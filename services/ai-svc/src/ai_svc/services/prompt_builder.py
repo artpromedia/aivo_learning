@@ -18,6 +18,11 @@ from .lesson_studio import (
     StudioRequest,
     build_messages as build_studio_messages,
 )
+from .lesson_target import (
+    normalize_grade_token as _normalize_grade_token,
+    render_lesson_target_block,
+)
+from .subject_activity_catalog import build_subject_activity_block
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt
@@ -1087,6 +1092,73 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
     return "\n".join(lines)
 
 
+_EXPLICIT_GRADE_RE = re.compile(
+    r"(?:\bgrade[\s-]*(k|\d{1,2})\b|\b(k|\d{1,2})(?:st|nd|rd|th)\s+grade\b)",
+    re.IGNORECASE,
+)
+_STANDARD_CODE_GRADE_RE = re.compile(
+    r"\b(\d{1,2})\.(?:NS|RP|EE|G|SP|NF|NBT|OA|MD|RL|RI|W|SL|L)\b",
+    re.IGNORECASE,
+)
+
+
+def validate_topic_matches_grade_target(
+    topic: str,
+    grade_target: str,
+    target_objective: dict | None = None,
+    *,
+    check_standard_code: bool = True,
+) -> None:
+    """WS2.2: Fail loudly if topic / target_objective refers to a different grade than grade_target.
+
+    Prevents the red-team contradiction where a bridge lesson sends a grade-4
+    skill title as `topic` while `grade_target` is 7.
+    """
+    target_norm = _normalize_grade_token(grade_target)
+    if not target_norm:
+        return
+
+    if isinstance(target_objective, dict):
+        obj_grade_raw = (
+            target_objective.get("gradeBand")
+            or target_objective.get("grade_band")
+            or target_objective.get("grade")
+        )
+        obj_norm = _normalize_grade_token(str(obj_grade_raw)) if obj_grade_raw is not None else None
+        if obj_norm and obj_norm != target_norm:
+            raise ValueError(
+                f"topic_grade_mismatch: target_objective grade ({obj_norm}) does not match grade_target ({target_norm})"
+            )
+
+    match = _EXPLICIT_GRADE_RE.search(topic or "")
+    if match:
+        found = next((g for g in match.groups() if g), None)
+        found_norm = _normalize_grade_token(found)
+        if found_norm and found_norm != target_norm:
+            raise ValueError(
+                f"topic_grade_mismatch: topic '{topic}' references grade {found_norm} but grade_target is {target_norm}"
+            )
+
+    if check_standard_code:
+        code_match = _STANDARD_CODE_GRADE_RE.search(topic or "")
+        if code_match:
+            found_norm = _normalize_grade_token(code_match.group(1))
+            if found_norm and found_norm != target_norm:
+                raise ValueError(
+                    f"topic_grade_mismatch: topic '{topic}' references grade {found_norm} standard but grade_target is {target_norm}"
+                )
+
+
+def resolve_objective_topic(topic: str, target_objective: dict | None) -> str:
+    """The lesson topic: the target objective's title (and code) when one is sent."""
+    if isinstance(target_objective, dict):
+        obj_title = target_objective.get("title") or target_objective.get("objective")
+        obj_code = target_objective.get("standardCode") or target_objective.get("standard_code")
+        if obj_title:
+            return f"{obj_title} ({obj_code})" if obj_code else str(obj_title)
+    return topic
+
+
 def build_content_generation_prompt(
     subject: str,
     topic: str,
@@ -1103,6 +1175,9 @@ def build_content_generation_prompt(
     activity_plan: dict | None = None,
     learner_context: dict | None = None,
     studio_request: StudioRequest | None = None,
+    target_objective: dict | None = None,
+    bridge_skills: list | None = None,
+    presentation_rules: dict | None = None,
 ) -> tuple[str, str]:
     if content_type == LESSON_STUDIO_CONTENT_TYPE:
         # aivo.lesson.v1 — a distinct format with its own canonical prompt.
@@ -1117,6 +1192,16 @@ def build_content_generation_prompt(
             raise ValueError("LESSON_STUDIO_V1 needs a validated studio request")
         messages = build_studio_messages(studio_request)
         return messages.system, messages.user
+
+    # WS2.2: Ensure `topic` always comes from `target_objective` (enrolled grade)
+    # when provided, and reject any topic/grade_target grade contradiction.
+    resolved_topic = resolve_objective_topic(topic, target_objective)
+    validate_topic_matches_grade_target(
+        resolved_topic,
+        grade_target,
+        target_objective,
+        check_standard_code=bool(target_objective or bridge_skills),
+    )
 
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(
         functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
@@ -1162,11 +1247,44 @@ Never reference real children or specific personal situations."""
     if curriculum_block:
         system_prompt += f"\n{curriculum_block}"
 
+    # LJ WS1: the grade-target objective AND the delivery-level presentation
+    # rules, stated explicitly. Empty (prompt unchanged) without the fields.
+    target_block = render_lesson_target_block(
+        grade_target=grade_target,
+        delivery_level=delivery_level,
+        target_objective=target_objective,
+        bridge_skills=bridge_skills,
+        presentation_rules=presentation_rules,
+    )
+    if target_block:
+        system_prompt += f"\n\n{target_block}"
+
     user_prompt_parts = [
-        f"Generate a {content_type.lower()} for {subject} on the topic: {topic}",
+        f"Generate a {content_type.lower()} for {subject} on the topic: {resolved_topic}",
         f"Grade target: {grade_target}",
         f"Delivery level: {delivery_level}",
     ]
+
+    resolved_bridges = bridge_skills
+    if resolved_bridges is None and isinstance(curriculum_context, dict):
+        resolved_bridges = curriculum_context.get("bridge_skills") or curriculum_context.get(
+            "bridgeSkills"
+        )
+    if resolved_bridges:
+        bridge_lines = [
+            "Prerequisite bridge on-ramps (use these as stepping stones toward the grade-target objective above; NEVER replace the grade-target objective with a lower-grade skill):"
+        ]
+        for b in resolved_bridges:
+            if isinstance(b, dict):
+                b_title = b.get("title") or b.get("skillId") or b.get("id") or ""
+                b_grade = b.get("gradeBand") or b.get("grade_band") or ""
+                b_code = b.get("standardCode") or b.get("standard_code") or ""
+                suffix = f" [grade {b_grade}]" if b_grade else ""
+                code_part = f" ({b_code})" if b_code else ""
+                bridge_lines.append(f"- {b_title}{code_part}{suffix}")
+            else:
+                bridge_lines.append(f"- {b}")
+        user_prompt_parts.append("\n".join(bridge_lines))
 
     if content_type == "LESSON":
         user_prompt_parts.append("""
@@ -1208,6 +1326,13 @@ Generate 5 practice problems as JSON:
         # learning-svc's real parser and serving gates (see that module).
         plan = activity_plan or default_activity_plan(grade_target, delivery_level)
         user_prompt_parts.append(build_lesson_shell_contract(plan))
+        # subject-activity-catalog/1: what each planned template is in THIS
+        # subject (speech, listening, movement and performance included).
+        # Outside the example, so the fixture-pinned example is unchanged; an
+        # unknown subject adds nothing and keeps the generic template rules.
+        subject_block = build_subject_activity_block(subject, plan, topic=resolved_topic)
+        if subject_block:
+            user_prompt_parts.append(subject_block)
         # generation-learner-context/2: the governed, de-identified profile,
         # the IEP links and the bounded goal summary the lesson is written
         # for. Supports and context only; the objective stays the

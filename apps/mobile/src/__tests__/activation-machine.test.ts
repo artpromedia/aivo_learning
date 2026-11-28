@@ -48,13 +48,6 @@ test("plan appears only after the preview (acceptance: value before plan)", () =
   let s = run([...CONSENTED]);
   assert.equal(s.step, "learnerBasics");
   s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
-  s = r(s, { type: "SUBSTEP_DONE" }); // priorities → sensory
-  s = r(s, { type: "SUBSTEP_DONE" }); // sensory → snapshot
-  assert.equal(s.step, "snapshot");
-  // PLAN events are ignored before preview:
-  assert.equal(r(s, { type: "PLAN_RESOLVED" }).step, "snapshot");
-  for (let i = 0; i < 5; i++) s = r(s, { type: "ANSWER_SAVED" });
-  s = r(s, { type: "SNAPSHOT_DONE" });
   assert.equal(s.step, "preview");
   s = r(s, { type: "PREVIEW_STATUS", status: "ready" });
   s = r(s, { type: "PREVIEW_CONTINUE" });
@@ -66,10 +59,6 @@ test("plan appears only after the preview (acceptance: value before plan)", () =
 test("delayed and failed previews still reach plan/handoff (budgets hold)", () => {
   let s = run([...CONSENTED]);
   s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
-  s = r(s, { type: "SUBSTEP_DONE" });
-  s = r(s, { type: "SUBSTEP_DONE" });
-  for (let i = 0; i < 5; i++) s = r(s, { type: "ANSWER_SAVED" });
-  s = r(s, { type: "SNAPSHOT_DONE" });
   s = r(s, { type: "PREVIEW_STATUS", status: "delayed" });
   s = r(s, { type: "PREVIEW_CONTINUE" });
   assert.equal(s.step, "plan");
@@ -78,10 +67,6 @@ test("delayed and failed previews still reach plan/handoff (budgets hold)", () =
 test("a failed adult gate fails CLOSED to the learner-safe intro, never forward", () => {
   let s = run([...CONSENTED]);
   s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
-  s = r(s, { type: "SUBSTEP_DONE" });
-  s = r(s, { type: "SUBSTEP_DONE" });
-  for (let i = 0; i < 5; i++) s = r(s, { type: "ANSWER_SAVED" });
-  s = r(s, { type: "SNAPSHOT_DONE" });
   s = r(s, { type: "PREVIEW_STATUS", status: "ready" });
   s = r(s, { type: "PREVIEW_CONTINUE" });
   s = r(s, { type: "PLAN_RESOLVED" });
@@ -100,10 +85,6 @@ test("a failed adult gate fails CLOSED to the learner-safe intro, never forward"
 test("handoff phases advance in order and skip is honest", () => {
   let s = run([...CONSENTED]);
   s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
-  s = r(s, { type: "SUBSTEP_DONE" });
-  s = r(s, { type: "SUBSTEP_DONE" });
-  for (let i = 0; i < 5; i++) s = r(s, { type: "ANSWER_SAVED" });
-  s = r(s, { type: "SNAPSHOT_DONE" });
   s = r(s, { type: "PREVIEW_STATUS", status: "ready" });
   s = r(s, { type: "PREVIEW_CONTINUE" });
   s = r(s, { type: "PLAN_RESOLVED" });
@@ -116,13 +97,12 @@ test("handoff phases advance in order and skip is honest", () => {
 
 test("consent version drift blocks learner-write steps until reaffirmed (G1)", () => {
   let s = run([...CONSENTED]);
-  s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
   s = r(s, { type: "CONSENT_VERSION_CHANGED" });
-  const blocked = r(s, { type: "SUBSTEP_DONE" });
+  const blocked = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
   assert.equal(blocked.substep, s.substep); // frozen
   s = r(s, { type: "CONSENT_REAFFIRMED", version: "privacy-3.3", receiptId: "rcpt_2" });
   assert.equal(s.consentStale, false);
-  assert.equal(r(s, { type: "SUBSTEP_DONE" }).substep, "sensory");
+  assert.equal(r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" }).step, "preview");
 });
 
 test("duplicate learner resolution can adopt the existing learner (G2)", () => {

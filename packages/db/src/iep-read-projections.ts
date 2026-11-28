@@ -48,12 +48,37 @@ const OPEN_MIGRATION_STATES = new Set([
   "failed",
 ]);
 
-function parseCleanParityTimestamp(ref: string | null | undefined): Date | null {
-  if (!ref || !ref.startsWith("parity:clean:0:")) return null;
-  const iso = ref.slice("parity:clean:0:".length).trim();
-  if (!iso) return null;
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : d;
+/** Fingerprint only migration row ownership. Later human-authored versions
+ * and adoption/activation state can change without invalidating this evidence. */
+export async function migrationOwnershipDigest(db: Pick<import("./index.js").Database, "execute">, tenantId: string, runId: string): Promise<string> {
+  const parts = ["sped_iep_plans", "sped_iep_versions", "sped_present_levels", "sped_goals", "sped_accommodations", "sped_modifications", "sped_assistive_technology"].map((table) => {
+    const plan = table === "sped_iep_plans";
+    const version = table === "sped_iep_versions";
+    const joins = version ? sql`left join sped_iep_plans head on head.id = row.plan_id and head.tenant_id = row.tenant_id` : sql``;
+    return sql`select jsonb_build_array(${table}::text, row.id, row.tenant_id, row.district_id, row.school_id, row.learner_id,
+      ${plan ? sql`null::uuid` : sql`row.plan_id`}, ${plan || version ? sql`null::uuid` : sql`row.version_id`},
+      ${version ? sql`jsonb_build_array(head.tenant_id, head.district_id, head.school_id, head.learner_id)` : sql`null::jsonb`})::text as binding
+      from ${sql.identifier(table)} row ${joins} where row.tenant_id = ${tenantId} and row.migration_run_id = ${runId}`;
+  });
+  const [result] = await db.execute(sql`select encode(sha256(convert_to(coalesce(string_agg(binding, E'\n' order by binding), ''), 'UTF8')), 'hex') as digest
+    from (${sql.join(parts, sql` union all `)}) ownership`);
+  return String(result!.digest);
+}
+
+/** Both readiness gates require the same scope-aware rehearsal receipt. */
+export async function verifyMigrationParityReceipt(db: Pick<import("./index.js").Database, "execute">, run: {
+  id: string; tenantId: string; reconciliationReportRef: string | null;
+}): Promise<{ at: Date } | { blocker: string }> {
+  const ref = run.reconciliationReportRef;
+  if (!ref) return { blocker: `parity_not_run:${run.id}` };
+  if (!ref.startsWith("parity:clean:0:")) return { blocker: `parity_drift:${run.id}` };
+  const [timestamp, digest] = ref.slice("parity:clean:0:".length).split("|ownership-v1=");
+  const at = new Date(timestamp ?? "");
+  if (Number.isNaN(at.getTime())) return { blocker: `invalid_parity_timestamp:${run.id}` };
+  // An older rehearsal never compared the owning learner, plan or version.
+  if (!digest) return { blocker: `ownership_parity_required:${run.id}` };
+  if (digest !== await migrationOwnershipDigest(db, run.tenantId, run.id)) return { blocker: `parity_drift:${run.id}` };
+  return { at };
 }
 
 /**
@@ -61,7 +86,7 @@ function parseCleanParityTimestamp(ref: string | null | undefined): Date | null 
  * requires at least one applied `sped_migration_runs` row for `tenantId`,
  * zero open/failed runs, zero unresolved conflicts, a signed non-dry-run
  * `sped_migration_receipts` row matching each applied run, a clean zero-finding
- * `reconciliation_report_ref` (`parity:clean:0:<ISO>`), zero legacy IEP source
+ * `reconciliation_report_ref` with a current ownership digest, zero legacy IEP source
  * mutations after that parity comparison, and human adoption (`active_version_id`)
  * on every non-archived/non-superseded migrated canonical plan.
  */
@@ -129,19 +154,12 @@ export async function verifyCanonicalIepCutoverReadiness(
         receiptIds.push(matchingReceipt.id as string);
       }
 
-      if (!run.reconciliationReportRef) {
-        blockers.push(`parity_not_run:${run.id}`);
+      const parity = await verifyMigrationParityReceipt(d, run);
+      if ("blocker" in parity) {
+        blockers.push(parity.blocker);
         continue;
       }
-      if (!String(run.reconciliationReportRef).startsWith("parity:clean:0:")) {
-        blockers.push(`parity_drift:${run.id}`);
-        continue;
-      }
-      const parityAt = parseCleanParityTimestamp(run.reconciliationReportRef);
-      if (!parityAt) {
-        blockers.push(`invalid_parity_timestamp:${run.id}`);
-        continue;
-      }
+      const parityAt = parity.at;
 
       const [driftedProfiles, driftedGoals, driftedRecords] = await Promise.all([
         d
@@ -272,6 +290,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
   db: unknown,
   tenantId: string,
   learnerId: string,
+  options: { requireActivation?: boolean } = {},
 ): Promise<{
   accommodations: CanonicalIepAccommodationProjection[];
   goals: CanonicalIepGoalProjection[];
@@ -282,7 +301,9 @@ export async function readActiveCanonicalIepVoiceAuthority(
   // and its start date this showed V2 while families, staff and Discovery
   // saw V1. Nothing in force → nothing to conflict with.
   const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
-  if (selection.status !== "in_force" || !selection.version) return { accommodations: [], goals: [] };
+  if (selection.status !== "in_force" || !selection.version ||
+      !["active", "superseded"].includes(selection.version.state) ||
+      (options.requireActivation && !selection.version.activatedAt)) return { accommodations: [], goals: [] };
   const versionId = selection.version.id;
   const [accomRows, goalRows] = await Promise.all([
     d
@@ -293,7 +314,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
         settings: spedAccommodations.settings,
       })
       .from(spedAccommodations)
-      .where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.learnerId, learnerId), eq(spedAccommodations.versionId, versionId)))
+      .where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.learnerId, learnerId), eq(spedAccommodations.planId, selection.version.planId), eq(spedAccommodations.versionId, versionId)))
       .limit(100),
     d
       .select({
@@ -304,7 +325,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
         skillRefs: spedGoals.skillRefs,
       })
       .from(spedGoals)
-      .where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.learnerId, learnerId), eq(spedGoals.versionId, versionId)))
+      .where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.learnerId, learnerId), eq(spedGoals.planId, selection.version.planId), eq(spedGoals.versionId, versionId)))
       .limit(100),
   ]);
 

@@ -64,6 +64,7 @@ from ai_svc.routing.errors import (
 )
 from ai_svc.routing.policy import TOKEN_BUDGET
 from ai_svc.services import (
+    lesson_shell_activities as lsa,
     lesson_studio as studio,
     lesson_studio_protocol as protocol,
     llm_gateway,
@@ -71,6 +72,7 @@ from ai_svc.services import (
     quality_gate,
     routing_receipts,
     self_hosted_route,
+    subject_activity_catalog as sac,
 )
 from ai_svc.services.prompt_builder import build_content_generation_prompt
 from ai_svc.services.quality_gate import PII_PATTERNS, flesch_kincaid_grade, readability_ceiling
@@ -335,7 +337,10 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 
 #: SHA-256 of the system and user prompts of LESSON_SHELL requests, recorded
 #: at commit 3dee2290e (the commit before LESSON_STUDIO_V1 was added) with the
-#: same inputs as below.
+#: same inputs as below. The user prompt is hashed WITHOUT the
+#: subject-activity-catalog/1 block, which was added on purpose later (pinned
+#: on its own in tests/test_subject_activity_catalog.py); everything else must
+#: still be byte-identical.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "24466be36027a3be9b9faad7e99cffdfdc1706c3aa52f3707336da3033fb1da6",
@@ -347,12 +352,19 @@ LESSON_SHELL_PINS = {
     ),
     "route_fixture_plan": (
         "3ad800a86f3b0596ed780a98723c6cfe403689c0f5c9a0476521054d9cc0d726",
-        "540002ac7162ba57fe322ca2f543790843529b59c2da9fcfbd8d3e20c58c79a1",
+        "315fe402b8c510b2cef058eec5e7abfb23f9dac18b226e09a22ff20cc2aa9542",
     ),
 }
 
 
+def _without_subject_block(user: str, plan: dict) -> str:
+    block = sac.build_subject_activity_block("Mathematics", plan, "Comparing fractions")
+    assert block and ("\n" + block) in user, "the subject block is missing from the prompt"
+    return user.replace("\n" + block, "", 1)
+
+
 def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypatch):
+    default_plan = lsa.default_activity_plan("4", "2")
     system, user = build_content_generation_prompt(
         subject="Mathematics",
         topic="Comparing fractions (skill 4.NF.2)",
@@ -362,6 +374,7 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
         brain_context={},
         content_type="LESSON_SHELL",
     )
+    user = _without_subject_block(user, default_plan)
     assert (_sha(system), _sha(user)) == LESSON_SHELL_PINS["builder_default_plan"]
 
     client, captured = _client(monkeypatch, reply=json.dumps({"title": "stub", "steps": []}))
@@ -375,9 +388,8 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
     }
     res = client.post("/api/ai/generate", json=body)
     assert res.status_code == 200
-    assert (_sha(captured["system"]), _sha(captured["user"])) == LESSON_SHELL_PINS[
-        "route_default_plan"
-    ]
+    routed = _without_subject_block(captured["user"], default_plan)
+    assert (_sha(captured["system"]), _sha(routed)) == LESSON_SHELL_PINS["route_default_plan"]
     # The gateway call and the response keep their shape too.
     assert sorted(captured["kwargs"]) == ["max_tokens", "prompt_version", "routing", "tenant_id"]
     assert captured["kwargs"]["prompt_version"] == prompt_version("content_generation")
@@ -386,11 +398,15 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
     assert sorted(res.json()) == [
         "completion_tokens",
         "content",
+        "cost_cents",
+        "latency_ms",
         "model",
         "prompt_tokens",
+        "provider",
         "quality_gate_log",
         "quality_gate_passed",
         "quality_score",
+        "served_by",
         "serving",
     ]
     assert "studio" not in res.json()["serving"]
@@ -406,9 +422,8 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
         json={**body, "activity_plan": plan, "grade_target": "7", "delivery_level": "7"},
     )
     assert res.status_code == 200
-    assert (_sha(captured["system"]), _sha(captured["user"])) == LESSON_SHELL_PINS[
-        "route_fixture_plan"
-    ]
+    routed = _without_subject_block(captured["user"], plan)
+    assert (_sha(captured["system"]), _sha(routed)) == LESSON_SHELL_PINS["route_fixture_plan"]
 
 
 # ══ 2. The envelope ═══════════════════════════════════════════════════════
@@ -1986,64 +2001,30 @@ def hosted(gateway, monkeypatch):
     )
 
 
-def test_the_hosted_fallback_sends_separate_roles_and_reports_the_provider_s_identity(hosted):
+def test_the_hosted_fallback_is_always_excluded_for_lesson_generation(hosted):
+    """WS3: lesson generation (aivo.lesson.v1 / lesson-studio) is ALWAYS
+    excluded from Anthropic fallback even when the operator flag and tenant
+    allow-list are enabled for tutoring."""
     hosted.state["content"] = _reply("growth-table")
     res = hosted.client.post("/api/ai/generate", json=_gateway_body(curriculum_context=CURRICULUM))
-    assert res.status_code == 200, res.text
+    assert res.status_code == 503, res.text
     assert len(hosted.plane_calls) == 3, "every owned deployment was tried first"
-    assert len(hosted.sent) == 1
-    call = hosted.sent[0]
-    assert call["messages"] == [
-        {"role": "system", "content": REFERENCE["system"]},
-        {"role": "user", "content": REFERENCE["user"]["growth-table"]},
-    ]
-    assert call["response_format"] == {"type": "json_object"}
-    assert call["max_tokens"] == 2000 and call["num_retries"] == 0
-    body = res.json()
-    assert body["content"] == _reply("growth-table") and body["model"] == hosted.model
-    serving = body["serving"]
-    assert serving["mode"] == "hosted_fallback" and serving["fresh_owned_inference"] is False
-    assert serving["deployment_id"] is None and serving["artifact_digest"] is None
-    block = serving["studio"]
-    assert block["model_version"] == "provider-reported-model-id"
-    assert block["model_version_source"] == "provider_response"
-    assert block["provider_request_id"] == "msg_ls2_0001"
-    assert block["provider_request_id_source"] == "provider_response"
+    assert hosted.sent == [], "lesson generation must never reach Anthropic fallback"
+    error = _studio_error(res)
+    assert error["code"] == "self_hosted_unavailable"
+    assert error["studio"]["outcome"] == "unavailable"
+    assert error["studio"]["model_calls"] == 0
 
 
-@pytest.mark.parametrize(
-    ("content", "finish", "status", "outcome", "issues"),
-    [
-        ("Here is a lesson in prose.", "stop", 502, "structural_mismatch", ["invalid_json"]),
-        ("quiz", "stop", 502, "structural_mismatch", ["invalid_payload"]),
-        ("steps", "stop", 502, "context_mismatch", ["step_count"]),
-        ("I can't help with that.", "refusal", 503, "refused", []),
-        ("cut", "length", 503, "truncated", []),
-    ],
-    ids=["prose", "schema", "context", "refusal", "length"],
-)
-def test_a_reply_the_hosted_fallback_withholds_is_typed_and_not_retried(
-    hosted, content, finish, status, outcome, issues
-):
-    replies = {
-        "quiz": _changed("growth-table", lambda doc: doc["steps"][0].update(tool="quiz")),
-        "steps": _changed("growth-table", lambda doc: doc["steps"].pop()),
-        "cut": _reply("growth-table")[:800],
-    }
-    hosted.state.update(content=replies.get(content, content), finish_reason=finish)
-    res = hosted.client.post("/api/ai/generate", json=_gateway_body(curriculum_context=CURRICULUM))
-    assert res.status_code == status, res.text
-    block = _studio_error(res)["studio"]
-    assert block["outcome"] == outcome and block["issues"] == issues
-    assert block["repair_eligible"] is (status == 502)
-    assert block["model_calls"] == 1 and len(hosted.sent) == 1
-    assert block["receipt_id"]
-    # Whatever the outcome, the provider's own version and response id.
-    assert block["model"] == hosted.model
-    assert block["model_version"] == "provider-reported-model-id"
-    assert block["model_version_source"] == "provider_response"
-    assert block["provider_request_id"] == "msg_ls2_0001"
-    assert "content" not in res.json() and "prose" not in res.text
+def test_lesson_studio_synthetic_traffic_also_excludes_anthropic_fallback(hosted):
+    hosted.state["content"] = _reply("growth-table")
+    res = hosted.client.post(
+        "/api/ai/generate",
+        json=_gateway_body(curriculum_context=CURRICULUM, traffic_data_class="synthetic"),
+    )
+    assert res.status_code == 503, res.text
+    assert hosted.sent == [], "synthetic lesson generation must also stay owned-only"
+    assert _studio_error(res)["code"] == "self_hosted_unavailable"
 
 
 def test_the_hosted_fallback_is_off_unless_the_operator_enables_it(gateway, monkeypatch):

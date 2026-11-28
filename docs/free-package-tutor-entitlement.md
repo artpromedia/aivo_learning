@@ -12,7 +12,7 @@ PLAN_CATALOG.free = {
   includedTutors: ["sage", "nova"],               // derived: tutors backing core subjects
   weeklyInstructionMinutes: 60,                   // the pooled weekly allowance
   usagePooling: "all_included_subjects",          // ONE 60-min pool, not per-subject
-  learnerLimit: 1,
+  learnerLimit: null,                             // no per-guardian learner cap (plans.ts)
   trialDays: 0,                                   // Free needs no trial and no card
   requiresPaymentMethodForTrial: false,
   ...

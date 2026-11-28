@@ -1,5 +1,5 @@
 {
-  "registerVersion": "2026-08-15.1",
+  "registerVersion": "2026-11-27.1",
   "changeNoticeDays": 30,
   "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
   "records": [
@@ -43,7 +43,7 @@
     {
       "id": "anthropic",
       "legalName": "Anthropic, PBC",
-      "service": "AI lesson generation and tutor dialogue",
+      "service": "Tutor dialogue and Homework Helper (consent-gated; not used for lesson generation)",
       "dataCategories": [
         "Pseudonymized lesson context, no learner names"
       ],
@@ -218,6 +218,12 @@
       "registerVersion": "2026-08-15.1",
       "change": "Initial governed register created from the product-approved design handoff (design-handoff-2026-08-15), replacing the bracketed placeholder table previously published on /trust. Six vendors recorded; SendGrid recorded as pending activation; per-vendor contract verification opened as external blocker 6.",
       "approvedVia": "design-handoff-2026-08-15"
+    },
+    {
+      "date": "2026-11-27",
+      "registerVersion": "2026-11-27.1",
+      "change": "Correction, no change to what is processed: Anthropic's service description narrowed from \"AI lesson generation and tutor dialogue\" to tutor dialogue and Homework Helper. Production serves authored lessons only (AIVO_LESSON_SCRIPT_MODE=authored_only) and the hosted fallback excludes lesson-generation purposes. No new vendor or processing, so the 30-day notice does not apply.",
+      "approvedVia": "pending-owner-review (S16 red-team correction, docs/compliance/DRAFT-subprocessor-register-update-2026-11-27.md)"
     }
   ]
 }

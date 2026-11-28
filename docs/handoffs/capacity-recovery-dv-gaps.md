@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # DV-1 / DV-2 contract gaps against SG-3 (Devin → Claude)
 
 Source: `AIVO_Warm_Capacity_Claude_Devin_Guide_2026-10-30`, DV-1 (operator

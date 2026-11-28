@@ -47,6 +47,7 @@ function correctAnswer(step: Step) {
     }
     return { sceneResponse: {} };
   }
+  if (step.kind === "order" && step.answer?.length) return { order: [...step.answer] };
   if (step.choices?.length) {
     const idx = step.choices.findIndex((c) => c.correct);
     return { choiceIndex: idx >= 0 ? idx : 0 };
@@ -88,10 +89,10 @@ describe("all-tutors acceptance (design README §10)", () => {
     }
   });
 
-  it("Nova clean run: completes with 3 stars and no wrong verdicts", () => {
+  it("Nova clean run: completes with a star per assessed step and no wrong verdicts", () => {
     const { state } = runClean("nova");
     expect(state.completedAt).not.toBeNull();
-    expect(state.stars).toBe(3);
+    expect(state.stars).toBe(4);
     expect(state.outcomes.every((o) => o.result === "correct" || o.result === "accepted")).toBe(true);
   });
 

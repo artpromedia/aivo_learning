@@ -36,10 +36,14 @@ from ..routing.redaction import extract_text
 from ..services.ai_kill_switch import KILL_SWITCH_OUTCOME, ai_kill_switch_engaged
 from ..services.budget_caps import get_ledger, require_tenant_budget
 from ..services.self_hosted_route import (
+    default_self_hosted_model,
     gateway_auth_headers,
     gateway_url,
     post_gateway_invoke,
+    self_hosted_enabled,
+    self_hosted_models,
     should_try_self_hosted,
+    tenant_eligible,
 )
 
 logger = logging.getLogger("ai-svc.homework.ocr")
@@ -110,6 +114,8 @@ class OcrReading:
     deployment_id: str | None
     artifact_digest: str | None
     model_version: str | None
+    provider: str | None = None
+    served_by: str | None = None
 
 
 def _timeout_seconds() -> float:
@@ -136,18 +142,127 @@ def _cost_cents() -> int:
     return value if 1 <= value <= 10000 else 1
 
 
+async def _try_test_bridge_ocr(
+    *,
+    image_base64: str,
+    mime_type: str,
+    tenant: str,
+    learner_ref: str | None,
+    prompt: str,
+) -> OcrReading | None:
+    """Prompt T0 item 7: route image OCR through the Anthropic test bridge for
+    explicitly allow-listed bridge tenants when owned aivo-vision is unavailable."""
+    from ..services.anthropic_test_bridge import (
+        SERVED_BY_TEST_BRIDGE,
+        TestBridgeDegraded,
+        TestBridgeRefusal,
+        TestBridgeUnavailable,
+        read_image_via_test_bridge,
+        test_bridge_config,
+    )
+    from ..services.third_party_ai_permission import has_third_party_ai_permission
+
+    bridge_cfg = test_bridge_config()
+    if bridge_cfg is None or not bridge_cfg.allows(tenant):
+        return None
+    ref = (learner_ref or "").strip()
+    if not ref:
+        raise OcrFailed(
+            "ocr_refused",
+            retryable=False,
+            reason="third_party_ai_learner_ref_missing",
+        )
+    if not await has_third_party_ai_permission(tenant, ref):
+        raise OcrFailed(
+            "ocr_refused",
+            retryable=False,
+            reason="third_party_ai_permission_missing",
+        )
+    await get_ledger().check(tenant)
+    try:
+        res = await read_image_via_test_bridge(
+            config=bridge_cfg,
+            tenant_id=tenant,
+            image_base64=image_base64,
+            mime_type=mime_type,
+            prompt=prompt,
+            max_tokens=_max_new_tokens(),
+        )
+    except TestBridgeRefusal as exc:
+        raise OcrFailed("ocr_refused", retryable=False, reason=f"refusal:{exc.category}") from None
+    except (TestBridgeDegraded, TestBridgeUnavailable) as exc:
+        raise OcrFailed("ocr_unavailable", retryable=True, reason=exc.reason) from None
+
+    await get_ledger().record(tenant, int(res.get("cost_cents") or _cost_cents()))
+    text = str(res.get("content") or "").strip()[:_MAX_TEXT_CHARS]
+    if not text:
+        raise OcrFailed("ocr_unreadable", retryable=True, reason="no_text")
+    return OcrReading(
+        text=text,
+        lines=None,
+        truncated=res.get("finish_reason") in {"max_tokens", "length"},
+        model=str(res["model"]),
+        deployment_id=None,
+        artifact_digest=None,
+        model_version=res.get("model_version"),
+        provider=str(res.get("provider") or "anthropic"),
+        served_by=SERVED_BY_TEST_BRIDGE,
+    )
+
+
+#: LJ-D4: the reasons photo reading reads as unavailable, in check order.
+OCR_UNAVAILABLE_REASONS = (
+    "kill_switch",
+    "model_not_served",
+    "gateway_unconfigured",
+    "not_in_rollout",
+    "gateway_auth_unavailable",
+)
+
+
+def ocr_availability(tenant_id: str | None) -> tuple[str, str | None]:
+    """Whether a photo uploaded now for this tenant would be read by the
+    owned ``aivo-vision`` model: ``("available", None)`` or
+    ``("unavailable", reason)``.
+
+    Decided from the SAME configuration :func:`read_homework_image` uses
+    (kill switch, the served model list, the gateway, the tenant rollout,
+    gateway auth), without calling anything. The T0 test bridge is not
+    counted: decision LJ-D4 is that children's photos are never routed to a
+    hosted model, so the capability endpoint reports only the owned model.
+    """
+    if ai_kill_switch_engaged():
+        return "unavailable", "kill_switch"
+    if not self_hosted_enabled() or (
+        OCR_MODEL_ID not in self_hosted_models() and default_self_hosted_model() != OCR_MODEL_ID
+    ):
+        return "unavailable", "model_not_served"
+    if not gateway_url():
+        return "unavailable", "gateway_unconfigured"
+    if not tenant_eligible(OCR_MODEL_ID, tenant_id):
+        return "unavailable", "not_in_rollout"
+    _headers, blocker = gateway_auth_headers()
+    if blocker:
+        return "unavailable", "gateway_auth_unavailable"
+    return "available", None
+
+
 async def read_homework_image(
     *,
     image_base64: str,
     mime_type: str,
     tenant_id: str | None,
+    learner_ref: str | None = None,
+    prompt: str = OCR_PROMPT,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> OcrReading:
-    """Read one homework photo with the Aivo reading model.
+    """Read one homework photo with the Aivo reading model (or the T0 test
+    bridge for explicitly allow-listed bridge tenants when owned aivo-vision is
+    unavailable).
 
     Raises :class:`TenantBudgetRequired` (no tenant), :class:`BudgetExceeded`
-    (quota spent) or :class:`OcrFailed` (typed). Never calls anything but the
-    Aivo model gateway.
+    (quota spent) or :class:`OcrFailed` (typed). For non-bridge tenants, never
+    calls anything but the Aivo model gateway.
     """
     tenant = require_tenant_budget(tenant_id, purpose="homework.ocr")
     if mime_type not in _IMAGE_MIME:
@@ -156,16 +271,34 @@ async def read_homework_image(
         raise OcrFailed("ocr_unavailable", retryable=True, reason=KILL_SWITCH_OUTCOME)
     base_url = gateway_url()
     if not base_url or not should_try_self_hosted(OCR_MODEL_ID, tenant):
+        bridge_reading = await _try_test_bridge_ocr(
+            image_base64=image_base64,
+            mime_type=mime_type,
+            tenant=tenant,
+            learner_ref=learner_ref,
+            prompt=prompt,
+        )
+        if bridge_reading is not None:
+            return bridge_reading
         raise OcrFailed("ocr_unavailable", retryable=True, reason="aivo_ocr_unconfigured")
     headers, blocker = gateway_auth_headers()
     if blocker:
+        bridge_reading = await _try_test_bridge_ocr(
+            image_base64=image_base64,
+            mime_type=mime_type,
+            tenant=tenant,
+            learner_ref=learner_ref,
+            prompt=prompt,
+        )
+        if bridge_reading is not None:
+            return bridge_reading
         raise OcrFailed("ocr_unavailable", retryable=True, reason=blocker)
 
     payload: dict[str, Any] = {
         "task": OCR_TASK,
         "trafficDataClass": "real_learner",
         "policyVersion": OCR_PROMPT_VERSION,
-        "prompt": OCR_PROMPT,
+        "prompt": prompt,
         "images": [{"base64": image_base64, "mimeType": mime_type}],
         "maxNewTokens": _max_new_tokens(),
         "temperature": 0.0,
@@ -190,6 +323,15 @@ async def read_homework_image(
         )
     except httpx.HTTPError as exc:
         logger.warning("aivo_ocr: gateway unreachable (%s)", type(exc).__name__)
+        bridge_reading = await _try_test_bridge_ocr(
+            image_base64=image_base64,
+            mime_type=mime_type,
+            tenant=tenant,
+            learner_ref=learner_ref,
+            prompt=prompt,
+        )
+        if bridge_reading is not None:
+            return bridge_reading
         raise OcrFailed("ocr_unavailable", retryable=True, reason="gateway_unreachable") from exc
 
     if resp.status_code != 200:
@@ -206,6 +348,15 @@ async def read_homework_image(
             raise OcrFailed("ocr_refused", retryable=False, reason=",".join(codes) or "refused")
         if resp.status_code in (413,):
             raise OcrFailed("ocr_unsupported_file", retryable=False, reason="too_large")
+        bridge_reading = await _try_test_bridge_ocr(
+            image_base64=image_base64,
+            mime_type=mime_type,
+            tenant=tenant,
+            learner_ref=learner_ref,
+            prompt=prompt,
+        )
+        if bridge_reading is not None:
+            return bridge_reading
         raise OcrFailed(
             "ocr_unavailable",
             retryable=True,

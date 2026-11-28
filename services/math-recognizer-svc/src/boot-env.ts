@@ -3,6 +3,14 @@ import {
   isRegisteredProvider,
   registeredProviderIds,
 } from "./services/provider-registry.js";
+import {
+  checkInClusterModelEndpoint,
+  HANDWRITING_MODEL_URL_ENV,
+  HANDWRITING_PROVIDER_ENV,
+  HANDWRITING_PROVIDER_MODES,
+  HANDWRITING_QUALIFICATION_ENV,
+  HANDWRITING_TIMEOUT_ENV,
+} from "./services/handwriting-provider.js";
 
 /**
  * Boot environment contract (validated via @aivo/security assertBootEnv
@@ -28,5 +36,30 @@ export const bootEnvContract: BootEnvContract = {
           : `MATH_RECOGNIZER_PROVIDER="${value}" is not a registered provider ` +
             `(registered: ${registeredProviderIds().join(", ")})`,
     },
+    // Owned handwriting reader slot (LJ-D6). Off unless set to "owned";
+    // runbook: docs/runbooks/owned-handwriting-reader.md. The cross-variable
+    // rule (owned needs a model URL and a qualification id) is
+    // handwritingBootProblems(), asserted next to this contract in index.ts.
+    {
+      name: HANDWRITING_PROVIDER_ENV,
+      kind: "string",
+      required: false,
+      validate: (value) =>
+        (HANDWRITING_PROVIDER_MODES as readonly string[]).includes(value.trim().toLowerCase())
+          ? null
+          : `${HANDWRITING_PROVIDER_ENV}="${value}" must be one of ${HANDWRITING_PROVIDER_MODES.join(", ")}`,
+    },
+    {
+      name: HANDWRITING_MODEL_URL_ENV,
+      kind: "url",
+      required: false,
+      // Hosted endpoints are refused at boot, not only per request.
+      validate: (value) => {
+        const check = checkInClusterModelEndpoint(value, process.env.NODE_ENV);
+        return check.ok ? null : check.detail;
+      },
+    },
+    { name: HANDWRITING_QUALIFICATION_ENV, kind: "string", required: false },
+    { name: HANDWRITING_TIMEOUT_ENV, kind: "integer", required: false },
   ],
 };

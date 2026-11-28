@@ -4077,6 +4077,7 @@
       "openFromRoster": "Ouvrez l’apprenant depuis votre liste familiale ou de classe.",
       "reportChanged": "Ce rapport a changé. Rouvrez les résultats actuels de l’apprenant.",
       "approvalRecorded": "Approbation enregistrée pour cette version du profil.",
+      "watchBrainBuild": "Voir la création du Cerveau virtuel de {name}",
       "correctionSaved": "Votre correction est enregistrée. Vérifiez la nouvelle version du profil avant de l’approuver.",
       "reopenBeforeSharing": "Rouvrez les résultats actuels avant de partager.",
       "shareTitle": "Résultats de la découverte Aivo",
@@ -4139,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "Retour à Aujourd’hui"
+    "backToToday": "Retour à Aujourd’hui",
+    "offlineReserveBanner": "Leçon de réserve hors ligne — vos réponses sont enregistrées de manière chiffrée sur cet appareil et seront synchronisées dès la reconnexion."
   },
   "discoveryHold": {
     "loadingTitle": "Vérification de ta configuration d’apprentissage…",

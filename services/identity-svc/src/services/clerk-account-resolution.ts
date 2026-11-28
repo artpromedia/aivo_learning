@@ -33,6 +33,7 @@ import {
 import { eq, and, sql, isNull, inArray } from "drizzle-orm";
 import { isPlatformRole } from "@aivo/security";
 import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
+import { authEntryV2 } from "../lib/auth-entry.js";
 import { clerkConfig } from "../lib/clerk/config.js";
 import {
   fetchClerkUserProfile,
@@ -63,6 +64,7 @@ const INVITE_ACCEPT_ROLES = [
   "SPED_LEAD",
   "NONPROFIT_ADMIN",
   "FOUNDATION_ADMIN",
+  "COMMUNITY_FACILITATOR",
 ] as const;
 
 /**
@@ -77,7 +79,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 type UserRow = typeof users.$inferSelect;
 
 export type ClerkResolutionOutcome =
-  | { ok: true; user: UserRow; resolution: ExchangeResolution }
+  | { ok: true; user: UserRow; resolution: ExchangeResolution; requiredActions?: ["set_migrated_password"] }
   | { ok: false; status: number; error: string; reason: ExchangeFailureReason };
 
 /** Injectable Clerk Backend API surface (tests stub this; prod uses the real client). */
@@ -227,6 +229,41 @@ async function createLinkIdempotent(
   return null;
 }
 
+/** Link a newly provisioned collaboration recipient inside the invitation transaction. */
+export async function linkNewCollaborationRecipient(
+  tx: any,
+  recipient: UserRow,
+  token: VerifiedClerkToken,
+  profile: ClerkUserProfile,
+): Promise<boolean> {
+  const email = recipient.email?.trim().toLowerCase();
+  if (!email || !recipient.emailVerified || recipient.provisionedBy !== "clerk" || recipient.deactivatedAt ||
+      !recipient.tenantId || !["PARENT", "CAREGIVER", "TEACHER", "THERAPIST"].includes(recipient.role) ||
+      profile.clerkUserId !== token.subject ||
+      !profile.verifiedEmails.some((address) => address.trim().toLowerCase() === email)) return false;
+
+  const link = await createLinkIdempotent(tx, {
+    userId: recipient.id,
+    tenantId: recipient.tenantId,
+    token,
+    email,
+    displayName: recipient.name,
+    source: "invitation",
+  });
+  // A concurrent winner must be resolved again against the locked invitation.
+  if (!link?.created) return false;
+
+  await appendAudit(tx, "audit_events", auditEvents, {
+    tenantId: recipient.tenantId,
+    userId: recipient.id,
+    eventType: "REGISTER",
+    resourceType: "user",
+    resourceId: recipient.id,
+    details: { role: recipient.role, source: "clerk_collaboration_invitation", tenantType: "B2C_FAMILY" },
+  });
+  return true;
+}
+
 /** Upsert the verified contact-method projection for an adult. */
 export async function syncContactMethods(
   db: any,
@@ -243,7 +280,7 @@ export async function syncContactMethods(
       value: e,
       isPrimary: e === profile.primaryEmail,
     })),
-    ...profile.verifiedPhones.map((p) => ({
+    ...(authEntryV2() ? [] : profile.verifiedPhones).map((p) => ({
       type: "phone" as const,
       value: p,
       isPrimary: p === profile.primaryPhone,
@@ -314,7 +351,7 @@ async function usersByVerifiedEmails(db: any, emails: string[]): Promise<UserRow
   const byColumn: UserRow[] = await db
     .select()
     .from(users)
-    .where(and(sql`lower(${users.email}) IN ${emails}`, isNull(users.deactivatedAt)));
+    .where(and(sql`lower(${users.email}) IN ${emails}`, authEntryV2() ? undefined : isNull(users.deactivatedAt)));
   const contactRows = await db
     .select({ userId: userContactMethods.userId })
     .from(userContactMethods)
@@ -332,7 +369,7 @@ async function usersByVerifiedEmails(db: any, emails: string[]): Promise<UserRow
       ? await db
           .select()
           .from(users)
-          .where(and(inArray(users.id, extraIds), isNull(users.deactivatedAt)))
+          .where(and(inArray(users.id, extraIds), authEntryV2() ? undefined : isNull(users.deactivatedAt)))
       : [];
   return [...byColumn, ...extra];
 }
@@ -368,6 +405,7 @@ export async function resolveClerkIdentity(
   token: VerifiedClerkToken,
   req?: { headers: Record<string, unknown>; ip?: string; id?: unknown },
   deps: ClerkResolutionDeps = { fetchProfile: fetchClerkUserProfile },
+  intent: "sign_in" | "family_signup" = "sign_in",
 ): Promise<ClerkResolutionOutcome> {
   // 1. Existing link.
   const [link] = await db
@@ -413,6 +451,17 @@ export async function resolveClerkIdentity(
       .set({ lastUsedAt: new Date(), updatedAt: new Date() })
       .where(eq(identityLinks.id, link.id))
       .catch(() => {});
+    if (authEntryV2() && link.metadata?.passwordSetupRequired === true) {
+      // Only migrated adults marked by the importer incur the provider read.
+      // A client success screen is not proof that a password now exists.
+      const profile = await deps.fetchProfile(token.subject);
+      if (profile.passwordEnabled !== true) {
+        return { ok: true, user, resolution: "linked", requiredActions: ["set_migrated_password"] };
+      }
+      await db.update(identityLinks)
+        .set({ metadata: sql`coalesce(${identityLinks.metadata}, '{}'::jsonb) - 'passwordSetupRequired'` })
+        .where(eq(identityLinks.id, link.id));
+    }
     return { ok: true, user, resolution: "linked" };
   }
 
@@ -505,7 +554,7 @@ export async function resolveClerkIdentity(
   const verifiedEmails = profile.verifiedEmails;
 
   // 3. Invitation addressed to a Clerk-verified email → create the invited user.
-  if (verifiedEmails.length > 0) {
+  if (!authEntryV2() && verifiedEmails.length > 0) {
     const invites = await db
       .select()
       .from(districtAdminInvites)
@@ -514,7 +563,7 @@ export async function resolveClerkIdentity(
           sql`lower(${districtAdminInvites.email}) IN ${verifiedEmails}`,
           isNull(districtAdminInvites.revokedAt),
           isNull(districtAdminInvites.acceptedAt),
-          sql`${districtAdminInvites.expiresAt} > now()`,
+          sql`${districtAdminInvites.expiresAt} > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')`,
         ),
       );
     if (invites.length > 1) {
@@ -604,7 +653,7 @@ export async function resolveClerkIdentity(
   }
 
   // 4. Unique verified-email match — PARENT only, migration flag required.
-  if (cfg.migrationEnabled && verifiedEmails.length > 0) {
+  if (!authEntryV2() && cfg.migrationEnabled && verifiedEmails.length > 0) {
     const holders = await usersByVerifiedEmails(db, verifiedEmails);
     const distinct = new Map(holders.map((u) => [u.id, u]));
     if (distinct.size > 1) {
@@ -643,7 +692,7 @@ export async function resolveClerkIdentity(
   }
 
   // 5. Unique verified-phone match — PARENT only, prior AIVO-verified number.
-  if (cfg.migrationEnabled && profile.verifiedPhones.length > 0) {
+  if (!authEntryV2() && cfg.migrationEnabled && profile.verifiedPhones.length > 0) {
     const holders = await usersByVerifiedPhones(db, profile.verifiedPhones);
     const distinct = new Map(holders.map((u) => [u.id, u]));
     if (distinct.size > 1) {
@@ -701,7 +750,7 @@ export async function resolveClerkIdentity(
   if (!cfg.migrationEnabled) {
     const knownByEmail = await usersByVerifiedEmails(db, verifiedEmails);
     const knownByPhone =
-      knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
+      authEntryV2() || knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
     if (knownByEmail.length > 0 || knownByPhone.length > 0) {
       // ...unless the account we just found is one WE created moments ago. A
       // concurrent first exchange for this same Clerk identity commits its
@@ -746,11 +795,18 @@ export async function resolveClerkIdentity(
       return REVIEW_409;
     }
   }
-  if (!cfg.parentSignupEnabled) {
+  if (!cfg.parentSignupEnabled || (authEntryV2() && (intent !== "family_signup" || !profile.primaryEmail || !verifiedEmails.includes(profile.primaryEmail)))) {
     return { ok: false, status: 403, error: "signup_disabled", reason: "signup_disabled" };
   }
   const name = displayNameFromProfile(profile);
   const bootstrapped = await db.transaction(async (tx: any) => {
+    if (authEntryV2()) {
+      // Serialize mailbox provisioning across family signup and both invitation issuers.
+      for (const email of [...new Set(verifiedEmails)].sort()) {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 51))`);
+      }
+      if ((await usersByVerifiedEmails(tx, verifiedEmails)).length) throw new BootstrapRace();
+    }
     // Same B2C family provisioning semantics as /api/auth/register — the
     // canonical PARENT path. The role is fixed server-side; nothing the
     // client sent can influence it. No learner, IEP, assessment, or
@@ -795,6 +851,7 @@ export async function resolveClerkIdentity(
       // tenant/user back by aborting; the caller re-resolves via the link.
       throw new BootstrapRace();
     }
+    if (authEntryV2()) await syncContactMethods(tx, user.id, profile);
     return { user: user as UserRow, tenantId: tenant.id as string };
   }).catch((e: unknown) => {
     if (e instanceof BootstrapRace) return null;
@@ -821,7 +878,7 @@ export async function resolveClerkIdentity(
 
   recordIdentityLinkCreated({ source: "signup", aivoUserId: bootstrapped.user.id });
   recordBootstrapParent(bootstrapped.user.id);
-  await syncContactMethods(db, bootstrapped.user.id, profile).catch(() => {});
+  if (!authEntryV2()) await syncContactMethods(db, bootstrapped.user.id, profile).catch(() => {});
   // The family/user/link are COMMITTED — a lost audit mirror line must not
   // turn this bootstrap into a 500 (the account would exist with the adult
   // stranded outside it).

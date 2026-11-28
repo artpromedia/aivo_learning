@@ -1,3 +1,9 @@
+# INK-13: the deployed shape is the helm chart (ci/components.json: deploy
+# "helm", port 3000, health /health; the chart sets PORT=3000), and the
+# aivo-svc-urls ConfigMap points MATH_RECOGNIZER_SVC_URL at :3000. This
+# manifest is kept in step with it so neither path disagrees: the service
+# listens on PORT (src/index.ts; 3062 is only the local-dev default) and
+# serves both /health and /healthz (@aivo/enterprise-core registerEnterpriseHealth).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,13 +22,13 @@ spec:
       containers:
       - name: app
         image: aivo/math-recognizer-svc:${IMAGE_TAG:-latest}
-        ports: [{name: http, containerPort: 3062}]
+        ports: [{name: http, containerPort: 3000}]
         env:
         - {name: NODE_ENV, value: production}
-        - {name: PORT, value: "3062"}
-        - {name: MATH_RECOGNIZER_PORT, value: "3062"}
-        readinessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 5}
-        livenessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 15}
+        - {name: PORT, value: "3000"}
+        - {name: MATH_RECOGNIZER_PORT, value: "3000"}
+        readinessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 15}
         resources:
           requests: {cpu: 50m, memory: 128Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -48,4 +54,4 @@ metadata:
   name: math-recognizer-svc
 spec:
   selector: {app: math-recognizer-svc}
-  ports: [{name: http, port: 3062, targetPort: http}]
+  ports: [{name: http, port: 3000, targetPort: http}]

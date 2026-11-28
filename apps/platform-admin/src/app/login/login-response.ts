@@ -8,6 +8,7 @@
 import { isSafeInAppPath } from "@/lib/auth/safe-next";
 
 export type LoginMessageKey =
+  | "staffSsoRequired"
   | "fieldsRequired"
   | "invalidCredentials"
   | "notAuthorized"
@@ -23,6 +24,7 @@ export type LoginOutcome =
   | { kind: "error"; key: LoginMessageKey; requestId?: string };
 
 const CODE_KEYS: Record<string, LoginMessageKey> = {
+  STAFF_SSO_REQUIRED: "staffSsoRequired",
   FIELDS_REQUIRED: "fieldsRequired",
   INVALID_CREDENTIALS: "invalidCredentials",
   ROLE_NOT_AUTHORIZED: "notAuthorized",

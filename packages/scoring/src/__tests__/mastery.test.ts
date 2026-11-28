@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isMasteryEligibleForStepUp,
   masteryLevelFromScore,
   masteryTargetFromOutcome,
   moveMasteryScore,
@@ -17,6 +18,29 @@ describe("masteryLevelFromScore (canonical web bucketing)", () => {
     expect(masteryLevelFromScore(0.899)).toBe("on_grade_level");
     expect(masteryLevelFromScore(0.9)).toBe("stretching");
     expect(masteryLevelFromScore(1)).toBe("stretching");
+  });
+
+  it("caps below-delivery-band skills at approaching so lower-grade skills never count as on_grade_level (WS1.4)", () => {
+    expect(
+      masteryLevelFromScore(0.95, { skillGradeBand: "3", deliveryBand: "4" }),
+    ).toBe("approaching");
+    expect(
+      masteryLevelFromScore(0.75, { skillGradeBand: "2", deliveryBand: "4" }),
+    ).toBe("approaching");
+    expect(
+      isMasteryEligibleForStepUp({ skillGradeBand: "3", deliveryBand: "4" }),
+    ).toBe(false);
+
+    // At or above the learner's delivery band counts normally.
+    expect(
+      masteryLevelFromScore(0.75, { skillGradeBand: "4", deliveryBand: "4" }),
+    ).toBe("on_grade_level");
+    expect(
+      masteryLevelFromScore(0.92, { skillGradeBand: "5", deliveryBand: "4" }),
+    ).toBe("stretching");
+    expect(
+      isMasteryEligibleForStepUp({ skillGradeBand: "4", deliveryBand: "4" }),
+    ).toBe(true);
   });
 });
 

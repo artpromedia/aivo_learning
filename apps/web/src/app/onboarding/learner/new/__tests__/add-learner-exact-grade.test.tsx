@@ -150,6 +150,20 @@ describe("add learner — date of birth and grade suggestion", () => {
     );
   });
 
+  it("offers sign-in to the matched child before an explicitly separate enrollment", async () => {
+    createLearner.mockResolvedValueOnce({ status:"error", error:{code:"DUPLICATE_LEARNER", details:{existingLearnerId:"old-child"}} });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillBasics();
+    await typeDob("4", "6", "2018");
+    await click(q('[data-testid="grade-confirm"]'));
+    await click(cta());
+    expect(q('a[href="/onboarding/pin-gate?learnerId=old-child"]')).not.toBeNull();
+    expect(createLearner.mock.calls[0]![0]).not.toHaveProperty("allowDuplicate");
+    await click(Array.from(view.container.querySelectorAll("button")).find(b => b.textContent?.includes("Create a separate profile")) ?? null);
+    expect(createLearner.mock.calls[1]![0]).toMatchObject({ firstName:"Maya", allowDuplicate:true });
+    expect(view.intlErrors).toEqual([]);
+  });
+
   it("Change opens all 14 exact grades; a far choice gets a gentle note and still submits", async () => {
     view = await renderWithIntl(<AddLearnerPage />);
     await fillBasics();

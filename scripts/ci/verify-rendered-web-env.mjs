@@ -26,6 +26,7 @@ const BASE = path.join(repoRoot, "infra", "k8s", "web", "base");
 
 /** Env the web-learner container MUST resolve (var -> expected value or null=any). */
 const REQUIRED_ENV = {
+  AIVO_AUTH_ENTRY_V2: null,
   AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true",
   AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true",
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false",
@@ -121,7 +122,7 @@ if (!deploymentText) {
   if (problems.length === 0) {
     console.log(
       `OK: web-learner resolves ${Object.keys(effective).length} env var(s) from ` +
-        `${refs.filter((r) => configMaps.has(r)).length} mounted ConfigMap(s); all ${Object.keys(REQUIRED_ENV).length} required vars present.`,
+        `${refs.filter((r) => configMaps.has(r.name)).length} mounted ConfigMap(s); all ${Object.keys(REQUIRED_ENV).length} required vars present.`,
     );
     for (const [name, expected] of Object.entries(REQUIRED_ENV)) {
       console.log(`  - ${name}=${effective[name]}${expected === null ? "" : " (pinned)"}`);

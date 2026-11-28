@@ -7,6 +7,7 @@
  */
 import * as React from "react";
 import { Linking, View } from "react-native";
+import { accountEntryEnabled } from "@mobile/accountEntry";
 import { Login } from "@mobile/screens/Login";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { trackFunnelEvent } from "@mobile/analytics/productAnalytics";
@@ -17,11 +18,13 @@ const PRIVACY_URL = "https://app.aivolearning.com/privacy";
 
 export function ActivationWelcome() {
   const [phase, setPhase] = React.useState<"welcome" | "auth">("welcome");
-  const toAuth = React.useCallback(() => {
+  const [entry, setEntry] = React.useState<"signin" | "signup" | "learner">("signin");
+  const toAuth = React.useCallback((choice: typeof entry) => {
+    setEntry(choice);
     trackFunnelEvent("adult_auth_started");
     setPhase("auth");
   }, []);
-  if (phase === "auth") return <Login />;
+  if (phase === "auth") return <Login initialPurpose={accountEntryEnabled() && entry === "signup" ? "register" : "signin"} initialLearner={accountEntryEnabled() && entry === "learner"} />;
   return (
     // First-run language confirmation (unified-i18n Wave 7): the floating
     // globe pill shows the DEVICE-DETECTED language on the very first surface,
@@ -29,9 +32,9 @@ export function ActivationWelcome() {
     // anonymous, persisted through the existing SecureStore contract.
     <View style={{ flex: 1 }}>
       <WelcomeScreen
-        onGetStarted={toAuth}
-        onSignIn={toAuth}
-        onLearnerPin={toAuth}
+        onGetStarted={() => toAuth("signup")}
+        onSignIn={() => toAuth("signin")}
+        onLearnerPin={() => toAuth("learner")}
         onPrivacy={() => {
           void Linking.openURL(PRIVACY_URL);
         }}

@@ -1,12 +1,15 @@
+import { useUntimedLesson } from "@mobile/lib/studioSlices/lessonTiming";
+import { StudioAccess } from "@mobile/lib/studioSlices/StudioAccess";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
+import { PracticeCoach } from "../components/PracticeCoach";
 import * as React from "react";
 import { LessonPausedScreenNative } from "@mobile/components/LessonPausedScreenNative";
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
+import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -51,7 +54,14 @@ import { lessonShellPresentation, type LearnerPresentationMode } from "@/compone
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
-import { currentDurableAccount, flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import {
+  currentDurableAccount,
+  flushOutbox,
+  lessonCache,
+  outbox,
+  startOutboxAutoFlush,
+  syncMobileReserveEnvelopes,
+} from "@mobile/lib/offline";
 import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -90,6 +100,7 @@ import {
   type AacKind,
 } from "@mobile/components/lessonShell";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
+import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "@mobile/components/studio/LearningStudioHost";
 import {
   deriveSessionChipState,
   LessonShellHeader,
@@ -285,6 +296,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     };
   }, [learnerId, stageTutor, sessionMode]);
   const stageJournalStorage = React.useMemo(() => stageEnabled ? createNativeStageJournalStorage(JSON.stringify([currentUser?.userId ?? "", currentUser?.tenantId, learnerId])) : undefined, [stageEnabled, currentUser?.tenantId, learnerId, currentUser?.userId]);
+  const practiceStart = React.useRef<View>(null);
+  const subjectInput = React.useRef<import("react-native").TextInput>(null);
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
     protectedJournalStorage: stageJournalStorage,
@@ -389,6 +402,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // synced device preference or this flag alone suffices, as on web. A
   // learner who CHOSE switch access as their way to answer (D1) is a third,
   // always the learner's call, the profile untouched. Clears on unmount.
+  useUntimedLesson(Boolean(session.renderProfile?.extraWaitTime));
   useRenderProfileSwitchScan(
     Boolean(session.renderProfile?.switchScan) || session.responseMethod === "switch",
   );
@@ -438,7 +452,10 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         .put({ id: session.sessionId, learnerId, payload: session.lesson })
         .catch(() => {});
     }
-  }, [session.status, session.sessionId, session.lesson, learnerId]);
+    if (session.status === "complete" && !offline && learnerId) {
+      void syncMobileReserveEnvelopes(learnerId, stageTutor).catch(() => {});
+    }
+  }, [session.status, session.sessionId, session.lesson, learnerId, offline, stageTutor]);
 
   // W2 §8 "resumed": ONLY after a real keep-going on the resume offer, shown
   // until the learner advances past the resumed step (web-shell parity).
@@ -1167,6 +1184,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     ) : null;
     const activity = (
       <>
+      <View ref={practiceStart} collapsable={false} accessible accessibilityLabel={step.prompt} />
       {domainPanel}
       {session.resumeOutcome?.status === "not_resumed" ? (
         <Text accessibilityRole="alert" testID="resume-not-resumed" style={s.gateBody}>
@@ -1174,74 +1192,90 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {session.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
-      <StepActivity
-        key={`${session.sessionId}:${step.id}`}
-        learnerStageV1={stageEnabled}
-        step={step}
-        learnerAgeBand={resolution.ageBand}
-        hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
-        lesson={session.lesson}
-        renderProfile={session.renderProfile}
-        tutor={shellTutor}
-        phase={session.phase}
-        awaitingNext={session.awaitingNext}
-        // The SERVER's solve-together reveal for this verdict (A06): the
-        // machine keeps it per step and clears it on advance; the wire
-        // lesson carries no key, and nothing here fabricates one.
-        reveal={session.reveal}
-        onAnswer={session.answer}
-        homeworkTask={step.homework ? {
-          planVersion: session.planVersion ?? 0,
-          work: session.taskSupport?.drafts[step.id]?.work,
-          revision: session.taskSupport?.drafts[step.id]?.revision,
-          attemptWork: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
-          attemptRevision: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
-          attemptSubmitted: !!session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
-          errorCode: session.attemptSync?.phase === "failed" ? session.attemptSync.code : null,
-          current: session.attemptSync?.phase === "failed" && session.attemptSync.code === "stale_work_revision" ? session.homeworkRefusalCurrent : null,
-        } : undefined}
-        evidenceFormTask={step.evidenceForm ? {
-          planVersion: session.planVersion ?? 0,
-          work: session.taskSupport?.drafts[step.id]?.work,
-          revision: session.taskSupport?.drafts[step.id]?.revision,
-          readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
-          saveDraft: session.saveTaskDraft,
-        } : undefined}
-        generatedTask={step.studioTask || step.activity ? {
-          planVersion: session.planVersion ?? 0,
-          work: session.taskSupport?.drafts[step.id]?.work,
-          revision: session.taskSupport?.drafts[step.id]?.revision ?? 0,
-          savedStudio: (session.taskSupport as unknown as { studio?: Record<string, { taskId: string; version: number; revision: number; response: import("@aivo/lesson-shell/client").StudioResponse }> } | null)?.studio?.[step.id],
-          conflict: session.taskSupport?.work?.[step.id]?.status === "conflict",
-          workReceipt: session.taskSupport?.work?.[step.id],
-          saveDraft: session.saveTaskDraft,
-        } : undefined}
-        responseMethod={session.responseMethod}
-        onNext={session.next}
-        onExit={exitAndSave}
-        onVoiceUnsupported={session.voiceFallback}
-        onLearnerEvent={session.stageEvent}
-        onStuck={session.stuck}
-        explainerSlot={explainerSlot}
-        lessonGoal={session.lessonGoal}
-        curriculumSource={session.curriculumContext?.source ?? null}
-        promptInCard={!promptCard}
-        online={!offline}
-        hostVerdict={session.lastAnswer}
-        onDiscardUnverified={session.discardAttempt}
-        hostUnavailable={attemptUnavailable}
-        hostPending={attemptPending}
-        responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
-        speechTargetLanguage={session.targetLanguage}
-        sessionId={session.sessionId}
-        planVersion={session.planVersion}
-        learnerId={learnerId}
-        teachingInterest={teachingInterest}
-        teaching={session.teaching}
-        onTeachingEvent={session.teachingEvent}
-      />
-      )}
+      {session.stagePresentation?.eligible && !step.subjectResponseKind && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (() => {
+        const stepActivityNode = (
+          <StepActivity
+            key={`${session.sessionId}:${step.id}`}
+            subjectInputRef={subjectInput}
+            learnerStageV1={stageEnabled}
+            step={step}
+            learnerAgeBand={resolution.ageBand}
+            hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
+            lesson={session.lesson}
+            renderProfile={session.renderProfile}
+            tutor={shellTutor}
+            phase={session.phase}
+            awaitingNext={session.awaitingNext}
+            // The SERVER's solve-together reveal for this verdict (A06): the
+            // machine keeps it per step and clears it on advance; the wire
+            // lesson carries no key, and nothing here fabricates one.
+            reveal={session.reveal}
+            onAnswer={session.answer}
+            homeworkTask={step.homework ? {
+              planVersion: session.planVersion ?? 0,
+              work: session.taskSupport?.drafts[step.id]?.work,
+              revision: session.taskSupport?.drafts[step.id]?.revision,
+              attemptWork: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+              attemptRevision: session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+              attemptSubmitted: !!session.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+              errorCode: session.attemptSync?.phase === "failed" ? session.attemptSync.code : null,
+              current: session.attemptSync?.phase === "failed" && session.attemptSync.code === "stale_work_revision" ? session.homeworkRefusalCurrent : null,
+            } : undefined}
+            evidenceFormTask={step.evidenceForm ? {
+              planVersion: session.planVersion ?? 0,
+              work: session.taskSupport?.drafts[step.id]?.work,
+              revision: session.taskSupport?.drafts[step.id]?.revision,
+              readOnly: !!session.taskSupport?.drafts[step.id]?.submission,
+              saveDraft: session.saveTaskDraft,
+            } : undefined}
+            generatedTask={step.studioTask || step.activity ? {
+              planVersion: session.planVersion ?? 0,
+              work: session.taskSupport?.drafts[step.id]?.work,
+              revision: session.taskSupport?.drafts[step.id]?.revision ?? 0,
+              savedStudio: (session.taskSupport as unknown as { studio?: Record<string, { taskId: string; version: number; revision: number; response: import("@aivo/lesson-shell/client").StudioResponse }> } | null)?.studio?.[step.id],
+              conflict: session.taskSupport?.work?.[step.id]?.status === "conflict",
+              workReceipt: session.taskSupport?.work?.[step.id],
+              saveDraft: session.saveTaskDraft,
+            } : undefined}
+            responseMethod={session.responseMethod}
+            onNext={session.next}
+            onExit={exitAndSave}
+            onVoiceUnsupported={session.voiceFallback}
+            onLearnerEvent={session.stageEvent}
+            onStuck={session.stuck}
+            explainerSlot={explainerSlot}
+            lessonGoal={session.lessonGoal}
+            curriculumSource={session.curriculumContext?.source ?? null}
+            promptInCard={!promptCard}
+            online={!offline}
+            hostVerdict={session.lastAnswer}
+            onDiscardUnverified={session.discardAttempt}
+            hostUnavailable={attemptUnavailable}
+            hostPending={attemptPending}
+            responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
+            speechTargetLanguage={session.targetLanguage}
+            sessionId={session.sessionId}
+            planVersion={session.planVersion}
+            learnerId={learnerId}
+            teachingInterest={teachingInterest}
+            teaching={session.teaching}
+            onTeachingEvent={session.teachingEvent}
+          />
+        );
+        const serverEnvelope =
+          (session as unknown as { envelope?: unknown }).envelope ??
+          (session.lesson as unknown as { envelope?: unknown }).envelope;
+        return (
+          <LearningStudioHost
+            enabled={isUnifiedLearningStudioEnabled() && serverEnvelope !== undefined}
+            envelope={serverEnvelope}
+            delegateNavigation
+            onBack={exitAndSave}
+            fallback={stepActivityNode}
+            renderStep={() => stepActivityNode}
+          />
+        );
+      })()}
       </>
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
@@ -1252,7 +1286,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // (the learner's retry or the reconnect's) is never a second assertive
     // "did not save" beside a card that says nothing.
     const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session.attemptSync != null;
-    const feedback = session.stagePresentation?.eligible ? null : (
+    const practiceCoach = session.lastAnswer?.submittedAt && !session.lastAnswer.verdict.accessBarrier && !session.lastAnswer.verdict.responseInterpretation?.status?.includes("unscored") &&
+        (session.lastAnswer.verdict.result === "incorrect" || session.lastAnswer.verdict.result === "correct" ||
+          (step.subjectResponseKind && session.lastAnswer.verdict.result === "accepted" && !session.lastAnswer.verdict.advance)) ? <PracticeCoach
+        key={`${session.sessionId}:${step.id}`} attempt={{ id: session.lastAnswer.attemptKey, at: session.lastAnswer.submittedAt,
+          choice: !step.subjectResponseKind && Boolean(step.choices?.length), outcome: session.lastAnswer.verdict.result === "correct" ? "matched" : "revise" }}
+        canRevise={!session.awaitingNext} hint={session.lastAnswer.verdict.revealHint} onRevise={() => {
+              subjectInput.current?.focus();
+              const target = findNodeHandle(subjectInput.current ?? practiceStart.current);
+              if (target != null) AccessibilityInfo.setAccessibilityFocus(target);
+            }} /> : null;
+    const feedback = session.stagePresentation?.eligible && !step.subjectResponseKind ? null : (
       <>
         <AttemptSyncCard
           state={session.attemptSync}
@@ -1384,6 +1428,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           {supportsStrip}
           <RepresentationControls key={JSON.stringify([learnerId, session.sessionId, step.id])} state={session.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void session.requestRepresentation(kind)} onRetry={() => void session.retryRepresentation()} />
           {activity}
+          {practiceCoach}
           {feedback}
           {sayBubble}
         </View>
@@ -1517,7 +1562,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     ) : null;
 
   const column = (
-    <>
+    <StudioAccess learnerId={currentUser?.userId}>
       {/* Offline is NOT a gate (design §3): the saved lesson keeps playing,
           writes queue durably, and this persistent top banner says exactly
           that, same copy/key as the web shell's banner. */}
@@ -1600,7 +1645,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {supportSheet}
       {methodSheet}
       {scratchSheet}
-    </>
+    </StudioAccess>
   );
   return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     breadcrumb: (
@@ -1615,7 +1660,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].muted, fontFamily: "DMSans_700Bold", fontSize: 14 }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && (!session.stagePresentation?.eligible || !!session.step?.subjectResponseKind) && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}

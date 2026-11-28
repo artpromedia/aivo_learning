@@ -12,9 +12,9 @@
  * sent), never left to a client's honesty, matching the contract rule on
  * `sped_service_deliveries` (packages/db `sped-iep-supports.ts`).
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedServiceDeliveries, spedServicePrescriptions, type Database } from "@aivo/db";
+import { spedGoals, spedServiceDeliveries, spedServicePrescriptions, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
@@ -74,7 +74,54 @@ export function registerServiceDeliveryRoutes(app: FastifyInstance, db: Database
       // client-controlled false — see module doc comment.
       const makeupRequired = body.outcome === "missed_provider_cancelled" ? true : (body.makeupRequired ?? false);
 
+      const missed = body.outcome.startsWith("missed_");
+      const minutes = body.deliveredMinutes ?? 0;
+      if (missed ? minutes !== 0 : minutes <= 0 || !body.learnerAttended || !body.providerAttended) {
+        return reply.status(400).send({ error: "Attendance and delivered minutes must match the session outcome." });
+      }
+      if (body.outcome === "missed_other" && !body.cancellationReason?.trim()) {
+        return reply.status(400).send({ error: "Enter the reason for the missed session." });
+      }
       const delivery = await db.transaction(async (tx) => {
+        const key = and(eq(spedServiceDeliveries.tenantId, prescription.tenantId), eq(spedServiceDeliveries.sourceEventId, body.sourceEventId));
+        const replay = async () => {
+          const [row] = await tx.select().from(spedServiceDeliveries).where(key);
+          if (!row) return null;
+          if (row.servicePrescriptionId !== prescription.id || row.createdBy !== claims.sub ||
+              row.outcome !== body.outcome || row.deliveredMinutes !== minutes ||
+              (row.makeupOfDeliveryId ?? null) !== (body.makeupOfDeliveryId ?? null)) {
+            return { error: "That session reference is already in use." } as const;
+          }
+          return { row, created: false } as const;
+        };
+        const previous = await replay();
+        if (previous) return previous;
+        const goalIds = [...new Set(body.goalIds ?? [])];
+        if (goalIds.length) {
+          const goals = await tx.select({ id: spedGoals.id }).from(spedGoals).where(and(
+            eq(spedGoals.tenantId, prescription.tenantId), eq(spedGoals.learnerId, prescription.learnerId),
+            eq(spedGoals.versionId, prescription.versionId), inArray(spedGoals.id, goalIds),
+          ));
+          if (goals.length !== goalIds.length) return { error: "Select goals from this prescription's IEP version." } as const;
+        }
+        if (body.makeupOfDeliveryId) {
+          const [original] = await tx.select().from(spedServiceDeliveries).where(and(
+            eq(spedServiceDeliveries.id, body.makeupOfDeliveryId), eq(spedServiceDeliveries.tenantId, prescription.tenantId),
+            eq(spedServiceDeliveries.servicePrescriptionId, prescription.id),
+          )).for("update");
+          if (!original?.makeupRequired || original.makeupOfDeliveryId || missed) {
+            return { error: "Select an outstanding session for this prescription." } as const;
+          }
+          // The original row lock serializes two providers logging the same make-up.
+          const concurrentReplay = await replay();
+          if (concurrentReplay) return concurrentReplay;
+          const [done] = await tx.select({ minutes: sql<number>`coalesce(sum(${spedServiceDeliveries.deliveredMinutes}), 0)`.mapWith(Number) })
+            .from(spedServiceDeliveries).where(and(eq(spedServiceDeliveries.tenantId, prescription.tenantId),
+              eq(spedServiceDeliveries.servicePrescriptionId, prescription.id), eq(spedServiceDeliveries.makeupOfDeliveryId, original.id)));
+          if (original.deliveredMinutes + done.minutes >= prescription.sessionMinutes) {
+            return { error: "This service session has already been made up." } as const;
+          }
+        }
         const inserted = await tx
           .insert(spedServiceDeliveries)
           .values({
@@ -96,7 +143,7 @@ export function registerServiceDeliveryRoutes(app: FastifyInstance, db: Database
             makeupRequired,
             makeupOfDeliveryId: body.makeupOfDeliveryId,
             note: body.note,
-            goalIds: body.goalIds ?? [],
+            goalIds,
             sourceEventId: body.sourceEventId,
             createdBy: claims.sub,
             source: "human_entry",
@@ -104,35 +151,29 @@ export function registerServiceDeliveryRoutes(app: FastifyInstance, db: Database
           .onConflictDoNothing({ target: [spedServiceDeliveries.tenantId, spedServiceDeliveries.sourceEventId] })
           .returning();
 
-        let row = inserted[0];
-        let created = true;
+        const [row] = inserted;
         if (!row) {
-          created = false;
-          const [existing] = await tx
-            .select()
-            .from(spedServiceDeliveries)
-            .where(and(eq(spedServiceDeliveries.tenantId, prescription.tenantId), eq(spedServiceDeliveries.sourceEventId, body.sourceEventId)));
-          row = existing;
+          const result = await replay();
+          if (!result) throw new Error("Could not load existing service delivery");
+          return result;
         }
-        if (created && row) {
-          const missed = body.outcome.startsWith("missed_");
-          await enqueueOutboxEvent(tx, {
-            eventType: missed ? EVENTS.IEP_SERVICE_SESSION_MISSED : EVENTS.IEP_SERVICE_SESSION_LOGGED,
-            tenantId: prescription.tenantId,
-            learnerId: prescription.learnerId,
-            correlationId: req.id,
-            payload: {
-              serviceDeliveryId: row.id,
-              servicePrescriptionId: prescription.id,
-              outcome: body.outcome,
-              makeupRequired,
-              sourceEventId: body.sourceEventId,
-            },
-          });
-        }
-        return { row: row!, created };
+        await enqueueOutboxEvent(tx, {
+          eventType: missed ? EVENTS.IEP_SERVICE_SESSION_MISSED : EVENTS.IEP_SERVICE_SESSION_LOGGED,
+          tenantId: prescription.tenantId,
+          learnerId: prescription.learnerId,
+          correlationId: req.id,
+          payload: {
+            serviceDeliveryId: row.id,
+            servicePrescriptionId: prescription.id,
+            outcome: body.outcome,
+            makeupRequired,
+            sourceEventId: body.sourceEventId,
+          },
+        });
+        return { row, created: true } as const;
       });
 
+      if ("error" in delivery) return reply.status(400).send({ error: delivery.error });
       await emitIepAudit({
         db,
         request: req,

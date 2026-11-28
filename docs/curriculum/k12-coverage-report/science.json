@@ -1773,7 +1773,8 @@
       "pack:verbal",
       "template:exit",
       "template:guided",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -1860,7 +1861,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {
@@ -3999,7 +4001,8 @@
       "template:exit",
       "template:guided",
       "template:manipulate",
-      "template:mcq"
+      "template:mcq",
+      "template:order"
      ]
     },
     "scoring": {

@@ -3,11 +3,46 @@ import type { RecognizeInput, RecognizeOutput } from "../services/provider-inter
 import { UNKNOWN_PROVIDER_DESCRIPTOR, type ProviderResolution } from "../services/provider-registry.js";
 import { VERIFIER_IDENTITY } from "../services/verification.js";
 import { requireServiceToken } from "./require-service-token.js";
+import {
+  resolveHandwritingReader,
+  type HandwritingReadInput,
+  type HandwritingResolution,
+} from "../services/handwriting-provider.js";
 
 export function registerRecognizeRoutes(
   app: FastifyInstance,
   resolution: ProviderResolution,
+  handwriting: HandwritingResolution = resolveHandwritingReader(),
 ): void {
+  // Owned handwriting reader (LJ-D6). Stateless proposal: strokes in, a
+  // proposed reading out, nothing stored. The answer that is scored is the
+  // one the learner confirms; this result never carries correctness.
+  app.post<{ Body: HandwritingReadInput & { learnerId?: string } }>(
+    "/api/math-recognizer/handwriting/read",
+    { preHandler: requireServiceToken },
+    async (request, reply) => {
+      const body = request.body;
+      if (!body || (body.strokes !== undefined && !Array.isArray(body.strokes))) {
+        return reply.code(400).send({ error: "strokes must be an array" });
+      }
+      if (handwriting.state !== "configured") {
+        return {
+          status: "not_available",
+          reason: handwriting.reason,
+          provider: handwriting.mode,
+          needsConfirmation: true,
+          usableForScoring: false,
+        };
+      }
+      const result = await handwriting.reader.read({
+        strokes: body.strokes,
+        subject: typeof body.subject === "string" ? body.subject : undefined,
+        locale: typeof body.locale === "string" ? body.locale : undefined,
+      });
+      return { ...result, provider: "owned" };
+    },
+  );
+
   app.post<{ Body: RecognizeInput }>(
     "/api/math-recognizer/recognize",
     { preHandler: requireServiceToken },

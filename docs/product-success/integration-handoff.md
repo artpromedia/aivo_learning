@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Integration handoff (backend ↔ frontend)
 
 Contract version: `product-success/v1` ([feature-contracts.md](feature-contracts.md)). Backend lead: Claude. Frontend lead: Devin. Coordinate through this file and scoped PRs; one agent edits shared schema/contract files at a time.

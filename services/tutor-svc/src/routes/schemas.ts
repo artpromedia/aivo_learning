@@ -352,6 +352,19 @@ export const getTutorsHomeworkArtifactSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
+export const getTutorsHomeworkOversightSchema = {
+  ...getTutorsHomeworkArtifactSchema,
+  operationId: "getTutorsHomeworkOversight",
+  summary: "GET /api/tutors/homework/:assignmentId/oversight",
+} as const;
+
+export const patchTutorsHomeworkSharingSchema = {
+  ...getTutorsHomeworkArtifactSchema,
+  operationId: "patchTutorsHomeworkSharing",
+  summary: "PATCH /api/tutors/homework/:assignmentId/teacher-sharing",
+  body: { type: "object", additionalProperties: false, required: ["shared"], properties: { shared: { type: "boolean" } } },
+} as const;
+
 export const tutorsHomeworkCancelSchema = {
   tags: ["Tutor"],
   operationId: "tutorsHomeworkCancel",
@@ -505,6 +518,10 @@ export const tutorsHomeworkSessionBySessionIdMessageSchema = {
       workId: { type: "string", maxLength: 200 },
       workRevision: { type: "integer", minimum: 0, maximum: 1000000 },
       selectedStepId: { type: "string", maxLength: 160 },
+      // HW-05 (optional): the learner's explicit action and the plan step they picked.
+      // Unknown values are ignored (the turn is classified from its text).
+      intent: { type: "string", maxLength: 32 },
+      stepPhase: { type: "string", maxLength: 32 },
     },
   },
   response: {
@@ -1056,4 +1073,67 @@ export const agentMemoryDeleteSchema = {
     properties: { learnerId: { type: "string" }, memoryId: { type: "string" } },
   },
   response: { 200: passthroughObject, 404: errorResponse },
+} as const;
+
+// ---- LJ WS5: homework reveal policy (LJ-D3) and work turn-in (WS7 shape) ----
+
+const learnerIdParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string", maxLength: 128 } },
+} as const;
+
+export const getTutorsHomeworkRevealPolicySchema = {
+  tags: ["Tutor"],
+  operationId: "getTutorsHomeworkRevealPolicy",
+  summary: "GET /api/tutors/homework/learner/:learnerId/reveal-policy",
+  params: learnerIdParams,
+  // homework-reveal-policy/1. Adults only (the learner's parent or a linked teacher).
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+} as const;
+
+export const putTutorsHomeworkRevealPolicySchema = {
+  tags: ["Tutor"],
+  operationId: "putTutorsHomeworkRevealPolicy",
+  summary: "PUT /api/tutors/homework/learner/:learnerId/reveal-policy",
+  params: learnerIdParams,
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["enabled"],
+    properties: { enabled: { type: "boolean" } },
+  },
+  // 503 `reveal_policy_storage_unavailable`: the policy store is not there yet; nothing changed.
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+} as const;
+
+export const tutorsHomeworkSessionBySessionIdInkTurnInSchema = {
+  tags: ["Tutor"],
+  operationId: "tutorsHomeworkSessionBySessionIdInkTurnIn",
+  summary: "POST /api/tutors/homework/session/:sessionId/ink/turn-in",
+  params: homeworkSessionParams,
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["itemNumber", "questionRevision", "turnIn"],
+    properties: {
+      itemNumber: homeworkItemNumber,
+      questionRevision: { type: "integer", minimum: 1, maximum: 10000 },
+      questionId: { type: "string", maxLength: 300 },
+      clientEventId: { type: "string", maxLength: 200 },
+      // work-turn-in/1 (lib/homework-contracts.ts `workTurnInJsonSchema`), validated by the handler.
+      turnIn: passthroughObject,
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
 } as const;

@@ -104,3 +104,5 @@ export * from "./iep-effective-version.js";
 
 export * from "./staff-audit.js";
 export * from "./staff-audit-evidence.js";
+
+export * from "./family-erasure-scope.js";

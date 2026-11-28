@@ -13,7 +13,7 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
 import { approveBrainClone, getBrainCloneState, regenerateBrainClone } from "../services/brain/clone";
-import { CanonicalBrainWriteError } from "../services/brain/canonicalWrites";
+import { canonicalDistrictBrainReview, CanonicalBrainWriteError } from "../services/brain/canonicalWrites";
 
 vi.mock("@/lib/auth/session", () => ({
   getSession: vi.fn(async () => ({
@@ -60,6 +60,25 @@ function stubFetch(handler: (url: string) => Response | Promise<Response>) {
   vi.stubGlobal("fetch", spy);
   return { calls, spy };
 }
+
+it("only returns the canonical district review for the actor's tenant and requested learner", async () => {
+  process.env[BRAIN_URL] = "http://brain.internal:8010";
+  const { calls } = stubFetch(() => Response.json({
+    learner_id: "district-learner",
+    tenant_id: "tenant-1",
+    version: 3,
+    approval_status: "pending_parent_review",
+  }));
+
+  await expect(canonicalDistrictBrainReview("district-learner", "tenant-1")).resolves.toEqual({
+    learnerId: "district-learner",
+    version: 3,
+    approvalStatus: "pending_parent_review",
+  });
+  expect(calls[0]).toBe("http://brain.internal:8010/api/brain/district-learner/review");
+  await expect(canonicalDistrictBrainReview("district-learner", "other-tenant")).rejects.toThrow(/invalid_response/);
+  await expect(canonicalDistrictBrainReview("other-learner", "tenant-1")).rejects.toThrow(/invalid_response/);
+});
 
 describe("flag OFF — legacy path unchanged", () => {
   it("approve never contacts brain-svc (family-svc sync only)", async () => {
@@ -152,6 +171,20 @@ describe("flag ON — brain-svc is the authoritative writer", () => {
     const after = await getBrainCloneState(db, parent, "liam");
     expect(after?.version).toBe(before?.version);
     expect(after?.approvalStatus).toBe(before?.approvalStatus);
+  });
+
+  it("an Adjust-details note goes to brain-svc /adjust so the rebuild under review uses it", async () => {
+    process.env[FLAG] = "1";
+    process.env[BRAIN_URL] = "http://brain.internal:8010";
+    const { calls } = stubFetch((url) => {
+      if (url.includes("/api/brain/liam/adjust")) {
+        return new Response(JSON.stringify({ detail: "Brain already approved" }), { status: 409 });
+      }
+      return new Response("{}", { status: 200 });
+    });
+    await expect(regenerateBrainClone(db, parent, "liam", "Larger text please")).rejects.toThrow(CanonicalBrainWriteError);
+    expect(calls.some((u) => u.includes("/api/brain/liam/adjust"))).toBe(true);
+    expect(calls.some((u) => u.includes("/api/brain/clone"))).toBe(false);
   });
 
   it("flag on without BRAIN_SVC_URL is a hard misconfiguration, never a silent fallback", async () => {

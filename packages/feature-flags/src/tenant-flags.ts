@@ -32,6 +32,8 @@ export type TenantOverrides = Partial<Record<EnterpriseFlagKey, boolean>>;
 export interface TenantFlagResolverOptions {
   /** Async per-tenant override loader (storage-agnostic). */
   loadOverrides: (tenantId: string) => Promise<TenantOverrides | null | undefined>;
+  /** Legal-record routing must stop when authoritative tenant settings cannot be read. */
+  requireOverrideRead?: boolean;
   /** Env source (tests inject; defaults to process.env). */
   env?: Record<string, string | undefined>;
   /** Override cache TTL; default 30 000 ms. */
@@ -93,12 +95,17 @@ export function createTenantFlagResolver(options: TenantFlagResolverOptions): Te
       let overrides: TenantOverrides | null | undefined = null;
       try {
         overrides = await options.loadOverrides(tenantId);
-      } catch {
+      } catch (cause) {
+        if (options.requireOverrideRead) {
+          throw Object.assign(new Error("Tenant settings could not be loaded. Please try again.", { cause }), {
+            statusCode: 503, code: "tenant_flags_unavailable",
+          });
+        }
         // Loader failure degrades to env defaults — never to a crash.
         overrides = null;
       }
       const flags = applyLayers(overrides);
-      cache.set(tenantId, { flags, at: now() });
+      if (ttl > 0) cache.set(tenantId, { flags, at: now() });
       return flags;
     },
     invalidate(tenantId) {

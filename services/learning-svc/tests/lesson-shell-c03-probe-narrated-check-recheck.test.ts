@@ -24,6 +24,8 @@ import { signJWT } from "@aivo/security";
 import { correctAnswerFor, type Lesson, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+// Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const FLAG = "AIVO_FEATURE_LESSON_EXPLAINERS";
 
@@ -161,7 +163,9 @@ test("C03 probe: Echo's served explainer narrates the CHECK; after a failed chec
   // The reteach sequence: re-model, guided rep, then the recheck — hint-free, correct.
   const { lesson: branched } = await storedShell(sessionId);
   const recheck = branched.steps.find((s) => s.id === recheckId)!;
-  assert.deepEqual(recheck.choices, check.choices, "the recheck is the same keyed item");
+  // choice-shuffle/v1 may serve the recheck's options in another order: the item is the same set.
+  const optionSet = (choices: unknown) => ((choices as unknown[]) ?? []).map((c) => JSON.stringify(c)).sort();
+  assert.deepEqual(optionSet(recheck.choices), optionSet(check.choices), "the recheck is the same keyed item");
   for (const step of branched.steps.slice(branched.steps.indexOf(check) + 1)) {
     const r = await answer(fam, sessionId, step, correctAnswerFor(step), `c03rc-${step.id}`);
     assert.equal(r.status, 200, `${step.id}: ${JSON.stringify(r.body)}`);

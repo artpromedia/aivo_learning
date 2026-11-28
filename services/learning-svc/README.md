@@ -1,8 +1,17 @@
+---
+status: current
+owner: learning-platform
+last_verified: 2026-11-27
+---
+
 # @aivo/learning-svc
 
 Backend service that owns the lesson-session lifecycle: it creates
-sessions, calls the content generator, persists generated content, and
-records gradebook + learning-path updates.
+sessions, resolves the adaptive lesson plan, serves authored or
+deterministically compiled lesson scripts (production pins
+`AIVO_LESSON_SCRIPT_MODE="authored_only"` and
+`AIVO_FEATURE_GENERATED_LESSONS="false"`), and records gradebook +
+learning-path updates.
 
 ## Skill-graph serving
 
@@ -27,6 +36,7 @@ guardrail (see [`src/lib/downstream.ts`](src/lib/downstream.ts)).
 | `subject-brain-svc`   | `SUBJECT_BRAIN_SVC_URL`   | soft     | Logged + counted; lesson proceeds with degraded flag.     |
 | `responsible-ai-svc`  | `RESPONSIBLE_AI_SVC_URL`  | soft     | Logged + counted; lesson proceeds with degraded flag.     |
 | `problem-session-svc` | `PROBLEM_SESSION_SVC_URL` | soft     | Fire-and-forget; logged + counted, never blocks the flow. |
+| `integration-svc`     | `INTEGRATION_SVC_URL`     | soft     | Logged + counted; grade passback degrades cleanly.        |
 
 Each failure:
 
@@ -46,7 +56,7 @@ learnerId, err }`.
 interface DegradedResponse {
   degraded: true;
   degradedSubsystems: Array<
-    "brain-svc" | "subject-brain-svc" | "responsible-ai-svc" | "problem-session-svc"
+    "brain-svc" | "subject-brain-svc" | "responsible-ai-svc" | "problem-session-svc" | "integration-svc"
   >;
   error: string;
 }

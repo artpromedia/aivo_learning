@@ -140,3 +140,45 @@ export async function shareReportPdf(
     return { ok: false };
   }
 }
+
+export type JsonExportShareOutcome =
+  | { ok: true; kind: "json" }
+  | { ok: true; kind: "text" }
+  | { ok: false };
+
+/**
+ * Persist a JSON learner-record export to the app cache and open the OS share
+ * sheet (save to Files / AirDrop / mail), falling back to Share.share text if
+ * the native file-sharing modules are unavailable in an older binary.
+ */
+export async function shareJsonExport(
+  filename: string,
+  title: string,
+  payload: unknown,
+): Promise<JsonExportShareOutcome> {
+  const serialized = JSON.stringify(payload, null, 2);
+  const native = loadPdfModules();
+  if (native && native.fs.cacheDirectory) {
+    try {
+      const safeName = filename.replace(/[^A-Za-z0-9._-]+/g, "-");
+      const fileUri = native.fs.cacheDirectory + safeName;
+      await native.fs.writeAsStringAsync(fileUri, serialized, { encoding: "utf8" });
+      if (await native.sharing.isAvailableAsync()) {
+        await native.sharing.shareAsync(fileUri, {
+          mimeType: "application/json",
+          dialogTitle: title,
+          UTI: "public.json",
+        });
+        return { ok: true, kind: "json" };
+      }
+    } catch {
+      // Fall through to Share.share text fallback rather than silently discarding.
+    }
+  }
+  try {
+    await Share.share({ title, message: serialized });
+    return { ok: true, kind: "text" };
+  } catch {
+    return { ok: false };
+  }
+}

@@ -292,6 +292,69 @@ KES key `aivo-<env>-curriculum-document` in place of `aivo-sse-1`.
 file loses the `SYLLABUS_S3_BUCKET` entry while a helper still falls back
 to a directory under the application.
 
+## Scratch pad artifact bucket (INK-03)
+
+learning-svc (`src/lib/scratch-pad-storage.ts`) stores turned-in scratch pad
+work (vector JSON, SVG previews, exports) in the bucket named by
+`SCRATCH_PAD_S3_BUCKET`. tutor-svc homework ink and K photo capture
+(`src/lib/k-artifact-storage.ts`) use the same variables and the same bucket.
+Unset, both write to `SCRATCH_PAD_LOCAL_DIR || .data/scratch-pad` under
+`WORKDIR /app`, which the chart's `readOnlyRootFilesystem: true` refuses
+(EROFS), so every durable submit fails in production. The values now name
+`aivo-<env>-scratch-pad` in
+`infra/helm/aivo-service/values-{staging,production}-{learning,tutor}-svc.yaml`.
+The objects are children's handwriting and photos: the bucket is private,
+versioned and encrypted by default, and never public.
+
+Credentials follow the curriculum bucket exactly: both clients pass explicit
+keys only when `SCRATCH_PAD_S3_ACCESS_KEY_ID` is set, and otherwise use the
+AWS SDK default chain (the pods' `AWS_ACCESS_KEY_ID` from
+`aivo-<env>/storage/app-shared`). No Vault field and no ExternalSecret
+remoteRef is added. Do not add `SCRATCH_PAD_S3_ACCESS_KEY_ID` to the
+fleet-wide `externalSecrets.data` list: a field that is not yet seeded stalls
+every service's sync.
+
+**What the owner must create, per environment (staging first):**
+
+1. The bucket `aivo-<env>-scratch-pad` (`ENV=staging` gives
+   `aivo-staging-scratch-pad`; `ENV=prod` gives `aivo-prod-scratch-pad`) on
+   the MinIO the pods use (`minio.aivo.svc.cluster.local`), with versioning
+   on and default encryption `sse-kms aivo-sse-1`.
+2. Lifecycle: noncurrent versions expire after 7 days (the terraform module
+   also aborts incomplete multipart uploads after 1 day). Current objects are not expired by the
+   bucket. Deletion at the tenant's retention setting and on erase requests
+   is learning-svc's job (INK-12, owned by the learning-svc lane), which
+   deletes under `scratch-pad/<tenant>/<learner>/`.
+3. A per-bucket policy for the application user, the same shape as the
+   curriculum policy (ListBucket and GetBucketLocation on the bucket;
+   GetObject, PutObject and DeleteObject on `bucket/*`), attached to the same
+   user the family-svc pods use. Check that `learning-svc` and `tutor-svc`
+   pods print the same `AWS_ACCESS_KEY_ID` as `family-svc` before attaching.
+
+Commands: follow steps 1 to 7 of "Curriculum document bucket (STORE-012)"
+above, with these changes:
+
+- `B=aivo-$ENV-scratch-pad`;
+- step 3 lifecycle: `mc ilm rule add --noncurrent-expire-days 7 "aivo/$B"`.
+  Never add an `--expire-days` rule: it would delete current work before the
+  tenant's retention window. The multipart-abort rule comes from terraform
+  only; on the live MinIO the noncurrent rule is enough;
+- step 4: read the key id from `deploy/learning-svc` and `deploy/tutor-svc`;
+- step 7: run the probe from `deploy/learning-svc` with the `SCRATCH_PAD_S3_*`
+  variables and a key under `scratch-pad/_operator-probe/`.
+
+**Rollout order.** The values can deploy before the bucket exists: nothing
+touches S3 at boot today, and a submit then fails with `NoSuchBucket`
+instead of `EROFS`. Once learning-svc gains its boot-time storage check
+(learning-svc lane), create the bucket first.
+
+When `envs/<env>` is applied against the terraform-managed MinIO instead, the
+bucket comes from `module.object_storage` (`scratch-pad` in `local.buckets`,
+KES key `aivo-<env>-scratch-pad-work`, lifecycle `scratch_pad`, and the
+app-shared consumer policy). `node scripts/ci/check-storage-fallback-config.mjs`
+fails if either environment loses `SCRATCH_PAD_S3_BUCKET` for learning-svc or
+tutor-svc.
+
 ## Bootstrap-only manual secrets (justified exceptions)
 
 Only these are ever created outside Vault→ESO (see

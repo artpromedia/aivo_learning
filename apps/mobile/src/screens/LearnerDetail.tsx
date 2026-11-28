@@ -1,3 +1,4 @@
+import { HomeworkReviewButton, TeacherHomeworkReviews } from "@mobile/components/HomeworkOversightReview";
 import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 import * as React from "react";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
@@ -7,6 +8,7 @@ import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun, HomeworkAssignment } from "@mobile/shared";
 import type { BrainCloneState, ParentGradebook } from "@/lib/api";
+import { listPendingProfileRecommendations, requiresPlacementConsent } from "@/lib/api/recommendation-approvals";
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
 import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
@@ -24,6 +26,7 @@ import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
+import { DifficultyInbox } from "@mobile/components/DifficultyDecision";
 import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesCard";
 import { ParentPressable as Pressable, KpiGrid, KpiTile, ParentResultBoundary, ParentResultPanel, resultState, ParentCard, StatusPill } from "@mobile/components/mobile-parent";
 import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
@@ -128,10 +131,6 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const prog = useData<LearnerProgress | null>(() => api.getLearnerProgress(id), [id], null);
   const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
   const team = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
-  // Web parity (/parent/learners/[learnerId]/homework): the learner profile reads
-  // both recent lesson runs and uploaded homework worksheets.
-  const runs = useData<LessonRun[]>(() => api.listLessonRuns(id), [id], []);
-  const homeworkUploads = useData<HomeworkAssignment[]>(() => api.listHomework(id), [id], []);
   // Web parity (brain-profile tab): Learning Brain review status + revision + the recorded
   // profile-change feed render on the brain tab — same reads as the web page.
   const brainReadiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
@@ -267,6 +266,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       ) : <OptionalReadPanel status={eng.status} error={eng.error} onRetry={eng.reload} />}
                       {/* K4: Kindergarten progress (renders only for a K learner; web parent overview parity). */}
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
+                      {role === "teacher" && id ? <DifficultyInbox key={id} learnerId={id} role="teacher" /> : null}
                       {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
@@ -284,15 +284,16 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       {prog.data ? <ProgressStandards prog={prog.data} /> :
                         mas.status === "success" ? <Progress mas={mas.data} /> : <OptionalReadPanel status={mas.status} error={mas.error} onRetry={mas.reload} />}
                       {prog.status === "error" && !prog.data ? <OptionalReadPanel status={prog.status} error={prog.error} onRetry={prog.reload} /> : null}
-                      <RecentLessons runs={runs} />
+                      <RecentLessons key={id} learnerId={id} />
                     </>
                   ) :
                   // GEN-ED Curriculum hub (web /parent/learners/[id]/curriculum
                   // parity): same family-svc reads via CurriculumTab.
                   tab === "curriculum" ? <CurriculumTab learnerId={id} name={learner!.firstName} /> :
                   tab === "brain" ? (
-                    brain.status !== "success" ? <OptionalReadPanel status={brain.status} error={brain.error} onRetry={brain.reload} /> :
-                      <View style={{ gap: 14 }}>
+                    <View style={{ gap: 14 }}>
+                      {role === "teacher" ? <TeacherPlacementConsent key={id} learnerId={id} name={learner!.firstName} /> : null}
+                      {brain.status !== "success" ? <OptionalReadPanel status={brain.status} error={brain.error} onRetry={brain.reload} /> : <>
                         {brainReadinessStatus !== "success" ? <OptionalReadPanel status={brainReadinessStatus} error={brainReadiness.error} onRetry={brainReadiness.reload} /> : null}
                         {brainCloneStatus !== "success" ? <OptionalReadPanel status={brainCloneStatus} error={brainClone.error} onRetry={brainClone.reload} /> : null}
                         <Brain
@@ -306,14 +307,16 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                           retryChanges={brainChanges.reload}
                           highlightChangeId={intent?.query.change ?? null}
                         />
-                      </View>
+                      </>}
+                    </View>
                   ) :
                   // Homework history + exact-run entry (web /parent/learners/
                   // [id]/homework parity, P-15): learner identity pinned
                   // through the in-place PIN handoff — never the first child.
                   tab === "homework" ? (
-                    runs.status !== "success" && homeworkUploads.status !== "success" ? <OptionalReadPanel status={runs.status} error={runs.error} onRetry={() => { runs.reload(); homeworkUploads.reload(); }} /> :
-                      <HomeworkTab runs={runs.status === "success" ? (runs.data ?? []) : []} uploads={homeworkUploads.status === "success" ? (homeworkUploads.data ?? []) : []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
+                    role === "teacher"
+                      ? <TeacherHomeworkReviews key={id} learnerId={id} />
+                      : <HomeworkHistory key={id} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
                   ) :
                   // REAL gradebook rows (P-16), same read model as web.
                   tab === "gradebook" ? (
@@ -356,44 +359,70 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   );
 }
 
-/** Teacher → parent invitation (learner-scoped) — parity with web teacher's
- *  "Invite parent" quick action; calls the shared api.inviteParent (family-svc). */
-function InviteParentCard({ learnerId, name }: { learnerId: string; name: string }) {
+export function TeacherPlacementConsent({ learnerId, name }: { learnerId: string; name: string }) {
+  const roster = useData(() => api.listTeacherRoster(), [], []);
+  const recommendations = useData(() => listPendingProfileRecommendations(learnerId), [learnerId], []);
+  const learner = roster.status === "success" ? roster.data?.find((row) => row.learnerId === learnerId) : null;
+  const pending = recommendations.status === "success" && recommendations.data?.some((rec) =>
+    rec.learnerId === learnerId && rec.status === "PENDING" && requiresPlacementConsent(rec));
+  if (!pending || !learner || learner.source === "parent_invite") return null;
+  return <InviteParentCard learnerId={learnerId} name={name} placement canInvite={learner.parentEmail === null} />;
+}
+
+function InviteParentCard({ learnerId, name, placement = false, canInvite = true }: {
+  learnerId: string;
+  name: string;
+  placement?: boolean;
+  canInvite?: boolean;
+}) {
   const t = useTranslations("mobile.pages.learnerDetail");
+  const td = useTranslations("difficultyReview");
   const errorText = useErrorText();
   const [open, setOpen] = React.useState(false);
   const [parentName, setParentName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
+  const inFlight = React.useRef(false);
 
   const submit = async () => {
     const value = email.trim();
-    if (busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (inFlight.current || !canInvite) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       setBanner(t("invalidEmail"));
       return;
     }
+    setBanner(null);
+    inFlight.current = true;
     setBusy(true);
-    const r = await api.inviteParent({
-      learnerId,
-      parentEmail: value,
-      notes: parentName.trim() ? `Parent name: ${parentName.trim()}` : undefined,
-    });
-    setBusy(false);
-    if (r.status === "success") {
-      setBanner(t("inviteSent", { email: value }));
-      setParentName(""); setEmail(""); setOpen(false);
-    } else {
-      setBanner(errorText(r.error, t("inviteFailed")));
+    try {
+      const r = await api.inviteParent({
+        learnerId,
+        parentEmail: value,
+        notes: parentName.trim() || undefined,
+      });
+      if (r.status === "success" && r.data?.sent) {
+        setBanner(r.data.emailDelivery === "sent" ? t("inviteSent", { email: value }) : td("inviteDeliveryUnconfirmed"));
+        setParentName("");
+        setEmail("");
+        setOpen(false);
+      } else {
+        setBanner(errorText(r.error, t("inviteFailed")));
+      }
+    } catch {
+      setBanner(t("inviteFailed"));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
     }
   };
 
   return (
     <ParentCard>
-      <Text style={s.inviteTitle}>{t("inviteParentTitle", { name })}</Text>
-      <Text style={s.inviteSub}>{t("inviteParentSub", { name })}</Text>
+      <Text style={s.inviteTitle}>{placement ? td("parentConsentNeeded") : t("inviteParentTitle", { name })}</Text>
+      <Text style={s.inviteSub}>{placement ? td("parentConsentPlacement") : t("inviteParentSub", { name })}</Text>
       {banner ? <View style={s.inviteBanner} accessibilityLiveRegion="polite"><Text style={s.inviteBannerText}>{banner}</Text></View> : null}
-      {!open ? (
+      {canInvite && (!open ? (
         <View style={{ marginTop: 12 }}>
           <MobileButton label={t("inviteParent")} icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
         </View>
@@ -402,13 +431,13 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
           <Text style={s.inviteLabel}>{t("parentNameLabel")}</Text>
           <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder={t("parentNamePlaceholder")} placeholderTextColor={C.muted} style={s.inviteInput} />
           <Text style={[s.inviteLabel, { marginTop: 12 }]}>{t("parentEmailLabel")}</Text>
-          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
+          <TextInput value={email} onChangeText={setEmail} editable={!busy} accessibilityLabel={t("parentEmailLabel")} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
           <View style={{ marginTop: 14 }}>
-            <MobileButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
+            <MobileButton label={busy ? t("sending") : t("sendInvitation")} disabled={busy} icon="care-team" onPress={submit} />
           </View>
-          <Text onPress={() => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>{t("cancel")}</Text>
+          <Text onPress={busy ? undefined : () => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>{t("cancel")}</Text>
         </View>
-      )}
+      ))}
     </ParentCard>
   );
 }
@@ -676,7 +705,8 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
 }
 
 /** Recent lesson history (listLessonRuns) — web parity for the progress view. */
-function RecentLessons({ runs }: { runs: { status: "loading" | "error" | "success"; data?: LessonRun[]; error?: { code?: string | number; message?: string }; reload: () => void } }) {
+function RecentLessons({ learnerId }: { learnerId: string }) {
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const t = useTranslations("mobile.pages.learnerDetail");
   if (runs.status !== "success") return <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />;
   const list = runs.data ?? [];
@@ -844,6 +874,23 @@ const Row = ({ k, v, last }: { k: string; v: string; last?: boolean }) => (
   </View>
 );
 
+/** Family history includes lesson runs as well as uploaded worksheets. */
+function HomeworkHistory({ learnerId, learnerName, requestedRunId }: {
+  learnerId: string;
+  learnerName: string;
+  requestedRunId: string | null;
+}) {
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  const uploads = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  return <>
+    {uploads.status !== "success" && <OptionalReadPanel status={uploads.status} error={uploads.error} onRetry={uploads.reload} />}
+    {runs.status !== "success" && <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />}
+    {(uploads.status === "success" || runs.status === "success") &&
+      <HomeworkTab runs={runs.data ?? []} uploads={uploads.data ?? []} learnerId={learnerId}
+        learnerName={learnerName} requestedRunId={requestedRunId} />}
+  </>;
+}
+
 /**
  * Homework history (web /parent/learners/[id]/homework parity) with the
  * learner-pinned PIN handoff (P-15): Start/Continue on a run opens PIN entry
@@ -869,31 +916,19 @@ function HomeworkTab({
   const t = useTranslations("mobile.pages.learnerDetail");
   const th = useTranslations("parent.learnerProfile.homework");
   const tHw = useTranslations("learner.lesson.homework");
-  const [pinFor, setPinFor] = React.useState<{ kind: "run"; run: LessonRun } | { kind: "upload"; assignmentId: string } | null>(null);
+  const [pinFor, setPinFor] = React.useState<{ kind: "run"; run: LessonRun } | null>(null);
   const [pinError, setPinError] = React.useState<string | null>(null);
 
   const visibleUploads = uploads.filter((u) => u.status !== "CANCELLED");
   const cta = (status: string) => (status === "completed" ? th("view") : status === "in_progress" ? th("continue") : th("start"));
 
-  const unlock = async (target: { kind: "run"; run: LessonRun } | { kind: "upload"; assignmentId: string }, pin: string) => {
+  const unlock = async (target: { kind: "run"; run: LessonRun }, pin: string) => {
     if (!currentUser) return;
     setPinError(null);
     // Exact learner, never substituted: the PIN is verified server-side for
     // THIS learnerId under THIS parent's account.
     const res = await signInLearner(currentUser.userId, learnerId, pin);
     if (res.ok) {
-      if (target.kind === "upload") {
-        navigate("homework-session", {
-          intent: navIntent({
-            canonicalPath: `/learner/homework/${target.assignmentId}`,
-            role: "learner",
-            screen: "homework-session",
-            params: { assignmentId: target.assignmentId },
-            parentDestination: "homework",
-          }),
-        });
-        return;
-      }
       // Signed in as the learner: land on the run's context — the tutor stage
       // for an open run; the learner home for a completed one.
       if (target.run.status === "completed") navigate("home", { mode: "reset" });
@@ -935,35 +970,24 @@ function HomeworkTab({
                 hw.status === "COMPLETED" ? t("done") : hw.status === "IN_PROGRESS" ? t("active") : t("ready");
               const tagTone =
                 hw.status === "COMPLETED" ? "ok" : hw.status === "IN_PROGRESS" ? "info" : "warn";
-              const ctaText =
-                hw.status === "COMPLETED" ? th("view") : hw.status === "IN_PROGRESS" ? th("continue") : th("start");
-              const canOpen = hw.status !== "FAILED" && hw.status !== "PROCESSING";
               return (
                 <View
                   key={hw.id}
                   testID={`learner-detail-uploaded-homework-${hw.id}`}
                   style={[
-                    s.teamRow,
+                    { gap: 8, paddingVertical: 10 },
                     (i < visibleUploads.length - 1 || runs.length > 0) && s.kvDivider,
                   ]}
-                  accessibilityLabel={`${titleText} — ${tagLabel}`}
+
                 >
-                  <View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={s.teamRow}><View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.teamName} numberOfLines={1}>{titleText}</Text>
                     <Text style={s.teamEmail} numberOfLines={1}>{subText}</Text>
                   </View>
-                  {role === "parent" && canOpen ? (
-                    <Pressable
-                      onPress={() => { setPinError(null); setPinFor({ kind: "upload", assignmentId: hw.id }); }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${ctaText}: ${titleText}`}
-                      style={s.runCta}
-                    >
-                      <Text style={s.runCtaText}>{ctaText}</Text>
-                    </Pressable>
-                  ) : (
-                    <Tag label={tagLabel} tone={tagTone} />
-                  )}
+                  <Tag label={tagLabel} tone={tagTone} /></View>
+                  {role === "parent" ? (
+                    <HomeworkReviewButton assignmentId={hw.id} />
+                  ) : null}
                 </View>
               );
             })}

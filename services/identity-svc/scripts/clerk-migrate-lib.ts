@@ -171,6 +171,8 @@ export type LedgerStatus =
   | "quarantined";
 
 export type PlannedAction =
+  | "hold_verified_email"
+  | "hold_factor_transition"
   | "create_with_password"
   | "create_without_password"
   | "skip_already_linked"
@@ -201,12 +203,14 @@ export interface AdultUserInput {
   socialLinkProviders: string[];
   /** Verified phone projections (user_contact_methods), primary first, normalized. */
   verifiedPhones: string[];
+  verifiedContactEmails?: string[];
   hasActiveClerkLink: boolean;
   ledgerStatus: LedgerStatus | null;
   ledgerClerkUserId: string | null;
 }
 
 export interface PlanContext {
+  emailOnly?: boolean;
   /** Normalized emails held by MORE than one in-scope adult. */
   duplicateEmails: ReadonlySet<string>;
   /** Normalized phones held by MORE than one in-scope adult. */
@@ -242,6 +246,9 @@ export interface PlanEntry {
   duplicatePhone: boolean;
   smsEligible: boolean;
   noRecoverableSignIn: boolean;
+  /** Applies to linked as well as unlinked adults, so cutover can reconcile both. */
+  transitionHolds: ("verified_email" | "allowed_factor")[];
+  hasAlternateVerifiedEmail: boolean;
   plannedAction: PlannedAction;
 }
 
@@ -279,6 +286,16 @@ export function planUser(u: AdultUserInput, ctx: PlanContext): PlanEntry {
   const noRecoverableSignIn =
     !hasEmail && !hasPhone && !passwordMigratable && socialProviders.length === 0;
 
+  const verifiedEmails = (u.verifiedContactEmails ?? []).map(normalizeEmail).filter(Boolean);
+  const emailVerified = u.emailVerified || (!!ctx.emailOnly && hasEmail && verifiedEmails.includes(emailNormalized));
+  const hasAlternateVerifiedEmail = verifiedEmails.some(email => email !== emailNormalized);
+  const transitionHolds: PlanEntry["transitionHolds"] = [];
+  if (ctx.emailOnly && (!hasEmail || !emailVerified)) transitionHolds.push("verified_email");
+  const smsMfa = ["phone", "sms", "phone_code"].includes((u.mfaMethod ?? "").toLowerCase());
+  if (ctx.emailOnly && u.mfaEnabled && smsMfa && !u.hasTotpSecret && !u.hasWebauthn) {
+    transitionHolds.push("allowed_factor");
+  }
+
   let plannedAction: PlannedAction;
   if (alreadyLinked) {
     plannedAction = "skip_already_linked";
@@ -287,10 +304,12 @@ export function planUser(u: AdultUserInput, ctx: PlanContext): PlanEntry {
   } else if (u.deactivated) {
     plannedAction =
       ctx.includeDeactivated === "quarantine" ? "quarantine_deactivated" : "skip_deactivated";
+  } else if (transitionHolds.length) {
+    plannedAction = transitionHolds.includes("verified_email") ? "hold_verified_email" : "hold_factor_transition";
   } else if (!hasEmail && !hasPhone) {
     // Clerk requires at least one identifier; nothing to create.
     plannedAction = "skip_no_identifier";
-  } else if (duplicateEmail || duplicatePhone) {
+  } else if (duplicateEmail || (!ctx.emailOnly && duplicatePhone)) {
     // Two adults share an identifier: creating both would make the winner
     // nondeterministic and the loser a hard collision. Held for review.
     plannedAction = "review_duplicate_identifier";
@@ -306,7 +325,7 @@ export function planUser(u: AdultUserInput, ctx: PlanContext): PlanEntry {
     role: u.role,
     emailMasked: maskEmail(u.email),
     emailNormalized,
-    emailVerified: u.emailVerified,
+    emailVerified,
     hasEmail,
     phoneMasked: maskPhone(u.verifiedPhones[0] ?? null),
     phoneNormalized,
@@ -326,6 +345,8 @@ export function planUser(u: AdultUserInput, ctx: PlanContext): PlanEntry {
     duplicatePhone,
     smsEligible: hasPhone,
     noRecoverableSignIn,
+    transitionHolds,
+    hasAlternateVerifiedEmail,
     plannedAction,
   };
 }
@@ -398,6 +419,7 @@ export interface PlanReport {
     potentialCollisions: number;
     smsEligible: number;
     byPlannedAction: Record<string, number>;
+    transitionHolds: { verifiedEmail: number; allowedFactor: number; both: number; alreadyLinked: number };
   };
   duplicates: {
     emails: DuplicateGroup[];
@@ -422,6 +444,7 @@ export function buildPlanReport(entries: ReadonlyArray<PlanEntry>, excluded: Rea
   const socialLinks: Record<string, number> = {};
   const byMethod: Record<string, number> = {};
   const byPlannedAction: Record<string, number> = {};
+  const transitionHolds = { verifiedEmail: 0, allowedFactor: 0, both: 0, alreadyLinked: 0 };
   let supportedHash = 0;
   let unsupportedHash = 0;
   let passwordMigratable = 0;
@@ -474,6 +497,12 @@ export function buildPlanReport(entries: ReadonlyArray<PlanEntry>, excluded: Rea
     if (e.potentialCollision) potentialCollisions += 1;
     if (e.smsEligible) smsEligible += 1;
     bump(byPlannedAction, e.plannedAction);
+    if (!e.deactivated) {
+      if (e.transitionHolds.includes("verified_email")) transitionHolds.verifiedEmail++;
+      if (e.transitionHolds.includes("allowed_factor")) transitionHolds.allowedFactor++;
+      if (e.transitionHolds.length > 1) transitionHolds.both++;
+      if (e.alreadyLinked && e.transitionHolds.length) transitionHolds.alreadyLinked++;
+    }
   }
 
   const toGroups = (m: Map<string, { masked: string; userIds: string[] }>): DuplicateGroup[] =>
@@ -503,6 +532,7 @@ export function buildPlanReport(entries: ReadonlyArray<PlanEntry>, excluded: Rea
       potentialCollisions,
       smsEligible,
       byPlannedAction,
+      transitionHolds,
     },
     duplicates: { emails: toGroups(emailGroups), phones: toGroups(phoneGroups) },
     excluded: [...excluded],
@@ -535,6 +565,8 @@ export const PLAN_CSV_HEADERS = [
   "smsEligible",
   "noRecoverableSignIn",
   "plannedAction",
+  "transitionHolds",
+  "hasAlternateVerifiedEmail",
 ] as const;
 
 export function csvEscape(value: string): string {
@@ -571,6 +603,8 @@ export function planEntryCsvRow(e: PlanEntry): string[] {
     String(e.smsEligible),
     String(e.noRecoverableSignIn),
     e.plannedAction,
+    e.transitionHolds.join("|"),
+    String(e.hasAlternateVerifiedEmail),
   ];
 }
 

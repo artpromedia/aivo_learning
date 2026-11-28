@@ -6,7 +6,7 @@
  * reference is kept when present, and no body text is ever surfaced.
  */
 import { describe, expect, it, vi } from "vitest";
-import enMessages from "../../../../messages/en.json";
+import { loadMessages } from "@/i18n/messages";
 import { interpretLoginResponse, queryErrorKey, submitLogin, type LoginOutcome } from "../login-response";
 
 const RID = "0b5f0a52-1d0e-4bd1-9d0e-6f1f7f0b1c2d";
@@ -22,6 +22,7 @@ async function outcomeOf(res: Response): Promise<LoginOutcome> {
 
 describe("interpretLoginResponse — BFF JSON envelope", () => {
   it.each([
+    [403, "STAFF_SSO_REQUIRED", "staffSsoRequired"],
     [401, "INVALID_CREDENTIALS", "invalidCredentials"],
     [403, "ROLE_NOT_AUTHORIZED", "notAuthorized"],
     [429, "RATE_LIMITED", "rateLimited"],
@@ -105,9 +106,9 @@ describe("submitLogin", () => {
 });
 
 describe("message catalog coverage", () => {
-  it("every outcome key and query error key has an English sentence", () => {
-    const errors = enMessages.errors as Record<string, string>;
-    for (const k of ["fieldsRequired", "invalidCredentials", "notAuthorized", "rateLimited", "mfaDeliveryFailed", "unavailable", "network", "blocked", "unexpected", "reference"]) {
+  it("every outcome key and query error key has an English sentence", async () => {
+    const errors = (await loadMessages("en")).errors as Record<string, string>;
+    for (const k of ["staffSsoRequired", "fieldsRequired", "invalidCredentials", "notAuthorized", "rateLimited", "mfaDeliveryFailed", "unavailable", "network", "blocked", "unexpected", "reference"]) {
       expect(errors[k], k).toBeTruthy();
     }
     for (const code of ["sso_unavailable", "sso_unconfigured", "sso_denied", "sso_invalid", "sso_expired", "sso_not_authorized", "sso_unreachable"]) {

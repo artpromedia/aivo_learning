@@ -113,7 +113,7 @@ afterEach(async () => {
 async function render() {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={{ parent: { learnerProfile: { brain: { story: messages.parent.learnerProfile.brain.story } } } }}><ToastProvider>
+      <NextIntlClientProvider locale="en" messages={{ brainNarration: messages.brainNarration, common: { mastery: messages.common.mastery }, parent: { learnerProfile: { brain: { story: messages.parent.learnerProfile.brain.story } } } }}><ToastProvider>
         <BrainCloneWatch learnerId="learner-1" />
       </ToastProvider></NextIntlClientProvider>,
     );

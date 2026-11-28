@@ -103,6 +103,8 @@ export default function TeacherAssignmentsPage() {
     <TeacherPage>
       <TeacherPageHeader title={t("title")} description={t("subtitle")} />
 
+      <AdaptiveAssignmentsSection />
+
       <TeacherStateFrame>
         <TeacherStateRegion
           area="assignments"
@@ -351,9 +353,6 @@ export default function TeacherAssignmentsPage() {
             </TeacherSection>
           </div>
         </TeacherStateRegion>
-        {/* D05: versioned adaptive assignments (teacher_lesson_assignments) —
-            separate feature from the points gradebook above. */}
-        <AdaptiveAssignmentsSection />
       </TeacherStateFrame>
 
       {newOpen && (

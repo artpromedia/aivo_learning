@@ -1,0 +1,72 @@
+appId: com.aivo.mobile
+name: S13 completes a NON_VERBAL Studio response by scanning symbols
+tags:
+  - persona-acceptance
+  - learner
+  - accessibility
+---
+# Use a one-step, independently checked compose assignment. The governing fixture
+# grants single-switch access and extra wait time, and accepts the phrase "I want".
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- scrollUntilVisible:
+    element:
+      id: "today-start-${MAESTRO_S13_TASK_ID}"
+    direction: DOWN
+- tapOn:
+    id: "today-start-${MAESTRO_S13_TASK_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "studio-aac-board"
+    timeout: 30000
+- assertVisible:
+    id: "studio-functioning-level-NON_VERBAL"
+- scrollUntilVisible:
+    element:
+      id: "studio-read-material"
+    direction: UP
+- tapOn:
+    id: "studio-read-material"
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "I"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "want"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- scrollUntilVisible:
+    element:
+      id: "studio-aac-message"
+      text: "I want"
+    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "Check my work"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "Finish lesson"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "studio-sequence-complete"
+    timeout: 30000

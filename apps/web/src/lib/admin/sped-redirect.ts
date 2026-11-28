@@ -54,6 +54,7 @@ export function resolveLegacySchoolSpedTarget(
       })
     : null;
   if (!selection?.ok) return "/admin";
+  if (section === "interventions") params.set("section", "interventions");
   params.set("tab", TAB_FOR_SECTION[section] ?? "overview");
   return `/admin/school/${encodeURIComponent(selection.schoolId)}/sped?${params.toString()}`;
 }

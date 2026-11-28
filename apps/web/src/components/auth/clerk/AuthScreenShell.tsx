@@ -21,10 +21,10 @@ export async function AuthScreenShell({ children }: { children: React.ReactNode 
           a live session replaces itself forward — the server guard cannot see
           a navigation that never issues a request. */}
       <AuthRouteReentryGuard />
-      <div className="w-full max-w-[440px] lg:shrink-0">
+      <main id="main-content" className="w-full max-w-[440px] lg:shrink-0">
         <BrandHeader />
         <AuthCard>{children}</AuthCard>
-      </div>
+      </main>
       <aside className="hidden max-w-[480px] flex-1 lg:block">
         <AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />
       </aside>

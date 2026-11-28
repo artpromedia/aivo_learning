@@ -101,6 +101,22 @@ function specificityScoreForSourceFlow(sourcePath, flowName, platform) {
   return scores.length > 0 ? Math.min(...scores) : null;
 }
 
+test("persona acceptance schedules S8 on Android and S13 on both platforms", () => {
+  const acceptance = plan({ event: "workflow_dispatch", inputSuite: "persona-acceptance" });
+  assert.deepEqual(zeroFlowPlatforms(acceptance), []);
+  for (const platform of ["android", "ios"]) {
+    const planned = shardMatrix(acceptance, platform).flatMap((shard) => shard.flows.split(/\s+/)).sort();
+    assert.deepEqual(planned, platform === "android"
+      ? ["persona-s13-high-support.yaml", "persona-s8-reserve.yaml"]
+      : ["persona-s13-high-support.yaml"]);
+    assert.ok(!manifest({ suite: "full", platform }).flows["persona-s13-high-support.yaml"]);
+  }
+  const { required } = manifest({ suite: "persona-acceptance", platform: "android" });
+  for (const name of ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_S8_PROMPT_3", "MAESTRO_S13_TASK_ID"]) {
+    assert.ok(required.includes(name), `missing fixture preflight for ${name}`);
+  }
+});
+
 test("pull_request without eligible mobile changes → android-only PR smoke", () => {
   const p = plan({ event: "pull_request" });
   assert.equal(p.suite, "smoke");
@@ -134,6 +150,27 @@ test("docs-only and mobile-test-only PRs retain the Android smoke lane", () => {
     new Set(Object.keys(manifest({ suite: "smoke", platform: "android" }).flows)),
   );
   assert.deepEqual(p.selectedFlows.ios, []);
+});
+
+test("shared lesson API changes run the learner completion journey on both platforms", () => {
+  for (const file of ["apps/web/src/lib/api/lesson-shell.ts", "apps/web/src/lib/api/profile-visibility.ts"]) {
+    const p = plan({ event: "pull_request", changedFiles: [file] });
+    assert.equal(p.platform, "both", file);
+    for (const platform of ["android", "ios"] as const) {
+      const smoke = Object.keys(manifest({ suite: "smoke", platform }).flows);
+      assert.ok(p.selectedFlows[platform].includes("learner-lesson-complete.yaml"), platform);
+      assert.deepEqual(new Set(p.selectedFlows[platform]), new Set(smoke), platform);
+    }
+  }
+  const controls = plan({
+    event: "pull_request",
+    changedFiles: [
+      "apps/web/src/lib/api/__tests__/lesson-shell-legacy-prepare.test.ts",
+      "apps/web/src/lib/api/profile-visibility.test.ts",
+      "apps/web/src/app/layout.tsx",
+    ],
+  });
+  assert.equal(controls.platform, "android");
 });
 
 test("Login source changes select smoke and every directly matching source testID", () => {

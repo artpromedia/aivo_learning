@@ -216,6 +216,9 @@ export const GATES = [
   // Public surfaces may state only registry-approved claims: no draft markers,
   // no prohibited wordings, no SOC 2 drift, no expired claims, in any locale.
   { key: "audit:public-claims",    findings: ".sweep/findings-check-public-claims.json" },
+  // Documentation hygiene (PR3): canonical docs/README.md index, YAML front-matter,
+  // 120-day freshness on current docs, relative links, and archive isolation.
+  { key: "audit:doc-hygiene",      findings: ".sweep/findings-check-doc-hygiene.json" },
   // Learner-safety structural guard (red-team defect classes from the learner
   // experience redesign): level-1 functioningLevel fallbacks, retired
   // hiddenSupportItems / support-floor filtering, banned learner vocabulary

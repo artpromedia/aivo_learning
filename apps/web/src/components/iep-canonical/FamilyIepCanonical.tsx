@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { NoticeReceipt } from "./NoticeReceipt";
 import {
   decideConsent,
   getCanonicalFamilyOverview,
@@ -10,6 +11,7 @@ import {
   onCanonicalAccessDenied,
   revokeConsent,
   type ConsentWire,
+  type FamilyOverviewNoticeWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { useErrorText } from "@/lib/errors/useErrorText";
@@ -83,7 +85,10 @@ function PriorConsentRow({ consent }: { consent: ConsentWire }) {
  * excluded by iep-svc's read model itself, not hidden here with CSS
  * (02-roles-and-permissions.md "Parent projection").
  */
-export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
+export function FamilyIepCanonical({ learnerId, familyTools }: {
+  learnerId: string;
+  familyTools?: (hasSchoolPlan: boolean, versionId?: string) => React.ReactNode;
+}) {
   const tc = useTranslations("familyIep.decide.consent");
   const errorText = useErrorText();
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
@@ -161,7 +166,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
   if (overviewResult.status === "loading") return <div className="mx-auto w-full max-w-[1080px] space-y-4 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]"><div aria-hidden className="space-y-3"><div className="h-8 w-2/3 animate-pulse rounded-md bg-slate-100" /><div className="h-40 animate-pulse rounded-md bg-slate-100" /><div className="h-56 animate-pulse rounded-md bg-slate-100" /></div><Loading label="Loading your IEP…" /></div>;
 
-  const renderNoPlan = (learnerName?: string | null) => (
+  const renderNoPlan = (learnerName?: string | null, hasSchoolPlan = false, notices: FamilyOverviewNoticeWire[] = []) => (
     <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
       <FamilyPageHeader
         eyebrow={learnerName ?? undefined}
@@ -174,6 +179,8 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           body="There is no IEP plan recorded for your child yet. When the school team creates one, it will appear here."
         />
       </div>
+      {notices.length > 0 && <FamilyNoticesSection learnerId={learnerId} releasedNotices={notices} refresh={reloadOverview} />}
+      {familyTools?.(hasSchoolPlan)}
     </div>
   );
 
@@ -198,7 +205,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
   const planStatus = derivePlanStatus(overview);
   if (planStatus === "no_plan") {
-    return renderNoPlan(overview.learnerName);
+    return renderNoPlan(overview.learnerName, overview.hasSchoolPlan ?? true, filterReleasedFamilyNotices(overview.notices));
   }
 
   const activeVersion = overview.version ? { id: overview.version.id, versionNumber: overview.version.versionNumber } : null;
@@ -326,6 +333,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       ) : (
         <EmptyState title="No active plan yet" body="Your child's IEP is being prepared and will appear here once the team shares an active version." />
       )}
+      {familyTools?.(true, overview.version?.id)}
 
       {planStatus === "in_force" && scheduled && (
         <div
@@ -450,39 +458,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
       </main>
       <aside className="space-y-5 lg:col-span-4">
-      <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">Notices</h2>
-        {releasedNotices.length > 0 ? (
-          <ul className="space-y-1.5">
-            {releasedNotices.map((n) => {
-              const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.issued;
-              return (
-                <li
-                  key={n.id}
-                  data-notice-id={n.id}
-                  className="flex flex-col gap-1.5 rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span>{n.noticeType.replace(/_/g, " ")}</span>
-                    <Pill visual={{ ...meta, label: familyNoticeStatusLabel(n.deliveryState) }} />
-                  </div>
-                  {n.deliveryState === "delivery_failed" && (
-                    <p
-                      role="note"
-                      data-delivery-failed-note={n.id}
-                      className="rounded-sm border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950"
-                    >
-                      {DELIVERY_FAILED_EXPLANATION}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <EmptyState title="No notices yet" body="Notices sent to you will be listed here with their delivery status." />
-        )}
-      </section>
+      <FamilyNoticesSection learnerId={learnerId} releasedNotices={releasedNotices} refresh={reloadOverview} />
 
       <section aria-labelledby="family-meetings-heading" className="flex flex-col gap-2.5">
         <h2 id="family-meetings-heading" className="text-lg font-bold text-ink sm:text-xl">Meetings</h2>
@@ -507,5 +483,46 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           or deployment identifier (fidelity check 9). */}
       <p className="text-center text-xs text-muted">Powered by the Aivo Adaptive Learning Engine</p>
     </div>
+  );
+}
+
+function FamilyNoticesSection({ learnerId, releasedNotices, refresh }: {
+  learnerId: string; releasedNotices: FamilyOverviewNoticeWire[]; refresh: () => void;
+}) {
+  return (
+      <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
+        <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">Notices</h2>
+        {releasedNotices.length > 0 ? (
+          <ul className="space-y-1.5">
+            {releasedNotices.map((n) => {
+              const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.issued;
+              return (
+                <li
+                  key={n.id}
+                  data-notice-id={n.id}
+                  className="flex flex-col gap-1.5 rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span>{n.noticeType.replace(/_/g, " ")}</span>
+                    <Pill visual={{ ...meta, label: familyNoticeStatusLabel(n.deliveryState) }} />
+                  </div>
+                  <NoticeReceipt key={`${learnerId}:${n.id}`} learnerId={learnerId} notice={n} refresh={refresh} />
+                  {n.deliveryState === "delivery_failed" && (
+                    <p
+                      role="note"
+                      data-delivery-failed-note={n.id}
+                      className="rounded-sm border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950"
+                    >
+                      {DELIVERY_FAILED_EXPLANATION}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <EmptyState title="No notices yet" body="Notices sent to you will be listed here with their delivery status." />
+        )}
+      </section>
   );
 }

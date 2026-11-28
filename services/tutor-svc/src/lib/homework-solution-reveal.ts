@@ -17,6 +17,9 @@
  *   For an item at its current question (C18: its question revision), the
  *   reveal is available when:
  *
+ *   (0) LJ-D3: a parent or teacher turned the reveal ON for this learner
+ *       (lib/homework-reveal-policy.ts). It is OFF by default and a learner
+ *       can never turn it on; with no policy on record nothing else matters;
  *   (a) the question is confirmed where the confirmation contract applies
  *       (`coachingBlocked` is false: confirmed, or an assignment that is not
  *       under the contract);
@@ -24,7 +27,9 @@
  *       (lib/homework-completion-evidence.ts): a stored learner turn the
  *       service classified as the learner's own work (`workCheck.kind ===
  *       "attempt"`), followed by a served helper reply that is not a safety
- *       line. Right or wrong does not matter;
+ *       line. Right or wrong does not matter, but (LJ-D3) the attempt must
+ *       show work: the learner's saved work, a turn with a calculation in it,
+ *       or five words or more. A bare answer ("41", "I got 41") is not one;
  *   (c) the hint ladder is exhausted: the service stored at least
  *       `SOLUTION_REVEAL_HINTS_REQUIRED` served hints on it. A hint is a
  *       stored learner turn the service classified as a request for help
@@ -39,6 +44,8 @@
  *       "answer_request"`. Asking for the answer is not using a hint;
  *     - a reply to submitted work (rung `review_chat`): it reviews, it is
  *       not a hint;
+ *     - (HW-05) a "why?" or "show me another way" turn, and any reply the
+ *       service stamped `consumesHint: false`: an explanation is not a hint;
  *     - a safety line, and the 503 "try again" cue (it is not stored);
  *     - a "mark done" tap, an opened ladder step, the web item-progress
  *       `hintStep`, the seven-step ladder of @aivo/lesson-shell and the
@@ -170,8 +177,15 @@ export function solutionRevealEvidence(
           check = { v: HOMEWORK_WORK_CHECK_VERSION, kind: "attempt", basis: "submitted_answer" };
         }
       }
-      if (check.kind === "attempt") out.verifiedAttempts += 1;
-      else if (check.kind === "help" && (SOLUTION_REVEAL_HINT_RUNGS as readonly unknown[]).includes(reply.rung)) {
+      if (check.kind === "attempt") {
+        if (attemptShowsWork(row.content, check)) out.verifiedAttempts += 1;
+      } else if (
+        check.kind === "help" &&
+        reply.consumesHint !== false &&
+        row.intent !== "why" &&
+        row.intent !== "another_way" &&
+        (SOLUTION_REVEAL_HINT_RUNGS as readonly unknown[]).includes(reply.rung)
+      ) {
         out.hintsServed += 1;
       }
     }
@@ -180,6 +194,38 @@ export function solutionRevealEvidence(
     return { verifiedAttempts: 0, hintsServed: 0 };
   }
   return out;
+}
+
+/** A calculation in the learner's own words ("6 × 7", "240 / 4 = 60", "3 groups of 5"). */
+const SHOWN_CALCULATION_RE = /\d\s*(?:[+\-×x*÷/=]|groups?\s+of|times|plus|minus|divided)\s*\d/i;
+
+/**
+ * LJ-D3: an attempt that shows work. The learner's saved work counts; a
+ * typed turn counts when it carries a calculation or five words or more. A
+ * bare answer, alone or in a short claim ("41", "I got 41", "is it B?"), is
+ * an attempt for the ladder and the summary, but not for a reveal.
+ */
+export function attemptShowsWork(content: unknown, check: Pick<HomeworkWorkCheck, "basis">): boolean {
+  if (check.basis === "saved_work") return true;
+  const text = typeof content === "string" ? content.trim() : "";
+  if (!text) return false;
+  if (SHOWN_CALCULATION_RE.test(text)) return true;
+  return (text.match(/\S+/g) ?? []).length >= 5;
+}
+
+/**
+ * LJ WS5: ink turned in with a confirmed answer on the item's question as it
+ * reads now (lib/homework-turn-in.ts, `runtimeState.turnIns`). Each is an
+ * attempt with its work shown. Read here directly so this module does not
+ * import the turn-in module (which imports this one).
+ */
+export function turnInAttempts(runtimeState: unknown, itemNumber: string, questionRevision: number | null | undefined): number {
+  const list = record(record(runtimeState).turnIns)[itemNumber];
+  if (!Array.isArray(list)) return 0;
+  return list.filter((entry) => {
+    const r = record(entry);
+    return r.contract === "homework-turn-in/1" && (questionRevision == null || r.questionRevision === questionRevision);
+  }).length;
 }
 
 export const addSolutionRevealEvidence = (a: SolutionRevealEvidence, b: SolutionRevealEvidence): SolutionRevealEvidence => ({
@@ -191,7 +237,12 @@ export const addSolutionRevealEvidence = (a: SolutionRevealEvidence, b: Solution
 
 export type SolutionRevealState = "keep_going" | "available" | "revealed";
 /** Why a reveal is not available. For logs and typed refusals; never sent as "what is missing". */
-export type SolutionRevealReason = "unknown_item" | "question_unconfirmed" | "no_verified_attempt" | "hints_not_used";
+export type SolutionRevealReason = "unknown_item" | "policy_off" | "question_unconfirmed" | "no_verified_attempt" | "hints_not_used";
+
+/** The adult policy as the decision reads it (lib/homework-reveal-policy.ts). Absent reads as off. */
+export interface SolutionRevealPolicyInput {
+  enabled: boolean;
+}
 
 export interface SolutionRevealDecision {
   state: SolutionRevealState;
@@ -201,18 +252,21 @@ export interface SolutionRevealDecision {
 }
 
 /**
- * THE eligibility rule. Pure: the recognition item (stored rows), the counted
- * evidence (stored transcript) and whether a reveal is already on record for
- * this question. Nothing a client sends reaches it.
+ * THE eligibility rule. Pure: the adult policy, the recognition item (stored
+ * rows), the counted evidence (stored transcript) and whether a reveal is
+ * already on record for this question. Nothing a client sends reaches it.
+ * A reveal already made stays readable whatever the policy says now.
  */
 export function decideSolutionReveal(input: {
   item: HomeworkItemRecognition | null;
   evidence: SolutionRevealEvidence;
   revealed: boolean;
+  policy?: SolutionRevealPolicyInput | null;
 }): SolutionRevealDecision {
   if (!input.item) return { state: "keep_going", available: false, reasons: ["unknown_item"] };
   if (input.revealed) return { state: "revealed", available: false, reasons: [] };
   const reasons: SolutionRevealReason[] = [];
+  if (input.policy?.enabled !== true) reasons.push("policy_off");
   if (input.item.coachingBlocked) reasons.push("question_unconfirmed");
   if (!(input.evidence.verifiedAttempts >= 1)) reasons.push("no_verified_attempt");
   if (!(input.evidence.hintsServed >= SOLUTION_REVEAL_HINTS_REQUIRED)) reasons.push("hints_not_used");
@@ -391,23 +445,24 @@ export function solutionAnswerKind(
 // ── the operator setting ────────────────────────────────────────────────────
 
 /**
- * `AIVO_HOMEWORK_REVEAL_REQUIRE_VERIFICATION`. The owner's default is that
- * an eligible learner always gets a solution, labelled with how far it was
- * checked. An operator may restrict reveals:
+ * `AIVO_HOMEWORK_REVEAL_REQUIRE_VERIFICATION`. Decision LJ-D3: a reveal an
+ * adult allowed shows only a solution the service checked, so the default
+ * (unset) is the strictest setting:
  *
- *   unset, "", "off", "none", "0", "false"   always show (the default)
- *   "cross_checked"                           show only key_match, solver_verified or cross_checked
- *   "ground_truth"                            show only key_match or solver_verified
+ *   unset, "", "ground_truth"                show only key_match or solver_verified (the default)
+ *   "cross_checked"                           also show cross_checked
+ *   "off", "none", "0", "false", "no"         an operator's explicit opt-out: show any solution,
+ *                                             labelled with how far it was checked
  *
  * Any other value is an operator who meant to restrict and mistyped: it reads
- * as the strictest setting.
+ * as the strictest setting. Before LJ-D3 unset meant "always show".
  */
 export const SOLUTION_REVEAL_REQUIREMENT_ENV = "AIVO_HOMEWORK_REVEAL_REQUIRE_VERIFICATION";
 export type SolutionRevealRequirement = "none" | "cross_checked" | "ground_truth";
 
 export function solutionRevealRequirement(env: Record<string, string | undefined> = process.env): SolutionRevealRequirement {
   const raw = String(env[SOLUTION_REVEAL_REQUIREMENT_ENV] ?? "").trim().toLowerCase();
-  if (["", "off", "none", "0", "false", "no"].includes(raw)) return "none";
+  if (["off", "none", "0", "false", "no"].includes(raw)) return "none";
   return raw === "cross_checked" ? "cross_checked" : "ground_truth";
 }
 
@@ -822,6 +877,8 @@ export function solutionRevealItemStatus(input: {
   itemNumber: string;
   item?: HomeworkEvidenceItem | null;
   now: Date;
+  /** LJ-D3: the learner's adult policy. Absent reads as off. */
+  policy?: SolutionRevealPolicyInput | null;
 }): SolutionRevealItemStatus {
   const rItem = input.recognition ? recognitionItemExact(input.recognition, input.itemNumber) : null;
   let evidence: SolutionRevealEvidence = { verifiedAttempts: 0, hintsServed: 0 };
@@ -835,10 +892,12 @@ export function solutionRevealItemStatus(input: {
         draft: record(record(row.runtimeState).drafts)[input.itemNumber],
       }),
     );
+    // Turned-in working on the question as it reads now is an attempt with work shown.
+    evidence = { ...evidence, verifiedAttempts: evidence.verifiedAttempts + turnInAttempts(row.runtimeState, input.itemNumber, rItem?.revision) };
   }
   const found = rItem ? findSolutionReveal(input.rows, rItem, input.now) : null;
   const revealed = found && found.record.status === "revealed" ? revealedSolutionView(found.row, found.record) : null;
-  const decision = decideSolutionReveal({ item: rItem, evidence, revealed: revealed !== null });
+  const decision = decideSolutionReveal({ item: rItem, evidence, revealed: revealed !== null, policy: input.policy ?? null });
   return {
     evidence,
     decision,
@@ -868,6 +927,7 @@ export function solutionRevealBlock(input: {
   recognition: HomeworkRecognitionState | null;
   items: readonly HomeworkEvidenceItem[];
   now: Date;
+  policy?: SolutionRevealPolicyInput | null;
 }): { contract: typeof SOLUTION_REVEAL_CONTRACT; items: Record<string, ClientSolutionRevealItem> } {
   const items: Record<string, ClientSolutionRevealItem> = {};
   for (const rItem of input.recognition?.items ?? []) {
@@ -877,6 +937,7 @@ export function solutionRevealBlock(input: {
       itemNumber: rItem.itemNumber,
       item: input.items.find((item) => String(item.itemNumber) === rItem.itemNumber) ?? null,
       now: input.now,
+      policy: input.policy ?? null,
     });
     if (status.client) items[rItem.itemNumber] = status.client;
   }

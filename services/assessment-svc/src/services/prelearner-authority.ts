@@ -48,7 +48,7 @@ export function object(x: unknown): x is Record<string, unknown> {
   return !!x && typeof x === "object" && !Array.isArray(x);
 }
 
-/** TYPED STUB on pinned main: no general school support directory; default grants nothing. */
+/** Current school-team port backed by prelearner-school-team.ts (currentSchoolTeam). */
 export interface SchoolTeamPort {
   /** This must check a current, assigned school-team seat for this specific child. */
   eligible(db: any, child: Child): Promise<Person[]>;
@@ -66,11 +66,11 @@ export interface RequestDeliveryPort {
     },
   ): Promise<void>;
 }
-/** TYPED STUB: requires a real SIS designation when several rostered teachers are eligible. */
+/** Requires a real SIS designation when several rostered teachers are eligible; fails closed otherwise. */
 export interface DistrictCoordinatorPort {
   designatedTeacher(db: any, child: Child): Promise<string | null>;
 }
-/** TYPED STUB for out-of-app delivery. Enqueue through an installed mail/SMS provider's durable outbox. */
+/** Out-of-app email delivery port enqueuing into comms-svc's durable email_outbox table. */
 export interface ExternalAssessmentDeliveryPort extends RequestDeliveryPort {}
 export interface PreparationPorts {
   schoolTeam?: SchoolTeamPort;
@@ -91,6 +91,31 @@ export const preparationPorts: PreparationPorts = {
       await tx.execute(sql`INSERT INTO parent_in_app_notifications (parent_id,learner_id,category,template,title,body,link,params)
     VALUES (${message.recipientId},NULL,'reminders','prelearner_assessment_request',${title},
     'Open the private request to contribute your observations.',${link},NULL)`);
+    },
+  },
+  externalDelivery: {
+    async enqueue(tx, message) {
+      const [recipient] = await tx
+        .select({
+          email: users.email,
+          verified: users.emailVerified,
+          off: users.deactivatedAt,
+        })
+        .from(users)
+        .where(eq(users.id, message.recipientId))
+        .limit(1);
+      if (!recipient?.email || !recipient.verified || recipient.off) return;
+      const baseUrl = (process.env.WEB_BASE_URL || "https://app.aivolearning.com").replace(/\/$/, "");
+      const link = `${baseUrl}/assessment-request/${encodeURIComponent(message.token)}`;
+      const subject =
+        message.kind === "reminder"
+          ? "Reminder: share your learning observations on AIVO"
+          : "You have a private learning observation request on AIVO";
+      const textBody = `Open your private request on AIVO Learning to share your observations: ${link}`;
+      const dedupeKey = `prelearner:${message.kind}:${message.requestId}:${message.recipientId}`;
+      await tx.execute(sql`INSERT INTO email_outbox (dedupe_key, send_kind, to_email, subject, text_body, tag)
+        VALUES (${dedupeKey}, 'raw', ${recipient.email}, ${subject}, ${textBody}, 'prelearner_assessment_request')
+        ON CONFLICT (dedupe_key) DO NOTHING`);
     },
   },
 };

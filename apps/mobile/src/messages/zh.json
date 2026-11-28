@@ -4077,6 +4077,7 @@
       "openFromRoster": "请从你的家庭或班级名册中打开该学习者。",
       "reportChanged": "此报告已变更。请重新打开该学习者的最新结果。",
       "approvalRecorded": "已记录对此档案版本的批准。",
+      "watchBrainBuild": "观看 {name} 的虚拟大脑构建过程",
       "correctionSaved": "你的更正已保存。请先审核新的档案版本，再进行批准。",
       "reopenBeforeSharing": "分享前请重新打开最新结果。",
       "shareTitle": "Aivo 探索结果",
@@ -4139,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "返回今天"
+    "backToToday": "返回今天",
+    "offlineReserveBanner": "离线备用课程——你的作答已加密保存在此设备上，重新联网后将自动同步。"
   },
   "discoveryHold": {
     "loadingTitle": "正在检查你的学习设置…",

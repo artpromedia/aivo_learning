@@ -773,7 +773,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
           });
           return { kind: "unmapped" as const, reason: mapping.reason };
         }
-        const { applied, unknown } = await applyClassGroupMembers(
+        const { applied, unknown, rejected } = await applyClassGroupMembers(
           tx,
           tenantId,
           mapping.classroom,
@@ -787,7 +787,14 @@ export async function registerScimRoutes(app: FastifyInstance) {
           "group",
           mapping.classroom.id,
           req,
-          { displayName, created: mapping.created, members: applied.length, unknownMembers: unknown.length },
+          {
+            displayName,
+            created: mapping.created,
+            members: applied.length,
+            unknownMembers: unknown.length,
+            // D-25: ids the teacher-link sync could not use (SCIM responses stay RFC 7643 shaped).
+            ...(rejected.length ? { linkRejected: rejected } : {}),
+          },
         );
         return { kind: "mapped" as const, mapping };
       });
@@ -856,6 +863,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
     }
     let applied = 0;
     let removed = 0;
+    const linkRejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
     // Every operation and the audit row commit together (X24). A refused
     // operation rolls back the ones applied before it, so the IdP's 400 means
     // nothing changed.
@@ -870,6 +878,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
               .filter(Boolean);
             const res = await applyClassGroupMembers(tx, tenantId, found.classroom, found.school.id, ids);
             applied += res.applied.length;
+            linkRejected.push(...res.rejected);
           } else if (verb === "remove" && path.startsWith("members")) {
             // Entra style: filter expression in path; Okta also sends op.value
             // arrays. Support both.
@@ -906,6 +915,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
         await appendScimAudit(tx, "SCIM_GROUP_PATCHED", req.scim as ScimContext, "group", id, req, {
           added: applied,
           removed,
+          ...(linkRejected.length ? { linkRejected } : {}),
         });
       });
     } catch (err) {
@@ -935,7 +945,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
     try {
       await db.transaction(async (tx: any) => {
         await tx.update(classrooms).set({ teacherId: null }).where(eq(classrooms.id, found.classroom.id));
-        const { applied } = await applyClassGroupMembers(
+        const { applied, rejected } = await applyClassGroupMembers(
           tx,
           tenantId,
           { ...found.classroom, teacherId: null },
@@ -944,6 +954,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
         );
         await appendScimAudit(tx, "SCIM_GROUP_REPLACED", req.scim as ScimContext, "group", id, req, {
           members: applied.length,
+          ...(rejected.length ? { linkRejected: rejected } : {}),
         });
       });
     } catch (err) {

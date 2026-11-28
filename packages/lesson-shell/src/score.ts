@@ -38,7 +38,8 @@ import {
   type NumeralLocaleContext,
   type SceneResponse,
 } from "@aivo/content-pack/scene-answer";
-import type { Choice, Step } from "./types.js";
+import { checkSubjectResponse } from "@aivo/scoring";
+import type { Choice, Step, SubjectCheckReceipt } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
 export interface RawAnswer {
@@ -172,7 +173,9 @@ export interface ScoreOutcome {
    * credit is the ¼ "shown" tier and the runtime classifies the attempt as
    * guided practice (`answer_exposed_by_support`).
    */
-  creditBasis?: "shown";
+  creditBasis?: "shown" | "guided";
+  /** LJ WS4 (C-B2): separates guided/supported practice from independent mastery evidence. */
+  evidenceClassification?: "independent" | "supported_guided";
   /** 0, ¼, ½ or full masteryDelta. */
   masteryDelta: number;
   starsDelta: number;
@@ -189,6 +192,8 @@ export interface ScoreOutcome {
    * next-action decision read it; it never reaches the learner as a label.
    */
   misconceptionId?: string;
+  /** LS2: the subject-native checker's receipt, when one read this answer. */
+  subjectCheck?: SubjectCheckReceipt;
 }
 
 const DEFAULT_DELTA = 8;
@@ -235,6 +240,18 @@ function isAnswerCorrect(step: Step, answer: RawAnswer, locale?: NumeralLocaleCo
     case "exit": {
       if (typeof answer.choiceIndex !== "number") return false;
       return correctChoiceIndexes(step.choices).includes(answer.choiceIndex);
+    }
+    case "game": {
+      if (typeof answer.choiceIndex === "number" && step.choices?.length) {
+        return correctChoiceIndexes(step.choices).includes(answer.choiceIndex);
+      }
+      if (Array.isArray(answer.order) && step.answer?.length) {
+        return (
+          answer.order.length === step.answer.length &&
+          answer.order.every((v, i) => v === step.answer![i])
+        );
+      }
+      return false;
     }
     case "order":
     case "pads": {
@@ -299,6 +316,7 @@ export function isGradedStep(
     step.kind === "checkin" ||
     step.kind === "reflect" ||
     step.kind === "teach" ||
+    step.kind === "story" ||
     step.kind === "intake"
   ) {
     return false;
@@ -345,6 +363,53 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   const step: Step = { ...input.step, ...effectiveScaffolds(input.step) };
   const fullDelta =
     step.masteryDelta ?? (step.isCheck ? DEFAULT_DELTA + 4 : DEFAULT_DELTA);
+
+  // LS2: a typed or spoken constructed answer read by its subject-native
+  // checker gets a real verdict and feedback about this work (what is right,
+  // the first fix, one hint). A wrong answer can be revised; a revision that
+  // gets there is credited (half, like any helped answer).
+  const constructed = answer.text ?? answer.transcript;
+  if (step.subjectCheck && typeof constructed === "string" && constructed.trim()) {
+    const checked = checkSubjectResponse(step.subjectCheck, constructed);
+    const said = [checked.feedback.right, checked.feedback.fix].filter(Boolean).join(" ");
+    const subjectCheck: SubjectCheckReceipt = {
+      checkerVersion: checked.checkerVersion,
+      kind: checked.kind,
+      outcome: checked.outcome === "met" ? "met" : checked.outcome === "outside_rubric" ? "outside_rubric" : "not_met",
+      misconceptionCode: checked.misconception,
+      revisionPrompt: checked.revisionPrompt,
+      revisable: checked.outcome !== "met" && priorAttempts < 2,
+    };
+    if (checked.outcome === "met") {
+      const credit = input.answerExposed ? 0.25 : hintsUsed > 0 || priorAttempts > 0 ? 0.5 : 1;
+      return {
+        result: "correct",
+        ...(input.answerExposed ? { creditBasis: "shown" as const } : {}),
+        masteryDelta: Math.round(fullDelta * credit),
+        starsDelta: 1,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: true,
+        feedback: step.feedbackRight ?? checked.feedback.right ?? pick(ENCOURAGE, step.id),
+        subjectCheck,
+      };
+    }
+    if (checked.outcome === "outside_rubric") {
+      // Unreadable to the checker: a supportive retry, never a verdict.
+      return { result: "accepted", masteryDelta: 0, starsDelta: 0, revealHint: checked.feedback.hint, revealAnotherWay: null, advance: false, feedback: said || pick(TRY_AGAIN, step.id), subjectCheck };
+    }
+    return {
+      result: "incorrect",
+      masteryDelta: 0,
+      starsDelta: 0,
+      revealHint: checked.feedback.hint ?? step.hints[0] ?? null,
+      revealAnotherWay: priorAttempts > 0 ? (step.anotherWay ?? null) : null,
+      advance: priorAttempts >= 2,
+      feedback: said || pick(TRY_AGAIN, step.id),
+      ...(checked.misconception ? { misconceptionId: checked.misconception } : {}),
+      subjectCheck,
+    };
+  }
 
   // A transcript, a confirmation tap and token overlap cannot establish
   // semantic/pronunciation correctness. Qualified item-bank scoring remains
@@ -469,7 +534,23 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       return {
         result: "correct",
         creditBasis: "shown",
+        evidenceClassification: "supported_guided",
         masteryDelta: Math.round(fullDelta * 0.25),
+        starsDelta: 1,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: true,
+        feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
+      };
+    }
+    // LJ WS4 (C-B2): guided worked-example co-work ("I start, you finish")
+    // earns supported_guided credit (0.5x), never full independent mastery.
+    if (step.guidedWorkedExample) {
+      return {
+        result: "correct",
+        creditBasis: "guided",
+        evidenceClassification: "supported_guided",
+        masteryDelta: Math.round(fullDelta * 0.5),
         starsDelta: 1,
         revealHint: null,
         revealAnotherWay: null,
@@ -483,6 +564,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
     const credit = usedHelp && !forgiveFirstHint ? 0.5 : 1;
     return {
       result: "correct",
+      evidenceClassification: credit === 1 ? "independent" : "supported_guided",
       masteryDelta: Math.round(fullDelta * credit),
       starsDelta: 1,
       revealHint: null,

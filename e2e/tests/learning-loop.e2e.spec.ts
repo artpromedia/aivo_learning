@@ -921,17 +921,27 @@ test.describe("the learning loop — real services, one family", () => {
       [fam.learnerId],
     );
     const alignment = rows[0].curriculum_alignment ?? {};
-    const band = alignment.delivery_levels?.coding;
-    expect(typeof band, `coding band written: ${JSON.stringify(alignment.delivery_levels)}`).toBe("string");
-    expect(alignment.delivery_levels_status?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("provisional");
-    expect(alignment.delivery_levels_source_by_subject?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("placement_probe");
+    const pendingCoding = alignment.placement_probe_pending?.coding;
+    const band = pendingCoding?.band ?? alignment.delivery_levels?.coding;
+    expect(typeof band, `coding band proposed/written: ${JSON.stringify(alignment)}`).toBe("string");
+    if (pendingCoding) {
+      // J4 / D2: placement probe records placement_probe_pending[subject] and
+      // enqueues a parent-consent recommendation; the band itself only flips to
+      // provisional/placement_probe once an approver accepts.
+      expect(pendingCoding.sessionId, `pending probe session: ${JSON.stringify(alignment)}`).toBe(sessionId);
+      expect(alignment.delivery_levels_status?.coding, `unapproved status stays not_measured: ${JSON.stringify(alignment)}`).toBe("not_measured");
+    } else {
+      expect(alignment.delivery_levels_status?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("provisional");
+      expect(alignment.delivery_levels_source_by_subject?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("placement_probe");
+    }
 
-    await snap(page, "10-pixel-placement-probe", "Pixel probe writes the coding starting band (source placement_probe)", {
+    await snap(page, "10-pixel-placement-probe", "Pixel probe proposes the coding starting band for consent (J4/D2)", {
       placementProbe: prepare.json.placementProbe,
       lessonGoal: prepare.json.lessonGoal ?? null,
       codingBand: band,
+      pending: pendingCoding ?? null,
       status: alignment.delivery_levels_status?.coding,
-      source: alignment.delivery_levels_source_by_subject?.coding,
+      source: alignment.delivery_levels_source_by_subject?.coding ?? null,
     });
   });
 });

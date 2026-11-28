@@ -1,3 +1,4 @@
+import { eraseS3Object } from "@aivo/security/s3-erasure";
 /**
  * Private storage for encoded explainer renditions (Profile Visibility &
  * Recap pack, Prompt 1 §8). Same posture as the project-media store: an
@@ -165,14 +166,7 @@ function s3ExplainerMediaStorage(bucket: string): ExplainerMediaStorage {
     async delete(key) {
       check(key);
       const { mod, client } = await s3();
-      try {
-        await client.send(new mod.HeadObjectCommand({ Bucket: bucket, Key: key }));
-      } catch (err) {
-        if (missing(err)) return "absent";
-        throw err;
-      }
-      await client.send(new mod.DeleteObjectCommand({ Bucket: bucket, Key: key }));
-      return "deleted";
+      return eraseS3Object(client, mod, bucket, key);
     },
   };
 }

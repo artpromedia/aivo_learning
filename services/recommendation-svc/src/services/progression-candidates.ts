@@ -29,10 +29,17 @@
 import { randomUUID } from "node:crypto";
 import { calibratedConfidence } from "./candidate-scoring.js";
 import {
+  BASELINE_CORE_V2_GRADE_LADDER,
   BASELINE_EVIDENCE_MAX_AGE_DAYS,
+  DELIVERY_POLICY_V2_VERSION,
   GRADE_BANDS,
+  canonicalSubjectKey,
   gradeBandIndex,
+  isMasteryEligibleForStepUp,
+  masteryLevelFromScore,
   normalizeGradeBand,
+  projectOperationalBandV2,
+  type AuthoredGradeLadder,
   type GradeBand,
 } from "@aivo/scoring";
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
@@ -46,6 +53,16 @@ import {
   type ProfileRecommendation,
   type RecommendationEvidence,
 } from "./types.js";
+import {
+  compareParentReportWithPlacement,
+  parentReportSummary,
+  type PlacementParentReport,
+} from "./placement-parent-report.js";
+import {
+  DIFFICULTY_VISIBLE_ROLES,
+  PLACEMENT_PROBE_CHANGE_KIND,
+  PLACEMENT_V2_CHANGE_KIND,
+} from "./difficulty-approvers.js";
 
 /** Documented sufficiency ladder shared by every candidate factory. */
 export function classifyEvidenceSufficiency(
@@ -169,6 +186,8 @@ interface MasterySignalMeta {
   subjectId?: string;
   /** Canonical subject key (Wave C, G1) — see @aivo/scoring canonicalSubjectKey. */
   subjectKey?: string;
+  /** WS1.4: grade band of the skill assessed (must be >= deliveryBand to count toward step-up). */
+  skillGradeBand?: string;
   levelBefore?: string;
   levelAfter?: string;
   before?: number;
@@ -200,6 +219,7 @@ function newRecommendation(
     dedupScope?: string | null;
     /** Registered policy id for the row (defaults to CANDIDATE_POLICY_VERSION). */
     policyVersion?: string;
+    requiredRecipients?: ProfileRecommendation["requiredRecipients"];
   },
 ): ProfileRecommendation {
   const now = new Date().toISOString();
@@ -229,10 +249,7 @@ function newRecommendation(
     },
     status: "PENDING",
     dedupKey: dedupKeyFor(fields.type, fields.dedupScope ?? null),
-    // delivery_level_change / rebaseline_request stay parent-only; the
-    // shared helper adds caregiver+therapist INFORM audiences only for
-    // regulation/communication support types (see CARE_TEAM_INFORM_TYPES).
-    requiredRecipients: defaultRequiredRecipients(fields.type),
+    requiredRecipients: fields.requiredRecipients ?? defaultRequiredRecipients(fields.type),
     policyVersion: fields.policyVersion ?? CANDIDATE_POLICY_VERSION,
     createdAt: now,
     updatedAt: now,
@@ -269,13 +286,30 @@ export function buildUpwardDeliveryCandidates(
   }
 
   const out: ProfileRecommendation[] = [];
-  for (const [groupKey, { signals: subjectSignals, subjectKey }] of bySubject) {
+  for (const [groupKey, { signals: rawSubjectSignals, subjectKey }] of bySubject) {
     // The subject's OWN band (per-subject placement) wins over the global.
     const subjectBand = subjectKey
       ? normalizeGradeBand(input.currentProfile?.deliveryLevels?.[subjectKey])
       : null;
     const deliveryBand = subjectBand ?? globalBand;
     if (!deliveryBand) continue;
+
+    // WS1.4: Grade-aware mastery filter — only count mastery evidence when
+    // skillGradeBand >= learner's current deliveryBand so mastering lower-grade
+    // skills (e.g. grade-3 skills while delivered at grade 4) cannot drive a step-up.
+    const subjectSignals = rawSubjectSignals.filter((s) => {
+      const eligible = isMasteryEligibleForStepUp({
+        skillGradeBand: s.meta.skillGradeBand,
+        deliveryBand,
+      });
+      if (!eligible) return false;
+      const gradeAwareLevel = masteryLevelFromScore(s.value as number, {
+        skillGradeBand: s.meta.skillGradeBand,
+        deliveryBand,
+      });
+      return ON_GRADE_LEVELS.has(gradeAwareLevel);
+    });
+    if (subjectSignals.length === 0) continue;
 
     const atOrAboveGrade = gradeBandIndex(deliveryBand) >= gradeBandIndex(gradeBand);
     if (atOrAboveGrade) {
@@ -311,6 +345,7 @@ export function buildUpwardDeliveryCandidates(
           evidence: stretchEvidence,
           affectsInstructionalAccess: true,
           dedupScope: groupKey,
+          requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
         }),
       );
       continue;
@@ -343,6 +378,7 @@ export function buildUpwardDeliveryCandidates(
         evidence,
         affectsInstructionalAccess: true,
         dedupScope: groupKey,
+        requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
       }),
     );
   }
@@ -637,8 +673,235 @@ export function buildDownwardDeliveryCandidates(
         affectsInstructionalAccess: true,
         dedupScope: subjectKey,
         policyVersion: policy.version,
+        requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
       }),
     );
   }
   return out;
+}
+
+export interface PlacementV2ConsentInput {
+  learnerId: string;
+  tenantId?: string;
+  enrolledGrade: string;
+  /** Per-subject baseline θ values (from the authored grade ladder). */
+  subjectThetas: Record<string, number>;
+  /** Currently served per-subject delivery bands (empty/partial for a new baseline). */
+  currentDeliveryLevels?: Record<string, string | null | undefined>;
+  /** Global currently served delivery level fallback (if subject key absent). */
+  currentGlobalDeliveryLevel?: string | null;
+  /** Authored grade ladder (defaults to BASELINE_CORE_V2_GRADE_LADDER). */
+  ladder?: Readonly<AuthoredGradeLadder>;
+  /**
+   * When true (new baseline finalized after WS1.2), emit a parent-consent
+   * recommendation for EVERY measured subject even if no prior band was served,
+   * so no first v2 placement serves without parent consent.
+   */
+  isNewBaseline?: boolean;
+  /** Optional baseline session/evidence id for audit traceability. */
+  baselineSessionId?: string;
+  /** J4: the latest completed parent assessment's reported comfort per domain. */
+  parentReport?: PlacementParentReport | null;
+  now?: Date;
+}
+
+/**
+ * WS1.2 (Decision D2): Compute delivery-policy/2 next to the learner's current
+ * band for every subject. Wherever v2 differs from the current band — or on
+ * every measured subject for a newly finalized baseline — emit a parent-only
+ * placement-change recommendation through the recommendation pipeline.
+ *
+ * Until the parent approves, the learner keeps the current band (default served
+ * policy unchanged). Once approved, `persistAppliedRecommendation` writes the
+ * governed placement revision and `delivery_levels[subject]` automatically with
+ * no further manual step.
+ */
+export function buildPlacementV2ConsentCandidates(
+  input: PlacementV2ConsentInput,
+): ProfileRecommendation[] {
+  const enrolledBand = normalizeGradeBand(input.enrolledGrade);
+  if (!enrolledBand) return [];
+
+  const ladder = input.ladder ?? BASELINE_CORE_V2_GRADE_LADDER;
+  const now = (input.now ?? new Date()).toISOString();
+  const out: ProfileRecommendation[] = [];
+  const seenSubjects = new Set<string>();
+
+  for (const [rawSubject, theta] of Object.entries(input.subjectThetas)) {
+    if (typeof theta !== "number" || !Number.isFinite(theta)) continue;
+    const subjectKey = canonicalSubjectKey(rawSubject);
+    if (!subjectKey || seenSubjects.has(subjectKey)) continue;
+    seenSubjects.add(subjectKey);
+
+    const v2 = projectOperationalBandV2(theta, enrolledBand, ladder);
+    const currentRaw =
+      input.currentDeliveryLevels?.[subjectKey] ??
+      input.currentDeliveryLevels?.[rawSubject] ??
+      input.currentGlobalDeliveryLevel ??
+      null;
+    const currentBand = normalizeGradeBand(currentRaw);
+
+    // Emit when v2 differs from current band, OR for a new baseline requiring
+    // explicit parent consent before the first placement is served.
+    const differs = currentBand !== v2.band;
+    if (!differs && !input.isNewBaseline) continue;
+
+    const evidence: RecommendationEvidence[] = [
+      {
+        source: "baseline",
+        metric: "baseline_theta",
+        value: Math.round(theta * 1000) / 1000,
+        summary:
+          `Baseline measurement for ${subjectKey} (θ=${theta.toFixed(2)}) places functional ` +
+          `level at grade ${v2.band} under ${DELIVERY_POLICY_V2_VERSION}` +
+          (currentBand ? ` (currently served at grade ${currentBand})` : "") +
+          `.`,
+        occurredAt: now,
+        metadata: {
+          subjectKey,
+          enrolledBand,
+          beforeBand: currentBand,
+          afterBand: v2.band,
+          policyVersion: DELIVERY_POLICY_V2_VERSION,
+          ...(input.baselineSessionId ? { baselineSessionId: input.baselineSessionId } : {}),
+        },
+      },
+    ];
+
+    // J4: the approver sees where the parent's report and the baseline disagree.
+    const comparison = compareParentReportWithPlacement(subjectKey, v2.band, enrolledBand, input.parentReport);
+    if (comparison) {
+      evidence.push({
+        source: "parent_observation",
+        contributorRole: "parent",
+        metric: "parent_report_vs_baseline",
+        value: comparison.agreement,
+        summary: parentReportSummary(comparison),
+        occurredAt: now,
+        metadata: {
+          ...comparison,
+          ...(input.parentReport?.assessmentId ? { parentAssessmentId: input.parentReport.assessmentId } : {}),
+          ...(input.parentReport?.submitterRelationship
+            ? { submitterRelationship: input.parentReport.submitterRelationship }
+            : {}),
+        },
+      });
+    }
+    const disagreement = comparison?.agreement === "disagrees" ? ` ${parentReportSummary(comparison)}` : "";
+
+    const rec = newRecommendation(
+      { learnerId: input.learnerId },
+      {
+        type: "delivery_level_change",
+        title: currentBand
+          ? `Update ${subjectKey} placement to grade ${v2.band} (parent consent required)`
+          : `Confirm initial ${subjectKey} placement at grade ${v2.band} (parent consent required)`,
+        parentSummary: currentBand
+          ? `Our updated placement scale (${DELIVERY_POLICY_V2_VERSION}) shows your learner's ` +
+            `${subjectKey} functional level is grade ${v2.band} (currently set to grade ${currentBand}, ` +
+            `enrolled grade ${enrolledBand}). Approve to apply grade ${v2.band} automatically on the next lesson.` +
+            disagreement
+          : `Your learner's baseline places ${subjectKey} at grade ${v2.band} ` +
+            `(enrolled grade ${enrolledBand}, ${DELIVERY_POLICY_V2_VERSION}). ` +
+            `Approve to activate this placement automatically on the next lesson.` + disagreement,
+        currentValue: currentBand ?? enrolledBand,
+        proposedValue: {
+          subjectId: subjectKey,
+          subjectKey,
+          from: currentBand ?? enrolledBand,
+          to: v2.band,
+          beforeBand: currentBand,
+          afterBand: v2.band,
+          policyVersion: DELIVERY_POLICY_V2_VERSION,
+          changeKind: PLACEMENT_V2_CHANGE_KIND,
+          requiresParentConsent: true,
+          ...(comparison ? { parentReportAgreement: comparison.agreement } : {}),
+        },
+        evidence,
+        affectsInstructionalAccess: true,
+        dedupScope: `placement_v2:${subjectKey}`,
+        policyVersion: DELIVERY_POLICY_V2_VERSION,
+        // D2 consent is decided under the D3 approver rule, so every role
+        // that may approve is informed.
+        requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
+      },
+    );
+    if (input.tenantId) rec.tenantId = input.tenantId;
+    out.push(rec);
+  }
+
+  return out;
+}
+
+export interface PlacementProbeConsentInput {
+  learnerId: string;
+  tenantId?: string;
+  subjectKey: string;
+  /** The coarse band the completed probe lesson produced. */
+  band: string;
+  /** The band served before the probe (the enrolled-grade backfill). */
+  currentBand?: string | null;
+  /** Why the subject needed a probe (`insufficient_items` | `not_measured`). */
+  reason?: string | null;
+  sessionId?: string;
+  now?: Date;
+}
+
+/**
+ * J4 / D2: a completed placement probe proposes its subject's starting band
+ * as a PENDING placement recommendation, decided under the same D3 approver
+ * rule as the baseline's placement, instead of writing the band silently.
+ */
+export function buildPlacementProbeConsentCandidate(
+  input: PlacementProbeConsentInput,
+): ProfileRecommendation | null {
+  const subjectKey = canonicalSubjectKey(input.subjectKey);
+  const band = normalizeGradeBand(input.band);
+  if (!subjectKey || !band) return null;
+  const currentBand = normalizeGradeBand(input.currentBand ?? null);
+  const now = (input.now ?? new Date()).toISOString();
+  const rec = newRecommendation(
+    { learnerId: input.learnerId },
+    {
+      type: "delivery_level_change",
+      title: `Confirm ${subjectKey} starting level at grade ${band} (placement probe)`,
+      parentSummary:
+        `The baseline had no ${subjectKey} questions for your learner, so their first ${subjectKey} ` +
+        `lesson worked as a short placement check. It suggests starting at grade ${band}` +
+        (currentBand ? ` (currently set to grade ${currentBand})` : "") +
+        `. This is a coarse, provisional level from one lesson. Approve to use it from the next lesson.`,
+      currentValue: currentBand,
+      proposedValue: {
+        subjectId: subjectKey,
+        subjectKey,
+        from: currentBand,
+        to: band,
+        beforeBand: currentBand,
+        afterBand: band,
+        changeKind: PLACEMENT_PROBE_CHANGE_KIND,
+        requiresParentConsent: true,
+      },
+      evidence: [
+        {
+          source: "lesson",
+          metric: "placement_probe_band",
+          value: band,
+          summary: `Placement probe lesson for ${subjectKey} suggested grade ${band}.`,
+          occurredAt: now,
+          metadata: {
+            subjectKey,
+            beforeBand: currentBand,
+            afterBand: band,
+            ...(input.reason ? { probeReason: input.reason } : {}),
+            ...(input.sessionId ? { lessonSessionId: input.sessionId } : {}),
+          },
+        },
+      ],
+      affectsInstructionalAccess: true,
+      dedupScope: `placement_probe:${subjectKey}`,
+      requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
+    },
+  );
+  if (input.tenantId) rec.tenantId = input.tenantId;
+  return rec;
 }

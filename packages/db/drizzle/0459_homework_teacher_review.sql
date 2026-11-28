@@ -1,0 +1,1 @@
+ALTER TABLE homework_assignments ADD COLUMN teacher_review_shared_at timestamptz;

@@ -47,7 +47,7 @@ export interface GovernanceHandlers {
   /** Logical service name, echoed back to the orchestrator. */
   service: string;
   erase: (req: GovernanceSubjectRequest) => Promise<EraseResult> | EraseResult;
-  export: (req: GovernanceSubjectRequest) => Promise<ExportResult> | ExportResult;
+  export?: (req: GovernanceSubjectRequest) => Promise<ExportResult> | ExportResult;
   /**
    * Optional internal-key override. Defaults to INTERNAL_SERVICE_KEY (or a
    * dev fallback outside production), matching the orchestrator dispatcher.
@@ -148,7 +148,7 @@ export function registerGovernanceSubscriber(
     // In production a key is mandatory; outside production the dev default
     // is accepted so local fan-out works without extra config.
     const provided = request.headers["x-internal-key"];
-    if (!internalKey) return process.env.NODE_ENV !== "production";
+    if (!internalKey) return false;
     return matchesLegacyInternalSecret(provided, internalKey);
   };
 
@@ -181,12 +181,14 @@ export function registerGovernanceSubscriber(
     }
   });
 
+  const exportSubject = handlers.export;
+  if (!exportSubject) return;
   app.post("/__governance/export", routeOpts, async (request, reply) => {
     if (!guard(request as any)) return reply.code(401).send({ error: "internal key required" });
     const subject = normalizeSubject(request.body);
     if (!subject) return reply.code(400).send({ error: "subjectId is required" });
     try {
-      const result = await handlers.export(subject);
+      const result = await exportSubject(subject);
       // GL-F03 defense in depth: the owner's allowlisted DTOs are the real
       // fix, but a bundle that still carries a credential-shaped field is
       // refused HERE rather than shipped to the orchestrator. Only the

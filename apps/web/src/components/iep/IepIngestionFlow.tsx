@@ -21,6 +21,8 @@ import {
   ChevronLeft, Upload, FileText, Check, Pencil, X, ArrowRight, AlertTriangle, Lock,
 } from "lucide-react";
 import * as api from "@/lib/api";
+import { importPrivateFamilyDraft, shareFamilyDraft } from "@/lib/api/iepCanonical";
+import { documentedWeeklyMinutes, reviewedDate, suggestedReviewDate, type ReviewedImportSchedule } from "@/lib/iep/import-schedule";
 import type { IepOfficialEvidenceResult } from "@/lib/api";
 import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
@@ -65,7 +67,7 @@ export function IepIngestionFlow({
   /** "draft": web finalize → web-local DRAFT IEP (staff flow, unchanged).
    *  "officialRecord": assessment-svc's canonical finalize — reviewed claims
    *  become official-record evidence; guardian-capable, no draft IEP. */
-  finalizeVia?: "draft" | "officialRecord";
+  finalizeVia?: "draft" | "officialRecord" | "privateFamily";
   /** When provided, a successful finalize hands the final review state to the
    *  host instead of rendering the built-in done phase. */
   /**
@@ -84,6 +86,9 @@ export function IepIngestionFlow({
   const [phase, setPhase] = React.useState<Phase>("upload");
   const [ing, setIng] = React.useState<IepIngestion | null>(null);
   const [sourceText, setSourceText] = React.useState("");
+  const privateFamily = finalizeVia === "privateFamily";
+  const [savedDraftId, setSavedDraftId] = React.useState<string | null>(null);
+  const [shared, setShared] = React.useState(false);
   const [denied, setDenied] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   // Persistent upload outcome (typed rejection / non-reviewable extraction) —
@@ -94,7 +99,7 @@ export function IepIngestionFlow({
     if (!source.file && !source.text?.trim()) { toast(t("errors.empty"), { tone: "error" }); return; }
     setIssue(null);
     setPhase("extracting");
-    const r = await api.createIepIngestion(learnerId, fileName, source);
+    const r = await api.createIepIngestion(learnerId, fileName, source, { privateFamily });
     if (r.status === "success" && r.data?.ingestion) {
       setIng(r.data.ingestion);
       setSourceText(r.data.ingestion.sourceText);
@@ -117,13 +122,23 @@ export function IepIngestionFlow({
     else toast(errorText(r.error, t("errors.save")), { tone: "error" });
   }
 
-  async function finish() {
+  async function finish(schedule: ReviewedImportSchedule) {
     if (!ing) return;
     setBusy(true);
+    if (privateFamily) {
+      const result = await importPrivateFamilyDraft(learnerId, ing.id);
+      setBusy(false);
+      if (result.status === "success" && result.data) {
+        setSavedDraftId(result.data.draft.id);
+        setShared(Boolean(result.data.draft.sharedRequestId));
+        setPhase("done");
+      } else toast(errorText(result.error, t("errors.save")), { tone: "error" });
+      return;
+    }
     const r =
       finalizeVia === "officialRecord"
         ? await api.finalizeIepIngestionOfficialRecord(ing.id)
-        : await api.finalizeIepIngestion(ing.id);
+        : await api.finalizeIepIngestion(ing.id, schedule);
     setBusy(false);
     if (r.status === "success") {
       const evidence =
@@ -137,6 +152,15 @@ export function IepIngestionFlow({
     toast(errorText(r.error, t("errors.finalize")), { tone: "error" });
   }
 
+  async function share() {
+    if (!savedDraftId || busy) return;
+    setBusy(true);
+    const result = await shareFamilyDraft(savedDraftId, { clientRequestId: `share-${savedDraftId}` });
+    setBusy(false);
+    if (result.status === "success") setShared(true);
+    else toast(errorText(result.error, t("errors.save")), { tone: "error" });
+  }
+
   if (denied) return <div className="p-6"><PermissionDenied title={t("denied")} /></div>;
 
   const stepIdx = phase === "done" ? 3 : phase === "review" ? 2 : 1;
@@ -146,9 +170,17 @@ export function IepIngestionFlow({
       {phase === "upload" && <UploadPhase onSubmit={submit} issue={issue} />}
       {phase === "extracting" && <ExtractingPhase />}
       {phase === "review" && ing && (
-        <ReviewPhase ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
+        <ReviewPhase key={ing.id} privateFamily={privateFamily} requireSchedule={finalizeVia === "draft"} ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
       )}
-      {phase === "done" && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
+      {phase === "done" && savedDraftId && (
+        <section className="grid gap-3 rounded-lg border border-default bg-card p-6" aria-live="polite">
+          <h2 className="font-heading text-xl font-bold text-ink">{t(shared ? "done.shared" : "done.privateTitle")}</h2>
+          {!shared && <><p>{t("done.privateBody")}</p>
+            <button className="justify-self-start rounded-md bg-action px-4 py-2 text-action-fg" disabled={busy} onClick={() => void share()}>{t("done.share")}</button></>}
+          <Link href={backHref}>{t("back")}</Link>
+        </section>
+      )}
+      {phase === "done" && !privateFamily && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
     </>
   );
 
@@ -313,14 +345,24 @@ function ExtractingPhase() {
 // can compose this exact review step over an ingestion loaded by id —
 // same per-item decision + finalize semantics, no fork.
 export function ReviewPhase({
-  ing, sourceText, busy, onDecide, onFinish,
+  ing, sourceText, busy, onDecide, onFinish, requireSchedule = false, privateFamily = false,
 }: {
   ing: IepIngestion; sourceText: string; busy: boolean;
   onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => void;
-  onFinish: () => void;
+  onFinish: (schedule: ReviewedImportSchedule) => void;
+  requireSchedule?: boolean; privateFamily?: boolean;
 }) {
   const t = useTranslations("iep.ingestion");
-  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0;
+  const [reviewDate, setReviewDate] = React.useState(() => suggestedReviewDate(sourceText));
+  const [weeklyMinutes, setWeeklyMinutes] = React.useState<Record<string, number>>({});
+  const unresolved = ing.items.filter((item) =>
+    item.kind === "service" && (item.decision === "accepted" || item.decision === "amended") &&
+    documentedWeeklyMinutes(item.text) === null,
+  );
+  const scheduleReady = !requireSchedule || (reviewedDate(reviewDate) !== null && unresolved.every(({ id }) =>
+    Number.isInteger(weeklyMinutes[id]) && weeklyMinutes[id] > 0 && weeklyMinutes[id] <= 10_080,
+  ));
+  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0 && scheduleReady;
   // Station 3 pin 4 allows EXACTLY one disabled control in the journey — this
   // Finalize — and only "with the reason in text beside it". Without the
   // sentence below it is just a dead button, which is the pattern the whole
@@ -329,9 +371,24 @@ export function ReviewPhase({
     ? null
     : ing.counts.pending > 0
       ? t("review.finishBlocked", { count: ing.counts.pending })
-      : t("review.finishNoAccepted");
+      : ing.counts.accepted === 0 ? t("review.finishNoAccepted") : t("review.confirmSchedule");
   return (
     <>
+      {requireSchedule && (
+        <fieldset className="mb-4 grid gap-3 rounded-md border border-default bg-card p-4">
+          <legend className="font-semibold text-ink">{t("review.confirmSchedule")}</legend>
+          <label className="grid gap-1 text-sm">{t("review.documentDate")}
+            <input className="max-w-xs rounded border border-default p-2" type="date" value={reviewDate} onChange={(event) => setReviewDate(event.target.value)} />
+          </label>
+          {unresolved.map((item) => (
+            <label key={item.id} className="grid gap-1 text-sm">
+              {t("review.verifiedMinutes", { service: item.text })}
+              <input type="number" min={1} max={10_080} step={1} className="max-w-xs rounded border border-default p-2"
+                value={weeklyMinutes[item.id] || ""} onChange={(event) => setWeeklyMinutes({ ...weeklyMinutes, [item.id]: Number(event.target.value) })} />
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">{t("review.accepted", { count: ing.counts.accepted })}</span>
@@ -344,10 +401,10 @@ export function ReviewPhase({
               {blockedReason}
             </p>
           ) : null}
-          <button type="button" onClick={onFinish} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
+          <button type="button" onClick={() => onFinish({ reviewDate, weeklyMinutes })} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
             aria-describedby={blockedReason ? "iep-finish-reason" : undefined}
             className={cn("inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-action text-action-fg " : "cursor-not-allowed bg-default text-muted-faint")}>
-            {t("review.create")} <ArrowRight className="size-4" aria-hidden />
+            {t(privateFamily ? "review.savePrivate" : "review.create")} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
       </div>

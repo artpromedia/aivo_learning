@@ -83,7 +83,7 @@ function notifyCanonicalAccessDenied(status: number, code: string, path: string)
 
 async function callCanonical<T>(
   path: string,
-  init?: { method?: Method; body?: unknown; supportReason?: string },
+  init?: { method?: Method; body?: unknown; supportReason?: string; idempotencyKey?: string },
 ): Promise<Result<T>> {
   let res: Response;
   try {
@@ -94,6 +94,7 @@ async function callCanonical<T>(
         accept: "application/json",
         ...(init?.body !== undefined ? { "content-type": "application/json" } : {}),
         ...(reason ? { "x-support-reason": reason } : {}),
+        ...(init?.idempotencyKey ? { "x-idempotency-key": init.idempotencyKey } : {}),
         ...authHeaders(),
       },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
@@ -1507,6 +1508,8 @@ export interface FamilyOverviewNoticeWire {
   noticeType: string;
   deliveryState: DeliveryState;
   issuedAt: string | null;
+  canAcknowledgeReceipt?: boolean;
+  acknowledgedByMeAt?: string | null;
 }
 
 /**
@@ -1526,6 +1529,7 @@ export function isReleasedFamilyNotice(notice: { deliveryState: string; issuedAt
 }
 
 export interface CanonicalFamilyOverview {
+  hasSchoolPlan?: boolean;
   learnerId: string;
   /** Resolved from `learners.name`, tenant-scoped to the same authz boundary as the row — `null` renders honestly, never a placeholder name. */
   learnerName: string | null;
@@ -1538,6 +1542,13 @@ export interface CanonicalFamilyOverview {
   consentsPending: FamilyOverviewConsentWire[];
   notices: FamilyOverviewNoticeWire[];
   meetings: MeetingSummaryWire[];
+}
+
+export function acknowledgeFamilyNotice(learnerId: string, noticeId: string, noticeType: "procedural_safeguards" | "prior_written_notice") {
+  return callCanonical<{ noticeId: string; noticeType: string; acknowledgedAt: string }>(
+    `/family/${encodeURIComponent(learnerId)}/notices/${encodeURIComponent(noticeId)}/acknowledge`,
+    { method: "POST", body: { noticeType } },
+  );
 }
 
 export function getCanonicalFamilyOverview(learnerId: string): Promise<Result<CanonicalFamilyOverview>> {
@@ -2441,6 +2452,7 @@ export interface FamilyRequestEventWire {
 }
 
 export interface FamilyRequestDetailWire {
+  sharedIngestionId?: string;
   request: FamilyRequestWire;
   history: FamilyRequestEventWire[];
   replayed?: boolean;
@@ -2558,7 +2570,42 @@ export function contributionFromConflict(error: { details?: unknown } | undefine
   return c && typeof c.id === "string" && typeof c.version === "number" ? c : null;
 }
 
-/* ---------------------- Family released progress reports ----------------- */
+/* ------------------------- IEP progress reports ------------------------- */
+
+export interface StaffProgressReportWire {
+  id: string;
+  planId: string;
+  learnerId: string;
+  reportingPeriodLabel: string;
+  goals: Array<{ goalId: string; narrative: string }>;
+  contentHash: string;
+  releasedAt: string | null;
+}
+
+interface DraftProgressReportInput {
+  reportingPeriod: { start: string; end: string; label: string };
+  goals: Array<{ goalId: string; narrative: string }>;
+  language: string;
+}
+
+export function listStaffProgressReports(planId: string): Promise<Result<StaffProgressReportWire[]>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/progress-reports`);
+}
+
+export function draftStaffProgressReport(
+  planId: string,
+  input: DraftProgressReportInput,
+): Promise<Result<StaffProgressReportWire>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/progress-reports`, { method: "POST", body: input });
+}
+
+export function releaseStaffProgressReport(reportId: string): Promise<Result<StaffProgressReportWire>> {
+  return callCanonical(`/progress-reports/${encodeURIComponent(reportId)}/release`, {
+    method: "POST",
+    body: { deliveryMethod: "portal" },
+    idempotencyKey: `pr-release-${reportId}`,
+  });
+}
 
 export interface FamilyProgressReportDeliveryWire {
   state: string;
@@ -2585,14 +2632,16 @@ export interface FamilyProgressReportSummaryWire {
 export interface FamilyProgressReportDetailWire {
   id: string;
   periodLabel?: string;
-  reportingPeriod?: string | null;
-  releasedAt: string | null;
+  reportingPeriod?: string | { start: string; end: string; label: string } | null;
+  releasedAt?: string | null;
+  delivery?: FamilyProgressReportDeliveryWire | null;
+  services?: Array<{ serviceType: string | null; deliveredMinutes: number | null }>;
   contentHash: string;
   deliveryState?: string;
   viewedAt?: string | null;
   acknowledgedAt?: string | null;
   summary?: string | null;
-  goals?: { goalId?: string; id?: string; domain?: string; statement?: string; progress?: string; narrative?: string | null; snapshotAsOf?: string | null; snapshotStale?: boolean }[];
+  goals?: { goalId?: string; id?: string; domain?: string | null; statement?: string | null; progress?: string; narrative?: string | null; snapshotAsOf?: string | null; snapshotStale?: boolean }[];
 }
 
 export function listFamilyProgressReports(learnerId: string): Promise<Result<{ reports: FamilyProgressReportSummaryWire[] }>> {
@@ -2699,6 +2748,10 @@ export interface FamilyDraftWire {
 
 export function listFamilyDrafts(learnerId: string): Promise<Result<{ drafts: FamilyDraftWire[] }>> {
   return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-drafts`);
+}
+
+export function importPrivateFamilyDraft(learnerId: string, ingestionId: string): Promise<Result<{ draft: FamilyDraftWire; replayed: boolean }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-drafts/import`, { method: "POST", body: { ingestionId } });
 }
 
 export function createFamilyDraft(

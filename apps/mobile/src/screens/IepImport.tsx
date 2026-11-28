@@ -12,6 +12,8 @@ import { Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui"
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
+import { importPrivateFamilyDraft, shareFamilyDraft } from "@mobile/lib/api/iepCanonical";
+import { documentedWeeklyMinutes, reviewedDate, suggestedReviewDate, type ReviewedImportSchedule } from "@/lib/iep/import-schedule";
 import { importReviewToCanonical } from "@mobile/lib/iepCanonicalAuthoring";
 
 type Phase = "upload" | "extracting" | "review" | "done";
@@ -40,7 +42,8 @@ export function IepImport() {
   const t = useTranslations("iep.ingestion");
   const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
-  const { detail, setScreen } = useApp();
+  const { role, detail, setScreen } = useApp();
+  const privateFamily = role === "parent";
   const learnerId = detail?.kind === "learner" ? detail.id : null;
 
   const [phase, setPhase] = React.useState<Phase>("upload");
@@ -49,6 +52,9 @@ export function IepImport() {
   const [denied, setDenied] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [draftId, setDraftId] = React.useState<string | null>(null);
+  const [shared, setShared] = React.useState(false);
+  const [requireSchedule, setRequireSchedule] = React.useState(false);
   const [canonicalResult, setCanonicalResult] = React.useState<{ imported: number; needsStructuredEntry: number } | null>(null);
 
   if (!learnerId) {
@@ -66,7 +72,7 @@ export function IepImport() {
     if (!source.file && !source.text?.trim()) { setBanner(t("errors.empty")); return; }
     setBanner(null);
     setPhase("extracting");
-    const r = await api.createIepIngestion(learnerId, fileName, source);
+    const r = await api.createIepIngestion(learnerId, fileName, source, { privateFamily });
     if (r.status === "success" && r.data) {
       if (r.data.ingestion) { setIng(r.data.ingestion); setPhase("review"); return; }
       // Stored + scanned, but not reviewable yet (OCR unavailable / no
@@ -105,9 +111,20 @@ export function IepImport() {
     else setBanner(errorText(r.error, t("errors.save")));
   };
 
-  const finish = async () => {
+  const finish = async (schedule: ReviewedImportSchedule) => {
     if (!ing || busy) return;
     setBusy(true);
+    if (privateFamily) {
+      const result = await importPrivateFamilyDraft(learnerId, ing.id);
+      setBusy(false);
+      if (result.status === "success" && result.data) {
+        setDraftId(result.data.draft.id);
+        setShared(Boolean(result.data.draft.sharedRequestId));
+        setBanner(null);
+        setPhase("done");
+      } else setBanner(errorText(result.error, t("errors.save")));
+      return;
+    }
     // The canonical IEP record first: the reviewed items go into the learner's
     // canonical draft, exactly once (the key is this import's id, so a retry
     // is the same import). Only a district that has not moved to the
@@ -125,10 +142,25 @@ export function IepImport() {
       }
       return;
     }
-    const r = await api.finalizeIepIngestion(ing.id);
+    if (!requireSchedule) {
+      setRequireSchedule(true);
+      setBusy(false);
+      setBanner(t("review.confirmSchedule"));
+      return;
+    }
+    const r = await api.finalizeIepIngestion(ing.id, schedule);
     setBusy(false);
     if (r.status === "success") { setBanner(null); setPhase("done"); }
     else setBanner(errorText(r.error, t("errors.finalize")));
+  };
+
+  const share = async () => {
+    if (!draftId || busy) return;
+    setBusy(true);
+    const result = await shareFamilyDraft(draftId, { clientRequestId: `share-${draftId}` });
+    setBusy(false);
+    if (result.status === "success") { setShared(true); setBanner(null); }
+    else setBanner(errorText(result.error, t("errors.save")));
   };
 
   if (denied) return <MobileThemeProvider tone="adult"><View testID="iep-import-root"><PermissionDenied title={t("denied")} /></View></MobileThemeProvider>;
@@ -203,10 +235,18 @@ export function IepImport() {
       ) : null}
 
       {phase === "review" && ing ? (
-        <ReviewPhase ing={ing} busy={busy} onDecide={decide} onFinish={finish} />
+        <ReviewPhase ing={ing} requireSchedule={requireSchedule} privateFamily={privateFamily} busy={busy} onDecide={decide} onFinish={finish} />
       ) : null}
 
-      {phase === "done" && ing ? (
+      {phase === "done" && draftId ? (
+        <Card>
+          <Text accessibilityLiveRegion="polite" style={s.doneTitle}>{t(shared ? "done.shared" : "done.privateTitle")}</Text>
+          {!shared && <><Text style={s.mutedNote}>{t("done.privateBody")}</Text>
+            <OutlineButton label={t("done.share")} onPress={() => void share()} /></>}
+          <OutlineButton label={t("back")} onPress={() => setScreen("iep")} />
+        </Card>
+      ) : null}
+      {phase === "done" && !privateFamily && ing ? (
         <Card style={{ alignItems: "center" }}>
           <View style={s.doneCircle}>
             <Icon name="check" size={30} color={C.green} strokeWidth={2.6} />
@@ -230,14 +270,22 @@ export function IepImport() {
   );
 }
 
-function ReviewPhase({ ing, busy, onDecide, onFinish }: {
+function ReviewPhase({ ing, busy, requireSchedule, privateFamily, onDecide, onFinish }: {
+  requireSchedule: boolean;
+  privateFamily: boolean;
   ing: IepIngestion;
   busy: boolean;
   onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => Promise<void>;
-  onFinish: () => void;
+  onFinish: (schedule: ReviewedImportSchedule) => void;
 }) {
   const t = useTranslations("iep.ingestion");
-  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0;
+  const [reviewDate, setReviewDate] = React.useState(() => suggestedReviewDate(ing.sourceText));
+  const [weeklyMinutes, setWeeklyMinutes] = React.useState<Record<string, number>>({});
+  const unresolved = ing.items.filter((item) => item.kind === "service" &&
+    (item.decision === "accepted" || item.decision === "amended") && documentedWeeklyMinutes(item.text) === null);
+  const validSchedule = !requireSchedule || (reviewedDate(reviewDate) !== null && unresolved.every(({ id }) =>
+    Number.isInteger(weeklyMinutes[id]) && weeklyMinutes[id] > 0 && weeklyMinutes[id] <= 10_080));
+  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0 && validSchedule;
   return (
     <View style={{ gap: 12 }}>
       <View style={s.countRow}>
@@ -253,9 +301,18 @@ function ReviewPhase({ ing, busy, onDecide, onFinish }: {
         <Text style={s.sourceText} numberOfLines={10}>{ing.sourceText}</Text>
       </Card>
       {ing.items.map((it) => <ReviewItem key={it.id} it={it} onDecide={onDecide} />)}
+      {requireSchedule && <Card>
+        <Text style={s.cardHead}>{t("review.documentDate")}</Text>
+        <TextInput accessibilityLabel={t("review.documentDate")} placeholder={t("review.dateFormatPlaceholder")} value={reviewDate} onChangeText={setReviewDate} style={s.editInput} />
+        {unresolved.map((item) => <View key={item.id}>
+          <Text>{t("review.verifiedMinutes", { service: item.text })}</Text>
+          <TextInput accessibilityLabel={t("review.verifiedMinutes", { service: item.text })} keyboardType="number-pad" value={weeklyMinutes[item.id] ? String(weeklyMinutes[item.id]) : ""}
+            onChangeText={(value) => setWeeklyMinutes((prev) => ({ ...prev, [item.id]: Number(value) }))} style={s.editInput} />
+        </View>)}
+      </Card>}
       <GradientButton
-        label={busy ? "…" : t("review.create")}
-        onPress={() => { if (canFinish && !busy) onFinish(); }}
+        label={busy ? "…" : t(privateFamily ? "review.savePrivate" : "review.create")}
+        onPress={() => { if (canFinish && !busy) onFinish({ reviewDate, weeklyMinutes }); }}
         style={!canFinish ? { opacity: 0.55 } : undefined}
       />
       {!canFinish && ing.counts.pending > 0 ? <FieldError>{t("review.pending", { count: ing.counts.pending })}</FieldError> : null}

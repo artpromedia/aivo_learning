@@ -12,6 +12,7 @@ import { resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
 import { InviteGate } from "@mobile/screens/InviteGate";
 import {
   loadDeviceFamily,
+  pairedDeviceFamily,
   loadDeviceFamilyOutcome,
   type DeviceFamily,
   type FamilyMemoryOutcome,
@@ -24,6 +25,9 @@ import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
 import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, shouldOpenLegacyDoor, type SignInLinkHint } from "@mobile/authProvider";
+import { AccountInvitation } from "./AccountInvitation";
+import { AccountEntry } from "./AccountEntry";
+import { accountEntryEnabled } from "@mobile/accountEntry";
 import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
 import { PreAuthLanguageOverlay } from "@mobile/components/LanguageSheet";
 
@@ -61,17 +65,19 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * (no role switcher). Adult → role grid + email/password; Learner → profile picker. Mobile-adapted
  * from Auth.dc.html.
  */
-export function Login({ initialView = "signin", initialPurpose = "signin" }: { initialView?: "signin" | "signup"; initialPurpose?: "signin" | "register" } = {}) {
-  const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, persistenceCleared, ackPersistenceCleared } = useApp();
+export function Login({ initialView = "signin", initialPurpose = "signin", initialLearner = false, initialFamily, forceAdultEntry = false }: { initialFamily?: DeviceFamily | null; forceAdultEntry?: boolean; initialLearner?: boolean; initialView?: "signin" | "signup"; initialPurpose?: "signin" | "register" } = {}) {
+  const { signInLearner, signIn, verifyMfa, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, persistenceCleared, ackPersistenceCleared } = useApp();
   const t = useTranslations("mobile.pages.login");
   const ta = useTranslations("auth");
-  const [mode, setMode] = React.useState<"adult" | "learner">("adult");
+  const te = useTranslations("mobile.accountEntry");
+  const [mode, setMode] = React.useState<"adult" | "learner">(!forceAdultEntry && initialPurpose !== "register" && (initialLearner || (accountEntryEnabled() && initialFamily?.learners.length)) ? "learner" : "adult");
   // ADR 0022 / contract H3: leaving the learner world back to the adult door
   // shows the adult-release guard ("Grown-ups only") — parity with web
   // /learner/exit. Cleared once the user interacts with the adult flow.
   const [adultRelease, setAdultRelease] = React.useState(false);
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">(initialPurpose === "register" ? "signup" : clerkEnabled() ? "signin" : initialView);
+  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "invite-preview" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">(initialPurpose === "register" && !(accountEntryEnabled() && clerkEnabled()) ? "signup" : clerkEnabled() ? "signin" : initialView);
+  const openInvitePreview = React.useCallback(() => setView("invite-preview"), []);
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
   // Kept for the manual "How to accept an invitation?" helper only — the gate
   // owns every token-driven outcome now (DDR-0001).
@@ -97,7 +103,9 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
     if (nextView !== "signin") clearPassword();
     setView(nextView);
   }, [clearPassword]);
+  const explicitMode = React.useRef(false);
   const switchMode = (m: "adult" | "learner") => {
+    explicitMode.current = true;
     if (m !== mode) clearPassword();
     setAdultRelease(m === "adult" && mode === "learner");
     setMode(m);
@@ -143,17 +151,26 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
   // It offers the family remembered on this device from the last parent
   // sign-in (see familyDevice.ts); each profile still requires the real
   // server-side PIN check. No remembered family → ask a grown-up to sign in.
-  const [family, setFamily] = React.useState<DeviceFamily | null>(null);
-  const [familyLoaded, setFamilyLoaded] = React.useState(false);
+  const [family, setFamily] = React.useState<DeviceFamily | null>(initialFamily ?? null);
+  const [familyLoaded, setFamilyLoaded] = React.useState(initialFamily !== undefined);
   // Diagnostics only — never gates rendering, so a missing marker costs
   // nothing but the explanation.
   const [familyOutcome, setFamilyOutcome] = React.useState<FamilyMemoryOutcome>("none");
   React.useEffect(() => {
     let alive = true;
-    loadDeviceFamily().then((f) => { if (alive) { setFamily(f); setFamilyLoaded(true); } });
+    if (initialFamily !== undefined) return;
+    (accountEntryEnabled() && clerkAdult ? pairedDeviceFamily() : loadDeviceFamily()).then((f) => { if (alive) { setFamily(f); setFamilyLoaded(true); } });
     void loadDeviceFamilyOutcome().then((o) => { if (alive) setFamilyOutcome(o); });
     return () => { alive = false; };
-  }, [mode]);
+  }, [mode, initialFamily, clerkAdult]);
+  React.useEffect(() => {
+    if (initialFamily !== undefined || forceAdultEntry || !accountEntryEnabled() || !clerkAdult || initialPurpose === "register" || pendingInviteToken || pendingResetToken || legacyDoor || planHint) return;
+    let live = true;
+    void pairedDeviceFamily().then(saved => {
+      if (live && saved && !explicitMode.current) { setFamily(saved); setMode("learner"); }
+    });
+    return () => { live = false; };
+  }, [initialFamily, forceAdultEntry, clerkAdult, initialPurpose, pendingInviteToken, pendingResetToken, legacyDoor, planHint]);
   const learners = family?.learners ?? [];
   const [selectedLearner, setSelectedLearner] = React.useState<{ id: string; firstName: string } | null>(null);
   const [pinError, setPinError] = React.useState<string | null>(null);
@@ -161,8 +178,11 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
     if (!selectedLearner || !family) return;
     setPinError(null);
     const r = await signInLearner(family.parentId, selectedLearner.id, pin);
-    if (!r.ok) setPinError(r.message);
-  }, [selectedLearner, family, signInLearner]);
+    if (!r.ok) {
+      if (accountEntryEnabled() && r.status === 429 && !r.mfaPending && r.retryAfterSeconds) setPinError(te("pinLockedUntil", { minutes: Math.ceil(r.retryAfterSeconds / 60) }));
+      else setPinError(accountEntryEnabled() ? te(r.status === 429 ? "pinLocked" : r.status === 401 ? "pinWrong" : r.status === 404 ? "pinMissing" : !r.status ? "pinOffline" : "pinRetry") : r.message);
+    }
+  }, [selectedLearner, family, signInLearner, te]);
 
   // Pending MFA challenge from a correct-password sign-in: identity-svc holds
   // back the access token until the code below is verified (fail closed).
@@ -212,11 +232,21 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
   }, [email, submitting]);
 
   if (view === "pin" && selectedLearner) return withLanguage(
-    <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />,
+    <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} onAdultHelp={() => { setPendingDeepLink({ segments: ["parent", "settings"], query: { tab: "security", resetPin: selectedLearner.id }, fragment: null, source: "internal_link", receivedAt: new Date().toISOString() }); setSelectedLearner(null); setPinError(null); setView("signin"); switchMode("adult"); }} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />,
     // Icon-only for the kid surface, below the exit / kid-safe header row.
     { iconOnly: true, top: 64 },
   );
-  if (view === "gate" && pendingInviteToken) {
+  if (view === "gate" && pendingInviteToken && accountEntryEnabled() && clerkAdult) {
+    const close = () => { setPendingInviteToken(null); setView("signin"); };
+    return withLanguage(<AccountInvitation key={pendingInviteToken} token={pendingInviteToken} onClose={close} onMissingContext={openInvitePreview} onAccepted={(learnerId, grantedRole) => {
+      close();
+      if (!learnerId || !grantedRole) return;
+      const role = grantedRole.toLowerCase();
+      const segments = role === "parent" ? ["parent", "learners", learnerId] : role === "teacher" ? ["teacher", "students", learnerId, "adaptive"] : role === "therapist" ? ["therapist", "clients", learnerId, "adaptive"] : role === "caregiver" ? ["caregiver", "access"] : null;
+      if (segments) setPendingDeepLink({ segments, query: { learnerId }, fragment: null, source: "email", receivedAt: new Date().toISOString() });
+    }} />);
+  }
+  if ((view === "gate" || view === "invite-preview") && pendingInviteToken) {
     return (
       // auth-signed-out-root stays on the wrapper so the existing E2E "wait
       // for mount before openLink" step keeps working (DDR-0001).
@@ -224,7 +254,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
         <InviteGate
           token={pendingInviteToken}
           onIdentityInvite={(invite) => { setInvitePreview(invite); setView("welcome"); }}
-          onSignIn={() => setView("signin")} // token stays held (P2)
+          onSignIn={() => { switchMode("adult"); setView("signin"); }} // token stays held (P2)
           onBack={() => { setPendingInviteToken(null); setView("signin"); }}
         />
         <PreAuthLanguageOverlay />
@@ -280,7 +310,9 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
             <Text style={s.adultReleaseBody}>{ta("learner.exitBody")}</Text>
           </View>
         ) : null}
-        <ClerkAdultAuth plan={planHint} onLearner={() => switchMode("learner")} />
+        {accountEntryEnabled() ?
+          <AccountEntry plan={planHint} initialSignup={initialPurpose === "register" || initialView === "signup"} onLearner={() => switchMode("learner")} /> :
+          <ClerkAdultAuth plan={planHint} onLearner={() => switchMode("learner")} />}
         <PreAuthLanguageOverlay />
       </View>
     );
@@ -398,7 +430,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin" }: { i
           </>
         ) : (
           <>
-            <Text style={s.title}>{t("chooseProfile")}</Text>
+            <Text accessibilityRole="header" style={s.title}>{t("chooseProfile")}</Text>
             <Text style={s.subtitle}>{t("tapToStart")}</Text>
             <Image source={CLOUD} style={s.cloud} />
             <View style={s.profileGrid}>

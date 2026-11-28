@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BrainCircuit } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -27,7 +27,7 @@ import {
   type BrainCorrectableFieldCopy,
   type CorrectionSubmission,
 } from "@/components/brain-clone/BrainCorrectableField";
-import { signatureForLearner } from "@/components/brain-clone/brain-visual";
+import { signatureForBrain } from "@/components/brain-clone/brain-visual";
 import {
   correctionsForField,
   correctionsUnderReview,
@@ -63,6 +63,8 @@ export default function BrainProfileTab() {
   const t = useTranslations("parent.learnerProfile.brain");
   const ts = useTranslations("tutors.subjects");
   const tm = useTranslations("common.mastery");
+  const locale = useLocale();
+  const decisionCopy = useTranslations("brainNarration.decisions");
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -133,13 +135,18 @@ export default function BrainProfileTab() {
   };
 
   // RE1 embed inputs — real values only; readiness status wins, profile status is the fallback.
-  const signature = signatureForLearner(learnerId);
+  const signature = signatureForBrain(learnerId, b.visualIdentity);
   const label = learnerLabel(name);
   const cloneStatus =
     readiness.data?.status ??
     (b.status === "approved" ? "approved" : b.status === "pending_review" ? "review_required" : "ready_to_build");
   const hasIep = readiness.data?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false;
-  const allDecisions = profileToDecisions(b, { hasIep });
+  const completeSources = readiness.data?.sources.filter((s) => s.status === "complete").map((s) => s.type);
+  const allDecisions = profileToDecisions(b, {
+    hasIep,
+    completeSources,
+    localization: { locale, translate: decisionCopy, mastery: tm },
+  });
   const topInsights = orderDecisions(allDecisions).filter(
     (d) => !d.provenance.needsMoreEvidence,
   );

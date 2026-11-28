@@ -1,0 +1,26 @@
+# Use a live synthetic assessment request from the verification tenant. A made-up
+# shape-valid token opens an error view and cannot satisfy this flow.
+appId: com.aivo.mobile
+name: launch-cold-request
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: auth-entry-continue
+    timeout: 25000
+- stopApp
+- openLink: "aivo://assessment-request/${MAESTRO_PREPARATION_REQUEST_TOKEN}"
+- extendedWaitUntil:
+    visible:
+      id: preparation-R0
+    timeout: 30000
+- tapOn: "Open private request"
+- extendedWaitUntil:
+    visible:
+      id: preparation-R1
+    timeout: 30000
+- assertNotVisible:
+    id: auth-entry-continue
+- assertNotVisible:
+    id: shell-body-learner

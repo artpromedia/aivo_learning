@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Mobile E2E staging fixture handoff (backend / fixture owner)
 
 These are the failures from exact-release Mobile E2E run 41819158346 on `main` `b549c9b86`. They were already failing before the redesign landed (exact-release `7714c218a`). They are staging data, fixture or backend problems, not app UI problems. The two flows the redesign did break (`deeplink-billing-upgrade-context`, `offline-resume`) are fixed separately in PR #371.

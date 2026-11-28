@@ -1,3 +1,9 @@
+---
+status: current
+owner: mobile-team
+last_verified: 2026-11-27
+---
+
 # Store review package
 
 Everything App Review (Apple) and Play review (Google) will ask for, with each
@@ -125,8 +131,10 @@ Verified consequences:
   registered with comms-svc after sign-in (`apps/mobile/src/push.ts` →
   `POST /api/bff/comms/api/comms/devices`; stored in
   `packages/db/src/schema/device_tokens.ts`). Sign-out de-registers.
-- **Local storage**: session/auth material only in `expo-secure-store`
-  (Keychain/Keystore) — no AsyncStorage (`docs/mobile-app/00` inventory).
+- **Local storage**: session and auth material lives only in `expo-secure-store`
+  (Keychain/Keystore). Non-auth local UI drafts and preferences use
+  `@react-native-async-storage/async-storage` (never credentials, tokens, or
+  clinical/IEP records).
 - **Microphone**: no recording API is present (`expo-speech` is
   text-to-speech) and the previously declared-but-unused
   `android.permission.RECORD_AUDIO` has been REMOVED from `app.json` —
@@ -362,8 +370,9 @@ the 2.3.6 rejection.
 >   is not linked to identity (reflected in App Privacy).
 >
 > PURCHASES
-> - Parent → Billing: AIVO Pro $39.99 / AIVO Premium $59.99 per learner
->   per month (14-day trial). One subscription covers exactly one learner.
+> - Parent → Billing: AIVO Pro $119 / AIVO Premium $149.99 per learner
+>   per month (no provider-side auto-converting trial; optional 30-day no-card
+>   non-renewing family trial returns to Free). One subscription covers exactly one learner.
 >   All purchases verified server-side; "Restore purchases" on the same
 >   screen. The review account already has Premium, so purchasing can be
 >   tested with a sandbox account without affecting access.
@@ -455,8 +464,10 @@ mobile app mirrors them via `packages/nav-registry`):
 4. **Caregiver**: `testcaregiver@` → `/caregiver` dashboard + `/caregiver/brain`
    (read-mostly scope; no billing surfaces — intentional role scoping).
 5. **Billing / IAP**: as the parent open Billing (mobile Billing screen;
-   web `/parent/billing/upgrade`). Products: `aivo.pro.monthly` ($39.99),
-   `aivo.premium.monthly` ($59.99), 14-day trial, per-learner. Purchase is
+   web `/parent/billing/upgrade`). Products: `aivo.pro.monthly` ($119/learner/mo),
+   `aivo.premium.monthly` ($149.99/learner/mo), per-learner (`trialDays: 0` on
+   paid checkout; optional 30-day no-card non-renewing family trial returns to
+   Free). Purchase is
    verified server-side before entitlement. **Restore purchases** button on
    the same screen re-verifies existing store transactions
    (`/api/billing/apple/restore` / `/api/billing/google/restore`). The
@@ -519,9 +530,12 @@ Points to state in both consoles' review notes:
 Facts to put behind the Play "AI-generated content" declaration and Apple
 review notes:
 
-- Tutor lessons, assessment presentation, and Main Brain personalization are
-  LLM-generated **server-side** (ai-svc / tutor-svc); the mobile app renders
-  only server responses — no on-device generation.
+- Production lesson scripts run in `authored_only` mode
+  (`AIVO_LESSON_SCRIPT_MODE="authored_only"`, `AIVO_FEATURE_GENERATED_LESSONS="false"`):
+  learners receive authored or deterministically compiled curriculum content
+  server-side. Interactive tutor turns and assessment/brain assistance are
+  served server-side (`ai-svc` / `tutor-svc`) behind safety and consent gates;
+  the mobile app renders only server responses — no on-device LLM generation.
 - Guardrails are code, not policy prose: `services/responsible-ai-svc`
   (policy catalog `policies.ts`/`policy.ts`, runtime evaluation
   `evaluate.ts`, incident intake `incidents.ts`, parent **opt-outs**

@@ -130,3 +130,19 @@ test("refusals: another learner, another tenant, a non-learner role presenting a
   const afterRead = await read(await web(kid));
   assert.deepEqual(afterRead.json(), before.json(), "a refused write changes nothing");
 });
+
+test("the AAC board uses canonical learner ownership and the learner’s saved tile order", { skip: SKIP }, async () => {
+  await db.execute(sql`INSERT INTO aac_vocabulary (learner_id, locale, symbol_key, label, grid_row, grid_col)
+    VALUES (${kid.rowId}, 'en', 'pet', 'My dog', 1, 0), (${kid.rowId}, 'en', 'family', 'My family', 0, 1),
+           (${sibling.rowId}, 'en', 'sibling-pet', 'Another dog', 0, 0)`);
+  const board = (id: string, token: string) => app.inject({ method: "GET", url: `/api/assessments/accessibility-preferences/${id}/aac-board`,
+    headers: { authorization: `Bearer ${token}` } });
+  for (const [id, token] of [[kid.rowId, await web(kid)], [kid.userId, await issued(kid)]]) {
+    const result = await board(id, token);
+    assert.equal(result.statusCode, 200, result.body);
+    assert.deepEqual(result.json().symbols.map((item: { id: string }) => item.id), ["family", "pet"]);
+  }
+  assert.equal((await board(sibling.rowId, await web(kid))).statusCode, 403);
+  assert.equal((await board(kid.userId, await issued(kid, foreignTenantId))).statusCode, 403);
+  assert.equal((await board(kid.rowId, "")).statusCode, 401);
+});

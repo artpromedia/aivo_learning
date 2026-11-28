@@ -63,6 +63,7 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@mobile/i18n", () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),
 }));
 
 jest.mock("@mobile/useData", () => ({
@@ -86,6 +87,7 @@ jest.mock("@mobile/learnerProfile", () => ({
 
 jest.mock("@mobile/shared", () => ({ api: { getLearner: jest.fn(), listTutorsForLearner: jest.fn() } }));
 jest.mock("@aivo/lesson-shell/client", () => ({
+  ...jest.requireActual("@aivo/lesson-shell/client"),
   isTaskSupportSchema: (s: unknown) => ["NOVA-WP@v1", "LANG-SENT@v1", "LANG-TENSE@v1"].includes(s as string),
   getTutorShell: () => ({
     slug: "nova",
@@ -121,6 +123,7 @@ jest.mock("@mobile/lib/offline", () => ({
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
   currentDurableAccount: jest.fn(() => "acct-test"),
+  syncMobileReserveEnvelopes: jest.fn(async () => {}),
 }));
 jest.mock("@mobile/components/RepresentationControls", () => ({ RepresentationControls: () => null }));
 jest.mock("@/lib/offline/offlineOutbox", () => ({

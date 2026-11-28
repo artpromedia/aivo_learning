@@ -10,10 +10,21 @@
  * processed rows, then calls `upsertLearners` once the chunked run finishes.
  * Follows the dpa-store precedent: in-memory for tests / local dev, Postgres
  * for production.
+ *
+ * D-11: promotion makes a REAL learner. Each row goes through identity-svc's
+ * roster upsert (`/internal/roster/users/upsert`, provider "csv") — the same
+ * path SIS and OneRoster use — which creates the learner user, the learners
+ * row and the placeholder family, claims the district's enterprise seat and
+ * writes the per-learner contract plan assignment, in one transaction, under
+ * the district's student-data consent. A `school_learners` row is kept only
+ * for rows identity-svc accepted, and records the learner id it returned.
+ * The CSV carries no class or teacher, so no `learner_teachers` link is made
+ * here: classroom rostering links teachers to the learners of their class.
  */
-import { learnerImportJobs, learnerImportRecords, schoolLearners, schools } from "@aivo/db";
+import { enterpriseSeatAssignments, learnerImportJobs, learnerImportRecords, rosterEntityLinks, schoolLearners, schools, seatPools } from "@aivo/db";
 import type { NormalizedLearner, ImportProgress } from "@aivo/learner-import";
-import { eq, sql, inArray } from "drizzle-orm";
+import { internalServiceToken } from "@aivo/security/internal-service-token";
+import { and, eq, sql, inArray } from "drizzle-orm";
 
 export type JobStatus = "pending" | "running" | "done" | "failed";
 
@@ -31,11 +42,15 @@ export interface PromotionRowResult {
   status: "created" | "updated" | "failed";
   learnerId?: string;
   error?: string;
+  /** D-13: the contract seat identity-svc reported; absent when it reported none. */
+  seat?: RosterStudentSeat;
 }
 
 export interface PromotionResult {
   promoted: number;
   failed: number;
+  /** D-13: promoted learners identity-svc created or updated without a contract seat. */
+  seatless: number;
   results: PromotionRowResult[];
 }
 
@@ -77,6 +92,84 @@ export function planSeatAllocation(
   const allowedNew = newAdds.slice(0, available);
   const rejected = newAdds.slice(available);
   return { allowed: [...updates, ...allowedNew], rejected };
+}
+
+/** The contract seat identity-svc reports for a rostered student (D-13). */
+export type RosterStudentSeat = { assigned: true } | { assigned: false; reason: string };
+
+/** The outcome identity-svc's roster upsert gives one CSV student. */
+export type RosterStudentOutcome =
+  | { ok: true; learnerId: string; created: boolean; seat?: RosterStudentSeat }
+  | { ok: false; code: string };
+
+function parseRosterSeat(raw: unknown): RosterStudentSeat | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const seat = raw as { assigned?: unknown; reason?: unknown };
+  if (seat.assigned === true) return { assigned: true };
+  if (seat.assigned === false) return { assigned: false, reason: typeof seat.reason === "string" ? seat.reason : "unknown" };
+  return undefined;
+}
+
+/** Writes one CSV student through identity-svc's roster upsert. */
+export interface RosterStudentWriter {
+  upsertStudent(input: {
+    tenantId: string;
+    /** The org sourcedId that maps to the school (see `ensureSchoolOrgLink`). */
+    orgSourcedId: string;
+    sourcedId: string;
+    row: NormalizedLearner;
+  }): Promise<RosterStudentOutcome>;
+}
+
+/** Provider and id namespace for admin-console CSV imports in roster links. */
+const ADMIN_CSV_PROVIDER = "csv";
+const adminCsvOrgSourcedId = (schoolId: string) => `aivo-admin-csv:school:${schoolId}`;
+const adminCsvStudentSourcedId = (schoolId: string, externalId: string) =>
+  `aivo-admin-csv:${schoolId}:${externalId}`.slice(0, 255);
+
+function identityBaseUrl(): string {
+  const v = process.env.IDENTITY_SVC_URL;
+  if (v) return v;
+  if (process.env.NODE_ENV === "production") throw new Error("admin-svc: IDENTITY_SVC_URL must be set in production");
+  return "http://localhost:3001";
+}
+
+/** The default writer: HTTP to identity-svc with the internal service token. */
+function httpRosterStudentWriter(opts: { baseUrl?: string; fetchImpl?: typeof fetch } = {}): RosterStudentWriter {
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  return {
+    async upsertStudent({ tenantId, orgSourcedId, sourcedId, row }) {
+      let res: Response;
+      try {
+        res = await fetchImpl(new URL("/internal/roster/users/upsert", opts.baseUrl ?? identityBaseUrl()).toString(), {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${internalServiceToken()}` },
+          body: JSON.stringify({
+            tenantId,
+            provider: ADMIN_CSV_PROVIDER,
+            record: {
+              sourcedId,
+              givenName: row.first_name,
+              familyName: row.last_name ?? "",
+              primaryRole: "student",
+              grades: row.grade != null ? [String(row.grade)] : [],
+              orgSourcedIds: [orgSourcedId],
+            },
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+      } catch {
+        return { ok: false, code: "identity_unreachable" };
+      }
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (res.ok && body.ok === true && typeof body.learnerId === "string") {
+        return { ok: true, learnerId: body.learnerId, created: body.created === true, seat: parseRosterSeat(body.seat) };
+      }
+      if (res.ok && body.skipped) return { ok: false, code: String(body.skipped) };
+      const code = typeof body.code === "string" ? body.code : typeof body.error === "string" ? body.error : `identity_http_${res.status}`;
+      return { ok: false, code };
+    },
+  };
 }
 
 /** Map a validated import row to the real school-learner column shape. */
@@ -163,7 +256,7 @@ export class InMemoryLearnerImportStore implements LearnerImportStore {
       promoted += 1;
       results.push({ externalId, status: existing ? "updated" : "created", learnerId: id });
     }
-    return { promoted, failed, results };
+    return { promoted, failed, seatless: 0, results };
   }
 
   async countLearners(schoolId: string): Promise<number> {
@@ -188,7 +281,44 @@ export class InMemoryLearnerImportStore implements LearnerImportStore {
 }
 
 export class PostgresLearnerImportStore implements LearnerImportStore {
-  constructor(private readonly db: any) {}
+  private readonly roster: RosterStudentWriter;
+  constructor(
+    private readonly db: any,
+    opts: { roster?: RosterStudentWriter } = {},
+  ) {
+    this.roster = opts.roster ?? httpRosterStudentWriter();
+  }
+
+  /**
+   * The org roster link that tells identity-svc which school a CSV student
+   * belongs to (it resolves schools only through `roster_entity_links`).
+   */
+  private async ensureSchoolOrgLink(tenantId: string, schoolId: string): Promise<string> {
+    const sourcedId = adminCsvOrgSourcedId(schoolId);
+    const [existing] = await this.db
+      .select({ id: rosterEntityLinks.id })
+      .from(rosterEntityLinks)
+      .where(
+        and(
+          eq(rosterEntityLinks.tenantId, tenantId),
+          eq(rosterEntityLinks.provider, ADMIN_CSV_PROVIDER),
+          eq(rosterEntityLinks.entityKind, "orgs"),
+          eq(rosterEntityLinks.sourcedId, sourcedId),
+        ),
+      )
+      .limit(1);
+    if (!existing) {
+      await this.db.insert(rosterEntityLinks).values({
+        tenantId,
+        provider: ADMIN_CSV_PROVIDER,
+        entityKind: "orgs",
+        sourcedId,
+        schoolId,
+        attributes: { source: "admin_console_csv_import" },
+      });
+    }
+    return sourcedId;
+  }
 
   async getJob(jobId: string): Promise<ImportJobRecord | undefined> {
     const rows = await this.db
@@ -255,77 +385,89 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
   }
 
   async promoteLearners(schoolId: string, externalIds: string[]): Promise<PromotionResult> {
-    if (externalIds.length === 0) return { promoted: 0, failed: 0, results: [] };
+    if (externalIds.length === 0) return { promoted: 0, failed: 0, seatless: 0, results: [] };
 
-    // One transaction so the promotion is all-or-nothing at the DB level; a row
-    // that isn't actually in staging is a per-row failure, not a transaction
-    // abort, so the batch still commits the rows that ARE valid.
-    return this.db.transaction(async (tx: any) => {
-      // Snapshot which of the requested rows exist in staging for this school.
-      const staged: Array<{ externalId: string; data: unknown }> = await tx
-        .select({
-          externalId: learnerImportRecords.externalId,
-          data: learnerImportRecords.data,
-        })
-        .from(learnerImportRecords)
-        .where(eq(learnerImportRecords.schoolId, schoolId));
-      const stagedByExternalId = new Map(staged.map((r) => [r.externalId, r.data]));
+    const [school] = await this.db
+      .select({ id: schools.id, tenantId: schools.tenantId })
+      .from(schools)
+      .where(eq(schools.id, schoolId))
+      .limit(1);
+    if (!school) {
+      return {
+        promoted: 0,
+        failed: externalIds.length,
+        seatless: 0,
+        results: externalIds.map((externalId) => ({ externalId, status: "failed" as const, error: "school_not_found" })),
+      };
+    }
 
-      // Which of the requested rows are already promoted (→ "updated" vs "created").
-      const already: Array<{ importExternalId: string; id: string }> = await tx
-        .select({
-          importExternalId: schoolLearners.importExternalId,
-          id: schoolLearners.id,
-        })
-        .from(schoolLearners)
-        .where(eq(schoolLearners.schoolId, schoolId));
-      const promotedIds = new Map(already.map((r) => [r.importExternalId, r.id]));
+    // Snapshot which of the requested rows exist in staging for this school.
+    const staged: Array<{ externalId: string; data: unknown }> = await this.db
+      .select({ externalId: learnerImportRecords.externalId, data: learnerImportRecords.data })
+      .from(learnerImportRecords)
+      .where(eq(learnerImportRecords.schoolId, schoolId));
+    const stagedByExternalId = new Map(staged.map((r) => [r.externalId, r.data as NormalizedLearner]));
 
-      const results: PromotionRowResult[] = [];
-      const toUpsert: Array<ReturnType<typeof toRealLearner>> = [];
-      for (const externalId of externalIds) {
-        const data = stagedByExternalId.get(externalId);
-        if (data === undefined) {
-          results.push({ externalId, status: "failed", error: "not_in_staging" });
-          continue;
-        }
-        toUpsert.push(toRealLearner(schoolId, data as NormalizedLearner));
-        results.push({
-          externalId,
-          status: promotedIds.has(externalId) ? "updated" : "created",
-          learnerId: promotedIds.get(externalId),
+    const orgSourcedId = await this.ensureSchoolOrgLink(school.tenantId, schoolId);
+
+    // 1. Make each learner REAL in identity-svc (learner + seat + plan, one
+    //    transaction there). A row identity-svc refuses is a per-row failure
+    //    with its code (seat_pool_exhausted, consent_basis_missing, ...).
+    const results: PromotionRowResult[] = [];
+    const accepted: Array<{ row: NormalizedLearner; learnerId: string; created: boolean }> = [];
+    for (const externalId of externalIds) {
+      const row = stagedByExternalId.get(externalId);
+      if (row === undefined) {
+        results.push({ externalId, status: "failed", error: "not_in_staging" });
+        continue;
+      }
+      const outcome = await this.roster.upsertStudent({
+        tenantId: school.tenantId,
+        orgSourcedId,
+        sourcedId: adminCsvStudentSourcedId(schoolId, externalId),
+        row,
+      });
+      if (!outcome.ok) {
+        results.push({ externalId, status: "failed", error: outcome.code });
+        continue;
+      }
+      accepted.push({ row, learnerId: outcome.learnerId, created: outcome.created });
+      results.push({
+        externalId,
+        status: outcome.created ? "created" : "updated",
+        learnerId: outcome.learnerId,
+        ...(outcome.seat ? { seat: outcome.seat } : {}),
+      });
+    }
+
+    // 2. Keep the school's import directory row only for learners that exist.
+    if (accepted.length > 0) {
+      const toUpsert = accepted.map(({ row, learnerId }) => ({
+        ...toRealLearner(schoolId, row),
+        data: { ...(row as unknown as Record<string, unknown>), learnerId },
+      }));
+      await this.db
+        .insert(schoolLearners)
+        .values(toUpsert)
+        .onConflictDoUpdate({
+          target: [schoolLearners.schoolId, schoolLearners.importExternalId],
+          set: {
+            firstName: sql`excluded.first_name`,
+            lastName: sql`excluded.last_name`,
+            grade: sql`excluded.grade`,
+            dob: sql`excluded.dob`,
+            parentEmail: sql`excluded.parent_email`,
+            languagePref: sql`excluded.language_pref`,
+            iepFlag: sql`excluded.iep_flag`,
+            data: sql`excluded.data`,
+            updatedAt: new Date(),
+          },
         });
-      }
+    }
 
-      if (toUpsert.length > 0) {
-        const inserted: Array<{ id: string; importExternalId: string }> = await tx
-          .insert(schoolLearners)
-          .values(toUpsert)
-          .onConflictDoUpdate({
-            target: [schoolLearners.schoolId, schoolLearners.importExternalId],
-            set: {
-              firstName: sql`excluded.first_name`,
-              lastName: sql`excluded.last_name`,
-              grade: sql`excluded.grade`,
-              dob: sql`excluded.dob`,
-              parentEmail: sql`excluded.parent_email`,
-              languagePref: sql`excluded.language_pref`,
-              iepFlag: sql`excluded.iep_flag`,
-              data: sql`excluded.data`,
-              updatedAt: new Date(),
-            },
-          })
-          .returning({ id: schoolLearners.id, importExternalId: schoolLearners.importExternalId });
-        const idByExternalId = new Map(inserted.map((r) => [r.importExternalId, r.id]));
-        for (const r of results) {
-          if (r.status !== "failed") r.learnerId = idByExternalId.get(r.externalId) ?? r.learnerId;
-        }
-      }
-
-      const promoted = results.filter((r) => r.status !== "failed").length;
-      const failed = results.length - promoted;
-      return { promoted, failed, results };
-    });
+    const promoted = results.filter((r) => r.status !== "failed").length;
+    const seatless = results.filter((r) => r.status !== "failed" && r.seat?.assigned === false).length;
+    return { promoted, failed: results.length - promoted, seatless, results };
   }
 
   async countLearners(schoolId: string): Promise<number> {
@@ -337,7 +479,7 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
   }
 
   async getSeatContext(schoolId: string): Promise<{ seatLimit: number | null; used: number }> {
-    // Resolve the tenant + seat_limit for this school.
+    // Resolve the tenant + legacy seat_limit for this school.
     const [school] = await this.db
       .select({ tenantId: schools.tenantId, seatLimit: sql<number | null>`t.seat_limit` })
       .from(schools)
@@ -345,19 +487,26 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
       .where(eq(schools.id, schoolId))
       .limit(1);
     if (!school) return { seatLimit: null, used: 0 };
-    const seatLimit = school.seatLimit == null ? null : Number(school.seatLimit);
-    // Count promoted learners across ALL schools in the same tenant, since the
-    // seat cap is a tenant-wide license, not per-school.
-    const tenantSchools = await this.db
-      .select({ id: schools.id })
-      .from(schools)
-      .where(eq(schools.tenantId, school.tenantId));
-    const ids = tenantSchools.map((s: { id: string }) => s.id);
-    if (ids.length === 0) return { seatLimit, used: 0 };
+    // D-10 / D-11: the seat pool is the source of truth (identity-svc claims
+    // against it); the legacy tenant seat_limit is used only when no pool
+    // exists. Used seats are active enterprise seat assignments, not
+    // school_learners rows. identity-svc still enforces the pool per row, so
+    // this is a pre-check that rejects obvious overflow up front.
+    const [pool] = await this.db
+      .select({ total: seatPools.total, hardCap: seatPools.hardCap })
+      .from(seatPools)
+      .where(eq(seatPools.tenantId, school.tenantId))
+      .limit(1);
+    const seatLimit =
+      pool != null
+        ? Number(pool.hardCap ?? pool.total)
+        : school.seatLimit == null
+          ? null
+          : Number(school.seatLimit);
     const rows = await this.db
       .select({ count: sql<number>`count(*)::int` })
-      .from(schoolLearners)
-      .where(inArray(schoolLearners.schoolId, ids));
+      .from(enterpriseSeatAssignments)
+      .where(and(eq(enterpriseSeatAssignments.tenantId, school.tenantId), eq(enterpriseSeatAssignments.status, "active")));
     return { seatLimit, used: Number(rows[0]?.count ?? 0) };
   }
 }

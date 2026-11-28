@@ -129,9 +129,9 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: "Which flow set to run (post-deploy = the auth+deeplink post-deploy scope)"
+        description: "Which flow set to run (persona-acceptance uses the seeded S8 and S13 tasks)"
         type: choice
-        options: [full, deeplink, auth, post-deploy, smoke, release-critical]
+        options: [full, deeplink, auth, post-deploy, smoke, release-critical, persona-acceptance]
         default: full
       platform:
         description: "Which device platform(s) to run"
@@ -210,6 +210,10 @@ env:
   MAESTRO_STAGE_TASK_ID: ${{ vars.MAESTRO_STAGE_TASK_ID }}
   MAESTRO_STAGE_WRONG_OPTION: ${{ vars.MAESTRO_STAGE_WRONG_OPTION }}
   MAESTRO_STAGE_CORRECT_OPTION: ${{ vars.MAESTRO_STAGE_CORRECT_OPTION }}
+  MAESTRO_S8_PROMPT_1: ${{ vars.MAESTRO_S8_PROMPT_1 }}
+  MAESTRO_S8_PROMPT_2: ${{ vars.MAESTRO_S8_PROMPT_2 }}
+  MAESTRO_S8_PROMPT_3: ${{ vars.MAESTRO_S8_PROMPT_3 }}
+  MAESTRO_S13_TASK_ID: ${{ vars.MAESTRO_S13_TASK_ID }}
 
 jobs:
   # ── Secretless planning (delta gap B) ──────────────────────────────────────
@@ -336,7 +340,7 @@ jobs:
       # unit-tested (incident 2026-08-28 — a broken harness must fail here,
       # not as a 40-minute device mystery).
       #
-      # Split in two (2026-11-11). The seven suites in the second step also run
+      # Split in two (2026-11-11). The suites in the second step also run
       # in ci.yml ("Fixture controller + Mobile E2E verdict self-tests") on
       # every pull request and every push to main. One of them,
       # staging-fixture-controller.test.mjs, takes 250-280 s by itself (172
@@ -374,6 +378,8 @@ jobs:
             scripts/__tests__/http-retry-policy.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs \
+            scripts/__tests__/device-family-invitation.test.mjs \
+            scripts/__tests__/device-invitation-issuer.test.mjs \
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
@@ -1356,6 +1362,7 @@ jobs:
       # addresses on the dev instance.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+      EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO: ${{ needs.plan.outputs.suite == 'persona-acceptance' && 'true' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1363,6 +1370,12 @@ jobs:
           # plan job) — never a branch tip that may have moved.
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false # no git operations after checkout
+
+      - name: Enable approved access flags for the completeness preview
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/completeness' && inputs.release_sha != ''
+        run: |
+          echo 'EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true' >> "$GITHUB_ENV"
+          echo 'EXPO_PUBLIC_ACTIVATION_V2=true' >> "$GITHUB_ENV"
 
       # The APK is a pure function of its inputs, and most runs do not change
       # them: the nightly certifies the commit an exact-release lane already
@@ -1490,7 +1503,7 @@ jobs:
       # does not come back OK is checked once more by itself before it is
       # reported: syntax is deterministic, so the second look can only clear
       # a start-up hiccup of a busy runner, never hide a malformed flow.
-      - name: Maestro syntax check (all flows + helpers)
+      - name: Maestro syntax check (flows, acceptance and helpers)
         working-directory: ${{ github.workspace }}
         run: |
           check_flow() {
@@ -1506,7 +1519,7 @@ jobs:
           # "$1" belongs to the bash that xargs starts, so it must stay in
           # single quotes here.
           # shellcheck disable=SC2016
-          printf '%s\0' apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml \
+          printf '%s\0' apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/acceptance/*.yaml apps/mobile/.maestro/helpers/*.yaml \
             | xargs -0 -n 1 -P "$(( $(nproc) * 2 ))" bash -c 'check_flow "$1"' _
 
       # Toolchain manifest (directive Phase 5.2) — shipped with the APK
@@ -2262,6 +2275,10 @@ jobs:
           EXCL=$(printf '%s\n' "$LEASE_EXCLUSIVE" "$LEASE_GATE" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
           [ -n "$EXCL" ] || [ -n "$LEASE_SHARED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          ONLY=parent.primary
+          if [[ ",$EXCL," == *,invite.collaboration,* && -n "${RESOLVED_MAESTRO_COLLAB_KIND:-}" ]]; then
+            ONLY+=,invite.collaboration_existing_account
+          fi
           SCOPE=()
           if [ -n "$EXCL" ]; then SCOPE+=(--lease-resources "$EXCL"); fi
           if [ -n "$LEASE_SHARED" ]; then SCOPE+=(--lease-shared-resources "$LEASE_SHARED"); fi
@@ -2274,7 +2291,7 @@ jobs:
             --platform android \
             --lane "android-shard${SHARD_ID}" \
             ${SCOPE[@]+"${SCOPE[@]}"} \
-            --only parent.primary \
+            --only "$ONLY" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
             echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
 
@@ -2354,7 +2371,7 @@ jobs:
           parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
           if "@" in parent_email:
               local, domain = parent_email.split("@", 1)
-              values.append(f"{local}+e2e-collab@{domain}".strip().lower())
+              values.extend(f"{local}+{tag}@{domain}".strip().lower() for tag in ("e2e-collab", "e2e-collab-caregiver"))
           parent_password = os.environ.get("SCRUB_PARENT_PASSWORD") or ""
           if parent_password:
               values.append(parent_password + "Cb7!")
@@ -3095,7 +3112,7 @@ jobs:
           parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
           if "@" in parent_email:
               local, domain = parent_email.split("@", 1)
-              values.append(f"{local}+e2e-collab@{domain}".strip().lower())
+              values.extend(f"{local}+{tag}@{domain}".strip().lower() for tag in ("e2e-collab", "e2e-collab-caregiver"))
           parent_password = os.environ.get("SCRUB_PARENT_PASSWORD") or ""
           if parent_password:
               values.append(parent_password + "Cb7!")
@@ -3246,12 +3263,19 @@ jobs:
       # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-build.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+      EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO: ${{ needs.plan.outputs.suite == 'persona-acceptance' && 'true' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           # The exact release under test — same pin as the android jobs.
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
+
+      - name: Enable approved access flags for the completeness preview
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/completeness' && inputs.release_sha != ''
+        run: |
+          echo 'EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true' >> "$GITHUB_ENV"
+          echo 'EXPO_PUBLIC_ACTIVATION_V2=true' >> "$GITHUB_ENV"
 
       # Same reuse as android-build: the simulator app is stored under a
       # fingerprint of everything it is built from and built only when no
@@ -4106,6 +4130,10 @@ jobs:
           EXCL=$(printf '%s\n' "$LEASE_EXCLUSIVE" "$LEASE_GATE" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
           [ -n "$EXCL" ] || [ -n "$LEASE_SHARED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          ONLY=parent.primary
+          if [[ ",$EXCL," == *,invite.collaboration,* && -n "${RESOLVED_MAESTRO_COLLAB_KIND:-}" ]]; then
+            ONLY+=,invite.collaboration_existing_account
+          fi
           SCOPE=()
           if [ -n "$EXCL" ]; then SCOPE+=(--lease-resources "$EXCL"); fi
           if [ -n "$LEASE_SHARED" ]; then SCOPE+=(--lease-shared-resources "$LEASE_SHARED"); fi
@@ -4118,7 +4146,7 @@ jobs:
             --platform ios \
             --lane "ios-shard${SHARD_ID}" \
             ${SCOPE[@]+"${SCOPE[@]}"} \
-            --only parent.primary \
+            --only "$ONLY" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
             echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
 

@@ -1645,6 +1645,9 @@ importers:
 
   packages/studio-slices:
     dependencies:
+      '@aivo/aac-bridge':
+        specifier: workspace:*
+        version: link:../aac-bridge
       '@aivo/lesson-studio':
         specifier: workspace:*
         version: link:../lesson-studio
@@ -2124,6 +2127,9 @@ importers:
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@aivo/enterprise-core':
+        specifier: workspace:*
+        version: link:../../packages/enterprise-core
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events
@@ -2611,6 +2617,9 @@ importers:
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@aivo/enterprise-core':
+        specifier: workspace:*
+        version: link:../../packages/enterprise-core
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events
@@ -2754,6 +2763,9 @@ importers:
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@aivo/executive-function':
+        specifier: workspace:*
+        version: link:../../packages/executive-function
       '@aivo/feature-flags':
         specifier: workspace:*
         version: link:../../packages/feature-flags

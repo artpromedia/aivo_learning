@@ -61,23 +61,26 @@ async function seed(type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT", plan: st
   return { tenantId: t.id as string, learnerId: l.id as string };
 }
 
-test("ended SCHOOL sponsorship: every tutor session is denied at start — never served as a live contract", { skip: SKIP }, async () => {
+test("ended SCHOOL sponsorship: floors to Free under J1.5 — Sage + Nova allowed on Free, paid tutors upsold", { skip: SKIP }, async () => {
   const { checkLearnerSessionAccess } = await import("../src/lib/entitlements.js");
   const { tenantId, learnerId } = await seed("B2B_SCHOOL", "enterprise", "active", -2 * DAY);
-  for (const tutorKey of ["nova", "sage", "spark"] as const) {
+  for (const tutorKey of ["nova", "sage"] as const) {
     const gate = await checkLearnerSessionAccess({ db, learnerId, tenantId, tutorKey });
     assert.ok(gate, "gating active (AIVO_ALLOW_UNGATED_TUTORS unset)");
-    assert.equal(gate!.access.allowed, false, `${tutorKey} denied`);
-    assert.equal(gate!.access.denialReason, "enterprise_contract_restriction");
+    assert.equal(gate!.access.allowed, true, `${tutorKey} allowed on Free`);
+    assert.equal(gate!.access.planId, "free");
   }
+  const spark = await checkLearnerSessionAccess({ db, learnerId, tenantId, tutorKey: "spark" });
+  assert.equal(spark!.access.allowed, false, "paid-only tutor is not served on expired contract");
+  assert.notEqual(spark!.access.denialReason, "enterprise_contract_restriction");
 });
 
-test("DISTRICT contract stored EXPIRED (odd casing): denied", { skip: SKIP }, async () => {
+test("DISTRICT contract stored EXPIRED (odd casing): floors to Free under J1.5", { skip: SKIP }, async () => {
   const { checkLearnerSessionAccess } = await import("../src/lib/entitlements.js");
   const { tenantId, learnerId } = await seed("B2B_DISTRICT", "district", "Expired ", null);
   const gate = await checkLearnerSessionAccess({ db, learnerId, tenantId, tutorKey: "nova" });
-  assert.equal(gate!.access.allowed, false);
-  assert.equal(gate!.access.denialReason, "enterprise_contract_restriction");
+  assert.equal(gate!.access.allowed, true);
+  assert.equal(gate!.access.planId, "free");
 });
 
 test("FAMILY's ended sponsorship: the child is on Free — Sage + Nova allowed and metered, other tutors upsold", { skip: SKIP }, async () => {

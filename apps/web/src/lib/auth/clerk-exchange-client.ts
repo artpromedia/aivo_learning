@@ -76,6 +76,7 @@ export type ExchangeFailureKind =
   | "suspended" // K.tenant-suspended
   | "legacy_only" // tenant not yet migrated → route to legacy sign-in
   | "signup_disabled"
+  | "mfa_required"
   | "platform_surface" // platform-plane identity → control-plane handoff, no customer session
   | "account_unavailable" // K.unlinked
   | "rate_limited"
@@ -99,6 +100,7 @@ export type ExchangeFailureReason =
   | "account_deactivated"
   | "tenant_suspended"
   | "signup_disabled"
+  | "mfa_required"
   | "platform_surface_required"
   | "account_unavailable"
   | "auth_provider_unavailable"
@@ -197,6 +199,8 @@ function mapFailure(status: number, error: string, deterministic: boolean): Mapp
         return { kind: "legacy_only", reason: "tenant_legacy_only", class: "user_state", retryable: false };
       case "signup_disabled":
         return { kind: "signup_disabled", reason: "signup_disabled", class: "user_state", retryable: false };
+      case "mfa_required":
+        return { kind: "mfa_required", reason: "mfa_required", class: "user_state", retryable: false };
       case "platform_surface_required":
         // Platform-plane identity on the customer surface: terminal by
         // design — identity-svc refused to mint a customer session, so no
@@ -233,6 +237,11 @@ function mapFailure(status: number, error: string, deterministic: boolean): Mapp
 export function nextRouteForExchange(session: ExchangeSessionPayload): string {
   const invite = session.state?.invite;
   if (invite) return `/invite/${encodeURIComponent(invite)}`;
+  const returnTo = safeSameSitePath(session.state?.returnTo ?? null);
+  if (returnTo?.startsWith("/accept-invite?")) {
+    const query = new URLSearchParams(returnTo.slice("/accept-invite?".length));
+    if (query.get("review") === "recipient" && query.get("token")) return returnTo;
+  }
   if (session.onboarding.state === "parent_onboarding") {
     const plan = session.state?.plan ?? session.onboarding.plan;
     return plan ? `/welcome?plan=${encodeURIComponent(plan)}` : "/welcome";
@@ -248,7 +257,6 @@ export function nextRouteForExchange(session: ExchangeSessionPayload): string {
     learners.length > 1 ||
     schools.length > 1;
   if (ambiguous) return "/context";
-  const returnTo = safeSameSitePath(session.state?.returnTo ?? null);
   if (returnTo) return returnTo;
   return roleHome(roleFromExchange(session.user.role));
 }
@@ -282,7 +290,7 @@ interface AttemptOutcome {
 
 /** One attempt against the bridge, with its own timeout. */
 async function attemptExchange(
-  plan: string | null | undefined,
+  opts: { plan?: string | null; familySignup?: boolean },
   deps: Required<Pick<ExchangeDeps, "fetchImpl" | "timeoutMs">>,
 ): Promise<AttemptOutcome | { networkError: true }> {
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -291,7 +299,7 @@ async function attemptExchange(
     const res = await deps.fetchImpl("/api/auth/clerk/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(plan ? { plan } : {}),
+      body: JSON.stringify({ ...(opts.plan ? { plan: opts.plan } : {}), ...(opts.familySignup ? { intent: "family_signup" } : {}) }),
       ...(controller ? { signal: controller.signal } : {}),
     });
     let body: unknown = null;
@@ -318,7 +326,7 @@ function bodyField(body: unknown, key: string): unknown {
  * return immediately with the mapped contract state for the UI to render.
  */
 export async function runContextExchange(
-  opts: { plan?: string | null } = {},
+  opts: { plan?: string | null; familySignup?: boolean } = {},
   deps: ExchangeDeps = {},
 ): Promise<ExchangeResult> {
   // Never hold a bare reference to native fetch: attemptExchange invokes it as
@@ -378,7 +386,7 @@ export async function runContextExchange(
   };
 
   for (;;) {
-    const attempt = await attemptExchange(opts.plan, { fetchImpl, timeoutMs });
+    const attempt = await attemptExchange(opts, { fetchImpl, timeoutMs });
 
     if ("networkError" in attempt) {
       if (!isOnline()) {

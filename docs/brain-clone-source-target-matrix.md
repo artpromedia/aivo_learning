@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Brain Clone — Source → Target Implementation Matrix
 
 **Source / legacy reference:** `AIVO-LMS` (parent experience under `apps/web-v2`, mobile under

@@ -1,3 +1,4 @@
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { authProviderMode } from "@/lib/auth/provider-mode";
@@ -8,6 +9,7 @@ import { ForgotForm } from "@/components/auth/ForgotForm";
 export default async function ForgotPasswordPage() {
   // Clerk rollout (ADR 0022 Phase 6): recovery lives in the unified start's
   // email/SMS-code flows. Legacy mode keeps this page fully working.
+  if (accessEntryEnabled()) redirect("/signin?adult=1&recovery=1");
   if (authProviderMode() !== "legacy") redirect("/signin");
   const t = await getTranslations("auth.adultPanel");
   return (

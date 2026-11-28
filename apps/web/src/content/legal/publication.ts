@@ -134,7 +134,7 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "3.2",
     lastUpdated: "November 2, 2026",
-    contentSha256: "f81b02b72733e630466a35728ed8dbaa566a3ad604e5e9d5a1f3857d3bbe2858",
+    contentSha256: "8ae0a4d822e17009d42d52732e9bb2c6db90d11430f779dbeba2f70e87f15be4",
     summary: "Every assurance claim AIVO Learning makes, each labeled with its real evidence status.",
     changeSummary: [
       "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",
@@ -144,12 +144,12 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
   },
   "delete-account": {
     status: "published",
-    version: "1.2",
-    lastUpdated: "November 2, 2026",
-    contentSha256: "5eaf79617f8a43113efe3a661a4b84a0c7fbddb18c8e8d7ede82b49eec3944bb",
+    version: "1.3",
+    lastUpdated: "November 27, 2026",
+    contentSha256: "86ef0c6576f8186b6fae8af99ab0ace5c86dc005d8f9eb214a6e2ce3228f72fa",
     summary: "How to delete an AIVO Learning account and what happens to the data.",
     changeSummary: [
-      "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",
+      "Clarified the 14-day deletion grace period and cancellation workflow.",
     ],
     claimIds: [],
   },

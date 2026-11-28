@@ -222,6 +222,10 @@ test("ineligible (the committed evidence): neither pin moves, and both environme
     const pin = decision.pins[environment];
     assert.equal(pin.mayMove, false);
     assert.equal(pin.servingEnv.afterPromotion, null, "there is no promoted environment to serve from");
+    if (pin.servingEnv.source[LESSON_SCRIPT_MODE_ENV] === "llm_test_bridge") {
+      assert.equal(environment, "staging", "only staging is pinned to the interim test bridge");
+      continue;
+    }
     useServingEnv(pin.servingEnv.source);
     const callsBefore = stubCalls;
     // Grade 3: nova has an authored lesson there.

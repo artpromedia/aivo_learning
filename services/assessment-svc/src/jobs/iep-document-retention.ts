@@ -65,6 +65,7 @@ export async function deleteIepDocumentDurably(
   documentId: string,
   now = new Date(),
   remove: (key: string) => Promise<void> = deleteIepDocumentObject,
+  verifyCompleted = false,
 ): Promise<"completed" | "held" | "retrying" | "review"> {
   return db.transaction(async (tx: any) => {
     const [doc] = await tx
@@ -75,7 +76,7 @@ export async function deleteIepDocumentDurably(
     if (!doc) return "completed";
     // Lock serializes legal-hold updates, other retention workers and governance erasure.
     if (doc.legalHold) return "held";
-    if (doc.deletionStatus === "completed") return "completed";
+    if (doc.deletionStatus === "completed" && !verifyCompleted) return "completed";
     // Migration 0322's historical tombstones still retain the original key.
     // Reissue the idempotent physical delete before certifying completion.
     // Exhausted/failed attempts remain an operator review rather than looping.

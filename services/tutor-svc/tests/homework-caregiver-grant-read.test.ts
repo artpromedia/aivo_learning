@@ -78,7 +78,7 @@ before(async () => {
     tenantId, learnerId, teacherUserId: ids.teacher, teacherEmail: `${ids.teacher}@t.test`, status: "ACCEPTED", acceptedAt: new Date(), invitedBy: parentId,
   });
   const [assignment] = await db.insert(s.homeworkAssignments).values({
-    learnerId, subject: "MATH", status: "READY", homeworkMode: "SUPPORTED", extractedProblems: [{ q: "2+2" }], adaptedProblems: [],
+    learnerId, subject: "MATH", teacherReviewSharedAt: new Date(), status: "READY", homeworkMode: "SUPPORTED", extractedProblems: [{ q: "2+2" }], adaptedProblems: [],
   } as any).returning();
 
   const [session] = await db.insert(s.homeworkSessions).values({

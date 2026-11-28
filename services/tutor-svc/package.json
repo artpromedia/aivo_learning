@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./homework-contracts": {
+      "types": "./src/lib/homework-contracts.ts",
+      "import": "./src/lib/homework-contracts.ts",
+      "default": "./src/lib/homework-contracts.ts"
+    }
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",

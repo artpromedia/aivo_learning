@@ -28,6 +28,7 @@
  * first / a newer profile exists) instead of the generic failure toast.
  */
 import * as React from "react";
+import { DifficultyDecisionForm } from "@/components/brain/DifficultyDecisionForm";
 import { useTranslations } from "next-intl";
 import { Check, CloudOff, PencilLine, ShieldCheck, X } from "lucide-react";
 import type { Result } from "@/lib/contracts/types";
@@ -96,7 +97,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
 
   // Stay pending until the learner id resolves — never emit /learner/?status=… .
   const recs = useResult<ProfileRecommendation[]>(
-    () => listPendingProfileRecommendations(learnerId),
+    () => listPendingProfileRecommendations(learnerId, true),
     [learnerId],
     { enabled: Boolean(learnerId), identity: learnerId },
   );
@@ -332,7 +333,9 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                   </div>
                 )}
 
-                {schoolGoverned ? (
+                {r.difficultyDecision ? (
+                  <DifficultyDecisionForm recommendation={r} reload={recs.reload} />
+                ) : schoolGoverned ? (
                   <p className="mt-3 rounded-md bg-slate-100 px-3.5 py-2.5 text-xs font-bold text-slate-600">
                     {t("schoolGoverned")}
                   </p>

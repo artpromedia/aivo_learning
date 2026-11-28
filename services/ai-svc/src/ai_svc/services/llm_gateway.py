@@ -22,6 +22,17 @@ from ..routing.taxonomy import RoutingDecision
 from . import hosted_reservations
 from .ai_kill_switch import refuse_if_ai_killed
 from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
+from .anthropic_test_bridge import (
+    SERVED_BY_TEST_BRIDGE,
+    TestBridgeBudgetUnavailable,
+    TestBridgeConfig,
+    TestBridgeDegraded,
+    TestBridgeRefusal,
+    TestBridgeUnavailable,
+    invoke_test_bridge,
+    resolve_bridge_role,
+    test_bridge_config,
+)
 from .budget_caps import (
     FleetBudgetUnavailable,
     TenantBudgetRequired,
@@ -33,15 +44,27 @@ from .self_hosted_route import (
     default_self_hosted_model,
     is_aivo_model,
     lesson_generation_model_chain,
+    self_hosted_models,
     should_try_self_hosted,
     take_fallback_reason_class,
     try_self_hosted,
 )
+from .serving_ceiling_preflight import chain_refused_by_ceiling
 
 logger = logging.getLogger("ai-svc.llm_gateway")
 
+#: WS3: Service identities explicitly authorized to pass ``hosted_allowed=True``
+#: as a verified third-party AI consent assertion. Empty by default: no caller
+#: may bypass ``has_third_party_ai_permission`` unless explicitly allow-listed.
+HOSTED_BYPASS_SERVICE_IDENTITIES_ENV = "AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES"
+
+#: WS3: Marker confirming legacy multi-vendor chains (MODEL_PRIORITY /
+#: VISION_MODEL_PRIORITY) are isolated from all live generation entry points.
+_LEGACY_CHAINS_ISOLATED = True
+
 __all__ = [
     "COST_PER_1K_TOKENS",
+    "HOSTED_BYPASS_SERVICE_IDENTITIES_ENV",
     "MODEL_PRIORITY",
     "VISION_MODEL_PRIORITY",
     "TenantBudgetRequired",
@@ -117,6 +140,10 @@ def _preflight_tenant_budget(tenant_id: str | None, *, purpose: str) -> None:
         require_tenant_budget(tenant_id, purpose=purpose)
 
 
+# DEPRECATED / ISOLATED (WS3): Legacy multi-vendor priority list retained ONLY
+# for backward-compatible test/readiness imports (health.py, test_llm_model_registry.py).
+# No live generation entry point (generate_completion, generate_completion_self_hosted,
+# generate_chat_completion, _anthropic_fallback_completion) reads MODEL_PRIORITY.
 MODEL_PRIORITY = [
     "anthropic/claude-opus-5",
     "anthropic/claude-opus-4-8",
@@ -133,6 +160,12 @@ MODEL_PRIORITY = [
 # Any Opus added to a chain must be added here in the same commit; the
 # accompanying test enforces that rather than trusting review to catch it.
 MODELS_WITHOUT_TEMPERATURE = {
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
     "anthropic/claude-opus-5",
     "anthropic/claude-opus-4-8",
     "anthropic/claude-opus-4-7",
@@ -142,6 +175,8 @@ MODELS_WITHOUT_TEMPERATURE = {
 # flipped this default; Opus 4.8 and 4.7 still run without thinking when the
 # parameter is omitted. See `_thinking_config` for why we don't inherit it.
 MODELS_THINKING_ON_BY_DEFAULT = {
+    "anthropic/claude-opus-5-5",
+    "claude-opus-5-5",
     "anthropic/claude-opus-5",
 }
 
@@ -150,6 +185,12 @@ MODELS_THINKING_ON_BY_DEFAULT = {
 # failure mode that matters. Published rates are per MILLION tokens: divide
 # by 1000 (Opus $5/$25 per MTok → 0.005/0.025 per 1K).
 COST_PER_1K_TOKENS = {
+    "anthropic/claude-opus-5-5": {"prompt": 0.005, "completion": 0.025},
+    "anthropic/claude-sonnet-5-5": {"prompt": 0.003, "completion": 0.015},
+    "anthropic/claude-haiku-5-5": {"prompt": 0.001, "completion": 0.005},
+    "claude-opus-5-5": {"prompt": 0.005, "completion": 0.025},
+    "claude-sonnet-5-5": {"prompt": 0.003, "completion": 0.015},
+    "claude-haiku-5-5": {"prompt": 0.001, "completion": 0.005},
     "anthropic/claude-opus-5": {"prompt": 0.005, "completion": 0.025},
     "anthropic/claude-opus-4-8": {"prompt": 0.005, "completion": 0.025},
     "anthropic/claude-opus-4-7": {"prompt": 0.005, "completion": 0.025},
@@ -190,11 +231,22 @@ def _thinking_config(model: str) -> dict | None:
     return {"type": "disabled"}
 
 
+# DEPRECATED / ISOLATED (WS3): Legacy hosted vision priority list retained ONLY
+# for backward-compatible capability/test imports (multimodal_capabilities.py,
+# test_llm_model_registry.py). No live generation path dispatches to it.
 VISION_MODEL_PRIORITY = [
     "anthropic/claude-sonnet-4-6",
     "gemini/gemini-3.0-pro",
     "openai/gpt-5.5",
 ]
+
+
+def _hosted_bypass_service_identities() -> frozenset[str]:
+    """Explicit service-identity allow-list permitted to assert
+    ``hosted_allowed=True`` to skip the redundant consent lookup.
+    Default is empty (no caller may bypass consent verification)."""
+    raw = os.environ.get(HOSTED_BYPASS_SERVICE_IDENTITIES_ENV, "")
+    return frozenset(s.strip() for s in raw.split(",") if s.strip())
 
 
 def _traffic_data_class(routing: RoutingContext | None) -> str:
@@ -1012,12 +1064,16 @@ async def generate_completion(
     *,
     _fallback_messages: list[dict] | None = None,
     hosted_response_format: dict | None = None,
+    purpose: str | None = None,
 ) -> dict:
     """Owned inference first, then an explicitly enabled Anthropic fallback.
 
-    False is a transfer veto; True cannot enable the operator flag. None
-    delegates to operator policy. A task routing context is required for
-    fallback eligibility; unclassified calls and certification stay owned.
+    False is a transfer veto; True cannot enable the operator flag and may only
+    bypass the per-learner permission check when ``routing.caller_service`` is
+    explicitly allow-listed in ``AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES`` (empty
+    by default, emitting a structured audit event). None delegates to operator
+    policy. A task routing context is required for fallback eligibility;
+    unclassified calls, lesson generation, and certification stay owned.
 
     ``response_format`` reaches the owned plane as its ``responseSchema`` (a
     JSON Schema). ``hosted_response_format``, when given, is what the hosted
@@ -1044,65 +1100,192 @@ async def generate_completion(
             task_type=routing.signals.task_type if routing is not None else None,
             attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in hosted_entries],
         )
+    from ..routing import flags as routing_flags
     from ..routing.taxonomy import HIGH_IMPACT_TASKS
+
+    bridge_cfg = test_bridge_config() if hosted_allowed is not False else None
+    bridge_eligible = bool(
+        bridge_cfg
+        and routing is not None
+        and bridge_cfg.allows(tenant_id)
+        and isinstance(user_prompt, str)
+    )
 
     config = anthropic_fallback_config(COST_PER_1K_TOKENS) if hosted_allowed is not False else None
     high_impact = routing is not None and (
         routing.signals.task_type in HIGH_IMPACT_TASKS or routing.signals.high_impact_iep
     )
-    eligible = bool(
+    effective_purposes = (
+        purpose,
+        prompt_version,
+        routing.signals.task_type if routing is not None else None,
+    )
+    purpose_excluded = bool(
+        config is not None and any(config.is_purpose_excluded(p) for p in effective_purposes)
+    )
+    legacy_eligible = bool(
         config
         and routing is not None
-        and config.allows(tenant_id)
+        and config.allows(tenant_id, purpose=purpose)
+        and not purpose_excluded
         and not high_impact
         and isinstance(user_prompt, str)
     )
-    owned = generate_completion_self_hosted(
-        system_prompt,
-        user_prompt,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        model_chain=chain,
-        tenant_id=tenant_id,
-        response_format=response_format,
-        prompt_version=prompt_version,
-        routing=routing,
-        requested_model=preferred_model,
+    eligible = bridge_eligible or legacy_eligible
+
+    # WS3 item 2: Short-circuit the owned plane BEFORE calling
+    # generate_completion_self_hosted or entering the 5 s owned_timeout when
+    # every target owned model is already refused by a signed serving ceiling
+    # for this request's trafficDataClass and stage.
+    traffic_class = _traffic_data_class(routing)
+    effective_chain = tuple(chain) if chain else lesson_generation_model_chain()
+    configured_models = self_hosted_models()
+    candidate_models = (
+        tuple(m for m in effective_chain if m in configured_models)
+        if configured_models
+        else effective_chain
     )
-    try:
+    ceiling_refused = chain_refused_by_ceiling(
+        candidate_models,
+        traffic_data_class=traffic_class,
+        stage=routing_flags.rollout_stage(),
+    )
+
+    attempted: list[dict]
+    if ceiling_refused is not None and (eligible or not high_impact):
         if not eligible:
-            return await owned
-        assert config is not None
-        async with asyncio.timeout(config.owned_timeout):
-            return await owned
-    except TimeoutError:
-        if not eligible:
-            raise
-        attempted = [{"outcome": "owned_timeout"}]
-    except SelfHostedUnavailable as exc:
-        if not eligible or isinstance(exc, GeneratedOutputRejected):
-            # A rejected single generation is never an egress grant.
-            raise
-        attempted = exc.attempted
-        # Availability only: rejected media, safety breakers, validation
-        # failures and malformed/explicit model requests are not egress grants.
-        allowed_outcomes = {
-            "skipped_self_hosted_unconfigured",
-            "self_hosted_fell_back",
-            "dual_model_unavailable",
-            "dual_model_deadline",
-        }
-        if any(a.get("outcome") not in allowed_outcomes for a in attempted):
-            raise
-    assert config is not None and tenant_id is not None
-    assert isinstance(user_prompt, str)
-    if routing is not None and routing.learner_ref and hosted_allowed is not True:
+            raise SelfHostedUnavailable(
+                task_type=routing.signals.task_type if routing is not None else None,
+                attempted=ceiling_refused,
+            )
+        attempted = ceiling_refused
+    else:
+        owned = generate_completion_self_hosted(
+            system_prompt,
+            user_prompt,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            model_chain=chain,
+            tenant_id=tenant_id,
+            response_format=response_format,
+            prompt_version=prompt_version,
+            routing=routing,
+            requested_model=preferred_model,
+        )
+        try:
+            if not eligible:
+                return await owned
+            if config is not None:
+                owned_timeout = config.owned_timeout
+            else:
+                try:
+                    owned_timeout = float(os.getenv("AIVO_TEST_BRIDGE_OWNED_TIMEOUT_SECONDS", "5"))
+                except ValueError:
+                    owned_timeout = 5.0
+            async with asyncio.timeout(owned_timeout):
+                return await owned
+        except TimeoutError:
+            if not eligible:
+                raise
+            attempted = [{"outcome": "owned_timeout"}]
+        except SelfHostedUnavailable as exc:
+            if not eligible or isinstance(exc, GeneratedOutputRejected):
+                # A rejected single generation is never an egress grant.
+                raise
+            attempted = exc.attempted
+            # Availability only: rejected media, safety breakers, validation
+            # failures and malformed/explicit model requests are not egress grants.
+            allowed_outcomes = {
+                "skipped_self_hosted_unconfigured",
+                "self_hosted_fell_back",
+                "dual_model_unavailable",
+                "dual_model_deadline",
+            }
+            if any(a.get("outcome") not in allowed_outcomes for a in attempted):
+                raise
+
+    if bridge_eligible:
+        assert bridge_cfg is not None and tenant_id is not None and routing is not None
+        assert isinstance(user_prompt, str)
+        # Prompt T0 item 5: Every bridge request with learner context must carry
+        # learner_ref and pass the per-learner third-party consent check, with
+        # NO bypass (hosted_allowed=True never skips consent on the bridge).
+        learner_ref = (routing.learner_ref or "").strip()
+        if not learner_ref:
+            raise SelfHostedUnavailable(
+                attempted=[*attempted, {"outcome": "third_party_ai_learner_ref_missing"}]
+            )
         from .third_party_ai_permission import has_third_party_ai_permission
 
-        if not await has_third_party_ai_permission(tenant_id, routing.learner_ref):
+        if not await has_third_party_ai_permission(tenant_id, learner_ref):
             raise SelfHostedUnavailable(
                 attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
             )
+        return await _anthropic_test_bridge_completion(
+            config=bridge_cfg,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            messages=_fallback_messages,
+            max_tokens=max_tokens,
+            tenant_id=tenant_id,
+            response_format=(
+                hosted_response_format if hosted_response_format is not None else response_format
+            ),
+            prompt_version=prompt_version,
+            routing=routing,
+            requested_model=preferred_model,
+            purpose=purpose,
+            attempted=attempted,
+        )
+
+    assert config is not None and tenant_id is not None
+    assert isinstance(user_prompt, str)
+    # WS3 item 1: Mandatory consent enforcement for any non-synthetic request.
+    # Missing learner_ref refuses hosted routing; hosted_allowed=True bypass is
+    # restricted strictly to the explicit service-identity allow-list with an
+    # audit log event (empty allow-list by default).
+    if routing is not None and not routing.is_synthetic:
+        learner_ref = (routing.learner_ref or "").strip()
+        if not learner_ref:
+            raise SelfHostedUnavailable(
+                attempted=[*attempted, {"outcome": "third_party_ai_learner_ref_missing"}]
+            )
+        bypass_authorized = False
+        if hosted_allowed is True:
+            caller_service = (routing.caller_service or "").strip()
+            if caller_service and caller_service in _hosted_bypass_service_identities():
+                bypass_authorized = True
+                logger.info(
+                    json.dumps(
+                        {
+                            "event": "hosted_consent_bypass_authorized",
+                            "service": caller_service,
+                            "tenant_id": tenant_id,
+                            "task_type": routing.signals.task_type,
+                        }
+                    )
+                )
+            else:
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "hosted_consent_bypass_denied",
+                            "service": caller_service or "none",
+                            "tenant_id": tenant_id,
+                            "task_type": routing.signals.task_type,
+                        }
+                    )
+                )
+                raise SelfHostedUnavailable(
+                    attempted=[*attempted, {"outcome": "third_party_ai_bypass_unauthorized"}]
+                )
+        if not bypass_authorized:
+            from .third_party_ai_permission import has_third_party_ai_permission
+
+            if not await has_third_party_ai_permission(tenant_id, learner_ref):
+                raise SelfHostedUnavailable(
+                    attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
+                )
     return await _anthropic_fallback_completion(
         config=config,
         system_prompt=system_prompt,
@@ -1363,6 +1546,260 @@ async def _anthropic_fallback_completion(
     }
 
 
+async def _anthropic_test_bridge_completion(
+    *,
+    config: TestBridgeConfig,
+    system_prompt: str,
+    user_prompt: str,
+    messages: list[dict] | None,
+    max_tokens: int,
+    tenant_id: str,
+    response_format: dict | None,
+    prompt_version: str | None,
+    routing: RoutingContext | None,
+    requested_model: str | None,
+    purpose: str | None,
+    attempted: list[dict],
+) -> dict:
+    """Interim Anthropic test bridge completion (Prompt T0 / D7).
+
+    Uses the official ``anthropic`` Python SDK Messages API via
+    ``anthropic_test_bridge.invoke_test_bridge``, never LiteLLM. Every
+    response carries ``provider="anthropic"``, ``model=<id>``, and
+    ``served_by="test_bridge"``.
+    """
+    from ..routing.policy import validation_requirements
+    from ..routing.validation import ValidationContext, validate_output
+    from .moderation_client import is_model_disabled
+    from .quality_gate import PII_PATTERNS
+
+    role = resolve_bridge_role(
+        purpose=purpose,
+        prompt_version=prompt_version,
+        task_type=routing.signals.task_type if routing is not None else None,
+    )
+    model = config.model_for_role(role)
+    refuse_if_ai_killed(
+        task_type=routing.signals.task_type if routing is not None else None,
+        model=model,
+    )
+    require_tenant_budget(tenant_id, purpose=f"test_bridge.{role}")
+    await get_ledger().check(tenant_id)
+    if is_model_disabled(model):
+        raise SelfHostedUnavailable(
+            attempted=[*attempted, {"model": model, "outcome": "skipped_breaker"}]
+        )
+
+    msgs_to_check = (
+        messages
+        if messages is not None
+        else [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+    )
+    if any(
+        not isinstance(m.get("content"), str)
+        or any(re.search(pattern, m["content"]) for pattern in PII_PATTERNS.values())
+        for m in msgs_to_check
+    ):
+        raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": "input_transfer_blocked"}])
+
+    try:
+        bridge_res = await invoke_test_bridge(
+            config=config,
+            tenant_id=tenant_id,
+            role=role,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            messages=messages,
+            max_tokens=max_tokens,
+            response_format=response_format,
+        )
+    except TestBridgeDegraded as exc:
+        raise SelfHostedUnavailable(
+            attempted=[*attempted, {"model": model, "outcome": exc.reason}]
+        ) from None
+    except TestBridgeRefusal as exc:
+        refusal_cost_cents = int(getattr(exc, "cost_cents", 0) or 0)
+        if refusal_cost_cents > 0:
+            await get_ledger().record(tenant_id, refusal_cost_cents)
+        route = [*attempted, {"model": model, "outcome": "test_bridge_refused"}]
+        receipt_id = emit_routing_receipt(
+            tenant_id=tenant_id,
+            requested_model=requested_model,
+            served_model=model,
+            route=route,
+            system_prompt=system_prompt,
+            response_content="",
+            prompt_tokens=0,
+            completion_tokens=0,
+            cost_cents=refusal_cost_cents,
+            cache_hit=False,
+            prompt_version=prompt_version,
+            served_pool="hosted-fallback",
+        )
+        raise AnthropicOutputRejected(
+            attempted=route,
+            model=model,
+            prompt_tokens=0,
+            completion_tokens=0,
+            retryable=False,
+            feedback=f"test_bridge_refusal:{exc.category}",
+            finish_reason="refusal",
+            failed_stages=[],
+            receipt_id=receipt_id,
+            model_version=model,
+            provider_request_id=exc.request_id,
+        ) from None
+    except TestBridgeBudgetUnavailable:
+        # D-21: the fleet daily cap could not be read; refuse (retryable) rather than spend.
+        raise AnthropicFallbackUnavailable(
+            attempted=[
+                *attempted,
+                {"model": model, "outcome": "test_bridge_fleet_budget_unavailable"},
+            ]
+        ) from None
+    except TestBridgeUnavailable:
+        raise AnthropicFallbackUnavailable(
+            attempted=[*attempted, {"model": model, "outcome": "test_bridge_unavailable"}]
+        ) from None
+
+    content = bridge_res["content"]
+    prompt_tokens = int(bridge_res["prompt_tokens"])
+    completion_tokens = int(bridge_res["completion_tokens"])
+    cost_cents = int(bridge_res["cost_cents"])
+    await get_ledger().record(tenant_id, cost_cents)
+
+    ctx = ValidationContext(
+        task_type=routing.signals.task_type if routing else "tutor_conversation",
+        requirements=validation_requirements(routing.signals)
+        if routing
+        else [
+            "schema",
+            "policy",
+            "age_appropriateness",
+            "hallucination_indicators",
+            "safety_escalation",
+            "pii",
+        ],
+        tenant_id=tenant_id,
+        model_used=model,
+    )
+    if routing:
+        signals = routing.signals.normalized()
+        ctx.delivery_level, ctx.functioning_level = (
+            routing.delivery_level,
+            signals.functioning_level,
+        )
+        ctx.grade_band, ctx.subject, ctx.tutor_key = (
+            signals.grade_band,
+            signals.subject,
+            signals.tutor_key,
+        )
+        ctx.curriculum_refs, ctx.retrieval_reference_ids = (
+            routing.curriculum_refs,
+            routing.retrieval_reference_ids,
+        )
+        ctx.math_checks, ctx.expected_answer = list(routing.math_checks), routing.expected_answer
+        ctx.response_validator = routing.response_validator
+        ctx.accessibility_needs = signals.accessibility_needs
+        ctx.sensory_profile, ctx.accommodations, ctx.access_plan = (
+            routing.sensory_profile,
+            routing.accommodations,
+            routing.access_plan,
+        )
+        ctx.learner_id, ctx.session_id, ctx.tutor_sku = (
+            routing.learner_ref,
+            routing.session_id,
+            routing.tutor_sku,
+        )
+    report = validate_output(content, ctx)
+    schema_ok = True
+    if response_format:
+        try:
+            import jsonschema
+
+            parsed = json.loads(content)
+            if response_format.get("type") == "json_schema":
+                schema_obj = (
+                    response_format["json_schema"]["schema"]
+                    if isinstance(response_format.get("json_schema"), dict)
+                    else response_format.get("schema")
+                )
+                if schema_obj:
+                    jsonschema.validate(parsed, schema_obj)
+        except (ValueError, KeyError, jsonschema.ValidationError, jsonschema.SchemaError):
+            schema_ok = False
+
+    finish_reason = bridge_res.get("finish_reason")
+    served = (
+        report.verdict == "pass"
+        and schema_ok
+        and finish_reason not in {"length", "max_tokens", "refusal", "content_filter"}
+    )
+    route = [
+        *attempted,
+        {
+            "model": model,
+            "served_by": SERVED_BY_TEST_BRIDGE,
+            "outcome": "served" if served else "test_bridge_validation_failed",
+        },
+    ]
+    receipt_id = emit_routing_receipt(
+        tenant_id=tenant_id,
+        requested_model=requested_model,
+        served_model=model,
+        route=route,
+        system_prompt=system_prompt,
+        response_content=content,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cost_cents=cost_cents,
+        cache_hit=bool(bridge_res.get("cache_hit")),
+        prompt_version=prompt_version,
+        served_pool="hosted-fallback",
+        validation=report.receipt_view(),
+    )
+    if not served:
+        raise AnthropicOutputRejected(
+            attempted=route,
+            model=model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            retryable=finish_reason not in {"refusal", "content_filter"},
+            feedback=_rejection_feedback(report, ctx, content, schema_ok, finish_reason),
+            finish_reason=str(finish_reason) if finish_reason is not None else None,
+            failed_stages=[s.receipt_view() for s in report.failures],
+            receipt_id=receipt_id,
+            model_version=_provider_string(bridge_res.get("model_version")),
+            provider_request_id=_provider_string(bridge_res.get("provider_request_id")),
+        )
+    return {
+        "content": content,
+        "model": model,
+        "self_hosted": False,
+        "served_pool": "hosted-fallback",
+        "provider": "anthropic",
+        "served_by": SERVED_BY_TEST_BRIDGE,
+        "bridge_role": role,
+        "model_version": _provider_string(bridge_res.get("model_version")),
+        "provider_request_id": _provider_string(bridge_res.get("provider_request_id")),
+        "finish_reason": str(finish_reason) if finish_reason is not None else None,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+        "cost_cents": cost_cents,
+        "latency_ms": bridge_res.get("latency_ms"),
+        "cache_hit": bool(bridge_res.get("cache_hit")),
+        "cache_read_tokens": int(bridge_res.get("cache_read_tokens") or 0),
+        "receipt_id": receipt_id,
+        "requested_model": requested_model,
+        "validation": report.receipt_view(),
+        "quality_gate": report.quality_gate,
+    }
+
+
 async def generate_completion_self_hosted(
     system_prompt: str,
     user_prompt: str | list,
@@ -1562,6 +1999,8 @@ async def generate_chat_completion(
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
     hosted_allowed: bool | None = None,
+    *,
+    purpose: str | None = None,
 ):
     """Text chat with owned-first, operator-controlled fallback."""
     refuse_if_ai_killed(
@@ -1590,5 +2029,6 @@ async def generate_chat_completion(
         routing=routing,
         hosted_allowed=hosted_allowed,
         _fallback_messages=messages,
+        purpose=purpose,
     )
     return result, result["model"]

@@ -37,7 +37,7 @@ export function brainCanonicalWritesEnabled(): boolean {
 
 export class CanonicalBrainWriteError extends Error {
   constructor(
-    public readonly operation: "approve" | "clone",
+    public readonly operation: "approve" | "clone" | "review",
     public readonly reason: string,
     public readonly status?: number,
   ) {
@@ -46,7 +46,7 @@ export class CanonicalBrainWriteError extends Error {
   }
 }
 
-async function bearerToken(op: "approve" | "clone"): Promise<string> {
+async function bearerToken(op: CanonicalBrainWriteError["operation"]): Promise<string> {
   // Dynamic imports: session/token modules touch next/headers — load only
   // when a canonical call is actually being made (keeps unit tests hermetic).
   const { getSession } = await import("@/lib/auth/session");
@@ -58,7 +58,7 @@ async function bearerToken(op: "approve" | "clone"): Promise<string> {
   return token;
 }
 
-function brainBase(op: "approve" | "clone"): string {
+function brainBase(op: CanonicalBrainWriteError["operation"]): string {
   const base = serviceBaseUrl("brain");
   if (!base) {
     // The flag asserts brain-svc is the writer; running with it on but no
@@ -66,6 +66,34 @@ function brainBase(op: "approve" | "clone"): string {
     throw new CanonicalBrainWriteError(op, "brain_svc_unconfigured");
   }
   return base;
+}
+
+/** The upstream review endpoint verifies district enrollment, staff scope and
+ * absence of a parent. Keep the broader upstream review document server-side. */
+export async function canonicalDistrictBrainReview(learnerId: string, tenantId: string) {
+  const base = brainBase("review");
+  const token = await bearerToken("review");
+  let response: Response;
+  try {
+    response = await fetch(buildUpstreamUrl(base, ["api", "brain", learnerId, "review"], ""), {
+      cache: "no-store",
+      headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+    });
+  } catch {
+    throw new CanonicalBrainWriteError("review", "unreachable");
+  }
+  if (!response.ok) throw new CanonicalBrainWriteError("review", `http_${response.status}`, response.status);
+  const row = await response.json().catch(() => null) as {
+    learner_id?: unknown;
+    tenant_id?: unknown;
+    version?: unknown;
+    approval_status?: unknown;
+  } | null;
+  if (row?.learner_id !== learnerId || row.tenant_id !== tenantId || typeof row.version !== "number" ||
+      !Number.isSafeInteger(row.version) || row.version < 1 || typeof row.approval_status !== "string") {
+    throw new CanonicalBrainWriteError("review", "invalid_response");
+  }
+  return { learnerId, version: row.version, approvalStatus: row.approval_status };
 }
 
 export interface CanonicalApproveResult {
@@ -139,19 +167,22 @@ export interface CanonicalCloneResult {
  * durable clone-job worker enforces; the rebuilt brain is born
  * pending_parent_review, so the teach gate closes until a human re-approves.
  */
-export async function canonicalRequestRebuild(learnerId: string): Promise<CanonicalCloneResult> {
+export async function canonicalRequestRebuild(learnerId: string, note?: string): Promise<CanonicalCloneResult> {
   const base = brainBase("clone");
   const token = await bearerToken("clone");
+  // J4 "Adjust details": a parent note rebuilds the brain under review with
+  // the note folded in (brain-svc /adjust); it stays pending approval.
+  const path = note ? ["api", "brain", learnerId, "adjust"] : ["api", "brain", "clone"];
   let res: Response;
   try {
-    res = await fetch(buildUpstreamUrl(base, ["api", "brain", "clone"], ""), {
+    res = await fetch(buildUpstreamUrl(base, path, ""), {
       method: "POST",
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
         accept: "application/json",
       },
-      body: JSON.stringify({ learner_id: learnerId }),
+      body: JSON.stringify(note ? { note } : { learner_id: learnerId }),
     });
   } catch {
     throw new CanonicalBrainWriteError("clone", "unreachable");
@@ -164,4 +195,25 @@ export async function canonicalRequestRebuild(learnerId: string): Promise<Canoni
   }
   const body = (await res.json().catch(() => ({}))) as { approval_status?: string; status?: string };
   return { requested: true, status: body.approval_status ?? body.status ?? null };
+}
+
+/**
+ * J4: the latest brain-svc clone-job status — the live build state
+ * (queued, generating_profile, failed, …). null when brain-svc is
+ * unconfigured or unreachable; readiness then falls back to approval state.
+ */
+export async function fetchLatestCloneJobStatus(learnerId: string): Promise<string | null> {
+  const base = serviceBaseUrl("brain");
+  if (!base) return null;
+  try {
+    const token = await bearerToken("clone");
+    const res = await fetch(buildUpstreamUrl(base, ["api", "brain", learnerId, "clone-jobs"], ""), {
+      headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => ({}))) as { job?: { status?: unknown } };
+    return typeof body.job?.status === "string" ? body.job.status : null;
+  } catch {
+    return null;
+  }
 }

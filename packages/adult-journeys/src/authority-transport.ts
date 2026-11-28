@@ -298,6 +298,55 @@ export async function loadFamilyTeamScreen(
   }
 }
 
+const invitationIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readAuthorityInvitation(
+  req: WorkspaceRequest,
+  coordinate: { token?: string; recordId?: string },
+  signal?: AbortSignal,
+) {
+  const { token, recordId } = coordinate;
+  return req(`${base}/invitations/resolve`, {
+    method: 'POST', body: { ...(token ? { token } : {}), ...(recordId ? { recordId } : {}) }, signal,
+  });
+}
+
+type InvitationEntry =
+  | { kind: 'workspace'; id: string; revision: string }
+  | { kind: 'unavailable'; reason: 'unresolved' | 'superseded' | 'consumed' | 'expired' | 'declined' | 'withdrawn' };
+
+/** Bind a private link to the signed-in recipient before mounting its workspace. */
+export async function resolveAuthorityInvitationEntry(
+  req: WorkspaceRequest,
+  token: string,
+  principalId: string,
+  revision?: string,
+  signal?: AbortSignal,
+): Promise<InvitationEntry | null> {
+  let receipt: Json | undefined;
+  try {
+    receipt = obj(await readAuthorityInvitation(req, { token }, signal));
+  } catch (cause) {
+    const status = obj(cause)?.status;
+    if (status === 404) return null;
+    if (status === 403) return { kind: 'unavailable', reason: 'unresolved' };
+    throw cause;
+  }
+  if (
+    !receipt || !principalId || receipt.verifiedRecipientId !== principalId ||
+    (receipt.kind !== 'family-invitation' && receipt.kind !== 'guardian-contact-request') ||
+    typeof receipt.recordId !== 'string' || !invitationIdPattern.test(receipt.recordId) ||
+    typeof receipt.revision !== 'string' || !/^[0-9]{1,10}$/.test(receipt.revision)
+  ) return { kind: 'unavailable', reason: 'unresolved' };
+  const { link } = receipt;
+  if (link === 'consumed' || link === 'expired' || link === 'declined' || link === 'withdrawn') {
+    return { kind: 'unavailable', reason: link };
+  }
+  if (link !== 'active') return { kind: 'unavailable', reason: 'unresolved' };
+  if (revision && revision !== receipt.revision) return { kind: 'unavailable', reason: 'superseded' };
+  return { kind: 'workspace', id: receipt.recordId, revision: receipt.revision };
+}
+
 export async function resolveAuthorityReceipt(
   req: WorkspaceRequest,
   t: Translate,
@@ -308,18 +357,8 @@ export async function resolveAuthorityReceipt(
   signal?: AbortSignal,
 ): Promise<Outcome<Snapshot> | null> {
   try {
-    const raw = obj(
-      await req(`${base}/invitations/resolve`, {
-        method: 'POST',
-        body: {
-          ...(token ? { token } : {}),
-          ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(handle)
-            ? { recordId: handle }
-            : {}),
-        },
-        signal,
-      }),
-    );
+    const recordId = invitationIdPattern.test(handle) ? handle : undefined;
+    const raw = obj(await readAuthorityInvitation(req, { token, recordId }, signal));
     if (!raw || !str(raw.recordId) || !str(raw.revision)) return null;
     const actualRevision = String(raw.revision);
     if (route.revision && route.revision !== 'entry' && route.revision !== actualRevision) {
@@ -511,20 +550,41 @@ export async function executeAuthorityCommand(
       return ok({ route: { ...route, subview: undefined }, message: t('authority.ownershipCanceled') });
     }
 
+    const resolveInvitationScopes = (): string[] => {
+      if (typeof params.scopeIds === 'string' && params.scopeIds.trim()) {
+        try {
+          const parsed = JSON.parse(params.scopeIds);
+          if (Array.isArray(parsed)) {
+            const list = parsed.filter((id): id is string => typeof id === 'string' && id.trim().length > 0);
+            if (list.length > 0) return list;
+          }
+        } catch {
+          // Fall through to form values when scopeIds is not valid JSON.
+        }
+      }
+      return Object.entries(values)
+        .filter(([k, v]) => (k.startsWith('scope.') || k.startsWith('scope:')) && v === 'true')
+        .map(([k]) => k.slice(6));
+    };
+
+    const resolveRecipientEmail = (): string =>
+      (params.recipientEmail || values.recipientEmail || values.recipient || values.email || '').trim();
+
+    const resolveDuration = (): string => (params.duration || values.duration || '').trim();
+
     if (action.name === 'invitations.issue') {
       if (!route.learnerId || !route.source) return null;
-      const scopes = Object.entries(values)
-        .filter(([k, v]) => k.startsWith('scope:') && v === 'true')
-        .map(([k]) => k.slice(6));
+      const scopes = resolveInvitationScopes();
+      const duration = resolveDuration();
       const res = obj(
         await req(`${base}/learners/${enc(route.learnerId)}/invitations`, {
           method: 'POST',
           body: {
             source: route.source,
             flow: params.flow || values.flow,
-            recipientEmail: (values.recipient || values.email || '').trim(),
+            recipientEmail: resolveRecipientEmail(),
             scopes,
-            ...(values.duration ? { duration: values.duration } : {}),
+            ...(duration ? { duration } : {}),
             ...(params.operationId ? { operationId: params.operationId } : {}),
           },
           signal,
@@ -551,7 +611,7 @@ export async function executeAuthorityCommand(
         await req(`${base}/learners/${enc(route.learnerId)}/guardian-requests`, {
           method: 'POST',
           body: {
-            recipientEmail: (values.recipient || values.email || '').trim(),
+            recipientEmail: resolveRecipientEmail(),
             ...(params.operationId ? { operationId: params.operationId } : {}),
           },
           signal,
@@ -630,16 +690,15 @@ export async function executeAuthorityCommand(
       const recordId = params.recordId || route.recordId;
       const revision = params.revision || route.revision;
       if (!route.learnerId || !route.source || !recordId || !revision) return null;
-      const scopes = Object.entries(values)
-        .filter(([k, v]) => k.startsWith('scope:') && v === 'true')
-        .map(([k]) => k.slice(6));
+      const scopes = resolveInvitationScopes();
+      const duration = resolveDuration();
       const res = obj(
         await req(`${base}/learners/${enc(route.learnerId)}/memberships/${enc(recordId)}`, {
           method: 'PATCH',
           body: {
             source: route.source,
             scopes,
-            ...(values.duration ? { duration: values.duration } : {}),
+            ...(duration ? { duration } : {}),
             revision,
           },
           signal,

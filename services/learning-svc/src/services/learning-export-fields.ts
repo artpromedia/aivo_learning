@@ -1,5 +1,9 @@
 /** Explicit N5 export projection. New columns stay excluded until reviewed. */
 export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
+  homework_sessions: ["id","learnerId","homeworkAssignmentId","messages","problemsAttempted","problemsCompleted","startedAt","endedAt"],
+  homework_assignments: ["id","learnerId","subject","extractedText","extractedProblems","currentVersion","createdAt"],
+  homework_assignment_versions: ["id","assignmentId","version","subject","selectedProblem","createdAt"],
+  homework_artifacts: ["id","learnerId","mimeType","byteSize","createdAt"],
   care_support_evidence: ["id", "tenantId", "learnerId", "actorUserId", "actorRole", "setting", "observed", "supportUsed", "outcome", "confidence", "createdAt"],
   cross_domain_support_controls: [
     "id",

@@ -265,3 +265,39 @@ test("legacy scrypt PIN imports verbatim, verifies, then upgrades to argon2 on l
   });
   assert.equal(stillOk.statusCode, 200, stillOk.body);
 });
+
+test("email-first PIN attempts share one lock across the family and learner entry points", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const saved = process.env.AIVO_AUTH_ENTRY_V2;
+  process.env.AIVO_AUTH_ENTRY_V2 = "true";
+  t.after(() => {
+    if (saved === undefined) delete process.env.AIVO_AUTH_ENTRY_V2;
+    else process.env.AIVO_AUTH_ENTRY_V2 = saved;
+  });
+  const { app, db } = await setup();
+  const { token, parent } = await seedParent(db);
+  const created = await app.inject({
+    method: "POST", url: "/api/users/learners",
+    headers: { "idempotency-key": crypto.randomUUID(), authorization: `Bearer ${token}` },
+    payload: { name: "Shared PIN gate", gradeLevel: "3", pin: "5643" },
+  });
+  assert.equal(created.statusCode, 200, created.body);
+  const learnerId = created.json().learner.id;
+  const familyEntry = (pin: string) => app.inject({
+    method: "POST", url: "/api/auth/pin-login", payload: { parentId: parent.id, learnerId, pin },
+  });
+  const learnerEntry = (pin: string) => app.inject({
+    method: "POST", url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key" },
+    payload: { learnerId, pin },
+  });
+  const { LEARNER_PIN_LOCK_THRESHOLD } = await import("@aivo/security/learner-pin-policy");
+  const attempts = Array.from({ length: LEARNER_PIN_LOCK_THRESHOLD }, (_, i) =>
+    i % 2 ? learnerEntry("0000") : familyEntry("0000"));
+  const responses = await Promise.all(attempts);
+  assert.equal(responses.filter(r => r.statusCode === 401).length, LEARNER_PIN_LOCK_THRESHOLD - 1);
+  assert.equal(responses.filter(r => r.statusCode === 429).length, 1);
+  const locked = await learnerEntry("5643");
+  assert.equal(locked.statusCode, 429);
+  assert.ok(locked.json().retryAfterSeconds > 0);
+});

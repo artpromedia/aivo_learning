@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
+import { canonicalFamilyIep } from "../lib/canonical-family-iep.js";
 import { runScoped } from "../auth.js";
 import {
   learners,
@@ -44,9 +45,10 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
 
       const { learnerId } = req.params as any;
 
+      const claims = { tenantId: String(auth.tenantId ?? ""), sub: auth.sub, role: auth.role };
       const [learner] = await runScoped(
         db,
-        { tenantId: String(auth.tenantId ?? ""), sub: auth.sub, role: auth.role },
+        claims,
         (tx) => tx.select().from(learners).where(eq(learners.id, learnerId)).limit(1),
       );
       if (!learner) return reply.status(404).send({ error: "Learner not found", code: "learner_not_found" });
@@ -60,12 +62,14 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
         .from(sensoryProfiles)
         .where(eq(sensoryProfiles.learnerId, learnerId))
         .limit(1);
+      const currentIep = await canonicalFamilyIep(db, claims, learnerId, "profile");
       const [iep] = await db
         .select()
         .from(iepProfiles)
         .where(eq(iepProfiles.learnerId, learnerId))
         .limit(1);
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      const legacyIep = { profile: iep ?? null, goals };
       const [functioning] = await db
         .select()
         .from(learnerFunctioningLevels)
@@ -173,10 +177,9 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
           milestones,
           parentReportedEvents: events,
         },
-        iep: {
-          profile: iep || null,
-          goals,
-        },
+        iep: currentIep
+          ? { profile: currentIep.profile, goals: currentIep.goals, legacyHistory: legacyIep }
+          : legacyIep,
         learning: {
           lessonSessions: sessions,
           gradebook: grades,

@@ -61,9 +61,10 @@ import {
   brainCloneJobEvents,
   learnerSkillMastery,
   enqueueAdaptiveEvent,
+  parentAssessments,
 } from "@aivo/db";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
-import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { selectRevisionForBaselineSession } from "@aivo/db";
 import {
   GuardianConsentNotEffectiveError,
@@ -81,6 +82,7 @@ import {
   type LoadedBaselineReadiness,
 } from "./baseline-readiness.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { placementParentReport } from "./canonical-assessment.js";
 import { applyBaselineDeliveryLevel, placementDetailsFromCoverage } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
 import { resolveBaselineSnapshot, sessionSnapshotParams } from "./baseline-bank-provider.js";
@@ -144,7 +146,12 @@ import {
   baselineFinalizeFailureTotal,
 } from "../lib/metrics.js";
 
+/** J4 / D2: recommendation-svc's internal placement consent route. */
+export const PLACEMENT_CONSENT_PATH = "/api/recommendations/internal/placement-consent";
+const PLACEMENT_CONSENT_EVENT = "baseline.placement_consent_requested";
+
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
+
 export const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
 
 /** Typed code for the grade-unresolvable refusal (recoverable: set the grade, retry). */
@@ -909,9 +916,11 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // posterior to SGD); the per-subject θs are the configured mode's.
         estimator: servingEstimatorVersion,
         subjectEstimator: subjectEstimatorVersion,
-        // BX02 item 7: a ladder bank records BOTH policies' bands; the
-        // AIVO_DELIVERY_POLICY flag decides which one serves (default v1).
+        // BX02 item 7 + D-05: a ladder bank records BOTH policies' bands, and
+        // baseline finalization holds delivery-policy/2 in shadow until a
+        // parent approves the D2 placement-consent recommendation enqueued below.
         ladder: authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion),
+        holdPolicyV2ForConsent: true,
         // BX02 item 1/4 & C5: every academic tutor subject gets a band + honest
         // status (`sufficient` / `provisional` / `insufficient_items` with
         // reason / `not_measured` / `deferred`); SEL/Speech get `observation` /
@@ -944,9 +953,65 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           subjectDetails: placementDetailsFromCoverage(discoveryCoverage),
         },
       });
+      if (!applied.ok && applied.reason === "write_failed") {
+        // WS1.7: A failed curriculum_alignment write must NEVER be swallowed as
+        // non-fatal during baseline finalize — abort the transaction so the
+        // caller retries durably rather than committing a baseline with no
+        // persisted placement.
+        throw new Error(
+          `curriculum_alignment_write_failed: baseline placement could not be persisted for learner ${learner.id}`,
+        );
+      }
       const patch =
-        (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ??
-        null;
+        (applied as {
+          patch?: { deliveryLevel?: string; gradeBand?: string; deliveryLevels?: Record<string, string> };
+        } | null)?.patch ?? null;
+
+      // J4 / D2: the served bands are not final. Both projections are on the
+      // alignment (served + shadow); the delivery-policy/2 placement goes to
+      // the D3 approvers as a recommendation, applied only on approval.
+      const consentLadder = authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion);
+      if (consentLadder && learner.tenantId && Object.keys(academicThetas).length > 0) {
+        // J4: the latest completed parent report travels with the request so
+        // the approver sees where it disagrees with the baseline.
+        const [parentRow] = await tx
+          .select({
+            id: parentAssessments.id,
+            submitterRelationship: parentAssessments.submitterRelationship,
+            communicationMode: parentAssessments.communicationMode,
+            deviceInteraction: parentAssessments.deviceInteraction,
+            responseMethod: parentAssessments.responseMethod,
+            attentionSpan: parentAssessments.attentionSpan,
+            diagnoses: parentAssessments.diagnoses,
+            responses: parentAssessments.responses,
+          })
+          .from(parentAssessments)
+          .where(and(eq(parentAssessments.learnerId, learner.id), isNotNull(parentAssessments.completedAt)))
+          .orderBy(desc(parentAssessments.completedAt))
+          .limit(1);
+        const parentReport = parentRow ? placementParentReport(parentRow) : null;
+        await enqueueAdaptiveEvent(tx, {
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+          eventType: PLACEMENT_CONSENT_EVENT,
+          aggregateType: "adaptive_baseline_session",
+          aggregateId: row.id,
+          payload: {
+            learnerId: learner.id,
+            sessionId: row.id,
+            enrolledGrade: patch?.gradeBand ?? enrolledBand ?? learner.gradeLevel ?? null,
+            subjectThetas: academicThetas,
+            currentDeliveryLevels: patch?.deliveryLevels ?? {},
+            currentGlobalDeliveryLevel: patch?.deliveryLevel ?? null,
+            ladder: consentLadder as unknown as Record<string, unknown>,
+            ...(parentReport ? { parentReport } : {}),
+          },
+          sourceService: "assessment-svc",
+          audience: "recommendation-svc",
+          targetPath: PLACEMENT_CONSENT_PATH,
+          idempotencyKey: `placement_consent:${row.id}`,
+        });
+      }
 
       stage = "profile_change";
       const decision = buildBaselineDecisionRecord({

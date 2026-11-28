@@ -299,10 +299,16 @@ function FamilyOverviewCard() {
 
 
 function FamilyPanel() {
-  return <Panel><h3 className="font-heading text-lg font-bold text-ink">Family access</h3>
-    <p className="mt-2 text-sm text-muted">Choose the learner and account whose team you want to manage.</p>
-    <AdultWorkspaceEntry route={{ screen: "AC1", subview: "team" }}>Choose a learner workspace</AdultWorkspaceEntry>
-  </Panel>;
+  const tWorkspace = useTranslations("adultWorkspace.entry");
+  return (
+    <Panel>
+      <h3 className="font-heading text-lg font-bold text-ink">{tWorkspace("familyAccessHeading")}</h3>
+      <p className="mt-2 text-sm text-muted">{tWorkspace("familyAccessBody")}</p>
+      <AdultWorkspaceEntry route={{ screen: "AC1", subview: "team" }}>
+        {tWorkspace("chooseLearner")}
+      </AdultWorkspaceEntry>
+    </Panel>
+  );
 }
 
 // Per-learner FERPA export — same real flow as /parent/privacy/export

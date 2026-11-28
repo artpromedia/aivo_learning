@@ -81,6 +81,10 @@ export function registerUploadRoutes(
       ) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+      // HW-14: extracted problems carry no `expectedAnswer`, so an answer to
+      // one is always recorded as `participation_only` (homework-sessions.ts
+      // /answer). Image engines are text-only unless OCR_TESSERACT=on; the
+      // live photo path is tutor-svc -> ai-svc aivo-vision.
       const result = await provider.extract(body);
       await bindExtractedProblems(db, session, result.detectedProblems);
       await emitHomeworkAudit({

@@ -15,6 +15,7 @@ import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
  * from the server via useLessonSession; this component only renders the
  * view and calls its actions.
  */
+import { PracticeCoach } from "../PracticeCoach";
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
 import { LearnerNextStep } from "./LearnerNextStep";
@@ -25,7 +26,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
+import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
+import { useAACTarget } from "@aivo/aac-bridge";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
@@ -80,6 +82,7 @@ import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
+import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "../studio/LearningStudioHost";
 import { LearnerStageWorkspace } from "../stage/LearnerStageWorkspace";
 import { StepVisualView } from "./StepVisualView";
 import { WorkedModelView } from "./WorkedModelView";
@@ -150,13 +153,13 @@ const MODALITY_NAME_KEYS = {
  * wrappers are `display: contents`, so the DOM gains the hooks without any
  * layout change; the ids are invisible semantic anchors, never copy.
  */
-function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; children: React.ReactNode }) {
+function ShellStateRoot({ uiState, children, access }: { uiState: LessonShellUiState; children: React.ReactNode; access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> }) {
   return (
     <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
       {/* The surface's single write-only live region (doc 06). */}
       <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
       <div data-testid={`lesson-root-${uiState}`} className="contents">
-        {children}
+        <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
       </div>
     </div>
   );
@@ -166,6 +169,7 @@ export interface LessonShellClientProps {
   useSession?: typeof useLessonSession;
   StageFrame?: React.ComponentType<React.ComponentProps<typeof LearnerStageFrame> & { authority: ReturnType<typeof useLessonSession> }>;
   learnerStageV1?: boolean;
+  unifiedStudioEnabled?: boolean;
   learnerId: string;
   scoringActor?: { actorId: string; actorRole?: string; tenantId: string };
   tutorSlug: string;
@@ -208,6 +212,7 @@ export interface LessonShellClientProps {
 
 export function LessonShellClient({
   learnerId,
+  unifiedStudioEnabled,
   scoringActor,
   tutorSlug,
   mode = "lesson",
@@ -636,6 +641,12 @@ export function LessonShellClient({
         : null,
   };
   const uiState = deriveLessonShellUiState(sessionSnapshot);
+  const access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> = {
+    learnerId,
+    aac: !!a11yProfile?.aacEnabled || shellPresentation.showAacStrip || view.responseMethod === "aac",
+    scan: aacScanEnabled ? (aacMethod === "switch_2" ? "switch_2" : "switch_1") : undefined,
+    delay: a11yProfile?.aacScanDelayMs,
+  };
   if (view.errorCode === "discovery_hold" || view.errorCode === "discovery_unavailable") {
     return (
       <DiscoveryHoldScreen
@@ -683,7 +694,7 @@ export function LessonShellClient({
   }
   if (view.status === "loading") {
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
         <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
         <h2 className="mt-4 font-heading  font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
@@ -712,7 +723,7 @@ export function LessonShellClient({
     if (view.errorCode === "lesson_generation_paused") {
       const pausedResume = view.lessonGenerationPausedResume;
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <LessonPausedScreen
             resume={pausedResume}
             onResume={(sessionId) => view.start({ resumeSessionId: sessionId })}
@@ -724,7 +735,7 @@ export function LessonShellClient({
     }
     if (view.resumeUnavailable) {
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <div className="mx-auto max-w-md px-5 py-16 text-center" data-testid="resume-unavailable">
             <h2 className="font-heading text-xl font-extrabold text-ink">{tTeachingRuntime("resumeUnavailable.title")}</h2>
             <p className="mt-3 text-sm font-semibold leading-relaxed text-muted">
@@ -743,7 +754,7 @@ export function LessonShellClient({
     }
     if (view.entryError) {
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <div className="mx-auto max-w-md px-4 py-16">
             <AssignmentChangedBanner
               error={view.entryError}
@@ -763,7 +774,7 @@ export function LessonShellClient({
     }
     if (!view.online) {
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <LessonStateScreen
             register={outcomeRegister}
             state="offline"
@@ -785,7 +796,7 @@ export function LessonShellClient({
         view.errorCode === "profile_temporarily_unavailable"
       ) {
         return (
-          <ShellStateRoot uiState={uiState}>
+          <ShellStateRoot uiState={uiState} access={access}>
             <LessonStateScreen
               register={outcomeRegister}
               state={view.errorCode === "profile_temporarily_unavailable" ? "tutor_unavailable" : "empty_curriculum"}
@@ -799,7 +810,7 @@ export function LessonShellClient({
         );
       }
       return (
-        <ShellStateRoot uiState={uiState}>
+        <ShellStateRoot uiState={uiState} access={access}>
           <div className="mx-auto max-w-md px-4 py-16 text-center">
             <p role="alert" className="font-semibold text-ink">
               {t(`session.resolverError.${view.errorCode}`)}
@@ -816,7 +827,7 @@ export function LessonShellClient({
       );
     }
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.gateRetry} />
         </div>
@@ -836,7 +847,7 @@ export function LessonShellClient({
       return <DiscoveryHoldScreen learnerId={learnerId} />;
     }
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <LessonStateScreen
           register={outcomeRegister}
           state={view.systemState}
@@ -856,7 +867,7 @@ export function LessonShellClient({
       // Invariant broken (a resume offer without the saved-session facts is a
       // schema-invalid response): terminal by contract — restart is the way out.
       return (
-        <ShellStateRoot uiState="error-terminal">
+        <ShellStateRoot uiState="error-terminal" access={access}>
           <div className="mx-auto max-w-md px-4 py-16">
             <ErrorState onRetry={() => view.start({ startFresh: true })} retryTestId={LESSON_IDS.terminalRestart} />
           </div>
@@ -866,7 +877,7 @@ export function LessonShellClient({
     // The designed resume gate card (spec §2), same strings, same start
     // flows (Keep going resumes the saved session, Start fresh replaces it).
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <LessonStateScreen
           register={outcomeRegister}
           state="resume"
@@ -889,7 +900,7 @@ export function LessonShellClient({
 
   if (view.status === "saving") {
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <div className="grid place-items-center px-4 py-24">
           <Loading label={t("completeSaving")} />
         </div>
@@ -901,7 +912,7 @@ export function LessonShellClient({
     // The completion write failed, be honest instead of celebrating. Offline,
     // the banner explains why; the hook retries on its own when we're back.
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         {offlineBanner}
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState
@@ -921,7 +932,7 @@ export function LessonShellClient({
       // A completion without its summary is a schema-invalid response —
       // terminal by contract, never an optimistic celebration.
       return (
-        <ShellStateRoot uiState="error-terminal">
+        <ShellStateRoot uiState="error-terminal" access={access}>
           <div className="mx-auto max-w-md px-4 py-16">
             <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
           </div>
@@ -929,7 +940,7 @@ export function LessonShellClient({
       );
     }
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         {stageEnabled ? <CompletionCeremony accountId={scoringActor?.actorId ?? learnerId} learnerId={learnerId} sessionId={view.sessionId ?? ""} result={view.completionResult} /> : <CompleteOverlay
           summary={view.summary}
           tutor={tutor}
@@ -965,7 +976,7 @@ export function LessonShellClient({
       responseInterpretation.status === "unscored");
   if (view.status !== "inStep" || !step || !lesson) {
     return (
-      <ShellStateRoot uiState="error-terminal">
+      <ShellStateRoot uiState="error-terminal" access={access}>
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
         </div>
@@ -977,7 +988,7 @@ export function LessonShellClient({
   // cause-and-effect screen (one tile + Help/Break; motion budget zero).
   if (shellPresentation.bespokePreSymbolic) {
     return (
-      <ShellStateRoot uiState={uiState}>
+      <ShellStateRoot uiState={uiState} access={access}>
         <PreSymbolicLesson
           tutor={tutor}
           speak={(text) => view.readAloud(text)}
@@ -1014,7 +1025,7 @@ export function LessonShellClient({
   // by design: no crossfade needed, reduced-motion-safe by construction.
   const visualsLead = stepVisualsFirst(step, rp);
   const minutesLeft =
-    view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
+    !rp?.extraWaitTime && view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
       ? Math.max(1, Math.ceil(view.usage.remainingSeconds / 60))
       : null;
   // Registry-driven meter label (spec §2): the identity payload carries
@@ -1287,7 +1298,7 @@ export function LessonShellClient({
   ) : null;
 
   const canvas = (
-    <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
+    <div data-first-lesson-learner={learnerId} data-playable-lesson={["guided", "mcq", "order", "manipulate", "ink", "move", "pads", "game", "story", "speak"].includes(step.kind) || undefined} className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       {lesson.teaching?.realization ? (
         <p className="mb-2 text-xs font-semibold text-muted" data-testid="teaching-picture-chosen">
           {tTeachingRuntime("pictureChosenForYou")}
@@ -1390,7 +1401,7 @@ export function LessonShellClient({
       {!visualsLead && visualBlock}
       <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
-      <div className="mt-5">
+      <div id="practice-response" className="mt-5">
         <RequiredSupportsStrip
           supports={view.supports}
           stepId={step.id}
@@ -1429,77 +1440,94 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
-          <StepActivity
-            key={`${view.sessionId}:${step.id}`}
-            step={step}
-            learnerAgeBand={presentationHandle.ageBand}
-            lesson={lesson}
-            renderProfile={rp}
-            tutor={tutor}
-            phase={view.phase}
-            awaitingNext={view.awaitingNext}
-            reveal={view.reveal}
-            onAnswer={view.answer}
-            homeworkTask={step.homework ? {
-              planVersion: view.planVersion ?? 0,
-              work: view.taskSupport?.drafts[step.id]?.work,
-              revision: view.taskSupport?.drafts[step.id]?.revision,
-              attemptWork: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
-              attemptRevision: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
-              attemptSubmitted: !!view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
-              errorCode: view.attemptSync?.phase === "failed" ? view.attemptSync.code : null,
-              current: view.attemptSync?.phase === "failed" && view.attemptSync.code === "stale_work_revision" ? view.homeworkRefusalCurrent : null,
-            } : undefined}
-            evidenceFormTask={step.evidenceForm ? {
-              planVersion: view.planVersion ?? 0,
-              work: view.taskSupport?.drafts[step.id]?.work,
-              revision: view.taskSupport?.drafts[step.id]?.revision,
-              readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
-              saveDraft: view.saveTaskDraft,
-            } : undefined}
-            generatedTask={step.studioTask || step.activity ? {
-              planVersion: view.planVersion ?? 0,
-              work: view.taskSupport?.drafts[step.id]?.work,
-              revision: view.taskSupport?.drafts[step.id]?.revision ?? 0,
-              savedStudio: (view.taskSupport as unknown as { studio?: Record<string, import("./GeneratedStudioWorkspace").GeneratedStudioSaved> } | null)?.studio?.[step.id],
-              conflict: view.taskSupport?.work?.[step.id]?.status === "conflict",
-              workReceipt: view.taskSupport?.work?.[step.id],
-              saveDraft: view.saveTaskDraft,
-            } : undefined}
-            onNext={view.next}
-            onExit={() => void handleExit()}
-            onVoiceUnsupported={handleVoiceUnsupported}
-            realSpeechCapture={realSpeechCapture}
-            soundCount={sound.count}
-            soundNote={sound.note}
-            onHearModel={step.micSeed ? () => {
-              modelSpeechStartedRef.current = true;
-              const target = speechTargetOf(step, view.targetLanguage);
-              view.readAloud(step.micSeed!, { scope: "stimulus", lang: target?.lang });
-            } : undefined}
-            soundCue={sound.cue}
-            speak={(text, opts) => view.readAloud(text, opts)}
-            onLearnerEvent={view.stageEvent}
-            onStuck={view.stuck}
-            explainerSlot={welcomeExplainerSlot}
-            responseMethod={view.responseMethod}
-            placementDeferred={view.placementDeferral?.state === "deferred"}
-            sessionId={view.sessionId}
-            turnId={step.id}
-            online={view.online}
-            hostVerdict={view.lastAnswer}
-            onDiscardUnverified={view.discardAttempt}
-            hostUnavailable={attemptUnavailable}
-            hostPending={attemptPending}
-            teachingInterest={effectiveTeachingInterest}
-            hidePicturePicker={serverRealizedTeaching}
-            teaching={view.teaching}
-            onTeachingEvent={view.teachingEvent}
-            reducedMotion={reducedMotion}
-            preservedStageDraft={preservedStageDraft}
-          />
-        )}
+        {view.stagePresentation?.eligible && !step.subjectResponseKind && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (() => {
+          const stepActivityNode = (
+            <StepActivity
+              key={`${view.sessionId}:${step.id}`}
+              step={step}
+              learnerAgeBand={presentationHandle.ageBand}
+              lesson={lesson}
+              renderProfile={rp}
+              tutor={tutor}
+              phase={view.phase}
+              awaitingNext={view.awaitingNext}
+              reveal={view.reveal}
+              onAnswer={view.answer}
+              homeworkTask={step.homework ? {
+                planVersion: view.planVersion ?? 0,
+                work: view.taskSupport?.drafts[step.id]?.work,
+                revision: view.taskSupport?.drafts[step.id]?.revision,
+                attemptWork: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.work,
+                attemptRevision: view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.revision,
+                attemptSubmitted: !!view.taskSupport?.drafts[step.homework.check?.workStepId ?? ""]?.submission,
+                errorCode: view.attemptSync?.phase === "failed" ? view.attemptSync.code : null,
+                current: view.attemptSync?.phase === "failed" && view.attemptSync.code === "stale_work_revision" ? view.homeworkRefusalCurrent : null,
+              } : undefined}
+              evidenceFormTask={step.evidenceForm ? {
+                planVersion: view.planVersion ?? 0,
+                work: view.taskSupport?.drafts[step.id]?.work,
+                revision: view.taskSupport?.drafts[step.id]?.revision,
+                readOnly: !!view.taskSupport?.drafts[step.id]?.submission,
+                saveDraft: view.saveTaskDraft,
+              } : undefined}
+              generatedTask={step.studioTask || step.activity ? {
+                planVersion: view.planVersion ?? 0,
+                work: view.taskSupport?.drafts[step.id]?.work,
+                revision: view.taskSupport?.drafts[step.id]?.revision ?? 0,
+                savedStudio: (view.taskSupport as unknown as { studio?: Record<string, import("./GeneratedStudioWorkspace").GeneratedStudioSaved> } | null)?.studio?.[step.id],
+                conflict: view.taskSupport?.work?.[step.id]?.status === "conflict",
+                workReceipt: view.taskSupport?.work?.[step.id],
+                saveDraft: view.saveTaskDraft,
+              } : undefined}
+              onNext={view.next}
+              onExit={() => void handleExit()}
+              onVoiceUnsupported={handleVoiceUnsupported}
+              realSpeechCapture={realSpeechCapture}
+              soundCount={sound.count}
+              soundNote={sound.note}
+              onHearModel={step.micSeed ? () => {
+                modelSpeechStartedRef.current = true;
+                const target = speechTargetOf(step, view.targetLanguage);
+                view.readAloud(step.micSeed!, { scope: "stimulus", lang: target?.lang });
+              } : undefined}
+              soundCue={sound.cue}
+              speak={(text, opts) => view.readAloud(text, opts)}
+              onLearnerEvent={view.stageEvent}
+              onStuck={view.stuck}
+              explainerSlot={welcomeExplainerSlot}
+              responseMethod={view.responseMethod}
+              placementDeferred={view.placementDeferral?.state === "deferred"}
+              sessionId={view.sessionId}
+              turnId={step.id}
+              online={view.online}
+              hostVerdict={view.lastAnswer}
+              onDiscardUnverified={view.discardAttempt}
+              hostUnavailable={attemptUnavailable}
+              hostPending={attemptPending}
+              teachingInterest={effectiveTeachingInterest}
+              hidePicturePicker={serverRealizedTeaching}
+              teaching={view.teaching}
+              onTeachingEvent={view.teachingEvent}
+              reducedMotion={reducedMotion}
+              preservedStageDraft={preservedStageDraft}
+            />
+          );
+          const serverEnvelope =
+            (view as unknown as { envelope?: unknown }).envelope ??
+            (lesson as unknown as { envelope?: unknown }).envelope;
+          return (
+            <LearningStudioHost
+              enabled={isUnifiedLearningStudioEnabled(unifiedStudioEnabled) && serverEnvelope !== undefined}
+              envelope={serverEnvelope}
+              learnerId={learnerId}
+              delegateNavigation
+              delegateStepIndex={view.stepIndex}
+              onBack={() => void handleExit()}
+              fallback={stepActivityNode}
+              renderStep={() => stepActivityNode}
+            />
+          );
+        })()}
       </div>
 
       {/* D01 §1 / C04: the attempt's sync state — saved / awaiting check /
@@ -1548,6 +1576,21 @@ export function LessonShellClient({
         />
       )}
 
+      {view.lastAnswer?.submittedAt && !view.lastAnswer.verdict.accessBarrier &&
+        view.lastAnswer.verdict.responseInterpretation?.status !== "invalid" &&
+        !view.lastAnswer.verdict.responseInterpretation?.status?.includes("unscored") &&
+        (view.lastAnswer.verdict.result === "incorrect" || view.lastAnswer.verdict.result === "correct" ||
+          (step.subjectResponseKind && view.lastAnswer.verdict.result === "accepted" && !view.lastAnswer.verdict.advance)) ? <PracticeCoach
+        key={`${view.sessionId}:${step.id}`} attempt={{ id: view.lastAnswer.attemptKey, at: view.lastAnswer.submittedAt,
+          choice: !step.subjectResponseKind && Boolean(step.choices?.length), outcome: view.lastAnswer.verdict.result === "correct" ? "matched" : "revise" }}
+        canRevise={!view.awaitingNext} feedback={step.subjectResponseKind && view.stagePresentation?.eligible ? view.lastAnswer.verdict.feedback : undefined}
+        hint={isStageStep || view.stagePresentation?.eligible ? undefined : view.lastAnswer.verdict.revealHint} onRevise={() => {
+          const region = document.getElementById("practice-response");
+          const field = region?.querySelector<HTMLElement>('[data-subject-response]:not([disabled])') ??
+            region?.querySelector<HTMLElement>('textarea:not([disabled]),input:not([disabled]),[role="radio"],button:not([disabled])');
+          field?.focus();
+          region?.scrollIntoView?.({ block: "center" });
+        }} /> : null}
       {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && !step.evidenceForm && (
         <div className="mt-4">
           <FeedbackBanner
@@ -1617,21 +1660,7 @@ export function LessonShellClient({
   ) : null;
 
   return (
-    // AAC scan root (WS5): when the learner's prefs enable switch scanning,
-    // every registered target inside the shell (choices, "Next") joins ONE
-    // scan cycle: Space/Enter (the standard single-switch key mapping)
-    // activates the highlighted control, ArrowRight advances in 2-switch
-    // step-scan (autoScan off so the highlight never drifts between presses).
-    // With aacEnabled false the provider renders children untouched.
-    <ShellStateRoot uiState={uiState}>
-    <AACTargetProvider
-      enabled={aacScanEnabled}
-      inputMethod={aacMethod}
-      scanDelayMs={a11yProfile?.aacScanDelayMs}
-      autoScan={aacMethod !== "switch_2"}
-      highlightStyle="glow"
-    >
-      <AACScanRoot activateKey={[" ", "Enter"]}>
+    <ShellStateRoot uiState={uiState} access={access}>
     <div
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
@@ -1662,7 +1691,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1676,7 +1705,7 @@ export function LessonShellClient({
         exiting={exiting}
         soundMuted={sound.muted}
         onToggleSound={sound.toggle}
-        focusSession={focusSession}
+        focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime}
       />
       <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
@@ -1937,8 +1966,6 @@ export function LessonShellClient({
         </div>
       )}
     </div>
-      </AACScanRoot>
-    </AACTargetProvider>
     </ShellStateRoot>
   );
 }

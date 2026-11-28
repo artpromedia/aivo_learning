@@ -15,6 +15,7 @@ import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
+import { AccessSecurity } from "./AccessSecurity";
 import { MethodRow, type MethodAction } from "./MethodRow";
 import { OtpInput } from "./OtpInput";
 import { ProviderButton, type SocialProvider } from "./ProviderButton";
@@ -35,7 +36,7 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
   microsoft: "oauth_microsoft",
 };
 
-export function SecurityCenter() {
+export function SecurityCenter({ accessV2 = false, setupPassword = false, privileged = false, guardian = false, needsPairing = false }: { accessV2?: boolean; setupPassword?: boolean; privileged?: boolean; guardian?:boolean; needsPairing?:boolean } = {}) {
   const t = useTranslations("auth.security");
   const { user, isLoaded } = useUser();
   const [flow, setFlow] = React.useState<AddFlow>({ kind: "none" });
@@ -54,7 +55,7 @@ export function SecurityCenter() {
     (a) => a.verification?.status === "verified" || a.verification == null,
   );
   const methodCount = verifiedEmails.length + verifiedPhones.length + connectedAccounts.length;
-  const lastMethodGuard = methodCount <= 1;
+  const lastMethodGuard = accessV2 ? verifiedEmails.length + connectedAccounts.length <= 1 : methodCount <= 1;
   const phoneOnly = verifiedEmails.length === 0 && connectedAccounts.length === 0 && verifiedPhones.length > 0;
 
   const run = async (fn: () => Promise<void>, doneNotice?: string) => {
@@ -227,7 +228,7 @@ export function SecurityCenter() {
           );
         })}
 
-        {user.phoneNumbers.map((phone) => {
+        {!accessV2 && user.phoneNumbers.map((phone) => {
           const verified = phone.verification?.status === "verified";
           return (
             <MethodRow
@@ -306,6 +307,7 @@ export function SecurityCenter() {
               ? [
                   {
                     key: "disable-totp",
+                    disabled: accessV2 && privileged,
                     label: t("turnOff"),
                     tone: "danger",
                     onPress: () =>
@@ -324,9 +326,9 @@ export function SecurityCenter() {
           <Button type="button" variant="secondary" shape="rounded" onClick={startAddEmail}>
             {t("addEmail")}
           </Button>
-          <Button type="button" variant="secondary" shape="rounded" onClick={startAddPhone}>
+          {!accessV2 && <Button type="button" variant="secondary" shape="rounded" onClick={startAddPhone}>
             {t("addPhone")}
-          </Button>
+          </Button>}
           {passkeySupported && (
             <Button type="button" variant="secondary" shape="rounded" loading={pending} onClick={() => void addPasskey()}>
               {t("addPasskey")}
@@ -421,6 +423,8 @@ export function SecurityCenter() {
           </div>
         </div>
       )}
+
+      {accessV2 && <AccessSecurity setupPassword={setupPassword} guardian={guardian} needsPairing={needsPairing} />}
 
       <h2 className="mb-4 mt-8 border-t border-default pt-6 font-heading text-lg font-semibold text-ink">
         {t("connectHeading")}

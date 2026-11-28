@@ -33,7 +33,7 @@ import {
   lessonSessionExplainers,
   lessonSessionExplanationRequests,
 } from "@aivo/db";
-import { RENDERER_VERSION, RENDER_LANGUAGES } from "@aivo/lesson-media-render";
+import { PLATFORM_NARRATION_LANGUAGES, RENDERER_VERSION, RENDER_LANGUAGES } from "@aivo/lesson-media-render";
 
 export const RENDITION_SET = "standard-v1" as const;
 
@@ -80,6 +80,14 @@ export function renderRetryDelayMs(attempts: number): number {
   return Math.min(30 * 60_000, 30_000 * 2 ** Math.max(0, attempts - 1));
 }
 
+function ownedTtsConfigured(env: EnvSource): boolean {
+  return Boolean(
+    env.AIVO_OWNED_TTS_URL?.trim() ||
+      (env.AIVO_OWNED_TTS_ENABLED === "true" &&
+        Boolean(env.AIVO_MODEL_GATEWAY_URL?.trim() || env.AI_SVC_URL?.trim())),
+  );
+}
+
 /**
  * Admit (or coalesce onto) the render job for one shared asset. Never throws
  * for a policy outcome: refusals are typed `unavailable` reasons.
@@ -96,14 +104,16 @@ export async function requestExplainerRender(
   if (!asset) return { status: "unavailable", reasonCode: "asset_not_found" };
   if (asset.status !== "active") return { status: "unavailable", reasonCode: "asset_retired" };
   if (asset.generationStrategy !== "profile_cell") return { status: "unavailable", reasonCode: "session_unique_not_rendered" };
-  if (!(RENDER_LANGUAGES as readonly string[]).includes(String(asset.locale).split("-")[0]!)) {
+  const lang = String(asset.locale || "en").trim().toLowerCase().split(/[-_]/)[0] || "en";
+  const hasOwnedTts = ownedTtsConfigured(env);
+  const allowedLanguages: readonly string[] = hasOwnedTts ? PLATFORM_NARRATION_LANGUAGES : RENDER_LANGUAGES;
+  if (!allowedLanguages.includes(lang)) {
     return { status: "unavailable", reasonCode: "language_unsupported" };
   }
   // World-language lessons teach a TARGET language whose pronunciation is
-  // material to the construct; the only qualified narration voice is English,
-  // so their explanations stay storyboard/transcript (device voice) and are
-  // never rendered with a mispronouncing synthetic voice.
-  if (TARGET_LANGUAGE_TUTORS.has(asset.tutorSlug)) {
+  // material to the construct; only owned multi-language TTS qualifies, never
+  // English-only libflite.
+  if (TARGET_LANGUAGE_TUTORS.has(asset.tutorSlug) && !hasOwnedTts) {
     return { status: "unavailable", reasonCode: "target_language_voice_unqualified" };
   }
 
@@ -405,7 +415,15 @@ export async function cancelSessionRenderJobs(
 
 /** The current render state + active renditions of one asset. */
 export async function renderStateForAsset(db: any, assetId: string): Promise<{
-  job: { id: string; status: RenderJobStatus; lastError: string | null; attempts: number; maxAttempts: number } | null;
+  job: {
+    id: string;
+    status: RenderJobStatus;
+    lastError: string | null;
+    attempts: number;
+    maxAttempts: number;
+    queuedAt: Date | null;
+    startedAt: Date | null;
+  } | null;
   renditions: Array<typeof lessonExplainerRenditions.$inferSelect>;
 }> {
   const [job] = await db
@@ -421,7 +439,15 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
           .where(and(eq(lessonExplainerRenditions.jobId, job.id), eq(lessonExplainerRenditions.status, "active")))
       : [];
   return {
-    job: { id: job.id, status: job.status as RenderJobStatus, lastError: job.lastError ?? null, attempts: job.attempts, maxAttempts: job.maxAttempts },
+    job: {
+      id: job.id,
+      status: job.status as RenderJobStatus,
+      lastError: job.lastError ?? null,
+      attempts: job.attempts,
+      maxAttempts: job.maxAttempts,
+      queuedAt: job.queuedAt ?? null,
+      startedAt: job.startedAt ?? null,
+    },
     renditions,
   };
 }

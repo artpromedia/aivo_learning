@@ -8,10 +8,19 @@ export enum Role {
   DISTRICT_ADMIN = "DISTRICT_ADMIN",
   SCHOOL_ADMIN = "SCHOOL_ADMIN",
   SPED_LEAD = "SPED_LEAD",
+  // Caseload-scoped school support roles (Prompt J2)
+  COUNSELOR = "COUNSELOR",
+  PARAPROFESSIONAL = "PARAPROFESSIONAL",
+  CASE_MANAGER = "CASE_MANAGER",
   // Sponsor-org admins (§12.3): same scope a DISTRICT_ADMIN holds over its
   // tenant, but for a nonprofit / foundation sponsor tenant.
   NONPROFIT_ADMIN = "NONPROFIT_ADMIN",
   FOUNDATION_ADMIN = "FOUNDATION_ADMIN",
+  // Sponsor community facilitator (CMP10): least-privilege cohort-scoped role
+  // managed by NONPROFIT_ADMIN / FOUNDATION_ADMIN. Sees cohort summaries and
+  // logs audited non-clinical session check-ins; never accesses billing, IEP
+  // legal records, COPPA consent, or account erasure.
+  COMMUNITY_FACILITATOR = "COMMUNITY_FACILITATOR",
   SALES = "SALES",
   MARKETING = "MARKETING",
   CUSTOMER_CARE = "CUSTOMER_CARE",

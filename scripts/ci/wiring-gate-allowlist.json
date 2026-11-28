@@ -1,0 +1,185 @@
+{
+  "$comment": "Reason-backed allowlist for scripts/ci/check-wiring-gate.mjs (Handoff Section 4 Rule 7). Every entry MUST include file, symbol, and a non-empty reason.",
+  "entries": [
+    {
+      "file": "services/ai-svc/src/ai_svc/routes/generate.py",
+      "symbol": "lesson_target_kwargs",
+      "reason": "LJ WS1 FastAPI helper called internally by generate.py route handlers and directly exercised by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/routes/homework.py",
+      "symbol": "homework_capabilities",
+      "reason": "LJ WS5 FastAPI route handler registered via @router.get('/homework/capabilities') decorator and dispatched by FastAPI router."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
+      "symbol": "word_problem_keys",
+      "reason": "LJ WS5 answer-withholding helper invoked inside homework_answer_withholding.py and verified directly by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
+      "symbol": "prose_stem",
+      "reason": "LJ WS5 answer-withholding prose normalization helper invoked inside homework_answer_withholding.py and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
+      "symbol": "prose_content_words",
+      "reason": "LJ WS5 answer-withholding prose tokenizer invoked inside homework_answer_withholding.py and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
+      "symbol": "prose_key_stated",
+      "reason": "LJ WS5 answer-withholding prose detector invoked inside homework_answer_withholding.py and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_answer_withholding.py",
+      "symbol": "on_own_quantities",
+      "reason": "LJ WS5 answer-withholding quantity guard invoked inside homework_answer_withholding.py and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/subject_activity_catalog.py",
+      "symbol": "NativeActivity",
+      "reason": "LJ WS6 dataclass used internally by subject_activity_catalog.py (which is wired into prompt_builder.py) and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/subject_activity_catalog.py",
+      "symbol": "SubjectCatalog",
+      "reason": "LJ WS6 dataclass used internally by subject_activity_catalog.py (wired into prompt_builder.py) and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/subject_activity_catalog.py",
+      "symbol": "resolve_subject_key",
+      "reason": "LJ WS6 subject key normalizer used internally by build_subject_activity_block (wired into prompt_builder.py) and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/subject_activity_catalog.py",
+      "symbol": "catalog_for",
+      "reason": "LJ WS6 catalog lookup used internally by build_subject_activity_block (wired into prompt_builder.py) and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/subject_activity_catalog.py",
+      "symbol": "missing_kind_requests",
+      "reason": "LJ WS6 coverage helper exported for catalog completeness checks and unit tests."
+    },
+    {
+      "file": "services/math-recognizer-svc/src/services/handwriting-provider.ts",
+      "symbol": "HANDWRITING_REQUEST_SCHEMA",
+      "reason": "LJ WS7 Step 0 schema constant ('aivo.handwriting-read/1') used inside handwriting-provider.ts and verified by contract tests."
+    },
+    {
+      "file": "services/math-recognizer-svc/src/services/handwriting-provider.ts",
+      "symbol": "OwnedHandwritingReader",
+      "reason": "LJ WS7 owned handwriting reader class instantiated via createOwnedHandwritingReaderFromEnv() in server.ts and tested directly."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_OCR_AVAILABILITY",
+      "reason": "LJ WS5 Step 0 shared contract enum used in homework-contracts.ts JSON schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_REVEAL_VERIFICATION_LEVELS",
+      "reason": "LJ WS5 Step 0 shared contract enum used in homework-contracts.ts JSON schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_REVEAL_POLICY_SETTERS",
+      "reason": "LJ WS5 Step 0 shared contract enum used in homework-contracts.ts JSON schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_STEP_STATUSES",
+      "reason": "LJ WS5 Step 0 shared contract enum used in homework-contracts.ts JSON schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_HINT_RUNGS",
+      "reason": "LJ WS5 Step 0 shared contract enum used in homework-contracts.ts JSON schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_ADAPTATION_REASONS",
+      "reason": "LJ WS5 Step 0 shared contract enum used in homework-contracts.ts JSON schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "homeworkStepPlanJsonSchema",
+      "reason": "LJ WS5 Step 0 OpenAPI/Fastify JSON schema exported for contract validation and downstream route parity."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "homeworkHelperReplyJsonSchema",
+      "reason": "LJ WS5 Step 0 OpenAPI/Fastify JSON schema exported for contract validation and downstream route parity."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "homeworkRevealPolicyPutJsonSchema",
+      "reason": "LJ WS5 Step 0 OpenAPI/Fastify JSON schema exported for contract validation and downstream route parity."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-reveal-policy.ts",
+      "symbol": "DEFAULT_REVEAL_POLICY",
+      "reason": "LJ WS5 default reveal-policy constant used inside homework-reveal-policy.ts and asserted by policy tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-reveal-policy.ts",
+      "symbol": "setHomeworkRevealPolicyReaderForTests",
+      "reason": "LJ WS5 explicit test seam for injecting reveal-policy storage in unit tests without live Postgres."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-solution-reveal.ts",
+      "symbol": "attemptShowsWork",
+      "reason": "LJ WS5 work-evidence helper invoked inside homework-solution-reveal.ts and exercised by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-solution-reveal.ts",
+      "symbol": "turnInAttempts",
+      "reason": "LJ WS5 turn-in attempt helper invoked inside homework-solution-reveal.ts and exercised by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-step-plan.ts",
+      "symbol": "HOMEWORK_STEP_PROMPTS",
+      "reason": "LJ WS5 step prompt table used inside homework-step-plan.ts and verified by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-step-plan.ts",
+      "symbol": "homeworkItemKind",
+      "reason": "LJ WS5 item classifier used inside homework-step-plan.ts and verified by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-step-plan.ts",
+      "symbol": "isHelperIntent",
+      "reason": "LJ WS5 intent type-guard used inside homework-step-plan.ts and verified by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-turn-in.ts",
+      "symbol": "TURN_IN_HISTORY",
+      "reason": "LJ WS5/WS7 in-memory turn-in history key constant used inside homework-turn-in.ts and verified by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-turn-in.ts",
+      "symbol": "turnInsOf",
+      "reason": "LJ WS5/WS7 turn-in history reader used inside homework-turn-in.ts and verified by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/routes/homework-reveal-policy.ts",
+      "symbol": "authorizeRevealPolicyAdult",
+      "reason": "LJ WS5 RBAC guard invoked inside homework-reveal-policy.ts route handlers and verified directly by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/routes/homework.ts",
+      "symbol": "servedProblemRows",
+      "reason": "LJ WS5 helper invoked inside homework.ts route handlers and verified directly by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/routes/homework.ts",
+      "symbol": "homeworkAdaptationOf",
+      "reason": "LJ WS5 helper invoked inside homework.ts route handlers and verified directly by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/routes/homework.ts",
+      "symbol": "fetchHomeworkOcrAvailability",
+      "reason": "LJ WS5 helper invoked inside homework.ts route handlers to query ai-svc OCR capabilities and verified by unit tests."
+    }
+  ]
+}

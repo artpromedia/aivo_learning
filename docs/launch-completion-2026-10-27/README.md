@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Launch operations implementation
 
 Built on backend branch `codex/launch-backend-a0b6361`, commit `b560307b21807af61e483a09b5d1645dd1b503ef`. This is a stacked backend change; it does not merge the preceding PRs, deploy a release, issue refunds, erase customer records, approve model rights, or certify launch.

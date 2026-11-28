@@ -241,10 +241,11 @@ describe("learner tutor catalog uses the effective per-learner plan", {
       const res = await catalog(family.learner.id, family);
       assert.equal(res.statusCode, 200, res.body);
       const payload = res.json<LearnerEntitlementPayload>();
-      assert.equal(payload.plan, type === "B2C_FAMILY" ? "free" : "enterprise");
+      // D-24 / J1.5: universal Free floor applies to every learner when enterprise coverage expires.
+      assert.equal(payload.plan, "free");
       assert.deepEqual(
         [...payload.effectiveTutors].sort(),
-        type === "B2C_FAMILY" ? ["cadence", "nova", "sage"] : [],
+        ["cadence", "nova", "sage"],
       );
     });
   }

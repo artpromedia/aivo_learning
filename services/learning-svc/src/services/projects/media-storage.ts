@@ -1,3 +1,4 @@
+import { eraseS3Object } from "@aivo/security/s3-erasure";
 /**
  * Private storage for E2 project media (photos of physical work, audio,
  * drawings, PDFs). Same posture as the scratch-pad store
@@ -156,15 +157,7 @@ function s3MediaStorage(bucket: string): MediaStorage {
     async delete(key) {
       check(key);
       const { mod, client } = await s3();
-      try {
-        await client.send(new mod.HeadObjectCommand({ Bucket: bucket, Key: key }));
-      } catch (err) {
-        const name = (err as { name?: string }).name;
-        if (name === "NotFound" || name === "NoSuchKey") return "absent";
-        throw err;
-      }
-      await client.send(new mod.DeleteObjectCommand({ Bucket: bucket, Key: key }));
-      return "deleted";
+      return eraseS3Object(client, mod, bucket, key);
     },
     async promote(fromKey, toKey, contentType) {
       check(fromKey);
@@ -180,7 +173,7 @@ function s3MediaStorage(bucket: string): MediaStorage {
           MetadataDirective: "REPLACE",
         }),
       );
-      await client.send(new mod.DeleteObjectCommand({ Bucket: bucket, Key: fromKey }));
+      await eraseS3Object(client, mod, bucket, fromKey);
     },
   };
 }

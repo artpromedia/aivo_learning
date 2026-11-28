@@ -41,6 +41,8 @@ import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } fr
 import { taskUnderstandingSchema } from "./task-support/understanding.js";
 import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
 import { teachingSegmentSchema } from "./teaching-segment.js";
+import { expectedAnswerFormSchema, workModeSchema } from "./work-mode.js";
+import type { SubjectCheckSpec } from "@aivo/scoring";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -117,6 +119,11 @@ export const STEP_KINDS = [
   "move",
   /** Rhythm pads, hear the beat, then echo it back. */
   "pads",
+  // WS7 additional lesson types (story & game step sets):
+  /** Narrative story episode beat (read/listen, optional branching prompt). */
+  "story",
+  /** Structured deterministic game challenge round (scored via keyed choice/order/scene). */
+  "game",
 ] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
@@ -461,6 +468,58 @@ export const stepSchema = z.object({
    * the reply written for each. The scene analogue of a choice's
    * `misconception`; stripped from the wire (a listed value is not the key).
    */
+  /**
+   * LS2, SERVER-HELD: the subject-native checker (`@aivo/scoring`
+   * subject-checker/1) that scores a typed or spoken constructed answer —
+   * math equivalence, CER, text evidence, code output, a phrase. Stripped
+   * from the wire like every other key.
+   */
+  subjectCheck: z
+    .custom<SubjectCheckSpec>((v) => typeof v === "object" && v !== null && typeof (v as { kind?: unknown }).kind === "string")
+    .optional(),
+  /**
+   * LJ WS6 (SUB-04), SERVER-HELD: rubric + model_review specification for
+   * open-ended scored steps where deterministic checking is impossible.
+   * Stripped from the wire like `subjectCheck`.
+   */
+  rubricReview: z
+    .object({
+      subject: z.string().min(1),
+      rubricCriteria: z.array(z.string().min(1)).min(1).max(6),
+      requiresModelReview: z.literal(true),
+      modelReviewMode: z.enum(["model_review", "adult_or_model_review"]).default("model_review"),
+    })
+    .optional(),
+  /**
+   * LJ WS6 (SUB-04): explicit justification when a step of a normally-scored
+   * kind is intentionally unscored (e.g., pure breathing/warm-up check-in).
+   */
+  unscoredReason: z.string().min(1).optional(),
+  /**
+   * LJ WS6 (SUB-06): canonical Studio tool kind including speech, listening,
+   * movement, and performance modalities for non-core subjects.
+   */
+  studioToolKind: z
+    .enum([
+      "welcome",
+      "teach",
+      "story",
+      "game",
+      "mark",
+      "order",
+      "model",
+      "board",
+      "sketch",
+      "observe",
+      "instruments",
+      "compose",
+      "speak",
+      "speech",
+      "listening",
+      "movement",
+      "performance",
+    ])
+    .optional(),
   responseMisconceptions: z
     .array(z.object({ value: z.union([z.number(), z.string()]), id: z.string().min(1), feedback: z.string().min(1) }))
     .max(8)
@@ -506,6 +565,51 @@ export const stepSchema = z.object({
    * independent constructed-response claim.
    */
   evidenceForm: evidenceFormSchema.optional(),
+  /**
+   * LJ WS7 (INK-01, INK-05, LJ-D6): working-surface mode for this step
+   * (`none` | `scratch` | `show_work` | `answer_by_ink`). Client-visible;
+   * carries no answer key.
+   */
+  workMode: workModeSchema.optional(),
+  /** LJ WS7: expected shape of the learner's turned-in ink/scratch work. */
+  expectedAnswerForm: expectedAnswerFormSchema.optional(),
+  /** WS7: structured narrative episode beat for `story` steps. */
+  storyBeat: z
+    .object({
+      episodeTitle: z.string().min(1),
+      narrator: z.string().min(1),
+      paragraphs: z.array(z.string().min(1)).min(1).max(6),
+      choicePrompt: z.string().min(1).optional(),
+    })
+    .optional(),
+  /** WS7: structured deterministic game challenge round metadata for `game` steps. */
+  gameRound: z
+    .object({
+      mechanic: z.enum(["match_pair", "target_builder", "path_choice", "sorting_sprint"]),
+      roundNumber: z.number().int().min(1),
+      totalRounds: z.number().int().min(1),
+      goalLabel: z.string().min(1),
+      scoreTarget: z.number().int().min(1).optional(),
+      rules: z.array(z.string().min(1)).min(1).max(4),
+    })
+    .optional(),
+  /** LJ WS4 Step 0 (C-B2): explicit guided worked-example semantics ("I'll start, you finish"). */
+  guidedWorkedExample: z
+    .object({
+      pattern: z.enum(["faded_worked_example", "i_start_you_finish"]),
+      tutorTurnPrompt: z.string().min(1),
+      learnerTurnPrompt: z.string().min(1),
+      blanks: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            hint: z.string().min(1).optional(),
+            expectedAnswer: z.string().min(1).optional(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 export type { DomainTaskSupportBinding };
@@ -559,6 +663,32 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
     if (!lesson.steps.some((s) => s.stage === "reflect")) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include a reflect-stage step" });
     }
+    // LJ WS4 Step 0 (C-B1): require at least one non-scored teach step in the
+    // learn stage before the first independent scored step (practice/show, or
+    // any scored step placed in learn).
+    const firstTeachIdx = lesson.steps.findIndex(
+      (s) => s.stage === "learn" && !isScoredKind(s.kind),
+    );
+    const firstIndependentScoredIdx = lesson.steps.findIndex(
+      (s) =>
+        isScoredKind(s.kind) &&
+        s.kind !== "guided" &&
+        s.kind !== "exit" &&
+        (s.stage === "learn" || s.stage === "practice" || s.stage === "show"),
+    );
+    if (firstTeachIdx === -1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: "lesson must include at least one non-scored teach step in the learn stage before independent practice",
+      });
+    } else if (firstIndependentScoredIdx !== -1 && firstIndependentScoredIdx < firstTeachIdx) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: `step ${lesson.steps[firstIndependentScoredIdx]!.id}: independent scored step cannot appear before the learn-stage teach step`,
+      });
+    }
     const scored = lesson.steps.filter((s) => isScoredKind(s.kind));
     if (scored.length === 0) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include at least one scored activity step" });
@@ -570,6 +700,19 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: `step ${step.id}: mcq/guided steps need a correct choice`,
+        });
+      }
+      // WS7: deterministic game steps must declare a keyed choice, order answer, scene, or evidence form.
+      if (
+        step.kind === "game" &&
+        !step.evidenceForm &&
+        !step.scene &&
+        !(step.choices ?? []).some((c) => c.correct) &&
+        !(step.items?.length && step.answer?.length)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `step ${step.id}: game steps need a correct choice, order answer, scene, or evidence form`,
         });
       }
       // Scene-backed order steps (Pixel code plans) are evaluated by the
@@ -613,7 +756,9 @@ export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "activity" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "rubricReview" | "activity" | StepServerHeldCopyField> & {
+  /** Input format only. The checker, target answer and rubric stay on the server. */
+  subjectResponseKind?: SubjectCheckSpec["kind"];
   /** generated-activity/v1 without its server-held rubric. */
   activity?: ClientStepActivity;
   /** Exact tutor_served_surfaces row pin, only when supplied by the server. */
@@ -641,7 +786,9 @@ export function isScoredKind(kind: StepKind): boolean {
     // Stage manipulative scenes are checked deterministically by the
     // stage engine and feed the same ladder; move/pads/ink stay
     // accepted-not-graded (learner-paced, never marked wrong).
-    kind === "manipulate"
+    kind === "manipulate" ||
+    // WS7: structured deterministic game challenge rounds are scored on the same ladder.
+    kind === "game"
   );
 }
 
@@ -1622,6 +1769,23 @@ export interface AnswerReveal {
   sceneResponse?: SceneResponse;
 }
 
+/** LS2: a subject-native checker's verdict on constructed work (codes, never learner text). */
+export interface SubjectCheckReceipt {
+  checkerVersion: string;
+  kind: string;
+  outcome: "met" | "not_met" | "outside_rubric";
+  misconceptionCode: string | null;
+  revisionPrompt: string | null;
+  revisable: boolean;
+}
+
+/** LS4: effort recognition for revising a wrong attempt into a correct one. */
+export interface EffortReward {
+  kind: "revised_to_correct";
+  attemptsBeforeCorrect: number;
+  message: string;
+}
+
 export interface AnswerResponse {
   scoringVersion?: "response-validity/v1";
   responseInterpretation?: ResponseInterpretation;
@@ -1648,6 +1812,19 @@ export interface AnswerResponse {
   /** Adaptive continuation: when set, the client replaces steps[stepIndex+1..]. Projected like the lesson. */
   replacementSteps: ClientStep[] | null;
   completed: boolean;
+  /**
+   * LS2: what a subject-native checker made of a typed or spoken answer —
+   * the stable misconception code and what to do on the next try.
+   */
+  subjectCheck?: SubjectCheckReceipt | null;
+  /**
+   * LS4: repeated sub-2s wrong answers. A non-punitive cue to slow down;
+   * scoring is unchanged. Never set for AAC, switch, partner-assisted,
+   * NON_VERBAL, PRE_SYMBOLIC or extra-wait-time learners.
+   */
+  rapidGuessSlowdown?: true;
+  /** LS4: a wrong attempt revised into a correct one earns effort recognition. */
+  effortReward?: EffortReward | null;
   usage?: { remainingSeconds: number | null; exhausted: boolean } | null;
   /**
    * C04: the canonical durable receipt for this verdict — the row the

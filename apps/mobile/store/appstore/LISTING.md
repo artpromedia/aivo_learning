@@ -51,8 +51,8 @@ iep,special education,adaptive,tutor,dyslexia,autism,adhd,math,reading,homeschoo
 ## Promotional text (170 max — editable without review)
 
 ```
-New: homework help that reads photos and PDFs, sign-in with phone, Apple,
-Google, or Microsoft, and faster, more reliable lessons.
+New: homework help that reads photos and PDFs, sign-in with email code,
+Apple, Google, or Microsoft, and faster, more reliable lessons.
 ```
 
 ## Description (4,000 max)
@@ -92,15 +92,16 @@ FAMILY CONTROLS
 
 - Children use simple profiles with a PIN their parent sets - no child
   email, phone number, or password.
-- Parents manage consent, review and correct what AIVO knows, and export
-  or delete data anytime.
+- Parents manage consent, review and correct what AIVO knows, export
+  learner records, and request account deletion anytime in Settings.
 
 PRIVACY AND CONTROL
 
 AIVO adapts lessons using observable learning signals: practice results,
 chosen breaks, and supports your family approves. It never infers emotions
-or diagnoses. Parents review and correct everything AIVO knows, and can
-export or delete it anytime. AIVO does not sell learner data or use
+or diagnoses. Parents review and correct what AIVO knows, can export
+learner records, and can request account deletion anytime in Settings or at
+app.aivolearning.com/delete-account. AIVO does not sell learner data or use
 personally identifiable learner data to train third-party foundation
 models. Security and compliance status, including what is still in
 progress, is published at aivolearning.com/trust.
@@ -130,8 +131,8 @@ For a first version, leave What's New empty unless App Store Connect asks
 for it.
 
 ```
-- New ways to sign in: email code, phone (SMS code), or Apple, Google, and
-  Microsoft - alongside email + password
+- New ways to sign in: email code, or Apple, Google, and Microsoft -
+  alongside email + password
 - Homework help now reads photos, pictures, and PDFs - snap it, upload it,
   and work through it together
 - Fixed a sign-in error some users saw; a problem on one screen no longer

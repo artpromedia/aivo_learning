@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Verification report
 
 Evidence is recorded separately for **design**, **code**, **integration**, **deployed execution** and **operational qualification**. A row is never promoted past the evidence it cites. Candidate identity: branch `claude/funny-feynman-mogycf` on top of `6c6d94cbd87ea3e84168c609e46e5cdd86272bab`; local environment: PostgreSQL 16.15, Node 22.22, pnpm 10.26.1, Python 3.13 (mastery-svc venv).

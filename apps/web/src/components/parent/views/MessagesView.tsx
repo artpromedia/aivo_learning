@@ -29,6 +29,7 @@ import { Spinner } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
+import { NewParentMessage } from "./messages/NewParentMessage";
 import { ThreadBanner } from "./messages/ThreadBanner";
 import { useParticipantsLine } from "./messages/participantsLine";
 import { useSubjectLabel } from "./messages/subjectLabel";
@@ -233,6 +234,7 @@ export function MessagesView() {
       <p className="mt-1 text-base text-muted">
         {scope === "child" ? t("subtitle", { learner: name }) : t("scope.householdSubtitle")}
       </p>
+      {scope === "child" && activeLearnerId && <NewParentMessage key={activeLearnerId} learnerId={activeLearnerId} name={name} onSent={convos.reload} />}
       </header>
 
       <div className="mt-3 inline-flex rounded-sm border border-default bg-surface p-1" role="group" aria-label={t("scope.label")}>

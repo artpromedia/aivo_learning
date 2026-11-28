@@ -1,3 +1,4 @@
+import { missingSsoSettings, staffSsoRequired } from "./auth/sso-config";
 import { parseAllowedHosts } from "./host";
 import { hasValidPlatformSessionSecret } from "./auth/cookie-crypto";
 
@@ -68,7 +69,8 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   if (!env.JWT_PRIVATE_KEY) missing.push("JWT_PRIVATE_KEY");
   if (!env.INTERNAL_SERVICE_KEY) missing.push("INTERNAL_SERVICE_KEY");
   if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
-  return missing;
+  if (staffSsoRequired(env)) missing.push(...missingSsoSettings(env));
+  return [...new Set(missing)];
 }
 
 /**

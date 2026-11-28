@@ -8,6 +8,7 @@
  * exactly that (no fabricated "synced" claim).
  */
 import * as React from "react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { CanvasInk, type CanvasInkValue } from "@aivo/learner-ui";
@@ -30,6 +31,7 @@ export function ScratchpadOverlay({
   onClose: () => void;
 }) {
   const t = useTranslations("learner.lesson");
+  const dialogRef = useFocusTrap<HTMLDivElement>({ active: true, onClose });
   const [value, setValue] = React.useState<CanvasInkValue>(() => {
     try {
       const raw = window.localStorage.getItem(storageKey(sessionId));
@@ -52,6 +54,8 @@ export function ScratchpadOverlay({
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="presentation">
       <div aria-hidden className="absolute inset-0" style={{ background: "rgba(26,26,46,0.45)" }} onClick={onClose} />
       <div
+        ref={dialogRef}
+        aria-modal="true"
         role="dialog"
         aria-label={t("scratchpadTitle")}
         className="relative w-[min(780px,94vw)] rounded-lg p-4 shadow-[0_24px_70px_rgba(26,26,46,0.4)]"

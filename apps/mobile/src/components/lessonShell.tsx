@@ -9,6 +9,7 @@
  * from the shared `learner.lesson.*` catalog (already localized in all ten
  * languages), so web and mobile speak with one voice.
  */
+import { SubjectResponse } from "./SubjectResponse";
 import * as React from "react";
 import type { LessonRewards } from "@/lib/api/lesson-shell";
 import type { LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
@@ -35,7 +36,7 @@ import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { speechTargetOf } from "@/lib/speech-target";
-import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { BridgeToolNative } from "@mobile/components/BridgeToolNative";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
@@ -50,6 +51,7 @@ import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 import { GeneratedActivityWorkspaceNative, GeneratedStudioWorkspaceNative, type GeneratedWorkspaceProps } from "@mobile/components/lessonShellGeneratedActivity";
+import { StoryStepPanelNative, GameStepPanelNative } from "@mobile/components/StoryAndGameStepPanelsNative";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -83,6 +85,7 @@ export function PrimaryCtaLabel({ label, minHeight }: { label: string; minHeight
 // ---------------------------------------------------------------------------
 
 export interface StepActivityProps {
+  subjectInputRef?: React.Ref<TextInput>;
   /** The gated lesson stage uses typed-input scratch work; legacy callers retain InkCanvasNative. */
   learnerStageV1?: boolean;
   step: Step;
@@ -320,6 +323,10 @@ export function StepActivity(rawProps: StepActivityProps) {
   }
   // Read before the switch narrows `step` to `never` in the default branch.
   const stepKind: unknown = step.kind;
+  if (step.subjectResponseKind) {
+    return <SubjectResponse inputRef={props.subjectInputRef} key={step.id} kind={step.subjectResponseKind} disabled={props.awaitingNext}
+      onCheck={text => props.onAnswer({ text }, "type")} />;
+  }
   switch (step.kind) {
     case "welcome":
       return <WelcomeCard {...props} />;
@@ -489,6 +496,31 @@ export function StepActivity(rawProps: StepActivityProps) {
         );
       }
       return <SceneFallbackCard {...props} />;
+    case "story":
+      return (
+        <StoryStepPanelNative
+          step={step}
+          tutor={props.tutor}
+          largeText={Boolean(props.renderProfile?.largeText)}
+          reducedChoices={Boolean(props.renderProfile?.reducedChoices)}
+          awaitingNext={props.awaitingNext}
+          pickMode={responseInputMode(props.responseMethod)}
+          onAnswer={(response, inputMode) => void props.onAnswer(response, inputMode)}
+          onReadAloud={(text) => speak(text)}
+        />
+      );
+    case "game":
+      return (
+        <GameStepPanelNative
+          step={step}
+          tutor={props.tutor}
+          largeText={Boolean(props.renderProfile?.largeText)}
+          reducedChoices={Boolean(props.renderProfile?.reducedChoices)}
+          awaitingNext={props.awaitingNext}
+          pickMode={responseInputMode(props.responseMethod)}
+          onAnswer={(response, inputMode) => void props.onAnswer(response, inputMode)}
+        />
+      );
     default:
       return <UnknownActivityCard {...props} surface="step" kind={stepKind} />;
   }
@@ -1888,7 +1920,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
   }, []);
 
   return (
-    <Modal visible transparent animationType={fade ? "fade" : "slide"} onRequestClose={onKeepGoing}>
+    <Modal visible transparent animationType={fade ? "fade" : "slide"} onRequestClose={onKeepGoing}><ScanModalScope>
       <View style={s.sheetWrap}>
         {/* The scrim is the "leave without choosing" path = keep going, so it
             stays in the scan cycle too (same rule as the "⋯" sheet). */}
@@ -1897,7 +1929,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
         </ScanTarget>
         <View
           style={[s.sheet, { paddingBottom: Math.max(insets?.bottom ?? 0, 26) }]}
-          accessibilityViewIsModal
+          accessibilityViewIsModal onAccessibilityEscape={onKeepGoing}
           accessibilityLabel={title}
           testID="agent-offer-sheet"
         >
@@ -1925,7 +1957,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
           <ScanControlBar inline />
         </View>
       </View>
-    </Modal>
+    </ScanModalScope></Modal>
   );
 }
 

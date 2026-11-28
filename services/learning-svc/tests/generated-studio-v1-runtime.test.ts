@@ -76,13 +76,13 @@ const code = (expected: string) => (error: unknown) => (error instanceof LessonC
 /** SHA-256 of each installed file. A new bundle version replaces the directory and these values together. */
 const INSTALLED = {
   "index.ts": "679b8c5d1b9b84d878694b0dbc959f49bf280585700ff00ce24d4bb4a29ae38e",
-  "model-kit/compile.ts": "9388a53d8cfa8fea185cac891c22002e378add9ae26890dfcc7d6a0c2d37adaf",
+  "model-kit/compile.ts": "09d837950c3ba6a69924260f71217363837656c063a263bf13df8cdc21394887",
   "model-kit/generate.ts": "834b9f14708736466dd777e3f483f4e63225df1a4c71e9a3e19344814f1acc09",
   "model-kit/prompt.ts": "7ece3a2338b83ff415903bf4afea5b229ad87e5a21fcb02d8250de1bb7947815",
   "model-kit/schema/lesson-v1.json": "29ff7c14c20a1a6f52af1489a23a3200fa5c2ebd05cd654cbcb5043a43d3fab8",
   "model-kit/validate.ts": "238604bf642709b7fc2fe61c98f61e4b4945ae209743e0168f9617bd91a3847b",
   "src/core/instrument.ts": "72e98da9daf6a1817d66fee406f3ca69edac2f1b0095d5c95a74a497a3aaa295",
-  "src/core/projectServedLesson.ts": "e745cee58a46f33947603cf8706e43ed69004c7a2022ff761c01191be6e1a896",
+  "src/core/projectServedLesson.ts": "fd1957c173ddd4569c217156a0bb248f572d0da54a90fb471ff0279418d65d00",
   "src/core/types.ts": "a269779c74721801a3db1600c1c92250bc468fc3494d7ae0de0ddc8aa1267867",
 } as const;
 

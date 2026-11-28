@@ -2,35 +2,20 @@
  * GroundingReceipt — the durable proof object bound to every generated
  * (and, cheaply, authored/fallback) lesson serve (Workstream 8).
  *
- * LOCAL MIRROR: `@aivo/aivo-intelligence-contracts` does not yet ship a
- * GroundingReceipt/ValidatorVerdict shape (this workstream's ownership is
- * services/learning-svc + services/curriculum-svc only; packages/** lands
- * in a parallel contracts workstream). This type mirrors the shape agreed
- * in the Day-One packet (Workstream 8 §"Grounding receipt") field-for-field
- * so the orchestrator can flip callers onto the real contract type with no
- * shape change — only an import swap.
- *
- * TODO(contract-import): @aivo/aivo-intelligence-contracts — replace this
- * local `GroundingReceipt`/`ValidatorVerdict` with the shared contract
- * export once it lands, and register GROUNDING_GATES_VERSION /
- * GROUNDING_RECEIPT_VERSION in POLICY_VERSION_REGISTRY.
- *
- * PERSISTENCE NOTE: packages/db (schema + migrations) is out of this
- * workstream's ownership too, so this receipt is NOT a new table/column —
- * it is nested inside the EXISTING `generated_lesson_scripts.quality_log`
- * / `lesson_sessions.quality_gate_result` jsonb columns learning-svc
- * already writes on every serve (see lesson-script-generator.ts `save()`
- * and lesson-shell.ts's session insert). A future migration can promote it
- * to first-class columns without changing this shape.
+ * Uses the canonical `GroundingOrigin` and `GroundingValidatorVerdict` contract
+ * primitives from `@aivo/aivo-intelligence-contracts`, persisted inside the
+ * `generated_lesson_scripts.quality_log` / `lesson_sessions.quality_gate_result`
+ * jsonb columns written on every serve.
  */
+import type { GroundingOrigin } from "@aivo/aivo-intelligence-contracts";
 import type { ValidatorVerdict } from "./grounding-gates.js";
 import { semanticAlignmentOf, type SemanticAlignment } from "./objective-alignment-gate.js";
 
 export const GROUNDING_RECEIPT_VERSION = "grounding-receipt/1";
 
-export type ContentOrigin = "authored" | "generated" | "fallback";
+export type ContentOrigin = GroundingOrigin;
 
-/** TODO(contract-import): @aivo/aivo-intelligence-contracts GroundingReceipt. */
+/** Serve-time grounding receipt persisted in lesson quality_log / quality_gate_result. */
 export interface GroundingReceipt {
   receiptVersion: string;
   /** curriculum-svc's snapshot-content-hash version id, when reachable. */

@@ -1,3 +1,11 @@
+---
+status: archived
+owner: release-engineering
+last_verified: 2026-11-27
+---
+
+> **Archived on 2026-11-27.** Historical record, kept for reference. It is not current guidance and may contradict the code. Current documentation is indexed in `docs/README.md`.
+
 # Existing-owner map (F1–F7)
 
 Inventory taken on `main` at `6c6d94cbd87ea3e84168c609e46e5cdd86272bab` by reading

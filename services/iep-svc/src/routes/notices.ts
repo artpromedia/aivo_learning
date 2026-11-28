@@ -12,17 +12,19 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { IepPriorWrittenNotice } from "@aivo/iep-contracts";
-import { spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
+import { isTenantContextId, spedNoticeFamilyReceipts, withTenantContext, spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { requireStaffOnLearner } from "../lib/authz.js";
+import { requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
+import { familyReleasedNoticeWhere } from "../lib/family-release.js";
 import { validateDeliveryReport } from "../domain/notice-delivery.js";
 import { deterministicPwnNarrative, pwnBlockingIssues, pwnIssuanceIssues } from "../domain/compliance/pwn.js";
 import {
+  acknowledgeFamilyNoticeSchema,
   countersignIepPwnSchema,
   createIepNoticeSchema,
   createIepPwnSchema,
@@ -461,6 +463,36 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       return reply.send(issued.row);
     },
   );
+
+  app.post("/api/iep/family/:learnerId/notices/:noticeId/acknowledge",
+    { schema: acknowledgeFamilyNoticeSchema, preHandler: authenticate }, async (req, reply) => {
+      const claims = req.auth!;
+      const { learnerId, noticeId } = req.params as { learnerId: string; noticeId: string };
+      const { noticeType } = req.body as { noticeType: "procedural_safeguards" | "prior_written_notice" };
+      if (!isTenantContextId(claims.sub) || !isTenantContextId(claims.tenantId)) return reply.code(403).send({ error: "Forbidden" });
+      const result = await withTenantContext(db, claims.tenantId, async (tx) => {
+        const access = await requireGuardianOnLearner(tx as unknown as Database, claims, learnerId);
+        if (!access.allow || !access.relationships.includes("guardian") || !access.learner) return { status: 403 } as const;
+        const [notice] = await tx.select({ id: spedNotices.id }).from(spedNotices).where(and(
+          familyReleasedNoticeWhere(access.learner.tenantId, learnerId), eq(spedNotices.id, noticeId),
+          eq(spedNotices.noticeType, noticeType),
+        )).for("share");
+        if (!notice) return { status: 404 } as const;
+        const match = and(eq(spedNoticeFamilyReceipts.noticeId, noticeId), eq(spedNoticeFamilyReceipts.recipientId, claims.sub),
+          eq(spedNoticeFamilyReceipts.tenantId, access.learner.tenantId));
+        const [inserted] = await tx.insert(spedNoticeFamilyReceipts).values({
+          tenantId: access.learner.tenantId, recipientId: claims.sub, noticeId,
+        }).onConflictDoNothing().returning();
+        const receipt = inserted ?? (await tx.select().from(spedNoticeFamilyReceipts).where(match))[0];
+        if (!receipt) throw new Error("Family notice receipt could not be confirmed");
+        return { status: 200, tenantId: access.learner.tenantId, receipt, first: Boolean(inserted) } as const;
+      }, { userId: claims.sub });
+      if (result.status === 403) return reply.code(403).send({ error: "Forbidden" });
+      if (result.status === 404) return reply.code(404).send({ error: "Released notice not found" });
+      if (result.first) await emitIepAudit({ db, request: req, eventType: "IEP_FAMILY_NOTICE_RECEIPT", tenantId: result.tenantId,
+        learnerId, resourceId: noticeId, resourceType: "sped_notice", details: { noticeType } });
+      return reply.header("cache-control", "private, no-store").send({ noticeId, noticeType, acknowledgedAt: result.receipt.acknowledgedAt });
+    });
 
   app.post(
     "/api/iep/notices/:id/deliver",

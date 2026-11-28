@@ -266,17 +266,32 @@ test.describe("store actions (App Store / Google Play)", () => {
       expect(promptTop).toBeGreaterThanOrEqual(cardBottom - 1);
     }
     await expect(page.getByTestId("auth-language-control")).toBeVisible();
-    // Transient routes never carry the prompt. /signout renders a processing screen in
-    // both identity modes (it purges this browser's assessment drafts, and on Clerk also
-    // ends the provider session) that must stay clean, then replaces itself with /signin
-    // (which legitimately shows it). Wait for that replace: navigating on while it is
-    // still pending aborts the next page load. /verify-email renders under the same
-    // layout on both and is suppressed the same way.
-    await page.goto("/signout");
-    if (!/\/signin(?:[/?#]|$)/.test(page.url())) {
-      await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);
-      await page.waitForURL(/\/signin(?:[/?#]|$)/);
-    }
+    // Sign-out replaces its document once cleanup finishes. Observe that document
+    // through pagehide so a fast redirect cannot turn this into a check of /signin.
+    const signoutProbeKey = "e2e:signout-app-prompt";
+    await page.addInitScript(({ origin, key }) => {
+      if (location.origin !== origin || location.pathname !== "/signout") return;
+      const selector = '[data-testid="auth-app-prompt"]';
+      let seen = false;
+      const inspect = (records: MutationRecord[]) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node instanceof Element && (node.matches(selector) || node.querySelector(selector))) seen = true;
+          }
+        }
+      };
+      const observer = new MutationObserver(inspect);
+      observer.observe(document, { childList: true, subtree: true });
+      window.addEventListener("pagehide", () => {
+        inspect(observer.takeRecords());
+        observer.disconnect();
+        sessionStorage.setItem(key, seen || document.querySelector(selector) ? "shown" : "absent");
+      }, { once: true });
+    }, { origin: new URL(page.url()).origin, key: signoutProbeKey });
+    await page.goto("/signout", { waitUntil: "commit" });
+    await page.waitForURL(/\/signin(?:[/?#]|$)/);
+    expect(await page.evaluate((key) => sessionStorage.getItem(key), signoutProbeKey)).toBe("absent");
+    await expect(prompt).toHaveCount(CONFIGURED.length === 0 ? 0 : 1);
     await page.goto("/verify-email");
     await expect(page.getByTestId("auth-language-control")).toBeVisible();
     await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);

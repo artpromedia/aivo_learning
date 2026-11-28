@@ -1,3 +1,4 @@
+import { eraseS3Object } from "@aivo/security/s3-erasure";
 /**
  * Private object storage for kindergarten artifacts (R15 / R6), on the SAME
  * private store the scratch pad writes to (learning-svc
@@ -142,11 +143,11 @@ export function scratchPadKArtifactStore(env: Env = process.env): KArtifactStore
       }
     },
     async delete(key) {
+      if (!bucket() && ["production", "staging"].includes(env.NODE_ENV ?? "")) throw new Error("private_object_store_unconfigured");
       if (!isValidKArtifactKey(key)) throw new Error("invalid_storage_key");
       if (bucket()) {
         const { mod, client } = await s3();
-        // S3 DeleteObject is idempotent: a missing key answers 204.
-        await client.send(new mod.DeleteObjectCommand({ Bucket: bucket(), Key: key }));
+        await eraseS3Object(client, mod, bucket(), key);
         return;
       }
       const path = localPath(key);

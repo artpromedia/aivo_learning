@@ -618,31 +618,55 @@ export interface CanonicalMigratedRow {
  * no longer match the transform of its source row, and a source row that
  * changed after the run read it (a legacy write after migration — drift).
  */
-export function compareParity(plan: BackfillPlan, canonical: readonly CanonicalMigratedRow[]): { findings: ParityFinding[]; compared: number } {
+export function compareParity(plan: BackfillPlan, canonical: readonly CanonicalMigratedRow[], sourceLearners: readonly string[] = []) {
   const findings: ParityFinding[] = [];
   const have = new Map(canonical.map((row) => [`${row.canonicalTable}|${row.id}`, row]));
   const expected = new Set<string>();
-  let compared = 0;
-  const check = (canonicalTable: string, id: string, values: Record<string, unknown>, prov: Provenance) => {
-    expected.add(`${canonicalTable}|${id}`);
-    compared += 1;
-    const row = have.get(`${canonicalTable}|${id}`);
-    if (!row) return void findings.push({ kind: "missing_in_canonical", canonicalTable, canonicalId: id, sourceTable: prov.sourceTable, sourceId: prov.sourceId });
-    if (row.sourceDigest !== prov.sourceDigest) {
-      return void findings.push({ kind: "source_changed_since_apply", canonicalTable, canonicalId: id, sourceTable: prov.sourceTable, sourceId: prov.sourceId, detail: { migratedDigest: row.sourceDigest, sourceDigestNow: prov.sourceDigest } });
-    }
-    const differing = Object.keys(values).filter((k) => stableStringify(values[k] ?? null) !== stableStringify(row.values[k] ?? null));
-    if (differing.length > 0) findings.push({ kind: "content_differs", canonicalTable, canonicalId: id, sourceTable: prov.sourceTable, sourceId: prov.sourceId, detail: { fields: differing.sort() } });
-  };
-  for (const p of plan.plans) {
-    // A record attached to an existing plan head wrote no plan row to compare.
-    if (!p.attachedToExistingPlan) check("sped_iep_plans", p.planId, p.planValues, p.planProvenance);
-    for (const row of p.rows) check(row.canonicalTable, row.id, row.values, row.provenance);
+  const perLearner = new Map<string, { learnerId: string; expectedRows: number; canonicalRows: number; driftCount: number }>();
+  for (const learnerId of [...sourceLearners, ...plan.plans.map((p) => p.learnerId)]) {
+    perLearner.set(learnerId, { learnerId, expectedRows: 0, canonicalRows: 0, driftCount: 0 });
   }
   for (const row of canonical) {
-    if (!expected.has(`${row.canonicalTable}|${row.id}`) && row.canonicalTable !== "sped_iep_versions") {
-      findings.push({ kind: "unexpected_canonical_row", canonicalTable: row.canonicalTable, canonicalId: row.id, sourceTable: row.sourceTable ?? undefined, sourceId: row.sourceId ?? undefined });
+    const owner = perLearner.get(String(row.values.learnerId));
+    if (owner) owner.canonicalRows++;
+  }
+  const check = (learnerId: string, canonicalTable: string, id: string, values: Record<string, unknown>, prov: Provenance) => {
+    const summary = perLearner.get(learnerId)!;
+    summary.expectedRows++;
+    const key = `${canonicalTable}|${id}`;
+    expected.add(key);
+    const row = have.get(key);
+    const ref = { canonicalTable, canonicalId: id, sourceTable: prov.sourceTable, sourceId: prov.sourceId };
+    if (!row) {
+      findings.push({ kind: "missing_in_canonical", ...ref });
+    } else if (row.sourceDigest !== prov.sourceDigest) {
+      findings.push({ kind: "source_changed_since_apply", ...ref });
+    } else {
+      const differing = Object.keys(values).filter((field) => stableStringify(values[field] ?? null) !== stableStringify(row.values[field] ?? null));
+      if (row.sourceId !== prov.sourceId) differing.push("sourceId");
+      if (row.sourceTable !== prov.sourceTable) differing.push("sourceTable");
+      if (!differing.length) return;
+      findings.push({ kind: "content_differs", ...ref, detail: { fields: differing.sort() } });
+    }
+    summary.driftCount++;
+    const other = row && row.values.learnerId !== learnerId ? perLearner.get(String(row.values.learnerId)) : undefined;
+    if (other) other.driftCount++;
+  };
+  for (const p of plan.plans) {
+    if (!p.attachedToExistingPlan) check(p.learnerId, "sped_iep_plans", p.planId, { ...p.scope, ...p.planValues }, p.planProvenance);
+    check(p.learnerId, "sped_iep_versions", p.versionId, {
+      ...p.scope, planId: p.planId, planLearnerId: p.learnerId, planTenantId: p.scope.tenantId,
+      planDistrictId: p.scope.districtId, planSchoolId: p.scope.schoolId,
+    }, p.versionProvenance);
+    for (const row of p.rows) {
+      check(p.learnerId, row.canonicalTable, row.id, { ...p.scope, planId: p.planId, versionId: p.versionId, ...row.values }, row.provenance);
     }
   }
-  return { findings, compared };
+  for (const row of canonical) {
+    if (expected.has(`${row.canonicalTable}|${row.id}`)) continue;
+    findings.push({ kind: "unexpected_canonical_row", canonicalTable: row.canonicalTable, canonicalId: row.id, sourceTable: row.sourceTable ?? undefined, sourceId: row.sourceId ?? undefined });
+    const owner = perLearner.get(String(row.values.learnerId));
+    if (owner) owner.driftCount++;
+  }
+  return { findings, compared: expected.size, learners: [...perLearner.values()].sort((a, b) => a.learnerId.localeCompare(b.learnerId)) };
 }

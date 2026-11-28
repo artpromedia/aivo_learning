@@ -83,6 +83,22 @@ interface LogLike {
 }
 
 /** Structural slice of the Drizzle handle (services pass `(app as any).db`). */
+
+/** `obj` without `key` (a copy), or `obj` itself when `key` is null. */
+function withoutKey(obj: Record<string, unknown>, key: string | null): Record<string, unknown> {
+  if (key === null || !(key in obj)) return obj;
+  const { [key]: _removed, ...rest } = obj;
+  return rest;
+}
+
+/** Whether every subject the finalizer held for v2 consent now has its parent-approved band. */
+function allHeldSubjectsApproved(shadow: unknown, sources: Record<string, unknown>): boolean {
+  if (!shadow || typeof shadow !== "object") return true;
+  return Object.keys(shadow as Record<string, unknown>).every(
+    (subject) => sources[subject] === "parent_approved_placement_v2",
+  );
+}
+
 export interface DbLike {
   select: (...args: never[]) => unknown;
   update: (...args: never[]) => unknown;
@@ -300,6 +316,26 @@ export const MASTERY_NUDGE_MAX_ABS_DELTA = 0.1;
  * ProfileRecommendationType — the switch has NO default success arm and the
  * compiler enforces coverage via the `never` check.
  */
+/**
+ * J4 / D2: the alignment fields an approved placement probe writes for its
+ * subject — status `provisional`, reason `placement_probe`, and the pending
+ * marker learning-svc left while the probe waited for consent is cleared.
+ */
+function placementProbeApprovedPatch(
+  alignment: Record<string, unknown>,
+  subjectKey: string,
+): Record<string, unknown> {
+  const obj = (v: unknown): Record<string, unknown> =>
+    v && typeof v === "object" && !Array.isArray(v) ? { ...(v as Record<string, unknown>) } : {};
+  const pending = obj(alignment.placement_probe_pending);
+  delete pending[subjectKey];
+  return {
+    delivery_levels_status: { ...obj(alignment.delivery_levels_status), [subjectKey]: "provisional" },
+    delivery_levels_reason: { ...obj(alignment.delivery_levels_reason), [subjectKey]: "placement_probe" },
+    placement_probe_pending: pending,
+  };
+}
+
 export async function persistAppliedRecommendation(
   dbLike: DbLike,
   log: LogLike,
@@ -482,7 +518,62 @@ export async function persistAppliedRecommendation(
             (proposed && typeof proposed === "object" && "from" in proposed
               ? normalizeGradeBand(String((proposed as { from: unknown }).from))
               : null);
+          const proposedObj =
+            proposed && typeof proposed === "object"
+              ? (proposed as Record<string, unknown>)
+              : null;
+          const isPlacementV2Consent =
+            recommendation.policyVersion === "delivery-policy/2" ||
+            proposedObj?.changeKind === "baseline_placement_v2_consent" ||
+            proposedObj?.policyVersion === "delivery-policy/2";
+          const variation =
+            proposedObj?.variation && typeof proposedObj.variation === "object"
+              ? (proposedObj.variation as Record<string, unknown>)
+              : null;
+          const structuredSupports = Array.isArray(proposedObj?.structuredSupports)
+            ? proposedObj.structuredSupports.filter((s): s is string => typeof s === "string")
+            : [];
+          // J4 / D2: an approved placement probe keeps its honest label — a
+          // coarse, provisional band sourced from the probe lesson.
+          const isPlacementProbeConsent = proposedObj?.changeKind === "placement_probe_consent";
+          const applySource = isPlacementProbeConsent
+            ? "placement_probe"
+            : isPlacementV2Consent
+              ? "parent_approved_placement_v2"
+              : "parent_approved_recommendation";
+
+          // D3 later_start / smaller_step / same_level_with_supports: when a
+          // variation defers the band move or keeps the current band with
+          // scaffold/presentation changes, preserve `fromBand` immediately and
+          // record the pending variation schedule for the lesson planner.
+          const defersBandChange =
+            variation !== null &&
+            (variation.kind === "later_start" ||
+              variation.kind === "smaller_step" ||
+              variation.kind === "same_level_with_supports");
+          const immediateTarget = defersBandChange && fromBand ? fromBand : target;
+
           details.fromDeliveryLevel = fromBand;
+          details.beforeBand = fromBand;
+          details.afterBand = target;
+          details.immediateDeliveryLevel = immediateTarget;
+          if (isPlacementProbeConsent) {
+            details.consentRecordedAt = stamp;
+            details.consentActorRole = actor.actorRole;
+            details.consentActorId = actor.actorId;
+          }
+          if (isPlacementV2Consent) {
+            details.policyVersion = "delivery-policy/2";
+            details.consentRecordedAt = stamp;
+            details.consentActorRole = actor.actorRole;
+            details.consentActorId = actor.actorId;
+          }
+          if (variation) {
+            details.variation = variation;
+          }
+          if (structuredSupports.length > 0) {
+            details.structuredSupports = structuredSupports;
+          }
           details.deliveryDirection =
             fromBand === null
               ? "unknown"
@@ -501,14 +592,58 @@ export async function persistAppliedRecommendation(
               typeof alignment.delivery_levels_source_by_subject === "object"
                 ? (alignment.delivery_levels_source_by_subject as Record<string, unknown>)
                 : {};
-            const mergedLevels = { ...existingLevels, [subjectKey]: target };
+            const existingStatuses =
+              alignment.delivery_levels_status &&
+              typeof alignment.delivery_levels_status === "object"
+                ? (alignment.delivery_levels_status as Record<string, unknown>)
+                : {};
+            const existingVariations =
+              alignment.delivery_level_variations &&
+              typeof alignment.delivery_level_variations === "object"
+                ? (alignment.delivery_level_variations as Record<string, unknown>)
+                : {};
+            const mergedLevels = { ...existingLevels, [subjectKey]: immediateTarget };
+            const variationEntry =
+              variation || structuredSupports.length > 0
+                ? {
+                    ...(variation ?? {}),
+                    targetBand: target,
+                    fromBand,
+                    structuredSupports,
+                    recommendationId: recommendation.id,
+                    recordedAt: stamp,
+                  }
+                : null;
+            const mergedSources = { ...existingSources, [subjectKey]: applySource };
+            // D-05: the per-subject hold is one flag for every subject the
+            // finalizer held for consent; it clears once each held subject
+            // (the shadow map's keys) has its parent-approved v2 band.
+            const clearsSubjectHold =
+              isPlacementV2Consent &&
+              alignment.delivery_levels_v2_pending_consent === true &&
+              allHeldSubjectsApproved(alignment.delivery_levels_shadow, mergedSources);
             learnerAlignmentPatch = {
-              ...alignment,
+              ...withoutKey(alignment, clearsSubjectHold ? "delivery_levels_v2_pending_consent" : null),
               delivery_levels: mergedLevels,
-              delivery_levels_source_by_subject: {
-                ...existingSources,
-                [subjectKey]: "parent_approved_recommendation",
-              },
+              delivery_levels_source_by_subject: mergedSources,
+              ...(isPlacementV2Consent
+                ? {
+                    delivery_policy_version: "delivery-policy/2",
+                    delivery_levels_status: {
+                      ...existingStatuses,
+                      [subjectKey]: "sufficient",
+                    },
+                  }
+                : {}),
+              ...(isPlacementProbeConsent ? placementProbeApprovedPatch(alignment, subjectKey) : {}),
+              ...(variationEntry
+                ? {
+                    delivery_level_variations: {
+                      ...existingVariations,
+                      [subjectKey]: variationEntry,
+                    },
+                  }
+                : {}),
               delivery_levels_recommendation_id: recommendation.id,
               delivery_levels_updated_at: stamp,
             };
@@ -517,26 +652,49 @@ export async function persistAppliedRecommendation(
               {
                 kind: "merge",
                 field: "functioningLevelProfile",
-                patch: { deliveryLevels: { [subjectKey]: target } },
+                patch: {
+                  deliveryLevels: { [subjectKey]: immediateTarget },
+                  ...(structuredSupports.length > 0
+                    ? { structuredGenerationSupports: structuredSupports }
+                    : {}),
+                },
               },
               {
                 kind: "merge",
                 field: "curriculumAlignment",
                 patch: {
-                  delivery_levels: { [subjectKey]: target },
+                  delivery_levels: { [subjectKey]: immediateTarget },
                   delivery_levels_source_by_subject: {
-                    [subjectKey]: "parent_approved_recommendation",
+                    [subjectKey]: applySource,
                   },
+                  ...(isPlacementV2Consent
+                    ? {
+                        delivery_policy_version: "delivery-policy/2",
+                        delivery_levels_status: { [subjectKey]: "sufficient" },
+                      }
+                    : {}),
+                  ...(clearsSubjectHold ? { delivery_levels_v2_pending_consent: false } : {}),
+                  ...(isPlacementProbeConsent
+                    ? {
+                        delivery_levels_status: { [subjectKey]: "provisional" },
+                        delivery_levels_reason: { [subjectKey]: "placement_probe" },
+                      }
+                    : {}),
+                  ...(variationEntry
+                    ? { delivery_level_variations: { [subjectKey]: variationEntry } }
+                    : {}),
                   delivery_levels_recommendation_id: recommendation.id,
                   delivery_levels_updated_at: stamp,
                 },
               },
             );
           } else {
+            // D-05: the parent approved the global v2 band; it is no longer held.
             learnerAlignmentPatch = {
-              ...alignment,
-              delivery_level: target,
-              delivery_level_source: "parent_approved_recommendation",
+              ...withoutKey(alignment, isPlacementV2Consent ? "delivery_level_v2_pending_consent" : null),
+              delivery_level: immediateTarget,
+              delivery_level_source: applySource,
+              ...(isPlacementV2Consent ? { delivery_policy_version: "delivery-policy/2" } : {}),
               delivery_level_recommendation_id: recommendation.id,
               delivery_level_updated_at: stamp,
             };
@@ -544,22 +702,30 @@ export async function persistAppliedRecommendation(
               {
                 kind: "merge",
                 field: "functioningLevelProfile",
-                patch: { deliveryLevel: target },
+                patch: {
+                  deliveryLevel: immediateTarget,
+                  ...(structuredSupports.length > 0
+                    ? { structuredGenerationSupports: structuredSupports }
+                    : {}),
+                },
               },
               {
                 kind: "merge",
                 field: "curriculumAlignment",
                 patch: {
-                  delivery_level: target,
-                  delivery_level_source: "parent_approved_recommendation",
+                  delivery_level: immediateTarget,
+                  delivery_level_source: applySource,
+                  ...(isPlacementV2Consent
+                    ? { delivery_policy_version: "delivery-policy/2", delivery_level_v2_pending_consent: false }
+                    : {}),
                   delivery_level_recommendation_id: recommendation.id,
                   delivery_level_updated_at: stamp,
                 },
               },
             );
           }
-          governed.academicPlacementPatch = { subjectKey, instructionalLevel: target };
-          details.deliveryLevel = target;
+          governed.academicPlacementPatch = { subjectKey, instructionalLevel: immediateTarget };
+          details.deliveryLevel = immediateTarget;
           details.subjectKey = subjectKey ?? null;
           break;
         }

@@ -16,6 +16,7 @@
  *  - both buttons are at least 48px tall.
  */
 import * as React from "react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import { Cloud } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
@@ -29,24 +30,11 @@ export interface BreakOfferDialogProps {
 export function BreakOfferDialog({ onAccept, onDecline }: BreakOfferDialogProps) {
   const t = useTranslations("learner.lesson.agent");
   const td03 = useTranslations("redteamD03");
-  const ref = React.useRef<HTMLDivElement | null>(null);
   const keepRef = React.useRef<HTMLButtonElement | null>(null);
-
-  React.useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    keepRef.current?.focus();
-    return () => opener?.focus?.();
-  }, []);
+  const ref = useFocusTrap<HTMLDivElement>({ active: true, onClose: onDecline, initialFocus: keepRef });
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onDecline(); // Escape = keep going, always.
-      return;
-    }
     if (event.key === "Enter") {
-      // Enter selects the focused button — made explicit (and the native
-      // duplicate suppressed) so activation is deterministic everywhere.
       const el = document.activeElement;
       if (el instanceof HTMLButtonElement && ref.current?.contains(el)) {
         event.preventDefault();

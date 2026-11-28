@@ -543,6 +543,7 @@ export const createLearner = (input: {
   /** in_school | homeschool | hybrid | not_in_school | unknown */
   schoolingMode?: string;
   /** Operation reference for THIS save (see mintOperationKey); minted per call when absent. */
+  allowDuplicate?: boolean;
   idempotencyKey?: string;
 }) => {
   const { idempotencyKey, ...body } = input;
@@ -894,6 +895,14 @@ export const regenerateBrainClone = (id: ID, note?: string) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+export type DistrictBrainReview = Pick<BrainCloneState, "learnerId" | "approvalStatus" | "version">;
+export const getDistrictBrainReview = (id: ID) =>
+  call<DistrictBrainReview>(`/api/brain/${encodeURIComponent(id)}/district-review`, undefined, { requireHttpSuccess: true });
+export const approveDistrictBrainReview = (id: ID, version: number) =>
+  call<DistrictBrainReview>(`/api/brain/${encodeURIComponent(id)}/district-review`, {
+    method: "POST",
+    body: JSON.stringify({ version, schoolAuthorizationConfirmed: true, raiAcknowledged: true }),
+  }, { requireHttpSuccess: true });
 // Parent-initiated build (AIVO-P1-12): re-runs the SAME gated build the event
 // triggers use — it can only re-run the trigger, never bypass a gate. Blocked
 // outcomes carry plain-language blockers the UI renders truthfully.
@@ -1131,7 +1140,7 @@ export const getEngagementState = (id: ID) =>
 export const listHomework = (learnerId: ID) =>
   viaService<{ assignments: HomeworkAssignment[] }, HomeworkAssignment[]>(
     "tutor", `/api/tutors/homework/learner/${encodeURIComponent(learnerId)}`,
-    (w) => w.assignments ?? [], () => ok<HomeworkAssignment[]>([]));
+    (w) => w.assignments, () => unavailable<HomeworkAssignment[]>("TUTOR_SERVICE_UNCONFIGURED", "Homework could not be loaded.", "AIVO-TUTOR-503"));
 /** Create a homework assignment from a photo (base64) or typed text → tutor-svc OCR/adapt. */
 export const uploadHomework = (
   learnerId: ID,
@@ -2592,14 +2601,22 @@ export const openBillingPortal = async (tid: ID): Promise<Result<{ portalUrl: st
 // state from learner_plan_assignments — maintained by the billing.plan.activated
 // chain off webhook-confirmed payments — so the plan page renders truth, not an
 // error wall. Entitlement snapshots degrade to an explicit "unavailable".
-export const getLearnerPlan = async (learnerId: ID): Promise<Result<LearnerPlanInfo>> => {
+export const getLearnerPlan = async (
+  learnerId: ID,
+  options?: { requireBillingService?: boolean; signal?: AbortSignal },
+): Promise<Result<LearnerPlanInfo>> => {
+  const path = `/api/billing/learners/${encodeURIComponent(learnerId)}/plan`;
+  const local = () => call<LearnerPlanInfo>(path);
   const res = await viaService<LearnerPlanInfo, LearnerPlanInfo>(
-    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/plan`,
+    "billing", path,
     (w) => w,
-    // Fixture fallback also resolves from the real local entitlement route.
-    () => call<LearnerPlanInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/plan`));
-  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
-    return call<LearnerPlanInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/plan`);
+    options?.requireBillingService
+      ? () => unavailable<LearnerPlanInfo>("BILLING_SERVICE_UNCONFIGURED", "Learner plans are unavailable.", "AIVO-BILLING-503")
+      : local,
+    { signal: options?.signal },
+  );
+  if (!options?.requireBillingService && res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return local();
   }
   return res;
 };
@@ -3003,6 +3020,12 @@ export const getLearnerCancellationPreview = (learnerId: ID): Promise<Result<Lea
     () => unavailable<LearnerCancellationPreview>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
 
 /** Schedule the learner's subscription to end at period end (provider-confirmed). */
+export const reviewLearnerDowngrade = (learnerId: ID) =>
+  viaServiceWrite<{ portalUrl: string }, { portalUrl: string }>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/downgrade`,
+    { method: "POST", body: {} }, (wire) => wire,
+    () => unavailable("BILLING_SERVICE_UNCONFIGURED", "Billing is unavailable.", "AIVO-HOUSEHOLD-503"));
+
 export const cancelHouseholdLearnerSubscription = (
   learnerId: ID,
 ): Promise<Result<{ status: string; cancelAtPeriodEnd: boolean; effectiveAt?: string | null }>> =>
@@ -3418,12 +3441,19 @@ export const listSyllabusUploads = () =>
 // is resolved from the session; family-svc verifies the teacher is linked to `learnerId` and emails
 // the parent an accept link via comms-svc. (Replaces the old GUARDIAN_INVITE_NOT_WIRED stub.)
 export const inviteParent = (input: { learnerId: string; parentEmail: string; notes?: string }) =>
-  viaServiceWrite<{ emailDelivery?: { status?: string } }, { sent: true; emailDelivery?: string }>(
+  viaServiceWrite<{
+    invite?: { id?: string; learnerId?: string; parentEmail?: string };
+    emailDelivery?: { status?: string };
+  }, { sent: boolean; emailDelivery?: string }>(
     "family",
     "/api/family/collaboration/invite-parent",
     { method: "POST", body: { learnerId: input.learnerId, parentEmail: input.parentEmail, notes: input.notes } },
-    (w) => ({ sent: true, emailDelivery: w?.emailDelivery?.status }),
-    () => unavailable<{ sent: true; emailDelivery?: string }>("FAMILY_SERVICE_UNAVAILABLE", "Parent invites are unavailable right now.", "AIVO-FAMILY-503"),
+    (w) => ({
+      sent: Boolean(w?.invite?.id) && w?.invite?.learnerId === input.learnerId &&
+        w?.invite?.parentEmail === input.parentEmail.trim().toLowerCase(),
+      emailDelivery: w?.emailDelivery?.status,
+    }),
+    () => unavailable<{ sent: boolean; emailDelivery?: string }>("FAMILY_SERVICE_UNAVAILABLE", "Parent invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 
 // Unified roster — district classroom enrollments + parent-invited learners, merged and
@@ -5973,6 +6003,7 @@ export interface SchoolLearnerPageRowWire {
   schoolId: string | null;
   enrollment: string | null;
   baseline: string | null;
+  seat?: { assigned: boolean; planId?: string | null } | null;
 }
 export interface SchoolLearnerPageWire {
   school?: { id: string; name: string };
@@ -6621,12 +6652,13 @@ export const createIepIngestion = async (
   learnerId: ID,
   fileName: string,
   source: IepUploadSource,
-  opts?: { retentionMode?: "transient_delete" | "retain_30d" },
+  opts?: { retentionMode?: "transient_delete" | "retain_30d"; privateFamily?: boolean },
 ): Promise<Result<IepDocumentUploadResult>> => {
   const form = new FormData();
   form.append("learnerId", String(learnerId));
   form.append("fileName", fileName);
   form.append("retentionMode", opts?.retentionMode ?? "transient_delete");
+  if (opts?.privateFamily) form.append("purpose", "private_family_import");
   if (source.file) {
     if (typeof Blob !== "undefined" && source.file instanceof Blob) {
       form.append("file", source.file, fileName);
@@ -6653,8 +6685,8 @@ export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "
 /** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow).
  * Stays a WEB route: assessment-svc finalizes the review + returns the accepted payload, and the
  * web server persists the draft into its local Living-IEP tables exactly as before. */
-export const finalizeIepIngestion = (id: ID) =>
-  call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
+export const finalizeIepIngestion = (id: ID, schedule: import("../iep/import-schedule").ReviewedImportSchedule) =>
+  call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: JSON.stringify(schedule) });
 
 /** Canonical official-evidence counts assessment-svc's finalize returns
  * (services/official-evidence-materializer.ts — idempotent, append-only). */
@@ -7068,6 +7100,28 @@ export const getAccountDeletionRequest = () =>
   call<AccountDeletionRequestView | null>(`/api/account/deletion-request`);
 export const cancelAccountDeletionRequest = () =>
   call<AccountDeletionRequestView>(`/api/account/deletion-request`, { method: "DELETE" });
+
+export interface LearnerDeletionRequest {
+  id: ID;
+  learnerId: ID;
+  scope: "learner";
+  status: "pending" | "processing" | "held" | "completed" | "cancelled";
+  requestedAt: ISODate;
+  eligibleAt: ISODate;
+  cancelledAt: ISODate | null;
+  progressCode?: string | null;
+  receipt: string | null;
+}
+export const listLearnerDeletionRequests = () =>
+  call<LearnerDeletionRequest[]>("/api/account/deletion-request/learners", undefined, { requireHttpSuccess: true });
+export const requestLearnerDeletion = (learnerId: ID, confirmation: string) =>
+  call<LearnerDeletionRequest>(`/api/parent/learners/${encodeURIComponent(learnerId)}/deletion-request`, {
+    method: "POST", body: JSON.stringify({ confirmation }),
+  }, { requireHttpSuccess: true });
+export const cancelLearnerDeletion = (learnerId: ID) =>
+  call<LearnerDeletionRequest>(`/api/parent/learners/${encodeURIComponent(learnerId)}/deletion-request`, {
+    method: "DELETE",
+  }, { requireHttpSuccess: true });
 
 // ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
 // Admin-only. Versioned draft → review → published, gated on curriculum + a11y reviewer checks.

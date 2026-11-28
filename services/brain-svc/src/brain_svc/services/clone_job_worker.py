@@ -268,7 +268,11 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     function must not raise for business outcomes — only for infrastructure
     errors, which the caller converts into a retry/failed transition.
     """
+    from brain_svc.models.database import bind_tenant
     from brain_svc.models.schemas import BrainCloneRequest
+    from brain_svc.services.clone_inputs import hydrate_clone_request
+
+    bind_tenant(db, job.get("tenant_id"))
     from brain_svc.services.clone_pipeline import (
         GENERATOR_VERSION,
         clone_brain,
@@ -387,9 +391,12 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
         }
     )
 
+    # J4: the build reads the learner's real evidence, not just the pin.
+    loaded = hydrate_clone_request(db, request)
     _append_event(
         db, job, "generating_profile",
-        "Building the Brain profile from the pinned evidence.",
+        "Building the Brain profile from the pinned evidence"
+        + (f" ({', '.join(loaded)})." if loaded else "."),
         stage="creating_brain",
     )
     result = clone_brain(db, request)

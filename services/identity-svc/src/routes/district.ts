@@ -74,7 +74,12 @@ import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
-import { buildDistrictSettings, isPerLearnerDrilldownEnabled } from "../lib/district-settings.js";
+import {
+  buildDistrictSettings,
+  isPerLearnerDrilldownEnabled,
+  isSponsorOrgTenantType,
+  PER_LEARNER_DRILLDOWN_KEY,
+} from "../lib/district-settings.js";
 import { parseJurisdictionInput } from "../lib/whole-learner-jurisdiction.js";
 import { evaluateBrandPalette } from "@aivo/brand";
 import {
@@ -273,6 +278,13 @@ async function auditDistrictRead(
 
 // Platform-governed rollout keys (D-29): only AIVO operators change these, through
 // PATCH /api/admin/tenants/:tenantId/flags/:flagKey (flags.manage, hash-chained audit).
+
+/** Postgres foreign_key_violation (23503), as drizzle or the driver reports it. */
+function isForeignKeyViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23503" || e?.cause?.code === "23503";
+}
+
 export const PLATFORM_GOVERNED_OVERRIDE_KEYS = [
   "classroomSync",
   "classroomSyncSubmissions",
@@ -429,7 +441,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
               and(
                 eq(users.tenantId, tid),
                 isNull(users.deactivatedAt),
-                sql`${users.role} = ANY(ARRAY['DISTRICT_ADMIN','SCHOOL_ADMIN','TEACHER','THERAPIST','CAREGIVER']::user_role[])`,
+                sql`${users.role} = ANY(ARRAY['DISTRICT_ADMIN','SCHOOL_ADMIN','SPED_LEAD','TEACHER','THERAPIST','CAREGIVER','COUNSELOR','PARAPROFESSIONAL','CASE_MANAGER']::user_role[])`,
               ),
             ),
           db.select({ count: count() }).from(learners).where(districtLearner(tid)),
@@ -459,6 +471,18 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const ssoReviewed = Boolean(
         ssoConfig.enabled || ssoConfig.reviewedAt || tenantSettings.ssoReviewedAt,
       );
+      const rosteringReady = Boolean(
+        Number(learnerCount?.count || 0) > 0 || tenantSettings.rosteringConfiguredAt,
+      );
+      const dataAgreementReady = Boolean(
+        tenantSettings.dpaAcceptedAt || tenantSettings.dataAgreementSignedAt,
+      );
+      const seatsReady = Boolean(
+        Number(tenant.seatLimit ?? 0) > 0 || tenantSettings.seatsProvisionedAt,
+      );
+      const learnerCredentialsReady = Boolean(
+        ssoConfig.enabled || tenantSettings.learnerBadgesEnabled !== false,
+      );
 
       return {
         district: { id: tenant.id, name: tenant.name },
@@ -475,6 +499,10 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           staff: staffReady,
           branding: brandingReady,
           sso: ssoReviewed,
+          rostering: rosteringReady,
+          dataAgreement: dataAgreementReady,
+          seats: seatsReady,
+          learnerCredentials: learnerCredentialsReady,
         },
       };
     },
@@ -914,15 +942,25 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     { schema: getDistrictLearnersByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
-      // Per-learner drill-down is a tenant privacy setting, default OFF
-      // (design §7). Enforced here — not only in the console UI — so a
-      // direct API call cannot bypass the aggregate-first policy.
-      const [settingsRow] = await db
-        .select({ featureOverrides: districtSettings.featureOverrides })
-        .from(districtSettings)
-        .where(eq(districtSettings.tenantId, req.tenantId))
-        .limit(1);
-      if (!isPerLearnerDrilldownEnabled(settingsRow?.featureOverrides)) {
+      const [[settingsRow], [tenantRow]] = await Promise.all([
+        db
+          .select({ featureOverrides: districtSettings.featureOverrides })
+          .from(districtSettings)
+          .where(eq(districtSettings.tenantId, req.tenantId))
+          .limit(1),
+        db
+          .select({ type: tenants.type })
+          .from(tenants)
+          .where(eq(tenants.id, req.tenantId))
+          .limit(1),
+      ]);
+      const callerRole = String(req.user?.role ?? "").toUpperCase();
+      const isSponsorContext =
+        isSponsorOrgTenantType(tenantRow?.type) ||
+        callerRole === "FOUNDATION_ADMIN" ||
+        callerRole === "NONPROFIT_ADMIN";
+
+      if (!isSponsorContext && !isPerLearnerDrilldownEnabled(settingsRow?.featureOverrides)) {
         return reply.status(403).send({ error: "per_learner_drilldown_disabled" });
       }
       const { id } = req.params as { id: string };
@@ -932,6 +970,40 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(and(eq(learners.id, id), districtLearner(req.tenantId)))
         .limit(1);
       if (!learner) return sendDistrictLearnerMiss(db, req, reply, id);
+
+      if (isSponsorContext) {
+        // J1.4: Sponsor organizations are aggregate-only by default. Child-level
+        // visibility requires explicit per-family consent, is audited, and NEVER
+        // includes IEP records, sensory profiles, or clinical interventions.
+        const consent = (learner.supportPreferences as any)?.sponsorDataConsent;
+        if (consent?.granted !== true) {
+          return reply.status(403).send({
+            error: "sponsor_family_consent_required",
+            detail:
+              "Sponsor organizations are aggregate-only unless the learner's family has granted explicit per-family sharing consent.",
+          });
+        }
+        await auditDistrictRead(
+          db,
+          "district_learners_view",
+          req,
+          { type: "learner", id: learner.id },
+          {
+            sponsorConsentedView: true,
+            consentUpdatedAt: consent.updatedAt ?? null,
+            privacyMode: "consented_summary",
+          },
+        );
+        return {
+          learner: presentLearner(learner, { includeDateOfBirth: false }),
+          parent: null,
+          school: null,
+          sensoryProfile: null,
+          ieps: [],
+          interventions: [],
+          privacyNotice: "consented_non_clinical_summary",
+        };
+      }
 
       const [parent] = await db
         .select({ id: users.id, name: users.name, email: users.email })
@@ -1227,9 +1299,19 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       if (!displayName)
         return reply.status(400).send({ error: "Name is required" });
 
-      // District admins provision school staff: teachers/therapists/caregivers
-      // AND the school-leadership roles (school admin, SPED lead). §24.
-      const allowedRoles = ["TEACHER", "THERAPIST", "CAREGIVER", "SCHOOL_ADMIN", "SPED_LEAD"];
+      // District admins provision school staff: teachers/therapists/caregivers,
+      // school-leadership roles (school admin, SPED lead), and support roles
+      // (counselor, paraprofessional, case manager). §24 + J2.2.
+      const allowedRoles = [
+        "TEACHER",
+        "THERAPIST",
+        "CAREGIVER",
+        "SCHOOL_ADMIN",
+        "SPED_LEAD",
+        "COUNSELOR",
+        "PARAPROFESSIONAL",
+        "CASE_MANAGER",
+      ];
       if (!allowedRoles.includes(role))
         return reply
           .status(400)
@@ -1242,8 +1324,6 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
 
       // Reject if a user already exists in this tenant for the email —
       // the invite flow MUST NOT silently overwrite an existing identity.
-      // Scoping the lookup to the tenant lets the same address exist in
-      // another district (legacy temp-password code didn't enforce this).
       const [existing] = await db
         .select({ id: users.id })
         .from(users)
@@ -1251,9 +1331,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .limit(1);
       if (existing) return reply.status(409).send({ error: "Email already in use" });
 
-      // Reject if there's already an OPEN (not accepted, not revoked,
-      // not expired) invite for this email in this tenant. Prevents an
-      // admin from spamming a recipient with multiple competing tokens.
+      // Reject if there's already an OPEN invite for this email in this tenant.
       const [openInvite] = await db
         .select({ id: districtAdminInvites.id })
         .from(districtAdminInvites)
@@ -1272,11 +1350,8 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .status(409)
           .send({ error: "An invite is already pending for this email." });
 
-      // Resolve school name early so the email body can name the school
-      // and the audit row can record an honest (tenant-scoped) schoolId.
-      // A bogus schoolId from another tenant is silently dropped (we
-      // record null) — the cross-tenant case shouldn't 500, and the
-      // tenant guard in the WHERE clause is what's authoritative.
+      // J2.3: Validate schoolId strictly against this tenant — never silently
+      // drop a bogus or cross-tenant schoolId to null.
       let resolvedSchoolId: string | null = null;
       let schoolName: string | undefined;
       if (assignSchoolId) {
@@ -1285,21 +1360,20 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .from(schools)
           .where(and(eq(schools.id, assignSchoolId), eq(schools.tenantId, tid)))
           .limit(1);
-        if (schoolExists) {
-          resolvedSchoolId = schoolExists.id;
-          schoolName = schoolExists.name;
+        if (!schoolExists) {
+          return reply.status(400).send({
+            error: "Invalid schoolId for this district",
+            code: "invalid_school_id",
+          });
         }
+        resolvedSchoolId = schoolExists.id;
+        schoolName = schoolExists.name;
       }
 
       const rawToken = crypto.randomBytes(32).toString("base64url");
       const tokenHash = hashStaffInviteToken(rawToken);
       const expiresAt = new Date(Date.now() + STAFF_INVITE_TTL_HOURS * 3600 * 1000);
 
-      // C2: the invite row, its hash-chained `staff.invited` audit row and
-      // the operation receipt commit together (an audit failure rolls the
-      // invite back — the audit used to be best-effort). The email below is
-      // still sent in-request and reported in `emailDelivery`; it is not an
-      // outbox delivery, so the receipt's deliveryStatus is "none".
       const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
       const op = await runAdminOperation<any>(db, {
         ...districtOperationActors(req.user),
@@ -1332,29 +1406,29 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           action: "staff.invited",
           details: { email: lowerEmail, name: displayName, role, schoolId: resolvedSchoolId },
         },
-        receipt: () => ({ actionLabel: "Invite staff member" }),
+        receipt: () => ({ actionLabel: `Invite ${String(role).toLowerCase().replace(/_/g, " ")}` }),
       });
       if (op.replayed) return reply.status(op.status).send(op.body);
       const invite = op.result;
       const receipt = toOperationReceiptWire(op.receipt, names);
 
-      // Email the invite link (NEVER the raw token in any persisted log).
-      // Failure to send is non-fatal: the invite row is durable and an
-      // admin can issue a "resend" later by mailing the same URL again.
-      // The raw token is only in this in-memory variable; we never log it.
+      // J2.3: Per-role invite URL and comms template payload so therapists,
+      // SPED leads, counselors, case managers, and paraprofessionals receive
+      // role-specific copy & landing instead of the generic teacher template.
       const internalKey = process.env.INTERNAL_SERVICE_KEY || DEV_INTERNAL_KEY;
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
-      // Use the role-appropriate template; both share the {to,name,schoolName,
-      // inviteUrl} shape. Acceptance is the same token-hashed accept-invite flow.
-      const commsPath =
-        role === "SCHOOL_ADMIN"
-          ? "/api/comms/internal/school-admin-invite"
-          : "/api/comms/internal/teacher-invite";
-      // Track the real delivery outcome. comms-svc returns 401 on a key
-      // mismatch and 500 on a send failure, and fetch does NOT throw on a
-      // non-2xx status — so we must inspect res.ok. A failure is non-fatal (the
-      // invite row is durable and resendable) but must NOT be reported as
-      // "sent": we record it durably and surface it to the admin.
+      const roleSlug = String(role).toLowerCase();
+      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}&role=${encodeURIComponent(roleSlug)}`;
+      const ROLE_COMMS_PATH: Record<string, string> = {
+        SCHOOL_ADMIN: "/api/comms/internal/school-admin-invite",
+        SPED_LEAD: "/api/comms/internal/staff-invite",
+        THERAPIST: "/api/comms/internal/staff-invite",
+        COUNSELOR: "/api/comms/internal/staff-invite",
+        PARAPROFESSIONAL: "/api/comms/internal/staff-invite",
+        CASE_MANAGER: "/api/comms/internal/staff-invite",
+        CAREGIVER: "/api/comms/internal/staff-invite",
+        TEACHER: "/api/comms/internal/teacher-invite",
+      };
+      const commsPath = ROLE_COMMS_PATH[role] ?? "/api/comms/internal/staff-invite";
       let emailDelivery: { status: "sent" | "failed"; reason?: string } = { status: "sent" };
       try {
         const res = await fetch(`${COMMS_SVC_URL}${commsPath}`, {
@@ -1363,6 +1437,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           body: JSON.stringify({
             to: lowerEmail,
             name: displayName,
+            role,
             schoolName,
             inviteUrl,
           }),
@@ -2015,7 +2090,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/classrooms",
     { schema: districtClassroomsSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      const { schoolId, name, gradeLevel, subject, teacherId, capacity } = req.body as any;
+      const { schoolId, name, gradeLevel, subject, teacherId, capacity, learnerIds } = req.body as any;
       if (!schoolId || !name)
         return reply.status(400).send({ error: "School and name are required" });
 
@@ -2026,10 +2101,89 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .limit(1);
       if (!school) return reply.status(404).send({ error: "School not found in your district" });
 
-      const [classroom] = await db
-        .insert(classrooms)
-        .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId, capacity })
-        .returning();
+      const { validateClassroomTeacher, syncClassroomTeacherLinks } = await import("@aivo/db");
+      if (teacherId) {
+        const teacherCheck = await validateClassroomTeacher(db, req.tenantId, String(teacherId));
+        if (!teacherCheck.ok) {
+          return reply.status(400).send({
+            error: "Invalid teacherId for this district",
+            code: "invalid_teacher_id",
+            reason: teacherCheck.reason,
+          });
+        }
+      }
+
+      const rosterLearners = Array.isArray(learnerIds)
+        ? learnerIds.filter((id: unknown): id is string => typeof id === "string" && id.trim().length > 0)
+        : [];
+
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const createAndSync = async (tx: any) => {
+        const [created] = await tx
+          .insert(classrooms)
+          .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId: teacherId ?? null, capacity })
+          .returning();
+        if (rosterLearners.length > 0) {
+          const validUuidCandidates = [...new Set(rosterLearners.filter((id: string) => UUID_RE.test(id)))];
+          if (validUuidCandidates.length > 0) {
+            const tenantLearners = await tx
+              .select({ id: learners.id })
+              .from(learners)
+              .where(and(eq(learners.tenantId, school.tenantId), inArray(learners.id, validUuidCandidates)));
+            if (tenantLearners.length > 0) {
+              await tx
+                .insert(classroomEnrollments)
+                .values(tenantLearners.map((l: { id: string }) => ({ classroomId: created.id, learnerId: l.id })))
+                .onConflictDoNothing();
+            }
+          }
+        }
+        let rejected: Array<{ kind: "teacher" | "learner"; id: string; reason: string }> = [];
+        if (teacherId && rosterLearners.length > 0) {
+          rejected = (
+            await syncClassroomTeacherLinks(tx, {
+              tenantId: school.tenantId,
+              actorUserId: req.user.sub,
+              currentTeacherIds: [String(teacherId)],
+              currentLearnerIds: rosterLearners,
+              source: "district",
+            })
+          ).rejected;
+        }
+        return { created, rejected };
+      };
+
+      // D-26: the link sync rejects learner ids that are not in this tenant, so
+      // a valid-format id that does not exist is reported, not linked. A learner
+      // deleted between that check and the insert still trips the
+      // learner_teachers / classroom_enrollments foreign key: answer that as a
+      // typed 409 instead of a raw 500 (the transaction has rolled back).
+      let createdAndSynced: Awaited<ReturnType<typeof createAndSync>>;
+      try {
+        createdAndSynced =
+          typeof db.transaction === "function"
+            ? await db.transaction(createAndSync)
+            : await createAndSync(db);
+      } catch (err) {
+        if (isForeignKeyViolation(err)) {
+          return reply.status(409).send({
+            error: "A learner in this roster no longer exists. Refresh the roster and try again.",
+            code: "roster_learner_not_found",
+            retryable: true,
+          });
+        }
+        throw err;
+      }
+      const { created: classroom, rejected: teacherLinkRejected } = createdAndSynced;
+      // D-25: ids the link sync could not use are logged, recorded in the
+      // activity log and returned, never dropped.
+      if (teacherLinkRejected.length > 0) {
+        identityRouteLog.logger.warn(
+          { tenantId: req.tenantId, classroomId: classroom.id, rejected: teacherLinkRejected },
+          "district classroom roster could not link some members",
+        );
+      }
+
       await logActivity(
         db,
         req.tenantId,
@@ -2038,9 +2192,15 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         req.user.name || req.user.email,
         "classroom",
         classroom.id,
-        { name, schoolId },
+        {
+          name,
+          schoolId,
+          teacherId: teacherId ?? null,
+          learnerCount: rosterLearners.length,
+          ...(teacherLinkRejected.length ? { teacherLinkRejected } : {}),
+        },
       );
-      return { classroom };
+      return { classroom, teacherLinkRejected };
     },
   );
 
@@ -2124,9 +2284,37 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
       });
 
+      const [seatPoolRow] = await db
+        .select()
+        .from(seatPools)
+        .where(eq(seatPools.tenantId, tid))
+        .limit(1);
+      const authoritativeLearnerLimit = seatPoolRow
+        ? Number(seatPoolRow.total)
+        : Number(tenant?.seatLimit ?? limits.learners ?? 0) || 200;
+      const authoritativeLearnerUsed = seatPoolRow
+        ? Math.max(Number(seatPoolRow.used ?? 0), Number(learnerCount.count))
+        : Number(learnerCount.count);
+      const learnerLimitSource = seatPoolRow
+        ? "seat_pool"
+        : tenant?.seatLimit != null
+          ? "tenant_display"
+          : limits.learners
+            ? "configured"
+            : "default";
+
       return {
         users: { used: userCount.count, limit: limits.users || 500 },
-        learners: { used: learnerCount.count, limit: limits.learners || 200 },
+        learners: { used: authoritativeLearnerUsed, limit: authoritativeLearnerLimit },
+        seats: seatPoolRow
+          ? {
+              total: Number(seatPoolRow.total),
+              allocated: Number(seatPoolRow.allocated ?? 0),
+              used: authoritativeLearnerUsed,
+              remaining: Math.max(0, Number(seatPoolRow.total) - authoritativeLearnerUsed),
+              source: "seat_pool",
+            }
+          : null,
         teachers: { used: teacherCount.count, limit: limits.teachers || 50 },
         schools: { used: schoolCount.count, limit: limits.schools || 10 },
         aiCalls: { used: Number(aiCallCount.count), limit: limits.aiCalls || 10000, period: "monthly" },
@@ -2134,7 +2322,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         // Real stored-content size (curriculum uploads + IEP documents),
         // tenant-scoped, in MB — computed from actual rows, not fabricated.
         storage: { usedMb: storageUsedMb, limitMb: limits.storageMb || 10240 },
-        plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
+        plan: seatPoolRow?.planId || (tenant?.settings as any)?.subscription?.plan || "Enterprise",
         // C5 (additive): every count above is a live SQL aggregate, so the
         // source is as fresh as the read. `limitsSource` names which limits
         // were configured on the tenant and which are the built-in defaults
@@ -2142,13 +2330,20 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         readAt: readAt.toISOString(),
         sourceAsOf: readAt.toISOString(),
         monthWindowStart: monthStart.toISOString(),
-        limitsSource: Object.fromEntries(
-          ["users", "learners", "teachers", "schools", "aiCalls", "tutorSessions", "storageMb"].map((k) => [
-            k,
-            limits[k] ? "configured" : "default",
-          ]),
-        ),
-        planSource: (tenant?.settings as any)?.subscription?.plan ? "configured" : "default",
+        limitsSource: {
+          ...Object.fromEntries(
+            ["users", "teachers", "schools", "aiCalls", "tutorSessions", "storageMb"].map((k) => [
+              k,
+              limits[k] ? "configured" : "default",
+            ]),
+          ),
+          learners: learnerLimitSource,
+        },
+        planSource: seatPoolRow?.planId
+          ? "seat_pool"
+          : (tenant?.settings as any)?.subscription?.plan
+            ? "configured"
+            : "default",
       };
     }),
   );
@@ -2301,6 +2496,32 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
             detail:
               "Sensitive health & SEL content is configured under the district's whole-learner policy (two-person approval), not a feature override.",
           });
+        }
+        // J1.4: Sponsor organizations (B2B_FOUNDATION, B2B_NONPROFIT) cannot
+        // self-enable per-learner drill-down; child-level visibility requires
+        // explicit per-family consent.
+        if (
+          Object.prototype.hasOwnProperty.call(incoming, PER_LEARNER_DRILLDOWN_KEY) &&
+          isPerLearnerDrilldownEnabled({ [PER_LEARNER_DRILLDOWN_KEY]: incoming[PER_LEARNER_DRILLDOWN_KEY] })
+        ) {
+          const [tenantTypeRow] = await db
+            .select({ type: tenants.type })
+            .from(tenants)
+            .where(eq(tenants.id, tid))
+            .limit(1);
+          const callerRole = String(req.user?.role ?? "").toUpperCase();
+          if (
+            isSponsorOrgTenantType(tenantTypeRow?.type) ||
+            callerRole === "FOUNDATION_ADMIN" ||
+            callerRole === "NONPROFIT_ADMIN"
+          ) {
+            return reply.status(403).send({
+              error: "sponsor_drilldown_forbidden",
+              keys: [PER_LEARNER_DRILLDOWN_KEY],
+              detail:
+                "Sponsor organizations are aggregate-only by default. Per-learner visibility requires explicit per-family consent.",
+            });
+          }
         }
         const next: Record<string, unknown> = { ...incoming };
         for (const key of PLATFORM_GOVERNED_OVERRIDE_KEYS) {
@@ -2926,20 +3147,36 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(districtLearner(tid));
       const total = Number(totalRow.count) || 1;
 
+      const [tenantRow] = await db
+        .select({ type: tenants.type })
+        .from(tenants)
+        .where(eq(tenants.id, tid))
+        .limit(1);
+      const callerRole = String(req.user?.role ?? "").toUpperCase();
+      const isSponsor =
+        isSponsorOrgTenantType(tenantRow?.type) ||
+        callerRole === "FOUNDATION_ADMIN" ||
+        callerRole === "NONPROFIT_ADMIN";
+
       const MIN_COHORT_CELL_SIZE = 5;
+      const totalCount = Number(totalRow.count);
+      const suppressTotal = isSponsor && totalCount > 0 && totalCount < MIN_COHORT_CELL_SIZE;
       return {
         cohorts: flCounts.map((c: any) => {
           const n = Number(c.count);
           const smallCell = n > 0 && n < MIN_COHORT_CELL_SIZE;
+          const suppressed = isSponsor && smallCell;
           return {
             level: c.level,
-            count: n,
-            pct: Math.round((n / total) * 100),
+            count: suppressed ? null : n,
+            pct: suppressed ? null : Math.round((n / total) * 100),
             smallCell,
+            suppressed,
             suppressionReason: smallCell ? "below_min_cell_size" : null,
           };
         }),
-        total: Number(totalRow.count),
+        total: suppressTotal ? null : totalCount,
+        suppressed: suppressTotal,
         minCellSize: MIN_COHORT_CELL_SIZE,
         metricDefinition: {
           version: "district-cohorts.v2",
@@ -3451,12 +3688,18 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .send({ error: "requestedSeats must be an integer between 1 and 100000" });
       }
       const tid = req.tenantId;
-      const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tid)).limit(1);
+      const [[tenant], [poolRow]] = await Promise.all([
+        db.select().from(tenants).where(eq(tenants.id, tid)).limit(1),
+        db.select().from(seatPools).where(eq(seatPools.tenantId, tid)).limit(1),
+      ]);
       const limits = (tenant?.settings as any)?.subscription?.limits || {};
-      const currentSeats = Number(limits.users) || 0;
+      // J1.1: Compare against the authoritative seat_pools.total (never staff limits.users).
+      const currentSeats = poolRow
+        ? Number(poolRow.total ?? 0)
+        : Number(tenant?.seatLimit ?? limits.learners ?? 0);
       if (requested <= currentSeats) {
         return reply.status(400).send({
-          error: `Requested seats (${requested}) must exceed current allocation (${currentSeats})`,
+          error: `Requested seats (${requested}) must exceed current pool capacity (${currentSeats})`,
         });
       }
       const [row] = await db

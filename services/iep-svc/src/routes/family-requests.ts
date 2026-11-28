@@ -36,10 +36,11 @@
  * reference (name, type, size, digest) and never the bytes: reading an
  * attachment goes through assessment-svc's authorised download route.
  */
-import { and, asc, desc, eq, inArray, max } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, max } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   iepSourceDocuments,
+  spedFamilyDrafts,
   spedFamilyRequestEvents,
   spedFamilyRequests,
   spedIepPlans,
@@ -433,7 +434,13 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
       if (!row) return notFound(reply);
       const viewer = await viewerFor(db, claims, row, false);
       if (!viewer) return notFound(reply);
-      return reply.send({ request: requestView(row, viewer), history: await historyView(db, await loadHistory(db, row.id)) });
+      const [shared] = viewer.side === "staff" && row.state !== "withdrawn"
+        ? await db.select({ ingestionId: spedFamilyDrafts.sourceIngestionId }).from(spedFamilyDrafts)
+          .where(and(eq(spedFamilyDrafts.sharedRequestId, row.id), eq(spedFamilyDrafts.tenantId, row.tenantId),
+            eq(spedFamilyDrafts.ownerPersonId, row.requesterPersonId), eq(spedFamilyDrafts.learnerId, row.learnerId),
+            isNotNull(spedFamilyDrafts.sourceReviewHash), isNull(spedFamilyDrafts.deletedAt))).limit(1) : [];
+      return reply.send({ request: requestView(row, viewer), history: await historyView(db, await loadHistory(db, row.id)),
+        ...(shared?.ingestionId ? { sharedIngestionId: shared.ingestionId } : {}) });
     },
   );
 

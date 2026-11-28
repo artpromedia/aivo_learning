@@ -44,6 +44,7 @@ export const homeworkAssignments = pgTable(
     currentVersion: integer("current_version").notNull().default(1),
     /** The original upload artifact — kept across corrections AND cancel. */
     artifactId: uuid("artifact_id"),
+    teacherReviewSharedAt: timestamp("teacher_review_shared_at", { withTimezone: true }),
     /** Recoverable cancel: the artifact and versions stay. */
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

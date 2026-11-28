@@ -4077,6 +4077,7 @@
       "openFromRoster": "Abra o aluno pela sua lista da família ou da turma.",
       "reportChanged": "Este relatório mudou. Reabra os resultados atuais do aluno.",
       "approvalRecorded": "Aprovação registrada para esta versão do perfil.",
+      "watchBrainBuild": "Ver a criação do Cérebro Virtual de {name}",
       "correctionSaved": "Sua correção está salva. Revise a nova versão do perfil antes de aprová-la.",
       "reopenBeforeSharing": "Reabra os resultados atuais antes de compartilhar.",
       "shareTitle": "Resultados da descoberta da Aivo",
@@ -4139,7 +4140,8 @@
     }
   },
   "mobileStudio": {
-    "backToToday": "Voltar para Hoje"
+    "backToToday": "Voltar para Hoje",
+    "offlineReserveBanner": "Lição de reserva offline — suas respostas ficam salvas criptografadas neste dispositivo e serão sincronizadas quando você se reconectar."
   },
   "discoveryHold": {
     "loadingTitle": "Verificando sua configuração de aprendizagem…",

@@ -311,7 +311,9 @@ def test_unknown_task_type_is_refused():
 def test_task_types_are_the_registry_capabilities():
     capabilities: set[str] = set()
     for path in REGISTRY.glob("*.json"):
-        capabilities.update(json.loads(path.read_text())["capabilities"])
+        data = json.loads(path.read_text())
+        if "capabilities" in data:
+            capabilities.update(data["capabilities"])
     assert capabilities == set(TASK_TYPES)
 
 

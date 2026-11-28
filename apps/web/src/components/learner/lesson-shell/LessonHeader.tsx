@@ -19,6 +19,7 @@ export interface LessonHeaderProps {
   stageIndex: number;
   /** Minutes left on the weekly pool, only when the caller wants the chip shown. */
   minutesLeft: number | null;
+  hideCountdown?: boolean;
   /** W2 §8 session state for the header chip ("saved" is the resting truth). */
   sessionState: SessionChipState;
   /**
@@ -59,6 +60,7 @@ export function LessonHeader({
   lessonTitle,
   stageIndex,
   minutesLeft,
+  hideCountdown,
   sessionState,
   sessionLabel,
   hideSessionState,
@@ -109,8 +111,8 @@ export function LessonHeader({
           </div>
         )}
         <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
-          {focusSession !== undefined && <FocusStatusChip session={focusSession} />}
-          {minutesLeft != null && (
+          {focusSession !== undefined && <FocusStatusChip session={focusSession} hideCountdown={hideCountdown} />}
+          {!hideCountdown && minutesLeft != null && (
             <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
               {t("minutesLeftWeek", { minutes: minutesLeft })}
             </span>

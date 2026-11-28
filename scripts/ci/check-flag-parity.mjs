@@ -125,6 +125,20 @@ const webData = parseConfigMapData(WEB_MAP);
 const entData = parseConfigMapData(ENT_MAP);
 const rel = (p) => path.relative(repoRoot, p);
 
+// The three account-entry servers read this flag directly and enable it only
+// for the literal "true". Workforce runs with its own isolated ConfigMap.
+const accountEntryKey = "AIVO_AUTH_ENTRY_V2";
+const platformMap = path.join(repoRoot, "infra/k8s/web/platform-admin/base/web-platform-admin.yaml");
+const accountEntryValue = webData.get(accountEntryKey);
+for (const [file, data] of [[WEB_MAP, webData], [ENT_MAP, entData], [platformMap, parseConfigMapData(platformMap)]]) {
+  const value = data.get(accountEntryKey);
+  if (value !== "false" && value !== "true") {
+    fail(`${rel(file)} must declare ${accountEntryKey} as "true" or "false"`);
+  } else if (value !== accountEntryValue) {
+    fail(`${accountEntryKey} differs between ${rel(WEB_MAP)} and ${rel(file)}`);
+  }
+}
+
 // (1) Values declared in both maps must agree.
 for (const envVar of enterpriseVars) {
   if (webData.has(envVar) && entData.has(envVar) && webData.get(envVar) !== entData.get(envVar)) {

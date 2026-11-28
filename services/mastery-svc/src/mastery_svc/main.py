@@ -16,7 +16,7 @@ from mastery_svc.models import (  # noqa: F401 — registers ORM models on Base.
     tables,
 )
 from mastery_svc.models.database import Base, engine
-from mastery_svc.routes import health, kt_shadow, mastery, observations
+from mastery_svc.routes import governance, health, kt_shadow, mastery, observations
 from mastery_svc.services import kt_shadow_ledger
 
 
@@ -144,6 +144,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(governance.router, tags=["Governance"])
 app.include_router(health.router, tags=["Health"])
 app.include_router(health.router, prefix="/api/mastery", tags=["Health"])
 app.include_router(

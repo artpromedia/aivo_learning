@@ -1,0 +1,18 @@
+# =============================================================================
+# math-recognizer-svc — production-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-production.yaml by deploy-from-manifest.sh (pattern:
+# values-<env>-<name>.yaml). Keys not present here are inherited unchanged
+# (envFrom, port 3000, /health probes).
+#
+# Owned handwriting reader slot (LJ-D6, INK-04): stated OFF. The service
+# reports "not_available" for handwriting and never reads ink. Turning it on
+# needs a qualified owned model served in-cluster, a passing run on the
+# synthetic handwriting eval set and the sign-offs in
+# docs/runbooks/owned-handwriting-reader.md. Children's handwriting is never
+# sent to a hosted model: the service refuses any model URL that is not an
+# in-cluster Service, at boot and per request.
+# =============================================================================
+
+env:
+  AIVO_HANDWRITING_PROVIDER: "none"

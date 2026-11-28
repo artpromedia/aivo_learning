@@ -135,9 +135,22 @@ test("a statement that still shows a contact detail, an identifier, a URL, a bir
   assert.equal(ok("Jamal will add and subtract within 1000 using place value."), "The learner will add and subtract within 1000 using place value.");
 });
 
-test("with no learner name nothing can be de-identified, so nothing is sent", () => {
+test("WS4.3: with no learner name, goals are not dropped wholesale — id-linked identifiers and standard PII rules still apply", () => {
   assert.deepEqual(learnerNameParts([null, undefined, "", "  "]), []);
-  assert.equal(refused("Jamal will add within 20 using a ten frame.", []), "no_learner_name");
+  assert.equal(
+    ok("The learner will add within 20 using a ten frame.", []),
+    "The learner will add within 20 using a ten frame.",
+  );
+  // Id-linked identifier from denylist is redacted even when learners.name is absent.
+  const withId = deidentifyGoalStatement("STU-901 will add within 20 with Ms. Rivera by May 15, 2026.", [], {
+    denylist: { identifiers: ["STU-901"] },
+  });
+  assert.deepEqual(withId, {
+    ok: true,
+    statement: "The learner will add within 20 with an adult by the target date.",
+  });
+  // Unsafe PII/identifiers are still refused even without a learner name.
+  assert.equal(refused("Student id: A12345 will add within 20.", []), "contact_or_identifier");
 });
 
 test("a statement is cut to the per-statement cap at a word boundary", () => {
@@ -265,10 +278,25 @@ test("an unapproved or withdrawn profile reads no goal at all, and a failed read
   assert.equal(reads, 0);
   assert.deepEqual(await loadGovernedIepGoalsForGeneration({}, ARGS, { readPlane: async () => null }), { state: "unavailable" });
   assert.deepEqual(await loadGovernedIepGoalsForGeneration({}, ARGS, { readPlane: async () => "canonical", readCanonicalGoals: async () => { throw new Error("db down"); } }), { state: "unavailable" });
-  // No name on the learner record: the links are still read, no statement is.
-  const nameless = await loadGovernedIepGoalsForGeneration({}, { ...ARGS, learnerNames: [null] }, { readPlane: async () => "canonical", readCanonicalGoals: async () => CANONICAL_GOALS });
+  // WS4.3: No name on the learner record no longer drops every goal wholesale — safe
+  // statements survive with id-linked redaction, while unsafe PII goals are still refused.
+  const nameless = await loadGovernedIepGoalsForGeneration(
+    {},
+    { ...ARGS, learnerId: "learner-901", learnerNames: [null] },
+    {
+      readPlane: async () => "canonical",
+      readCanonicalGoals: async () => ({
+        inForce: true,
+        goals: [
+          { domain: "Math", standardRefs: [{ framework: "CCSS", code: "6.RP.A.2" }], skillRefs: [], statement: "Given a ratio table, learner-901 will find the unit rate with 80 percent accuracy." } as never,
+          { domain: "Math", standardRefs: [], skillRefs: [], statement: "Student id: A12345 will add within 20." } as never,
+        ],
+      }),
+    },
+  );
   assert.equal(nameless.state, "in_force");
-  assert.ok(nameless.state === "in_force" && nameless.goals.every((g) => g.statement === null));
+  assert.equal(nameless.state === "in_force" && nameless.goals[0]?.statement, "Given a ratio table, the learner will find the unit rate with 80 percent accuracy.");
+  assert.equal(nameless.state === "in_force" && nameless.goals[1]?.statement, null);
 });
 
 /* -------------------------------------------------------------------------- */

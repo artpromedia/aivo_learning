@@ -31,17 +31,22 @@ export function savePendingLink(link: PendingDeepLink): Promise<void> {
   await SecureStore.setItemAsync(KEY, JSON.stringify(link));});
 }
 
-/** Single-use read: the record is deleted before it is returned. */
-export function takePendingLink(): Promise<PendingDeepLink | null> {
-  return serial(KEY,async()=>{
-  const raw = await SecureStore.getItemAsync(KEY);
-  if (!raw) return null;
-  await SecureStore.deleteItemAsync(KEY);
-  let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch { return null; }
-  if (!isValidPendingLink(parsed)) return null;
-  if (!withinHoldTtl(parsed.receivedAt)) return null;
-  return parsed;});
+/** Read and acknowledge in the same per-key queue. A superseded attempt
+ * leaves its held intent for the active attempt, including during a retry. */
+export function replayPendingLink(accept: (link: PendingDeepLink) => boolean): Promise<void> {
+  return serial(KEY, async () => {
+    const raw = await SecureStore.getItemAsync(KEY);
+    if (!raw) return;
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); } catch { /* malformed; remove below */ }
+    if (isValidPendingLink(parsed) && withinHoldTtl(parsed.receivedAt) && !accept(parsed)) return;
+    await SecureStore.deleteItemAsync(KEY);
+  });
+}
+export async function takePendingLink(): Promise<PendingDeepLink | null> {
+  let held: PendingDeepLink | null = null;
+  await replayPendingLink(link => { held = link; return true; });
+  return held;
 }
 
 export async function clearPendingLink(): Promise<void> {
@@ -57,12 +62,13 @@ export async function clearPendingLink(): Promise<void> {
 export function savePendingInviteToken(token:string,receivedAt=new Date().toISOString(),revision?:string):Promise<void> {
   return serial(INVITE_KEY,()=>SecureStore.setItemAsync(INVITE_KEY,JSON.stringify({token,receivedAt,revision})));
 }
-export function takePendingInviteHold():Promise<PendingInviteHold|null> {
+export function takePendingInviteHold(consume = true):Promise<PendingInviteHold|null> {
   return serial(INVITE_KEY,async()=>{
     const raw=await SecureStore.getItemAsync(INVITE_KEY);
     if(!raw)return null;
-    await SecureStore.deleteItemAsync(INVITE_KEY);
-    return parseInviteHold(raw);
+    const held = parseInviteHold(raw);
+    if (consume || !held) await SecureStore.deleteItemAsync(INVITE_KEY);
+    return held;
   });
 }
 export async function takePendingInviteToken():Promise<string|null> {

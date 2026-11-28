@@ -299,6 +299,12 @@ jobs:
           node scripts/ci/check-storage-fallback-config.mjs
           node --test scripts/ci/__tests__/check-storage-fallback-config.test.mjs
 
+      # INK-13: math-recognizer-svc's port and probe path must agree across
+      # ci/components.json, the chart, the kustomize base, the service-URL
+      # ConfigMap and learning-svc's MATH_RECOGNIZER_URL.
+      - name: math-recognizer-svc deploy shape
+        run: node --test scripts/ci/__tests__/math-recognizer-deploy-shape.test.mjs
+
       # Onboarding and discovery release ledger (briefs 02 to 04,
       # docs/release/onboarding-discovery-certification.json): the committed
       # ledger must be internally consistent. A path is certified only by
@@ -360,6 +366,15 @@ jobs:
       # environment was wrong.
       - name: Rendered web-pod environment gate
         run: node scripts/ci/verify-rendered-web-env.mjs
+
+      # STU-08: staging and production run the same promoted web digest, so
+      # an environment-specific NEXT_PUBLIC_* flag (the unified Studio host)
+      # must stay a runtime ConfigMap value read by server pages. A build
+      # ARG would make the staging value inert or ship it to production.
+      - name: Runtime NEXT_PUBLIC flag gate
+        run: |
+          node --test scripts/ci/__tests__/check-web-runtime-public-flags.test.mjs
+          node scripts/ci/check-web-runtime-public-flags.mjs
 
       # Native fetch stored bare on a property/field throws "Illegal
       # invocation" when invoked method-style in a browser (the 2026-08-21
@@ -617,6 +632,8 @@ jobs:
             scripts/__tests__/http-retry-policy.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs \
+            scripts/__tests__/device-family-invitation.test.mjs \
+            scripts/__tests__/device-invitation-issuer.test.mjs \
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
@@ -1410,24 +1427,13 @@ jobs:
     runs-on: ubuntu-latest
     # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
     # here (db-certification.test.mjs refuses one), so this cannot drift from it.
-    # An earlier, smaller suite set took 304 s locally on a shared 4-CPU host
-    # at the manifest's concurrency 3 (440 s at concurrency 2 under heavier
-    # contention). On a hosted runner each tsx file process is slower: the
-    # service's whole 76-file test script took 982 s in billing-integration
-    # (CI 35904497320, job 107328878019), ~13 s per file; setup + install +
-    # migrate took ~4 min in the family leg of that run. The runner kills the
-    # whole suite process tree at the manifest's timeoutMinutes, now 40. Every
-    # suite process now loads the K12-9 pack registry: the certify step took
-    # 1066 s (CI 44757689812) and 1351 s (CI 44825439357), then passed the
-    # earlier 25 min limit on a slower runner, where the run was killed with
-    # part of the suite set never started (CI 44823464769, job 136589978157).
-    # CI 40388071842 (job 121801522185) hit a 40 min job limit with ZERO suite
-    # failures: the ffmpeg/fonts toolchain install alone took 1642 s on a slow
-    # mirror (26 s for family's apt step in the same run), so certify started
-    # 32 min in and was cancelled on pace at 509 s. Budget for both measured
-    # worst cases together (27 min install, 40 min suites, ~4 min setup), not
-    # the happy path.
-    timeout-minutes: 80
+    # CI #4501 and #4507 exhausted the 40-minute suite limit while tests were
+    # still passing. In CI #4506 certification took 35m40s and the reused-DB
+    # proof took another 90s. The manifest now allows 55 minutes for the suite
+    # run. The job also needs time for setup, the reused-DB proof, and the
+    # renderer install, which alone took 27 minutes on a slow mirror in
+    # CI run 40388071842.
+    timeout-minutes: 95
     services:
       postgres:
         image: postgres:16-alpine
@@ -1815,6 +1821,70 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  db-certification-recommendation:
+    runs-on: ubuntu-latest
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_recommendation_cert
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_recommendation_cert"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_recommendation_cert
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Required-suite manifest equals source discovery (no DB needed)
+        run: node scripts/ci/db-certification.mjs check-manifest
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build @aivo/recommendation-svc workspace dependencies (incl. @aivo/db, @aivo/audit-svc, @aivo/security)
+        run: pnpm turbo run build --filter=@aivo/recommendation-svc^...
+
+      - name: Migrate the certification DB (complete journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Provision a disposable app_runtime login (per-run random, masked)
+        run: node scripts/ci/db-certification.mjs provision-runtime-role --service recommendation-svc --github-env --valid-for-minutes 90
+
+      - name: Certify recommendation-svc real-Postgres suites (zero skips)
+        env:
+          AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/db-certification.mjs run --service recommendation-svc --out db-certification
+
+      - name: Upload the sanitized recommendation attestation (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-certification-recommendation-svc
+          path: db-certification/
+          retention-days: 90
+          if-no-files-found: error
+
   # Fan-in: proves the harness can fail, then re-verifies EVERY leg's
   # attestation (not just job colours) — PASS, zero skips, this exact SHA,
   # one schema revision per migration journal, the committed manifest, and
@@ -1832,6 +1902,7 @@ jobs:
         db-certification-integration,
         db-certification-assessment,
         db-certification-tutor,
+        db-certification-recommendation,
       ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
@@ -1859,8 +1930,8 @@ jobs:
           merge-multiple: true
 
       # combine requires one PASS attestation per manifest service (family-svc,
-      # iep-svc, web, learning-svc, integration-svc, assessment-svc, tutor-svc): a leg
-      # that never uploaded is combine.service-missing.
+      # iep-svc, web, learning-svc, integration-svc, assessment-svc, tutor-svc,
+      # recommendation-svc): a leg that never uploaded is combine.service-missing.
       - name: Combine and verify (every leg PASS for this exact SHA and schema)
         if: always()
         env:
@@ -1908,7 +1979,7 @@ jobs:
   # a leg fails (always()) — a skipped required check counts as passing.
   # The P07 real-Postgres certification legs are verify legs too: main/PR is
   # not green unless the family, IEP, apps/web, learning-svc,
-  # integration-svc, assessment-svc and tutor-svc DB suites executed with zero skips.
+  # integration-svc, assessment-svc, tutor-svc and recommendation-svc DB suites executed with zero skips.
   # model-program-integration is a leg (P02): its real-Postgres model-plane
   # suites — including the audited-read regressions that may not skip — are
   # otherwise only a red job no required context depends on.
@@ -1925,6 +1996,7 @@ jobs:
         db-certification-integration,
         db-certification-assessment,
         db-certification-tutor,
+        db-certification-recommendation,
         db-certification,
         model-program-integration,
         real-service-journeys,
@@ -1966,13 +2038,11 @@ jobs:
           [ "${fail}" -eq 0 ] || exit 1
           echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration, real-service-journeys, model-plane-network-policy and coverage-matrix all passed." >> "$GITHUB_STEP_SUMMARY"
 
-  # Explainer render worker image (Profile Visibility & Recap pack §8): the
-  # isolated FFmpeg process is built from docker/Dockerfile.explainer-render-worker
-  # and must render a real narrated explainer INSIDE the image (narration,
-  # frames, encode, captions, transcript, every QC check) — the image's own
-  # build also fails if libflite / librsvg / DejaVu are missing. Not yet a
-  # deployable component (ci/components.json registration is a tracked
-  # follow-up), so this leg is the image's evidence until then.
+  # Explainer render worker image (Profile Visibility & Recap pack §8 / WS7):
+  # built from docker/Dockerfile.explainer-render-worker (registered in
+  # ci/components.json for build-artifacts.yml & deploy-staging.yml) and verified
+  # via an offline self-check render inside the image (narration, frames, encode,
+  # captions, transcript, every QC check).
   explainer-render-worker-image:
     runs-on: ubuntu-latest
     timeout-minutes: 30

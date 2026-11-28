@@ -404,3 +404,115 @@ def test_same_tenant_parent_still_passes():
 def test_tokens_without_tenant_claim_keep_relationship_behavior():
     db = _tenant_db(learner_tenant="tenant-A")
     _vla(db, SimpleNamespace(sub=PARENT_ID, role="PARENT"), LEARNER_ID)
+
+
+# ---------------------------------------------------------------------
+# S11 / D-14 — district brain approver access for parentless district learners.
+# learners.parent_id is NOT NULL in Postgres; district roster provisioning
+# represents "no parent on record" with an email-less placeholder PARENT user
+# and no active learner_parents seat.
+# ---------------------------------------------------------------------
+
+def _district_review_db(row: dict | None, assigned_teachers: set[tuple[str, str]] | None = None):
+    db = MagicMock()
+    teachers = assigned_teachers or set()
+
+    def execute(stmt, params=None):
+        sql = " ".join(str(stmt).split())
+        p = params or {}
+        if "FROM learners l JOIN tenants t" in sql:
+            return _result(mfirst=row if p.get("lid") == LEARNER_ID else None)
+        if "FROM learner_teachers" in sql:
+            linked = (p.get("lid"), p.get("uid")) in teachers
+            return _result(first=(1,) if linked else None)
+        return _result()
+
+    db.execute.side_effect = execute
+    return db
+
+
+def test_s11_district_admin_and_sped_lead_allowed_for_placeholder_parent():
+    from brain_svc.routes.brain import _verify_parent_access
+
+    db = _district_review_db({
+        "parent_id": "placeholder-parent-uuid",
+        "tenant_id": "district-1",
+        "tenant_type": "B2B_DISTRICT",
+        "parent_email": None,
+        "has_active_guardian_seat": False,
+    })
+    _verify_parent_access(db, _tenant_auth("admin-1", "DISTRICT_ADMIN", "district-1"), LEARNER_ID)
+    _verify_parent_access(db, _tenant_auth("sped-1", "SPED_LEAD", "district-1"), LEARNER_ID)
+    _verify_parent_access(db, _tenant_auth("school-1", "SCHOOL_ADMIN", "district-1"), LEARNER_ID)
+
+
+def test_s11_assigned_teacher_allowed_unassigned_denied_for_placeholder_parent():
+    from brain_svc.routes.brain import _verify_parent_access
+
+    db = _district_review_db(
+        {
+            "parent_id": "placeholder-parent-uuid",
+            "tenant_id": "district-1",
+            "tenant_type": "B2B_SCHOOL",
+            "parent_email": "",
+            "has_active_guardian_seat": False,
+        },
+        assigned_teachers={(LEARNER_ID, TEACHER_ID)},
+    )
+    _verify_parent_access(db, _tenant_auth(TEACHER_ID, "TEACHER", "district-1"), LEARNER_ID)
+    with pytest.raises(HTTPException) as exc:
+        _verify_parent_access(db, _tenant_auth("other-teacher", "TEACHER", "district-1"), LEARNER_ID)
+    assert exc.value.status_code == 403
+
+
+def test_s11_district_approver_denied_when_real_parent_email_or_guardian_seat_exists():
+    from brain_svc.routes.brain import _verify_parent_access
+
+    real_parent_db = _district_review_db({
+        "parent_id": "real-parent-uuid",
+        "tenant_id": "district-1",
+        "tenant_type": "B2B_DISTRICT",
+        "parent_email": "maya.parent@example.com",
+        "has_active_guardian_seat": False,
+    })
+    with pytest.raises(HTTPException) as exc_email:
+        _verify_parent_access(real_parent_db, _tenant_auth("admin-1", "DISTRICT_ADMIN", "district-1"), LEARNER_ID)
+    assert exc_email.value.status_code == 403
+
+    guardian_seat_db = _district_review_db({
+        "parent_id": "placeholder-parent-uuid",
+        "tenant_id": "district-1",
+        "tenant_type": "B2B_DISTRICT",
+        "parent_email": None,
+        "has_active_guardian_seat": True,
+    })
+    with pytest.raises(HTTPException) as exc_seat:
+        _verify_parent_access(guardian_seat_db, _tenant_auth("admin-1", "DISTRICT_ADMIN", "district-1"), LEARNER_ID)
+    assert exc_seat.value.status_code == 403
+
+
+def test_s11_district_approver_denied_across_tenants_or_for_family_tenant():
+    from brain_svc.routes.brain import _verify_parent_access
+
+    other_tenant_db = _district_review_db({
+        "parent_id": "placeholder-parent-uuid",
+        "tenant_id": "district-1",
+        "tenant_type": "B2B_DISTRICT",
+        "parent_email": None,
+        "has_active_guardian_seat": False,
+    })
+    with pytest.raises(HTTPException) as exc_tenant:
+        _verify_parent_access(other_tenant_db, _tenant_auth("admin-2", "DISTRICT_ADMIN", "district-2"), LEARNER_ID)
+    assert exc_tenant.value.status_code == 403
+
+    family_db = _district_review_db({
+        "parent_id": "placeholder-parent-uuid",
+        "tenant_id": "family-1",
+        "tenant_type": "B2C_FAMILY",
+        "parent_email": None,
+        "has_active_guardian_seat": False,
+    })
+    with pytest.raises(HTTPException) as exc_family:
+        _verify_parent_access(family_db, _tenant_auth("admin-1", "DISTRICT_ADMIN", "family-1"), LEARNER_ID)
+    assert exc_family.value.status_code == 403
+

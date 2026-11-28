@@ -1,3 +1,4 @@
+import { staffSsoRequired } from "@/lib/auth/sso-config";
 import { randomUUID } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
@@ -90,6 +91,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   };
   const log = (f: Omit<Parameters<typeof logAttempt>[0], "requestId" | "cfRay" | "durationMs">) =>
     logAttempt({ ...f, requestId, cfRay, durationMs: Date.now() - started });
+
+  if (staffSsoRequired()) return respond({ error: "STAFF_SSO_REQUIRED" }, 403);
 
   let stage: Stage = "parse_body";
   try {

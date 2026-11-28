@@ -111,10 +111,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     clientAuthMode() !== "legacy" && Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   const tree = (
-    <html data-aivo-app="web"
+    <html
+      data-aivo-app="web"
       lang={locale}
       dir={dirForLocale(locale)}
       data-workspace-theme={resolveWorkspaceTheme()}
+      suppressHydrationWarning
       className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable} ${manrope.variable} ${dmSans.variable}`}
     >
       <body>

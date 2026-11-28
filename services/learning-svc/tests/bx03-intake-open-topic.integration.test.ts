@@ -340,7 +340,7 @@ test("open topic: kill switch 403; on → generated serve labelled open_topic; c
   }
 });
 
-test("IX02: a GENERATED placement probe still writes the subject's starting band (status placed, source placement_probe)", { skip: SKIP }, async () => {
+test("IX02: a GENERATED placement probe still proposes the subject's starting band for consent", { skip: SKIP }, async () => {
   // The learning-loop lane's Pixel step: coding has no bank items (the
   // BX02 finalizer backfills the enrolled grade, status not_measured) and
   // under llm_preferred the probe lesson is GENERATED through the ai-svc
@@ -391,10 +391,9 @@ test("IX02: a GENERATED placement probe still writes the subject's starting band
 
     const [after] = await db.select({ curriculumAlignment: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learner.id));
     const alignment = (after.curriculumAlignment ?? {}) as any;
-    assert.equal(alignment.delivery_levels_status?.coding, "provisional", JSON.stringify(alignment));
-    assert.equal(alignment.delivery_levels_reason?.coding, "placement_probe");
-    assert.equal(alignment.delivery_levels_source_by_subject?.coding, "placement_probe");
-    assert.equal(typeof alignment.delivery_levels?.coding, "string");
+    // J4 / D2: the probed band is proposed for consent, not written silently.
+    assert.equal(alignment.delivery_levels_status?.coding, "not_measured", JSON.stringify(alignment));
+    assert.equal(alignment.placement_probe_pending?.coding?.band, shell.placementProbe.deliveryLevel, JSON.stringify(alignment));
     assert.equal(alignment.delivery_levels_status?.math, "sufficient", "a θ-measured band is never touched by a probe");
   } finally {
     delete process.env.AIVO_LESSON_SCRIPT_MODE;

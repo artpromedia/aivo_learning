@@ -28,6 +28,14 @@ function work(x: unknown): x is Work {
     )
   )
     return false;
+  if (x.aacSymbols !== undefined && (
+    !record(x.aacSymbols) || Object.keys(x.aacSymbols).length > 16 ||
+    !Object.entries(x.aacSymbols).every(([key, symbols]) =>
+      key.length > 0 && key.length <= 512 && Array.isArray(symbols) && symbols.length <= 64 &&
+      symbols.every(symbol => record(symbol) && typeof symbol.id === 'string' &&
+        symbol.id.length > 0 && symbol.id.length <= 512 && typeof symbol.label === 'string' &&
+        symbol.label.length > 0 && symbol.label.length <= 128))
+  )) return false;
   if (
     x.sourceMarks !== undefined &&
     (!Array.isArray(x.sourceMarks) ||

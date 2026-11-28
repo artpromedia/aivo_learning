@@ -1,3 +1,4 @@
+import { eraseS3Object } from "@aivo/security/s3-erasure";
 /**
  * Object storage for IEP source documents (WS7), modeled on the repo's
  * hardened attachment store (apps/help-center/src/lib/attachments/storage.ts):
@@ -154,13 +155,12 @@ export async function headIepDocumentObject(key: string): Promise<boolean> {
 
 /** Delete the object (idempotent — absent objects are fine). */
 export async function deleteIepDocumentObject(key: string): Promise<void> {
+  if (!isValidIepDocumentKey(key)) throw new Error("iep_document_key_invalid");
   if (iepDocumentStorageBackend() === "s3") {
-    const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
+    const sdk = await import("@aws-sdk/client-s3");
     const client = await s3();
-    await client.send(
-      new DeleteObjectCommand({ Bucket: process.env.IEP_DOCS_S3_BUCKET!, Key: key }),
-      { abortSignal: AbortSignal.timeout(10_000) },
-    );
+    await eraseS3Object({ send: command => client.send(command, { abortSignal: AbortSignal.timeout(10_000) }) },
+      sdk, process.env.IEP_DOCS_S3_BUCKET!, key);
     return;
   }
   await fs.rm(localPathFor(key), { force: true });

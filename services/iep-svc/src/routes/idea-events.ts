@@ -165,7 +165,7 @@ export function registerIdeaEventRoutes(app: FastifyInstance, db: Database): voi
             startsTimelineRuleId: startedDeadline?.ruleId,
             startsDueDate: startedDeadline?.dueDate,
             satisfiesTimelineRuleId: satisfiedDeadline?.ruleId,
-            satisfiesIdeaEventId: satisfiedDeadline ? newEventId : undefined,
+            satisfiesIdeaEventId: satisfiedDeadline?.startedByEventId,
             createdBy: claims.sub,
             source: "human_entry",
           })

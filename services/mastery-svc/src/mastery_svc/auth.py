@@ -14,8 +14,6 @@ import os
 import time
 
 import httpx
-import jwt
-from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -49,6 +47,8 @@ def _fetch_public_key():
     if _cached_public_key and (now - _cached_at) < CACHE_TTL:
         return _cached_public_key
     try:
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
         resp = httpx.get(f"{IDENTITY_SVC_URL}/api/auth/public-key", timeout=5)
         if resp.status_code == 200:
             pem = resp.json()["publicKey"].encode()
@@ -84,6 +84,8 @@ def require_auth(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Cannot verify tokens: identity service unavailable",
         )
+    import jwt
+
     try:
         payload = jwt.decode(
             credentials.credentials, public_key, algorithms=["RS256"], issuer="aivo:identity-svc"

@@ -45,6 +45,7 @@ import { WORLD_LANGUAGES_DEPTH_ITEMS } from "./seed-world-languages-depth.js";
 import { STEM_ENGINEERING_DEPTH_ITEMS } from "./seed-stem-engineering-depth.js";
 import { CREATIVE_ARTS_DEPTH_ITEMS } from "./seed-creative-arts-depth.js";
 import { IMPORTED_PRODUCTION_ITEMS } from "./imported-items.js";
+import { enrichItemForWs3 } from "./k2-choice-media.js";
 
 export type RequiredSubjectSlug =
   | "math"
@@ -72,27 +73,31 @@ function importedFor(subject: RequiredSubjectSlug): Item[] {
   );
 }
 
+function withWs3Media(items: readonly Item[]): readonly Item[] {
+  return items.map(enrichItemForWs3);
+}
+
 const SUBJECT_ITEMS: Record<RequiredSubjectSlug, readonly Item[]> = {
-  math: [...PREK_FOUNDATION_ITEMS.math, ...PREK_K12_5_ITEMS.math, ...MATH_PRODUCTION_ITEMS, ...importedFor("math")],
-  ela: [...PREK_FOUNDATION_ITEMS.ela, ...PREK_K12_5_ITEMS.ela, ...ELA_PRODUCTION_ITEMS, ...importedFor("ela")],
-  science: [...PREK_FOUNDATION_ITEMS.science, ...PREK_K12_5_ITEMS.science, ...SCIENCE_PRODUCTION_ITEMS, ...importedFor("science")],
-  writing: [...PREK_FOUNDATION_ITEMS.writing, ...PREK_K12_5_ITEMS.writing, ...WRITING_PRODUCTION_ITEMS, ...importedFor("writing")],
-  sel: [...PREK_FOUNDATION_ITEMS.sel, ...PREK_K12_5_ITEMS.sel, ...SEL_PRODUCTION_ITEMS, ...importedFor("sel")],
-  speech: [...PREK_FOUNDATION_ITEMS.speech, ...PREK_K12_5_ITEMS.speech, ...SPEECH_PRODUCTION_ITEMS, ...importedFor("speech")],
-  executive_function: [
+  math: withWs3Media([...PREK_FOUNDATION_ITEMS.math, ...PREK_K12_5_ITEMS.math, ...MATH_PRODUCTION_ITEMS, ...importedFor("math")]),
+  ela: withWs3Media([...PREK_FOUNDATION_ITEMS.ela, ...PREK_K12_5_ITEMS.ela, ...ELA_PRODUCTION_ITEMS, ...importedFor("ela")]),
+  science: withWs3Media([...PREK_FOUNDATION_ITEMS.science, ...PREK_K12_5_ITEMS.science, ...SCIENCE_PRODUCTION_ITEMS, ...importedFor("science")]),
+  writing: withWs3Media([...PREK_FOUNDATION_ITEMS.writing, ...PREK_K12_5_ITEMS.writing, ...WRITING_PRODUCTION_ITEMS, ...importedFor("writing")]),
+  sel: withWs3Media([...PREK_FOUNDATION_ITEMS.sel, ...PREK_K12_5_ITEMS.sel, ...SEL_PRODUCTION_ITEMS, ...importedFor("sel")]),
+  speech: withWs3Media([...PREK_FOUNDATION_ITEMS.speech, ...PREK_K12_5_ITEMS.speech, ...SPEECH_PRODUCTION_ITEMS, ...importedFor("speech")]),
+  executive_function: withWs3Media([
     ...PREK_FOUNDATION_ITEMS.executive_function, ...PREK_K12_5_ITEMS.executive_function,
     ...EXECUTIVE_FUNCTION_PRODUCTION_ITEMS,
     ...importedFor("executive_function"),
-  ],
-  life_skills: [...PREK_FOUNDATION_ITEMS.life_skills, ...PREK_K12_5_ITEMS.life_skills, ...LIFE_SKILLS_PRODUCTION_ITEMS, ...importedFor("life_skills")],
-  creative_arts: [...PREK_FOUNDATION_ITEMS.creative_arts, ...PREK_K12_5_ITEMS.creative_arts, ...CREATIVE_ARTS_PRODUCTION_ITEMS, ...CREATIVE_ARTS_DEPTH_ITEMS, ...importedFor("creative_arts")],
-  social_studies: [...PREK_FOUNDATION_ITEMS.social_studies, ...PREK_K12_5_ITEMS.social_studies, ...SOCIAL_STUDIES_PRODUCTION_ITEMS, ...SOCIAL_STUDIES_DEPTH_ITEMS, ...importedFor("social_studies")],
-  world_languages: [...PREK_FOUNDATION_ITEMS.world_languages, ...PREK_K12_5_ITEMS.world_languages, ...WORLD_LANGUAGES_PRODUCTION_ITEMS, ...WORLD_LANGUAGES_DEPTH_ITEMS, ...importedFor("world_languages")],
-  coding: [...PREK_FOUNDATION_ITEMS.coding, ...PREK_K12_5_ITEMS.coding, ...CODING_PRODUCTION_ITEMS, ...CODING_DEPTH_ITEMS, ...importedFor("coding")],
-  geography: [...PREK_FOUNDATION_ITEMS.geography, ...PREK_K12_5_ITEMS.geography, ...GEOGRAPHY_PRODUCTION_ITEMS, ...GEOGRAPHY_DEPTH_ITEMS, ...importedFor("geography")],
-  music: [...PREK_FOUNDATION_ITEMS.music, ...PREK_K12_5_ITEMS.music, ...MUSIC_PRODUCTION_ITEMS, ...MUSIC_DEPTH_ITEMS, ...importedFor("music")],
-  pe_health: [...PREK_FOUNDATION_ITEMS.pe_health, ...PREK_K12_5_ITEMS.pe_health, ...PE_HEALTH_PRODUCTION_ITEMS, ...PE_HEALTH_DEPTH_ITEMS, ...importedFor("pe_health")],
-  stem_engineering: [...PREK_FOUNDATION_ITEMS.stem_engineering, ...PREK_K12_5_ITEMS.stem_engineering, ...STEM_ENGINEERING_PRODUCTION_ITEMS, ...STEM_ENGINEERING_DEPTH_ITEMS, ...importedFor("stem_engineering")],
+  ]),
+  life_skills: withWs3Media([...PREK_FOUNDATION_ITEMS.life_skills, ...PREK_K12_5_ITEMS.life_skills, ...LIFE_SKILLS_PRODUCTION_ITEMS, ...importedFor("life_skills")]),
+  creative_arts: withWs3Media([...PREK_FOUNDATION_ITEMS.creative_arts, ...PREK_K12_5_ITEMS.creative_arts, ...CREATIVE_ARTS_PRODUCTION_ITEMS, ...CREATIVE_ARTS_DEPTH_ITEMS, ...importedFor("creative_arts")]),
+  social_studies: withWs3Media([...PREK_FOUNDATION_ITEMS.social_studies, ...PREK_K12_5_ITEMS.social_studies, ...SOCIAL_STUDIES_PRODUCTION_ITEMS, ...SOCIAL_STUDIES_DEPTH_ITEMS, ...importedFor("social_studies")]),
+  world_languages: withWs3Media([...PREK_FOUNDATION_ITEMS.world_languages, ...PREK_K12_5_ITEMS.world_languages, ...WORLD_LANGUAGES_PRODUCTION_ITEMS, ...WORLD_LANGUAGES_DEPTH_ITEMS, ...importedFor("world_languages")]),
+  coding: withWs3Media([...PREK_FOUNDATION_ITEMS.coding, ...PREK_K12_5_ITEMS.coding, ...CODING_PRODUCTION_ITEMS, ...CODING_DEPTH_ITEMS, ...importedFor("coding")]),
+  geography: withWs3Media([...PREK_FOUNDATION_ITEMS.geography, ...PREK_K12_5_ITEMS.geography, ...GEOGRAPHY_PRODUCTION_ITEMS, ...GEOGRAPHY_DEPTH_ITEMS, ...importedFor("geography")]),
+  music: withWs3Media([...PREK_FOUNDATION_ITEMS.music, ...PREK_K12_5_ITEMS.music, ...MUSIC_PRODUCTION_ITEMS, ...MUSIC_DEPTH_ITEMS, ...importedFor("music")]),
+  pe_health: withWs3Media([...PREK_FOUNDATION_ITEMS.pe_health, ...PREK_K12_5_ITEMS.pe_health, ...PE_HEALTH_PRODUCTION_ITEMS, ...PE_HEALTH_DEPTH_ITEMS, ...importedFor("pe_health")]),
+  stem_engineering: withWs3Media([...PREK_FOUNDATION_ITEMS.stem_engineering, ...PREK_K12_5_ITEMS.stem_engineering, ...STEM_ENGINEERING_PRODUCTION_ITEMS, ...STEM_ENGINEERING_DEPTH_ITEMS, ...importedFor("stem_engineering")]),
 };
 
 /** Default defect budget for production banks — auto-retire variants

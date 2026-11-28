@@ -1,6 +1,7 @@
 import React, { createContext, forwardRef, useContext } from "react";
 import { StyleSheet, Text as NativeText, TextInput as NativeInput } from "react-native";
 import type { TextInputProps, TextProps, TextStyle } from "react-native";
+import { LaunchHeading } from "../launch/launchContext";
 import { ACTIVE_WORKSPACE_THEME, FONT } from "../theme";
 
 const InText = createContext(false);
@@ -24,8 +25,15 @@ function typography(style: TextProps["style"], heading: boolean, nested: boolean
 export type Text = NativeText;
 export const Text = forwardRef<NativeText, TextProps>(function ApprovedText(props, ref) {
   const nested = useContext(InText);
-  const style = typography(props.style, props.accessibilityRole === "header" || props.role === "heading", nested);
-  return <InText.Provider value={true}><NativeText {...props} ref={ref} style={[props.style, style]} /></InText.Provider>;
+  const heading = props.accessibilityRole === "header" || props.role === "heading";
+  const register = useContext(LaunchHeading);
+  const headingRef = React.useCallback((node: NativeText | null) => {
+    if (typeof ref === "function") ref(node);
+    else if (ref) ref.current = node;
+    register?.(node);
+  }, [ref, register]);
+  const style = typography(props.style, heading, nested);
+  return <InText.Provider value={true}><NativeText {...props} ref={heading && register ? headingRef : ref} style={[props.style, style]} /></InText.Provider>;
 });
 export type TextInput = NativeInput;
 export const TextInput = Object.assign(forwardRef<NativeInput, TextInputProps>(function ApprovedInput(props, ref) {

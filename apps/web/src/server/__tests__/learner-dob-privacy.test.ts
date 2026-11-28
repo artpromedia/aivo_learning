@@ -124,16 +124,20 @@ describe("learner create: no date of birth in logs, console or audit", () => {
   it("a store failure is logged without the query parameters that hold the date", async () => {
     delete process.env.IDENTITY_SVC_URL;
     // What a driver error looks like: drizzle embeds the parameters in the message.
-    db = new Proxy(realDb, {
-      get(target, prop, receiver) {
-        if (prop === "insert") {
-          return () => {
-            throw Object.assign(new Error(`Failed query: insert into "learners" ... params: tenant,Noa,,Grade 1,${DOB}`), { code: "23505" });
-          };
-        }
-        return Reflect.get(target, prop, receiver);
-      },
-    }) as Db;
+    const throwInsert = () => {
+      throw Object.assign(new Error(`Failed query: insert into "learners" ... params: tenant,Noa,,Grade 1,${DOB}`), { code: "23505" });
+    };
+    const wrapInsertFail = (targetDb: any): any =>
+      new Proxy(targetDb, {
+        get(target, prop, receiver) {
+          if (prop === "insert") return throwInsert;
+          if (prop === "transaction") {
+            return (fn: (tx: any) => Promise<unknown>) => target.transaction((tx: any) => fn(wrapInsertFail(tx)));
+          }
+          return Reflect.get(target, prop, receiver);
+        },
+      });
+    db = wrapInsertFail(realDb) as Db;
     const res = await create({ firstName: "Noa", dateOfBirth: DOB });
     expect(res.status).toBe(500);
     const body = JSON.stringify(await res.json());

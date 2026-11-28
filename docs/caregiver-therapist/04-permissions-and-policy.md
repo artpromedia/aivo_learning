@@ -1,7 +1,7 @@
 # 04. Permission catalogue and resolver
 
 The complete permission set lives in
-`packages/security/src/permissions/catalogue.ts` (added in this work). Each
+`packages/security/src/learner-permissions.ts`. Each
 permission has a stable key, an owner role group, a default for each role,
 and an optional `sensitive_category` flag.
 

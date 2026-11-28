@@ -173,6 +173,10 @@ export function typedServiceRefusalCode(details: unknown): string | null {
  */
 export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify", idempotencyKey?: string): Promise<Result<T>> {
   const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus, idempotencyKey);
+  return resolveServiceResult(viaSvc, localPath, body, method, expectedStatus);
+}
+
+async function resolveServiceResult<T>(viaSvc: Result<T>, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify"): Promise<Result<T>> {
   if (viaSvc.status === "success") return viaSvc;
   // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
   // profile_temporarily_unavailable, lesson_generation_unavailable) is the
@@ -300,6 +304,100 @@ export function listTeacherAssignments(): Promise<Result<LearnerAssignment[]>> {
   return dual<LearnerAssignment[]>("/api/learning/assignments", "/api/assignments");
 }
 
+export interface CreateAdaptiveAssignmentInput {
+  title: string;
+  subject: string;
+  skillCode?: string;
+  standardCode?: string;
+  classroomId?: string;
+  groupId?: string;
+  targetType?: "class" | "group" | "learner";
+  learnerIds?: string[];
+  dueAt?: string | null;
+  dueTz?: string | null;
+  priorityObjective?: boolean;
+  objectiveSnapshot?: Record<string, unknown>;
+}
+
+/** PR2: Create a standards-/skill-aligned adaptive assignment (decoupled from CLASSROOM_LIVE_SESSIONS). */
+export function createAssignment(
+  body: CreateAdaptiveAssignmentInput,
+): Promise<Result<LearnerAssignment>> {
+  return dual<LearnerAssignment>(
+    "/api/learning/assignments",
+    "/api/assignments",
+    body,
+    "POST",
+  );
+}
+
+interface AssignmentRecipient { id: string; name: string }
+
+export function listAssignmentClasses(): Promise<Result<{ classes: AssignmentRecipient[] }>> {
+  return dual("/api/learning/teacher/assignment-targets", "/api/learning/teacher/assignment-targets");
+}
+
+export function listAssignmentRecipients(classroomId: string): Promise<Result<{
+  learners: AssignmentRecipient[]; groups: Array<AssignmentRecipient & { learnerIds: string[] }>;
+}>> {
+  const path = `/api/learning/teacher/assignment-targets?classroomId=${encodeURIComponent(classroomId)}`;
+  return dual(path, path);
+}
+
+export interface AssignmentSkillOption {
+  skillCode: string;
+  label: string;
+  subject: string;
+  subDomain: string | null;
+  gradeBand: string | null;
+  frameworkRefs: string[];
+}
+
+export function listSkillsForAssignmentPicker(params?: {
+  subject?: string;
+  gradeBand?: string;
+  q?: string;
+  limit?: number;
+}): Promise<Result<{ skills: AssignmentSkillOption[]; total: number }>> {
+  const qs = new URLSearchParams();
+  if (params?.subject) qs.set("subject", params.subject);
+  if (params?.gradeBand) qs.set("gradeBand", params.gradeBand);
+  if (params?.q) qs.set("q", params.q);
+  if (params?.limit) qs.set("limit", String(params.limit));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return dual<{ skills: AssignmentSkillOption[]; total: number }>(
+    `/api/learning/skills/picker${suffix}`,
+    `/api/learning/skills/picker${suffix}`,
+  );
+}
+
+export interface ClassMasteryGroupMember {
+  learnerId: string;
+  name: string;
+  masteryScore: number | null;
+}
+
+export interface ClassMasteryGroupsResponse {
+  classroomId: string;
+  subject: string | null;
+  totalLearners: number;
+  groups: {
+    needsReteach: ClassMasteryGroupMember[];
+    corePractice: ClassMasteryGroupMember[];
+    extension: ClassMasteryGroupMember[];
+    unassessed: ClassMasteryGroupMember[];
+  };
+}
+
+export function getClassMasteryGroups(
+  classroomId: string,
+  subject?: string,
+): Promise<Result<ClassMasteryGroupsResponse>> {
+  const qs = subject ? `?subject=${encodeURIComponent(subject)}` : "";
+  const url = `/api/learning/teacher/classes/${encodeURIComponent(classroomId)}/mastery-groups${qs}`;
+  return dual<ClassMasteryGroupsResponse>(url, url);
+}
+
 export function listLearnerAssignments(learnerId: string): Promise<Result<LearnerAssignment[]>> {
   return dual<LearnerAssignment[]>(
     `/api/learning/learners/${encodeURIComponent(learnerId)}/assignments`,
@@ -327,7 +425,47 @@ export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeI
   );
 }
 
-export function prepareLessonShell(input: {
+function rejectsEvidenceFormCapability(error: Result<PrepareLessonResponse>["error"]): boolean {
+  const details = error?.details;
+  if (error?.code !== "SVC_400" || details?.code !== "invalid_client_capabilities" ||
+      (details.httpStatus !== undefined && details.httpStatus !== 400)) return false;
+  const issues = details.issues;
+  return Array.isArray(issues) && issues.length === 1 &&
+    issues[0]?.code === "unrecognized_keys" &&
+    Array.isArray(issues[0].path) && issues[0].path.length === 0 &&
+    Array.isArray(issues[0].keys) && issues[0].keys.length === 1 && issues[0].keys[0] === "evidence_form";
+}
+
+/** Older services can serve authored lessons. Accept their lesson content only with
+ * the source and session identity the service recorded when it prepared that lesson. */
+function verifyLegacyLesson(
+  result: Result<PrepareLessonResponse>,
+  request: { mode?: "lesson" | "homework"; resumeSessionId?: string },
+): Result<PrepareLessonResponse> {
+  const data = result.data;
+  if (result.status !== "success" || !data || !["ready", "placement_deferred", "resume"].includes(data.status)) return result;
+  const sessionId = data.status === "resume" ? data.resume?.sessionId : data.sessionId;
+  const sessionMatches = typeof sessionId === "string" && sessionId.trim().length > 0 &&
+    (request.resumeSessionId === undefined || sessionId === request.resumeSessionId) &&
+    (data.sessionId === undefined || data.sessionId === sessionId);
+  const isGenerated = (data.contentSource === "generated" || data.contentSource === "generated_reviewed") &&
+    !data.fallbackReason && (data.serveState === undefined || ["fresh", "cached", "reserve"].includes(data.serveState)) &&
+    (data.servedStage === undefined || data.servedStage === "lesson");
+  const isHomeworkStage = request.mode === "homework" && data.servedStage === "homework_socratic_stage" &&
+    data.contentSource === "authored" && data.serveState === "authored" && !data.fallbackReason;
+  if (sessionMatches && (data.status === "resume" || data.lesson) && (isGenerated || isHomeworkStage)) return result;
+  return {
+    status: "error",
+    error: {
+      code: "lesson_generation_paused",
+      message: "The lesson service could not confirm a generated lesson.",
+      ref: "AIVO-LESSON-GENERATED-SOURCE-UNCONFIRMED",
+      details: { code: "lesson_generation_paused", reason: "generated_source_unconfirmed" },
+    },
+  };
+}
+
+export async function prepareLessonShell(input: {
   learnerId: string;
   tutorSlug: string;
   mode?: "lesson" | "homework";
@@ -353,7 +491,17 @@ export function prepareLessonShell(input: {
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
   acceptsStatuses?: PrepareAcceptStatus[];
 }, idempotencyKey?: string): Promise<Result<PrepareLessonResponse>> {
-  return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input, undefined, undefined, idempotencyKey);
+  const path = "/api/bff/learning/api/learning/lesson-shell/prepare";
+  const first = await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify", idempotencyKey);
+  if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
+    return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
+  }
+  // The strict legacy schema rejected the body before a session write. Keep the
+  // capability out of this request only. The same service still owns all gates.
+  const capabilities = { ...input.clientCapabilities };
+  delete capabilities.evidence_form;
+  const second = await jsonCall<PrepareLessonResponse>(path, { ...input, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
+  return verifyLegacyLesson(second, input);
 }
 
 export interface AdaptLessonResponse {

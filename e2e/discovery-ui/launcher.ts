@@ -163,7 +163,8 @@ async function main(): Promise<void> {
       [
         "test",
         "--config",
-        "playwright.discovery-ui.config.ts",
+        // The LJ acceptance journeys reuse this stack with their own config.
+        process.env.DISCOVERY_UI_PLAYWRIGHT_CONFIG ?? "playwright.discovery-ui.config.ts",
         // Local iteration only: run the journeys whose title matches. The lane
         // script still enforces its floor, so a filtered run cannot pass as
         // the lane unless DISCOVERY_UI_MIN_PASSED is lowered on purpose.

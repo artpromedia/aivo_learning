@@ -16,6 +16,7 @@
  */
 import { eq, desc } from "drizzle-orm";
 import { brainStates, brainStateSnapshots, learnerProfiles } from "@aivo/db";
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
 type DbLike = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -78,6 +79,7 @@ function asObject(value: unknown): Record<string, unknown> {
 
 interface BrainStateRow {
   id: string;
+  tenantId?: string | null;
   version: number | null;
   masteryLevels: unknown;
   activeAccommodations: unknown;
@@ -135,6 +137,127 @@ async function writeSnapshot(
   return inserted[0]?.id ?? "";
 }
 
+// ADR 0012 / J4.2: with canonical Brain writes enforced, brain-svc is the only
+// brain_states writer. The effect is sent to its inbox as closed deltas and
+// applied synchronously; a refusal throws so the recommendation stays pending.
+function canonicalBrainWritesEnforced(): boolean {
+  const v = String(process.env.AIVO_BRAIN_CANONICAL_WRITES ?? "").trim().toLowerCase();
+  return v === "1" || v === "true" || v === "on" || v === "yes";
+}
+
+type InboxEffect =
+  | { kind: "list_add" | "list_remove"; field: string; token: string }
+  | { kind: "merge"; field: string; patch: Record<string, unknown> };
+
+function inboxEffectsFor(
+  recType: string,
+  state: BrainStateRow,
+  recId: string,
+  payload: EffectPayload,
+): { effects: InboxEffect[]; changedFields: string[] } {
+  const now = new Date().toISOString();
+  switch (recType) {
+    case "accommodation_add":
+    case "accommodation_remove": {
+      const add = recType === "accommodation_add";
+      const name = String(payload.accommodation ?? (add ? payload.proposedValue : payload.currentValue) ?? "").trim();
+      if (!name) throw new Error("accommodation_name_missing");
+      return {
+        effects: [{ kind: add ? "list_add" : "list_remove", field: "activeAccommodations", token: name }],
+        changedFields: ["active_accommodations"],
+      };
+    }
+    case "tutor_suggestion": {
+      const name = String(payload.tutor ?? payload.proposedValue ?? "").trim();
+      if (!name) throw new Error("tutor_name_missing");
+      return { effects: [{ kind: "list_add", field: "activeTutors", token: name }], changedFields: ["active_tutors"] };
+    }
+    case "functioning_level_change": {
+      const next = String(payload.level ?? payload.proposedValue ?? "").trim();
+      if (!next) throw new Error("functioning_level_missing");
+      const previous = asObject(state.functioningLevelProfile).level ?? null;
+      return {
+        effects: [
+          { kind: "merge", field: "functioningLevelProfile", patch: { level: next, lastChangedAt: now, lastChangeFrom: previous } },
+        ],
+        changedFields: ["functioning_level_profile"],
+      };
+    }
+    case "curriculum_shift":
+    case "path_adjustment": {
+      const subject = String(payload.subject ?? payload.domain ?? "general");
+      const entry = asObject(asObject(state.curriculumAlignment)[subject]);
+      const patch =
+        recType === "curriculum_shift"
+          ? {
+              curriculumId: payload.curriculumId ?? payload.proposedValue ?? null,
+              previousCurriculumId: payload.currentValue ?? null,
+              shiftedAt: now,
+            }
+          : {
+              pathHints: [
+                ...asArray(entry.pathHints),
+                { proposedValue: payload.proposedValue ?? null, reason: payload.reason ?? null, appliedAt: now },
+              ],
+            };
+      return { effects: [{ kind: "merge", field: "curriculumAlignment", patch: { [subject]: patch } }], changedFields: ["curriculum_alignment"] };
+    }
+    case "rebaseline": {
+      const requests = [
+        ...asArray(asObject(state.functioningLevelProfile).rebaselineRequests),
+        { requestedAt: now, recommendationId: recId, reason: payload.reason ?? null },
+      ];
+      return {
+        effects: [{ kind: "merge", field: "functioningLevelProfile", patch: { rebaselineRequests: requests } }],
+        changedFields: ["functioning_level_profile"],
+      };
+    }
+    case "regression_alert":
+    case "goal_suggestion":
+    case "iep_goal_met":
+    case "iep_refresh": {
+      const advisories = [
+        ...asArray(asObject(state.xaiExplanation).advisories),
+        { type: recType, recommendationId: recId, payload, appliedAt: now },
+      ];
+      return { effects: [{ kind: "merge", field: "xaiExplanation", patch: { advisories } }], changedFields: ["xai_explanation"] };
+    }
+    default:
+      throw new Error(`unknown_recommendation_type:${recType}`);
+  }
+}
+
+async function applyViaBrainInbox(
+  args: ApplyArgs,
+  state: BrainStateRow & { tenantId?: string | null },
+): Promise<EffectResult> {
+  const { effects, changedFields } = inboxEffectsFor(args.recType, state, args.recId, args.payload);
+  if (args.recType === "rebaseline") {
+    await args.db
+      .update(learnerProfiles)
+      .set({ rebaselineRequestedAt: new Date(), updatedAt: new Date() })
+      .where(eq(learnerProfiles.learnerId, args.learnerId));
+  }
+  const base = process.env.BRAIN_SVC_URL || "http://localhost:3002";
+  const res = await fetch(`${base.replace(/\/$/, "")}/api/brain/inbox/commands`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-service-token": internalSenderSecret("INTERNAL_SERVICE_TOKEN") },
+    body: JSON.stringify({
+      commandType: "brain.recommendation_effect.apply",
+      idempotencyKey: `family-rec-effect:${args.recId}:${args.trigger}`,
+      tenantId: state.tenantId,
+      learnerId: args.learnerId,
+      sourceService: "family-svc",
+      sourceEventId: args.recId,
+      observedAt: new Date().toISOString(),
+      payload: { recommendationId: args.recId, recommendationType: args.recType, effects },
+    }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`brain_inbox_refused:${res.status}`);
+  return { applied: true, changedFields, message: "applied by brain-svc" };
+}
+
 export interface ApplyArgs {
   db: DbLike;
   learnerId: string;
@@ -157,6 +280,7 @@ export async function applyRecommendationEffect(args: ApplyArgs): Promise<Effect
   if (!state) {
     throw new Error("brain_state_missing");
   }
+  if (canonicalBrainWritesEnforced()) return applyViaBrainInbox(args, state);
   const newVersion = (state.version ?? 1) + 1;
 
   switch (recType) {

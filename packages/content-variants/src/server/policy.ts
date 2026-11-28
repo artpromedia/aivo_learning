@@ -1,10 +1,11 @@
 /**
  * data/policy.json: the owner's L-1 literacy choice and the marking scopes.
  *
- * Only option A is implemented: reading, writing and speech stay English
- * (the learning text is `targetLanguage: "en"`) and only the support layer
- * is translated. Another option fails validation until it has its own
- * design.
+ * Launch scope decision (CMP16): v1 ships Option A — reading, writing, and
+ * speech keep English learning text (`targetLanguage: "en"`) while the UI and
+ * support layer are localized across all 10 platform locales. Non-English
+ * literacy variants are explicitly post-launch; any non-A option fails closed
+ * during policy validation until designed and certified.
  */
 import { canonicalizeSubject } from "@aivo/aivo-intelligence-contracts";
 import { MARKING_SCOPES, POLICY_SCHEMA, type MarkingScope, type VariantIssue } from "../types.js";

@@ -116,6 +116,7 @@ export * from "./k-lessons.js";
 export * from "./k-artifacts.js";
 export * from "./homework-ink.js";
 export * from "./content-variants.js";
+export * from "./redteam-review-verdicts.js";
 export * from "./baseline-readiness.js";
 export * from "./baseline-generated-items.js";
 export * from "./baseline-policy-templates.js";
@@ -194,3 +195,6 @@ export * from "./family-offer.js";
 export * from "./school-support.js";
 export * from "./adult-journeys.js";
 export * from "./district-launch.js";
+
+export * from "./recovery-phone.js";
+export * from "./community-facilitator.js";

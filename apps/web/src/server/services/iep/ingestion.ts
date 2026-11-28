@@ -16,6 +16,8 @@
  * auto-finalized: the draft still enters the normal team-agreement + e-sign
  * flow.
  */
+import { documentedWeeklyMinutes, reviewedDate, type ReviewedImportSchedule } from "../../../lib/iep/import-schedule";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -41,6 +43,7 @@ export const domainOf = (text: string): string =>
   DOMAIN_KEYWORDS.find(([, re]) => re.test(text))?.[0] ?? "General";
 
 export interface AcceptedIngestionItem {
+  id?: string;
   kind: IngestionItemKind | string;
   text: string;
 }
@@ -59,36 +62,62 @@ export async function persistDraftFromAccepted(
     ingestionId: string;
     learnerId: string;
     sourceFileName?: string;
+    schedule: ReviewedImportSchedule;
     acceptedItems: AcceptedIngestionItem[];
   },
+  confirmReview?: () => Promise<void>,
 ): Promise<{ profileId: string; learnerId: string; importedCount: number } | null> {
   await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, input.learnerId))) return null;
   const accepted = input.acceptedItems.filter((i) => i.text && i.text.trim());
   if (accepted.length === 0) throw new Error("no_accepted_items");
 
-  const [profile] = await db.insert(s.iepProfiles).values({
-    tenantId: actor.tenantId, learnerId: input.learnerId, status: "draft",
-    reviewDate: new Date(Date.now() + 30 * 86_400_000), eligibilityPrimary: "Imported (pending review)",
-    lastAutoUpdateAt: new Date(), lastAutoUpdateSource: `imported from ${input.sourceFileName || "document"}`,
-  }).returning();
-
-  for (const it of accepted) {
-    const text = it.text;
-    if (it.kind === "goal") {
-      await db.insert(s.iepGoals).values({ tenantId: actor.tenantId, profileId: profile.id, learnerId: input.learnerId, domain: domainOf(text), text, statusKind: "monitor", statusLabel: "Imported — monitor", measure: "Imported" });
-    } else if (it.kind === "service") {
-      const min = Number(/(\d+)\s*min/i.exec(text)?.[1] ?? 0);
-      await db.insert(s.iepServices).values({ tenantId: actor.tenantId, profileId: profile.id, name: text, minutesPerWeek: min, freq: min ? `${min} min/week` : "" });
-    } else if (it.kind === "accommodation") {
-      await db.insert(s.iepAccommodations).values({ tenantId: actor.tenantId, profileId: profile.id, kind: "accommodation", name: text });
-    } else {
-      await db.insert(s.iepPlaafp).values({ tenantId: actor.tenantId, profileId: profile.id, area: "Imported present levels", text });
+  const reviewDate = reviewedDate(input.schedule?.reviewDate);
+  if (!reviewDate) throw new Error("iep_review_date_required");
+  const services = new Map<AcceptedIngestionItem, number>();
+  for (const item of accepted.filter((it) => it.kind === "service")) {
+    const weekly = documentedWeeklyMinutes(item.text) ?? (item.id ? input.schedule.weeklyMinutes?.[item.id] : undefined);
+    if (typeof weekly !== "number" || !Number.isInteger(weekly) || weekly <= 0 || weekly > 10_080) {
+      throw new Error("iep_service_schedule_required");
     }
+    services.set(item, weekly);
   }
 
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "finalize_iep_ingestion", resource: `iep/ingestion/${input.ingestionId}`, subjectId: input.learnerId, details: { profileId: profile.id, imported: accepted.length } });
-  await publish(db, { type: EVENTS.IEP_INGESTED, tenantId: actor.tenantId, subjectId: input.learnerId, source: "iep", payload: { ingestionId: input.ingestionId, profileId: profile.id, imported: accepted.length } });
+  // Federation boundary: until both tenant authorization and the reviewed
+  // schedule pass, assessment's mutable finalize endpoint must not run.
+  await confirmReview?.();
 
-  return { profileId: profile.id, learnerId: input.learnerId, importedCount: accepted.length };
+  // One draft per reviewed ingestion, including retries after the assessment
+  // service failed to receive its informational draftProfileId.
+  return db.transaction(async (tx) => {
+    const [created] = await tx.insert(s.iepProfiles).values({
+      id: input.ingestionId, tenantId: actor.tenantId, learnerId: input.learnerId, status: "draft", lifecycleState: "draft",
+      reviewDate: new Date(reviewDate + "T00:00:00Z"), eligibilityPrimary: "Imported (pending review)",
+      lastAutoUpdateAt: new Date(), lastAutoUpdateSource: `imported from ${input.sourceFileName || "document"}`,
+    }).onConflictDoNothing({ target: s.iepProfiles.id }).returning();
+    if (!created) {
+      const [existing] = await tx.select({ id: s.iepProfiles.id }).from(s.iepProfiles).where(and(
+        eq(s.iepProfiles.id, input.ingestionId), eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, input.learnerId),
+      ));
+      if (!existing) throw new Error("iep_ingestion_conflict");
+      return { profileId: existing.id, learnerId: input.learnerId, importedCount: 0 };
+    }
+    for (const it of accepted) {
+      const text = it.text;
+      if (it.kind === "goal") {
+        await tx.insert(s.iepGoals).values({ tenantId: actor.tenantId, profileId: created.id, learnerId: input.learnerId, domain: domainOf(text), text, statusKind: "monitor", statusLabel: "Imported — monitor", measure: "Imported" });
+      } else if (it.kind === "service") {
+        await tx.insert(s.iepServices).values({ tenantId: actor.tenantId, profileId: created.id, name: text, minutesPerWeek: services.get(it)!, freq: text });
+      } else if (it.kind === "accommodation") {
+        await tx.insert(s.iepAccommodations).values({ tenantId: actor.tenantId, profileId: created.id, kind: "accommodation", name: text });
+      } else {
+        await tx.insert(s.iepPlaafp).values({ tenantId: actor.tenantId, profileId: created.id, area: "Imported present levels", text });
+      }
+    }
+
+    await appendAudit(tx as Db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "finalize_iep_ingestion", resource: `iep/ingestion/${input.ingestionId}`, subjectId: input.learnerId, details: { profileId: created.id, imported: accepted.length } });
+    await publish(tx as Db, { type: EVENTS.IEP_INGESTED, tenantId: actor.tenantId, subjectId: input.learnerId, source: "iep", payload: { ingestionId: input.ingestionId, profileId: created.id, imported: accepted.length } });
+
+    return { profileId: created.id, learnerId: input.learnerId, importedCount: accepted.length };
+  });
 }

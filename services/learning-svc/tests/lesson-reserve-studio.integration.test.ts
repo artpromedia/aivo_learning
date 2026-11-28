@@ -132,7 +132,7 @@ test("[stub generation] studio prepare: no reserve → the typed 503, nothing cl
     assert.deepEqual((await reserveRows(fam2.learnerId)).map((r) => r.state), ["ready"]);
     // ...and nothing is filled while paused.
     const r = await fillFor(fam2);
-    assert.equal(r.skipped, "not_llm_required");
+    assert.equal(r.skipped, "paused");
   } finally {
     delete process.env.AIVO_KILL_GENERATED_LESSONS;
   }

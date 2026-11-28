@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ParentMessageComposer } from "@mobile/components/ParentMessageComposer";
 import { ResultState, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
 import { MobileCard, MobileButton, MobileField as ComposerField } from "@mobile/components/mobile-foundation";
 import { View, Pressable, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
@@ -63,7 +64,7 @@ export function Messages() {
     <View testID="messages-root">
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
-      {role === "parent" ? <HighlightsCard /> : null}
+      {role === "parent" ? <><ParentMessageComposer learners={learners} onSent={threads.reload} /><HighlightsCard /></> : null}
       <ResultState<Conversation[]> r={threads} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>

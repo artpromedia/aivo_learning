@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import { Medal, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getLearnerLevels } from "@/lib/api";
@@ -84,6 +85,8 @@ export function CompleteOverlay({
   const td03 = useTranslations("redteamD03");
   const { quiet, reduceMotion } = useQuietCelebration({ override: quietCelebration });
   const headingId = React.useId();
+  const done = React.useRef<HTMLDivElement>(null);
+  const dialogRef = useFocusTrap<HTMLDivElement>({ active: true, onClose: () => done.current?.querySelector<HTMLElement>('[data-testid="lesson-complete-done"]')?.click() });
 
   const tiles: { label: string; value: number; icon: LearnerUiIconName }[] = [
     { label: t("completeStars"), value: summary.stars, icon: "star" },
@@ -101,8 +104,9 @@ export function CompleteOverlay({
   const rewardsConfirmed = rewardsState(rewards) === "confirmed";
 
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-4 py-10">
+    <div ref={done} className="fixed inset-0 z-[70] overflow-y-auto bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-4 py-10">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}

@@ -77,10 +77,35 @@ const RTDN_PUSH_TOKEN_REQUIRED_VAR: BootEnvVar = {
 };
 
 /**
+ * PR1 / B6: Apple's production StoreKit verifier refuses every receipt when
+ * APPLE_APP_APPLE_ID is missing or non-numeric. Surface that at boot instead
+ * of failing at request time whenever APPLE_ENVIRONMENT=production.
+ */
+const APPLE_APP_APPLE_ID_REQUIRED_VAR: BootEnvVar = {
+  name: "APPLE_APP_APPLE_ID",
+  kind: "string",
+  validate: (v) =>
+    /^\d{6,15}$/.test(v.trim())
+      ? null
+      : "APPLE_APP_APPLE_ID must be the numeric App Store Connect app id when APPLE_ENVIRONMENT=production (also ensure ASC_APP_ID and NEXT_PUBLIC_APPLE_TEAM_ID are provisioned for production mobile release)",
+};
+
+/**
  * The contract start() asserts. It is bootEnvContract, plus RTDN_PUSH_TOKEN
- * as a required secret when NODE_ENV=production and the P13 switch is on.
+ * when the P13 switch is on in production, and APPLE_APP_APPLE_ID when
+ * APPLE_ENVIRONMENT=production in production.
  */
 export function billingBootEnvContract(env: NodeJS.ProcessEnv = process.env): BootEnvContract {
-  if (env.NODE_ENV !== "production" || !rtdnPushTokenRequired(env)) return bootEnvContract;
-  return { ...bootEnvContract, vars: [...bootEnvContract.vars, RTDN_PUSH_TOKEN_REQUIRED_VAR] };
+  const extra: BootEnvVar[] = [];
+  if (!(env.NODE_ENV !== "production" || !rtdnPushTokenRequired(env))) {
+    extra.push(RTDN_PUSH_TOKEN_REQUIRED_VAR);
+  }
+  if (
+    env.NODE_ENV === "production" &&
+    (env.APPLE_ENVIRONMENT ?? "").trim().toLowerCase() === "production"
+  ) {
+    extra.push(APPLE_APP_APPLE_ID_REQUIRED_VAR);
+  }
+  if (extra.length === 0) return bootEnvContract;
+  return { ...bootEnvContract, vars: [...bootEnvContract.vars, ...extra] };
 }

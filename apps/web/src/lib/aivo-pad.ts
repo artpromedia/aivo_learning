@@ -8,6 +8,8 @@
  * Pure data + helpers — safe to import from client and server code alike.
  */
 
+import { isFocusGloballyKilled, resolveEnterpriseFlags } from "@aivo/feature-flags";
+
 export type PadPricingStatus = "unannounced" | "estimated" | "confirmed";
 
 /**
@@ -68,7 +70,16 @@ export const AIVO_PAD_CONFIG: AivoPadConfig = {
   basePrice: null,
   currency: "USD",
   waitlistEnabled: true,
-  depositEnabled: true,
+  // B2 / PR1: Never accept refundable Aivo Pad deposits while Focus / managed
+  // Android flags are off in production. Existing deposits (if any) are
+  // untouched and escalated to the owner rather than mutating billing data.
+  get depositEnabled() {
+    const rollout = resolveEnterpriseFlags();
+    return (
+      !isFocusGloballyKilled() && rollout.focusSessions && rollout.focusManagedAndroid &&
+      process.env.NEXT_PUBLIC_AIVO_PAD_DEPOSITS_ENABLED === "true"
+    );
+  },
   minDeposit: 75,
   // No device purchase or preorder flow exists yet — only the waitlist/deposit.
   orderChannel: "waitlist",

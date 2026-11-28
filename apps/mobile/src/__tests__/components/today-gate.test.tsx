@@ -22,6 +22,20 @@ import { render, screen, waitFor } from "@testing-library/react-native";
  */
 
 let mockEnvelope: unknown = null;
+let mockUser: { userId: string; role: string; tenantId: string } | undefined;
+let mockOffline = false;
+const mockPeekReserve = jest.fn();
+
+jest.mock("expo-network", () => ({ useNetworkState: () => ({ isConnected: !mockOffline }) }));
+jest.mock("@/hooks/useLearnerStageFlag", () => ({ useLearnerStageFlag: () => false }));
+jest.mock("@mobile/lib/offline", () => ({
+  peekOfflineMobileReserveEnvelope: (...args: unknown[]) => mockPeekReserve(...args),
+}));
+jest.mock("@mobile/components/today/TodayTasksEntry", () => ({
+  TodayTasksEntry: ({ offline }: { offline: boolean }) => require("react").createElement(
+    require("react-native").Text, { testID: "stub-learner-stage-today" }, String(offline),
+  ),
+}));
 
 jest.mock("@/lib/api/adaptive-plan", () => ({
   fetchTodayPlan: jest.fn(() => Promise.resolve(mockEnvelope)),
@@ -35,7 +49,7 @@ jest.mock("@mobile/screens/LearnerHome", () => {
 });
 
 jest.mock("@mobile/AppContext", () => ({
-  useApp: () => ({ role: "learner", navigate: jest.fn() }),
+  useApp: () => ({ role: "learner", navigate: jest.fn(), currentUser: mockUser }),
 }));
 
 /**
@@ -64,6 +78,9 @@ const textCapable = () => {
 
 beforeEach(() => {
   textCapable();
+  mockUser = undefined;
+  mockOffline = false;
+  mockPeekReserve.mockReset();
 });
 
 import { TodayGate } from "@mobile/components/today/TodayGate";
@@ -94,6 +111,16 @@ const planVM = (items: unknown[]) => ({
 });
 
 const WAIT = { timeout: 4000 };
+
+test("a cold offline launch reaches Today with a reserve for the signed-in learner and tenant", async () => {
+  mockOffline = true;
+  mockUser = { userId: "learner-restored", tenantId: "tenant-restored", role: "learner" };
+  mockPeekReserve.mockResolvedValue({ envelopeId: "saved-lesson" });
+  mockEnvelope = { state: "unavailable", data: null, reason: "endpoint-missing" };
+  render(<TodayGate />);
+  expect(await screen.findByTestId("stub-learner-stage-today")).toHaveTextContent("true");
+  expect(mockPeekReserve).toHaveBeenCalledWith("learner-restored", "tenant-restored");
+});
 
 test("loading renders the skeleton, never a blank screen", async () => {
   mockEnvelope = new Promise(() => {}); // never resolves

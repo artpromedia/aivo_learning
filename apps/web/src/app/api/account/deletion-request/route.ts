@@ -1,3 +1,6 @@
+import { governanceDeletion } from "@/server/services/compliance/governanceDeletion";
+import { serviceBaseUrl } from "@/lib/services/registry";
+import { purgeUserLinkage } from "@/server/services/analytics/productAnalytics";
 import { z } from "zod";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
@@ -46,6 +49,11 @@ export async function POST(req: Request) {
     const parsed = await parseJson(req, Body);
     if (parsed instanceof NextResponse) return parsed;
     const db = await getDb();
+    if (serviceBaseUrl("governance")) {
+      const result = await governanceDeletion("POST", undefined, { reason: parsed.data.reason });
+      if (result.ok) await purgeUserLinkage(db, auth.actor.id);
+      return result;
+    }
     return ok(await createDeletionRequest(db, auth.actor, { reason: parsed.data.reason }));
   });
 }
@@ -56,6 +64,10 @@ export async function GET() {
     const auth = await authorizeOwner();
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
+    if (serviceBaseUrl("governance")) {
+      const current = await governanceDeletion("GET");
+      if (!current.ok || (await current.clone().json()).data) return current;
+    }
     return ok(await getDeletionRequest(db, auth.actor));
   });
 }
@@ -66,6 +78,11 @@ export async function DELETE() {
     const auth = await authorizeOwner();
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
+    if (serviceBaseUrl("governance")) {
+      const current = await governanceDeletion("GET");
+      if (!current.ok) return current;
+      if ((await current.json()).data) return governanceDeletion("DELETE");
+    }
     const cancelled = await cancelDeletionRequest(db, auth.actor);
     if (!cancelled) return fail("NOT_FOUND", "No pending deletion request to cancel", 404);
     return ok(cancelled);

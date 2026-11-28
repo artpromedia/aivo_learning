@@ -50,6 +50,11 @@ export async function drainMediaDeletionTasksOnce(
         .for("update", { skipLocked: true });
       if (!task) return;
       try {
+        const checked = await tx.execute(sql`SELECT family_object_erase_allowed('media',${task.id}::uuid,${task.tenantId}::uuid) AS allowed`);
+        if (!(Array.isArray(checked) ? checked : checked.rows)[0]?.allowed) {
+          await tx.update(tasks).set({nextRetryAt:new Date(now.getTime()+300000),lastError:"legal_hold"}).where(eq(tasks.id,id));
+          return;
+        }
         const outcome = await storage.delete(task.storageKey);
         await tx.update(tasks).set({ status: "deleted", completedAt: new Date(), attempts: task.attempts + 1, lastError: null }).where(eq(tasks.id, id));
         stats[outcome === "deleted" ? "deleted" : "absent"]++;

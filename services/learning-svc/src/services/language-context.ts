@@ -2,38 +2,22 @@
  * LanguageContext — instructional-language wiring (Workstream 9).
  *
  * Replaces the hard-coded `locale: "en"` in the lesson generation route
- * (lesson-shell.ts) with a resolved LanguageContext, using the platform's
- * REAL learner language-preference authority: `language_profiles`
- * (per-learner axes, migration 0057/0238) and `organization_language_
- * policies` (tenant default/allow-list/fallback, migration 0238) — both in
- * `packages/db`, already a learning-svc dependency. This module only
- * READS those tables; it does not modify packages/db.
- *
- * LOCAL MIRROR, NOT A NEW DEPENDENCY: `@aivo/i18n-contract` already owns
- * the canonical `EffectiveLanguageResolver` + `SUPPORTED_LOCALES` +
- * `LocaleReadiness` this logic mirrors (packages/i18n-contract/src/
- * resolver.ts, index.ts) — but it is not a declared dependency of
- * learning-svc (not present in package.json / node_modules), and this
- * workstream may not add one (no `pnpm install`, no new deps, no touching
- * packages/**). So the small slice of that logic learning-svc needs is
- * reimplemented locally, deterministically, against the SAME real tables
- * the canonical resolver reads, with the SAME precedence rule (learner
- * override -> org default -> English) and the SAME "fallbackApplied
- * includes 'nothing requested, served English'" convention.
- *
- * TODO(contract-import): once `@aivo/i18n-contract` is wired as a
- * learning-svc dependency (an orchestrator step, not this workstream), the
- * resolution in `resolveInstructionLanguage` should delegate to
- * `EffectiveLanguageResolver.forLearnerInstruction()` and this file's
- * `KNOWN_PLATFORM_LOCALES`/normalization helpers should import
- * `SUPPORTED_LOCALES`/`normalizeLegacyLocale` from that package instead of
- * mirroring them. TODO(contract-import): @aivo/aivo-intelligence-contracts
- * — LanguageContext itself mirrors the Day-One packet's Workstream 9 shape
- * field-for-field so a future contract type is a drop-in.
+ * (lesson-shell.ts) with a resolved LanguageContext, reading `language_profiles`
+ * (per-learner axes, migration 0057/0238) and `organization_language_policies`
+ * (tenant default/allow-list/fallback, migration 0238) with deterministic
+ * precedence (learner override -> org default -> English) and importing
+ * canonical vocabularies from `@aivo/i18n-contract` and
+ * `@aivo/aivo-intelligence-contracts`.
  */
 import { eq } from "drizzle-orm";
 import { languageProfiles, organizationLanguagePolicies } from "@aivo/db";
 import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
+import type {
+  BilingualScaffoldPolicy as ContractBilingualScaffoldPolicy,
+  LanguageCapabilityState,
+} from "@aivo/aivo-intelligence-contracts";
+
+export type { LanguageCapabilityState };
 
 export const INSTRUCTIONAL_LANGUAGE_MATRIX_VERSION = "instructional-language-matrix/1";
 
@@ -90,13 +74,6 @@ export function normalizeStoredLocale(raw: string | null | undefined): string | 
 // ---------------------------------------------------------------------------
 // Instructional capability matrix — the deterministic truth per locale
 // ---------------------------------------------------------------------------
-
-export type LanguageCapabilityState =
-  | "certified"
-  | "supported"
-  | "interface-only"
-  | "unavailable"
-  | "unsupported";
 
 export interface InstructionalLanguageCapability {
   locale: string;
@@ -267,10 +244,10 @@ export async function resolveInstructionLanguage(
 // LanguageContext — the full Workstream 9 shape
 // ---------------------------------------------------------------------------
 
-export type BilingualScaffoldPolicy = "none";
+export type BilingualScaffoldPolicy = Extract<ContractBilingualScaffoldPolicy, "none">;
 export type ScriptPreference = "native";
 
-/** TODO(contract-import): @aivo/aivo-intelligence-contracts LanguageContext. */
+/** learning-svc instructional language context built from canonical contract primitives. */
 export interface LanguageContext {
   interfaceLocale: string;
   instructionLanguage: string;

@@ -377,8 +377,9 @@ test("the payload ai-svc receives carries no learner id, tenant id, profile revi
   for (const id of [fam.learnerId, fam.tenantId, fam.parentId, fam.childUserId]) assert.ok(!raw.includes(id), "no record id");
   assert.doesNotMatch(raw, /learner_?id|tenant_?id|profile_?revision_?id|"iep"|scoring|aivo\.studio-host-key|choose mint|mint grew more/i);
   assert.doesNotMatch(raw, /"value":4|"referent"/, "no host key value");
-  // The context is exactly the runtime's projection: model fields and the derived affordances.
-  assert.deepEqual(Object.keys(exchange.body.studio_request.context).sort(), ["allowedAssets", "allowedTools", "audienceBand", "instructionalLevel", "language", "objective", "priorEvidence", "rubricCriteria", "stepCount", "subject", "supports", "targetGrade"].sort());
+  // The context is exactly the runtime's projection: model fields, the derived
+  // affordances and (S13) the approved functioning level.
+  assert.deepEqual(Object.keys(exchange.body.studio_request.context).sort(), ["allowedAssets", "allowedTools", "audienceBand", "functioningLevel", "instructionalLevel", "language", "objective", "priorEvidence", "rubricCriteria", "stepCount", "subject", "supports", "targetGrade"].sort());
   assert.equal(exchange.body.content_type, "LESSON_STUDIO_V1");
   assert.ok(exchange.body.curriculum_context.objectives[0].id === "obj-plant-growth");
   const title = kitLesson("growth-table").title;
