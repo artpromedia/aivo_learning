@@ -1,5 +1,13 @@
 /** The authoritative tenant cutover decision fences the legacy IEP store.
- * An unavailable setting stops the operation until it can be retried. */
+ * An unavailable setting stops the operation until it can be retried.
+ *
+ * Durability: this module does not connect to identity-svc's Postgres. The
+ * resolver's loadOverrides reads identity-svc's internal
+ * `GET /api/internal/iep/cutover`, which reads the durable
+ * `district_settings.feature_overrides` row through `@aivo/db` / `drizzle-orm`
+ * (`services/identity-svc/src/lib/iep-cutover.ts`). `cacheTtlMs: 0` and
+ * `requireOverrideRead: true` mean every call reads that row and a failed read
+ * is an error, so no tenant override lives only in this pod's memory. */
 import { NextResponse } from "next/server";
 import { createTenantFlagResolver, type TenantFlagResolver } from "@aivo/feature-flags";
 import { internalServiceToken } from "@aivo/security";
