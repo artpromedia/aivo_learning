@@ -541,6 +541,23 @@ export const stepSchema = z.object({
       rules: z.array(z.string().min(1)).min(1).max(4),
     })
     .optional(),
+  /** LJ WS4 Step 0 (C-B2): explicit guided worked-example semantics ("I'll start, you finish"). */
+  guidedWorkedExample: z
+    .object({
+      pattern: z.enum(["faded_worked_example", "i_start_you_finish"]),
+      tutorTurnPrompt: z.string().min(1),
+      learnerTurnPrompt: z.string().min(1),
+      blanks: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            hint: z.string().min(1).optional(),
+            expectedAnswer: z.string().min(1).optional(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 export type { DomainTaskSupportBinding };
@@ -593,6 +610,32 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
     }
     if (!lesson.steps.some((s) => s.stage === "reflect")) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include a reflect-stage step" });
+    }
+    // LJ WS4 Step 0 (C-B1): require at least one non-scored teach step in the
+    // learn stage before the first independent scored step (practice/show, or
+    // any scored step placed in learn).
+    const firstTeachIdx = lesson.steps.findIndex(
+      (s) => s.stage === "learn" && !isScoredKind(s.kind),
+    );
+    const firstIndependentScoredIdx = lesson.steps.findIndex(
+      (s) =>
+        isScoredKind(s.kind) &&
+        s.kind !== "guided" &&
+        s.kind !== "exit" &&
+        (s.stage === "learn" || s.stage === "practice" || s.stage === "show"),
+    );
+    if (firstTeachIdx === -1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: "lesson must include at least one non-scored teach step in the learn stage before independent practice",
+      });
+    } else if (firstIndependentScoredIdx !== -1 && firstIndependentScoredIdx < firstTeachIdx) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: `step ${lesson.steps[firstIndependentScoredIdx]!.id}: independent scored step cannot appear before the learn-stage teach step`,
+      });
     }
     const scored = lesson.steps.filter((s) => isScoredKind(s.kind));
     if (scored.length === 0) {
