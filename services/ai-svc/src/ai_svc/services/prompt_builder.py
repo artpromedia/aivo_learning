@@ -18,6 +18,7 @@ from .lesson_studio import (
     StudioRequest,
     build_messages as build_studio_messages,
 )
+from .subject_activity_catalog import build_subject_activity_block
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt
@@ -1317,6 +1318,13 @@ Generate 5 practice problems as JSON:
         # learning-svc's real parser and serving gates (see that module).
         plan = activity_plan or default_activity_plan(grade_target, delivery_level)
         user_prompt_parts.append(build_lesson_shell_contract(plan))
+        # subject-activity-catalog/1: what each planned template is in THIS
+        # subject (speech, listening, movement and performance included).
+        # Outside the example, so the fixture-pinned example is unchanged; an
+        # unknown subject adds nothing and keeps the generic template rules.
+        subject_block = build_subject_activity_block(subject, plan, topic=resolved_topic)
+        if subject_block:
+            user_prompt_parts.append(subject_block)
         # generation-learner-context/2: the governed, de-identified profile,
         # the IEP links and the bounded goal summary the lesson is written
         # for. Supports and context only; the objective stays the

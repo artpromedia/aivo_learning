@@ -64,6 +64,7 @@ from ai_svc.routing.errors import (
 )
 from ai_svc.routing.policy import TOKEN_BUDGET
 from ai_svc.services import (
+    lesson_shell_activities as lsa,
     lesson_studio as studio,
     lesson_studio_protocol as protocol,
     llm_gateway,
@@ -71,6 +72,7 @@ from ai_svc.services import (
     quality_gate,
     routing_receipts,
     self_hosted_route,
+    subject_activity_catalog as sac,
 )
 from ai_svc.services.prompt_builder import build_content_generation_prompt
 from ai_svc.services.quality_gate import PII_PATTERNS, flesch_kincaid_grade, readability_ceiling
@@ -335,7 +337,10 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 
 #: SHA-256 of the system and user prompts of LESSON_SHELL requests, recorded
 #: at commit 3dee2290e (the commit before LESSON_STUDIO_V1 was added) with the
-#: same inputs as below.
+#: same inputs as below. The user prompt is hashed WITHOUT the
+#: subject-activity-catalog/1 block, which was added on purpose later (pinned
+#: on its own in tests/test_subject_activity_catalog.py); everything else must
+#: still be byte-identical.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "24466be36027a3be9b9faad7e99cffdfdc1706c3aa52f3707336da3033fb1da6",
@@ -352,7 +357,14 @@ LESSON_SHELL_PINS = {
 }
 
 
+def _without_subject_block(user: str, plan: dict) -> str:
+    block = sac.build_subject_activity_block("Mathematics", plan, "Comparing fractions")
+    assert block and ("\n" + block) in user, "the subject block is missing from the prompt"
+    return user.replace("\n" + block, "", 1)
+
+
 def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypatch):
+    default_plan = lsa.default_activity_plan("4", "2")
     system, user = build_content_generation_prompt(
         subject="Mathematics",
         topic="Comparing fractions (skill 4.NF.2)",
@@ -362,6 +374,7 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
         brain_context={},
         content_type="LESSON_SHELL",
     )
+    user = _without_subject_block(user, default_plan)
     assert (_sha(system), _sha(user)) == LESSON_SHELL_PINS["builder_default_plan"]
 
     client, captured = _client(monkeypatch, reply=json.dumps({"title": "stub", "steps": []}))
@@ -375,9 +388,8 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
     }
     res = client.post("/api/ai/generate", json=body)
     assert res.status_code == 200
-    assert (_sha(captured["system"]), _sha(captured["user"])) == LESSON_SHELL_PINS[
-        "route_default_plan"
-    ]
+    routed = _without_subject_block(captured["user"], default_plan)
+    assert (_sha(captured["system"]), _sha(routed)) == LESSON_SHELL_PINS["route_default_plan"]
     # The gateway call and the response keep their shape too.
     assert sorted(captured["kwargs"]) == ["max_tokens", "prompt_version", "routing", "tenant_id"]
     assert captured["kwargs"]["prompt_version"] == prompt_version("content_generation")
@@ -410,9 +422,8 @@ def test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before(monkeypa
         json={**body, "activity_plan": plan, "grade_target": "7", "delivery_level": "7"},
     )
     assert res.status_code == 200
-    assert (_sha(captured["system"]), _sha(captured["user"])) == LESSON_SHELL_PINS[
-        "route_fixture_plan"
-    ]
+    routed = _without_subject_block(captured["user"], plan)
+    assert (_sha(captured["system"]), _sha(routed)) == LESSON_SHELL_PINS["route_fixture_plan"]
 
 
 # ══ 2. The envelope ═══════════════════════════════════════════════════════
