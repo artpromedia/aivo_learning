@@ -3,15 +3,18 @@
 Branch reviewed: `release/completeness` at `32cfd1e7`, rechecked at `b46ee2a07` (see 1.1). Date: 2026-11-28.
 Team: UX/UI, database, AI/ML and infrastructure engineers, working as four investigators in parallel, one per journey.
 
-This review checks five things a learner should get from AIVO:
+This review checks eight things a learner should get from AIVO. Items 6 to 8 were added on 2026-11-28 after the first pass.
 
 1. Lessons that teach at the learner's functional level, not their enrolled grade, and get harder as the learner masters work.
 2. A discovery baseline that is tied to what parents and other caregivers report, so the learner is measured on the right things.
 3. Assessments a child does not find boring or confusing.
 4. Lessons that teach first, then guide practice, then let the learner practise alone.
 5. A Homework Helper that takes a scanned, uploaded or typed problem and tutors the learner through it step by step without doing it for them.
+6. The same journey in every subject the platform offers, not only math and ELA.
+7. A Learning Studio that accepts and renders generated lessons.
+8. A working area in every lesson, like a scrap pad, where the learner writes and solves with a stylus or finger, turns the work in, and the system reads it, judges it and uses it to adapt later lessons.
 
-Section 6 turns the findings into five workstreams. Each workstream is split into four tasks, one for each coding agent (Claude Code, Devin, Codex, Antigravity). Each agent works on its own `wip/` branch, and one lead agent merges them and is the only one that pushes to a branch that runs GitHub Actions.
+Section 6 turns the findings into seven workstreams. Each workstream is split into four tasks, one for each coding agent (Claude Code, Devin, Codex, Antigravity). Each agent works on its own `wip/` branch, and one lead agent merges them and is the only one that pushes to a branch that runs GitHub Actions.
 
 ## 1. Method and evidence
 
@@ -21,7 +24,9 @@ Section 6 turns the findings into five workstreams. Each workstream is split int
   - [B: baseline and caregiver assessments](evidence/B-baseline-caregiver.md)
   - [C: assessment experience, and teach then practice](evidence/C-assessment-ux-teach-practice.md)
   - [D: Homework Helper](evidence/D-homework-helper.md)
-- I re-read the code behind every P0 and the main P1 findings before writing this summary: A-01, A-02, B-01, C-A1, C-A4, C-A5, C-B1, HW-01, HW-03 and HW-05. All held.
+  - [E: every subject, and the Learning Studio](evidence/E-subjects-studio.md)
+  - [F: scrap pad, turn-in and feedback](evidence/F-scratchpad-turnin-feedback.md)
+- I re-read the code behind every P0 and the main P1 findings before writing this summary: A-01, A-02, B-01, C-A1, C-A4, C-A5, C-B1, HW-01, HW-03 and HW-05, and for the second pass STU-01, SUB-01 and INK-01 to INK-04. All held.
 - Screenshots in `evidence/`: `design-BaselineAssessment-1280.png` is the design handoff. `recon-baseline-item-1280.png` rebuilds the shipped item screen from its real classes and tokens. The item text in the rebuild is invented and web fonts were blocked.
 - Nothing was run against staging or production. No unit tests were run; the checkout had no `node_modules`. One probe script exercised the Python answer-withholding validator (HW-04).
 
@@ -52,6 +57,9 @@ The test persona from the 2026-11-27 review is reused here, with math functionin
 | Assessments are engaging and child-friendly | No | The shipped baseline is a plain text quiz with an engineering label on every item. Answer choices are never read aloud. There is no length cue. Two "can't access" taps end the run. The designed world, character and picture choices are not built. |
 | Teach, then guided practice, then independent practice | Partial | Authored lessons teach first, but only tests enforce it. "Guided" steps look and score like independent ones. Homework puts a quiz in the learn stage. Four lesson hosts apply four different teach and feedback rules. |
 | Homework Helper tutors step by step | No in production | Photos and scans cannot be read in production (no vision model is configured). The tutor uses owned models only, with no fallback. There is no step plan, only a hint ladder. A full worked solution unlocks after one attempt and three hints. Typed homework goes down a thinner path. |
+| The same journey in every subject | No | The platform offers 16 subjects through 14 tutors. Authored, scorable lessons stop at grade 5 for 12 of 14 tutors; writing and life skills have none at any grade. The baseline measures 5 academic subjects; the other 9 fall back to the enrolled grade. Answer checkers exist for 6 subjects and run for none. |
+| Learning Studio accepts generated lessons | No in production; partly in staging | Production cannot generate, yet Today now sends learners into the Studio, which refuses every fresh lesson and offers a Retry that never works. In staging, only bridge tenants get Studio lessons, they are written from a raw skill id, they are unscored, and no single validation runs before rendering when the unified host is off. |
+| Scrap pad, turn in, feedback loop | No | The pad a learner sees in a lesson saves only on the device and is never graded. A server path for turning in pad work exists but no screen calls it. Production has no storage configured for it, and nothing in the platform can read handwriting. So nothing is judged and nothing reaches mastery. |
 
 ## 3. What a learner experiences today
 
@@ -65,7 +73,11 @@ The test persona from the 2026-11-27 review is reused here, with math functionin
 
 **Homework.** In production, a photo ends at "We couldn't read this photo." Typed homework goes to the lesson shell as a six-step template with no model-written coaching. On the photo path, when it works, each reply moves a hint rung, and asking "why?" spends a hint. After one attempt (a bare number counts) and three hints, the full solution can be shown, by default even when nothing checked it. The answer-withholding check misses prose answers and word problems with no stored key.
 
-**What works and should be kept:** answer keys stay on the server, there are no red X's or timers, hints and reteaches are recorded for adults, Homework Helper confirms each recognised question before coaching, learners can move between questions, save and resume, and the end-of-lesson summary separates independent from supported work.
+**Every subject and the Studio.** A grade-8 learner who opens science, reading or art in production finds no authored lesson for their grade group. They get an unscored practice lesson that writes no evidence, or "no lesson for your grade". Writing and life skills never get a Studio lesson because the Studio only ever picks a tutor's first subject. Meanwhile the nightly reserve job creates Studio assignments for Today's tasks, Today rewrites the tile to `/learner/studio/<id>`, and the Studio refuses with a retryable "preparing" error.
+
+**Scrap pad.** The pad in the lesson support tray works with a finger or mouse on web and mobile, but its footer says "Saves on this device · never graded". Nothing the learner writes can be turned in. A fuller pad with templates and tracing guides exists only on a page nothing links to. If a screen did send the work, production would try to save it to a read-only disk, and the only recognizer counts strokes rather than reading them.
+
+**What works and should be kept:** answer keys stay on the server, there are no red X's or timers, hints and reteaches are recorded for adults, Homework Helper confirms each recognised question before coaching, learners can move between questions, save and resume, and the end-of-lesson summary separates independent from supported work. Teaching studios are registered for all 14 tutors on web and mobile, and the server side of the scrap pad (sessions, signed receipts, a `scratchPad` field on lesson answers, an ink artifact type) is largely built.
 
 ## 4. Findings by journey
 
@@ -138,6 +150,43 @@ Of the prior review's findings, these are now fixed: finalize aborts on `write_f
 | HW-08 | P1 | Children's photos stored unredacted, base64 in Postgres, no tenant column, no RLS, no retention | `services/tutor-svc/src/routes/homework.ts:1647-1660`, `packages/db/src/schema/homework.ts:56-79` |
 | HW-09 to HW-14 | P2 | HEIC and scanned PDFs refused; summary does not feed mastery; no verified "correct"; weak integrity signal for adults; time allowance ignores extended time; homework-svc docs mislead | see evidence |
 
+### 4.6 Every subject, and the Learning Studio ([evidence E](evidence/E-subjects-studio.md))
+
+The full 16-subject by 7-capability matrix is in evidence E, section 3.
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| STU-01 | P0 | In production, Today routes learners into a Studio that refuses every fresh lesson, with a Retry that never works (web and mobile) | `services/learning-svc/src/services/lesson-studio-reserve.ts:221, 254`, `services/learning-svc/src/services/lesson-studio-generation.ts:347`, `services/learning-svc/src/routes/lesson-studio.ts:337-351, 550-551`, `apps/web/src/lib/studio-slices/todayLaunch.ts:27` |
+| SUB-01 | P0 | Authored, scorable lessons stop at grade 5 for 12 of 14 tutors; writing and life skills have none at any grade; grade 6 to 12 learners get unscored practice or `no_lesson_for_grade` | `packages/lesson-shell/src/templates/nova-band.ts:388, 509, 628`, `packages/lesson-shell/src/select.ts:458-472`, `services/learning-svc/src/routes/lesson-shell.ts:4384-4389` |
+| SUB-02 | P1 | The baseline measures 5 academic subjects; 9 fall back to the enrolled grade; the placement probe cannot go above the highest authored lesson (grade 2 for music and art) | `services/assessment-svc/src/services/curriculum-alignment.ts:452-458`, `services/learning-svc/src/services/placement-probe.ts:82-88, 105` |
+| SUB-03 | P1 | The empty-grade practice fallback writes no skill evidence, so adaptation stalls there | `studio-practice.ts:189` |
+| SUB-04 | P1 | Subject answer checkers exist for 6 subjects and run for none; Today Studio assignments are created with `scoring: null` | `packages/scoring/src/subject-checkers.ts:14-45`, `services/learning-svc/src/services/lesson-studio-plan.ts:1083` |
+| SUB-05 | P1 | The Studio uses only a tutor's first subject, misses multi-word subject keys, and reads Compass under the wrong key | `lesson-studio-plan.ts:729-731, 1005, 1029` |
+| STU-02 | P1 | Studio lessons from Today are generated from a raw skill id, with no subject-accuracy check or second reviewer | `lesson-studio-plan.ts:1008-1010`, `lesson-studio-generation.ts:461`, `lesson-studio-review.ts:37-39` |
+| STU-03 | P1 | The `authored_only` Studio reserve stores hollow lessons with hard-coded passing gates that survive a mode switch | `lesson-studio-reserve.ts:162-199` |
+| STU-04 | P1 | No single validation stands between a generated lesson and the screen when the unified host is off | `routes/lesson-studio.ts:623-669`, `apps/web/src/components/learner/studio/StudioSequenceClient.tsx:121-145` |
+| STU-05 | P1 | The unified Studio host cannot render `manipulate`, `ink`, `move`, `pads` or teaching segments, and offline lessons use it | `apps/web/src/components/learner/studio/LearningStudioHost.tsx:754, 785-786` |
+| SUB-06, STU-06 to STU-09 | P2 | No speech, listening, movement or performance tool in the Studio; raw error codes shown to children and the `readyTutors` offer unused; video and audio only in the unified host; staging Studio flag probably inert at build; Studio tables enable but do not force RLS | see evidence |
+
+### 4.7 Scrap pad, turn-in and feedback ([evidence F](evidence/F-scratchpad-turnin-feedback.md))
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| INK-01 | P0 | The in-lesson pad is scratch only: saved on the device, "never graded", separate from the answer | `apps/web/src/components/learner/lesson-shell/ScratchpadOverlay.tsx:5-8`, `apps/web/src/components/learner/stage/StageScratchpad.tsx:30`, `apps/mobile/src/screens/TutorStage.tsx:1552-1561` |
+| INK-02 | P0 | The server turn-in path is never used: no web or mobile screen calls recognize or confirm, or sends a scratch pad receipt with an answer | `packages/lesson-shell/src/types.ts:1608`, `services/learning-svc/src/routes/lesson-shell.ts:6975`, `apps/web/src/lib/api/index.ts:6836, 6841` |
+| INK-03 | P0 | Production has no storage for turned-in work: no `SCRATCH_PAD_S3_*` value anywhere in `infra/`, so the store falls back to local disk on a read-only filesystem | `services/learning-svc/src/lib/scratch-pad-storage.ts:19-26`, `infra/helm/aivo-service/values.yaml:57` |
+| INK-04 | P0 | Nothing can read handwriting: the only recognizer is rule-based, and learning-svc reads `MATH_RECOGNIZER_URL` while the cluster sets `MATH_RECOGNIZER_SVC_URL` | `services/math-recognizer-svc/src/services/rule-based-recognizer.ts:166`, `services/learning-svc/src/services/scratch-pad-recognizer.ts:21-26`, `infra/k8s/web/base/svc-urls-configmap.yaml:41` |
+| INK-05 | P1 | Every pad mode defaults to `assistive` or `none`; scoring needs `scored`, which nothing sets | `packages/scratch-pad/src/recognition.ts:84` |
+| INK-06 | P1 | The lesson schema cannot say "this step takes drawn or handwritten work" | `packages/lesson-shell/src/constructed-response.ts:45` |
+| INK-07 | P1 | The durable pad shows a stroke count as "Aivo's reading", has no correction box, and "Send it as it is" skips confirmation | `apps/web/.../ScratchPadSurface.tsx:251, 417`, `packages/scratch-pad/src/stroke-model.ts:179-195` |
+| INK-08 | P1 (latent) | Process scoring marks any three scribbles "Correct" and mints a correct receipt, including on summative `draw` steps | `packages/scoring/src/index.ts:287-295` |
+| INK-09 | P1 | Adult review reads the web app's own store, not learning-svc, and shows neither the step nor the verdict | `apps/web/src/components/shared/ScratchPadWorkReview.tsx:25-26` |
+| INK-10 | P1 | Pad mastery writes carry no `supported` flag, so guided work could count as independent | `services/learning-svc/src/lib/scratch-pad-mastery.ts:35-46` |
+| INK-11 | P1 | Mobile marks every point as touch (no stylus or palm distinction); the lesson web pad has no templates, pressure or pointer capture; no canvas zooms | `apps/mobile/src/components/ScratchPadCanvasNative.tsx:76` |
+| INK-12 to INK-14 | P2 | No RLS and no file deletion for pad data; math-recognizer port and health path disagree between infra and CI; the best canvas is on an unlinked page | see evidence |
+
+In production the mastery model is also off (A-06), so even a wired turn-in would move only the EWMA evidence path.
+
 ## 5. Product decisions (recorded 2026-11-28)
 
 The product owner accepted all five recommendations on 2026-11-28. They are binding for the LJ wave. IDs use the `LJ-D` prefix so they are not confused with finding severities or with decisions D1 to D7 of the 2026-11-27 review, which all still stand.
@@ -150,7 +199,16 @@ The product owner accepted all five recommendations on 2026-11-28. They are bind
 | LJ-D4 | Photo intake while `aivo-vision` is not serving (HW-01) | Hide camera and upload until a vision model can serve. | The capability endpoint reports OCR availability, and the UI leads with typed entry and a short explanation. Children's photos are never routed to a hosted model. |
 | LJ-D5 | Band step-ups that no adult answers (A-06) | Keep adult approval (D3) and add reminders. | Reminders and a weekly digest go to every approver D3 names. A step-up is never applied automatically. |
 
-## 6. LJ wave plan: five workstreams, four agents, one lead
+### 5.1 Decisions still open (second pass)
+
+| # | Question | Recommendation | Why |
+| --- | --- | --- | --- |
+| LJ-D6 | How is turned-in handwriting read until an owned handwriting model is qualified (INK-04)? | The learner turns in the ink **and** states their answer through the step's normal input: typed, number pad, choice, or spoken for learners who cannot write. That learner-confirmed answer is what gets scored. The strokes are kept as evidence of working for adults and for process signals. Later, a qualified owned model proposes a reading for the learner to confirm. Children's handwriting is never sent to a hosted model (consistent with LJ-D4). | Turn-in and feedback can ship now, honestly, without waiting for a model, and nothing is scored from a guess. |
+| LJ-D7 | What is the coverage floor for subjects above grade 5 while production is `authored_only` (SUB-01)? | Generated lessons stay the real path (D1). As a floor, author at least three scored lessons per subject for grades 6 to 8 and for 9 to 12, starting with math, reading, writing, science and social studies, then the other eleven. Author writing and life-skills lessons for K to 5. Where a subject still has nothing for the learner's grade, say so and offer a ready subject, never a retry loop. | Gives every learner something that counts while generation waits for its gates, without pretending coverage exists. |
+
+LJ-D6 and LJ-D7 shape WS6 and WS7. Until they are recorded, agents build the parts that do not depend on them (STU-01, storage, schema, pad UI).
+
+## 6. LJ wave plan: seven workstreams, four agents, one lead
 
 ### 6.1 Lanes: who owns which paths
 
@@ -158,10 +216,10 @@ Ownership is by path, fixed for the whole wave, so the four branches of a workst
 
 | Agent | Lane | Owns (may edit) |
 | --- | --- | --- |
-| **Devin** | Learning and assessment backend, database | `services/learning-svc`, `services/assessment-svc`, `services/recommendation-svc`, `services/mastery-svc`, `packages/scoring`, `packages/pedagogy`, `packages/adaptive-baseline`, `packages/db` (sole author of migrations), `packages/api-client` |
-| **Claude Code** | AI services, tutoring, safety, infrastructure, release gates | `services/ai-svc`, `services/tutor-svc`, `services/responsible-ai-svc`, `services/homework-svc`, `packages/answer-withholding`, `packages/billing-entitlements`, `infra/`, `.github/workflows/`, `e2e/`, `scripts/ci/` |
+| **Devin** | Learning and assessment backend, database | `services/learning-svc`, `services/assessment-svc`, `services/recommendation-svc`, `services/mastery-svc`, `packages/scoring`, `packages/pedagogy`, `packages/adaptive-baseline`, `packages/lesson-studio`, `packages/db` (sole author of migrations), `packages/api-client` |
+| **Claude Code** | AI services, tutoring, safety, infrastructure, release gates | `services/ai-svc`, `services/tutor-svc`, `services/responsible-ai-svc`, `services/homework-svc`, `services/math-recognizer-svc`, `packages/answer-withholding`, `packages/billing-entitlements`, `packages/stage-engine`, `infra/`, `.github/workflows/`, `e2e/`, `scripts/ci/` |
 | **Codex** | Web and mobile UI | `apps/web` (including `apps/web/src/server` BFF and `apps/web/messages`), `apps/mobile`, `packages/learner-ui`, `packages/stage-ui`, `packages/design-tokens` |
-| **Antigravity** | Content, instruments, lesson schema, evaluation data | `packages/lesson-shell`, `packages/content-pack`, `packages/item-bank`, `packages/prelearner`, `ml/evals`, `ml/datasets`, `docs/curriculum` |
+| **Antigravity** | Content, instruments, lesson schema, evaluation data | `packages/lesson-shell`, `packages/scratch-pad`, `packages/content-pack`, `packages/item-bank`, `packages/prelearner`, `ml/evals`, `ml/datasets`, `docs/curriculum` |
 
 Rules for the lanes:
 
@@ -200,7 +258,7 @@ Do not claim a test passed that was not run, and do not record an educator appro
 4. Codex's branch.
 5. The lead runs the checks in 6.5, pushes `release/completeness` once for the workstream, and watches CI.
 
-Workstreams can run in parallel. Recommended landing order: WS1 and WS5 first (P0s), then WS2, WS3 and WS4.
+Workstreams can run in parallel. Recommended landing order: the STU-01 fix from WS6 on its own first (smallest change, and it stops learners hitting a dead end today), then WS1, WS5, WS6 and WS7 (all have P0s), then WS2, WS3 and WS4.
 
 ### 6.5 The lead agent's checklist (for whichever agent leads)
 
@@ -225,6 +283,10 @@ Run on staging with production flags, except where a decision in section 5 says 
 - A kindergartner can hear every answer choice without tapping a control. No engineering text appears on any learner screen.
 - Every lesson host shows a teach step before the first independent scored step, and a guided step that differs from independent practice.
 - A typed math word problem and a photo of a worksheet (where OCR serves) both produce a step plan. The learner attempts each step. The answer-leak corpus passes at 100% for keyed items and at least 95% for prose. The solution reveal stays off unless an adult turned it on.
+- Under production flags, Today never sends a learner into a Studio lesson that cannot be served.
+- For each of the 16 subjects and each band group (K-2, 3-5, 6-8, 9-12), a learner reaches a scored lesson at their level, or sees an honest "not ready yet" with a ready subject offered (LJ-D7).
+- On the staging bridge, a generated Studio lesson in each subject validates against the one lesson contract, renders every step on web and mobile, and has an answer check on every scored step.
+- A learner writes a worked solution with a stylus on a tablet and with a finger on a phone, turns it in, confirms their answer (LJ-D6) and sees feedback. A mastery evidence row is written and marked supported or independent, the next lesson plan reflects it, and an adult sees the work, the step and the verdict.
 
 ## 7. Workstream prompts
 
@@ -397,7 +459,7 @@ Closes C-B1 to C-B7. Evidence: [C, journey 2](evidence/C-assessment-ux-teach-pra
 
 1. Build a distinct guided-step UI: a worked example with blanks, the tutor's turn, then the learner's turn.
 2. Add a check-for-understanding on the teach panel.
-3. Turn on the unified lesson host behind its existing flag on web and mobile, so every lesson type uses one host. Leave production flag values unchanged.
+3. Turn on the unified lesson host behind its existing flag on web and mobile, so every lesson type uses one host, but only once WS6 has made it render every step kind and teaching segment (STU-05). Leave production flag values unchanged.
 4. Done when: component tests cover guided steps and the teach check.
 
 ### WS5: a Homework Helper that tutors and does not do the work
@@ -420,11 +482,12 @@ Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Implements 
 6. Extend answer withholding. Compute the expected answer with the solver for keyless word problems and block replies that contain it. Add a semantic-overlap check for prose answers. Make responsible-ai-svc run an independent check, not the same `checkReply` (HW-04).
 7. Count homework time against the allowance with extended-time accommodations applied (HW-13).
 8. Correct the homework-svc docs (HW-14).
-9. Done when: route tests show a step plan for a typed word problem, a blocked prose leak, a blocked keyless numeric leak, and a reveal refused under the default policy.
+9. Make homework ink use the WS7 turn-in contract, so homework working is turned in, confirmed and judged the same way as lesson working.
+10. Done when: route tests show a step plan for a typed word problem, a blocked prose leak, a blocked keyless numeric leak, and a reveal refused under the default policy.
 
 **Devin, `wip/devin-lj-ws5`**
 
-1. Write migrations that move homework images out of Postgres to tenant-scoped object storage references. Add `tenant_id`, RLS with `FORCE`, and a retention job using the tenant's retention setting (HW-08).
+1. Write migrations that move homework images out of Postgres to tenant-scoped object storage references, using the same object storage Claude Code configures in WS7. Add `tenant_id`, RLS with `FORCE`, and a retention job using the tenant's retention setting (HW-08).
 2. Feed the homework summary into mastery evidence through mastery-svc, tagged as supported work (HW-10).
 3. Done when: migration reversibility passes (`pnpm db:verify:reversibility`), and route tests cover retention and tenant isolation.
 
@@ -447,10 +510,108 @@ Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Implements 
 3. Extend the synthetic OCR fixtures with handwriting, multi-problem pages, HEIC and rotated photos.
 4. Done when: the corpus has a scorer that Claude Code's tests can run, and every case is synthetic (no real learner work).
 
+### WS6: every subject, and a Studio that takes generated lessons
+
+Closes STU-01 to STU-09 and SUB-01 to SUB-06. Evidence: [E](evidence/E-subjects-studio.md). Implements decision LJ-D7 once recorded. STU-01 does not depend on any decision; land it first, on its own.
+
+**Step 0 (Antigravity, contract):** in `packages/lesson-shell`, publish one renderable lesson contract that authored shell lessons and generated Studio lessons both validate against. It lists every step and activity kind each host must render, and makes `subjectCheck` (or an explicit `unscored` reason) required on every scored step. Devin maps `generated-studio-v1` output onto it.
+
+**Devin, `wip/devin-lj-ws6`**
+
+1. STU-01, first and on its own commit. Fill the Studio reserve and create Studio assignments only when the Studio can serve the tenant. Make `today-source` attach the Studio target only when prepare would serve it; otherwise Today keeps the lesson-shell target. Mark `authored_only_no_studio_equivalent` as not retryable.
+2. Stop storing hollow reserve lessons. Invalidate any that exist when the serving mode changes (STU-03).
+3. Build the Studio objective from the skill graph's title and description, not the raw id. Add a subject-accuracy check and register the second reviewer slot from decision D6 (STU-02).
+4. Run the envelope gate on every Studio serve, measure-only in production behind a new flag that stays off, enforced in staging (STU-04).
+5. Use every subject of a tutor, normalise subject keys, and read Compass under the key the probe writes (SUB-05).
+6. Create Studio assignments with scoring, and honour `subjectCheck` in `score.ts` callers (SUB-04).
+7. Let practice lessons write evidence marked `practice`, so adaptation can move in empty grades (SUB-03).
+8. Base the placement probe's ceiling on the skill graph, not on the highest authored lesson (SUB-02).
+9. Write migrations forcing RLS on the four `lesson_studio_*` tables (STU-09).
+10. Done when: a route test under `authored_only` shows Today returns a lesson-shell target and the Studio is never reached; a staging-mode test shows a generated lesson for each of the 16 subjects passes the one contract with scoring attached.
+
+**Antigravity, `wip/antigravity-lj-ws6`**
+
+1. Write the contract (step 0).
+2. Author the LJ-D7 floor once it is recorded: scored lessons for grades 6 to 8 and 9 to 12 per subject, starting with math, reading, writing, science and social studies, and writing and life-skills lessons for K to 5. Store them as `pending_human_review`; record no approval an educator did not give.
+3. Set `subjectCheck` on every scored step of every template. Define checker kinds for the eight subjects that have none; where a deterministic check is impossible, define a rubric and mark the step for model review rather than inventing a key.
+4. Write field-test item candidates for the subjects the baseline does not measure (geography, coding, world languages, engineering, executive function, music, art, PE, life skills), marked as uncalibrated.
+5. Specify Studio tool kinds for speech, listening, movement and performance in the contract (SUB-06).
+6. Done when: the contract test rejects a scored step with no check, and every template passes.
+
+**Codex, `wip/codex-lj-ws6`**
+
+1. Respect the serving state on Today, on web and mobile, so a tile never opens a lesson that cannot be served.
+2. Replace raw error codes on the Studio refusal panel with child-friendly copy, and offer the `readyTutors` list (STU-06).
+3. Make the unified host render `manipulate`, `ink`, `move`, `pads`, `speak` and teaching segments, plus video and audio, on web and mobile (STU-05, STU-07).
+4. Show only subjects with something ready at the learner's grade first, and show the rest as "coming soon" without a dead end.
+5. Done when: component tests render every kind in the contract in the unified host, and a Today test shows no Studio link without a servable target.
+
+**Claude Code, `wip/claude-lj-ws6`**
+
+1. Give ai-svc generation a per-subject activity catalog, including speech, listening, movement and performance activities, instead of one generic list.
+2. Pass `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO` as a build argument for the staging web image (STU-08).
+3. Add an E2E check: under production flags, opening every Today tile reaches a lesson or an honest "not ready yet", never a retry loop.
+4. Add a subject matrix journey (sample in PR runs, full nightly): for each subject and band group, a learner reaches a scored lesson or the "not ready yet" state.
+5. Done when: ai-svc tests cover the catalogs per subject, and the specs typecheck and collect.
+
+### WS7: a scrap pad that counts (write, turn in, get feedback, learn from it)
+
+Closes INK-01 to INK-14. Evidence: [F](evidence/F-scratchpad-turnin-feedback.md). Implements decision LJ-D6 once recorded. Storage, schema and pad UI do not depend on it.
+
+**Step 0 (Antigravity, contract):**
+
+- In `packages/lesson-shell`, give every step a `workMode`: `none`, `scratch` (side pad, never read), `show_work` (pad work is turned in with the answer) or `answer_by_ink` (the pad work is the answer). This closes INK-06.
+- Define the turn-in payload: a strokes reference, the learner-confirmed answer (LJ-D6), the optional recognition and its confidence, and a `supported` flag.
+- In `packages/scratch-pad`, add a `scored` policy for steps whose `workMode` is `show_work` or `answer_by_ink` (INK-05).
+
+**Antigravity, `wip/antigravity-lj-ws7`**
+
+1. Write the contract (step 0).
+2. Mark steps across all subjects that should take written work: math working, science diagrams, map labelling, written responses in reading and writing, tracing for K to 2, and art. Give each its expected answer form.
+3. Build a synthetic handwriting and math-ink evaluation set in `ml/evals`: digits, expressions, fractions, short words, labelled diagrams, child-like strokes, and Spanish. Write the labels. This set is what a future owned recognizer must pass.
+4. Done when: the schema test covers each `workMode`, and the evaluation set has a scorer.
+
+**Devin, `wip/devin-lj-ws7`**
+
+1. Judge a turn-in in learning-svc. Score the learner-confirmed answer with the subject checker. Store the strokes as working evidence. Return feedback the learner can act on.
+2. Write mastery evidence with the `supported` flag (INK-10), tag misconceptions, and feed scaffold fading. The planner must read this for the next lesson, through the EWMA path that runs in production.
+3. Fail with a typed error and a boot-time check when storage is not configured, instead of writing to disk (INK-03, service side).
+4. Read `MATH_RECOGNIZER_SVC_URL`, the name the cluster sets (INK-04, service side).
+5. Fix process scoring so that stroke count alone is never "correct" (INK-08).
+6. Serve adult review from learning-svc, with the image, the step and the verdict (INK-09).
+7. Write migrations for RLS with `FORCE` on the pad tables, a lifecycle classification, and a job that deletes stored files at the tenant's retention (INK-12).
+8. Done when: a route test turns in pad work on a `show_work` step, gets a verdict and feedback, writes one mastery evidence row marked supported or independent, and changes the next plan. A storage-unset test returns the typed error.
+
+**Claude Code, `wip/claude-lj-ws7`**
+
+1. Configure object storage for learning-svc (`SCRATCH_PAD_S3_*`) and the tutor-svc artifact store in staging and production values, with credentials referenced from secrets, never written in values (INK-03).
+2. Fix the math-recognizer port and health path mismatch between `infra/` and `ci/components.json` (INK-13).
+3. Add a provider slot for a qualified owned handwriting model behind a flag that stays off, with a runbook naming who may turn it on. Never route children's handwriting to a hosted model (LJ-D6).
+4. Make the stage ink assessor in `packages/stage-engine` report "not assessed" honestly instead of a confidence of 0.
+5. Add E2E journeys: write with a pen pointer on web and with touch on mobile (Maestro), turn in, confirm, see feedback, and confirm an adult sees the work.
+6. Done when: `pnpm ci:helm-validate` passes, and the specs typecheck and collect.
+
+**Codex, `wip/codex-lj-ws7`** (main lane for this workstream)
+
+1. Mount the durable pad (`ScratchPadSurface`) as the answer area for `show_work` and `answer_by_ink` steps in every host: lesson shell, kindergarten stage and Studio. Keep the side pad for `scratch` steps.
+2. Add a clear "Turn in" action. Add the LJ-D6 answer field (typed, number pad, choice or spoken) beside the ink, with a correction box. Remove the stroke-count "reading" (INK-07).
+3. Support stylus and finger properly on web and mobile:
+   - pen pointer type and pressure;
+   - palm rejection (ignore touch while a pen is active);
+   - eraser, undo and zoom;
+   - grid, lined, number-line and graph templates (INK-11).
+4. Move the best canvas from `/learner/surfaces` into the lesson (INK-14).
+5. Show the judged feedback after turn-in, and the adult review view with the step and verdict (INK-09).
+6. Give learners who cannot write a way to turn in by keyboard, switch or AAC.
+7. Done when: component tests cover each `workMode`, pen versus touch input, and turn-in through feedback, and the strings are in `en.json` and `es.json`.
+
 ## 8. Not verified
 
 - Whether owned models (`aivo-tutor`, `aivo-reasoner`) serve in production. HW-02's severity depends on this.
 - Which baseline bank production has frozen. If it is not `baseline-core@v2.x`, no v2 band or consent card exists and v1 is final.
 - Values injected through Vault or set in the live cluster outside the repository.
 - The Flesch-Kincaid grade of authored grade-6 and grade-7 math templates (WS1, Antigravity task 2 measures it).
-- Live behaviour on staging and on mobile devices.
+- Live behaviour on staging and on mobile devices, including real stylus and palm behaviour.
+- Whether the `aivo-common-env` secret injects scratch pad storage or the recognizer URL at runtime (INK-03, INK-04).
+- Live production data: whether reserve-planner Studio assignments already exist (STU-01).
+- Whether Next.js inlines the staging Studio flag at build time (STU-08).
