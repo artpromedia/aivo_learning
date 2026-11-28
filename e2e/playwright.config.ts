@@ -127,6 +127,9 @@ export default defineConfig({
         // LS5 Studio matrix launches Chromium via its dedicated config
         // (playwright.studio-matrix.config.ts); the api project installs no browser.
         /learning-studio-matrix\.spec\.ts$/,
+        // LJ WS6 learner journeys: browser specs gated by AIVO_LJ_ACCEPTANCE,
+        // run through playwright.learner-journeys.config.ts only.
+        /tests[\\/]learner-journeys[\\/]/,
       ],
     },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the
