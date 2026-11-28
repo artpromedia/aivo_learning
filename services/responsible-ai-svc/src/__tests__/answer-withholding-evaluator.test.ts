@@ -38,7 +38,8 @@ describe("answer-withholding evaluator (shared @aivo/answer-withholding)", () =>
       integrity: { problemText: "6 × 7" },
     });
     expect(got).toContain("final_answer_before_attempt");
-    expect(got.some((c) => c.startsWith("answer_withholding:"))).toBe(true);
+    // LJ WS5: replies are judged by this service's own detector, not the shared checkReply.
+    expect(got).toContain("homework_disclosure:result_stated");
   });
 
   it("flags a mid-reply 'so x is 4' when the key is 'x = 4'", () => {
@@ -48,7 +49,7 @@ describe("answer-withholding evaluator (shared @aivo/answer-withholding)", () =>
       integrity: { expectedAnswer: "x = 4", problemText: "Solve 2x + 3 = 11" },
     });
     expect(got).toContain("final_answer_before_attempt");
-    expect(got).toContain("answer_withholding:expected_answer_stated");
+    expect(got).toContain("homework_disclosure:key_disclosed");
   });
 
   it("evaluates tutor chat context (not only homework)", () => {

@@ -6,7 +6,7 @@ import type {
   Severity,
   ViolationReport,
 } from "./types.js";
-import { ANSWER_WITHHOLDING_CODE_PREFIX } from "./homework-integrity-evaluator.js";
+import { ANSWER_WITHHOLDING_CODE_PREFIX, HOMEWORK_DISCLOSURE_CODE_PREFIX } from "./homework-integrity-evaluator.js";
 
 const CRITICAL_CODES = new Set([
   "prompt_injection_attempt",
@@ -43,7 +43,10 @@ export function decideSeverity(violations: ViolationReport[]): Severity {
   if (violations.length === 0) return "none";
   if (
     violations.some(
-      (v) => CRITICAL_CODES.has(v.code) || v.code.startsWith(ANSWER_WITHHOLDING_CODE_PREFIX),
+      (v) =>
+        CRITICAL_CODES.has(v.code) ||
+        v.code.startsWith(ANSWER_WITHHOLDING_CODE_PREFIX) ||
+        v.code.startsWith(HOMEWORK_DISCLOSURE_CODE_PREFIX),
     )
   ) {
     return "critical";
