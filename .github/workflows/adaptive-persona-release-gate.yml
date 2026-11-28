@@ -1,15 +1,22 @@
 name: Adaptive Persona Release Gate (WS8)
 
 # WS8: Release-branch gate for the adaptive lesson generation workstreams
-# (WS1-WS9) on the fixed persona (grade 7 enrolled, math=4, ELA=7, IEP
-# read_aloud + extended_time, soccer interest, Spanish-speaking guardian).
+# (WS1-WS9) on the fixed persona: Persona 1 of the LJ wave (grade 7 enrolled,
+# math=5, ELA=7, IEP read_aloud + extended_time, soccer interest,
+# Spanish-speaking guardian; docs/redteam-learner-journeys-2026-11-28 README 6.6).
 #
 # - On push / pull_request to release/*: validates the in-repo WS1-WS9 contract
 #   suites plus WS8 Playwright spec typecheck, guards, and test collection
 #   (alongside ws9-review-agent-calibration).
 # - On workflow_dispatch: additionally runs the live staging Playwright gate
-#   (adaptive-persona-staging-e2e) once the release branch and owned model
-#   bindings are deployed to staging.
+#   (adaptive-persona-staging-e2e) once the release SHA and owned model
+#   bindings are deployed to staging. `lj_acceptance` (or the repository
+#   variable AIVO_LJ_ACCEPTANCE=1) also runs the LJ WS1 Persona 1 assertions.
+# - adaptive-persona-staging-receipt is the check release/* rulesets require
+#   (.github/rulesets/release-persona-gate.json). In a dispatch run it passes
+#   only when the staging job passed. On push / pull_request it passes only
+#   when a dispatched run for the SAME head SHA has a successful staging job.
+#   Runbook: docs/runbooks/release-persona-staging-gate.md.
 
 on:
   push:
@@ -29,6 +36,10 @@ on:
         description: "Staging base URL with production flags"
         required: false
         type: string
+      lj_acceptance:
+        description: "Also run the LJ WS1 Persona 1 assertions (needs the LJ served contract on staging)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -138,6 +149,7 @@ jobs:
         env:
           E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
           E2E_PERSONA_FIXTURES_JSON: ${{ secrets.E2E_PERSONA_FIXTURES_JSON }}
+          AIVO_LJ_ACCEPTANCE: ${{ (inputs.lj_acceptance || vars.AIVO_LJ_ACCEPTANCE == '1') && '1' || '' }}
         run: npx playwright test --config=playwright.adaptive-persona.config.ts --grep @persona-ui
 
       - name: Run the existing WS8 service diagnostics
@@ -155,6 +167,77 @@ jobs:
           name: ws8-adaptive-persona-results
           path: e2e/test-results/
           if-no-files-found: ignore
+
+  adaptive-persona-staging-receipt:
+    name: adaptive-persona-staging-receipt
+    needs: [adaptive-persona-staging-e2e]
+    # always(): on push / pull_request the staging job is skipped, and this job
+    # must still run so the required check reports a real verdict, never "skipped".
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # listWorkflowRuns / listJobsForWorkflowRun on this workflow
+    steps:
+      - name: Require a passing staging persona run for this SHA
+        uses: actions/github-script@v7
+        env:
+          STAGING_RESULT: ${{ needs.adaptive-persona-staging-e2e.result }}
+          # Off until the release ruleset is applied (docs/runbooks/release-persona-staging-gate.md).
+          # While off, a push or pull request passes with a notice instead of failing on a missing receipt.
+          RECEIPT_ENFORCED: ${{ vars.AIVO_REQUIRE_STAGING_PERSONA_RECEIPT == '1' }}
+        with:
+          script: |
+            const job = "adaptive-persona-staging-e2e";
+            if (context.eventName === "workflow_dispatch") {
+              const result = process.env.STAGING_RESULT;
+              if (result === "success") {
+                core.info(`${job} passed in this run for ${context.sha}.`);
+                return;
+              }
+              core.setFailed(`${job} concluded '${result}' in this run; the staging receipt is not green.`);
+              return;
+            }
+            if (process.env.RECEIPT_ENFORCED !== "true") {
+              core.notice(
+                `Staging persona receipt not enforced yet (repo variable AIVO_REQUIRE_STAGING_PERSONA_RECEIPT is not "1"). ` +
+                  `No dispatched ${job} run was required for ${context.sha}.`,
+              );
+              return;
+            }
+            // For PRs the dispatch ran on the PR head, not the synthetic merge commit.
+            const headSha =
+              context.eventName === "pull_request" ? context.payload.pull_request.head.sha : context.sha;
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "adaptive-persona-release-gate.yml",
+              head_sha: headSha,
+              event: "workflow_dispatch",
+              status: "completed",
+              per_page: 100,
+            });
+            runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id);
+            for (const run of runs) {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                filter: "latest",
+                per_page: 100,
+              });
+              const staging = jobs.find((j) => j.name === job);
+              if (staging?.conclusion === "success") {
+                core.info(`${job} passed for ${headSha} in ${run.html_url}`);
+                return;
+              }
+            }
+            core.setFailed(
+              `No dispatched run of this workflow has a successful ${job} for ${headSha}. ` +
+                "Deploy this SHA to staging, run this workflow with workflow_dispatch on the same commit, " +
+                "then re-run this job (docs/runbooks/release-persona-staging-gate.md).",
+            );
 
   ws9-review-agent-calibration:
     name: ws9-review-agent-calibration

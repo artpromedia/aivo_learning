@@ -24,11 +24,22 @@ export interface PersonaLearner {
   thirdPartyAiConsent?: boolean;
 }
 
+/** An LJ wave persona: an extra learner inside an existing persona family (README 6.6). */
+export interface LjPersona {
+  key: string;
+  label: string;
+  tenantId: string;
+  guardianUserId: string;
+  learner: PersonaLearner;
+  expectedFirstMathLesson?: { targetGrade: string; deliveryLevel: string; readabilityCeilingFk: number };
+}
+
 export interface StagingPersonasManifest {
   schemaVersion: string;
   syntheticOnly: true;
   syntheticTenants: string[];
   testBridgeTenants: string[];
+  ljPersonas?: Record<string, LjPersona>;
   personas: {
     P1: { tenantId: string; planTier: string; guardian: PersonaUser; teacher: PersonaUser; caregiver: PersonaUser; learner: PersonaLearner };
     P2: {
@@ -62,6 +73,8 @@ export interface StagingPersonasManifest {
 
 export const STAGING_PERSONA_IDS: Readonly<Record<string, Readonly<Record<string, string>>>>;
 export const PERSONA_EMAIL_DOMAIN: string;
+export const LJ_PERSONA_IDS: Readonly<Record<string, Readonly<{ learnerId: string; userId: string }>>>;
+export const LJ_REQUIRED_FIXTURE_PATHS: string[];
 export function buildStagingPersonasManifest(): StagingPersonasManifest;
 export function validatePersonasManifest(manifest: unknown): string[];
 export function p2StudentUserUuid(index1Based: number): string;
