@@ -664,7 +664,7 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
         if not learner or str(learner[0]) != auth.sub:
             raise HTTPException(status_code=403, detail="Not authorized for this learner")
         return
-    if auth.role in _DISTRICT_BRAIN_APPROVER_ROLES and auth.tenant_id:
+    if auth.role in _DISTRICT_BRAIN_APPROVER_ROLES and getattr(auth, "tenant_id", None):
         # S11 / D-14: a district learner with no parent on record is brain-approvable
         # by their district approver (admin/SPED lead in the same district tenant,
         # or assigned teacher/caseload staff). Placement changes remain parent-only (D-23).
@@ -677,11 +677,17 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
             """),
             {"lid": learner_id},
         ).mappings().first()
+        row_tenant = row.get("tenant_id") if row is not None and hasattr(row, "get") else None
+        auth_tenant = getattr(auth, "tenant_id", None)
+        row_tenant_type = row.get("tenant_type") if row is not None and hasattr(row, "get") else None
+        row_parent_id = row.get("parent_id") if row is not None and hasattr(row, "get") else None
         if (
             row
-            and str(row["tenant_id"]) == str(auth.tenant_id)
-            and str(row["tenant_type"] or "").upper() in ("B2B_DISTRICT", "B2B_SCHOOL")
-            and row["parent_id"] is None
+            and row_tenant is not None
+            and auth_tenant is not None
+            and str(row_tenant) == str(auth_tenant)
+            and str(row_tenant_type or "").upper() in ("B2B_DISTRICT", "B2B_SCHOOL")
+            and row_parent_id is None
         ):
             if auth.role in ("DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"):
                 return

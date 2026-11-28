@@ -19,14 +19,13 @@ import os
 import uuid
 from datetime import UTC, datetime
 
-import httpx
 from sqlalchemy.orm import Session
 
-from mastery_svc.auth import INTERNAL_SERVICE_TOKEN
 from mastery_svc.models.tables import LearnerSkillMastery
 
 logger = logging.getLogger("mastery-svc.aggregate")
 BRAIN_SVC_URL = os.environ.get("BRAIN_SVC_URL", "http://localhost:3002")
+INTERNAL_SERVICE_TOKEN = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
 
 # Canonical bands — identical thresholds to @aivo/scoring masteryLevelFromScore.
 _BANDS = [(0.15, "not_started"), (0.40, "emerging"), (0.65, "approaching"), (0.90, "on_grade_level")]
@@ -96,6 +95,8 @@ def sync_brain_state_aggregate(db: Session, learner_id: str, subject: str) -> di
         "observedAt": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "payload": {"subjectKey": subject},
     }
+    import httpx
+
     try:
         res = httpx.post(
             f"{BRAIN_SVC_URL.rstrip('/')}/api/brain/inbox/commands",

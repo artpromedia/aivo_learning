@@ -41,7 +41,17 @@ export class IepCanonicalCutoverError extends HttpDomainError {
 
 async function loadOverrides(tenantId: string): Promise<{ iepCanonicalCutover: boolean } | null> {
   const base = serviceBaseUrl("identity");
-  if (!base) throw new Error("Identity service URL is required for IEP routing");
+  if (!base) {
+    if (
+      process.env.WEB_TEST_MODE === "1" &&
+      process.env.NODE_ENV !== "production" &&
+      process.env.AIVO_DEPLOY_ENV !== "production" &&
+      process.env.AIVO_DEPLOY_ENV !== "staging"
+    ) {
+      return { iepCanonicalCutover: false };
+    }
+    throw new Error("Identity service URL is required for IEP routing");
+  }
   const url = buildUpstreamUrl(
     base,
     ["api", "internal", "iep", "cutover"],

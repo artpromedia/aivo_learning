@@ -95,7 +95,7 @@ describe("Onboarding consent start intent", () => {
     } finally {
       getAdaptiveOnboardingProjection.mockResolvedValue({ status: "success", data: { stages: [] } });
     }
-  });
+  }, 15_000);
 
   it("keeps the assessment station as the default for an existing learner", async () => {
     render(

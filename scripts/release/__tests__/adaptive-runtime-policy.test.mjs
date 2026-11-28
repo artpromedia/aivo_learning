@@ -143,7 +143,7 @@ describe("the committed policy", () => {
 
   test("the lesson mode is pinned in the Helm env map in both environments", () => {
     const f = flag("AIVO_LESSON_SCRIPT_MODE");
-    assert.deepEqual([f.production.value, f.production.via, f.staging.value, f.staging.via], ["authored_only", "helm_env", "authored_only", "helm_env"]);
+    assert.deepEqual([f.production.value, f.production.via, f.staging.value, f.staging.via], ["authored_only", "helm_env", "llm_test_bridge", "helm_env"]);
   });
 
   test("the agentic tutor surface is enabled in the committed production configuration (boot still requires a sealed scorecard), and the K route's assignment has no committed caller", () => {

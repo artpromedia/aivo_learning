@@ -13,7 +13,6 @@
  * It accepts a minimal structural type so it stays independently type-checkable and unit-testable.
  */
 
-import { createTranslator } from "next-intl";
 import { brainNarration } from "../../../messages/en.json";
 import type { NarrationTranslator } from "./narration";
 import { buildProvenance, evidence } from "./provenance";
@@ -82,7 +81,15 @@ export function classifySupport(label: string): ProfileCategory {
   return "accommodations";
 }
 
-const english = createTranslator({ locale: "en", messages: brainNarration.decisions });
+const english: NarrationTranslator = (key, values) => {
+  let cursor: unknown = brainNarration.decisions;
+  for (const part of key.split(".")) {
+    cursor = cursor && typeof cursor === "object" ? (cursor as Record<string, unknown>)[part] : undefined;
+  }
+  const template = typeof cursor === "string" ? cursor : key;
+  if (!values) return template;
+  return template.replace(/\{(\w+)\}/g, (_m, name: string) => (name in values ? String(values[name]) : `{${name}}`));
+};
 
 const profileLabelKeys: Readonly<Record<string, string>> = {
   "read aloud": "readAloud",

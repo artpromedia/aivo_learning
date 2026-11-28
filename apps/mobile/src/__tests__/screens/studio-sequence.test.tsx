@@ -14,6 +14,7 @@ jest.mock("@mobile/lib/offline", () => ({
   openOfflineMobileReserveEnvelope: (...args: unknown[]) => mockOpenOffline(...args),
   queueOfflineMobileReserveResponse: jest.fn(),
 }));
+jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
 jest.mock("@mobile/screens/useStudioAudio", () => ({ useStudioAudio: () => ({}) }));
 jest.mock("@mobile/lib/studioSlices/StudioAccess", () => ({
   StudioAccess: ({ children }: { children: React.ReactNode }) => children,

@@ -19,7 +19,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NAV_REGISTRY } from "../../../../packages/nav-registry/src/registry.ts";
@@ -35,8 +35,12 @@ const FLOWS = join(MOBILE, ".maestro", "flows");
 const HELPERS = join(MOBILE, ".maestro", "helpers");
 const EN = JSON.parse(readFileSync(resolve(MOBILE, "..", "web", "messages", "en.json"), "utf8"));
 
+const ACCEPTANCE = join(MOBILE, ".maestro", "acceptance");
 const flowFiles = () => readdirSync(FLOWS).filter((f) => f.endsWith(".yaml")).sort();
-const readFlow = (f: string) => readFileSync(join(FLOWS, f), "utf8");
+const readFlow = (f: string) => {
+  const flowPath = join(FLOWS, f);
+  return readFileSync(existsSync(flowPath) ? flowPath : join(ACCEPTANCE, f), "utf8");
+};
 const relativeSelectorKeys = new Set(["below", "above", "leftOf", "rightOf"]);
 function yamlFilesUnder(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

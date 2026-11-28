@@ -42,7 +42,7 @@
       "flag": "AIVO_LESSON_SCRIPT_MODE",
       "service": "learning-svc",
       "environment": "staging",
-      "value": "authored_only",
+      "value": "llm_test_bridge",
       "source": "explicit",
       "where": "infra/helm/aivo-service/values-staging.yaml:84",
       "effect": "Source of lesson-shell content (services/lesson-script-mode.ts:73). authored_only: reviewed authored templates only; no generation endpoint is called; an objective with no authored template is served as labelled practice (studio practice or an in-band unbound lesson) or refused with a typed empty_curriculum reason. An llm mode refuses to boot in production/staging without a sealed scorecard."
@@ -438,9 +438,9 @@
       "flag": "AIVO_DELIVERY_POLICY",
       "service": "assessment-svc / @aivo/scoring (read-only)",
       "environment": "staging",
-      "value": "1 (unset)",
-      "source": "code_default",
-      "where": "packages/scoring/src/delivery-level.ts:379",
+      "value": "2",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging-assessment-svc.yaml:27",
       "effect": "delivery-policy/1 serves; \"2\" would widen the downward placement reach to the K floor and serve the v2 operational band."
     },
     {

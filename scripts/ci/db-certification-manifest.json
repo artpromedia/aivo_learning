@@ -1383,6 +1383,10 @@
           "minCases": 2
         },
         {
+          "file": "tests/d07-d08-studio-prepare-gates.integration.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/d1-project-capabilities-auth.test.ts",
           "minCases": 4
         },

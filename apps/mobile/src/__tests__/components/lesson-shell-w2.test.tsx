@@ -105,6 +105,7 @@ jest.mock("@mobile/lib/offline", () => ({
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
   currentDurableAccount: jest.fn(() => "acct-test"),
+  syncMobileReserveEnvelopes: jest.fn(async () => {}),
 }));
 jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueExplainerEvent: jest.fn(async () => {}),
