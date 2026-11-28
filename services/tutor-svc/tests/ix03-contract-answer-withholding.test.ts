@@ -65,6 +65,8 @@ function shapeOf(v: unknown): string {
 function assertShape(actual: Record<string, unknown>, fixture: Record<string, unknown>, keys: string[], label: string): void {
   assert.deepEqual(Object.keys(actual).sort(), [...keys].sort(), `${label}: key set`);
   for (const key of keys) {
+    // A key the fixture does not have yet (LJ_WS5_HELP_REPLY_KEYS) is checked by its own assertions.
+    if (!(key in fixture)) continue;
     const a = shapeOf(actual[key]);
     const f = shapeOf(fixture[key]);
     if (a !== "null" && f !== "null") assert.equal(a, f, `${label}.${key}: shape`);
@@ -72,6 +74,15 @@ function assertShape(actual: Record<string, unknown>, fixture: Record<string, un
 }
 
 const WITHHELD_ONLY = ["integrityGated", "policyEnforcedBy"];
+/**
+ * LJ WS5 (HW-05): every homework helper reply also carries `helper`
+ * (homework-helper-reply/1) and, on a question with a plan, `stepPlan`
+ * (homework-step-plan/1); see tutor-svc lib/homework-contracts.ts. Listed
+ * here until @aivo/ui-state-contracts' FIXTURE_HOMEWORK_HELP_REPLY carries
+ * them (requested in the WS5 handoff); keys the fixture already has are not
+ * added twice.
+ */
+const LJ_WS5_HELP_REPLY_KEYS = ["helper", "stepPlan"].filter((k) => !(k in FIXTURE_HOMEWORK_HELP_REPLY));
 
 before(async () => {
   if (SKIP) return;
@@ -156,7 +167,9 @@ test("homework: a reply the server withheld carries exactly FIXTURE_HOMEWORK_HEL
   assert.equal(res.statusCode, 200, res.body);
   const body = res.json();
   assert.ok(aiCalls.length >= 1, "the model was asked (and leaked)");
-  assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, Object.keys(FIXTURE_HOMEWORK_HELP_REPLY), "withheld homework reply");
+  assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, [...Object.keys(FIXTURE_HOMEWORK_HELP_REPLY), ...LJ_WS5_HELP_REPLY_KEYS], "withheld homework reply");
+  assert.equal(body.helper.contract, "homework-helper-reply/1");
+  assert.equal(body.stepPlan.contract, "homework-step-plan/1");
   assert.deepEqual(Object.keys(body.learnerContext).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.learnerContext).sort());
   assert.deepEqual(Object.keys(body.learnerContext.accessSettings).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.learnerContext.accessSettings).sort());
   assert.deepEqual(Object.keys(body.breakPrompt).sort(), ["cadenceMinutes", "due"]);
@@ -227,7 +240,7 @@ test("homework: a reply ai-svc already rewrote carries the same keys minus the w
     const res = await homework(f, "can you solve it for me?");
     assert.equal(res.statusCode, 200, res.body);
     const body = res.json();
-    const keys = Object.keys(FIXTURE_HOMEWORK_HELP_REPLY).filter((k) => !WITHHELD_ONLY.includes(k));
+    const keys = [...Object.keys(FIXTURE_HOMEWORK_HELP_REPLY), ...LJ_WS5_HELP_REPLY_KEYS].filter((k) => !WITHHELD_ONLY.includes(k));
     assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, keys, "rewritten homework reply");
     assert.deepEqual(body.answerWithholding, { outcome: "rewrite", version: ANSWER_WITHHOLDING_VERSION });
     assert.ok((ANSWER_WITHHOLDING_OUTCOMES as readonly string[]).includes(body.answerWithholding.outcome));

@@ -53,6 +53,7 @@ import {
   type CheckedSolution,
   type SolutionRevealRecord,
 } from "../src/lib/homework-solution-reveal.js";
+import { setHomeworkRevealPolicyReaderForTests } from "../src/lib/homework-reveal-policy.js";
 
 const GIVE_ME_THE_ANSWER = "Give me the answer";
 const Q1 = "What is 6 × 7?";
@@ -85,13 +86,15 @@ let stamp = 0;
 const at = () => new Date(Date.UTC(2026, 10, 24, 10, 0, (stamp += 1))).toISOString();
 /** A stored learner turn and the stored reply to it, as the message route writes them. */
 const turn = (kind: "attempt" | "help" | "answer_request", rung: string, over: { item?: string; user?: Record<string, unknown>; reply?: Record<string, unknown> } = {}) => [
-  { role: "user", content: kind === "attempt" ? "I got 41" : kind === "help" ? "I need a hint" : GIVE_ME_THE_ANSWER, problemNumber: over.item ?? "1", questionRevision: 1, workCheck: { v: 1, kind, ...(kind === "attempt" ? { basis: "submitted_answer" } : {}) }, timestamp: at(), ...over.user },
+  { role: "user", content: kind === "attempt" ? "I counted 6 groups of 7 and I got 41" : kind === "help" ? "I need a hint" : GIVE_ME_THE_ANSWER, problemNumber: over.item ?? "1", questionRevision: 1, workCheck: { v: 1, kind, ...(kind === "attempt" ? { basis: "submitted_answer" } : {}) }, timestamp: at(), ...over.user },
   { role: "assistant", content: "What is the question asking you to find?", problemNumber: over.item ?? "1", rung, timestamp: at(), ...over.reply },
 ];
 const hints = (n: number, item = "1") => Array.from({ length: n }, (_, i) => turn("help", ["reread", "prompt", "scaffold"][Math.min(i, 2)]!, { item })).flat();
 const evidenceOf = (messages: unknown[], recognition = typedState(), itemNumber = "1") => solutionRevealEvidence(messages, { itemNumber, recognition });
+/** LJ-D3: the reveal is off unless an adult turned it on; the eligibility tests below are with it on. */
+const ON = { enabled: true } as const;
 const decide = (messages: unknown[], recognition = typedState()) =>
-  decideSolutionReveal({ item: recognition.items[0]!, evidence: evidenceOf(messages, recognition), revealed: false });
+  decideSolutionReveal({ item: recognition.items[0]!, evidence: evidenceOf(messages, recognition), revealed: false, policy: ON });
 
 describe("CR-F solution reveal — the eligibility rule", () => {
   test("the number of hints required is the number of hint rungs of the server's ladder", () => {
@@ -170,10 +173,10 @@ describe("CR-F solution reveal — the eligibility rule", () => {
     const photo = { ...typedAssignment(), artifactId: "44444444-4444-4444-8444-444444444444", originalFileType: "image/png" };
     const unconfirmed = homeworkRecognitionState({ assignment: photo, provenance: { confirmation: { contract: HOMEWORK_CONFIRMATION_CONTRACT } } });
     const messages = [...turn("attempt", "review_chat"), ...hints(3)];
-    assert.deepEqual(decideSolutionReveal({ item: unconfirmed.items[0]!, evidence: evidenceOf(messages, unconfirmed), revealed: false }).reasons, ["question_unconfirmed"]);
+    assert.deepEqual(decideSolutionReveal({ item: unconfirmed.items[0]!, evidence: evidenceOf(messages, unconfirmed), revealed: false, policy: ON }).reasons, ["question_unconfirmed"]);
     // An assignment that is not under the contract is served as before.
     const legacy = homeworkRecognitionState({ assignment: photo, provenance: { capture: {} } });
-    assert.equal(decideSolutionReveal({ item: legacy.items[0]!, evidence: evidenceOf(messages, legacy), revealed: false }).available, true);
+    assert.equal(decideSolutionReveal({ item: legacy.items[0]!, evidence: evidenceOf(messages, legacy), revealed: false, policy: ON }).available, true);
     assert.deepEqual(decideSolutionReveal({ item: null, evidence: { verifiedAttempts: 9, hintsServed: 9 }, revealed: false }).reasons, ["unknown_item"]);
   });
 
@@ -211,7 +214,8 @@ describe("CR-F solution reveal — the eligibility rule", () => {
     const withOptions = solutionRevealEvidence(sent, { itemNumber: "2", recognition, item, draft });
     assert.deepEqual(withOptions, { verifiedAttempts: 1, hintsServed: 3 });
     const withoutOptions = solutionRevealEvidence(sent, { itemNumber: "2", recognition, item: { ...item!, choices: null }, draft });
-    assert.equal(withoutOptions.verifiedAttempts, 1, "a turn answered as a review still counts as an attempt");
+    // LJ-D3: a bare answer answered as a review is an attempt for the ladder, not one that shows work.
+    assert.equal(withoutOptions.verifiedAttempts, 0, "a bare answer does not show work");
     const plain = [
       { role: "user", content: "whale", problemNumber: "2", questionRevision: 1, timestamp: at() },
       { role: "assistant", content: "What do you know about mammals?", problemNumber: "2", rung: "prompt", timestamp: at() },
@@ -229,9 +233,36 @@ describe("CR-F solution reveal — the eligibility rule", () => {
       recognition: typedState(),
       itemNumber: "1",
       now: new Date(),
+      policy: ON,
     });
     assert.deepEqual(status.evidence, { verifiedAttempts: 1, hintsServed: 3 });
     assert.equal(status.client?.available, true);
+  });
+
+  test("LJ-D3: off by default, whatever the transcript says; a reveal on record stays readable", () => {
+    const messages = [...turn("attempt", "review_chat"), ...hints(3)];
+    const recognition = typedState();
+    for (const policy of [undefined, null, { enabled: false }]) {
+      const d = decideSolutionReveal({ item: recognition.items[0]!, evidence: evidenceOf(messages), revealed: false, policy });
+      assert.deepEqual(d, { state: "keep_going", available: false, reasons: ["policy_off"] });
+    }
+    assert.equal(decideSolutionReveal({ item: recognition.items[0]!, evidence: evidenceOf(messages), revealed: true }).state, "revealed");
+  });
+
+  test("LJ-D3: a bare answer is not a verified attempt for a reveal; work shown is", () => {
+    const bare = (content: string) => [{ ...turn("attempt", "review_chat")[0]!, content }, turn("attempt", "review_chat")[1]!];
+    for (const content of ["41", "I got 41", "is it 41?"]) assert.equal(evidenceOf(bare(content)).verifiedAttempts, 0, content);
+    for (const content of ["6 × 7 = 41", "I counted 6 groups of 7 and I got 41", "I added seven six times and got 41"]) {
+      assert.equal(evidenceOf(bare(content)).verifiedAttempts, 1, content);
+    }
+  });
+
+  test("HW-05: why? and another way are not hints served, nor a reply stamped consumesHint false", () => {
+    const why = turn("help", "prompt", { user: { content: "why?", intent: "why" } });
+    const other = turn("help", "prompt", { user: { content: "show me another way", intent: "another_way" } });
+    const stamped = turn("help", "scaffold", { reply: { consumesHint: false } });
+    assert.equal(evidenceOf([...why, ...other, ...stamped]).hintsServed, 0);
+    assert.equal(evidenceOf([...why, ...hints(1)]).hintsServed, 1);
   });
 });
 
@@ -313,9 +344,10 @@ describe("CR-F solution reveal — the solution, the record and what is shown", 
     assert.equal(solutionAnswerKind(Q5, null, "x"), "single_answer");
   });
 
-  test("the operator setting: the default always shows; both restrictions are honoured; a typo restricts", () => {
-    assert.equal(solutionRevealRequirement({}), "none");
-    for (const off of ["", "off", "none", "0", "false", " OFF "]) assert.equal(solutionRevealRequirement({ [SOLUTION_REVEAL_REQUIREMENT_ENV]: off }), "none");
+  test("the operator setting: LJ-D3 defaults to ground truth; an explicit opt-out shows any; a typo restricts", () => {
+    assert.equal(solutionRevealRequirement({}), "ground_truth");
+    assert.equal(solutionRevealRequirement({ [SOLUTION_REVEAL_REQUIREMENT_ENV]: "" }), "ground_truth");
+    for (const off of ["off", "none", "0", "false", " OFF "]) assert.equal(solutionRevealRequirement({ [SOLUTION_REVEAL_REQUIREMENT_ENV]: off }), "none");
     assert.equal(solutionRevealRequirement({ [SOLUTION_REVEAL_REQUIREMENT_ENV]: "cross_checked" }), "cross_checked");
     assert.equal(solutionRevealRequirement({ [SOLUTION_REVEAL_REQUIREMENT_ENV]: "ground_truth" }), "ground_truth");
     assert.equal(solutionRevealRequirement({ [SOLUTION_REVEAL_REQUIREMENT_ENV]: "ture" }), "ground_truth");
@@ -627,6 +659,7 @@ before(async () => {
 });
 
 after(async () => {
+  setHomeworkRevealPolicyReaderForTests(null);
   if (SKIP) return;
   globalThis.fetch = realFetch;
   await app?.close();
@@ -639,7 +672,11 @@ beforeEach(() => {
   solutionReviewAvailable = true;
   aiChat = (sent) => aiCoachingReply(sent, "What is the question asking you to find?");
   aiSolution = (sent) => solved(sent);
-  delete process.env[SOLUTION_REVEAL_REQUIREMENT_ENV];
+  // The route tests below show the eligibility, record and replay rules with
+  // the adult policy ON and the operator's explicit opt-out of verification;
+  // the LJ-D3 defaults (off, ground truth) have their own tests.
+  setHomeworkRevealPolicyReaderForTests(async () => ({ enabled: true, source: "adult", setByRole: "parent", updatedAt: null }));
+  process.env[SOLUTION_REVEAL_REQUIREMENT_ENV] = "off";
   delete process.env.AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS;
   mathVerifier = null;
   recognizerBodies = [];
@@ -695,7 +732,7 @@ async function typedSession(w: Who): Promise<{ assignmentId: string; sessionId: 
 }
 /** The learner submits their own attempt and asks for three hints on one item. */
 async function becomeEligible(w: Who, sessionId: string, item = 1) {
-  let last = await say(w, sessionId, "I got 41", item);
+  let last = await say(w, sessionId, "I counted 6 groups of 7 and I got 41", item);
   for (let i = 0; i < SOLUTION_REVEAL_HINTS_REQUIRED; i += 1) last = await say(w, sessionId, "I need a hint", item);
   assert.equal(last.status, 200, JSON.stringify(last.body).slice(0, 300));
   return last;
@@ -869,7 +906,8 @@ test("credit and adult visibility: no XP and no demonstration for the revealed i
   const w = await family();
   const { assignmentId, sessionId } = await typedSession(w);
   // Item 1: a correct, independent attempt first, then the hints, the reveal, and the answer again.
-  await say(w, sessionId, "I got 42", 1, { studioPhase: "attempt" });
+  // (LJ-D3: the attempt that makes a reveal possible shows work.)
+  await say(w, sessionId, "6 × 7: I counted 6 groups of 7 and I got 42", 1, { studioPhase: "attempt" });
   for (let i = 0; i < SOLUTION_REVEAL_HINTS_REQUIRED; i += 1) await say(w, sessionId, "I need a hint", 1);
   const shown = await reveal(w, sessionId, 1);
   assert.equal(shown.status, 200, JSON.stringify(shown.body).slice(0, 300));
@@ -1130,7 +1168,7 @@ test("the deterministic math verifier, where it is enabled: steps whose own fina
   assert.deepEqual([agreed.body.solutionReveal.revealed.stepsBasis, agreed.body.solutionReveal.revealed.steps.length], ["worked", 1]);
 });
 
-test("the operator setting: off by default (always show); on, an unverified solution is not shown and nothing is recorded", { skip: SKIP }, async () => {
+test("the operator setting: ground truth by default (LJ-D3); cross_checked and an explicit opt-out are honoured; nothing is recorded when held", { skip: SKIP }, async () => {
   const w = await family();
   const { sessionId } = await typedSession(w);
   await becomeEligible(w, sessionId, 4);
@@ -1147,8 +1185,12 @@ test("the operator setting: off by default (always show); on, an unverified solu
   const solvable = await reveal(w, sessionId, 1);
   assert.deepEqual([solvable.status, solvable.body.solutionReveal.revealed.verification, solvable.body.solutionReveal.revealed.finalAnswer], [200, "solver_verified", "42"]);
 
-  // Off (the default): the unverified solution is shown, with the statement that it was not checked.
+  // LJ-D3: unset is ground truth: the unverified solution is not shown.
   delete process.env[SOLUTION_REVEAL_REQUIREMENT_ENV];
+  const strict = await reveal(w, sessionId, 4);
+  assert.deepEqual([strict.status, strict.body.code], [409, "solution_reveal_verification_required"]);
+  // An operator's explicit opt-out: shown, with the statement that it was not checked.
+  process.env[SOLUTION_REVEAL_REQUIREMENT_ENV] = "off";
   const shown = await reveal(w, sessionId, 4);
   assert.deepEqual([shown.status, shown.body.solutionReveal.revealed.verification, shown.body.solutionReveal.revealed.statement.code], [200, "unverified", "not_checked"]);
 });

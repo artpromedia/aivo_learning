@@ -59,6 +59,7 @@ import {
   transferEligible,
 } from "../src/lib/homework-coaching.js";
 import { releaseTextDigest, releaseTranscriptView } from "../src/lib/homework-release.js";
+import { servedProblemRows } from "../src/routes/homework.js";
 import { HOMEWORK_CONFIRMATION_CONTRACT, homeworkRecognitionState, homeworkSourceQuestions } from "../src/lib/homework-work.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
@@ -430,9 +431,12 @@ async function photographedMonthSession() {
   assert.equal(up.status, 200, JSON.stringify(up.body).slice(0, 300));
   const assignmentId: string = up.body.assignment.id;
   const [stored] = await db.select().from(dbm.homeworkAssignments).where(orm.eq(dbm.homeworkAssignments.id, assignmentId));
-  assert.deepEqual(stored.adaptedProblems, stored.extractedProblems, "adaptation returned no rows: the recognized rows are served");
-  assert.equal(stored.adaptedProblems[0].choices, undefined, "a recognized row keeps its options in extracted_choices only");
-  assert.deepEqual(stored.adaptedProblems[0].extracted_choices, MONTH_OPTIONS);
+  // HW-02 (LJ WS5): nothing is stored as adapted; the recognized rows are what is served.
+  assert.deepEqual(stored.adaptedProblems, [], "adaptation returned no rows: none is stored as adapted");
+  const served = servedProblemRows(stored) as any[];
+  assert.deepEqual(served, stored.extractedProblems, "the recognized rows are served");
+  assert.equal(served[0].choices, undefined, "a recognized row keeps its options in extracted_choices only");
+  assert.deepEqual(served[0].extracted_choices, MONTH_OPTIONS);
   const questionId: string = up.body.assignment.confirmation.items[0].questionId;
   const confirmed = await confirmAll(w, assignmentId);
   assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
@@ -551,7 +555,7 @@ test("[2] the wellness card is not released on a question whose answer it names:
   assert.equal(up.status, 200, JSON.stringify(up.body).slice(0, 300));
   const assignmentId: string = up.body.assignment.id;
   const [stored] = await db.select().from(dbm.homeworkAssignments).where(orm.eq(dbm.homeworkAssignments.id, assignmentId));
-  assert.equal(stored.adaptedProblems[0].expected_answer, undefined, "the server holds no key for this item");
+  assert.equal((servedProblemRows(stored) as any[])[0].expected_answer, undefined, "the server holds no key for this item");
 
   const started = await start(w, assignmentId);
   assert.equal(started.status, 200, JSON.stringify(started.body).slice(0, 300));
