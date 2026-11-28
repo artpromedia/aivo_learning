@@ -3,8 +3,10 @@
 Until AIVO's owned Qwen and Omni-Edu roles serve live traffic, this module
 provides an explicit, tenant-scoped Anthropic Messages API bridge behind the
 existing gateway interface so every model-backed feature can be exercised end
-to end: tutoring, Homework Helper (including photo reading), lesson generation,
-leveling variants, the red-team review agent, and calibration.
+to end: tutoring, Homework Helper (text only), lesson generation,
+leveling variants, the red-team review agent, and calibration. Photos and
+handwriting are never sent here (LJ-D4/LJ-D6): only the owned ``aivo-vision``
+model reads images.
 
 Design invariants (Prompt T0 / D7):
   * Uses the official ``anthropic`` Python SDK (Messages API), never LiteLLM.
@@ -94,6 +96,8 @@ BRIDGE_COST_PER_1K_TOKENS: dict[str, dict[str, float]] = {
 
 _STREAMING_ROLES: frozenset[str] = frozenset({"lesson_generation", "leveling"})
 _STREAMING_MAX_TOKENS_THRESHOLD = 2048
+#: Requests with at least this many max_tokens are streamed (SDK HTTP timeouts).
+STREAMING_MAX_TOKENS_THRESHOLD = _STREAMING_MAX_TOKENS_THRESHOLD
 
 
 class TestBridgeError(RuntimeError):
@@ -147,6 +151,13 @@ class TestBridgeDegraded(TestBridgeError):
         super().__init__(reason)
         self.reason = reason
         self.tenant_id = tenant_id
+
+
+class HostedMediaForbidden(TestBridgeDegraded):
+    """An image or document block was about to be sent to Anthropic (LJ-D4/LJ-D6)."""
+
+    def __init__(self) -> None:
+        super().__init__("hosted_media_forbidden")
 
 
 @dataclass(frozen=True)
@@ -506,6 +517,16 @@ def _extract_json_schema(response_format: dict[str, Any] | None) -> dict[str, An
     return None
 
 
+def _has_media_block(content: Any) -> bool:
+    if not isinstance(content, list):
+        return False
+    return any(
+        isinstance(block, Mapping)
+        and str(block.get("type", "")).lower() in {"image", "image_url", "document", "input_image"}
+        for block in content
+    )
+
+
 def _build_anthropic_messages(
     user_prompt: str | list[dict[str, Any]],
     messages: list[dict[str, Any]] | None,
@@ -546,9 +567,36 @@ def _build_request_kwargs(
     response_format: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Assemble Messages API kwargs strictly adhering to Prompt T0 constraints."""
-    model = config.model_for_role(role)
-    effort = config.effort_for_role(role)
+    return build_messages_kwargs(
+        model=config.model_for_role(role),
+        effort=config.effort_for_role(role),
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        messages=messages,
+        max_tokens=max_tokens,
+        response_format=response_format,
+    )
+
+
+def build_messages_kwargs(
+    *,
+    model: str,
+    effort: str,
+    system_prompt: str,
+    user_prompt: str | list[dict[str, Any]],
+    messages: list[dict[str, Any]] | None,
+    max_tokens: int,
+    response_format: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Official-SDK Messages API kwargs shared by the test bridge and the
+    legacy Anthropic fallback: adaptive thinking (``thinking`` omitted),
+    ``output_config.effort`` / ``output_config.format``, server-side
+    fallbacks and US inference, and never any sampling parameter or prefill."""
+    model = _normalize_model_id(model)
     extra_sys, anthropic_messages = _build_anthropic_messages(user_prompt, messages)
+    if any(_has_media_block(m.get("content")) for m in anthropic_messages):
+        # LJ-D4 / LJ-D6: images and documents never leave the owned plane.
+        raise HostedMediaForbidden()
     combined_system = "\n\n".join(p for p in (system_prompt, extra_sys) if p and p.strip())
 
     output_config: dict[str, Any] = {"effort": effort}
@@ -599,6 +647,17 @@ def _extract_text_from_message(message: Any) -> str:
             if isinstance(text, str):
                 parts.append(text)
     return "".join(parts)
+
+
+extract_message_text = _extract_text_from_message
+
+
+def refusal_category(message: Any) -> str | None:
+    """``stop_details.category`` of a refused message, if the API reported one."""
+    stop_details = getattr(message, "stop_details", None)
+    if isinstance(stop_details, dict):
+        return stop_details.get("category")
+    return getattr(stop_details, "category", None) if stop_details is not None else None
 
 
 async def _check_fleet_cap(tenant_id: str, cap_cents: int) -> None:
@@ -750,12 +809,7 @@ async def invoke_test_bridge(
     cost_cents = _bridge_usage_cost_cents(usage, str(model_version))
 
     if stop_reason == "refusal":
-        stop_details = getattr(message, "stop_details", None)
-        category = (
-            getattr(stop_details, "category", None)
-            if stop_details is not None and not isinstance(stop_details, dict)
-            else (stop_details.get("category") if isinstance(stop_details, dict) else None)
-        )
+        category = refusal_category(message)
         _METRICS.record_refusal(
             tenant_id,
             cost_cents=cost_cents,
@@ -827,43 +881,6 @@ async def invoke_test_bridge(
     }
 
 
-async def read_image_via_test_bridge(
-    *,
-    config: TestBridgeConfig,
-    tenant_id: str,
-    image_base64: str,
-    mime_type: str,
-    prompt: str,
-    max_tokens: int = 1024,
-    client: Any | None = None,
-) -> dict[str, Any]:
-    """Read a homework photo or IEP scan image through the test bridge's vision_ocr role."""
-    user_blocks: list[dict[str, Any]] = [
-        {
-            "type": "image",
-            "source": {
-                "type": "base64",
-                "media_type": mime_type,
-                "data": image_base64,
-            },
-        },
-        {
-            "type": "text",
-            "text": prompt,
-        },
-    ]
-    return await invoke_test_bridge(
-        config=config,
-        tenant_id=tenant_id,
-        role="vision_ocr",
-        system_prompt="You are a careful transcription assistant. Transcribe only what appears in the image.",
-        user_prompt=user_blocks,
-        max_tokens=max_tokens,
-        stream=False,
-        client=client,
-    )
-
-
 def test_bridge_status_snapshot(env: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Safe operator snapshot for /api/ai/routing/status (no secrets or tenant PII)."""
     try:
@@ -896,16 +913,19 @@ __all__ = [
     "PROVIDER_ANTHROPIC",
     "SERVED_BY_TEST_BRIDGE",
     "SERVER_SIDE_FALLBACK_BETA",
+    "HostedMediaForbidden",
     "TestBridgeBudgetUnavailable",
     "TestBridgeConfig",
     "TestBridgeDegraded",
     "TestBridgeError",
     "TestBridgeRefusal",
     "TestBridgeUnavailable",
+    "build_messages_kwargs",
     "calculate_bridge_cost_cents",
+    "extract_message_text",
     "get_bridge_metrics",
     "invoke_test_bridge",
-    "read_image_via_test_bridge",
+    "refusal_category",
     "resolve_bridge_role",
     "test_bridge_config",
     "test_bridge_status_snapshot",
