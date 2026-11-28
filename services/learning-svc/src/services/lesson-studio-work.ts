@@ -60,6 +60,7 @@ export const STUDIO_HOST_KEY_SCORER = "aivo.studio-host-key/1" as const;
 export const STUDIO_CHECK_EVENT = "studio_check" as const;
 export const STUDIO_ADVANCE_EVENT = "studio_advance" as const;
 export const STUDIO_COMPLETION_EVENT = "studio_completion" as const;
+export const STUDIO_REVIEW_EVENT = "studio_review" as const;
 
 const sha = (value: string) => `sha256:${createHash("sha256").update(value).digest("hex")}`;
 
@@ -324,6 +325,7 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
           subject: { misconception: checked.misconception, revisionPrompt: checked.revisionPrompt?.slice(0, 800) ?? null },
         };
       }
+      if (!definition && key?.utterances?.length) return scoreUtterance(key.utterances, options.map((option) => work.fields[option.id] ?? "").join(" "));
       if (!definition) return { scorer: null };
       const fields = definition.fields;
       if (fields.length !== options.length || fields.some((f) => f.kind !== "text" && f.kind !== "number")) return { scorer: null };
@@ -334,6 +336,84 @@ export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: St
     default:
       return { scorer: null };
   }
+}
+
+export const STUDIO_UTTERANCE_SCORER = "studio-utterance-match/1" as const;
+
+const utteranceWords = (text: string): string[] =>
+  text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+
+/**
+ * S5 ink / spoken compose: met when the written or transcribed answer says
+ * every word of one expected utterance, in order (other words may sit
+ * between). A miss names the first word to fix, never the whole answer.
+ */
+function scoreUtterance(utterances: readonly string[], said: string): StudioScore {
+  const words = utteranceWords(said);
+  if (words.length === 0) return { scorer: null };
+  let best: { missing: string | null; matched: number; total: number } | null = null;
+  for (const utterance of utterances) {
+    const expected = utteranceWords(utterance);
+    if (expected.length === 0) continue;
+    let at = 0;
+    let matched = 0;
+    let missing: string | null = null;
+    for (const word of expected) {
+      const found = words.indexOf(word, at);
+      if (found === -1) {
+        missing ??= word;
+        continue;
+      }
+      matched += 1;
+      at = found + 1;
+    }
+    if (!missing) return { scorer: STUDIO_UTTERANCE_SCORER, outcome: "met" };
+    if (!best || matched / expected.length > best.matched / best.total) best = { missing, matched, total: expected.length };
+  }
+  if (!best) return { scorer: null };
+  const partial = best.matched > 0;
+  return {
+    scorer: STUDIO_UTTERANCE_SCORER,
+    outcome: "not_met",
+    feedback: partial ? "Part of your answer matches. Listen to the model again and say the whole thing." : "Your answer does not match the words yet. Listen to the model again, then try once more.",
+    subject: {
+      misconception: partial ? "utterance_incomplete" : "utterance_mismatch",
+      revisionPrompt: partial ? "Listen once more and try again, saying every word in order." : "Listen to the model, then say or write the same words.",
+    },
+  };
+}
+
+/* ------------------------------ Adult review ------------------------------ */
+
+/** Reason codes a receipt waits on an adult for (C17). */
+export const STUDIO_ADULT_REVIEW_PENDING_REASONS = ["adult_review_pending", "outside_rubric_review"] as const;
+
+export type StudioAdultReviewDecision = "accept" | "revise";
+
+/**
+ * S5: an authorized adult's resolution of work that waited for review. Accept
+ * records the work as supported (an adult's reading, never mastery credit);
+ * revise sends it back to the learner with the adult's note as the prompt.
+ */
+export function adultReviewedAttempt(
+  checked: StudioCheckedAttempt,
+  input: { decision: StudioAdultReviewDecision; note: string | null; now: string },
+): StudioCheckedAttempt {
+  const accepted = input.decision === "accept";
+  const core: LearnerWorkReceipt = {
+    ...checked.receipt,
+    status: accepted ? "supported" : "submitted",
+    reasonCode: accepted ? "adult_review_accepted" : "adult_review_revise",
+    countsTowardMastery: false,
+    recordedAt: input.now,
+  };
+  const receipt: LearnerWorkReceipt = core.evidence ? { ...core, evidence: { ...core.evidence, outcome: learnerWorkEvidenceOutcome(core) } } : core;
+  const status = studioCheckStatusFor(receipt);
+  const note = input.note?.trim().slice(0, 800) || null;
+  const check: StudioCheck = accepted
+    ? { status, message: note ?? "An adult reviewed your work and accepted it." }
+    : { status, message: note ?? "An adult looked at your work. Make a change and check it again.", subject: { misconception: "adult_review_revise", revisionPrompt: note ?? "Make a change and check it again." } };
+  return { ...checked, receipt, check, at: input.now };
 }
 
 /* --------------------------------- Verdict -------------------------------- */

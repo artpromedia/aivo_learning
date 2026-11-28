@@ -57,7 +57,10 @@ import {
 } from "../services/lesson-studio-generation.js";
 import { studioLearnerKey, type ResolvedStudioPlan, type StudioAssignmentRow, type StudioHostKey, type StudioRubric } from "../services/lesson-studio-plan.js";
 import {
+  STUDIO_ADULT_REVIEW_PENDING_REASONS,
   STUDIO_CHECK_EVENT,
+  STUDIO_REVIEW_EVENT,
+  adultReviewedAttempt,
   canonical,
   currentReceipt,
   draftReceipt,
@@ -500,6 +503,68 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
       });
     }
     return reply.send(lessonCheckResponseSchema.parse(outcome.body));
+  });
+
+  // ---- S5 adult review: resolve work that waited for an adult --------------
+  app.post(`${LESSON_STUDIO_BASE}/work/:workId/review`, {
+    schema: { tags: ["LessonStudio"], operationId: "reviewLessonStudioWork", summary: "An authorized adult accepts or returns studio work pending review", response: RESPONSES },
+  }, async (request, reply) => {
+    const { workId } = request.params as { workId: string };
+    const body = (request.body ?? {}) as { decision?: unknown; note?: unknown };
+    const decision = body.decision === "accept" || body.decision === "revise" ? body.decision : null;
+    const note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workId) || !decision || (body.note !== undefined && body.note !== null && typeof body.note !== "string") || (note && note.length > 800)) {
+      return sendRefusal(reply, { code: "invalid_request", reason: "review_body_invalid" });
+    }
+    if (decision === "revise" && !note) return sendRefusal(reply, { code: "invalid_request", reason: "review_note_required" });
+    const [work] = (await db.select().from(lessonStudioStepWork).where(eq(lessonStudioStepWork.id, workId)).limit(1)) as Array<typeof lessonStudioStepWork.$inferSelect>;
+    if (!work) return sendRefusal(reply, notFound);
+    const who = await authorizeStudioLearner(request, db, work.learnerId, "write");
+    if (isRefusal(who)) return sendRefusal(reply, who);
+    if (who.tenantId !== work.tenantId) return sendRefusal(reply, notFound);
+    // Only a teacher, parent or case manager with write access to this learner reviews; never the learner.
+    if (who.callerIsLearner || who.callerIsService) return sendRefusal(reply, { code: "unauthorized", reason: "adult_reviewer_required" });
+
+    const [assignment] = (await db.select({ tutorSlug: lessonStudioAssignments.tutorSlug }).from(lessonStudioAssignments).where(and(eq(lessonStudioAssignments.lessonSessionId, work.lessonSessionId), eq(lessonStudioAssignments.tenantId, work.tenantId))).limit(1)) as Array<{ tutorSlug: string }>;
+    if (!assignment) return sendRefusal(reply, notFound);
+    const outcome = await db.transaction(async (tx: any) => {
+      const { row, data } = await lockedSession(tx, work.lessonSessionId);
+      if (!row || row.tenantId !== work.tenantId || !data?.studio) return { refusal: notFound };
+      const ledger = ledgerOf(data.studio.steps, work.stepOccurrenceId);
+      const checked = ledger.checked;
+      const pending = checked && checked.workDigest === ledger.workDigest && (STUDIO_ADULT_REVIEW_PENDING_REASONS as readonly string[]).includes(checked.receipt.reasonCode ?? "");
+      if (!checked || !pending) return { refusal: { code: "stale_work_revision" as const, reason: "no_review_pending" } };
+      const now = new Date().toISOString();
+      const reviewed = adultReviewedAttempt(checked, { decision, note, now });
+      await tx.insert(lessonShellEvents).values({
+        lessonSessionId: work.lessonSessionId,
+        tenantId: work.tenantId,
+        learnerId: work.learnerId,
+        tutorSlug: assignment.tutorSlug,
+        eventType: STUDIO_REVIEW_EVENT,
+        stepId: work.stepOccurrenceId,
+        clientEventId: `lsr:${work.id}:${checked.attemptKey}`,
+        payload: { format: "LESSON_STUDIO_V1", workId: work.id, attemptKey: checked.attemptKey, revision: checked.revision, decision, fromReasonCode: checked.receipt.reasonCode, receipt: reviewed.receipt, check: reviewed.check },
+      });
+      await tx
+        .update(lessonSessions)
+        .set({ sessionData: { ...data, studio: { ...data.studio, steps: { ...data.studio.steps, [work.stepOccurrenceId]: { ...ledger, checked: reviewed } }, updatedAt: now } } })
+        .where(eq(lessonSessions.id, work.lessonSessionId));
+      return { body: { contract: LESSON_CHECK_CONTRACT, workId: work.id, decision, check: reviewed.check, workReceipt: reviewed.receipt, transferOffered: studioTransferOffered(reviewed.check.status), revision: checked.revision } };
+    });
+    if ("refusal" in outcome) return sendRefusal(reply, outcome.refusal as LessonStudioRefusal);
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "LESSON_STUDIO_WORK_REVIEWED",
+      tenantId: work.tenantId,
+      learnerId: work.learnerId,
+      sessionId: work.lessonSessionId,
+      resourceType: "lesson_studio_step_work",
+      resourceId: work.stepOccurrenceId,
+      details: { workId: work.id, decision, status: outcome.body.check.status },
+    });
+    return reply.send(outcome.body);
   });
 
   // ---- Journey load and advance: LessonJourneyHost -------------------------

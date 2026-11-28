@@ -149,6 +149,7 @@ export type LessonRunAuditEventType =
   | "LESSON_RESERVE_CLAIMED"
   | "LESSON_STUDIO_WORK_SAVED"
   | "LESSON_STUDIO_WORK_CHECKED"
+  | "LESSON_STUDIO_WORK_REVIEWED"
   | "LESSON_STUDIO_JOURNEY_ADVANCED";
 
 export interface EmitLessonAuditInput {

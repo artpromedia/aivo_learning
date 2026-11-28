@@ -221,6 +221,7 @@ const ASSIGNMENT_BODY = strict(
         choices: strict({ correct: { type: "array", minItems: 1, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } } }, ["correct"]),
         sequence: { type: "array", minItems: 2, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } },
         disclosures: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } },
+        utterances: { type: "array", minItems: 1, maxItems: 8, items: { type: "string", minLength: 1, maxLength: 200 } },
         constraints: {
           type: "array",
           minItems: 1,

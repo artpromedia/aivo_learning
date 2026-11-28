@@ -176,6 +176,11 @@ export interface StudioHostKey {
    * ELA text evidence, traced code output, a rhythm or a world-language phrase.
    */
   subject?: SubjectCheckSpec;
+  /**
+   * S5 compose answered in ink or aloud: the utterances a met answer says (any
+   * one of them, every word, punctuation and case ignored).
+   */
+  utterances?: string[];
 }
 
 /** One linear constraint over a model's counters (`aivo.studio-host-key.v1` `constraints`). */
