@@ -53,6 +53,7 @@ import { purgeRecognitionMarkers, setRecognitionAccount } from "@mobile/lib/reco
 import { clearLessonRewards } from "./lastLessonRewards";
 import { todayHintCache } from "./todayCache";
 import {
+  MOBILE_RESERVE_TARGET_LESSONS,
   ReserveOfflineSyncManager,
   purgeLearnerReserveOfflineData,
   type OfflineReserveEnvelope,
@@ -264,6 +265,20 @@ const mobileReserveSync = new ReserveOfflineSyncManager({
   keyStore: secureKeyValueStore,
   dataStore: chunkedSecureKeyValueStore,
 });
+const reserveWrites = new Map<string, Promise<void>>();
+const trackedReserveLearnerIds = new Set<string>();
+
+async function writeMobileReserve<T>(accountId: string, learnerId: string, write: () => Promise<T>): Promise<T> {
+  const key = JSON.stringify([accountId, learnerId]);
+  const result = (reserveWrites.get(key) ?? Promise.resolve()).then(write);
+  const settled = result.then(() => undefined, () => undefined);
+  reserveWrites.set(key, settled);
+  try {
+    return await result;
+  } finally {
+    if (reserveWrites.get(key) === settled) reserveWrites.delete(key);
+  }
+}
 
 /**
  * WS6.4 — Download the learner's ready lookahead reserve envelopes (target 3)
@@ -273,6 +288,7 @@ const mobileReserveSync = new ReserveOfflineSyncManager({
 export async function syncMobileReserveEnvelopes(
   learnerId: string,
   tutorSlug?: string,
+  signal?: AbortSignal,
 ): Promise<void> {
   const accountId = durableAccount;
   if (!accountId || !learnerId) return;
@@ -280,31 +296,41 @@ export async function syncMobileReserveEnvelopes(
   try {
     const auth = authHeaders() as Record<string, string>;
     if (!auth.Authorization) return;
-    await mobileReserveSync.syncAfterSession({
-      accountId,
-      learnerId,
-      tutorSlug,
-      fetchReserve: async ({ learnerId: id, tutorSlug: slug, limit }) => {
-        const params = new URLSearchParams({ learnerId: id, limit: String(limit) });
-        if (slug) params.set("tutorSlug", slug);
-        const res = await boundFetch(
-          `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/envelopes?${params.toString()}`,
-          {
-            method: "GET",
-            headers: { Authorization: auth.Authorization },
-          },
-        );
-        if (!res.ok) return [];
-        const payload = (await res.json()) as { envelopes?: OfflineReserveEnvelope[] };
-        return Array.isArray(payload?.envelopes) ? payload.envelopes : [];
-      },
+    const params = new URLSearchParams({ learnerId, limit: String(MOBILE_RESERVE_TARGET_LESSONS) });
+    if (tutorSlug) params.set("tutorSlug", tutorSlug);
+    const response = await boundFetch(
+      `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/envelopes?${params.toString()}`,
+      { headers: { Authorization: auth.Authorization }, signal },
+    );
+    if (!response.ok) return;
+    const payload = await response.json() as { envelopes?: OfflineReserveEnvelope[] };
+    const envelopes = payload?.envelopes;
+    if (!Array.isArray(envelopes)) return;
+    await writeMobileReserve(accountId, learnerId, async () => {
+      if (durableAccount !== accountId || signal?.aborted) return;
+      await mobileReserveSync.syncAfterSession({ accountId, learnerId, tutorSlug, fetchReserve: async () => envelopes });
     });
   } catch {
     /* best-effort post-session reserve sync must never disrupt the learner */
   }
 }
 
-const trackedReserveLearnerIds = new Set<string>();
+export const MOBILE_OFFLINE_RESERVE_PREFIX = "offline-reserve:";
+
+export async function peekOfflineMobileReserveEnvelope(learnerId: string, tenantId: string) {
+  const accountId = durableAccount;
+  if (!accountId || !learnerId || !tenantId) return null;
+  try {
+    const result = await mobileReserveSync.openNextOfflineEnvelope({
+      accountId, learnerId, tenantId, markConsumed: false,
+    });
+    if (durableAccount !== accountId || !result.ok) return null;
+    const { envelopeId, title, expiresAt } = result.envelope;
+    return { envelopeId, title, expiresAt, remainingCount: result.remainingCount };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * WS6.4 — Decrypt and open the next unexpired, gate-verified offline reserve
@@ -312,19 +338,17 @@ const trackedReserveLearnerIds = new Set<string>();
  */
 export async function openOfflineMobileReserveEnvelope(
   learnerId: string,
-  tutorSlug?: string,
+  { tenantId, envelopeId, signal }: { tenantId: string; envelopeId?: string; signal?: AbortSignal },
 ): Promise<OfflineReserveEnvelope | null> {
   const accountId = durableAccount;
-  if (!accountId || !learnerId) return null;
+  if (!accountId || !learnerId || !tenantId) return null;
   trackedReserveLearnerIds.add(learnerId);
   try {
-    const res = await mobileReserveSync.openNextOfflineEnvelope({
-      accountId,
-      learnerId,
-      tutorSlug,
-      markConsumed: false,
+    return await writeMobileReserve(accountId, learnerId, async () => {
+      if (durableAccount !== accountId || signal?.aborted) return null;
+      const result = await mobileReserveSync.openNextOfflineEnvelope({ accountId, learnerId, tenantId, envelopeId, signal });
+      return durableAccount === accountId && result.ok ? result.envelope : null;
     });
-    return res.ok ? res.envelope : null;
   } catch {
     return null;
   }

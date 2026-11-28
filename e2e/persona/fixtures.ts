@@ -13,7 +13,7 @@ export interface PersonaData {
     actions: { by: "label" | "button" | "link" | "testId"; name: string;
       action: "click" | "fill" | "select" | "check"; value?: string }[];
   };
-  p1: { signupEmail: string; signupPassword: string; emailCode: string; learnerId: string; discovery: Work[]; lesson: string; wrongWork: Work; revisedWork: Work; masteryLessons: { name: string; steps: Work[] }[]; offlineLessons: string[]; explainer: { lesson: string; locale: "en" | "es"; caption: string }[]; difficultyTitle: string; placementTitle: string; followUpLesson: string; approvedLevel: string; lessonSteps: { id: string; work?: Work; check?: boolean; authoredChoices?: string[]; shownChoices?: string[] }[] };
+  p1: { signupEmail: string; signupPassword: string; emailCode: string; learnerId: string; discovery: Work[]; lesson: string; wrongWork: Work; revisedWork: Work; masteryLessons: { name: string; steps: Work[] }[]; offlineLessons: string[]; explainer: { lesson: string; locale: "en" | "es"; caption: string }[]; difficultyTitle: string; followUpLesson: string; approvedLevel: string; lessonSteps: { id: string; work?: Work; check?: boolean; authoredChoices?: string[]; shownChoices?: string[] }[] };
   p2: { learnerId: string; schoolName: string; districtInvite: string; newPassword: string; rosterCsv: string; teacherEmail: string; teacherPassword: string; emailCode: string; assignment: { classroomId: string; skillCode: string; standard: string; learnerId: string; subject: string }; badge: string; goal: string; meetingId: string; prescriptionId: string };
   p3: { learnerId: string; caregiverEmail: string; voucher: string; sponsorHome: string };
   p4: { stageLesson: string; lesson: string; scanSequence: string[] };
@@ -34,6 +34,11 @@ export function fixtures(baseURL: string): PersonaData {
 export async function visitAs(browser: Browser, baseURL: string, actor: Actor, run: (page: Page) => Promise<void>) {
   const session = fixtures(baseURL).actors[actor];
   if (!session?.cookies?.length) throw Error(`Missing UI sign-in state for ${actor}`);
+  await visitWithSession(browser, baseURL, actor, session, run);
+}
+export async function visitWithSession<T>(
+  browser: Browser, baseURL: string, actor: string, session: Session, run: (page: Page) => Promise<T>,
+) {
   const info = test.info();
   const context = await browser.newContext({
     baseURL,
@@ -42,7 +47,7 @@ export async function visitAs(browser: Browser, baseURL: string, actor: Actor, r
   });
   const page = await context.newPage();
   try {
-    await run(page);
+    return await run(page);
   } finally {
     await context.close();
     const video = page.video();

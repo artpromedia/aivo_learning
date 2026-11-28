@@ -2,8 +2,10 @@ import { expect, type Browser, type Page } from "@playwright/test";
 import { button, visitAs, type PersonaData } from "./fixtures";
 
 export async function voucherAndPrivacy(browser: Browser, base: string, cfg: PersonaData["p3"]) {
+  const learner = encodeURIComponent(cfg.learnerId);
+  const planPath = `/api/bff/billing/api/billing/learners/${learner}/plan`;
   await visitAs(browser, base, "p3Parent", async p => {
-    await p.goto(`/parent/billing/upgrade?learnerId=${encodeURIComponent(cfg.learnerId)}`);
+    await p.goto(`/parent/billing/upgrade?learnerId=${learner}`);
     await p.getByLabel(/sponsor voucher|vale de patrocinio/i).fill(cfg.voucher);
     await expect(p.getByText(/what your sponsor sees/i).first()).toBeVisible();
     const redeemed = p.waitForResponse(r => r.request().method() === "POST" &&
@@ -11,10 +13,23 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
     await button(p, /redeem|canjear/i).click();
     const response = await redeemed;
     expect(response.ok(), `Request failed with HTTP ${response.status()}`).toBe(true);
-    expect(await response.json()).toMatchObject({ status: "redeemed", learnerId: cfg.learnerId, planId: expect.stringMatching(/pro/i) });
+    expect(await response.json()).toMatchObject({
+      status: "redeemed", learnerId: cfg.learnerId, planId: "pro", sponsorName: expect.any(String),
+    });
+    const plan = await p.request.get(planPath);
+    await expect(plan).toBeOK();
+    expect(await plan.json()).toMatchObject({
+      learnerId: cfg.learnerId,
+      planId: "pro",
+      sponsorshipType: "enterprise",
+      collaborationLimits: { caregiver: 1 },
+      sponsor: { whatSponsorSees: "aggregate_only", dataOwnership: "family" },
+    });
     await p.reload();
-    await expect(p.getByTestId("sponsor-coverage-summary")).toContainText(/pro/i);
-    await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}/team`);
+    const coverage = p.getByTestId("sponsor-coverage-summary");
+    await expect(coverage).toContainText(/\bPro\b/i);
+    await expect(coverage).toContainText(/\b1 caregiver/i);
+    await p.goto(`/parent/learners/${learner}/team`);
     await p.getByRole("link", { name: /choose this learner.s account/i }).click();
     const workspace = p.getByRole("button", { name: /open.*family/i });
     await expect(workspace).toHaveCount(1);
@@ -23,21 +38,23 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
     await button(p, /invite someone/i).click();
     await p.getByLabel(/^relationship(?: \(required\))?$/i).selectOption("parent-caregiver");
     await p.getByLabel(/recipient.*email/i).fill(cfg.caregiverEmail);
+    await p.getByLabel(/access duration/i).selectOption("90-days");
     const invitation = p.waitForResponse(r => r.request().method() === "POST" &&
-      new URL(r.url()).pathname.endsWith(`/adult-journeys/learners/${encodeURIComponent(cfg.learnerId)}/invitations`));
+      new URL(r.url()).pathname.endsWith(`/adult-journeys/learners/${learner}/invitations`));
     await button(p, /^send invitation$/i).click();
     const saved = await invitation;
     expect(saved.ok(), `Request failed with HTTP ${saved.status()}`).toBe(true);
-    const email = cfg.caregiverEmail.trim().toLowerCase();
+    const email = cfg.caregiverEmail.trim();
     const request = saved.request().postDataJSON();
-    expect(request).toMatchObject({ recipientEmail: email, flow: "parent-caregiver", source: "family" });
+    expect(request).toMatchObject({ recipientEmail: email, flow: "parent-caregiver", source: "family", duration: "90-days" });
+    expect(Array.isArray(request.scopes)).toBe(true);
     expect(request.scopes.length).toBeGreaterThan(0);
     const { recordId, receipt } = await saved.json();
     expect(recordId).toEqual(expect.any(String));
     expect(receipt).toBe("created");
     await expect(p).toHaveURL(url => url.searchParams.get("screen") === "INV2" && url.searchParams.get("recordId") === recordId);
     await p.reload();
-    const [local, domain] = email.split("@");
+    const [local, domain] = email.toLowerCase().split("@");
     const masked = `${local.slice(0, local.length <= 2 ? 1 : 2)}***@${domain}`;
     await expect(p.getByText(masked, { exact: true })).toBeVisible();
     await expect(p.getByText(/^pending$/i, { exact: true })).toBeVisible();
@@ -45,12 +62,15 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
   await visitAs(browser, base, "sponsor", async p => {
     const target = new URL(cfg.sponsorHome, base);
     expect(target.origin).toBe(new URL(base).origin);
-    await p.goto(target.pathname);
-    await expect(p.locator("main")).toContainText(/seats.*(allocated|assigned|active)/is);
-    await expect(p.locator("main")).not.toContainText(/Amina \(Synthetic\)|p3-guardian@|p3-caregiver@/i);
-    await expect(p.locator('main a[href*="/learners/"]')).toHaveCount(0);
-    await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}`);
-    await expect(p.getByText(/access denied|permission|not authorized|don.t have access|couldn.t find/i).first()).toBeVisible();
+    await p.goto(target.pathname + target.search);
+    const dashboard = p.getByTestId("sponsor-dashboard");
+    await expect(dashboard).toContainText(/Aggregate-Only Privacy/i);
+    await expect(dashboard).toContainText(/Seats bought \/ assigned/i);
+    await expect(dashboard).not.toContainText(/Amina \(Synthetic\)|p3-guardian@|p3-caregiver@/i);
+    await expect(dashboard.getByText(cfg.caregiverEmail, { exact: true })).toHaveCount(0);
+    await expect(dashboard.locator('a[href*="/learners/"]')).toHaveCount(0);
+    const privatePlan = await p.request.get(planPath);
+    expect([403, 404], "The sponsor must be denied access to the learner's plan record").toContain(privatePlan.status());
   });
 }
 
@@ -125,16 +145,25 @@ export async function erasureReceipt(p: Page, requestId: string, siblingId: stri
 export async function publicTruth(p: Page) {
   await p.goto("/families/pricing");
   const content = p.locator("main");
-  await expect(content).toContainText(/\bFree\b/);
-  await expect(content).toContainText(/\bPro\b/);
-  await expect(content).toContainText(/\bPremium\b/);
-  await expect(content).toContainText(/\$119(?:\.00)?\b/);
-  await expect(content).toContainText(/\$149\.99\b/);
+  const plans = content.getByTestId("family-plan-cards");
+  await expect(plans).toHaveAttribute("data-interval", "monthly");
+  for (const [id, name, price] of [
+    ["free", /\bFree\b/, /^\$0(?:\.00)?$/],
+    ["pro", /\bPro\b/, /^\$119(?:\.00)?$/],
+    ["premium", /\bPremium\b/, /^\$149\.99$/],
+  ] as const) {
+    const plan = plans.locator(`[data-aivo-plan-card][data-plan="${id}"]`);
+    await expect(plan.getByRole("heading", { name })).toBeVisible();
+    await expect(plan.getByText(price)).toBeVisible();
+  }
   await p.goto("/tutors");
-  await expect(content).toContainText(/authored.*English|English.*authored/is);
-  await expect(content).toContainText(/speech recording.*(unavailable|not available)|does not record/is);
+  const tutorAnswer = content.locator('section[aria-labelledby="answer-h"]');
+  await expect(tutorAnswer).toContainText("Learners practice with authored lessons in English.");
+  await expect(tutorAnswer).toContainText("Live speech recording is currently unavailable.");
   await p.goto("/focus");
-  await expect(content).toContainText(/not (yet )?available|unavailable|coming soon/i);
+  await expect(content.getByRole("heading", { name: "Aivo Focus is not currently available" })).toBeVisible();
+  await expect(content.getByText(/not available for purchase/i)).toBeVisible();
+  await expect(content).not.toContainText(/\bcoming soon\b/i);
   await p.goto("/for-iep-integration");
   await expect(content).toContainText(/evidence.*team.*recorded.*goal/i);
   await p.goto("/aivo-pad/reserve?plan=deposit");

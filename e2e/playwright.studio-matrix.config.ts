@@ -9,5 +9,5 @@ export default defineConfig({
   timeout: 180_000,
   expect: { timeout: 12_000 },
   reporter: [["list"], ["json", { outputFile: "test-results/ls5-matrix.json" }]],
-  use: { baseURL: process.env.E2E_BASE_URL, trace: "off", video: "off", screenshot: "off" },
+  use: { baseURL: process.env.E2E_BASE_URL, trace: "on", video: "on", screenshot: "off" },
 });

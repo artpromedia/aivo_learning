@@ -1,6 +1,7 @@
 appId: com.aivo.mobile
 name: S8 opens three distinct learner lessons with the network disabled
 tags:
+  - persona-acceptance
   - android-only
 onFlowComplete:
   - setAirplaneMode: disabled
@@ -9,22 +10,30 @@ onFlowComplete:
     file: ../helpers/learner-sign-in.yaml
     env:
       LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
-      PIN_D1: ${MAESTRO_PIN_D1}
-      PIN_D2: ${MAESTRO_PIN_D2}
-      PIN_D3: ${MAESTRO_PIN_D3}
-      PIN_D4: ${MAESTRO_PIN_D4}
-- assertTrue: ${MAESTRO_S8_TASK_1 !== MAESTRO_S8_TASK_2 && MAESTRO_S8_TASK_2 !== MAESTRO_S8_TASK_3 && MAESTRO_S8_TASK_1 !== MAESTRO_S8_TASK_3}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 - assertTrue: ${MAESTRO_S8_PROMPT_1 !== MAESTRO_S8_PROMPT_2 && MAESTRO_S8_PROMPT_2 !== MAESTRO_S8_PROMPT_3 && MAESTRO_S8_PROMPT_1 !== MAESTRO_S8_PROMPT_3}
+- scrollUntilVisible:
+    element:
+      id: "today-offline-reserve-depth-3"
+    direction: DOWN
+    timeout: 30000
 - setAirplaneMode: enabled
 - stopApp
 - launchApp
 - scrollUntilVisible:
     element:
-      id: "today-start-${MAESTRO_S8_TASK_1}"
+      id: "today-start-offline-reserve"
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: "today-start-${MAESTRO_S8_TASK_1}"
+    id: "today-start-offline-reserve"
+- extendedWaitUntil:
+    visible:
+      id: "studio-offline-reserve-banner"
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: "studio-active-prompt"
@@ -33,11 +42,15 @@ onFlowComplete:
 - back
 - scrollUntilVisible:
     element:
-      id: "today-start-${MAESTRO_S8_TASK_2}"
+      id: "today-start-offline-reserve"
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: "today-start-${MAESTRO_S8_TASK_2}"
+    id: "today-start-offline-reserve"
+- extendedWaitUntil:
+    visible:
+      id: "studio-offline-reserve-banner"
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: "studio-active-prompt"
@@ -46,11 +59,15 @@ onFlowComplete:
 - back
 - scrollUntilVisible:
     element:
-      id: "today-start-${MAESTRO_S8_TASK_3}"
+      id: "today-start-offline-reserve"
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: "today-start-${MAESTRO_S8_TASK_3}"
+    id: "today-start-offline-reserve"
+- extendedWaitUntil:
+    visible:
+      id: "studio-offline-reserve-banner"
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: "studio-active-prompt"

@@ -58,6 +58,10 @@ const writeDebugLog = (text) => {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "maestro.log"), text);
 };
+if (stem === "acceptance-probe") {
+  if (!existsSync(flow) || basename(join(flow, "..")) !== "acceptance") process.exit(1);
+  writeFileSync(out, green); process.exit(0);
+}
 if (stem === "envprobe") {
   writeFileSync(process.argv[1].replace(/fake-maestro\\.mjs$/, "envprobe.json"), JSON.stringify({
     token: process.env.FIXTURE_AUTH_TOKEN ?? null,
@@ -123,6 +127,15 @@ function withFake(s: ReturnType<typeof setup>, opts: Record<string, unknown>) {
   // before "test" — runFlows spawns `bin ["test", flow, …]`, so wrap:
   return { ...baseOpts(s), ...opts, maestroBin: s.bin };
 }
+
+test("the runner opens a planned acceptance flow in its original directory", async () => {
+  const s = setup();
+  const acceptance = join(s.dir, "acceptance");
+  mkdirSync(acceptance);
+  writeFileSync(join(acceptance, "acceptance-probe.yaml"), "appId: com.aivo.mobile\n---\n- launchApp\n");
+  const result = await runFlows(withFake(s, { flows: ["acceptance-probe.yaml"] }));
+  assert.equal(result.ok, true);
+});
 
 test("green flow: one attempt, passed, evidence recorded", async () => {
   const s = setup();

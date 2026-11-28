@@ -82,7 +82,7 @@ export const DEVICE_OWNER_EXCLUDED_TAGS = ["aivo-pad"];
 const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
 const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
 
-const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "release-critical"]);
+const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "release-critical", "persona-acceptance"]);
 export const PR_MAX_SHARDS = 2;
 
 function pullRequestSelection(impact, enabledPlatform) {
@@ -330,6 +330,7 @@ export function plan({ event, inputSuite = "", inputPlatform = "", changedFiles 
     : suite === "auth,deeplink" ? `--include-tags login,clerk,deeplink ${ANDROID_EXCLUDE_ARG}`
     : suite === "smoke" ? `--include-tags smoke ${ANDROID_EXCLUDE_ARG}`
     : suite === "release-critical" ? `--include-tags release-critical ${ANDROID_EXCLUDE_ARG}`
+    : suite === "persona-acceptance" ? `--include-tags persona-acceptance ${ANDROID_EXCLUDE_ARG}`
     : ANDROID_EXCLUDE_ARG;
   const iosTags =
     suite === "deeplink" ? `--include-tags deeplink ${IOS_EXCLUDE_ARG}`
@@ -337,6 +338,7 @@ export function plan({ event, inputSuite = "", inputPlatform = "", changedFiles 
     : suite === "auth,deeplink" ? `--include-tags login,clerk,deeplink ${IOS_EXCLUDE_ARG}`
     : suite === "smoke" ? `--include-tags smoke ${IOS_EXCLUDE_ARG}`
     : suite === "release-critical" ? `--include-tags release-critical ${IOS_EXCLUDE_ARG}`
+    : suite === "persona-acceptance" ? `--include-tags persona-acceptance ${IOS_EXCLUDE_ARG}`
     : IOS_EXCLUDE_ARG;
 
   const prSelection = prImpact ? pullRequestSelection(prImpact, platform) : null;
@@ -423,6 +425,8 @@ export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 export const FLOW_TIMEOUT_FLOORS = {
   "learner-lesson-complete": 1200,
   "push-deeplink-open": 720,
+  // The switch flow allows four separate two-minute scans after sign-in.
+  "persona-s13-high-support": 660,
   "rbac-learner-denied-parent-billing": 640,
 };
 /** A flow's hang guard is at least this factor over its planned (worst-measured) duration. */

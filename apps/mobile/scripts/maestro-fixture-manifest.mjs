@@ -22,7 +22,8 @@
  *   release-critical → flows tagged release-critical (WS2 level B)
  *   auth     → flows tagged login or clerk
  *   deeplink → flows tagged deeplink
- *   full     → every flow
+ *   full     → the standard device certification flows
+ *   persona-acceptance → the seeded Studio persona flows
  * Platforms drop flows whose tags exclude them:
  *   ios      → drops android, android-only, universal-link (unsigned simulator
  *              cannot verify Associated Domains — the custom-scheme twins carry
@@ -37,7 +38,18 @@ import { join, basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FLOWS_DIR = join(ROOT, ".maestro", "flows");
+const FLOW_DIRS = ["flows", "acceptance"].map(dir => join(ROOT, ".maestro", dir));
+
+function flowFiles() {
+  const files = new Map();
+  for (const dir of FLOW_DIRS) {
+    for (const name of readdirSync(dir).filter(file => file.endsWith(".yaml")).sort()) {
+      if (files.has(name)) throw new Error(`Duplicate Maestro flow filename: ${name}`);
+      files.set(name, join(dir, name));
+    }
+  }
+  return files;
+}
 
 const VAR_RE = /\$\{(MAESTRO_[A-Z0-9_]+)\}/g;
 const RUNFLOW_FILE_RE = /file:\s*([^\s#]+\.ya?ml)/g;
@@ -87,6 +99,9 @@ const DEVICE_OWNER_EXCLUDED = new Set(["aivo-pad"]);
 function inSuite(tags, suite) {
   // Comma-joined suites union their members (push runs auth,deeplink).
   if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
+  const personaAcceptance = tags.includes("persona-acceptance");
+  if (suite === "persona-acceptance") return personaAcceptance;
+  if (personaAcceptance) return false;
   if (suite === "full") return true;
   if (suite === "auth") return tags.includes("login") || tags.includes("clerk");
   if (suite === "deeplink") return tags.includes("deeplink");
@@ -115,13 +130,14 @@ function onPlatform(tags, platform) {
  * @param {string} flowFile flow file name, e.g. "push-deeplink-open.yaml"
  */
 export function flowVars(flowFile) {
-  return [...varsOf(join(FLOWS_DIR, basename(flowFile)))].sort();
+  const file = flowFiles().get(basename(flowFile));
+  if (!file) throw new Error(`Unknown Maestro flow: ${flowFile}`);
+  return [...varsOf(file)].sort();
 }
 
 export function manifest({ suite = "full", platform = "android", flowNames } = {}) {
   const flows = {};
-  for (const name of readdirSync(FLOWS_DIR).filter((f) => f.endsWith(".yaml")).sort()) {
-    const file = join(FLOWS_DIR, name);
+  for (const [name, file] of flowFiles()) {
     const tags = tagsOf(readFileSync(file, "utf8"));
     flows[name] = { tags, vars: [...varsOf(file)].sort() };
   }

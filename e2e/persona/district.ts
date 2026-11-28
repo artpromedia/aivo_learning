@@ -53,15 +53,48 @@ export async function districtRoster(browser: Browser, base: string, p: Page, di
   });
 }
 
-export async function schoolBadge(p: Page, badge: string) {
+export async function schoolBadge(p: Page, badge: string, learnerId: string) {
   await p.goto("/signin/learner");
   await p.getByTestId("school-badge-toggle").click();
   const form = p.getByTestId("school-badge-form");
   await form.locator('input[name="badgeToken"]').fill(badge);
   await form.locator('button[type="submit"]').click();
   await expect(p).toHaveURL(/\/learner\/?(?:\?.*)?$/);
-  await p.locator('[data-testid^="plan-card-"] a').first().click();
-  await expect(p.locator('[data-testid="lesson-shell-root"], [data-testid="studio-envelope-host"], [data-studio-access]').first()).toBeVisible();
+  const stageEntry = p.getByTestId(/^today-start-/).and(button(p, /^(?:start|continue|empezar|continuar):/i)).filter({ visible: true });
+  const planEntry = p.getByTestId(/^plan-card-/).getByRole("link").filter({ visible: true });
+  await stageEntry.or(planEntry).first().click();
+  const start = p.getByTestId("lesson-start");
+  const studio = p.getByTestId("studio-envelope-host");
+  const playable = p.locator('[data-playable-lesson="true"]');
+  await expect(start.or(studio).or(playable).first()).toBeVisible();
+  if (await start.isVisible()) await start.click();
+  await expect(studio.or(playable).first()).toBeVisible();
+  await expect(p.locator("[data-first-lesson-learner]")).toHaveAttribute("data-first-lesson-learner", learnerId);
+}
+
+export async function approveDistrictBrain(p: Page, base: string, learnerId: string) {
+  const brain = `/api/brain/${encodeURIComponent(learnerId)}`;
+  const before = await p.request.get(`${brain}/clone`);
+  await expect(before).toBeOK();
+  expect(await before.json()).toMatchObject({
+    status: "success",
+    data: { learnerId, approvalStatus: "pending_parent_review", inReview: true },
+  });
+
+  const approved = await p.request.post(`${brain}/approve`, {
+    headers: { origin: new URL(base).origin },
+    data: {},
+  });
+  await expect(approved).toBeOK();
+  const approval = await approved.json();
+  expect(approval).toMatchObject({
+    status: "success",
+    data: { learnerId, approvalStatus: "approved", inReview: false, version: expect.any(Number) },
+  });
+
+  const confirmed = await p.request.get(`${brain}/clone`);
+  await expect(confirmed).toBeOK();
+  expect(await confirmed.json()).toMatchObject(approval);
 }
 
 export async function iepLifecycle(browser: Browser, base: string, district: PersonaData["p2"]) {
@@ -69,7 +102,11 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
   let goalId = "";
   let planId = "";
   let reportId = "";
+  let contentHash = "";
+  let serviceDay = "";
   const goal = district.goal + " " + Date.now();
+  const narrative = "The team reviewed this goal during the reporting period.";
+  const prefix = "/api/iep-canonical";
   // The fixture supplies a draft, scheduled meeting and service prescription.
   await visitAs(browser, base, "teacher", async p => {
     await p.goto(`/staff/iep/${learner}/edit`);
@@ -79,7 +116,13 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
     goalId = goalUrl.pathname.match(/\/goals\/([^/]+)\/plan$/)?.[1] ?? "";
     expect(goalId).toBeTruthy();
     await p.getByLabel(/goal statement/i).first().fill(goal);
-    await button(p, /^save goal$/i).first().click();
+    const [saved] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "PATCH" &&
+        new URL(r.url()).pathname === `${prefix}/goals/${goalId}`),
+      button(p, /^save goal$/i).first().click(),
+    ]);
+    expect(saved.ok(), `Goal save returned HTTP ${saved.status()}`).toBe(true);
+    expect(await saved.json()).toMatchObject({ id: goalId, statement: goal });
     await p.reload();
     await button(p, /^goals$/i).click();
     await expect(p.getByLabel(/goal statement/i).first()).toHaveValue(goal);
@@ -104,13 +147,24 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
   });
   await visitAs(browser, base, "spedLead", async p => {
     const evaluated = p.waitForResponse(r => r.request().method() === "POST" &&
-      /\/api\/iep-canonical\/plans\/[^/]+\/activate$/.test(new URL(r.url()).pathname));
+      /\/api\/iep-canonical\/plans\/[^/]+\/activate$/.test(new URL(r.url()).pathname) &&
+      r.request().postDataJSON()?.dryRun === true);
     await p.goto(`/staff/iep/${learner}/activate`);
-    planId = new URL((await evaluated).url()).pathname.split("/").at(-2)!;
+    const evaluation = await evaluated;
+    expect(evaluation.ok(), `Activation check returned HTTP ${evaluation.status()}`).toBe(true);
+    const { plan } = await evaluation.json();
+    planId = plan?.id;
     expect(planId).toBeTruthy();
     await button(p, /review activation/i).click();
-    await p.locator("section[aria-labelledby=activation-review]").getByRole("button", { name: /^activate/i }).click();
-    await expect(p.getByText(/plan (is )?active|activated|in force/i).first()).toBeVisible();
+    const [activated] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "POST" &&
+        new URL(r.url()).pathname === `${prefix}/plans/${planId}/activate` &&
+        r.request().postDataJSON()?.dryRun !== true),
+      button(p.locator("section[aria-labelledby=activation-review]"), /^activate/i).click(),
+    ]);
+    expect(activated.ok(), `IEP activation returned HTTP ${activated.status()}`).toBe(true);
+    expect(await activated.json()).toMatchObject({ plan: { id: planId }, version: { state: "active" }, receipt: { id: expect.any(String) } });
+    await expect(p.getByRole("status").filter({ hasText: /is active.*recorded by the IEP service/i })).toBeVisible();
   });
   await visitAs(browser, base, "therapist", async p => {
     await p.goto("/providers/me/services");
@@ -119,36 +173,67 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
     await p.locator("#pw-outcome").selectOption("delivered");
     await p.locator("#pw-minutes").fill("24");
     await p.locator(`input[type="checkbox"][value="${goalId}"]`).check();
-    await p.locator("form").filter({ has: p.locator("#pw-rx") }).locator('button[type="submit"]').click();
-    await expect(p.getByRole("status").filter({ hasText: /ID: / })).toBeVisible();
+    const [logged] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "POST" &&
+        new URL(r.url()).pathname === `${prefix}/service-deliveries`),
+      p.locator("form").filter({ has: p.locator("#pw-rx") }).locator('button[type="submit"]').click(),
+    ]);
+    expect(logged.ok(), `Service delivery returned HTTP ${logged.status()}`).toBe(true);
+    const delivery = await logged.json();
+    expect(delivery).toMatchObject({
+      id: expect.any(String), learnerId: district.learnerId, planId, servicePrescriptionId: district.prescriptionId,
+      goalIds: [goalId], outcome: "delivered", deliveredMinutes: 24,
+    });
+    serviceDay = new Date(delivery.scheduledFor).toISOString().slice(0, 10);
+    await expect(p.getByRole("status").filter({ hasText: `ID: ${delivery.id}` })).toBeVisible();
   });
   await visitAs(browser, base, "spedLead", async p => {
-    const prefix = "/api/iep-canonical";
     const progress = await p.request.get(`${prefix}/goals/${encodeURIComponent(goalId)}/progress`);
     await expect(progress).toBeOK();
-    const today = new Date().toISOString().slice(0, 10);
     const options = { headers: { origin: new URL(base).origin } };
     const draft = await p.request.post(`${prefix}/plans/${planId}/progress-reports`, {
       ...options,
       data: {
-        reportingPeriod: { start: today, end: today, label: "Synthetic district progress" },
-        goals: [{ goalId, narrative: goal }],
+        reportingPeriod: { start: serviceDay, end: serviceDay, label: "Synthetic district progress" },
+        goals: [{ goalId, narrative }],
       },
     });
     await expect(draft).toBeOK();
-    reportId = (await draft.json()).id;
+    const report = await draft.json();
+    expect(report).toMatchObject({
+      learnerId: district.learnerId, planId, contentHash: expect.stringMatching(/^[\da-f]{64}$/i),
+      goals: expect.arrayContaining([expect.objectContaining({ goalId, narrative })]),
+      serviceFidelityContext: expect.arrayContaining([
+        expect.objectContaining({ servicePrescriptionId: district.prescriptionId, deliveredMinutes: 24 }),
+      ]),
+    });
+    reportId = report.id;
+    contentHash = report.contentHash;
     expect(reportId).toBeTruthy();
     const release = await p.request.post(`${prefix}/progress-reports/${reportId}/release`, {
       ...options, data: { deliveryMethod: "portal" },
     });
     await expect(release).toBeOK();
-    expect(await release.json()).toMatchObject({ id: reportId, learnerId: district.learnerId, deliveryMethod: "portal" });
+    expect(await release.json()).toMatchObject({
+      id: reportId, learnerId: district.learnerId, planId, contentHash, deliveryMethod: "portal", releasedAt: expect.any(String),
+    });
   });
   await visitAs(browser, base, "districtGuardian", async p => {
     await p.goto(`/family/${learner}/reports`);
-    await p.locator(`[data-view-report="${reportId}"]`).click();
+    const [viewed] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "GET" &&
+        new URL(r.url()).pathname === `${prefix}/family/progress-reports/${reportId}`),
+      p.locator(`[data-view-report="${reportId}"]`).click(),
+    ]);
+    expect(viewed.ok(), `Guardian report view returned HTTP ${viewed.status()}`).toBe(true);
+    expect(await viewed.json()).toMatchObject({
+      id: reportId, learnerId: district.learnerId, planId, contentHash,
+      goals: expect.arrayContaining([expect.objectContaining({ goalId, statement: goal, narrative })]),
+      services: expect.arrayContaining([expect.objectContaining({ deliveredMinutes: 24 })]),
+      delivery: { state: "viewed", viewedAt: expect.any(String) },
+    });
     const report = p.locator(`[data-viewed-report="${reportId}"]`);
-    await expect(report).toContainText(goal);
-    await expect(report).toContainText(/24\s*min/i);
+    await expect(report.getByText(goal, { exact: true })).toBeVisible();
+    await expect(report.getByText(/24 service minutes delivered/i)).toBeVisible();
   });
 }

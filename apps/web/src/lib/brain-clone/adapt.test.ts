@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { createTranslator } from "next-intl";
+import es from "../../../messages/es.json";
 import { profileToDecisions, classifySupport, type ProfileLike } from "./adapt";
 import { inferenceIntegrityProblems } from "./provenance";
 import { buildStoryboard } from "./storyboard";
@@ -47,6 +49,19 @@ describe("brain-clone profile adapter", () => {
     // IEP-on-file supports cite the IEP document
     const readAloud = decisions.find((d) => d.id === "support_read_aloud")!;
     expect(readAloud.provenance.sources.some((s) => s.source === "iep_document")).toBe(true);
+  });
+
+  it("localizes decision prose and known profile values while preserving provenance", () => {
+    const translate = createTranslator({ locale: "es", messages: es, namespace: "brainNarration.decisions" });
+    const mastery = createTranslator({ locale: "es", messages: es, namespace: "common.mastery" });
+    const input = { ...profile, supports: ["read-aloud", "Apoyo que escribió la familia"], motivators: ["soccer", "space"] };
+    const decisions = profileToDecisions(input, { hasIep: true, localization: { locale: "es", translate, mastery } });
+    const support = decisions.find((d) => d.id === "support_read_aloud");
+    expect(support?.title).toContain("Lectura en voz alta");
+    expect(support?.provenance.sources.some((s) => s.source === "iep_document")).toBe(true);
+    expect(decisions.find((d) => d.id === "motivation")?.summary).toContain("fútbol y el espacio");
+    expect(decisions.find((d) => d.id === "start_reading")?.title).toBe("Punto de partida en lectura");
+    expect(decisions.some((d) => d.title.includes("Apoyo que escribió la familia"))).toBe(true);
   });
 
   it("feeds a valid storyboard end-to-end", () => {

@@ -47,6 +47,40 @@ function makeEnvelope(overrides: Partial<OfflineReserveEnvelope> = {}): OfflineR
   };
 }
 
+test("cold restore peeks without consuming, then rotates past consumed items even after a refresh", async () => {
+  const nowMs = Date.parse("2026-11-27T12:00:00Z");
+  const keyStore = createInMemoryReserveStore();
+  const dataStore = createInMemoryReserveStore();
+  const scope = { accountId: "acct-maya", learnerId: "learner-maya", tenantId: makeEnvelope().tenantId, nowMs };
+  const first = makeEnvelope({ envelopeId: "lesson-1" });
+  const second = makeEnvelope({ envelopeId: "lesson-2" });
+  const third = makeEnvelope({ envelopeId: "lesson-3" });
+  const fetchReserve = async () => [first, second, third];
+  await new ReserveOfflineSyncManager({ keyStore, dataStore }).syncAfterSession({ ...scope, fetchReserve });
+
+  const restored = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  const preview = await restored.openNextOfflineEnvelope({ ...scope, markConsumed: false });
+  assert.ok(preview.ok);
+  assert.equal(preview.envelope.envelopeId, first.envelopeId);
+  assert.equal(preview.remainingCount, 3);
+  assert.equal((await restored.openNextOfflineEnvelope({ ...scope, tenantId: "another-tenant" })).ok, false);
+  assert.equal((await restored.openNextOfflineEnvelope({ ...scope, learnerId: "another-learner" })).ok, false);
+  assert.equal((await restored.openNextOfflineEnvelope({ ...scope, accountId: "another-account" })).ok, false);
+
+  const opened = await restored.openNextOfflineEnvelope({ ...scope, envelopeId: first.envelopeId });
+  assert.ok(opened.ok);
+  assert.equal(opened.remainingCount, 2);
+  await restored.syncAfterSession({ ...scope, fetchReserve: async () => [second, third] });
+  await restored.syncAfterSession({ ...scope, fetchReserve });
+
+  const reopened = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  assert.equal((await reopened.openNextOfflineEnvelope({ ...scope, envelopeId: first.envelopeId })).ok, false);
+  const next = await reopened.openNextOfflineEnvelope(scope);
+  assert.ok(next.ok);
+  assert.equal(next.envelope.envelopeId, second.envelopeId);
+  assert.equal(next.remainingCount, 1);
+});
+
 test("mobile reserve sync downloads 3 envelopes, encrypts at rest with per-learner key, and serves all 3 offline with queued responses", async () => {
   const nowMs = Date.parse("2026-11-27T12:00:00Z");
   const keyStore = createInMemoryReserveStore();

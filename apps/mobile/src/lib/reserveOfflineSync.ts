@@ -117,6 +117,7 @@ interface StoredReserveBundle {
   learnerId: string;
   syncedAt: string;
   envelopes: OfflineReserveEnvelope[];
+  consumedItems?: Record<string, string>;
 }
 
 interface StoredResponseQueue {
@@ -606,6 +607,24 @@ export class ReserveOfflineSyncManager {
       tutorSlug: input.tutorSlug,
       limit: MOBILE_RESERVE_TARGET_LESSONS,
     });
+    const keyBytes = await getOrCreateLearnerKey(this.keyStore, input.accountId, input.learnerId);
+    const storageKey = learnerDataStorageKey(input.accountId, input.learnerId);
+    const consumedItems = new Map<string, string>();
+    const previous = await this.dataStore.getItem(storageKey);
+    if (previous) {
+      try {
+        const clear = await decryptPayload(keyBytes, JSON.parse(previous) as EncryptedBlob, input);
+        const bundle = clear ? JSON.parse(clear) as StoredReserveBundle : null;
+        for (const [id, expiresAt] of Object.entries(bundle?.consumedItems ?? {})) {
+          if (!isReserveEnvelopeExpired({ expiresAt }, nowMs)) consumedItems.set(id, expiresAt);
+        }
+        for (const env of bundle?.envelopes ?? []) {
+          if (env.consumed && !isReserveEnvelopeExpired(env, nowMs)) consumedItems.set(env.reserveItemId, env.expiresAt);
+        }
+      } catch {
+        // A corrupt prior bundle cannot contribute local consumption receipts.
+      }
+    }
 
     let rejectedExpired = 0;
     let rejectedMissingReceipts = 0;
@@ -614,6 +633,7 @@ export class ReserveOfflineSyncManager {
 
     for (const raw of fetched) {
       if (raw.learnerId !== input.learnerId) continue;
+      if (consumedItems.has(raw.reserveItemId) || accepted.some(env => env.reserveItemId === raw.reserveItemId)) continue;
       if (!hasPassingGateReceipts(raw)) {
         rejectedMissingReceipts += 1;
         continue;
@@ -642,7 +662,6 @@ export class ReserveOfflineSyncManager {
     }
 
     const bundleExpiresAt = new Date(maxExpiresAtMs).toISOString();
-    const keyBytes = await getOrCreateLearnerKey(this.keyStore, input.accountId, input.learnerId);
     await trackLearnerAccount(this.dataStore, input.learnerId, input.accountId);
 
     const bundle: StoredReserveBundle = {
@@ -651,6 +670,7 @@ export class ReserveOfflineSyncManager {
       learnerId: input.learnerId,
       syncedAt: new Date(nowMs).toISOString(),
       envelopes: accepted,
+      consumedItems: Object.fromEntries(consumedItems),
     };
     const encrypted = await encryptPayload(keyBytes, JSON.stringify(bundle), {
       accountId: input.accountId,
@@ -660,7 +680,7 @@ export class ReserveOfflineSyncManager {
       preferFallbackCrypto: this.preferFallbackCrypto,
     });
     await this.dataStore.setItem(
-      learnerDataStorageKey(input.accountId, input.learnerId),
+      storageKey,
       JSON.stringify(encrypted),
     );
 
@@ -683,6 +703,9 @@ export class ReserveOfflineSyncManager {
     accountId: string;
     learnerId: string;
     tutorSlug?: string;
+    tenantId?: string;
+    envelopeId?: string;
+    signal?: AbortSignal;
     expectedContextDigest?: string | null;
     nowMs?: number;
     markConsumed?: boolean;
@@ -716,9 +739,11 @@ export class ReserveOfflineSyncManager {
       return { ok: false, reason: "key_missing_or_corrupt" };
     }
 
-    const candidates = bundle.envelopes.filter(
-      (env) => !env.consumed && (!input.tutorSlug || env.tutorSlug === input.tutorSlug),
-    );
+    const matchesScope = (env: OfflineReserveEnvelope) => !env.consumed &&
+      env.learnerId === input.learnerId &&
+      (!input.tenantId || env.tenantId === input.tenantId) &&
+      (!input.tutorSlug || env.tutorSlug === input.tutorSlug);
+    const candidates = bundle.envelopes.filter(matchesScope);
     if (candidates.length === 0) return { ok: false, reason: "empty" };
 
     let sawExpired = false;
@@ -727,6 +752,7 @@ export class ReserveOfflineSyncManager {
     let chosen: OfflineReserveEnvelope | null = null;
 
     for (const env of candidates) {
+      if (input.envelopeId && env.envelopeId !== input.envelopeId) continue;
       if (isReserveEnvelopeExpired(env, nowMs)) {
         sawExpired = true;
         continue;
@@ -754,6 +780,7 @@ export class ReserveOfflineSyncManager {
       return { ok: false, reason: "empty" };
     }
 
+    if (input.signal?.aborted) return { ok: false, reason: "empty" };
     if (input.markConsumed !== false) {
       chosen.consumed = true;
       chosen.consumedAt = new Date(nowMs).toISOString();
@@ -764,6 +791,7 @@ export class ReserveOfflineSyncManager {
         expiresAt: blob.expiresAt,
         preferFallbackCrypto: this.preferFallbackCrypto,
       });
+      if (input.signal?.aborted) return { ok: false, reason: "empty" };
       await this.dataStore.setItem(
         learnerDataStorageKey(input.accountId, input.learnerId),
         JSON.stringify(updated),
@@ -772,10 +800,10 @@ export class ReserveOfflineSyncManager {
 
     const remainingCount = bundle.envelopes.filter(
       (env) =>
-        !env.consumed &&
-        (!input.tutorSlug || env.tutorSlug === input.tutorSlug) &&
+        matchesScope(env) &&
         !isReserveEnvelopeExpired(env, nowMs) &&
-        hasPassingGateReceipts(env),
+        hasPassingGateReceipts(env) &&
+        (!input.expectedContextDigest || env.learnerContextDigest === input.expectedContextDigest),
     ).length;
 
     return { ok: true, envelope: chosen, remainingCount };

@@ -48,6 +48,7 @@ export function LearnerPlanManager({
   const tv = useTranslations("familyVoucher");
   const td = useTranslations("billing.household.downgrade");
   const tf = useTranslations("billing.familyTrial");
+  const tb = useTranslations("mobile.pages.billing");
   const locale = useLocale();
   const plan = useResult(() => api.getLearnerPlan(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
@@ -121,7 +122,7 @@ export function LearnerPlanManager({
             <div className="text-sm text-muted">{p.isFamilyTrial ? tf("freeDuringTrial") : p.priceLabel}</div>
           </div>
           <span className="rounded-pill bg-surface px-3 py-1 text-xs font-bold text-muted-strong">
-            {p.status === "trialing" ? "Trial" : p.status}
+            {p.status === "trialing" ? tb("trial") : p.status}
           </span>
         </div>
         {p.status === "trialing" && (
@@ -129,14 +130,14 @@ export function LearnerPlanManager({
             {p.isFamilyTrial
               ? tf("activeNotice", {
                   plan: p.displayName,
-                  endsAt: periodEndDateTime ?? periodEndDate ?? "the end of the trial period",
+                  endsAt: periodEndDateTime ?? periodEndDate ?? tb("trialEndFallback"),
                 })
-              : `Trial ends ${periodEndDate ?? "at the end of the trial period"}. See your subscription for renewal terms.`}
+              : tb("trialNote", { date: periodEndDate ?? tb("trialEndFallback") })}
           </p>
         )}
         {p.cancelAtPeriodEnd && (
           <p className="mt-3 text-sm font-semibold text-amber-700">
-            Won&apos;t renew after {periodEndDate ?? "the current period"}.
+            {tb("cancelNote", { date: periodEndDate ?? tb("currentPeriodFallback") })}
           </p>
         )}
         {hasSeparateCoverage && (

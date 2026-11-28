@@ -12,6 +12,7 @@ import { StudioSliceNativeSequence } from "@mobile/lib/studioSlices/StudioSliceN
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { LearningStudioHost, isUnifiedLearningStudioEnabled } from "@mobile/components/studio/LearningStudioHost";
 import {
+  MOBILE_OFFLINE_RESERVE_PREFIX,
   openOfflineMobileReserveEnvelope,
   queueOfflineMobileReserveResponse,
 } from "@mobile/lib/offline";
@@ -22,11 +23,16 @@ export function StudioSequence() {
   const audio = useStudioAudio();
   const t = useTranslations("mobileStudio");
   const { currentUser, goBack, navigate, role } = useApp();
+  const learnerId = currentUser?.userId;
+  const tenantId = currentUser?.tenantId;
   const intent = useRouteIntent("studio");
   const occurrenceId = intent?.params.occurrenceId ?? "";
+  const offlineEntry = occurrenceId.startsWith(MOBILE_OFFLINE_RESERVE_PREFIX);
+  const offlineEnvelopeId = offlineEntry && intent?.source === "internal_link"
+    ? occurrenceId.slice(MOBILE_OFFLINE_RESERVE_PREFIX.length) : null;
   const assignmentId = intent?.query.assignmentId;
   const expectedGenerationId = intent?.query.expectedGenerationId;
-  const scope = JSON.stringify([currentUser?.userId, currentUser?.tenantId, occurrenceId, assignmentId]);
+  const scope = JSON.stringify([learnerId, tenantId, occurrenceId, assignmentId]);
   const scopedApi = React.useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
   const api = scopedApi.api;
   const [attempt, setAttempt] = React.useState(0);
@@ -35,14 +41,32 @@ export function StudioSequence() {
   const [failure, setFailure] = React.useState<{ retryable: boolean; hold?: boolean; unavailable?: boolean } | null>(null);
   const ports = React.useMemo(() => createServedPorts(api, () => setAttempt((n) => n + 1)), [api]);
   React.useEffect(() => {
-    if (!currentUser || role !== "learner" || !occurrenceId) return;
+    if (!learnerId || role !== "learner" || !occurrenceId) return;
     const controller = new AbortController();
     setPrepared(null);
     setOfflineReserve(null);
     setFailure(null);
+    const loadOfflineReserve = async (envelopeId?: string) => {
+      if (!tenantId) return false;
+      const local = await openOfflineMobileReserveEnvelope(learnerId, {
+        tenantId,
+        envelopeId,
+        signal: controller.signal,
+      });
+      if (!local || controller.signal.aborted) return false;
+      setOfflineReserve(local);
+      return true;
+    };
+    if (offlineEntry) {
+      if (offlineEnvelopeId) void loadOfflineReserve(offlineEnvelopeId).then(opened => {
+        if (!opened && !controller.signal.aborted) setFailure({ retryable: false });
+      });
+      else setFailure({ retryable: false });
+      return () => controller.abort();
+    }
     const request: StudioPrepareRequest = assignmentId
-      ? { learnerId: currentUser.userId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
-      : { learnerId: currentUser.userId, taskOccurrenceId: occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) };
+      ? { learnerId, assignmentId, occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) }
+      : { learnerId, taskOccurrenceId: occurrenceId, ...(attempt === 0 && expectedGenerationId ? { expectedGenerationId } : {}) };
     void api.prepare(request, controller.signal).then((document) => {
       if (!controller.signal.aborted) {
         setPrepared({
@@ -53,14 +77,7 @@ export function StudioSequence() {
     }).catch(async (error) => {
       if (controller.signal.aborted) return;
       const code = (error as { code?: string })?.code;
-      const isHold = code === "discovery_review_required" || code === "discovery_release_unavailable";
-      if (!isHold) {
-        const local = await openOfflineMobileReserveEnvelope(currentUser.userId).catch(() => null);
-        if (local && !controller.signal.aborted) {
-          setOfflineReserve(local);
-          return;
-        }
-      }
+      if ((error instanceof TypeError || code === "lesson_generation_unavailable") && await loadOfflineReserve()) return;
       if (!controller.signal.aborted) {
         setFailure({
           retryable: (error as { state?: { retryable?: boolean } })?.state?.retryable === true,
@@ -70,7 +87,7 @@ export function StudioSequence() {
       }
     });
     return () => controller.abort();
-  }, [api, attempt, assignmentId, currentUser, expectedGenerationId, occurrenceId, role]);
+  }, [api, attempt, assignmentId, learnerId, tenantId, expectedGenerationId, occurrenceId, offlineEntry, offlineEnvelopeId, role]);
   React.useEffect(() => () => api.dispose(), [api]);
   const back = () => { if (!goBack()) navigate("home"); };
   const backLabel = t("backToToday");
@@ -103,7 +120,8 @@ export function StudioSequence() {
       </StudioAccess>
     );
   }
-  if (offlineReserve) {
+  if (offlineReserve?.learnerId === currentUser.userId && offlineReserve.tenantId === currentUser.tenantId
+      && (!offlineEntry || offlineReserve.envelopeId === offlineEnvelopeId)) {
     const studioEnvelope = reserveEnvelopeToLessonEnvelope(offlineReserve);
     return (
       <StudioAccess learnerId={currentUser.userId}>

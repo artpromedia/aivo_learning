@@ -1,5 +1,5 @@
-import { expect, type Page } from "@playwright/test";
-import { button, emailEntry, enterWork, type PersonaData, type Work } from "./fixtures";
+import { expect, type Browser, type Page } from "@playwright/test";
+import { button, emailEntry, enterWork, visitWithSession, type PersonaData, type Work } from "./fixtures";
 
 export async function createSeventhGrader(page: Page, name: string): Promise<{ id: string }> {
   await page.locator("#ln-name").fill(name);
@@ -61,21 +61,172 @@ export async function signupAndAssess(page: Page, cfg: PersonaData["p1"]) {
   await page.goto(`/parent/learners/${learner}/learning-profile`);
   await expect(page.locator("main")).toContainText(/soccer|fútbol/i);
   await expect(page.locator("main")).toContainText(/standard|estándar/i);
+  return data.id as string;
 }
 
-export async function discovery(page: Page, id: string, responses: Work[]) {
-  expect(responses.length, "synthetic student responses for the pinned, reviewed activities").toBeGreaterThan(1);
-  await page.goto(`/discovery-preparation/${encodeURIComponent(id)}`);
-  await button(page, /start.*(baseline|discovery)|iniciar.*(descubrimiento|evaluación)/i).click();
-  await button(page, /get started|comenzar/i).click();
-  await button(page, /^continue$|^continuar$/i).click();
-  await button(page, /ready to begin|list[oa] para empezar/i).click();
-  for (const answer of responses) {
-    await enterWork(page, answer);
-    await button(page, /send my work|enviar mi trabajo/i).click();
-    await expect(page.getByText(answer.prompt, { exact: true }).first()).toBeHidden();
+async function enterPin(page: Page, pin: string) {
+  for (const digit of pin) {
+    await page.getByRole("button", { name: digit, exact: true }).click();
   }
-  await expect(page.getByText(/activities are complete|your work is ready for review|your learning path is ready|terminaste/i).first()).toBeVisible();
+}
+
+export async function learnerBaseline(
+  browser: Browser, parent: Page, baseURL: string, learnerId: string, responses: Work[], observeBuild: () => Promise<void>,
+) {
+  const pin = "2468";
+  const handoff = new URLSearchParams({ learnerId, name: "Mateo" });
+  await parent.goto(`/onboarding/create-pin?${handoff}`);
+  await enterPin(parent, pin);
+  await expect(parent.getByRole("heading", { name: /confirm the pin|confirma el pin/i })).toBeVisible();
+  await enterPin(parent, pin);
+  await expect(parent.getByRole("link", { name: /enter the learning stage|entrar al escenario de aprendizaje/i })).toBeVisible();
+
+  // Signing in the child replaces the session cookie. Keep the parent page
+  // signed in for the placement review and approval of this same learner.
+  return visitWithSession(browser, baseURL, "fresh-p1-learner", await parent.context().storageState(), async learner => {
+    handoff.set("returnTo", "/learner/baseline");
+    await learner.goto(`/onboarding/pin-gate?${handoff}`);
+    await enterPin(learner, pin);
+    const done = button(learner, /^(?:done|listo|hecho|terminar)$/i);
+    if (await done.isVisible()) await done.click();
+    await expect(learner).toHaveURL(url => url.pathname === "/learner/baseline" && url.searchParams.get("learnerId") === learnerId);
+    return runBaseline(learner, learnerId, responses, observeBuild);
+  });
+}
+
+async function runBaseline(page: Page, learnerId: string, responses: Work[], observeBuild: () => Promise<void>) {
+  expect(responses?.length, "supply choices for the canonical adaptive baseline in p1.discovery").toBeGreaterThan(1);
+  await button(page, /i.m ready|estoy listo/i).click();
+  await button(page, /yes, let.s go|sí, vamos/i).click();
+  await page.getByTestId("baseline-mode-touch").click();
+  const endpoint = `/api/bff/assessment/api/baseline/${encodeURIComponent(learnerId)}`;
+  const [start] = await Promise.all([
+    page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === `${endpoint}/start`),
+    button(page, /let.s start|empezamos/i).click(),
+  ]);
+  expect(start.ok(), "the fresh learner must start a canonical adaptive baseline").toBe(true);
+  const { sessionId } = await start.json() as { sessionId: string };
+  expect(sessionId).toEqual(expect.any(String));
+  expect(sessionId).not.toBe("");
+  await answerBaseline(page, responses);
+  const exit = page.getByTestId("baseline-exit-skip");
+  await expect(exit, "legacy baseline did not finish after the supplied responses").toBeVisible();
+  // Start observing just before finalization queues the clone so closing the
+  // learner context and reviewing the proposals cannot consume the live window.
+  const [finalized] = await Promise.all([
+    page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === `${endpoint}/finalize`),
+    observeBuild(),
+    exit.click(),
+  ]);
+  expect(finalized.ok(), "the canonical adaptive baseline did not finalize").toBe(true);
+  expect(await finalized.json()).toMatchObject({ learnerId, sessionId, alreadyFinalized: false, revisionMatchesSession: true });
+  await expect(page.getByTestId("baseline-result")).toHaveAttribute("data-audience", "learner");
+  return sessionId;
+}
+
+async function answerBaseline(page: Page, responses: Work[]) {
+  const confirm = button(page, /that.s my answer|esa es mi respuesta/i);
+  const breather = page.getByTestId("baseline-breather-continue").or(page.getByTestId("baseline-break-keep-going"));
+  for (const answer of responses) {
+    const prompt = page.getByText(answer.prompt, { exact: true }).first();
+    await expect(prompt.or(breather).first()).toBeVisible();
+    if (await breather.isVisible()) await breather.click();
+    expect(answer.controls.map(control => control.kind), "legacy baseline items take a single choice").toEqual(["button"]);
+    await enterWork(page, answer);
+    await confirm.click();
+  }
+}
+
+interface PlacementRecommendation {
+  id: string;
+  learnerId: string;
+  title: string;
+  status: string;
+  proposedValue?: { subjectKey?: string; to?: string; policyVersion?: string };
+  evidence?: Array<{ source?: string; metadata?: { baselineSessionId?: string } }>;
+}
+
+export async function waitForPlacementRecommendations(parent: Page, learnerId: string, sessionId: string) {
+  const encoded = encodeURIComponent(learnerId);
+  const path = `/api/bff/recommendations/api/recommendations/learner/${encoded}?status=PENDING`;
+  let recommendations: PlacementRecommendation[] = [];
+  await expect.poll(async () => {
+    const response = await parent.request.get(path);
+    await expect(response).toBeOK();
+    const data = await response.json() as { recommendations: PlacementRecommendation[] };
+    recommendations = data.recommendations.filter(({ learnerId: candidateId, status, proposedValue, evidence }) =>
+      candidateId === learnerId && status === "PENDING" &&
+      proposedValue?.policyVersion === "delivery-policy/2" &&
+      evidence?.some(item => item.source === "baseline" && item.metadata?.baselineSessionId === sessionId),
+    );
+    return recommendations.map(({ proposedValue }) => [proposedValue?.subjectKey, proposedValue?.to]);
+  }, { message: "the fresh baseline must propose grade 4 math and grade 7 ELA", timeout: 60_000 })
+    .toEqual(expect.arrayContaining([["math", "4"], ["reading", "7"]]));
+
+  await parent.goto(`/parent/learners/${encoded}`);
+  const placements = recommendations.filter(({ proposedValue }) =>
+    proposedValue?.subjectKey === "math" || proposedValue?.subjectKey === "reading",
+  );
+  for (const { title } of placements) {
+    await expect(parent.getByText(title, { exact: true })).toBeVisible();
+  }
+  return placements;
+}
+
+export async function approveMathPlacement(parent: Page, recommendations: PlacementRecommendation[]) {
+  const math = recommendations.find(({ proposedValue }) => proposedValue?.subjectKey === "math");
+  if (!math) throw Error("The fresh learner's math placement recommendation is missing");
+  const card = parent.getByRole("listitem").filter({ has: parent.getByText(math.title, { exact: true }) });
+  const path = `/api/bff/recommendations/api/recommendations/${encodeURIComponent(math.id)}/accept`;
+  const [approved] = await Promise.all([
+    parent.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === path),
+    button(card, /approve|accept|aprobar|aceptar/i).click(),
+  ]);
+  expect(approved.ok(), "the math placement approval was rejected").toBe(true);
+  expect(await approved.json()).toMatchObject({
+    recommendation: { id: math.id, learnerId: math.learnerId, status: "APPLIED" },
+    result: { status: "APPLIED" },
+  });
+  await expect(card).toContainText(/approved|applied|aprobada|aplicad/i);
+}
+
+export async function observeLiveBrain(page: Page, learnerId: string) {
+  const learner = encodeURIComponent(learnerId);
+  const readiness = `/api/brain/${learner}/readiness`;
+  const path = `/parent/learners/${learner}/brain-clone-watch`;
+  const inFlight = /^(?:queued|collecting_evidence|validating_evidence|resolving_conflicts|identifying_strengths|estimating_starting_points|selecting_supports|configuring_tutors|generating_profile)$/;
+  const watch = page.getByTestId("brain-clone-watch");
+  // The authenticated readiness route reads brain-svc's latest clone job.
+  // A local mirrored profile or a completed replay cannot satisfy S3.
+  await expect(async () => {
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.request().method() === "GET" && new URL(r.url()).pathname === readiness, { timeout: 10_000 }),
+      page.goto(path, { waitUntil: "domcontentloaded", timeout: 10_000 }),
+    ]);
+    expect(response.ok()).toBe(true);
+    const { data } = await response.json();
+    expect(data).toMatchObject({ learnerId, status: expect.stringMatching(inFlight) });
+    await expect(watch).toHaveAttribute("data-watch-mode", "live", { timeout: 3_000 });
+    await expect(watch).toHaveAttribute("data-brain-status", inFlight, { timeout: 3_000 });
+  }, "S3 requires a live brain-svc clone job; replay does not count").toPass({ timeout: 90_000 });
+}
+
+export async function verifyBuiltBrain(page: Page, learnerId: string) {
+  const readiness = `/api/brain/${encodeURIComponent(learnerId)}/readiness`;
+  await expect.poll(async () => {
+    const response = await page.request.get(readiness);
+    await expect(response).toBeOK();
+    const { data } = await response.json();
+    expect(data.learnerId).toBe(learnerId);
+    return data.status;
+  }, { message: "the observed clone job must finish building this learner's brain", timeout: 90_000 })
+    .toMatch(/^(?:review_required|approved|amended)$/);
+
+  await page.reload();
+  const main = page.locator("main");
+  for (const fact of [/soccer|fútbol/i, /read.aloud|lectura en voz alta/i, /extended time|tiempo adicional/i, /standard|estándar/i]) {
+    await expect(main).toContainText(fact, { timeout: 30_000 });
+  }
 }
 
 export async function studioResponse(page: Page, work: Work) {

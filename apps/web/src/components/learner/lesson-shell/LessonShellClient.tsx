@@ -1519,7 +1519,9 @@ export function LessonShellClient({
             <LearningStudioHost
               enabled={isUnifiedLearningStudioEnabled(unifiedStudioEnabled) && serverEnvelope !== undefined}
               envelope={serverEnvelope}
+              learnerId={learnerId}
               delegateNavigation
+              delegateStepIndex={view.stepIndex}
               onBack={() => void handleExit()}
               fallback={stepActivityNode}
               renderStep={() => stepActivityNode}

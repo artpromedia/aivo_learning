@@ -1,11 +1,11 @@
-/** Phase 1 acceptance. The staff progress report uses its canonical API; the other journeys use product UI writes.
+/** Phase 1 acceptance. District brain approval and staff report release use their product APIs.
  * Preauthenticated states represent previous UI sign-ins of synthetic actors. S1, S10
  * and S11 exercise the actual sign-in/registration process from a fresh browser. */
 import { test, expect } from "@playwright/test";
 import { button, emailEntry, fixtures, openToday, visitAs } from "../persona/fixtures";
-import { createSeventhGrader, discovery, signupAndAssess, studioResponse } from "../persona/family";
-import { captions, firstLesson, offline, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
-import { districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
+import { approveMathPlacement, createSeventhGrader, learnerBaseline, observeLiveBrain, signupAndAssess, studioResponse, verifyBuiltBrain, waitForPlacementRecommendations } from "../persona/family";
+import { captions, firstLesson, offline, openPreparedStudio, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
+import { approveDistrictBrain, districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
 import { erasureReceipt, erasureReceiptTimeoutMs, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
 
 test.describe("P1–P5 staging acceptance @persona-ui", () => {
@@ -45,52 +45,27 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
     await info.attach("time-to-first-lesson", { body: JSON.stringify({ milliseconds }), contentType: "application/json" });
     expect(milliseconds).toBeLessThanOrEqual(300_000);
   });
-  test("S1 P1 signs up, consents, adds a grade-7 learner and submits the family assessment", async ({ page, baseURL }) => {
-    await signupAndAssess(page, fixtures(baseURL!).p1);
-  });
-  test("S2 P1 finishes discovery and the parent receives the math and ELA placements", async ({ browser, baseURL }) => {
+  test("S1–S3 P1 signs up, completes the adaptive baseline and sees the live brain build", async ({ browser, page, baseURL }) => {
+    test.setTimeout(420_000);
     const cfg = fixtures(baseURL!).p1;
-    await visitAs(browser, baseURL!, "p1Learner", p => discovery(p, cfg.learnerId, cfg.discovery));
-    await visitAs(browser, baseURL!, "p1Parent", async p => {
-      await p.goto(`/profile-review/${encodeURIComponent(cfg.learnerId)}`);
-      const report = p.getByRole("region", { name: "Discovery assessment report" });
-      for (const [subject, grade] of [[/math|matemáticas/i,4], [/reading|english|lectura/i,7]] as const) {
-        const result = report.locator("section").filter({ hasText: subject }).filter({ hasText: new RegExp(`(?:Grade|Grado) ${grade}\\b`, "i") });
-        await expect(result.first()).toBeVisible();
-      }
-      await p.goto(`/parent/learners/${encodeURIComponent(cfg.learnerId)}`);
-      await expect(p.getByText(cfg.placementTitle, { exact: true })).toBeVisible();
-    });
-  });
-  test("S3 P1 approves placement and sees the live brain build and the learner's supports", async ({ browser, baseURL }) => {
-    const cfg = fixtures(baseURL!).p1;
-    await visitAs(browser, baseURL!, "p1Parent", async p => {
-      const learner = encodeURIComponent(cfg.learnerId);
-      const readRevision = async () => {
-        const response = await p.request.get(`/api/brain/${learner}/clone`);
-        await expect(response).toBeOK();
-        const { data } = await response.json();
-        if (data == null) return 0;
-        expect(data.learnerId).toBe(cfg.learnerId);
-        expect(Number.isInteger(data.version)).toBe(true);
-        return data.version as number;
-      };
-      await p.goto(`/parent/learners/${learner}`);
-      const previousRevision = await readRevision();
-      const proposal = p.getByRole("listitem").filter({ has: p.getByText(cfg.placementTitle, { exact: true }) });
-      await button(proposal, /approve|accept|aprobar|aceptar/i).click();
-      await expect(proposal).toContainText(/approved|applied|aprobada|aplicad/i);
-      await p.goto(`/parent/learners/${learner}/brain-clone-watch`);
-      const watch = p.getByTestId("brain-clone-watch");
-      await expect(watch).toBeVisible();
-      const live = await watch.getAttribute("data-watch-mode") === "live";
-      if (live) await expect(watch).toHaveAttribute("data-brain-status", /^(?:queued|collecting_evidence|validating_evidence|resolving_conflicts|identifying_strengths|estimating_starting_points|selecting_supports|configuring_tutors|generating_profile|review_required|approved|amended)$/);
-      await expect.poll(readRevision, { timeout: 90_000 }).toBeGreaterThan(previousRevision);
-      const main = p.locator("main");
-      for (const fact of [/soccer|fútbol/i, /read.aloud|lectura en voz alta/i, /extended time|tiempo adicional/i, /standard|estándar/i]) {
-        await expect(main).toContainText(fact);
-      }
-    });
+    const learnerId = await test.step("S1 signs up, consents, adds a grade-7 learner and submits the family assessment", () =>
+      signupAndAssess(page, cfg),
+    );
+    const watch = await page.context().newPage();
+    try {
+      const baselineSessionId = await test.step("S2 the new learner signs in and completes the canonical adaptive baseline", () =>
+        learnerBaseline(browser, page, baseURL!, learnerId, cfg.discovery, () =>
+          test.step("S3 the parent sees the live build when baseline finalization queues it", () => observeLiveBrain(watch, learnerId)),
+        ),
+      );
+      const placements = await test.step("S2 the parent receives the math and ELA placement proposals", () =>
+        waitForPlacementRecommendations(page, learnerId, baselineSessionId),
+      );
+      await test.step("S3 the parent approves the math placement", () => approveMathPlacement(page, placements));
+      await test.step("S3 the build finishes and presents the learner's supports", () => verifyBuiltBrain(watch, learnerId));
+    } finally {
+      await watch.close();
+    }
   });
   test("S4 P1 opens a participating, accessible math lesson from Today", async ({ browser, baseURL }) => {
     await visitAs(browser, baseURL!, "p1Learner", p => firstLesson(p, fixtures(baseURL!).p1));
@@ -105,10 +80,13 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
   });
   test("S7 P1 earns a step-up, all three adults see it and the authorized variation takes effect", async ({ browser, baseURL }) => {
     const cfg = fixtures(baseURL!).p1;
+    let priorDeliveryLevel = "";
     await visitAs(browser, baseURL!, "p1Learner", async p => {
       expect(new Set(cfg.masteryLessons.map(l => l.name)).size).toBeGreaterThanOrEqual(3);
       for (const lesson of cfg.masteryLessons) {
-        await openToday(p, lesson.name);
+        const prepared = await openPreparedStudio(p, lesson.name);
+        expect(prepared.renderProfile.chunking, "The mastery fixture must start without the smaller-step chunking support").toBe(false);
+        priorDeliveryLevel = prepared.deliveryLevel;
         expect(lesson.steps.length).toBeGreaterThan(0);
         for (const [index, step] of lesson.steps.entries()) {
           const verdict = await studioResponse(p, step);
@@ -126,20 +104,29 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
     ] as const) {
       await visitAs(browser, baseURL!, actor, async p => {
         await p.goto(path);
-        await expect(p.getByText(cfg.difficultyTitle, { exact: true })).toBeVisible();
+        const card = p.getByRole("listitem").filter({ has: p.getByText(cfg.difficultyTitle, { exact: true }) });
+        await expect(card).toBeVisible();
         if (actor === "p1Caregiver") {
-          const form = p.locator("form").filter({ has: p.getByRole("option", { name: /take a smaller step/i }) });
+          const form = card.locator("form").filter({ has: p.locator('option[value="smallerStep"]') });
           await form.getByRole("combobox").selectOption("smallerStep");
-          await button(form, /record decision/i).click();
-          await expect(p.getByRole("status").filter({ hasText: /decision was recorded/i })).toBeVisible();
-          await p.reload();
-          await expect(p.getByText(/applied|smaller step approved/i).first()).toBeVisible();
+          const [applied] = await Promise.all([
+            p.waitForResponse(response => response.request().method() === "POST" &&
+              /\/api\/bff\/recommendations\/api\/recommendations\/[^/]+\/amend$/.test(new URL(response.url()).pathname)),
+            form.locator('button[type="submit"]').click(),
+          ]);
+          expect(applied.ok(), `Difficulty decision returned HTTP ${applied.status()}`).toBe(true);
+          expect(await applied.json()).toMatchObject({
+            recommendation: { learnerId: cfg.learnerId, title: cfg.difficultyTitle, status: "APPLIED" },
+            variation: { kind: "smaller_step", presentationStep: "half_band" },
+          });
+          await expect(card.getByRole("status").filter({ hasText: /decision was recorded|se registró su decisión/i })).toBeVisible();
         }
       });
     }
     await visitAs(browser, baseURL!, "p1Learner", async p => {
-      await openToday(p, cfg.followUpLesson);
-      await expect(p.getByTestId("studio-envelope-host")).toHaveAttribute("data-delivery-level", cfg.approvedLevel);
+      const prepared = await openPreparedStudio(p, cfg.followUpLesson);
+      expect(prepared.deliveryLevel).toBe(priorDeliveryLevel);
+      expect(prepared.renderProfile.chunking, "The next Studio envelope must apply the newly approved smaller-step support").toBe(true);
     });
   });
   test("S8 P1 opens three distinct reserved lessons during an outage", async ({ browser, baseURL }) => {
@@ -151,15 +138,10 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test("S10 P2 district setup, school import and teacher sign-in produce the 30-seat contract roster", async ({ page, browser, baseURL }) => {
     await districtRoster(browser, baseURL!, page, fixtures(baseURL!).p2);
   });
-  test("S11 P2 school badge opens lessons and the district approver can approve the profile", async ({ page, browser, baseURL }) => {
+  test("S11 P2 a district approver approves the brain and the school badge opens a lesson", async ({ page, browser, baseURL }) => {
     const cfg = fixtures(baseURL!).p2;
-    await schoolBadge(page, cfg.badge);
-    await visitAs(browser, baseURL!, "districtApprover", async p => {
-      await p.goto(`/profile-review/${encodeURIComponent(cfg.learnerId)}`);
-      await p.getByLabel(/reviewed this assessment/i).check();
-      await button(p, /approve this version for learning/i).click();
-      await expect(p.getByText(/approved|ready for learning/i).first()).toBeVisible();
-    });
+    await visitAs(browser, baseURL!, "districtApprover", p => approveDistrictBrain(p, baseURL!, cfg.learnerId));
+    await schoolBadge(page, cfg.badge, cfg.learnerId);
   });
   test("S12 P2 staff, guardian and therapist complete the canonical IEP journey", async ({ browser, baseURL }) => {
     await iepLifecycle(browser, baseURL!, fixtures(baseURL!).p2);

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StudioSequenceClient } from "./StudioSequenceClient";
 
-const { prepare } = vi.hoisted(() => ({ prepare: vi.fn() }));
+const { prepare, cachedReserve } = vi.hoisted(() => ({ prepare: vi.fn(), cachedReserve: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next-intl", () => ({
   useLocale: () => "en",
@@ -34,6 +34,10 @@ vi.mock("@/lib/studio-slices/api", () => ({
 vi.mock("@/components/learner/DiscoveryHoldScreen", () => ({
   DiscoveryHoldScreen: () => <div data-testid="discovery-hold-screen">Discovery hold</div>,
 }));
+vi.mock("@/lib/offline/reserveServiceWorker", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/offline/reserveServiceWorker")>(),
+  getCachedReserveEnvelopeFromWorker: cachedReserve,
+}));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
@@ -43,6 +47,7 @@ describe("web served Studio launch", () => {
     render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
     expect(await screen.findByTestId("discovery-hold-screen")).toBeTruthy();
     expect(screen.queryByTestId("served-sequence")).toBeNull();
+    expect(cachedReserve).not.toHaveBeenCalled();
   });
 
   it("prepares the explicit Today occurrence using the authenticated learner input", async () => {
@@ -78,5 +83,22 @@ describe("web served Studio launch", () => {
     render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
     expect(await screen.findByRole("heading", { name: "Let's get this ready" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("opens a reserve claim directly without preparing a live occurrence", async () => {
+    cachedReserve.mockResolvedValue({
+      learnerId: "authenticated-learner", tenantId: "tenant", reserveItemId: "reserve-1", envelopeId: "envelope-1",
+      tutorSlug: "nova", objectiveId: "math-addition", gradeTarget: "4", deliveryLevel: "4",
+      title: "Saved lesson", learnerContextDigest: "identity-digest",
+      steps: [{ id: "welcome", kind: "welcome", prompt: "Ready?" }],
+      accommodationsApplied: [], gateReceipts: { allPassed: true },
+      createdAt: new Date().toISOString(),
+    });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="offline-reserve" />);
+    expect(await screen.findByTestId("studio-offline-reserve-banner")).toBeTruthy();
+    expect(cachedReserve).toHaveBeenCalledWith({
+      learnerId: "authenticated-learner", tenantId: "tenant", claimId: expect.any(String),
+    });
+    expect(prepare).not.toHaveBeenCalled();
   });
 });

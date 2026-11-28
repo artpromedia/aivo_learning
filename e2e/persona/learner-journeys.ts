@@ -86,28 +86,54 @@ export async function verifyHomework(p: Page, learner: string, id: string) {
   const row = p.getByTestId(`parent-uploaded-homework-${id}`);
   await row.locator('button[aria-expanded="false"]').click();
   const review = row.getByRole("region").filter({ hasText: /14\s*\+\s*9/ });
-  await expect(review).toContainText(/(?:minutes| minutos)[^·]*·\s*\d+(?:[.,]\d+)?\s*$/im);
+  await expect(review.getByText(/^(?:Homework Helper minutes left this month|Minutos disponibles este mes)\s*·\s*(?:\d+(?:[.,]\d+)?|Unlimited|Sin límite)$/i)).toBeVisible();
   await expect(review.locator("ul li").first()).toBeVisible();
-  await expect(review).toContainText(/no solution was shown|no se (mostró|reveló)|not shown/i);
+  await expect(review).toContainText(/No solution was shown|No se mostró ninguna solución/i);
   await button(review, /photo|foto/i).click();
   await expect(review.getByRole("img")).toBeVisible();
 }
+
+export async function openPreparedStudio(p: Page, lesson: string) {
+  const [prepared] = await Promise.all([
+    p.waitForResponse(response => response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/bff/learning/api/learning/lesson-studio/prepare"),
+    openToday(p, lesson),
+  ]);
+  expect(prepared.ok(), `Studio preparation for "${lesson}" returned HTTP ${prepared.status()}`).toBe(true);
+  const { envelope } = await prepared.json() as {
+    envelope: { envelopeId: string; deliveryLevel: string; renderProfile: { chunking: boolean } };
+  };
+  expect(envelope, `Studio preparation for "${lesson}" must include a served envelope`).toBeDefined();
+  await expect(p.getByTestId("studio-envelope-host")).toHaveAttribute("data-envelope-id", envelope.envelopeId);
+  return envelope;
+}
+
 export async function offline(p: Page, titles: string[]) {
+  expect(titles).toHaveLength(3);
   expect(new Set(titles).size).toBe(3);
   await p.goto("/learner");
-  await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await expect(p.getByText(/ready.*offline|available offline|disponibles? sin conexión/i).first()).toBeVisible();
+  const start = p.getByTestId("studio-offline-reserve-start");
+  await expect(start).toBeVisible({ timeout: 60_000 });
   await p.context().setOffline(true);
   try {
     const seen = new Set<string>();
-    for (const title of titles) {
-      await openToday(p, title);
-      await expect(p.getByRole("heading", { name: title, exact: true })).toBeVisible();
-      const id = await p.getByTestId("studio-envelope-host").getAttribute("data-envelope-id");
-      expect(id).toBeTruthy(); seen.add(id!);
+    const servedTitles: string[] = [];
+    for (let index = 0; index < titles.length; index++) {
+      if (index > 0) await p.goto("/learner");
+      await start.click();
+      await expect(p.getByTestId("studio-offline-reserve-banner")).toBeVisible();
+      const host = p.getByTestId("studio-envelope-host");
+      await expect(host).toHaveAttribute("data-envelope-id", /.+/);
+      const id = (await host.getAttribute("data-envelope-id"))!;
+      expect(seen.has(id), "Each offline open must claim a different reserve envelope").toBe(false);
+      seen.add(id);
+      const title = await host.getByRole("heading", { level: 1 }).innerText();
+      servedTitles.push(title);
     }
-    expect(seen.size).toBe(3);
-  } finally { await p.context().setOffline(false); }
+    expect(servedTitles.sort()).toEqual([...titles].sort());
+  } finally {
+    await p.context().setOffline(false);
+  }
 }
 export async function captions(p: Page, cfg: PersonaData["p1"]) {
   expect(cfg.explainer.map(x => x.locale).sort()).toEqual(["en", "es"]);

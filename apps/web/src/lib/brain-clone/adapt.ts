@@ -13,6 +13,9 @@
  * It accepts a minimal structural type so it stays independently type-checkable and unit-testable.
  */
 
+import { createTranslator } from "next-intl";
+import { brainNarration } from "../../../messages/en.json";
+import type { NarrationTranslator } from "./narration";
 import { buildProvenance, evidence } from "./provenance";
 import { type Decision, type EvidenceRef, type ProfileCategory, type SourceType } from "./types";
 
@@ -41,6 +44,11 @@ export interface AdaptOptions {
    * shown as an AIVO inference.
    */
   completeSources?: readonly SourceType[];
+  localization?: {
+    locale: string;
+    translate: NarrationTranslator;
+    mastery: (level: "new" | "building" | "on_grade" | "advanced") => string;
+  };
 }
 
 type ParentTopic = "sensory" | "energy" | "interests" | "general";
@@ -74,18 +82,78 @@ export function classifySupport(label: string): ProfileCategory {
   return "accommodations";
 }
 
-function supportEffects(category: ProfileCategory, label: string): string[] {
+const english = createTranslator({ locale: "en", messages: brainNarration.decisions });
+
+const profileLabelKeys: Readonly<Record<string, string>> = {
+  "read aloud": "readAloud",
+  "readaloud": "readAloud",
+  "read aloud support": "readAloud",
+  "extended time": "extendedTime",
+  "extra time": "extendedTime",
+  "aac": "aac",
+  "aac responses": "aac",
+  "sensory breaks": "sensoryBreaks",
+  "movement break": "movementBreak",
+  "movement breaks": "movementBreak",
+  "quiet break": "quietBreak",
+  "short break": "shortBreak",
+  "quiet space": "quietSpace",
+  "short tasks": "shortTasks",
+  "visual timer": "visualTimer",
+  "fidget tool": "fidgetTool",
+  "earning rewards": "rewards",
+  "loud noises": "loudNoises",
+  "bright lights": "brightLights",
+  "crowded spaces": "crowdedSpaces",
+  "certain textures": "textures",
+  "strong smells": "smells",
+  "unexpected touch": "touch",
+  "highly sensitive": "highlySensitive",
+  "sensitive": "sensitive",
+  "mild": "mild",
+  "balanced": "balanced",
+  "standard": "standard",
+  "low stimulation": "lowStimulation",
+  "books & stories": "books",
+  "building": "building",
+  "art & drawing": "art",
+  "music": "music",
+  "space": "space",
+  "sports": "sports",
+  "soccer": "soccer",
+};
+
+function displayLabel(value: string, localization: AdaptOptions["localization"]): string {
+  // Free-text reports may be in any language. Only translate known generated labels.
+  if (!localization) return value;
+  const key = profileLabelKeys[value.trim().toLowerCase().replace(/[_-]+/g, " ")];
+  return key ? localization.translate(`labels.${key}`) : value;
+}
+
+function displayLevel(value: string, localization: AdaptOptions["localization"]): string {
+  switch (value) {
+    case "new":
+    case "building":
+    case "on_grade":
+    case "advanced":
+      return localization?.mastery(value) ?? value;
+    default:
+      return value;
+  }
+}
+
+function supportEffects(t: NarrationTranslator, category: ProfileCategory, label: string): string[] {
   switch (category) {
     case "communication":
-      return [`Accept ${label} as a valid way to respond`, "Keep grade-level learning targets"];
+      return [t("communicationEffect", { label }), t("keepTargets")];
     case "sensory_support":
-      return [`Offer ${label} when needed`, "Reduce sensory load without lowering expectations"];
+      return [t("offerWhenNeeded", { label }), t("reduceSensoryLoad")];
     case "attention_pacing":
-      return [`Apply ${label}`, "Break lessons into shorter segments"];
+      return [t("applySupport", { label }), t("shorterSegments")];
     case "accessibility":
-      return [`Offer ${label}`, "Reduce unnecessary load in non-target subjects", "Preserve grade-level targets"];
+      return [t("offerSupport", { label }), t("reduceUnnecessaryLoad"), t("keepTargets")];
     default:
-      return [`Apply ${label} where it helps`, "Keep grade-level learning targets"];
+      return [t("applyWhereUseful", { label }), t("keepTargets")];
   }
 }
 
@@ -95,15 +163,20 @@ function supportEffects(category: ProfileCategory, label: string): string[] {
  */
 export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Decision[] {
   const decisions: Decision[] = [];
+  const localization = opts.localization;
+  const t = localization?.translate ?? english;
+  const list = new Intl.ListFormat(localization?.locale ?? "en", { type: "conjunction" });
+  const label = (value: string) => displayLabel(value, localization);
 
   // Strengths (strengths-first; prompt §6 Stage 3).
   for (const sp of p.superpowers) {
+    const value = label(sp);
     decisions.push({
       id: `strength_${slug(sp)}`,
       category: "strengths",
-      title: `${cap(sp)} strength`,
-      summary: `AIVO will build on this strength: ${sp}.`,
-      whatChanges: [`Lead with ${sp} where it helps engagement`],
+      title: t("strengthTitle", { label: cap(value) }),
+      summary: t("strengthSummary", { label: value }),
+      whatChanges: [t("strengthEffect", { label: value })],
       provenance: buildProvenance(cite(p, opts, "interests", ["learner_baseline", "parent_report"])),
     });
   }
@@ -112,60 +185,64 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
   decisions.push({
     id: "start_reading",
     category: "academic_starting_points",
-    title: "Reading starting point",
-    summary: `Reading begins at a ${p.comfort.reading} level so lessons feel achievable.`,
-    whatChanges: ["Start reading where success is likely", "Adjust as AIVO sees more evidence"],
+    title: t("readingTitle"),
+    summary: t("readingSummary", { level: displayLevel(p.comfort.reading, localization) }),
+    whatChanges: [t("readingEffect"), t("adjustEvidence")],
     provenance: buildProvenance(cite(p, opts, "general", ["learner_baseline", "parent_report"]).filter((e, _i, all) => all.length === 1 || e.source !== "parent_report")),
   });
   decisions.push({
     id: "start_math",
     category: "academic_starting_points",
-    title: "Math starting point",
-    summary: `Math begins at a ${p.comfort.math} level so lessons feel achievable.`,
-    whatChanges: ["Start math where success is likely", "Adjust as AIVO sees more evidence"],
+    title: t("mathTitle"),
+    summary: t("mathSummary", { level: displayLevel(p.comfort.math, localization) }),
+    whatChanges: [t("mathEffect"), t("adjustEvidence")],
     provenance: buildProvenance(cite(p, opts, "general", ["learner_baseline", "parent_report"]).filter((e, _i, all) => all.length === 1 || e.source !== "parent_report")),
   });
 
   // Supports (prompt §6 Stage 4).
   for (const sup of p.supports) {
     const category = classifySupport(sup);
+    const value = label(sup);
     const sources = cite(p, opts, "general", opts.hasIep ? ["parent_report", "iep_document"] : ["parent_report"]);
     decisions.push({
       id: `support_${slug(sup)}`,
       category,
-      title: `${cap(sup)} added`,
-      summary: `AIVO is adding ${sup} so learning is easier to access.`,
-      whatChanges: supportEffects(category, sup),
+      title: t("supportTitle", { label: cap(value) }),
+      summary: t("supportSummary", { label: value }),
+      whatChanges: supportEffects(t, category, value),
       provenance: buildProvenance(sources),
     });
   }
 
   // Sensory + attention/pacing.
+  const pattern = cap(label(p.sensory.pattern));
+  const sensitivities = list.format(p.sensory.sensitivities.filter(Boolean).map(label));
   decisions.push({
     id: "sensory_profile",
     category: "sensory_support",
-    title: "Sensory presentation tuned",
-    summary: `${cap(p.sensory.pattern)} presentation, easing ${list(p.sensory.sensitivities)}.`,
-    whatChanges: ["Tune visuals, sound, and motion to comfort", "Offer sensory breaks"],
+    title: t("sensoryTitle"),
+    summary: sensitivities ? t("sensorySummary", { pattern, sensitivities }) : t("sensorySummaryWithoutDetails", { pattern }),
+    whatChanges: [t("sensoryComfort"), t("sensoryBreaks")],
     provenance: buildProvenance(cite(p, opts, "sensory", ["parent_report"])),
   });
   decisions.push({
     id: "attention_pacing",
     category: "attention_pacing",
-    title: "Pacing set to focus windows",
-    summary: `About ${p.attention.focusWindowMin} minutes of focus with ${p.attention.breakStyle} breaks.`,
-    whatChanges: [`Keep segments near ${p.attention.focusWindowMin} minutes`, "Offer breaks before fatigue"],
+    title: t("pacingTitle"),
+    summary: t("pacingSummary", { minutes: p.attention.focusWindowMin, style: label(p.attention.breakStyle) }),
+    whatChanges: [t("pacingSegments", { minutes: p.attention.focusWindowMin }), t("pacingBreaks")],
     provenance: buildProvenance(cite(p, opts, "energy", ["parent_report"])),
   });
 
   // Motivation.
   if (p.motivators.length) {
+    const themes = list.format(p.motivators.filter(Boolean).map(label));
     decisions.push({
       id: "motivation",
       category: "motivation",
-      title: "Motivational themes set",
-      summary: `Lessons lean on ${list(p.motivators)}.`,
-      whatChanges: [`Theme activities around ${list(p.motivators)}`],
+      title: t("motivationTitle"),
+      summary: t("motivationSummary", { themes }),
+      whatChanges: [t("motivationEffect", { themes })],
       provenance: buildProvenance(cite(p, opts, "interests", ["parent_report"])),
     });
   }
@@ -174,9 +251,9 @@ export function profileToDecisions(p: ProfileLike, opts: AdaptOptions = {}): Dec
   decisions.push({
     id: "tutor_persona",
     category: "tutor_strategies",
-    title: `Tutor style: ${p.tutorPersona}`,
-    summary: `AIVO suggests a ${p.tutorPersona} tutoring style; it will adjust as it learns more.`,
-    whatChanges: ["Every tutor uses the same profile", "Each highlights what matters for its subject"],
+    title: t("tutorTitle", { style: p.tutorPersona }),
+    summary: t("tutorSummary", { style: p.tutorPersona }),
+    whatChanges: [t("sameProfile"), t("subjectProfile")],
     provenance: buildProvenance([evidence("system_inference")]),
   });
 
@@ -188,10 +265,4 @@ function slug(s: string): string {
 }
 function cap(s: string): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-function list(items: string[]): string {
-  const xs = items.filter(Boolean);
-  if (xs.length <= 1) return xs[0] ?? "";
-  if (xs.length === 2) return `${xs[0]} and ${xs[1]}`;
-  return `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`;
 }

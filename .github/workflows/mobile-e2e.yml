@@ -129,9 +129,9 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: "Which flow set to run (post-deploy = the auth+deeplink post-deploy scope)"
+        description: "Which flow set to run (persona-acceptance uses the seeded S8 and S13 tasks)"
         type: choice
-        options: [full, deeplink, auth, post-deploy, smoke, release-critical]
+        options: [full, deeplink, auth, post-deploy, smoke, release-critical, persona-acceptance]
         default: full
       platform:
         description: "Which device platform(s) to run"
@@ -210,6 +210,10 @@ env:
   MAESTRO_STAGE_TASK_ID: ${{ vars.MAESTRO_STAGE_TASK_ID }}
   MAESTRO_STAGE_WRONG_OPTION: ${{ vars.MAESTRO_STAGE_WRONG_OPTION }}
   MAESTRO_STAGE_CORRECT_OPTION: ${{ vars.MAESTRO_STAGE_CORRECT_OPTION }}
+  MAESTRO_S8_PROMPT_1: ${{ vars.MAESTRO_S8_PROMPT_1 }}
+  MAESTRO_S8_PROMPT_2: ${{ vars.MAESTRO_S8_PROMPT_2 }}
+  MAESTRO_S8_PROMPT_3: ${{ vars.MAESTRO_S8_PROMPT_3 }}
+  MAESTRO_S13_TASK_ID: ${{ vars.MAESTRO_S13_TASK_ID }}
 
 jobs:
   # ── Secretless planning (delta gap B) ──────────────────────────────────────
@@ -1358,6 +1362,7 @@ jobs:
       # addresses on the dev instance.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+      EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO: ${{ needs.plan.outputs.suite == 'persona-acceptance' && 'true' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1498,7 +1503,7 @@ jobs:
       # does not come back OK is checked once more by itself before it is
       # reported: syntax is deterministic, so the second look can only clear
       # a start-up hiccup of a busy runner, never hide a malformed flow.
-      - name: Maestro syntax check (all flows + helpers)
+      - name: Maestro syntax check (flows, acceptance and helpers)
         working-directory: ${{ github.workspace }}
         run: |
           check_flow() {
@@ -1514,7 +1519,7 @@ jobs:
           # "$1" belongs to the bash that xargs starts, so it must stay in
           # single quotes here.
           # shellcheck disable=SC2016
-          printf '%s\0' apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml \
+          printf '%s\0' apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/acceptance/*.yaml apps/mobile/.maestro/helpers/*.yaml \
             | xargs -0 -n 1 -P "$(( $(nproc) * 2 ))" bash -c 'check_flow "$1"' _
 
       # Toolchain manifest (directive Phase 5.2) — shipped with the APK
@@ -3258,6 +3263,7 @@ jobs:
       # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-build.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+      EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO: ${{ needs.plan.outputs.suite == 'persona-acceptance' && 'true' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:

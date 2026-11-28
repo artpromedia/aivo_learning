@@ -186,6 +186,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const router = useRouter();
   const locale = useLocale();
   const narration = useTranslations("brainNarration");
+  const decisionCopy = useTranslations("brainNarration.decisions");
+  const masteryCopy = useTranslations("common.mastery");
   const { toast } = useToast();
   const reducedMotion = usePrefersReducedMotion();
 
@@ -235,6 +237,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
     const decisions: Decision[] = profileToDecisions(profile, {
       hasIep: ready?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false,
       completeSources: ready?.sources.filter((s) => s.status === "complete").map((s) => s.type),
+      localization: { locale, translate: decisionCopy, mastery: masteryCopy },
     });
     return buildStoryboard({
       learnerFirstName: firstName,
@@ -244,7 +247,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       localization: { locale, translate: narration },
       live: mode === "live" ? { status, failed } : undefined,
     });
-  }, [profile, ready, firstName, mode, signature, status, failed, locale, narration]);
+  }, [profile, ready, firstName, mode, signature, status, failed, locale, narration, decisionCopy, masteryCopy]);
 
   // LIVE: poll the durable status; advance is driven by the backend, never a timer.
   React.useEffect(() => {

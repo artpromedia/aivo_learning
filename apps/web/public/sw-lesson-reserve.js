@@ -1,53 +1,66 @@
 /**
- * WS6.5 — Web Service Worker for the lookahead lesson reserve.
- *
- * Caches the learner's next reserve envelope(s) with an explicit TTL expiry
- * timestamp (`X-Aivo-Reserve-Expires-At`, default 7 days), serves a valid,
- * unexpired, gate-certified cached envelope when the network fails, and
- * supports `PURGE_LEARNER_RESERVE` on sign-out / account switch to respect
- * the minor device data policy.
+ * Stores verified lesson reserves and the two documents needed to open them
+ * offline. Cache Storage keeps both the active learner and envelope claims
+ * across worker restarts.
  */
-
-const CACHE_NAME = "aivo-lesson-reserve-v1";
-const DEFAULT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const CACHE_NAME = "aivo-lesson-reserve-v2";
+const ASSET_CACHE_NAME = "aivo-studio-shell-assets-v1";
+const DEFAULT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const SYNTHETIC_PREFIX = "/__aivo_reserve__/";
-
-const RESERVE_API_PATTERNS = [
-  "/api/bff/learning/api/learning/lesson-reserve",
-  "/api/learning/lesson-reserve",
-];
-
-function isReserveApiUrl(urlString) {
-  try {
-    const url = new URL(urlString, self.location ? self.location.origin : "https://localhost");
-    return RESERVE_API_PATTERNS.some((prefix) => url.pathname.startsWith(prefix));
-  } catch {
-    return false;
-  }
-}
+const ORIGIN = self.location.origin;
+const ACTIVE_LEARNER = new URL("/__aivo_reserve_meta__/active", ORIGIN).href;
+const SHELL_PREFIX = "/__aivo_reserve_shell__/";
+const RESERVE_STUDIO_PATH = "/learner/studio/offline-reserve";
+const identifier = /^[\w-]{1,200}$/;
 
 function hasPassingGateReceipts(envelope) {
-  const receipts = envelope && envelope.gateReceipts;
-  if (!receipts || typeof receipts !== "object") return false;
-  if (receipts.allPassed !== true) return false;
-  const gates = ["readability", "grounding", "safety", "accommodations", "disclosure"];
-  for (const key of gates) {
-    if (receipts[key] !== undefined && (!receipts[key] || receipts[key].passed !== true)) {
-      return false;
-    }
-  }
-  return true;
+  const receipts = envelope?.gateReceipts;
+  if (!receipts || receipts.allPassed !== true) return false;
+  return ["readability", "grounding", "safety", "accommodations", "disclosure"].every(
+    key => receipts[key] === undefined || receipts[key]?.passed === true,
+  );
 }
 
-function isExpiredIso(isoString, nowMs) {
-  const ts = Date.parse(isoString);
-  if (!Number.isFinite(ts)) return true;
-  return ts <= nowMs;
+function isExpiredIso(value, now = Date.now()) {
+  const expiry = Date.parse(value);
+  return !Number.isFinite(expiry) || expiry <= now;
 }
 
-function syntheticEnvelopeUrl(learnerId, envelopeId) {
-  const origin = self.location ? self.location.origin : "https://localhost";
-  return `${origin}${SYNTHETIC_PREFIX}${encodeURIComponent(String(learnerId))}/${encodeURIComponent(String(envelopeId))}`;
+function learnerEnvelopePrefix(learnerId) {
+  return SYNTHETIC_PREFIX + encodeURIComponent(learnerId) + "/";
+}
+
+function envelopeUrl(learnerId, envelopeId) {
+  return new URL(learnerEnvelopePrefix(learnerId) + encodeURIComponent(envelopeId), ORIGIN).href;
+}
+
+function shellUrl(learnerId, basePath, pathname) {
+  const kind = pathname.endsWith(RESERVE_STUDIO_PATH) ? "studio" : "today";
+  return new URL(SHELL_PREFIX + encodeURIComponent(learnerId) + "/" + encodeURIComponent(basePath) + "/" + kind, ORIGIN).href;
+}
+
+function learnerPath(pathname) {
+  return /^(?<locale>\/[a-z]{2}(?:-[A-Za-z]{2,8})?)?(?<path>\/learner(?:\/studio(?:\/[^/]+)?)?)$/.exec(pathname)?.groups;
+}
+
+async function activeLearner(cache) {
+  const response = await cache.match(ACTIVE_LEARNER);
+  const active = await response?.json();
+  return active && !isExpiredIso(active.expiresAt) ? active : null;
+}
+
+function sameLearner(active, { learnerId, tenantId }) {
+  return active?.learnerId === learnerId && (tenantId == null || active.tenantId === tenantId);
+}
+
+// Reserve opens and fills are serialized so two simultaneous opens cannot
+// claim the same lesson, or race a purge and put the learner's data back.
+let pending = Promise.resolve();
+let sessionGeneration = 0;
+function update(run) {
+  const result = pending.then(run);
+  pending = result.catch(() => undefined);
+  return result;
 }
 
 self.addEventListener("install", (event) => {
@@ -55,210 +68,234 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(
-        names
-          .filter((name) => name.startsWith("aivo-lesson-reserve-") && name !== CACHE_NAME)
-          .map((name) => caches.delete(name)),
-      ),
-    ).then(() => self.clients.claim()),
-  );
+  event.waitUntil(caches.keys().then((names) => Promise.all(
+    names.filter(name => name.startsWith("aivo-lesson-reserve-") && name !== CACHE_NAME)
+      .map(name => caches.delete(name)),
+  )).then(() => self.clients.claim()));
 });
 
-async function cacheReserveEnvelopes(payload) {
-  const learnerId = payload && payload.learnerId ? String(payload.learnerId) : "";
-  const envelopes = Array.isArray(payload && payload.envelopes) ? payload.envelopes : [];
-  const ttlMs = Number.isFinite(payload && payload.ttlMs) && payload.ttlMs > 0 ? payload.ttlMs : DEFAULT_TTL_MS;
-  if (!learnerId) return { ok: false, cachedCount: 0 };
-
-  const nowMs = Date.now();
-  const maxExpMs = nowMs + ttlMs;
+async function cacheReserveEnvelopes({ learnerId, tenantId, envelopes, ttlMs }) {
   const cache = await caches.open(CACHE_NAME);
+  const active = await activeLearner(cache);
+  if (!sameLearner(active, { learnerId, tenantId })) return { ok: false, cachedCount: 0 };
+
+  const now = Date.now();
+  const maxExpiry = now + (Number.isFinite(ttlMs) && ttlMs > 0 ? Math.min(ttlMs, DEFAULT_TTL_MS) : DEFAULT_TTL_MS);
   let cachedCount = 0;
+  for (const env of Array.isArray(envelopes) ? envelopes : []) {
+    if (env?.learnerId !== learnerId || env.tenantId !== active.tenantId ||
+        typeof env.envelopeId !== "string" || !env.envelopeId.trim() || env.envelopeId.length > 160 ||
+        !hasPassingGateReceipts(env)) continue;
+    const effectiveExpiry = Math.min(Date.parse(env.expiresAt), maxExpiry);
+    if (!Number.isFinite(effectiveExpiry) || effectiveExpiry <= now) continue;
 
-  for (const env of envelopes) {
-    if (!env || !env.envelopeId || !hasPassingGateReceipts(env)) continue;
-    const rawExp = env.expiresAt ? Date.parse(env.expiresAt) : maxExpMs;
-    const effectiveExp = Number.isFinite(rawExp) ? Math.min(rawExp, maxExpMs) : maxExpMs;
-    if (effectiveExp <= nowMs) continue;
-
-    const expiresAt = new Date(effectiveExp).toISOString();
-    const stored = { ...env, expiresAt };
-    const headers = new Headers({
-      "Content-Type": "application/json",
-      "X-Aivo-Reserve-Expires-At": expiresAt,
-      "X-Aivo-Reserve-Learner-Id": learnerId,
-      "X-Aivo-Reserve-Tutor-Slug": String(env.tutorSlug || ""),
-      "X-Aivo-Reserve-Context-Digest": String(env.learnerContextDigest || ""),
-      "X-Aivo-Reserve-Source": "service-worker-cache",
-    });
-    await cache.put(
-      syntheticEnvelopeUrl(learnerId, env.envelopeId),
-      new Response(JSON.stringify(stored), { status: 200, headers }),
-    );
+    const key = envelopeUrl(learnerId, env.envelopeId);
+    const previous = await cache.match(key);
+    // The server can offer the same ID again until responses sync. Preserve its
+    // original claim on refresh, even when an answer has yet to be recorded.
+    if (previous?.headers.has("X-Aivo-Reserve-Claim-Id")) continue;
+    const expiresAt = new Date(effectiveExpiry).toISOString();
+    await cache.put(key, new Response(JSON.stringify({ ...env, expiresAt }), {
+      headers: {
+        "Content-Type": "application/json",
+        "X-Aivo-Reserve-Expires-At": expiresAt,
+        "X-Aivo-Reserve-Learner-Id": learnerId,
+        "X-Aivo-Reserve-Source": "service-worker-cache",
+      },
+    }));
     cachedCount += 1;
   }
-
   return { ok: true, cachedCount };
 }
 
-async function getCachedReserveEnvelope(payload) {
-  const learnerId = payload && payload.learnerId ? String(payload.learnerId) : "";
-  const tutorSlug = payload && payload.tutorSlug ? String(payload.tutorSlug) : null;
-  const expectedContextDigest =
-    payload && payload.expectedContextDigest !== undefined ? payload.expectedContextDigest : undefined;
-  if (!learnerId) return { ok: false, envelope: null };
-
-  const nowMs = Date.now();
+async function getCachedReserveEnvelope({ learnerId, tenantId, tutorSlug, expectedContextDigest, claimId }) {
   const cache = await caches.open(CACHE_NAME);
-  const requests = await cache.keys();
-  const prefix = `${SYNTHETIC_PREFIX}${encodeURIComponent(learnerId)}/`;
+  const active = await activeLearner(cache);
+  if (!sameLearner(active, { learnerId, tenantId })) return { ok: false, envelope: null };
 
-  for (const req of requests) {
-    const url = new URL(req.url);
-    if (!url.pathname.startsWith(prefix)) continue;
-    const res = await cache.match(req);
+  let next;
+  for (const key of await cache.keys()) {
+    if (!new URL(key.url).pathname.startsWith(learnerEnvelopePrefix(learnerId))) continue;
+    const res = await cache.match(key);
     if (!res) continue;
-
-    const expiresHeader = res.headers.get("X-Aivo-Reserve-Expires-At");
-    if (!expiresHeader || isExpiredIso(expiresHeader, nowMs)) {
-      await cache.delete(req);
+    const claimed = res.headers.get("X-Aivo-Reserve-Claim-Id");
+    if (isExpiredIso(res.headers.get("X-Aivo-Reserve-Expires-At"))) {
+      await cache.delete(key);
       continue;
     }
-    if (tutorSlug && res.headers.get("X-Aivo-Reserve-Tutor-Slug") !== tutorSlug) continue;
+    if (claimed && claimed !== claimId) continue;
 
     try {
-      const env = await res.json();
-      if (!env || isExpiredIso(env.expiresAt, nowMs) || !hasPassingGateReceipts(env)) {
-        await cache.delete(req);
+      const envelope = await res.json();
+      if (envelope.learnerId !== learnerId || envelope.tenantId !== active.tenantId ||
+          isExpiredIso(envelope.expiresAt) || !hasPassingGateReceipts(envelope)) {
+        await cache.delete(key);
         continue;
       }
-      if (
-        expectedContextDigest !== undefined &&
-        expectedContextDigest !== null &&
-        env.learnerContextDigest !== expectedContextDigest
-      ) {
-        continue;
-      }
-      return { ok: true, envelope: env };
+      if ((tutorSlug && envelope.tutorSlug !== tutorSlug) ||
+          (expectedContextDigest != null && envelope.learnerContextDigest !== expectedContextDigest)) continue;
+      // A retry of this open returns its first claim, even if earlier entries
+      // were filled while the worker response was in flight.
+      if (claimed === claimId && claimed) return { ok: true, envelope };
+      next ??= { envelope, key, headers: res.headers };
+      if (!claimId) break;
     } catch {
-      await cache.delete(req);
+      await cache.delete(key);
     }
   }
-  return { ok: false, envelope: null };
+  if (!next) return { ok: false, envelope: null };
+  if (claimId) {
+    const headers = new Headers(next.headers);
+    headers.set("X-Aivo-Reserve-Claim-Id", claimId);
+    await cache.put(next.key, new Response(JSON.stringify(next.envelope), { headers }));
+  }
+  return { ok: true, envelope: next.envelope };
 }
 
 async function purgeLearnerReserve(learnerId) {
   const cache = await caches.open(CACHE_NAME);
-  const requests = await cache.keys();
-  let purgedCount = 0;
-
-  if (!learnerId) {
-    for (const req of requests) {
-      await cache.delete(req);
-      purgedCount += 1;
-    }
-    await caches.delete(CACHE_NAME);
-    return { ok: true, purgedCount };
-  }
-
-  const targetLearner = String(learnerId);
-  const prefix = `${SYNTHETIC_PREFIX}${encodeURIComponent(targetLearner)}/`;
-  for (const req of requests) {
-    const url = new URL(req.url);
-    const res = await cache.match(req);
-    const headerLearner = res ? res.headers.get("X-Aivo-Reserve-Learner-Id") : null;
-    if (url.pathname.startsWith(prefix) || headerLearner === targetLearner) {
-      await cache.delete(req);
-      purgedCount += 1;
-    }
-  }
+  const response = await cache.match(ACTIVE_LEARNER);
+  const active = await response?.json();
+  if (learnerId && active?.learnerId !== learnerId) return { ok: true, purgedCount: 0 };
+  const purgedCount = (await cache.keys()).length;
+  await caches.delete(CACHE_NAME);
   return { ok: true, purgedCount };
+}
+
+async function warmLearnerShell({ learnerId, tenantId, basePath }, generation) {
+  if (!identifier.test(learnerId ?? "") || !identifier.test(tenantId ?? "") ||
+      typeof basePath !== "string" || !learnerPath(basePath) || !basePath.endsWith("/learner")) {
+    return { ok: false };
+  }
+
+  const paths = [basePath, basePath + "/studio/offline-reserve"];
+  const documents = await Promise.all(paths.map(async (path) => {
+    const response = await fetch(new URL(path, ORIGIN), { credentials: "same-origin", cache: "no-store", redirect: "error" });
+    if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return null;
+    const html = await response.clone().text();
+    // A signed-out/default shell can return HTML too. Only an authenticated
+    // LearnerAppShell rendered for this identity may become an offline document.
+    if (!html.includes(`data-offline-learner-scope="${tenantId}:${learnerId}"`)) return null;
+    return { path, response, html };
+  }));
+  if (documents.some(doc => doc === null)) return { ok: false };
+
+  // Preload the hashed chunks/styles referenced by both documents. Their
+  // same-origin static paths carry no learner content.
+  const assets = new Set();
+  for (const { html } of documents) {
+    for (const [, path] of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
+      const url = new URL(path, ORIGIN);
+      if (url.origin === ORIGIN && url.pathname.startsWith("/_next/static/")) assets.add(url.href);
+    }
+  }
+  const assetCache = await caches.open(ASSET_CACHE_NAME);
+  await Promise.all([...assets].map(async (url) => {
+    if (await assetCache.match(url)) return;
+    const response = await fetch(url, { credentials: "omit", redirect: "error" });
+    if (!response.ok) throw new Error("Offline shell asset unavailable");
+    await assetCache.put(url, response);
+  }));
+
+  if (generation !== sessionGeneration) return { ok: false };
+  let cache = await caches.open(CACHE_NAME);
+  const active = await activeLearner(cache);
+  if (!sameLearner(active, { learnerId, tenantId })) {
+    await caches.delete(CACHE_NAME);
+    cache = await caches.open(CACHE_NAME);
+  }
+  for (const { path, response } of documents) {
+    await cache.put(shellUrl(learnerId, basePath, path), response);
+  }
+  await cache.put(ACTIVE_LEARNER, new Response(JSON.stringify({
+    learnerId,
+    tenantId,
+    expiresAt: new Date(Date.now() + DEFAULT_TTL_MS).toISOString(),
+  }), { headers: { "X-Aivo-Reserve-Learner-Id": learnerId } }));
+  return { ok: true };
 }
 
 self.addEventListener("message", (event) => {
   const data = event.data || {};
-  const reply = (body) => {
-    if (event.ports && event.ports[0]) {
-      event.ports[0].postMessage(body);
+  const reply = (body) => event.ports?.[0]?.postMessage(body);
+  let run;
+  switch (data.type) {
+    case "WARM_LEARNER_RESERVE_SHELL": {
+      if (!event.source?.url) return;
+      const source = new URL(event.source.url);
+      if (source.origin !== ORIGIN || !/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,8})?\/)?learner(?:\/|$)/.test(source.pathname) ||
+          /\/learner\/(?:exit|pin)(?:\/|$)/.test(source.pathname)) return;
+      const generation = sessionGeneration;
+      run = () => warmLearnerShell(data, generation);
+      break;
     }
-  };
-
-  if (data.type === "CACHE_RESERVE_ENVELOPES") {
-    event.waitUntil(cacheReserveEnvelopes(data).then(reply));
-    return;
+    case "CACHE_RESERVE_ENVELOPES":
+      run = () => cacheReserveEnvelopes(data);
+      break;
+    case "GET_CACHED_RESERVE_ENVELOPE":
+      if (data.claimId && !identifier.test(data.claimId)) return;
+      run = () => getCachedReserveEnvelope(data);
+      break;
+    case "PURGE_LEARNER_RESERVE":
+      sessionGeneration += 1;
+      run = () => purgeLearnerReserve(data.learnerId);
+      break;
+    default:
+      return;
   }
-  if (data.type === "GET_CACHED_RESERVE_ENVELOPE") {
-    event.waitUntil(getCachedReserveEnvelope(data).then(reply));
-    return;
-  }
-  if (data.type === "PURGE_LEARNER_RESERVE") {
-    event.waitUntil(purgeLearnerReserve(data.learnerId).then(reply));
-  }
+  event.waitUntil(update(run).then(reply, () => reply({ ok: false })));
 });
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (!request || request.method !== "GET" || !isReserveApiUrl(request.url)) return;
+  if (!request) return;
+  const url = new URL(request.url);
+  if (url.origin !== ORIGIN) return;
 
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const networkResponse = await fetch(request);
-        if (networkResponse && networkResponse.ok) {
-          const clone = networkResponse.clone();
-          try {
-            const body = await clone.json();
-            const nowMs = Date.now();
-            const expiresAt =
-              body && typeof body.expiresAt === "string" && !isExpiredIso(body.expiresAt, nowMs)
-                ? body.expiresAt
-                : new Date(nowMs + DEFAULT_TTL_MS).toISOString();
-            const headers = new Headers(networkResponse.headers);
-            headers.set("X-Aivo-Reserve-Expires-At", expiresAt);
-            if (body && body.learnerId) {
-              headers.set("X-Aivo-Reserve-Learner-Id", String(body.learnerId));
-            }
-            await cache.put(
-              request,
-              new Response(JSON.stringify(body), { status: 200, headers }),
-            );
-          } catch {
-            /* non-JSON response: do not cache */
-          }
-          return networkResponse;
-        }
-        throw new Error(`HTTP ${networkResponse ? networkResponse.status : "error"}`);
-      } catch {
-        const cached = await cache.match(request);
-        if (cached) {
-          const nowMs = Date.now();
-          const exp = cached.headers.get("X-Aivo-Reserve-Expires-At");
-          if (!exp || isExpiredIso(exp, nowMs)) {
-            await cache.delete(request);
-          } else {
-            try {
-              const payload = await cached.clone().json();
-              const valid =
-                (payload && hasPassingGateReceipts(payload)) ||
-                (payload && Array.isArray(payload.envelopes) && payload.envelopes.every(hasPassingGateReceipts));
-              if (valid) {
-                const headers = new Headers(cached.headers);
-                headers.set("X-Aivo-Reserve-Source", "service-worker-cache");
-                return new Response(JSON.stringify(payload), { status: 200, headers });
-              }
-            } catch {
-              await cache.delete(request);
-            }
-          }
-        }
-        return new Response(JSON.stringify({ error: "reserve_offline_unavailable" }), {
-          status: 503,
-          headers: { "Content-Type": "application/json" },
-        });
+  // Invalidate device access on sign-out and learner handoff. A new signed-in
+  // learner will warm their own shell and reserve after the handoff succeeds.
+  if (/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,8})?\/)?(?:signout|signin|learner\/(?:exit|pin))(?:\/|$)/.test(url.pathname)) {
+    if (request.mode === "navigate" || (request.headers.get("RSC") === "1" &&
+        !request.headers.has("Next-Router-Prefetch") &&
+        !request.headers.has("Next-Router-Segment-Prefetch"))) {
+      sessionGeneration += 1;
+      event.waitUntil(update(() => purgeLearnerReserve()).catch(() => undefined));
+    }
+    return;
+  }
+
+  if (request.method !== "GET") return;
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE_NAME);
+      const saved = await cache.match(request);
+      if (saved) return saved;
+      const response = await fetch(request);
+      // Pick up additional lazy chunks as learners use the online routes.
+      if (response.ok && !response.redirected && !url.search && /\.(js|css|woff2)$/.test(url.pathname)) {
+        const sessionCache = await caches.open(CACHE_NAME);
+        if (await activeLearner(sessionCache)) await cache.put(request, response.clone()).catch(() => undefined);
       }
-    })(),
-  );
+      return response;
+    })());
+    return;
+  }
+
+  const match = learnerPath(url.pathname);
+  if (!match || request.mode !== "navigate") return;
+  event.respondWith((async () => {
+    try {
+      return await fetch(request);
+    } catch (error) {
+      const cache = await caches.open(CACHE_NAME);
+      const active = await activeLearner(cache);
+      if (active) {
+        const basePath = (match.locale ?? "") + "/learner";
+        const kindPath = match.path === "/learner" ? "/learner" : RESERVE_STUDIO_PATH;
+        const shell = await cache.match(shellUrl(active.learnerId, basePath, kindPath));
+        if (shell) return shell;
+      }
+      throw error;
+    }
+  })());
 });

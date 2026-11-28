@@ -1,6 +1,7 @@
 appId: com.aivo.mobile
 name: S13 completes a NON_VERBAL Studio response by scanning symbols
 tags:
+  - persona-acceptance
   - learner
   - accessibility
 ---
@@ -10,10 +11,10 @@ tags:
     file: ../helpers/learner-sign-in.yaml
     env:
       LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
-      PIN_D1: ${MAESTRO_PIN_D1}
-      PIN_D2: ${MAESTRO_PIN_D2}
-      PIN_D3: ${MAESTRO_PIN_D3}
-      PIN_D4: ${MAESTRO_PIN_D4}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 - scrollUntilVisible:
     element:
       id: "today-start-${MAESTRO_S13_TASK_ID}"

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const MOBILE_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const REPO_ROOT = resolve(MOBILE_ROOT, "../..");
-const FLOWS_DIR = join(MOBILE_ROOT, ".maestro", "flows");
+const FLOW_DIRS = ["flows", "acceptance"].map(dir => join(MOBILE_ROOT, ".maestro", dir));
 const HELPERS_DIR = join(MOBILE_ROOT, ".maestro", "helpers");
 const RUN_FLOW_FILE = /^\s*file:\s*["']?([^"'#\s]+\.ya?ml)["']?/gm;
 
@@ -113,7 +113,7 @@ export function impactedFlowsForChangedFiles(changedFiles = []) {
   const unlocalizableFiles = [];
   if (eligibleFiles.length === 0) return { eligibleFiles, flowChanges, directTestIdMatches, helpers, unlocalizableFiles };
 
-  const flowFiles = yamlFilesUnder(FLOWS_DIR).sort();
+  const flowFiles = FLOW_DIRS.flatMap(yamlFilesUnder).sort();
   const helperFiles = yamlFilesUnder(HELPERS_DIR).sort();
   const allFiles = [...flowFiles, ...helperFiles];
   const knownFiles = new Set(allFiles);
@@ -142,7 +142,7 @@ export function impactedFlowsForChangedFiles(changedFiles = []) {
   for (const file of eligibleFiles) {
     const absolute = resolve(REPO_ROOT, file);
     const mobileRelative = relative(MOBILE_ROOT, absolute).replaceAll("\\", "/");
-    if (mobileRelative.startsWith(".maestro/flows/") && /\.ya?ml$/i.test(file)) {
+    if (/^\.maestro\/(?:flows|acceptance)\//.test(mobileRelative) && /\.ya?ml$/i.test(file)) {
       if (flowFiles.includes(absolute)) {
         addImpact(flowChanges, basename(absolute).replace(/\.ya?ml$/i, ""), `changed flow: ${file}`);
       }

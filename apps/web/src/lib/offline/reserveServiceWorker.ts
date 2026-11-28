@@ -16,7 +16,9 @@ import {
 } from "@aivo/lesson-studio/client";
 
 export const RESERVE_SW_PATH = "/sw-lesson-reserve.js";
-export const RESERVE_SW_CACHE_NAME = "aivo-lesson-reserve-v1";
+export const RESERVE_SW_CACHE_NAME = "aivo-lesson-reserve-v2";
+const LEGACY_RESERVE_SW_CACHE_NAME = "aivo-lesson-reserve-v1";
+export const RESERVE_STUDIO_OCCURRENCE = "offline-reserve";
 export const DEFAULT_WEB_RESERVE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const WEB_RESERVE_RESPONSE_QUEUE_PREFIX = "aivo.web.reserve.responses.v1:";
 
@@ -165,6 +167,19 @@ export async function registerLessonReserveServiceWorker(
   }
 }
 
+/** Cache the authenticated Today document and its reserved Studio entry. */
+export async function warmLearnerReserveShell(
+  input: { learnerId: string; tenantId: string; basePath: string },
+): Promise<boolean> {
+  const target = await resolveWorkerTarget();
+  if (!target) return false;
+  const result = await sendWorkerMessage<{ ok?: boolean }>(target, {
+    type: "WARM_LEARNER_RESERVE_SHELL",
+    ...input,
+  }, 30_000);
+  return result?.ok === true;
+}
+
 /**
  * Ask the reserve service worker to cache the learner's next valid reserve
  * envelopes with an explicit TTL expiry timestamp (default 7 days).
@@ -172,6 +187,7 @@ export async function registerLessonReserveServiceWorker(
 export async function cacheReserveEnvelopesInWorker(
   input: {
     learnerId: string;
+    tenantId?: string;
     envelopes: WebReserveEnvelope[];
     ttlMs?: number;
     nowMs?: number;
@@ -196,6 +212,7 @@ export async function cacheReserveEnvelopesInWorker(
   const res = await sendWorkerMessage<{ ok?: boolean; cachedCount?: number }>(target, {
     type: "CACHE_RESERVE_ENVELOPES",
     learnerId: input.learnerId,
+    tenantId: input.tenantId,
     envelopes: validEnvelopes,
     ttlMs,
   });
@@ -209,6 +226,9 @@ export async function cacheReserveEnvelopesInWorker(
 export async function getCachedReserveEnvelopeFromWorker(
   input: {
     learnerId: string;
+    tenantId?: string;
+    /** An open ID claims the envelope once, including during effect retries. */
+    claimId?: string;
     tutorSlug?: string;
     expectedContextDigest?: string | null;
     nowMs?: number;
@@ -220,14 +240,18 @@ export async function getCachedReserveEnvelopeFromWorker(
   const res = await sendWorkerMessage<{ ok?: boolean; envelope?: WebReserveEnvelope | null }>(target, {
     type: "GET_CACHED_RESERVE_ENVELOPE",
     learnerId: input.learnerId,
+    tenantId: input.tenantId,
+    claimId: input.claimId,
     tutorSlug: input.tutorSlug,
     expectedContextDigest: input.expectedContextDigest,
   });
   const env = res?.envelope ?? null;
-  return isWebReserveEnvelopeValid(env, {
-    nowMs: input.nowMs,
-    expectedContextDigest: input.expectedContextDigest,
-  })
+  return env?.learnerId === input.learnerId &&
+    (input.tenantId === undefined || env.tenantId === input.tenantId) &&
+    isWebReserveEnvelopeValid(env, {
+      nowMs: input.nowMs,
+      expectedContextDigest: input.expectedContextDigest,
+    })
     ? env
     : null;
 }
@@ -242,7 +266,8 @@ export async function purgeLearnerReserveInWorker(
   worker?: ServiceWorkerLike | null,
 ): Promise<{ ok: boolean; purgedCount: number }> {
   clearWebReserveResponses(learnerId);
-  const target = await resolveWorkerTarget(worker);
+  // Waiting for .ready can hang when the user signs out before registration.
+  const target = worker ?? defaultServiceWorkerContainer()?.controller;
   if (target) {
     const res = await sendWorkerMessage<{ ok?: boolean; purgedCount?: number }>(target, {
       type: "PURGE_LEARNER_RESERVE",
@@ -255,17 +280,20 @@ export async function purgeLearnerReserveInWorker(
   if (typeof caches !== "undefined") {
     try {
       if (!learnerId) {
-        const deleted = await caches.delete(RESERVE_SW_CACHE_NAME);
-        return { ok: true, purgedCount: deleted ? 1 : 0 };
+        const deleted = await Promise.all([RESERVE_SW_CACHE_NAME, LEGACY_RESERVE_SW_CACHE_NAME]
+          .map((name) => caches.delete(name)));
+        return { ok: true, purgedCount: deleted.filter(Boolean).length };
       }
       const cache = await caches.open(RESERVE_SW_CACHE_NAME);
       const keys = await cache.keys();
       const prefix = `/__aivo_reserve__/${encodeURIComponent(learnerId)}/`;
+      const shellPrefix = `/__aivo_reserve_shell__/${encodeURIComponent(learnerId)}/`;
       let purgedCount = 0;
       for (const req of keys) {
         const url = new URL(req.url);
         const match = await cache.match(req);
-        if (url.pathname.startsWith(prefix) || match?.headers.get("X-Aivo-Reserve-Learner-Id") === learnerId) {
+        const owner = match?.headers.get("X-Aivo-Reserve-Learner-Id");
+        if (url.pathname.startsWith(prefix) || url.pathname.startsWith(shellPrefix) || owner === learnerId) {
           await cache.delete(req);
           purgedCount += 1;
         }

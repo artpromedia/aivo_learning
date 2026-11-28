@@ -30,7 +30,7 @@ it('reads the prompt on demand and delivers ordered symbol responses on a verifi
   const change = vi.fn();
   render(<LearningStudioHost envelope={envelope()} onSymbolResponse={change} />);
   fireEvent.click(screen.getByTestId('studio-read-aloud-button'));
-  expect(speakThroughStageOwner).toHaveBeenCalledWith('Ask for something.');
+  expect(speakThroughStageOwner).toHaveBeenCalledWith('Ask for something.', 'en');
   fireEvent.click(screen.getByRole('button', { name: 'want' }));
   fireEvent.click(screen.getByRole('button', { name: 'more' }));
   expect(change).toHaveBeenLastCalledWith('request', { symbols: [{id: 'want', label: 'want'}, {id:'more', label:'more'}], text:'want more' });
@@ -47,15 +47,49 @@ it('passes an untimed step to a custom renderer and refuses a failed envelope be
   expect(screen.getByTestId('studio-envelope-refused')).toBeTruthy();
   expect(draw).not.toHaveBeenCalled();
 });
+it('shows current step accessibility without duplicating delegated navigation', () => {
+  const item = envelope();
+  item.steps.push({
+    ...item.steps[0]!, id: 'next', prompt: 'Assessed text must stay silent.',
+    metadata: { readAloudScope: 'directions_only', chunks: ['A chunk the read policy should not speak'] },
+    readAloud: { enabled: true, text: 'Read these second-step directions.', audioSrc: '/full-script.mp3' },
+  });
+  const read = vi.fn();
+  const draw = (ctx: LearningStudioStepRenderContext) => <p>{ctx.descriptor.prompt}</p>;
+  const renderStep = (index: number | null) => <LearningStudioHost envelope={item} delegateNavigation
+    delegateStepIndex={index} renderStep={draw} onReadAloud={read} />;
+  const view = render(renderStep(null));
+  expect(screen.queryByTestId('studio-read-aloud-button')).toBeNull();
+
+  view.rerender(renderStep(0));
+  expect(screen.getByTestId('studio-extra-wait-time')).toBeTruthy();
+  expect(screen.queryByTestId('studio-step-sequence')).toBeNull();
+  expect(screen.queryByTestId('studio-next-step-button')).toBeNull();
+  fireEvent.click(screen.getByTestId('studio-read-aloud-button'));
+  expect(read).toHaveBeenLastCalledWith('Ask for something.', undefined);
+
+  view.rerender(renderStep(1));
+  expect(screen.getByTestId('studio-step-next')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('studio-read-aloud-button'));
+  expect(read).toHaveBeenLastCalledWith('Read these second-step directions.', undefined);
+  expect(screen.queryByTestId('studio-read-choices-button')).toBeNull();
+
+  view.rerender(renderStep(null));
+  expect(screen.queryByTestId('studio-step-accessibility')).toBeNull();
+});
 it('limits custom renderers to the permitted directions and hides a prohibited read action', () => {
   const item = envelope();
   const read = vi.fn();
   const draw = vi.fn((ctx: LearningStudioStepRenderContext) =>
     <button onClick={() => ctx.onReadAloud?.('Answer text')}>Listen</button>);
-  item.steps[0] = { ...item.steps[0]!, metadata: { readAloudScope: 'directions_only' } };
+  item.steps[0] = { ...item.steps[0]!, readAloud: 'Directions only.', metadata: { readAloudScope: 'directions_only' } };
   const view = render(<LearningStudioHost envelope={item} renderStep={draw} onReadAloud={read} />);
   fireEvent.click(screen.getByRole('button', { name: 'Listen' }));
-  expect(read).toHaveBeenCalledWith('Ask for something.', undefined);
+  expect(read).toHaveBeenCalledWith('Directions only.', undefined);
+  const missingScript = { ...item, steps: [{ ...item.steps[0], readAloud: undefined }] };
+  view.rerender(<LearningStudioHost envelope={missingScript} renderStep={draw} onReadAloud={read} />);
+  expect(screen.queryByTestId('studio-read-aloud-button')).toBeNull();
+  expect(draw.mock.lastCall?.[0].onReadAloud).toBeUndefined();
   const muted = { ...item, steps: [{ ...item.steps[0], readAloud: false }] };
   view.rerender(<LearningStudioHost envelope={muted} renderStep={draw} onReadAloud={read} />);
   expect(draw.mock.lastCall?.[0].onReadAloud).toBeUndefined();

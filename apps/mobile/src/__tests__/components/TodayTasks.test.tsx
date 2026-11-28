@@ -103,3 +103,22 @@ test("native empty/error recovery and cached state never offer an unverified off
   view.rerender(<TodayTasks {...input} vm={{ ...todayFixture, availability: "cached" }} />);
   expect(view.getByTestId("today-start-resume-nova").props.accessibilityState.disabled).toBe(true);
 });
+
+test("cached Today starts the verified offline lesson without activating a stale plan item", async () => {
+  const input = props();
+  const offlineReserve = { title: "Personalized reserve lesson", href: "/learner/studio/offline-reserve%3Areserve-1", remainingCount: 3 };
+  const view = render(<TodayTasks {...input} offlineReserve={offlineReserve} />);
+  expect(view.getByTestId("today-offline-reserve-depth-3")).toBeTruthy();
+  expect(view.queryByTestId("today-start-offline-reserve")).toBeNull();
+  view.rerender(<TodayTasks {...input} vm={{ ...todayFixture, availability: "cached" }} offlineReserve={offlineReserve} />);
+
+  expect(view.getByText(offlineReserve.title)).toBeTruthy();
+  const start = view.getByTestId("today-start-offline-reserve");
+  expect(start.props.accessibilityState.disabled).toBe(false);
+  await act(async () => { fireEvent.press(start); });
+  expect(input.onNavigate).toHaveBeenCalledWith(offlineReserve.href);
+  expect(input.onActivate).not.toHaveBeenCalled();
+
+  view.rerender(<TodayTasks {...input} vm={null} failure="permission" offlineReserve={offlineReserve} />);
+  expect(view.queryByTestId("today-start-offline-reserve")).toBeNull();
+});
