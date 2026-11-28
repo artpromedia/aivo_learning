@@ -1,0 +1,126 @@
+# LJ wave WS3 (docs/redteam-learner-journeys-2026-11-28, README 4.3, 6.6):
+# discovery a kindergartner can use on a phone. Mobile twin of
+# e2e/tests/learner-journeys/ws3-discovery-child.discovery.spec.ts.
+#
+#   C-A1   every choice tile has its own speaker (baseline-choice-speak-<id>);
+#          that speech is heard is checked on web, where speechSynthesis can be
+#          recorded; Maestro cannot hear audio.
+#   C-A4   no provenance string (reviewed_bank, frozen item, ...) on screen.
+#   C-A5   two "Can't access" barriers in a row do not end the run.
+#   C-A8   a dropped connection keeps the chosen answer (retry screen).
+#   C-A10  the answer button is on screen without scrolling.
+#
+# PENDING, like the FD-2 flows beside it: it targets UI Codex has not built
+# yet (WS3 items 1, 5, 6, 8, 9, 11), so it lives outside flows/, which the
+# Mobile E2E lane, the journey-group mapping and the testID audit select.
+# Promote it into flows/ (and map it in scripts/e2e-journey-groups.mjs) once
+# these testIDs exist in Baseline.tsx: baseline-choice-<id>,
+# baseline-choice-speak-<id>, baseline-confirm, baseline-not-sure,
+# baseline-cant-access, baseline-connection-lost, baseline-connection-retry.
+#
+# Fixture: a synthetic K learner with guardian consent and a submitted parent
+# assessment, readiness "ready", no discovery run yet.
+#   MAESTRO_LJ_PARENT_EMAIL, MAESTRO_LJ_PARENT_PASSWORD, MAESTRO_LJ_K_LEARNER_ID
+# Android only: setAirplaneMode is not supported on iOS simulators.
+appId: com.aivo.mobile
+name: lj-ws3-discovery-child
+tags:
+  - android
+  - android-only
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_LJ_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_LJ_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LJ_K_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LJ_K_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-care-team"
+- tapOn:
+    id: "care-team-readiness-link"
+- extendedWaitUntil:
+    visible:
+      id: "readiness-handoff-cta"
+    timeout: 30000
+- tapOn:
+    id: "readiness-handoff-cta"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-start"
+    timeout: 30000
+- tapOn:
+    id: "baseline-start"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-choice-speak-.*"
+    timeout: 60000
+
+# C-A10: the answer button is on the first screen. No scroll command runs before this.
+- tapOn:
+    id: "baseline-choice-.*"
+    index: 0
+- assertVisible:
+    id: "baseline-confirm"
+- assertVisible:
+    id: "baseline-not-sure"
+
+# C-A4: no provenance text on the item.
+- assertNotVisible:
+    text: ".*reviewed_bank.*"
+- assertNotVisible:
+    text: ".*frozen item.*"
+- assertNotVisible:
+    text: ".*llm_preferred.*"
+- assertNotVisible:
+    text: ".*verified vs blueprint.*"
+
+# C-A8: the connection drops as the answer is sent; the answer is held for the retry.
+- setAirplaneMode: enabled
+- tapOn:
+    id: "baseline-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-connection-lost"
+    timeout: 30000
+- assertNotVisible:
+    id: "baseline-error"
+- setAirplaneMode: disabled
+- tapOn:
+    id: "baseline-connection-retry"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "baseline-connection-lost"
+    timeout: 30000
+
+# C-A5: two "Can't access" barriers in a row, and the run goes on.
+- extendedWaitUntil:
+    visible:
+      id: "baseline-cant-access"
+    timeout: 30000
+- tapOn:
+    id: "baseline-cant-access"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-cant-access"
+    timeout: 30000
+- tapOn:
+    id: "baseline-cant-access"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-choice-speak-.*"
+    timeout: 30000
+- assertNotVisible:
+    text: ".*reviewed_bank.*"
+- stopApp
