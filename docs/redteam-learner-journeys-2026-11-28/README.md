@@ -1,0 +1,454 @@
+# Red-team review: learner journeys
+
+Branch reviewed: `release/completeness` at `32cfd1e7`, rechecked at `b46ee2a07` (see 1.1). Date: 2026-11-28.
+Team: UX/UI, database, AI/ML and infrastructure engineers, working as four investigators in parallel, one per journey.
+
+This review checks five things a learner should get from AIVO:
+
+1. Lessons that teach at the learner's functional level, not their enrolled grade, and get harder as the learner masters work.
+2. A discovery baseline that is tied to what parents and other caregivers report, so the learner is measured on the right things.
+3. Assessments a child does not find boring or confusing.
+4. Lessons that teach first, then guide practice, then let the learner practise alone.
+5. A Homework Helper that takes a scanned, uploaded or typed problem and tutors the learner through it step by step without doing it for them.
+
+Section 6 turns the findings into five workstreams. Each workstream is split into four tasks, one for each coding agent (Claude Code, Devin, Codex, Antigravity). Each agent works on its own `wip/` branch, and one lead agent merges them and is the only one that pushes to a branch that runs GitHub Actions.
+
+## 1. Method and evidence
+
+- Every finding was traced to executable code or deployment values at `32cfd1e7`. Documentation was not accepted as evidence of behaviour.
+- Investigator reports, with every path and line, are in [`evidence/`](evidence/):
+  - [A: lessons at the functional level](evidence/A-lesson-level.md)
+  - [B: baseline and caregiver assessments](evidence/B-baseline-caregiver.md)
+  - [C: assessment experience, and teach then practice](evidence/C-assessment-ux-teach-practice.md)
+  - [D: Homework Helper](evidence/D-homework-helper.md)
+- I re-read the code behind every P0 and the main P1 findings before writing this summary: A-01, A-02, B-01, C-A1, C-A4, C-A5, C-B1, HW-01, HW-03 and HW-05. All held.
+- Screenshots in `evidence/`: `design-BaselineAssessment-1280.png` is the design handoff. `recon-baseline-item-1280.png` rebuilds the shipped item screen from its real classes and tokens. The item text in the rebuild is invented and web fonts were blocked.
+- Nothing was run against staging or production. No unit tests were run; the checkout had no `node_modules`. One probe script exercised the Python answer-withholding validator (HW-04).
+
+### 1.1 `main` compared with `release/completeness`
+
+I checked whether `main` holds fixes that `release/completeness` lacks, because that would make some findings already solved elsewhere. It does not.
+
+- `origin/main` was force-moved on the remote. It now points to `20433c25` (2026-11-25). Earlier it pointed to `d0942817` (2026-11-23).
+- With full history fetched, both commits are ancestors of `release/completeness`. `git rev-list --count release/completeness..20433c25` and `release/completeness..d0942817` both return 0.
+- A shallow clone makes `d0942817` look like it carries 120 extra commits, because the shallow boundary hides the shared history. That is an artifact of the clone, not missing work.
+- While this review ran, `release/completeness` moved from `32cfd1e7` to `b46ee2a07`, with two commits:
+  - `26a4406f8`, CI fixes;
+  - `b46ee2a07`, "integrate Codex Wave 5 UI journeys". It adds parent placement-consent cards on web and mobile, localized homework-oversight review, district brain review and persona spec changes.
+- None of the 74 changed files is a file behind a finding. The persona spec change does not add the A-11 assertions. Every finding still stands at `b46ee2a07`.
+- Codex has used the name "Wave 5" for that integration. The plan in section 6 is therefore called the **LJ wave** (learner journeys), and its branches use `lj`.
+- WS1's Codex task builds on the new `ParentPlacementConsent` components rather than starting over.
+
+The test persona from the 2026-11-27 review is reused here, with math functioning at grade 5: enrolled grade 7, math at grade 5, ELA on grade, IEP with read-aloud and extended time, interested in soccer, Spanish-speaking parent. A second persona covers B-01: a grade-4 learner with a physical disability who reads on grade level and uses a device with a partner's help.
+
+## 2. Verdict
+
+| Requirement | Status at `32cfd1e7` | Core reason |
+| --- | --- | --- |
+| Lessons use the per-subject functional level | Partial | Serving still uses delivery-policy v1, which puts the persona's grade-5 math at **grade 7**. The corrected v2 band (grade 5) is served only after a parent approves a consent card. Nothing reminds the parent or escalates. |
+| Grade-7 material brought down to grade-5 presentation | Not delivered | The WS2 leveling code from Wave 4 is computed and dropped. No route calls it. Learners get grade-5 skills in grade-5 language. Zero certified variants exist. Production generation is off. |
+| Difficulty rises toward the enrolled grade | Partial | Skills and scaffolds climb on their own. Each grade-band step needs an adult. A re-baseline resets an approved band to v1. The climb can stall on a refused lesson. |
+| Baseline tied to caregiver assessments | Weak, one link misfires | By design (ADR 0009 Rule A), adult reports only change presentation, never ability estimates. The one routing switch they control sends a motor-access learner to an unscored path. Many caregiver answers are stored and never read. Parent and baseline results are never compared. |
+| Assessments are engaging and child-friendly | No | The shipped baseline is a plain text quiz with an engineering label on every item. Answer choices are never read aloud. There is no length cue. Two "can't access" taps end the run. The designed world, character and picture choices are not built. |
+| Teach, then guided practice, then independent practice | Partial | Authored lessons teach first, but only tests enforce it. "Guided" steps look and score like independent ones. Homework puts a quiz in the learn stage. Four lesson hosts apply four different teach and feedback rules. |
+| Homework Helper tutors step by step | No in production | Photos and scans cannot be read in production (no vision model is configured). The tutor uses owned models only, with no fallback. There is no step plan, only a hint ladder. A full worked solution unlocks after one attempt and three hints. Typed homework goes down a thinner path. |
+
+## 3. What a learner experiences today
+
+**Lessons.** The persona finishes discovery. Math is stored at grade 7 because policy v1 reads θ = 0.55 as "no drop". The parent gets a consent card proposing grade 5. Until they open it, the child gets grade-7 math at grade-7 reading demand. After approval, the planner picks a grade-5 skill and teaches it with grade-5 material. That is remediation, not the grade-7 objective brought down to grade 5. The parent summary still says "AIVO kept the Grade 7 learning goal". As grade-5 skills are mastered, the walk reaches grade-6 and grade-7 skills. Any authored lesson that reads above grade 6.5 is then refused, and the queue that should prepare a leveled version has no consumer.
+
+**Discovery and caregivers.** A parent who answers "With a partner's help" for device interaction gets the child tagged PRE_SYMBOLIC. Discovery then takes the observational path and records every subject as not measured, even for a child who reads on grade level. The SLP's focus-area answers never reach the Speech area. The baseline writes a fixed 15-minute attention value that overrides what the parent and teacher reported, and the profile does not mark it as a default.
+
+**Assessment screens.** A kindergartner hears the question only after tapping a small grey "Read to me" button. The choices are never spoken and have no pictures. The screen shows "reviewed_bank · frozen item 4" above the question. There is no sense of how long it lasts; the run is 6 to 20 items and can reach 36. Tapping "Can't access this item" twice in a row ends the run without warning. On a phone, the answer button sits below the first screen.
+
+**Lessons, teach to practice.** Production's authored lessons do open with teaching. The "we do" step uses the same tile component and scoring as the quiz. A full show-then-try-together-then-solo cycle appears only when a teaching segment is attached.
+
+**Homework.** In production, a photo ends at "We couldn't read this photo." Typed homework goes to the lesson shell as a six-step template with no model-written coaching. On the photo path, when it works, each reply moves a hint rung, and asking "why?" spends a hint. After one attempt (a bare number counts) and three hints, the full solution can be shown, by default even when nothing checked it. The answer-withholding check misses prose answers and word problems with no stored key.
+
+**What works and should be kept:** answer keys stay on the server, there are no red X's or timers, hints and reteaches are recorded for adults, Homework Helper confirms each recognised question before coaching, learners can move between questions, save and resume, and the end-of-lesson summary separates independent from supported work.
+
+## 4. Findings by journey
+
+IDs match the evidence reports. P0 blocks the requirement, P1 degrades it, P2 is polish.
+
+### 4.1 Functional-level lessons ([evidence A](evidence/A-lesson-level.md))
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| A-01 | P0 | Grade-7 math is served until a parent approves the v2 placement | `services/assessment-svc/src/services/curriculum-alignment.ts:270`, `baseline-finalizer.ts:923`, `packages/scoring/src/delivery-level.ts:241` |
+| A-02 | P0 | "Bring grade 7 down" is on no live path: `lessonTarget` is unused, `selectAuthoredServePlan` and `runOfflineLevelingPipeline` have no callers, ai-svc never gets `target_objective` | `services/learning-svc/src/services/adaptive-lesson-planner.ts:1153`, `content-variant-gate.ts:268`, `routes/lesson-shell.ts:3746, 4253` |
+| A-03 | P1 | Only prose readability is checked; nothing checks number size, step count or representations | `services/learning-svc/src/services/grounding-gates.ts:613` |
+| A-04 | P1 | The climb to grade 6 and 7 can stop on `content_variant_unavailable`; the request queue has no consumer | `routes/lesson-shell.ts:4768-4820` |
+| A-05 | P1 | A re-baseline overwrites a parent-approved band with v1 | `curriculum-alignment.ts:349` |
+| A-06 | P1 | Every band step needs an adult; web mastery labels a grade-5 skill "on grade level"; mastery model off in production | `progression-candidates.ts:245`, `web-mastery-writer.ts:154` |
+| A-07 | P1 | Learning Studio skips the grade-target resolver and governed overlay, falls back to enrolled grade silently | `lesson-studio-plan.ts:724-733` |
+| A-11 | P1 | The release gate does not assert target grade or readability for the persona | `.github/workflows/adaptive-persona-release-gate.yml`, `e2e/tests/adaptive-persona.spec.ts` |
+| A-08, A-09, A-10, A-12 | P2 | Parent copy overstates; two placement writes fail quietly; no RLS on `learner_adaptive_profiles`, `profile_recommendations_v2`, `content_variant_requests`; stale comments | see evidence |
+
+Of the prior review's findings, these are now fixed: finalize aborts on `write_failed`, the ramp reads the governed overlay, the Studio and shell refuse generation without an IEP, goals survive a missing learner name, and generated readability is a hard gate.
+
+### 4.2 Baseline and caregiver assessments ([evidence B](evidence/B-baseline-caregiver.md))
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| B-01 | P0 | A motor-access answer ("partner's help", "hand-under-hand") sets PRE_SYMBOLIC and switches academic measurement off | `services/assessment-svc/src/services/legacy-functioning-level.ts:47-58`, `routes/baseline-run.ts:1080-1085` |
+| B-02 | P1 | The web SLP form never fills the Speech area; the bridge drops the fields the producer reads | `apps/web/src/server/services/assessment/sync.ts:186-201`, `services/speech-sel-producer.ts:172-177` |
+| B-03 | P1 | Baseline neutral defaults (15-minute attention) override adult evidence and are not marked as defaults | `services/adaptive-profile-writer.ts:462`, `services/profile-synthesizer.ts:602-603` |
+| B-04 | P1 | Caregiver concerns never change which subjects get more items or where a run starts | `services/adaptive-baseline-runner.ts:97-117` |
+| B-05 | P1 | Many caregiver items are stored and read by nothing (switch timing, AAC layout, OT/PT/BCBA focus, family priorities) | `services/evidence-extractor.ts:99`, `baseline-access-context.ts:420-431` |
+| B-06 | P1 | The only parent-versus-baseline comparison is always empty for new parents and mixes scales | `services/canonical-assessment.ts:393-399` |
+| B-12 | P1 | No RLS on caregiver assessment, evidence ledger and profile tables; ledger query ignores its tenant argument | `services/evidence-ledger.ts:81-91` |
+| B-13 | P1 | Any accepted caregiver can read diagnoses and professional notes in parent insights | `routes/parent-insights.ts:46-58, 104-139` |
+| B-07 to B-11, B-14, B-15 | P2 | Synthesis not re-run at finalize; weights follow role labels; counselor input dropped; readiness gate satisfied by "unknown"; one θ across subjects in legacy mode; revoked contributors still count | see evidence |
+
+### 4.3 Assessment experience ([evidence C, journey 1](evidence/C-assessment-ux-teach-practice.md))
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| C-A1 | P0 | Pre-readers cannot hear the answer choices; choices are text only; read-aloud is off until tapped | `apps/web/src/app/onboarding/baseline-adaptive/AdaptiveBaselineRunner.tsx:475`, `apps/web/src/lib/api/baseline-new.ts:30`, `apps/mobile/src/screens/Baseline.tsx:779` |
+| C-A2 | P1 | The richer Discovery player and the game-like design are not what learners see | `AdaptiveBaselineRunner.tsx:2222-2227`, `services/assessment-svc/src/routes/discovery-player.ts:55-60` |
+| C-A3 | P1 | No length cue; 6 to 20 items, up to 36 | `packages/adaptive-baseline/src/index.ts:218-230` |
+| C-A4 | P1 | Engineering provenance chip shown to children | `AdaptiveBaselineRunner.tsx:1958` |
+| C-A5 | P1 | "Can't access" counts as a skip; two skips end the run with no warning | `AdaptiveBaselineRunner.tsx:2094`, `packages/adaptive-baseline/src/index.ts:637` |
+| C-A6 | P1 | Voice, AAC, switch and helper modes change nothing on the item | `AdaptiveBaselineRunner.tsx:376, 779` |
+| C-A7 to C-A10 | P1 | Mobile drifts from web; a dropped connection is a dead end; hard-coded English and ignored placement language; answer button below the fold on phones | see evidence |
+| C-A11 to C-A15 | P2 | No age adaptation; theme only tints; raw colours; copy mismatch ("Not sure yet" vs "Skip"); design handoff overflows on phones and shows stars, which breaks the no-reward rule for discovery | see evidence |
+
+### 4.4 Teach, then guided, then independent ([evidence C, journey 2](evidence/C-assessment-ux-teach-practice.md))
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| C-B1 | P1 | The lesson schema does not require a teach step; only template tests do | `packages/lesson-shell/src/types.ts:588-600`, `packages/lesson-shell/tests/templates.test.ts:36-50` |
+| C-B2 | P1 | Guided steps look and score like independent ones | `apps/web/src/components/learner/lesson-shell/StepActivity.tsx:383-397`, `packages/lesson-shell/src/score.ts:236-240` |
+| C-B3 | P1 | Homework puts a quiz question in the learn stage | `packages/lesson-shell/src/templates/homework.ts:44` |
+| C-B4 | P1 | Four lesson hosts, four teach and feedback models; kindergarten never retries an item after a reteach; Studio has no teach phase | `services/tutor-svc/src/lib/k-lesson-steps.ts:476-512`, `services/learning-svc/src/services/generated-studio-v1/src/core/types.ts:36-62` |
+| C-B5 to C-B7 | P2 | Teach card passes on one tap; adaptation inside a lesson only goes down; English-only summary lines | see evidence |
+
+### 4.5 Homework Helper ([evidence D](evidence/D-homework-helper.md))
+
+| ID | Sev | Finding | Key evidence |
+| --- | --- | --- | --- |
+| HW-01 | P0 | Photos and scans cannot be read in production; no `aivo-vision` in the served model list | `infra/helm/aivo-service/values-production-ai-svc.yaml:92`, `services/ai-svc/src/ai_svc/vision/aivo_ocr.py:232-242` |
+| HW-02 | P0 if owned models are not serving | Homework chat is owned-model only, fails to a 503; web ignores the fallback cue; raw text stored as "adapted" | `services/ai-svc/src/ai_svc/routes/homework.py:1028-1050`, `services/tutor-svc/src/routes/homework.ts:1640, 1663-1666` |
+| HW-03 | P1 | Full solution unlocks after one attempt and three hints, by default unverified, with no adult control | `services/tutor-svc/src/lib/homework-solution-reveal.ts:15-34, 393-412` |
+| HW-04 | P1 | Answer-withholding misses prose answers and keyless word problems | `services/ai-svc/src/ai_svc/services/homework_coaching.py:73-92`, `packages/answer-withholding/src/index.ts:599-768` |
+| HW-05 | P1 | No step plan for the learner's problem; every reply moves a hint rung, "why?" included; the UNDERSTAND/PLAN/SOLVE/CHECK engine runs only in the inert homework-svc | `services/tutor-svc/src/routes/homework.ts:518-529`, `services/homework-svc/src/services/homework-step-engine.ts:34` |
+| HW-06 | P1 | Typed homework takes a thinner path than photo homework | `apps/web/.../HomeworkIntakeClient.tsx:867-891` |
+| HW-07 | P1 | No read-aloud for hints or chat on web | `apps/web/.../HomeworkWorkspace.tsx:1615-1630` |
+| HW-08 | P1 | Children's photos stored unredacted, base64 in Postgres, no tenant column, no RLS, no retention | `services/tutor-svc/src/routes/homework.ts:1647-1660`, `packages/db/src/schema/homework.ts:56-79` |
+| HW-09 to HW-14 | P2 | HEIC and scanned PDFs refused; summary does not feed mastery; no verified "correct"; weak integrity signal for adults; time allowance ignores extended time; homework-svc docs mislead | see evidence |
+
+## 5. Product decisions needed before the work starts
+
+These change what the agents build. Each has a recommendation; a named product owner should record the answer in this file before the LJ wave starts.
+
+| # | Question | Recommendation | Why |
+| --- | --- | --- | --- |
+| P1 | What is served between discovery and the parent's placement consent (A-01)? Decision D2 says a placement change needs consent. | Ask for consent **before** discovery, at onboarding: "If discovery finds a different working level, may AIVO start there? You can change it any time." Learners whose parent says yes start at the v2 band. For the rest, serve v1 marked `provisional` and send reminders at 24 h and 72 h. | Keeps D2 intact (the parent consents before the change) and removes the window in which a grade-5 learner gets grade-7 math. |
+| P2 | Should caregiver concerns change what the baseline measures (B-04)? | Yes, within Rule A. A caregiver concern may add items to a flagged subject (more precision) and set the subject order. It may never set θ, priors or placement. | Gives caregivers the influence the product promises without letting opinion move an ability estimate. |
+| P3 | Worked-solution reveal in Homework Helper (HW-03) | Default off. A parent or teacher can turn it on per learner. When on, it requires a verified attempt and is logged for adults. | Matches the "teach, don't do" promise and the GATE-A plan that was never built. |
+| P4 | Photo intake while `aivo-vision` is not serving (HW-01) | Hide camera and upload when the capability endpoint reports OCR unavailable, and offer typed entry with a short explanation. Do not route children's photos to a hosted model. | A button that always fails is worse than no button. |
+| P5 | Band step-ups that no adult answers (A-06) | Keep adult approval (D3). Add reminders and a weekly digest; never auto-apply. | D3 stands; the gap is that unanswered recommendations go nowhere. |
+
+## 6. LJ wave plan: five workstreams, four agents, one lead
+
+### 6.1 Lanes: who owns which paths
+
+Ownership is by path, fixed for the whole wave, so the four branches of a workstream do not edit the same files. Lanes follow what each agent owned in Waves 1 to 4.
+
+| Agent | Lane | Owns (may edit) |
+| --- | --- | --- |
+| **Devin** | Learning and assessment backend, database | `services/learning-svc`, `services/assessment-svc`, `services/recommendation-svc`, `services/mastery-svc`, `packages/scoring`, `packages/pedagogy`, `packages/adaptive-baseline`, `packages/db` (sole author of migrations), `packages/api-client` |
+| **Claude Code** | AI services, tutoring, safety, infrastructure, release gates | `services/ai-svc`, `services/tutor-svc`, `services/responsible-ai-svc`, `services/homework-svc`, `packages/answer-withholding`, `packages/billing-entitlements`, `infra/`, `.github/workflows/`, `e2e/`, `scripts/ci/` |
+| **Codex** | Web and mobile UI | `apps/web` (including `apps/web/src/server` BFF and `apps/web/messages`), `apps/mobile`, `packages/learner-ui`, `packages/stage-ui`, `packages/design-tokens` |
+| **Antigravity** | Content, instruments, lesson schema, evaluation data | `packages/lesson-shell`, `packages/content-pack`, `packages/item-bank`, `packages/prelearner`, `ml/evals`, `ml/datasets`, `docs/curriculum` |
+
+Rules for the lanes:
+
+1. **Stay in your lane.** If a task needs a change in another lane, write it as a request in your handoff note (6.3). Do not make the change yourself.
+2. **Contracts first.** Where a task crosses lanes, the contract owner (usually Devin for API and DB, Antigravity for lesson and item schemas) pushes a small first commit with the types, and the others build against it. Each workstream names that commit as step 0.
+3. **Migrations.** Only Devin writes migrations, numbered `0470` to `0499` for this wave. The lead resolves any numbering clash at merge time.
+4. **Shared files** (`pnpm-lock.yaml`, `apps/web/messages/*.json`, registry JSON files) are merged by the lead. Agents add keys; they do not reorder or reformat the file.
+5. **Do not flip production flags.** Prepare the values file change and the evidence; a named owner flips the flag (rule 1 of the 2026-11-27 review still applies).
+
+### 6.2 Branches and who pushes
+
+- Base for every branch: `release/completeness` at the commit that adds this document.
+- Mini branch per agent per workstream: `wip/<agent>-lj-<ws>`, for example `wip/devin-lj-ws1`, `wip/codex-lj-ws3`, `wip/antigravity-lj-ws5`, `wip/claude-lj-ws2`.
+- Pushing `wip/*` branches starts no GitHub Actions: every workflow with a push trigger filters on `main` or `release/*`. One exception to avoid: `mobile-build.yml` also runs on `claude/**` branches that touch `apps/mobile`, so no agent should use a `claude/` prefix for wave work.
+- Agents do **not** open pull requests: a pull request into `release/*` starts the persona release gate.
+- **Only the lead agent pushes to `release/completeness`.** That push is what runs CI.
+
+### 6.3 Handoff note each agent leaves on its branch
+
+Path: `docs/redteam-learner-journeys-2026-11-28/handoffs/<ws>-<agent>.md` (one file per agent per workstream, so notes never conflict). Contents:
+
+- the commits, and the findings each one closes (IDs from section 4);
+- the files touched, which must all be in the agent's lane;
+- the commands run and their real output: typecheck, unit tests of the touched packages, any targeted integration test. Write "not run" where something was not run, and why;
+- contract changes other lanes depend on;
+- requests for other lanes;
+- what is still open.
+
+Do not claim a test passed that was not run, and do not record an educator approval, a live model run or an E2E receipt that did not happen.
+
+### 6.4 Merge order inside each workstream
+
+1. Contract commits (step 0) from Devin and Antigravity.
+2. Devin's branch, then Antigravity's.
+3. Claude Code's branch.
+4. Codex's branch.
+5. The lead runs the checks in 6.5, pushes `release/completeness` once for the workstream, and watches CI.
+
+Workstreams can run in parallel. Recommended landing order: WS1 and WS5 first (P0s), then WS2, WS3 and WS4.
+
+### 6.5 The lead agent's checklist (for whichever agent leads)
+
+The lead is also one of the four agents and does its own lane tasks on its own `wip/` branch like the others.
+
+1. Fetch each `wip/*-lj-<ws>` branch. Read its handoff note. Reject a branch that edits outside its lane, and send it back with the reason.
+2. Merge each branch into a local `integrate/lj-<ws>` branch with `git merge --no-ff`, in the order in 6.4. Resolve conflicts only in shared files (6.1 rule 4). Any other conflict goes back to the two owning agents.
+3. Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, and the unit tests for every package and service the workstream touched. For Python services, run their pytest suites. Also run `node scripts/check-doc-hygiene.mjs`.
+4. When green, fast-forward `release/completeness` to the integration branch and push it. That runs CI and `adaptive-persona-release-gate.yml`.
+5. If CI fails, fix it in one `fix(ci): ...` commit (as in Waves 2 to 4). If the fix belongs in another lane, either send it back or make it and note it in that agent's handoff file.
+6. Record the result in `docs/redteam-learner-journeys-2026-11-28/handoffs/<ws>-lead.md`: merged commits, CI run links, which findings are now closed, and which acceptance checks remain manual (staging-only).
+
+Commit subjects follow `commitlint.config.cjs`, for example `feat(learning): integrate Devin LJ wave WS1 functional-level serving`.
+
+### 6.6 Acceptance for the whole LJ wave
+
+Run on staging with production flags, except where a decision in section 5 says otherwise:
+
+- **Persona 1** (grade 7, math at grade 5): after discovery and onboarding consent, the first math lesson's contract has target grade 7, delivery level 5, a target skill from grade 7, measured readability at or below grade 6.5, and numbers within the grade-5 math-load band. The parent summary describes it truthfully.
+- **Persona 1:** three mastered skills raise a step-up recommendation. One approval moves delivery to grade 6 with no other manual step. A re-baseline does not undo it.
+- **Persona 2** (motor access, reads on grade): discovery runs scored items in partner mode and produces a measured reading level.
+- A kindergartner can hear every answer choice without tapping a control. No engineering text appears on any learner screen.
+- Every lesson host shows a teach step before the first independent scored step, and a guided step that differs from independent practice.
+- A typed math word problem and a photo of a worksheet (where OCR serves) both produce a step plan. The learner attempts each step. The answer-leak corpus passes at 100% for keyed items and at least 95% for prose. The solution reveal stays off unless an adult turned it on.
+
+## 7. Workstream prompts
+
+Each workstream has one goal and four tasks. Paste the shared preamble below at the top of every task prompt.
+
+> **Shared preamble.** You are working on `artpromedia/AIVO-LEARNING-ENTERPRISE-READY`. Start from `release/completeness` at the commit that adds `docs/redteam-learner-journeys-2026-11-28/README.md`. Read that README, sections 4 to 6, and the evidence file for your workstream before you write code. Work only in your lane (README 6.1). Commit to `wip/<agent>-lj-<ws>` and push only that branch. Do not open a pull request. Do not flip production flags. Do not touch `release/*`, `main` or any `claude/` branch. When done, write your handoff note (README 6.3) on the same branch. Prove behaviour with tests that run through a route or a real component, not only isolated functions; Wave 4's WS2 tests passed while no route called the code. Write "not run" for anything you did not run.
+
+### WS1: teach at the functional level and climb toward the enrolled grade
+
+Closes A-01 to A-12. Evidence: [A](evidence/A-lesson-level.md). Depends on decision P1.
+
+**Step 0 (Devin, contract):** in `packages/api-client`, add the served lesson contract fields: `targetObjective` (skill id, grade), `bridgeSkills[]`, `deliveryLevel`, `placementStatus` (`measured | provisional | pending_consent | parent_approved`), and `levelNotice`.
+
+**Devin, `wip/devin-lj-ws1`**
+
+1. Implement decision P1. Add an onboarding pre-consent flag in assessment-svc. When it is set, finalize serves the v2 band. When it is not, finalize serves v1 marked `provisional`, writes v2 into governed `academicPlacements` with `pending_consent`, and enqueues reminders at 24 h and 72 h (A-01).
+2. Keep any parent-approved band on re-baseline, and file the new measurement as a recommendation only (A-05).
+3. Retire `projectOperationalBandShadowV2` from `subject-measurement.ts` so only one v2 formula exists.
+4. In learning-svc, make `lessonTarget.targetObjective` the instruction contract's `targetSkill`, with the walked skill as a bridge. Key the certified-variant lookup on the target objective. Send `target_objective`, `bridge_skills` and a topic built from the objective to ai-svc (A-02).
+5. Schedule `runOfflineLevelingPipeline` as a job that drains `content_variant_requests`. Until a variant exists, fall back to the nearest certified or in-band skill and record why, instead of refusing (A-04).
+6. Add a deterministic math-load gate in `grounding-gates.ts` that reads Antigravity's band table, for authored and generated output alike (A-03).
+7. Route Learning Studio through `resolveGradeTargets(alignmentWithGovernedPlacements(...))`, and label or refuse when `levelMeasured` is false (A-07).
+8. Thread grade context through `web-mastery-writer.ts`, so that "on grade level" means the enrolled grade (A-06).
+9. Emit "kept the Grade N goal" only when the target skill is at the enrolled grade (A-08).
+10. Make `learner_not_found` and `grade_band_unresolvable` finalize failures, with a counter (A-09).
+11. Write migrations adding RLS with `FORCE` on `learners`, `learner_adaptive_profiles`, `profile_recommendations_v2` and `content_variant_requests`. Use `withTenantContext` in their readers (A-10).
+12. Done when: a route-level test through lesson-shell prepare for Persona 1 asserts target grade 7, delivery 5, a grade-7 target skill, and readability and math load within band. A re-baseline test keeps an approved band.
+
+**Claude Code, `wip/claude-lj-ws1`**
+
+1. In ai-svc `routes/generate.py`, accept and pass `target_objective` and `bridge_skills`, so that `validate_topic_matches_grade_target` runs on every generation. The system prompt must state the grade-7 objective and the grade-5 presentation rules (vocabulary, sentence length, number range, required representation) from Antigravity's band table.
+2. Add the unified envelope gate to production values in **measure-only shadow** mode behind a new flag, default off, with a runbook line naming who may switch it on.
+3. Extend `e2e/tests/adaptive-persona.spec.ts` with the Persona 1 assertions in 6.6. Update the persona to math at grade 5. Make the staging run of `adaptive-persona-release-gate.yml` a required check for `release/*` (A-11).
+4. Seed Persona 1 in the staging persona seeder.
+5. Fix the stale comments in A-12.
+6. Done when: ai-svc unit tests cover the objective pass-through, the spec typechecks and collects, and the workflow change passes `actionlint`.
+
+**Antigravity, `wip/antigravity-lj-ws1`**
+
+1. Write a math-load band table for grades K to 8 as typed data in `packages/content-pack`. For each band, give: largest operand, allowed fractions and denominators, decimals, maximum steps per problem, and the required representation. Devin's gate and Claude Code's prompt read it.
+2. Measure the Flesch-Kincaid grade of every authored grade-6 and grade-7 math template and record the results (this closes "could not verify" in evidence A).
+3. Using the offline leveling pipeline's input format, write grade-5-presentation variants of the grade-7 math objectives that exceed grade 6.5. Store them as `pending_human_review` candidates. No approval may be recorded unless an educator gave it.
+4. Done when: the table has unit tests, and the variant candidates validate against the content-pack schema.
+
+**Codex, `wip/codex-lj-ws1`**
+
+1. Add the onboarding pre-consent question (decision P1) to web and mobile onboarding, in English and Spanish.
+2. Extend the placement-consent cards that `b46ee2a07` added (`apps/web/src/components/brain/ParentPlacementConsent.tsx`, mobile `LearnerDetail.tsx`). Say plainly what discovery found, what changes, and that it can be undone. Show reminders.
+3. Show `levelNotice` and `placementStatus` to adults where a lesson runs on a provisional or unmeasured level.
+4. Show the target objective and bridge framing to parents ("building block toward grade 7").
+5. Done when: component tests cover each `placementStatus`, and the strings are in `en.json` and `es.json`.
+
+### WS2: tie discovery to what caregivers report
+
+Closes B-01 to B-15. Evidence: [B](evidence/B-baseline-caregiver.md). Depends on decision P2. Rule A (ADR 0009) stays: adult reports never set θ, priors or placement.
+
+**Step 0 (Antigravity, contract):** in `packages/prelearner`, publish a construct crosswalk. For every caregiver item it records: instrument, item id, construct, the baseline domain or profile field it informs, its scale, and its consumer. Items with no consumer are marked `retire` or `wire`.
+
+**Devin, `wip/devin-lj-ws2`**
+
+1. Derive PRE_SYMBOLIC only from `communicationMode === "pre_symbolic"`. Device interaction alone selects partner or switch presentation on the scored run (B-01).
+2. Mark baseline neutral defaults as defaults, and let adult evidence win over them in the synthesizer (B-03).
+3. Implement decision P2. A caregiver concern on a subject raises that subject's item budget and its place in the order, through the runner's subject list (B-04).
+4. Wire every crosswalk item marked `wire` (B-05).
+5. Build a parent-versus-baseline comparison from the role instrument's fields on a shared scale. Show disagreements to adults; never feed them to θ (B-06).
+6. Re-run synthesis at finalize (B-07). Weight evidence by how it was gathered, not by role label (B-08). Map counseling to SEL (B-09). Exclude revoked contributors (B-14).
+7. Write RLS migrations for the caregiver assessment, evidence ledger, bundle snapshot and adaptive profile tables, and fix the ledger query's tenant argument (B-12).
+8. Filter parent insights by role, so that caregivers who are not parents do not see diagnoses or professional notes (B-13).
+9. Done when: route tests cover Persona 2 (a scored run with a measured reading level), a caregiver-concern run with a larger item budget for the flagged subject, and a caregiver denied diagnoses.
+
+**Codex, `wip/codex-lj-ws2`**
+
+1. Make `apps/web/src/server/services/assessment/sync.ts` send `areasOfFocus`, `challenges` and `communicationNotes` from the SLP form (B-02), and the same on mobile.
+2. Add an adult view after discovery: "What you told us, and what we saw". It shows agreements and disagreements by area, with no scores shown to the child.
+3. Ask for teacher or therapist input when the readiness gate is met only by "unknown" answers (B-10).
+4. Retire the questions the crosswalk marks `retire` from the web and mobile instruments.
+5. Done when: component and BFF tests pass, and the strings are in `en.json` and `es.json`.
+
+**Antigravity, `wip/antigravity-lj-ws2`**
+
+1. Write the crosswalk (step 0).
+2. Fix the counseling mapping in `constructs.ts:745`.
+3. Tag reading items in the bank as light or heavy reading.
+4. Define the shared comparison scale (below, at, above the enrolled grade, plus "not sure") and its mapping from each instrument.
+5. Done when: crosswalk tests fail on any caregiver item that has no consumer and no `retire` mark.
+
+**Claude Code, `wip/claude-lj-ws2`**
+
+1. Add E2E specs for Persona 2, for the SLP form reaching Speech, and for caregiver visibility.
+2. Add both personas to the staging seeder.
+3. Done when: the specs typecheck and collect, and the seeder has unit tests.
+
+### WS3: make discovery a child would enjoy
+
+Closes C-A1 to C-A15. Evidence: [C, journey 1](evidence/C-assessment-ux-teach-practice.md) and the screenshots in `evidence/`. No rewards for accuracy in discovery; encouragement is about effort only.
+
+**Step 0 (Devin, contract):** extend `RenderChoice` with optional `audioRef`, `imageRef`, `iconKey` and `altText`. Add run-state fields: `sectionIndex`, `sectionCount`, `itemsRemainingEstimate` and `skipWarning`.
+
+**Codex, `wip/codex-lj-ws3`** (main lane for this workstream)
+
+1. Speak every choice. Give each tile a speaker button. Turn read-aloud on by default for K to 2. Use the `KLessonStep.tsx` pattern (C-A1).
+2. Render choice pictures and icons when they are present.
+3. Show a finite progress path per section, with a short effort-based moment at each section end (C-A3).
+4. Put the tutor character in the scene using `packages/stage-ui`. Build three layouts by age band (K to 2, 3 to 5, 6 to 12) (C-A11).
+5. Hide the provenance chip on learner and parent surfaces (C-A4).
+6. Rename Skip to "Not sure yet". Send the access-barrier signal for "Can't access". Show the skip warning before a run would end (C-A5, C-A14).
+7. Make Voice, AAC, switch and helper modes change the item. Do not request the microphone until voice capture exists (C-A6).
+8. Bring mobile to parity with web, including skip and breaks (C-A7).
+9. Give learners the keep-your-answer retry screen on a dropped connection (C-A8).
+10. Move every hard-coded string into the message files, and show the measurement language when it differs from the UI language (C-A9).
+11. On phones, fold the header into one menu and add a sticky answer bar (C-A10).
+12. Replace raw palette classes with design tokens, and strengthen the selected state (C-A13).
+13. Done when: component tests cover each mode, and axe checks pass at 390 px and 1280 px.
+
+**Devin, `wip/devin-lj-ws3`**
+
+1. Serve the new choice media fields from assessment-svc.
+2. Count access-barrier skips separately from skips, and never toward `SKIP_STREAK_STOP`.
+3. Return the section and remaining-item fields, and the skip warning, before the stop rule fires.
+4. Done when: route tests cover access-barrier skips and the warning.
+
+**Antigravity, `wip/antigravity-lj-ws3`**
+
+1. For every K to 2 item in the serving bank, add choice audio scripts, an icon or picture reference, and alt text.
+2. Record the Spanish translation status per item.
+3. Fix the design handoff: remove the stars, which break the no-reward rule, and fix the 390 px overflow (C-A15).
+4. Specify server-scored number-line and ordering item types for the item bank, as a schema proposal. Do not enable the Discovery Studio player flag.
+5. Done when: item-bank validation passes, with no K to 2 item missing choice audio.
+
+**Claude Code, `wip/claude-lj-ws3`**
+
+1. Write Playwright and Maestro journeys:
+   - a kindergartner hears every choice;
+   - no learner screen contains `reviewed_bank`, `frozen item` or another provenance string;
+   - two access barriers do not end the run;
+   - a dropped connection keeps the chosen answer;
+   - the answer button is visible without scrolling at 390 px.
+2. Done when: the specs typecheck and collect.
+
+### WS4: teach, then guide, then let them practise
+
+Closes C-B1 to C-B7. Evidence: [C, journey 2](evidence/C-assessment-ux-teach-practice.md).
+
+**Step 0 (Antigravity, contract):** in `packages/lesson-shell/src/types.ts`, the lesson schema requires at least one teach-stage step before the first independent scored step. `guided` gets its own semantics: a faded worked example with blanks and an "I'll start, you finish" pattern.
+
+**Antigravity, `wip/antigravity-lj-ws4`**
+
+1. Write the schema rule (step 0), and update every template to pass it.
+2. Fix the homework template so that nothing scored comes before teaching (C-B3).
+3. Score `guided` separately from independent work in `score.ts`, so that summaries and mastery can tell supported from independent work (C-B2).
+4. Translate the English-only summary lines (C-B7).
+5. Done when: the schema test rejects a lesson with no teach step, and all templates pass.
+
+**Devin, `wip/devin-lj-ws4`**
+
+1. Add upward adaptation inside a lesson in learning-svc. After a run of unaided correct answers, offer a challenge step or skip remaining practice. Fade scaffolds within a session, not only between sessions (C-B6).
+2. Make the teach step require a quick check-for-understanding before practice unlocks, enforced on the server (C-B5).
+3. Move Learning Studio onto the same lesson envelope and gates as the shell, so it gets a teach phase and the full hint ladder (C-B4).
+4. Done when: route tests show teach before practice on both the shell and Studio paths, plus upward adaptation.
+
+**Claude Code, `wip/claude-lj-ws4`**
+
+1. In `services/tutor-svc/src/lib/k-lesson-steps.ts`, return the kindergartner to the item after a reteach, with one more try (C-B4).
+2. Add an E2E check that every lesson host shows teach, then guided, then independent.
+3. Done when: tutor-svc tests cover the retry.
+
+**Codex, `wip/codex-lj-ws4`**
+
+1. Build a distinct guided-step UI: a worked example with blanks, the tutor's turn, then the learner's turn.
+2. Add a check-for-understanding on the teach panel.
+3. Turn on the unified lesson host behind its existing flag on web and mobile, so every lesson type uses one host. Leave production flag values unchanged.
+4. Done when: component tests cover guided steps and the teach check.
+
+### WS5: a Homework Helper that tutors and does not do the work
+
+Closes HW-01 to HW-14. Evidence: [D](evidence/D-homework-helper.md). Depends on decisions P3 and P4.
+
+**Step 0 (Claude Code, contract):**
+
+- Homework capability response: `ocr: available | unavailable`, `typedEntry`, `revealPolicy`.
+- Step plan shape: `steps[]`, each with `phase` (understand, plan, solve, check), `learnerPrompt`, and `status`.
+- Helper reply metadata: `rung`, `consumesHint`, and `cue` on 503.
+
+**Claude Code, `wip/claude-lj-ws5`** (main lane for this workstream)
+
+1. Report OCR availability from the capability endpoint. Keep `aivo-vision` out of production values until it is qualified, and add the overlay and runbook for turning it on (HW-01, decision P4).
+2. Stop storing raw worksheet text as "adapted" when adaptation fails, and return the reviewed `cue` (HW-02).
+3. Move the UNDERSTAND, PLAN, SOLVE, CHECK step engine from homework-svc into tutor-svc. Build a step plan per confirmed problem. The learner attempts each step, and "why?" and "show me another way" do not consume hints (HW-05).
+4. Send typed homework through tutor-svc's `textInput` path, so it gets the same tutor (HW-06).
+5. Implement decision P3: solution reveal off by default, adult-controlled, and requiring a verified attempt (HW-03).
+6. Extend answer withholding. Compute the expected answer with the solver for keyless word problems and block replies that contain it. Add a semantic-overlap check for prose answers. Make responsible-ai-svc run an independent check, not the same `checkReply` (HW-04).
+7. Count homework time against the allowance with extended-time accommodations applied (HW-13).
+8. Correct the homework-svc docs (HW-14).
+9. Done when: route tests show a step plan for a typed word problem, a blocked prose leak, a blocked keyless numeric leak, and a reveal refused under the default policy.
+
+**Devin, `wip/devin-lj-ws5`**
+
+1. Write migrations that move homework images out of Postgres to tenant-scoped object storage references. Add `tenant_id`, RLS with `FORCE`, and a retention job using the tenant's retention setting (HW-08).
+2. Feed the homework summary into mastery evidence through mastery-svc, tagged as supported work (HW-10).
+3. Done when: migration reversibility passes (`pnpm db:verify:reversibility`), and route tests cover retention and tenant isolation.
+
+**Codex, `wip/codex-lj-ws5`**
+
+1. Hide camera and upload when `ocr` is `unavailable`, and lead with typed entry and a short explanation.
+2. Show the step plan, and let the learner pick the step to work on.
+3. Add read-aloud for hints and chat (HW-07).
+4. Handle the 503 `cue`.
+5. Convert HEIC on the device before upload, and give a clear message for scanned PDFs (HW-09).
+6. Show a verified result only when the solver checked it (HW-11).
+7. Add the adult reveal-policy setting and an integrity view for parents and teachers (HW-12, decision P3).
+8. Do all of this on web and mobile.
+9. Done when: component tests cover OCR-unavailable, the step plan, read-aloud and the reveal setting, and the strings are in `en.json` and `es.json`.
+
+**Antigravity, `wip/antigravity-lj-ws5`**
+
+1. Build the answer-leak red-team corpus in `ml/evals`. Cover keyed and keyless math, word problems, prose (main idea, explanations), pleading and role-play, uploaded answer keys, and Spanish. Label each case `leak` or `ok`.
+2. Write step-plan exemplars per subject (math, reading, writing, science) for the grades the bank covers.
+3. Extend the synthetic OCR fixtures with handwriting, multi-problem pages, HEIC and rotated photos.
+4. Done when: the corpus has a scorer that Claude Code's tests can run, and every case is synthetic (no real learner work).
+
+## 8. Not verified
+
+- Whether owned models (`aivo-tutor`, `aivo-reasoner`) serve in production. HW-02's severity depends on this.
+- Which baseline bank production has frozen. If it is not `baseline-core@v2.x`, no v2 band or consent card exists and v1 is final.
+- Values injected through Vault or set in the live cluster outside the repository.
+- The Flesch-Kincaid grade of authored grade-6 and grade-7 math templates (WS1, Antigravity task 2 measures it).
+- Live behaviour on staging and on mobile devices.
