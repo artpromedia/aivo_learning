@@ -10,6 +10,7 @@ import {
   evaluateGeneratedClipGates,
   generateOrReuseReserveClip,
   LibfliteLocalFallbackProvider,
+  LocalFallbackNarrationProvider,
   OwnedTtsNarrationProvider,
   PLATFORM_NARRATION_LANGUAGES,
   renderExplainerVideo,
@@ -165,13 +166,16 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
     ).rejects.toThrow("owned_tts_invalid_wav_format");
   });
 
-  it("resolveDefaultNarrationProvider prefers OwnedTts when AIVO_OWNED_TTS_URL is set and falls back to libflite locally", () => {
+  it("resolveDefaultNarrationProvider prefers OwnedTts when AIVO_OWNED_TTS_URL is set and falls back to a local en + es provider", () => {
     const owned = resolveDefaultNarrationProvider({ AIVO_OWNED_TTS_URL: "http://ai-svc.internal:8000" });
     expect(owned).toBeInstanceOf(OwnedTtsNarrationProvider);
     const local = resolveDefaultNarrationProvider({});
-    expect(local).toBeInstanceOf(LibfliteLocalFallbackProvider);
+    expect(local).toBeInstanceOf(LocalFallbackNarrationProvider);
     expect(local.supportsLanguage("en")).toBe(true);
-    expect(local.supportsLanguage("es")).toBe(false);
+    expect(local.describeEngine("en").engine).toBe("libflite");
+    expect(local.supportsLanguage("es")).toBe(true);
+    expect(local.describeEngine("es-MX")).toMatchObject({ engine: "espeak-ng", voice: "es-419", language: "es" });
+    expect(new LibfliteLocalFallbackProvider().supportsLanguage("es")).toBe(false);
   });
 
   it("renders valid WebVTT captions and transcript JSON for both English and Spanish scripts", async () => {
