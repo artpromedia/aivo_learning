@@ -95,12 +95,13 @@ from ..services.responsible_ai_client import (
     responsible_ai_enabled,
 )
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
+from ..vision.aivo_ocr import OCR_MODEL_ID, ocr_availability
 from ..vision.homework_adapter import (
     HOMEWORK_CHAT_MODEL_CHAIN,
     adapt_homework,
     self_hosted_completion,
 )
-from ..vision.ocr_processor import OcrFailed, process_ocr
+from ..vision.ocr_processor import PDF_MAX_PAGES, OcrFailed, process_ocr
 from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
@@ -706,6 +707,21 @@ async def adapt_homework_route(body: AdaptRequest):
     except Exception as e:
         logger.error("Adaptation failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
+
+
+@router.get("/capabilities")
+async def homework_capabilities(tenant_id: str | None = None):
+    """LJ-D4: whether photo homework can be read now for this tenant (the
+    owned ``aivo-vision`` model only, from the configuration the OCR path
+    itself uses), and what typed and PDF intake take. Calls no model."""
+    ocr, reason = ocr_availability(tenant_id)
+    return {
+        "ocr": ocr,
+        "ocr_reason": reason,
+        "ocr_model": OCR_MODEL_ID,
+        "typed_entry": True,
+        "pdf": {"text_layer": True, "scanned": False, "max_pages": PDF_MAX_PAGES},
+    }
 
 
 @router.get("/coaching-contract")
