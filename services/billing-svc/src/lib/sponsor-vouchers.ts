@@ -303,8 +303,7 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
   }
   if (
     coupon.assignedEmail &&
-    input.parentEmail &&
-    coupon.assignedEmail.toLowerCase() !== input.parentEmail.trim().toLowerCase()
+    (!input.parentEmail || coupon.assignedEmail.toLowerCase() !== input.parentEmail.trim().toLowerCase())
   ) {
     return {
       ok: false as const,
@@ -370,42 +369,33 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
     }
   }
 
-  let familyTenantId = input.familyTenantId ?? learner.tenantId;
-  const [existingTenant] = familyTenantId
+  const initialFamilyTenantId = input.familyTenantId ?? learner.tenantId;
+  const [existingTenant] = initialFamilyTenantId
     ? await db
         .select({ id: tenants.id, type: tenants.type })
         .from(tenants)
-        .where(eq(tenants.id, familyTenantId))
+        .where(eq(tenants.id, initialFamilyTenantId))
         .limit(1)
     : [null];
-
-  // J1.3 invariant: sponsored families keep or get their own B2C_FAMILY tenant
-  // so data stays with the family and never belongs to the sponsor org.
-  if (!existingTenant || String(existingTenant.type ?? "").toUpperCase() !== "B2C_FAMILY") {
-    const [createdFamily] = await db
-      .insert(tenants)
-      .values({
-        name: "Family Account",
-        type: "B2C_FAMILY",
-        settings: { createdBy: "sponsor_voucher_redemption", sponsorTenantId },
-      })
-      .returning({ id: tenants.id });
-    familyTenantId = createdFamily.id;
-    await db
-      .update(learners)
-      .set({ tenantId: familyTenantId, updatedAt: now })
-      .where(eq(learners.id, learner.id));
-  }
+  const needsFamilyTenantProvision =
+    !existingTenant || String(existingTenant.type ?? "").toUpperCase() !== "B2C_FAMILY";
+  let familyTenantId = initialFamilyTenantId;
 
   const tier: PlanId = meta?.tier ?? normalizeStoredPlan(coupon.grantsPlan ?? "pro").planId;
 
-  // D-16: claim single-use voucher slot + assign seat atomically inside one transaction
-  // so concurrent redemptions cannot double-redeem or leak an orphan seat on conflict.
+  // D-01 + D-16: claim single-use voucher slot, provision/move the B2C_FAMILY
+  // tenant if needed, and assign the seat atomically inside ONE transaction so
+  // waitlisted, failed, or retried claims never leak orphan tenants or move a
+  // learner without a granted seat.
   type TxOutcome =
     | { kind: "already_redeemed" }
     | { kind: "waitlist" }
     | { kind: "assign_failed"; code: string; error: string }
-    | { kind: "redeemed"; assigned: { contractId: string; planId: PlanId; seatAssignmentId: string; planAssignmentId: string } };
+    | {
+        kind: "redeemed";
+        familyTenantId: string;
+        assigned: { contractId: string; planId: PlanId; seatAssignmentId: string; planAssignmentId: string };
+      };
 
   class VoucherTxRollback extends Error {
     readonly outcome: Exclude<TxOutcome, { kind: "redeemed" }>;
@@ -431,10 +421,30 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
       throw new VoucherTxRollback({ kind: "already_redeemed" });
     }
 
+    // J1.3 invariant: sponsored families keep or get their own B2C_FAMILY tenant
+    // so data stays with the family and never belongs to the sponsor org.
+    // Performed inside the transaction so a waitlist/failure rollback undoes it.
+    let resolvedFamilyTenantId = initialFamilyTenantId;
+    if (needsFamilyTenantProvision) {
+      const [createdFamily] = await tx
+        .insert(tenants)
+        .values({
+          name: "Family Account",
+          type: "B2C_FAMILY",
+          settings: { createdBy: "sponsor_voucher_redemption", sponsorTenantId },
+        })
+        .returning({ id: tenants.id });
+      resolvedFamilyTenantId = createdFamily.id;
+      await tx
+        .update(learners)
+        .set({ tenantId: resolvedFamilyTenantId, updatedAt: now })
+        .where(eq(learners.id, learner.id));
+    }
+
     const assigned = await assignLearnerEnterpriseSeat(tx, {
       sponsorTenantId,
       learnerId: learner.id,
-      learnerTenantId: familyTenantId,
+      learnerTenantId: resolvedFamilyTenantId,
       accountOwnerId: input.parentUserId,
       assignedBy: input.parentUserId,
       planId: tier,
@@ -454,7 +464,7 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
       couponType: SPONSOR_VOUCHER_COUPON_TYPE,
       userId: input.parentUserId,
       email: input.parentEmail,
-      tenantId: familyTenantId,
+      tenantId: resolvedFamilyTenantId,
       status: "succeeded",
       details: {
         learnerId: learner.id,
@@ -468,6 +478,7 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
 
     return {
       kind: "redeemed",
+      familyTenantId: resolvedFamilyTenantId,
       assigned: {
         contractId: assigned.contractId,
         planId: assigned.planId,
@@ -489,6 +500,9 @@ export async function redeemSponsorVoucher(db: any, input: RedeemSponsorVoucherI
     } else {
       throw err;
     }
+  }
+  if (txOutcome.kind === "redeemed") {
+    familyTenantId = txOutcome.familyTenantId;
   }
 
   if (txOutcome.kind === "already_redeemed") {

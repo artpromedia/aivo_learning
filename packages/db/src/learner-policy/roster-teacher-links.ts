@@ -19,7 +19,7 @@
  *   retained in another classroom (`retainedPairs`).
  */
 import { and, eq, inArray } from "drizzle-orm";
-import { learnerTeachers, users } from "../schema/index.js";
+import { learners, learnerTeachers, users } from "../schema/index.js";
 
 const ROSTER_TEACHER_ROLES = new Set([
   "TEACHER",
@@ -161,7 +161,22 @@ export async function syncClassroomTeacherLinks(
     }
     const validTeacherIds = validTeachers.map((u) => u.id);
 
-    if (validTeacherIds.length > 0) {
+    // D-27: validate every learnerId belongs to input.tenantId so a missing or
+    // cross-tenant UUID never gets an ACCEPTED learner_teachers link.
+    const learnerRows = (await tx
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.tenantId, input.tenantId), inArray(learners.id, learnerIds)))) as Array<{
+      id: string;
+    }>;
+    const foundLearners = new Set(learnerRows.map((l) => l.id));
+    const validLearnerIds: string[] = [];
+    for (const id of learnerIds) {
+      if (foundLearners.has(id)) validLearnerIds.push(id);
+      else rejected.push({ kind: "learner", id, reason: "not_found" });
+    }
+
+    if (validTeacherIds.length > 0 && validLearnerIds.length > 0) {
       const existingRows = (await tx
         .select({
           id: learnerTeachers.id,
@@ -175,7 +190,7 @@ export async function syncClassroomTeacherLinks(
           and(
             eq(learnerTeachers.tenantId, input.tenantId),
             inArray(learnerTeachers.teacherUserId, validTeacherIds),
-            inArray(learnerTeachers.learnerId, learnerIds),
+            inArray(learnerTeachers.learnerId, validLearnerIds),
           ),
         )) as Array<{
         id: string;
@@ -194,7 +209,7 @@ export async function syncClassroomTeacherLinks(
 
       const now = new Date();
       for (const teacher of validTeachers) {
-        for (const learnerId of learnerIds) {
+        for (const learnerId of validLearnerIds) {
           const key = `${teacher.id}:${learnerId}`;
           const existing = byPair.get(key);
           if (!existing) {

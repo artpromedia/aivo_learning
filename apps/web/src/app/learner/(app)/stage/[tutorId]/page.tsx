@@ -95,6 +95,7 @@ export default async function TutorStagePage({
       // decides whether it is this learner's resumable session for this tutor.
       resumeSessionId={resumeSessionId}
       todayTarget={todayTarget}
+      unifiedStudioEnabled={process.env.NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO === "true"}
     />
   );
   // K2: only a plain lesson launch asks the K switch; homework mode, any

@@ -212,6 +212,10 @@ export class OwnedTtsNarrationProvider implements NarrationProvider {
     };
     if (this.authToken) {
       headers[this.authHeaderName] = this.authToken;
+      // D-10: ai-svc `/api/ai/v1/speech/synthesize` authenticates via `X-Internal-Auth`.
+      if (this.authHeaderName.toLowerCase() !== "x-internal-auth") {
+        headers["x-internal-auth"] = this.authToken;
+      }
     }
     if (this.tenantId) {
       headers["x-tenant-id"] = this.tenantId;
@@ -231,6 +235,7 @@ export class OwnedTtsNarrationProvider implements NarrationProvider {
           task: "speech",
           locale: req.locale,
           language: lang,
+          text: req.text,
           prompt: req.text,
           voice,
           slowTalk: Boolean(req.slowTalk),

@@ -14,8 +14,8 @@ import {
   type WebReserveEnvelope,
 } from "@/lib/offline/reserveServiceWorker";
 
-export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assignmentId, expectedGenerationId }: {
-  learnerId: string; tenantId: string; occurrenceId: string; assignmentId?: string; expectedGenerationId?: string;
+export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assignmentId, expectedGenerationId, unifiedStudioEnabled }: {
+  learnerId: string; tenantId: string; occurrenceId: string; assignmentId?: string; expectedGenerationId?: string; unifiedStudioEnabled?: boolean;
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
@@ -82,7 +82,7 @@ export function StudioSequenceClient({ learnerId, tenantId, occurrenceId, assign
     return (
       <ProfiledStudioAccess key={scope} learnerId={learnerId}>
         <div data-first-lesson-learner={learnerId}><LearningStudioHost
-          enabled={isUnifiedLearningStudioEnabled()}
+          enabled={isUnifiedLearningStudioEnabled(unifiedStudioEnabled)}
           envelope={activePrepared.envelope}
           delegateNavigation
           onBack={back}

@@ -11,6 +11,7 @@ export default async function LearnerStudioPage({ params, searchParams }: {
   if (!user) redirect("/signin");
   if (user.role !== "learner") redirect("/learner");
   const [{ occurrenceId }, query] = await Promise.all([params, searchParams]);
+  const unifiedStudioEnabled = process.env.NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO === "true";
   return <div className={styles.page}><StudioSequenceClient learnerId={user.id} tenantId={user.tenantId ?? ""} occurrenceId={occurrenceId}
-    assignmentId={query.assignmentId} expectedGenerationId={query.expectedGenerationId} /></div>;
+    assignmentId={query.assignmentId} expectedGenerationId={query.expectedGenerationId} unifiedStudioEnabled={unifiedStudioEnabled} /></div>;
 }

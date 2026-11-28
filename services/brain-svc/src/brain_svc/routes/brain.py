@@ -688,7 +688,10 @@ def _verify_parent_access(db: Session, auth: AuthClaims, learner_id: str, allow_
             assigned = db.execute(
                 text("""
                     SELECT 1 FROM learner_teachers
-                    WHERE learner_id = :lid AND teacher_id = :uid AND revoked_at IS NULL
+                    WHERE learner_id = :lid
+                      AND teacher_user_id = :uid
+                      AND status = 'ACCEPTED'
+                      AND revoked_at IS NULL
                     LIMIT 1
                 """),
                 {"lid": learner_id, "uid": auth.sub},

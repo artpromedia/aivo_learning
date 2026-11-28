@@ -169,6 +169,7 @@ export interface LessonShellClientProps {
   useSession?: typeof useLessonSession;
   StageFrame?: React.ComponentType<React.ComponentProps<typeof LearnerStageFrame> & { authority: ReturnType<typeof useLessonSession> }>;
   learnerStageV1?: boolean;
+  unifiedStudioEnabled?: boolean;
   learnerId: string;
   scoringActor?: { actorId: string; actorRole?: string; tenantId: string };
   tutorSlug: string;
@@ -211,6 +212,7 @@ export interface LessonShellClientProps {
 
 export function LessonShellClient({
   learnerId,
+  unifiedStudioEnabled,
   scoringActor,
   tutorSlug,
   mode = "lesson",
@@ -1515,7 +1517,7 @@ export function LessonShellClient({
             (lesson as unknown as { envelope?: unknown }).envelope;
           return (
             <LearningStudioHost
-              enabled={isUnifiedLearningStudioEnabled() && serverEnvelope !== undefined}
+              enabled={isUnifiedLearningStudioEnabled(unifiedStudioEnabled) && serverEnvelope !== undefined}
               envelope={serverEnvelope}
               delegateNavigation
               onBack={() => void handleExit()}
@@ -1572,13 +1574,15 @@ export function LessonShellClient({
         />
       )}
 
-      {view.lastAnswer?.submittedAt && !view.lastAnswer.verdict.accessBarrier && !view.lastAnswer.verdict.responseInterpretation?.status?.includes("unscored") &&
+      {view.lastAnswer?.submittedAt && !view.lastAnswer.verdict.accessBarrier &&
+        view.lastAnswer.verdict.responseInterpretation?.status !== "invalid" &&
+        !view.lastAnswer.verdict.responseInterpretation?.status?.includes("unscored") &&
         (view.lastAnswer.verdict.result === "incorrect" || view.lastAnswer.verdict.result === "correct" ||
           (step.subjectResponseKind && view.lastAnswer.verdict.result === "accepted" && !view.lastAnswer.verdict.advance)) ? <PracticeCoach
         key={`${view.sessionId}:${step.id}`} attempt={{ id: view.lastAnswer.attemptKey, at: view.lastAnswer.submittedAt,
           choice: !step.subjectResponseKind && Boolean(step.choices?.length), outcome: view.lastAnswer.verdict.result === "correct" ? "matched" : "revise" }}
         canRevise={!view.awaitingNext} feedback={step.subjectResponseKind && view.stagePresentation?.eligible ? view.lastAnswer.verdict.feedback : undefined}
-        hint={view.lastAnswer.verdict.revealHint} onRevise={() => {
+        hint={isStageStep || view.stagePresentation?.eligible ? undefined : view.lastAnswer.verdict.revealHint} onRevise={() => {
           const region = document.getElementById("practice-response");
           const field = region?.querySelector<HTMLElement>('[data-subject-response]:not([disabled])') ??
             region?.querySelector<HTMLElement>('textarea:not([disabled]),input:not([disabled]),[role="radio"],button:not([disabled])');

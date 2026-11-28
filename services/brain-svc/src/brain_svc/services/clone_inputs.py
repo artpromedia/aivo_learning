@@ -150,36 +150,42 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
     if not request.iep_accommodations:
         canonical_loaded = False
         try:
-            canonical_plan = _first(
-                db,
-                """SELECT p.id AS plan_id, v.id AS version_id
-                   FROM sped_iep_plans p
-                   JOIN sped_iep_versions v ON v.plan_id = p.id
-                   WHERE p.learner_id = :lid
-                     AND p.lifecycle_state IN ('active', 'finalised', 'approved')
-                     AND v.status IN ('active', 'in_force', 'approved', 'finalised')
-                   ORDER BY v.version_number DESC, v.updated_at DESC
-                   LIMIT 1""",
-                {"lid": lid},
-            )
-            if canonical_plan and canonical_plan.get("version_id"):
-                accom_rows = db.execute(
-                    text(
-                        """SELECT name FROM sped_accommodations
-                           WHERE version_id = :vid AND learner_id = :lid
-                           ORDER BY created_at ASC"""
-                    ),
-                    {"vid": str(canonical_plan["version_id"]), "lid": lid},
-                ).mappings().all()
-                canonical_accoms = [
-                    str(r["name"]).strip()
-                    for r in (accom_rows if isinstance(accom_rows, list) else [])
-                    if hasattr(r, "get") and r.get("name")
-                ]
-                request.iep_profile_id = str(canonical_plan["plan_id"])
-                request.iep_accommodations = canonical_accoms
-                loaded.append("iep_profile")
-                canonical_loaded = True
+            if hasattr(db, "begin_nested"):
+                ctx = db.begin_nested()
+            else:
+                from contextlib import nullcontext
+                ctx = nullcontext()
+            with ctx:
+                canonical_plan = _first(
+                    db,
+                    """SELECT p.id AS plan_id, v.id AS version_id
+                       FROM sped_iep_plans p
+                       JOIN sped_iep_versions v ON v.plan_id = p.id
+                       WHERE p.learner_id = :lid
+                         AND p.lifecycle_state IN ('active', 'finalised', 'approved')
+                         AND v.state IN ('active', 'in_force', 'approved', 'finalised')
+                       ORDER BY v.version_number DESC, v.updated_at DESC
+                       LIMIT 1""",
+                    {"lid": lid},
+                )
+                if canonical_plan and canonical_plan.get("version_id"):
+                    accom_rows = db.execute(
+                        text(
+                            """SELECT name FROM sped_accommodations
+                               WHERE version_id = :vid AND learner_id = :lid
+                               ORDER BY created_at ASC"""
+                        ),
+                        {"vid": str(canonical_plan["version_id"]), "lid": lid},
+                    ).mappings().all()
+                    canonical_accoms = [
+                        str(r["name"]).strip()
+                        for r in (accom_rows if isinstance(accom_rows, list) else [])
+                        if hasattr(r, "get") and r.get("name")
+                    ]
+                    request.iep_profile_id = str(canonical_plan["plan_id"])
+                    request.iep_accommodations = canonical_accoms
+                    loaded.append("iep_profile")
+                    canonical_loaded = True
         except Exception:
             logger.warning(
                 "clone_inputs: canonical IEP read failed for learner %s",
@@ -190,22 +196,28 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
 
         if not canonical_loaded:
             try:
-                iep = _first(
-                    db,
-                    """SELECT id, accommodations, recommended_functioning_level FROM iep_profiles
-                       WHERE learner_id = :lid AND lifecycle_state = 'finalised'
-                       ORDER BY updated_at DESC LIMIT 1""",
-                    {"lid": lid},
-                )
-                if iep:
-                    request.iep_profile_id = str(iep["id"])
-                    request.iep_accommodations = _strings(iep.get("accommodations"))
-                    recommended = iep.get("recommended_functioning_level")
-                    if recommended and (
-                        not request.functioning_level or request.functioning_level == "STANDARD"
-                    ):
-                        request.functioning_level = str(recommended)
-                    loaded.append("iep_profile")
+                if hasattr(db, "begin_nested"):
+                    ctx = db.begin_nested()
+                else:
+                    from contextlib import nullcontext
+                    ctx = nullcontext()
+                with ctx:
+                    iep = _first(
+                        db,
+                        """SELECT id, accommodations, recommended_functioning_level FROM iep_profiles
+                           WHERE learner_id = :lid AND lifecycle_state = 'finalised'
+                           ORDER BY updated_at DESC LIMIT 1""",
+                        {"lid": lid},
+                    )
+                    if iep:
+                        request.iep_profile_id = str(iep["id"])
+                        request.iep_accommodations = _strings(iep.get("accommodations"))
+                        recommended = iep.get("recommended_functioning_level")
+                        if recommended and (
+                            not request.functioning_level or request.functioning_level == "STANDARD"
+                        ):
+                            request.functioning_level = str(recommended)
+                        loaded.append("iep_profile")
             except Exception:
                 logger.warning(
                     "clone_inputs: legacy iep_profiles read failed for learner %s",

@@ -30,7 +30,8 @@ _ALLOWED_VOICES = frozenset({"buddy-gentle", "buddy-warm", "buddy-friendly", "bu
 
 
 class _SpeechSynthesizeRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=4000)
+    text: str | None = Field(default=None, min_length=1, max_length=4000)
+    prompt: str | None = Field(default=None, min_length=1, max_length=4000)
     language: str = Field(default="en", min_length=2, max_length=16)
     voice: str = Field(default="buddy-warm", min_length=1, max_length=64)
     slowTalk: bool = False
@@ -51,6 +52,9 @@ async def _synthesize_speech(
     body: _SpeechSynthesizeRequest,
     x_tenant_id: str | None = Header(default=None, alias="X-Tenant-Id"),
 ) -> dict[str, Any]:
+    utterance = (body.text or body.prompt or "").strip()
+    if not utterance:
+        raise HTTPException(status_code=422, detail="text is required")
     voice = body.voice if body.voice in _ALLOWED_VOICES else "buddy-warm"
     locale = body.language.strip().lower().split("-")[0] or "en"
     try:
@@ -58,7 +62,7 @@ async def _synthesize_speech(
             modality="speech",
             tenant_id=x_tenant_id or "system-explainer",
             purpose=body.purpose,
-            text=body.text,
+            text=utterance,
             locale=locale,
             voice=voice,
             slow_talk=body.slowTalk,
