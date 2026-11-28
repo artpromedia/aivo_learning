@@ -7,8 +7,8 @@ import { useTranslations } from "@mobile/i18n";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { decideProfileRecommendation, amendProfileRecommendation, dismissProfileRecommendationForNow, decisionConflict, suppressionActive, listRecommendationEngagements, type RecommendationEngagement, type ProfileRecommendation } from "@/lib/api/recommendation-approvals";
 import type { Result } from "@/lib/contracts/types";
-import { renderSuggestionValue, usePendingSuggestions, useSuggestionConnection, validSuggestionId, type ParentSuggestion } from "@mobile/lib/parentSuggestions";
-import { SuggestionButton, SuggestionChange, SuggestionState, suggestionStyles as s } from "./ParentSuggestions";
+import { renderSuggestionValue, useSuggestionConnection, validSuggestionId, type ParentSuggestion } from "@mobile/lib/parentSuggestions";
+import { SuggestionButton, SuggestionChange, SuggestionState, suggestionStyles as s, useSuggestionsWithFollowUps } from "./ParentSuggestions";
 
 type Decision = "approve" | "amend" | "decline" | "notNow";
 type Attempt = { decision: Decision; value: string };
@@ -27,7 +27,8 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
   const { navigate } = useApp();
   const t = useTranslations("mobile.pages.parentSuggestions");
   const connection = useSuggestionConnection();
-  const { result, reload } = usePendingSuggestions(learnerId, connection.offline);
+  const validId = validSuggestionId(id);
+  const { result, reload } = useSuggestionsWithFollowUps(validId ? learnerId : "", connection.offline);
   const [mode, setMode] = React.useState<Decision | null>(null);
   const [value, setValue] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -91,7 +92,7 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
   };
 
   const back = <SuggestionButton id="suggestions-back" label={t("back")} disabled={busy} onPress={() => navigate("parent-suggestions")} />;
-  if (!validSuggestionId(id)) return <SuggestionState kind="notFound" />;
+  if (!validId) return <SuggestionState kind="notFound" />;
   if (connection.offline && !row && !receipt) return <SuggestionState kind="offline" onRetry={retryConnection} />;
   if (!receipt && !row && (!result || result.status === "loading")) return <SuggestionState kind="loading" />;
   if (!receipt && !row && result?.status === "error") {

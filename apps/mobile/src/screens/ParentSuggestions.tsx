@@ -8,6 +8,8 @@ import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { resolveDeepRoute } from "@mobile/routeParity";
 import { renderSuggestionValue, usePendingSuggestions, useSuggestionConnection } from "@mobile/lib/parentSuggestions";
+import { listPendingProfileRecommendations, type ProfileRecommendation } from "@/lib/api/recommendation-approvals";
+import type { Result } from "@/lib/contracts/types";
 
 export function ParentSuggestions() {
   const t = useTranslations("mobile.pages.parentSuggestions");
@@ -15,7 +17,7 @@ export function ParentSuggestions() {
   return <View testID="suggestions-root"><Text style={suggestionStyles.heading}>{t("title")}</Text>
     <LearnerSwitcher list={roster.list} activeId={roster.activeId} onPick={roster.setActiveLearnerId} />
     <ScopeGate scope={roster.scope} noAccess={roster.noAccess} mustChoose={roster.mustChoose} hasActive={!!roster.active} permitted={roster.permitted} loading={roster.loading} sectionKey="notifications">
-      {roster.active ? <PendingSuggestionEntries learnerId={roster.active.id} /> : null}
+      {roster.active ? <SuggestionEntriesWithFollowUps learnerId={roster.active.id} /> : null}
     </ScopeGate>
   </View>;
 }
@@ -45,9 +47,43 @@ export function SuggestionChange({ from, to }: { from: unknown; to: unknown }) {
 }
 
 export function PendingSuggestionEntries({ learnerId }: { learnerId: string }) {
-  const { navigate } = useApp();
   const connection = useSuggestionConnection();
-  const { result, reload } = usePendingSuggestions(learnerId, connection.offline);
+  const read = usePendingSuggestions(learnerId, connection.offline);
+  return <SuggestionEntries learnerId={learnerId} connection={connection} read={read} />;
+}
+
+function SuggestionEntriesWithFollowUps({ learnerId }: { learnerId: string }) {
+  const connection = useSuggestionConnection();
+  const read = useSuggestionsWithFollowUps(learnerId, connection.offline);
+  return <SuggestionEntries learnerId={learnerId} connection={connection} read={read} />;
+}
+
+export function useSuggestionsWithFollowUps(learnerId: string, offline: boolean) {
+  const [revision, setRevision] = React.useState(0);
+  const [read, setRead] = React.useState<{ learnerId: string; result: Result<ProfileRecommendation[]> | null }>();
+  React.useEffect(() => {
+    if (!learnerId || offline) return;
+    let active = true;
+    setRead({ learnerId, result: null });
+    void listPendingProfileRecommendations(learnerId, true).then(result => {
+      if (active) setRead({ learnerId, result });
+    }).catch(() => {
+      if (active) setRead({ learnerId, result: { status: "error", error: {
+        code: "RECOMMENDATIONS_UNAVAILABLE", message: "Recommendations are unavailable right now.",
+      } } });
+    });
+    return () => { active = false; };
+  }, [learnerId, offline, revision]);
+  return { result: read?.learnerId === learnerId ? read.result : null, reload: () => setRevision(v => v + 1) };
+}
+
+function SuggestionEntries({ learnerId, connection, read }: {
+  learnerId: string;
+  connection: ReturnType<typeof useSuggestionConnection>;
+  read: ReturnType<typeof usePendingSuggestions>;
+}) {
+  const { navigate } = useApp();
+  const { result, reload } = read;
   const t = useTranslations("mobile.pages.parentSuggestions");
   const retry = () => { connection.refresh(); reload(); };
   if (connection.offline) return <SuggestionState kind="offline" onRetry={retry} />;

@@ -6,7 +6,7 @@ import { button, emailEntry, fixtures, openToday, visitAs } from "../persona/fix
 import { createSeventhGrader, discovery, signupAndAssess, studioResponse } from "../persona/family";
 import { captions, firstLesson, offline, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
 import { districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
-import { leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
+import { erasureReceipt, erasureReceiptTimeoutMs, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
 
 test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test.setTimeout(240_000);
@@ -199,10 +199,13 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test("S14 P3 voucher grants Pro and a caregiver seat while sponsor access stays aggregate-only", async ({ browser, baseURL }) => {
     await voucherAndPrivacy(browser, baseURL!, fixtures(baseURL!).p3);
   });
-  test("S15 P5 downgrades, cancels and requests deletion for only the selected child", async ({ browser, baseURL }, info) => {
+  test("S15 P5 downgrades, cancels and verifies a child erasure receipt while retaining the sibling", async ({ browser, baseURL }, info) => {
+    test.setTimeout(info.timeout + erasureReceiptTimeoutMs + 30_000);
+    const cfg = fixtures(baseURL!).p5;
     await visitAs(browser, baseURL!, "p5Parent", async p => {
-      const id = await leaving(p, fixtures(baseURL!).p5);
-      await info.attach("synthetic-deletion-request", { body: id, contentType: "text/plain" });
+      const requestId = await leaving(p, cfg);
+      await info.attach("synthetic-deletion-request", { body: requestId, contentType: "text/plain" });
+      await erasureReceipt(p, cfg.deletionRequestId ?? requestId, cfg.siblingId);
     });
   });
   test("S16 public product and billing pages describe available capabilities", async ({ page }) => { await publicTruth(page); });

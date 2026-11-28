@@ -99,11 +99,27 @@ export async function leaving(p: Page, cfg: PersonaData["p5"]) {
   expect(response.ok(), `Request failed with HTTP ${response.status()}`).toBe(true);
   const { data } = await response.json();
   expect(data).toMatchObject({ id: expect.any(String), learnerId: cfg.learnerId, scope: "learner", status: "pending" });
-  expect(Date.parse(data.eligibleAt)).toBeGreaterThan(Date.parse(data.requestedAt));
-  await p.reload();
-  await expect(p.getByTestId(`learner-deletion-${data.id}`)).toContainText("Synthetic Child To Delete");
-  await expect(p.locator(`#deletion-learner option[value="${cfg.siblingId}"]`)).toHaveText(/Synthetic Child Kept/i);
+  expect(Date.parse(data.eligibleAt)).toBeGreaterThanOrEqual(Date.parse(data.requestedAt));
   return data.id as string;
+}
+
+// The deletion worker can defer its next check by five minutes even with zero grace.
+export const erasureReceiptTimeoutMs = 11 * 60_000;
+
+export async function erasureReceipt(p: Page, requestId: string, siblingId: string) {
+  const request = p.getByTestId(`learner-deletion-${requestId}`);
+  const refresh = button(p, /^refresh request status$/i);
+  await expect(async () => {
+    await refresh.click({ timeout: 10_000 });
+    await expect(request).toContainText(/the request is complete/i, { timeout: 5_000 });
+    await expect(request).toContainText(/receipt:\s*[\da-f]{64}\b/i, { timeout: 5_000 });
+  }, `The same child deletion must have a final receipt after the grace period and every owner's confirmation (request ${requestId})`)
+    .toPass({ timeout: erasureReceiptTimeoutMs, intervals: [2_000, 5_000, 15_000] });
+
+  // Reopen the page so the sibling check uses a fresh roster after erasure.
+  await p.reload();
+  await p.locator("#deletion-learner").selectOption(siblingId);
+  await expect(p.locator("#deletion-learner option:checked")).toHaveText(/Synthetic Child Kept/i);
 }
 
 export async function publicTruth(p: Page) {

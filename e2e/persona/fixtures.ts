@@ -17,7 +17,7 @@ export interface PersonaData {
   p2: { learnerId: string; schoolName: string; districtInvite: string; newPassword: string; rosterCsv: string; teacherEmail: string; teacherPassword: string; emailCode: string; assignment: { classroomId: string; skillCode: string; standard: string; learnerId: string; subject: string }; badge: string; goal: string; meetingId: string; prescriptionId: string };
   p3: { learnerId: string; caregiverEmail: string; voucher: string; sponsorHome: string };
   p4: { stageLesson: string; lesson: string; scanSequence: string[] };
-  p5: { learnerId: string; siblingId: string };
+  p5: { learnerId: string; siblingId: string; deletionRequestId?: string };
 }
 function assertFixtureHost(baseURL: string) {
   const url = new URL(baseURL);
