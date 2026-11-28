@@ -8,7 +8,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /tests[\\/]learner-journeys[\\/].*\.spec\.ts$/,
+  // Only this config's two specs: the directory also holds the WS2-WS4 specs,
+  // which run under playwright.lj-staging / lj-discovery with their own setup.
+  testMatch: /tests[\\/]learner-journeys[\\/](subject-matrix|today-tiles-servable)\.spec\.ts$/,
   fullyParallel: false,
   workers: 1,
   retries: 0,
