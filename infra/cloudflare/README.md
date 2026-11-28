@@ -17,7 +17,39 @@ IaC for the `admin.aivolearning.com` edge identity layer. Policy spec:
 - Terraform ≥ 1.5, `cloudflare` provider ~> 4.40.
 - `CLOUDFLARE_API_TOKEN` with Access + Zone edit scope (export in the shell).
 - Account ID, zone ID for `aivolearning.com`, the approved IdP ID, and the
-  Platform-Admins IdP group object ID.
+  Platform-Admins IdP group object ID **or** an explicit admin email allowlist
+  with One-Time PIN enabled in Cloudflare Zero Trust.
+- `jq` for the operator wrapper's fail-closed JSON preflight.
+
+## One-Time PIN (Option A)
+External SSO inputs default to empty. Without both IdP and group IDs, Access
+uses the account's enabled login methods (One-Time PIN must be enabled) and
+allows only `platform_admin_emails` plus optional `break_glass_emails`.
+Empty or invalid allowlists fail closed. Email addresses are trimmed and
+deduplicated case-insensitively. No DNS record is created or changed.
+
+Set repository Actions secrets `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, and
+`CLOUDFLARE_PLATFORM_ADMIN_EMAILS` (a JSON array of approved addresses).
+Both Infra Plan and the approval-gated Infra Apply map these to Terraform.
+For a local operator plan:
+
+```sh
+export TF_VAR_cloudflare_account_id="$CLOUDFLARE_ACCOUNT_ID"
+export TF_VAR_cloudflare_zone_id="$CLOUDFLARE_ZONE_ID"
+export CLOUDFLARE_PLATFORM_ADMIN_EMAILS='["approved-admin@example.com"]'
+bash infra/cloudflare/apply.sh plan
+```
+
+One-Time PIN is **not MFA**. Application MFA/step-up and RBAC remain required.
+Once both external SSO secrets (`CLOUDFLARE_ACCESS_IDP_ID` and
+`CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID`) are set, Access restricts login to that
+IdP and requires `auth_method = "mfa"`, including for email-listed users.
+The existing device-posture, geo, and default-deny rules remain unchanged.
+
+Validate with `terraform fmt -check -recursive`, `terraform validate`, and
+`terraform test` (Terraform >= 1.7 for mock-provider tests). Infra Plan runs the
+authentication tests without Cloudflare credentials before its live plan.
 
 ## First apply
 ```sh
@@ -54,7 +86,7 @@ true` but `CF_ACCESS_AUD` is missing (see `missingRequiredSecrets` in
 `apps/platform-admin/src/lib/env.ts`), so a mis-ordered flip keeps the pod OUT
 of the Service instead of 404-ing every request at the edge middleware.
 
-Validate: authorized user (in the Access group, MFA'd) reaches the app;
+Validate: authorized user (in the Access group, with SSO MFA or One-Time PIN) reaches the app;
 unauthorized/expired-token/wrong-audience requests are rejected at the edge.
 
 ## Enable Authenticated Origin Pulls (origin-bypass, §6)
