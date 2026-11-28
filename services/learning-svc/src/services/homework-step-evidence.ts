@@ -48,6 +48,7 @@ import {
   type Step,
 } from "@aivo/lesson-shell";
 import { taskLedgerOf } from "./task-support/runtime.js";
+import { feedbackLanguageOf } from "./speech-response.js";
 
 export { RELEASE_VERSION };
 
@@ -88,6 +89,34 @@ export const HOMEWORK_STAGE_COACHING_LINES = {
 
 type CoachingLineKey = keyof typeof HOMEWORK_STAGE_COACHING_LINES;
 
+/** D-22: the same coaching lines in Spanish, for a lesson taught in `es` / `es-*`. */
+export const HOMEWORK_STAGE_COACHING_LINES_ES = {
+  answer_on_attempt: {
+    feedback: "No puedo resolverlo por ti. Tu respuesta tiene que ser tuya.",
+    question: "¿Cuál es un primer paso que podrías intentar?",
+  },
+  example_on_attempt: {
+    feedback: "No puedo hacer un ejemplo con tus números. Eso revelaría la respuesta.",
+    question: "¿Qué paso del ejemplo que hicimos podrías intentar en el tuyo?",
+  },
+  answer_on_check: {
+    feedback: "No puedo revisarlo resolviéndolo por ti.",
+    question: "¿Cuál de tus pasos quieres revisar primero?",
+  },
+  example_on_check: {
+    feedback: "No puedo hacer un ejemplo con tus números. Eso revelaría la respuesta.",
+    question: "¿Cuál de tus pasos quieres revisar primero?",
+  },
+  step_needed: {
+    feedback: "Elegiste un paso.",
+    question: "¿Qué encontraste al probarlo, o qué quieres agregar o cambiar?",
+  },
+  step_checked: {
+    feedback: "Volviste a mirar tu propio paso.",
+    question: "¿Hay otro paso que quieras revisar antes de terminar?",
+  },
+} as const satisfies Record<CoachingLineKey, { feedback: string; question: string }>;
+
 const stageItemId = (intakeId: string | null | undefined, sessionId: string): string =>
   intakeId ? `hw-intake:${intakeId}` : `hw-session:${sessionId}`;
 
@@ -108,9 +137,9 @@ function releaseItemOf(task: HomeworkStageTask | null, itemId: string): ReleaseI
 function coachingAction(
   kind: HomeworkStageCoachingAction["action"],
   line: CoachingLineKey,
-  input: { itemId: string; workRef: string | null; task: HomeworkStageTask | null },
+  input: { itemId: string; workRef: string | null; task: HomeworkStageTask | null; locale?: string | null },
 ): { action: HomeworkStageCoachingAction; served: "candidate" | "neutral_cue" } {
-  const { feedback, question } = HOMEWORK_STAGE_COACHING_LINES[line];
+  const { feedback, question } = (feedbackLanguageOf(input.locale) === "es" ? HOMEWORK_STAGE_COACHING_LINES_ES : HOMEWORK_STAGE_COACHING_LINES)[line];
   const released = releaseOrNeutralCue(`${feedback} ${question}`, {
     item: releaseItemOf(input.task, input.itemId),
     displayed: [],
@@ -157,6 +186,8 @@ export interface HomeworkStepInput {
   response: Record<string, unknown> | null | undefined;
   /** The learner-work/v1 envelope this attempt submits, when it carries one. */
   work: LearnerWork | null | undefined;
+  /** D-22: the lesson's instruction locale; coaching lines follow it (English otherwise). */
+  locale?: string | null;
 }
 
 export type HomeworkStepResolution =
@@ -242,7 +273,7 @@ export function resolveHomeworkStep(input: HomeworkStepInput): HomeworkStepResol
           ? "step_checked"
           : null;
   const coached = line
-    ? coachingAction(read.status === "step_checked" ? "check_step" : "ask", line, { itemId, workRef: read.check?.workRef ?? null, task: input.task })
+    ? coachingAction(read.status === "step_checked" ? "check_step" : "ask", line, { itemId, workRef: read.check?.workRef ?? null, task: input.task, locale: input.locale })
     : null;
   const stay = !read.advance;
   return {

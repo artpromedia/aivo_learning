@@ -211,11 +211,33 @@ export interface SpeechScoring {
   evidence: SpeechEvidence;
 }
 
+/** D-22: the language of the server's feedback lines: Spanish for `es` / `es-*`, English otherwise. */
+export type FeedbackLanguage = "en" | "es";
+export function feedbackLanguageOf(locale: string | null | undefined): FeedbackLanguage {
+  return typeof locale === "string" && /^es(?:[-_]|$)/i.test(locale.trim()) ? "es" : "en";
+}
+
+export const SPEECH_FEEDBACK_LINES = {
+  en: {
+    saved: "Your voice is saved. Nice speaking!",
+    unclear: "I couldn't hear that clearly enough to check it. Your try is saved — we can say it again or tap the words.",
+    retry: "Good try! Let's hear it once more — listen, then say it with me.",
+    typed: "Saved! Tapping the words counts as taking part — next time, try saying it out loud too.",
+  },
+  es: {
+    saved: "Tu voz quedó guardada. ¡Muy bien dicho!",
+    unclear: "No te oí con suficiente claridad para revisarlo. Tu intento quedó guardado: podemos decirlo otra vez o tocar las palabras.",
+    retry: "¡Buen intento! Escuchemos una vez más: escucha y luego dilo conmigo.",
+    typed: "¡Guardado! Tocar las palabras cuenta como participar. La próxima vez, intenta también decirlo en voz alta.",
+  },
+} as const satisfies Record<FeedbackLanguage, Record<"saved" | "unclear" | "retry" | "typed", string>>;
+
 const base = (step: Step) => ({ revealHint: null as string | null, revealAnotherWay: null as string | null, advance: true, feedback: step.feedbackRight ?? "" });
 
 /** Score a VERIFIED speech attempt against the step's expected utterance. */
-export function scoreSpeechAttempt(input: { step: Step; attempt: SpeechAttemptRecord }): SpeechScoring {
+export function scoreSpeechAttempt(input: { step: Step; attempt: SpeechAttemptRecord; locale?: string | null }): SpeechScoring {
   const { step, attempt } = input;
+  const lines = SPEECH_FEEDBACK_LINES[feedbackLanguageOf(input.locale)];
   const tolerance = typeof step.speechTolerance === "number" ? step.speechTolerance : SPEECH_DEFAULT_TOLERANCE;
   const expected = expectedUtteranceOf(step);
   const evidenceBase = {
@@ -232,10 +254,7 @@ export function scoreSpeechAttempt(input: { step: Step; attempt: SpeechAttemptRe
       masteryDelta: 0,
       starsDelta: 0,
       ...base(step),
-      feedback:
-        reason === "no_expected_utterance"
-          ? "Your voice is saved. Nice speaking!"
-          : "I couldn't hear that clearly enough to check it. Your try is saved — we can say it again or tap the words.",
+      feedback: reason === "no_expected_utterance" ? lines.saved : lines.unclear,
       responseInterpretation: {
         version: "speech-interpretation/v2",
         raw: attempt.transcript,
@@ -278,7 +297,7 @@ export function scoreSpeechAttempt(input: { step: Step; attempt: SpeechAttemptRe
           starsDelta: 0,
           ...base(step),
           revealHint: step.hints?.[0] ?? null,
-          feedback: "Good try! Let's hear it once more — listen, then say it with me.",
+          feedback: lines.retry,
           responseInterpretation: interpretation,
         },
     evidence: { ...evidenceBase, status: "scored", reason: interpretation.reason, coverage },
@@ -302,6 +321,8 @@ export function typedFallbackOutcome(input: {
   answer?: { transcript?: unknown; text?: unknown; saidAloud?: unknown } | null;
   /** The server's exposure ledger says this step's model was revealed first. */
   answerExposed?: boolean;
+  /** D-22: the lesson's instruction locale; the feedback line follows it. */
+  locale?: string | null;
 }): { outcome: SpeechOutcome | null; evidence: SpeechEvidence } {
   const { step, shell } = input;
   const answer = input.answer ?? {};
@@ -331,7 +352,7 @@ export function typedFallbackOutcome(input: {
       masteryDelta: 0,
       starsDelta: 0,
       ...base(step),
-      feedback: "Saved! Tapping the words counts as taking part — next time, try saying it out loud too.",
+      feedback: SPEECH_FEEDBACK_LINES[feedbackLanguageOf(input.locale)].typed,
       responseInterpretation: {
         version: "speech-interpretation/v2",
         raw: null,
