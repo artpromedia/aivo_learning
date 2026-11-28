@@ -2,9 +2,9 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { HomeworkReviewButton, TeacherHomeworkReviews } from "@mobile/components/HomeworkOversightReview";
 import { api } from "@mobile/shared";
+import { LocaleProvider } from "@mobile/i18n";
 import { getHomeworkOversight } from "@/lib/api/homework-oversight";
 
-jest.mock("@mobile/i18n", () => ({ useLocale: () => ({ locale: "en" }) }));
 jest.mock("@mobile/shared", () => ({ api: { getHomeworkArtifact: jest.fn(), listHomework: jest.fn() }, useResult: jest.requireActual("@/lib/api/useResult").useResult }));
 jest.mock("@/lib/api/homework-oversight", () => ({ ...jest.requireActual("@/lib/api/homework-oversight"), getHomeworkOversight: jest.fn() }));
 it("opens a teacher review with the recorded help and no family balance or sharing controls", async () => {
@@ -63,4 +63,14 @@ it("shows access denial if sharing ends before the teacher opens the worksheet",
   fireEvent.press(await screen.findByRole("button", { name: "Review homework" }));
   expect(await screen.findByText("This homework has not been shared with you.")).toBeTruthy();
   expect(screen.queryByRole("header", { name: "Help given" })).toBeNull();
+});
+
+it("shows the Spanish unlimited allowance from the shared catalog", async () => {
+  (getHomeworkOversight as jest.Mock).mockResolvedValue({ status: "success", data: {
+    assignmentId: "item", createdAt: "2026-11-27", hasPhoto: false, sharedWithTeachers: false,
+    problems: [], sessions: [], balance: { state: "unlimited", remainingSeconds: null },
+  } });
+  render(<LocaleProvider initialLocale="es"><HomeworkReviewButton assignmentId="item" /></LocaleProvider>);
+  fireEvent.press(screen.getByRole("button", { name: "Revisar tarea" }));
+  expect(await screen.findByText("Minutos disponibles este mes · Sin límite")).toBeTruthy();
 });

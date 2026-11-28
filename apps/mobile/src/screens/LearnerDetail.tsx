@@ -8,6 +8,7 @@ import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun, HomeworkAssignment } from "@mobile/shared";
 import type { BrainCloneState, ParentGradebook } from "@/lib/api";
+import { listPendingProfileRecommendations, requiresPlacementConsent } from "@/lib/api/recommendation-approvals";
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
 import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
@@ -290,8 +291,9 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   // parity): same family-svc reads via CurriculumTab.
                   tab === "curriculum" ? <CurriculumTab learnerId={id} name={learner!.firstName} /> :
                   tab === "brain" ? (
-                    brain.status !== "success" ? <OptionalReadPanel status={brain.status} error={brain.error} onRetry={brain.reload} /> :
-                      <View style={{ gap: 14 }}>
+                    <View style={{ gap: 14 }}>
+                      {role === "teacher" ? <TeacherPlacementConsent key={id} learnerId={id} name={learner!.firstName} /> : null}
+                      {brain.status !== "success" ? <OptionalReadPanel status={brain.status} error={brain.error} onRetry={brain.reload} /> : <>
                         {brainReadinessStatus !== "success" ? <OptionalReadPanel status={brainReadinessStatus} error={brainReadiness.error} onRetry={brainReadiness.reload} /> : null}
                         {brainCloneStatus !== "success" ? <OptionalReadPanel status={brainCloneStatus} error={brainClone.error} onRetry={brainClone.reload} /> : null}
                         <Brain
@@ -305,7 +307,8 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                           retryChanges={brainChanges.reload}
                           highlightChangeId={intent?.query.change ?? null}
                         />
-                      </View>
+                      </>}
+                    </View>
                   ) :
                   // Homework history + exact-run entry (web /parent/learners/
                   // [id]/homework parity, P-15): learner identity pinned
@@ -356,44 +359,70 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   );
 }
 
-/** Teacher → parent invitation (learner-scoped) — parity with web teacher's
- *  "Invite parent" quick action; calls the shared api.inviteParent (family-svc). */
-function InviteParentCard({ learnerId, name }: { learnerId: string; name: string }) {
+export function TeacherPlacementConsent({ learnerId, name }: { learnerId: string; name: string }) {
+  const roster = useData(() => api.listTeacherRoster(), [], []);
+  const recommendations = useData(() => listPendingProfileRecommendations(learnerId), [learnerId], []);
+  const learner = roster.status === "success" ? roster.data?.find((row) => row.learnerId === learnerId) : null;
+  const pending = recommendations.status === "success" && recommendations.data?.some((rec) =>
+    rec.learnerId === learnerId && rec.status === "PENDING" && requiresPlacementConsent(rec));
+  if (!pending || !learner || learner.source === "parent_invite") return null;
+  return <InviteParentCard learnerId={learnerId} name={name} placement canInvite={learner.parentEmail === null} />;
+}
+
+function InviteParentCard({ learnerId, name, placement = false, canInvite = true }: {
+  learnerId: string;
+  name: string;
+  placement?: boolean;
+  canInvite?: boolean;
+}) {
   const t = useTranslations("mobile.pages.learnerDetail");
+  const td = useTranslations("difficultyReview");
   const errorText = useErrorText();
   const [open, setOpen] = React.useState(false);
   const [parentName, setParentName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
+  const inFlight = React.useRef(false);
 
   const submit = async () => {
     const value = email.trim();
-    if (busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (inFlight.current || !canInvite) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       setBanner(t("invalidEmail"));
       return;
     }
+    setBanner(null);
+    inFlight.current = true;
     setBusy(true);
-    const r = await api.inviteParent({
-      learnerId,
-      parentEmail: value,
-      notes: parentName.trim() ? `Parent name: ${parentName.trim()}` : undefined,
-    });
-    setBusy(false);
-    if (r.status === "success") {
-      setBanner(t("inviteSent", { email: value }));
-      setParentName(""); setEmail(""); setOpen(false);
-    } else {
-      setBanner(errorText(r.error, t("inviteFailed")));
+    try {
+      const r = await api.inviteParent({
+        learnerId,
+        parentEmail: value,
+        notes: parentName.trim() || undefined,
+      });
+      if (r.status === "success" && r.data?.sent) {
+        setBanner(r.data.emailDelivery === "sent" ? t("inviteSent", { email: value }) : td("inviteDeliveryUnconfirmed"));
+        setParentName("");
+        setEmail("");
+        setOpen(false);
+      } else {
+        setBanner(errorText(r.error, t("inviteFailed")));
+      }
+    } catch {
+      setBanner(t("inviteFailed"));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
     }
   };
 
   return (
     <ParentCard>
-      <Text style={s.inviteTitle}>{t("inviteParentTitle", { name })}</Text>
-      <Text style={s.inviteSub}>{t("inviteParentSub", { name })}</Text>
+      <Text style={s.inviteTitle}>{placement ? td("parentConsentNeeded") : t("inviteParentTitle", { name })}</Text>
+      <Text style={s.inviteSub}>{placement ? td("parentConsentPlacement") : t("inviteParentSub", { name })}</Text>
       {banner ? <View style={s.inviteBanner} accessibilityLiveRegion="polite"><Text style={s.inviteBannerText}>{banner}</Text></View> : null}
-      {!open ? (
+      {canInvite && (!open ? (
         <View style={{ marginTop: 12 }}>
           <MobileButton label={t("inviteParent")} icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
         </View>
@@ -402,13 +431,13 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
           <Text style={s.inviteLabel}>{t("parentNameLabel")}</Text>
           <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder={t("parentNamePlaceholder")} placeholderTextColor={C.muted} style={s.inviteInput} />
           <Text style={[s.inviteLabel, { marginTop: 12 }]}>{t("parentEmailLabel")}</Text>
-          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
+          <TextInput value={email} onChangeText={setEmail} editable={!busy} accessibilityLabel={t("parentEmailLabel")} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
           <View style={{ marginTop: 14 }}>
-            <MobileButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
+            <MobileButton label={busy ? t("sending") : t("sendInvitation")} disabled={busy} icon="care-team" onPress={submit} />
           </View>
-          <Text onPress={() => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>{t("cancel")}</Text>
+          <Text onPress={busy ? undefined : () => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>{t("cancel")}</Text>
         </View>
-      )}
+      ))}
     </ParentCard>
   );
 }

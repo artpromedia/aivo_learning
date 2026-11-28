@@ -5,11 +5,16 @@ const mockUseData = jest.fn();
 const mockSetScreen = jest.fn();
 const mockSetDetail = jest.fn();
 const mockListHomework = jest.fn();
+const mockInviteParent = jest.fn();
 let mockRole: "parent" | "teacher" = "parent";
 let mockDetail = { kind: "learner", id: "learner-1", title: "Maya R." };
 jest.mock("@mobile/shared", () => ({
   ...jest.requireActual("@mobile/shared"),
-  api: { ...jest.requireActual("@mobile/shared").api, listHomework: (...args: unknown[]) => mockListHomework(...args) },
+  api: {
+    ...jest.requireActual("@mobile/shared").api,
+    listHomework: (...args: unknown[]) => mockListHomework(...args),
+    inviteParent: (...args: unknown[]) => mockInviteParent(...args),
+  },
 }));
 
 jest.mock("@mobile/useData", () => ({ useData: (...args: unknown[]) => mockUseData(...args) }));
@@ -38,7 +43,7 @@ jest.mock("@mobile/components/MeasurementParticipationCard", () => ({ Measuremen
 jest.mock("@mobile/components/LearnerSupportCasesCard", () => ({ LearnerSupportCasesCard: () => null }));
 
 import { TeacherHome } from "@mobile/screens/TeacherHome";
-import { LearnerDetail } from "@mobile/screens/LearnerDetail";
+import { LearnerDetail, TeacherPlacementConsent } from "@mobile/screens/LearnerDetail";
 
 const reload = jest.fn();
 const populatedReads = () => [
@@ -61,6 +66,7 @@ beforeEach(() => {
   mockDetail = { kind: "learner", id: "learner-1", title: "Maya R." };
   mockSetDetail.mockClear();
   mockListHomework.mockReset();
+  mockInviteParent.mockReset();
   reload.mockClear();
   mockSetScreen.mockClear();
   const reads = populatedReads();
@@ -100,5 +106,24 @@ test("opens teacher homework for the learner selected from the roster", async ()
   expect(await screen.findByText(/Selected learner homework/)).toBeTruthy();
   expect(mockListHomework).toHaveBeenCalledWith(selected.id);
   expect(mockListHomework).not.toHaveBeenCalledWith(other.id);
-  expect(screen.getByRole("button", { name: "Review homework" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "homeworkOversight.title" })).toBeTruthy();
+});
+
+test("requires a parent for district placement and invites within the selected learner scope", async () => {
+  mockUseData.mockImplementation((_load, deps) => ({ status: "success", reload, data: deps.length === 0 ? [
+    { learnerId: "learner-1", source: "both", parentEmail: null },
+  ] : [
+    { learnerId: "learner-1", type: "delivery_level_change", status: "PENDING", policyVersion: "delivery-policy/2" },
+  ] }));
+  mockInviteParent.mockResolvedValue({ status: "success", data: { sent: true, emailDelivery: "sent" } });
+  render(<TeacherPlacementConsent learnerId="learner-1" name="Maya" />);
+
+  expect(screen.getByText("difficultyReview.parentConsentNeeded")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /approve|accept/i })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "mobile.pages.learnerDetail.inviteParent" }));
+  fireEvent.changeText(screen.getByLabelText("mobile.pages.learnerDetail.parentEmailLabel"), "parent@example.test");
+  fireEvent.press(screen.getByRole("button", { name: "mobile.pages.learnerDetail.sendInvitation" }));
+
+  expect(await screen.findByText("mobile.pages.learnerDetail.inviteSent")).toBeTruthy();
+  expect(mockInviteParent).toHaveBeenCalledWith({ learnerId: "learner-1", parentEmail: "parent@example.test" });
 });
