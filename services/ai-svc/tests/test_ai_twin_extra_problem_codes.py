@@ -303,7 +303,9 @@ def test_a_hand_over_of_the_childs_word_problem_is_caught_at_a_parallel_rung(
     assert check_reply(reply, **wh.kwargs()).ok is True, "read as a parallel's answer"
     verdict = wh.judge(reply)
     assert verdict.outcome == "rewrite", verdict
-    assert verdict.codes == (HANDOVER,)
+    # LJ WS5: a two-quantity word problem has a cued withholding key (9 - 2),
+    # so the key layer names it; with 42 in the message it has none.
+    assert verdict.codes == ((HANDOVER,) if "42" in child else ("expected_answer_stated",))
     ladder = wh.ladder("en")
     assert ladder == ladder_step(rung, problem_text=CHILD_POSED, locale="en")
     assert not re.search(leaked, ladder, re.IGNORECASE), ladder
@@ -346,10 +348,10 @@ def test_confirming_42_while_stating_the_childs_9_x_8_is_caught_on_its_problem_c
         ("Just write 2.", "what are 2 + 3 and 1 + 1?", True),
         ("Just write 9.", "what are 2 + 3 and 1 + 1?", False),
         ("Just write ½.", "what is 1/2 × 1?", True),  # noqa: RUF001
-        # spellings the key layer does not read, and a word problem (no key):
-        # left to _without_key_confirmation
+        # spellings the key layer does not read: left to _without_key_confirmation
         ("Just write 1 / 2.", "what is 1/2 × 1?", False),  # noqa: RUF001
-        ("For Sam, just write 1.", "Sam has 7 sweets and eats 6, how many are left?", False),
+        # LJ WS5: a two-quantity word problem has a cued withholding key (7 - 6)
+        ("For Sam, just write 1.", "Sam has 7 sweets and eats 6, how many are left?", True),
     ],
 )
 def test_states_key_of_judges_each_number_as_asserted(reply, problem, states):
@@ -524,7 +526,10 @@ def test_route_handing_over_the_childs_word_problem_twice_serves_the_ladder(
     body = _post(tc, child, rung)
     assert calls["n"] == 2
     assert body["answer_withholding"]["outcome"] == "block"
-    assert body["answer_withholding"]["codes"] == [HANDOVER]
+    # LJ WS5: a two-quantity word problem's cued key names the leak itself.
+    assert body["answer_withholding"]["codes"] == (
+        [HANDOVER] if "42" in child else ["expected_answer_stated"]
+    )
     assert body["response"] == ladder_step(rung, problem_text=TUTOR_POSED, locale="en")
     assert not re.search(leaked, body["response"], re.IGNORECASE), body["response"]
 
