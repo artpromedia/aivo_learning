@@ -14,6 +14,7 @@ export type {
   ScratchPadSessionStatus,
   ScratchPadSupportLevel,
   ScratchPadRecognitionPolicy,
+  ScratchPadWorkMode,
   RecognitionConfidenceBand,
   ScratchPadRecognitionType,
   ScratchPadGuideLevel,
@@ -89,6 +90,7 @@ export {
   decideRecognitionOutcome,
   buildRecognitionResult,
   canRecordIncorrect,
+  resolveScratchPadPolicyForWorkMode,
 } from "./recognition.js";
 export type { RecognitionDecision, RecognitionNextStep } from "./recognition.js";
 

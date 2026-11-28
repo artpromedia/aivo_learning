@@ -135,3 +135,5 @@ export * from "./scored-lessons/index.js";
 export * from "./templates/story-and-game.js";
 // LJ WS6: unified renderable lesson contract across all 16 subjects & Studio tools.
 export * from "./renderable-lesson-contract.js";
+// LJ WS7: lesson-step workMode and work-turn-in/1 contract.
+export * from "./work-mode.js";
