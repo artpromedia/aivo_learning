@@ -114,3 +114,4 @@ export * from "./teaching/domains/harmony-client.js";
 export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching/client.js";
 export * from "./teaching-source-label.js";
+export * from "./renderable-lesson-contract.js";

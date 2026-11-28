@@ -282,3 +282,4 @@ export { P5_SCIENCE_SKILL_GAPS } from "./scenes/science912.js";
 export * from "./p7-activities.js";
 export * from "./whole-learner-exemplars.js";
 export * from "./whole-learner-coverage.js";
+export * from "./coverage-floor/lj-d7-floor-candidates.js";

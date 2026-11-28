@@ -141,3 +141,9 @@ export {
   type PickFallbackBaselineParams,
   type PickFallbackBaselineResult,
 } from "./seed-baseline-fallback.js";
+export {
+  UNMEASURED_BASELINE_SUBJECTS,
+  UNMEASURED_SUBJECT_FIELD_TEST_ITEMS,
+  type FieldTestItemCandidate,
+  type UnmeasuredBaselineSubject,
+} from "./field-test-unmeasured-subjects.js";

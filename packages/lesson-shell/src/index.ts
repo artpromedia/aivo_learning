@@ -133,3 +133,5 @@ export * from "./teaching-source-label.js";
 export * from "./scored-lessons/index.js";
 // WS7: deterministic story and game step-set templates + gate.
 export * from "./templates/story-and-game.js";
+// LJ WS6: unified renderable lesson contract across all 16 subjects & Studio tools.
+export * from "./renderable-lesson-contract.js";
