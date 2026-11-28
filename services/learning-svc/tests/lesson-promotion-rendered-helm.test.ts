@@ -179,7 +179,8 @@ for (const environment of ["staging", "production"] as const) {
 
     const rendered = render(environment);
     const env = effectiveEnv(rendered);
-    const expectedMode = environment === "staging" ? "llm_test_bridge" : "authored_only";
+    // Both shared environments run the time-boxed test bridge (production through 2026-12-05).
+    const expectedMode = "llm_test_bridge";
     // What the tool read from the source files is the environment Helm gives the pod.
     assert.deepEqual(pin.servingEnv.source, servingEnv(env));
     assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, expectedMode);
@@ -188,16 +189,12 @@ for (const environment of ["staging", "production"] as const) {
 
     const serving = lessonServingDecision(env);
     assert.equal(serving.state, expectedMode, "the configured mode");
-    assert.equal(serving.pendingCertification, environment === "production");
+    assert.equal(serving.pendingCertification, false);
     assert.equal(serving.targetMode, "llm_required");
-    const bootEnv = environment === "staging"
-      ? { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" }
-      : { ...env };
+    const bootEnv = { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" };
     assert.deepEqual(
       verifyLessonScorecardBoot(bootEnv, noScorecardOnDisk, () => {}),
-      environment === "staging"
-        ? { mode: "llm_test_bridge", certification: "test-bridge", errors: [] }
-        : { mode: "authored_only", certification: "not-required", errors: [] },
+      { mode: "llm_test_bridge", certification: "test-bridge", errors: [] },
     );
   });
 }

@@ -39,7 +39,6 @@ import {
   verifyLessonScorecardBoot,
 } from "../src/certification/verify-lesson-scorecard.js";
 import {
-  GENERATED_LESSONS_FLAG_ENV,
   LessonScriptModeBootError,
   describeLessonServing,
   lessonServingDecision,
@@ -138,7 +137,8 @@ const noScorecardOnDisk = () => {
 for (const environment of ["staging", "production"] as const) {
   test(`${environment}: the shared pin renders the expected mode, with no scorecard wiring, and boots honestly`, { skip: SKIP }, () => {
     const rendered = render(environment);
-    const expectedMode = environment === "staging" ? "llm_test_bridge" : "authored_only";
+    // Both shared environments run the time-boxed test bridge (production through 2026-12-05).
+    const expectedMode = "llm_test_bridge";
     assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, expectedMode, `${environment} must keep its approved pin`);
     assert.equal(rendered.env.NODE_ENV, environment, "the boot gate binds (prod-like NODE_ENV)");
     assert.equal(rendered.env.LESSON_SCORECARD_PATH, undefined);
@@ -149,31 +149,21 @@ for (const environment of ["staging", "production"] as const) {
     assert.ok(rendered.envFromConfigMaps.includes("aivo-enterprise-flags"));
 
     const env = effectiveEnv(rendered);
-    // In staging, AIVO_TEST_BRIDGE_TENANTS is injected at runtime from Vault secret aivo-test-bridge-secrets.
-    const bootEnv = environment === "staging"
-      ? { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" }
-      : { ...env };
+    // AIVO_TEST_BRIDGE_TENANTS is injected at runtime from Vault.
+    const bootEnv = { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" };
     const boot = verifyLessonScorecardBoot(bootEnv, noScorecardOnDisk, () => {});
     assert.deepEqual(
       boot,
-      environment === "staging"
-        ? { mode: "llm_test_bridge", certification: "test-bridge", errors: [] }
-        : { mode: "authored_only", certification: "not-required", errors: [] },
+      { mode: "llm_test_bridge", certification: "test-bridge", errors: [] },
       "the pin must keep booting",
     );
     const decision = lessonServingDecision(env);
     assert.equal(decision.state, expectedMode);
     assert.equal(decision.configuredMode, expectedMode);
-    assert.equal(decision.pendingCertification, environment === "production");
+    assert.equal(decision.pendingCertification, false);
     assert.equal(decision.targetMode, "llm_required");
-    if (environment === "production") {
-      assert.match(describeLessonServing(decision), /PENDING CERTIFICATION, target llm_required/);
-    }
-    // The effective kill-switch source differs by environment and is stated,
-    // not assumed: staging's shared values set the flag "true" in `env`
-    // (which beats the ConfigMap's "false"); production inherits the
-    // ConfigMap's "false". Neither changes production's authored_only serving.
-    assert.equal(decision.killSwitch, environment === "production" ? GENERATED_LESSONS_FLAG_ENV : null);
+    // Both shared values set the flag "true" in `env`, which beats the ConfigMap's "false".
+    assert.equal(decision.killSwitch, null);
   });
 
   test(`${environment}: flipping only the mode, without the sealed-scorecard wiring, would refuse to boot — the reason the CI gate requires both in one file`, { skip: SKIP }, () => {
