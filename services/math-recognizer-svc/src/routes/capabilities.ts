@@ -15,10 +15,16 @@ import {
 } from "../services/provider-registry.js";
 import { VERIFICATION_CLASS_STATES, VERIFIER_IDENTITY } from "../services/verification.js";
 import { requireServiceToken } from "./require-service-token.js";
+import {
+  describeHandwriting,
+  resolveHandwritingReader,
+  type HandwritingResolution,
+} from "../services/handwriting-provider.js";
 
 export function registerCapabilityRoutes(
   app: FastifyInstance,
   resolution: ProviderResolution,
+  handwriting: HandwritingResolution = resolveHandwritingReader(),
 ): void {
   app.get(
     "/api/math-recognizer/capabilities",
@@ -44,6 +50,11 @@ export function registerCapabilityRoutes(
           "is the deterministic rule-based fallback: typed work only; ink is reduced " +
           "to stroke features and its content is never guessed.",
       },
+      // Owned handwriting reader slot (AIVO_HANDWRITING_PROVIDER, off by
+      // default). "configured" means bound to an in-cluster endpoint with a
+      // qualification id, not that a probe succeeded; readings are always
+      // proposals for the learner to confirm.
+      handwriting: describeHandwriting(handwriting),
       verification: {
         verifier: VERIFIER_IDENTITY,
         classes: VERIFICATION_CLASS_STATES,

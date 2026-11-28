@@ -100,6 +100,10 @@ export default defineConfig({
         /tests[\\/]ui[\\/]/,
         /tests[\\/]staging[\\/]/,
         /tests[\\/]plane[\\/]/,
+        // LJ wave acceptance journeys (tests/lj/): gated on AIVO_LJ_ACCEPTANCE=1
+        // and run only through their own configs (e.g.
+        // playwright.lj-scratchpad-turnin.config.ts) against staging.
+        /tests[\\/]lj[\\/]/,
         // Full-stack certification journeys have their OWN harness
         // (playwright.fullstack.config.ts, booted by e2e/fullstack/run.sh):
         // the specs hard-fail without that stack by design, so they must
