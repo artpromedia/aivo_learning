@@ -1787,6 +1787,14 @@
           "minCases": 3
         },
         {
+          "file": "tests/s5-studio-adult-review.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/s8-studio-reserve-verified.integration.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "tests/scored-lessons.integration.test.ts",
           "minCases": 12
         },

@@ -271,7 +271,7 @@ test("case 3b: a failed check → hint, then solve-together and a recorded retea
   assert.equal(adjust[0].payload.reteach, true);
 
   const recheck = shell.lesson.steps.find((s: any) => s.id === "ba6~recheck");
-  const recheckIsSameItem = recheck.prompt === (check.simplePrompt ?? check.prompt) && JSON.stringify(recheck.choices) === JSON.stringify(check.choices);
+  const recheckIsSameItem = recheck.prompt === (check.simplePrompt ?? check.prompt) && JSON.stringify((recheck.choices ?? []).map((c: unknown) => JSON.stringify(c)).sort()) === JSON.stringify((check.choices ?? []).map((c: unknown) => JSON.stringify(c)).sort());
   const rest = await runCorrect(h, fam, sessionId);
   const recheckOutcome = rest.find((r) => r.stepId === "ba6~recheck")!;
   const guidedOutcome = rest.find((r) => r.stepId === "ba6~reteach-guided")!;

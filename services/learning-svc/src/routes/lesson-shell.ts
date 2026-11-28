@@ -6778,6 +6778,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // the task). A step with no `homework` field — every authored
         // lesson, and a program compiled under v1 — resolves to null and is
         // scored exactly as before. Codes only are logged.
+        // D-22: server feedback lines follow the lesson's instruction locale (English otherwise).
+        const feedbackLocale = wholeLearnerSessionLocale(lesson, locked.qualityGateResult);
         const homeworkStep = resolveHomeworkStep({
           step,
           state: prior,
@@ -6786,6 +6788,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           task: homeworkStageTaskOf(current),
           response: body.response,
           work: body.work?.value ?? null,
+          locale: feedbackLocale,
         });
         if (homeworkStep?.kind === "refused") throw new AnswerReject(homeworkStep.status, { ...homeworkStep.body, attemptKey });
         const homeworkRecorded = homeworkStep?.kind === "recorded" ? homeworkStep : null;
@@ -6947,13 +6950,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           if (!verified.ok) {
             throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
           }
-          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt });
+          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt, locale: feedbackLocale });
         } else if (step.kind === "speak" && !taskSchema && !domainUnscored && !evidenceOutcome) {
           speechScoring = typedFallbackOutcome({
             step,
             shell: shellDef,
             answer: (body.response ?? null) as { transcript?: unknown; text?: unknown; saidAloud?: unknown } | null,
             answerExposed: isItemExposed(prior, step.id),
+            locale: feedbackLocale,
           });
         }
         const speechEvidence = speechScoring?.evidence ?? null;

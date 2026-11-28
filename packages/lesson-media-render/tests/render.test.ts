@@ -105,7 +105,7 @@ describe("caption ↔ speech alignment (pure)", () => {
 
 describe("language integrity", () => {
   it("refuses to narrate a language the speech engine cannot speak, instead of relabelling English", async () => {
-    const script = { ...novaScript(), locale: "es" };
+    const script = { ...novaScript(), locale: "ja" };
     await expect(renderExplainerVideo(script)).rejects.toBeInstanceOf(RenderRefusal);
   });
 });
