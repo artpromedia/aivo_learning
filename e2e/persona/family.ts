@@ -148,22 +148,25 @@ interface PlacementRecommendation {
 
 export async function waitForPlacementRecommendations(parent: Page, learnerId: string, sessionId: string) {
   const encoded = encodeURIComponent(learnerId);
-  const path = `/api/bff/recommendations/api/recommendations/learner/${encoded}?status=PENDING`;
+  const path = `/api/bff/recommendations/api/recommendations/learner/${encoded}`;
   let recommendations: PlacementRecommendation[] = [];
-  await expect.poll(async () => {
-    const response = await parent.request.get(path);
-    await expect(response).toBeOK();
+  await expect(async () => {
+    const [response] = await Promise.all([
+      parent.waitForResponse(r => r.request().method() === "GET" && new URL(r.url()).pathname === path, { timeout: 10_000 }),
+      parent.goto(`/parent/learners/${encoded}`, { waitUntil: "domcontentloaded", timeout: 10_000 }),
+    ]);
+    expect(response.ok(), "The learner review must load recommendations").toBe(true);
     const data = await response.json() as { recommendations: PlacementRecommendation[] };
     recommendations = data.recommendations.filter(({ learnerId: candidateId, status, proposedValue, evidence }) =>
       candidateId === learnerId && status === "PENDING" &&
       proposedValue?.policyVersion === "delivery-policy/2" &&
       evidence?.some(item => item.source === "baseline" && item.metadata?.baselineSessionId === sessionId),
     );
-    return recommendations.map(({ proposedValue }) => [proposedValue?.subjectKey, proposedValue?.to]);
-  }, { message: "the fresh baseline must propose grade 4 math and grade 7 ELA", timeout: 60_000 })
-    .toEqual(expect.arrayContaining([["math", "4"], ["reading", "7"]]));
+    expect(recommendations.map(({ proposedValue }) => [proposedValue?.subjectKey, proposedValue?.to]))
+      .toEqual(expect.arrayContaining([["math", "4"], ["reading", "7"]]));
+  }, "the fresh baseline must propose grade 4 math and grade 7 ELA")
+    .toPass({ timeout: 60_000, intervals: [1000, 2500, 5000] });
 
-  await parent.goto(`/parent/learners/${encoded}`);
   const placements = recommendations.filter(({ proposedValue }) =>
     proposedValue?.subjectKey === "math" || proposedValue?.subjectKey === "reading",
   );
@@ -212,16 +215,9 @@ export async function observeLiveBrain(page: Page, learnerId: string) {
 }
 
 export async function verifyBuiltBrain(page: Page, learnerId: string) {
-  const readiness = `/api/brain/${encodeURIComponent(learnerId)}/readiness`;
-  await expect.poll(async () => {
-    const response = await page.request.get(readiness);
-    await expect(response).toBeOK();
-    const { data } = await response.json();
-    expect(data.learnerId).toBe(learnerId);
-    return data.status;
-  }, { message: "the observed clone job must finish building this learner's brain", timeout: 90_000 })
-    .toMatch(/^(?:review_required|approved|amended)$/);
-
+  await expect(page).toHaveURL(url => url.pathname.endsWith(`/parent/learners/${encodeURIComponent(learnerId)}/brain-clone-watch`));
+  await expect(page.getByTestId("brain-clone-watch"), "the observed clone job must finish building this learner's brain")
+    .toHaveAttribute("data-brain-status", /^(?:review_required|approved|amended)$/, { timeout: 90_000 });
   await page.reload();
   const main = page.locator("main");
   for (const fact of [/soccer|fútbol/i, /read.aloud|lectura en voz alta/i, /extended time|tiempo adicional/i, /standard|estándar/i]) {

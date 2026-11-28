@@ -35,6 +35,8 @@ const repoRoot = path.join(__dirname, "..");
 
 const STAGING_FIXTURE_SPECS =
   /tests[\\/]staging[\\/](focus-browser-strict-lock|notification-destinations|invitation-identity-acceptance|invitation-collaboration-acceptance)\.spec\.ts/;
+const HOMEWORK_OVERSIGHT_SPEC =
+  /tests[\\/]staging[\\/]homework-oversight[\\/]family-sharing\.spec\.ts$/;
 
 /**
  * Browser-provisioning escape hatch. CI runs `npx playwright install chromium`,
@@ -169,7 +171,22 @@ export default defineConfig({
         /exchange-contract-live\.spec\.ts/,
         /exchange-fault-isolated\.spec\.ts/,
         STAGING_FIXTURE_SPECS,
+        HOMEWORK_OVERSIGHT_SPEC,
       ],
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // This journey mutates a disposable worksheet's sharing grant. Keep it
+    // out of the read-only staging certification run.
+    {
+      name: "staging-homework-oversight-chromium",
+      testMatch: HOMEWORK_OVERSIGHT_SPEC,
+      retries: 0,
+      timeout: 120_000,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
