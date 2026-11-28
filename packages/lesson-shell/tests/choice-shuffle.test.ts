@@ -4,11 +4,10 @@ import {
   choicePinReason,
   hasKeyedChoiceSet,
   keyPositionProblems,
-  keyPositionStats,
   seededPermutation,
   shuffleInsertedSteps,
   shuffleLessonChoices,
-  shuffleStepChoices,
+  type ChoiceShuffleSeed,
 } from "../src/choice-shuffle.js";
 import { correctAnswerFor, projectLessonForClient } from "../src/answer-key.js";
 import { correctChoiceIndexes } from "../src/score.js";
@@ -24,6 +23,10 @@ const mcq = (id: string, n = 4, extra: Partial<Step> = {}): Step =>
   }) as Step;
 
 const keyIndex = (step: Step) => step.choices!.findIndex((c) => c.correct === true);
+
+/** One step served through the public entry point (a one-step lesson). */
+const shuffleStepChoices = (step: Step, seed: ChoiceShuffleSeed): Step =>
+  shuffleLessonChoices({ steps: [step] } as unknown as Lesson, seed).lesson.steps[0]!;
 
 describe("choice-shuffle/v1", () => {
   it("is a deterministic, complete permutation", () => {
@@ -114,8 +117,8 @@ describe("key-position gate", () => {
   it("flags a lesson whose keys sit in one place and passes a balanced one", () => {
     expect(keyPositionProblems([mcq("a"), mcq("b"), mcq("c")])[0]).toMatch(/^key_position_unbalanced/);
     const balanced = [mcq("a"), shuffleStepChoices(mcq("b"), { learnerId: "L", attempt: "2" }), { ...mcq("c"), choices: [{ t: "x" }, { t: "y", correct: true }, { t: "z" }] } as Step];
-    const stats = keyPositionStats(balanced);
-    expect(stats.sets).toBe(3);
+    // Keys at 0, 1 and one shuffled place: at most two of three share a position.
+    expect(keyPositionProblems(balanced)).toEqual([]);
   });
 
   it("every authored template's pinned (unshuffled) sets are balanced", () => {

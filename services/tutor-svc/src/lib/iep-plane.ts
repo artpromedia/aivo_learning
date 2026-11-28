@@ -12,13 +12,15 @@
  */
 import { eq } from "drizzle-orm";
 import { districtSettings } from "@aivo/db";
+import { readBooleanFromSource } from "@aivo/feature-flags";
 
 export async function readTenantIepPlane(
   db: any,
   tenantId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<"canonical" | "legacy" | null> {
-  if (env.AIVO_KILL_IEP_CANONICAL_CUTOVER === "true") {
+  // D-15: the same boolean spellings iep-svc accepts (true/1/yes/on).
+  if (readBooleanFromSource(env, "AIVO_KILL_IEP_CANONICAL_CUTOVER", false)) {
     return "legacy";
   }
   try {
@@ -31,7 +33,7 @@ export async function readTenantIepPlane(
     if (typeof overrides.iepCanonicalCutover === "boolean") {
       return overrides.iepCanonicalCutover ? "canonical" : "legacy";
     }
-    return env.AIVO_FEATURE_IEP_CANONICAL_CUTOVER === "true" ? "canonical" : "legacy";
+    return readBooleanFromSource(env, "AIVO_FEATURE_IEP_CANONICAL_CUTOVER", false) ? "canonical" : "legacy";
   } catch {
     return null;
   }

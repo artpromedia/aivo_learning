@@ -148,7 +148,7 @@ import {
 
 /** J4 / D2: recommendation-svc's internal placement consent route. */
 export const PLACEMENT_CONSENT_PATH = "/api/recommendations/internal/placement-consent";
-export const PLACEMENT_CONSENT_EVENT = "baseline.placement_consent_requested";
+const PLACEMENT_CONSENT_EVENT = "baseline.placement_consent_requested";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 

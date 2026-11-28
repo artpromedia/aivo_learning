@@ -16,7 +16,7 @@
 import { createHash } from "crypto";
 import type { Lesson, Step } from "./types.js";
 
-export const CHOICE_SHUFFLE_VERSION = "choice-shuffle/v1" as const;
+const CHOICE_SHUFFLE_VERSION = "choice-shuffle/v1" as const;
 
 /** Step kinds whose `choices` carry a key. checkin / reflect / story choices are ordinal scales and keep their order. */
 const KEYED_CHOICE_KINDS: ReadonlySet<Step["kind"]> = new Set(["mcq", "guided", "exit", "game"]);
@@ -31,7 +31,7 @@ export interface ChoiceShuffleSeed {
 }
 
 export interface ChoiceShuffleReceipt {
-  version: typeof CHOICE_SHUFFLE_VERSION;
+  version: "choice-shuffle/v1";
   attempt: string;
   /** Step ids whose choices were permuted. */
   shuffledStepIds: string[];
@@ -132,7 +132,7 @@ function shuffleSceneChoice(step: Step, seed: string): Step["scene"] {
 }
 
 /** One step with its keyed choices (and a choice scene's options) in seeded order. Unkeyed and pinned sets are returned as they are. */
-export function shuffleStepChoices(step: Step, seed: ChoiceShuffleSeed): Step {
+function shuffleStepChoices(step: Step, seed: ChoiceShuffleSeed): Step {
   const stepSeed = choiceShuffleSeedFor(seed, step.id);
   let next = step;
   if (hasKeyedChoiceSet(step) && choicePinReason(step) === null) {
@@ -198,7 +198,7 @@ export interface KeyPositionStats {
   twoOptionSets: string[];
 }
 
-export function keyPositionStats(steps: readonly Step[]): KeyPositionStats {
+function keyPositionStats(steps: readonly Step[]): KeyPositionStats {
   const byPosition: number[] = [];
   const twoOptionSets: string[] = [];
   let sets = 0;
@@ -218,7 +218,7 @@ export function keyPositionStats(steps: readonly Step[]): KeyPositionStats {
  * three or more sets of three or more options, chance alone rarely puts more
  * than two thirds in one place.
  */
-export const KEY_POSITION_MAX_SHARE = 2 / 3;
+const KEY_POSITION_MAX_SHARE = 2 / 3;
 
 /**
  * Problems with a lesson's authored key positions. Serving shuffles keyed sets,

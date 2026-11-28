@@ -2841,6 +2841,10 @@
           "minCases": 6
         },
         {
+          "file": "src/__tests__/d05-v2-pending-consent-cleared.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/__tests__/d08-follow-up-declines.db.test.ts",
           "minCases": 4
         },

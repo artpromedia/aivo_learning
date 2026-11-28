@@ -83,6 +83,22 @@ interface LogLike {
 }
 
 /** Structural slice of the Drizzle handle (services pass `(app as any).db`). */
+
+/** `obj` without `key` (a copy), or `obj` itself when `key` is null. */
+function withoutKey(obj: Record<string, unknown>, key: string | null): Record<string, unknown> {
+  if (key === null || !(key in obj)) return obj;
+  const { [key]: _removed, ...rest } = obj;
+  return rest;
+}
+
+/** Whether every subject the finalizer held for v2 consent now has its parent-approved band. */
+function allHeldSubjectsApproved(shadow: unknown, sources: Record<string, unknown>): boolean {
+  if (!shadow || typeof shadow !== "object") return true;
+  return Object.keys(shadow as Record<string, unknown>).every(
+    (subject) => sources[subject] === "parent_approved_placement_v2",
+  );
+}
+
 export interface DbLike {
   select: (...args: never[]) => unknown;
   update: (...args: never[]) => unknown;
@@ -598,13 +614,18 @@ export async function persistAppliedRecommendation(
                     recordedAt: stamp,
                   }
                 : null;
+            const mergedSources = { ...existingSources, [subjectKey]: applySource };
+            // D-05: the per-subject hold is one flag for every subject the
+            // finalizer held for consent; it clears once each held subject
+            // (the shadow map's keys) has its parent-approved v2 band.
+            const clearsSubjectHold =
+              isPlacementV2Consent &&
+              alignment.delivery_levels_v2_pending_consent === true &&
+              allHeldSubjectsApproved(alignment.delivery_levels_shadow, mergedSources);
             learnerAlignmentPatch = {
-              ...alignment,
+              ...withoutKey(alignment, clearsSubjectHold ? "delivery_levels_v2_pending_consent" : null),
               delivery_levels: mergedLevels,
-              delivery_levels_source_by_subject: {
-                ...existingSources,
-                [subjectKey]: applySource,
-              },
+              delivery_levels_source_by_subject: mergedSources,
               ...(isPlacementV2Consent
                 ? {
                     delivery_policy_version: "delivery-policy/2",
@@ -652,6 +673,7 @@ export async function persistAppliedRecommendation(
                         delivery_levels_status: { [subjectKey]: "sufficient" },
                       }
                     : {}),
+                  ...(clearsSubjectHold ? { delivery_levels_v2_pending_consent: false } : {}),
                   ...(isPlacementProbeConsent
                     ? {
                         delivery_levels_status: { [subjectKey]: "provisional" },
@@ -667,8 +689,9 @@ export async function persistAppliedRecommendation(
               },
             );
           } else {
+            // D-05: the parent approved the global v2 band; it is no longer held.
             learnerAlignmentPatch = {
-              ...alignment,
+              ...withoutKey(alignment, isPlacementV2Consent ? "delivery_level_v2_pending_consent" : null),
               delivery_level: immediateTarget,
               delivery_level_source: applySource,
               ...(isPlacementV2Consent ? { delivery_policy_version: "delivery-policy/2" } : {}),
@@ -692,7 +715,9 @@ export async function persistAppliedRecommendation(
                 patch: {
                   delivery_level: immediateTarget,
                   delivery_level_source: applySource,
-                  ...(isPlacementV2Consent ? { delivery_policy_version: "delivery-policy/2" } : {}),
+                  ...(isPlacementV2Consent
+                    ? { delivery_policy_version: "delivery-policy/2", delivery_level_v2_pending_consent: false }
+                    : {}),
                   delivery_level_recommendation_id: recommendation.id,
                   delivery_level_updated_at: stamp,
                 },

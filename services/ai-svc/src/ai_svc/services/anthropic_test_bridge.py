@@ -76,12 +76,18 @@ DEFAULT_EFFORT_BY_ROLE: dict[str, str] = {
 
 _VALID_EFFORTS: frozenset[str] = frozenset({"low", "medium", "high", "xhigh", "max"})
 
-#: Bridge USD pricing per 1K tokens (Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50).
+#: Bridge USD pricing per 1K tokens (Anthropic first-party rates). ``cache_read`` is the
+#: published cache-read rate where it differs from 0.1x input (Opus 5.5 $0.20/MTok,
+#: Sonnet 5.5 $0.10/MTok); other models bill cache reads at 0.1x and cache writes at
+#: 1.25x input. Opus 4.8 and Sonnet 5 are listed because server-side fallbacks can
+#: serve an attempt on them.
 BRIDGE_COST_PER_1K_TOKENS: dict[str, dict[str, float]] = {
-    "claude-opus-5-5": {"prompt": 0.004, "completion": 0.020},
-    "claude-sonnet-5-5": {"prompt": 0.002, "completion": 0.010},
+    "claude-opus-5-5": {"prompt": 0.004, "completion": 0.020, "cache_read": 0.0002},
+    "claude-sonnet-5-5": {"prompt": 0.002, "completion": 0.010, "cache_read": 0.0001},
     "claude-haiku-5-5": {"prompt": 0.0001, "completion": 0.0005},
-    "claude-opus-5": {"prompt": 0.004, "completion": 0.020},
+    "claude-opus-5": {"prompt": 0.005, "completion": 0.025},
+    "claude-opus-4-8": {"prompt": 0.005, "completion": 0.025},
+    "claude-sonnet-5": {"prompt": 0.002, "completion": 0.010},
     "claude-sonnet-4-6": {"prompt": 0.003, "completion": 0.015},
     "claude-haiku-4-5": {"prompt": 0.001, "completion": 0.005},
 }
@@ -101,6 +107,19 @@ class TestBridgeUnavailable(TestBridgeError):
         super().__init__(reason)
         self.reason = reason
         self.error_type = error_type
+
+
+class TestBridgeBudgetUnavailable(TestBridgeUnavailable):
+    """The shared fleet budget ledger could not be read, so the daily cap is unknown.
+
+    Retryable: the call is refused rather than charged against a per-pod ledger
+    that cannot see what other pods spent.
+    """
+
+    retryable = True
+
+    def __init__(self, reason: str = "test_bridge_fleet_budget_unavailable"):
+        super().__init__(reason, error_type="fleet_budget_unavailable")
 
 
 class TestBridgeRefusal(TestBridgeError):
@@ -303,15 +322,71 @@ def calculate_bridge_cost_cents(
     cache_creation_tokens: int = 0,
 ) -> int:
     """Compute conservative integer-cent cost for a bridge call (incl. prompt cache tokens)."""
+    usd = _attempt_cost_usd(
+        model,
+        prompt_tokens,
+        completion_tokens,
+        cache_read_tokens=cache_read_tokens,
+        cache_creation_tokens=cache_creation_tokens,
+    )
+    return math.ceil(usd * 100.0)
+
+
+def _attempt_cost_usd(
+    model: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+    *,
+    cache_read_tokens: int = 0,
+    cache_creation_tokens: int = 0,
+) -> float:
     norm = _normalize_model_id(model)
     rates = BRIDGE_COST_PER_1K_TOKENS.get(norm, BRIDGE_COST_PER_1K_TOKENS[DEFAULT_BRIDGE_MODEL])
     usd_per_1k_prompt = rates["prompt"]
-    total_usd = (
+    return (
         (prompt_tokens * usd_per_1k_prompt)
         + (completion_tokens * rates["completion"])
-        + (cache_read_tokens * usd_per_1k_prompt * 0.1)
+        + (cache_read_tokens * rates.get("cache_read", usd_per_1k_prompt * 0.1))
         + (cache_creation_tokens * usd_per_1k_prompt * 1.25)
     ) / 1000.0
+
+
+def _tokens(obj: Any, name: str) -> int:
+    raw = obj.get(name) if isinstance(obj, Mapping) else getattr(obj, name, None)
+    return int(raw or 0)
+
+
+def _bridge_usage_cost_cents(usage: Any, served_model: str) -> int:
+    """Integer-cent cost of a response's usage, per attempt when ``usage.iterations`` is present.
+
+    Top-level usage covers only the attempt that produced the returned message. With
+    server-side fallbacks or compaction, ``usage.iterations`` lists every attempt
+    (``message``, ``fallback_message``, ``compaction``) with its own token counts; each
+    is billed at the rate of the model that ran it (``model`` on the entry, else the
+    served model).
+    """
+    if usage is None:
+        return 0
+    iterations = (
+        usage.get("iterations")
+        if isinstance(usage, Mapping)
+        else getattr(usage, "iterations", None)
+    )
+    attempts = list(iterations or []) or [usage]
+    total_usd = 0.0
+    for attempt in attempts:
+        model = (
+            attempt.get("model")
+            if isinstance(attempt, Mapping)
+            else getattr(attempt, "model", None)
+        ) or served_model
+        total_usd += _attempt_cost_usd(
+            str(model),
+            _tokens(attempt, "input_tokens"),
+            _tokens(attempt, "output_tokens"),
+            cache_read_tokens=_tokens(attempt, "cache_read_input_tokens"),
+            cache_creation_tokens=_tokens(attempt, "cache_creation_input_tokens"),
+        )
     return math.ceil(total_usd * 100.0)
 
 
@@ -535,12 +610,21 @@ async def _check_fleet_cap(tenant_id: str, cap_cents: int) -> None:
         return
     try:
         snapshot = await ledger.status(tenant_id)
-    except Exception:
-        logger.warning(
-            "test_bridge: fleet budget lookup failed; falling back to pod-local ledger",
-            exc_info=True,
+    except Exception as exc:
+        # D-21: with the fleet ledger configured, an unreadable cap fails closed. The
+        # pod-local ledger cannot see other pods' spend, so falling back to it would
+        # let the fleet exceed the daily cap.
+        logger.error(
+            json.dumps(
+                {
+                    "event": "test_bridge_fleet_budget_unavailable",
+                    "alert": True,
+                    "tenant_id": tenant_id,
+                    "error_type": type(exc).__name__,
+                }
+            )
         )
-        return
+        raise TestBridgeBudgetUnavailable() from None
     fleet_spent = int(snapshot.get("spend_cents", 0) or 0)
     if fleet_spent >= cap_cents:
         logger.error(
@@ -663,16 +747,7 @@ async def invoke_test_bridge(
     cache_read_tokens = (
         int(getattr(usage, "cache_read_input_tokens", 0) or 0) if usage is not None else 0
     )
-    cache_creation_tokens = (
-        int(getattr(usage, "cache_creation_input_tokens", 0) or 0) if usage is not None else 0
-    )
-    cost_cents = calculate_bridge_cost_cents(
-        model_version,
-        prompt_tokens,
-        completion_tokens,
-        cache_read_tokens=cache_read_tokens,
-        cache_creation_tokens=cache_creation_tokens,
-    )
+    cost_cents = _bridge_usage_cost_cents(usage, str(model_version))
 
     if stop_reason == "refusal":
         stop_details = getattr(message, "stop_details", None)
@@ -821,6 +896,7 @@ __all__ = [
     "PROVIDER_ANTHROPIC",
     "SERVED_BY_TEST_BRIDGE",
     "SERVER_SIDE_FALLBACK_BETA",
+    "TestBridgeBudgetUnavailable",
     "TestBridgeConfig",
     "TestBridgeDegraded",
     "TestBridgeError",
