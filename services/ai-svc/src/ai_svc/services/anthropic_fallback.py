@@ -205,8 +205,12 @@ def assert_anthropic_fallback_boot_viable(
     active_owned = _active_owned_traffic_bindings(e, truth_path=truth_path)
 
     if bridge_cfg is not None:
-        env_name = (e.get("ENVIRONMENT") or e.get("AIVO_ENV") or "").strip().lower()
-        if env_name in ("production", "prod"):
+        # Any one of these naming production is enough: a pod that sets only
+        # NODE_ENV=production (the platform-wide convention) must not slip by.
+        env_names = {
+            (e.get(key) or "").strip().lower() for key in ("ENVIRONMENT", "AIVO_ENV", "NODE_ENV")
+        }
+        if env_names & {"production", "prod"}:
             raise RuntimeError(
                 "ai-svc refused to boot: AIVO_TEST_BRIDGE_ENABLED=true is forbidden in "
                 "production. The interim Anthropic test bridge is staging/test only."

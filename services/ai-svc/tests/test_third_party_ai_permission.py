@@ -49,3 +49,19 @@ async def test_permission_is_rechecked_after_revocation(monkeypatch):
     assert await permissions.has_third_party_ai_permission("t", "l")
     granted[0] = False
     assert not await permissions.has_third_party_ai_permission("t", "l")
+
+
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("", "postgresql://u:p@db:5432/aivo_staging?sslmode=require"),
+        ("aivo_web_staging", "postgresql://u:p@db:5432/aivo_web_staging?sslmode=require"),
+        ("aivo_web;drop", ""),
+    ],
+)
+def test_consent_is_read_from_the_web_consent_database(monkeypatch, name, expected):
+    """Guardian grants are written to the web DB; ai-svc's own DB has a different
+    ``consents`` table, so reading it would deny every learner."""
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/aivo_staging?sslmode=require")
+    monkeypatch.setenv("AIVO_CONSENT_DATABASE_NAME", name)
+    assert permissions._consent_database_url() == expected

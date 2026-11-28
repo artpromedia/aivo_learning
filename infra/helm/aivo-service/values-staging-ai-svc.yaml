@@ -58,7 +58,9 @@ env:
   AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"
   # Same temporary text fallback as production; key comes from secret imports.
   AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"
-  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5"
+  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5-5"
+  # Guardian third_party_ai consent lives in the web app's database.
+  AIVO_CONSENT_DATABASE_NAME: "aivo_web_staging"
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"

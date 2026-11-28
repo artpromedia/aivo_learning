@@ -33,8 +33,12 @@ TEXT = "Try drawing two circles. What do you notice?"
 
 def _reply():
     return SimpleNamespace(
-        choices=[SimpleNamespace(message=SimpleNamespace(content=TEXT), finish_reason="stop")],
-        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20),
+        id="msg_test_1",
+        model="claude-sonnet-4-6",
+        content=[SimpleNamespace(type="text", text=TEXT)],
+        stop_reason="end_turn",
+        stop_details=None,
+        usage=SimpleNamespace(input_tokens=100, output_tokens=20),
     )
 
 
@@ -55,7 +59,7 @@ def bridge(monkeypatch):
     vendor = AsyncMock(return_value=_reply())
     ledger = SimpleNamespace(check=AsyncMock(), record=AsyncMock())
     monkeypatch.setattr(gateway, "try_self_hosted", owned_plane)
-    monkeypatch.setattr(gateway.litellm, "acompletion", vendor)
+    monkeypatch.setattr(gateway, "_anthropic_fallback_messages", vendor)
     monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", Mock(return_value="receipt"))
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: False)

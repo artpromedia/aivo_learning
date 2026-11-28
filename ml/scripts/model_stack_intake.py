@@ -4,6 +4,7 @@
 Subcommands:
   validate-all      Validate all manifests under ml/model-stack-candidates/
   validate          Validate one candidate manifest (--require-pinned, --for-training)
+  validate-video    Validate the aivo-video clip model candidates under ml/model-stack-candidates/video/
   verify-receipt    Check that a hardware/eval receipt matches target vendor/runtime/profile
   list-profiles     Print all registered NVIDIA RunPod & AMD ROCm/HIP hardware profiles
 """
@@ -25,6 +26,7 @@ from aivo_ml.acquisition.model_stack_intake import (
     validate_candidate_directory,
     validate_candidate_record,
 )
+from aivo_ml.acquisition.video_candidate_intake import validate_video_candidate_directory
 
 DEFAULT_CANDIDATES_DIR = Path(__file__).resolve().parents[1] / "model-stack-candidates"
 
@@ -51,6 +53,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--environment", default="production")
     p_rec.add_argument("--traffic-data-class", default="real_learner")
 
+    p_vid = sub.add_parser("validate-video")
+    p_vid.add_argument("--dir", default=str(DEFAULT_CANDIDATES_DIR / "video"))
+    p_vid.add_argument("--require-pinned", action="store_true")
+
     sub.add_parser("list-profiles")
     return ap
 
@@ -63,6 +69,13 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(json.dumps(payload, indent=2))
         return 0
+
+    if args.cmd == "validate-video":
+        report = validate_video_candidate_directory(
+            Path(args.dir), require_pinned_for_execution=args.require_pinned
+        )
+        print(json.dumps(report, indent=2))
+        return 0 if report["valid"] else 2
 
     if args.cmd == "validate-all":
         report = validate_candidate_directory(

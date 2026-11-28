@@ -1986,16 +1986,15 @@ def hosted(gateway, monkeypatch):
         return SimpleNamespace(
             id="msg_ls2_0001",
             model="provider-reported-model-id",
-            choices=[
-                SimpleNamespace(
-                    message=SimpleNamespace(content=state["content"]),
-                    finish_reason=state["finish_reason"],
-                )
-            ],
-            usage=SimpleNamespace(prompt_tokens=3000, completion_tokens=600),
+            content=[SimpleNamespace(type="text", text=state["content"])],
+            stop_reason={"stop": "end_turn", "length": "max_tokens"}.get(
+                state["finish_reason"], state["finish_reason"]
+            ),
+            stop_details=None,
+            usage=SimpleNamespace(input_tokens=3000, output_tokens=600),
         )
 
-    monkeypatch.setattr(llm_gateway.litellm, "acompletion", stub_provider)
+    monkeypatch.setattr(llm_gateway, "_anthropic_fallback_messages", stub_provider)
     return SimpleNamespace(
         client=gateway, sent=sent, state=state, model=model, plane_calls=plane_calls
     )
@@ -2033,7 +2032,7 @@ def test_the_hosted_fallback_is_off_unless_the_operator_enables_it(gateway, monk
     async def never(**_kwargs):
         raise AssertionError("no hosted provider may be called")
 
-    monkeypatch.setattr(llm_gateway.litellm, "acompletion", never)
+    monkeypatch.setattr(llm_gateway, "_anthropic_fallback_messages", never)
     res = gateway.post("/api/ai/generate", json=_gateway_body())
     assert res.status_code == 503
     assert _studio_error(res)["code"] == "self_hosted_unavailable"

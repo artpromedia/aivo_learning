@@ -4,7 +4,7 @@
   "modelRef": "hf:tencent/HunyuanVideo",
   "candidateFamilyNote": "Tencent HunyuanVideo open-weight text-to-video / image-to-video candidate evaluated for high-coherence educational scene clips (5-10 s).",
   "role": "explainer_scene_clip_generator",
-  "admissionClass": "challenger_pending_acquisition",
+  "admissionClass": "rejected",
   "sourceRevision": null,
   "targetRoleAlias": "hunyuan-video-scene-clip",
   "targetCanonicalPool": "video-clip-reserve",
@@ -29,7 +29,9 @@
   },
   "chatConfiguration": {
     "defaultThinkingMode": "non_thinking",
-    "allowedThinkingModes": ["non_thinking"],
+    "allowedThinkingModes": [
+      "non_thinking"
+    ],
     "usePublisherChatTemplateAndProcessor": false,
     "reasoningParser": ""
   },
@@ -57,19 +59,15 @@
       "comparisonPriority": "primary_high_vram_tier",
       "trainingAdaptationEligible": false,
       "supportsVision": true,
-      "contextLimit": 512,
       "hardwareProfileIds": [
-        "runpod-a100-pcie-80gb",
-        "runpod-a100-sxm-80gb",
-        "runpod-h100-sxm-80gb"
+        "runpod-a100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-sxm-80gb-diffusers-cuda"
       ],
       "weightsDigest": null,
-      "tokenizerDigest": null,
-      "chatTemplateDigest": null,
-      "processorDigest": null,
-      "visionProjectorDigest": null,
       "runtimeImageDigest": null,
-      "runtimeBuild": "diffusers-hunyuan-runtime-pending-pin"
+      "runtimeBuild": "diffusers-hunyuan-runtime-pending-pin",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:tencent/HunyuanVideo"
     }
   ],
   "acquisitionChecklist": {
@@ -144,5 +142,25 @@
       "status": "open",
       "summary": "Measure GPU cost per clip-minute on RunPod A100/H100 profiles and validate WS9 vision review gate."
     }
-  ]
+  ],
+  "selectionRank": "not_selected",
+  "licenseScreen": {
+    "verdict": "excluded",
+    "isLegalReview": false,
+    "screenedAt": "2026-11-28",
+    "licenseIdOnCard": "Tencent-Hunyuan-Community-License",
+    "territoriesExcluded": [
+      "EU",
+      "UK",
+      "KR"
+    ],
+    "revenueOrUserCap": "100M monthly active users",
+    "outputClaims": "see license",
+    "attributionInProductRequired": "see license",
+    "notes": "The license territory excludes the European Union, the United Kingdom and South Korea. AIVO serves the EU and UK, so no HunyuanVideo version (1.0 or 1.5) can serve AIVO learners.",
+    "sources": [
+      "https://huggingface.co/tencent/HunyuanVideo-1.5/commit/8791be83aee30ef7e3bd7c90688a023c3e1df286",
+      "https://huggingface.co/tencent/HunyuanVideo-1.5"
+    ]
+  }
 }

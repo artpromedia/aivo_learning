@@ -67,10 +67,12 @@ TEXT = "Try drawing two circles. What do you notice?"
 
 def _vendor_reply(content: str = TEXT):
     return SimpleNamespace(
-        choices=[
-            SimpleNamespace(message=SimpleNamespace(content=content), finish_reason="stop")
-        ],
-        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20),
+        id="msg_test_1",
+        model="claude-sonnet-4-6",
+        content=[SimpleNamespace(type="text", text=content)],
+        stop_reason="end_turn",
+        stop_details=None,
+        usage=SimpleNamespace(input_tokens=100, output_tokens=20),
     )
 
 
@@ -94,7 +96,7 @@ def ws3_bridge(monkeypatch):
     ledger = SimpleNamespace(check=AsyncMock(), record=AsyncMock())
     receipts = Mock(return_value="receipt-ws3")
     perm = AsyncMock(return_value=True)
-    monkeypatch.setattr(gateway.litellm, "acompletion", vendor)
+    monkeypatch.setattr(gateway, "_anthropic_fallback_messages", vendor)
     monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway.hosted_reservations, "get_ledger", lambda: ledger)
     monkeypatch.setattr(gateway, "emit_routing_receipt", receipts)
@@ -443,7 +445,14 @@ def test_ws3_5_owned_role_split_declares_qwen_and_omniedu_roles():
         "aivo-reasoner",
         "omniedu-9b-routine-tutor",
         "omniedu-27b-deeper-teaching",
+        "aivo-video",
     }
+    # The video clip role never joins a text chain and never falls back to a hosted model.
+    assert split.roles["aivo-video"].pool == "video-clip-reserve"
+    assert "aivo-video" not in split.lesson_generation_allowed_role_ids
+    assert "aivo-video" not in split.lesson_script_roles
+    assert "aivo-video" not in split.tutoring_roles
+    assert split.raw["taskRoleAssignments"]["explainerSceneClips"]["hostedFallbackAllowed"] is False
     assert split.roles["aivo-tutor"].upstream_model == "Qwen3.5-35B-A3B-FP8"
     assert split.roles["aivo-tutor"].pool == "default-tutoring"
     assert split.roles["aivo-reasoner"].upstream_model == "Qwen3.8-27B"

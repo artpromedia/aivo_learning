@@ -1,12 +1,12 @@
 {
   "schema": "aivo.model-stack-candidate/1",
   "candidateSlug": "wan-video",
-  "modelRef": "hf:Wan-AI/Wan2.1-T2V-1.3B",
-  "candidateFamilyNote": "Wan2.1 / Wan2.2 open-weight text-to-video and image-to-video candidate family (1.3B lightweight reserve clip tier and 14B higher-fidelity tier).",
+  "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B",
+  "candidateFamilyNote": "Wan 2.2 (Wan-AI, July 2025) open-weight video family, selected as the aivo-video PRIMARY on 2026-11-28. I2V-A14B (27B MoE, 14B active) renders a lesson shot from an approved first frame; T2V-A14B covers shots with no first frame; TI2V-5B is the cheap draft tier; the LightX2V 4-step distillation LoRA cuts sampling from 40 steps to 4. Chosen on license first: Apache-2.0 with no revenue cap, no territory exclusion and no claim on outputs. Quality is good but no longer frontier (overtaken by MiniMax H3 derivatives and LTX-2.x, both license-ineligible for AIVO). Replaces the earlier Wan2.1-T2V-1.3B reference and the mislabelled 'wan2.2-ti2v-14b' artifact (TI2V is 5B; the 14B-active models are T2V/I2V-A14B).",
   "role": "explainer_scene_clip_generator",
   "admissionClass": "challenger_pending_acquisition",
   "sourceRevision": null,
-  "targetRoleAlias": "wan-video-scene-clip",
+  "targetRoleAlias": "wan22-scene-clip",
   "targetCanonicalPool": "video-clip-reserve",
   "targetCanonicalModelId": "aivo-video",
   "trainingAllowed": false,
@@ -15,7 +15,7 @@
   "weightLicenseRecord": {
     "licenseId": "Apache-2.0",
     "licenseVerificationStatus": "pending_legal_verification",
-    "licenseNote": "Publisher repository claims Apache-2.0 for Wan2.1/Wan2.2 weights; unverified until quarantine fetch captures verbatim LICENSE and NOTICE files with SHA-256 digests and legal reviewer signs off.",
+    "licenseNote": "Model cards for Wan2.2-I2V-A14B, Wan2.2-T2V-A14B and Wan2.2-TI2V-5B state Apache-2.0 and 'We claim no rights over the your generated contents' (read 2026-11-28). Still pending: quarantine fetch of the verbatim LICENSE.txt/NOTICE with SHA-256 digests and signed legal review. Component licenses to verify in the same review: UMT5-XXL text encoder (google/umt5-xxl, Apache-2.0) and the bundled VAE.",
     "licenseTextDigest": null,
     "noticeDigest": null,
     "reviewed": false,
@@ -29,7 +29,9 @@
   },
   "chatConfiguration": {
     "defaultThinkingMode": "non_thinking",
-    "allowedThinkingModes": ["non_thinking"],
+    "allowedThinkingModes": [
+      "non_thinking"
+    ],
     "usePublisherChatTemplateAndProcessor": false,
     "reasoningParser": ""
   },
@@ -43,62 +45,122 @@
   },
   "clipPolicyBounds": {
     "minDurationSec": 5,
-    "maxDurationSec": 10,
+    "maxDurationSec": 5,
     "promptSource": "lesson_script_derived_only",
     "generationTrigger": "reserve_ahead_of_time_only",
     "requiresAutomatedGatesAndWs9VisionReview": true,
-    "perClipHumanReview": false
+    "perClipHumanReview": false,
+    "shotDefaults": {
+      "resolution": "832x480",
+      "fps": 16,
+      "frames": 81,
+      "samplingSteps": 4,
+      "classifierFreeGuidance": "off_with_distillation_lora"
+    },
+    "segmentAssembly": "10-60 s lesson segments are 2-12 shots joined by the existing FFmpeg explainer renderer; exact text and math come from slideshow frames, never from generated pixels"
   },
   "artifacts": [
     {
-      "artifactId": "wan2.1-t2v-1.3b-bf16-safetensors",
+      "artifactId": "wan2.2-i2v-a14b-bf16",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B",
       "artifactFormat": "safetensors",
       "precision": "bf16",
-      "comparisonPriority": "primary_low_cost_reserve_clip_tier",
+      "comparisonPriority": "primary_first_frame_tier",
       "trainingAdaptationEligible": false,
       "supportsVision": true,
-      "contextLimit": 512,
       "hardwareProfileIds": [
-        "runpod-l40s-48gb",
-        "runpod-rtx6000ada-48gb",
-        "runpod-a100-pcie-80gb",
-        "runpod-a100-sxm-80gb",
-        "runpod-h100-sxm-80gb"
+        "runpod-h100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-pcie-80gb-diffusers-cuda",
+        "runpod-a100-sxm-80gb-diffusers-cuda",
+        "amd-mi300x-192gb-diffusers-rocm"
       ],
       "weightsDigest": null,
-      "tokenizerDigest": null,
-      "chatTemplateDigest": null,
-      "processorDigest": null,
-      "visionProjectorDigest": null,
       "runtimeImageDigest": null,
-      "runtimeBuild": "diffusers-wan-runtime-pending-pin"
+      "runtimeBuild": "diffusers-wan22-runtime-pending-pin"
     },
     {
-      "artifactId": "wan2.2-ti2v-14b-bf16-safetensors",
+      "artifactId": "wan2.2-t2v-a14b-bf16",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:Wan-AI/Wan2.2-T2V-A14B",
       "artifactFormat": "safetensors",
       "precision": "bf16",
-      "comparisonPriority": "secondary_high_fidelity_tier",
+      "comparisonPriority": "primary_no_first_frame_tier",
       "trainingAdaptationEligible": false,
       "supportsVision": true,
-      "contextLimit": 512,
       "hardwareProfileIds": [
-        "runpod-a100-sxm-80gb",
-        "runpod-h100-sxm-80gb"
+        "runpod-h100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-pcie-80gb-diffusers-cuda",
+        "runpod-a100-sxm-80gb-diffusers-cuda",
+        "amd-mi300x-192gb-diffusers-rocm"
       ],
       "weightsDigest": null,
-      "tokenizerDigest": null,
-      "chatTemplateDigest": null,
-      "processorDigest": null,
-      "visionProjectorDigest": null,
       "runtimeImageDigest": null,
-      "runtimeBuild": "diffusers-wan-runtime-pending-pin"
+      "runtimeBuild": "diffusers-wan22-runtime-pending-pin"
+    },
+    {
+      "artifactId": "wan2.2-i2v-a14b-fp8",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B",
+      "artifactFormat": "safetensors",
+      "precision": "fp8",
+      "comparisonPriority": "lower_cost_fp8_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "hardwareProfileIds": [
+        "runpod-h100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-pcie-80gb-diffusers-cuda",
+        "runpod-l40s-48gb-diffusers-cuda"
+      ],
+      "weightsDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "lightx2v-wan22-runtime-pending-pin",
+      "note": "FP8 produced in quarantine from the pinned BF16 base; quality must match BF16 on the clip eval set before use."
+    },
+    {
+      "artifactId": "wan2.2-ti2v-5b-bf16",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:Wan-AI/Wan2.2-TI2V-5B",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "draft_preview_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "hardwareProfileIds": [
+        "runpod-l40s-48gb-diffusers-cuda",
+        "runpod-h100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-pcie-80gb-diffusers-cuda"
+      ],
+      "weightsDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "diffusers-wan22-runtime-pending-pin"
+    },
+    {
+      "artifactId": "lightx2v-wan2.2-lightning-4step-lora",
+      "artifactKind": "distillation_lora",
+      "modelRef": "hf:lightx2v/Wan2.2-Lightning",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "speed_up_for_a14b",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "hardwareProfileIds": [
+        "runpod-h100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-pcie-80gb-diffusers-cuda",
+        "runpod-a100-sxm-80gb-diffusers-cuda"
+      ],
+      "weightsDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "lightx2v-wan22-runtime-pending-pin",
+      "baseArtifactId": "wan2.2-i2v-a14b-bf16",
+      "note": "High-noise plus low-noise LoRA pair, 4 steps, CFG off. Same LoRA family is published for T2V."
     }
   ],
   "acquisitionChecklist": {
     "sourceRevisionPinning": {
       "status": "open",
       "blocking": true,
-      "requiredEvidence": "40-character Hugging Face commit SHA pinned in sourceRevision from live quarantine fetch of Wan-AI/Wan2.1-T2V-1.3B (and Wan2.2 variant if evaluated)",
+      "requiredEvidence": "40-character Hugging Face commit SHAs pinned from live quarantine fetches of Wan-AI/Wan2.2-I2V-A14B, Wan-AI/Wan2.2-T2V-A14B, Wan-AI/Wan2.2-TI2V-5B and lightx2v/Wan2.2-Lightning",
       "owner": "ml-platform-engineer",
       "verifiedAt": null
     },
@@ -107,7 +169,7 @@
       "blocking": true,
       "publisherAccount": "Wan-AI",
       "publisherType": "organization_hf_account",
-      "requiredEvidence": "Captured verbatim Apache-2.0 LICENSE/NOTICE digests (weightLicenseRecord.licenseTextDigest, noticeDigest) plus signed legal review confirming commercial and K-12 deployment rights",
+      "requiredEvidence": "Captured verbatim Apache-2.0 LICENSE/NOTICE digests for every pinned repo (including the UMT5-XXL text encoder) plus signed legal review confirming commercial K-12 deployment rights in the US, EU and UK",
       "owner": "legal-reviewer",
       "verifiedAt": null
     },
@@ -136,7 +198,7 @@
       "status": "open",
       "blocking": true,
       "requiredBy": "WS7/WS9",
-      "requiredEvidence": "Staging evaluation proving 100% fail-closed enforcement across frame safety, no-children-faces policy, script OCR check, and WS9 vision review agent",
+      "requiredEvidence": "Staging evaluation proving 100% fail-closed enforcement across: templated prompts only, prompt guard, approved first frame, post-generation frame safety classifier, no-children-faces policy, OCR rejection of rendered text, photosensitivity check (WCAG 2.3.1), WS9 vision review agent, and C2PA signing",
       "owner": "ml-safety-engineer",
       "verifiedAt": null
     }
@@ -146,25 +208,44 @@
       "id": "WAN-ACQ-01",
       "gate": "sourceRevisionPinning",
       "status": "open",
-      "summary": "Pin sourceRevision to an immutable 40-char HF commit SHA via quarantine acquisition."
+      "summary": "Pin sourceRevision and every artifact to immutable 40-char HF commit SHAs via quarantine acquisition."
     },
     {
       "id": "WAN-ACQ-02",
       "gate": "weightLicenseAndLegalReview",
       "status": "open",
-      "summary": "Verify Apache-2.0 LICENSE and NOTICE text verbatim from fetched snapshot and obtain legal sign-off."
+      "summary": "Verify Apache-2.0 LICENSE and NOTICE text verbatim (Wan, LightX2V, UMT5-XXL) and obtain legal sign-off."
     },
     {
       "id": "WAN-ACQ-03",
       "gate": "offlineSafetensorsVerification",
       "status": "open",
-      "summary": "Record verified SHA-256 digests for safetensors checkpoints and pinned serving runtime image."
+      "summary": "Record SHA-256 digests for transformer experts, VAE, text encoder, LoRA pair and the pinned serving image."
     },
     {
       "id": "WAN-ACQ-04",
       "gate": "clipSafetyAndWs9VisionGateQualification",
       "status": "open",
-      "summary": "Benchmark GPU seconds per clip-minute on RunPod L40S/A100 profiles and validate WS9 vision review gate."
+      "summary": "Measure seconds and cost per 5 s shot on RunPod H100 and L40S (estimates only today: about 26 s / $0.02 at 480p on H100 with 4 steps), and qualify the clip safety gates."
     }
-  ]
+  ],
+  "selectionRank": "primary",
+  "licenseScreen": {
+    "verdict": "eligible",
+    "isLegalReview": false,
+    "screenedAt": "2026-11-28",
+    "licenseIdOnCard": "Apache-2.0",
+    "territoriesExcluded": [],
+    "revenueOrUserCap": null,
+    "outputClaims": "none ('We claim no rights over the your generated contents')",
+    "attributionInProductRequired": false,
+    "notes": "LightX2V Wan2.2-Lightning LoRA is Apache-2.0; its evaluation prompts (Movie Gen Bench) are CC BY-NC 4.0 and must not be shipped or used commercially. Never load community LoRAs (uncensored variants exist).",
+    "sources": [
+      "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B",
+      "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B",
+      "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B",
+      "https://huggingface.co/lightx2v/Wan2.2-Lightning",
+      "docs/aivo-model-program/VIDEO_MODEL_SELECTION_2026-11-28.md"
+    ]
+  }
 }

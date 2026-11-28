@@ -501,7 +501,10 @@ def test_http_routes_return_test_bridge_labels_for_chat_ocr_and_status(bridge_en
         assert chat_body["model"] == "claude-opus-5-5"
         assert chat_body["served_by"] == "test_bridge"
 
-        # (b) Homework photo OCR
+        # (b) Homework photo OCR: LJ-D4/LJ-D6 — a child's photo NEVER reaches
+        # Anthropic, even for an allow-listed bridge tenant with consent.
+        # With no owned aivo-vision serving, the answer is ocr_unavailable.
+        calls_before = (len(bridge_env.client.create_calls), len(bridge_env.client.stream_calls))
         bridge_env.client.message = _fake_sdk_message("1. Solve 3/4 + 1/4 = ?")
         ocr_resp = client.post(
             "/api/ai/homework/ocr",
@@ -512,12 +515,13 @@ def test_http_routes_return_test_bridge_labels_for_chat_ocr_and_status(bridge_en
                 "image_base64": PNG_1X1_B64,
             },
         )
-        assert ocr_resp.status_code == 200, ocr_resp.text
-        ocr_body = ocr_resp.json()
-        assert ocr_body["provider"] == "anthropic"
-        assert ocr_body["model"] == "claude-opus-5-5"
-        assert ocr_body["served_by"] == "test_bridge"
-        assert len(ocr_body["problems"]) >= 1
+        assert ocr_resp.status_code == 503, ocr_resp.text
+        assert ocr_resp.json()["detail"]["error"]["code"] == "ocr_unavailable"
+        assert "anthropic" not in ocr_resp.text.lower()
+        assert (
+            len(bridge_env.client.create_calls),
+            len(bridge_env.client.stream_calls),
+        ) == calls_before
 
         # (c) Routing admin status includes testBridge telemetry
         status_resp = client.get("/api/ai/routing/status")
@@ -526,7 +530,60 @@ def test_http_routes_return_test_bridge_labels_for_chat_ocr_and_status(bridge_en
         assert status_body["testBridge"]["enabled"] is True
         assert status_body["testBridge"]["servedBy"] == "test_bridge"
         assert status_body["testBridge"]["activeTenantCount"] == 2
-        assert status_body["testBridge"]["metrics"]["tenants"]["tenant-ws8-family"]["requests"] >= 2
+        assert status_body["testBridge"]["metrics"]["tenants"]["tenant-ws8-family"]["requests"] >= 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("gateway_status", [None, 503])
+async def test_homework_photo_ocr_never_reaches_anthropic(bridge_env, monkeypatch, gateway_status):
+    """A3: whether the owned gateway is unconfigured or failing, OCR answers
+    ``ocr_unavailable`` and no Anthropic client is ever constructed."""
+    import anthropic
+    import httpx
+
+    from ai_svc.vision import aivo_ocr
+
+    def _no_client(*_a, **_k):
+        raise AssertionError("homework OCR must never construct an Anthropic client")
+
+    monkeypatch.setattr(anthropic, "AsyncAnthropic", _no_client)
+    monkeypatch.setattr(tb, "_create_client", _no_client)
+    monkeypatch.setattr(aivo_ocr, "get_ledger", lambda: bridge_env.ledger)
+    transport = None
+    if gateway_status is None:
+        monkeypatch.setattr(aivo_ocr, "gateway_url", lambda: "")
+    else:
+        monkeypatch.setattr(aivo_ocr, "gateway_url", lambda: "http://model-serving.test")
+        monkeypatch.setattr(aivo_ocr, "should_try_self_hosted", lambda *_a: True)
+        monkeypatch.setattr(aivo_ocr, "gateway_auth_headers", lambda: ({}, None))
+        transport = httpx.MockTransport(lambda _req: httpx.Response(gateway_status, json={}))
+
+    with pytest.raises(aivo_ocr.OcrFailed) as exc:
+        await aivo_ocr.read_homework_image(
+            image_base64=PNG_1X1_B64,
+            mime_type="image/png",
+            tenant_id="tenant-ws8-family",
+            learner_ref="persona-ws8-grade7-soccer",
+            transport=transport,
+        )
+    assert exc.value.code == "ocr_unavailable"
+    assert not hasattr(tb, "read_image_via_test_bridge")
+
+
+def test_media_blocks_are_refused_by_the_shared_anthropic_request_builder():
+    with pytest.raises(tb.HostedMediaForbidden):
+        tb.build_messages_kwargs(
+            model="claude-opus-5-5",
+            effort="low",
+            system_prompt="",
+            user_prompt=[
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": PNG_1X1_B64}},
+                {"type": "text", "text": "Read this."},
+            ],
+            messages=None,
+            max_tokens=1024,
+            response_format=None,
+        )
 
 
 # ── 7. D-21: fleet budget fails closed; usage.iterations billed per attempt ──

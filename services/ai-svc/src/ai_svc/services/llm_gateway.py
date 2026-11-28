@@ -18,18 +18,22 @@ from ..routing.errors import (
 from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
-from ..routing.taxonomy import RoutingDecision
+from ..routing.taxonomy import THINKING_TASKS, RoutingDecision
 from . import hosted_reservations
 from .ai_kill_switch import refuse_if_ai_killed
 from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
 from .anthropic_test_bridge import (
     SERVED_BY_TEST_BRIDGE,
+    STREAMING_MAX_TOKENS_THRESHOLD,
     TestBridgeBudgetUnavailable,
     TestBridgeConfig,
     TestBridgeDegraded,
     TestBridgeRefusal,
     TestBridgeUnavailable,
+    build_messages_kwargs,
+    extract_message_text,
     invoke_test_bridge,
+    refusal_category,
     resolve_bridge_role,
     test_bridge_config,
 )
@@ -180,6 +184,15 @@ MODELS_THINKING_ON_BY_DEFAULT = {
     "anthropic/claude-opus-5",
 }
 
+# Models that answer `thinking: {"type": "disabled"}` with a 400 at EVERY
+# effort level. For these the parameter is omitted (adaptive thinking) and the
+# thinking budget is bounded with `output_config.effort` plus max_tokens
+# headroom instead — see `_fallback_effort` / `_fallback_max_tokens`.
+MODELS_REJECTING_DISABLED_THINKING = {
+    "anthropic/claude-opus-5-5",
+    "claude-opus-5-5",
+}
+
 # USD per 1K tokens. These feed the per-tenant daily budget ledger, so an
 # entry that is too low lets a tenant overspend before the cap trips — the
 # failure mode that matters. Published rates are per MILLION tokens: divide
@@ -220,8 +233,14 @@ def _thinking_config(model: str) -> dict | None:
 
     Only models that accept the parameter get it: `thinking` is not a defined
     request field for the Gemini and OpenAI entries in the fallback chain.
+
+    Opus 5.5 rejects `disabled` at every effort, so it never gets it: the
+    parameter is omitted (adaptive) and callers bound thinking with
+    `output_config.effort` and extra max_tokens headroom instead.
     """
     if model not in MODELS_THINKING_ON_BY_DEFAULT:
+        return None
+    if model in MODELS_REJECTING_DISABLED_THINKING:
         return None
     if os.getenv("AIVO_LLM_THINKING", "").strip().lower() == "adaptive":
         return {"type": "adaptive"}
@@ -229,6 +248,79 @@ def _thinking_config(model: str) -> dict | None:
     # never sets output_config.effort, so the default (`high`) applies. If an
     # effort of `xhigh`/`max` is ever introduced, this must become adaptive.
     return {"type": "disabled"}
+
+
+#: Extra max_tokens per effort for the Anthropic fallback. `max_tokens` bounds
+#: adaptive thinking AND the answer together, so the caller's answer budget is
+#: kept intact and thinking spends from this headroom instead (A1).
+FALLBACK_THINKING_HEADROOM_TOKENS = {"low": 2048, "medium": 8192}
+
+
+def _fallback_effort(routing: RoutingContext | None, response_format: dict | None) -> str:
+    """``low`` for tutoring turns; ``medium`` for structured or reasoning turns."""
+    if response_format is not None:
+        return "medium"
+    if routing is not None:
+        signals = routing.signals
+        if (
+            signals.structured_output
+            or signals.task_type in THINKING_TASKS
+            or (signals.requested_thinking or "").strip().lower() == "thinking"
+        ):
+            return "medium"
+    return "low"
+
+
+def _fallback_max_tokens(max_tokens: int, effort: str) -> int:
+    return max_tokens + FALLBACK_THINKING_HEADROOM_TOKENS.get(effort, 8192)
+
+
+async def _anthropic_fallback_messages(*, timeout: float, **request: Any) -> Any:
+    """One official-SDK Messages API call for the Anthropic fallback (A2).
+
+    Never LiteLLM, never retried here (one bounded vendor call per turn).
+    Large requests are streamed internally so the SDK's long-request guard
+    does not refuse them, but only the complete final message (with its
+    usage) is returned, so nothing partial reaches the caller unreceipted.
+    """
+    import anthropic
+
+    client = anthropic.AsyncAnthropic(
+        api_key=os.environ["ANTHROPIC_API_KEY"], timeout=timeout, max_retries=0
+    )
+    if int(request.get("max_tokens") or 0) >= STREAMING_MAX_TOKENS_THRESHOLD:
+        async with client.beta.messages.stream(**request) as stream_ctx:
+            return await stream_ctx.get_final_message()
+    return await client.beta.messages.create(**request)
+
+
+def _usage_field(obj: Any, name: str) -> int:
+    raw = obj.get(name) if isinstance(obj, dict) else getattr(obj, name, None)
+    return int(raw or 0)
+
+
+def _fallback_cost_cents(usage: Any, configured_model: str) -> int:
+    """Integer-cent cost, per attempt when server-side fallbacks served more than one.
+
+    Each attempt is priced at the dearer of its own model and the configured
+    model, so a fallback to an unpriced model is never billed below the
+    configured rate. Cache reads bill at 0.1x and cache writes at 1.25x input.
+    """
+    configured = COST_PER_1K_TOKENS[configured_model]
+    iterations = usage.get("iterations") if isinstance(usage, dict) else getattr(usage, "iterations", None)
+    total = 0.0
+    for attempt in list(iterations or []) or [usage]:
+        name = (attempt.get("model") if isinstance(attempt, dict) else getattr(attempt, "model", None)) or ""
+        own = COST_PER_1K_TOKENS.get(f"anthropic/{name}", configured)
+        prompt_rate = max(own["prompt"], configured["prompt"])
+        completion_rate = max(own["completion"], configured["completion"])
+        total += (
+            _usage_field(attempt, "input_tokens") * prompt_rate
+            + _usage_field(attempt, "output_tokens") * completion_rate
+            + _usage_field(attempt, "cache_read_input_tokens") * prompt_rate * 0.1
+            + _usage_field(attempt, "cache_creation_input_tokens") * prompt_rate * 1.25
+        )
+    return math.ceil(total / 10)
 
 
 # DEPRECATED / ISOLATED (WS3): Legacy hosted vision priority list retained ONLY
@@ -1291,7 +1383,6 @@ async def generate_completion(
         system_prompt=system_prompt,
         user_prompt=user_prompt,
         messages=_fallback_messages,
-        temperature=temperature,
         max_tokens=max_tokens,
         tenant_id=tenant_id,
         response_format=(
@@ -1333,7 +1424,7 @@ def _rejection_feedback(
         reasons.append(f"{stage.stage}: {stage.code}")
     if not schema_ok:
         reasons.append("reply was not valid JSON for the requested format")
-    if finish_reason == "length":
+    if finish_reason in {"length", "max_tokens"}:
         reasons.append("reply was cut off at the token limit; keep it shorter")
     return " | ".join(reasons)[:800]
 
@@ -1344,7 +1435,6 @@ async def _anthropic_fallback_completion(
     system_prompt: str,
     user_prompt: str,
     messages: list[dict] | None,
-    temperature: float,
     max_tokens: int,
     tenant_id: str,
     response_format: dict | None,
@@ -1370,38 +1460,48 @@ async def _anthropic_fallback_completion(
         raise SelfHostedUnavailable(
             attempted=[*attempted, {"model": config.model, "outcome": "skipped_breaker"}]
         )
-    kwargs: dict = {
-        "model": config.model,
-        "api_key": os.environ["ANTHROPIC_API_KEY"],
-        "messages": messages
+    outbound = (
+        messages
         if messages is not None
         else [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
-        ],
-        "max_tokens": max_tokens,
-        "timeout": config.provider_timeout,
-        "num_retries": 0,
-    }
-    if config.model not in MODELS_WITHOUT_TEMPERATURE:
-        kwargs["temperature"] = temperature
-    thinking = _thinking_config(config.model)
-    if thinking is not None:
-        kwargs["thinking"] = thinking
-    if response_format is not None:
-        kwargs["response_format"] = response_format
+        ]
+    )
     # Reuse the platform's known direct-identifier patterns before egress.
     # Do not silently rewrite learner context or send detected identifiers.
+    # Non-string content (image/document blocks) is refused here too (LJ-D4).
     if any(
         not isinstance(m.get("content"), str)
         or any(re.search(pattern, m["content"]) for pattern in PII_PATTERNS.values())
-        for m in kwargs["messages"]
+        for m in outbound
     ):
         raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": "input_transfer_blocked"}])
-    attempt = await hosted_reservations.reserve(tenant_id, kwargs)
+    effort = _fallback_effort(routing, response_format)
+    effective_max_tokens = _fallback_max_tokens(max_tokens, effort)
+    try:
+        # Official SDK request shape (A2): adaptive thinking, output_config
+        # effort/format, server-side fallbacks; no temperature/top_p/top_k/prefill.
+        request = build_messages_kwargs(
+            model=config.model,
+            effort=effort,
+            system_prompt=system_prompt if messages is None else "",
+            user_prompt=user_prompt,
+            messages=messages,
+            max_tokens=effective_max_tokens,
+            response_format=response_format,
+        )
+    except TestBridgeDegraded:
+        raise SelfHostedUnavailable(
+            attempted=[*attempted, {"outcome": "input_transfer_blocked"}]
+        ) from None
+    attempt = await hosted_reservations.reserve(tenant_id, {**request, "model": config.model})
     try:
         async with asyncio.timeout(config.provider_timeout):
-            response = await litellm.acompletion(**kwargs)
+            response = await _anthropic_fallback_messages(
+                timeout=config.provider_timeout,
+                **request,
+            )
     except Exception as exc:
         # SDK exception text may contain request data or credentials.
         logger.warning("anthropic_fallback_failed error_type=%s", type(exc).__name__)
@@ -1409,24 +1509,35 @@ async def _anthropic_fallback_completion(
             attempted=[*attempted, {"model": config.model, "outcome": "anthropic_unavailable"}]
         ) from None
 
-    content = response.choices[0].message.content or ""
-    usage = response.usage
+    finish_reason = getattr(response, "stop_reason", None)
+    # stop_reason is checked BEFORE any content is read: a refusal's partial
+    # content is never validated, logged or returned.
+    if finish_reason == "refusal":
+        logger.warning(
+            "anthropic_fallback_refusal category=%s", refusal_category(response) or "unknown"
+        )
+        content = ""
+    else:
+        content = extract_message_text(response)
+    usage = getattr(response, "usage", None)
     # Missing usage is charged at a conservative request ceiling rather than
-    # silently allowing free calls. No prompt caching is requested here.
-    prompt_tokens = (
-        int(usage.prompt_tokens)
-        if usage and usage.prompt_tokens is not None
-        else sum(len(str(m.get("content", "")).encode("utf-8")) for m in kwargs["messages"])
-    )
-    completion_tokens = (
-        int(usage.completion_tokens)
-        if usage and usage.completion_tokens is not None
-        else max_tokens
-    )
-    costs = COST_PER_1K_TOKENS[config.model]
-    cost_cents = math.ceil(
-        (prompt_tokens * costs["prompt"] + completion_tokens * costs["completion"]) / 10
-    )
+    # silently allowing free calls.
+    if usage is not None:
+        prompt_tokens = (
+            _usage_field(usage, "input_tokens")
+            + _usage_field(usage, "cache_read_input_tokens")
+            + _usage_field(usage, "cache_creation_input_tokens")
+        )
+        completion_tokens = _usage_field(usage, "output_tokens")
+        cost_cents = _fallback_cost_cents(usage, config.model)
+    else:
+        prompt_tokens = sum(len(str(m.get("content", "")).encode("utf-8")) for m in outbound)
+        completion_tokens = effective_max_tokens
+        costs = COST_PER_1K_TOKENS[config.model]
+        cost_cents = math.ceil(
+            (prompt_tokens * costs["prompt"] + completion_tokens * costs["completion"]) / 10
+        )
+    cache_read_tokens = _usage_field(usage, "cache_read_input_tokens") if usage is not None else 0
     cost_cents = await hosted_reservations.settle(attempt, tenant_id, None if attempt and not usage else cost_cents)
 
     ctx = ValidationContext(
@@ -1474,7 +1585,7 @@ async def _anthropic_fallback_completion(
         )
     report = validate_output(content, ctx)
     schema_ok = True
-    if response_format:
+    if response_format and finish_reason != "refusal":
         try:
             import jsonschema
 
@@ -1483,11 +1594,10 @@ async def _anthropic_fallback_completion(
                 jsonschema.validate(parsed, response_format["json_schema"]["schema"])
         except (ValueError, KeyError, jsonschema.ValidationError, jsonschema.SchemaError):
             schema_ok = False
-    finish_reason = response.choices[0].finish_reason
     served = (
-        report.verdict == "pass"
+        finish_reason in {"end_turn", "stop_sequence"}
+        and report.verdict == "pass"
         and schema_ok
-        and finish_reason not in {"length", "refusal", "content_filter"}
     )
     route = [
         *attempted,
@@ -1538,7 +1648,7 @@ async def _anthropic_fallback_completion(
         "total_tokens": prompt_tokens + completion_tokens,
         "cost_cents": cost_cents,
         "cache_hit": False,
-        "cache_read_tokens": 0,
+        "cache_read_tokens": cache_read_tokens,
         "receipt_id": receipt_id,
         "requested_model": requested_model,
         "validation": report.receipt_view(),

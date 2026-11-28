@@ -23,12 +23,19 @@ MODEL = "anthropic/claude-sonnet-4-6"
 TEXT = "Try drawing two circles. What do you notice?"
 
 
-def reply(content=TEXT, finish_reason="stop", usage=True):
+#: Gateway-era finish reasons in the parametrized cases, as Messages API stop reasons.
+_STOP_REASONS = {"stop": "end_turn", "length": "max_tokens"}
+
+
+def reply(content=TEXT, finish_reason="stop", usage=True, category=None):
+    """An official-SDK ``BetaMessage``-shaped reply."""
     return SimpleNamespace(
-        choices=[
-            SimpleNamespace(message=SimpleNamespace(content=content), finish_reason=finish_reason)
-        ],
-        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20) if usage else None,
+        id="msg_test_1",
+        model="claude-sonnet-4-6",
+        content=[SimpleNamespace(type="text", text=content)],
+        stop_reason=_STOP_REASONS.get(finish_reason, finish_reason),
+        stop_details=SimpleNamespace(category=category) if category else None,
+        usage=SimpleNamespace(input_tokens=100, output_tokens=20) if usage else None,
     )
 
 
@@ -53,7 +60,7 @@ def bridge(monkeypatch):
     ledger = SimpleNamespace(check=AsyncMock(), record=AsyncMock())
     receipts = Mock(return_value="receipt-anthropic")
     monkeypatch.setattr(gateway, "generate_completion_self_hosted", owned)
-    monkeypatch.setattr(gateway.litellm, "acompletion", vendor)
+    monkeypatch.setattr(gateway, "_anthropic_fallback_messages", vendor)
     monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
     # Hosted charges settle through hosted_reservations, which reads the ledger itself.
     monkeypatch.setattr(gateway.hosted_reservations, "get_ledger", lambda: ledger)
@@ -84,8 +91,10 @@ async def test_owned_failure_uses_one_priced_anthropic_model_and_honest_receipt(
     bridge.owned.assert_awaited_once()
     bridge.vendor.assert_awaited_once()
     call = bridge.vendor.await_args.kwargs
-    assert call["model"] == MODEL and call["max_tokens"] == 321
-    assert call["num_retries"] == 0 and call["timeout"] == 0.1
+    assert call["model"] == "claude-sonnet-4-6"
+    # Caller budget kept intact; adaptive thinking spends from low-effort headroom.
+    assert call["max_tokens"] == 321 + gateway.FALLBACK_THINKING_HEADROOM_TOKENS["low"]
+    assert call["timeout"] == 0.1 and "stream" not in call
     assert result["content"] == TEXT and result["self_hosted"] is False
     assert result["provider"] == "anthropic" and result["served_pool"] == "hosted-fallback"
     assert not result.get("artifact_digest") and not result.get("deployment_id")
@@ -223,7 +232,9 @@ async def test_chat_keeps_system_and_multi_turn_history_for_anthropic(bridge):
             learner_ref="learner-1",
         ),
     )
-    assert bridge.vendor.await_args.kwargs["messages"] == messages
+    call = bridge.vendor.await_args.kwargs
+    assert call["system"][0]["text"] == "Teach with nature."
+    assert call["messages"] == messages[1:]
     assert model == MODEL and result["receipt_id"] == "receipt-anthropic"
 
 
@@ -242,7 +253,11 @@ async def test_schema_contract_is_forwarded_and_enforced(bridge):
     }
     bridge.vendor.return_value = reply('{"lesson":"Look at a leaf."}')
     result = await complete(response_format=schema)
-    assert bridge.vendor.await_args.kwargs["response_format"] == schema
+    output_config = bridge.vendor.await_args.kwargs["output_config"]
+    assert output_config == {
+        "effort": "medium",
+        "format": {"type": "json_schema", "schema": schema["json_schema"]["schema"]},
+    }
     assert result["content"].startswith('{"lesson"')
     bridge.vendor.return_value = reply('{"other":"Wrong contract."}')
     with pytest.raises(AnthropicFallbackUnavailable):
@@ -528,7 +543,7 @@ def test_unset_allowlist_cutover_and_lesson_generation_exclusion():
 
 def test_production_and_staging_values_enable_priced_fallback_without_embedded_key():
     root = Path(__file__).resolve().parents[3]
-    expected = {"staging": "anthropic/claude-opus-5", "production": MODEL}
+    expected = {"staging": "anthropic/claude-opus-5-5", "production": "anthropic/claude-opus-5-5"}
     for stage, model in expected.items():
         values = yaml.safe_load(
             (root / f"infra/helm/aivo-service/values-{stage}-ai-svc.yaml").read_text()
@@ -576,3 +591,152 @@ def test_pr1_b1_boot_guard_refuses_empty_tenants_when_no_owned_binding_exists():
     assert cfg_owned is not None and cfg_owned.allows("any") is False
 
 
+
+
+# ?? claude-opus-5-5 backup on the official SDK (A1, A2, A4) ?????????????????
+
+OPUS_55 = "anthropic/claude-opus-5-5"
+
+
+def test_opus_5_5_never_gets_disabled_thinking(monkeypatch):
+    """A1: opus-5-5 answers ``thinking: disabled`` with a 400 at every effort."""
+    for setting in ("", "adaptive", "disabled"):
+        monkeypatch.setenv("AIVO_LLM_THINKING", setting)
+        assert gateway._thinking_config(OPUS_55) is None
+        assert gateway._thinking_config("claude-opus-5-5") is None
+    monkeypatch.delenv("AIVO_LLM_THINKING")
+    assert gateway._thinking_config("anthropic/claude-opus-5") == {"type": "disabled"}
+
+
+@pytest.mark.asyncio
+async def test_opus_5_5_request_is_official_sdk_shape_with_low_effort_for_tutoring(
+    bridge, monkeypatch
+):
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_MODEL", OPUS_55)
+    result = await complete(max_tokens=1024, temperature=0.9)
+    call = bridge.vendor.await_args.kwargs
+    for forbidden in ("thinking", "temperature", "top_p", "top_k", "response_format", "api_key"):
+        assert forbidden not in call
+    assert all(m["role"] != "assistant" for m in call["messages"])  # no prefill
+    assert call["model"] == "claude-opus-5-5"
+    assert call["output_config"] == {"effort": "low"}
+    assert call["max_tokens"] == 1024 + gateway.FALLBACK_THINKING_HEADROOM_TOKENS["low"]
+    assert call["betas"] == ["server-side-fallback-2026-07-01"]
+    assert call["fallbacks"] == "default"
+    assert call["system"][0]["text"] == "Teach with nature examples."
+    assert call["messages"] == [{"role": "user", "content": "Explain circles."}]
+    assert result["model"] == OPUS_55 and result["content"] == TEXT
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "routing_signals,response_format",
+    [
+        ({"task_type": "tutor_conversation"}, {"type": "json_object"}),
+        ({"task_type": "tutor_conversation", "structured_output": True}, None),
+        ({"task_type": "tutor_conversation", "requested_thinking": "thinking"}, None),
+    ],
+)
+async def test_structured_or_reasoning_turns_use_medium_effort_and_more_headroom(
+    bridge, routing_signals, response_format
+):
+    bridge.vendor.return_value = reply('{"answer": "a circle"}')
+    await complete(
+        max_tokens=600,
+        response_format=response_format,
+        routing=RoutingContext(signals=RoutingSignals(**routing_signals), learner_ref="learner-1"),
+    )
+    call = bridge.vendor.await_args.kwargs
+    assert call["output_config"]["effort"] == "medium"
+    assert call["max_tokens"] == 600 + gateway.FALLBACK_THINKING_HEADROOM_TOKENS["medium"]
+
+
+@pytest.mark.asyncio
+async def test_refusal_is_checked_before_content_and_never_served(bridge, monkeypatch):
+    bridge.vendor.return_value = reply("partial unsafe text", "refusal", category="cyber")
+    warnings: list[str] = []
+    monkeypatch.setattr(
+        gateway.logger, "warning", lambda msg, *args, **_: warnings.append(msg % args)
+    )
+    with pytest.raises(AnthropicOutputRejected) as exc:
+        await complete()
+    assert exc.value.retryable is False and exc.value.finish_reason == "refusal"
+    logged = "\n".join(warnings)
+    assert "category=cyber" in logged and "partial unsafe text" not in logged
+    assert bridge.receipts.call_args.kwargs["response_content"] == ""
+
+
+@pytest.mark.asyncio
+async def test_small_requests_use_create_and_large_ones_stream(monkeypatch):
+    calls = []
+
+    class _Stream:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def get_final_message(self):
+            return "streamed"
+
+    class _Messages:
+        async def create(self, **kwargs):
+            calls.append(("create", kwargs))
+            return "created"
+
+        def stream(self, **kwargs):
+            calls.append(("stream", kwargs))
+            return _Stream()
+
+    class _Client:
+        def __init__(self, **kwargs):
+            calls.append(("client", kwargs))
+            self.beta = SimpleNamespace(messages=_Messages())
+
+    import anthropic
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-secret")
+    monkeypatch.setattr(anthropic, "AsyncAnthropic", _Client)
+    threshold = gateway.STREAMING_MAX_TOKENS_THRESHOLD
+    small = {"model": "m", "max_tokens": threshold - 1}
+    large = {"model": "m", "max_tokens": threshold}
+    assert await gateway._anthropic_fallback_messages(timeout=3, **small) == "created"
+    assert await gateway._anthropic_fallback_messages(timeout=3, **large) == "streamed"
+    assert [c[0] for c in calls] == ["client", "create", "client", "stream"]
+    assert calls[0][1]["max_retries"] == 0 and calls[0][1]["timeout"] == 3
+
+
+def test_server_side_fallback_iterations_are_each_billed():
+    usage = SimpleNamespace(
+        input_tokens=2000,
+        output_tokens=200,
+        iterations=[
+            {"model": "claude-opus-5-5", "input_tokens": 1000, "output_tokens": 0},
+            {"model": "unpriced-model", "input_tokens": 1000, "output_tokens": 200},
+        ],
+    )
+    # Every attempt bills at no less than the configured opus-5-5 rate.
+    single = gateway._fallback_cost_cents(
+        SimpleNamespace(input_tokens=2000, output_tokens=200), OPUS_55
+    )
+    assert gateway._fallback_cost_cents(usage, OPUS_55) == single > 0
+
+
+@pytest.mark.parametrize("key", ["NODE_ENV", "ENVIRONMENT", "AIVO_ENV"])
+def test_test_bridge_refuses_to_boot_when_any_env_name_says_production(key):
+    """A4: ``NODE_ENV=production`` (the chart default) counts as production."""
+    from ai_svc.services.anthropic_fallback import assert_anthropic_fallback_boot_viable
+
+    env = {
+        "AIVO_TEST_BRIDGE_ENABLED": "true",
+        "AIVO_TEST_BRIDGE_TENANTS": "tenant-a",
+        "ANTHROPIC_API_KEY": "test-secret",
+        "ENVIRONMENT": "staging",
+        key: "production",
+    }
+    with pytest.raises(RuntimeError, match="forbidden in production"):
+        assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, env)
+    assert assert_anthropic_fallback_boot_viable(
+        gateway.COST_PER_1K_TOKENS, {**env, key: "staging"}
+    ) is None
