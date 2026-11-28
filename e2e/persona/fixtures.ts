@@ -14,7 +14,7 @@ export interface PersonaData {
       action: "click" | "fill" | "select" | "check"; value?: string }[];
   };
   p1: { signupEmail: string; signupPassword: string; emailCode: string; learnerId: string; discovery: Work[]; lesson: string; wrongWork: Work; revisedWork: Work; masteryLessons: { name: string; steps: Work[] }[]; offlineLessons: string[]; explainer: { lesson: string; locale: "en" | "es"; caption: string }[]; difficultyTitle: string; followUpLesson: string; approvedLevel: string; lessonSteps: { id: string; work?: Work; check?: boolean; authoredChoices?: string[]; shownChoices?: string[] }[] };
-  p2: { learnerId: string; schoolName: string; districtInvite: string; newPassword: string; rosterCsv: string; teacherEmail: string; teacherPassword: string; emailCode: string; assignment: { classroomId: string; skillCode: string; standard: string; learnerId: string; subject: string }; badge: string; goal: string; meetingId: string; prescriptionId: string };
+  p2: { learnerId: string; s11LearnerId?: string; schoolName: string; districtInvite: string; newPassword: string; rosterCsv: string; teacherEmail: string; teacherPassword: string; emailCode: string; assignment: { classroomId: string; skillCode: string; standard: string; learnerId: string; subject: string }; badge: string; goal: string; meetingId: string; prescriptionId: string };
   p3: { learnerId: string; caregiverEmail: string; voucher: string; sponsorHome: string };
   p4: { stageLesson: string; lesson: string; scanSequence: string[] };
   p5: { learnerId: string; siblingId: string; deletionRequestId?: string };

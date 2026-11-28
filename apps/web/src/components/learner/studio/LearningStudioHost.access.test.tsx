@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE, type LessonEnvelope } from '@aivo/lesson-studio/client';
 import { LearningStudioHost, type LearningStudioStepRenderContext } from './LearningStudioHost';
 import { speakThroughStageOwner } from '../stage/webMediaPort';
@@ -15,7 +15,10 @@ vi.mock('next-intl', () => ({ useLocale: () => 'en', useTranslations: () => (key
 vi.mock('@/components/primitives/Button', () => ({ Button: ({ children, onClick, disabled }: React.ComponentProps<'button'>) =>
   <button onClick={onClick} disabled={disabled}>{children}</button> }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function envelope(): LessonEnvelope {
   return { contract: 'aivo.lesson-envelope.v1', envelopeId: 'fixture', pipeline: 'lesson_studio', theme: 'standard',
@@ -95,6 +98,43 @@ it('limits custom renderers to the permitted directions and hides a prohibited r
   expect(draw.mock.lastCall?.[0].onReadAloud).toBeUndefined();
   view.rerender(<LearningStudioHost envelope={muted} onReadAloud={read} />);
   expect(screen.queryByTestId('studio-read-aloud-button')).toBeNull();
+});
+it('records a skip using only the one-switch scanner and a preset reason', async () => {
+  vi.useFakeTimers();
+  const item = envelope();
+  item.steps[0]!.metadata = { allowSkip: true };
+  item.accommodationsApplied.push({ token: 'single_switch', verified: true, propertyChecked: 'inputModes' });
+  const onSkipStep = vi.fn();
+  const onStepSubmit = vi.fn();
+  render(<LearningStudioHost envelope={item} onSkipStep={onSkipStep} onStepSubmit={onStepSubmit} />);
+
+  async function activateWithSwitch(target: HTMLElement) {
+    await act(async () => {});
+    for (let i = 0; i < 100 && !target.dataset.scanHighlighted; i++) {
+      act(() => vi.advanceTimersByTime(1000));
+    }
+    expect(target.dataset.scanHighlighted).toBe('true');
+    expect(document.activeElement).toBe(target);
+    // Hardware switches dispatch Space to the automatically focused button.
+    fireEvent.keyDown(target, { key: ' ' });
+  }
+
+  const next = screen.getByTestId('studio-next-step-button') as HTMLButtonElement;
+  expect(next.disabled).toBe(true);
+  await activateWithSwitch(screen.getByTestId('studio-skip-step-button'));
+  const confirm = screen.getByTestId('studio-confirm-skip-button') as HTMLButtonElement;
+  expect(confirm.disabled).toBe(true);
+  const preset = screen.getByTestId('studio-skip-reason-another_way');
+  await activateWithSwitch(preset);
+  expect(preset.getAttribute('aria-pressed')).toBe('true');
+  expect((screen.getByTestId('studio-skip-reason-input') as HTMLInputElement).value).toBe('');
+  expect(onSkipStep).not.toHaveBeenCalled();
+  await activateWithSwitch(confirm);
+
+  expect(onSkipStep.mock.calls).toEqual([['request', 'another_way']]);
+  expect(onStepSubmit).not.toHaveBeenCalled();
+  expect(screen.getByTestId('studio-step-skipped-banner')).toBeTruthy();
+  expect(next.disabled).toBe(false);
 });
 it('contains keyboard focus, resumes on Escape, and restores the invoking control', () => {
   function TestBreak() {

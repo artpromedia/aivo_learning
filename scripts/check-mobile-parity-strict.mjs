@@ -175,6 +175,12 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "LearnerDetail:api.getBrainCloneReadiness",
   "LearnerDetail:api.getBrainCloneState",
   "LearnerDetail:api.listBrainProfileChanges",
+  // (A) Mobile LearnerDetail is shared by parents and teachers; when
+  // role === "teacher", its brain tab renders TeacherPlacementConsent, which
+  // reads api.listTeacherRoster() to verify district roster source and whether
+  // a parent email is on record (matching web /teacher/students/[id]/adaptive,
+  // not the parent-only /parent/learners/[id] page).
+  "LearnerDetail:api.listTeacherRoster",
   // (B) The web /teacher/quizzes surfaces perform the impact read inside
   // components/teacher/QuizDeleteFlow.tsx (the gated delete dialog, boards
   // 1b) — the "Flow" suffix is outside the followed page-backing suffixes,

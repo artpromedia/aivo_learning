@@ -8,12 +8,25 @@ function required(name: string) {
 
 // Dedicated synthetic worksheet with at least one delivered hint. Both personas
 // already have authenticated sessions; all homework reads and writes use the UI.
-test("a parent reviews a worksheet and controls the linked teacher's access", async ({ browser }) => {
+test("a parent reviews a worksheet and controls the linked teacher's access", async ({ browser }, info) => {
+  test.skip(
+    info.project.name === "staging-homework-oversight-chromium" &&
+      !process.env.E2E_HOMEWORK_PARENT_STORAGE_STATE && !process.env.E2E_HOMEWORK_TEACHER_STORAGE_STATE,
+    "Supply the disposable homework parent and teacher sessions to run this staging project.",
+  );
   const baseURL = required("E2E_BASE_URL");
-  const learner = required("E2E_HOMEWORK_LEARNER_ID");
+  const target = new URL(baseURL);
+  if (!/^https?:$/.test(target.protocol) ||
+      !["staging.aivolearning.com", "localhost", "127.0.0.1", "[::1]"].includes(target.hostname)) {
+    throw new Error("Homework sharing writes require the Aivo staging host or loopback.");
+  }
+  const learner = encodeURIComponent(required("E2E_HOMEWORK_LEARNER_ID"));
   const assignment = required("E2E_HOMEWORK_ASSIGNMENT_ID");
-  const parentContext = await browser.newContext({ baseURL, storageState: required("E2E_HOMEWORK_PARENT_STORAGE_STATE") });
-  const teacherContext = await browser.newContext({ baseURL, storageState: required("E2E_HOMEWORK_TEACHER_STORAGE_STATE") });
+  const hintText = required("E2E_HOMEWORK_HINT_TEXT");
+  const parentState = required("E2E_HOMEWORK_PARENT_STORAGE_STATE");
+  const teacherState = required("E2E_HOMEWORK_TEACHER_STORAGE_STATE");
+  const parentContext = await browser.newContext({ baseURL, storageState: parentState });
+  const teacherContext = await browser.newContext({ baseURL, storageState: teacherState });
   const parent = await parentContext.newPage();
   const teacher = await teacherContext.newPage();
   const parentRow = parent.getByTestId(`parent-uploaded-homework-${assignment}`);
@@ -24,11 +37,13 @@ test("a parent reviews a worksheet and controls the linked teacher's access", as
   let fixtureWasPrivate = false;
   try {
     await parent.goto(`/parent/learners/${learner}/homework`);
+    await expect(parent).toHaveURL(url => url.origin === target.origin);
     await parentRow.getByRole("button", { name: review }).click();
-    await expect(parentRow.getByText(/Homework Helper minutes left|Minutos disponibles/)).toBeVisible();
+    await expect(parentRow.getByTestId("homework-minute-balance")).toBeVisible();
     await expect(share).toBeVisible();
     // The synthetic fixture starts private; do not change an existing grant.
     await teacher.goto(`/teacher/students/${learner}/work`);
+    await expect(teacher).toHaveURL(url => url.origin === target.origin);
     await expect(teacher.getByRole("heading", { name: review })).toBeVisible();
     await expect(teacherRow).toHaveCount(0);
     fixtureWasPrivate = true;
@@ -37,8 +52,8 @@ test("a parent reviews a worksheet and controls the linked teacher's access", as
     await teacher.reload();
     await teacherRow.getByRole("button", { name: review }).click();
     await expect(teacherRow.getByRole("heading", { name: /Help given|Ayuda recibida/ })).toBeVisible();
-    await expect(teacherRow.getByRole("listitem").filter({ hasText: required("E2E_HOMEWORK_HINT_TEXT") })).toBeVisible();
-    await expect(teacherRow.getByText(/Homework Helper minutes left|Minutos disponibles/)).toHaveCount(0);
+    await expect(teacherRow.getByRole("listitem").filter({ hasText: hintText })).toBeVisible();
+    await expect(teacherRow.getByTestId("homework-minute-balance")).toHaveCount(0);
     await revoke.click();
     await expect(share).toBeVisible();
     await teacher.reload();
@@ -46,8 +61,10 @@ test("a parent reviews a worksheet and controls the linked teacher's access", as
     await expect(teacherRow).toHaveCount(0);
   } finally {
     // Restore even if an assertion following the write failed.
-    if (fixtureWasPrivate && await revoke.isVisible()) { await revoke.click(); await expect(share).toBeVisible(); }
-    await teacherContext.close();
-    await parentContext.close();
+    try {
+      if (fixtureWasPrivate && await revoke.isVisible()) { await revoke.click(); await expect(share).toBeVisible(); }
+    } finally {
+      await Promise.all([teacherContext.close(), parentContext.close()]);
+    }
   }
 });

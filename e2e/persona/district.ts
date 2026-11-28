@@ -43,12 +43,19 @@ export async function districtRoster(browser: Browser, base: string, p: Page, di
   await p.reload();
   await expect(section.getByText(title, { exact: true })).toBeVisible();
   await visitAs(browser, base, "school", async admin => {
-    await admin.goto("/admin/school/learners");
-    const rows = admin.getByRole("row").filter({ hasText: /Synthetic Student \d+/ });
+    await admin.goto("/admin/school/learners?q=Synthetic+Student");
+    const rows = admin.getByRole("row").filter({ has: admin.getByText(/^Synthetic Student \d{2}$/, { exact: true }) });
     await expect(rows).toHaveCount(30);
-    for (const row of await rows.all()) {
-      await expect(row).toContainText(/district|enterprise|contract/i);
-      await expect(row).not.toContainText(/\bfree\b/i);
+    for (let i = 1; i <= 30; i++) {
+      const name = `Synthetic Student ${String(i).padStart(2, "0")}`;
+      const row = rows.filter({ has: admin.getByText(name, { exact: true }) });
+      const plan = row.getByTestId("school-learner-plan");
+      await expect(plan).toBeVisible();
+      // The P2 district fixture provisions an Enterprise seat pool.
+      await expect(plan).toHaveAttribute("data-plan-id", "enterprise");
+      await expect(plan).toHaveAttribute("data-contract-seat", "assigned");
+      await expect(plan).toContainText(/contract.*enterprise/i);
+      await expect(row.getByTestId("school-learner-seat-warning")).toHaveCount(0);
     }
   });
 }
@@ -72,29 +79,40 @@ export async function schoolBadge(p: Page, badge: string, learnerId: string) {
   await expect(p.locator("[data-first-lesson-learner]")).toHaveAttribute("data-first-lesson-learner", learnerId);
 }
 
-export async function approveDistrictBrain(p: Page, base: string, learnerId: string) {
-  const brain = `/api/brain/${encodeURIComponent(learnerId)}`;
-  const before = await p.request.get(`${brain}/clone`);
-  await expect(before).toBeOK();
-  expect(await before.json()).toMatchObject({
-    status: "success",
-    data: { learnerId, approvalStatus: "pending_parent_review", inReview: true },
-  });
+export async function inviteDistrictPlacementParent(p: Page, learnerId: string) {
+  await p.goto(`/teacher/students/${encodeURIComponent(learnerId)}/adaptive`);
+  const placements = p.getByTestId("placement-parent-consent");
+  const consent = placements.first();
+  await expect(consent).toHaveAttribute("data-learner-id", learnerId);
+  await expect(consent.getByText("Parent consent needed", { exact: true })).toBeVisible();
+  await expect(placements.getByRole("button", { name: /approve|accept/i })).toHaveCount(0);
+  await button(consent, /^invite parent$/i).click();
+  await expect(consent.getByLabel("Parent email", { exact: true })).toBeEditable();
+  await expect(button(consent, /^send invitation$/i)).toBeEnabled();
+}
 
-  const approved = await p.request.post(`${brain}/approve`, {
-    headers: { origin: new URL(base).origin },
-    data: {},
-  });
-  await expect(approved).toBeOK();
-  const approval = await approved.json();
-  expect(approval).toMatchObject({
-    status: "success",
-    data: { learnerId, approvalStatus: "approved", inReview: false, version: expect.any(Number) },
-  });
+export async function approveDistrictBrain(p: Page, learnerId: string) {
+  await p.goto(`/admin/district/learners/${encodeURIComponent(learnerId)}/brain`);
+  const review = p.getByTestId("district-brain-review");
+  await expect(review).toHaveAttribute("data-learner-id", learnerId);
+  const pending = review.getByTestId("district-brain-pending");
+  const unavailable = review.getByTestId("district-brain-unavailable");
+  await expect(pending.or(unavailable)).toBeVisible();
+  expect(await pending.isVisible(), "Canonical district brain review must be available for the parentless S11 learner.").toBe(true);
+  const before = await pending.getAttribute("data-brain-version");
+  expect(before).toMatch(/^\d+$/);
 
-  const confirmed = await p.request.get(`${brain}/clone`);
-  await expect(confirmed).toBeOK();
-  expect(await confirmed.json()).toMatchObject(approval);
+  const approve = button(review, /^approve virtual brain$/i);
+  await expect(approve).toBeDisabled();
+  await review.getByLabel(/school is authorized/i).check();
+  await review.getByLabel(/responsible AI guidelines/i).check();
+  await approve.click();
+  const approved = review.getByTestId("district-brain-approved");
+  await expect(approved).toHaveText("Virtual Brain approved.");
+  const after = await approved.getAttribute("data-brain-version");
+  expect(Number(after)).toBeGreaterThan(Number(before));
+  await p.reload();
+  await expect(approved).toHaveAttribute("data-brain-version", after!);
 }
 
 export async function iepLifecycle(browser: Browser, base: string, district: PersonaData["p2"]) {
@@ -188,17 +206,19 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
     await expect(p.getByRole("status").filter({ hasText: `ID: ${delivery.id}` })).toBeVisible();
   });
   await visitAs(browser, base, "spedLead", async p => {
-    const progress = await p.request.get(`${prefix}/goals/${encodeURIComponent(goalId)}/progress`);
-    await expect(progress).toBeOK();
-    const options = { headers: { origin: new URL(base).origin } };
-    const draft = await p.request.post(`${prefix}/plans/${planId}/progress-reports`, {
-      ...options,
-      data: {
-        reportingPeriod: { start: serviceDay, end: serviceDay, label: "Synthetic district progress" },
-        goals: [{ goalId, narrative }],
-      },
-    });
-    await expect(draft).toBeOK();
+    await p.goto(`/staff/iep/${learner}`);
+    await button(p, /^progress(?: & evidence)?$/i).click();
+    const reports = p.getByTestId("staff-progress-reports");
+    await reports.getByLabel("Reporting period").fill("Synthetic district progress");
+    await reports.getByLabel("Period start date").fill(serviceDay);
+    await reports.getByLabel("Period end date").fill(serviceDay);
+    await reports.getByRole("textbox", { name: `Progress note for ${goal}`, exact: true }).fill(narrative);
+    const [draft] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "POST" &&
+        new URL(r.url()).pathname === `${prefix}/plans/${planId}/progress-reports`),
+      button(reports, /^save report draft$/i).click(),
+    ]);
+    expect(draft.status(), "Staff progress report draft must be created by the canonical service").toBe(201);
     const report = await draft.json();
     expect(report).toMatchObject({
       learnerId: district.learnerId, planId, contentHash: expect.stringMatching(/^[\da-f]{64}$/i),
@@ -210,13 +230,18 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
     reportId = report.id;
     contentHash = report.contentHash;
     expect(reportId).toBeTruthy();
-    const release = await p.request.post(`${prefix}/progress-reports/${reportId}/release`, {
-      ...options, data: { deliveryMethod: "portal" },
-    });
-    await expect(release).toBeOK();
+    const draftRow = reports.locator(`[data-staff-report="${reportId}"]`);
+    await expect(draftRow.getByText(goal, { exact: true })).toBeVisible();
+    const [release] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "POST" &&
+        new URL(r.url()).pathname === `${prefix}/progress-reports/${reportId}/release`),
+      button(draftRow, /^release to family$/i).click(),
+    ]);
+    expect(release.ok(), `Staff report release returned HTTP ${release.status()}`).toBe(true);
     expect(await release.json()).toMatchObject({
       id: reportId, learnerId: district.learnerId, planId, contentHash, deliveryMethod: "portal", releasedAt: expect.any(String),
     });
+    await expect(draftRow.getByText("Released", { exact: true })).toBeVisible();
   });
   await visitAs(browser, base, "districtGuardian", async p => {
     await p.goto(`/family/${learner}/reports`);
@@ -233,7 +258,7 @@ export async function iepLifecycle(browser: Browser, base: string, district: Per
       delivery: { state: "viewed", viewedAt: expect.any(String) },
     });
     const report = p.locator(`[data-viewed-report="${reportId}"]`);
-    await expect(report.getByText(goal, { exact: true })).toBeVisible();
+    await expect(report.locator(`[data-report-goal="${goalId}"]`).getByRole("heading", { name: goal, exact: true })).toBeVisible();
     await expect(report.getByText(/24 service minutes delivered/i)).toBeVisible();
   });
 }

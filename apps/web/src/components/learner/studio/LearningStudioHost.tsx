@@ -122,6 +122,10 @@ interface ThemeCopy {
   buttonClass: string;
 }
 
+const SKIP_REASON_PRESETS = ["another_way", "need_a_break", "activity_inaccessible"] as const;
+type SkipReasonPreset = typeof SKIP_REASON_PRESETS[number];
+type SkipReason = { kind: "preset"; value: SkipReasonPreset } | { kind: "text"; value: string };
+
 const THEME_CONFIG: Record<LessonEnvelopeTheme, ThemeCopy> = {
   standard: {
     containerClass: "bg-slate-50 text-slate-900",
@@ -858,20 +862,25 @@ export function LearningStudioHost({
   const [stepIndex, setStepIndex] = React.useState(initialStepIndex);
   const [selectedChoices, setSelectedChoices] = React.useState<Record<string, string>>({});
   const [submittedSteps, setSubmittedSteps] = React.useState<Record<string, Record<string, unknown>>>({});
-  const [skippedSteps, setSkippedSteps] = React.useState<Record<string, string>>({});
+  const [skippedSteps, setSkippedSteps] = React.useState<Record<string, SkipReason>>({});
   const [skipOpen, setSkipOpen] = React.useState(false);
   const [skipReason, setSkipReason] = React.useState("");
+  const [skipPreset, setSkipPreset] = React.useState<SkipReasonPreset | null>(null);
+  const resetSkip = React.useCallback(() => {
+    setSkipOpen(false);
+    setSkipReason("");
+    setSkipPreset(null);
+  }, []);
 
   React.useEffect(() => {
     setStepIndex(initialStepIndex);
     setSelectedChoices({});
     setSubmittedSteps({});
     setSkippedSteps({});
-    setSkipOpen(false);
-    setSkipReason("");
+    resetSkip();
     setResponses({});
     setUnavailableAudioStep(null);
-  }, [learnerId, initialStepIndex, validation.ok ? validation.envelope.envelopeId : "refused"]);
+  }, [learnerId, initialStepIndex, resetSkip, validation.ok ? validation.envelope.envelopeId : "refused"]);
 
   if (!enabled) {
     return <>{fallback}</>;
@@ -942,6 +951,7 @@ export function LearningStudioHost({
 
   const canAdvance = isStepResolved(activeStep.id);
   const stepAllowsSkip = allowSkip || activeStep.metadata?.allowSkip === true;
+  const recordedSkip = skippedSteps[activeStep.id];
 
   const textSizeClass = profile.largeText ? "text-xl leading-relaxed" : "text-base leading-normal";
   const contrastClass = profile.highContrast ? "border-2 border-black bg-white text-black" : themeConfig.cardClass;
@@ -953,24 +963,25 @@ export function LearningStudioHost({
 
   const handleSubmitStep = (submission: Record<string, unknown>) => {
     setSubmittedSteps((prev) => ({ ...prev, [activeStep.id]: submission }));
-    setSkipOpen(false);
+    resetSkip();
     onStepSubmit?.(activeStep.id, submission);
   };
 
   const handleConfirmSkip = () => {
-    const cleaned = skipReason.trim();
-    if (cleaned.length < 3) return;
-    setSkippedSteps((prev) => ({ ...prev, [activeStep.id]: cleaned }));
-    setSkipOpen(false);
-    setSkipReason("");
-    onSkipStep?.(activeStep.id, cleaned);
+    if (!stepAllowsSkip || canAdvance) return;
+    const reason: SkipReason = skipPreset
+      ? { kind: "preset", value: skipPreset }
+      : { kind: "text", value: skipReason.trim() };
+    if (reason.kind === "text" && reason.value.length < 3) return;
+    setSkippedSteps((prev) => ({ ...prev, [activeStep.id]: reason }));
+    resetSkip();
+    onSkipStep?.(activeStep.id, reason.value);
   };
 
   const handleAdvance = () => {
     if (!canAdvance) return;
     onStepComplete?.(activeStep.id, safeIndex);
-    setSkipOpen(false);
-    setSkipReason("");
+    resetSkip();
     if (safeIndex + 1 < sequence.length) {
       setStepIndex(safeIndex + 1);
     } else {
@@ -980,7 +991,7 @@ export function LearningStudioHost({
 
   const handleBackStep = () => {
     if (safeIndex > 0) {
-      setSkipOpen(false);
+      resetSkip();
       setStepIndex(safeIndex - 1);
     }
   };
@@ -1135,7 +1146,10 @@ export function LearningStudioHost({
                 aria-current={idx === safeIndex ? "step" : undefined}
                 disabled={!isReachable}
                 onClick={() => {
-                  if (isReachable) setStepIndex(idx);
+                  if (isReachable && idx !== safeIndex) {
+                    resetSkip();
+                    setStepIndex(idx);
+                  }
                 }}
                 className={`rounded-full px-3 py-1 text-xs font-medium border ${
                   idx === safeIndex
@@ -1185,9 +1199,11 @@ export function LearningStudioHost({
               onSubmit={handleSubmitStep}
             />
 
-            {skippedSteps[activeStep.id] ? (
-              <p data-testid="studio-step-skipped-banner" className="text-xs font-medium text-amber-800">
-                {t("skippedStep", { reason: skippedSteps[activeStep.id]! })}
+            {recordedSkip ? (
+              <p role="status" data-testid="studio-step-skipped-banner" className="text-xs font-medium text-amber-800">
+                {t("skippedStep", {
+                  reason: recordedSkip.kind === "preset" ? t(`skipReasons.${recordedSkip.value}`) : recordedSkip.value,
+                })}
               </p>
             ) : null}
 
@@ -1203,26 +1219,49 @@ export function LearningStudioHost({
                     {t("skipStep")}
                   </button>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <input
-                      type="text"
-                      data-testid="studio-skip-reason-input"
-                      aria-label={t("skipReason")}
-                      placeholder={t("skipReason")}
-                      value={skipReason}
-                      onChange={(e) => setSkipReason(e.target.value)}
-                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
-                    />
-                    <button
-                      type="button"
-                      data-testid="studio-confirm-skip-button"
-                      disabled={skipReason.trim().length < 3}
-                      onClick={handleConfirmSkip}
-                      className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-                    >
-                      {t("recordSkip")}
-                    </button>
-                  </div>
+                  <fieldset className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <legend className="px-1 text-sm font-medium">{t("skipReason")}</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {SKIP_REASON_PRESETS.map(reason => (
+                        <button
+                          key={reason}
+                          type="button"
+                          data-testid={`studio-skip-reason-${reason}`}
+                          aria-pressed={skipPreset === reason}
+                          onClick={() => {
+                            setSkipPreset(reason);
+                            setSkipReason("");
+                          }}
+                          className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white"
+                        >
+                          {t(`skipReasons.${reason}`)}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        data-testid="studio-skip-reason-input"
+                        aria-label={t("skipReason")}
+                        placeholder={t("skipReason")}
+                        value={skipReason}
+                        onChange={(e) => {
+                          setSkipPreset(null);
+                          setSkipReason(e.target.value);
+                        }}
+                        className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <button
+                        type="button"
+                        data-testid="studio-confirm-skip-button"
+                        disabled={!skipPreset && skipReason.trim().length < 3}
+                        onClick={handleConfirmSkip}
+                        className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                      >
+                        {t("recordSkip")}
+                      </button>
+                    </div>
+                  </fieldset>
                 )}
               </div>
             ) : null}

@@ -86,7 +86,9 @@ export async function verifyHomework(p: Page, learner: string, id: string) {
   const row = p.getByTestId(`parent-uploaded-homework-${id}`);
   await row.locator('button[aria-expanded="false"]').click();
   const review = row.getByRole("region").filter({ hasText: /14\s*\+\s*9/ });
-  await expect(review.getByText(/^(?:Homework Helper minutes left this month|Minutos disponibles este mes)\s*·\s*(?:\d+(?:[.,]\d+)?|Unlimited|Sin límite)$/i)).toBeVisible();
+  await expect(review.getByTestId("homework-minute-balance")).toHaveText(
+    /^(?:Homework Helper minutes left this month\s*·\s*(?:\d+(?:\.\d+)?|Unlimited)|Minutos disponibles(?: este mes)?\s*·\s*(?:\d+(?:,\d+)?|Sin límite))$/i,
+  );
   await expect(review.locator("ul li").first()).toBeVisible();
   await expect(review).toContainText(/No solution was shown|No se mostró ninguna solución/i);
   await button(review, /photo|foto/i).click();
@@ -138,15 +140,19 @@ export async function offline(p: Page, titles: string[]) {
 export async function captions(p: Page, cfg: PersonaData["p1"]) {
   expect(cfg.explainer.map(x => x.locale).sort()).toEqual(["en", "es"]);
   for (const x of cfg.explainer) {
+    expect(x.caption.trim(), `Expected caption text for ${x.locale}`).not.toBe("");
     await openToday(p, x.lesson);
     await p.getByTestId("expanded-offer").getByRole("button").click();
-    const video = p.locator("video").first();
+    const video = p.getByTestId("expanded-video");
     await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute("src", /\S/);
+    const caption = video.locator(`track[kind="captions"][srclang="${x.locale}"]`);
+    await expect(caption).toHaveAttribute("src", /\S/);
     await video.focus();
     await video.press("Space");
-    const caption = video.locator(`track[kind="captions"][srclang="${x.locale}"]`);
-    await expect(caption).toHaveCount(1);
-    await expect.poll(() => video.evaluate(el => el instanceof HTMLVideoElement && !el.paused && el.currentTime > 0)).toBe(true);
+    await expect.poll(() => video.evaluate(el => el instanceof HTMLVideoElement &&
+      el.currentSrc !== "" && el.error === null && el.readyState >= el.HAVE_CURRENT_DATA &&
+      !el.paused && el.currentTime > 0)).toBe(true);
     await expect.poll(() => video.evaluate((el, lang) =>
       Array.from((el as HTMLVideoElement).textTracks).filter(t => t.language === lang && t.mode === "showing")
         .flatMap(t => Array.from(t.activeCues ?? [], c => (c as VTTCue).text)).join(" "), x.locale)).toContain(x.caption);

@@ -1,4 +1,29 @@
 {
+  "homeworkOversight": {
+    "title": "查看作业",
+    "sharedHomework": "已共享的作业",
+    "noSharedHomework": "家庭尚未共享任何作业。",
+    "share": "与已关联的教师共享此练习单及提示",
+    "revoke": "停止与教师共享此练习单",
+    "shareFailed": "无法保存共享设置的更改。",
+    "uploaded": "作业日期",
+    "problems": "题目",
+    "photo": "作业照片",
+    "help": "提供的帮助",
+    "noHints": "没有提供提示。",
+    "noSessions": "尚无学习会话。",
+    "noProblems": "暂无题目文本。",
+    "shown": "已显示解答。",
+    "withheld": "未显示解答。",
+    "balance": "本月剩余的作业辅导分钟数 · {minutes}",
+    "unlimited": "不限时",
+    "unavailable": "目前无法访问",
+    "failure": "无法加载作业。",
+    "denied": "这份作业尚未与您共享。",
+    "retry": "重试",
+    "loading": "正在加载作业…",
+    "imageError": "无法加载照片。"
+  },
   "adultEvidence": {
     "title": "本次学习证据说明",
     "completedAt": "完成时间：{date}",
@@ -20973,6 +20998,19 @@
       "stepUpAction": "批准策略例外"
     },
     "schoolLearners": {
+      "planLabel": "学习套餐",
+      "plans": {
+        "loading": "正在查询套餐…",
+        "unavailable": "套餐信息不可用",
+        "covered": "合同套餐 · {tier}",
+        "unassigned": "没有有效的合同席位",
+        "tiers": {
+          "free": "免费版",
+          "pro": "专业版",
+          "premium": "高级版",
+          "enterprise": "企业版"
+        }
+      },
       "heading": "学习者",
       "count": "{count, plural, one {# 名学习者} other {# 名学习者}}",
       "announceCount": "{count, plural, one {已显示 # 名学习者} other {已显示 # 名学习者}}",
@@ -25131,6 +25169,11 @@
       "lessonSteps": "课程步骤",
       "skipStep": "跳过此步骤（需要理由）",
       "skipReason": "为什么要跳过这一步？",
+      "skipReasons": {
+        "another_way": "我想换一种方式尝试",
+        "need_a_break": "我需要休息一下",
+        "activity_inaccessible": "我无法使用这个活动"
+      },
       "recordSkip": "记录跳过",
       "up": "向上",
       "down": "向下",
@@ -25433,6 +25476,18 @@
     }
   },
   "brain": {
+    "districtReview": {
+      "title": "学区虚拟大脑审核",
+      "reviewLink": "审核虚拟大脑",
+      "pending": "虚拟大脑正在等待批准。",
+      "authorized": "我确认学校有权批准此虚拟大脑。",
+      "acknowledged": "我确认已了解负责任使用人工智能的准则。",
+      "approve": "批准虚拟大脑",
+      "approving": "正在批准虚拟大脑…",
+      "approved": "虚拟大脑已获批准。",
+      "unavailable": "无法审核此学习者的虚拟大脑。",
+      "approvalFailed": "无法确认批准结果。请重新加载审核页面并重试。"
+    },
     "console": {
       "back": "平台管理员",
       "badge": {
@@ -27688,6 +27743,25 @@
         "noGoals": "此版本未记录任何目标。",
         "dataFreshAsOf": "进度数据截至 {time}",
         "progressReadFailed": "无法加载此目标的进度 — {reason}"
+      },
+      "reports": {
+        "title": "进度报告",
+        "periodLabel": "报告周期",
+        "periodStart": "周期开始日期",
+        "periodEnd": "周期结束日期",
+        "goalNarrative": "{goal}的进度说明",
+        "saveDraft": "保存报告草稿",
+        "draft": "草稿",
+        "release": "向家庭发布",
+        "released": "已发布",
+        "empty": "尚未保存进度报告。",
+        "loadFailed": "无法加载进度报告。",
+        "draftInvalid": "请输入报告周期、等于或晚于开始日期的结束日期，并为至少一个目标添加说明。",
+        "missingSnapshot": "所选目标缺少进度记录。请打开目标进度后重试。",
+        "draftFailed": "无法保存报告草稿。",
+        "draftSaved": "报告草稿已保存。",
+        "releaseFailed": "无法发布报告。",
+        "releaseSaved": "报告已向家庭发布。"
       },
       "team": {
         "roster": "团队",
@@ -30546,6 +30620,15 @@
         "openOnWeb": "要阅读或下载完整报告，请在家庭网站上打开“进展报告”。",
         "serviceMinutes": "{service}：已发送 {minutes} 服务分钟数",
         "unnamedService": "个别化教育计划服务",
+        "sessionExpired": "您的会话已过期。请重新登录后继续。",
+        "openFailed": "无法打开此报告。请重试。",
+        "viewedCopy": "已查看的进度报告",
+        "contentHash": "校验码 {hash}",
+        "viewOnlyNote": "打开报告会记录查看操作。确认收到、表示同意和签署 IEP 是不同的操作。",
+        "actionNeeded": "需要处理",
+        "viewReceipt": "已于 {date} 查看（仅查看记录）",
+        "opening": "正在打开…",
+        "view": "查看报告",
         "viewedOn": "已浏览 {date}"
       }
     }
@@ -37038,6 +37121,10 @@
     "checked": "我查了一下"
   },
   "difficultyReview": {
+    "placementTitle": "学习级别审核",
+    "parentConsentNeeded": "需要家长同意",
+    "parentConsentPlacement": "在家长批准变更前，学习者的级别保持不变。",
+    "inviteDeliveryUnconfirmed": "邀请已保存。无法确认电子邮件是否已发出。",
     "title": "难度审核",
     "level": "教学级别：{from} 至 {to}",
     "accept": "批准拟议的变更",

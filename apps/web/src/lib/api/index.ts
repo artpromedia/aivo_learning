@@ -895,6 +895,14 @@ export const regenerateBrainClone = (id: ID, note?: string) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+export type DistrictBrainReview = Pick<BrainCloneState, "learnerId" | "approvalStatus" | "version">;
+export const getDistrictBrainReview = (id: ID) =>
+  call<DistrictBrainReview>(`/api/brain/${encodeURIComponent(id)}/district-review`, undefined, { requireHttpSuccess: true });
+export const approveDistrictBrainReview = (id: ID, version: number) =>
+  call<DistrictBrainReview>(`/api/brain/${encodeURIComponent(id)}/district-review`, {
+    method: "POST",
+    body: JSON.stringify({ version, schoolAuthorizationConfirmed: true, raiAcknowledged: true }),
+  }, { requireHttpSuccess: true });
 // Parent-initiated build (AIVO-P1-12): re-runs the SAME gated build the event
 // triggers use — it can only re-run the trigger, never bypass a gate. Blocked
 // outcomes carry plain-language blockers the UI renders truthfully.
@@ -2593,14 +2601,22 @@ export const openBillingPortal = async (tid: ID): Promise<Result<{ portalUrl: st
 // state from learner_plan_assignments — maintained by the billing.plan.activated
 // chain off webhook-confirmed payments — so the plan page renders truth, not an
 // error wall. Entitlement snapshots degrade to an explicit "unavailable".
-export const getLearnerPlan = async (learnerId: ID): Promise<Result<LearnerPlanInfo>> => {
+export const getLearnerPlan = async (
+  learnerId: ID,
+  options?: { requireBillingService?: boolean; signal?: AbortSignal },
+): Promise<Result<LearnerPlanInfo>> => {
+  const path = `/api/billing/learners/${encodeURIComponent(learnerId)}/plan`;
+  const local = () => call<LearnerPlanInfo>(path);
   const res = await viaService<LearnerPlanInfo, LearnerPlanInfo>(
-    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/plan`,
+    "billing", path,
     (w) => w,
-    // Fixture fallback also resolves from the real local entitlement route.
-    () => call<LearnerPlanInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/plan`));
-  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
-    return call<LearnerPlanInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/plan`);
+    options?.requireBillingService
+      ? () => unavailable<LearnerPlanInfo>("BILLING_SERVICE_UNCONFIGURED", "Learner plans are unavailable.", "AIVO-BILLING-503")
+      : local,
+    { signal: options?.signal },
+  );
+  if (!options?.requireBillingService && res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return local();
   }
   return res;
 };
@@ -3425,12 +3441,19 @@ export const listSyllabusUploads = () =>
 // is resolved from the session; family-svc verifies the teacher is linked to `learnerId` and emails
 // the parent an accept link via comms-svc. (Replaces the old GUARDIAN_INVITE_NOT_WIRED stub.)
 export const inviteParent = (input: { learnerId: string; parentEmail: string; notes?: string }) =>
-  viaServiceWrite<{ emailDelivery?: { status?: string } }, { sent: true; emailDelivery?: string }>(
+  viaServiceWrite<{
+    invite?: { id?: string; learnerId?: string; parentEmail?: string };
+    emailDelivery?: { status?: string };
+  }, { sent: boolean; emailDelivery?: string }>(
     "family",
     "/api/family/collaboration/invite-parent",
     { method: "POST", body: { learnerId: input.learnerId, parentEmail: input.parentEmail, notes: input.notes } },
-    (w) => ({ sent: true, emailDelivery: w?.emailDelivery?.status }),
-    () => unavailable<{ sent: true; emailDelivery?: string }>("FAMILY_SERVICE_UNAVAILABLE", "Parent invites are unavailable right now.", "AIVO-FAMILY-503"),
+    (w) => ({
+      sent: Boolean(w?.invite?.id) && w?.invite?.learnerId === input.learnerId &&
+        w?.invite?.parentEmail === input.parentEmail.trim().toLowerCase(),
+      emailDelivery: w?.emailDelivery?.status,
+    }),
+    () => unavailable<{ sent: boolean; emailDelivery?: string }>("FAMILY_SERVICE_UNAVAILABLE", "Parent invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 
 // Unified roster — district classroom enrollments + parent-invited learners, merged and
@@ -5980,6 +6003,7 @@ export interface SchoolLearnerPageRowWire {
   schoolId: string | null;
   enrollment: string | null;
   baseline: string | null;
+  seat?: { assigned: boolean; planId?: string | null } | null;
 }
 export interface SchoolLearnerPageWire {
   school?: { id: string; name: string };

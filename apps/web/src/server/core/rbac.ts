@@ -160,7 +160,10 @@ const PRODUCT_FACET: ReadonlySet<string> = new Set(ALL);
  * hand a teacher every permission in the app.
  */
 export function effectiveProductPermissions(actor: Pick<Actor, "role" | "permissions">): readonly string[] {
-  const baseline: readonly string[] = ROLE_PERMS[actor.role] ?? [];
+  return resolveProductPermissions(actor, ROLE_PERMS[actor.role] ?? []);
+}
+
+function resolveProductPermissions(actor: Pick<Actor, "permissions">, baseline: readonly string[]): readonly string[] {
   const bag = actor.permissions;
   if (bag == null) return baseline;
   if (bag.includes("*") && baseline === ALL) return ALL;
@@ -186,6 +189,14 @@ export function can(actor: Actor, perm: Permission): boolean {
   if (actor.denies?.includes(target)) return false;
   if (!PRODUCT_FACET.has(target)) return actor.permissions?.includes(target) ?? false;
   return effectiveProductPermissions(actor).includes(target);
+}
+
+/** The canonical district review can accept these staff approvals without
+ * granting write access to the other Brain routes. */
+export function canWriteDistrictBrainReview(actor: Actor): boolean {
+  if (actor.role !== "case_manager" && actor.role !== "counselor") return can(actor, P.BrainWrite);
+  return !actor.denies?.includes(P.BrainWrite) &&
+    resolveProductPermissions(actor, [...ROLE_PERMS[actor.role], P.BrainWrite]).includes(P.BrainWrite);
 }
 
 export function isAdmin(role: Role): boolean {

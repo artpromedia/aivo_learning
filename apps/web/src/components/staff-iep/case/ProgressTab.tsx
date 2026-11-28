@@ -19,6 +19,7 @@ import { GoalProgressStatusCard } from "@/components/iep-canonical/GoalProgress"
 import { ErrorState } from "@/components/states/ErrorState";
 import type { CaseRecord } from "./caseRecord";
 import { fmtDateTime } from "./fmt";
+import { StaffProgressReports } from "./StaffProgressReports";
 
 export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: () => void }) {
   const t = useTranslations("staffIep.case.progress");
@@ -60,6 +61,15 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
           Scheduled amendment Version {scheduledVersion.versionNumber} takes effect{" "}
           {scheduledVersion.effectiveStart ?? "on its scheduled date"}. Goal progress below reflects the currently rendered version.
         </div>
+      )}
+
+      {record.renderedVersion.data.state === "active" && record.renderedVersion.data.id === record.plan.activeVersionId && (
+        <StaffProgressReports
+          key={record.plan.activeVersionId}
+          planId={record.plan.id}
+          learnerId={record.learnerId}
+          goals={goals}
+        />
       )}
 
       {goals.length === 0 ? (

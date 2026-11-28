@@ -9,6 +9,7 @@ import { getSchoolLearner, type SchoolLearnerSection } from "@/lib/admin-dashboa
 import { SectionRetry } from "@/components/admin/SectionRetry";
 import { DistrictSchoolProctoringCard } from "@/components/admin/school-proctoring/DistrictSchoolProctoringCard";
 import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEntryCard";
+import { DistrictBrainReview } from "@/components/brain/DistrictBrainReview";
 
 /**
  * School learner detail — /admin/school/learners/[learnerId].
@@ -124,6 +125,7 @@ export default async function SchoolLearnerPage({
           learnerName={learner.name}
           mode="readonly"
         />
+        <DistrictBrainReview key={learner.id} learnerId={learner.id} />
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">

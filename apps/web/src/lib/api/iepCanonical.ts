@@ -83,7 +83,7 @@ function notifyCanonicalAccessDenied(status: number, code: string, path: string)
 
 async function callCanonical<T>(
   path: string,
-  init?: { method?: Method; body?: unknown; supportReason?: string },
+  init?: { method?: Method; body?: unknown; supportReason?: string; idempotencyKey?: string },
 ): Promise<Result<T>> {
   let res: Response;
   try {
@@ -94,6 +94,7 @@ async function callCanonical<T>(
         accept: "application/json",
         ...(init?.body !== undefined ? { "content-type": "application/json" } : {}),
         ...(reason ? { "x-support-reason": reason } : {}),
+        ...(init?.idempotencyKey ? { "x-idempotency-key": init.idempotencyKey } : {}),
         ...authHeaders(),
       },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
@@ -2569,7 +2570,42 @@ export function contributionFromConflict(error: { details?: unknown } | undefine
   return c && typeof c.id === "string" && typeof c.version === "number" ? c : null;
 }
 
-/* ---------------------- Family released progress reports ----------------- */
+/* ------------------------- IEP progress reports ------------------------- */
+
+export interface StaffProgressReportWire {
+  id: string;
+  planId: string;
+  learnerId: string;
+  reportingPeriodLabel: string;
+  goals: Array<{ goalId: string; narrative: string }>;
+  contentHash: string;
+  releasedAt: string | null;
+}
+
+interface DraftProgressReportInput {
+  reportingPeriod: { start: string; end: string; label: string };
+  goals: Array<{ goalId: string; narrative: string }>;
+  language: string;
+}
+
+export function listStaffProgressReports(planId: string): Promise<Result<StaffProgressReportWire[]>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/progress-reports`);
+}
+
+export function draftStaffProgressReport(
+  planId: string,
+  input: DraftProgressReportInput,
+): Promise<Result<StaffProgressReportWire>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/progress-reports`, { method: "POST", body: input });
+}
+
+export function releaseStaffProgressReport(reportId: string): Promise<Result<StaffProgressReportWire>> {
+  return callCanonical(`/progress-reports/${encodeURIComponent(reportId)}/release`, {
+    method: "POST",
+    body: { deliveryMethod: "portal" },
+    idempotencyKey: `pr-release-${reportId}`,
+  });
+}
 
 export interface FamilyProgressReportDeliveryWire {
   state: string;
@@ -2605,7 +2641,7 @@ export interface FamilyProgressReportDetailWire {
   viewedAt?: string | null;
   acknowledgedAt?: string | null;
   summary?: string | null;
-  goals?: { goalId?: string; id?: string; domain?: string; statement?: string; progress?: string; narrative?: string | null; snapshotAsOf?: string | null; snapshotStale?: boolean }[];
+  goals?: { goalId?: string; id?: string; domain?: string | null; statement?: string | null; progress?: string; narrative?: string | null; snapshotAsOf?: string | null; snapshotStale?: boolean }[];
 }
 
 export function listFamilyProgressReports(learnerId: string): Promise<Result<{ reports: FamilyProgressReportSummaryWire[] }>> {

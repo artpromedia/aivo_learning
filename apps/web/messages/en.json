@@ -1,4 +1,29 @@
 {
+  "homeworkOversight": {
+    "title": "Review homework",
+    "sharedHomework": "Shared homework",
+    "noSharedHomework": "The family has not shared any homework yet.",
+    "share": "Share this worksheet and its hints with linked teachers",
+    "revoke": "Stop sharing this worksheet with teachers",
+    "shareFailed": "The sharing change could not be saved.",
+    "uploaded": "Assignment date",
+    "problems": "Problem",
+    "photo": "Homework photo",
+    "help": "Help given",
+    "noHints": "No hints were given.",
+    "noSessions": "No sessions yet.",
+    "noProblems": "No problem text is available.",
+    "shown": "A solution was shown.",
+    "withheld": "No solution was shown.",
+    "balance": "Homework Helper minutes left this month · {minutes}",
+    "unlimited": "Unlimited",
+    "unavailable": "No current access",
+    "failure": "Homework could not be loaded.",
+    "denied": "This homework has not been shared with you.",
+    "retry": "Try again",
+    "loading": "Loading homework…",
+    "imageError": "The photo could not be loaded."
+  },
   "subjectResponse": {
     "math_equivalence": "Your mathematical answer",
     "science_cer": "Your claim, evidence and reasoning",
@@ -15784,6 +15809,19 @@
       "stepUpAction": "Approve a policy exception"
     },
     "schoolLearners": {
+      "planLabel": "Learning plan",
+      "plans": {
+        "loading": "Checking plan…",
+        "unavailable": "Plan unavailable",
+        "covered": "Contract plan · {tier}",
+        "unassigned": "No active contract seat",
+        "tiers": {
+          "free": "Free",
+          "pro": "Pro tier",
+          "premium": "Premium tier",
+          "enterprise": "Enterprise"
+        }
+      },
       "heading": "Learners",
       "count": "{count, plural, one {# learner} other {# learners}}",
       "announceCount": "{count, plural, one {# learner} other {# learners}} shown",
@@ -26283,6 +26321,11 @@
       "lessonSteps": "Lesson steps",
       "skipStep": "Skip this step (requires reason)",
       "skipReason": "Why are you skipping this step?",
+      "skipReasons": {
+        "another_way": "I want another way",
+        "need_a_break": "I need a break",
+        "activity_inaccessible": "I can’t use this activity"
+      },
       "recordSkip": "Record skip",
       "up": "Up",
       "down": "Down",
@@ -27668,6 +27711,25 @@
         "dataFreshAsOf": "Progress data as of {time}",
         "progressReadFailed": "Progress for this goal could not load — {reason}"
       },
+      "reports": {
+        "title": "Progress reports",
+        "periodLabel": "Reporting period",
+        "periodStart": "Period start date",
+        "periodEnd": "Period end date",
+        "goalNarrative": "Progress note for {goal}",
+        "saveDraft": "Save report draft",
+        "draft": "Draft",
+        "release": "Release to family",
+        "released": "Released",
+        "empty": "No progress reports have been saved.",
+        "loadFailed": "Progress reports could not be loaded.",
+        "draftInvalid": "Enter a reporting period, an end date on or after the start date, and a note for at least one goal.",
+        "missingSnapshot": "A selected goal is missing a progress snapshot. Open the goal’s progress and try again.",
+        "draftFailed": "The report draft could not be saved.",
+        "draftSaved": "Report draft saved.",
+        "releaseFailed": "The report could not be released.",
+        "releaseSaved": "Report released to the family."
+      },
       "team": {
         "roster": "Team",
         "rosterFooter": "Roles and authorities come from the plan's recorded team memberships.",
@@ -28427,6 +28489,18 @@
     "genItems": "Generate practice items"
   },
   "brain": {
+    "districtReview": {
+      "title": "District Virtual Brain review",
+      "reviewLink": "Review Virtual Brain",
+      "pending": "Virtual Brain approval is pending.",
+      "authorized": "I confirm the school is authorized to approve this Virtual Brain.",
+      "acknowledged": "I acknowledge the responsible AI guidelines.",
+      "approve": "Approve Virtual Brain",
+      "approving": "Approving Virtual Brain…",
+      "approved": "Virtual Brain approved.",
+      "unavailable": "Virtual Brain review is unavailable for this learner.",
+      "approvalFailed": "Approval could not be confirmed. Reload the review and try again."
+    },
     "console": {
       "back": "Platform admin",
       "title": "The Aivo Brain",
@@ -30480,6 +30554,15 @@
       "reports": {
         "serviceMinutes": "{service}: {minutes} service minutes delivered",
         "unnamedService": "IEP service",
+        "sessionExpired": "Your session has expired. Sign in again to continue.",
+        "openFailed": "Could not open this report. Try again.",
+        "viewedCopy": "Viewed progress report",
+        "contentHash": "Hash {hash}",
+        "viewOnlyNote": "Opening the report records a view receipt. Confirming receipt, giving consent, and signing the IEP are separate actions.",
+        "actionNeeded": "Action needed",
+        "viewReceipt": "Viewed {date} (view receipt only)",
+        "opening": "Opening…",
+        "view": "View report",
         "viewedOn": "Viewed {date}",
         "title": "Progress reports",
         "description": "Reports the school has released to you about progress on IEP goals.",
@@ -37036,6 +37119,10 @@
     }
   },
   "difficultyReview": {
+    "placementTitle": "Placement review",
+    "parentConsentNeeded": "Parent consent needed",
+    "parentConsentPlacement": "The learner’s placement stays the same until a parent approves the change.",
+    "inviteDeliveryUnconfirmed": "The invitation was saved. Email delivery could not be confirmed.",
     "title": "Difficulty review",
     "level": "Instructional level: {from} to {to}",
     "accept": "Approve the proposed change",

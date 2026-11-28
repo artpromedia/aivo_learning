@@ -1,11 +1,11 @@
-/** Phase 1 acceptance. District brain approval and staff report release use their product APIs.
- * Preauthenticated states represent previous UI sign-ins of synthetic actors. S1, S10
+/** Phase 1 acceptance through product UI. Preauthenticated states represent
+ * previous UI sign-ins of synthetic actors. S1, S10
  * and S11 exercise the actual sign-in/registration process from a fresh browser. */
 import { test, expect } from "@playwright/test";
 import { button, emailEntry, fixtures, openToday, visitAs } from "../persona/fixtures";
 import { approveMathPlacement, createSeventhGrader, learnerBaseline, observeLiveBrain, signupAndAssess, studioResponse, verifyBuiltBrain, waitForPlacementRecommendations } from "../persona/family";
 import { captions, firstLesson, offline, openPreparedStudio, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
-import { approveDistrictBrain, districtRoster, iepLifecycle, schoolBadge } from "../persona/district";
+import { approveDistrictBrain, districtRoster, iepLifecycle, inviteDistrictPlacementParent, schoolBadge } from "../persona/district";
 import { erasureReceipt, erasureReceiptTimeoutMs, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
 
 test.describe("P1–P5 staging acceptance @persona-ui", () => {
@@ -140,8 +140,13 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
   });
   test("S11 P2 a district approver approves the brain and the school badge opens a lesson", async ({ page, browser, baseURL }) => {
     const cfg = fixtures(baseURL!).p2;
-    await visitAs(browser, baseURL!, "districtApprover", p => approveDistrictBrain(p, baseURL!, cfg.learnerId));
-    await schoolBadge(page, cfg.badge, cfg.learnerId);
+    const { s11LearnerId } = cfg;
+    if (!s11LearnerId || s11LearnerId === cfg.learnerId) {
+      throw new Error("S11 needs p2.s11LearnerId for a separate parentless district learner.");
+    }
+    await visitAs(browser, baseURL!, "teacher", p => inviteDistrictPlacementParent(p, s11LearnerId));
+    await visitAs(browser, baseURL!, "districtApprover", p => approveDistrictBrain(p, s11LearnerId));
+    await schoolBadge(page, cfg.badge, s11LearnerId);
   });
   test("S12 P2 staff, guardian and therapist complete the canonical IEP journey", async ({ browser, baseURL }) => {
     await iepLifecycle(browser, baseURL!, fixtures(baseURL!).p2);

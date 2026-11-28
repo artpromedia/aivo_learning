@@ -41,6 +41,12 @@ E2E_EXPECT_SHA=<deployed commit sha> \
 npx playwright test --project=staging-chromium
 ```
 
+The worksheet-sharing journey runs in `--project=staging-homework-oversight-chromium`
+with a disposable private worksheet on staging or loopback. Supply `E2E_BASE_URL`,
+`E2E_HOMEWORK_LEARNER_ID`, `E2E_HOMEWORK_ASSIGNMENT_ID`, `E2E_HOMEWORK_HINT_TEXT`,
+`E2E_HOMEWORK_PARENT_STORAGE_STATE`, and `E2E_HOMEWORK_TEACHER_STORAGE_STATE`.
+The journey restores the worksheet to private after checking sharing and revocation.
+
 ### Baseline readiness — real services (Phase 13, ADR 0014)
 
 `tests/baseline-readiness.e2e.spec.ts` is a separate lane that does NOT boot apps/web. It

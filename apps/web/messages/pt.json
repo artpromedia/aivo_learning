@@ -1,4 +1,29 @@
 {
+  "homeworkOversight": {
+    "title": "Revisar tarefa",
+    "sharedHomework": "Tarefas compartilhadas",
+    "noSharedHomework": "A família ainda não compartilhou nenhuma tarefa.",
+    "share": "Compartilhar esta folha de exercícios e suas dicas com os professores vinculados",
+    "revoke": "Parar de compartilhar esta folha de exercícios com os professores",
+    "shareFailed": "Não foi possível salvar a alteração de compartilhamento.",
+    "uploaded": "Data da tarefa",
+    "problems": "Enunciado",
+    "photo": "Foto da tarefa",
+    "help": "Ajuda recebida",
+    "noHints": "Nenhuma dica foi dada.",
+    "noSessions": "Ainda não há sessões.",
+    "noProblems": "O texto do exercício não está disponível.",
+    "shown": "Uma solução foi exibida.",
+    "withheld": "Nenhuma solução foi exibida.",
+    "balance": "Minutos de ajuda com a tarefa restantes neste mês · {minutes}",
+    "unlimited": "Sem limite",
+    "unavailable": "Sem acesso no momento",
+    "failure": "Não foi possível carregar a tarefa.",
+    "denied": "Esta tarefa não foi compartilhada com você.",
+    "retry": "Tentar novamente",
+    "loading": "Carregando tarefa…",
+    "imageError": "Não foi possível carregar a foto."
+  },
   "adultEvidence": {
     "title": "Entenda as evidências da sessão",
     "completedAt": "Concluída: {date}",
@@ -20973,6 +20998,19 @@
       "stepUpAction": "Aprovar uma exceção de política"
     },
     "schoolLearners": {
+      "planLabel": "Plano de aprendizagem",
+      "plans": {
+        "loading": "Consultando o plano…",
+        "unavailable": "Plano indisponível",
+        "covered": "Plano do contrato · {tier}",
+        "unassigned": "Sem vaga ativa no contrato",
+        "tiers": {
+          "free": "Gratuito",
+          "pro": "Plano Pro",
+          "premium": "Plano Premium",
+          "enterprise": "Empresarial"
+        }
+      },
       "heading": "Alunos",
       "count": "{count, plural, one {# aluno} other {# alunos}}",
       "announceCount": "{count, plural, one {# aluno exibido} other {# alunos exibidos}}",
@@ -25131,6 +25169,11 @@
       "lessonSteps": "Etapas da lição",
       "skipStep": "Pule esta etapa (requer motivo)",
       "skipReason": "Por que você está pulando esta etapa?",
+      "skipReasons": {
+        "another_way": "Quero tentar de outra forma",
+        "need_a_break": "Preciso de uma pausa",
+        "activity_inaccessible": "Não consigo usar esta atividade"
+      },
       "recordSkip": "Pular registro",
       "up": "Acima",
       "down": "Para baixo",
@@ -25433,6 +25476,18 @@
     }
   },
   "brain": {
+    "districtReview": {
+      "title": "Revisão distrital do Cérebro Virtual",
+      "reviewLink": "Rever o Cérebro Virtual",
+      "pending": "A aprovação do Cérebro Virtual está pendente.",
+      "authorized": "Confirmo que a escola tem autorização para aprovar este Cérebro Virtual.",
+      "acknowledged": "Reconheço as diretrizes para o uso responsável da IA.",
+      "approve": "Aprovar o Cérebro Virtual",
+      "approving": "Aprovação do Cérebro Virtual em andamento…",
+      "approved": "Cérebro Virtual aprovado.",
+      "unavailable": "A revisão do Cérebro Virtual está indisponível para este aluno.",
+      "approvalFailed": "Não foi possível confirmar a aprovação. Recarregue a revisão e tente novamente."
+    },
     "console": {
       "back": "Administração da plataforma",
       "badge": {
@@ -27688,6 +27743,25 @@
         "noGoals": "Nenhuma meta está registrada nesta versão.",
         "dataFreshAsOf": "Dados de progresso em {time}",
         "progressReadFailed": "O progresso desta meta não pôde ser carregado — {reason}"
+      },
+      "reports": {
+        "title": "Relatórios de progresso",
+        "periodLabel": "Período do relatório",
+        "periodStart": "Data de início do período",
+        "periodEnd": "Data de fim do período",
+        "goalNarrative": "Nota de progresso para {goal}",
+        "saveDraft": "Salvar rascunho do relatório",
+        "draft": "Rascunho",
+        "release": "Publicar para a família",
+        "released": "Publicado",
+        "empty": "Nenhum relatório de progresso foi salvo.",
+        "loadFailed": "Não foi possível carregar os relatórios de progresso.",
+        "draftInvalid": "Informe o período do relatório, uma data de fim igual ou posterior à de início e uma nota para pelo menos uma meta.",
+        "missingSnapshot": "Falta um registro de progresso para uma meta selecionada. Abra o progresso da meta e tente novamente.",
+        "draftFailed": "Não foi possível salvar o rascunho do relatório.",
+        "draftSaved": "Rascunho do relatório salvo.",
+        "releaseFailed": "Não foi possível publicar o relatório.",
+        "releaseSaved": "Relatório publicado para a família."
       },
       "team": {
         "roster": "Equipe",
@@ -30546,6 +30620,15 @@
         "openOnWeb": "Para ler ou baixar um relatório completo, abra Relatórios de progresso no site para famílias.",
         "serviceMinutes": "{service}: minutos de serviço {minutes} entregues",
         "unnamedService": "Serviço IEP",
+        "sessionExpired": "Sua sessão expirou. Entre novamente para continuar.",
+        "openFailed": "Não foi possível abrir este relatório. Tente novamente.",
+        "viewedCopy": "Relatório de progresso consultado",
+        "contentHash": "Código de verificação {hash}",
+        "viewOnlyNote": "Ao abrir o relatório, a visualização é registrada. Confirmar o recebimento, dar consentimento e assinar o IEP são ações separadas.",
+        "actionNeeded": "Ação necessária",
+        "viewReceipt": "Visualizado em {date} (apenas registro de visualização)",
+        "opening": "Abrindo…",
+        "view": "Ver relatório",
         "viewedOn": "Visualizado {date}"
       }
     }
@@ -37038,6 +37121,10 @@
     "checked": "eu verifiquei"
   },
   "difficultyReview": {
+    "placementTitle": "Revisão do nível de aprendizagem",
+    "parentConsentNeeded": "É necessário o consentimento de um responsável",
+    "parentConsentPlacement": "O nível do aluno permanece igual até que um responsável aprove a alteração.",
+    "inviteDeliveryUnconfirmed": "O convite foi salvo. Não foi possível confirmar o envio do e-mail.",
     "title": "Revisão de dificuldade",
     "level": "Nível de instrução: {from} a {to}",
     "accept": "Aprovar a alteração proposta",

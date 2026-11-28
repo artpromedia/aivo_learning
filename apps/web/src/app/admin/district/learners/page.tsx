@@ -24,6 +24,7 @@ function perLearnerDrilldownEnabled(settings: DistrictSettings): boolean {
 export default function DistrictLearnersPage() {
   const t = useTranslations("admin.district.pages");
   const tcol = useTranslations("admin.cols");
+  const tb = useTranslations("brain.districtReview");
   const [input, setInput] = React.useState("");
   const [search, setSearch] = React.useState("");
   const [school, setSchool] = React.useState("");
@@ -65,6 +66,15 @@ export default function DistrictLearnersPage() {
     { key: "grade", label: t("grade"), cell: (learner) => learner.gradeLevel ?? t("notRecorded") },
     { key: "school", label: tcol("school"), cell: (learner) => learner.school?.name ?? t("learnersNoSchool") },
     { key: "parent", label: t("parent"), cell: (learner) => learner.parent?.name ?? t("learnersNoParent") },
+    {
+      key: "brainReview",
+      label: tb("title"),
+      cell: (learner) => learner.schoolId && !learner.parent?.email ? (
+        <Link className="font-semibold text-action underline" href={`/admin/district/learners/${encodeURIComponent(learner.id)}/brain`}>
+          {tb("reviewLink")}
+        </Link>
+      ) : null,
+    },
   ];
 
   return (

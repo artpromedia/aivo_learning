@@ -1,4 +1,29 @@
 {
+  "homeworkOversight": {
+    "title": "宿題を確認する",
+    "sharedHomework": "共有された宿題",
+    "noSharedHomework": "ご家庭から共有された宿題はまだありません。",
+    "share": "このワークシートとヒントを連携済みの先生に共有する",
+    "revoke": "このワークシートの先生への共有を停止する",
+    "shareFailed": "共有設定の変更を保存できませんでした。",
+    "uploaded": "課題の日付",
+    "problems": "問題",
+    "photo": "宿題の写真",
+    "help": "受けたサポート",
+    "noHints": "ヒントは提示されませんでした。",
+    "noSessions": "まだセッションはありません。",
+    "noProblems": "問題文がありません。",
+    "shown": "解答が表示されました。",
+    "withheld": "解答は表示されませんでした。",
+    "balance": "今月の宿題サポートの残り時間（分） · {minutes}",
+    "unlimited": "無制限",
+    "unavailable": "現在は利用できません",
+    "failure": "宿題を読み込めませんでした。",
+    "denied": "この宿題はあなたに共有されていません。",
+    "retry": "再試行",
+    "loading": "宿題を読み込み中…",
+    "imageError": "写真を読み込めませんでした。"
+  },
   "adultEvidence": {
     "title": "セッションの学習証拠の説明",
     "completedAt": "完了日時：{date}",
@@ -20973,6 +20998,19 @@
       "stepUpAction": "ポリシー例外の承認"
     },
     "schoolLearners": {
+      "planLabel": "学習プラン",
+      "plans": {
+        "loading": "プランを確認中…",
+        "unavailable": "プラン情報を取得できません",
+        "covered": "契約プラン · {tier}",
+        "unassigned": "有効な契約枠がありません",
+        "tiers": {
+          "free": "無料",
+          "pro": "Pro プラン",
+          "premium": "Premium プラン",
+          "enterprise": "法人向け"
+        }
+      },
       "heading": "学習者",
       "count": "{count, plural, one {# 名の学習者} other {# 名の学習者}}",
       "announceCount": "{count, plural, one {# 名の学習者を表示中} other {# 名の学習者を表示中}}",
@@ -25131,6 +25169,11 @@
       "lessonSteps": "レッスンのステップ",
       "skipStep": "このステップをスキップします (理由が必要です)",
       "skipReason": "なぜこのステップをスキップするのですか?",
+      "skipReasons": {
+        "another_way": "別の方法で試したいです",
+        "need_a_break": "休憩したいです",
+        "activity_inaccessible": "このアクティビティは使えません"
+      },
       "recordSkip": "レコードスキップ",
       "up": "上へ",
       "down": "ダウン",
@@ -25433,6 +25476,18 @@
     }
   },
   "brain": {
+    "districtReview": {
+      "title": "学区のバーチャルブレイン審査",
+      "reviewLink": "バーチャルブレインを確認",
+      "pending": "バーチャルブレインは承認待ちです。",
+      "authorized": "学校がこのバーチャルブレインを承認する権限を持つことを確認します。",
+      "acknowledged": "責任あるAI利用のガイドラインを確認しました。",
+      "approve": "バーチャルブレインを承認",
+      "approving": "バーチャルブレインを承認中…",
+      "approved": "バーチャルブレインが承認されました。",
+      "unavailable": "この学習者のバーチャルブレインは審査できません。",
+      "approvalFailed": "承認を確認できませんでした。審査画面を再読み込みして、もう一度お試しください。"
+    },
     "console": {
       "back": "プラットフォーム管理",
       "badge": {
@@ -27688,6 +27743,25 @@
         "noGoals": "このバージョンに目標の記録はありません。",
         "dataFreshAsOf": "進捗データは {time} 時点",
         "progressReadFailed": "この目標の進捗を読み込めませんでした — {reason}"
+      },
+      "reports": {
+        "title": "進捗レポート",
+        "periodLabel": "報告期間",
+        "periodStart": "報告期間の開始日",
+        "periodEnd": "報告期間の終了日",
+        "goalNarrative": "{goal} の進捗メモ",
+        "saveDraft": "レポートの下書きを保存",
+        "draft": "下書き",
+        "release": "家族に公開",
+        "released": "公開済み",
+        "empty": "保存された進捗レポートはありません。",
+        "loadFailed": "進捗レポートを読み込めませんでした。",
+        "draftInvalid": "報告期間と、開始日以降の終了日を入力し、少なくとも一つの目標にメモを追加してください。",
+        "missingSnapshot": "選択した目標に進捗の記録がありません。目標の進捗を開いてから、もう一度お試しください。",
+        "draftFailed": "レポートの下書きを保存できませんでした。",
+        "draftSaved": "レポートの下書きを保存しました。",
+        "releaseFailed": "レポートを公開できませんでした。",
+        "releaseSaved": "レポートを家族に公開しました。"
       },
       "team": {
         "roster": "チーム",
@@ -30546,6 +30620,15 @@
         "openOnWeb": "報告の全文を読む、またはダウンロードするには、ご家族向けウェブサイトで「進捗報告」を開いてください。",
         "serviceMinutes": "{service}: {minutes} サービス分が配信されました",
         "unnamedService": "IEPサービス",
+        "sessionExpired": "セッションの有効期限が切れました。続行するにはもう一度サインインしてください。",
+        "openFailed": "このレポートを開けませんでした。もう一度お試しください。",
+        "viewedCopy": "閲覧した進捗レポート",
+        "contentHash": "照合コード {hash}",
+        "viewOnlyNote": "レポートを開くと閲覧が記録されます。受領の確認、同意、IEP への署名は別の手続きです。",
+        "actionNeeded": "対応が必要",
+        "viewReceipt": "{date} に閲覧（閲覧記録のみ）",
+        "opening": "開いています…",
+        "view": "レポートを表示",
         "viewedOn": "{date}を閲覧しました"
       }
     }
@@ -37038,6 +37121,10 @@
     "checked": "確認しました"
   },
   "difficultyReview": {
+    "placementTitle": "学習レベルの確認",
+    "parentConsentNeeded": "保護者の同意が必要です",
+    "parentConsentPlacement": "保護者が変更を承認するまでは、学習者のレベルは変わりません。",
+    "inviteDeliveryUnconfirmed": "招待は保存されました。メールの送信は確認できませんでした。",
     "title": "難易度レビュー",
     "level": "指導レベル: {from} ～ {to}",
     "accept": "提案された変更を承認する",

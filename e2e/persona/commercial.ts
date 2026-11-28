@@ -16,8 +16,11 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
     expect(await response.json()).toMatchObject({
       status: "redeemed", learnerId: cfg.learnerId, planId: "pro", sponsorName: expect.any(String),
     });
-    const plan = await p.request.get(planPath);
-    await expect(plan).toBeOK();
+    const [plan] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === "GET" && new URL(r.url()).pathname === planPath),
+      p.reload(),
+    ]);
+    expect(plan.ok(), "The parent billing page must load the sponsored learner's plan").toBe(true);
     expect(await plan.json()).toMatchObject({
       learnerId: cfg.learnerId,
       planId: "pro",
@@ -25,7 +28,6 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
       collaborationLimits: { caregiver: 1 },
       sponsor: { whatSponsorSees: "aggregate_only", dataOwnership: "family" },
     });
-    await p.reload();
     const coverage = p.getByTestId("sponsor-coverage-summary");
     await expect(coverage).toContainText(/\bPro\b/i);
     await expect(coverage).toContainText(/\b1 caregiver/i);
@@ -69,8 +71,9 @@ export async function voucherAndPrivacy(browser: Browser, base: string, cfg: Per
     await expect(dashboard).not.toContainText(/Amina \(Synthetic\)|p3-guardian@|p3-caregiver@/i);
     await expect(dashboard.getByText(cfg.caregiverEmail, { exact: true })).toHaveCount(0);
     await expect(dashboard.locator('a[href*="/learners/"]')).toHaveCount(0);
-    const privatePlan = await p.request.get(planPath);
-    expect([403, 404], "The sponsor must be denied access to the learner's plan record").toContain(privatePlan.status());
+    await p.goto(`/parent/billing/upgrade?learnerId=${learner}`);
+    await expect(p.getByRole("heading", { name: /you don.t have access to this area|no tienes acceso a esta área/i })).toBeVisible();
+    await expect(p.getByTestId("sponsor-coverage-summary")).toHaveCount(0);
   });
 }
 
@@ -161,7 +164,7 @@ export async function publicTruth(p: Page) {
   await expect(tutorAnswer).toContainText("Learners practice with authored lessons in English.");
   await expect(tutorAnswer).toContainText("Live speech recording is currently unavailable.");
   await p.goto("/focus");
-  await expect(content.getByRole("heading", { name: "Aivo Focus is not currently available" })).toBeVisible();
+  await expect(content.getByRole("heading", { name: "Aivo Focus is not currently available", exact: true })).toBeVisible();
   await expect(content.getByText(/not available for purchase/i)).toBeVisible();
   await expect(content).not.toContainText(/\bcoming soon\b/i);
   await p.goto("/for-iep-integration");

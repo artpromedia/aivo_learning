@@ -51,6 +51,7 @@ export interface ProfileRecommendation {
   id: string;
   learnerId: string;
   type: string; // e.g. "delivery_level_change" | "rebaseline_request"
+  policyVersion?: string;
   title: string;
   /** Present on a D3 difficulty decision; derived from the viewer's verified relationship. */
   difficultyDecision?: { canDecide: boolean; canRecordFollowUp?: boolean; rule: string };
@@ -99,6 +100,16 @@ export interface ProfileRecommendation {
   amendedValue?: unknown;
   declineReason?: string | null;
   appliedAt?: string | null;
+}
+
+/** Read the D2 placement flag from the recommendation-svc projection. */
+export function requiresPlacementConsent(rec: ProfileRecommendation): boolean {
+  if (rec.type !== "delivery_level_change") return false;
+  const proposed = rec.proposedValue && typeof rec.proposedValue === "object"
+    ? rec.proposedValue as Record<string, unknown>
+    : null;
+  return rec.policyVersion === "delivery-policy/2" || proposed?.policyVersion === "delivery-policy/2" ||
+    proposed?.changeKind === "baseline_placement_v2_consent" || proposed?.changeKind === "placement_probe_consent";
 }
 
 const SVC = "recommendations";
