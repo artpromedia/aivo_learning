@@ -237,15 +237,16 @@ test("scoring ladder: full credit, hint retry, solve-together, idempotent replay
   r = await answer(fam, sessionId, { stepId: lesson.steps[1].id, response: { choiceIndex: 1 }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-c" });
   assert.equal(r.body.result, "accepted");
 
-  // n3 warm-up mcq: correct answer is index 0 → full credit + star.
+  // n3 warm-up mcq: the keyed choice (served position from the row) → full credit + star.
   const warmup = lesson.steps[2];
-  r = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: 0 }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
+  const warmupKey = (await storedLesson(sessionId)).steps[2].choices.findIndex((c: any) => c.correct);
+  r = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: warmupKey }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
   assert.equal(r.body.result, "correct");
   assert.equal(r.body.stars, 1);
   assert.equal(r.body.advance, true);
 
   // Idempotent replay: same clientEventId returns a verdict without re-scoring.
-  const replay = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: 0 }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
+  const replay = await answer(fam, sessionId, { stepId: warmup.id, response: { choiceIndex: warmupKey }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-1" });
   assert.equal(replay.body.stars, 1, "replay must not double-award stars");
 
   // teach step accepted

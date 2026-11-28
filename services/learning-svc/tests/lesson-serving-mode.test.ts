@@ -668,12 +668,14 @@ test("[stub generation] an in-flight generated session stays pinned across a pau
   assert.equal(resumed.body.lesson.title, "Stub Generated Lesson");
   assert.equal(resumed.body.stepIndex, 1);
 
-  // It is still graded against the script it was served.
+  // It is still graded against the script it was served (the keyed choice at its served position).
+  const [servedSession] = await sessionsOf(learner.learnerId);
+  const s2Key = (servedSession.sessionData as any).lessonShell.lesson.steps.find((s: any) => s.id === "s2").choices.findIndex((c: any) => c.correct);
   const answer = await app.inject({
     method: "POST",
     url: `/api/learning/lesson-shell/${sessionId}/answer`,
     headers: { authorization: `Bearer ${learner.token}` },
-    payload: { stepId: "s2", response: { choiceIndex: 0 }, clientEventId: `c10-ans-${randomUUID().slice(0, 8)}` },
+    payload: { stepId: "s2", response: { choiceIndex: s2Key }, clientEventId: `c10-ans-${randomUUID().slice(0, 8)}` },
   });
   assert.equal(answer.statusCode, 200);
   assert.equal(answer.json().result, "correct");

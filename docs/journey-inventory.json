@@ -2,18 +2,18 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 398,
+    "routes": 400,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
-      "district_admin": 42,
+      "district_admin": 43,
       "internal": 5,
       "learner": 32,
       "org_admin": 12,
       "parent": 84,
       "public": 98,
       "school_admin": 18,
-      "staff": 36,
+      "staff": 37,
       "teacher": 32,
       "therapist": 13
     },
@@ -24,8 +24,8 @@
     "auditedNextLocalHandlers": 31,
     "perApp": {
       "web": {
-        "routes": 398,
-        "apis": 307,
+        "routes": 400,
+        "apis": 308,
         "controls": 773
       },
       "platform-admin": {
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 119,
         "registered": 119,
-        "controls": 304
+        "controls": 305
       }
     },
     "repo": {
-      "routes": 497,
-      "apis": 336,
+      "routes": 499,
+      "apis": 337,
       "screens": 119,
-      "controls": 1854
+      "controls": 1855
     }
   },
   "routes": [
@@ -718,6 +718,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/learners/[id]/brain",
+      "file": "apps/web/src/app/admin/district/learners/[id]/brain/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/learners/provision",
@@ -6867,6 +6873,12 @@
     {
       "route": "/staff/me/caseload",
       "file": "apps/web/src/app/(staff)/staff/me/caseload/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
+      "route": "/staff/me/caseload/[learnerId]/brain",
+      "file": "apps/web/src/app/(staff)/staff/me/caseload/[learnerId]/brain/page.tsx",
       "persona": "staff",
       "controls": []
     },
@@ -15960,6 +15972,12 @@
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs"
+          },
+          {
+            "name": "listTeacherRoster",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/teacher/roster"
           },
           {
             "name": "listTeamMembers",

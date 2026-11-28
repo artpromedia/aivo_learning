@@ -4,8 +4,8 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 398,
-        "apis": 307,
+        "routes": 400,
+        "apis": 308,
         "controls": 773
       },
       "platform-admin": {
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 119,
         "registered": 119,
-        "controls": 304
+        "controls": 305
       }
     },
     "repo": {
-      "routes": 497,
-      "apis": 336,
+      "routes": 499,
+      "apis": 337,
       "screens": 119,
-      "controls": 1854
+      "controls": 1855
     }
   },
   "apps": {
@@ -700,6 +700,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/admin/district/learners/[id]/brain",
+          "file": "apps/web/src/app/admin/district/learners/[id]/brain/page.tsx",
+          "persona": "district_admin",
+          "controls": []
         },
         {
           "route": "/admin/district/learners/provision",
@@ -6853,6 +6859,12 @@
           "controls": []
         },
         {
+          "route": "/staff/me/caseload/[learnerId]/brain",
+          "file": "apps/web/src/app/(staff)/staff/me/caseload/[learnerId]/brain/page.tsx",
+          "persona": "staff",
+          "controls": []
+        },
+        {
           "route": "/staff/provider",
           "file": "apps/web/src/app/(staff)/staff/provider/page.tsx",
           "persona": "staff",
@@ -8341,6 +8353,13 @@
           "route": "/api/brain/[learnerId]/clone",
           "methods": [
             "GET"
+          ]
+        },
+        {
+          "route": "/api/brain/[learnerId]/district-review",
+          "methods": [
+            "GET",
+            "POST"
           ]
         },
         {
@@ -17841,6 +17860,12 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs"
+            },
+            {
+              "name": "listTeacherRoster",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/teacher/roster"
             },
             {
               "name": "listTeamMembers",

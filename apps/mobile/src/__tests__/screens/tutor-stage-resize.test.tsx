@@ -94,6 +94,7 @@ jest.mock("@mobile/lib/offline", () => ({
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
   currentDurableAccount: jest.fn(() => "acct-test"),
+  syncMobileReserveEnvelopes: jest.fn(async () => {}),
 }));
 jest.mock("@mobile/components/RepresentationControls", () => ({ RepresentationControls: () => null }));
 jest.mock("@/lib/offline/offlineOutbox", () => ({

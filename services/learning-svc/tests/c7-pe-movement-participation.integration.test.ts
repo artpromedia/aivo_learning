@@ -335,7 +335,8 @@ test("C7: a knowledge question in the same lesson still scores — right, wrong,
   await answer(fam, sessionId, "vm6", { choiceIndex: 1 });
   await answer(fam, sessionId, "vm7", { acknowledged: true });
   const before = (await stateOf(sessionId)).state;
-  const check = authored("vm8");
+  // The served step: choice-shuffle/v1 may have moved the keyed choice.
+  const check = (await storedShell(h, sessionId)).lesson.steps.find((s: any) => s.id === "vm8") as ReturnType<typeof authored>;
 
   const miss = await answer(fam, sessionId, "vm8", { choiceIndex: check.choices!.findIndex((c) => !c.correct) });
   assert.equal(miss.status, 200, miss.raw.slice(0, 300));

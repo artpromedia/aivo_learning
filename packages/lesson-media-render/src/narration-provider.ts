@@ -8,12 +8,16 @@
  *     languages.
  *   - `LibfliteLocalFallbackProvider`: local-dev English-only fallback via
  *     FFmpeg's libflite filter.
+ *   - `EspeakNgLocalFallbackProvider`: local fallback for Spanish and the
+ *     other platform languages via `espeak-ng`.
+ *   - `LocalFallbackNarrationProvider`: the local default, English through
+ *     libflite and every other platform language through espeak-ng.
  *
  * Every provider must produce valid RIFF/WAVE audio bytes (fail-closed) and
  * declare the exact language it synthesized so captions and transcripts never
  * relabel English audio as another language.
  */
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { runProcess } from "./process.js";
 
@@ -255,11 +259,20 @@ export class OwnedTtsNarrationProvider implements NarrationProvider {
       } else {
         const body = (await response.json()) as {
           audioBase64?: string;
+          mimeType?: string;
+          language?: string;
           output?: { audioBase64?: string };
         };
         const encoded = body?.output?.audioBase64 ?? body?.audioBase64;
         if (typeof encoded !== "string" || !encoded.trim()) {
           throw new Error("owned_tts_missing_audio_base64");
+        }
+        if (typeof body.mimeType === "string" && !/^audio\/(wav|wave|x-wav)\b/.test(body.mimeType)) {
+          throw new Error("owned_tts_unexpected_mime_type");
+        }
+        // S9: audio labelled for another language is never relabelled as the requested one.
+        if (typeof body.language === "string" && normalizeLanguageCode(body.language) !== lang) {
+          throw new Error(`owned_tts_language_mismatch: requested ${lang}, synthesized ${normalizeLanguageCode(body.language)}`);
         }
         wavBuffer = Buffer.from(encoded, "base64");
       }
@@ -347,15 +360,109 @@ export class LibfliteLocalFallbackProvider implements NarrationProvider {
   }
 }
 
+/** espeak-ng voice per platform language (`es-419` for a Latin American Spanish locale). */
+const ESPEAK_VOICES: Record<string, string> = {
+  en: "en-us",
+  es: "es",
+  fr: "fr",
+  pt: "pt-br",
+  de: "de",
+  hi: "hi",
+  vi: "vi",
+  ko: "ko",
+  zh: "cmn",
+  ar: "ar",
+};
+const LATIN_AMERICAN_SPANISH = /^es[-_](419|mx|us|co|ar|cl|pe|ve|gt|cu|do|ec|bo|sv|hn|ni|cr|pa|py|uy|pr)$/i;
+
+function espeakVoiceFor(locale: string): string | null {
+  const lang = normalizeLanguageCode(locale);
+  if (lang === "es" && LATIN_AMERICAN_SPANISH.test(String(locale).trim())) return "es-419";
+  return ESPEAK_VOICES[lang] ?? null;
+}
+
+/**
+ * Local fallback for Spanish (and the other platform languages) via the
+ * `espeak-ng` binary. Fails visibly when the binary is missing or the
+ * language has no voice; it never speaks English for another locale.
+ */
+class EspeakNgLocalFallbackProvider implements NarrationProvider {
+  readonly id = "espeak-ng-local";
+  readonly supportedLanguages: readonly string[] = Object.freeze(Object.keys(ESPEAK_VOICES));
+  private readonly espeakPath: string;
+
+  constructor(opts: { espeakPath?: string } = {}) {
+    this.espeakPath = opts.espeakPath ?? "espeak-ng";
+  }
+
+  supportsLanguage(locale: string): boolean {
+    return espeakVoiceFor(locale) !== null;
+  }
+
+  describeEngine(locale: string): NarrationEngineDescriptor {
+    return { engine: "espeak-ng", voice: espeakVoiceFor(locale) ?? "none", language: normalizeLanguageCode(locale), provider: "custom" };
+  }
+
+  async synthesizeToWav(req: NarrationSynthesisRequest): Promise<NarrationSynthesisResult> {
+    const voice = espeakVoiceFor(req.locale);
+    if (!voice) throw new Error(`EspeakNgLocalFallbackProvider has no voice for language: ${req.locale}`);
+    const textFile = path.join(path.dirname(req.outWavPath), `${path.basename(req.outWavPath, ".wav")}.txt`);
+    await writeFile(textFile, req.text, "utf8");
+    try {
+      await runProcess(
+        this.espeakPath,
+        ["-v", voice, "-s", req.slowTalk ? "120" : "160", "-w", req.outWavPath, "-f", textFile],
+        { timeoutMs: req.timeoutMs ?? 60_000, signal: req.signal },
+      );
+    } catch (err) {
+      throw new Error(`espeak_ng_unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    const wav = await readFile(req.outWavPath);
+    if (!isValidWavBuffer(wav)) throw new Error("espeak_ng_invalid_wav_format");
+    return { wavPath: req.outWavPath, durationMs: parseWavDurationMs(wav) ?? undefined, engine: this.describeEngine(req.locale) };
+  }
+}
+
+/** The local default: English through libflite, every other platform language through espeak-ng. */
+class LocalFallbackNarrationProvider implements NarrationProvider {
+  readonly id = "local-fallback";
+  readonly supportedLanguages: readonly string[];
+  private readonly english: LibfliteLocalFallbackProvider;
+  private readonly other: EspeakNgLocalFallbackProvider;
+
+  constructor(opts: { ffmpegPath?: string; espeakPath?: string } = {}) {
+    this.english = new LibfliteLocalFallbackProvider({ ffmpegPath: opts.ffmpegPath });
+    this.other = new EspeakNgLocalFallbackProvider({ espeakPath: opts.espeakPath });
+    this.supportedLanguages = this.other.supportedLanguages;
+  }
+
+  private route(locale: string): NarrationProvider {
+    return normalizeLanguageCode(locale) === "en" ? this.english : this.other;
+  }
+
+  supportsLanguage(locale: string): boolean {
+    return this.route(locale).supportsLanguage(locale);
+  }
+
+  describeEngine(locale: string): NarrationEngineDescriptor {
+    return this.route(locale).describeEngine(locale);
+  }
+
+  synthesizeToWav(req: NarrationSynthesisRequest): Promise<NarrationSynthesisResult> {
+    return this.route(req.locale).synthesizeToWav(req);
+  }
+}
+
 /**
  * Resolve the default narration provider from environment variables:
  *   1. `AIVO_OWNED_TTS_URL` (explicit owned TTS invoke or gateway base URL)
  *   2. `AIVO_MODEL_GATEWAY_URL` when `AIVO_OWNED_TTS_ENABLED=true`
- *   3. Local dev fallback: `LibfliteLocalFallbackProvider` (`en` only)
+ *   3. Local fallback: `LocalFallbackNarrationProvider` (libflite for `en`,
+ *      espeak-ng for `es` and the other platform languages)
  */
 export function resolveDefaultNarrationProvider(
   env: Record<string, string | undefined> = process.env,
-  opts: { ffmpegPath?: string; fetchImpl?: typeof fetch } = {},
+  opts: { ffmpegPath?: string; espeakPath?: string; fetchImpl?: typeof fetch } = {},
 ): NarrationProvider {
   const ownedUrl =
     env.AIVO_OWNED_TTS_URL?.trim() ||
@@ -370,5 +477,5 @@ export function resolveDefaultNarrationProvider(
       fetchImpl: opts.fetchImpl,
     });
   }
-  return new LibfliteLocalFallbackProvider({ ffmpegPath: opts.ffmpegPath });
+  return new LocalFallbackNarrationProvider({ ffmpegPath: opts.ffmpegPath, espeakPath: opts.espeakPath ?? env.AIVO_ESPEAK_NG_PATH });
 }

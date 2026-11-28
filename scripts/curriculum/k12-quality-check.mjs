@@ -400,6 +400,15 @@ async function main() {
           }
         }
       }
+      // Key position: keyed sets pinned to their authored order (positional
+      // text, evidence forms) are served unshuffled, so their keys must not
+      // cluster in one place. Shuffled sets are balanced at serve time.
+      const pinned = (template.lesson?.steps ?? []).filter(
+        (step) => ls.hasKeyedChoiceSet(step) && ls.choicePinReason(step) !== null,
+      );
+      for (const problem of ls.keyPositionProblems(pinned)) {
+        failures.push(`template ${template.id}: ${problem}`);
+      }
     }
   } else {
     console.warn("lesson-shell dist not built — template checks skipped (build first for the full gate)");
