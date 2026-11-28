@@ -89,7 +89,7 @@ The service listens on `PORT` (3062 is only the local default) and serves both
 ### Stage ink assessor (`packages/stage-engine/src/ink.ts`)
 
 `InkAssessment` is now
-`{ status: "assessed"; value; confidence: number } | { status: "not_assessed"; reason: "no_recognizer" | "no_ink" | "recognizer_unavailable"; value: null; confidence: null }`.
+`{ status: "assessed"; value; confidence: number } | { status: "not_assessed"; reason: "no_recognizer" | "no_ink" | "recognizer_unavailable"; value: null; confidence: 0 }`. `confidence` stays a number (always 0 when not assessed) so `apps/web` callers that compare it against a threshold keep compiling and keep falling back to the pad; `status` is the authority.
 `StubInkAssessor` returns `not_assessed` / `no_recognizer`. New helper
 `isConfidentInkReading(assessment, threshold)`. No other stage-engine code
 used the type. `packages/stage-runtime` does not import it and still
@@ -153,7 +153,7 @@ real points.
 | `pnpm typecheck` and `pnpm build` in `packages/stage-engine` | exit 0 |
 | `pnpm --filter @aivo/stage-runtime test` | 208 tests passed |
 | `pnpm exec tsc --noEmit -p .` in `packages/stage-runtime` | exit 0 |
-| `pnpm exec tsc --noEmit -p .` in `apps/web` (consumer check) | exit 2, 2 errors: `StageScene.tsx(572,13) TS18047 'assessment.confidence' is possibly 'null'` (caused by this branch, see requests) and `src/app/api/brain/[learnerId]/district-review/route.ts(71,11) TS2353 'metadata' ... 'AuditInput'` (a file and type this branch does not touch) |
+| `pnpm exec tsc --noEmit -p .` in `apps/web` (consumer check, after the follow-up commit that keeps `confidence` numeric) | 1 error, pre-existing: `src/app/api/brain/[learnerId]/district-review/route.ts(71,11) TS2353 'metadata' ... 'AuditInput'`. The same error appears at base `96c5678aa`, so this branch neither adds nor fixes it. `StageScene.tsx` compiles. |
 | `pnpm ci:helm-validate` | `1 chart(s) linted, 0 chart(s) failed` |
 | `helm template` learning-svc, tutor-svc, math-recognizer-svc with staging and production values | renders `SCRATCH_PAD_S3_*`, `MATH_RECOGNIZER_URL`, `AIVO_HANDWRITING_PROVIDER=none`, `PORT=3000` |
 | `node scripts/ci/check-storage-fallback-config.mjs` | exit 0; SYLLABUS and SCRATCH_PAD helpers configured in staging and production |
@@ -186,12 +186,11 @@ Not run:
 ## Requests for other lanes
 
 **Codex (web, mobile)**
-1. **Merge-order item.** `apps/web/src/components/learner/stage/StageScene.tsx:571-575`
-   reads `assessment.confidence < 0.5`. With this branch it must become
-   `if (!isConfidentInkReading(assessment, 0.5)) { ... }` (import
-   `isConfidentInkReading` from `@aivo/stage-engine`), or branch on
-   `assessment.status`. Until then `apps/web` typecheck fails with TS18047.
-   Land that one line with, or right after, this branch.
+1. **Follow-up, not a merge blocker.** `apps/web/src/components/learner/stage/StageScene.tsx:571-575`
+   reads `assessment.confidence < 0.5`. It still compiles and still falls back to
+   the pad, because a not-assessed result keeps `confidence: 0`. When convenient,
+   switch it to `if (!isConfidentInkReading(assessment, 0.5)) { ... }` (import
+   from `@aivo/stage-engine`) or branch on `assessment.status`.
 2. Expose the turn-in ids listed above on the web pad host and on mobile
    (`apps/mobile/src/components/ScratchPadCanvasNative.tsx`, lesson host),
    including real `pointerType` ("pen" vs "touch") on mobile (INK-11).

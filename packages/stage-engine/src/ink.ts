@@ -26,9 +26,10 @@ export type InkNotAssessedReason =
 
 /**
  * Result of reading ink. Either the ink was assessed and there is a value
- * and a real confidence, or it was NOT assessed and there is no confidence at
- * all. A confidence of 0 is never used to mean "nobody looked": callers must
- * branch on `status`.
+ * and a real confidence, or it was NOT assessed. `status` is the authority:
+ * branch on it (or use `isConfidentInkReading`). A not-assessed result keeps
+ * `confidence: 0` only so callers written against the older numeric field
+ * still fall back to the pad; 0 there means "nobody looked", not "read badly".
  *
  * Either way, nothing here is a scoring authority. An assessed value is a
  * proposal the learner confirms through the step's normal input (LJ-D6).
@@ -45,7 +46,8 @@ export type InkAssessment =
       status: "not_assessed";
       reason: InkNotAssessedReason;
       value: null;
-      confidence: null;
+      /** Always 0. Not a reading: see `status` and `reason`. */
+      confidence: 0;
     };
 
 /**
@@ -69,11 +71,11 @@ export function isConfidentInkReading(
 
 /**
  * v1 stub: recognition is design intent only, so it honestly reports that it
- * did not assess the ink (no confidence), and the coach warmly falls back to
+ * did not assess the ink (`status: "not_assessed"`), and the coach warmly falls back to
  * the number pad, exactly as designed.
  */
 export class StubInkAssessor implements InkAssessor {
   assess(_input?: { strokes: InkStroke[]; png: Blob | Uint8Array | null }): Promise<InkAssessment> {
-    return Promise.resolve({ status: "not_assessed", reason: "no_recognizer", value: null, confidence: null });
+    return Promise.resolve({ status: "not_assessed", reason: "no_recognizer", value: null, confidence: 0 });
   }
 }
