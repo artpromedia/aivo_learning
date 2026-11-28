@@ -1,0 +1,125 @@
+name: Learner journeys acceptance (LJ WS6)
+
+# LJ WS6 browser journeys (e2e/tests/learner-journeys):
+#   - STU-01: every Today tile opens a lesson or an honest "not ready yet"
+#     state under production flag values, never a Retry loop;
+#   - the subject matrix: 16 subjects x 4 band groups reach a scored lesson
+#     or "not ready yet" (sample on demand, full nightly).
+#
+# collect runs on pull requests into release/* that touch these files: it
+# typechecks the specs, runs the matrix unit test and lists the tests. It never
+# opens a browser, so it cannot go red on another lane's unfinished work.
+#
+# staging runs only on workflow_dispatch or the nightly schedule (never on
+# push), and only once the repository variable AIVO_LJ_ACCEPTANCE is "1".
+# The Today spec additionally needs AIVO_LJ_FLAG_PROFILE=production: the
+# target must run production flag values, which ordinary staging does not.
+
+on:
+  pull_request:
+    branches:
+      - "release/*"
+    paths:
+      - "e2e/learner-journeys/**"
+      - "e2e/tests/learner-journeys/**"
+      - "e2e/playwright.learner-journeys.config.ts"
+      - "e2e/persona/fixtures.ts"
+      - ".github/workflows/learner-journeys-acceptance.yml"
+  workflow_dispatch:
+    inputs:
+      matrix_mode:
+        description: "Subject matrix coverage"
+        type: choice
+        options: [sample, full]
+        default: sample
+      staging_url:
+        description: "Staging base URL (production flag values for the Today spec)"
+        required: false
+        type: string
+  schedule:
+    - cron: "17 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learner-journeys-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: learner-journeys-collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Typecheck, unit-test and collect the learner journeys
+        working-directory: e2e
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --resolveJsonModule --strict --skipLibCheck --types node \
+            tests/learner-journeys/today-tiles-servable.spec.ts tests/learner-journeys/subject-matrix.spec.ts \
+            learner-journeys/subject-matrix.test.ts playwright.learner-journeys.config.ts
+          node --experimental-strip-types --test learner-journeys/subject-matrix.test.ts
+          npx playwright test --config=playwright.learner-journeys.config.ts --list
+          AIVO_LJ_MATRIX_MODE=full npx playwright test --config=playwright.learner-journeys.config.ts --list
+
+  staging:
+    name: learner-journeys-staging
+    if: github.event_name != 'pull_request' && vars.AIVO_LJ_ACCEPTANCE == '1'
+    needs: collect
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      AIVO_LJ_ACCEPTANCE: "1"
+      E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+      E2E_PERSONA_FIXTURES_JSON: ${{ secrets.E2E_PERSONA_FIXTURES_JSON }}
+      AIVO_LJ_SUBJECT_MATRIX_JSON: ${{ secrets.AIVO_LJ_SUBJECT_MATRIX_JSON }}
+      AIVO_LJ_FLAG_PROFILE: ${{ vars.AIVO_LJ_FLAG_PROFILE }}
+      # Nightly is the full matrix; a manual run takes the chosen mode.
+      AIVO_LJ_MATRIX_MODE: ${{ github.event_name == 'schedule' && 'full' || inputs.matrix_mode || 'sample' }}
+      AIVO_LJ_MATRIX_ROTATION: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Install the e2e suite and Chromium
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Subject matrix (scored lesson or not ready, per subject and band)
+        working-directory: e2e
+        run: npx playwright test --config=playwright.learner-journeys.config.ts --grep @lj-subjects
+
+      - name: Today tiles under production flags (STU-01)
+        if: ${{ !cancelled() && vars.AIVO_LJ_FLAG_PROFILE == 'production' }}
+        working-directory: e2e
+        run: npx playwright test --config=playwright.learner-journeys.config.ts --grep @lj-today
+
+      - name: Upload the journey results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learner-journeys-results
+          path: |
+            e2e/test-results/learner-journeys.json
+            e2e/test-results/**/*.zip
+          if-no-files-found: ignore
