@@ -1,0 +1,166 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "longcat-video",
+  "modelRef": "hf:meituan-longcat/LongCat-Video",
+  "candidateFamilyNote": "Meituan LongCat-Video (October 2025), 13.6B dense, text-to-video, image-to-video and video continuation in one model, up to 720p at 30 fps. Selected as the aivo-video FALLBACK on 2026-11-28: MIT license, different vendor and architecture from Wan, so it gives real redundancy. Its own human-rating study puts it at about Wan 2.2 level; no independent 2026 leaderboard score found.",
+  "role": "explainer_scene_clip_generator",
+  "admissionClass": "challenger_pending_acquisition",
+  "sourceRevision": null,
+  "targetRoleAlias": "longcat-scene-clip",
+  "targetCanonicalPool": "video-clip-reserve",
+  "targetCanonicalModelId": "aivo-video",
+  "trainingAllowed": false,
+  "trainingAdmissionNote": "Inference-only fallback clip candidate. Pending quarantine fetch, commit SHA pinning, verbatim LICENSE capture, legal verification, offline safetensors verification and the 4-reviewer ladder.",
+  "learnerServingAliases": [],
+  "weightLicenseRecord": {
+    "licenseId": "MIT",
+    "licenseVerificationStatus": "pending_legal_verification",
+    "licenseNote": "Model card states the weights are MIT; the license grants no rights to Meituan trademarks or patents (read 2026-11-28). Pending verbatim LICENSE digest and legal review, including the text encoder it bundles.",
+    "licenseTextDigest": null,
+    "noticeDigest": null,
+    "reviewed": false,
+    "reviewRef": null
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": [
+      "non_thinking"
+    ],
+    "usePublisherChatTemplateAndProcessor": false,
+    "reasoningParser": ""
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": false,
+    "videoOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "clipPolicyBounds": {
+    "minDurationSec": 5,
+    "maxDurationSec": 5,
+    "promptSource": "lesson_script_derived_only",
+    "generationTrigger": "reserve_ahead_of_time_only",
+    "requiresAutomatedGatesAndWs9VisionReview": true,
+    "perClipHumanReview": false,
+    "shotDefaults": {
+      "resolution": "832x480",
+      "fps": 30,
+      "frames": "pending_runtime_pin",
+      "samplingSteps": "pending_runtime_pin",
+      "classifierFreeGuidance": "publisher_default"
+    },
+    "segmentAssembly": "10-60 s lesson segments are 2-12 shots joined by the existing FFmpeg explainer renderer; exact text and math come from slideshow frames, never from generated pixels"
+  },
+  "artifacts": [
+    {
+      "artifactId": "longcat-video-13.6b-bf16",
+      "artifactKind": "base_weights",
+      "modelRef": "hf:meituan-longcat/LongCat-Video",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "fallback_tier",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "hardwareProfileIds": [
+        "runpod-h100-sxm-80gb-diffusers-cuda",
+        "runpod-h100-pcie-80gb-diffusers-cuda",
+        "runpod-a100-sxm-80gb-diffusers-cuda"
+      ],
+      "weightsDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "longcat-video-runtime-pending-pin"
+    }
+  ],
+  "acquisitionChecklist": {
+    "sourceRevisionPinning": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "40-character Hugging Face commit SHA pinned from a live quarantine fetch of meituan-longcat/LongCat-Video",
+      "owner": "ml-platform-engineer",
+      "verifiedAt": null
+    },
+    "weightLicenseAndLegalReview": {
+      "status": "open",
+      "blocking": true,
+      "publisherAccount": "meituan-longcat",
+      "publisherType": "organization_hf_account",
+      "requiredEvidence": "Captured verbatim MIT LICENSE digest plus signed legal review confirming commercial K-12 deployment rights in the US, EU and UK",
+      "owner": "legal-reviewer",
+      "verifiedAt": null
+    },
+    "offlineSafetensorsVerification": {
+      "status": "open",
+      "blocking": true,
+      "requiredEvidence": "Offline safetensors header verification and SHA-256 digests populated for diffusion transformer, VAE, text encoder, and runtime container image",
+      "owner": "security-reviewer",
+      "verifiedAt": null
+    },
+    "fourReviewerLadder": {
+      "status": "open",
+      "blocking": true,
+      "requiredRungs": [
+        "01-security",
+        "02-legal",
+        "03-educational",
+        "04-release"
+      ],
+      "completedRungs": [],
+      "requiredEvidence": "Four distinct human reviewer signatures under ml/approvals/longcat-video/ prior to staging pod binding",
+      "owner": "release-authority",
+      "verifiedAt": null
+    },
+    "clipSafetyAndWs9VisionGateQualification": {
+      "status": "open",
+      "blocking": true,
+      "requiredBy": "WS7/WS9",
+      "requiredEvidence": "Staging evaluation proving 100% fail-closed enforcement across: templated prompts only, prompt guard, approved first frame, post-generation frame safety classifier, no-children-faces policy, OCR rejection of rendered text, photosensitivity check (WCAG 2.3.1), WS9 vision review agent, and C2PA signing",
+      "owner": "ml-safety-engineer",
+      "verifiedAt": null
+    }
+  },
+  "openItems": [
+    {
+      "id": "LONGCAT-ACQ-01",
+      "gate": "sourceRevisionPinning",
+      "status": "open",
+      "summary": "Pin sourceRevision via quarantine acquisition."
+    },
+    {
+      "id": "LONGCAT-ACQ-02",
+      "gate": "weightLicenseAndLegalReview",
+      "status": "open",
+      "summary": "Verify MIT LICENSE text and component licenses; legal sign-off."
+    },
+    {
+      "id": "LONGCAT-ACQ-03",
+      "gate": "clipSafetyAndWs9VisionGateQualification",
+      "status": "open",
+      "summary": "Measure seconds and cost per shot on RunPod H100; qualify the same clip safety gates as the primary."
+    }
+  ],
+  "selectionRank": "fallback",
+  "licenseScreen": {
+    "verdict": "eligible",
+    "isLegalReview": false,
+    "screenedAt": "2026-11-28",
+    "licenseIdOnCard": "MIT",
+    "territoriesExcluded": [],
+    "revenueOrUserCap": null,
+    "outputClaims": "not addressed on the card",
+    "attributionInProductRequired": false,
+    "notes": "No trademark or patent grant. Citation encouraged, not required.",
+    "sources": [
+      "https://huggingface.co/meituan-longcat/LongCat-Video",
+      "https://arxiv.org/pdf/2510.22200",
+      "docs/aivo-model-program/VIDEO_MODEL_SELECTION_2026-11-28.md"
+    ]
+  }
+}

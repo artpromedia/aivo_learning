@@ -199,13 +199,15 @@ describe("WS7 §1 explainer render worker staging Helm values, timeout, dead-let
 });
 
 describe("WS7 §5(a) open-weight video model candidate acquisition records", () => {
-  it("records Wan, HunyuanVideo, and LTX-Video in aivo.model-stack-candidate/1 schema with unverified fields honestly null", async () => {
-    const files = ["wan-video.json", "hunyuan-video.json", "ltx-video.json"];
+  it("records the aivo-video candidates in aivo.model-stack-candidate/1 schema with unverified fields honestly null", async () => {
+    const files = ["wan-video.json", "longcat-video.json", "hunyuan-video.json", "ltx-video.json"];
     for (const file of files) {
       const raw = await readFile(path.join(REPO_ROOT, "ml/model-stack-candidates/video", file), "utf8");
       const doc = JSON.parse(raw) as Record<string, any>;
       assert.equal(doc.schema, "aivo.model-stack-candidate/1");
-      assert.equal(doc.admissionClass, "challenger_pending_acquisition");
+      // HunyuanVideo is rejected by the 2026-11-28 license screen (EU/UK/KR territory exclusion).
+      assert.equal(doc.admissionClass, file === "hunyuan-video.json" ? "rejected" : "challenger_pending_acquisition");
+      assert.deepEqual(doc.learnerServingAliases, []);
       assert.equal(doc.sourceRevision, null);
       assert.equal(doc.weightLicenseRecord.licenseVerificationStatus, "pending_legal_verification");
       assert.equal(doc.weightLicenseRecord.licenseTextDigest, null);

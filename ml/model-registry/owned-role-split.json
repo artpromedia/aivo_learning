@@ -70,6 +70,21 @@
         "lesson_script_generation",
         "cross_family_review_candidate"
       ]
+    },
+    "aivo-video": {
+      "roleId": "aivo-video",
+      "family": "wan",
+      "upstreamModel": "Wan2.2-I2V-A14B",
+      "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B",
+      "pool": "video-clip-reserve",
+      "canonicalModelId": "aivo-video",
+      "candidateRef": "ml/model-stack-candidates/video/wan-video.json",
+      "fallbackCandidateRef": "ml/model-stack-candidates/video/longcat-video.json",
+      "readinessStatus": "challenger_pending_acquisition",
+      "servingCeiling": "unacquired",
+      "responsibilities": [
+        "explainer_scene_clip_generation"
+      ]
     }
   },
   "taskRoleAssignments": {
@@ -128,6 +143,14 @@
         }
       ],
       "note": "Cross-family review pairing requires verified base-model lineage independence. WS9 baseModelLineageAudit must inspect Omni-Edu-9B and Omni-Edu-27B config.json and safetensors metadata after live acquisition to confirm whether Omni-Edu derives from Qwen before granting cross-family review credit."
+    },
+    "explainerSceneClips": {
+      "primary": [
+        "aivo-video"
+      ],
+      "hostedFallbackAllowed": false,
+      "deterministicFallback": "narrated_slideshow_renderer",
+      "note": "Explainer scene clips are rendered ahead of time into the lesson reserve by aivo-video (Wan 2.2, fallback LongCat-Video). When no clip passes the gates the lesson ships the deterministic narrated slideshow. No hosted model generates video. aivo-video is not a text role and is not in lessonGenerationAllowedRoleIds."
     }
   },
   "lessonGenerationAllowedRoleIds": [

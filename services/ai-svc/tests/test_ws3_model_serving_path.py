@@ -443,7 +443,14 @@ def test_ws3_5_owned_role_split_declares_qwen_and_omniedu_roles():
         "aivo-reasoner",
         "omniedu-9b-routine-tutor",
         "omniedu-27b-deeper-teaching",
+        "aivo-video",
     }
+    # The video clip role never joins a text chain and never falls back to a hosted model.
+    assert split.roles["aivo-video"].pool == "video-clip-reserve"
+    assert "aivo-video" not in split.lesson_generation_allowed_role_ids
+    assert "aivo-video" not in split.lesson_script_roles
+    assert "aivo-video" not in split.tutoring_roles
+    assert split.raw["taskRoleAssignments"]["explainerSceneClips"]["hostedFallbackAllowed"] is False
     assert split.roles["aivo-tutor"].upstream_model == "Qwen3.5-35B-A3B-FP8"
     assert split.roles["aivo-tutor"].pool == "default-tutoring"
     assert split.roles["aivo-reasoner"].upstream_model == "Qwen3.8-27B"
