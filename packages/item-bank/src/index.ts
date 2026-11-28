@@ -141,3 +141,22 @@ export {
   type PickFallbackBaselineParams,
   type PickFallbackBaselineResult,
 } from "./seed-baseline-fallback.js";
+export {
+  deriveSpanishTranslationStatus,
+  enrichItemForWs3,
+  isK2Item,
+  validateK2ChoiceMedia,
+  type ChoiceMediaDescriptor,
+  type K2MediaValidationIssue,
+  type SpanishTranslationStatus,
+} from "./k2-choice-media.js";
+export {
+  scoreNumberLineResponse,
+  scoreOrderingResponse,
+  validateNumberLineItem,
+  validateOrderingItem,
+  type InteractiveItemSpec,
+  type NumberLineItemSpec,
+  type OrderingItemOption,
+  type OrderingItemSpec,
+} from "./interactive-item-schema.js";
