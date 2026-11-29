@@ -1188,7 +1188,7 @@ describe("HomeworkIntakeClient — photo reading capability (LJ-D4)", () => {
     expect(gridLabels().some((l) => l.includes("Upload a PDF"))).toBe(true);
     expect(host.querySelector('[data-testid="hw-pdf-input"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="hw-photo-unavailable"]')?.textContent).toBe(
-      "Photo reading isn't available yet. Type your homework, or upload a PDF that has text.",
+      "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
     );
     expect(text()).not.toMatch(/model_not_served|OCR|ocr/);
     // The typed path really works.
@@ -1238,7 +1238,7 @@ describe("HomeworkIntakeClient — photo reading capability (LJ-D4)", () => {
     await render();
     expect(gridLabels()).toEqual(["Upload a PDF"]);
     expect(host.querySelector('[data-testid="hw-photo-unavailable"]')?.textContent).toBe(
-      "Photo reading isn't available yet. Upload a PDF that has text, or pick the subject.",
+      "Photo reading is off right now. Upload a PDF that has text, or pick the subject.",
     );
   });
 });

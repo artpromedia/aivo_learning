@@ -1123,8 +1123,8 @@ export function HomeworkIntakeClient({
                 data-testid="hw-photo-unavailable"
               >
                 {pres.showTypedPath
-                  ? msg("photoUnavailableLine", "Photo reading isn't available yet. Type your homework, or upload a PDF that has text.")
-                  : msg("photoUnavailableLineNoTyping", "Photo reading isn't available yet. Upload a PDF that has text, or pick the subject.")}
+                  ? msg("photoUnavailableLine", "Photo reading is off right now. Type your homework, or upload a PDF that has text.")
+                  : msg("photoUnavailableLineNoTyping", "Photo reading is off right now. Upload a PDF that has text, or pick the subject.")}
               </p>
             )}
             <div

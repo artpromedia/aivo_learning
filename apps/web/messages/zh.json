@@ -3460,8 +3460,8 @@
           "keyword": "根据你写的",
           "fallback": "最接近的猜测"
         },
-        "photoUnavailableLine": "暂时还不能读取照片。请输入你的作业，或上传带文字的 PDF。",
-        "photoUnavailableLineNoTyping": "暂时还不能读取照片。请上传带文字的 PDF，或选择科目。"
+        "photoUnavailableLine": "现在无法读取照片。请输入你的作业，或上传带文字的 PDF。",
+        "photoUnavailableLineNoTyping": "现在无法读取照片。请上传带文字的 PDF，或选择科目。"
       },
       "a11y": {
         "progressMeter": "技能掌握进度",

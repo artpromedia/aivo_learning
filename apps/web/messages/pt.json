@@ -3460,8 +3460,8 @@
           "keyword": "pelo que você escreveu",
           "fallback": "meu melhor palpite"
         },
-        "photoUnavailableLine": "A leitura de fotos ainda não está disponível. Digite sua lição ou envie um PDF que tenha texto.",
-        "photoUnavailableLineNoTyping": "A leitura de fotos ainda não está disponível. Envie um PDF que tenha texto ou escolha a matéria."
+        "photoUnavailableLine": "A leitura de fotos está desligada agora. Digite sua lição ou envie um PDF que tenha texto.",
+        "photoUnavailableLineNoTyping": "A leitura de fotos está desligada agora. Envie um PDF que tenha texto ou escolha a matéria."
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",

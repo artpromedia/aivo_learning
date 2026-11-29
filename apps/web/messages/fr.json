@@ -3460,8 +3460,8 @@
           "keyword": "d’après ton texte",
           "fallback": "ma meilleure estimation"
         },
-        "photoUnavailableLine": "La lecture des photos n’est pas encore disponible. Écris tes devoirs, ou envoie un PDF qui contient du texte.",
-        "photoUnavailableLineNoTyping": "La lecture des photos n’est pas encore disponible. Envoie un PDF qui contient du texte, ou choisis la matière."
+        "photoUnavailableLine": "La lecture des photos est désactivée pour le moment. Écris tes devoirs, ou envoie un PDF qui contient du texte.",
+        "photoUnavailableLineNoTyping": "La lecture des photos est désactivée pour le moment. Envoie un PDF qui contient du texte, ou choisis la matière."
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",

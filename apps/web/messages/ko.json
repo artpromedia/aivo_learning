@@ -3460,8 +3460,8 @@
           "keyword": "입력 내용으로",
           "fallback": "가장 근접한 추측"
         },
-        "photoUnavailableLine": "아직 사진을 읽을 수 없어요. 숙제를 직접 입력하거나, 글자가 있는 PDF를 올려 주세요.",
-        "photoUnavailableLineNoTyping": "아직 사진을 읽을 수 없어요. 글자가 있는 PDF를 올리거나 과목을 골라 주세요."
+        "photoUnavailableLine": "지금은 사진을 읽을 수 없어요. 숙제를 직접 입력하거나, 글자가 있는 PDF를 올려 주세요.",
+        "photoUnavailableLineNoTyping": "지금은 사진을 읽을 수 없어요. 글자가 있는 PDF를 올리거나 과목을 골라 주세요."
       },
       "a11y": {
         "progressMeter": "실력 익히기 진행 상황",

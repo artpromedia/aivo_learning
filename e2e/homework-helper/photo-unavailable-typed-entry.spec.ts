@@ -37,7 +37,7 @@ test("homework-photo-unavailable-typed-entry: no camera is offered and typed ent
     await expect(options).toBeVisible();
     // One truthful line, no reason code.
     await expect(page.getByTestId("hw-photo-unavailable")).toHaveText(
-      "Photo reading isn't available yet. Type your homework, or upload a PDF that has text.",
+      "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
     );
     // No camera or gallery control anywhere on the page.
     await expect(options.getByRole("button", { name: /Take a photo/ })).toHaveCount(0);

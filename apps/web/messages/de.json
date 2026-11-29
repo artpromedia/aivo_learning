@@ -3460,8 +3460,8 @@
           "keyword": "aus deinem Text",
           "fallback": "meine beste Vermutung"
         },
-        "photoUnavailableLine": "Fotos lesen geht noch nicht. Tippe deine Hausaufgabe ein oder lade ein PDF mit Text hoch.",
-        "photoUnavailableLineNoTyping": "Fotos lesen geht noch nicht. Lade ein PDF mit Text hoch oder wähle das Fach."
+        "photoUnavailableLine": "Fotos lesen ist gerade aus. Tippe deine Hausaufgabe ein oder lade ein PDF mit Text hoch.",
+        "photoUnavailableLineNoTyping": "Fotos lesen ist gerade aus. Lade ein PDF mit Text hoch oder wähle das Fach."
       },
       "a11y": {
         "progressMeter": "Fortschritt beim Können",

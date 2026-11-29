@@ -3514,8 +3514,8 @@
           "keyword": "según lo que escribiste",
           "fallback": "mi mejor suposición"
         },
-        "photoUnavailableLine": "La lectura de fotos aún no está disponible. Escribe tu tarea o sube un PDF que tenga texto.",
-        "photoUnavailableLineNoTyping": "La lectura de fotos aún no está disponible. Sube un PDF que tenga texto o elige la materia."
+        "photoUnavailableLine": "La lectura de fotos está desactivada por ahora. Escribe tu tarea o sube un PDF que tenga texto.",
+        "photoUnavailableLineNoTyping": "La lectura de fotos está desactivada por ahora. Sube un PDF que tenga texto o elige la materia."
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",

@@ -3460,8 +3460,8 @@
           "keyword": "かきこみから",
           "fallback": "いちばんちかいおう"
         },
-        "photoUnavailableLine": "写真の読み取りはまだ使えないよ。宿題を入力するか、文字が入ったPDFをアップロードしてね。",
-        "photoUnavailableLineNoTyping": "写真の読み取りはまだ使えないよ。文字が入ったPDFをアップロードするか、教科を選んでね。"
+        "photoUnavailableLine": "今は写真の読み取りが使えないよ。宿題を入力するか、文字が入ったPDFをアップロードしてね。",
+        "photoUnavailableLineNoTyping": "今は写真の読み取りが使えないよ。文字が入ったPDFをアップロードするか、教科を選んでね。"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",

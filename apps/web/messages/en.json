@@ -7469,8 +7469,8 @@
           "keyword": "matched from what you wrote",
           "fallback": "my best guess"
         },
-        "photoUnavailableLine": "Photo reading isn't available yet. Type your homework, or upload a PDF that has text.",
-        "photoUnavailableLineNoTyping": "Photo reading isn't available yet. Upload a PDF that has text, or pick the subject."
+        "photoUnavailableLine": "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
+        "photoUnavailableLineNoTyping": "Photo reading is off right now. Upload a PDF that has text, or pick the subject."
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",

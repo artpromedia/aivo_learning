@@ -3460,8 +3460,8 @@
           "keyword": "مما كتبت",
           "fallback": "أفضل تخمين لدي"
         },
-        "photoUnavailableLine": "قراءة الصور غير متاحة بعد. اكتب واجبك، أو ارفع ملف PDF يحتوي على نص.",
-        "photoUnavailableLineNoTyping": "قراءة الصور غير متاحة بعد. ارفع ملف PDF يحتوي على نص، أو اختر المادة."
+        "photoUnavailableLine": "قراءة الصور متوقفة الآن. اكتب واجبك، أو ارفع ملف PDF يحتوي على نص.",
+        "photoUnavailableLineNoTyping": "قراءة الصور متوقفة الآن. ارفع ملف PDF يحتوي على نص، أو اختر المادة."
       },
       "a11y": {
         "progressMeter": "تقدّم إتقان المهارة",
