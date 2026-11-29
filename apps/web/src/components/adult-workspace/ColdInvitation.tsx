@@ -16,9 +16,16 @@ type Destination =
   | { kind: 'unavailable'; reason: InviteReason }
   | { kind: 'retry' };
 
-export function ColdInvitation({ token, revision, session, homeHref, currentEmail, allowTeamFallback = true }: {
+function normalizeEmailHint(hint?: string | null): string | null {
+  if (typeof hint !== 'string') return null;
+  const trimmed = hint.trim();
+  if (!trimmed || trimmed.length > 254) return null;
+  return /^[^\s@<>]+@[^\s@.<>]+(?:\.[^\s@.<>]+)+$/.test(trimmed) ? trimmed : null;
+}
+
+export function ColdInvitation({ token, revision, session, homeHref, currentEmail, inviteEmailHint, allowTeamFallback = true }: {
   token: string; revision?: string; session: WebAdultSession; homeHref: string;
-  currentEmail?: string | null; allowTeamFallback?: boolean;
+  currentEmail?: string | null; inviteEmailHint?: string | null; allowTeamFallback?: boolean;
 }) {
   const t = useTranslations('mobile.pages.inviteGate');
   const actions = useTranslations('common.actions');
@@ -38,6 +45,8 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
         return { kind: 'unavailable', reason: reason === 'expired' || reason === 'consumed' ? reason :
           reason === 'declined' || reason === 'withdrawn' ? 'revoked' : 'unknown' };
       }
+      const deferredForVerification =
+        authority?.kind === 'deferred' && authority.code === 'policy.denied_email_unverified';
       // A legacy access grant has its own review and mutation endpoints.
       // Its recipient-bound receipt carries no adult-workspace sponsorship.
       const access = await resolveInvitationByToken(token);
@@ -51,8 +60,13 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
           return { kind: 'workspace', id: status.requestId, revision: currentRevision ?? revision };
         }
       } catch (error) {
-        if ((error as { status?: number })?.status !== 404) throw error;
+        const err = error as { status?: number; code?: string };
+        if (err?.status === 403 && err?.code === 'policy.denied_email_unverified') {
+          return { kind: 'unavailable', reason: 'verification_required' };
+        }
+        if (err?.status !== 404) throw error;
       }
+      if (deferredForVerification) return { kind: 'unavailable', reason: 'verification_required' };
       return allowTeamFallback ? { kind: 'collaboration' } : { kind: 'unavailable', reason: 'unknown' };
     }
     const finish = (destination: Destination) => {
@@ -73,7 +87,8 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
     initial={{ screen: 'INV5', recordId: destination.id, ...(destination.revision ? { revision: destination.revision } : {}) }}
     session={destination.verifiedRecipient ? { ...session, emailVerified: true } : session}
     homeHref={homeHref} credential={token} resolvedId={destination.id}/>;
+  const sanitizedEmailHint = normalizeEmailHint(inviteEmailHint);
   if (destination.kind === 'collaboration' && currentEmail) return <AcceptInviteClient token={token}
-    inviteId={null} inviteEmail={null} currentEmail={currentEmail} homeHref={homeHref}/>;
+    inviteId={null} inviteEmail={sanitizedEmailHint} currentEmail={currentEmail} homeHref={homeHref}/>;
   return <InviteUnavailable reason={destination.kind === 'unavailable' ? destination.reason : 'unknown'} token={null}/>;
 }
