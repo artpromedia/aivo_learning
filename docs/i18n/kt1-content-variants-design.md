@@ -269,6 +269,21 @@ writing or speech:
 - quoted spans in support text are protected `target_language` spans with
   `lang: "en"`, and the unit needs `markingComplete` before drafting.
 
+What the apps tell people (finding E2E-13). The rule is also exported as a
+dependency-free constant, `LITERACY_POLICY` (`src/literacy.ts`, on the root
+entry and on the `@aivo/content-variants/literacy` subpath). `DEFAULT_POLICY`
+is built from it, and a test checks it against `data/policy.json`.
+`apps/web/src/lib/literacy/literacy-language.ts` derives from it which tutors
+teach literacy and which message keys say so. Web Settings > Language & region
+and mobile Settings > Language show "Reading, writing and speech lessons are
+taught in English" to anyone whose interface, notification or content
+language is not English. A Sage or Echo lesson (web `LessonShellClient`,
+mobile `TutorStage`) shows the same sentence to such a learner, in place of
+the temporary "in English right now" fallback line. The copy does not claim
+that lesson instructions are translated: whether the support layer is served
+in a locale depends on that locale's variants. No literacy language beyond
+English is added until decision D6 is made.
+
 The same mechanism covers Lingua: the target language comes from the
 element's `lang`, a step's `speechTarget.lang`, the scene's `targetVoice`, or
 the unit marker's `targetLanguage`.

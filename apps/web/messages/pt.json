@@ -953,6 +953,17 @@
       "locked": "Um adulto escolheu para você",
       "schoolLocked": "Sua escola definiu isto",
       "current": "Você está usando {locale}"
+    },
+    "literacy": {
+      "title": "Aulas de leitura e escrita",
+      "statement": {
+        "reading_speech_writing": "As aulas de leitura, escrita e fala são dadas em {language}."
+      },
+      "settingsDetail": "Isso não muda com os idiomas que você escolher aqui. Os menus, os botões e as mensagens seguem suas configurações de idioma.",
+      "lessonDetail": "Os menus e os botões continuam em {yourLanguage}.",
+      "languageName": {
+        "en": "inglês"
+      }
     }
   },
   "auth": {
@@ -37173,7 +37184,17 @@
     "skillStrand": "Assunto ou vertente de habilidade",
     "approvalStands": "A aprovação original permanece em vigor.",
     "followUpResponses": "Quedas de acompanhamento registradas",
-    "recordFollowUp": "Registre uma recusa de acompanhamento"
+    "recordFollowUp": "Registre uma recusa de acompanhamento",
+    "placementInUseGrade": "Por enquanto, as aulas usam o nível da série {level}.",
+    "placementInUseKindergarten": "Por enquanto, as aulas usam o nível do jardim.",
+    "placementInUseUnknown": "Por enquanto, as aulas continuam no nível atual.",
+    "placementProvisional": "Este nível é provisório. Continua em uso até que um responsável aprove ou recuse este nível proposto.",
+    "placementProposedGrade": "Este cartão propõe o nível da série {level}.",
+    "placementProposedKindergarten": "Este cartão propõe o nível do jardim.",
+    "placementReminderOnce": "Um lembrete foi enviado em {date, date, medium}.",
+    "placementReminderTwice": "Foram enviados dois lembretes. O último foi em {date, date, medium}.",
+    "placementReminderNext": "O próximo lembrete está previsto para {date, date, medium}.",
+    "placementEscalated": "Em {date, date, medium}, os outros adultos da equipe de apoio foram avisados de que isto continua pendente. Só um responsável pode decidir."
   },
   "storyRetell": {
     "title": "Cena da história",

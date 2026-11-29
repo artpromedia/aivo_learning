@@ -180,6 +180,36 @@
       "file": "services/tutor-svc/src/routes/homework.ts",
       "symbol": "fetchHomeworkOcrAvailability",
       "reason": "LJ WS5 helper invoked inside homework.ts route handlers to query ai-svc OCR capabilities and verified by unit tests."
+    },
+    {
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "symbol": "PLACEMENT_REMINDER_DIGEST_MS",
+      "reason": "E2E-11 reminder digest window used by the recommendation-pending route handler in notifications.ts; the route test imports it to prove both reminder stages land."
+    },
+    {
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "symbol": "placementInUseSentence",
+      "reason": "E2E-11 helper invoked inside the recommendation-pending route handler in notifications.ts to say which level lessons use; verified by the route test."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "PLACEMENT_ESCALATION_KIND",
+      "reason": "E2E-11 notification kind used inside placement-consent-reminders.ts by the reminder job and the card reader; the Postgres route test imports it to find the escalation tasks."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "placementInUseFor",
+      "reason": "E2E-11 helper invoked inside placement-consent-reminders.ts by loadPlacementConsentCards (recommendation read routes) and the reminder job; verified by unit and Postgres tests."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "placementReminderStateFor",
+      "reason": "E2E-11 helper invoked inside placement-consent-reminders.ts by loadPlacementConsentCards (recommendation read routes); verified by unit tests."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "dueReminderStage",
+      "reason": "E2E-11 helper invoked inside placement-consent-reminders.ts by sendPlacementConsentRemindersOnce (the server.ts cron); verified by unit tests."
     }
   ]
 }

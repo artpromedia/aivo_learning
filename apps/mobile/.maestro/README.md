@@ -74,6 +74,35 @@ exist, move these YAML files from `pending-fixture/` into `flows/` (their
 `../helpers/` references remain valid), then run the mobile lane and its normal
 flow/testID audits. Do not promote them earlier.
 
+## E2E-10: P4's first lesson after discovery (pending staging fixture)
+
+`pending-fixture/e2e10-p4-first-lesson-after-discovery.yaml` is the mobile twin
+of the last step of the web journey "E2E-10 P4 discovery, brain finalization
+and first lesson" (`e2e/tests/adaptive-persona.spec.ts`). It is written and has
+not been run. The web journey takes the `p4Discovery` learner through discovery
+and the guardian's brain approval. This flow then signs that learner in on a
+phone, opens the first Today task and checks that the lesson is NON_VERBAL,
+shows the AAC symbol board and is completed with single-switch scanning. It
+reuses the steps of `acceptance/persona-s13-high-support.yaml`.
+
+It does not drive discovery on the phone. The mobile discovery screen has no
+per-choice test ids and no switch scanning yet.
+
+| Flow | Required staging fixture | Variables |
+| --- | --- | --- |
+| `e2e10-p4-first-lesson-after-discovery.yaml` | The `p4Discovery` learner of `e2e/persona/README.md` after the web journey has run: discovery finished, brain approved, one published one-step compose task that accepts "I want". | `MAESTRO_PARENT_EMAIL`, `MAESTRO_PARENT_PASSWORD`, `MAESTRO_P4D_LEARNER_NAME`, `MAESTRO_P4D_PIN_D1` to `MAESTRO_P4D_PIN_D4`, `MAESTRO_P4D_TASK_ID` |
+
+Run it on a simulator against the candidate build:
+
+```bash
+maestro test apps/mobile/.maestro/pending-fixture/e2e10-p4-first-lesson-after-discovery.yaml \
+  -e MAESTRO_PARENT_EMAIL=… -e MAESTRO_PARENT_PASSWORD=… \
+  -e MAESTRO_P4D_LEARNER_NAME=… -e MAESTRO_P4D_PIN_D1=… -e MAESTRO_P4D_PIN_D2=… \
+  -e MAESTRO_P4D_PIN_D3=… -e MAESTRO_P4D_PIN_D4=… -e MAESTRO_P4D_TASK_ID=…
+```
+
+Move it into `acceptance/` once the fixture exists and the run passes.
+
 ## Reliable typed text entry
 
 Fields typed through `helpers/type-verified.yaml` must be uncontrolled with a stable `defaultValue`: use a string literal or an `initial*` value captured once. RN re-sends a state-bound default on every render, making it behave as controlled and allowing iOS to reorder typed text; the contract test enforces this.

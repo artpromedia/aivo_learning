@@ -31,6 +31,9 @@ module.exports = function babelConfig(api) {
             "@aivo/i18n-contract/numerals": "../../packages/i18n-contract/src/numerals",
             "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
             "@aivo/aivo-intelligence-contracts": "../../packages/aivo-intelligence-contracts/src/index",
+            // E2E-13: the option A literacy policy, a dependency-free constant. Only this
+            // subpath is aliased; the package's ./server entry is server-only.
+            "@aivo/content-variants/literacy": "../../packages/content-variants/src/literacy",
             // Client-side workspace packages the shared apps/web/src code imports.
             // apps/mobile sits outside the pnpm workspace, so these can't resolve from
             // node_modules, so alias each to its source, same pattern as i18n-contract.

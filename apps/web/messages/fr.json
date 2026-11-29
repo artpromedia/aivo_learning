@@ -953,6 +953,17 @@
       "locked": "Un adulte l'a choisie pour toi",
       "schoolLocked": "Ton école l'a définie",
       "current": "Tu utilises {locale}"
+    },
+    "literacy": {
+      "title": "Leçons de lecture et d'écriture",
+      "statement": {
+        "reading_speech_writing": "Les leçons de lecture, d'écriture et d'expression orale sont données en {language}."
+      },
+      "settingsDetail": "Cela ne change pas selon les langues que vous choisissez ici. Les menus, les boutons et les messages suivent vos paramètres de langue.",
+      "lessonDetail": "Les menus et les boutons restent en {yourLanguage}.",
+      "languageName": {
+        "en": "anglais"
+      }
     }
   },
   "auth": {
@@ -37173,7 +37184,17 @@
     "skillStrand": "Sujet ou volet de compétence",
     "approvalStands": "L'approbation initiale reste en vigueur.",
     "followUpResponses": "Refus de suivi enregistrés",
-    "recordFollowUp": "Enregistrer un refus de suivi"
+    "recordFollowUp": "Enregistrer un refus de suivi",
+    "placementInUseGrade": "Pour l’instant, les leçons utilisent le niveau de classe {level}.",
+    "placementInUseKindergarten": "Pour l’instant, les leçons utilisent le niveau de grande section.",
+    "placementInUseUnknown": "Pour l’instant, les leçons restent au niveau actuel.",
+    "placementProvisional": "Ce niveau est provisoire. Il reste utilisé jusqu’à ce qu’un parent approuve ou refuse ce niveau proposé.",
+    "placementProposedGrade": "Cette fiche propose le niveau de classe {level}.",
+    "placementProposedKindergarten": "Cette fiche propose le niveau de grande section.",
+    "placementReminderOnce": "Un rappel a été envoyé le {date, date, medium}.",
+    "placementReminderTwice": "Deux rappels ont été envoyés. Le dernier date du {date, date, medium}.",
+    "placementReminderNext": "Le prochain rappel est prévu le {date, date, medium}.",
+    "placementEscalated": "Le {date, date, medium}, les autres adultes de l’équipe d’accompagnement ont été informés que cette décision est toujours en attente. Seul un parent peut décider."
   },
   "storyRetell": {
     "title": "Scène de l'histoire",

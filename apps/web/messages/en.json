@@ -1005,6 +1005,17 @@
       "locked": "A grown-up set this for you",
       "schoolLocked": "Your school set this",
       "current": "You're using {locale}"
+    },
+    "literacy": {
+      "title": "Literacy lessons",
+      "statement": {
+        "reading_speech_writing": "Reading, writing and speech lessons are taught in {language}."
+      },
+      "settingsDetail": "This does not change with the languages you choose here. Menus, buttons and messages follow your language settings.",
+      "lessonDetail": "Menus and buttons stay in {yourLanguage}.",
+      "languageName": {
+        "en": "English"
+      }
     }
   },
   "demo": {
@@ -37175,7 +37186,17 @@
     "skillStrand": "Subject or skill strand",
     "approvalStands": "The original approval stays in effect.",
     "followUpResponses": "Recorded follow-up declines",
-    "recordFollowUp": "Record a follow-up decline"
+    "recordFollowUp": "Record a follow-up decline",
+    "placementInUseGrade": "Lessons use grade {level} for now.",
+    "placementInUseKindergarten": "Lessons use kindergarten level for now.",
+    "placementInUseUnknown": "Lessons stay at the current level for now.",
+    "placementProvisional": "This level is provisional. It stays in use until a parent approves or declines this placement.",
+    "placementProposedGrade": "This card proposes grade {level}.",
+    "placementProposedKindergarten": "This card proposes kindergarten level.",
+    "placementReminderOnce": "A reminder was sent on {date, date, medium}.",
+    "placementReminderTwice": "Two reminders were sent. The last one was on {date, date, medium}.",
+    "placementReminderNext": "The next reminder is due on {date, date, medium}.",
+    "placementEscalated": "On {date, date, medium} the other adults on the care team were told this is still waiting. Only a parent can decide."
   },
   "storyRetell": {
     "title": "Story scene",

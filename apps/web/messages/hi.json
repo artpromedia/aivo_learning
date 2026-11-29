@@ -953,6 +953,17 @@
       "locked": "किसी बड़े ने यह तुम्हारे लिए चुनी है",
       "schoolLocked": "तुम्हारे स्कूल ने यह तय की है",
       "current": "तुम {locale} इस्तेमाल कर रहे हो"
+    },
+    "literacy": {
+      "title": "पढ़ने-लिखने के पाठ",
+      "statement": {
+        "reading_speech_writing": "पढ़ने, लिखने और बोलने के पाठ {language} में पढ़ाए जाते हैं।"
+      },
+      "settingsDetail": "यह यहाँ चुनी गई भाषाओं से नहीं बदलता। मेन्यू, बटन और संदेश आपकी भाषा सेटिंग के अनुसार रहते हैं।",
+      "lessonDetail": "मेन्यू और बटन {yourLanguage} में ही रहेंगे।",
+      "languageName": {
+        "en": "अंग्रेज़ी"
+      }
     }
   },
   "auth": {
@@ -37173,7 +37184,17 @@
     "skillStrand": "विषय या कौशल किनारा",
     "approvalStands": "मूल अनुमोदन प्रभावी रहता है.",
     "followUpResponses": "अनुवर्ती गिरावट दर्ज की गई",
-    "recordFollowUp": "अनुवर्ती गिरावट रिकॉर्ड करें"
+    "recordFollowUp": "अनुवर्ती गिरावट रिकॉर्ड करें",
+    "placementInUseGrade": "फ़िलहाल पाठ कक्षा {level} के स्तर पर चल रहे हैं।",
+    "placementInUseKindergarten": "फ़िलहाल पाठ किंडरगार्टन के स्तर पर चल रहे हैं।",
+    "placementInUseUnknown": "फ़िलहाल पाठ मौजूदा स्तर पर ही रहेंगे।",
+    "placementProvisional": "यह स्तर अस्थायी है। जब तक अभिभावक इस प्रस्तावित स्तर को मंज़ूर या नामंज़ूर नहीं करते, यही स्तर इस्तेमाल होता रहेगा।",
+    "placementProposedGrade": "यह कार्ड कक्षा {level} के स्तर का प्रस्ताव देता है।",
+    "placementProposedKindergarten": "यह कार्ड किंडरगार्टन के स्तर का प्रस्ताव देता है।",
+    "placementReminderOnce": "{date, date, medium} को एक रिमाइंडर भेजा गया।",
+    "placementReminderTwice": "दो रिमाइंडर भेजे गए। आख़िरी रिमाइंडर {date, date, medium} को भेजा गया।",
+    "placementReminderNext": "अगला रिमाइंडर {date, date, medium} को भेजा जाएगा।",
+    "placementEscalated": "{date, date, medium} को देखभाल टीम के बाक़ी वयस्कों को बताया गया कि यह फ़ैसला अब भी बाकी है। फ़ैसला केवल अभिभावक कर सकते हैं।"
   },
   "storyRetell": {
     "title": "कहानी का दृश्य",

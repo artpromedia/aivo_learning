@@ -70,6 +70,7 @@ import {
   validateDifficultyVariation,
 } from "../services/difficulty-approvers.js";
 import { notifyDecisionOutcome } from "../services/recommendation-notifier.js";
+import { loadPlacementConsentCards, type PlacementConsentCard } from "../services/placement-consent-reminders.js";
 import {
   boundedFailureReason,
   recommendationApplyFailuresTotal,
@@ -437,9 +438,19 @@ export function registerRecommendationRoutes(
     // Lists may contain several recommendations for one enrollment. Resolve
     // its policy once for this request; every write rechecks the relationship.
     const resolutions = new Map<string, ReturnType<typeof resolveDifficultyApprovers>>();
+    // E2E-11: a placement card states which level lessons use while it is
+    // unanswered, and where its reminders stand. One read per learner.
+    const placementCards = new Map<string, PlacementConsentCard>();
+    for (const learnerId of new Set(recommendations.filter(isPlacementConsentRecommendation).map((rec) => rec.learnerId))) {
+      for (const [id, card] of await loadPlacementConsentCards(db, learnerId, recommendations)) placementCards.set(id, card);
+    }
     return Promise.all(recommendations.map(async (rec) => {
       const projected = projectForRelationship(rec, scope.relationship);
-      if (rec.type !== "delivery_level_change" || isPlacementConsentRecommendation(rec)) return projected;
+      if (isPlacementConsentRecommendation(rec)) {
+        const card = placementCards.get(rec.id);
+        return card ? { ...projected, placementConsent: card } : projected;
+      }
+      if (rec.type !== "delivery_level_change") return projected;
       let resolution = resolutions.get(rec.tenantId);
       if (!resolution) {
         resolution = resolveDifficultyApprovers(rec.learnerId, rec.tenantId, { db, loadTenantEnrollment });

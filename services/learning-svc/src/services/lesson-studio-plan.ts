@@ -516,7 +516,24 @@ function sanitizeInterestTheme(raw: unknown, denylist: LearnerPiiDenylist | null
   return redacted.slice(0, 40);
 }
 
-/** Extract an interest theme from learner support preferences or brain state visual identity / alignment, if present. */
+/**
+ * The interests the approved brain carries. brain-svc's clone writes them to
+ * `functioning_level_profile.interests` as `{ label, source }`, the parent's
+ * report first, then liked interest signals (clone_pipeline.py `_build_interests`).
+ */
+function brainInterestLabels(brainRow: Record<string, unknown> | null | undefined): string[] {
+  const profile = (brainRow?.functioningLevelProfile ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(profile.interests)) return [];
+  return profile.interests
+    .map((entry) => (typeof entry === "string" ? entry : entry && typeof entry === "object" ? (entry as { label?: unknown }).label : null))
+    .filter((label): label is string => typeof label === "string" && label.trim().length > 0)
+    .map((label) => label.trim());
+}
+
+/**
+ * Extract an interest theme from learner support preferences, the brain state's visual identity or alignment, or
+ * the interests the approved brain carries. Every candidate passes the same sanitizer; the first safe one wins.
+ */
 export function extractInterestThemeFromProfile(input: {
   learnerRow?: Record<string, unknown> | null;
   brainRow?: Record<string, unknown> | null;
@@ -533,6 +550,8 @@ export function extractInterestThemeFromProfile(input: {
     visualIdentity.theme,
     alignment.interestTheme,
     interests[0],
+    // E2E-10: before this, the brain's own interests had no reader, so a Studio lesson never used them.
+    ...brainInterestLabels(input.brainRow),
   ];
   for (const candidate of candidates) {
     const safe = sanitizeInterestTheme(candidate, input.denylist ?? null);

@@ -32,16 +32,26 @@ import { sceneToStep } from "../../../../../../packages/lesson-shell/src/scene-s
 import { projectStepForClient } from "../../../../../../packages/lesson-shell/src/answer-key.js";
 import { ALL_TUTORS_SCENES } from "@aivo/content-pack/scenes";
 
+// The page locale. English unless a case sets it; a key the locale's catalog
+// lacks resolves through English, as the app's own merge does.
+const intl = vi.hoisted(() => ({ locale: "en" }));
 vi.mock("next-intl", async () => {
   const nodeFs = await import("node:fs");
   const nodePath = await import("node:path");
-  const messages = JSON.parse(
-    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
-  ) as Record<string, unknown>;
-  const resolve = (parts: string[]): unknown =>
+  const load = (locale: string) =>
+    JSON.parse(
+      nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", `${locale}.json`), "utf8"),
+    ) as Record<string, unknown>;
+  const catalogs: Record<string, Record<string, unknown>> = { en: load("en") };
+  const lookup = (messages: Record<string, unknown>, parts: string[]): unknown =>
     parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  const resolve = (parts: string[]): unknown => {
+    catalogs[intl.locale] ??= load(intl.locale);
+    const found = lookup(catalogs[intl.locale]!, parts);
+    return typeof found === "string" ? found : lookup(catalogs.en!, parts);
+  };
   return {
-    useLocale: () => "en",
+    useLocale: () => intl.locale,
     useTranslations: (ns?: string) => {
       const t = (key: string, vals?: Record<string, unknown>) => {
         const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
@@ -207,6 +217,7 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   vi.clearAllMocks();
+  intl.locale = "en";
 });
 
 function render(view: Record<string, unknown>, learnerStageV1 = false) {
@@ -276,6 +287,50 @@ describe("lesson shell honesty: served language", () => {
 
   it("falls back to the raw tag rather than inventing a language name", () => {
     expect(languageName("not a locale")).toBe("not a locale");
+  });
+});
+
+describe("lesson shell honesty: the language of a literacy lesson (E2E-13)", () => {
+  const sage = { ...tutor, slug: "sage" as never, name: "Sage", subject: "Reading & Writing" };
+  const literacyLine = () => host.querySelector('[data-testid="lesson-literacy-language"]');
+
+  it("a Spanish reader in a Sage lesson is told, in Spanish, that it is taught in English by design", () => {
+    intl.locale = "es";
+    render(makeView({ tutor: sage, languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true } }));
+    const line = literacyLine();
+    expect(line?.getAttribute("role")).toBe("status");
+    expect(line?.textContent).toBe(
+      "Las lecciones de lectura, escritura y habla se imparten en inglés. Los menús y los botones siguen en español.",
+    );
+    // Not the temporary "in English right now" line: this is the policy, not a fallback.
+    expect(host.textContent).not.toContain("Esta lección está en inglés por ahora");
+    expect(languageLine()).toBeNull();
+  });
+
+  it("says it from the page language when the server reports no language state", () => {
+    intl.locale = "ar";
+    render(makeView({ tutor: sage, languageState: null }));
+    expect(literacyLine()?.textContent).toContain("تُقدَّم دروس القراءة والكتابة والتحدث باللغة الإنجليزية.");
+  });
+
+  it("an English page with a Spanish content request still states it, in English", () => {
+    render(makeView({ tutor: sage, languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true } }));
+    expect(literacyLine()?.textContent).toBe(
+      "Reading, writing and speech lessons are taught in English. Menus and buttons stay in English.",
+    );
+    expect(languageLine()).toBeNull();
+  });
+
+  it("an English reader in a Sage lesson is told nothing", () => {
+    render(makeView({ tutor: sage, languageState: { requestedLocale: "en", servedLocale: "en", fallbackApplied: false } }));
+    expect(literacyLine()).toBeNull();
+  });
+
+  it("a math lesson keeps the temporary fallback line, and no literacy statement", () => {
+    intl.locale = "es";
+    render(makeView({ languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true } }));
+    expect(literacyLine()).toBeNull();
+    expect(host.textContent).toContain("Esta lección está en inglés por ahora.");
   });
 });
 

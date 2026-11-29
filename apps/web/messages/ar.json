@@ -953,6 +953,17 @@
       "locked": "اختارها لك شخص بالغ",
       "schoolLocked": "حدّدتها مدرستك",
       "current": "أنت تستخدم {locale}"
+    },
+    "literacy": {
+      "title": "دروس القراءة والكتابة",
+      "statement": {
+        "reading_speech_writing": "تُقدَّم دروس القراءة والكتابة والتحدث باللغة {language}."
+      },
+      "settingsDetail": "لا يتغير ذلك باللغات التي تختارها هنا. تتبع القوائم والأزرار والرسائل إعدادات اللغة لديك.",
+      "lessonDetail": "تبقى القوائم والأزرار بلغة {yourLanguage}.",
+      "languageName": {
+        "en": "الإنجليزية"
+      }
     }
   },
   "auth": {
@@ -37173,7 +37184,17 @@
     "skillStrand": "الموضوع أو المهارة",
     "approvalStands": "تبقى الموافقة الأصلية سارية المفعول.",
     "followUpResponses": "انخفاضات المتابعة المسجلة",
-    "recordFollowUp": "سجل انخفاض المتابعة"
+    "recordFollowUp": "سجل انخفاض المتابعة",
+    "placementInUseGrade": "حاليًا تُقدَّم الدروس بمستوى الصف {level}.",
+    "placementInUseKindergarten": "حاليًا تُقدَّم الدروس بمستوى الروضة.",
+    "placementInUseUnknown": "حاليًا تبقى الدروس على المستوى الحالي.",
+    "placementProvisional": "هذا المستوى مؤقت. يستمر العمل به حتى يوافق ولي الأمر على هذا المستوى المقترح أو يرفضه.",
+    "placementProposedGrade": "تقترح هذه البطاقة مستوى الصف {level}.",
+    "placementProposedKindergarten": "تقترح هذه البطاقة مستوى الروضة.",
+    "placementReminderOnce": "أُرسل تذكير بتاريخ {date, date, medium}.",
+    "placementReminderTwice": "أُرسل تذكيران. كان آخرهما بتاريخ {date, date, medium}.",
+    "placementReminderNext": "موعد التذكير التالي هو {date, date, medium}.",
+    "placementEscalated": "بتاريخ {date, date, medium} أُبلغ بقية البالغين في فريق الرعاية بأن هذا القرار ما زال معلّقًا. ولي الأمر وحده من يقرّر."
   },
   "storyRetell": {
     "title": "مشهد القصة",

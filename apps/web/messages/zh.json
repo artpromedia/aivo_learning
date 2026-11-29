@@ -953,6 +953,17 @@
       "locked": "由家长为你设置",
       "schoolLocked": "由你的学校设置",
       "current": "你正在使用{locale}"
+    },
+    "literacy": {
+      "title": "读写课程",
+      "statement": {
+        "reading_speech_writing": "阅读、写作和口语课程以{language}授课。"
+      },
+      "settingsDetail": "这不会随您在此处选择的语言而改变。菜单、按钮和消息会遵循您的语言设置。",
+      "lessonDetail": "菜单和按钮仍然使用{yourLanguage}。",
+      "languageName": {
+        "en": "英语"
+      }
     }
   },
   "auth": {
@@ -37173,7 +37184,17 @@
     "skillStrand": "主题或技能链",
     "approvalStands": "原批准继续有效。",
     "followUpResponses": "记录的后续下降",
-    "recordFollowUp": "录得后续跌幅"
+    "recordFollowUp": "录得后续跌幅",
+    "placementInUseGrade": "目前课程按{level}年级水平进行。",
+    "placementInUseKindergarten": "目前课程按幼儿园大班水平进行。",
+    "placementInUseUnknown": "目前课程保持在当前水平。",
+    "placementProvisional": "此级别为暂定级别。在家长批准或拒绝这项级别建议之前，将继续使用该级别。",
+    "placementProposedGrade": "此卡片建议按{level}年级水平学习。",
+    "placementProposedKindergarten": "此卡片建议按幼儿园大班水平学习。",
+    "placementReminderOnce": "已于{date, date, medium}发送一次提醒。",
+    "placementReminderTwice": "已发送两次提醒。最近一次是在{date, date, medium}。",
+    "placementReminderNext": "下一次提醒定于{date, date, medium}。",
+    "placementEscalated": "已于{date, date, medium}告知照护团队中的其他成人，此事仍在等待决定。只有家长可以决定。"
   },
   "storyRetell": {
     "title": "故事场景",
