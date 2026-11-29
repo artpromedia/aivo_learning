@@ -2563,6 +2563,10 @@
           "minCases": 3
         },
         {
+          "file": "test/lj-ws3-access-barrier-route.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "test/n5-document-retention.test.ts",
           "minCases": 4
         },
