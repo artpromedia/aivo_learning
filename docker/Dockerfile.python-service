@@ -46,6 +46,10 @@ WORKDIR /app
 #      bust explicit.
 ARG GIT_COMMIT=unknown
 ENV GIT_COMMIT=${GIT_COMMIT}
+# N-10a: GIT_SHA mirrors docker/Dockerfile.service and the web image, so every
+# service's /health reports the running build as `sha` and the exact-SHA
+# candidate verifier (scripts/e2e/staging-release-verify.mjs) can compare it.
+ENV GIT_SHA=${GIT_COMMIT}
 
 # Runtime dependencies + Debian security updates. python:3.12-slim lags the
 # Debian archive between upstream rebuilds, and Build & Publish gates every

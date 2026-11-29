@@ -133,9 +133,15 @@ export async function pingEmailOutbox(
  * "degraded" over the absent Postmark token, and vice versa, while a
  * configured-but-broken credential on either provider still fails loudly.
  */
+// N-10a: the running build (docker/Dockerfile.service bakes GIT_SHA from GIT_COMMIT),
+// compared by scripts/e2e/staging-release-verify.mjs against the candidate commit.
+export function buildSha(): string | null {
+  return process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null;
+}
+
 export function registerHealthRoutes(app: FastifyInstance, db: DbLike) {
   const liveness = async (_req: any, reply: any) => {
-    reply.code(200).send({ status: "healthy", service: "comms-svc" });
+    reply.code(200).send({ status: "healthy", service: "comms-svc", sha: buildSha() });
   };
   app.get("/health", liveness);
   app.get("/healthz", liveness);
@@ -154,7 +160,7 @@ export function registerHealthRoutes(app: FastifyInstance, db: DbLike) {
         ...(sendgridRelevant ? { sendgrid: () => pingSendgrid() } : {}),
       },
     });
-    reply.code(result.status === "healthy" ? 200 : 503).send(result);
+    reply.code(result.status === "healthy" ? 200 : 503).send({ ...result, sha: buildSha() });
   };
   app.get("/api/comms/health", readiness);
 }
