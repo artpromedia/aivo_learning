@@ -24,7 +24,9 @@
  * roll back (delete the time-boxed keys) or extend once (at most 14 days).
  *
  * Usage: node scripts/ci/check-hosted-vendor-window.mjs [--now YYYY-MM-DD]
- *          [--warn-days N] [--json]
+ *          [--warn-days N] [--json | --active-ai-svc-env]
+ * --active-ai-svc-env prints the active ai-svc deadline as a single env
+ * assignment for synthetic certification, or prints nothing when closed.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -35,6 +37,7 @@ export const UNTIL_KEY = "AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL";
 export const MAX_WINDOW_DAYS = 14;
 export const DEFAULT_WARN_DAYS = 3;
 export const VALUES_DIR = "infra/helm/aivo-service";
+const AI_SVC_VALUES_FILE = `${VALUES_DIR}/values-production-ai-svc.yaml`;
 
 const TRUTHY = new Set(["1", "true", "on", "yes"]);
 const DAY_MS = 24 * 3600 * 1000;
@@ -132,6 +135,18 @@ export function checkHostedVendorWindow(layers, { today, warnDays = DEFAULT_WARN
   return { ok: findings.length === 0, today, warnDays, until, daysLeft, timeBoxed, reported, findings };
 }
 
+/** An env assignment from the reviewed ai-svc values when the window is active. */
+export function activeAiSvcHostedWindowEnv(layers, { today }) {
+  const aiSvc = layers.find(({ file }) => file === AI_SVC_VALUES_FILE);
+  if (!aiSvc) return "";
+  const [{ until: aiSvcDeadline }] = collectProductionSettings([aiSvc]);
+  const { until, daysLeft } = checkHostedVendorWindow(layers, { today });
+  if (!until || until !== aiSvcDeadline || daysLeft === null || daysLeft < 0 || daysLeft > MAX_WINDOW_DAYS) {
+    return "";
+  }
+  return `${UNTIL_KEY}=${until}`;
+}
+
 export function loadProductionLayers(root, dir = VALUES_DIR) {
   const abs = join(root, dir);
   return readdirSync(abs)
@@ -158,10 +173,11 @@ export function describeResult(result) {
 }
 
 function parseArgs(argv) {
-  const args = { now: new Date().toISOString().slice(0, 10), warnDays: DEFAULT_WARN_DAYS, json: false };
+  const args = { now: new Date().toISOString().slice(0, 10), warnDays: DEFAULT_WARN_DAYS, json: false, activeAiSvcEnv: false };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === "--json") args.json = true;
+    else if (a === "--active-ai-svc-env") args.activeAiSvcEnv = true;
     else if (a === "--now") args.now = argv[++i];
     else if (a.startsWith("--now=")) args.now = a.slice(6);
     else if (a === "--warn-days") args.warnDays = Number(argv[++i]);
@@ -175,7 +191,13 @@ function parseArgs(argv) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = parseArgs(process.argv.slice(2));
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const result = checkHostedVendorWindow(loadProductionLayers(root), { today: args.now, warnDays: args.warnDays });
-  console.log(args.json ? JSON.stringify(result, null, 2) : describeResult(result));
-  process.exit(result.ok ? 0 : 1);
+  const layers = loadProductionLayers(root);
+  if (args.activeAiSvcEnv) {
+    const assignment = activeAiSvcHostedWindowEnv(layers, { today: args.now });
+    if (assignment) console.log(assignment);
+  } else {
+    const result = checkHostedVendorWindow(layers, { today: args.now, warnDays: args.warnDays });
+    console.log(args.json ? JSON.stringify(result, null, 2) : describeResult(result));
+    process.exit(result.ok ? 0 : 1);
+  }
 }

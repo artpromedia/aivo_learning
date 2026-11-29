@@ -281,7 +281,8 @@ jobs:
       - name: Hosted-vendor production window gate
         run: |
           node scripts/ci/check-hosted-vendor-window.mjs
-          node --test scripts/ci/__tests__/check-hosted-vendor-window.test.mjs
+          node --test scripts/ci/__tests__/check-hosted-vendor-window.test.mjs \
+            scripts/ci/__tests__/agent-certification-runtime.test.mjs
 
       # C10: the rendered learning-svc Deployment, run through the service's
       # own mode and certification resolvers. Shared staging and production
@@ -2245,7 +2246,9 @@ jobs:
   # evidence). BLOCKING.
   k12-curriculum-gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Main runs #4542 and #4548 hit the 20-minute ceiling. Allow time for
+    # the clean install, planner build, and final Python checks.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -3077,6 +3080,8 @@ jobs:
           set -euo pipefail
           [[ "${AGENT_EVAL_INTERIM_MODEL}" == anthropic/?* && "${AGENT_EVAL_INTERIM_MODEL}" != *[[:space:]]* ]] || { echo "::error::AIVO_CERTIFICATION_INTERIM_MODEL must be an anthropic/ model id"; exit 1; }
           test -n "${ANTHROPIC_API_KEY}" || { echo "::error title=ANTHROPIC_API_KEY missing::the live agent eval serves through ai-svc's interim Anthropic fallback and requires the ANTHROPIC_API_KEY secret"; exit 1; }
+          hosted_window_env="$(node scripts/ci/check-hosted-vendor-window.mjs --active-ai-svc-env)"
+          test -n "${hosted_window_env}" || { echo "::error::The live agent eval requires an active committed ai-svc hosted-vendor window"; exit 1; }
           # Ephemeral shared secret for X-Internal-Auth: per run, masked.
           INTERNAL_AI_TOKEN="$(openssl rand -hex 32)"
           echo "::add-mask::${INTERNAL_AI_TOKEN}"
@@ -3092,6 +3097,7 @@ jobs:
           # turns never dial them.
           cd services/ai-svc
           nohup env \
+            "${hosted_window_env}" \
             PYTHONPATH=src \
             NODE_ENV=production \
             AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=true \
