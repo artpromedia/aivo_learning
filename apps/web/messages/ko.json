@@ -3459,7 +3459,9 @@
           "chip": "직접 선택",
           "keyword": "입력 내용으로",
           "fallback": "가장 근접한 추측"
-        }
+        },
+        "photoUnavailableLine": "지금은 사진을 읽을 수 없어요. 숙제를 직접 입력하거나, 글자가 있는 PDF를 올려 주세요.",
+        "photoUnavailableLineNoTyping": "지금은 사진을 읽을 수 없어요. 글자가 있는 PDF를 올리거나 과목을 골라 주세요."
       },
       "a11y": {
         "progressMeter": "실력 익히기 진행 상황",
@@ -6808,7 +6810,14 @@
         "assisted": "보조 연습 · 독립적 숙달에서 제외됨",
         "subjectHomework": "{subject} 숙제",
         "guidedQuestions": "질문: {count} · 강사 지도 연습",
-        "runsLabel": "교사 레슨 및 연습 실행"
+        "runsLabel": "교사 레슨 및 연습 실행",
+        "helperTitle": "숙제 도우미가 지금 할 수 없는 일",
+        "helperPhotoOff": "사진 읽기는 당분간 꺼져 있어요. {name}은(는) 숙제를 직접 입력하거나 글자가 있는 PDF를 올릴 수 있어요.",
+        "helperChatNeedsPermission": "숙제 채팅에는 보호자의 허락이 필요해요. '개인정보 및 데이터'에서 {name}의 파트너 AI를 켜 주세요.",
+        "helperChatPrivacyLink": "개인정보 및 데이터 열기",
+        "helperChatOff": "지금은 숙제 채팅을 쓸 수 없어요. {name}은(는) 단계를 따라 계속 공부할 수 있어요.",
+        "helperChatUnchecked": "지금은 숙제 채팅 상태를 확인할 수 없었어요. 나중에 다시 시도해 주세요.",
+        "helperStatusUnavailable": "숙제 도우미가 지금 무엇을 할 수 있는지 확인할 수 없었어요."
       },
       "iep": {
         "accommodations": "활성화된 편의 지원",
@@ -25305,7 +25314,9 @@
       "finishError": "지금 세션을 저장하지 못했어요 — 다시 시도해 주세요.",
       "doneTitle": "숙제 세션이 저장되었어요!",
       "doneBody": "오늘 정말 잘했어요 — 여기서 한 모든 것이 저장되었어요.",
-      "more": "다른 숙제도 도와줘"
+      "more": "다른 숙제도 도와줘",
+      "helpAskGrownUp": "채팅 도움을 받으려면 어른의 허락이 필요해요. 부모님이나 보호자가 개인정보 설정에서 AI 도움을 허용할 수 있어요. 단계는 계속 풀 수 있어요.",
+      "helpKeepWorking": "지금은 채팅 도움을 쓸 수 없어요. 단계를 계속 풀 수 있고, 하던 작업도 그대로 있어요."
     },
     "workspace": {
       "questionCount": "{m}개 중 {n}번 문제",

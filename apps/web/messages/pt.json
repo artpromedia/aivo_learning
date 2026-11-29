@@ -3459,7 +3459,9 @@
           "chip": "escolhido por você",
           "keyword": "pelo que você escreveu",
           "fallback": "meu melhor palpite"
-        }
+        },
+        "photoUnavailableLine": "A leitura de fotos está desligada agora. Digite sua lição ou envie um PDF que tenha texto.",
+        "photoUnavailableLineNoTyping": "A leitura de fotos está desligada agora. Envie um PDF que tenha texto ou escolha a matéria."
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",
@@ -6808,7 +6810,14 @@
         "assisted": "Prática assistida · excluída do domínio independente",
         "subjectHomework": "Lição de casa {subject}",
         "guidedQuestions": "Perguntas: {count} · Prática guiada do tutor",
-        "runsLabel": "Aulas e exercícios práticos do tutor"
+        "runsLabel": "Aulas e exercícios práticos do tutor",
+        "helperTitle": "O que o Ajudante de Lição não pode fazer agora",
+        "helperPhotoOff": "A leitura de fotos está desligada por enquanto. {name} pode digitar a lição ou enviar um PDF que tenha texto.",
+        "helperChatNeedsPermission": "O chat da lição precisa da sua permissão. Ative a IA parceira para {name} em Privacidade e dados.",
+        "helperChatPrivacyLink": "Abrir Privacidade e dados",
+        "helperChatOff": "O chat da lição não está disponível agora. {name} ainda pode seguir os passos.",
+        "helperChatUnchecked": "Não conseguimos verificar o chat da lição agora. Tente novamente mais tarde.",
+        "helperStatusUnavailable": "Não conseguimos verificar o que o Ajudante de Lição pode fazer agora."
       },
       "iep": {
         "accommodations": "Acomodações ativas",
@@ -25305,7 +25314,9 @@
       "finishError": "Não conseguimos salvar sua sessão agora — tente de novo.",
       "doneTitle": "Sessão de tarefa salva!",
       "doneBody": "Ótimo trabalho hoje — tudo o que você fez aqui foi salvo.",
-      "more": "Ajudar com mais tarefas"
+      "more": "Ajudar com mais tarefas",
+      "helpAskGrownUp": "A ajuda do chat precisa da permissão de um adulto. Um responsável pode permitir a ajuda de IA nas configurações de Privacidade. Você pode continuar trabalhando nos passos.",
+      "helpKeepWorking": "A ajuda do chat não está disponível agora. Você pode continuar trabalhando nos passos, e seu trabalho continua aqui."
     },
     "workspace": {
       "questionCount": "Questão {n} de {m}",

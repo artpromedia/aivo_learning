@@ -3262,7 +3262,14 @@
         "assisted": "Assisted practice · excluded from independent mastery",
         "subjectHomework": "{subject} homework",
         "guidedQuestions": "Questions: {count} · Guided tutor practice",
-        "runsLabel": "Tutor Lesson & Practice Runs"
+        "runsLabel": "Tutor Lesson & Practice Runs",
+        "helperTitle": "What the Homework Helper can't do right now",
+        "helperPhotoOff": "Photo reading is off for now. {name} can type homework or upload a PDF that has text.",
+        "helperChatNeedsPermission": "Homework chat needs your permission. Turn on partner AI for {name} in Privacy & data.",
+        "helperChatPrivacyLink": "Open Privacy & data",
+        "helperChatOff": "Homework chat isn't available right now. {name} can still work through the steps.",
+        "helperChatUnchecked": "We couldn't check homework chat just now. Try again later.",
+        "helperStatusUnavailable": "We couldn't check what the Homework Helper can do right now."
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
@@ -7461,7 +7468,9 @@
           "chip": "picked by you",
           "keyword": "matched from what you wrote",
           "fallback": "my best guess"
-        }
+        },
+        "photoUnavailableLine": "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
+        "photoUnavailableLineNoTyping": "Photo reading is off right now. Upload a PDF that has text, or pick the subject."
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -10429,7 +10438,9 @@
       "finishError": "We couldn’t save your session just now, please try again.",
       "doneTitle": "Homework session saved!",
       "doneBody": "Great work today, everything you did here was saved.",
-      "more": "Help with more homework"
+      "more": "Help with more homework",
+      "helpAskGrownUp": "Chat help needs a grown-up's OK. A parent or guardian can allow AI help in Privacy settings. You can keep working on the steps.",
+      "helpKeepWorking": "Chat help isn't available right now. You can keep working through the steps, and your work is still here."
     },
     "workspace": {
       "questionCount": "Question {n} of {m}",

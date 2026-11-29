@@ -42,6 +42,7 @@ import {
 import type { LearnerSupportProfile } from "@/components/home/contract";
 import * as api from "@/lib/api";
 import type { HomeworkSessionStateSnapshot } from "@/lib/api";
+import { homeworkChatFailureOf, type HomeworkChatFailure, type HomeworkHelperChatState } from "@/lib/api/homework-help";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import { cn } from "@/lib/cn";
 import { useSpeech, useSpeechRecognition } from "@/lib/useSpeech";
@@ -105,7 +106,12 @@ export interface HomeworkWorkspaceProps {
   /** Subject tutor resolved from the session's tutorSku, null when unknown. */
   tutor: TutorShellDefinition | null;
   onSessionState?: (snapshot: HomeworkSessionStateSnapshot) => void;
+  /** E2E-02: whether helper chat can answer for this learner now (capabilities), null when unknown. */
+  helperChat?: HomeworkHelperChatState | null;
 }
+
+/** A failure that carries no typed block: offer the retry (try_again). */
+const UNTYPED_CHAT_FAILURE: HomeworkChatFailure = { nextStep: "try_again", cue: null };
 
 export function HomeworkWorkspace({
   learnerId,
@@ -116,6 +122,7 @@ export function HomeworkWorkspace({
   profile,
   tutor,
   onSessionState,
+  helperChat = null,
 }: HomeworkWorkspaceProps) {
   const t = useTranslations("homeworkHelper.workspace");
   const tl = useTranslations("homeworkHelper.chatPanel");
@@ -240,7 +247,8 @@ export function HomeworkWorkspace({
   );
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
-  const [chatError, setChatError] = React.useState(false);
+  // E2E-02: why the last turn was not answered (null: it was), never a bare boolean.
+  const [chatError, setChatError] = React.useState<HomeworkChatFailure | null>(null);
   const [workMessage, setWorkMessage] = React.useState<string | null>(null);
   const [solutionReply, setSolutionReply] = React.useState<
     NonNullable<HomeworkChatMessage["solutionReveal"]> | null
@@ -523,7 +531,7 @@ export function HomeworkWorkspace({
     const itemNumber = String(homeworkProblemNumber(requestProblem, requestQuestionNumber));
     if (workbench.hasServerWork && !(await workbench.flushItem(requestProblem, requestIndex))) {
       setComposer(visibleText);
-      setChatError(true);
+      setChatError(UNTYPED_CHAT_FAILURE);
       setCheckingStep(false);
       return;
     }
@@ -533,7 +541,7 @@ export function HomeworkWorkspace({
     const requestQuestionRevision = requestProblem?.questionRevision;
     const requestWorkRevision = record?.workRevision;
     setWorkMessage(null);
-    setChatError(false);
+    setChatError(null);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
     const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
@@ -592,7 +600,7 @@ export function HomeworkWorkspace({
       } else if (code === "stale_question_revision") {
         await workbench.refreshSessionState();
         router.refresh();
-        setChatError(true);
+        setChatError(UNTYPED_CHAT_FAILURE);
       } else {
         if (code === "stale_work_revision" || code === "work_rebind_required") {
           await workbench.reloadItem(itemNumber);
@@ -607,7 +615,7 @@ export function HomeworkWorkspace({
           await workbench.refreshSessionState();
           setWorkMessage(t("workQuestionChanged"));
         }
-        setChatError(true);
+        setChatError(homeworkChatFailureOf(res.error));
       }
       if (opts.isCheck) setCheckSentFor(null);
     }
@@ -616,7 +624,7 @@ export function HomeworkWorkspace({
   const checkMyThinking = async () => {
     if (workbench.hasServerWork) {
       if (!(await workbench.flushItem(problem, index))) {
-        setChatError(true);
+        setChatError(UNTYPED_CHAT_FAILURE);
         return;
       }
       const itemNumber = String(homeworkProblemNumber(problem, questionNumber));
@@ -1786,6 +1794,7 @@ export function HomeworkWorkspace({
               messages={chatMessages}
               thinking={thinking}
               chatError={chatError}
+              helperChat={helperChat}
               composer={composer}
               onComposerChange={setComposer}
               onSend={() => {

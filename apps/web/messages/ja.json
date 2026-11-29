@@ -3459,7 +3459,9 @@
           "chip": "あなたがえらんだ",
           "keyword": "かきこみから",
           "fallback": "いちばんちかいおう"
-        }
+        },
+        "photoUnavailableLine": "今は写真の読み取りが使えないよ。宿題を入力するか、文字が入ったPDFをアップロードしてね。",
+        "photoUnavailableLineNoTyping": "今は写真の読み取りが使えないよ。文字が入ったPDFをアップロードするか、教科を選んでね。"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -6808,7 +6810,14 @@
         "assisted": "支援された練習 · 独立した習得から除外される",
         "subjectHomework": "{subject}の宿題",
         "guidedQuestions": "質問: {count} · ガイド付き家庭教師の練習",
-        "runsLabel": "家庭教師のレッスンと練習走行"
+        "runsLabel": "家庭教師のレッスンと練習走行",
+        "helperTitle": "宿題ヘルパーが今できないこと",
+        "helperPhotoOff": "写真の読み取りは現在オフです。{name}さんは宿題を入力するか、文字が入ったPDFをアップロードできます。",
+        "helperChatNeedsPermission": "宿題チャットには保護者の許可が必要です。「プライバシーとデータ」で{name}さんのパートナーAIをオンにしてください。",
+        "helperChatPrivacyLink": "プライバシーとデータを開く",
+        "helperChatOff": "宿題チャットは現在ご利用いただけません。{name}さんはステップに沿って取り組みを続けられます。",
+        "helperChatUnchecked": "宿題チャットの状態を確認できませんでした。しばらくしてからもう一度お試しください。",
+        "helperStatusUnavailable": "宿題ヘルパーが今できることを確認できませんでした。"
       },
       "iep": {
         "accommodations": "有効な配慮",
@@ -25305,7 +25314,9 @@
       "finishError": "いまセッションを保存できなかったよ — もう一度ためしてね。",
       "doneTitle": "宿題セッションを保存したよ！",
       "doneBody": "今日はよくがんばったね — ここでやったことはぜんぶ保存されたよ。",
-      "more": "ほかの宿題も手伝って"
+      "more": "ほかの宿題も手伝って",
+      "helpAskGrownUp": "チャットのヘルプには大人のOKが必要だよ。保護者の人がプライバシー設定でAIのヘルプを許可できるよ。ステップはこのまま続けられるよ。",
+      "helpKeepWorking": "今はチャットのヘルプが使えないよ。ステップを続けて進められるし、作業もそのまま残っているよ。"
     },
     "workspace": {
       "questionCount": "問題 {n} / {m}",

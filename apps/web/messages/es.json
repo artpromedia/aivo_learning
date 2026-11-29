@@ -3513,7 +3513,9 @@
           "chip": "elegido por ti",
           "keyword": "según lo que escribiste",
           "fallback": "mi mejor suposición"
-        }
+        },
+        "photoUnavailableLine": "La lectura de fotos está desactivada por ahora. Escribe tu tarea o sube un PDF que tenga texto.",
+        "photoUnavailableLineNoTyping": "La lectura de fotos está desactivada por ahora. Sube un PDF que tenga texto o elige la materia."
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",
@@ -6862,7 +6864,14 @@
         "assisted": "Práctica con ayuda · excluida del dominio independiente",
         "subjectHomework": "Tarea de {subject}",
         "guidedQuestions": "Preguntas: {count} · Práctica guiada con tutor",
-        "runsLabel": "Sesiones de lecciones y práctica con tutor"
+        "runsLabel": "Sesiones de lecciones y práctica con tutor",
+        "helperTitle": "Lo que el Asistente de tareas no puede hacer ahora",
+        "helperPhotoOff": "La lectura de fotos está desactivada por ahora. {name} puede escribir la tarea o subir un PDF que tenga texto.",
+        "helperChatNeedsPermission": "El chat de tareas necesita tu permiso. Activa la IA de socios para {name} en Privacidad y datos.",
+        "helperChatPrivacyLink": "Abrir Privacidad y datos",
+        "helperChatOff": "El chat de tareas no está disponible ahora. {name} puede seguir trabajando en los pasos.",
+        "helperChatUnchecked": "No pudimos comprobar el chat de tareas en este momento. Inténtalo más tarde.",
+        "helperStatusUnavailable": "No pudimos comprobar qué puede hacer el Asistente de tareas en este momento."
       },
       "iep": {
         "accommodations": "Adaptaciones activas",
@@ -25359,7 +25368,9 @@
       "finishError": "No pudimos guardar tu sesión ahora; inténtalo de nuevo.",
       "doneTitle": "¡Sesión de tarea guardada!",
       "doneBody": "Gran trabajo hoy: todo lo que hiciste aquí quedó guardado.",
-      "more": "Ayuda con más tarea"
+      "more": "Ayuda con más tarea",
+      "helpAskGrownUp": "La ayuda del chat necesita el permiso de un adulto. Tu mamá, tu papá o quien te cuida puede permitir la ayuda de IA en la configuración de Privacidad. Puedes seguir trabajando en los pasos.",
+      "helpKeepWorking": "La ayuda del chat no está disponible ahora. Puedes seguir trabajando en los pasos, y tu trabajo sigue aquí."
     },
     "workspace": {
       "questionCount": "Pregunta {n} de {m}",

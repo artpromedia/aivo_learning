@@ -3459,7 +3459,9 @@
           "chip": "你自己选的",
           "keyword": "根据你写的",
           "fallback": "最接近的猜测"
-        }
+        },
+        "photoUnavailableLine": "现在无法读取照片。请输入你的作业，或上传带文字的 PDF。",
+        "photoUnavailableLineNoTyping": "现在无法读取照片。请上传带文字的 PDF，或选择科目。"
       },
       "a11y": {
         "progressMeter": "技能掌握进度",
@@ -6808,7 +6810,14 @@
         "assisted": "辅助练习·排除在独立掌握之外",
         "subjectHomework": "{subject}作业",
         "guidedQuestions": "问题：{count}·指导导师练习",
-        "runsLabel": "导师课程和练习"
+        "runsLabel": "导师课程和练习",
+        "helperTitle": "作业助手目前无法做到的事",
+        "helperPhotoOff": "照片读取暂时关闭。{name} 可以输入作业，或上传带文字的 PDF。",
+        "helperChatNeedsPermission": "作业聊天需要您的许可。请在“隐私与数据”中为 {name} 开启合作方 AI。",
+        "helperChatPrivacyLink": "打开隐私与数据",
+        "helperChatOff": "作业聊天现在不可用。{name} 仍可以按步骤继续完成。",
+        "helperChatUnchecked": "暂时无法检查作业聊天。请稍后再试。",
+        "helperStatusUnavailable": "暂时无法检查作业助手现在能做什么。"
       },
       "iep": {
         "accommodations": "生效中的支持措施",
@@ -25305,7 +25314,9 @@
       "finishError": "现在没能保存你的会话——请再试一次。",
       "doneTitle": "作业辅导已保存！",
       "doneBody": "今天做得真棒——你在这里做的一切都保存好了。",
-      "more": "帮我做更多作业"
+      "more": "帮我做更多作业",
+      "helpAskGrownUp": "聊天帮助需要大人同意。家长或监护人可以在隐私设置中允许 AI 帮助。你可以继续按步骤做题。",
+      "helpKeepWorking": "聊天帮助现在不可用。你可以继续按步骤做题，你的作业内容都还在。"
     },
     "workspace": {
       "questionCount": "第 {n} 题，共 {m} 题",

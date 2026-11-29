@@ -3459,7 +3459,9 @@
           "chip": "choisi par toi",
           "keyword": "d’après ton texte",
           "fallback": "ma meilleure estimation"
-        }
+        },
+        "photoUnavailableLine": "La lecture des photos est désactivée pour le moment. Écris tes devoirs, ou envoie un PDF qui contient du texte.",
+        "photoUnavailableLineNoTyping": "La lecture des photos est désactivée pour le moment. Envoie un PDF qui contient du texte, ou choisis la matière."
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",
@@ -6808,7 +6810,14 @@
         "assisted": "Pratique assistée · exclus de la maîtrise indépendante",
         "subjectHomework": "Devoirs {subject}",
         "guidedQuestions": "Questions : {count} · Pratique guidée du tuteur",
-        "runsLabel": "Cours de tuteur et courses pratiques"
+        "runsLabel": "Cours de tuteur et courses pratiques",
+        "helperTitle": "Ce que l’Aide aux devoirs ne peut pas faire pour le moment",
+        "helperPhotoOff": "La lecture des photos est désactivée pour le moment. {name} peut taper ses devoirs ou envoyer un PDF qui contient du texte.",
+        "helperChatNeedsPermission": "Le chat des devoirs a besoin de votre autorisation. Activez l’IA partenaire pour {name} dans Confidentialité et données.",
+        "helperChatPrivacyLink": "Ouvrir Confidentialité et données",
+        "helperChatOff": "Le chat des devoirs n’est pas disponible pour le moment. {name} peut continuer à avancer dans les étapes.",
+        "helperChatUnchecked": "Nous n’avons pas pu vérifier le chat des devoirs. Réessayez plus tard.",
+        "helperStatusUnavailable": "Nous n’avons pas pu vérifier ce que l’Aide aux devoirs peut faire pour le moment."
       },
       "iep": {
         "accommodations": "Aménagements actifs",
@@ -25305,7 +25314,9 @@
       "finishError": "Impossible d’enregistrer ta session pour l’instant — réessaie.",
       "doneTitle": "Session de devoirs enregistrée !",
       "doneBody": "Bravo pour aujourd’hui — tout ce que tu as fait ici est enregistré.",
-      "more": "Aider avec d’autres devoirs"
+      "more": "Aider avec d’autres devoirs",
+      "helpAskGrownUp": "L’aide par chat a besoin de l’accord d’un adulte. Un parent ou un tuteur peut autoriser l’aide de l’IA dans les paramètres de confidentialité. Tu peux continuer à travailler sur les étapes.",
+      "helpKeepWorking": "L’aide par chat n’est pas disponible pour le moment. Tu peux continuer à travailler sur les étapes, et ton travail est toujours là."
     },
     "workspace": {
       "questionCount": "Question {n} sur {m}",
