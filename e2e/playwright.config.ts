@@ -37,6 +37,7 @@ const STAGING_FIXTURE_SPECS =
   /tests[\\/]staging[\\/](focus-browser-strict-lock|notification-destinations|invitation-identity-acceptance|invitation-collaboration-acceptance)\.spec\.ts/;
 const HOMEWORK_OVERSIGHT_SPEC =
   /tests[\\/]staging[\\/]homework-oversight[\\/]family-sharing\.spec\.ts$/;
+const CANONICAL_IEP_S12_SPEC = /tests[\\/]staging[\\/]iep-canonical-s12\.spec\.ts$/;
 
 /**
  * Browser-provisioning escape hatch. CI runs `npx playwright install chromium`,
@@ -185,7 +186,19 @@ export default defineConfig({
         /exchange-fault-isolated\.spec\.ts/,
         STAGING_FIXTURE_SPECS,
         HOMEWORK_OVERSIGHT_SPEC,
+        CANONICAL_IEP_S12_SPEC,
       ],
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    {
+      name: "staging-iep-s12-chromium",
+      testMatch: CANONICAL_IEP_S12_SPEC,
+      retries: 0,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

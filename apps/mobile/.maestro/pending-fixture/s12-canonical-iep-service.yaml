@@ -1,0 +1,56 @@
+appId: com.aivo.mobile
+name: s12-canonical-iep-service
+tags:
+  - therapist
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Therapist"
+      ROLE_ID: "auth-role-therapist"
+      EMAIL: ${MAESTRO_S12_THERAPIST_EMAIL}
+      PASSWORD: ${MAESTRO_S12_THERAPIST_PASSWORD}
+- tapOn: "Sessions"
+- extendedWaitUntil:
+    visible:
+      id: "iep-service-log-open"
+    timeout: 30000
+- tapOn:
+    id: "iep-service-log-open"
+- scrollUntilVisible:
+    element:
+      id: "iep-service-prescription-${MAESTRO_S12_PRESCRIPTION_ID}"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "iep-service-prescription-${MAESTRO_S12_PRESCRIPTION_ID}"
+- tapOn:
+    id: "iep-service-log-scheduled"
+- inputText: ${MAESTRO_S12_SERVICE_DATETIME}
+- assertVisible:
+    id: "iep-service-log-scheduled"
+    text: ${MAESTRO_S12_SERVICE_DATETIME}
+- scrollUntilVisible:
+    element:
+      id: "iep-service-log-minutes"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "iep-service-log-minutes"
+- inputText: "15"
+- assertVisible:
+    id: "iep-service-log-minutes"
+    text: "15"
+- tapOn: "Learner attended"
+- scrollUntilVisible:
+    element:
+      id: "iep-service-log-submit"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "iep-service-log-submit"
+- extendedWaitUntil:
+    visible:
+      id: "iep-service-log-receipt"
+    timeout: 30000
+- assertVisible: "Delivered 15 min.*"
