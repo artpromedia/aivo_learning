@@ -4192,5 +4192,29 @@
     },
     "getHint": "Pedir uma dica",
     "noScore": "Este passo não muda sua pontuação"
+  },
+  "homeworkHelperAvailability": {
+    "intake": {
+      "photoOff": "Não conseguimos ler fotos agora. Digite seu dever ou envie um PDF que tenha texto.",
+      "choosePdf": "Enviar um PDF"
+    },
+    "chat": {
+      "askGrownUp": "A ajuda por chat precisa primeiro da permissão de um adulto. Um responsável pode permitir a ajuda de IA em Privacidade.",
+      "keepWorking": "A ajuda por chat está desligada agora. Você pode continuar seguindo os passos.",
+      "cueLabel": "Tente isto"
+    },
+    "parent": {
+      "title": "O que a Ajuda com o dever pode fazer agora",
+      "loading": "Verificando a Ajuda com o dever…",
+      "typedOn": "{name} sempre pode digitar o dever.",
+      "photoOff": "A leitura de fotos está desligada agora. {name} pode digitar o dever ou enviar um PDF que tenha texto.",
+      "chatNeedsPermission": "A ajuda por chat precisa da sua permissão. Em Privacidade, escolha “Permitir IA parceira” para {name}.",
+      "openPrivacy": "Abrir Privacidade",
+      "chatOff": "A ajuda por chat está desligada por enquanto. {name} ainda pode seguir os passos.",
+      "chatTryAgain": "A ajuda por chat teve um problema agora. Pode funcionar se {name} tentar de novo.",
+      "allOn": "Dever digitado, leitura de fotos e ajuda por chat estão ligados para {name}.",
+      "loadFailed": "Não conseguimos verificar a Ajuda com o dever para {name} agora.",
+      "retry": "Tentar de novo"
+    }
   }
 }

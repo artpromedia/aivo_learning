@@ -4192,5 +4192,29 @@
     },
     "getHint": "Hinweis holen",
     "noScore": "Dieser Schritt ändert deine Punktzahl nicht"
+  },
+  "homeworkHelperAvailability": {
+    "intake": {
+      "photoOff": "Fotos können gerade nicht gelesen werden. Tippe deine Hausaufgabe ein oder lade ein PDF mit Text hoch.",
+      "choosePdf": "PDF hochladen"
+    },
+    "chat": {
+      "askGrownUp": "Für die Chat-Hilfe muss zuerst ein Erwachsener zustimmen. Ein Elternteil oder Erziehungsberechtigter kann KI-Hilfe unter Datenschutz erlauben.",
+      "keepWorking": "Die Chat-Hilfe ist gerade aus. Du kannst mit den Schritten weiterarbeiten.",
+      "cueLabel": "Probier das als Nächstes"
+    },
+    "parent": {
+      "title": "Was die Hausaufgabenhilfe gerade kann",
+      "loading": "Hausaufgabenhilfe wird geprüft…",
+      "typedOn": "{name} kann Hausaufgaben immer eintippen.",
+      "photoOff": "Das Lesen von Fotos ist gerade aus. {name} kann die Hausaufgabe eintippen oder ein PDF mit Text hochladen.",
+      "chatNeedsPermission": "Die Chat-Hilfe braucht Ihre Erlaubnis. Wählen Sie unter Datenschutz „Partner-KI zulassen“ für {name}.",
+      "openPrivacy": "Datenschutz öffnen",
+      "chatOff": "Die Chat-Hilfe ist vorerst aus. {name} kann trotzdem mit den Schritten weiterarbeiten.",
+      "chatTryAgain": "Bei der Chat-Hilfe gab es gerade ein Problem. Es kann klappen, wenn {name} es noch einmal versucht.",
+      "allOn": "Getippte Hausaufgaben, Fotolesen und Chat-Hilfe sind für {name} an.",
+      "loadFailed": "Wir konnten die Hausaufgabenhilfe für {name} gerade nicht prüfen.",
+      "retry": "Erneut versuchen"
+    }
   }
 }

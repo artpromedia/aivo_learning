@@ -103,6 +103,31 @@ maestro test apps/mobile/.maestro/pending-fixture/e2e10-p4-first-lesson-after-di
 
 Move it into `acceptance/` once the fixture exists and the run passes.
 
+## Homework Helper variants (CC-1, tag: `unscheduled`)
+
+Two variants of journey `homework-open-session-start` (finding E2E-02) are
+written and have not run on a device:
+
+| Flow | Covers | Needs |
+| --- | --- | --- |
+| `homework-typed-entry-guided.yaml` | The typed `homework.ready` assignment opens with its three studio phases; the helper answers a hint request with a coaching reply; a request for the answer gets a reply that does not state the result of 12 + 7. | `MAESTRO_ASSIGNMENT_ID` with the fixture's default problems, and a tenant whose typed homework chat can be served (an owned model, or the hosted backup inside the window with guardian `third_party_ai` consent). |
+| `homework-photo-unavailable-typed-entry.yaml` | With photo reading unavailable, the intake shows `homework-photo-unavailable`, no camera or gallery control, and a typed problem is detected with no error state; the flow then rejects the intake. | An environment where `GET /api/tutors/homework/capabilities` answers `ocr: "unavailable"`, and a learner profile with a typed path. |
+
+Both are tagged `unscheduled` (`UNSCHEDULED_TAGS` in `scripts/e2e-plan.mjs`):
+every planned lane excludes them on both platforms. They write learner
+alpha's homework state, so they belong to the `learner-work` group, and that
+unit has no room left in its lease window. Run them by file, through the
+secure PIN wrapper:
+
+```bash
+MAESTRO_LEARNER_PIN=… node scripts/ci/run-maestro-with-secure-pin.mjs --require-pin -- \
+  maestro test apps/mobile/.maestro/flows/homework-typed-entry-guided.yaml \
+  -e MAESTRO_PARENT_EMAIL=… -e MAESTRO_PARENT_PASSWORD=… \
+  -e MAESTRO_LEARNER_NAME=… -e MAESTRO_ASSIGNMENT_ID=…
+```
+
+Remove the tag once each flow has a lane and a measured timing baseline.
+
 ## Reliable typed text entry
 
 Fields typed through `helpers/type-verified.yaml` must be uncontrolled with a stable `defaultValue`: use a string literal or an `initial*` value captured once. RN re-sends a state-bound default on every render, making it behave as controlled and allowing iOS to reorder typed text; the contract test enforces this.
@@ -265,6 +290,7 @@ seeded backend — the flow proves the whole chain into the signed-in shell.
 | `session-review` | Completed session review and honest not-found deep link. |
 | `classroom-sync` | Teacher weekly classroom freshness/results card and web handoff; no mobile sync trigger exists. |
 | `parent-curriculum-sources-plans` | (Android, verified-link entry) Parent Curriculum tab: this week's effective sources answer with a known source kind; the weekly plans panel loads, offers the add control to the guardian, and its composer refuses an empty save; Cancel and the toggle close it. Never saves. |
+| `homework-typed-entry-guided` / `homework-photo-unavailable-typed-entry` | (unscheduled, written not run) CC-1 variants of `homework-open-session-start`: a typed assignment is coached without the answer; with photo reading unavailable the intake offers no photo control and typed entry works. See "Homework Helper variants". |
 
 Both learner-edit deep-link flows scroll to **Save changes** after the date-of-birth
 and grade controls. They assert the writable form but never submit it.

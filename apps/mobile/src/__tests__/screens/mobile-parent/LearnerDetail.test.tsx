@@ -6,6 +6,7 @@ const mockSetScreen = jest.fn();
 const mockSetDetail = jest.fn();
 const mockListHomework = jest.fn();
 const mockInviteParent = jest.fn();
+const mockNavigate = jest.fn();
 let mockRole: "parent" | "teacher" = "parent";
 let mockDetail = { kind: "learner", id: "learner-1", title: "Maya R." };
 jest.mock("@mobile/shared", () => ({
@@ -25,7 +26,8 @@ jest.mock("@mobile/AppContext", () => ({
     setDetail: mockSetDetail,
     role: mockRole,
     setScreen: mockSetScreen,
-    navigate: jest.fn(),
+    navigate: mockNavigate,
+    currentUser: { userId: "parent-1" },
   }),
   useLearnerApiId: () => "learner-1",
   useRouteIntent: () => null,
@@ -126,4 +128,45 @@ test("requires a parent for district placement and invites within the selected l
 
   expect(await screen.findByText("mobile.pages.learnerDetail.inviteSent")).toBeTruthy();
   expect(mockInviteParent).toHaveBeenCalledWith({ learnerId: "learner-1", parentEmail: "parent@example.test" });
+});
+
+test("E2E-02: the parent's homework tab says what the Homework Helper cannot do for this child, with a route to Privacy", async () => {
+  mockNavigate.mockClear();
+  mockUseData.mockImplementation((_load, deps, initial) => {
+    // HomeworkHelperStatus reads the signed-in parent's homework list (deps: [parentId]).
+    if (Array.isArray(deps) && deps[0] === "parent-1") {
+      return {
+        status: "success",
+        reload,
+        data: [{
+          learnerId: "learner-1",
+          photoReading: false,
+          helperChat: { contract: "homework-help-availability/1", state: "unavailable", reason: "guardian_consent_required", nextStep: "ask_grown_up", servedBy: null },
+        }],
+      };
+    }
+    return {
+      status: "success", reload,
+      data: initial === undefined ? { id: "learner-1", firstName: "Maya", lastName: "R.", status: "active" } : initial,
+    };
+  });
+  render(<LearnerDetail />);
+  fireEvent.press(screen.getByTestId("learner-detail-tab-homework"));
+  expect(await screen.findByTestId("learner-detail-helper-status")).toBeTruthy();
+  expect(screen.getByTestId("learner-detail-helper-photo-off")).toBeTruthy();
+  expect(screen.getByTestId("learner-detail-helper-chat-needs-permission")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("learner-detail-helper-open-privacy"));
+  expect(mockNavigate).toHaveBeenCalledWith("privacy");
+});
+
+test("E2E-02: a teacher's homework tab does not show the parent's Homework Helper panel", async () => {
+  mockRole = "teacher";
+  mockUseData.mockImplementation((_load, _deps, initial) => ({
+    status: "success", reload,
+    data: initial === undefined ? { id: "learner-1", firstName: "Maya", lastName: "R.", status: "active" } : initial,
+  }));
+  mockListHomework.mockResolvedValue({ status: "success", data: [] });
+  render(<LearnerDetail />);
+  fireEvent.press(screen.getByTestId("learner-detail-tab-homework"));
+  expect(screen.queryByTestId("learner-detail-helper-status")).toBeNull();
 });
