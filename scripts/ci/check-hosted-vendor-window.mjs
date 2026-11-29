@@ -150,7 +150,7 @@ export function describeResult(result) {
   );
   lines.push(result.timeBoxed.length ? `  time-boxed hosted settings:\n    ${where(result.timeBoxed)}` : "  time-boxed hosted settings: none");
   if (result.reported.length) {
-    lines.push(`  legacy hosted text fallback (not date-checked unless time-boxed in code, N-01):\n    ${where(result.reported)}`);
+    lines.push(`  legacy hosted text fallback (inert in production outside the window under D1, N-01):\n    ${where(result.reported)}`);
   }
   for (const f of result.findings) lines.push(`  FAIL ${f.rule}: ${f.message}`);
   lines.push(result.ok ? "  OK" : "  see docs/aivo-model-program/serve-today-2026-11-28/hosted-window-runbook.md");
