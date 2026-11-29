@@ -102,6 +102,15 @@ services/tutor-svc$ tsx --test tests/cc1-homework-help-unavailable.test.ts
 services/tutor-svc$ tsx --test tests/*.test.ts      (after 2afc47b2)
 # tests 2139  # pass 2024  # fail 1  # skipped 114
 
+services/tutor-svc$ tsx --test tests/*.test.ts      (with the section 4 change)
+# tests 2144  # pass 2029  # fail 1  # skipped 114
+
+services/responsible-ai-svc$ vitest run
+Test Files 11 passed (11)   Tests 88 passed (88)
+
+services/learning-svc$ tsx --test tests/c3-homework-program-release.test.ts          # pass 9   # fail 0
+services/learning-svc$ tsx --test evals/__tests__/bx09-no-answer-leakage.test.ts     # pass 14  # fail 0
+
 services/tutor-svc$ tsc --noEmit -p .     no output (clean)
 ```
 
