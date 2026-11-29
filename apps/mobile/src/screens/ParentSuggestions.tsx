@@ -6,6 +6,7 @@ import { Icon } from "@mobile/icons";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
+import { PlacementInUse } from "@mobile/components/PlacementInUse";
 import { resolveDeepRoute } from "@mobile/routeParity";
 import { renderSuggestionValue, usePendingSuggestions, useSuggestionConnection } from "@mobile/lib/parentSuggestions";
 import { listPendingProfileRecommendations, type ProfileRecommendation } from "@/lib/api/recommendation-approvals";
@@ -99,6 +100,7 @@ function SuggestionEntries({ learnerId, connection, read }: {
   return <View testID="suggestions-list" style={suggestionStyles.stack}>{rows.map(row => <View key={row.id} testID={`suggestion-row-${row.id}`} style={suggestionStyles.card}>
     <Icon name="brain" color={C.actionBg} /><Text style={suggestionStyles.heading}>{row.title}</Text><Text style={suggestionStyles.text}>{row.parentSummary}</Text>
     <SuggestionChange from={row.currentValue} to={row.proposedValue} />
+    <PlacementInUse recommendation={row} />
     <SuggestionButton id={`suggestion-open-${row.id}`} label={t("review")} onPress={() => {
       const route = resolveDeepRoute("parent", ["parent", "learners", learnerId], { query: { recommendation: row.id } });
       if (route?.status === "match") navigate(route.intent.screen, { intent: route.intent });

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { DifficultyDecision } from "@mobile/components/DifficultyDecision";
+import { PlacementInUse } from "@mobile/components/PlacementInUse";
 import { View } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -122,6 +123,7 @@ export function SuggestionDetailContent({ learnerId, id }: { learnerId: string; 
   return <View testID="suggestions-detail" style={s.stack}>
     <Text style={s.heading}>{row.title}</Text><Text style={s.heading}>{t("why")}</Text><Text testID="suggestions-why" style={s.text}>{row.parentSummary}</Text>
     <SuggestionChange from={row.currentValue} to={row.proposedValue} />
+    <PlacementInUse recommendation={row} />
     <Text style={s.text}>{t("declineEffect")}</Text><Text style={s.text}>{t("approvalRule")}</Text>
     {connection.offline ? <SuggestionState kind="offline" onRetry={retryConnection} /> : null}
     {state ? <SuggestionState kind={state} reason={reason} onRetry={state === "stale" ? retryRead : undefined} /> : null}
