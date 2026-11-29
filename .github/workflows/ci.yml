@@ -2245,7 +2245,9 @@ jobs:
   # evidence). BLOCKING.
   k12-curriculum-gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Main runs #4542 and #4548 hit the 20-minute ceiling. Allow time for
+    # the clean install, planner build, and final Python checks.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
