@@ -42,6 +42,7 @@ import {
   Coffee,
   Palette,
   ShieldAlert,
+  Volume2,
 } from "lucide-react";
 import { DialogTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
@@ -224,6 +225,10 @@ function LegacyAdaptiveBaselineRunner({
   const tOffline = useTranslations("staffIep.case.header.saveChip");
   const isLearner = context === "learner";
   const isSchoolProctor = context === "school_proctor";
+  // LJ WS3 / C-A4: the serving provenance chip ("reviewed_bank · frozen item
+  // 4") is engineering text. Learner and parent surfaces never show it; the
+  // school facilitator's proctored view keeps it for support.
+  const showProvenance = isSchoolProctor;
   /** Context-aware copy: learner variant when one exists, shared string otherwise. */
   const c = React.useCallback(
     (key: string, values?: Record<string, string | number>) =>
@@ -337,6 +342,8 @@ function LegacyAdaptiveBaselineRunner({
   // The run ended on the server's early-done signal (two skips in a row) —
   // the completion screen owes that its own copy.
   const [earlyDone, setEarlyDone] = React.useState(false);
+  // LJ WS3 / C-A5: the server's warning that one more skip ends the run.
+  const [skipWarning, setSkipWarning] = React.useState(false);
   const [assentInfo, setAssentInfo] = React.useState(false);
   const [responseMode, setResponseMode] = React.useState<string | null>(null);
   const [readAloud, setReadAloud] = React.useState<"always" | "onRequest" | "off">("onRequest");
@@ -480,6 +487,28 @@ function LegacyAdaptiveBaselineRunner({
     [readAloud, item, isDecodingItem],
   );
 
+  // LJ WS3 / C-A1: a pre-reader must hear the answer choices, not only the
+  // question. Queues the prompt and every choice label (one cancel, then each
+  // utterance in order), under the same decoding-item and "off" rules as speak.
+  const speakItem = React.useCallback(
+    (candidate: RenderItem | null | undefined) => {
+      if (!candidate || isDecodingItem(candidate)) return;
+      if (readAloud === "off" || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      const texts = [candidate.prompt, ...(candidate.choices ?? []).map((c) => c.label)].filter(
+        (x): x is string => typeof x === "string" && x.trim().length > 0,
+      );
+      if (texts.length === 0) return;
+      try {
+        readAloudUsedForItem.current = true;
+        window.speechSynthesis.cancel();
+        for (const text of texts) window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      } catch {
+        /* read-aloud is best-effort */
+      }
+    },
+    [readAloud, isDecodingItem],
+  );
+
   /**
    * A guardian's consent is the missing step. A parent gets the consent form.
    * A learner session gets the neutral waiting screen, with no reason, and
@@ -607,6 +636,8 @@ function LegacyAdaptiveBaselineRunner({
         setItem(r.data.item);
         resetItemTelemetry();
         setPhase("item");
+        // C-A1: with read-aloud on, the first item is spoken too, choices included.
+        if (readAloud === "always" && !startData.accessContext?.sensory?.reducedAudio) speakItem(r.data.item);
       }
     } else {
       const code = r.status === "error" ? r.error?.code : undefined;
@@ -739,6 +770,7 @@ function LegacyAdaptiveBaselineRunner({
     setPendingChoice(null);
     inRetest.current = data.phase === "supported_retest";
     setAnswered(data.itemsAnswered);
+    setSkipWarning(Boolean(data.skipWarning));
     if (data.done || !data.item) {
       setEarlyDone(data.earlyDone === true);
       setPhase("exitTicket");
@@ -752,7 +784,7 @@ function LegacyAdaptiveBaselineRunner({
     // When server accessContext sets sensory.reducedAudio, stay quiet unless the
     // learner explicitly clicks Read to me.
     if (readAloud === "always" && !reducedAudio && !isDecodingItem(data.item) && data.item.prompt) {
-      speak(data.item.prompt, data.item);
+      speakItem(data.item);
     }
     // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
     // BREAK_EVERY scored answers (the existing cadence) — whichever comes first.
@@ -855,6 +887,12 @@ function LegacyAdaptiveBaselineRunner({
     frozenTiming?: ReturnType<typeof snapshotTelemetry>,
     operationIdOverride?: string,
     skipMessage?: string,
+    /**
+     * LJ WS3 / C-A5: "Can't access this item" is an access barrier, not the
+     * learner's own skip. The server records it with zero measurement effect
+     * and never counts it toward the two-skips stop rule.
+     */
+    accessBarrier?: { kind: "input-method-unavailable"; responseMode?: string },
   ) {
     if (busy || !item || !sessionId) return;
     const snap = frozenTiming ?? snapshotTelemetry(true);
@@ -869,17 +907,17 @@ function LegacyAdaptiveBaselineRunner({
       snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
-      { ...snap, operationId: opId },
+      { ...snap, operationId: opId, ...(accessBarrier ? { accessBarrier } : {}) },
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
       if (handleRunWriteFailure(r.status === "error" ? r.error : undefined)) return;
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
-        resumePaused.current = () => skip(snap, opId, skipMessage);
+        resumePaused.current = () => skip(snap, opId, skipMessage, accessBarrier);
         setPhase("paused");
         return;
       }
-      if (handleSchoolProctorWriteFailure(r.error?.code, () => skip(snap, opId, skipMessage), null)) {
+      if (handleSchoolProctorWriteFailure(r.error?.code, () => skip(snap, opId, skipMessage, accessBarrier), null)) {
         return;
       }
       setPhase("error");
@@ -1839,7 +1877,7 @@ function LegacyAdaptiveBaselineRunner({
       {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
         <button
           type="button"
-          onClick={() => speak(item.prompt, item)}
+          onClick={() => speakItem(item)}
           className={cn(
             "min-h-[44px] rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted hover:text-ink",
             PROCTOR_FOCUS,
@@ -1895,7 +1933,7 @@ function LegacyAdaptiveBaselineRunner({
             {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
               <button
                 type="button"
-                onClick={() => speak(item.prompt, item)}
+                onClick={() => speakItem(item)}
                 className="min-h-[44px] rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("readToMe")}
@@ -1948,14 +1986,14 @@ function LegacyAdaptiveBaselineRunner({
                 facts (area key from the item's curriculum metadata, provenance
                 from the frozen serving row per ADR 0014 Decision 5) — the chip
                 is omitted rather than guessed when the server sent neither. */}
-            {(areaLabel(item?.area) || provenanceChip(item)) && (
+            {(areaLabel(item?.area) || (showProvenance && provenanceChip(item))) && (
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {areaLabel(item?.area) && (
                   <span className="rounded-sm border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-extrabold text-violet-800">
                     {areaLabel(item?.area)}
                   </span>
                 )}
-                {provenanceChip(item) && (
+                {showProvenance && provenanceChip(item) && (
                   <span
                     className="rounded-sm border border-slate-200 px-3 py-1 font-mono text-xs font-bold text-slate-500"
                     title={t("provenanceHint")}
@@ -2038,8 +2076,8 @@ function LegacyAdaptiveBaselineRunner({
               {item?.choices.map((c) => {
                 const selected = pendingChoice === c.id;
                 return (
+                  <div key={c.id} className="relative">
                   <button
-                    key={c.id}
                     type="button"
                     disabled={busy}
                     aria-pressed={selected}
@@ -2052,7 +2090,7 @@ function LegacyAdaptiveBaselineRunner({
                       setPendingChoice(selected ? null : c.id);
                     }}
                     className={cn(
-                      "flex min-h-[110px] w-full items-center rounded-lg border p-5 text-left text-2xl font-semibold text-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                      "flex min-h-[110px] w-full items-center rounded-lg border p-5 pr-16 text-left text-2xl font-semibold text-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                       !reducedMotion && "transition-colors",
                       selected
                         ? "border-action bg-surface"
@@ -2061,6 +2099,20 @@ function LegacyAdaptiveBaselineRunner({
                   >
                     {c.label}
                   </button>
+                  {readAloud !== "off" && !readAloudBlocked && c.label && (
+                    // C-A1: every choice can be heard on its own, without
+                    // reading it first. A sibling of the tile, never inside it.
+                    <button
+                      type="button"
+                      data-testid={`baseline-choice-speak-${c.id}`}
+                      aria-label={t("speakChoice", { label: c.label })}
+                      onClick={() => speak(c.label, item)}
+                      className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full border border-default bg-white text-ink hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                    >
+                      <Volume2 className="size-5" aria-hidden />
+                    </button>
+                  )}
+                  </div>
                 );
               })}
             </div>
@@ -2091,12 +2143,26 @@ function LegacyAdaptiveBaselineRunner({
                 type="button"
                 data-testid="baseline-cant-access-skip"
                 disabled={busy}
-                onClick={() => void skip(undefined, undefined, "Skipped — not counted as wrong")}
+                onClick={() =>
+                  void skip(undefined, undefined, t("cantAccessToast"), {
+                    kind: "input-method-unavailable",
+                    ...(responseMode ? { responseMode } : {}),
+                  })
+                }
                 className="min-h-[56px] rounded-sm border border-default bg-surface px-5 text-base font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
-                Can&apos;t access this item
+                {t("cantAccessItem")}
               </button>
             </div>
+            {skipWarning && (
+              <p
+                data-testid="baseline-skip-warning"
+                role="status"
+                className="mt-3 text-center text-base font-semibold text-muted"
+              >
+                {t("skipWarning")}
+              </p>
+            )}
           </div>
           <div aria-live="polite" className="mt-4 h-7 text-center">
             {toast && (
