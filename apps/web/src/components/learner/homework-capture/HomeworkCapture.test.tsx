@@ -90,7 +90,16 @@ const listHomework = vi.fn((_learnerId?: string): Promise<HomeworkListResult> =>
 const getHomeworkRecognition = vi.fn();
 const getHomeworkArtifact = vi.fn();
 const confirmHomeworkQuestions = vi.fn();
+// E2E-02 / LJ-D4: photo capture is offered only on a clear "available".
+const photosAvailable = {
+  status: "success",
+  data: { ocr: "available", ocrReason: null, typedEntry: true, helperChat: null, pdf: { textLayer: true, scanned: false, maxPages: 10 } },
+};
+const getHomeworkCapabilities = vi.fn((_learnerId?: string): Promise<unknown> => Promise.resolve(photosAvailable));
+const startHomeworkSession = vi.fn(async (..._args: unknown[]): Promise<unknown> => ({ status: "error", error: { code: "not_mocked" } }));
 vi.mock("@/lib/api", () => ({
+  getHomeworkCapabilities: (learnerId?: string) => getHomeworkCapabilities(learnerId),
+  startHomeworkSession: (...args: unknown[]) => startHomeworkSession(...args),
   getLearner: (...args: unknown[]) => getLearner(...args),
   uploadHomework: (...args: unknown[]) => uploadHomework(...args),
   requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
@@ -230,6 +239,10 @@ beforeEach(() => {
     data: { id: "learner-1", functioningLevel: 1, gradeBand: "3-5" },
   });
   listHomework.mockResolvedValue({ status: "success", data: [] });
+  getHomeworkCapabilities.mockReset();
+  getHomeworkCapabilities.mockResolvedValue(photosAvailable);
+  startHomeworkSession.mockReset();
+  startHomeworkSession.mockResolvedValue({ status: "error", error: { code: "not_mocked" } });
   homeworkSessionResultOverride = null;
   homeworkWorkspaceRender.mockReset();
 });
@@ -1140,5 +1153,92 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(host.querySelector('[data-testid="homework-continue-error"]')).toBeNull();
     expect(text()).toContain("Continue where you left off");
     expect(text()).toContain("science · 3 problems");
+  });
+});
+
+/**
+ * LJ-D4 / E2E-02 (CC-1): photo capture is offered only when tutor-svc
+ * capabilities say photos can be read now. Otherwise typed entry leads,
+ * PDFs with a text layer stay, and one short line says why.
+ */
+describe("HomeworkIntakeClient — photo reading capability (LJ-D4)", () => {
+  const photosUnavailable = {
+    status: "success",
+    data: { ocr: "unavailable", ocrReason: "model_not_served", typedEntry: true, helperChat: null, pdf: { textLayer: true, scanned: false, maxPages: 10 } },
+  };
+  const grid = () => host.querySelector('[aria-label="Ways to add your homework"]')!;
+  const gridLabels = () => Array.from(grid().querySelectorAll("button")).map((b) => b.textContent ?? "");
+
+  it("reads capabilities for this learner", async () => {
+    await render();
+    expect(getHomeworkCapabilities).toHaveBeenCalledWith("learner-1");
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')).toBeNull();
+    expect(gridLabels()[0]).toContain("Take a photo");
+  });
+
+  it("photo reading unavailable: no camera or gallery, typed entry first, PDF kept, one truthful line", async () => {
+    getHomeworkCapabilities.mockResolvedValue(photosUnavailable);
+    await render();
+    expect(text()).not.toContain("Take a photo");
+    expect(text()).not.toContain("From my gallery");
+    expect(host.querySelector('[data-testid="hw-camera-input"]')).toBeNull();
+    expect(host.querySelector('[data-testid="hw-gallery-input"]')).toBeNull();
+    expect(host.querySelector('input[capture]')).toBeNull();
+    expect(gridLabels()[0]).toContain("Type it in");
+    expect(gridLabels().some((l) => l.includes("Upload a PDF"))).toBe(true);
+    expect(host.querySelector('[data-testid="hw-pdf-input"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')?.textContent).toBe(
+      "Photo reading isn't available yet. Type your homework, or upload a PDF that has text.",
+    );
+    expect(text()).not.toMatch(/model_not_served|OCR|ocr/);
+    // The typed path really works.
+    expect(host.querySelector("#hw-text")).toBeTruthy();
+  });
+
+  it("a PDF with text still uploads while photo reading is unavailable", async () => {
+    getHomeworkCapabilities.mockResolvedValue(photosUnavailable);
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-pdf", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 2, adaptedCount: 2, createdAt: "2026-11-29T00:00:00Z" },
+    });
+    await render();
+    await pickFile("hw-pdf-input", new File(["%PDF-1.4 text"], "worksheet.pdf", { type: "application/pdf" }));
+    expect(uploadHomework).toHaveBeenCalledTimes(1);
+    expect((uploadHomework.mock.calls[0] as [string, { mimeType?: string }])[1].mimeType).toBe("application/pdf");
+  });
+
+  it("while capabilities load, no photo capture is offered and nothing claims it is off", async () => {
+    getHomeworkCapabilities.mockImplementation(() => new Promise(() => {}));
+    await render();
+    expect(text()).not.toContain("Take a photo");
+    expect(host.querySelector('[data-testid="hw-camera-input"]')).toBeNull();
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')).toBeNull();
+    expect(gridLabels()[0]).toContain("Type it in");
+  });
+
+  it("a failed capabilities read offers no photo capture and leads with typing", async () => {
+    getHomeworkCapabilities.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "x", ref: "AIVO-SVC-503" } });
+    await render();
+    expect(text()).not.toContain("Take a photo");
+    expect(host.querySelector('[data-testid="hw-gallery-input"]')).toBeNull();
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')).not.toBeNull();
+    expect(text()).not.toContain("SVC_503");
+  });
+
+  it("a profile with no typed path keeps PDF and the subject chips, with its own line", async () => {
+    getHomeworkCapabilities.mockResolvedValue(photosUnavailable);
+    presOverride = {
+      profile: "non_verbal",
+      shortTitle: true,
+      showOptionSubtitles: false,
+      maxOptions: 3,
+      showTypedPath: false,
+      vars: { radius: 20, h2: 20, ctaHeight: 60, ctaFont: 15.5 },
+    };
+    await render();
+    expect(gridLabels()).toEqual(["Upload a PDF"]);
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')?.textContent).toBe(
+      "Photo reading isn't available yet. Upload a PDF that has text, or pick the subject.",
+    );
   });
 });

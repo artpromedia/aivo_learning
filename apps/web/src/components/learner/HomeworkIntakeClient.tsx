@@ -12,6 +12,10 @@
  * · Typed / voice / 16-domain subject chip → persisted intake
  *   (lessonShellHomeworkIntake) → explicit confirmation (confirmHomeworkIntake)
  *   → subject tutor's shell in homework mode with confirmed intakeId.
+ * · LJ-D4 / E2E-02: camera and gallery are offered only when tutor-svc
+ *   capabilities say photos can be read now (api.getHomeworkCapabilities).
+ *   While that read loads, or when it fails or says no, typed entry leads,
+ *   PDFs with a text layer stay available, and one short line says why.
  */
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -131,6 +135,10 @@ export function HomeworkIntakeClient({
 
   const { resolution } = useLearnerPresentation(learnerId);
   const pres = homeworkCapturePresentation(supportProfileForMode(resolution.mode));
+  // LJ-D4: photos only on a clear "available". Loading, a failed read, or "unavailable" offer no camera.
+  const capabilities = useResult(() => api.getHomeworkCapabilities(learnerId), [learnerId]);
+  const photoOffered = capabilities.status === "success" && capabilities.data?.ocr === "available";
+  const photoUnavailableKnown = capabilities.status === "error" || (capabilities.status === "success" && !photoOffered);
 
   const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
   const [inlineError, setInlineError] = React.useState<string | null>(null);
@@ -904,8 +912,13 @@ export function HomeworkIntakeClient({
 
   const openCamera = React.useCallback(() => {
     setInlineError(null);
+    // With no photo reading there is no camera to open: go back to the typed-first capture screen.
+    if (!photoOffered) {
+      goCapture();
+      return;
+    }
     cameraRef.current?.click();
-  }, []);
+  }, [photoOffered, goCapture]);
 
   /* ---------------- capture options (order is the contract's) ---------------- */
 
@@ -917,10 +930,12 @@ export function HomeworkIntakeClient({
     onPress: () => void;
     pressed?: boolean;
   };
-  const allOptions: CaptureOption[] = [
+  const photoOptions: CaptureOption[] = [
     { id: "photo", icon: "camera" as const, label: msg("optPhoto", "Take a photo"), sub: msg("optPhotoSub", "worksheet or textbook"), onPress: () => cameraRef.current?.click() },
     { id: "gallery", icon: "image" as const, label: msg("optGallery", "From my gallery"), sub: msg("optGallerySub", "photos already taken"), onPress: () => galleryRef.current?.click() },
-    { id: "pdf", icon: "file" as const, label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() },
+  ];
+  const pdfOption: CaptureOption = { id: "pdf", icon: "file" as const, label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() };
+  const typedOptions: CaptureOption[] = [
     ...(pres.showTypedPath
       ? [{ id: "type", icon: "keyboard" as const, label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
       : []),
@@ -935,6 +950,10 @@ export function HomeworkIntakeClient({
         }]
       : []),
   ];
+  // LJ-D4: with photo reading, the contract's order; without it, typed entry leads and PDFs stay.
+  const allOptions: CaptureOption[] = photoOffered
+    ? [...photoOptions, pdfOption, ...typedOptions]
+    : [...typedOptions, pdfOption];
   const options = allOptions.slice(0, pres.maxOptions);
 
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
@@ -951,8 +970,12 @@ export function HomeworkIntakeClient({
 
   return (
     <div className="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6">
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} data-testid="hw-camera-input" />
-      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
+      {photoOffered && (
+        <>
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} data-testid="hw-camera-input" />
+          <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
+        </>
+      )}
       <input ref={pdfRef} type="file" accept="application/pdf" className="hidden" onChange={onPickFile} data-testid="hw-pdf-input" />
 
       <div className="rounded-lg border border-subtle bg-white p-5 sm:p-7">
@@ -1094,6 +1117,16 @@ export function HomeworkIntakeClient({
                 ? msg("captureTitleShort", "Add your homework")
                 : msg("captureTitle", "How do you want to show me your homework?")}
             </h2>
+            {photoUnavailableKnown && (
+              <p
+                className="mt-2 rounded-lg bg-[#F0FDFA] px-4 py-2.5 text-sm font-bold text-[#0F766E]"
+                data-testid="hw-photo-unavailable"
+              >
+                {pres.showTypedPath
+                  ? msg("photoUnavailableLine", "Photo reading isn't available yet. Type your homework, or upload a PDF that has text.")
+                  : msg("photoUnavailableLineNoTyping", "Photo reading isn't available yet. Upload a PDF that has text, or pick the subject.")}
+              </p>
+            )}
             <div
               className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
               role="group"
