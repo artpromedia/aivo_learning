@@ -6,7 +6,7 @@
       "web": {
         "routes": 400,
         "apis": 308,
-        "controls": 773
+        "controls": 777
       },
       "platform-admin": {
         "routes": 84,
@@ -15,7 +15,7 @@
       },
       "help-center": {
         "routes": 15,
-        "apis": 10,
+        "apis": 11,
         "controls": 70
       },
       "mobile": {
@@ -26,9 +26,9 @@
     },
     "repo": {
       "routes": 499,
-      "apis": 337,
+      "apis": 338,
       "screens": 119,
-      "controls": 1855
+      "controls": 1859
     }
   },
   "apps": {
@@ -3075,6 +3075,13 @@
               "auditWired": null
             },
             {
+              "name": "getHomeworkCapabilities",
+              "wire": "service",
+              "store": "services/tutor-svc",
+              "path": "/api/tutors/homework/capabilities?learnerId=${encodeURIComponent(learnerId)}",
+              "auditWired": null
+            },
+            {
               "name": "getHomeworkRecognition",
               "wire": "service",
               "store": "services/tutor-svc",
@@ -3142,6 +3149,13 @@
               "wire": "service",
               "store": "services/tutor-svc",
               "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/artifact",
+              "auditWired": null
+            },
+            {
+              "name": "getHomeworkCapabilities",
+              "wire": "service",
+              "store": "services/tutor-svc",
+              "path": "/api/tutors/homework/capabilities?learnerId=${encodeURIComponent(learnerId)}",
               "auditWired": null
             },
             {
@@ -5482,10 +5496,24 @@
               "auditWired": null
             },
             {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
+              "auditWired": null
+            },
+            {
               "name": "listLessonRuns",
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+              "auditWired": null
+            },
+            {
+              "name": "listParentHomework",
+              "wire": "service",
+              "store": "services/tutor-svc",
+              "path": "/api/tutors/homework/parent/${encodeURIComponent(parentId)}",
               "auditWired": null
             }
           ]
@@ -16952,6 +16980,13 @@
           "file": "apps/help-center/src/app/api/support/requests/route.ts",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/health",
+          "file": "apps/help-center/src/app/health/route.ts",
+          "methods": [
+            "GET"
           ]
         }
       ],

@@ -247,8 +247,12 @@ def test_committed_registry_loads_clean_and_admits_nothing_yet():
     assert not rules["arc"].matches("story-arc-lessons") and rules["arc"].matches("allenai/ai2_arc")
     summary = registry.summary()
     assert summary["registryDigest"] == registry.digest()
-    # Historical records retain V1; the current teaching suite is signed with V2.
-    assert summary["signedSuites"] == ["edu-eval/1.0.1", "edu-eval/1.0.2", "edu-eval/2.0.1"]
+    # The custodian may sign 2.0.2 without changing the historical signatures.
+    assert set(summary["signedSuites"]) - {"edu-eval/2.0.2"} == {
+        "edu-eval/1.0.1",
+        "edu-eval/1.0.2",
+        "edu-eval/2.0.1",
+    }
 
 
 def test_benchmark_admission_requires_a_decided_evaluation_only_card_and_an_index():

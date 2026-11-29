@@ -1,4 +1,4 @@
-import { test, expect, type Browser } from "@playwright/test";
+import { test, expect, type Browser, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import path from "node:path";
 import { mintCookie, type Role } from "../../utils/session";
@@ -8,18 +8,10 @@ import { waitForSettledLearnerShell } from "../../utils/learner-shell";
 /**
  * Aivo redesign W3 — the Homework Helper capture/intake journey.
  *
- * Evidence scope note (recorded in the implementation report): the
- * one-problem WORKSPACE opens over a real tutor-svc session, and tutor-svc
- * does not run in the self-contained e2e topology — the workspace's
- * behavior is pinned by its jsdom suites, and its browser evidence runs in
- * the service topology. What CAN be truthfully exercised here end to end:
- *
- *   • the capture-choice screen (real option grid over the shared
- *     presentation contract, subject chips, typed path);
- *   • the typed intake → REAL local subject detection → the subject-check
- *     card → the subject tutor's shell in homework mode;
- *   • axe WCAG A/AA on both the capture screen and the subject-check state;
- *   • goldens at the W3 reference widths (E2E_VISUAL=1-gated).
+ * The self-contained web lane exercises capture and draft recovery when
+ * tutor-svc is absent, plus the local subject-chip intake and hand-off.
+ * The real typed upload and workspace are covered in the service topology
+ * by e2e/homework-helper/typed-entry-guided.spec.ts.
  */
 
 const visual = process.env.E2E_VISUAL === "1";
@@ -44,7 +36,17 @@ async function learnerContext(browser: Browser, baseURL: string) {
   return context;
 }
 
-async function settleImages(page: import("@playwright/test").Page) {
+async function openMathSubjectCheck(page: Page) {
+  await page.getByRole("button", { name: "Math", exact: true }).click();
+  const confirm = page
+    .getByRole("status")
+    .filter({ hasText: /\bNova\b/i })
+    .getByRole("button", { name: /looks right/i });
+  await expect(confirm).toBeVisible({ timeout: 30_000 });
+  return confirm;
+}
+
+async function settleImages(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     const waits = Array.from(document.images).map((img) =>
@@ -69,40 +71,56 @@ async function settleImages(page: import("@playwright/test").Page) {
   });
 }
 
-test("capture screen: option grid renders with named, focusable controls", async ({ browser, baseURL }) => {
+test("capture without tutor service keeps PDF and offers to retry the typed draft", async ({ browser, baseURL }) => {
   const context = await learnerContext(browser, baseURL!);
   const page = await context.newPage();
   await page.goto("/learner/homework");
   await waitForSettledLearnerShell(page, UI_LEARNER.name);
-  await page.getByRole("heading", { level: 2 }).first().waitFor({ timeout: 45_000 });
-  // The real capture options — photo/gallery/PDF always; typed for liam's profile.
-  await expect(page.getByRole("button", { name: /take a photo/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /gallery/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /pdf/i })).toBeVisible();
-  // Subject chips are the real local intake.
-  await expect(page.getByRole("button", { name: /math/i }).first()).toBeVisible();
+  await expect(page.getByTestId("hw-photo-unavailable")).toContainText("Photo reading is off right now");
+  const options = page.getByRole("group", { name: "Ways to add your homework" });
+  await expect(options.getByRole("button", { name: /take a photo|gallery/i })).toHaveCount(0);
+  const pdf = options.getByRole("button", { name: /upload a pdf/i });
+  await expect(pdf).toBeVisible();
+  await pdf.focus();
+  await expect(pdf).toBeFocused();
+
+  await options.getByRole("button", { name: /type it in/i }).press("Enter");
+  const input = page.getByRole("textbox", { name: /tell me about your homework/i });
+  await expect(input).toBeFocused();
+  const draft = "Circle the bigger fraction: 1/3 or 1/4";
+  await input.fill(draft);
+  const [upload] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/bff/tutor/api/tutors/homework/upload" &&
+        response.request().method() === "POST",
+    ),
+    input.press("Enter"),
+  ]);
+  expect(upload.status()).toBe(503);
+  expect(upload.request().postDataJSON()).toMatchObject({ learnerId: UI_LEARNER.id, textInput: draft });
+  const retry = page.getByTestId("hw-typed-error");
+  await expect(retry).toContainText("Your words are still here");
+  await expect(retry.getByRole("button", { name: "Try again" })).toBeEnabled();
+  await expect(input).toHaveValue(draft);
   await context.close();
 });
 
-test("typed intake → real subject detection → homework mode hand-off", async ({ browser, baseURL }) => {
+test("Math subject check hands off the confirmed intake to Nova in homework mode", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
   const context = await learnerContext(browser, baseURL!);
   const page = await context.newPage();
   await page.goto("/learner/homework");
   await waitForSettledLearnerShell(page, UI_LEARNER.name);
-  const input = page.getByRole("textbox").first();
-  await input.waitFor({ timeout: 45_000 });
-  await input.fill("Circle the bigger fraction: 1/3 or 1/4");
-  await input.press("Enter");
-  // REAL detection: the local intake routes fractions → Nova. The confirm
-  // lives inside the detected card (role=status) — the composer's send
-  // arrow shares the same accessible name, so scope into the card.
-  const card = page.getByRole("status").filter({ hasText: /nova/i }).first();
-  await card.waitFor({ timeout: 30_000 });
-  const confirm = card.getByRole("button", { name: /looks right/i }).first();
+  const confirm = await openMathSubjectCheck(page);
   await confirm.click();
-  // Dev-mode first compile of the stage route can be slow; wait on the URL
-  // committing rather than the full load.
-  await page.waitForURL(/\/learner\/stage\/nova\?mode=homework/, { timeout: 90_000, waitUntil: "commit" });
+  await page.waitForURL(
+    (url) =>
+      url.pathname === "/learner/stage/nova" &&
+      url.searchParams.get("mode") === "homework" &&
+      Boolean(url.searchParams.get("intakeId")),
+    { timeout: 90_000, waitUntil: "commit" },
+  );
   await context.close();
 });
 
@@ -113,13 +131,8 @@ test.describe("axe-core scan — homework capture", () => {
       const page = await context.newPage();
       await page.goto("/learner/homework");
       await waitForSettledLearnerShell(page, UI_LEARNER.name);
-      await page.getByRole("heading", { level: 2 }).first().waitFor({ timeout: 45_000 });
-      if (label === "subject-check") {
-        const input = page.getByRole("textbox").first();
-        await input.fill("Circle the bigger fraction: 1/3 or 1/4");
-        await input.press("Enter");
-        await page.getByRole("button", { name: /looks right|start/i }).first().waitFor({ timeout: 30_000 });
-      }
+      await expect(page.getByTestId("hw-photo-unavailable")).toBeVisible();
+      if (label === "subject-check") await openMathSubjectCheck(page);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 400 | 308 | 773 |
+| apps/web | 400 | 308 | 777 |
 | apps/platform-admin | 84 | 19 | 707 |
-| apps/help-center | 15 | 10 | 70 |
+| apps/help-center | 15 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 305 |
-| **Repo** | **499 + 119 screens** | **337** | **1855** |
+| **Repo** | **499 + 119 screens** | **338** | **1859** |
 
 ## apps/web
 
@@ -194,8 +194,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/downloads` | learner | — |
 | `/learner/entry-check/[sessionId]` | learner | — |
 | `/learner/exit` | learner | — |
-| `/learner/homework` | learner | confirmHomeworkQuestions (service → services/tutor-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getHomeworkArtifact (service → services/tutor-svc)<br>getHomeworkRecognition (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
-| `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>confirmHomeworkQuestions (service → services/tutor-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getHomeworkArtifact (service → services/tutor-svc)<br>getHomeworkSessionState (service → services/tutor-svc)<br>getHomeworkWork (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>patchHomeworkSessionState (service → services/tutor-svc)<br>rebindHomeworkWork (service → services/tutor-svc)<br>revealHomeworkSolution (service → services/tutor-svc)<br>saveHomeworkWork (service → services/tutor-svc)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
+| `/learner/homework` | learner | confirmHomeworkQuestions (service → services/tutor-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getHomeworkArtifact (service → services/tutor-svc)<br>getHomeworkCapabilities (service → services/tutor-svc)<br>getHomeworkRecognition (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
+| `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>confirmHomeworkQuestions (service → services/tutor-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getHomeworkArtifact (service → services/tutor-svc)<br>getHomeworkCapabilities (service → services/tutor-svc)<br>getHomeworkSessionState (service → services/tutor-svc)<br>getHomeworkWork (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>patchHomeworkSessionState (service → services/tutor-svc)<br>rebindHomeworkWork (service → services/tutor-svc)<br>revealHomeworkSolution (service → services/tutor-svc)<br>saveHomeworkWork (service → services/tutor-svc)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
 | `/learner/lessons/[sessionId]` | learner | — |
 | `/learner/path/[tutorId]` | learner | getLearnerLevels (service → services/engagement-svc) |
 | `/learner/pin` | learner | — |
@@ -277,7 +277,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/gradebook` | parent | getParentGradebook (service → services/family-svc) |
 | `/parent/learners/[learnerId]/holiday` | parent | — |
 | `/parent/learners/[learnerId]/holiday/assistant` | parent | — |
-| `/parent/learners/[learnerId]/homework` | parent | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
+| `/parent/learners/[learnerId]/homework` | parent | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLearnersForParent (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listParentHomework (service → services/tutor-svc) |
 | `/parent/learners/[learnerId]/iep` | parent | addIepComment (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>decideIepRecommendation (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>iepArtifactUrl (next-local → web-bff)<br>listIepComments (next-local → web-bff)<br>listIepNotifications (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff)<br>listIepVersions (next-local → web-bff)<br>markIepNotificationRead (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
 | `/parent/learners/[learnerId]/learning-profile` | parent | getLearner (service → services/family-svc) |
 | `/parent/learners/[learnerId]/memories` | parent | — |
@@ -563,6 +563,7 @@ this contract — drift means an unreviewed surface shipped.
 - `/api/support/attachments/[id]/status` (GET)
 - `/api/support/attachments/maintenance` (POST)
 - `/api/support/requests` (POST)
+- `/health` (GET)
 
 ## apps/mobile
 

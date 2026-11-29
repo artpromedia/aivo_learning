@@ -70,7 +70,7 @@ export interface paths {
         put?: never;
         /**
          * Complete a learning session
-         * @description Marks a lesson session COMPLETED, computes XP and completion quality from per-beat signals, and rolls mastery updates into the gradebook.
+         * @description Marks a lesson session COMPLETED and computes XP and completion quality from server-validated observations (item responses, timings, attempt id, content version, evidence hash). Mastery is recomputed server-side by the owning services; client-supplied mastery values are rejected with 400 CLIENT_MASTERY_REJECTED.
          */
         post: operations["completeLearningSession"];
         delete?: never;
@@ -612,16 +612,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    masteryUpdates?: {
-                        [key: string]: number;
-                    };
                     xpEarned?: number;
                     beatsCompleted?: number;
                     beatsTotal?: number;
+                    /** @description Deprecated client-claimed count (XP/quality only; never a mastery input). */
                     correctAnswers?: number;
+                    /** @description Deprecated client-claimed count (XP/quality only; never a mastery input). */
                     attemptedAnswers?: number;
                     engagementBeats?: number;
                     breaksUsed?: number;
+                    /** @enum {string} */
+                    contractVersion?: "2";
+                    attemptId?: string;
+                    sessionId?: string;
+                    learnerId?: string;
+                    tenantId?: string;
+                    contentVersion?: string;
+                    curriculumVersionId?: string | null;
+                    skillGraphVersion?: string;
+                    timings?: {
+                        startedAt: string;
+                        completedAt: string;
+                        activeMs: number;
+                    };
+                    observations?: {
+                        itemId: string;
+                        skillId?: string;
+                        /** @enum {string} */
+                        responseKind: "choice" | "math" | "number_line" | "free_text" | "voice" | "scratch_pad" | "none";
+                        responseKey?: string;
+                        correct?: boolean;
+                        responseMs: number;
+                        capturedAt: string;
+                        supported?: boolean;
+                        hintsUsed?: number;
+                    }[];
+                    evidenceHash?: string;
                 } & {
                     [key: string]: unknown;
                 };
@@ -639,6 +665,32 @@ export interface operations {
                         sessionId: string;
                         xpEarned?: number;
                         completionQuality?: null | number;
+                        observation?: {
+                            contractVersion?: string;
+                            attemptId?: string;
+                            accepted?: boolean;
+                            replay?: boolean;
+                            verifiedItems?: number;
+                            unverifiableItems?: number;
+                            clientDisagreements?: number;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                        reasonCode?: string;
+                        detail?: string;
                     } & {
                         [key: string]: unknown;
                     };
@@ -652,6 +704,21 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                        reasonCode?: string;
+                        detail?: string;
                     } & {
                         [key: string]: unknown;
                     };

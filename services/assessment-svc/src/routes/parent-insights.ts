@@ -121,7 +121,6 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
       const user = (req as any).user;
-      const userId = user?.sub || user?.userId || user?.id;
 
       const [learner] = await db
         .select({ id: learners.id, parentId: learners.parentId, tenantId: learners.tenantId })
@@ -130,7 +129,7 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
         .limit(1);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
 
-      const viewer = await resolveInsightViewer(db, userId, learnerId);
+      const viewer = await resolveInsightViewer(db, user?.sub || user?.userId || user?.id, learnerId);
       if (!viewer) return reply.status(403).send({ error: "Forbidden" });
       // B-13: a caregiver who is not a parent never receives the reported
       // diagnoses or a teacher's / therapist's notes. Those rows are not read
