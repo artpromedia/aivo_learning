@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { assertStagingTarget, capabilitiesResponse, collectPageErrors, required } from "./fixtures";
+import { assertStagingTarget, capabilitiesResponse, collectPageErrors, required, uploadResponse } from "./fixtures";
 
 /**
  * Journey homework-photo-unavailable-typed-entry
@@ -9,7 +9,8 @@ import { assertStagingTarget, capabilitiesResponse, collectPageErrors, required 
  * Photo reading is unavailable for the learner's tenant (the production
  * default: aivo-vision is not served). The intake leads with typed entry,
  * offers no camera or gallery control, says why in one line, keeps PDF
- * upload, and nothing errors. Typing the homework still finds the tutor.
+ * upload, and nothing errors. Typing the homework still opens it in the
+ * Homework Helper workspace (HW-06); the journey cancels that assignment.
  *
  * Fixtures (synthetic, staging only):
  *   E2E_BASE_URL                         staging web origin
@@ -23,6 +24,7 @@ test("homework-photo-unavailable-typed-entry: no camera is offered and typed ent
   const context = await browser.newContext({ baseURL, storageState: required("E2E_HOMEWORK_NO_PHOTO_LEARNER_STORAGE_STATE") });
   const page = await context.newPage();
   const errors = collectPageErrors(page);
+  let assignmentId: string | null = null;
   try {
     const [capabilities] = await Promise.all([capabilitiesResponse(page), page.goto("/learner/homework")]);
     await expect(page).toHaveURL((url) => url.origin === target.origin);
@@ -51,18 +53,36 @@ test("homework-photo-unavailable-typed-entry: no camera is offered and typed ent
     await expect(page.getByTestId("hw-pdf-input")).toHaveCount(1);
     await expect(page.locator("body")).not.toContainText(/model_not_served|capability_check_failed|\bOCR\b/);
 
-    // The typed path really works: the tutor is found from what the learner wrote.
+    // The typed path really works: the words become a Homework Helper assignment that opens.
     await options.getByRole("button").first().click();
     const typed = page.locator("#hw-text");
     await expect(typed).toBeFocused();
     await typed.fill("Circle the bigger fraction: 1/3 or 1/4");
-    await typed.press("Enter");
-    await expect(page.getByText(/^Found it:/)).toBeVisible();
+    const [upload] = await Promise.all([uploadResponse(page), typed.press("Enter")]);
+    expect(upload.status()).toBe(200);
+    assignmentId = (await upload.json())?.assignment?.id ?? null;
+    expect(assignmentId).toBeTruthy();
+    await expect(page).toHaveURL((url) => url.pathname === `/learner/homework/${assignmentId}`);
+    await expect(page.getByTestId("homework-workspace")).toBeVisible();
 
     // Nothing errored on the way: no upload-failure or unavailable card, no uncaught error.
     await expect(page.getByText(/didn't go through|can't read homework photos right now|Something went wrong/i)).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {
-    await context.close();
+    try {
+      // Leave no open synthetic assignment behind.
+      if (assignmentId) {
+        await page.evaluate(async (id) => {
+          await fetch(`/api/bff/tutor/api/tutors/homework/${encodeURIComponent(id)}/cancel`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: "{}",
+          });
+        }, assignmentId);
+      }
+    } finally {
+      await context.close();
+    }
   }
 });

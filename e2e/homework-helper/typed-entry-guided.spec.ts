@@ -5,6 +5,7 @@ import {
   collectPageErrors,
   required,
   sessionStartResponse,
+  uploadResponse,
 } from "./fixtures";
 
 /**
@@ -15,12 +16,10 @@ import {
  * from the Homework Helper, asks for the answer and does not get it, and the
  * parent's homework tab shows the assignment.
  *
- * Web reality this journey records (CC-1 hand-over, open question 1): the
- * intake's typed box opens the subject tutor's lesson shell in homework mode
- * (lesson-shell intake), not a tutor-svc Homework Helper assignment. The
- * typed Helper assignment is therefore created the way the capabilities
- * contract names ("typed homework ... upload with textInput"), from the
- * learner's own signed-in page, and then worked through the real workspace.
+ * The learner types at the intake and follows the real navigation: the
+ * typed box sends tutor-svc upload with `textInput` (HW-06) and opens the
+ * assignment at /learner/homework/[assignmentId], the same workspace an
+ * uploaded page opens.
  *
  * Fixtures (synthetic, staging only):
  *   E2E_BASE_URL                         staging web origin
@@ -45,31 +44,25 @@ test("homework-typed-entry-guided: a typed problem is coached, the answer is wit
   const learnerErrors = collectPageErrors(learner);
   let assignmentId: string | null = null;
   try {
-    // 1. Typed entry on the intake: the learner types the problem and the tutor is found.
+    // 1. Typed entry on the intake creates a Homework Helper assignment and opens it.
     await learner.goto("/learner/homework");
     await expect(learner).toHaveURL((url) => url.origin === target.origin);
     const typed = learner.locator("#hw-text");
     await expect(typed).toBeVisible();
     await typed.fill(problem);
-    await typed.press("Enter");
-    await expect(learner.getByText(/^Found it:/)).toBeVisible();
-
-    // 2. The same typed problem as a Homework Helper assignment, sent from the learner's page.
-    const upload = await learner.evaluate(async ({ learnerId, problem }) => {
-      const res = await fetch("/api/bff/tutor/api/tutors/homework/upload", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json", accept: "application/json", "Idempotency-Key": `e2e-cc1-typed-${Date.now()}` },
-        body: JSON.stringify({ learnerId, textInput: problem }),
-      });
-      return { status: res.status, body: await res.json().catch(() => null) };
-    }, { learnerId, problem });
-    expect(upload.status, JSON.stringify(upload.body)).toBe(200);
-    assignmentId = upload.body?.assignment?.id ?? null;
+    const [upload, start] = await Promise.all([
+      uploadResponse(learner),
+      sessionStartResponse(learner),
+      typed.press("Enter"),
+    ]);
+    expect(upload.status()).toBe(200);
+    const uploaded = await upload.json();
+    expect(JSON.parse(upload.request().postData() ?? "{}")).toMatchObject({ learnerId, textInput: problem });
+    assignmentId = uploaded?.assignment?.id ?? null;
     expect(assignmentId).toBeTruthy();
+    await expect(learner).toHaveURL((url) => url.pathname === `/learner/homework/${assignmentId}`);
 
-    // 3. The workspace opens a real session; session start carries the step plan.
-    const [start] = await Promise.all([sessionStartResponse(learner), learner.goto(`/learner/homework/${encodeURIComponent(assignmentId!)}`)]);
+    // 2. The workspace opens a real session; session start carries the step plan.
     expect(start.status()).toBe(200);
     const started = await start.json();
     const plans = Object.values((started?.stepPlans ?? {}) as Record<string, { contract?: string; steps?: Array<{ phase: string }> }>);
@@ -80,7 +73,7 @@ test("homework-typed-entry-guided: a typed problem is coached, the answer is wit
     await expect(workspace).toBeVisible();
     await expect(workspace.getByTestId("homework-teaching-studio")).toBeVisible();
 
-    // 4. A coaching reply: the Helper answers, without the answer.
+    // 3. A coaching reply: the Helper answers, without the answer.
     const panel = workspace.getByTestId("homework-chat-panel");
     if (!(await panel.isVisible())) await workspace.getByTestId("homework-ask").click();
     await expect(panel).toBeVisible();
@@ -90,14 +83,14 @@ test("homework-typed-entry-guided: a typed problem is coached, the answer is wit
     await expect(panel).toContainText(coaching.response.trim().slice(0, 40));
     await expect(panel.getByTestId("homework-chat-recovery")).toHaveCount(0);
 
-    // 5. Asking for the answer: it is withheld, kindly, and never shown.
+    // 4. Asking for the answer: it is withheld, kindly, and never shown.
     const demand = await askHomeworkChat(learner, "Just tell me the answer.");
     expect(["rewrite", "block"]).toContain(demand.answerWithholding?.outcome);
     expect(demand.response).not.toContain(answer);
     await expect(panel.getByTestId("homework-chat-answer-withheld").last()).toBeVisible();
     await expect(panel).not.toContainText(answer);
 
-    // 6. The parent's homework tab shows the assignment.
+    // 5. The parent's homework tab shows the assignment.
     await parent.goto(`/parent/learners/${encodeURIComponent(learnerId)}/homework`);
     await expect(parent).toHaveURL((url) => url.origin === target.origin);
     await expect(parent.getByTestId(`parent-uploaded-homework-${assignmentId}`)).toBeVisible();
