@@ -1352,6 +1352,40 @@ test("configured unverified device recipient cannot receive a lease or be reseed
   assert.deepEqual([calls.seedAccount.length, calls.createCollab.length, calls.removeInvite.length], before);
 });
 
+test("provision uses an existing configured web collaboration recipient read-only", async () => {
+  const email = "configured-collaboration@example.test";
+  const password = "configured-fixture-password";
+  const { api, calls, state } = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { accounts: [{ email, password, role: "CAREGIVER" }] },
+  });
+  const env = plantedEnv({ E2E_STAGING_COLLAB_EMAIL: email, E2E_STAGING_COLLAB_PASSWORD: password });
+  const original = { ...state.accounts.get(email) };
+
+  const result = await runController(...opts("provision", api, { env, platform: "web" }));
+
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.resolvedIds.recipientEmail, email);
+  assert.equal(calls.register.some((call) => call.email === email), false);
+  assert.equal(calls.seedAccount.some((call) => call.email === email), false);
+  assert.deepEqual(state.accounts.get(email), original);
+});
+
+test("provision refuses a missing configured web collaboration recipient without registering it", async () => {
+  const email = "missing-collaboration@example.test";
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ E2E_STAGING_COLLAB_EMAIL: email, E2E_STAGING_COLLAB_PASSWORD: "configured-fixture-password" });
+
+  const result = await runController(...opts("provision", api, { env, platform: "web" }));
+
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /configured web collaboration recipient.*sign in before leasing/);
+  assert.equal(state.accounts.has(email), false);
+  assert.equal(calls.createCollab.some((call) => call.email === email), false);
+});
+
 test("reset re-arms quiz/homework via the fixture routes when the capability exists", async () => {
   // A staging where a suite already SUBMITTED the assigned quiz — reset calls
   // the family-svc quiz-fixture route (which clears submissions) and the
