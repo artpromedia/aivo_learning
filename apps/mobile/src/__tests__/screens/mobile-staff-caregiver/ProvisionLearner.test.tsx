@@ -9,7 +9,7 @@ jest.mock("@mobile/i18n", () => ({
 }));
 jest.mock("@mobile/shared", () => ({
   api: {
-    previewCurriculum: jest.fn().mockResolvedValue({ status: "success", data: null }),
+    previewCurriculum: jest.fn(() => new Promise(() => {})),
     provisionLearner: jest.fn(),
   },
 }));
@@ -25,9 +25,14 @@ describe("ProvisionLearner", () => {
     render(<ProvisionLearner />);
     expect(screen.getByText("mobile.pages.provisionLearner.title")).toBeTruthy();
 
-    fireEvent.changeText(screen.getByLabelText("mobile.pages.provisionLearner.learnerName"), "Maya Chen");
-    fireEvent.changeText(screen.getByLabelText("mobile.pages.provisionLearner.guardianEmail"), "parent@example.test");
-    fireEvent.press(screen.getByText("mobile.pages.provisionLearner.provisionLearner"));
+    expect(screen.getByTestId("provision-learner-submit").props.accessibilityState.disabled).toBe(true);
+    fireEvent.changeText(screen.getByTestId("provision-learner-name"), "Maya Chen");
+    fireEvent.changeText(screen.getByTestId("provision-learner-guardian-email"), "invalid-email");
+    expect(screen.getByText("mobile.pages.provisionLearner.invalidEmail")).toBeTruthy();
+    expect(screen.getByTestId("provision-learner-submit").props.accessibilityState.disabled).toBe(true);
+    fireEvent.changeText(screen.getByTestId("provision-learner-guardian-email"), "parent@example.test");
+    expect(screen.getByTestId("provision-learner-submit").props.accessibilityState.disabled).toBe(false);
+    fireEvent.press(screen.getByTestId("provision-learner-submit"));
     await waitFor(() => expect(screen.getByText("mobile.pages.provisionLearner.provisionFailed")).toBeTruthy());
   });
 });

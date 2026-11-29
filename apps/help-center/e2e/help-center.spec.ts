@@ -32,9 +32,23 @@ test.describe("navigation", () => {
 });
 
 test.describe("search", () => {
-  test("returns results for an exact query", async ({ page }) => {
-    await page.goto("/search?q=add%20a%20learner");
-    await expect(page.locator('a[href="/articles/add-a-learner"]')).toBeVisible();
+  test("opens the matching article from search and restores the query on Back", async ({ page }) => {
+    test.setTimeout(90_000); // Local Next.js also compiles the article on first navigation.
+    await page.goto("/");
+    const search = page.getByRole("main").getByRole("combobox");
+    await search.pressSequentially("add a learner");
+    await expect(page.getByRole("option", { name: "Adding a learner", exact: true })).toBeVisible();
+    await search.press("Enter");
+    await expect(page).toHaveURL((url) => url.pathname === "/search" && url.searchParams.get("q") === "add a learner");
+    const result = page.locator('main a[href="/articles/add-a-learner"]');
+    await expect(result).toBeVisible();
+    await result.click();
+    await expect(page).toHaveURL(/\/articles\/add-a-learner$/, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/adding a learner/i);
+    await expect(page.getByRole("navigation", { name: /breadcrumb/i })).toBeVisible();
+    await page.goBack();
+    await expect(result).toBeVisible();
+    await expect(search).toHaveValue("add a learner");
   });
 
   test("synonym query works (cancel plan → cancellation)", async ({ page }) => {

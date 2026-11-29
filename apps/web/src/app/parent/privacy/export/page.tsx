@@ -52,7 +52,7 @@ export default function PrivacyExportPage() {
               {/* The band is worded through the grade vocabulary, never printed as "3-5". */}
               <div className="text-xs text-muted">{learnerGradeText(tMeta, l) ?? ""}</div>
             </div>
-            <button type="button" disabled={busy === l.id} onClick={() => void onExport(l.id, l.firstName)} className="rounded-md bg-action px-3 py-1.5 text-sm font-extrabold text-white enabled:hover:bg-action-hover disabled:opacity-50">
+            <button type="button" data-testid={`privacy-export-${l.id}`} disabled={busy === l.id} onClick={() => void onExport(l.id, l.firstName)} className="rounded-md bg-action px-3 py-1.5 text-sm font-extrabold text-white enabled:hover:bg-action-hover disabled:opacity-50">
               {busy === l.id ? t("exporting") : t("exportNow")}
             </button>
           </li>

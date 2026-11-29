@@ -173,6 +173,7 @@ async function loadActiveSelections(db: any, learnerId: string): Promise<Subject
  */
 export type LearnerPlanResolutionErrorCode =
   | "enterprise_seat_lookup_failed"
+  | "enterprise_contract_lookup_failed"
   | "enterprise_contract_missing"
   | "seat_pool_lookup_failed";
 
@@ -223,11 +224,21 @@ async function loadActiveEnterpriseSeatPlan(
   }
   if (!seat) return null;
 
-  const [contract] = await db
-    .select()
-    .from(enterpriseContracts)
-    .where(eq(enterpriseContracts.id, seat.contractId))
-    .limit(1);
+  let contract: any;
+  try {
+    [contract] = await db
+      .select()
+      .from(enterpriseContracts)
+      .where(eq(enterpriseContracts.id, seat.contractId))
+      .limit(1);
+  } catch (err) {
+    throw new LearnerPlanResolutionError(
+      "enterprise_contract_lookup_failed",
+      learnerId,
+      "The learner's enterprise contract could not be read, so their plan is unknown.",
+      { cause: err },
+    );
+  }
   if (!contract) {
     throw new LearnerPlanResolutionError(
       "enterprise_contract_missing",

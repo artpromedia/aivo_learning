@@ -475,7 +475,7 @@ function ConsentRow({
   };
 
   return (
-    <View style={s.consentCard}>
+    <View style={s.consentCard} testID={`parent-iep-consent-${consent.id}-${consent.state}`}>
       <View style={s.rowBetween}>
         <Text style={s.bodyStrong}>{kindLabel}</Text>
         <Pill label={stateLabel} color={meta.text} bg={meta.bg} />
@@ -623,6 +623,7 @@ function ConsentRow({
         <View style={s.decisionRow} accessibilityRole="none">
           <Pressable
             onPress={() => decide("granted")}
+            testID={`parent-iep-grant-consent-${consent.id}`}
             disabled={busy}
             accessibilityRole="button"
             accessibilityLabel={t("grantConsentA11y", { kind: kindLabel })}

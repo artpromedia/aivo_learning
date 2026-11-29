@@ -21,7 +21,9 @@ import {
   classroomEnrollments,
   classrooms,
   createDb,
+  learnerTeachers,
   learners,
+  resolveTeacherLink,
   rosterEntityLinks,
   schools,
   tenants,
@@ -94,7 +96,7 @@ describeIf("IX04 tenant-svc internal roster (real tables)", () => {
       .values({ tenantId, name: "Kid", role: "LEARNER", externalId: sourcedId } as any)
       .returning();
     const [l] = await db.insert(learners).values({ tenantId, userId: u.id, parentId: parent.id, name: "Kid" } as any).returning();
-    return { userId: u.id, learnerId: l.id };
+    return { userId: u.id, learnerId: l.id, parentId: parent.id };
   }
 
   async function link(tenantId: string, kind: string, sourcedId: string) {
@@ -166,10 +168,16 @@ describeIf("IX04 tenant-svc internal roster (real tables)", () => {
       .insert(users)
       .values({ tenantId: tenant.id, name: "T", role: "TEACHER", externalId: `tch-${s}`, email: `tch-${s}@d.test` } as any)
       .returning();
+    await db.insert(learnerTeachers).values({
+      tenantId: tenant.id, learnerId: kid.learnerId, teacherEmail: teacher.email!, teacherUserId: teacher.id,
+      invitedBy: kid.parentId, source: "parent_invited", status: "REVOKED", revokedAt: new Date(),
+    });
     await writer.upsert("enrollments", { sourcedId: `enr-t-${s}`, classSourcedId: `class-${s}`, schoolSourcedId: `school-${s}`, userSourcedId: `tch-${s}`, role: "teacher", primary: true, status: "active" } as any);
     expect(last().body).toEqual({ ok: true, userId: teacher.id });
     const [withTeacher] = await db.select().from(classrooms).where(eq(classrooms.id, classroom.id));
     expect(withTeacher.teacherId).toBe(teacher.id);
+    const principal = { sub: teacher.id, tenantId: tenant.id };
+    expect(await resolveTeacherLink(db, principal, kid.learnerId)).toMatchObject({ allow: true, relationship: "district_teacher" });
 
     // Soft deactivation: the enrollment ends; nothing is deleted.
     const effective = "2026-11-01T00:00:00.000Z";
@@ -177,6 +185,7 @@ describeIf("IX04 tenant-svc internal roster (real tables)", () => {
     expect(last().body).toEqual({ ok: true, deactivated: true });
     const [ended] = await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.id, enr.enrollmentId));
     expect(ended.removedAt).toBeTruthy();
+    expect(await resolveTeacherLink(db, principal, kid.learnerId)).toMatchObject({ allow: false });
     const endedLink = await link(tenant.id, "enrollments", `enr-${s}`);
     expect(endedLink.status).toBe("inactive");
     expect(new Date(endedLink.deactivatedAt).toISOString()).toBe(effective);
@@ -186,6 +195,7 @@ describeIf("IX04 tenant-svc internal roster (real tables)", () => {
     expect(last().body.enrollmentId).toBe(enr.enrollmentId);
     const [back] = await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.id, enr.enrollmentId));
     expect(back.removedAt).toBeNull();
+    expect(await resolveTeacherLink(db, principal, kid.learnerId)).toMatchObject({ allow: true, relationship: "district_teacher" });
     expect((await link(tenant.id, "enrollments", `enr-${s}`)).status).toBe("active");
 
     // `tobedeleted` through upsert = deactivate; the teacher of record clears.
@@ -193,6 +203,7 @@ describeIf("IX04 tenant-svc internal roster (real tables)", () => {
     expect(last().body).toEqual({ ok: true, deactivated: true });
     const [noTeacher] = await db.select().from(classrooms).where(eq(classrooms.id, classroom.id));
     expect(noTeacher.teacherId).toBeNull();
+    expect(await resolveTeacherLink(db, principal, kid.learnerId)).toMatchObject({ allow: false });
 
     // Classes/orgs deactivate the link only — the classroom and school stay.
     await writer.softDelete("classes", { sourcedId: `class-${s}` }, effective);

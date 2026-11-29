@@ -1,0 +1,41 @@
+# Companion to parent-sharing-empty. Use an Android device dedicated to this
+# test and restore connectivity via onFlowComplete after any failed assertion.
+appId: com.aivo.mobile
+name: parent-classwork-offline
+tags:
+  - android-only
+  - parent
+  - screen-certification
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: disabled
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- setAirplaneMode: enabled
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_CX5_EMPTY_LEARNER_ID}/classwork"
+- extendedWaitUntil:
+    visible:
+      text: "Unavailable"
+      childOf:
+        id: "parent-classwork-state"
+    timeout: 30000
+- assertNotVisible: "The service confirmed there are no records to display."
+- assertNotVisible:
+    id: "parent-classwork-list"
+- setAirplaneMode: disabled
+- tapOn:
+    text: "Retry"
+    childOf:
+      id: "parent-classwork-state"
+- extendedWaitUntil:
+    visible: "The service confirmed there are no records to display."
+    timeout: 30000

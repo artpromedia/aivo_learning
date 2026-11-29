@@ -1,0 +1,62 @@
+# Fixture teacher owns a class with a synthetic learner and at least one
+# graded points assignment. Pass that learner id and expected rendered grade.
+appId: com.aivo.mobile
+name: teacher-gradebook-detail
+tags:
+  - teacher
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "gradebook"
+- extendedWaitUntil:
+    visible:
+      id: "teacher-gradebook-tab-mastery"
+      selected: true
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "teacher-gradebook-mastery-${MAESTRO_CX5_TEACHER_LEARNER_ID}"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "teacher-gradebook-mastery-${MAESTRO_CX5_TEACHER_LEARNER_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "teacher-gradebook-mastery-detail"
+    timeout: 10000
+- assertVisible:
+    text: ${MAESTRO_CX5_TEACHER_LEARNER_NAME}
+    childOf:
+      id: "teacher-gradebook-mastery-detail"
+- tapOn:
+    id: "teacher-gradebook-close-mastery"
+- assertNotVisible:
+    id: "teacher-gradebook-mastery-detail"
+- scrollUntilVisible:
+    element:
+      id: "teacher-gradebook-tab-grades"
+    direction: UP
+    timeout: 15000
+- tapOn:
+    id: "teacher-gradebook-tab-grades"
+- assertVisible:
+    id: "teacher-gradebook-tab-grades"
+    selected: true
+- scrollUntilVisible:
+    element:
+      id: "teacher-gradebook-points-${MAESTRO_CX5_TEACHER_LEARNER_ID}"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    text: ${MAESTRO_CX5_TEACHER_LEARNER_GRADE}
+    childOf:
+      id: "teacher-gradebook-points-${MAESTRO_CX5_TEACHER_LEARNER_ID}"

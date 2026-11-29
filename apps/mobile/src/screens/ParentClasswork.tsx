@@ -34,7 +34,7 @@ export function ParentClasswork({ tablet }: { tablet?: boolean }) {
     <View style={[styles.container, wide && styles.wide]}>
       <ParentPage title={t("title")} subtitle={t("subtitle")} connection={state.connection}>
         {resultPanelKind ? (
-          <ParentResultPanel kind={resultPanelKind} onRetry={state.onRetry} />
+          <ParentResultPanel kind={resultPanelKind} onRetry={state.onRetry} testID="parent-classwork-state" />
         ) : view.status === "success" && view.data ? (
           <View style={styles.content}>
             {(() => {

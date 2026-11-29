@@ -1,0 +1,28 @@
+appId: com.aivo.mobile
+name: learner-session-review-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/lessons/${MAESTRO_SESSION_ID}
+- extendedWaitUntil:
+    visible:
+      id: learner-session-review-root
+    timeout: 45000
+- assertVisible: ${MAESTRO_CX5_SESSION_LESSON_TITLE}
+- assertVisible:
+    id: learner-session-review-back
+- openLink: aivo://learner/lessons/${MAESTRO_CX5_MISSING_SESSION_ID}
+- extendedWaitUntil:
+    visible:
+      id: learner-session-review-not-found
+    timeout: 45000
+- assertNotVisible:
+    id: learner-session-review-root
+- openLink: aivo://learner/lessons/${MAESTRO_CX5_FOREIGN_SESSION_ID}
+- extendedWaitUntil:
+    visible:
+      id: 'learner-session-review-(not-found|not-yours)'
+    timeout: 45000
+- assertNotVisible: ${MAESTRO_CX5_FOREIGN_SESSION_LESSON_TITLE}
+- assertNotVisible:
+    id: learner-session-review-root

@@ -1,0 +1,28 @@
+appId: com.aivo.mobile
+name: learner-setup-offline-screen-certification
+tags: [learner, android-only, screen-certification]
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: helpers/fixture-learner.yaml
+- setAirplaneMode: enabled
+- openLink: aivo://learner/setup
+- scrollUntilVisible:
+    element:
+      id: setup-retry
+    direction: DOWN
+    timeout: 45000
+- assertNotVisible:
+    id: pref-row-largeText
+- setAirplaneMode: disabled
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: setup-retry
+- scrollUntilVisible:
+    element:
+      id: pref-row-largeText
+    direction: DOWN
+    timeout: 30000
+- assertNotVisible:
+    id: setup-retry

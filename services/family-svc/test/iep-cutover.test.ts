@@ -38,7 +38,7 @@ async function tokenFor(claims: Record<string, unknown>) {
   return signJWT(claims, "10m");
 }
 
-async function seed(db: any) {
+async function seed(db: any, crossTenantProvider = false) {
   const { tenants, users, learners, learnerTherapists, therapyGoals } = await import("@aivo/db");
   const stamp = Date.now();
 
@@ -47,17 +47,20 @@ async function seed(db: any) {
     .values({ name: `iep-cutover-${stamp}`, type: "B2C_FAMILY" } as any)
     .returning();
 
-  const mkUser = async (role: string, name: string) => {
+  const mkUser = async (role: string, name: string, tenantId: string = tenant.id) => {
     const [u] = await db
       .insert(users)
-      .values({ tenantId: tenant.id, name, role, email: `${name}-${stamp}@test.local` } as any)
+      .values({ tenantId, name, role, email: `${name}-${stamp}@test.local` } as any)
       .returning();
     return u as { id: string; email: string };
   };
 
   const parent = await mkUser("PARENT", "cut-parent");
   const learnerUser = await mkUser("LEARNER", "cut-learner");
-  const therapist = await mkUser("THERAPIST", "cut-therapist");
+  const [providerTenant] = crossTenantProvider
+    ? await db.insert(tenants).values({ name: `iep-provider-${stamp}`, type: "B2C_FAMILY" }).returning()
+    : [tenant];
+  const therapist = await mkUser("THERAPIST", "cut-therapist", providerTenant.id);
 
   const [learner] = await db
     .insert(learners)
@@ -82,7 +85,7 @@ async function seed(db: any) {
   const token = await tokenFor({
     sub: therapist.id,
     role: "THERAPIST",
-    tenantId: tenant.id,
+    tenantId: providerTenant.id,
     email: therapist.email,
   });
 
@@ -118,7 +121,7 @@ test(
 );
 
 test(
-  "flag ON: POST .../contribute answers the typed 410 and writes NOTHING",
+  "an authorized cross-tenant contribution respects the learner's flag ON and writes nothing",
   { skip: SKIP },
   async () => {
     const { app, db, teardown } = await bootstrap();
@@ -126,10 +129,10 @@ test(
       const { iepGoals } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
-      const { learner, tenant, token } = await seed(db);
+      const { learner, tenant, token } = await seed(db, true);
 
       __setIepCutoverLoaderForTests(async (tenantId) =>
-        tenantId === tenant.id ? { iepCanonicalCutover: true } : null,
+        ({ iepCanonicalCutover: tenantId === tenant.id }),
       );
 
       const res = await app.inject({
@@ -141,7 +144,7 @@ test(
       assert.equal(res.statusCode, 410, res.body);
       assert.deepEqual(res.json(), {
         error: "iep-legacy-write-retired",
-        canonical: "POST /api/iep/observations",
+        canonical: "POST /api/iep/learners/:learnerId/provider-contributions",
         detail: "This tenant has cut over to the canonical IEP service.",
       });
       const rows = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learner.id));

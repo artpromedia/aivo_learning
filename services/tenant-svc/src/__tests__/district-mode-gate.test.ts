@@ -7,7 +7,7 @@
  * dev/test behavior (routes registered); production requires the enterprise
  * configmap to opt in (see districtEnterpriseModeEnabled).
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../server.js";
 
@@ -61,8 +61,25 @@ describe("districtEnterpriseMode gating", () => {
 
   it("flag off → family-facing surfaces are unaffected (health stays green)", async () => {
     const a = await boot("false");
-    const health = await a.inject({ method: "GET", url: "/healthz" });
-    expect(health.statusCode).toBe(200);
+    const imageSha = "a".repeat(40);
+    const agentSha = "b".repeat(40);
+    try {
+      for (const [gitSha, agentBuildSha, expected] of [
+        [imageSha, agentSha, imageSha],
+        ["", agentSha, agentSha],
+        [undefined, undefined, null],
+      ] as const) {
+        vi.stubEnv("GIT_SHA", gitSha);
+        vi.stubEnv("AGENT_BUILD_SHA", agentBuildSha);
+        for (const url of ["/health", "/healthz"]) {
+          const health = await a.inject({ method: "GET", url });
+          expect(health.statusCode, health.body).toBe(200);
+          expect(health.json()).toEqual({ status: "ok", service: "tenant-svc", sha: expected });
+        }
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("flag on → the district surface is registered and answers", async () => {

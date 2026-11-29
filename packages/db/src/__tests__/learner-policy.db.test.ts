@@ -50,8 +50,10 @@ import {
   authorizeLearnerReadTiers,
   decideFromGrants,
   listAccessibleLearnerGrants,
+  listTeacherLearnerIds,
   loadLearnerGrantEntries,
   resolveLearnerActionAccess,
+  resolveTeacherLink,
   type LearnerReadPolicy,
 } from "../learner-policy/index.js";
 
@@ -514,6 +516,31 @@ describe("loadLearnerGrantEntries (single-learner grant listing)", () => {
 });
 
 describe("authorizeLearnerRead: relationship and grantId on allow (additive)", () => {
+  it.for(["district", "school", "sis", "classroom"])(
+    "keeps a %s teacher's roster access when the parent revokes a separate invitation",
+    async (source, ctx) => {
+      if (!db) return ctx.skip(skipReason);
+      const email = `lp-${source}-${randomUUID().slice(0, 8)}@test.local`;
+      const [teacher] = await db.insert(users).values({
+        tenantId: fx.tenantId, name: "Roster Teacher", email, role: "TEACHER",
+      }).returning({ id: users.id });
+      const [link] = await db.insert(learnerTeachers).values({
+        tenantId: fx.tenantId, learnerId: fx.learner1, teacherUserId: teacher.id, teacherEmail: email,
+        invitedBy: teacher.id, status: "ACCEPTED", source, countsTowardPlan: false,
+      }).returning({ id: learnerTeachers.id });
+      await db.insert(learnerAccessGrants).values({
+        tenantId: fx.tenantId, learnerId: fx.learner1, userId: teacher.id, grantedBy: fx.parent.sub,
+        invitationSource: "parent_invited", relationship: "parent_invited_teacher", status: "REVOKED",
+        revokedAt: new Date(), revokedBy: fx.parent.sub,
+      });
+      const principal = { sub: teacher.id, tenantId: fx.tenantId, role: "TEACHER" };
+      expect(await resolveTeacherLink(db, principal, fx.learner1)).toEqual({
+        allow: true, reason: "policy.granted", relationship: "district_teacher", grantId: link.id,
+      });
+      expect(await listTeacherLearnerIds(db, principal)).toEqual([fx.learner1]);
+    },
+  );
+
   it("owner via learners.parent_id: guardian, no grant row", async (ctx) => {
     if (!db) return ctx.skip(skipReason);
     expect(await authorizeLearnerRead(db, fx.parent, fx.learner1, PROGRESS_READ)).toEqual({

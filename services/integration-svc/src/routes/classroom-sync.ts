@@ -2410,11 +2410,17 @@ export function registerClassroomSyncRoutes(
         return reply.code(404).send({ error: "Roster mapping not found" });
       }
       const previousAivoId = mapping.mapping.aivoId ? String(mapping.mapping.aivoId) : null;
-      const [updated] = await db
-        .update(integrationRosterMappings)
-        .set({ aivoId: null, updatedAt: new Date() })
-        .where(eq(integrationRosterMappings.id, mapping.mapping.id))
-        .returning();
+      const updated = await db.transaction(async (tx: any) => {
+        const [saved] = await tx
+          .update(integrationRosterMappings)
+          .set({ aivoId: null, updatedAt: new Date() })
+          .where(eq(integrationRosterMappings.id, mapping.mapping.id))
+          .returning();
+        if (mapping.mapping.externalType === "teacher" && previousAivoId) {
+          await removeUnlinkedCoTeacherForConnection(tx, mapping.connection, previousAivoId, String(user.sub ?? user.userId ?? ""));
+        }
+        return saved;
+      });
       // Unlinking removes targeting on the next resolution pass; do it now
       // so imported access ends immediately, not at the next sync.
       const courses = await db
@@ -2425,14 +2431,6 @@ export function registerClassroomSyncRoutes(
         ((mapping.connection.config as any)?.reviewPolicy?.autoMatchedIsAuthoritative ?? false) === true;
       for (const course of courses) {
         await resolveLearnerAssignmentsForCourse(db, mapping.connection, course.id, allowAutoMatched);
-      }
-      if (mapping.mapping.externalType === "teacher" && previousAivoId) {
-        await removeUnlinkedCoTeacherForConnection(
-          db,
-          mapping.connection,
-          previousAivoId,
-          String(user.sub ?? user.userId ?? ""),
-        );
       }
       return { mapping: { id: updated.id, aivoId: null, linked: false } };
     },

@@ -1,0 +1,29 @@
+# Run against the candidate after S10's school import. Use the same P2 teacher
+# as the web journey. School administration and contract checks run on web.
+appId: com.aivo.mobile
+name: S10 district teacher roster
+tags:
+  - district-roster-acceptance
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: Teacher
+      ROLE_ID: auth-role-teacher
+      EMAIL: ${MAESTRO_S10_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_S10_TEACHER_PASSWORD}
+- tapOn:
+    id: nav-tab-students
+- extendedWaitUntil:
+    visible: '^30 District(?: \+ Parent)?$'
+    timeout: 20000
+- evalScript: ${output.s10StudentNumber = 1}
+- repeat:
+    times: 30
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: '^(Open )?Synthetic Student ${String(output.s10StudentNumber).padStart(2, "0")}$'
+          direction: DOWN
+          timeout: 10000
+      - evalScript: ${output.s10StudentNumber += 1}

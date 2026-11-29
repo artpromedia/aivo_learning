@@ -14,14 +14,14 @@
  * as blocked with the constraint that held. Human work is never removed to
  * make a rollback succeed.
  */
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   districtSettings,
+  hasLegacyIepDrift,
   verifyMigrationParityReceipt,
   iepGoals,
   iepPresentLevels,
   iepProfiles,
-  iepRecords,
   iepServices,
   iepSignatures,
   learners,
@@ -476,7 +476,7 @@ export async function cutoverReadiness(db: Database, tenantId: string): Promise<
 
   if (applied.length > 0) {
     const appliedIds = applied.map((r) => r.id);
-    const [openConflicts, receipts, tenantProfileIdsRows] = await Promise.all([
+    const [openConflicts, receipts] = await Promise.all([
       db
         .select({ id: spedMigrationConflicts.id })
         .from(spedMigrationConflicts)
@@ -496,18 +496,11 @@ export async function cutoverReadiness(db: Database, tenantId: string): Promise<
             inArray(spedMigrationReceipts.runId, appliedIds),
           ),
         ),
-      db
-        .select({ id: iepProfiles.id })
-        .from(iepProfiles)
-        .innerJoin(learners, eq(learners.id, iepProfiles.learnerId))
-        .where(eq(learners.tenantId, tenantId)),
     ]);
 
     if (openConflicts.length > 0) {
       blockers.push(`unresolved_conflicts:${openConflicts.length}`);
     }
-
-    const profileIds = tenantProfileIdsRows.map((p) => p.id);
 
     for (const run of applied) {
       if (!run.signedBy) {
@@ -530,71 +523,7 @@ export async function cutoverReadiness(db: Database, tenantId: string): Promise<
         blockers.push(parity.blocker);
         continue;
       }
-      const parityAt = parity.at;
-
-      const [driftedProfiles, driftedGoals, driftedRecords] = await Promise.all([
-        db
-          .select({ id: iepProfiles.id })
-          .from(iepProfiles)
-          .innerJoin(learners, eq(learners.id, iepProfiles.learnerId))
-          .where(and(eq(learners.tenantId, tenantId), gt(iepProfiles.updatedAt, parityAt)))
-          .limit(1),
-        db
-          .select({ id: iepGoals.id })
-          .from(iepGoals)
-          .innerJoin(learners, eq(learners.id, iepGoals.learnerId))
-          .where(and(eq(learners.tenantId, tenantId), gt(iepGoals.updatedAt, parityAt)))
-          .limit(1),
-        db
-          .select({ id: iepRecords.id })
-          .from(iepRecords)
-          .innerJoin(learners, eq(learners.id, iepRecords.learnerId))
-          .where(and(eq(learners.tenantId, tenantId), gt(iepRecords.createdAt, parityAt)))
-          .limit(1),
-      ]);
-
-      let subRowDrifted = false;
-      if (profileIds.length > 0) {
-        const [plDrift, svcDrift] = await Promise.all([
-          db
-            .select({ id: iepPresentLevels.id })
-            .from(iepPresentLevels)
-            .where(
-              and(
-                inArray(iepPresentLevels.iepProfileId, profileIds),
-                gt(iepPresentLevels.updatedAt, parityAt),
-              ),
-            )
-            .limit(1),
-          db
-            .select({ id: iepServices.id })
-            .from(iepServices)
-            .where(
-              and(
-                inArray(iepServices.iepProfileId, profileIds),
-                gt(iepServices.updatedAt, parityAt),
-              ),
-            )
-            .limit(1),
-        ]);
-        subRowDrifted = plDrift.length > 0 || svcDrift.length > 0;
-      }
-
-      if (run.sourceSystem === PLATFORM_LEGACY_SOURCE && Array.isArray(run.sourceFiles)) {
-        const profEntry = (run.sourceFiles as { name?: string; rows?: number }[]).find(
-          (f) => f.name === "iep_profiles",
-        );
-        if (profEntry && typeof profEntry.rows === "number" && profEntry.rows !== profileIds.length) {
-          subRowDrifted = true;
-        }
-      }
-
-      if (
-        driftedProfiles.length > 0 ||
-        driftedGoals.length > 0 ||
-        driftedRecords.length > 0 ||
-        subRowDrifted
-      ) {
+      if (await hasLegacyIepDrift(db, tenantId, parity.at, run)) {
         blockers.push(`stale_parity_source_changed:${run.id}`);
       }
     }

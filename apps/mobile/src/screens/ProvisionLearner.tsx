@@ -109,13 +109,13 @@ export function ProvisionLearner() {
       <ScreenTitle title={t("title")} subtitle={t("sub")} />
 
       <MobileCard>
-        <Field label={t("learnerName")} required value={name} onChangeText={setName} placeholder={t("learnerNamePlaceholder")} editable={!busy} />
+        <Field testID="provision-learner-name" label={t("learnerName")} required value={name} onChangeText={setName} placeholder={t("learnerNamePlaceholder")} editable={!busy} />
         <Field label={t("gradeOptional")} value={grade} onChangeText={setGrade} placeholder={t("gradePlaceholder")} editable={!busy} />
       </MobileCard>
 
       <Text style={s.section}>{t("guardian")}</Text>
       <MobileCard>
-        <Field label={t("guardianEmail")} required value={guardianEmail} onChangeText={setGuardianEmail} placeholder={t("guardianEmailPlaceholder")} editable={!busy} email />
+        <Field testID="provision-learner-guardian-email" label={t("guardianEmail")} required value={guardianEmail} onChangeText={setGuardianEmail} placeholder={t("guardianEmailPlaceholder")} editable={!busy} email />
         {guardianEmail.length > 0 && !guardianValid ? <Text style={s.fieldErr}>{t("invalidEmail")}</Text> : null}
         <Field label={t("guardianNameOptional")} value={guardianName} onChangeText={setGuardianName} placeholder={t("optionalPlaceholder")} editable={!busy} />
         <Text style={s.hint}>{t("guardianHint")}</Text>
@@ -138,7 +138,7 @@ export function ProvisionLearner() {
       {error ? <View style={s.errBox}><Text style={s.errText}>{error}</Text></View> : null}
 
       <View style={{ marginTop: SPACE.md }}>
-        <MobileButton label={busy ? t("provisioning") : t("provisionLearner")} icon="students" loading={busy} disabled={!canSubmit} onPress={submit} />
+        <MobileButton testID="provision-learner-submit" label={busy ? t("provisioning") : t("provisionLearner")} icon="students" loading={busy} disabled={!canSubmit} onPress={submit} />
       </View>
     </View>
   );
@@ -154,14 +154,15 @@ function BackLink({ onPress }: { onPress: () => void }) {
 }
 
 function Field({
-  label, value, onChangeText, placeholder, editable, required, email,
+  label, value, onChangeText, placeholder, editable, required, email, testID,
 }: {
   label: string; value: string; onChangeText: (t: string) => void; placeholder?: string;
-  editable?: boolean; required?: boolean; email?: boolean;
+  editable?: boolean; required?: boolean; email?: boolean; testID?: string;
 }) {
   return (
     <View style={{ marginBottom: SPACE.sm }}>
       <MobileField
+        testID={testID}
         label={required ? `${label} *` : label}
         accessibilityLabel={label}
         value={value}

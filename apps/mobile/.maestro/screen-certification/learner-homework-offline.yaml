@@ -1,0 +1,28 @@
+appId: com.aivo.mobile
+name: learner-homework-offline-screen-certification
+tags: [learner, android-only, screen-certification]
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: helpers/fixture-learner.yaml
+- setAirplaneMode: enabled
+- openLink: aivo://learner/homework
+- scrollUntilVisible:
+    element:
+      id: homework-continue-error
+    direction: DOWN
+    timeout: 45000
+- assertNotVisible:
+    id: homework-continue-${MAESTRO_ASSIGNMENT_ID}
+- setAirplaneMode: disabled
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: homework-continue-retry
+- scrollUntilVisible:
+    element:
+      id: homework-continue-${MAESTRO_ASSIGNMENT_ID}
+    direction: DOWN
+    timeout: 30000
+- assertNotVisible:
+    id: homework-continue-error

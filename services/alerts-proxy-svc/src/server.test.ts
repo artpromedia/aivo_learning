@@ -1,7 +1,23 @@
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 import assert from "node:assert/strict";
 import { buildServer } from "./index.js";
 import { loadChannels } from "./channels.js";
+
+it("serves the running build SHA on public alerts probes", async () => {
+  const app = await buildServer({ channels: [], db: null });
+  vi.stubEnv("GIT_SHA", "alerts-image-commit");
+  try {
+    for (const url of ["/health", "/healthz"]) {
+      const response = await app.inject({ method: "GET", url });
+      assert.equal(response.statusCode, 200);
+      const { status, service, sha } = response.json();
+      assert.deepEqual({ status, service, sha }, { status: "ok", service: "alerts-proxy-svc", sha: "alerts-image-commit" });
+    }
+  } finally {
+    vi.unstubAllEnvs();
+    await app.close();
+  }
+});
 
 describe("alerts-proxy-svc /api/alerts/health", () => {
   it("reports productionReady=true when all required channels are configured", async () => {

@@ -33,6 +33,7 @@
                   "required": [
                     "status",
                     "service",
+                    "sha",
                     "timestamp"
                   ],
                   "additionalProperties": true,
@@ -42,6 +43,10 @@
                     },
                     "service": {
                       "type": "string"
+                    },
+                    "sha": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "timestamp": {
                       "type": "string",
@@ -72,6 +77,7 @@
                   "required": [
                     "status",
                     "service",
+                    "sha",
                     "timestamp"
                   ],
                   "additionalProperties": true,
@@ -81,6 +87,10 @@
                     },
                     "service": {
                       "type": "string"
+                    },
+                    "sha": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "timestamp": {
                       "type": "string",
@@ -111,6 +121,7 @@
                   "required": [
                     "status",
                     "service",
+                    "sha",
                     "timestamp"
                   ],
                   "additionalProperties": true,
@@ -120,6 +131,10 @@
                     },
                     "service": {
                       "type": "string"
+                    },
+                    "sha": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "timestamp": {
                       "type": "string",

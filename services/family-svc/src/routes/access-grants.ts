@@ -36,6 +36,7 @@ import {
   learnerCaregivers,
   learnerTeachers,
   learnerTherapists,
+  ORGANIZATION_TEAM_LINK_SOURCES,
   users,
   withTenantContext,
   type AccessInvitation,
@@ -1291,7 +1292,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     grant: { userId: string; learnerId: string; relationship: string },
     kind: "suspend" | "restore" | "revoke",
   ) {
-    const districtSources = ["district", "school"];
+    const districtSources = [...ORGANIZATION_TEAM_LINK_SOURCES];
     const targets: Array<{ table: any; userCol: any; sourceCol: any; wantDistrict: boolean | null }> = [];
     if (grant.relationship === "caregiver") {
       // Policy maps every learner_caregivers row to the `caregiver`

@@ -8,14 +8,14 @@ name: Mobile Build
 # EXPO_TOKEN, an unlinked EAS project, or an exhausted EAS build quota FAILS
 # the job. There is no "config-only validation" green path — a build that did
 # not reach EAS is a failed build. (PRs run the validate job only, so PR
-# throughput does not depend on EAS quota; pushes to main/claude/**, the
-# nightly schedule and manual dispatches all require the real build.)
+# throughput does not depend on EAS quota; pushes to main, the
+# weekly schedule and manual dispatches all require the real build.)
 #
 # Mirrors mobile.yml conventions: npm ci, Node from .nvmrc, expo/expo-github-action.
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
     paths:
       - "apps/mobile/**"
       - ".github/workflows/mobile-build.yml"
@@ -128,7 +128,7 @@ jobs:
   native-build:
     needs: validate
     # Native EAS builds consume plan quota, so PRs stop at `validate`; every
-    # push to main/claude/**, the nightly schedule and manual dispatches run
+    # push to main, the weekly schedule and manual dispatches run
     # the REAL build. When this job runs there is no skipped-equals-green
     # path: missing token/config or exhausted quota FAILS it.
     if: github.event_name != 'pull_request'

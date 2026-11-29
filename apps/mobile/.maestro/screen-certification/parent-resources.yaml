@@ -1,0 +1,25 @@
+appId: com.aivo.mobile
+name: parent-resources-screen-certification
+tags: [parent, screen-certification]
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: Parent
+      ROLE_ID: auth-role-parent
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink: aivo://parent/resources
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_RESOURCE_TITLE}
+    direction: DOWN
+    timeout: 30000
+- tapOn: 'Save: ${MAESTRO_CX5_RESOURCE_TITLE}'
+- extendedWaitUntil:
+    visible: 'Remove from saved: ${MAESTRO_CX5_RESOURCE_TITLE}'
+    timeout: 30000
+- tapOn: 'Remove from saved: ${MAESTRO_CX5_RESOURCE_TITLE}'
+- extendedWaitUntil:
+    visible: 'Save: ${MAESTRO_CX5_RESOURCE_TITLE}'
+    timeout: 30000

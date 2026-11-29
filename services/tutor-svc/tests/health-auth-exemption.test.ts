@@ -46,4 +46,37 @@ describe("tutor-svc auth hook: probe exemptions are exact", () => {
       await app.close();
     }
   });
+
+  it("serializes the image SHA, agent fallback, or null on unauthenticated /health", async () => {
+    const { registerHealthRoutes } = await import("../src/routes/health.js");
+    const app = Fastify({ logger: false });
+    const imageSha = "a".repeat(40);
+    const agentSha = "b".repeat(40);
+    const keys = ["GIT_SHA", "AGENT_BUILD_SHA"] as const;
+    const prior = keys.map((key) => process.env[key]);
+    try {
+      registerAuthHook(app);
+      registerHealthRoutes(app);
+      for (const [gitSha, agentBuildSha, expected] of [
+        [imageSha, agentSha, imageSha],
+        ["", agentSha, agentSha],
+        [undefined, undefined, null],
+      ] as const) {
+        for (const [key, value] of [["GIT_SHA", gitSha], ["AGENT_BUILD_SHA", agentBuildSha]] as const) {
+          if (value === undefined) delete process.env[key];
+          else process.env[key] = value;
+        }
+        const health = await app.inject({ method: "GET", url: "/health" });
+        assert.equal(health.statusCode, 200, health.body);
+        assert.deepEqual(health.json(), { status: "ok", service: "tutor-svc", sha: expected });
+      }
+    } finally {
+      keys.forEach((key, index) => {
+        const value = prior[index];
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      });
+      await app.close();
+    }
+  });
 });
