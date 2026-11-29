@@ -47,7 +47,9 @@ vi.mock('@/components/adult-workspace/AdultWorkspace', () => ({ AdultWorkspace: 
 vi.mock('@/components/district-launch/DistrictInvitationEntry', () => ({ DistrictInvitationEntry: () => null }));
 vi.mock('@/components/invite/AcceptInviteClient', () => ({ AcceptInviteClient: () => null }));
 vi.mock('@/components/invite/WelcomeAcceptForm', () => ({ WelcomeAcceptForm: () => null }));
-vi.mock('@/components/invite/InviteUnavailable', () => ({ InviteUnavailable: () => null }));
+vi.mock('@/components/invite/InviteUnavailable', () => ({
+  InviteUnavailable: ({ reason }: { reason: string }) => <div data-testid={`invite-unavailable-${reason}`} />,
+}));
 
 const address = { token: 'recipient-token', revision: '7' };
 const recipient = { ...address, review: 'recipient' };
@@ -74,23 +76,61 @@ describe('email invitation routing', () => {
     expect(state.preview).not.toHaveBeenCalled();
   });
 
-  it('distinguishes private and identity links on the original Clerk path', async () => {
+  it('distinguishes recognised collaboration, unknown, invalid and identity links on the original Clerk path', async () => {
     state.signedIn = true; state.enabled = false;
     const entry = { params: Promise.resolve({ token: address.token }), searchParams: Promise.resolve({ revision: '7' }) };
+    state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: 'NOT_IDENTITY_INVITE' });
+    await expect(InviteTokenPage(entry)).rejects.toThrow('/accept-invite?token=recipient-token&revision=7');
+
     state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: null });
-    await expect(InviteTokenPage(entry)).rejects.toThrow('/accept-invite?token=recipient-token&revision=7&review=recipient');
-    render(await AcceptInvitePage({ searchParams: Promise.resolve(recipient) }));
-    expect(screen.getByText('Recipient review recipient-token 7 false')).toBeTruthy();
+    render(await InviteTokenPage(entry));
+    expect(screen.getByTestId('invite-unavailable-unknown')).toBeTruthy();
+    cleanup();
+
+    state.preview.mockResolvedValueOnce({ ok: false, status: 400, code: null });
+    render(await InviteTokenPage(entry));
+    expect(screen.getByTestId('invite-unavailable-invalid')).toBeTruthy();
+    cleanup();
+
     state.preview.mockResolvedValueOnce({ ok: true, invite: { role: 'STAFF' } });
     render(await InviteTokenPage(entry));
     expect(screen.getByText('Identity invitation review')).toBeTruthy();
   });
 
-  it('checks a public miss from the original emailed URL privately', async () => {
-    state.signedIn = true; state.enabled = false;
+  it('fails closed on /accept-invite with invite-unavailable-unknown for a code-less 404 (signed out and signed in)', async () => {
+    state.signedIn = false; state.enabled = false;
     state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: null });
     render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
-    expect(screen.getByText('Recipient review recipient-token 7 false')).toBeTruthy();
+    expect(screen.getByTestId('invite-unavailable-unknown')).toBeTruthy();
+    expect(screen.getByTestId('mock-lang').getAttribute('data-authenticated')).toBe('false');
+    cleanup();
+
+    state.signedIn = true;
+    state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: null });
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
+    expect(screen.getByTestId('invite-unavailable-unknown')).toBeTruthy();
+    expect(screen.queryByTestId('mock-cold')).toBeNull();
+  });
+
+  it('redirects a signed-out visitor to /signin when identity-svc answers 404 + NOT_IDENTITY_INVITE', async () => {
+    state.signedIn = false; state.enabled = false;
+    state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: 'NOT_IDENTITY_INVITE' });
+    const back = '/accept-invite?token=recipient-token&revision=7';
+    await expect(AcceptInvitePage({ searchParams: Promise.resolve(address) }))
+      .rejects.toThrow('/signin?returnTo=' + encodeURIComponent(back));
+  });
+
+  it('fails closed on /accept-invite with invite-unavailable-invalid for a 400 shape error', async () => {
+    state.signedIn = false; state.enabled = false;
+    state.preview.mockResolvedValueOnce({ ok: false, status: 400, code: null });
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
+    expect(screen.getByTestId('invite-unavailable-invalid')).toBeTruthy();
+    cleanup();
+
+    state.signedIn = true;
+    state.preview.mockResolvedValueOnce({ ok: false, status: 400, code: null });
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
+    expect(screen.getByTestId('invite-unavailable-invalid')).toBeTruthy();
   });
 
   it('keeps the original signed-in email route when the rollout is disabled', async () => {

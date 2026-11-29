@@ -63,9 +63,13 @@ export default async function AcceptInvitePage({
   searchParams: Promise<{ token?: string; email?: string; invite?: string; revision?: string; review?: string }>;
 }) {
   const { token, email, invite, revision, review } = await searchParams;
-  // The public context lookup cannot identify a private, recipient-bound offer.
-  // This continuation always requires the normal signed-in family service checks.
-  let recipientReview = review === "recipient" && !!token;
+  // Explicit review=recipient is kept only for continuations from /invite/[token]
+  // when accessEntryEnabled() is active (AccessInvitation public entry).
+  // Under the B1 token contract, identity-svc classifies every non-identity store
+  // (including private family offers and guardian contact requests) as 404 +
+  // NOT_IDENTITY_INVITE, so a code-less 404 from /accept-invite must never set
+  // recipientReview or redirect to sign-in.
+  const recipientReview = review === "recipient" && !!token;
   const publicEntry = accessEntryEnabled();
   if (token && publicEntry && !recipientReview) {
     const hint = revision ? "?" + new URLSearchParams({ revision }) : "";
@@ -116,15 +120,13 @@ export default async function AcceptInvitePage({
       );
     }
     const reason = inviteReasonFromPreview(preview.status, preview.code);
-    // "collaboration" (404 + NOT_IDENTITY_INVITE) is the explicit "this token
-    // belongs to family-svc" signal → the signed-in flow below. "invalid" also
-    // falls through today: the current identity-svc answers 400 for ANY token
-    // it doesn't recognise — including every valid family-svc collaboration
-    // token — so treating it as terminal would break collaboration deep links.
-    // Private family offers are absent from the public identity tables. A
-    // clean miss continues only to token-scoped reads by the signed-in adult.
-    if (reason === "unknown") recipientReview = true;
-    else if (reason !== "collaboration" && reason !== "invalid") {
+    // Per identity-svc's B1 token contract, 404 + NOT_IDENTITY_INVITE
+    // ("collaboration") is the sole non-200 signal that a non-identity store
+    // holds the token (including private family offers and guardian contact
+    // requests). A code-less 404 ("unknown") means no store holds it, and a
+    // 400 ("invalid") means shape invalid only — both fail closed here without
+    // redirecting to sign-in.
+    if (reason !== "collaboration") {
       return (
         <InviteGate authenticated={Boolean(user)}>
           <InviteUnavailable reason={reason} token={token} />
