@@ -54,6 +54,14 @@ test("Nova: structured lesson start → scored answers → completion → parent
       completed = true;
       break;
     }
+    // The support ladder can replace the remaining plan during an unkeyed
+    // walk. Use the continuation returned with this verdict before advancing.
+    if (verdict.replacementSteps) {
+      for (const replacement of verdict.replacementSteps) {
+        expect(wireStepKeyLeaks(replacement), `replacement step ${replacement.id} must not carry an answer key`).toEqual([]);
+      }
+      lesson = { ...lesson, steps: [...lesson.steps.slice(0, stepIndex + 1), ...verdict.replacementSteps] };
+    }
     const next = verdict.nextStepIndex;
     if (typeof next !== "number" || next <= stepIndex || next >= lesson.steps.length) {
       throw new Error(`Nova did not return a playable next step after ${step.id}: ${next}`);
