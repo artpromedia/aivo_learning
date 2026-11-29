@@ -1,0 +1,10 @@
+appId: com.aivo.mobile
+---
+- runFlow:
+    file: ../../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}

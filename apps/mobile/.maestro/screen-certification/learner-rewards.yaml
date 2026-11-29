@@ -1,0 +1,24 @@
+appId: com.aivo.mobile
+name: learner-rewards-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/rewards
+- extendedWaitUntil:
+    visible:
+      id: recognition-list
+    timeout: 30000
+- assertVisible: ${MAESTRO_CX5_RECOGNITION_LABEL}
+- assertNotVisible:
+    id: recognition-empty
+- scrollUntilVisible:
+    element:
+      id: recognition-manage
+    direction: DOWN
+    timeout: 25000
+- tapOn:
+    id: recognition-manage
+- extendedWaitUntil:
+    visible:
+      id: setup-root
+    timeout: 30000

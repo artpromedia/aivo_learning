@@ -1,0 +1,25 @@
+appId: com.aivo.mobile
+name: learner-voice-screen-certification
+tags: [learner, flag-gated, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/voice?workKind=project&workId=${MAESTRO_CX5_PROJECT_ID}
+- extendedWaitUntil:
+    visible: ${MAESTRO_CX5_VOICE_GOAL}
+    timeout: 30000
+- assertVisible: Pause
+- scrollUntilVisible:
+    element:
+      text: Add my goal
+    direction: DOWN
+    timeout: 25000
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_SUPPORT_CARD_STRENGTH}
+    direction: DOWN
+    timeout: 25000
+- scrollUntilVisible:
+    element:
+      text: Preview before sharing
+    direction: DOWN
+    timeout: 25000

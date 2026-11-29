@@ -1,0 +1,42 @@
+appId: com.aivo.mobile
+name: learner-classwork-item-screen-certification
+tags: [learner, flag-gated, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/work
+- scrollUntilVisible:
+    element:
+      id: work-open-classwork-${MAESTRO_CX5_CLASSWORK_ID}
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: work-open-classwork-${MAESTRO_CX5_CLASSWORK_ID}
+- extendedWaitUntil:
+    visible:
+      id: classwork-item-detail
+    timeout: 30000
+- assertVisible: ${MAESTRO_CX5_CLASSWORK_TITLE}
+- scrollUntilVisible:
+    element:
+      id: classwork-item-practice
+    direction: DOWN
+    timeout: 25000
+- scrollUntilVisible:
+    element:
+      id: classwork-item-open-source
+    direction: DOWN
+    timeout: 25000
+- openLink: aivo://learner/classwork/${MAESTRO_CX5_FOREIGN_CLASSWORK_ID}
+- extendedWaitUntil:
+    visible:
+      id: 'classwork-item-(not-found|unavailable)'
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: classwork-item-unavailable
+    commands:
+      - assertVisible: Access required
+- assertNotVisible:
+    id: classwork-item-detail
+- assertNotVisible: ${MAESTRO_CX5_FOREIGN_CLASSWORK_TITLE}

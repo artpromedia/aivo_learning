@@ -1,0 +1,22 @@
+appId: com.aivo.mobile
+name: focus-device-setup-screen-certification
+tags: [flag-gated, screen-certification]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../helpers/legacy-door.yaml
+- scrollUntilVisible:
+    element:
+      id: auth-focus-device-setup
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: auth-focus-device-setup
+- extendedWaitUntil:
+    visible:
+      id: focus-device-setup-root
+    timeout: 30000
+- assertVisible:
+    id: focus-setup-code
+- hideKeyboard
+- assertVisible: Connect this device

@@ -35,7 +35,12 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FLOW_DIRS = [join(ROOT, ".maestro", "flows"), join(ROOT, ".maestro", "helpers")];
+const FLOW_DIRS = [
+  "flows",
+  "helpers",
+  "screen-certification",
+  "screen-certification/helpers",
+].map((dir) => join(ROOT, ".maestro", dir));
 const CATALOG = join(ROOT, "..", "..", "apps", "web", "messages", "en.json");
 const APP_JSON = join(ROOT, "app.json");
 
