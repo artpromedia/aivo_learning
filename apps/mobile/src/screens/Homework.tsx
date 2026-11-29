@@ -35,6 +35,7 @@ import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJou
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { discoveryFailure } from "@/lib/discovery-hold";
+import { useHomeworkCapabilities } from "@mobile/lib/homeworkHelper";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -100,6 +101,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const errorText = useErrorText();
   const learnerId = useSessionUserId();
+  const ta = useTranslations("homeworkHelperAvailability.intake");
+  // LJ-D4 (E2E-02): photos are offered only once tutor-svc said they can be
+  // read now. While the read loads, or when it fails, there is no camera or
+  // gallery control and the learner is led to typed entry.
+  const capabilities = useHomeworkCapabilities(learnerId);
+  const photoReadable = capabilities.kind === "ready" && capabilities.capabilities.photoReading;
+  const photoOff = capabilities.kind !== "loading" && !photoReadable;
 
   // §10 composition from the SHARED contract, over the D0 safe resolution:
   // while the profile is loading/failed the capture uses the cached envelope's
@@ -382,6 +390,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   );
 
   const takePhoto = async () => {
+    if (!photoReadable) return;
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
       setCapturePermissionDenied(true);
@@ -396,6 +405,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     }
   };
   const pickPhoto = async () => {
+    if (!photoReadable) return;
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
       setCapturePermissionDenied(true);
@@ -411,7 +421,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
   const pickFile = async () => {
     const selected = await DocumentPicker.getDocumentAsync({
-      type: ["image/*", "application/pdf"],
+      // Without photo reading only a PDF with a text layer can be read.
+      type: photoReadable ? ["image/*", "application/pdf"] : ["application/pdf"],
       copyToCacheDirectory: true,
       multiple: false,
     });
@@ -432,6 +443,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       setInlineError(t("uploadError"));
     }
   };
+
+  /** "Retake" means the camera only while photos can be read; otherwise a PDF. */
+  const retakeOrUpload = () => void (photoReadable ? takePhoto() : pickFile());
 
   /* ---------------- typed / subject chip → local intake ---------------- */
 
@@ -879,8 +893,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   /* ---------------- capture options (order is the contract's) ---------------- */
 
   const allOptions = [
-    { id: "photo", icon: "notes", label: t("optPhoto"), sub: t("optPhotoSub"), onPress: () => void takePhoto() },
-    { id: "gallery", icon: "resources", label: t("optGallery"), sub: t("optGallerySub"), onPress: () => void pickPhoto() },
+    ...(photoReadable
+      ? [
+          { id: "photo", icon: "notes", label: t("optPhoto"), sub: t("optPhotoSub"), onPress: () => void takePhoto() },
+          { id: "gallery", icon: "resources", label: t("optGallery"), sub: t("optGallerySub"), onPress: () => void pickPhoto() },
+        ]
+      : []),
     ...(pres.showTypedPath
       ? [{
           id: "type",
@@ -895,6 +913,36 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       : []),
   ];
   const options = allOptions.slice(0, pres.maxOptions);
+  const typedEntry = pres.showTypedPath || forceTypedAlternative ? (
+    <View style={s.typedRow}>
+      <View style={s.typedField}>
+      <MobileField
+        label={t("describePlaceholder")}
+        ref={textRef}
+        value={text}
+        onChangeText={setText}
+        editable={!detecting}
+        placeholder=""
+        placeholderTextColor={C.warmInkFaint}
+        accessibilityLabel={t("describePlaceholder")}
+        multiline
+        style={[s.typedInput, { maxHeight: 120 }]}
+        testID="homework-typed-intake"
+      />
+      </View>
+      <Pressable
+        onPress={() => void detect()}
+        disabled={detecting || !text.trim()}
+        accessibilityRole="button"
+        accessibilityLabel={t("looksRight")}
+        accessibilityState={{ disabled: detecting || !text.trim() }}
+        testID="homework-typed-send"
+        style={[s.typedSend, (detecting || !text.trim()) && s.dim]}
+      >
+        <Text style={s.typedSendText}>→</Text>
+      </Pressable>
+    </View>
+  ) : null;
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
 
   if (discoveryGate) {
@@ -968,7 +1016,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             onOpenOriginal={() => {
               if (artifactPreview?.openUri) void Linking.openURL(artifactPreview.openUri);
             }}
-            onRetake={() => void takePhoto()}
+            onRetake={retakeOrUpload}
             onTypeInstead={startTypedNewTask}
             onPickSubject={(subject) => void correctSubject(subject)}
             onToggleConfirmationItem={(itemNumber, checked) =>
@@ -997,9 +1045,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             <Image source={CLOUD} style={{ width: 90, height: 70, opacity: 0.9 }} resizeMode="contain" accessibilityElementsHidden />
             <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(pres.vars.h2), textAlign: "center" }]} accessibilityRole="header">{t("ocrErrTitle")}</Text>
             <Text style={[s.cardBody, { textAlign: "center" }]}>{t("ocrErrBody")}</Text>
-            <Pressable onPress={() => void takePhoto()} accessibilityRole="button" style={[s.primary, { alignSelf: "stretch" }]}>
+            <Pressable onPress={retakeOrUpload} accessibilityRole="button" style={[s.primary, { alignSelf: "stretch" }]}>
               <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
-                <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{t("ocrErrRetake")}</Text>
+                <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{photoReadable ? t("ocrErrRetake") : ta("choosePdf")}</Text>
               </LinearGradient>
             </Pressable>
             <Pressable onPress={goCapture} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, alignSelf: "stretch" }]}>
@@ -1136,29 +1184,38 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             <Text style={[s.captureTitle, { fontSize: homeworkHeadingSize(pres.vars.h2) }]} accessibilityRole="header">
               {pres.shortTitle ? t("captureTitleShort") : t("captureTitle")}
             </Text>
-            <View style={s.optionsGrid} accessibilityLabel={t("optionsAria")}>
-              {options.map((option) => (
-                <Pressable
-                  key={option.id}
-                  onPress={option.onPress}
-                  disabled={detecting}
-                  accessibilityRole="button"
-                  testID={`homework-opt-${option.id}`}
-                  style={[s.optionCard, detecting && s.dim]}
-                >
-                  <Icon name={option.icon} size={24} color={C.teal} />
-                  <Text style={s.optionLabel}>{option.label}</Text>
-                  {pres.showOptionSubtitles ? <Text style={s.optionSub}>{option.sub}</Text> : null}
-                </Pressable>
-              ))}
-            </View>
+            {photoOff ? (
+              <Text style={s.photoOff} testID="homework-photo-unavailable" accessibilityLiveRegion="polite">
+                {ta("photoOff")}
+              </Text>
+            ) : null}
+            {/* Without photo reading the typed field itself leads, so its option card is not repeated. */}
+            {options.length > 0 && !photoOff ? (
+              <View style={s.optionsGrid} accessibilityLabel={t("optionsAria")}>
+                {options.map((option) => (
+                  <Pressable
+                    key={option.id}
+                    onPress={option.onPress}
+                    disabled={detecting}
+                    accessibilityRole="button"
+                    testID={`homework-opt-${option.id}`}
+                    style={[s.optionCard, detecting && s.dim]}
+                  >
+                    <Icon name={option.icon} size={24} color={C.teal} />
+                    <Text style={s.optionLabel}>{option.label}</Text>
+                    {pres.showOptionSubtitles ? <Text style={s.optionSub}>{option.sub}</Text> : null}
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            {photoOff ? typedEntry : null}
             <Pressable
               onPress={() => void pickFile()}
               accessibilityRole="button"
               testID="homework-opt-file"
               style={[s.softBtn, { minHeight: 48, marginTop: 8 }]}
             >
-              <Text style={s.softBtnText}>{t("chooseFile")}</Text>
+              <Text style={s.softBtnText}>{photoReadable ? t("chooseFile") : ta("choosePdf")}</Text>
             </Pressable>
 
             <Text style={s.orPick}>{t("orPickSubject")}</Text>
@@ -1178,34 +1235,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               ))}
             </View>
 
-            {pres.showTypedPath || forceTypedAlternative ? (
-              <View style={s.typedRow}>
-                <View style={s.typedField}>
-                <MobileField
-                  label={t("describePlaceholder")}
-                  ref={textRef}
-                  value={text}
-                  onChangeText={setText}
-                  editable={!detecting}
-                  placeholder=""
-                  placeholderTextColor={C.warmInkFaint}
-                  accessibilityLabel={t("describePlaceholder")}
-                  multiline
-                  style={[s.typedInput, { maxHeight: 120 }]}
-                  testID="homework-typed-intake"
-                />
-                </View>
-                <Pressable
-                  onPress={() => void detect()}
-                  disabled={detecting || !text.trim()}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("looksRight")}
-                  style={[s.typedSend, (detecting || !text.trim()) && s.dim]}
-                >
-                  <Text style={s.typedSendText}>→</Text>
-                </Pressable>
-              </View>
-            ) : null}
+            {/* LJ-D4: without photo reading, typed entry leads (it moves up, under the choices). */}
+            {photoOff ? null : typedEntry}
 
             {detecting ? (
               <View style={s.detecting}>
@@ -1958,6 +1989,7 @@ const s = StyleSheet.create({
   subjectChipText: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
 
   typedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+  photoOff: { marginTop: 8, fontSize: 15, lineHeight: 22, color: C.warmInk, fontFamily: FONT.body },
   typedField: { flex: 1 },
   typedInput: { flex: 1, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: 8, backgroundColor: C.card, paddingHorizontal: 16, minHeight: 48, fontSize: 16, color: C.warmInk, fontFamily: FONT.body },
   typedSend: { width: 48, height: 48, borderRadius: 8, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },

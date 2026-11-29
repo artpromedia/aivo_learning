@@ -13,6 +13,8 @@ module.exports = function babelConfig(api) {
             "@aivo/adult-journeys": "../../packages/adult-journeys/src/index",
             "@aivo/prelearner": "../../packages/prelearner/src",
             "@aivo/tutor-surface-protocol": "../../packages/tutor-surface-protocol/src/index",
+            // E2E-02: tutor-svc's Homework Helper contracts (types and vocabularies only, no I/O).
+            "@aivo/tutor-svc/homework-contracts": "../../services/tutor-svc/src/lib/homework-contracts",
             "@aivo/stage-runtime/learner/today": "../../packages/stage-runtime/src/learner/today",
             "@aivo/stage-runtime/learner/recognition": "../../packages/stage-runtime/src/learner/recognition",
             "@aivo/stage-runtime/learner": "../../packages/stage-runtime/src/learner/index",

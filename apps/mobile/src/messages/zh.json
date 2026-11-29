@@ -4192,5 +4192,29 @@
     },
     "getHint": "获取提示",
     "noScore": "这一步不会改变你的分数"
+  },
+  "homeworkHelperAvailability": {
+    "intake": {
+      "photoOff": "现在无法读取照片。请输入你的作业，或上传带有文字的 PDF。",
+      "choosePdf": "上传 PDF"
+    },
+    "chat": {
+      "askGrownUp": "聊天帮助需要先得到大人的同意。家长或监护人可以在“隐私”设置中允许 AI 帮助。",
+      "keepWorking": "聊天帮助现在已关闭。你可以继续按步骤完成。",
+      "cueLabel": "试试这个"
+    },
+    "parent": {
+      "title": "作业帮助现在能做什么",
+      "loading": "正在检查作业帮助…",
+      "typedOn": "{name} 随时可以输入作业。",
+      "photoOff": "照片读取现在已关闭。{name} 可以输入作业，或上传带有文字的 PDF。",
+      "chatNeedsPermission": "聊天帮助需要你的许可。请在“隐私”中为 {name} 选择“允许合作方 AI”。",
+      "openPrivacy": "打开隐私",
+      "chatOff": "聊天帮助暂时关闭。{name} 仍然可以按步骤完成。",
+      "chatTryAgain": "聊天帮助刚才出了点问题。{name} 再试一次可能就行。",
+      "allOn": "{name} 的输入作业、照片读取和聊天帮助都已开启。",
+      "loadFailed": "我们现在无法检查 {name} 的作业帮助。",
+      "retry": "重试"
+    }
   }
 }

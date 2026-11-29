@@ -26,6 +26,12 @@ jest.mock("@mobile/useData", () => ({
     return { status: "success", data: empty, reload: mockReloadPast };
   },
 }));
+// These flows start from a photo, so photo reading is on (LJ-D4: without it
+// the intake offers no camera or gallery; see homework-photo-unavailable.test.tsx).
+jest.mock("@mobile/lib/homeworkHelper", () => ({
+  ...jest.requireActual("@mobile/lib/homeworkHelper"),
+  useHomeworkCapabilities: () => ({ kind: "ready", capabilities: { photoReading: true, helperChat: null } }),
+}));
 jest.mock("@mobile/presentationResolution", () => ({
   useLearnerPresentationResolution: () => ({ profile: "supported" }),
 }));
