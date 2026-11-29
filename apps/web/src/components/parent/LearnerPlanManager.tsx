@@ -14,6 +14,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { CouponRedemptionCard } from "@/components/parent/CouponRedemptionCard";
 import { FocusAddonCard } from "@/components/parent/FocusAddonCard";
+import { useErrorText } from "@/lib/errors/useErrorText";
 
 function formatLocalDateTime(iso: string | null | undefined, locale: string): string | null {
   if (!iso) return null;
@@ -49,6 +50,8 @@ export function LearnerPlanManager({
   const td = useTranslations("billing.household.downgrade");
   const tf = useTranslations("billing.familyTrial");
   const tb = useTranslations("mobile.pages.billing");
+  const tErrors = useTranslations("errors");
+  const errorText = useErrorText();
   const locale = useLocale();
   const plan = useResult(() => api.getLearnerPlan(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
@@ -63,7 +66,15 @@ export function LearnerPlanManager({
 
   if (plan.status === "loading") return <Loading label="Loading plan…" />;
   if (plan.status === "error" || !plan.data) {
-    return <ErrorState onRetry={plan.reload} retryLabel="Try again" helpLabel="Get help" />;
+    return (
+      <ErrorState
+        title={tb("learnerPlanLoadFailed")}
+        headingLevel={2}
+        body={errorText(plan.error, tErrors("unavailable"))}
+        code={plan.error?.code}
+        onRetry={plan.reload}
+      />
+    );
   }
   const p = plan.data;
   const limitMins =

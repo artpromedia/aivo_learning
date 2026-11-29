@@ -23019,6 +23019,7 @@
         "switchedToPlan": "已切换到 {plan} 套餐。",
         "managePlan": "管理学习方案",
         "managePlanSub": "查看每位学习者的方案、包含的科目和每周时长。",
+        "learnerPlanLoadFailed": "无法加载您的套餐",
         "learnerPlanKicker": "{name} 的方案",
         "trial": "试用",
         "trialEndFallback": "试用期结束时",
@@ -31419,6 +31420,9 @@
   "errors": {
     "offline": "您似乎已离线。请检查网络连接后重试。",
     "unreachable": "我们无法连接到 Aivo，请稍后重试。",
+    "learnerPlanSeatUnavailable": "我们无法核实学习者的席位。",
+    "learnerPlanContractUnavailable": "我们无法核实学习者的合同。",
+    "learnerPlanTierUnavailable": "我们无法核实学习者的套餐级别。",
     "unavailable": "此功能暂时不可用。您的数据是安全的，请稍后重试。",
     "timeout": "操作耗时过长，请重试。",
     "invalid": "部分信息无法接受，请检查后重试。",

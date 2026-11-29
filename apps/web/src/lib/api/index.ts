@@ -2595,12 +2595,9 @@ export const openBillingPortal = async (tid: ID): Promise<Result<{ portalUrl: st
 
 // ---------- per-learner billing (canonical 4-plan model) ----------
 // Shared by web + mobile. The backend (billing-svc) returns these shapes
-// directly, so the adapters are identity. In the self-contained topology
-// (billing-svc unconfigured/unreachable) plan + subject reads fall back to the
-// web-local entitlement routes (app/api/billing/learners/**), which serve REAL
-// state from learner_plan_assignments — maintained by the billing.plan.activated
-// chain off webhook-confirmed payments — so the plan page renders truth, not an
-// error wall. Entitlement snapshots degrade to an explicit "unavailable".
+// directly, so the adapters are identity. In the self-contained topology,
+// plan reads use the web-local entitlement route when billing-svc is unconfigured.
+// A configured service that cannot be reached leaves sponsorship unverified.
 export const getLearnerPlan = async (
   learnerId: ID,
   options?: { requireBillingService?: boolean; signal?: AbortSignal },
@@ -2613,9 +2610,9 @@ export const getLearnerPlan = async (
     options?.requireBillingService
       ? () => unavailable<LearnerPlanInfo>("BILLING_SERVICE_UNCONFIGURED", "Learner plans are unavailable.", "AIVO-BILLING-503")
       : local,
-    { signal: options?.signal },
+    { contractErrors: true, signal: options?.signal },
   );
-  if (!options?.requireBillingService && res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+  if (!options?.requireBillingService && res.status === "error" && res.error?.code === "SERVICE_UNCONFIGURED") {
     return local();
   }
   return res;

@@ -1,0 +1,119 @@
+appId: com.aivo.mobile
+name: S14 sponsor voucher covers a learner and permits a caregiver invite
+tags:
+  - persona-acceptance
+  - parent
+  - billing
+---
+# Provide a fresh synthetic single-learner household, an unused Pro voucher
+# requiring attestation, and a fresh caregiver address for each device run.
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_S14_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_S14_PARENT_PASSWORD}
+- openLink: "aivo://parent/billing/upgrade?learnerId=${MAESTRO_S14_LEARNER_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "billing-root"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "${MAESTRO_S14_LEARNER_NAME}'s plan"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "sponsor-voucher-code"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "sponsor-voucher-code"
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      FIELD_ID: "sponsor-voucher-code"
+      TEXT: ${MAESTRO_S14_VOUCHER}
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: "sponsor-voucher-redeem"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "sponsor-voucher-redeem"
+- extendedWaitUntil:
+    visible:
+      id: "sponsor-voucher-attest"
+    timeout: 30000
+- tapOn:
+    id: "sponsor-voucher-attest"
+- tapOn:
+    id: "sponsor-voucher-redeem"
+- scrollUntilVisible:
+    element:
+      id: "sponsor-coverage-summary"
+    direction: UP
+    timeout: 30000
+- assertVisible:
+    text: "Sponsored by .+ \\((Aivo |AIVO )?Pro\\)"
+    childOf:
+      id: "sponsor-coverage-summary"
+- assertVisible:
+    text: "What your sponsor sees"
+    childOf:
+      id: "sponsor-coverage-summary"
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-care-team"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-root"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "care-team-invite-role-caregiver"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "care-team-invite-role-caregiver"
+- scrollUntilVisible:
+    element:
+      id: "care-team-invite-email"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "care-team-invite-email"
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      FIELD_ID: "care-team-invite-email"
+      TEXT: ${MAESTRO_S14_CAREGIVER_EMAIL}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Email address"
+- scrollUntilVisible:
+    element:
+      id: "care-team-invite-send"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "care-team-invite-send"
+- scrollUntilVisible:
+    element:
+      id: "care-team-seat-.*-status-invited"
+      childOf:
+        id: "care-team-seat-[0-9a-f-]{36}"
+        containsDescendants:
+          - id: "care-team-seat-email-${MAESTRO_S14_CAREGIVER_EMAIL}"
+    direction: DOWN
+    timeout: 30000

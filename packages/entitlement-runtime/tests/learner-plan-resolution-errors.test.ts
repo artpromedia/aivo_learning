@@ -88,6 +88,17 @@ test("an active seat whose contract is missing throws instead of resolving Free"
   });
 });
 
+test("a failed enterprise contract read throws a typed 503", async () => {
+  const db = fakeDb(new Map<unknown, TableRows>([
+    [enterpriseSeatAssignments, [activeSeat]],
+    [enterpriseContracts, FAULT],
+  ]));
+  await assert.rejects(loadLearnerPlan(db, LEARNER, TENANT, NOW), {
+    code: "enterprise_contract_lookup_failed",
+    statusCode: 503,
+  });
+});
+
 test("a failed seat-pool read throws instead of guessing the tier", async () => {
   const db = fakeDb(
     new Map<unknown, TableRows>([

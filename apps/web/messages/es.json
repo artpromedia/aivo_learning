@@ -23073,6 +23073,7 @@
         "switchedToPlan": "Cambiaste al plan {plan}.",
         "managePlan": "Gestionar plan de aprendizaje",
         "managePlanSub": "Revisa el plan de cada estudiante, las materias incluidas y el tiempo semanal.",
+        "learnerPlanLoadFailed": "No se pudo cargar tu plan",
         "learnerPlanKicker": "Plan de {name}",
         "trial": "Prueba",
         "trialEndFallback": "al final del periodo de prueba",
@@ -31473,6 +31474,9 @@
   "errors": {
     "offline": "Parece que no tienes conexión. Comprueba la red e inténtalo de nuevo.",
     "unreachable": "No pudimos conectar con Aivo. Inténtalo de nuevo en un momento.",
+    "learnerPlanSeatUnavailable": "No pudimos verificar la plaza del estudiante.",
+    "learnerPlanContractUnavailable": "No pudimos verificar el contrato del estudiante.",
+    "learnerPlanTierUnavailable": "No pudimos verificar el nivel del plan del estudiante.",
     "unavailable": "Esto no está disponible ahora mismo. Tus datos están a salvo; inténtalo en breve.",
     "timeout": "Ha tardado demasiado. Inténtalo de nuevo.",
     "invalid": "Algunos datos no se pudieron aceptar. Revísalos e inténtalo de nuevo.",

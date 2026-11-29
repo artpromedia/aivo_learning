@@ -496,11 +496,21 @@ export async function loadLearnerEffectivePlan(
       .orderBy(desc(enterpriseSeatAssignments.assignedAt))
       .limit(1);
     if (seat) {
-      const [contract] = await db
-        .select()
-        .from(enterpriseContracts)
-        .where(eq(enterpriseContracts.id, seat.contractId))
-        .limit(1);
+      let contract: any;
+      try {
+        [contract] = await db
+          .select()
+          .from(enterpriseContracts)
+          .where(eq(enterpriseContracts.id, seat.contractId))
+          .limit(1);
+      } catch (err) {
+        throw new LearnerPlanResolutionError(
+          "enterprise_contract_lookup_failed",
+          learnerId,
+          "The learner's enterprise contract could not be read, so their plan is unknown.",
+          { cause: err },
+        );
+      }
       if (contract) {
         const validity = contractLiveState(contract, now);
         if (validity.live) {
@@ -514,7 +524,7 @@ export async function loadLearnerEffectivePlan(
             poolPlanId = pool?.planId ?? null;
           } catch (err) {
             if (!isUndefinedTable(err)) {
-              billingRouteLog.logger.error({ err, learnerId }, "seat pool read failed while resolving a learner plan");
+              billingRouteLog.logger.error({ learnerId }, "seat pool read failed while resolving a learner plan");
               throw new LearnerPlanResolutionError(
                 "seat_pool_lookup_failed",
                 learnerId,
@@ -542,12 +552,18 @@ export async function loadLearnerEffectivePlan(
             accountOwnerId: null,
           };
         }
+      } else {
+        throw new LearnerPlanResolutionError(
+          "enterprise_contract_missing",
+          learnerId,
+          "The learner's active enterprise seat points at a missing contract.",
+        );
       }
     }
   } catch (err) {
     if (err instanceof LearnerPlanResolutionError) throw err;
     if (!isUndefinedTable(err)) {
-      billingRouteLog.logger.error({ err, learnerId }, "enterprise seat read failed while resolving a learner plan");
+      billingRouteLog.logger.error({ learnerId }, "enterprise seat read failed while resolving a learner plan");
       throw new LearnerPlanResolutionError(
         "enterprise_seat_lookup_failed",
         learnerId,
