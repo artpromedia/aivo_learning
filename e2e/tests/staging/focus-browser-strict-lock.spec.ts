@@ -1,5 +1,6 @@
 import { expect, type APIResponse, type Browser, type BrowserContext, type Page, type Response, type TestInfo } from "@playwright/test";
 import { fixtureManifest, resolvedId } from "../../utils/fixture-manifest";
+import { describePrepare, waitForPrepare } from "../../utils/focus-prepare";
 import { test } from "../../utils/invitation-fixtures";
 
 const BASE = process.env.E2E_BASE_URL;
@@ -28,14 +29,6 @@ function requireOrSkip() {
     throw new Error(`E2E_REQUIRE_STAGING_CREDS=1 but staging prerequisites are missing: ${missing.join(", ")}`);
   }
   test.skip(missing.length > 0, `missing staging prerequisites: ${missing.join(", ")}`);
-}
-
-function hasVerifiedFocusEntitlement() {
-  return Boolean(
-    fixtureManifest()?.entries.some(
-      (entry) => entry.alias === FOCUS_ENTITLEMENT_ALIAS && entry.verification.status === "verified",
-    ),
-  );
 }
 
 async function signInParent(page: Page) {
@@ -79,39 +72,6 @@ async function responseData(response: APIResponse | Response) {
   return json?.data ?? json;
 }
 
-/**
- * The PrepareLessonResponse contract (@aivo/lesson-shell): HTTP 200 carries
- * explicit shell states — `ready` (with a persisted sessionId), `resume`, and
- * the gate denials (missing_brain, baseline_required, empty_curriculum,
- * subscription_needed, weekly_limit_reached, learner_inactive,
- * tutor_unavailable). Only `ready` is lesson readiness.
- */
-interface PrepareEnvelope {
-  status?: string;
-  sessionId?: string;
-  stateContext?: { reason?: string; planId?: string; subject?: string } | null;
-  resume?: { sessionId?: string } | null;
-  /** The BFF's setup-degrade envelope (`{ status: "error", error: { code } }`). */
-  error?: { code?: string; message?: string } | null;
-}
-
-const CORRELATION_HEADERS = ["x-request-id", "x-correlation-id", "x-aivo-request-id", "cf-ray"] as const;
-
-/**
- * The two prepare authorities the shell's `dual()` client knows: learning-svc
- * through the BFF first; the web-local mirror ONLY when the BFF answers a
- * setup-degrade (unconfigured / unreachable / 502 / 503). The lesson session
- * id the shell binds its browser Focus session to (`sessionRef`) is whatever
- * the authority that answered `ready` persisted — so this spec observes the
- * stage's OWN prepare instead of preparing through a store the stage may
- * never read (Deploy — Staging #928: a web-local pre-prepare produced an id
- * the stage's learning-svc prepare never saw; the lock poll waited on it).
- */
-const PREPARE_PATHS: Record<string, "learning-svc" | "web-local"> = {
-  "/api/bff/learning/api/learning/lesson-shell/prepare": "learning-svc",
-  "/api/lesson-shell/prepare": "web-local",
-};
-const SETUP_DEGRADE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
 const BROWSER_FOCUS_START_PATH = "/api/learn/focus/browser-session";
 
 function pathnameOf(url: string): string {
@@ -121,36 +81,8 @@ function pathnameOf(url: string): string {
     return "";
   }
 }
-const isPrepareResponse = (response: Response) =>
-  response.request().method() === "POST" && pathnameOf(response.url()) in PREPARE_PATHS;
 const isFocusStartResponse = (response: Response) =>
   response.request().method() === "POST" && pathnameOf(response.url()) === BROWSER_FOCUS_START_PATH;
-
-interface PrepareObservation {
-  authority: "learning-svc" | "web-local";
-  httpStatus: number;
-  envelope: PrepareEnvelope | null;
-  correlationId: string | null;
-}
-
-async function observePrepare(response: Response): Promise<PrepareObservation> {
-  const headers = response.headers();
-  const json = (await response.json().catch(() => null)) as { data?: unknown } | null;
-  return {
-    authority: PREPARE_PATHS[pathnameOf(response.url())] ?? "web-local",
-    httpStatus: response.status(),
-    envelope: ((json && typeof json === "object" && "data" in json ? json.data : json) ?? null) as PrepareEnvelope | null,
-    correlationId: CORRELATION_HEADERS.map((h) => headers[h]).find(Boolean) ?? null,
-  };
-}
-
-/** True when the BFF answered a setup-degrade: `dual()` will now ask the web-local mirror. */
-function isSetupDegrade(observed: PrepareObservation): boolean {
-  return (
-    observed.authority === "learning-svc" &&
-    (observed.httpStatus === 502 || observed.httpStatus === 503 || SETUP_DEGRADE_CODES.has(observed.envelope?.error?.code ?? ""))
-  );
-}
 
 /**
  * The shell's own start of THIS tab's browser Focus session (audit F10):
@@ -251,28 +183,23 @@ async function reloadShell(learnerPage: Page, testInfo: TestInfo, label: string)
   const focusStartPromise = learnerPage
     .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
     .then(observeFocusStart, () => null);
-  let prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
-  await learnerPage.reload();
-  let observed = await observePrepare(await prepared);
-  if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
-  let resumeOffered = false;
-  if (observed.envelope?.status === "resume") {
-    resumeOffered = true;
-    prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
-    await learnerPage.getByTestId("lesson-resume-keep-going").click();
-    observed = await observePrepare(await prepared);
-    if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  let [observed] = await Promise.all([waitForPrepare(learnerPage, testInfo, label), learnerPage.reload()]);
+  const resumeOffered = observed.status === "resume";
+  if (resumeOffered) {
+    [observed] = await Promise.all([
+      waitForPrepare(learnerPage, testInfo, `${label}-after-resume`),
+      learnerPage.getByTestId("lesson-resume-keep-going").click(),
+    ]);
   }
   expect(
-    observed.envelope?.status,
-    `after the reload the stage's prepare (${observed.authority}) is not ready: status=${observed.envelope?.status ?? "missing"} ` +
-      `reason=${observed.envelope?.stateContext?.reason ?? "n/a"} (correlation ${observed.correlationId ?? "n/a"})`,
+    observed.status,
+    `after the reload the stage is not ready: ${describePrepare(observed)}`,
   ).toBe("ready");
   await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
-  return settleFocusStart(testInfo, label, observed.envelope?.sessionId ?? null, focusStartPromise, {
+  return settleFocusStart(testInfo, label, observed.sessionId, focusStartPromise, {
     reload: true,
     resumeOffered,
-    lessonSessionId: observed.envelope?.sessionId ?? null,
+    lessonSessionId: observed.sessionId,
   });
 }
 
@@ -296,54 +223,22 @@ async function openFreshLesson(
   const focusStartPromise = learnerPage
     .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
     .then(observeFocusStart, () => null);
-  let prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
-  await learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`);
-  let observed = await observePrepare(await prepared);
-  if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
-  let resumeOffered = false;
-  if (observed.envelope?.status === "resume") {
-    resumeOffered = true;
-    prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
-    await learnerPage.getByTestId("lesson-resume-start-fresh").click();
-    observed = await observePrepare(await prepared);
-    if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  let [observed] = await Promise.all([
+    waitForPrepare(learnerPage, testInfo, label),
+    learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`),
+  ]);
+  if (observed.status === "resume") {
+    [observed] = await Promise.all([
+      waitForPrepare(learnerPage, testInfo, `${label}-after-resume`),
+      learnerPage.getByTestId("lesson-resume-start-fresh").click(),
+    ]);
   }
-  const envelope = observed.envelope;
-  await testInfo.attach(`lesson-shell-prepare-${label}`, {
-    body: JSON.stringify(
-      {
-        label,
-        fixtureAlias: LEARNER_ALIAS,
-        tutorSlug: TUTOR_SLUG,
-        authority: observed.authority,
-        resumeOffered,
-        httpStatus: observed.httpStatus,
-        preparationStatus: envelope?.status ?? null,
-        errorCode: envelope?.error?.code ?? null,
-        stateContextReason: envelope?.stateContext?.reason ?? null,
-        stateContextPlanId: envelope?.stateContext?.planId ?? null,
-        hasSessionId: Boolean(envelope?.sessionId),
-        correlationId: observed.correlationId,
-      },
-      null,
-      2,
-    ),
-    contentType: "application/json",
-  });
   expect(
-    observed.httpStatus,
-    `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `code=${envelope?.error?.code ?? "n/a"} (correlation ${observed.correlationId ?? "n/a"})`,
-  ).toBeLessThan(400);
-  expect(
-    envelope?.status,
-    `lesson-shell prepare for ${LEARNER_ALIAS}/${TUTOR_SLUG} via ${observed.authority} is not ready: ` +
-      `status=${envelope?.status ?? "missing"} reason=${envelope?.stateContext?.reason ?? "n/a"} ` +
-      `(correlation ${observed.correlationId ?? "n/a"}). The fixture controller must converge this prerequisite ` +
-      `in the store the stage's prepare authority reads; a non-ready state is a fixture gap, not a lock defect.`,
+    observed.status,
+    `lesson-shell prepare for ${LEARNER_ALIAS}/${TUTOR_SLUG} is not ready: ${describePrepare(observed)}`,
   ).toBe("ready");
-  expect(envelope?.sessionId, "a ready prepare must carry a persisted sessionId").toBeTruthy();
-  const lessonSessionId = envelope!.sessionId!;
+  expect(observed.sessionId, "a ready prepare must carry a persisted sessionId").toBeTruthy();
+  const lessonSessionId = observed.sessionId!;
   await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
   await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
 
@@ -400,10 +295,15 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   }
 
   test.beforeAll(async ({ browser }: { browser: Browser }, testInfo) => {
+    const focusFixture = fixtureManifest()?.entries.find((entry) => entry.alias === FOCUS_ENTITLEMENT_ALIAS);
     test.skip(
-      !hasVerifiedFocusEntitlement(),
+      focusFixture?.verification.status !== "verified",
       `fixture alias "${FOCUS_ENTITLEMENT_ALIAS}" is not present and verified; refusing to fabricate Focus entitlement`,
     );
+    expect(
+      focusFixture?.expectedState.lessonReady,
+      `Focus setup requires a ready ${TUTOR_SLUG} tutor (${focusFixture?.expectedState.lessonReadinessDetail ?? "state=preflight_missing"})`,
+    ).toBe(true);
     learnerId = resolvedId(LEARNER_ALIAS, "learnerId")!;
     learnerName = resolvedId(LEARNER_ALIAS, "learnerName")!;
     parentContext = await browser.newContext({ baseURL: BASE });

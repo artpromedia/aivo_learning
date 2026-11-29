@@ -255,6 +255,38 @@ describe("AcceptInviteClient — accept waits for the exact-invitation resolutio
     expect(acceptInvitation).not.toHaveBeenCalled();
     expect(byTestId("invite-accepted")).toBeTruthy();
   });
+
+  it("lets the server preview inviteeEmail outrank an edited link email hint when selecting an invitation", async () => {
+    resolveInvitationByToken.mockResolvedValue(null);
+    getInvite.mockResolvedValue({
+      status: "success",
+      data: { id: "inv-server", learnerId: "learner-1", inviteeEmail: "real-recipient@example.test", inviterName: "Parent" },
+    });
+    listMyInvitations.mockResolvedValue({
+      invitations: [
+        { ...pendingInvitation().invitation, id: "inv-spoofed", recipientEmail: "spoofed@example.test", status: "ACCEPTED" },
+        { ...pendingInvitation().invitation, id: "inv-server", recipientEmail: "real-recipient@example.test", status: "PENDING" },
+      ],
+    });
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(
+        <AcceptInviteClient token={TOKEN} inviteEmail="spoofed@example.test" currentEmail="spoofed@example.test" homeHref="/home" />,
+      );
+    });
+    await settle();
+
+    // Must NOT have resolved to inv-spoofed's ACCEPTED phase — server's inv-server (PENDING) won.
+    expect(byTestId("invite-accepted")).toBeNull();
+    expect(cta()!.disabled).toBe(false);
+    await act(async () => {
+      cta()!.click();
+    });
+    await settle();
+    expect(acceptInvitation).toHaveBeenCalledWith("inv-server", TOKEN);
+  });
 });
 
 describe("AcceptInviteClient — B05 ?invite=<id> nudge link", () => {

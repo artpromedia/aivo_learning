@@ -972,6 +972,18 @@ export interface ControllerApi {
      * `required_guardian_consent` without it.
      */
     grantGuardianConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
+    /**
+     * GET /api/compliance/consent?learnerId= — reads whether guardian
+     * third_party_ai consent is active so test-bridge lesson generation is
+     * permitted for the fixture learner.
+     */
+    thirdPartyAiConsentActive?(session: Session, learnerId: string): Promise<boolean>;
+    /**
+     * POST /api/compliance/consent {action:"set_ai_processing", allowed:true}
+     * — ordinary parent opt-in for third-party AI lesson generation (ensuring
+     * base COPPA guardian consent first when absent).
+     */
+    grantThirdPartyAiConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
     /** PATCH /api/assessments/:learnerId/:section — ordinary parent assessment write. */
     saveAssessmentSection?(
       session: Session,
@@ -1158,6 +1170,7 @@ export interface ControllerApi {
     set(session: Session, uiLocale: string): Promise<void>;
   };
   lessonShell?: {
+    tutorReadiness(session: Session, learnerId: string, tutorSlug: string): Promise<{ ready: boolean; detail: string }>;
     summaries(session: Session, learnerId: string): Promise<Array<{ sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } }>>;
     /**
      * GET /api/bff/family/api/family/learners/:id/sessions — the read the
@@ -1300,7 +1313,8 @@ export interface ControllerApi {
     previewInvite(token: string): Promise<{ ok: boolean; detail: string }>;
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
     verifiedIssuerHolders(email: string): Promise<Array<{ userId: string; tenantId: string; role: string; deactivated: boolean }>>;
-    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
+    /** role PARENT only verifies an existing parent (verifyEmail: true); it never creates one. */
+    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST" | "PARENT"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     /**
      * `availableToLearner` is the route's own report of whether the learner
@@ -2458,7 +2472,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
   // that way, and the lease selection + grant hygiene compare against it.
   const deviceCredential = (key: string) => env.RESOLVED_MAESTRO_COLLAB_KIND ? nonBlank(env[key]) : undefined;
-  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
+  const configuredCollabEmail = nonBlank(env.E2E_STAGING_COLLAB_EMAIL);
+  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? configuredCollabEmail ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
   const collabPassword = deviceCredential("RESOLVED_MAESTRO_COLLAB_PASSWORD") ?? nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -4434,7 +4449,27 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           throw new Error("device invitation requires a matching, verified native recipient profile; verify the configured fixture email before leasing");
         }
       } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
-        await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+        if (configuredCollabEmail) {
+          // Only the parent-derived address belongs to this provisioning flow.
+          const recipient = await api.family.tokenSignIn(collabEmail, collabPassword);
+          if (!recipient.ok) throw new Error("configured web collaboration recipient must already exist and be able to sign in before leasing");
+        } else {
+          // Staging #1251 (C4): the parent-derived web recipient is this
+          // flow's own account, so it is seeded verified the way the device
+          // lane seeds its recipient, and leased only once its profile reads
+          // back verified. Public registration leaves the address unverified,
+          // and an unverified recipient meets policy.denied_email_unverified
+          // on the adult-journey path. Configured recipients (above) stay
+          // read-only.
+          await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+          if (!api.fixtures) throw new Error("verified web collaboration recipient requires the staging identity fixture");
+          await api.fixtures.seedAccount({ email: collabEmail, password: collabPassword, role: "PARENT",
+            name: "E2E Collab Invitee", verifyEmail: true });
+          const recipientSession = await api.family.tokenSession(collabEmail, collabPassword);
+          if (!await api.family.verifiedInvitationRecipient(recipientSession, collabEmail)) {
+            throw new Error("web invitation requires a matching, verified recipient profile; the derived web recipient did not read back verified");
+          }
+        }
       }
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
@@ -5066,6 +5101,43 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
       }
     }
+  }
+
+  // The web Focus suite consumes this projection after brain and billing convergence.
+  // Publish it separately from entitlement so only Focus setup fails on an unready tutor.
+  const focus = entries.get("focus.entitlement");
+  if (verb === "converge" && opts.platform === "web" && session && alphaId && focus?.verification.status === "verified") {
+    diagAlias("focus.entitlement");
+    if (api.family.thirdPartyAiConsentActive && api.family.grantThirdPartyAiConsent) {
+      let thirdPartyAi = false;
+      let consentDetail = "third_party_ai consent check unavailable";
+      try {
+        thirdPartyAi = await api.family.thirdPartyAiConsentActive(session, alphaId);
+        if (!thirdPartyAi) {
+          await api.family.grantThirdPartyAiConsent(
+            session,
+            alphaId,
+            `staging-fixture-controller:${opts.namespace}:focus-generated-lessons`,
+          );
+          thirdPartyAi = await api.family.thirdPartyAiConsentActive(session, alphaId);
+        }
+        consentDetail = thirdPartyAi
+          ? "third_party_ai consent active for learner.alpha"
+          : "third_party_ai consent remained inactive after opt-in";
+      } catch (err) {
+        consentDetail = `third_party_ai consent convergence failed: ${err instanceof Error ? err.message : String(err)}`;
+      }
+      focus.expectedState.thirdPartyAiConsent = thirdPartyAi;
+      postcondition("focus.third-party-ai-consent", thirdPartyAi ? true : "warn", consentDetail);
+    }
+    const readiness = await api.lessonShell?.tutorReadiness(session, alphaId, "nova").catch(() => ({
+      ready: false,
+      detail: "state=unreachable",
+    }));
+    const detail = readiness?.detail ?? "state=capability_missing";
+    focus.expectedState.lessonReady = readiness?.ready === true;
+    focus.expectedState.lessonReadinessDetail = detail;
+    postcondition("focus.lesson-readiness", readiness?.ready ? true : "warn", detail);
   }
 
   // ── lesson_tutor.content_qualified — the contract's lesson tutor can START ──

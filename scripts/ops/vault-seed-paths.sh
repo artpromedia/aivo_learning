@@ -22,9 +22,11 @@
 #
 # Usage:
 #   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh <staging|production> [--check]
+#   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh staging --test-bridge-only [--check]
 #
 #   --check   report FOUND/MISSING per field (names only), write nothing;
 #             exit 1 if any REQUIRED field for the environment is missing.
+#   --test-bridge-only  create or check only the staging test-bridge document.
 #
 # Exit code: 0 on success (or check-pass), 1 on check-fail/validation error.
 # =============================================================================
@@ -32,20 +34,26 @@ set -euo pipefail
 
 ENVIRONMENT=""
 MODE="seed"
+TEST_BRIDGE_ONLY=false
+usage() {
+  echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+  echo "       vault-seed-paths.sh staging --test-bridge-only [--check]" >&2
+}
 for arg in "$@"; do
   case "${arg}" in
     staging | production) ENVIRONMENT="${arg}" ;;
     --check) MODE="check" ;;
+    --test-bridge-only) TEST_BRIDGE_ONLY=true ;;
     *)
-      echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+      usage
       exit 1
       ;;
   esac
 done
-[ -n "${ENVIRONMENT}" ] || {
-  echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+if [ -z "${ENVIRONMENT}" ] || { [ "${TEST_BRIDGE_ONLY}" = true ] && [ "${ENVIRONMENT}" != staging ]; }; then
+  usage
   exit 1
-}
+fi
 
 case "${ENVIRONMENT}" in
   staging) PREFIX="aivo-staging" ;;
@@ -360,6 +368,75 @@ seed_field() {
   fi
 }
 
+seed_staging_test_bridge() {
+  local path="${PREFIX}/test-bridge" source doc config tenants verdict
+  command -v jq >/dev/null || { echo "ERROR: jq is required for staging test-bridge provisioning" >&2; return 1; }
+
+  source="${path}"
+  if ! doc="$(vault kv get -mount="${MOUNT}" -format=json "${path}" 2>&1)"; then
+    # Only a KV v2 not-found response permits creation. A failed read can
+    # also mean the token was denied, Vault is down, or the mount is wrong.
+    if [ "${doc}" != "No value found at ${MOUNT}/data/${path}" ]; then
+      echo "ERROR: could not read secret/${path}; check staging Vault access" >&2
+      return 1
+    fi
+    if [ "${MODE}" = "check" ]; then
+      echo "ERROR: secret/${path} is missing" >&2
+      return 1
+    fi
+    source="${PREFIX}/ai"
+    if ! doc="$(vault kv get -mount="${MOUNT}" -format=json "${source}" 2>/dev/null)"; then
+      echo "ERROR: secret/${source} is missing or unreadable; provision its staging bridge allowlist first" >&2
+      return 1
+    fi
+  fi
+
+  # Match the services' comma-separated set semantics, including cutovers.
+  if ! config="$(jq -ce '
+    def ids: if type == "string" then split(",") | map(gsub("^\\s+|\\s+$"; "") | select(length > 0)) else [] end;
+    .data.data | {AIVO_TEST_BRIDGE_TENANTS, AIVO_TEST_BRIDGE_CUTOVER_TENANTS}
+    | select((.AIVO_TEST_BRIDGE_CUTOVER_TENANTS | type == "null" or type == "string")
+        and (((.AIVO_TEST_BRIDGE_TENANTS | ids) - (.AIVO_TEST_BRIDGE_CUTOVER_TENANTS | ids)) | length > 0))
+    | with_entries(select(.value != null))
+  ' <<< "${doc}")"; then
+    echo "ERROR: secret/${source} must have an active AIVO_TEST_BRIDGE_TENANTS allowlist after cutovers" >&2
+    return 1
+  fi
+  tenants="$(jq -r '.AIVO_TEST_BRIDGE_TENANTS | gsub("^\\s+|\\s+$"; "")' <<< "${config}")"
+  if is_placeholder "${tenants}"; then
+    echo "ERROR: secret/${source} has a placeholder AIVO_TEST_BRIDGE_TENANTS allowlist" >&2
+    return 1
+  fi
+
+  if [ "${source}" = "${path}" ]; then
+    verdict="$(jq -r '.data.data.AIVO_REDTEAM_VERDICT_SECRET | strings | gsub("^\\s+|\\s+$"; "")' <<< "${doc}")"
+    if is_placeholder "${verdict}"; then
+      echo "ERROR: secret/${path} needs a valid AIVO_REDTEAM_VERDICT_SECRET from the staging Vault owner" >&2
+      return 1
+    fi
+    say "present" "test-bridge" "(secret/${path})"
+    return 0
+  fi
+
+  if ! verdict="$(gen_hex32)" || [[ ! "${verdict}" =~ ^[0-9a-f]{64}$ ]]; then
+    echo "ERROR: could not generate the staging verdict signing key" >&2
+    return 1
+  fi
+  # Create in one write. CAS 0 protects an existing key, including one
+  # restored or provisioned by another operator after the read above.
+  if ! BRIDGE_VERDICT="${verdict}" jq -c '. + {AIVO_REDTEAM_VERDICT_SECRET: env.BRIDGE_VERDICT}' <<< "${config}" \
+    | vault kv put -mount="${MOUNT}" -cas=0 "${path}" - >/dev/null 2>&1; then
+    echo "ERROR: could not create secret/${path}; check Vault access or restore the existing document" >&2
+    return 1
+  fi
+  say "created" "test-bridge" "(secret/${path}; copied staging allowlist and generated signing key)"
+}
+
+if [ "${TEST_BRIDGE_ONLY}" = true ]; then
+  seed_staging_test_bridge
+  exit 0
+fi
+
 echo "== AIVO Vault seeding :: ${VAULT_ADDR} :: ${PREFIX}/* (mode: ${MODE}) =="
 echo "(field names only are printed — never values)"
 echo
@@ -474,6 +551,14 @@ seed_field ai AZURE_OPENAI_API_KEY operator optional
 seed_field ai SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY b64 required
 # KES key name from terraform (infra/terraform/envs/<env> output kms_key_names)
 seed_field ai SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID operator required
+
+# Staging serves the configured bridge tenants through both ai-svc and
+# learning-svc, which read their bridge configuration from separate documents.
+if [ "${ENVIRONMENT}" = "staging" ]; then
+  seed_field ai AIVO_TEST_BRIDGE_TENANTS operator required
+  seed_field ai AIVO_TEST_BRIDGE_CUTOVER_TENANTS operator optional
+  seed_staging_test_bridge || FAIL=1
+fi
 
 # --- billing (BILL-001/002/003/006) ----------------------------------------------
 ensure_doc billing

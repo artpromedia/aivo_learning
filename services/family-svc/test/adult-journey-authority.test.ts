@@ -638,3 +638,84 @@ test(
     }
   },
 );
+
+test(
+  'adult-journeys: account denials carry distinct codes (unverified email vs unusable account) with unchanged statuses',
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    try {
+      const crypto = await import('node:crypto');
+      const { tenants, users } = await import('@aivo/db');
+      const stamp = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+      const [tenant] = await db
+        .insert(tenants)
+        .values({ name: `aj-denials-${stamp}`, type: 'B2C_FAMILY' } as any)
+        .returning();
+      const mkUser = async (name: string, email: string | null, verified: boolean) => {
+        const [u] = await db
+          .insert(users)
+          .values({ tenantId: tenant.id, name, role: 'CAREGIVER', email, emailVerified: verified } as any)
+          .returning();
+        return u as { id: string };
+      };
+      const verified = await mkUser('Verified', `verified-${stamp}@test.local`, true);
+      const unverified = await mkUser('Unverified', `unverified-${stamp}@test.local`, false);
+      const noEmail = await mkUser('No Email', null, true);
+      const auth = (sub: string, email: string) =>
+        bearer({ sub, tenantId: tenant.id, role: 'CAREGIVER', email });
+
+      const resolve = async (authorization: string) =>
+        app.inject({
+          method: 'POST',
+          url: '/api/family/adult-journeys/invitations/resolve',
+          headers: { authorization },
+          payload: { token: crypto.randomBytes(24).toString('base64url') },
+        });
+      const contexts = async (authorization: string) =>
+        app.inject({ method: 'GET', url: '/api/family/adult-journeys/contexts', headers: { authorization } });
+
+      // The only case verifying an email can fix keeps the verification code.
+      for (const call of [resolve, contexts]) {
+        const res = await call(await auth(unverified.id, `unverified-${stamp}@test.local`));
+        assert.equal(res.statusCode, 403, res.body);
+        assert.equal(res.json().code, 'policy.denied_email_unverified');
+      }
+
+      // No email on the account, or no visible account at all: same 403, own code.
+      const unusable = [
+        await auth(noEmail.id, `no-email-${stamp}@test.local`),
+        await auth(crypto.randomUUID(), `ghost-${stamp}@test.local`),
+      ];
+      for (const authorization of unusable) {
+        for (const call of [resolve, contexts]) {
+          const res = await call(authorization);
+          assert.equal(res.statusCode, 403, res.body);
+          assert.equal(res.json().code, 'account_unavailable', res.body);
+        }
+      }
+
+      // A verified account gets past the account check: a token nobody holds
+      // is the resolver's own not-found, not an account denial.
+      const found = await resolve(await auth(verified.id, `verified-${stamp}@test.local`));
+      assert.notEqual(found.statusCode, 403, found.body);
+      assert.ok(
+        !['policy.denied_email_unverified', 'account_unavailable'].includes(found.json().code),
+        found.body,
+      );
+
+      // The read-only onboarding view keeps its 200 verification-pending answer.
+      for (const authorization of [await auth(unverified.id, `unverified-${stamp}@test.local`), unusable[0]]) {
+        const res = await app.inject({
+          method: 'GET',
+          url: '/api/family/adult-journeys/onboarding',
+          headers: { authorization },
+        });
+        assert.equal(res.statusCode, 200, res.body);
+        assert.equal(res.json().state, 'verification-pending');
+      }
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);

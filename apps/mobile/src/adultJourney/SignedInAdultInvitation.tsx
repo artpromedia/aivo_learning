@@ -38,6 +38,7 @@ export function SignedInAdultInvitation({
   const t = useTranslations('mobileAdultJourney.invitation');
   const tActions = useTranslations('common.actions');
   const tInvite = useTranslations('mobile.pages.acceptInvite');
+  const tGate = useTranslations('mobile.pages.inviteGate');
   const [state, setState] = React.useState<Decision>({ kind: 'checking' }),
     [reload, setReload] = React.useState(0);
   const [browserFailed, setBrowserFailed] = React.useState(false);
@@ -63,7 +64,9 @@ export function SignedInAdultInvitation({
         return { kind: 'unavailable', reason: identity.reason };
       if (!principalId) return { kind: 'retry' };
       const authority = await resolveAuthorityInvitationEntry(readWorkspaceWire, token, principalId, revision, controller.signal);
-      if (authority) return authority;
+      if (authority?.kind === 'workspace' || authority?.kind === 'unavailable') return authority;
+      const deferredForVerification =
+        authority?.kind === 'deferred' && authority.code === 'policy.denied_email_unverified';
       const family = await resolveInvitationByToken(token);
       if (family?.invitation?.id) {
         const state = classifyResolvedInvitation(family);
@@ -96,8 +99,13 @@ export function SignedInAdultInvitation({
           return { kind: 'workspace', id: status.requestId, revision: status.revision };
         }
       } catch (error) {
-        if ((error as { status?: number })?.status !== 404) throw error;
+        const err = error as { status?: number; code?: string };
+        if (err?.status === 403 && err?.code === 'policy.denied_email_unverified') {
+          return { kind: 'unavailable', reason: 'verification_required' };
+        }
+        if (err?.status !== 404) throw error;
       }
+      if (deferredForVerification) return { kind: 'unavailable', reason: 'verification_required' };
       return { kind: 'unavailable', reason: 'unresolved' };
     };
     setState({ kind: 'checking' });
@@ -152,7 +160,9 @@ export function SignedInAdultInvitation({
                 ? t('identityTitle')
                 : state.kind === 'retry'
                   ? t('retryTitle')
-                  : t('unavailableTitle')}
+                  : state.kind === 'unavailable' && state.reason === 'verification_required'
+                    ? tGate('verificationTitle')
+                    : t('unavailableTitle')}
           </Text>
           {state.kind === 'checking' ? (
             <ActivityIndicator
@@ -166,7 +176,9 @@ export function SignedInAdultInvitation({
                 ? t('identityBody')
                 : state.kind === 'retry'
                   ? t('retryBody')
-                  : t('unavailableBody')}
+                  : state.kind === 'unavailable' && state.reason === 'verification_required'
+                    ? tGate('verificationBody')
+                    : t('unavailableBody')}
             </Text>
           )}
           {state.kind === 'retry' && (

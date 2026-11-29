@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createJourneyPort, type AdultRole, type Route } from '@aivo/adult-journeys';
+import { createJourneyPort, resolveAuthorityInvitationEntry, type AdultRole, type Route } from '@aivo/adult-journeys';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { workspaceRequest } from './requests';
 
@@ -122,5 +122,103 @@ describe('adult-workspace invitation transport', () => {
       duration: 'school-year',
       operationId,
     });
+  });
+});
+
+describe('workspaceRequest error code propagation', () => {
+  it('copies only a top-level string code on non-OK responses', async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json(
+        { error: 'Verify email', message: 'secret detail', code: 'policy.denied_email_unverified', extra: 'nope' },
+        { status: 403 },
+      ),
+    );
+    await expect(
+      workspaceRequest('/api/bff/family/api/family/adult-journeys/invitations/resolve', {
+        method: 'POST',
+        body: { token: 'example' },
+      }),
+    ).rejects.toSatisfy((err: unknown) => {
+      const record = err as Error & Record<string, unknown>;
+      expect(record.status).toBe(403);
+      expect(record.code).toBe('policy.denied_email_unverified');
+      expect(record.message).toBe('The workspace service could not complete the request.');
+      expect('error' in record).toBe(false);
+      expect('extra' in record).toBe(false);
+      return true;
+    });
+  });
+
+  it('copies a nested error.code string without leaking error.message', async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json(
+        { error: { code: 'account_unavailable', message: 'internal detail' } },
+        { status: 403 },
+      ),
+    );
+    await expect(
+      workspaceRequest('/api/bff/family/api/family/adult-journeys/invitations/resolve', {
+        method: 'POST',
+        body: { token: 'example' },
+      }),
+    ).rejects.toSatisfy((err: unknown) => {
+      const record = err as Error & Record<string, unknown>;
+      expect(record.status).toBe(403);
+      expect(record.code).toBe('account_unavailable');
+      expect(record.message).toBe('The workspace service could not complete the request.');
+      expect('error' in record).toBe(false);
+      return true;
+    });
+  });
+
+  it('handles non-JSON error responses without attaching a code', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('Bad Gateway', { status: 502 }));
+    await expect(
+      workspaceRequest('/api/bff/family/api/family/adult-journeys/invitations/resolve', {
+        method: 'POST',
+        body: { token: 'example' },
+      }),
+    ).rejects.toSatisfy((err: unknown) => {
+      const record = err as Error & Record<string, unknown>;
+      expect(record.status).toBe(502);
+      expect('code' in record).toBe(false);
+      return true;
+    });
+  });
+});
+
+describe('resolveAuthorityInvitationEntry', () => {
+  it('returns deferred on 403 with policy.denied_email_unverified', async () => {
+    const req = vi.fn().mockRejectedValue(
+      Object.assign(new Error('forbidden'), { status: 403, code: 'policy.denied_email_unverified' }),
+    );
+    await expect(resolveAuthorityInvitationEntry(req, 'tok', 'recipient')).resolves.toEqual({
+      kind: 'deferred',
+      code: 'policy.denied_email_unverified',
+    });
+  });
+
+  it('returns unavailable with the server code on any other 403', async () => {
+    const req = vi.fn().mockRejectedValue(
+      Object.assign(new Error('forbidden'), { status: 403, code: 'account_unavailable' }),
+    );
+    await expect(resolveAuthorityInvitationEntry(req, 'tok', 'recipient')).resolves.toEqual({
+      kind: 'unavailable',
+      reason: 'unresolved',
+      code: 'account_unavailable',
+    });
+  });
+
+  it('returns unavailable without code on a bare 403', async () => {
+    const req = vi.fn().mockRejectedValue(Object.assign(new Error('forbidden'), { status: 403 }));
+    await expect(resolveAuthorityInvitationEntry(req, 'tok', 'recipient')).resolves.toEqual({
+      kind: 'unavailable',
+      reason: 'unresolved',
+    });
+  });
+
+  it('returns null on 404', async () => {
+    const req = vi.fn().mockRejectedValue(Object.assign(new Error('not found'), { status: 404 }));
+    await expect(resolveAuthorityInvitationEntry(req, 'tok', 'recipient')).resolves.toBeNull();
   });
 });

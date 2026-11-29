@@ -21,13 +21,13 @@ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
  * auth-zone language control itself — positioned at the logical inline end so it mirrors
  * under RTL. A language change re-renders in place: `token` and `email` stay in the URL.
  */
-function InviteGate({ children }: { children: React.ReactNode }) {
+function InviteGate({ children, authenticated = false }: { children: React.ReactNode; authenticated?: boolean }) {
   return (
     <div data-testid="invite-gate" className={styles.surface}>
       {/* A flow row, not an overlay: the invite branches centre their own full-height
           stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
       <div className="flex justify-end px-4 pt-4">
-        <AuthLanguageControl />
+        <AuthLanguageControl authenticated={authenticated} />
       </div>
       {children}
     </div>
@@ -63,9 +63,14 @@ export default async function AcceptInvitePage({
   searchParams: Promise<{ token?: string; email?: string; invite?: string; revision?: string; review?: string }>;
 }) {
   const { token, email, invite, revision, review } = await searchParams;
-  // The public context lookup cannot identify a private, recipient-bound offer.
-  // This continuation always requires the normal signed-in family service checks.
-  let recipientReview = review === "recipient" && !!token;
+  // Explicit review=recipient is kept only for continuations from /invite/[token]
+  // when accessEntryEnabled() is active (AccessInvitation public entry), and it
+  // only stops the redirect back to /invite. It does NOT skip the identity-svc
+  // classification below: under the B1 token contract every non-identity store
+  // (including private family offers and guardian contact requests) answers
+  // 404 + NOT_IDENTITY_INVITE, so a code-less 404 fails closed here too and is
+  // never sent to sign-in (AccessInvitation routes every invite_invalid here).
+  const recipientReview = review === "recipient" && !!token;
   const publicEntry = accessEntryEnabled();
   if (token && publicEntry && !recipientReview) {
     const hint = revision ? "?" + new URLSearchParams({ revision }) : "";
@@ -76,7 +81,7 @@ export default async function AcceptInvitePage({
 
   // Case (1): password-based identity invite (staff or guardian). No prior auth.
   const baseUrl = process.env.IDENTITY_SVC_URL;
-  if (token && baseUrl && !recipientReview) {
+  if (token && baseUrl) {
     const preview = await previewIdentityInvite(baseUrl, token, fetch, await headers());
     if (preview.ok) {
       if (preview.invite.role.toUpperCase() === "DISTRICT_ADMIN") {
@@ -84,7 +89,7 @@ export default async function AcceptInvitePage({
       }
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (
-          <InviteGate>
+          <InviteGate authenticated>
             <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-panel border border-default bg-card p-8 text-start">
               <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
               <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
@@ -102,7 +107,7 @@ export default async function AcceptInvitePage({
       }
       const isGuardian = preview.invite.role.toUpperCase() === "PARENT";
       return (
-        <InviteGate>
+        <InviteGate authenticated={Boolean(user)}>
           <WelcomeAcceptForm
             token={token}
             email={preview.invite.email}
@@ -116,17 +121,15 @@ export default async function AcceptInvitePage({
       );
     }
     const reason = inviteReasonFromPreview(preview.status, preview.code);
-    // "collaboration" (404 + NOT_IDENTITY_INVITE) is the explicit "this token
-    // belongs to family-svc" signal → the signed-in flow below. "invalid" also
-    // falls through today: the current identity-svc answers 400 for ANY token
-    // it doesn't recognise — including every valid family-svc collaboration
-    // token — so treating it as terminal would break collaboration deep links.
-    // Private family offers are absent from the public identity tables. A
-    // clean miss continues only to token-scoped reads by the signed-in adult.
-    if (reason === "unknown") recipientReview = true;
-    else if (reason !== "collaboration" && reason !== "invalid") {
+    // Per identity-svc's B1 token contract, 404 + NOT_IDENTITY_INVITE
+    // ("collaboration") is the sole non-200 signal that a non-identity store
+    // holds the token (including private family offers and guardian contact
+    // requests). A code-less 404 ("unknown") means no store holds it, and a
+    // 400 ("invalid") means shape invalid only — both fail closed here without
+    // redirecting to sign-in.
+    if (reason !== "collaboration") {
       return (
-        <InviteGate>
+        <InviteGate authenticated={Boolean(user)}>
           <InviteUnavailable reason={reason} token={token} />
         </InviteGate>
       );
@@ -150,8 +153,8 @@ export default async function AcceptInvitePage({
   const adult = session ? await webAdultSession(session) : null;
   if (adult) {
     const homeHref = roleHome(user.role);
-    return <InviteGate>{token
-      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} allowTeamFallback={!recipientReview}/>
+    return <InviteGate authenticated>{token
+      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} inviteEmailHint={email ?? null} allowTeamFallback={!recipientReview}/>
       : invite
         ? <AdultWorkspace initial={{ screen: 'INV5', recordId: invite, ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
         // No credential and no record to open: the signed-in recipient's own

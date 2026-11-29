@@ -120,3 +120,49 @@ test('reopening the same URL in a warm app rechecks a now-consumed invitation', 
   expect(await ui.findByTestId('auth-invite-unavailable-consumed')).toBeTruthy();
   expect(readWorkspaceWire).toHaveBeenCalledTimes(2);
 });
+
+test('(a) falls through after an email-unverified deferral and opens the workspace for a pending legacy match', async () => {
+  jest.mocked(readWorkspaceWire).mockRejectedValue({ status: 403, code: 'policy.denied_email_unverified' });
+  jest.mocked(resolveInvitationByToken).mockResolvedValue(pending);
+  show();
+  await waitFor(() => expect(AdultJourneyWorkspace).toHaveBeenCalled());
+  const props = jest.mocked(AdultJourneyWorkspace).mock.calls[0]![0];
+  expect(props.initial).toMatchObject({ screen: 'INV5', recordId: pending.invitation.id });
+  expect(props.resolvedInvitation).toBe(pending);
+  expect(guardianStatus).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['404 from guardianStatus', { status: 404 }],
+  ['403 email-unverified from guardianStatus', { status: 403, code: 'policy.denied_email_unverified' }],
+])('(b) shows auth-invite-unavailable-verification_required when nothing resolves after deferral (%s)', async (_label, guardianError) => {
+  jest.mocked(readWorkspaceWire).mockRejectedValue({ status: 403, code: 'policy.denied_email_unverified' });
+  jest.mocked(resolveInvitationByToken).mockResolvedValue(null);
+  jest.mocked(guardianStatus).mockRejectedValue(guardianError);
+  const ui = show();
+  expect(await ui.findByTestId('auth-invite-unavailable-verification_required')).toBeTruthy();
+  expect(ui.getByText('verificationTitle')).toBeTruthy();
+  expect(ui.getByText('verificationBody')).toBeTruthy();
+  expect(ui.queryByTestId('auth-invite-unavailable-unresolved')).toBeNull();
+  expect(AdultJourneyWorkspace).not.toHaveBeenCalled();
+});
+
+test('(c) shows auth-invite-unavailable-consumed for a consumed legacy token after an email-unverified deferral', async () => {
+  jest.mocked(readWorkspaceWire).mockRejectedValue({ status: 403, code: 'policy.denied_email_unverified' });
+  jest.mocked(resolveInvitationByToken).mockResolvedValue({
+    ...pending,
+    invitation: { ...pending.invitation, status: 'ACCEPTED', matchedBy: 'consumed_token' },
+  });
+  const ui = show();
+  expect(await ui.findByTestId('auth-invite-unavailable-consumed')).toBeTruthy();
+  expect(AdultJourneyWorkspace).not.toHaveBeenCalled();
+  expect(guardianStatus).not.toHaveBeenCalled();
+});
+
+test('a non-unverified 403 code stays unavailable without falling through to legacy stores', async () => {
+  jest.mocked(readWorkspaceWire).mockRejectedValue({ status: 403, code: 'account_unavailable' });
+  const ui = show();
+  expect(await ui.findByTestId('auth-invite-unavailable-unresolved')).toBeTruthy();
+  expect(resolveInvitationByToken).not.toHaveBeenCalled();
+  expect(AdultJourneyWorkspace).not.toHaveBeenCalled();
+});

@@ -805,6 +805,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   };
 
   api.lessonShell = {
+    async tutorReadiness() {
+      return { ready: true, detail: "HTTP 200 state=ready lessonServing=active" };
+    },
     async summaries(session, learnerId) {
       return state.lessonShellSessions?.filter((row) => row.learnerId === learnerId).map((row) => ({
         sessionId: row.sessionId,
@@ -1272,6 +1275,9 @@ test("device lease verifies the native recipient and rotates the previous derive
   await runController(...opts("provision", api));
   const offers = attachVerifiedDeviceFamily(api, state);
   const oldParent = state.accounts.get(COLLAB_EMAIL);
+  // Web provision verified its own derived recipient (C4); the device
+  // migration below must leave that account exactly as it found it.
+  assert.equal(oldParent.emailVerified, true);
   const deviceEmail = derive(PARENT_EMAIL, "e2e-collab-caregiver");
   const env = plantedEnv({
     RESOLVED_MAESTRO_COLLAB_KIND: "derived", RESOLVED_MAESTRO_COLLAB_EMAIL: deviceEmail,
@@ -1284,7 +1290,7 @@ test("device lease verifies the native recipient and rotates the previous derive
   const recipient = state.accounts.get(deviceEmail);
   assert.equal(recipient.role, "CAREGIVER");
   assert.equal(recipient.emailVerified, true);
-  assert.equal(oldParent.emailVerified, undefined);
+  assert.equal(oldParent.emailVerified, true);
   assert.equal(oldParent.role, "PARENT");
   assert.ok(calls.removeInvite.includes(oldPending.id));
   assert.equal(offers.at(-1).email, deviceEmail);
@@ -1335,8 +1341,11 @@ test("migrating to the device recipient releases only the grant bound to the for
 });
 
 test("configured unverified device recipient cannot receive a lease or be reseeded", async () => {
-  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
+  // Web provision verifies the derived web recipient (C4); this case needs a
+  // configured device recipient that is NOT verified.
+  state.accounts.get(COLLAB_EMAIL).emailVerified = false;
   const env = plantedEnv({
     RESOLVED_MAESTRO_COLLAB_KIND: "configured", RESOLVED_MAESTRO_COLLAB_EMAIL: COLLAB_EMAIL,
     E2E_STAGING_COLLAB_EMAIL: COLLAB_EMAIL, E2E_STAGING_COLLAB_PASSWORD: `${PARENT_PW}Cb7!`,
@@ -1347,6 +1356,64 @@ test("configured unverified device recipient cannot receive a lease or be reseed
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /verified native recipient profile/);
   assert.deepEqual([calls.seedAccount.length, calls.createCollab.length, calls.removeInvite.length], before);
+});
+
+test("provision verifies the derived web collaboration recipient before leasing it (staging #1251 C4)", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const result = await runController(...opts("provision", api, { platform: "web" }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  const recipient = state.accounts.get(COLLAB_EMAIL);
+  assert.equal(recipient.role, "PARENT");
+  assert.equal(recipient.emailVerified, true);
+  assert.deepEqual(
+    calls.seedAccount.filter((c) => c.email === COLLAB_EMAIL).map((c) => ({ role: c.role, verifyEmail: c.verifyEmail })),
+    [{ role: "PARENT", verifyEmail: true }],
+  );
+});
+
+test("provision refuses to lease a derived web recipient that does not read back verified", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  api.family.verifiedInvitationRecipient = async () => false;
+  const result = await runController(...opts("provision", api, { platform: "web" }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /derived web recipient did not read back verified/);
+  assert.equal(calls.createCollab.some((call) => call.email === COLLAB_EMAIL), false);
+});
+
+test("provision uses an existing configured web collaboration recipient read-only", async () => {
+  const email = "configured-collaboration@example.test";
+  const password = "configured-fixture-password";
+  const { api, calls, state } = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { accounts: [{ email, password, role: "CAREGIVER" }] },
+  });
+  const env = plantedEnv({ E2E_STAGING_COLLAB_EMAIL: email, E2E_STAGING_COLLAB_PASSWORD: password });
+  const original = { ...state.accounts.get(email) };
+
+  const result = await runController(...opts("provision", api, { env, platform: "web" }));
+
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.resolvedIds.recipientEmail, email);
+  assert.equal(calls.register.some((call) => call.email === email), false);
+  assert.equal(calls.seedAccount.some((call) => call.email === email), false);
+  assert.deepEqual(state.accounts.get(email), original);
+});
+
+test("provision refuses a missing configured web collaboration recipient without registering it", async () => {
+  const email = "missing-collaboration@example.test";
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ E2E_STAGING_COLLAB_EMAIL: email, E2E_STAGING_COLLAB_PASSWORD: "configured-fixture-password" });
+
+  const result = await runController(...opts("provision", api, { env, platform: "web" }));
+
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /configured web collaboration recipient.*sign in before leasing/);
+  assert.equal(state.accounts.has(email), false);
+  assert.equal(calls.createCollab.some((call) => call.email === email), false);
 });
 
 test("reset re-arms quiz/homework via the fixture routes when the capability exists", async () => {
@@ -2402,6 +2469,8 @@ test("provision with the fixtures capability converges every alias with the cont
     calls.seedAccount.map((c) => ({ email: c.email, role: c.role })).sort((a, b) => a.role.localeCompare(b.role)),
     [
       { email: derive(PARENT_EMAIL, "e2e-caregiver"), role: "CAREGIVER" },
+      // Staging #1251 (C4): the derived web collaboration recipient is verified in place.
+      { email: COLLAB_EMAIL, role: "PARENT" },
       { email: derive(PARENT_EMAIL, "e2e-therapist"), role: "THERAPIST" },
     ],
   );
@@ -2474,6 +2543,101 @@ test("Focus entitlement verification fails when the ordinary parent read is deni
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /Focus entitlement read failed: HTTP 403/);
   assert.ok(result.blockingFailures.some((failure) => failure.alias === "focus.entitlement"));
+});
+
+test("Focus lesson readiness records the Nova prerequisite after web fixture convergence without starting a lesson", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const reads = [];
+  const detail = "HTTP 200 state=unavailable reason=baseline_required lessonServing=active";
+  api.lessonShell.tutorReadiness = async (session, learnerId, tutorSlug) => {
+    reads.push({ userId: session.userId, learnerId, tutorSlug, plan: state.planCanonicalByLearner.get(learnerId) });
+    return { ready: false, detail };
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const only = ["parent.primary", "learner.alpha", "billing.pro_upgrade_subject", "focus.entitlement"];
+  const web = await runController(...opts("converge", api, { env, only, platform: "web", namespace: "web-424242-1" }));
+  const learnerId = entryOf(web.manifest, "learner.alpha").resolvedIds.learnerId;
+  assert.deepEqual(reads, [{ userId: state.accounts.get(PARENT_EMAIL).userId, learnerId, tutorSlug: "nova", plan: "pro" }]);
+  const focus = entryOf(web.manifest, "focus.entitlement");
+  assert.equal(focus.verification.status, "verified");
+  assert.equal(focus.expectedState.lessonReady, false);
+  assert.equal(focus.expectedState.lessonReadinessDetail, detail);
+  assert.equal(pcOf(web, "focus.lesson-readiness").status, "warn");
+  assert.deepEqual(web.blockingFailures, [], "the Focus spec consumes the failure during its setup");
+  assert.deepEqual(calls.lessonShellPrepare, []);
+  assert.deepEqual(calls.lessonShellComplete, []);
+
+  const shared = await runController(...opts("converge", api, { env, only }));
+  assert.equal(entryOf(shared.manifest, "focus.entitlement").expectedState.lessonReady, undefined);
+  assert.equal(reads.length, 1, "shared and device convergence do not need the web Focus prerequisite");
+});
+
+test("Focus web convergence grants third_party_ai consent idempotently for learner.alpha", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  let thirdPartyActive = false;
+  const grants = [];
+  api.family.thirdPartyAiConsentActive = async () => thirdPartyActive;
+  api.family.grantThirdPartyAiConsent = async (_session, learnerId, evidenceRef) => {
+    grants.push({ learnerId, evidenceRef });
+    thirdPartyActive = true;
+  };
+  api.lessonShell.tutorReadiness = async () => ({ ready: true, detail: "HTTP 200 state=ready lessonServing=active" });
+
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const only = ["parent.primary", "learner.alpha", "billing.pro_upgrade_subject", "focus.entitlement"];
+
+  const first = await runController(...opts("converge", api, { env, only, platform: "web", namespace: "web-777-1" }));
+  const learnerId = entryOf(first.manifest, "learner.alpha").resolvedIds.learnerId;
+  assert.equal(grants.length, 1);
+  assert.equal(grants[0].learnerId, learnerId);
+  assert.match(grants[0].evidenceRef, /focus-generated-lessons/);
+  assert.equal(entryOf(first.manifest, "focus.entitlement").expectedState.thirdPartyAiConsent, true);
+  assert.equal(pcOf(first, "focus.third-party-ai-consent").status, "pass");
+
+  // Re-running when already active must not stack another consent write.
+  const second = await runController(...opts("converge", api, { env, only, platform: "web", namespace: "web-777-2" }));
+  assert.equal(grants.length, 1);
+  assert.equal(entryOf(second.manifest, "focus.entitlement").expectedState.thirdPartyAiConsent, true);
+});
+
+test("Focus lesson readiness reads the parent-authenticated learning BFF and retains typed decisions only", async () => {
+  const seen = [];
+  const ready = { readiness: { nova: {
+    readiness: "ready",
+    readinessV2: { state: "ready", reasons: [], objective: { title: "omit this lesson content" } },
+  } } };
+  const cases = [
+    [200, ready, { ready: true, detail: /state=ready.*lessonServing=active/ }],
+    [200, { ...ready, lessonServing: { state: "paused", code: "lesson_generation_paused" } }, { ready: false, detail: /state=ready.*code=lesson_generation_paused.*lessonServing=paused/ }],
+    [200, { readiness: { nova: { readiness: "ready", readinessV2: { state: "locked", reasons: ["consent_required"] } } } }, { ready: false, detail: /state=locked.*reason=consent_required/ }],
+    [200, { ...ready, lessonServing: {} }, { ready: false, detail: /state=ready.*lessonServing=unknown/ }],
+    [409, { error: "discovery_review_required", state: "missing_brain" }, { ready: false, detail: /HTTP 409 state=missing_brain.*code=discovery_review_required/ }],
+    [503, { error: { code: "SERVICE_UNREACHABLE", message: "omit this response content" } }, { ready: false, detail: /HTTP 503 state=missing.*code=SERVICE_UNREACHABLE/ }],
+    [200, { readiness: { sage: { readiness: "ready" } } }, { ready: false, detail: /state=missing/ }],
+  ];
+  const transport = {
+    async send(url, init) {
+      seen.push({ url, method: init.method, headers: init.headers, body: init.body });
+      const [status, payload] = cases[seen.length - 1];
+      return Response.json(payload, { status });
+    },
+  };
+  const live = buildLiveApi(BASE, {}, transport);
+  const parent = { userId: "p", tenantId: "t", cookie: "aivo_session=fixture-placeholder" };
+  for (const [, , expected] of cases) {
+    const decision = await live.lessonShell.tutorReadiness(parent, "l-1", "nova");
+    assert.equal(decision.ready, expected.ready);
+    assert.match(decision.detail, expected.detail);
+    assert.doesNotMatch(decision.detail, /omit this/);
+  }
+  assert.equal(seen.length, cases.length);
+  for (const request of seen) {
+    assert.equal(request.method, "GET");
+    assert.equal(request.url, `${BASE}/api/bff/learning/api/learning/lesson-shell/tutors?learnerId=l-1`);
+    assert.equal(request.headers.cookie, parent.cookie);
+    assert.equal(request.headers["x-fixture-auth"], undefined);
+    assert.equal(request.body, undefined);
+  }
 });
 
 test("resolvedEnv carries only VERIFIED aliases — a dark run resolves nothing content-bound", async () => {
@@ -6634,7 +6798,7 @@ const CONTROLLER_READ_OPS = {
   billing: ["planIds", "subjects"],
   resources: ["slugs"],
   language: ["read"],
-  lessonShell: ["summaries", "parentSessions"],
+  lessonShell: ["tutorReadiness", "summaries", "parentSessions"],
   tutors: ["learnerGradeBand", "availability"],
   learning: ["adaptiveDomains"],
   // The teacher's own curriculum reads; uploadDocument (a new document + parse job) is a write.

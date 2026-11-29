@@ -1044,6 +1044,45 @@ export function buildLiveApi(
           throw new Error(`guardian consent grant failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
         }
       },
+      async thirdPartyAiConsentActive(session, learnerId) {
+        const r = await req("GET", `/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`, undefined, session);
+        const env = r.json as Envelope<{ thirdPartyAi?: unknown }> | null;
+        if (r.status !== 200 || env?.status !== "success" || typeof env.data?.thirdPartyAi !== "boolean") {
+          throw new Error(`third-party AI consent read failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        }
+        return env.data.thirdPartyAi;
+      },
+      async grantThirdPartyAiConsent(session, learnerId, evidenceRef) {
+        const current = await req("GET", `/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`, undefined, session);
+        const currentEnv = current.json as Envelope<{ active?: unknown; thirdPartyAi?: unknown }> | null;
+        if (current.status !== 200 || currentEnv?.status !== "success" || typeof currentEnv.data?.active !== "boolean") {
+          throw new Error(`guardian consent read failed: HTTP ${current.status} ${currentEnv?.error?.code ?? ""}`.trim());
+        }
+        if (currentEnv.data.thirdPartyAi === true) return;
+        if (!currentEnv.data.active) {
+          const baseGrant = await req(
+            "POST",
+            "/api/compliance/consent",
+            { action: "grant", learnerId, method: "in_app_attestation", scope: "ai_tutoring,data_processing", evidenceRef },
+            session,
+          );
+          const baseEnv = baseGrant.json as Envelope<{ id?: string; status?: string }> | null;
+          if (baseGrant.status !== 200 || baseEnv?.status !== "success" ||
+              typeof baseEnv.data?.id !== "string" || !baseEnv.data.id || baseEnv.data.status !== "active") {
+            throw new Error(`guardian consent grant failed: HTTP ${baseGrant.status} ${baseEnv?.error?.code ?? ""}`.trim());
+          }
+        }
+        const r = await req(
+          "POST",
+          "/api/compliance/consent",
+          { action: "set_ai_processing", learnerId, allowed: true, evidenceRef },
+          session,
+        );
+        const env = r.json as Envelope<{ updated?: unknown; allowed?: unknown }> | null;
+        if (r.status !== 200 || env?.status !== "success" || env.data?.updated !== true || env.data?.allowed !== true) {
+          throw new Error(`third-party AI consent grant failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        }
+      },
       async saveAssessmentSection(session, learnerId, section, answers) {
         const r = await req(
           "PATCH",
@@ -1333,6 +1372,28 @@ export function buildLiveApi(
     // learning-svc through the BFF: the store the parent sessions / session-review
     // surfaces read on staging (the web-local mirror only answers on setup-degrade).
     lessonShell: {
+      async tutorReadiness(session, learnerId, tutorSlug) {
+        // Guardian read access is enough for the hub's projection. Prepare is still the serving authority.
+        const r = await req("GET", `/api/bff/learning/api/learning/lesson-shell/tutors?learnerId=${encodeURIComponent(learnerId)}`, undefined, session);
+        const j = r.json as {
+          state?: unknown;
+          code?: unknown;
+          error?: string | { code?: unknown };
+          lessonServing?: { state?: unknown; code?: unknown };
+          readiness?: Record<string, { readiness?: unknown; readinessV2?: { state?: unknown; reasons?: unknown[] } }>;
+        } | null;
+        const tutor = j?.readiness?.[tutorSlug];
+        const diagnosticTag = (value: unknown) => typeof value === "string" && /^[a-z][a-z0-9_.-]{0,38}$/i.test(value) ? value : undefined;
+        const tutorState = tutor?.readinessV2 ? tutor.readinessV2.state : tutor?.readiness;
+        const state = diagnosticTag(r.status === 200 ? tutorState : j?.state) ?? "missing";
+        const reason = diagnosticTag(tutor?.readinessV2?.reasons?.[0]);
+        const serving = j?.lessonServing === undefined ? "active" : diagnosticTag(j.lessonServing?.state) ?? "unknown";
+        const code = diagnosticTag(j?.code) ?? diagnosticTag(j?.lessonServing?.code)
+          ?? diagnosticTag(typeof j?.error === "string" ? j.error : j?.error?.code);
+        const detail = [`HTTP ${r.status}`, `state=${state}`, reason && `reason=${reason}`, code && `code=${code}`, `lessonServing=${serving}`]
+          .filter(Boolean).join(" ");
+        return { ready: r.status === 200 && state === "ready" && serving === "active", detail };
+      },
       async summaries(session, learnerId) {
         const r = await req("GET", `/api/bff/learning/api/learning/lesson-shell/summaries/${encodeURIComponent(learnerId)}`, undefined, session);
         const rows = r.json as Array<{ sessionId?: string; tutorSlug?: string; summary?: { completed?: boolean } }> | null;

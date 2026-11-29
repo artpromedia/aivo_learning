@@ -166,12 +166,14 @@ export interface LocalePreferencesState {
  * Returns `data: null` while loading and after an unauthenticated read — the caller renders
  * its signed-out affordance rather than a fabricated set of preferences.
  */
-export function useLocalePreferences(): LocalePreferencesState {
+export function useLocalePreferences(
+  { fetchAccount = true }: { fetchAccount?: boolean } = {},
+): LocalePreferencesState {
   const t = useTranslations("language");
   const displayLocale = useLocale();
   const announce = useLocaleAnnouncer();
   const [data, setData] = React.useState<LanguagePreferencesPayload | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(fetchAccount);
   const [errorCode, setErrorCode] = React.useState<string | null>(null);
   const [savingField, setSavingField] = React.useState<UserLocaleField | null>(null);
   const [savedField, setSavedField] = React.useState<UserLocaleField | null>(null);
@@ -200,6 +202,12 @@ export function useLocalePreferences(): LocalePreferencesState {
   }, [active]);
 
   const reload = React.useCallback(async () => {
+    if (!fetchAccount) {
+      setData(null);
+      setErrorCode(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       setData(await getLanguagePreferences());
@@ -214,7 +222,7 @@ export function useLocalePreferences(): LocalePreferencesState {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchAccount]);
 
   React.useEffect(() => {
     void reload();

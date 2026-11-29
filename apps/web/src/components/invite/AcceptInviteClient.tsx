@@ -123,6 +123,13 @@ const ERROR_BODY_KEY: Record<InviteReason, string> = {
   seat_limit: "seatLimitBody",
 };
 
+function normalizeEmailHint(hint?: string | null): string | null {
+  if (typeof hint !== "string") return null;
+  const trimmed = hint.trim();
+  if (!trimmed || trimmed.length > 254) return null;
+  return /^[^\s@<>]+@[^\s@.<>]+(?:\.[^\s@.<>]+)+$/.test(trimmed) ? trimmed : null;
+}
+
 /**
  * Real (non-demo) invitation accept/decline, reached from the email deep link
  * `/accept-invite?token=…&email=…`. Unlike the fixture-backed `/invite/[token]`
@@ -143,6 +150,7 @@ export function AcceptInviteClient({
   currentEmail: string;
   homeHref: string;
 }) {
+  const normalizedInviteEmail = normalizeEmailHint(inviteEmail);
   const t = useTranslations("mobile.pages.inviteGate");
   const ta = useTranslations("mobile.pages.acceptInvite");
   const tc = useTranslations("common");
@@ -336,7 +344,7 @@ export function AcceptInviteClient({
 
         const learnerId = preview?.learnerId || null;
         const invitationId = preview?.id || null;
-        const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
+        const recipientEmail = preview?.inviteeEmail || normalizedInviteEmail || null;
         const byRecipientAndLearner = invitations.filter(
           (invitation) =>
             !!recipientEmail &&
@@ -378,7 +386,7 @@ export function AcceptInviteClient({
     return () => {
       cancelled = true;
     };
-  }, [inviteEmail, token, inviteId, resolveAttempt]);
+  }, [normalizedInviteEmail, token, inviteId, resolveAttempt]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -393,7 +401,7 @@ export function AcceptInviteClient({
   }, []);
 
   const wrongAccount =
-    !!inviteEmail && inviteEmail.toLowerCase() !== currentEmail.toLowerCase();
+    !!normalizedInviteEmail && normalizedInviteEmail.toLowerCase() !== currentEmail.toLowerCase();
 
   const onAccept = async () => {
     setBusy(true);
@@ -524,7 +532,7 @@ export function AcceptInviteClient({
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
                   <p className="text-sm leading-relaxed text-amber-800">
                     {teamAccept.rich("confirmWrongAccount", {
-                      invited: inviteEmail ?? "",
+                      invited: normalizedInviteEmail ?? "",
                       current: currentEmail,
                       b: (chunks) => <span className="font-extrabold">{chunks}</span>,
                     })}{" "}

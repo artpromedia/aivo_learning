@@ -349,6 +349,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       locale: input.locale,
       reviewEnvelope,
       extraChecks: [participation],
+      // Hand-authored template, no model in the loop. Certified variants
+      // (authored_variant) come from the leveling pipeline and keep the
+      // generated rules.
+      authoredContent: !input.contentModel && (input.contentSource === "authored" || input.contentSource === "authored_fallback"),
     });
     return result.ok
       ? { ok: true, envelope: result.envelope, ...(advisory ? { participationAdvisory: advisory } : {}) }

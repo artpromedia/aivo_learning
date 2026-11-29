@@ -11,6 +11,8 @@ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
 import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
 import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { InviteAccept } from "@/components/auth/clerk/InviteAccept";
+import { InviteUnavailable } from "@/components/invite/InviteUnavailable";
+import { inviteReasonFromPreview } from "@/lib/invites/reason";
 
 export const metadata = { referrer: "no-referrer" } as const;
 
@@ -47,9 +49,21 @@ export default async function AcceptInvitePage({
     const identityOrigin = process.env.IDENTITY_SVC_URL;
     if (identityOrigin) {
       const preview = await previewIdentityInvite(identityOrigin, token, fetch, await headers());
-      if (!preview.ok && (preview.status === 400 || preview.status === 404)) {
-        if (preview.status === 404 && !preview.code) recipientQuery.set("review", "recipient");
-        redirect("/accept-invite?" + recipientQuery);
+      if (!preview.ok) {
+        const reason = inviteReasonFromPreview(preview.status, preview.code);
+        if (reason === "collaboration") {
+          redirect("/accept-invite?" + recipientQuery);
+        }
+        if (reason === "unknown" || reason === "invalid") {
+          return (
+            <div data-testid="invite-gate" className={styles.surface}>
+              <div className="flex justify-end px-4 pt-4">
+                <AuthLanguageControl authenticated />
+              </div>
+              <InviteUnavailable reason={reason} token={token} />
+            </div>
+          );
+        }
       }
     }
     // Clerk-authenticated adult: identity-svc validates the token + enforces
@@ -61,7 +75,7 @@ export default async function AcceptInvitePage({
             control itself. A change re-renders in place; the invitation token in the path
             and the session both survive. */}
         <div className="mx-auto flex w-full max-w-[1040px] justify-end pb-4">
-          <AuthLanguageControl />
+          <AuthLanguageControl authenticated />
         </div>
         <AuthScreenShell>
           <InviteAccept token={token} currentEmail={session.email ?? null} />
