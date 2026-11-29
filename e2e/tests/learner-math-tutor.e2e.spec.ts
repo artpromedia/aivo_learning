@@ -16,29 +16,33 @@ import { stepAnswerer, submitStep, wireStepKeyLeaks, type AnswerVerdict, type Le
  */
 
 const learner = () => authHeaders("learner");
+type ReadyLesson = { status: string; sessionId: string; stepIndex: number; lesson: { title: string; steps: Step[] } };
 
 test("Nova: structured lesson start → scored answers → completion → parent summary", async ({ request }) => {
+  test.setTimeout(180_000); // Cold local runs compile prepare, answer, pause, complete and summary.
   // 1–2. Learner opens the math tutor: a real lesson session is prepared.
-  const prep = await expectOk<{ status: string; sessionId: string; lesson: { title: string; steps: Step[] } }>(
+  const prep = await expectOk<ReadyLesson>(
     await request.post("/api/lesson-shell/prepare", {
       headers: learner(),
       data: { learnerId: LEARNER_ID, tutorSlug: "nova", startFresh: true },
     }),
   );
   expect(prep.status).toBe("ready");
-  const { sessionId, lesson } = prep;
-
-  // A06: no step on the wire carries its answer key.
-  for (const step of lesson.steps) {
-    expect(wireStepKeyLeaks(step), `wire step ${step.id} must not carry an answer key`).toEqual([]);
-  }
+  const { sessionId } = prep;
 
   // 3–9. Objective/warm-up/mini-lesson/guided/practice all arrive as steps;
   // the learner answers each one and the SERVER returns the verdict.
   const answerer = await stepAnswerer(request, sessionId);
+  let { lesson, stepIndex } = prep;
+  let resumed = false;
   let sawFeedback = false;
   let completed = false;
-  for (const step of lesson.steps) {
+  for (const step of prep.lesson.steps) {
+    expect(wireStepKeyLeaks(step), `wire step ${step.id} must not carry an answer key`).toEqual([]);
+  }
+  for (let submitted = 0; submitted < lesson.steps.length; submitted++) {
+    const step = lesson.steps[stepIndex];
+    expect(step, `the lesson contains the server-selected step at index ${stepIndex}`).toBeDefined();
     const verdict = await submitStep(request, sessionId, step, answerer, {
       headers: learner(),
       clientEventId: `e2e-nova-${sessionId}-${step.id}`,
@@ -50,7 +54,29 @@ test("Nova: structured lesson start → scored answers → completion → parent
       completed = true;
       break;
     }
+    const next = verdict.nextStepIndex;
+    if (typeof next !== "number" || next <= stepIndex || next >= lesson.steps.length) {
+      throw new Error(`Nova did not return a playable next step after ${step.id}: ${next}`);
+    }
+    stepIndex = next;
+    if (!resumed) {
+      await expectOk(await request.post(`/api/lesson-shell/${sessionId}/pause`, { headers: learner(), data: {} }));
+      const ready = await expectOk<ReadyLesson>(
+        await request.post("/api/lesson-shell/prepare", {
+          headers: learner(),
+          data: { learnerId: LEARNER_ID, tutorSlug: "nova", resumeSessionId: sessionId },
+        }),
+      );
+      expect(ready).toMatchObject({ status: "ready", sessionId, stepIndex });
+      // Resume can rematerialize the lesson. Continue with the returned steps.
+      ({ lesson, stepIndex } = ready);
+      for (const step of lesson.steps) {
+        expect(wireStepKeyLeaks(step), `resumed wire step ${step.id} must not carry an answer key`).toEqual([]);
+      }
+      resumed = true;
+    }
   }
+  expect(resumed).toBe(true);
   expect(sawFeedback).toBe(true);
   expect(completed).toBe(true);
 

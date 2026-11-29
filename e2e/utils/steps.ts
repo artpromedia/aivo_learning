@@ -334,6 +334,7 @@ export interface AnswerVerdict {
   feedback: string;
   advance: boolean;
   completed: boolean;
+  nextStepIndex: number | null;
   stars: number;
   masteryEst: number;
   masteryDelta: number;
