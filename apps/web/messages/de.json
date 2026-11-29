@@ -3461,7 +3461,12 @@
           "fallback": "meine beste Vermutung"
         },
         "photoUnavailableLine": "Fotos lesen ist gerade aus. Tippe deine Hausaufgabe ein oder lade ein PDF mit Text hoch.",
-        "photoUnavailableLineNoTyping": "Fotos lesen ist gerade aus. Lade ein PDF mit Text hoch oder wähle das Fach."
+        "photoUnavailableLineNoTyping": "Fotos lesen ist gerade aus. Lade ein PDF mit Text hoch oder wähle das Fach.",
+        "typedSend": "Meine Hausaufgabe senden",
+        "typedSending": "Deine Hausaufgabe wird vorbereitet…",
+        "typedSendError": "Das wurde nicht gesendet. Deine Wörter sind noch da, du kannst es noch einmal versuchen.",
+        "typedNoQuestion": "Ich konnte darin keine Frage finden. Prüfe die Wörter und sende es dann noch einmal.",
+        "typedRetry": "Noch einmal versuchen"
       },
       "a11y": {
         "progressMeter": "Fortschritt beim Können",
@@ -25315,7 +25320,7 @@
       "doneTitle": "Hausaufgaben-Sitzung gespeichert!",
       "doneBody": "Super Arbeit heute – alles, was du hier gemacht hast, wurde gespeichert.",
       "more": "Bei mehr Hausaufgaben helfen",
-      "helpAskGrownUp": "Für die Chat-Hilfe braucht es das Okay eines Erwachsenen. Ein Elternteil oder eine erziehungsberechtigte Person kann KI-Hilfe in den Datenschutz-Einstellungen erlauben. Du kannst an den Schritten weiterarbeiten.",
+      "helpAskGrownUp": "Für die Chat-Hilfe braucht es das Okay eines Erwachsenen. Ein Elternteil oder eine erziehungsberechtigte Person kann KI-Hilfe unter Datenschutz & Daten erlauben. Du kannst an den Schritten weiterarbeiten.",
       "helpKeepWorking": "Die Chat-Hilfe ist gerade nicht verfügbar. Du kannst an den Schritten weiterarbeiten, und deine Arbeit ist noch da."
     },
     "workspace": {

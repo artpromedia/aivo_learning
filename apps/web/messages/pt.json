@@ -3461,7 +3461,12 @@
           "fallback": "meu melhor palpite"
         },
         "photoUnavailableLine": "A leitura de fotos está desligada agora. Digite sua lição ou envie um PDF que tenha texto.",
-        "photoUnavailableLineNoTyping": "A leitura de fotos está desligada agora. Envie um PDF que tenha texto ou escolha a matéria."
+        "photoUnavailableLineNoTyping": "A leitura de fotos está desligada agora. Envie um PDF que tenha texto ou escolha a matéria.",
+        "typedSend": "Enviar minha lição",
+        "typedSending": "Preparando sua lição…",
+        "typedSendError": "Não foi enviado. Suas palavras continuam aqui, então você pode tentar de novo.",
+        "typedNoQuestion": "Não encontrei uma pergunta nisso. Confira as palavras e envie de novo.",
+        "typedRetry": "Tentar de novo"
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",
@@ -25315,7 +25320,7 @@
       "doneTitle": "Sessão de tarefa salva!",
       "doneBody": "Ótimo trabalho hoje — tudo o que você fez aqui foi salvo.",
       "more": "Ajudar com mais tarefas",
-      "helpAskGrownUp": "A ajuda do chat precisa da permissão de um adulto. Um responsável pode permitir a ajuda de IA nas configurações de Privacidade. Você pode continuar trabalhando nos passos.",
+      "helpAskGrownUp": "A ajuda do chat precisa da permissão de um adulto. Um responsável pode permitir a ajuda de IA em Privacidade e dados. Você pode continuar trabalhando nos passos.",
       "helpKeepWorking": "A ajuda do chat não está disponível agora. Você pode continuar trabalhando nos passos, e seu trabalho continua aqui."
     },
     "workspace": {

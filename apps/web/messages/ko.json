@@ -3461,7 +3461,12 @@
           "fallback": "가장 근접한 추측"
         },
         "photoUnavailableLine": "지금은 사진을 읽을 수 없어요. 숙제를 직접 입력하거나, 글자가 있는 PDF를 올려 주세요.",
-        "photoUnavailableLineNoTyping": "지금은 사진을 읽을 수 없어요. 글자가 있는 PDF를 올리거나 과목을 골라 주세요."
+        "photoUnavailableLineNoTyping": "지금은 사진을 읽을 수 없어요. 글자가 있는 PDF를 올리거나 과목을 골라 주세요.",
+        "typedSend": "숙제 보내기",
+        "typedSending": "숙제를 준비하고 있어요…",
+        "typedSendError": "보내지 못했어요. 쓴 내용은 그대로 있으니 다시 보내 보세요.",
+        "typedNoQuestion": "거기서 문제를 찾지 못했어요. 글을 확인하고 다시 보내 주세요.",
+        "typedRetry": "다시 시도"
       },
       "a11y": {
         "progressMeter": "실력 익히기 진행 상황",
@@ -25315,7 +25320,7 @@
       "doneTitle": "숙제 세션이 저장되었어요!",
       "doneBody": "오늘 정말 잘했어요 — 여기서 한 모든 것이 저장되었어요.",
       "more": "다른 숙제도 도와줘",
-      "helpAskGrownUp": "채팅 도움을 받으려면 어른의 허락이 필요해요. 부모님이나 보호자가 개인정보 설정에서 AI 도움을 허용할 수 있어요. 단계는 계속 풀 수 있어요.",
+      "helpAskGrownUp": "채팅 도움을 받으려면 어른의 허락이 필요해요. 부모님이나 보호자가 '개인정보 및 데이터'에서 AI 도움을 허용할 수 있어요. 단계는 계속 풀 수 있어요.",
       "helpKeepWorking": "지금은 채팅 도움을 쓸 수 없어요. 단계를 계속 풀 수 있고, 하던 작업도 그대로 있어요."
     },
     "workspace": {
