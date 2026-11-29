@@ -37,24 +37,30 @@ export interface AccessCompatLevel {
 
 /**
  * @deprecated Derive the legacy access-compat level from parent-reported
- * access signals. Mapping preserved verbatim from the retired level-router so
- * behavior is unchanged for existing consumers while they migrate to the
- * access profile.
+ * access signals. Mapping preserved from the retired level-router so behavior
+ * is unchanged for existing consumers while they migrate to the access
+ * profile, with one correction (LJ WS2, B-01): device interaction alone never
+ * yields PRE_SYMBOLIC.
  */
 export function deriveLegacyAccessCompatLevel(signals: AccessCompatSignals): AccessCompatLevel {
   const { communicationMode, deviceInteraction, responseMethod } = signals;
 
-  if (
-    communicationMode === "pre_symbolic" ||
-    deviceInteraction === "partner_assisted" ||
-    deviceInteraction === "hand_over_hand"
-  ) {
+  // LJ WS2 / B-01: PRE_SYMBOLIC comes from the communication mode ONLY. It
+  // routes discovery to the observational path, where every academic subject
+  // is recorded as not measured (routes/baseline-run.ts, isObservationalLearner).
+  // A motor-access answer ("with a partner's help", "hand-under-hand") says how
+  // the learner reaches the device, not how they communicate: a child who reads
+  // on grade level and answers through a partner must get the SCORED run, in
+  // partner presentation. That presentation is selected from the same answer by
+  // baseline-access-context.ts (deriveAccessFromCanonicalRow), so the branch
+  // below only keeps the legacy level honest.
+  if (communicationMode === "pre_symbolic") {
     return {
       level: "PRE_SYMBOLIC",
       confidence: 85,
       assessmentMode: "OBSERVATIONAL",
       reasoning:
-        "Access-compat proxy: pre-symbolic communication or partner-assisted interaction — presentation/observation mode only, not an ability estimate",
+        "Access-compat proxy: pre-symbolic communication — presentation/observation mode only, not an ability estimate",
     };
   }
 
@@ -90,14 +96,18 @@ export function deriveLegacyAccessCompatLevel(signals: AccessCompatSignals): Acc
     communicationMode === "aac_device" ||
     communicationMode === "sign_language" ||
     deviceInteraction === "guided" ||
-    deviceInteraction === "with_prompts"
+    deviceInteraction === "with_prompts" ||
+    // B-01: partner-assisted and hand-under-hand device access are supported
+    // presentation, never the observational path (see the note above).
+    deviceInteraction === "partner_assisted" ||
+    deviceInteraction === "hand_over_hand"
   ) {
     return {
       level: "SUPPORTED",
       confidence: 70,
       assessmentMode: "MODIFIED",
       reasoning:
-        "Access-compat proxy: AAC, sign language, or guided interaction — presentation mode only, not an ability estimate",
+        "Access-compat proxy: AAC, sign language, guided or partner-assisted interaction — presentation mode only, not an ability estimate",
     };
   }
 

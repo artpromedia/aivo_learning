@@ -111,13 +111,20 @@ def _level_from_parent_signals(parent_data) -> str | None:
     device = (parent_data.deviceInteraction or "")
     response = (parent_data.responseMethod or "")
 
-    if comm == "pre_symbolic" or device == "partner_assisted":
+    # LJ WS2 / B-01: PRE_SYMBOLIC comes from the communication mode only. A
+    # motor-access answer (partner-assisted, hand-under-hand) is supported
+    # presentation; assessment-svc legacy-functioning-level.ts has the same rule.
+    if comm == "pre_symbolic":
         return "PRE_SYMBOLIC"
     if comm == "non_verbal" or device == "eye_gaze":
         return "NON_VERBAL"
     if comm == "limited_verbal" or device == "switch_access" or response == "switch_scan":
         return "LOW_VERBAL"
-    if comm in ("aac_device", "sign_language") or device == "guided":
+    if comm in ("aac_device", "sign_language") or device in (
+        "guided",
+        "partner_assisted",
+        "hand_over_hand",
+    ):
         return "SUPPORTED"
     return None
 

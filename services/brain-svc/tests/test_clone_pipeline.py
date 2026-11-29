@@ -480,7 +480,11 @@ class TestDeriveFunctioningLevel:
         "comm,device,response,expected",
         [
             ("pre_symbolic", "independent", "typing", "PRE_SYMBOLIC"),
-            ("verbal", "partner_assisted", "typing", "PRE_SYMBOLIC"),
+            # B-01: device access alone never yields PRE_SYMBOLIC.
+            ("verbal", "partner_assisted", "typing", "SUPPORTED"),
+            ("verbal", "hand_over_hand", "typing", "SUPPORTED"),
+            ("pre_symbolic", "partner_assisted", "typing", "PRE_SYMBOLIC"),
+            ("non_verbal", "partner_assisted", "typing", "NON_VERBAL"),
             ("non_verbal", "independent", "typing", "NON_VERBAL"),
             ("verbal", "eye_gaze", "typing", "NON_VERBAL"),
             ("limited_verbal", "independent", "typing", "LOW_VERBAL"),
