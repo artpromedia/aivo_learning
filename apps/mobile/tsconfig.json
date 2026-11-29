@@ -39,6 +39,9 @@
       "@aivo/aivo-intelligence-contracts": [
         "../../packages/aivo-intelligence-contracts/src/index"
       ],
+      "@aivo/content-variants/literacy": [
+        "../../packages/content-variants/src/literacy"
+      ],
       "@aivo/security/password-policy-shared": [
         "../../packages/security/src/password-policy-shared"
       ],
