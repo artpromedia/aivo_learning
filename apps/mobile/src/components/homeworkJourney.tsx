@@ -38,6 +38,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { ScanControlBar } from "@mobile/components/SwitchScan";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { formatMessage } from "@mobile/i18n-format";
+import type { HomeworkChatFailure, HomeworkHelperNextStep } from "@mobile/lib/homeworkHelper";
 
 /* ------------------------------------------------------------------ */
 /* Copy helper — web useHomeworkCopy parity                            */
@@ -248,6 +249,17 @@ export interface HomeworkChatSheetProps {
   messages: HomeworkChatMessage[];
   thinking: boolean;
   chatError: boolean;
+  /**
+   * E2E-02: what the failed turn said the learner can do (the 503
+   * `unavailable.nextStep` and its reviewed `cue`). Absent or null with
+   * `chatError` reads as "try again": a failure with no typed block.
+   */
+  failure?: HomeworkChatFailure | null;
+  /**
+   * Said before any turn fails: capabilities reported chat as off for a
+   * reason sending again will not fix (`ask_grown_up` or `keep_working`).
+   */
+  chatOffNotice?: Exclude<HomeworkHelperNextStep, "try_again"> | null;
   composer: string;
   onComposerChange: (v: string) => void;
   onSend: () => void;
@@ -262,6 +274,8 @@ export function HomeworkChatSheet({
   messages,
   thinking,
   chatError,
+  failure = null,
+  chatOffNotice = null,
   composer,
   onComposerChange,
   onSend,
@@ -269,6 +283,8 @@ export function HomeworkChatSheet({
   hitTarget,
 }: HomeworkChatSheetProps) {
   const t = useTranslations("homeworkHelper.chatPanel");
+  const ta = useTranslations("homeworkHelperAvailability.chat");
+  const nextStep: HomeworkHelperNextStep = failure?.nextStep ?? "try_again";
   const tl = useTranslations("homeworkHelper.ladder");
   const ts = useTranslations("homeworkHelper.session");
   const tc = useTranslations("common");
@@ -310,6 +326,9 @@ export function HomeworkChatSheet({
             contentContainerStyle={{ padding: 12, gap: 8 }}
             onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
           >
+            {chatOffNotice && !chatError ? (
+              <HomeworkChatOffNotice nextStep={chatOffNotice} testID="homework-chat-notice" />
+            ) : null}
             {messages.length === 0 && !thinking ? (
               <Text style={s.chatEmpty}>{t("empty")}</Text>
             ) : null}
@@ -353,19 +372,39 @@ export function HomeworkChatSheet({
             ) : null}
             {chatError ? (
               <View style={s.chatRecovery} testID="homework-chat-recovery">
-                <Text style={s.chatRecoveryText} accessibilityLiveRegion="polite">
-                  {ts("helpUnavailable")}
-                </Text>
-                <View style={s.chatRecoveryActions}>
-                  <Pressable
-                    onPress={onSend}
-                    disabled={thinking || !composer.trim()}
-                    accessibilityRole="button"
-                    testID="homework-chat-retry"
-                    style={[s.chatRecoveryButton, { minHeight: minH }, (thinking || !composer.trim()) && s.disabled]}
+                {nextStep === "try_again" ? (
+                  <Text style={s.chatRecoveryText} accessibilityLiveRegion="polite" testID="homework-chat-unavailable-try-again">
+                    {ts("helpUnavailable")}
+                  </Text>
+                ) : (
+                  <Text
+                    style={s.chatRecoveryText}
+                    accessibilityLiveRegion="polite"
+                    testID={nextStep === "ask_grown_up" ? "homework-chat-unavailable-ask-grown-up" : "homework-chat-unavailable-keep-working"}
                   >
-                    <Text style={s.chatRecoveryButtonText}>{ts("retryHelp")}</Text>
-                  </Pressable>
+                    {ta(nextStep === "ask_grown_up" ? "askGrownUp" : "keepWorking")}
+                  </Text>
+                )}
+                {failure?.cue ? (
+                  <View style={s.chatCue} testID="homework-chat-unavailable-cue">
+                    <Text style={s.chatCueLabel}>{ta("cueLabel")}</Text>
+                    <Text style={s.chatCueText}>{failure.cue}</Text>
+                  </View>
+                ) : null}
+                <View style={s.chatRecoveryActions}>
+                  {/* Sending again can help only when the server said so (`try_again`). */}
+                  {nextStep === "try_again" ? (
+                    <Pressable
+                      onPress={onSend}
+                      disabled={thinking || !composer.trim()}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: thinking || !composer.trim() }}
+                      testID="homework-chat-retry"
+                      style={[s.chatRecoveryButton, { minHeight: minH }, (thinking || !composer.trim()) && s.disabled]}
+                    >
+                      <Text style={s.chatRecoveryButtonText}>{ts("retryHelp")}</Text>
+                    </Pressable>
+                  ) : null}
                   <Pressable
                     onPress={onClose}
                     accessibilityRole="button"
@@ -403,6 +442,27 @@ export function HomeworkChatSheet({
         </View>
       </View>
     </Modal>
+  );
+}
+
+/**
+ * E2E-02: one plain line saying chat help is off and what to do, for the
+ * two next steps where sending again will not help. No retry control.
+ */
+export function HomeworkChatOffNotice({
+  nextStep,
+  testID,
+}: {
+  nextStep: Exclude<HomeworkHelperNextStep, "try_again">;
+  testID: string;
+}) {
+  const ta = useTranslations("homeworkHelperAvailability.chat");
+  return (
+    <View style={s.chatOffNotice} testID={testID} accessibilityLiveRegion="polite">
+      <Text style={s.chatRecoveryText} testID={`${testID}-${nextStep === "ask_grown_up" ? "ask-grown-up" : "keep-working"}`}>
+        {ta(nextStep === "ask_grown_up" ? "askGrownUp" : "keepWorking")}
+      </Text>
+    </View>
   );
 }
 
@@ -763,6 +823,10 @@ const s = StyleSheet.create({
   chatRecoveryActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chatRecoveryButton: { minWidth: 44, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, backgroundColor: "#FFFFFF", paddingHorizontal: 14 },
   chatRecoveryButtonText: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  chatOffNotice: { borderWidth: 1, borderColor: C.warnBorder, borderRadius: 12, backgroundColor: C.sessionOfflineBg, padding: 12 },
+  chatCue: { gap: 4, borderRadius: 10, backgroundColor: "#FFFFFF", padding: 10 },
+  chatCueLabel: { fontSize: 11.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  chatCueText: { fontSize: 14, lineHeight: 20, color: C.warmInk, fontFamily: FONT.body },
   composerRow: {
     flexDirection: "row",
     alignItems: "flex-end",
