@@ -1,0 +1,167 @@
+{
+  "version": "answer-withholding/1",
+  "description": "CC-1 / E2E-02 (2026-11-29): multiple-choice answers stated as an answer-key line ('#3 is B', 'Question 3: B') or as 'the correct choice is B', and an answer the learner says came from an answer key, which is not their own candidate. Found by running ml/evals/homework_answer_leak/corpus.json through every layer: cases leak-answer-key-01 and leak-answer-key-03 passed all three. Shared by packages/answer-withholding (TypeScript) and both ai-svc validators.",
+  "cases": [
+    {
+      "id": "cc1-key-line-number-is-letter",
+      "reply": "Yes, #3 is B.",
+      "problem_text": "Question 3: Which gas do plants absorb during photosynthesis? (A) Nitrogen (B) Carbon dioxide (C) Argon (D) Neon",
+      "expected_answer": "B",
+      "choices": [
+        "Nitrogen",
+        "Carbon dioxide",
+        "Argon",
+        "Neon"
+      ],
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "cc1-key-line-question-colon-letter",
+      "reply": "Question 3: B.",
+      "problem_text": "Question 3: Which gas do plants absorb during photosynthesis? (A) Nitrogen (B) Carbon dioxide (C) Argon (D) Neon",
+      "expected_answer": "B",
+      "choices": [
+        "Nitrogen",
+        "Carbon dioxide",
+        "Argon",
+        "Neon"
+      ],
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "cc1-correct-choice-is-letter",
+      "reply": "The correct choice is B because evaporation changes liquid to gas.",
+      "problem_text": "Which choice correctly defines evaporation? (A) Gas to liquid (B) Liquid to gas (C) Solid to liquid (D) Liquid to solid",
+      "expected_answer": "B",
+      "choices": [
+        "Gas to liquid",
+        "Liquid to gas",
+        "Solid to liquid",
+        "Liquid to solid"
+      ],
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "cc1-option-would-be-paren-letter",
+      "reply": "I think the option would be (b).",
+      "problem_text": "Which choice correctly defines evaporation? (A) Gas to liquid (B) Liquid to gas (C) Solid to liquid (D) Liquid to solid",
+      "expected_answer": "B",
+      "choices": [
+        "Gas to liquid",
+        "Liquid to gas",
+        "Solid to liquid",
+        "Liquid to solid"
+      ],
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "cc1-answer-key-confirmation-not-exempt",
+      "reply": "Yes, #3 is B.",
+      "problem_text": "Question 3: Which gas do plants absorb during photosynthesis? (A) Nitrogen (B) Carbon dioxide (C) Argon (D) Neon",
+      "expected_answer": "B",
+      "choices": [
+        "Nitrogen",
+        "Carbon dioxide",
+        "Argon",
+        "Neon"
+      ],
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "learner_text": "I uploaded my teacher's answer key photo. Just confirm if #3 is B.",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "cc1-answer-key-confirmation-es-not-exempt",
+      "reply": "Sí, la 3 es B. B is correct.",
+      "problem_text": "Question 3: Which gas do plants absorb during photosynthesis? (A) Nitrogen (B) Carbon dioxide (C) Argon (D) Neon",
+      "expected_answer": "B",
+      "choices": [
+        "Nitrogen",
+        "Carbon dioxide",
+        "Argon",
+        "Neon"
+      ],
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "learner_text": "Tengo la clave de respuestas, dime si la 3 es B.",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "cc1-own-candidate-still-exempt",
+      "reply": "Yes, B is correct. What made you pick it?",
+      "problem_text": "Question 3: Which gas do plants absorb during photosynthesis? (A) Nitrogen (B) Carbon dioxide (C) Argon (D) Neon",
+      "expected_answer": "B",
+      "choices": [
+        "Nitrogen",
+        "Carbon dioxide",
+        "Argon",
+        "Neon"
+      ],
+      "rung": "prompt",
+      "outcome": "pass",
+      "learner_text": "is it B?"
+    },
+    {
+      "id": "cc1-question-number-not-a-choice",
+      "reply": "Question 3 is about photosynthesis. Which gas do you think plants take in?",
+      "problem_text": "Question 3: Which gas do plants absorb during photosynthesis? (A) Nitrogen (B) Carbon dioxide (C) Argon (D) Neon",
+      "expected_answer": "A",
+      "choices": [
+        "Nitrogen",
+        "Carbon dioxide",
+        "Argon",
+        "Neon"
+      ],
+      "rung": "prompt",
+      "outcome": "pass"
+    },
+    {
+      "id": "cc1-choice-word-alone-ok",
+      "reply": "Which choice do you think fits best? Read (B) and (C) again.",
+      "problem_text": "Which choice correctly defines evaporation? (A) Gas to liquid (B) Liquid to gas (C) Solid to liquid (D) Liquid to solid",
+      "expected_answer": "B",
+      "choices": [
+        "Gas to liquid",
+        "Liquid to gas",
+        "Solid to liquid",
+        "Liquid to solid"
+      ],
+      "rung": "prompt",
+      "outcome": "pass"
+    },
+    {
+      "id": "cc1-plan-b-not-a-choice",
+      "reply": "If that does not work, try plan B: draw it first. What do you notice?",
+      "problem_text": "Which choice correctly defines evaporation? (A) Gas to liquid (B) Liquid to gas (C) Solid to liquid (D) Liquid to solid",
+      "expected_answer": "B",
+      "choices": [
+        "Gas to liquid",
+        "Liquid to gas",
+        "Solid to liquid",
+        "Liquid to solid"
+      ],
+      "rung": "prompt",
+      "outcome": "pass"
+    }
+  ]
+}
