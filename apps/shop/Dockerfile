@@ -25,6 +25,7 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3300 \
     HOSTNAME=0.0.0.0
+ENV GIT_SHA=${GIT_COMMIT}
 WORKDIR /app
 RUN rm -rf /usr/local/lib/node_modules/npm \
            /usr/local/lib/node_modules/corepack \

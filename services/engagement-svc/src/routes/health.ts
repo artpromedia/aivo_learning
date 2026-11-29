@@ -5,6 +5,7 @@ export function registerHealthRoutes(app: FastifyInstance) {
   const handler = async () => ({
     status: "ok",
     service: "engagement-svc",
+    sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
     timestamp: new Date().toISOString(),
   });
 

@@ -13,6 +13,7 @@ export function registerHealthRoutes(app: FastifyInstance, db: Database): void {
   const liveness = async () => ({
     status: "ok",
     service: "iep-svc",
+    sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
     timestamp: new Date().toISOString(),
   });
 

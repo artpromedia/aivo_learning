@@ -28,12 +28,13 @@ const passthroughArray = {
 
 const healthResponseSchema = {
   type: "object",
-  required: ["status", "service", "timestamp"],
+  required: ["status", "service", "timestamp", "sha"],
   additionalProperties: true,
   properties: {
     status: { type: "string" },
     service: { type: "string" },
     timestamp: { type: "string", format: "date-time" },
+    sha: { type: ["string", "null"] },
   },
 } as const;
 
@@ -202,14 +203,14 @@ export const adminHealthRootSchema = {
   tags: ["Admin"],
   operationId: "adminHealthRoot",
   summary: "GET /health",
-  response: { 200: passthroughObject },
+  response: { 200: healthResponseSchema },
 } as const;
 
 export const getAdminSvcHealthSchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcHealth",
   summary: "GET /api/admin-svc/health",
-  response: { 200: passthroughObject },
+  response: { 200: healthResponseSchema },
 } as const;
 
 export const internalJobsByJobNameRunNowSchema = {

@@ -1,12 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { releaseSha } from "@/lib/env";
+import { GET as getHealth } from "../../../health/route";
 import { GET } from "../route";
 
 /** UX pack 2026-10-19 (Q01/Q17): admin health carries the exact build SHA. */
-const saved = process.env.GIT_SHA;
 afterEach(() => {
-  if (saved === undefined) delete process.env.GIT_SHA;
-  else process.env.GIT_SHA = saved;
+  vi.unstubAllEnvs();
 });
 
 describe("platform-admin health identity", () => {
@@ -17,10 +16,23 @@ describe("platform-admin health identity", () => {
     expect(releaseSha(undefined)).toBeNull();
   });
 
-  it("serves sha alongside the deployment marker", async () => {
-    process.env.GIT_SHA = "abc123def456";
-    const body = (await GET().json()) as Record<string, unknown>;
-    expect(body).toMatchObject({ status: "ok", app: "platform-admin", sha: "abc123def456" });
+  it.each([
+    { gitSha: "abc123def456", agentSha: "789abc", expected: "abc123def456" },
+    { gitSha: "unknown", agentSha: "789abc", expected: "789abc" },
+    { gitSha: undefined, agentSha: undefined, expected: null },
+  ])("serves sha $expected on both health routes", async ({ gitSha, agentSha, expected }) => {
+    vi.stubEnv("GIT_SHA", gitSha);
+    vi.stubEnv("AGENT_BUILD_SHA", agentSha);
+
+    const api = GET();
+    const mirror = getHealth();
+    const body = await api.json();
+    expect(api.status).toBe(200);
+    expect(api.headers.get("cache-control")).toBe("no-store");
+    expect(body).toMatchObject({ status: "ok", app: "platform-admin", sha: expected });
     expect(typeof body.marker).toBe("string");
+    expect(mirror.status).toBe(api.status);
+    expect(mirror.headers.get("cache-control")).toBe(api.headers.get("cache-control"));
+    await expect(mirror.json()).resolves.toEqual(body);
   });
 });

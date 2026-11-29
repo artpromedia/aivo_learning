@@ -209,12 +209,13 @@ export const opsAlertsOutboxSchema = {
 
 const healthResponseSchema = {
   type: "object",
-  required: ["status", "service", "timestamp"],
+  required: ["status", "service", "timestamp", "sha"],
   additionalProperties: true,
   properties: {
     status: { type: "string" },
     service: { type: "string" },
     timestamp: { type: "string", format: "date-time" },
+    sha: { type: "string", nullable: true },
   },
 } as const;
 
