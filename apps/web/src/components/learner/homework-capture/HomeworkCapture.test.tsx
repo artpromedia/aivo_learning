@@ -1242,3 +1242,49 @@ describe("HomeworkIntakeClient — photo reading capability (LJ-D4)", () => {
     );
   });
 });
+
+describe("HomeworkSessionClient — helper chat availability (E2E-02)", () => {
+  it("hands the learner's capabilities helperChat to the workspace", async () => {
+    startHomeworkSession.mockResolvedValue({
+      status: "success",
+      data: { sessionId: "sess-1", assignmentId: "hw-205", subject: "math", adaptedProblems: [{ problem_number: 1, adapted: "Add 2 and 3." }] },
+    });
+    getHomeworkCapabilities.mockResolvedValue({
+      status: "success",
+      data: {
+        ocr: "unavailable",
+        ocrReason: "model_not_served",
+        typedEntry: true,
+        helperChat: { state: "unavailable", reason: "hosted_window_closed", nextStep: "keep_working", servedBy: null },
+        pdf: { textLayer: true, scanned: false, maxPages: 10 },
+      },
+    });
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(<HomeworkSessionClient learnerId="learner-1" assignmentId="hw-205" speechCaptureEnabled={false} />);
+      await flush();
+    });
+    expect(getHomeworkCapabilities).toHaveBeenCalledWith("learner-1");
+    const props = homeworkWorkspaceRender.mock.calls.at(-1)?.[0] as { helperChat?: unknown };
+    expect(props.helperChat).toEqual({ state: "unavailable", reason: "hosted_window_closed", nextStep: "keep_working", servedBy: null });
+  });
+
+  it("a failed capabilities read claims nothing about chat", async () => {
+    startHomeworkSession.mockResolvedValue({
+      status: "success",
+      data: { sessionId: "sess-1", assignmentId: "hw-205", subject: "math", adaptedProblems: [{ problem_number: 1, adapted: "Add 2 and 3." }] },
+    });
+    getHomeworkCapabilities.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "x", ref: "AIVO-SVC-503" } });
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(<HomeworkSessionClient learnerId="learner-1" assignmentId="hw-205" speechCaptureEnabled={false} />);
+      await flush();
+    });
+    const props = homeworkWorkspaceRender.mock.calls.at(-1)?.[0] as { helperChat?: unknown };
+    expect(props.helperChat).toBeNull();
+  });
+});

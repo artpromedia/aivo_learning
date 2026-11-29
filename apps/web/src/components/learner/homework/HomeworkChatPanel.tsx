@@ -12,9 +12,13 @@ import { useTranslations } from "next-intl";
 import { Send, X } from "lucide-react";
 import { TutorAvatar } from "@aivo/learner-ui";
 import type { HomeworkChatMessage } from "@/lib/contracts/types";
+import type { HomeworkChatFailure, HomeworkHelperChatState } from "@/lib/api/homework-help";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
+
+/** A failure with no typed block (network error, older server) is treated as try_again. */
+const UNTYPED_FAILURE: HomeworkChatFailure = { nextStep: "try_again", cue: null };
 
 export interface HomeworkChatPanelProps {
   /** Resolved subject-tutor identity, or null when the sku is unknown. */
@@ -27,7 +31,13 @@ export interface HomeworkChatPanelProps {
   helpStep: number;
   messages: HomeworkChatMessage[];
   thinking: boolean;
-  chatError: boolean;
+  /**
+   * E2E-02: why the last turn was not answered, or null/false when it was.
+   * `true` is a failure with no typed block and behaves as `try_again`.
+   */
+  chatError: HomeworkChatFailure | boolean | null;
+  /** Whether chat can answer at all for this learner, read before the first turn (capabilities). */
+  helperChat?: HomeworkHelperChatState | null;
   composer: string;
   onComposerChange: (value: string) => void;
   onSend: () => void;
@@ -43,6 +53,7 @@ export function HomeworkChatPanel({
   messages,
   thinking,
   chatError,
+  helperChat = null,
   composer,
   onComposerChange,
   onSend,
@@ -53,6 +64,17 @@ export function HomeworkChatPanel({
   const ts = useTranslations("homeworkHelper.session");
   const tc = useTranslations("common");
   const endRef = React.useRef<HTMLDivElement | null>(null);
+  const failure: HomeworkChatFailure | null =
+    chatError === true ? UNTYPED_FAILURE : chatError && typeof chatError === "object" ? chatError : null;
+  // Before any turn fails: say up front when sending cannot help (a grown-up
+  // must allow AI help, or chat is off for now). A try_again state is not
+  // announced ahead of time; the learner can still send.
+  const upFront =
+    !failure && helperChat?.state === "unavailable" && (helperChat.nextStep === "ask_grown_up" || helperChat.nextStep === "keep_working")
+      ? helperChat.nextStep
+      : null;
+  const stepLine = (nextStep: HomeworkChatFailure["nextStep"]) =>
+    nextStep === "ask_grown_up" ? ts("helpAskGrownUp") : nextStep === "keep_working" ? ts("helpKeepWorking") : ts("helpUnavailable");
 
   React.useEffect(() => {
     // Optional-call: jsdom (tests) has no scrollIntoView.
@@ -102,7 +124,17 @@ export function HomeworkChatPanel({
       )}
 
       <div className="flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3">
-        {messages.length === 0 && !thinking && (
+        {upFront && (
+          <div
+            data-testid="homework-chat-availability"
+            data-next-step={upFront}
+            role="note"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-3"
+          >
+            <p className="text-xs font-bold text-amber-900">{stepLine(upFront)}</p>
+          </div>
+        )}
+        {messages.length === 0 && !thinking && !upFront && (
           <p className="text-xs font-semibold leading-relaxed text-muted">{t("empty")}</p>
         )}
         {messages.map((m, i) => (
@@ -170,24 +202,33 @@ export function HomeworkChatPanel({
             </span>
           </div>
         )}
-        {chatError && (
+        {failure && (
           <div
             data-testid="homework-chat-recovery"
+            data-next-step={failure.nextStep}
             role="status"
             aria-live="polite"
             className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3"
           >
-            <p className="text-xs font-bold text-amber-900">{ts("helpUnavailable")}</p>
+            <p className="text-xs font-bold text-amber-900">{stepLine(failure.nextStep)}</p>
+            {failure.cue && (
+              // The reviewed next-step cue the server sent with the failure (no hint spent).
+              <p data-testid="homework-chat-cue" className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-ink">
+                {failure.cue}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                data-testid="homework-chat-retry"
-                onClick={onSend}
-                disabled={thinking || !composer.trim()}
-                className={cn("min-h-11 rounded-full border border-amber-300 bg-white px-4 text-xs font-extrabold text-amber-950 disabled:opacity-60", FOCUS_RING)}
-              >
-                {ts("retryHelp")}
-              </button>
+              {failure.nextStep === "try_again" && (
+                <button
+                  type="button"
+                  data-testid="homework-chat-retry"
+                  onClick={onSend}
+                  disabled={thinking || !composer.trim()}
+                  className={cn("min-h-11 rounded-full border border-amber-300 bg-white px-4 text-xs font-extrabold text-amber-950 disabled:opacity-60", FOCUS_RING)}
+                >
+                  {ts("retryHelp")}
+                </button>
+              )}
               <button
                 type="button"
                 data-testid="homework-chat-keep-working"
