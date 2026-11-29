@@ -19,6 +19,9 @@ trap cleanup EXIT
 export LESSON_CHOICE_SHUFFLE="${LESSON_CHOICE_SHUFFLE:-off}"
 
 if [[ "${AIVO_LEARNING_EXCLUDE_DB_CERTIFICATION:-0}" == 1 ]]; then
+  # Apply the filter to this invocation only. Runner self-tests launch this
+  # script again with their own test files.
+  unset AIVO_LEARNING_EXCLUDE_DB_CERTIFICATION
   remaining=$(node - "$@" <<'NODE'
 const { services } = require("../../scripts/ci/db-certification-manifest.json");
 const suites = services.find(({ id }) => id === "learning-svc")?.suites;
