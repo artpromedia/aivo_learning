@@ -550,6 +550,24 @@ describe("E2E-16 production Homework Helper claims", () => {
     } }));
     assert.equal(unavailable.code, 0, JSON.stringify(unavailable.report.findings));
   });
+
+  test("the approved hosted window never qualifies general coaching or photo-reading claims", () => {
+    const scopedHelp = "apps/help-center/src/content/articles/typed-homework.ts";
+    const root = fixtureRoot({ plant: {
+      [aiValues]: 'env:\n  AIVO_TEST_BRIDGE_ENABLED: "true"\n  AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-19"\n',
+      [modelTruth]: JSON.stringify({ productionPromotionStatus: { activeTrafficBindings: 0 } }),
+      [ios]: `${chatClaim}\n${photoClaim}\n`,
+      [scopedHelp]: 'export const copy = "When the test window is open, eligible accounts with guardian consent can type a homework question. Photo and PDF reading is unavailable.";\n',
+    } });
+    for (const now of ["2026-12-19T23:59:59Z", "2026-12-20T00:00:00Z"]) {
+      const { code, report } = runGate(root, ["--now", now]);
+      assert.equal(code, 1);
+      for (const id of ["homework-helper-chat", "homework-photo-and-pdf-reading"]) {
+        assert.ok(report.findings.some((finding) => finding.file === ios && finding.message.includes(id)), id);
+      }
+      assert.ok(!report.findings.some((finding) => finding.file === scopedHelp), JSON.stringify(report.findings));
+    }
+  });
 });
 
 test("Shop checkout claims follow the checked-in deployment flag", () => {

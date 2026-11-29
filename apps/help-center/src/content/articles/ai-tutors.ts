@@ -205,7 +205,8 @@ export const aiTutorsArticles = [
     tags: ["homework", "homework help", "homework support"],
     related: ["tutor-chat", "how-aivo-tutors-work"],
     blocks: [
-      p("Homework Helper is limited to participating test accounts with guardian consent. Check availability in the app."),
+      p("When the test window is open, eligible accounts with guardian consent can type a homework question. Check availability in the app."),
+      p("Photo and PDF reading is unavailable."),
       p("Ask your learner to explain what the problem is asking, then help them pick one step to try. They can use regular Aivo lessons to practice the same skill."),
     ],
   }),

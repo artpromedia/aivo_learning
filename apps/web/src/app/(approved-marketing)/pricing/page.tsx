@@ -29,7 +29,7 @@ const APPROVED_PRICING_FAQ = [
   },
   {
     q: "Is Homework Helper available?",
-    a: "Homework Helper is limited to participating test accounts with guardian consent. Check availability in the app.",
+    a: "When the test window is open, eligible accounts with guardian consent can type a homework question. Check availability in the app. Photo and PDF reading is unavailable.",
   },
   {
     q: "What is in an IEP progress report?",

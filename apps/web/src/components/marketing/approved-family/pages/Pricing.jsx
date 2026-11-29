@@ -413,7 +413,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
               </summary>
               <p>
                 {
-                  "Homework Helper is limited to participating test accounts with guardian consent. Check availability in the app."
+                  "When the test window is open, eligible accounts with guardian consent can type a homework question. Check availability in the app. Photo and PDF reading is unavailable."
                 }
               </p>
             </details>
