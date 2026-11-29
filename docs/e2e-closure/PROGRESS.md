@@ -4,6 +4,7 @@
 - **Fourth agent (D7):** Codex (`CX-1` to `CX-5`)
 - **Hand-over mode (D8):** Mode A (agents push only `wip/<agent>/<package>` or assigned `claude/...` branch; only Antigravity pushes `release/e2e-closure` / `hotfix/*`, opens PRs, and dispatches CI/deploys)
 - **Integration branch:** `release/e2e-closure`
+- **Consolidation candidate:** `integration/e2e-model-ci-fe8c7d` (preserves the existing December 5 hosted-vendor window; see the integration note below)
 - **Base `main` commit:** `68fca8b291460ddaf8af3df1c08a73e24b4d7a3a` (`fix(ci): correct DB preflight and shard learning certification`, 2026-11-29T00:00:32Z)
 - **Last `main` merge into `release/e2e-closure`:** `68fca8b291460ddaf8af3df1c08a73e24b4d7a3a` (initial branch creation, 2026-11-29)
 - **Draft PR (`release/e2e-closure` -> `main`):** Pending (opens once Wave 1 merges)
@@ -16,7 +17,7 @@
 
 | ID | Topic | Status | Decision / Notes |
 |---|---|---|---|
-| D1 | Hosted-AI window end (Dec 5) + legacy fallback (N-01) | Confirmed | Extend once to ~2026-12-19 (<= 14 days) AND time-box legacy Anthropic fallback (`AIVO_ANTHROPIC_FALLBACK_ENABLED`, N-01) to the same window |
+| D1 | Hosted-AI window end (Dec 5) + legacy fallback (N-01) | Confirmed for consolidation | Keep the existing 2026-12-05 window and the time-boxed legacy Anthropic fallback (`AIVO_ANTHROPIC_FALLBACK_ENABLED`, N-01). The earlier extension plan is not applied in this candidate. |
 | D2 | Homework Helper in production | Confirmed | Option A: inside the hosted window, typed chat may use Anthropic backup with guardian `third_party_ai` consent (never photos), plus honest unavailable state |
 | D3 | Workforce identity provider | Confirmed | Cloudflare+ (Cloudflare Access / Zero Trust OIDC for staging `platform-admin` SSO, distinct from the network email-OTP gate) |
 | D4 | Production date for IEP cutover | Open (after CX-2) | Separate production PR after S12 passes in staging |
@@ -44,7 +45,7 @@
 | CC-4 | 2 | Claude Code | `claude/zen-galileo-rg8mhj` (`be55f1d2`) | Part A pushed with handoff (`cc-4a-claude-code.md`); queued for lead review & merge | E2E-07, E2E-10, E2E-11, E2E-13 | — |
 | CX-1 | 1 | Codex | `wip/codex/cx-1` (`fd4dffef`) | Merged `--no-ff` into `release/e2e-closure` (`73e7f1a6`) | E2E-08, E2E-09, N-02, N-03 | Codex PG tests passed; CI dispatched |
 | CX-2 | 2 | Codex | `wip/codex/cx-2` (`d060e7a0`) | Merged `--no-ff` into `release/e2e-closure` (`3ca09bb2`); 36 canonical-boundary findings remain open for follow-up | E2E-05 | Codex unit/S12 tests passed; CI dispatched |
-| CX-3 | 1 | Codex | `wip/codex/cx-3` (`279ed8c7`) | Merged `--no-ff` into `release/e2e-closure` (`b65cc5c7`); note: align doc date `Dec 19` -> `Dec 17` once DV-1b merges Dec 3 | E2E-16 | Local claims gate 0 findings (357 files) + store copy lint PASS |
+| CX-3 | 1 | Codex | `wip/codex/cx-3` (`279ed8c7`) | Merged `--no-ff` into `release/e2e-closure` (`b65cc5c7`); the earlier date-alignment plan is not applied in the consolidation candidate | E2E-16 | Local claims gate 0 findings (357 files) + store copy lint PASS |
 | CX-4 | 2 | Codex | `wip/codex/cx-4` (`d05b1064`) | Merged `--no-ff` into `release/e2e-closure` (`b81504d3`) | E2E-14, E2E-15, N-09 | Local 52 journeys validated + `e2e-journey-coverage.test.ts` 3/3 PASS |
 | CX-5 | 1 | Codex | `wip/codex/cx-5` (`71a404d0`) | Merged `--no-ff` into `release/e2e-closure` (`505f6e8c`); 97/119 screens mapped (22 remaining) | E2E-03 (mobile rows) | Local `e2e-plan.test.ts` 60/60 + `audit-maestro-flows.mjs` PASS |
 
@@ -73,6 +74,12 @@
 _None recorded yet (`E2E-M01`+ will be added when `AG-2` runs)._
 
 ## Session Audit Log (Pushes, Merges & Actions Governance)
+
+### 2026-11-29 (Consolidation candidate)
+
+- The owner chose to preserve the existing hosted-vendor configuration through 2026-12-05 for this candidate.
+- The DV-1 guard is applied. The rollback and extension branches are recorded as ancestors using `ours` merges, but neither branch's production configuration is applied. A later rollback or extension requires a new commit; merging those branches again will not apply it.
+- Inclusion of the RunPod controller and inference-image changes does not constitute a live shutdown drill, image qualification, or model-serving approval.
 
 ### 2026-11-29 (Session 1 — DV-1 hotfix PRs, DV-4 & Codex CX-1..CX-5 + N-10b merges)
 
