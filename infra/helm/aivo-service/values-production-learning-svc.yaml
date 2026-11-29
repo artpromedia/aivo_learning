@@ -106,8 +106,11 @@ resources:
     memory: "1280Mi"
 
 # -----------------------------------------------------------------------------
-# AIVO_LESSON_SCRIPT_MODE above is "authored_only" because production is PENDING
-# CERTIFICATION. It is not the steady state. TARGET: "llm_required" — every
+# AIVO_LESSON_SCRIPT_MODE above is "llm_test_bridge" only for the time-boxed
+# hosted-vendor window (ai-svc AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL); when the
+# window closes or is rolled back it returns to "authored_only", because
+# production is PENDING CERTIFICATION. Neither is the steady state.
+# TARGET: "llm_required" — every
 # lesson generated for the learner (learning profile, and IEP goals where the
 # learner has them), or an honest typed unavailable state; never an authored
 # substitute. Before the pin moves (exact commands:
