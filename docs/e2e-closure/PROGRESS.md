@@ -9,13 +9,16 @@
 - **Draft PR (`release/e2e-closure` -> `main`):** Pending (opens once Wave 1 merges)
 - **Owner ledger (`docs/e2e-closure/journey-coverage-2845963c.md`):** Pending owner upload
 
+- **GitHub rulesets:** `main-governance-aivo-dr-0021c` (`id: 21429914`, `main`) + `e2e-closure-lead-branches` (`id: 28315704`, `release/**` and `hotfix/**`, Admin-only bypass)
+- **AG-2 mobile execution lane:** CI / Expo EAS hosted Maestro (`mobile-e2e.yml`)
+
 ## Decisions
 
 | ID | Topic | Status | Decision / Notes |
 |---|---|---|---|
-| D1 | Hosted-AI window end (Dec 5) + legacy fallback (N-01) | Open (needed by Dec 1) | Required before DV-1 finalization and CX-3 copy |
-| D2 | Homework Helper in production | Open (needed by Dec 1) | Option A (Anthropic backup for typed chat inside window with consent) vs Option B (owned only); required for CC-1 and CX-3 |
-| D3 | Workforce identity provider | Open (before DV-2) | Staging OIDC IdP for staff console |
+| D1 | Hosted-AI window end (Dec 5) + legacy fallback (N-01) | Confirmed | Extend once to ~2026-12-19 (<= 14 days) AND time-box legacy Anthropic fallback (`AIVO_ANTHROPIC_FALLBACK_ENABLED`, N-01) to the same window |
+| D2 | Homework Helper in production | Confirmed | Option A: inside the hosted window, typed chat may use Anthropic backup with guardian `third_party_ai` consent (never photos), plus honest unavailable state |
+| D3 | Workforce identity provider | Confirmed | Cloudflare+ (Cloudflare Access / Zero Trust OIDC for staging `platform-admin` SSO, distinct from the network email-OTP gate) |
 | D4 | Production date for IEP cutover | Open (after CX-2) | Separate production PR after S12 passes in staging |
 | D5 | Store resubmission timing | Open (after CX-3) | After CX-3 lands vs after E2E-01 & E2E-02 close |
 | D6 | Literacy languages | Open (before CC-4 step 5) | English-only plain notice vs approved list |
@@ -27,23 +30,23 @@
 
 | Package | Wave | Agent | WIP / Target Branch | Status | Finding IDs | Last Receipt |
 |---|---|---|---|---|---|---|
-| AG-0 | 0 | Antigravity | `release/e2e-closure` | In progress (branch initialized; ledger & `.env.e2e.local` pending) | all, N-05 | — |
+| AG-0 | 0 | Antigravity | `release/e2e-closure` | Active (branch & ruleset live; ledger & `.env.e2e.local` pending) | all, N-05 | — |
 | AG-3 | 0+ | Antigravity | `release/e2e-closure` | Blocked on DV-4 | E2E-03 | — |
-| AG-2 | 1–2 | Antigravity | `release/e2e-closure` | Blocked on AG-3, CX-5, simulator runner | E2E-03 (mobile rows) | — |
+| AG-2 | 1–2 | Antigravity | `release/e2e-closure` | Blocked on AG-3 & CX-5 (will run via CI/EAS Maestro `mobile-e2e.yml`) | E2E-03 (mobile rows) | — |
 | AG-1 | 3+ | Antigravity | `release/e2e-closure` | Not started (runs after every merge & final wave) | E2E-03, all | — |
-| DV-1 | 0 (hotfix) | Devin | `wip/devin/dv-1-guard`, `wip/devin/dv-1a-rollback`, `wip/devin/dv-1b-extension` -> `hotfix/dv-1-*` | Waiting on hand-over (needs D1; due Dec 1) | E2E-01, N-01, N-04 | — |
-| DV-4 | 0 | Devin | `wip/devin/dv-4` | Waiting on hand-over | E2E-03 | — |
-| DV-2 | 1 | Devin | `wip/devin/dv-2` | Waiting on hand-over (needs D3) | E2E-04 | — |
+| DV-1 | 0 (hotfix) | Devin | `wip/devin/dv-1-guard`, `wip/devin/dv-1a-rollback`, `wip/devin/dv-1b-extension` -> `hotfix/dv-1-*` | Ready for Devin (D1 confirmed; due Dec 1) | E2E-01, N-01, N-04 | — |
+| DV-4 | 0 | Devin | `wip/devin/dv-4` | Ready for Devin | E2E-03 | — |
+| DV-2 | 1 | Devin | `wip/devin/dv-2` | Ready for Devin (D3 = Cloudflare+) | E2E-04 | — |
 | DV-3 | 1–3 | Devin | `wip/devin/dv-3` | Waiting on hand-over (RunPod access + human gates) | E2E-01 (long term), N-06 | — |
-| CC-1 | 1 | Claude Code | `wip/claude-code/cc-1` (or assigned `claude/...`) | Waiting on hand-over (needs D2) | E2E-02 | — |
-| CC-2 | 1 | Claude Code | `wip/claude-code/cc-2` (or assigned `claude/...`) | Waiting on hand-over | E2E-12 | — |
-| CC-3 | 1–2 | Claude Code | `wip/claude-code/cc-3` (or assigned `claude/...`) | Waiting on hand-over (Phase 1 triage first) | E2E-06 | — |
+| CC-1 | 1 | Claude Code | `wip/claude-code/cc-1` (or assigned `claude/...`) | Ready for Claude Code (D2 = Option A) | E2E-02 | — |
+| CC-2 | 1 | Claude Code | `wip/claude-code/cc-2` (or assigned `claude/...`) | Ready for Claude Code | E2E-12 | — |
+| CC-3 | 1–2 | Claude Code | `wip/claude-code/cc-3` (or assigned `claude/...`) | Ready for Claude Code (Phase 1 triage first) | E2E-06 | — |
 | CC-4 | 2 | Claude Code | `wip/claude-code/cc-4` (or assigned `claude/...`) | Blocked on AG-3 (needs D6 for step 5) | E2E-07, E2E-10, E2E-11, E2E-13 | — |
-| CX-1 | 1 | Codex | `wip/codex/cx-1` | Waiting on hand-over | E2E-08, E2E-09, N-02, N-03 | — |
-| CX-2 | 2 | Codex | `wip/codex/cx-2` | Waiting on hand-over (needs D4 for prod flag PR only) | E2E-05 | — |
-| CX-3 | 1 | Codex | `wip/codex/cx-3` | Waiting on hand-over (needs D1, D2) | E2E-16 | — |
-| CX-4 | 2 | Codex | `wip/codex/cx-4` | Waiting on hand-over | E2E-14, E2E-15, N-09 | — |
-| CX-5 | 1 | Codex | `wip/codex/cx-5` | Waiting on hand-over | E2E-03 (mobile rows) | — |
+| CX-1 | 1 | Codex | `wip/codex/cx-1` | Ready for Codex | E2E-08, E2E-09, N-02, N-03 | — |
+| CX-2 | 2 | Codex | `wip/codex/cx-2` | Ready for Codex (needs D4 for prod flag PR only) | E2E-05 | — |
+| CX-3 | 1 | Codex | `wip/codex/cx-3` | Ready for Codex (D1 & D2 confirmed) | E2E-16 | — |
+| CX-4 | 2 | Codex | `wip/codex/cx-4` | Ready for Codex | E2E-14, E2E-15, N-09 | — |
+| CX-5 | 1 | Codex | `wip/codex/cx-5` | Ready for Codex | E2E-03 (mobile rows) | — |
 
 ## Hotfix Lane (`DV-1` -> `main`)
 
