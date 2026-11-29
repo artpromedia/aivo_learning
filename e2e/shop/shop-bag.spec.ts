@@ -20,7 +20,7 @@ test("Shop search, product selection, saved bag, and preview checkout", async ({
   await expect(page.getByText("2 little possibilities", { exact: false })).toBeVisible();
   await page.reload();
   await expect(page.getByText("2 little possibilities", { exact: false })).toBeVisible();
-  await page.getByRole("link", { name: "Review & checkout" }).click();
+  await page.getByRole("link", { name: /^review (?:& checkout|bag)$/i }).click();
   await expect(page.getByRole("heading", { name: "Review your bag." })).toBeVisible();
   const catalog = await page.request.get("/api/catalog/");
   expect(catalog.ok()).toBe(true);

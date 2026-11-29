@@ -14,7 +14,7 @@ test("Stripe sandbox purchase returns to a confirmed Shop order", async ({ brows
   await page.getByRole("button", { name: "S", exact: true }).click();
   await page.getByRole("button", { name: "Add to bag" }).click();
   await page.getByRole("link", { name: "View your bag" }).click();
-  await page.getByRole("link", { name: "Review & checkout" }).click();
+  await page.getByRole("link", { name: /^review (?:& checkout|bag)$/i }).click();
   const [checkout] = await Promise.all([
     page.waitForResponse((r) => r.request().method() === "POST" && /^\/api\/checkout\/?$/.test(new URL(r.url()).pathname)),
     page.getByRole("button", { name: "Continue to secure checkout" }).click(),
