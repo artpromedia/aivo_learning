@@ -481,6 +481,12 @@ class TestDeriveFunctioningLevel:
         [
             ("pre_symbolic", "independent", "typing", "PRE_SYMBOLIC"),
             ("verbal", "partner_assisted", "typing", "PRE_SYMBOLIC"),
+            # E2E-10: three signals the assessment-svc table reads and this one did not.
+            ("verbal", "hand_over_hand", "typing", "PRE_SYMBOLIC"),
+            ("verbal", "independent", "eye_gaze", "NON_VERBAL"),
+            ("verbal", "with_prompts", "typing", "SUPPORTED"),
+            # Persona P4: non-verbal with switch access. The first matching branch wins.
+            ("non_verbal", "switch_access", "switch_scan", "NON_VERBAL"),
             ("non_verbal", "independent", "typing", "NON_VERBAL"),
             ("verbal", "eye_gaze", "typing", "NON_VERBAL"),
             ("limited_verbal", "independent", "typing", "LOW_VERBAL"),
