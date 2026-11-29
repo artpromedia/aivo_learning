@@ -20,7 +20,7 @@
  *   HOSTED-WINDOW-UNSET     hosted time-boxed settings with no window at all
  *
  * The fix is one of the two reviewed changes in
- * docs/aivo-model-program/serve-today-2026-11-28/hosted-window-runbook.md:
+ * docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md:
  * roll back (delete the time-boxed keys) or extend once (at most 14 days).
  *
  * Usage: node scripts/ci/check-hosted-vendor-window.mjs [--now YYYY-MM-DD]
@@ -153,7 +153,7 @@ export function describeResult(result) {
     lines.push(`  legacy hosted text fallback (inert in production outside the window under D1, N-01):\n    ${where(result.reported)}`);
   }
   for (const f of result.findings) lines.push(`  FAIL ${f.rule}: ${f.message}`);
-  lines.push(result.ok ? "  OK" : "  see docs/aivo-model-program/serve-today-2026-11-28/hosted-window-runbook.md");
+  lines.push(result.ok ? "  OK" : "  see docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md");
   return lines.join("\n");
 }
 

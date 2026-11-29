@@ -5,7 +5,7 @@ name: hosted-vendor-window-reminder
 # remain in infra/helm/aivo-service/values-production*.yaml. ci.yml fails the
 # same check at 3 days. The fix is a reviewed rollback or a single extension of
 # at most 14 days: docs/aivo-model-program/serve-today-2026-11-28/
-# hosted-window-runbook.md. Read-only on code; writes issues only.
+# HOSTED_VENDOR_WINDOW_RUNBOOK.md. Read-only on code; writes issues only.
 on:
   workflow_dispatch:
   schedule:
@@ -64,6 +64,6 @@ jobs:
             echo "- roll back: delete the time-boxed keys and set AIVO_LESSON_SCRIPT_MODE=authored_only"
             echo "- extend once: move AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL forward by at most 14 days"
             echo
-            echo "Runbook: docs/aivo-model-program/serve-today-2026-11-28/hosted-window-runbook.md"
+            echo "Runbook: docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md"
           } > body.md
           gh issue create --title "$title" --body-file body.md
