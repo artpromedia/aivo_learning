@@ -54,6 +54,7 @@ import {
   resolveSchoolAccessContext,
   syncStoredClassroomTeacherLinks,
   teacherLessonAssignments,
+  type SyncClassroomTeacherLinksResult,
   users,
 } from "@aivo/db";
 import {
@@ -104,6 +105,10 @@ const CONTRACT = LEARNING_EXPERIENCE_CONTRACTS.classroomLive;
 const FLAG = "classroomLiveSessions" as const;
 
 type Req = FastifyRequest<{ Params: Record<string, string>; Querystring: Record<string, string | undefined>; Body: any }>;
+type CoTeacherChange =
+  | { kind: "classroom_not_found" }
+  | { kind: "already_teacher_of_record" }
+  | { kind: "saved"; replayed: boolean; rejected: SyncClassroomTeacherLinksResult["rejected"] };
 
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
@@ -399,10 +404,10 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     const [user] = await db.select({ id: users.id, role: users.role, tenantId: users.tenantId, deactivatedAt: users.deactivatedAt }).from(users).where(eq(users.id, userId));
     if (!user || user.tenantId !== classroom.tenantId) return refuse(reply, 404, "user_not_found", "user not found");
     if (add && (user.role !== "TEACHER" || user.deactivatedAt)) return refuse(reply, 422, "co_teacher_must_be_teacher", "a co-teacher must be an active teacher");
-    const change = await db.transaction(async (tx: any) => {
+    const change: CoTeacherChange = await db.transaction(async (tx: any): Promise<CoTeacherChange> => {
       const locked = await lockClassroomRoster(tx, classroom.tenantId, classroom.id);
-      if (!locked) return { kind: "classroom_not_found" } as const;
-      if (add && locked.teacherId === userId) return { kind: "already_teacher_of_record" } as const;
+      if (!locked) return { kind: "classroom_not_found" };
+      if (add && locked.teacherId === userId) return { kind: "already_teacher_of_record" };
       const rows = add
         ? await tx
           .insert(classroomCoTeachers)
@@ -421,7 +426,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
         tenantId: classroom.tenantId, classroomId: classroom.id, actorUserId: caller.sub,
         source: "classroom", removedTeacherIds: !add && rows.length ? [userId] : [],
       });
-      return { kind: "saved", replayed: rows.length === 0, rejected } as const;
+      return { kind: "saved", replayed: rows.length === 0, rejected };
     });
     if (change.kind === "classroom_not_found") return refuse(reply, 404, change.kind, "class not found");
     if (change.kind === "already_teacher_of_record") return refuse(reply, 409, change.kind, "this teacher already leads the class");
