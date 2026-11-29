@@ -1301,7 +1301,8 @@ export interface ControllerApi {
     previewInvite(token: string): Promise<{ ok: boolean; detail: string }>;
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
     verifiedIssuerHolders(email: string): Promise<Array<{ userId: string; tenantId: string; role: string; deactivated: boolean }>>;
-    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
+    /** role PARENT only verifies an existing parent (verifyEmail: true); it never creates one. */
+    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST" | "PARENT"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     /**
      * `availableToLearner` is the route's own report of whether the learner
@@ -4441,7 +4442,21 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           const recipient = await api.family.tokenSignIn(collabEmail, collabPassword);
           if (!recipient.ok) throw new Error("configured web collaboration recipient must already exist and be able to sign in before leasing");
         } else {
+          // Staging #1251 (C4): the parent-derived web recipient is this
+          // flow's own account, so it is seeded verified the way the device
+          // lane seeds its recipient, and leased only once its profile reads
+          // back verified. Public registration leaves the address unverified,
+          // and an unverified recipient meets policy.denied_email_unverified
+          // on the adult-journey path. Configured recipients (above) stay
+          // read-only.
           await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+          if (!api.fixtures) throw new Error("verified web collaboration recipient requires the staging identity fixture");
+          await api.fixtures.seedAccount({ email: collabEmail, password: collabPassword, role: "PARENT",
+            name: "E2E Collab Invitee", verifyEmail: true });
+          const recipientSession = await api.family.tokenSession(collabEmail, collabPassword);
+          if (!await api.family.verifiedInvitationRecipient(recipientSession, collabEmail)) {
+            throw new Error("web invitation requires a matching, verified recipient profile; the derived web recipient did not read back verified");
+          }
         }
       }
       // The rotation is bound to CAREGIVER invitations for the collaboration

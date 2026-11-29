@@ -1271,8 +1271,14 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
   // the address (mayAutoAcceptInvite); every other account gets a single-use
   // emailed link, which a fixture cannot read. Omitted/false never revokes an
   // existing verification, so a re-seed cannot silently un-seat a fixture.
-  const SEED_ACCOUNT_ROLES = ["CAREGIVER", "THERAPIST", "TEACHER"] as const;
-  const SEED_ACCOUNT_DEFAULT_NAME: Record<(typeof SEED_ACCOUNT_ROLES)[number], string> = {
+  const SEED_ACCOUNT_CREATE_ROLES = ["CAREGIVER", "THERAPIST", "TEACHER"] as const;
+  // Staging #1251 (C4): PARENT is accepted only to VERIFY an existing PARENT
+  // account, the parent-derived web collaboration recipient that public
+  // registration created unverified. seed-account never creates a PARENT
+  // (a parent needs its own family tenant, which registration provisions)
+  // and, as for every role, never changes an existing account's role or tenant.
+  const SEED_ACCOUNT_ROLES = [...SEED_ACCOUNT_CREATE_ROLES, "PARENT"] as const;
+  const SEED_ACCOUNT_DEFAULT_NAME: Record<(typeof SEED_ACCOUNT_CREATE_ROLES)[number], string> = {
     CAREGIVER: "E2E Caregiver",
     THERAPIST: "E2E Therapist",
     TEACHER: "E2E Teacher",
@@ -1301,6 +1307,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
     if (verifyEmail !== undefined && typeof verifyEmail !== "boolean") {
       return reply.status(400).send({ error: "verifyEmail must be a boolean" });
     }
+    if (role === "PARENT" && verifyEmail !== true) {
+      return reply.status(400).send({ error: "role PARENT is accepted only with verifyEmail: true, to verify an existing parent" });
+    }
     const lcEmail = email.toLowerCase();
 
     const [existing] = await db.select().from(users).where(eq(users.email, lcEmail)).limit(1);
@@ -1308,6 +1317,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       return reply
         .status(409)
         .send({ error: `email already exists with role ${existing.role}` });
+    }
+    if (!existing && role === "PARENT") {
+      return reply.status(400).send({ error: "seed-account never creates a PARENT; register the parent first" });
     }
 
     const passwordHash = await argon2.hash(password);
@@ -1336,7 +1348,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       .insert(users)
       .values({
         email: lcEmail,
-        name: name ?? SEED_ACCOUNT_DEFAULT_NAME[role as (typeof SEED_ACCOUNT_ROLES)[number]],
+        name: name ?? SEED_ACCOUNT_DEFAULT_NAME[role as (typeof SEED_ACCOUNT_CREATE_ROLES)[number]],
         passwordHash,
         role: role as any,
         tenantId: tenant.id,

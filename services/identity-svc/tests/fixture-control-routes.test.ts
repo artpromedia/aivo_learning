@@ -315,6 +315,54 @@ test(
   },
 );
 
+test(
+  "seed-account: PARENT only verifies an existing parent; it never creates one or moves its tenant (staging #1251 C4)",
+  { skip: SKIP },
+  async () => {
+    const { app, db, restoreEnv } = await bootstrap();
+    const parentEmail = randomEmail("collab-invitee");
+    const newEmail = randomEmail("not-a-parent-yet");
+    try {
+      const { users, tenants } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      const [family] = await db
+        .insert(tenants)
+        .values({ name: `E2E Family ${parentEmail}`, type: "B2C_FAMILY" } as any)
+        .returning();
+      const [parent] = await db
+        .insert(users)
+        .values({ email: parentEmail, name: "E2E Collab Invitee", role: "PARENT", tenantId: family.id, emailVerified: false } as any)
+        .returning();
+
+      // PARENT without verifyEmail is refused: there is nothing else it may do.
+      const noVerify = await seedAccount(app, { email: parentEmail, password: "Str0ng-Passw0rd!42xz", role: "PARENT" });
+      assert.equal(noVerify.statusCode, 400, noVerify.body);
+
+      // A PARENT is never created here; registration owns that.
+      const create = await seedAccount(app, { email: newEmail, password: "Str0ng-Passw0rd!42xz", role: "PARENT", verifyEmail: true });
+      assert.equal(create.statusCode, 400, create.body);
+      const [none] = await db.select().from(users).where(eq(users.email, newEmail)).limit(1);
+      assert.equal(none, undefined);
+
+      // An existing parent is verified in place: same id, role and family tenant.
+      const verify = await seedAccount(app, { email: parentEmail, password: "Str0ng-Passw0rd!42xz", role: "PARENT", verifyEmail: true });
+      assert.equal(verify.statusCode, 200, verify.body);
+      assert.deepEqual(verify.json(), { userId: parent.id, created: false, emailVerified: true });
+      const [after] = await db.select().from(users).where(eq(users.id, parent.id)).limit(1);
+      assert.equal(after.emailVerified, true);
+      assert.equal(after.role, "PARENT");
+      assert.equal(after.tenantId, family.id);
+
+      // The other direction still refuses to repurpose an account.
+      const asCaregiver = await seedAccount(app, { email: parentEmail, password: "Str0ng-Passw0rd!42xz", role: "CAREGIVER", verifyEmail: true });
+      assert.equal(asCaregiver.statusCode, 409, asCaregiver.body);
+    } finally {
+      await cleanupFixtureRows(db, [parentEmail, newEmail]);
+      await teardown(app, db, restoreEnv);
+    }
+  },
+);
+
 test("seed-account: THERAPIST seed signs in with role THERAPIST", { skip: SKIP }, async () => {
   const { app, db, restoreEnv } = await bootstrap();
   const email = randomEmail("therapist");

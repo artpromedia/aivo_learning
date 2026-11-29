@@ -1275,6 +1275,9 @@ test("device lease verifies the native recipient and rotates the previous derive
   await runController(...opts("provision", api));
   const offers = attachVerifiedDeviceFamily(api, state);
   const oldParent = state.accounts.get(COLLAB_EMAIL);
+  // Web provision verified its own derived recipient (C4); the device
+  // migration below must leave that account exactly as it found it.
+  assert.equal(oldParent.emailVerified, true);
   const deviceEmail = derive(PARENT_EMAIL, "e2e-collab-caregiver");
   const env = plantedEnv({
     RESOLVED_MAESTRO_COLLAB_KIND: "derived", RESOLVED_MAESTRO_COLLAB_EMAIL: deviceEmail,
@@ -1287,7 +1290,7 @@ test("device lease verifies the native recipient and rotates the previous derive
   const recipient = state.accounts.get(deviceEmail);
   assert.equal(recipient.role, "CAREGIVER");
   assert.equal(recipient.emailVerified, true);
-  assert.equal(oldParent.emailVerified, undefined);
+  assert.equal(oldParent.emailVerified, true);
   assert.equal(oldParent.role, "PARENT");
   assert.ok(calls.removeInvite.includes(oldPending.id));
   assert.equal(offers.at(-1).email, deviceEmail);
@@ -1338,8 +1341,11 @@ test("migrating to the device recipient releases only the grant bound to the for
 });
 
 test("configured unverified device recipient cannot receive a lease or be reseeded", async () => {
-  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
+  // Web provision verifies the derived web recipient (C4); this case needs a
+  // configured device recipient that is NOT verified.
+  state.accounts.get(COLLAB_EMAIL).emailVerified = false;
   const env = plantedEnv({
     RESOLVED_MAESTRO_COLLAB_KIND: "configured", RESOLVED_MAESTRO_COLLAB_EMAIL: COLLAB_EMAIL,
     E2E_STAGING_COLLAB_EMAIL: COLLAB_EMAIL, E2E_STAGING_COLLAB_PASSWORD: `${PARENT_PW}Cb7!`,
@@ -1350,6 +1356,30 @@ test("configured unverified device recipient cannot receive a lease or be reseed
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /verified native recipient profile/);
   assert.deepEqual([calls.seedAccount.length, calls.createCollab.length, calls.removeInvite.length], before);
+});
+
+test("provision verifies the derived web collaboration recipient before leasing it (staging #1251 C4)", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const result = await runController(...opts("provision", api, { platform: "web" }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  const recipient = state.accounts.get(COLLAB_EMAIL);
+  assert.equal(recipient.role, "PARENT");
+  assert.equal(recipient.emailVerified, true);
+  assert.deepEqual(
+    calls.seedAccount.filter((c) => c.email === COLLAB_EMAIL).map((c) => ({ role: c.role, verifyEmail: c.verifyEmail })),
+    [{ role: "PARENT", verifyEmail: true }],
+  );
+});
+
+test("provision refuses to lease a derived web recipient that does not read back verified", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  api.family.verifiedInvitationRecipient = async () => false;
+  const result = await runController(...opts("provision", api, { platform: "web" }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /derived web recipient did not read back verified/);
+  assert.equal(calls.createCollab.some((call) => call.email === COLLAB_EMAIL), false);
 });
 
 test("provision uses an existing configured web collaboration recipient read-only", async () => {
@@ -2439,6 +2469,8 @@ test("provision with the fixtures capability converges every alias with the cont
     calls.seedAccount.map((c) => ({ email: c.email, role: c.role })).sort((a, b) => a.role.localeCompare(b.role)),
     [
       { email: derive(PARENT_EMAIL, "e2e-caregiver"), role: "CAREGIVER" },
+      // Staging #1251 (C4): the derived web collaboration recipient is verified in place.
+      { email: COLLAB_EMAIL, role: "PARENT" },
       { email: derive(PARENT_EMAIL, "e2e-therapist"), role: "THERAPIST" },
     ],
   );
