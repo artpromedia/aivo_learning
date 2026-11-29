@@ -19,7 +19,7 @@ The assignment listed math-recognizer-svc, science-solver-svc and speech-eval-sv
 | research-svc | Node, same | no (own handler) | added, and the root `/health` alias now uses the response schema too |
 | speech-eval-svc | Node, same | no (own handler) | added, and to the response schema |
 | audit-svc, data-governance-svc, responsible-ai-svc, subject-brain-svc, math-recognizer-svc, science-solver-svc | Node, same | yes, through `registerEnterpriseHealth` (`packages/enterprise-core/src/fastify-health.ts`), which reads `GIT_SHA`, and `Dockerfile.service` sets `GIT_SHA` | none needed |
-| ai-svc | Python | no | not changed, as instructed. Its `/health` (`services/ai-svc/src/ai_svc/routes/health.py`) also lacks `sha`, so strict verify will still fail on it until it is added. |
+| ai-svc | Python, same | no | added on both paths (`/health`, `/api/ai/health`), after the lead asked for it |
 
 `docker/Dockerfile.python-service` now sets `ENV GIT_SHA=${GIT_COMMIT}` beside the existing `GIT_COMMIT`, as `Dockerfile.service` does.
 
@@ -74,6 +74,9 @@ Not run:
 1. CI on the merge (`ci.yml`; `python-validate` covers the four Python services).
 2. AG-3: build the candidate, deploy, then `scripts/e2e/staging-release-verify.mjs` in strict mode. Expect every service above to report the candidate commit, with ai-svc the remaining exception.
 
-## Open question
+## Follow-up after the merge into `release/e2e-closure` (`ac7ead03`)
 
-- Should ai-svc get the same change? It is one line in `routes/health.py`. My CC branch (`claude/zen-galileo-rg8mhj`) does not touch that file, so either branch can take it without conflict.
+1. ai-svc `/health` and `/api/ai/health` return `sha` (`tests/test_health_build_sha.py`, 7 passed). The test mounts the real health routers the way `ai_svc/main.py` does and checks that `main.py` includes both. It does not import `ai_svc.main`: an earlier version did, which installed the process-wide log redaction filter, and that made `tests/test_lesson_studio_v1.py::test_the_receipt_block_is_content_free` fail later in the same run. ai-svc full suite: 3619 passed, 22 skipped.
+2. `scripts/check-prod-surface-contract.mjs` (CC-1). The full web suite on the CC branch (`1860d901`) had one failure out of 12,984: `src/server/__tests__/surface-contract-seam.test.ts`. The gate parsed only functions defined in `apps/web/src/lib/api/index.ts`, so the CC-1 web calls `api.getHomeworkCapabilities` and `api.listParentHomework`, defined in `homework-help.ts` and re-exported, read as dead calls. The gate now follows one-line named re-exports of sibling modules, judges those definitions by the same rules and reports against the defining file. `homeworkChatFailureOf` joins the pure-helper allowlist (it reads a failed reply and makes no request). Gate: 0 findings; the seam test passes 3/3. The web suite otherwise: 12,935 passed, 48 skipped.
+
+N-10 should now be closed for every HTTP surface named in DV-4's list; AG-3's strict verify is the proof.

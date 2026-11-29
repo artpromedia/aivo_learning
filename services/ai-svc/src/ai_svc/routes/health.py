@@ -11,14 +11,21 @@ router = APIRouter(prefix="/api/ai", tags=["health"])
 root_router = APIRouter(tags=["health"])
 
 
+def build_sha() -> str | None:
+    """N-10a: the commit this image was built from (docker/Dockerfile.python-service
+    sets GIT_SHA from the GIT_COMMIT build arg), or None outside an image.
+    scripts/e2e/staging-release-verify.mjs compares it with the candidate."""
+    return os.environ.get("GIT_SHA") or os.environ.get("GIT_COMMIT") or None
+
+
 @router.get("/health")
 async def health():
-    return {"status": "ok", "service": "ai-svc"}
+    return {"status": "ok", "service": "ai-svc", "sha": build_sha()}
 
 
 @root_router.get("/health")
 async def health_root():
-    return {"status": "ok", "service": "ai-svc"}
+    return {"status": "ok", "service": "ai-svc", "sha": build_sha()}
 
 
 def _llm_readiness() -> dict:
