@@ -43,7 +43,7 @@ const sharedLayer = (environment) => ({ file: `values-${environment}.yaml`, text
 const WIRED = ["lessonScorecard:", "  enabled: true", "  secretName: lesson-eval-scorecard"];
 const FLAG_ON = ['  AIVO_FEATURE_GENERATED_LESSONS: "true"'];
 
-test("the committed staging and production values pin llm_test_bridge (production: time-boxed hosted-vendor test window)", () => {
+test("the committed values pin llm_test_bridge in staging and authored_only in production (DV-1a rollback)", () => {
   const results = checkAllEnvironments();
   assert.deepEqual(results.map((r) => r.environment), ["staging", "production"]);
   assert.deepEqual(ENVIRONMENTS, ["staging", "production"]);
@@ -56,11 +56,11 @@ test("the committed staging and production values pin llm_test_bridge (productio
   assert.match(describeResult(staging), /TEST BRIDGE/);
 
   assert.deepEqual(production.findings, [], JSON.stringify(production.findings, null, 2));
-  assert.equal(production.resolved, "llm_test_bridge");
+  assert.equal(production.resolved, "authored_only");
   assert.equal(production.source, serviceValuesRel("production"));
-  assert.equal(production.status, "test_bridge");
+  assert.equal(production.status, "pending_certification");
   assert.equal(production.target, "llm_required");
-  assert.match(describeResult(production), /TEST BRIDGE/);
+  assert.match(describeResult(production), /PENDING CERTIFICATION/);
 });
 
 test("exactly three deployable values are allowed (authored_only, llm_test_bridge, llm_required)", () => {

@@ -555,6 +555,11 @@ def test_production_and_staging_values_enable_priced_fallback_without_embedded_k
         )
         env = values["env"]
         assert "ANTHROPIC_API_KEY" not in env
+        if stage == "production":
+            # DV-1a rollback: off in production; the model stays priced for re-enablement.
+            assert env["AIVO_ANTHROPIC_FALLBACK_ENABLED"] == "false"
+            assert anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, env) is None
+            env = {**env, "AIVO_ANTHROPIC_FALLBACK_ENABLED": "true"}
         # Unset AIVO_ANTHROPIC_FALLBACK_TENANTS fails closed (allows no tenant).
         config = anthropic_fallback_config(
             gateway.COST_PER_1K_TOKENS, {**env, "ANTHROPIC_API_KEY": "test-secret"}

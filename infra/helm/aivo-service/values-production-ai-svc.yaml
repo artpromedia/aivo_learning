@@ -57,28 +57,15 @@ env:
   # lockstep with values-production-tutor-svc.yaml).
   TUTOR_AGENTIC_ENABLED: "1"
   AGENT_ENABLED_TUTORS: "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse"
-  # Temporary investor-demo bridge: owned responses remain first. Disable
-  # this flag and roll ai-svc once the owned models reliably serve traffic.
+  # Legacy Anthropic fallback: OFF. Under D1 it is time-boxed to the
+  # hosted-vendor window (AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL), which this
+  # rollback removes, so in production it would be inert anyway. Re-enable
+  # only together with a new dated window.
   # ANTHROPIC_API_KEY comes from existing secret imports, never this file.
-  AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"
+  AIVO_ANTHROPIC_FALLBACK_ENABLED: "false"
   AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5-5"
   # Guardian third_party_ai consent lives in the web app's database.
   AIVO_CONSENT_DATABASE_NAME: "aivo_web"
-  # TIME-BOXED hosted-vendor test window (owner decision 2026-11-28): the
-  # Anthropic test bridge serves text/lessons for AIVO_TEST_BRIDGE_TENANTS
-  # (Vault aivo-prod/ai) and OpenAI serves Speech Buddy TTS/STT. Every hosted
-  # call still requires guardian third_party_ai consent. Production permits
-  # this only until AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL (inclusive, UTC, at
-  # most 14 days ahead): afterwards ai-svc refuses to boot with these settings
-  # and the running pods stop bridge, speech and (D1) legacy-fallback egress.
-  # Revert: delete these five keys (the owned providers from
-  # values-production.yaml apply again); without the window the legacy
-  # fallback above is inert in production, so set it to "false" as well.
-  AIVO_TEST_BRIDGE_ENABLED: "true"
-  AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"
-  AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-05"
-  SPEECH_BUDDY_TTS_PROVIDER: "openai"
-  SPEECH_BUDDY_STT_PROVIDER: "whisper"
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-prod-speech-buddy-transcripts"

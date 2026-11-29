@@ -149,9 +149,22 @@ def test_boot_matrix_bridge_vs_fallback_vs_owned():
     prod_values = yaml.safe_load(
         (root / "infra/helm/aivo-service/values-production-ai-svc.yaml").read_text()
     )
-    prod_env = {**prod_values["env"], "ANTHROPIC_API_KEY": "test-secret"}
+    # DV-1a rolled the legacy fallback back to "false"; the B1 matrix below is
+    # about what happens when an operator turns it on again.
+    assert prod_values["env"]["AIVO_ANTHROPIC_FALLBACK_ENABLED"] == "false"
+    assert (
+        assert_anthropic_fallback_boot_viable(
+            gateway.COST_PER_1K_TOKENS, {**prod_values["env"], "NODE_ENV": "production"}
+        )
+        is None
+    )
+    prod_env = {
+        **prod_values["env"],
+        "AIVO_ANTHROPIC_FALLBACK_ENABLED": "true",
+        "ANTHROPIC_API_KEY": "test-secret",
+    }
 
-    # (a) Production values alone (bridge off, legacy fallback on, empty tenants, owned=0) -> REFUSE
+    # (a) Production values + legacy fallback on (bridge off, empty tenants, owned=0) -> REFUSE
     with pytest.raises(RuntimeError, match="release blocker B1"):
         assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, prod_env)
 

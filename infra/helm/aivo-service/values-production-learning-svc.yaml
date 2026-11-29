@@ -39,15 +39,8 @@ envFrom:
 
 env:
   NODE_OPTIONS: "--max-old-space-size=1024"
-  # TIME-BOXED hosted-vendor test window (owner decision 2026-11-28, revert by
-  # 2026-12-05): lessons generate through ai-svc's Anthropic test bridge for
-  # AIVO_TEST_BRIDGE_TENANTS (Vault aivo-prod/ai; "*" = every tenant), each
-  # call gated on guardian third_party_ai consent. ai-svc stops bridge egress
-  # after AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL. Revert: set AIVO_LESSON_SCRIPT_MODE
-  # back to authored_only and drop the two lines below it.
-  AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"
-  AIVO_TEST_BRIDGE_ENABLED: "true"
-  AIVO_FEATURE_GENERATED_LESSONS: "true"
+  # Production is PENDING CERTIFICATION: authored lessons only (see below).
+  AIVO_LESSON_SCRIPT_MODE: "authored_only"
   # LJ WS1 (A-03): the unified envelope gate in MEASURE-ONLY mode on served
   # lesson-shell lessons. When "true", learning-svc runs the gate, records
   # verdicts and metrics, and never refuses or changes a serve. Stated "false"
@@ -106,10 +99,9 @@ resources:
     memory: "1280Mi"
 
 # -----------------------------------------------------------------------------
-# AIVO_LESSON_SCRIPT_MODE above is "llm_test_bridge" only for the time-boxed
-# hosted-vendor window (ai-svc AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL); when the
-# window closes or is rolled back it returns to "authored_only", because
-# production is PENDING CERTIFICATION. Neither is the steady state.
+# AIVO_LESSON_SCRIPT_MODE above is "authored_only" because production is PENDING
+# CERTIFICATION (the hosted-vendor test window was rolled back). It is not the
+# steady state.
 # TARGET: "llm_required" — every
 # lesson generated for the learner (learning profile, and IEP goals where the
 # learner has them), or an honest typed unavailable state; never an authored

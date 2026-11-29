@@ -6,9 +6,10 @@
  * aivo-enterprise-flags ConfigMap first, container `env` entries winning),
  * and the service's own resolvers are run on it:
  *
- *   - shared staging and production: pinned to the interim `llm_test_bridge`
- *     (production only through 2026-12-05), no scorecard wiring rendered,
- *     the pod boots, and the target stays llm_required;
+ *   - shared staging pinned to the interim `llm_test_bridge` and production
+ *     to `authored_only` (DV-1a rolled back the hosted-vendor window), no
+ *     scorecard wiring rendered, the pod boots, and the target stays
+ *     llm_required;
  *   - the candidate overlay: `llm_required`, explicit flag precedence, the
  *     sealed-scorecard mount and LESSON_IMAGE_DIGEST = the image's own
  *     digest; it REFUSES TO BOOT without a sealed scorecard, boots with one,
@@ -134,11 +135,17 @@ const noScorecardOnDisk = () => {
   throw new Error("ENOENT: no scorecard mounted");
 };
 
+const PINNED_MODE = { staging: "llm_test_bridge", production: "authored_only" } as const;
+const PINNED_BOOT = {
+  staging: { mode: "llm_test_bridge", certification: "test-bridge", errors: [] },
+  production: { mode: "authored_only", certification: "not-required", errors: [] },
+} as const;
+
 for (const environment of ["staging", "production"] as const) {
   test(`${environment}: the shared pin renders the expected mode, with no scorecard wiring, and boots honestly`, { skip: SKIP }, () => {
     const rendered = render(environment);
-    // Both shared environments run the time-boxed test bridge (production through 2026-12-05).
-    const expectedMode = "llm_test_bridge";
+    // Staging runs the test bridge; production is authored_only (DV-1a rollback).
+    const expectedMode = PINNED_MODE[environment];
     assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, expectedMode, `${environment} must keep its approved pin`);
     assert.equal(rendered.env.NODE_ENV, environment, "the boot gate binds (prod-like NODE_ENV)");
     assert.equal(rendered.env.LESSON_SCORECARD_PATH, undefined);
@@ -152,18 +159,16 @@ for (const environment of ["staging", "production"] as const) {
     // AIVO_TEST_BRIDGE_TENANTS is injected at runtime from Vault.
     const bootEnv = { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" };
     const boot = verifyLessonScorecardBoot(bootEnv, noScorecardOnDisk, () => {});
-    assert.deepEqual(
-      boot,
-      { mode: "llm_test_bridge", certification: "test-bridge", errors: [] },
-      "the pin must keep booting",
-    );
+    assert.deepEqual(boot, PINNED_BOOT[environment], "the pin must keep booting");
     const decision = lessonServingDecision(env);
     assert.equal(decision.state, expectedMode);
     assert.equal(decision.configuredMode, expectedMode);
-    assert.equal(decision.pendingCertification, false);
+    assert.equal(decision.pendingCertification, expectedMode === "authored_only");
     assert.equal(decision.targetMode, "llm_required");
-    // Both shared values set the flag "true" in `env`, which beats the ConfigMap's "false".
-    assert.equal(decision.killSwitch, null);
+    // Staging states the flag "true" in `env`, which beats the ConfigMap's "false".
+    // Production (authored_only) inherits "false": reported, but it pauses no
+    // generator because authored_only consults none (state stays authored_only).
+    assert.equal(decision.killSwitch, environment === "staging" ? null : "AIVO_FEATURE_GENERATED_LESSONS");
   });
 
   test(`${environment}: flipping only the mode, without the sealed-scorecard wiring, would refuse to boot — the reason the CI gate requires both in one file`, { skip: SKIP }, () => {
