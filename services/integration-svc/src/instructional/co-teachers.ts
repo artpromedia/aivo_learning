@@ -1,15 +1,18 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { createLogger } from "@aivo/observability";
 import {
   classroomCoTeachers,
-  classrooms,
   externalCourseMappings,
   externalCourses,
   integrationRosterMappings,
   lmsCourseLinks,
-  schools,
+  lockClassroomRoster,
+  syncStoredClassroomTeacherLinks,
   users,
+  validateClassroomTeacher,
 } from "@aivo/db";
 
+const logger = createLogger("integration-svc.classroom-roster");
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isUuid(value: unknown): value is string {
@@ -202,102 +205,56 @@ export async function syncClassroomCoTeachersForConnection(
       // Optional table in partial unit-test schemas.
     }
 
-    const allClassroomIds = [
-      ...new Set([...classDirectAivoIds.values()].flatMap((set) => [...set])),
-    ].filter(isUuid);
-    if (allClassroomIds.length === 0) {
-      return { added: 0, skipped: 0 };
-    }
-
-    const classroomRows = await db
-      .select({
-        id: classrooms.id,
-        teacherId: classrooms.teacherId,
-        tenantId: schools.tenantId,
-      })
-      .from(classrooms)
-      .innerJoin(schools, eq(classrooms.schoolId, schools.id))
-      .where(and(inArray(classrooms.id, allClassroomIds), eq(schools.tenantId, tenantId)));
-    const classroomById = new Map<string, { id: string; teacherId: string | null }>(
-      classroomRows.map((c: any) => [
-        String(c.id),
-        { id: String(c.id), teacherId: c.teacherId ? String(c.teacherId) : null },
-      ]),
-    );
-
-    const existingCoTeachers = await db
-      .select({
-        classroomId: classroomCoTeachers.classroomId,
-        userId: classroomCoTeachers.userId,
-      })
-      .from(classroomCoTeachers)
-      .where(
-        and(
-          eq(classroomCoTeachers.tenantId, tenantId),
-          inArray(classroomCoTeachers.classroomId, allClassroomIds),
-          eq(classroomCoTeachers.status, "active"),
-        ),
-      );
-    const activePairSet = new Set(
-      existingCoTeachers.map((r: any) => `${String(r.classroomId)}:${String(r.userId)}`),
-    );
-
+    const candidatesByClassroom = new Map<string, Set<string>>();
     for (const [courseExtId, teacherExts] of classTeacherExternals) {
-      const targetClassIds = classDirectAivoIds.get(courseExtId);
-      if (!targetClassIds || targetClassIds.size === 0) continue;
-
-      for (const classroomId of targetClassIds) {
-        const classroom = classroomById.get(classroomId);
-        if (!classroom) continue;
-
+      for (const classroomId of classDirectAivoIds.get(courseExtId) ?? []) {
+        if (!isUuid(classroomId)) continue;
+        const candidates = candidatesByClassroom.get(classroomId) ?? new Set<string>();
         for (const teacherExt of teacherExts) {
           const teacherUserId = teacherUserIdByExternal.get(teacherExt);
           if (!teacherUserId || !validUserSet.has(teacherUserId)) {
             skipped++;
             continue;
           }
-          // Primary classroom owner is already on classrooms.teacherId; everyone else is a co-teacher.
-          if (classroom.teacherId && classroom.teacherId === teacherUserId) {
-            skipped++;
-            continue;
-          }
-          const pairKey = `${classroomId}:${teacherUserId}`;
-          if (activePairSet.has(pairKey)) {
-            skipped++;
-            continue;
-          }
-          const addedByUserId = isUuid(opts.actorUserId)
-            ? opts.actorUserId
-            : isUuid(connection.connectedBy)
-              ? connection.connectedBy
-              : isUuid(classroom.teacherId)
-                ? classroom.teacherId
-                : teacherUserId;
-
-          try {
-            await db
-              .insert(classroomCoTeachers)
-              .values({
-                tenantId,
-                classroomId,
-                userId: teacherUserId,
-                status: "active",
-                addedByUserId,
-              })
-              .onConflictDoNothing();
-            activePairSet.add(pairKey);
-            added++;
-          } catch (err: any) {
-            if (err?.code === "23505") {
-              activePairSet.add(pairKey);
-              skipped++;
-            }
-          }
+          candidates.add(teacherUserId);
         }
+        if (candidates.size) candidatesByClassroom.set(classroomId, candidates);
       }
     }
-  } catch {
-    // Non-fatal in unit suites with stub DB handles lacking co-teacher tables.
+
+    const actorUserId = isUuid(opts.actorUserId) ? opts.actorUserId
+      : isUuid(connection.connectedBy) ? connection.connectedBy : undefined;
+    for (const [classroomId, candidates] of candidatesByClassroom) {
+      try {
+        const insertedCount = await db.transaction(async (tx: any) => {
+          const classroom = await lockClassroomRoster(tx, tenantId, classroomId);
+          if (!classroom) return 0;
+          const values = [];
+          for (const userId of candidates) {
+            if (userId === classroom.teacherId) continue;
+            const eligibility = await validateClassroomTeacher(tx, tenantId, userId);
+            if (!eligibility.ok) {
+              logger.warn("Classroom co-teacher could not be linked", { classroomId, userId, reason: eligibility.reason });
+              continue;
+            }
+            values.push({ tenantId, classroomId, userId, status: "active", addedByUserId: actorUserId ?? classroom.teacherId ?? userId });
+          }
+          const inserted = values.length
+            ? await tx.insert(classroomCoTeachers).values(values).onConflictDoNothing().returning({ id: classroomCoTeachers.id })
+            : [];
+          const { rejected } = await syncStoredClassroomTeacherLinks(tx, { tenantId, classroomId, actorUserId, source: "classroom" });
+          if (rejected.length) logger.warn("Classroom roster members could not be linked", { classroomId, rejected });
+          return inserted.length;
+        });
+        added += insertedCount;
+        skipped += candidates.size - insertedCount;
+      } catch (error) {
+        logger.warn("Classroom co-teacher sync failed", { classroomId, error });
+        skipped += candidates.size;
+      }
+    }
+  } catch (error) {
+    logger.warn("Co-teacher mappings could not be loaded", { tenantId, error });
   }
 
   return { added, skipped };
@@ -309,47 +266,38 @@ export async function syncClassroomCoTeachersForConnection(
  * assigns that teacher.
  */
 export async function removeUnlinkedCoTeacherForConnection(
-  db: any,
+  tx: any,
   connection: { id: string; tenantId?: string | null },
   unlinkedUserId: string,
   actorUserId?: string | null,
 ): Promise<void> {
-  if (!db || typeof db.update !== "function" || !isUuid(connection?.tenantId) || !isUuid(unlinkedUserId)) {
+  if (!isUuid(connection?.tenantId) || !isUuid(unlinkedUserId)) {
     return;
   }
-  try {
-    const mapped = await db
-      .select({ aivoClassId: externalCourseMappings.aivoClassId })
-      .from(externalCourses)
-      .innerJoin(
-        externalCourseMappings,
-        eq(externalCourseMappings.externalCourseId, externalCourses.id),
-      )
-      .where(
-        and(
-          eq(externalCourses.connectionId, connection.id),
-          isNull(externalCourses.deletedAt),
-        ),
-      );
-    const classIds = mapped.map((m: any) => String(m.aivoClassId ?? "")).filter(isUuid);
-    if (classIds.length === 0) return;
-
-    await db
+  const tenantId = connection.tenantId;
+  const changer = isUuid(actorUserId) ? actorUserId : unlinkedUserId;
+  const mapped: Array<{ aivoClassId: string | null }> = await tx
+    .select({ aivoClassId: externalCourseMappings.aivoClassId })
+    .from(externalCourses)
+    .innerJoin(
+      externalCourseMappings,
+      eq(externalCourseMappings.externalCourseId, externalCourses.id),
+    )
+    .where(and(eq(externalCourses.connectionId, connection.id), isNull(externalCourses.deletedAt)));
+  const classIds = [...new Set(mapped.map((m) => m.aivoClassId).filter(isUuid))].sort();
+  for (const classroomId of classIds) {
+    if (!await lockClassroomRoster(tx, tenantId, classroomId)) continue;
+    const removed = await tx
       .update(classroomCoTeachers)
-      .set({
-        status: "removed",
-        removedAt: new Date(),
-        removedByUserId: isUuid(actorUserId) ? actorUserId : unlinkedUserId,
-      })
-      .where(
-        and(
-          eq(classroomCoTeachers.tenantId, connection.tenantId),
-          inArray(classroomCoTeachers.classroomId, classIds),
-          eq(classroomCoTeachers.userId, unlinkedUserId),
-          eq(classroomCoTeachers.status, "active"),
-        ),
-      );
-  } catch {
-    // Best-effort cleanup.
+      .set({ status: "removed", removedAt: new Date(), removedByUserId: changer })
+      .where(and(
+        eq(classroomCoTeachers.tenantId, tenantId), eq(classroomCoTeachers.classroomId, classroomId),
+        eq(classroomCoTeachers.userId, unlinkedUserId), eq(classroomCoTeachers.status, "active"),
+      )).returning({ id: classroomCoTeachers.id });
+    if (!removed.length) continue;
+    const { rejected } = await syncStoredClassroomTeacherLinks(tx, {
+      tenantId, classroomId, source: "classroom", actorUserId: changer, removedTeacherIds: [unlinkedUserId],
+    });
+    if (rejected.length) logger.warn("Classroom roster members could not be linked", { classroomId, rejected });
   }
 }

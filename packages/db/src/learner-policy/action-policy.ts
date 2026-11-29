@@ -52,6 +52,7 @@ import {
 } from "../schema/index.js";
 import { withTenantContext, withoutTenantContext, type TenantTransaction } from "../tenant-context.js";
 import { isUuid, type PolicyPrincipal } from "./principal.js";
+import { ORGANIZATION_TEAM_LINK_SOURCES } from "./roster-teacher-links.js";
 
 export type LearnerActionDecision =
   | { allow: true; reason: "policy.granted"; grantId?: string; relationship: RelationshipKind }
@@ -222,10 +223,10 @@ function synthesizeLegacyGrant(args: {
 }
 
 function teacherRelationship(source: string | null): RelationshipKind {
-  return source === "district" || source === "school" ? "district_teacher" : "parent_invited_teacher";
+  return source && ORGANIZATION_TEAM_LINK_SOURCES.includes(source) ? "district_teacher" : "parent_invited_teacher";
 }
 function therapistRelationship(source: string | null): RelationshipKind {
-  return source === "district" || source === "school"
+  return source && ORGANIZATION_TEAM_LINK_SOURCES.includes(source)
     ? "district_therapist"
     : "parent_invited_therapist";
 }
@@ -434,7 +435,7 @@ function decideTeacherRelationship(rows: TeacherGrantRow[], links: TeacherLinkRo
 }
 
 /**
- * Every learner the teacher holds a LIVE (parent-invited) teacher
+ * Every learner the teacher holds a live roster or parent-invited teacher
  * relationship to — the canonical roster membership (audit A01 / C01 fix
  * round 2, F1).
  *

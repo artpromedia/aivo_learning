@@ -26,6 +26,7 @@ import {
   ltiContexts,
   ltiDeployments,
   ltiPlatforms,
+  resolveTeacherLink,
   schools,
   tenants,
   tenantStudentDataConsent,
@@ -201,13 +202,24 @@ describeIf("IX04 tenant-svc LMS course links, enrollment and consent basis", () 
 
   it("enroll: tenant-checked, idempotent, re-enrol clears removed_at", async () => {
     const tenant = await newTenant();
-    await newSchool(tenant.id);
-    const { classroomId } = (await courseLink({ tenantId: tenant.id, provider: "lti", issuer: ISSUER, externalCourseId: `c-${randomUUID()}`, title: "R" })).json();
+    const school = await newSchool(tenant.id);
+    const course = { tenantId: tenant.id, provider: "lti", issuer: ISSUER, externalCourseId: `c-${randomUUID()}`, title: "R" };
+    const { classroomId } = (await courseLink(course)).json();
     const learner = await newLearner(tenant.id);
 
     const first = await enroll({ tenantId: tenant.id, classroomId, learnerId: learner.id });
     expect(first.statusCode, first.body).toBe(200);
     expect(first.json().created).toBe(true);
+    const teacher = await newUser(tenant.id, "TEACHER", school.id);
+    const principal = { sub: teacher.id, tenantId: tenant.id };
+    expect(await resolveTeacherLink(db, principal, learner.id)).toMatchObject({ allow: false });
+    const assigned = await courseLink({ ...course, teacherUserId: teacher.id });
+    expect(assigned.statusCode, assigned.body).toBe(200);
+    expect(await resolveTeacherLink(db, principal, learner.id)).toMatchObject({ allow: true, relationship: "district_teacher" });
+    const nextLearner = await newLearner(tenant.id);
+    const nextEnrollment = await enroll({ tenantId: tenant.id, classroomId, learnerId: nextLearner.id });
+    expect(nextEnrollment.statusCode, nextEnrollment.body).toBe(200);
+    expect(await resolveTeacherLink(db, principal, nextLearner.id)).toMatchObject({ allow: true, relationship: "district_teacher" });
     const again = await enroll({ tenantId: tenant.id, classroomId, learnerId: learner.id });
     expect(again.json()).toEqual({ enrollmentId: first.json().enrollmentId, created: false });
 
