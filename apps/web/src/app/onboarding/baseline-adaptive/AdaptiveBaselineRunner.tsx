@@ -2079,6 +2079,7 @@ function LegacyAdaptiveBaselineRunner({
                   <div key={c.id} className="relative">
                   <button
                     type="button"
+                    data-testid={`baseline-choice-${c.id}`}
                     disabled={busy}
                     aria-pressed={selected}
                     onClick={() => {
