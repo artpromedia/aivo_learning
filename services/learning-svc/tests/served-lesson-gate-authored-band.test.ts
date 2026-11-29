@@ -10,7 +10,9 @@
  *   - answer-key-arithmetic: "how many hops from 0 is 4/4?" read the fraction
  *     4/4 as the division 4 ÷ 4 = 1 and compared it with the correct "4 hops"
  *     (a gate bug: the content is right);
- *   - scaffold-rungs: step nl5 had no hint (a content gap);
+ *   - scaffold-rungs: step nl5 is a scene step whose hint rung is the
+ *     scene's own nudge (served by the server on "I'm stuck"); the gate only
+ *     looked at step hints (a gate bug);
  *   - render-capability: step nl5 is an authored band activity, which the
  *     generated-carrier table rejects by design even though both clients
  *     render it (a gate scoping bug).
