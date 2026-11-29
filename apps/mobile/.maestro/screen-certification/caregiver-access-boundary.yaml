@@ -1,0 +1,46 @@
+# The canonical caregiver grant for learner.alpha deliberately excludes
+# caregiver.reports.view.
+appId: com.aivo.mobile
+name: caregiver-access-boundary
+tags:
+  - caregiver
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      ROLE_ID: "auth-role-caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "access"
+- scrollUntilVisible:
+    element:
+      id: "access-learner-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Accepted"
+    childOf:
+      id: "access-learner-${MAESTRO_LEARNER_ID}"
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "reports"
+- extendedWaitUntil:
+    visible: "Not shared"
+    timeout: 20000
+- assertVisible: "The family hasn't shared reports.*ask them to update your caregiver permissions[.]"
+- assertNotVisible: "The service confirmed there are no records to display."

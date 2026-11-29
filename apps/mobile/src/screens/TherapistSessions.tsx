@@ -155,6 +155,8 @@ export function TherapistSessions() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t("openNotesA11y", { title: e.title })}
+                    accessibilityState={{ expanded: openId === e.id }}
+                    testID={`therapist-session-${e.id}`}
                     onPress={() => setOpenId((cur) => (cur === e.id ? null : e.id))}
                   >
                     <View style={s.row}>
@@ -170,7 +172,7 @@ export function TherapistSessions() {
                     </View>
                   </Pressable>
                   {openId === e.id && (
-                    <View style={s.notes}>
+                    <View style={s.notes} testID={`therapist-session-notes-${e.id}`}>
                       <Text style={s.notesHead}>{t("notesHead")}</Text>
                       <ResultState<api.SessionNote[]>
                         r={notes}
@@ -204,6 +206,7 @@ export function TherapistSessions() {
                         }}
                       </ResultState>
                       <MobileField
+                        testID={`therapist-session-note-draft-${e.id}`}
                         label={t("notePlaceholder")}
                         value={draft}
                         onChangeText={(t) => setDrafts((cur) => ({ ...cur, [e.id]: t }))}
@@ -223,10 +226,12 @@ export function TherapistSessions() {
                         </View>
                       ) : null}
                       <Pressable
+                        testID={`therapist-session-note-save-${e.id}`}
                         onPress={() => saveNote(e)}
                         disabled={!canSave}
                         accessibilityRole="button"
                         accessibilityLabel={t("saveNoteA11y", { title: e.title })}
+                        accessibilityState={{ disabled: !canSave, busy: saving }}
                         style={({ pressed }) => [s.saveBtn, !canSave && s.saveBtnDisabled, pressed && { opacity: 0.9 }]}
                       >
                         <Text style={s.saveText}>{saving ? t("saving") : t("saveNote")}</Text>

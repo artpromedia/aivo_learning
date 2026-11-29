@@ -1,0 +1,30 @@
+# A phone uses the More sheet, while a tablet keeps the same destination in
+# the rail. Use the destination's id so badges and translated labels can vary.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: "nav-tab-more"
+    commands:
+      - tapOn:
+          id: "nav-tab-more"
+      - scrollUntilVisible:
+          element:
+            id: "more-item-${DESTINATION}"
+          direction: DOWN
+          timeout: 10000
+      - tapOn:
+          id: "more-item-${DESTINATION}"
+- runFlow:
+    when:
+      notVisible:
+        id: "nav-tab-more"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "nav-tab-${DESTINATION}"
+          direction: DOWN
+          timeout: 10000
+      - tapOn:
+          id: "nav-tab-${DESTINATION}"

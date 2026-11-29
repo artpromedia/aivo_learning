@@ -1,0 +1,58 @@
+# MAESTRO_CX5_THERAPY_SESSION_ID is the synthetic session id returned when
+# the fixture controller converges therapist.primary's learner.alpha session.
+appId: com.aivo.mobile
+name: therapist-session-detail
+tags:
+  - therapist
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Therapist"
+      ROLE_ID: "auth-role-therapist"
+      EMAIL: ${MAESTRO_THERAPIST_EMAIL}
+      PASSWORD: ${MAESTRO_THERAPIST_PASSWORD}
+- tapOn:
+    id: "nav-tab-sessions"
+- scrollUntilVisible:
+    element:
+      id: "therapist-session-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "therapist-session-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+- scrollUntilVisible:
+    element:
+      id: "therapist-session-note-draft-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "therapist-session-note-save-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "therapist-session-note-save-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+    enabled: false
+- scrollUntilVisible:
+    element:
+      id: "therapist-session-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+    direction: UP
+    timeout: 15000
+- tapOn:
+    id: "therapist-session-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+- assertNotVisible:
+    id: "therapist-session-notes-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "calendar"
+- scrollUntilVisible:
+    element:
+      id: "therapist-calendar-session-${MAESTRO_CX5_THERAPY_SESSION_ID}"
+    direction: DOWN
+    timeout: 30000
+# The calendar has its own projection but must display the same real session.
+- assertVisible:
+    id: "therapist-calendar-session-${MAESTRO_CX5_THERAPY_SESSION_ID}"

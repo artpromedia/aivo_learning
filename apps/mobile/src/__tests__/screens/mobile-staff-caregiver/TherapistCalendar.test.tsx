@@ -26,6 +26,7 @@ describe("TherapistCalendar", () => {
       focus: "Reading",
     }]));
     const view = render(<TherapistCalendar />);
+    expect(screen.getByTestId("therapist-calendar-session-session-1")).toBeTruthy();
     expect(screen.getByText("Reading support")).toBeTruthy();
     expect(screen.getByText(/· Reading/)).toBeTruthy();
 
