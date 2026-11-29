@@ -48,10 +48,10 @@ export const PLACEMENT_REMINDER_STAGES = [
   { stage: "72h", afterMs: 72 * HOUR_MS, kind: "placement_consent_reminder_72h" },
 ] as const;
 export type PlacementReminderStage = (typeof PLACEMENT_REMINDER_STAGES)[number]["stage"];
-export const PLACEMENT_REMINDER_KINDS: readonly string[] = PLACEMENT_REMINDER_STAGES.map((s) => s.kind);
+const PLACEMENT_REMINDER_KINDS: readonly string[] = PLACEMENT_REMINDER_STAGES.map((s) => s.kind);
 
 /** The escalation goes out with the last reminder. */
-export const PLACEMENT_ESCALATION_AFTER_MS = 72 * HOUR_MS;
+const PLACEMENT_ESCALATION_AFTER_MS = 72 * HOUR_MS;
 export const PLACEMENT_ESCALATION_KIND = "placement_consent_escalated";
 
 /** A card is unanswered while its recommendation awaits review. "Not now" (DEFERRED) is an answer. */
