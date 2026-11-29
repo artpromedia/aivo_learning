@@ -68,12 +68,26 @@ describe('email invitation routing', () => {
 
   it('resumes recipient review after sign-in without re-entering public invitation lookup', async () => {
     const back = '/accept-invite?token=recipient-token&revision=7&review=recipient';
+    state.preview.mockResolvedValue({ ok: false, status: 404, code: 'NOT_IDENTITY_INVITE' });
     await expect(AcceptInvitePage({ searchParams: Promise.resolve(recipient) }))
       .rejects.toThrow('/signin?returnTo=' + encodeURIComponent(back));
     state.signedIn = true;
     render(await AcceptInvitePage({ searchParams: Promise.resolve(recipient) }));
     expect(screen.getByText('Recipient review recipient-token 7 false')).toBeTruthy();
-    expect(state.preview).not.toHaveBeenCalled();
+  });
+
+  it('fails closed for review=recipient when no store holds the token (public entry on, signed out and signed in)', async () => {
+    // AccessInvitation sends every invite_invalid here with review=recipient;
+    // a garbage token must not reach sign-in or the collaboration surface.
+    state.preview.mockResolvedValue({ ok: false, status: 404, code: null });
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(recipient) }));
+    expect(screen.getByTestId('invite-unavailable-unknown')).toBeTruthy();
+    cleanup();
+
+    state.signedIn = true;
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(recipient) }));
+    expect(screen.getByTestId('invite-unavailable-unknown')).toBeTruthy();
+    expect(screen.queryByTestId('mock-cold')).toBeNull();
   });
 
   it('distinguishes recognised collaboration, unknown, invalid and identity links on the original Clerk path', async () => {

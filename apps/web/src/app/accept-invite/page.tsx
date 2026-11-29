@@ -64,11 +64,12 @@ export default async function AcceptInvitePage({
 }) {
   const { token, email, invite, revision, review } = await searchParams;
   // Explicit review=recipient is kept only for continuations from /invite/[token]
-  // when accessEntryEnabled() is active (AccessInvitation public entry).
-  // Under the B1 token contract, identity-svc classifies every non-identity store
-  // (including private family offers and guardian contact requests) as 404 +
-  // NOT_IDENTITY_INVITE, so a code-less 404 from /accept-invite must never set
-  // recipientReview or redirect to sign-in.
+  // when accessEntryEnabled() is active (AccessInvitation public entry), and it
+  // only stops the redirect back to /invite. It does NOT skip the identity-svc
+  // classification below: under the B1 token contract every non-identity store
+  // (including private family offers and guardian contact requests) answers
+  // 404 + NOT_IDENTITY_INVITE, so a code-less 404 fails closed here too and is
+  // never sent to sign-in (AccessInvitation routes every invite_invalid here).
   const recipientReview = review === "recipient" && !!token;
   const publicEntry = accessEntryEnabled();
   if (token && publicEntry && !recipientReview) {
@@ -80,7 +81,7 @@ export default async function AcceptInvitePage({
 
   // Case (1): password-based identity invite (staff or guardian). No prior auth.
   const baseUrl = process.env.IDENTITY_SVC_URL;
-  if (token && baseUrl && !recipientReview) {
+  if (token && baseUrl) {
     const preview = await previewIdentityInvite(baseUrl, token, fetch, await headers());
     if (preview.ok) {
       if (preview.invite.role.toUpperCase() === "DISTRICT_ADMIN") {
