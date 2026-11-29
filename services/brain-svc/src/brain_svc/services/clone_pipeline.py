@@ -109,18 +109,27 @@ def _level_from_parent_signals(parent_data) -> str | None:
     legacy-functioning-level.ts, `deriveLegacyAccessCompatLevel`): map
     parent-assessment signals to a functioning level, or None when no signal
     indicates support needs. Keep the two tables identical, branch for branch;
-    tests/test_clone_pipeline.py lists every signal the TypeScript table reads."""
+    tests/test_clone_pipeline.py lists every signal the TypeScript table reads.
+
+    Finding B-01: PRE_SYMBOLIC comes from the communication mode only. A
+    motor-access answer ("partner_assisted", "hand_over_hand") means supported
+    presentation, never PRE_SYMBOLIC."""
     comm = (parent_data.communicationMode or "")
     device = (parent_data.deviceInteraction or "")
     response = (parent_data.responseMethod or "")
 
-    if comm == "pre_symbolic" or device in ("partner_assisted", "hand_over_hand"):
+    if comm == "pre_symbolic":
         return "PRE_SYMBOLIC"
     if comm == "non_verbal" or device == "eye_gaze" or response == "eye_gaze":
         return "NON_VERBAL"
     if comm == "limited_verbal" or device == "switch_access" or response == "switch_scan":
         return "LOW_VERBAL"
-    if comm in ("aac_device", "sign_language") or device in ("guided", "with_prompts"):
+    if comm in ("aac_device", "sign_language") or device in (
+        "guided",
+        "with_prompts",
+        "partner_assisted",
+        "hand_over_hand",
+    ):
         return "SUPPORTED"
     return None
 
