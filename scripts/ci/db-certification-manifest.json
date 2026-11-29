@@ -2555,6 +2555,10 @@
           "minCases": 13
         },
         {
+          "file": "test/lj-ws2-parent-insights-caregiver-view.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "test/lj-ws2-persona2-partner-scored-run.test.ts",
           "minCases": 3
         },
