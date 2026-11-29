@@ -548,6 +548,26 @@ function renderRecommendationPending(data: TemplateData) {
   const topTitle = (data.topTitle as string) || "a learning plan update";
   const plural = count > 1;
   const reviewUrl = ctaUrl("recommendation_pending", data.reviewUrl);
+  // E2E-11: the 24 h and 72 h reminder for a placement card the parent has
+  // not answered. Same archetype; it says which level lessons use meanwhile.
+  if (data.reminder === true) {
+    const inUse = (data.inUse as string) || "Lessons keep using the current level until you decide.";
+    const subject = plural
+      ? `Reminder: ${count} placement decisions still need your answer for ${learnerName}`
+      : `Reminder: a placement decision still needs your answer for ${learnerName}`;
+    return {
+      subject,
+      html: simpleArchetype({
+        subject,
+        banner: "⏳ REMINDER",
+        heading: `Still waiting for your answer: placement${plural ? "s" : ""}`,
+        subheading: `AIVO is waiting for your decision for <b style="color:#0F172A;">${esc(learnerName)}</b>, starting with <b style="color:#7C3AED;">${esc(topTitle)}</b>.`,
+        bodyHtml: `<div style="text-align:center;">${esc(inUse)} Nothing changes until you approve it. You can approve, adjust or decline.</div>`,
+        cta: reviewUrl ? { href: esc(reviewUrl), label: `Review placement${plural ? "s" : ""}` } : undefined,
+      }),
+      text: `Reminder: AIVO is waiting for your placement decision for ${learnerName}: ${topTitle}. ${inUse} Nothing changes until you approve it. Review at ${data.reviewUrl || "your parent dashboard"}.`,
+    };
+  }
   const html = simpleArchetype({
     subject: plural ? `${count} learning recommendations await your approval for ${learnerName}` : `A learning recommendation awaits your approval for ${learnerName}`,
     banner: "⏳ APPROVAL NEEDED",
