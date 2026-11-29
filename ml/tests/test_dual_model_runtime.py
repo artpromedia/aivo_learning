@@ -667,12 +667,16 @@ def test_inference_image_patches_high_and_critical_packages_without_resolving_ke
         "aiohttp==3.14.5",
         "urllib3==2.8.0",
         "filelock==4.2.4",
-        "dnspython==2.9.0",
+        "dnspython==2.9.2",
+        "pyasn1==0.6.5",
     ):
         assert pin in patch_layer
     assert "--no-deps" in patch_layer
     assert "--only-binary=:all:" in patch_layer
     assert "&& python3 /opt/aivo/ml/runtime/image_dependencies.py" in patch_layer
+    assert "apt libapt-pkg6.0t64 libbrotli1" in canonical
+    assert "ge 2.8.4ubuntu0.1" in canonical
+    assert "ge 1.1.0-2ubuntu0.1" in canonical
     assert "pip uninstall --yes lmcache mooncake-transfer-engine" in canonical
     assert "find_spec('lmcache') is None" in canonical
     assert "apt-get purge -y python3-jwt python3-cryptography python3-httplib2" in canonical
@@ -685,13 +689,13 @@ def test_inference_security_floor_matches_workflow_and_dependency_override():
     workflow = yaml.safe_load(
         (REPO_ROOT / ".github/workflows/model-serving-image-supply-chain.yml").read_text()
     )
-    assert vllm_config.PINNED_VLLM_TAG == "v0.32.0"
-    assert vllm_config.MIN_VLLM_VERSION_FOR_POOLS == "0.31.0"
+    assert vllm_config.PINNED_VLLM_TAG == "v0.33.0"
+    assert vllm_config.MIN_VLLM_VERSION_FOR_POOLS == "0.33.0"
     assert workflow["env"]["MIN_VLLM_VERSION"] == vllm_config.MIN_VLLM_VERSION_FOR_POOLS
     # PyYAML reads the bare `on:` key as boolean True.
     dispatch = (workflow.get("on") or workflow[True])["workflow_dispatch"]
     assert dispatch["inputs"]["base_tag"]["default"] == vllm_config.PINNED_VLLM_TAG
-    assert image_dependencies.ACCEPTED_VLLM_VERSIONS == ("0.31.0", "0.32.0")
+    assert image_dependencies.ACCEPTED_VLLM_VERSIONS == ("0.33.0",)
     assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == vllm_config.PINNED_VLLM_TAG.lstrip("v")
 
 
@@ -716,6 +720,15 @@ def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
     ("code", "output", "error", "versions", "override", "expected"),
     [
         (0, "No broken requirements found.", "", None, None, "pass"),
+        (
+            0,
+            "No broken requirements found.",
+            "",
+            {"vllm": "0.32.0", "torch": "2.13.0+cu130", "nvidia-nccl-cu13": "2.30.7"},
+            None,
+            "fail",
+        ),
+        (0, "No broken requirements found.", "", None, "nvidia-nccl-cu13==2.30.7", "fail"),
         (1, None, "", None, None, "pass"),
         (1, None, "", {"vllm": "0.30.0"}, None, "fail"),
         (
@@ -724,7 +737,7 @@ def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
             "",
             {"vllm": "0.31.0", "torch": "2.13.0+cu130", "nvidia-nccl-cu13": "2.30.7"},
             None,
-            "pass",
+            "fail",
         ),
         (
             1,
@@ -738,13 +751,13 @@ def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
             1,
             None,
             "",
-            {"vllm": "0.32.0", "torch": "2.13.0+cu130", "nvidia-nccl-cu13": "2.31.0"},
+            {"vllm": "0.33.0", "torch": "2.14.0+cu130", "nvidia-nccl-cu13": "2.31.0"},
             None,
             "fail",
         ),
-        (1, None, "", {"vllm": "0.32.0", "torch": "2.13.0+cu130"}, None, "fail"),
+        (1, None, "", {"vllm": "0.33.0", "torch": "2.14.0+cu130"}, None, "fail"),
         (1, None, "", None, "", "fail"),
-        (1, None, "", None, "nvidia-nccl-cu13==2.29.7", "fail"),
+        (1, None, "", None, "nvidia-nccl-cu13==2.30.7", "fail"),
         (
             1,
             "lmcache requires grpcio-observability, which is not installed.",
@@ -772,11 +785,27 @@ def test_image_dependency_check_only_accepts_verified_upstream_nccl_override(
             error,
         ),
         image_dependencies.UPSTREAM_VERSIONS if versions is None else versions,
-        "nvidia-nccl-cu13==2.30.7" if override is None else override,
+        "nvidia-nccl-cu13==2.31.2" if override is None else override,
     )
     assert report["status"] == expected
     if expected == "pass" and code == 1:
         assert report["upstreamOverrides"] == [image_dependencies.UPSTREAM_CONFLICT]
+
+
+def test_image_dependency_accepts_the_patched_upstream_override():
+    import image_dependencies
+
+    conflict = (
+        "torch 2.14.0+cu130 has requirement nvidia-nccl-cu13==2.30.7; "
+        'platform_system == "Linux", but you have nvidia-nccl-cu13 2.31.2.'
+    )
+    report = image_dependencies.dependency_report(
+        subprocess.CompletedProcess(["pip", "check"], 1, conflict, ""),
+        {"vllm": "0.33.0", "torch": "2.14.0+cu130", "nvidia-nccl-cu13": "2.31.2"},
+        "nvidia-nccl-cu13==2.31.2",
+    )
+    assert report["status"] == "pass"
+    assert report["upstreamOverrides"] == [conflict]
 
 
 @pytest.mark.parametrize(
@@ -798,7 +827,7 @@ def test_image_dependency_check_rejects_new_conflicts_beside_upstream_override(c
             "",
         ),
         image_dependencies.UPSTREAM_VERSIONS,
-        "nvidia-nccl-cu13==2.30.7",
+        "nvidia-nccl-cu13==2.31.2",
     )
     assert report["status"] == "fail"
 

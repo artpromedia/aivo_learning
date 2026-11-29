@@ -41,14 +41,14 @@ from typing import Any
 API_KEY_IS_SOLE_CONTROL = False
 
 #: The vLLM release the canonical serving image pins and its security floor.
-#: v0.31.0 fixes GHSA-gx7p-2j49-hfq4 (the floor); v0.32.0 fixes
-#: GHSA-h3rc-j82p-2c3h and GHSA-6757-hggm-hp2w (the pin). v0.17.0 was the first release whose model
+#: v0.33.0 fixes GHSA-q9v9-qpjp-fc24 and GHSA-5r3c-5x4v-8gjh in addition
+#: to earlier advisories. v0.17.0 was the first release whose model
 #: registry carries Qwen3_5ForConditionalGeneration and
 #: Qwen3_5MoeForConditionalGeneration (verified against the upstream tags
 #: 2026-09-11; v0.8.5 .. v0.16.0 have neither). The argv below is written in
 #: the flag vocabulary of PINNED_VLLM_TAG — an older image rejects it.
-PINNED_VLLM_TAG = "v0.32.0"
-MIN_VLLM_VERSION_FOR_POOLS = "0.31.0"
+PINNED_VLLM_TAG = "v0.33.0"
+MIN_VLLM_VERSION_FOR_POOLS = "0.33.0"
 
 #: Request logging OFF. vLLM removed `--disable-log-requests`; the option is
 #: now a BooleanOptionalAction whose explicit negative this is, so the posture
