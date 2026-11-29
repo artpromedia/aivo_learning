@@ -37,3 +37,43 @@ tags: [learner, screen-certification]
     visible:
       id: '(learner-home-root|home-safe-root|home-presym-root|today-plan-root|today-tasks)'
     timeout: 30000
+- openLink: aivo://learner/calm?tool=aac_need
+- extendedWaitUntil:
+    visible:
+      id: calm-aac-board
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: calm-need-water
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: calm-need-water
+- scrollUntilVisible:
+    element:
+      id: calm-aac-chosen
+      text: 'I need Water\.'
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: calm-need-im_okay
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: calm-need-im_okay
+- assertNotVisible:
+    id: calm-aac-chosen
+- scrollUntilVisible:
+    element:
+      id: calm-back-to-hub
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: calm-back-to-hub
+- tapOn:
+    id: calm-back-home
+- extendedWaitUntil:
+    visible:
+      id: '(learner-home-root|home-safe-root|home-presym-root|today-plan-root|today-tasks)'
+    timeout: 30000
