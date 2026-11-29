@@ -2838,6 +2838,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
    * the generic "unknown" dead end instead of the signed-in collaboration
    * surface that can show them the exact outcome. Recognition only — the
    * consumed token cannot accept anything (family-svc gates on status).
+   *
+   * Private family offers (adult_journey_invitations) and district guardian
+   * contact requests (adult_guardian_contact_requests) sit under tenant row
+   * security, and this bearer-less preview has no tenant to set. They are
+   * checked through invitation_offer_token_exists (migration 0471), a
+   * SECURITY DEFINER function that answers one boolean and nothing else.
+   * Without it a private offer and a garbage token were indistinguishable,
+   * so the web gate had to send both to sign-in (staging #1251).
    */
   async function collaborationTokenExists(db: any, token: string): Promise<boolean> {
     const tokenHash = hashInviteToken(token);
@@ -2850,12 +2858,38 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         OR EXISTS (SELECT 1 FROM learner_parents WHERE token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM access_invitations WHERE token_hash = ${tokenHash} OR consumed_token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM collaboration_invites WHERE token = ${token})
+        OR public.invitation_offer_token_exists(${tokenHash})
       ) AS is_collab
     `);
     const rows = Array.isArray(result) ? result : (result?.rows ?? []);
     return Boolean(rows[0]?.is_collab);
   }
 
+  /**
+   * Invite token contract for GET /api/auth/invite/:token and
+   * POST /api/auth/accept-invite. Every failure body is
+   * `{ error: <copy> }`, plus `code` only where listed. No failure body ever
+   * carries invite, tenant, school, learner or recipient data.
+   *
+   *   200            identity invite (district_admin_invites): the preview
+   *                  returns its display fields; accept creates the account.
+   *   404 + code NOT_IDENTITY_INVITE
+   *                  a non-identity store holds the token: teacher, seat,
+   *                  access (live or consumed) or legacy collaboration
+   *                  invites, private family offers, or guardian contact
+   *                  requests. Same copy as the plain 404. The web gate
+   *                  routes the holder to the signed-in collaboration surface.
+   *   404, no code   no store holds the token. Terminal "unknown"; callers
+   *                  must not treat it as a possible private offer.
+   *   400, no code   shape only: the route schema rejected the token (for
+   *                  example shorter than 16 characters). A well-formed token
+   *                  that no store holds is a 404, never a 400.
+   *   403 + code REVOKED   identity invite revoked.
+   *   409, no code   identity invite already accepted.
+   *   410, no code   identity invite expired.
+   *   429, no code   per-IP-hash preview limit (Retry-After set). Checked
+   *                  before any lookup, so it says nothing about the token.
+   */
   async function lookupValidInvite(db: any, token: string): Promise<InviteLookup> {
     const tokenHash = hashInviteToken(token);
     const [invite] = await db

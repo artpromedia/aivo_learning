@@ -3291,6 +3291,13 @@
       "when": 1795564800033,
       "tag": "0470_lesson_studio_force_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 470,
+      "version": "7",
+      "when": 1795564800034,
+      "tag": "0471_invitation_offer_token_exists",
+      "breakpoints": true
     }
   ]
 }
