@@ -1007,6 +1007,17 @@
       "locked": "Un adulto lo eligió por ti",
       "schoolLocked": "Tu escuela lo configuró",
       "current": "Estás usando {locale}"
+    },
+    "literacy": {
+      "title": "Lecciones de lectoescritura",
+      "statement": {
+        "reading_speech_writing": "Las lecciones de lectura, escritura y habla se imparten en {language}."
+      },
+      "settingsDetail": "Esto no cambia con los idiomas que elijas aquí. Los menús, los botones y los mensajes siguen tu configuración de idioma.",
+      "lessonDetail": "Los menús y los botones siguen en {yourLanguage}.",
+      "languageName": {
+        "en": "inglés"
+      }
     }
   },
   "auth": {

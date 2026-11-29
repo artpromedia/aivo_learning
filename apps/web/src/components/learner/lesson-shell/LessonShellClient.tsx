@@ -25,6 +25,8 @@ import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { LiteracyLanguageLessonNote } from "@/components/i18n/LiteracyLanguageNote";
+import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/literacy/literacy-language";
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
 import { useAACTarget } from "@aivo/aac-bridge";
@@ -1038,9 +1040,18 @@ export function LessonShellClient({
       : meterKind === "feeling"
         ? t("masteryFeeling")
         : t("mastery");
+  // E2E-13: a literacy lesson is taught in English by policy (option A), not
+  // as a temporary fallback. For a learner who reads AIVO, or asked for the
+  // lesson, in another language, say that instead of "in English right now".
+  const literacyLanguageNote = showsLiteracyLanguageInLesson({
+    tutorSlug: tutor.slug,
+    locale: readsAnotherLanguage(locale) ? locale : view.languageState?.requestedLocale,
+  })
+    ? <LiteracyLanguageLessonNote yourLanguage={languageName(locale)} />
+    : null;
   // Only a real server-reported fallback produces a line. No languageState,
   // or a serve that matched what was asked for, renders nothing at all.
-  const languageFallbackLine = view.languageState?.fallbackApplied
+  const languageFallbackLine = view.languageState?.fallbackApplied && !literacyLanguageNote
     ? t("languageFallback", { language: languageName(view.languageState.requestedLocale) })
     : null;
   const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
@@ -1691,7 +1702,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1762,6 +1773,7 @@ export function LessonShellClient({
                 differ we say so plainly. We never label English content with
                 another language's name, and when the server says nothing
                 about language, neither does this. */}
+            {literacyLanguageNote}
             {languageFallbackLine && (
               <p
                 role="status"

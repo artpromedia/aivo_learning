@@ -953,6 +953,17 @@
       "locked": "Un adulte l'a choisie pour toi",
       "schoolLocked": "Ton école l'a définie",
       "current": "Tu utilises {locale}"
+    },
+    "literacy": {
+      "title": "Leçons de lecture et d'écriture",
+      "statement": {
+        "reading_speech_writing": "Les leçons de lecture, d'écriture et d'expression orale sont données en {language}."
+      },
+      "settingsDetail": "Cela ne change pas selon les langues que vous choisissez ici. Les menus, les boutons et les messages suivent vos paramètres de langue.",
+      "lessonDetail": "Les menus et les boutons restent en {yourLanguage}.",
+      "languageName": {
+        "en": "anglais"
+      }
     }
   },
   "auth": {

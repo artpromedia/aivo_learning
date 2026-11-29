@@ -1005,6 +1005,17 @@
       "locked": "A grown-up set this for you",
       "schoolLocked": "Your school set this",
       "current": "You're using {locale}"
+    },
+    "literacy": {
+      "title": "Literacy lessons",
+      "statement": {
+        "reading_speech_writing": "Reading, writing and speech lessons are taught in {language}."
+      },
+      "settingsDetail": "This does not change with the languages you choose here. Menus, buttons and messages follow your language settings.",
+      "lessonDetail": "Menus and buttons stay in {yourLanguage}.",
+      "languageName": {
+        "en": "English"
+      }
     }
   },
   "demo": {

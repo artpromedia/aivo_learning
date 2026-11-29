@@ -953,6 +953,17 @@
       "locked": "어른이 정해 주었어요",
       "schoolLocked": "학교에서 정했어요",
       "current": "{locale}을(를) 사용하고 있어요"
+    },
+    "literacy": {
+      "title": "읽기·쓰기 수업",
+      "statement": {
+        "reading_speech_writing": "읽기, 쓰기, 말하기 수업은 {language}(으)로 진행됩니다."
+      },
+      "settingsDetail": "여기에서 선택하는 언어에 따라 바뀌지 않습니다. 메뉴, 버튼, 메시지는 언어 설정을 따릅니다.",
+      "lessonDetail": "메뉴와 버튼은 계속 {yourLanguage}(으)로 보여요.",
+      "languageName": {
+        "en": "영어"
+      }
     }
   },
   "auth": {

@@ -953,6 +953,17 @@
       "locked": "由家长为你设置",
       "schoolLocked": "由你的学校设置",
       "current": "你正在使用{locale}"
+    },
+    "literacy": {
+      "title": "读写课程",
+      "statement": {
+        "reading_speech_writing": "阅读、写作和口语课程以{language}授课。"
+      },
+      "settingsDetail": "这不会随您在此处选择的语言而改变。菜单、按钮和消息会遵循您的语言设置。",
+      "lessonDetail": "菜单和按钮仍然使用{yourLanguage}。",
+      "languageName": {
+        "en": "英语"
+      }
     }
   },
   "auth": {

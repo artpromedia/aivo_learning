@@ -953,6 +953,17 @@
       "locked": "おとなの人が決めました",
       "schoolLocked": "学校が決めました",
       "current": "{locale}を使っています"
+    },
+    "literacy": {
+      "title": "読み書きのレッスン",
+      "statement": {
+        "reading_speech_writing": "読む・書く・話すのレッスンは{language}で行います。"
+      },
+      "settingsDetail": "ここで選ぶ言語によって変わることはありません。メニュー、ボタン、メッセージは言語設定に従います。",
+      "lessonDetail": "メニューとボタンは{yourLanguage}のままです。",
+      "languageName": {
+        "en": "英語"
+      }
     }
   },
   "auth": {

@@ -953,6 +953,17 @@
       "locked": "Ein Erwachsener hat das für dich festgelegt",
       "schoolLocked": "Deine Schule hat das festgelegt",
       "current": "Du verwendest {locale}"
+    },
+    "literacy": {
+      "title": "Lese- und Schreiblektionen",
+      "statement": {
+        "reading_speech_writing": "Lektionen zu Lesen, Schreiben und Sprechen werden auf {language} unterrichtet."
+      },
+      "settingsDetail": "Das ändert sich nicht mit den Sprachen, die Sie hier wählen. Menüs, Schaltflächen und Nachrichten folgen Ihren Spracheinstellungen.",
+      "lessonDetail": "Menüs und Schaltflächen bleiben auf {yourLanguage}.",
+      "languageName": {
+        "en": "Englisch"
+      }
     }
   },
   "auth": {

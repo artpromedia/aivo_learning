@@ -953,6 +953,17 @@
       "locked": "اختارها لك شخص بالغ",
       "schoolLocked": "حدّدتها مدرستك",
       "current": "أنت تستخدم {locale}"
+    },
+    "literacy": {
+      "title": "دروس القراءة والكتابة",
+      "statement": {
+        "reading_speech_writing": "تُقدَّم دروس القراءة والكتابة والتحدث باللغة {language}."
+      },
+      "settingsDetail": "لا يتغير ذلك باللغات التي تختارها هنا. تتبع القوائم والأزرار والرسائل إعدادات اللغة لديك.",
+      "lessonDetail": "تبقى القوائم والأزرار بلغة {yourLanguage}.",
+      "languageName": {
+        "en": "الإنجليزية"
+      }
     }
   },
   "auth": {
