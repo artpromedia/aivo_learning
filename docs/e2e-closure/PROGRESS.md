@@ -31,17 +31,17 @@
 | Package | Wave | Agent | WIP / Target Branch | Status | Finding IDs | Last Receipt |
 |---|---|---|---|---|---|---|
 | AG-0 | 0 | Antigravity | `release/e2e-closure` | Active (branch & ruleset live; watching Devin/Codex/Claude; ledger & `.env.e2e.local` pending) | all, N-05 | — |
-| AG-3 | 0+ | Antigravity | `release/e2e-closure` | Ready to dispatch once `ci.yml` green (strict verify needs 1-line `ai-svc` `/health` `sha` + `.env.e2e.local`) | E2E-03, N-10 | — |
+| AG-3 | 0+ | Antigravity | `release/e2e-closure` | Ready to dispatch once `ci.yml` green & `.env.e2e.local` provided (all 37 HTTP surfaces now report `sha` on `/health`) | E2E-03, N-10 | — |
 | AG-2 | 1–2 | Antigravity | `release/e2e-closure` | Blocked on AG-3 (will run via CI/EAS Maestro `mobile-e2e.yml`; CX-5 & CC-1 mobile flows merged) | E2E-03 (mobile rows) | — |
 | AG-1 | 3+ | Antigravity | `release/e2e-closure` | Not started (runs after every merge & final wave) | E2E-03, all | — |
 | DV-1 | 0 (hotfix) | Devin | `wip/devin/dv-1-guard`, `wip/devin/dv-1a-rollback`, `wip/devin/dv-1b-extension` -> `hotfix/dv-1-*` | PRs open against `main`: #515 (`dv-1-guard`), #516 (`dv-1a-rollback`), #517 Draft (`dv-1b-extension`, DO NOT MERGE BEFORE 2026-12-03 UTC); earlier runs cancelled externally — needs rerun if desired | E2E-01, N-01, N-04 | Local 23/23 + window gate OK |
 | DV-4 | 0 | Devin | `wip/devin/dv-4-candidate-tooling` (`132c8eda`) | Merged `--no-ff` into `release/e2e-closure` (`a9d36269`) | E2E-03, N-10 | Local 15/15 passed |
 | DV-2 | 1 | Devin | `wip/devin/dv-2` | Blocked on Cloudflare+ admin access & staging Vault access (D3 = Cloudflare+) | E2E-04 | — |
 | DV-3 | 1–3 | Devin | `wip/devin/dv-3` | Blocked on RunPod API key + human gates | E2E-01 (long term), N-06 | — |
-| CC-1 | 1 | Claude Code | `claude/zen-galileo-rg8mhj` (`1860d901`) | Merged `--no-ff` into `release/e2e-closure` (`2c5221b7`); 2 Maestro flows tagged `unscheduled` (run by file); mobile typed entry still opens lesson shell; 9 non-English translations need native review | E2E-02 | Local 54 journeys, 61/61 e2e-plan, 0 claims findings; CI dispatched |
-| CC-2 | 1 | Claude Code | `claude/zen-galileo-rg8mhj` (`dd11283a`) | Merged `--no-ff` into `release/e2e-closure` (`2c5221b7`) | E2E-12 | Claude ai-svc 3612 passed; CI dispatched |
+| CC-1 | 1 | Claude Code | `claude/zen-galileo-rg8mhj` (`1860d901`) + `wip/claude-code/n-10a` (`6a9690cb`) | Merged `--no-ff` into `release/e2e-closure` (`2c5221b7` + surface-contract fix); 2 Maestro flows tagged `unscheduled` (run by file); mobile typed entry still opens lesson shell; 9 non-English translations need native review | E2E-02 | Local `check-prod-surface-contract` 0 findings (524 defs), 54 journeys, 61/61 e2e-plan, 0 claims findings; CI dispatched |
+| CC-2 | 1 | Claude Code | `claude/zen-galileo-rg8mhj` (`dd11283a`) | Merged `--no-ff` into `release/e2e-closure` (`2c5221b7`) | E2E-12 | Claude ai-svc 3,619 passed; CI dispatched |
 | CC-3 | 1–2 | Claude Code | `claude/zen-galileo-rg8mhj` (`1b499211`) | Phase 1 triage merged `--no-ff` (`2c5221b7`); Phase 2 awaiting legal decisions (`audit-svc` retention + triage rows) & staging rowcount SQL | E2E-06 | Local triage & inventory tests passed |
-| CC-4 | 2 | Claude Code | `claude/zen-galileo-rg8mhj` (`1860d901`) | Parts A & B merged `--no-ff` (`2c5221b7`); lead registered 2 new DB suites in `db-certification-manifest.json` | E2E-07, E2E-10, E2E-11, E2E-13 | `db-certification check-manifest` PASS; CI dispatched |
+| CC-4 | 2 | Claude Code | `claude/zen-galileo-rg8mhj` (`1860d901`) | Parts A & B merged `--no-ff` (`2c5221b7`); lead registered 2 new DB suites in `db-certification-manifest.json` (`2ff045c2`) | E2E-07, E2E-10, E2E-11, E2E-13 | `db-certification check-manifest` PASS; CI dispatched |
 | CX-1 | 1 | Codex | `wip/codex/cx-1` (`fd4dffef`) | Merged `--no-ff` into `release/e2e-closure` (`73e7f1a6`); Claude fixed `LearnerPlanManager.test.tsx` catalog typing (`1860d901`) | E2E-08, E2E-09, N-02, N-03 | Codex PG tests passed; CI dispatched |
 | CX-2 | 2 | Codex | `wip/codex/cx-2` (`d060e7a0`) | Merged `--no-ff` into `release/e2e-closure` (`3ca09bb2`); 36 canonical-boundary findings remain open for follow-up | E2E-05 | Codex unit/S12 tests passed; CI dispatched |
 | CX-3 | 1 | Codex | `wip/codex/cx-3` (`279ed8c7`) | Merged `--no-ff` into `release/e2e-closure` (`b65cc5c7`); note: align doc date `Dec 19` -> `Dec 17` once DV-1b merges Dec 3 | E2E-16 | Local claims gate 0 findings (357 files) + store copy lint 84/84 PASS |
@@ -52,7 +52,7 @@
 
 | ID | Severity | Finding | Owner | Status |
 |---|---|---|---|---|
-| N-10 | P1 (blocks AG-3 strict verify) | 27 of 37 HTTP apps/services omit `sha` from their `/health` response (flagged by Devin in DV-4). Also `apps/shop/Dockerfile` and `apps/help-center/Dockerfile` lacked `ENV GIT_SHA=${GIT_COMMIT}`, and `docker/Dockerfile.python-service` exported `GIT_COMMIT` rather than `GIT_SHA`. | **N-10b (Codex):** Merged `--no-ff` (`55c46692`, 17 apps/services + Help Center & Shop Dockerfiles). **N-10a (Claude Code):** Merged `--no-ff` (`15d890cf`, `Dockerfile.python-service` + 4 Python & 4 Node services). **Remaining (1 service):** `ai-svc` `/health` still omits `sha` — assign 1-line follow-up to Claude Code. | Nearly closed (1 service left: `ai-svc`) |
+| N-10 | P1 (blocks AG-3 strict verify) | 27 of 37 HTTP apps/services omitted `sha` from their `/health` response (flagged by Devin in DV-4). Also `apps/shop/Dockerfile` and `apps/help-center/Dockerfile` lacked `ENV GIT_SHA=${GIT_COMMIT}`, and `docker/Dockerfile.python-service` exported `GIT_COMMIT` rather than `GIT_SHA`. | **N-10b (Codex):** Merged `--no-ff` (`55c46692`, 17 apps/services + Help Center & Shop Dockerfiles). **N-10a (Claude Code):** Merged `--no-ff` (`15d890cf` + `6a9690cb`, `Dockerfile.python-service` + 5 Python services incl. `ai-svc` + 4 Node services). | Code complete (all 37 HTTP surfaces covered; closes on AG-3 strict verify receipt) |
 
 ## Hotfix Lane (`DV-1` -> `main`)
 
@@ -81,9 +81,9 @@ _None recorded yet (`E2E-M01`+ will be added when `AG-2` runs)._
 - **Integrated into `release/e2e-closure` via `--no-ff` (Step 5):**
   - Devin: `DV-4` (`a9d36269`).
   - Codex: `N-10b` (`55c46692`), `CX-1` (`73e7f1a6`), `CX-3` (`b65cc5c7`), `CX-5` (`505f6e8c`), `CX-2` (`3ca09bb2`), `CX-4` (`b81504d3`).
-  - Claude Code: `N-10a` (`15d890cf`), `CC-1..CC-4` (`2c5221b7`).
-  - Lead integration fix: registered CC-4b's two new DB-marked test suites (`learning-svc: tests/e2e10-p4-first-lesson.integration.test.ts` and `recommendation-svc: src/__tests__/placement-consent-reminders.db.test.ts`) in `scripts/ci/db-certification-manifest.json`.
-  - Local gates verified on combined tree: `check-journey-manifest.mjs` (54 journeys, `r2026-11-29.1`), `e2e-journey-coverage.test.ts` (3/3), `e2e-journey-coverage.mjs` (17 mapped, 9 exceptions), `e2e-plan.test.ts` (61/61), `audit-maestro-flows.mjs` (PASS), `lint-store-copy.mjs` (84/84), `check-public-claims.mjs` (357 files, 0 findings), `db-certification.mjs check-manifest` (PASS), DV-4 tests (15/15).
+  - Claude Code: `N-10a` (`15d890cf`), `CC-1..CC-4` (`2c5221b7`), `N-10a ai-svc sha + CC-1 surface-contract fix` (`6a9690cb`).
+  - Lead integration fix (`2ff045c2`): registered CC-4b's two new DB-marked test suites (`learning-svc: tests/e2e10-p4-first-lesson.integration.test.ts` and `recommendation-svc: src/__tests__/placement-consent-reminders.db.test.ts`) in `scripts/ci/db-certification-manifest.json`.
+  - Local gates verified on combined tree: `check-prod-surface-contract.mjs` (524 api defs, 0 findings), `check-journey-manifest.mjs` (54 journeys, `r2026-11-29.1`), `e2e-journey-coverage.test.ts` (3/3), `e2e-journey-coverage.mjs` (17 mapped, 9 exceptions), `e2e-plan.test.ts` (61/61), `audit-maestro-flows.mjs` (PASS), `lint-store-copy.mjs` (84/84), `check-public-claims.mjs` (357 files, 0 findings), `db-certification.mjs check-manifest` (PASS), DV-4 tests (15/15).
 - **Governance / Step 9 watch alert (outside Antigravity):**
   - No unauthorized commits on `release/e2e-closure`, `hotfix/*`, or `main`.
   - External Draft PR `#518` (`integration/e2e-model-ci-fe8c7d` -> `main`, opened `2026-11-29T02:43:31Z`) consolidated `release/e2e-closure@ee3b2743` + `hotfix/dv-1-*` + `#512`–`#514` (predates Claude Code's `N-10a` and `CC-1..CC-4` merges). Earlier CI runs on `release/e2e-closure` and `hotfix/dv-1-*` were cancelled externally. Holding AG-0 Step 8 Draft PR from `release/e2e-closure` until owner confirms whether to keep `#518` or use `release/e2e-closure` as the single Draft PR.
