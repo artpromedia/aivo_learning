@@ -150,7 +150,7 @@ Merged (`26ae2c88`). Detail and real output: `docs/e2e-closure/handoffs/cc-1-mob
 - Maestro: `apps/mobile/.maestro/flows/homework-typed-entry-guided.yaml`, `homework-photo-unavailable-typed-entry.yaml`. Written, not run. Tagged `unscheduled` in `apps/mobile/scripts/e2e-plan.mjs` because the `learner-work` group has no room in its lease window; the lead runs them by file (commands in `apps/mobile/.maestro/README.md`) and decides where they get a lane.
 - `scripts/check-mobile-parity-strict.mjs`: two allowlist entries. Mobile reads the same capabilities route through its own hook, which the audit cannot see.
 
-On the merged tree in this container: mobile `tsc --noEmit` exit 0; `npm test` 1538 tests, 1538 pass after the parity entries (1 failed before them); `check-journey-manifest.mjs` exit 0; `e2e-journey-coverage.mjs` "17 journeys flow-mapped, 9 documented exceptions"; web `tsc` exit 0; `i18n:check --strict` 0 issues.
+On the merged tree in this container: mobile `tsc --noEmit` exit 0; `npm test` 1538 tests, 1537 pass, 1 fail before the parity entries (the fail was `read-parity.test.ts`); after them `read-parity.test.ts` passes 25/25 and `check-mobile-parity-strict.mjs` reports 0 findings (the full suite was not re-run); `check-journey-manifest.mjs` exit 0; `e2e-journey-coverage.mjs` "17 journeys flow-mapped, 9 documented exceptions"; web `tsc` exit 0; `i18n:check --strict` 0 issues.
 
 ## 9. Open questions
 
