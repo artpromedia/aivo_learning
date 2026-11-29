@@ -749,6 +749,8 @@ export interface UnifiedEnvelopeGateInput {
   citedSourceChunkIds?: readonly CitedSourceChunk[];
   objectiveReference?: { texts: readonly (string | null | undefined)[]; locale?: string | null } | null;
   activity?: ActivityContractGateInput | null;
+  /** The served lesson is hand-authored (see RunGroundingGatesInput.authoredContent). Omitted means generated. */
+  authoredContent?: boolean;
   /** Pluggable WS9 red-team review agent — fail closed if missing, throws, or rejects. */
   reviewEnvelope?: EnvelopeReviewAgent | null;
   /** Further serve-path checks stamped with the rest (e.g. the LS4 participation gate); a failed one fails the envelope. */
@@ -795,6 +797,7 @@ export async function runUnifiedEnvelopeGates(
       : null,
     activity: input.activity ?? null,
     learnerContextDisclosure: input.disclosure ?? null,
+    authoredContent: input.authoredContent === true,
   });
 
   const groundingVerdicts = [...groundingResult.verdicts];
