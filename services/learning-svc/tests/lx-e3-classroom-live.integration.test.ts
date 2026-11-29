@@ -87,7 +87,7 @@ interface Fixture {
 }
 
 let counter = 0;
-async function seed(): Promise<Fixture> {
+async function seed(rosterSize = 3): Promise<Fixture> {
   const stamp = `${Date.now()}-${++counter}-${Math.random().toString(16).slice(2, 6)}`;
   const { tenants, users, learners, schools, classrooms, classroomEnrollments } = schema;
   const [t] = await db.insert(tenants).values({ name: `e3-${stamp}`, type: "B2B_SCHOOL" }).returning();
@@ -113,6 +113,7 @@ async function seed(): Promise<Fixture> {
     return { learnerId: l.id, userId: u.id, name, token: await sign({ sub: u.id, tenantId: t.id, role: "LEARNER" }) };
   };
   const ls = [await mkLearner("Ada Synthetic"), await mkLearner("Ben Synthetic"), await mkLearner("Cy Synthetic")];
+  for (let index = ls.length; index < rosterSize; index++) ls.push(await mkLearner(`Student ${index} Synthetic`));
   const learnerB = await mkLearner("Dee Synthetic");
   for (const l of ls) await db.insert(classroomEnrollments).values({ classroomId: classA.id, learnerId: l.learnerId });
   await db.insert(classroomEnrollments).values({ classroomId: classB.id, learnerId: learnerB.learnerId });
@@ -172,15 +173,23 @@ async function command(token: string, sessionId: string, body: Record<string, un
 const me = (token: string, sessionId: string) => call(token, "GET", `/api/learning/classroom-sessions/${sessionId}/me`);
 
 test("A10: class isolation, co-teacher scope from school admin, enrollment removal, foreign tenant", { skip: SKIP }, async () => {
-  const f = await seed();
+  const f = await seed(30);
   const classes = await call(f.teacherA.token, "GET", "/api/learning/teacher/classes");
   assert.equal(classes.status, 200);
-  assert.deepEqual(classes.body.classes.map((c: any) => [c.classroomId, c.role, c.rosterCount]), [[f.classA, "lead", 3]]);
+  assert.deepEqual(classes.body.classes.map((c: any) => [c.classroomId, c.role, c.rosterCount]), [[f.classA, "lead", 30]]);
+  const originalRoster = await call(f.teacherA.token, "GET", `/api/learning/classes/${f.classA}/roster`);
+  assert.equal(originalRoster.status, 200);
+  assert.deepEqual(originalRoster.body.learners.map((l: any) => l.learnerId).sort(), f.learners.map((l) => l.learnerId).sort());
 
   assert.equal((await call(f.teacherA.token, "GET", `/api/learning/classes/${f.classB}/roster`)).body.error.code, "not_class_teacher");
   const foreign = await call(f.teacherA.token, "GET", `/api/learning/classes/${f.foreignClass}/roster`);
   assert.equal(foreign.status, 404);
   assert.equal(foreign.body.error.code, "classroom_not_found");
+  const [otherSchool] = await db.insert(schema.schools).values({ tenantId: f.tenantId, name: "Another E3 School" }).returning();
+  const [anotherSchoolClass] = await db.insert(schema.classrooms).values({
+    tenantId: f.tenantId, schoolId: otherSchool.id, teacherId: f.teacherB.id, name: "Another School Class",
+  }).returning();
+  assert.equal((await call(f.teacherA.token, "GET", `/api/learning/classes/${anotherSchoolClass.id}/roster`)).status, 403);
 
   // Co-teacher: nothing until a school admin adds them; a teacher cannot self-grant.
   assert.equal((await call(f.coTeacher.token, "GET", `/api/learning/classes/${f.classA}/roster`)).status, 403);
@@ -191,9 +200,15 @@ test("A10: class isolation, co-teacher scope from school admin, enrollment remov
   const coRoster = await call(f.coTeacher.token, "GET", `/api/learning/classes/${f.classA}/roster`);
   assert.equal(coRoster.status, 200);
   assert.equal(coRoster.body.role, "co_teacher");
-  assert.equal(coRoster.body.learners.length, 3);
+  assert.equal(coRoster.body.learners.length, 30);
+  const coTeacher = { sub: f.coTeacher.id, tenantId: f.tenantId };
+  assert.deepEqual((await schema.listTeacherLearnerIds(db, coTeacher)).sort(), f.learners.map((l) => l.learnerId).sort());
   const coClasses = await call(f.coTeacher.token, "GET", "/api/learning/teacher/classes");
   assert.deepEqual(coClasses.body.classes.map((c: any) => c.role), ["co_teacher"]);
+  const retained = f.learners[0];
+  await db.insert(schema.classroomEnrollments).values({ classroomId: f.classB, learnerId: retained.learnerId });
+  const secondClass = await call(f.schoolAdmin.token, "PUT", `/api/learning/classes/${f.classB}/co-teachers/${f.coTeacher.id}`);
+  assert.equal(secondClass.status, 201, JSON.stringify(secondClass.body));
 
   // A co-teacher can run class commands while scoped …
   const assignment = await createAssignment(f);
@@ -201,6 +216,7 @@ test("A10: class isolation, co-teacher scope from school admin, enrollment remov
   assert.equal((await command(f.coTeacher.token, sessionId, { kind: "pause_class" })).status, 201);
   // … and loses them the moment the school admin removes the scope.
   assert.equal((await call(f.schoolAdmin.token, "DELETE", `/api/learning/classes/${f.classA}/co-teachers/${f.coTeacher.id}`)).body.status, "removed");
+  assert.deepEqual((await schema.listTeacherLearnerIds(db, coTeacher)).sort(), [retained.learnerId, f.learnerB.learnerId].sort());
   assert.equal((await command(f.coTeacher.token, sessionId, { kind: "resume_class" })).status, 403);
   assert.equal((await call(f.coTeacher.token, "GET", `/api/learning/classroom-sessions/${sessionId}/signals`)).status, 403);
   // Teacher B (another class, same school) never sees this session.

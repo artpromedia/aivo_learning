@@ -8,5 +8,11 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 90_000,
-  use: { baseURL: process.env.E2E_BASE_URL, storageState: process.env.E2E_PARENT_STORAGE_STATE },
+  use: {
+    baseURL: process.env.E2E_BASE_URL,
+    storageState: process.env.E2E_PARENT_STORAGE_STATE,
+    launchOptions: process.env.E2E_CHROMIUM_PATH
+      ? { executablePath: process.env.E2E_CHROMIUM_PATH }
+      : {},
+  },
 });

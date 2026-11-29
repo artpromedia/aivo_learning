@@ -396,12 +396,13 @@ export const listRosterMappingsSchema = {
 
 const healthResponseSchema = {
   type: "object",
-  required: ["status", "service", "timestamp"],
+  required: ["status", "service", "timestamp", "sha"],
   additionalProperties: true,
   properties: {
     status: { type: "string" },
     service: { type: "string" },
     timestamp: { type: "string", format: "date-time" },
+    sha: { type: ["string", "null"] },
   },
 } as const;
 
@@ -410,4 +411,10 @@ export const healthSchema = {
   operationId: "integrationsHealth",
   summary: "Service health probe",
   response: { 200: healthResponseSchema },
+} as const;
+
+export const healthRootSchema = {
+  ...healthSchema,
+  operationId: "integrationsHealthRoot",
+  summary: "GET /health",
 } as const;

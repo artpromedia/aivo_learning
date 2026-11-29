@@ -953,6 +953,17 @@
       "locked": "由家长为你设置",
       "schoolLocked": "由你的学校设置",
       "current": "你正在使用{locale}"
+    },
+    "literacy": {
+      "title": "读写课程",
+      "statement": {
+        "reading_speech_writing": "阅读、写作和口语课程以{language}授课。"
+      },
+      "settingsDetail": "这不会随您在此处选择的语言而改变。菜单、按钮和消息会遵循您的语言设置。",
+      "lessonDetail": "菜单和按钮仍然使用{yourLanguage}。",
+      "languageName": {
+        "en": "英语"
+      }
     }
   },
   "auth": {
@@ -3459,7 +3470,14 @@
           "chip": "你自己选的",
           "keyword": "根据你写的",
           "fallback": "最接近的猜测"
-        }
+        },
+        "photoUnavailableLine": "现在无法读取照片。请输入你的作业，或上传带文字的 PDF。",
+        "photoUnavailableLineNoTyping": "现在无法读取照片。请上传带文字的 PDF，或选择科目。",
+        "typedSend": "发送我的作业",
+        "typedSending": "正在准备你的作业…",
+        "typedSendError": "没有发送成功。你写的内容还在，可以再试一次。",
+        "typedNoQuestion": "我没有在里面找到问题。请检查一下文字，再发送一次。",
+        "typedRetry": "再试一次"
       },
       "a11y": {
         "progressMeter": "技能掌握进度",
@@ -6808,7 +6826,14 @@
         "assisted": "辅助练习·排除在独立掌握之外",
         "subjectHomework": "{subject}作业",
         "guidedQuestions": "问题：{count}·指导导师练习",
-        "runsLabel": "导师课程和练习"
+        "runsLabel": "导师课程和练习",
+        "helperTitle": "作业助手目前无法做到的事",
+        "helperPhotoOff": "照片读取暂时关闭。{name} 可以输入作业，或上传带文字的 PDF。",
+        "helperChatNeedsPermission": "作业聊天需要您的许可。请在“隐私与数据”中为 {name} 开启合作方 AI。",
+        "helperChatPrivacyLink": "打开隐私与数据",
+        "helperChatOff": "作业聊天现在不可用。{name} 仍可以按步骤继续完成。",
+        "helperChatUnchecked": "暂时无法检查作业聊天。请稍后再试。",
+        "helperStatusUnavailable": "暂时无法检查作业助手现在能做什么。"
       },
       "iep": {
         "accommodations": "生效中的支持措施",
@@ -17561,16 +17586,16 @@
         "seatsParentsOnly": "{parent} 个家长账号 — 无额外照护团队席位",
         "seatsEach": "{each, plural, other {照护者、教师和治疗师各 # 个关护团队席位}}",
         "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}",
-        "homeworkNotIncluded": "AI 作业助手包含在付费方案中",
-        "homeworkMonthlyMinutes": "AI 作业助手：每月 {minutes} 分钟活跃时长",
-        "homeworkUnlimited": "不限时 AI 作业助手",
+        "homeworkNotIncluded": "作业助手目前不可用",
+        "homeworkMonthlyMinutes": "作业助手仅对符合条件的账号开放。可用时，方案包含每月 {minutes} 分钟的使用时间。",
+        "homeworkUnlimited": "作业助手仅对符合条件的账号开放",
         "iepReportsNone": "家长 IEP 进展报告包含在付费方案中",
         "iepReportsMonthly": "每月家长 IEP 进展报告与建议",
         "iepReportsWeekly": "每周家长 IEP 进展报告与建议",
         "seatsParentsAndCaregivers": "{parent} 个家长账号 + {caregiver} 位额外照护者",
         "seatsFullTeam": "{parent} 个家长账号 + {caregiver} 位照护者 + {therapist} 位治疗师 + {teacher} 位可选教师"
       },
-      "proPremiumDiffBanner": "Aivo Premium 每月比 Aivo Pro 多 {diff}，包含不限时 AI 作业助手、每周家长 IEP 进展报告、全部学科，以及治疗师、可选教师和更多照护者席位。",
+      "proPremiumDiffBanner": "Aivo Premium 每月比 Aivo Pro 多 {diff}，包含每周家长 IEP 进展报告、全部学科，以及治疗师、可选教师和更多照护者席位。",
       "readExperiencesLink": "阅读来自 Aivo 试点的匿名家庭使用体验 →",
       "tryPlanFree": "免费试用 {name} {days} 天",
       "trialCardNote": "每个符合条件的家庭限一名学习者 · 无需银行卡 · 若未另行订阅，{days} 天后恢复为 Free。"
@@ -23019,6 +23044,7 @@
         "switchedToPlan": "已切换到 {plan} 套餐。",
         "managePlan": "管理学习方案",
         "managePlanSub": "查看每位学习者的方案、包含的科目和每周时长。",
+        "learnerPlanLoadFailed": "无法加载您的套餐",
         "learnerPlanKicker": "{name} 的方案",
         "trial": "试用",
         "trialEndFallback": "试用期结束时",
@@ -25305,7 +25331,9 @@
       "finishError": "现在没能保存你的会话——请再试一次。",
       "doneTitle": "作业辅导已保存！",
       "doneBody": "今天做得真棒——你在这里做的一切都保存好了。",
-      "more": "帮我做更多作业"
+      "more": "帮我做更多作业",
+      "helpAskGrownUp": "聊天帮助需要大人同意。家长或监护人可以在“隐私与数据”中允许 AI 帮助。你可以继续按步骤做题。",
+      "helpKeepWorking": "聊天帮助现在不可用。你可以继续按步骤做题，你的作业内容都还在。"
     },
     "workspace": {
       "questionCount": "第 {n} 题，共 {m} 题",
@@ -31419,6 +31447,9 @@
   "errors": {
     "offline": "您似乎已离线。请检查网络连接后重试。",
     "unreachable": "我们无法连接到 Aivo，请稍后重试。",
+    "learnerPlanSeatUnavailable": "我们无法核实学习者的席位。",
+    "learnerPlanContractUnavailable": "我们无法核实学习者的合同。",
+    "learnerPlanTierUnavailable": "我们无法核实学习者的套餐级别。",
     "unavailable": "此功能暂时不可用。您的数据是安全的，请稍后重试。",
     "timeout": "操作耗时过长，请重试。",
     "invalid": "部分信息无法接受，请检查后重试。",
@@ -37162,7 +37193,17 @@
     "skillStrand": "主题或技能链",
     "approvalStands": "原批准继续有效。",
     "followUpResponses": "记录的后续下降",
-    "recordFollowUp": "录得后续跌幅"
+    "recordFollowUp": "录得后续跌幅",
+    "placementInUseGrade": "目前课程按{level}年级水平进行。",
+    "placementInUseKindergarten": "目前课程按幼儿园大班水平进行。",
+    "placementInUseUnknown": "目前课程保持在当前水平。",
+    "placementProvisional": "此级别为暂定级别。在家长批准或拒绝这项级别建议之前，将继续使用该级别。",
+    "placementProposedGrade": "此卡片建议按{level}年级水平学习。",
+    "placementProposedKindergarten": "此卡片建议按幼儿园大班水平学习。",
+    "placementReminderOnce": "已于{date, date, medium}发送一次提醒。",
+    "placementReminderTwice": "已发送两次提醒。最近一次是在{date, date, medium}。",
+    "placementReminderNext": "下一次提醒定于{date, date, medium}。",
+    "placementEscalated": "已于{date, date, medium}告知照护团队中的其他成人，此事仍在等待决定。只有家长可以决定。"
   },
   "storyRetell": {
     "title": "故事场景",

@@ -1,0 +1,49 @@
+# The teacher owns a rostered synthetic learner with a canonical, in-force IEP
+# version, an implementation responsibility and a classroom accommodation.
+appId: com.aivo.mobile
+name: teacher-canonical-implementation
+tags:
+  - teacher
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://teacher/implementation/${MAESTRO_CX5_TEACHER_LEARNER_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "teacher-impl-plan-status"
+    timeout: 30000
+- assertVisible: ${MAESTRO_CX5_TEACHER_LEARNER_NAME}
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_TEACHER_ACCOMMODATION}
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "teacher-impl-blocker-open"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "teacher-impl-blocker-open"
+- scrollUntilVisible:
+    element:
+      id: "teacher-impl-blocker-submit"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "teacher-impl-blocker-submit"
+- extendedWaitUntil:
+    visible: "Say what's in the way so your case manager can act."
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible:
+    id: "teacher-impl-blocker-open"

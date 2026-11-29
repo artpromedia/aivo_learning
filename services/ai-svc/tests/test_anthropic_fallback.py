@@ -49,7 +49,7 @@ def bridge(monkeypatch):
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "demo")
     monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", raising=False)
     monkeypatch.delenv("AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES", raising=False)
-    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "0.02")
+    monkeypatch.setenv("AIVO_OWNED_FIRST_TIMEOUT_SECONDS", "0.02")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0.1")
     owned = AsyncMock(
         side_effect=SelfHostedUnavailable(
@@ -506,7 +506,6 @@ async def test_http_tutor_chat_serves_and_attributes_anthropic(bridge, monkeypat
         ("AIVO_ANTHROPIC_FALLBACK_MODEL", "openai/example"),
         ("AIVO_ANTHROPIC_FALLBACK_MODEL", "anthropic/unpriced"),
         ("ANTHROPIC_API_KEY", ""),
-        ("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "nan"),
         ("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "inf"),
         ("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0"),
     ],
@@ -790,3 +789,57 @@ def test_test_bridge_stops_serving_production_when_the_window_closes(monkeypatch
         "AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL", (today - timedelta(days=1)).isoformat()
     )
     assert not config.allows("tenant-a")
+
+
+def _legacy_production_env(until: str | None) -> dict[str, str]:
+    env = {
+        "AIVO_ANTHROPIC_FALLBACK_ENABLED": "true",
+        "AIVO_ANTHROPIC_FALLBACK_MODEL": MODEL,
+        "AIVO_ANTHROPIC_FALLBACK_TENANTS": "tenant-a",
+        "ANTHROPIC_API_KEY": "test-secret",
+        "NODE_ENV": "production",
+    }
+    if until is not None:
+        env["AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL"] = until
+    return env
+
+
+@pytest.mark.parametrize(
+    ("offset_days", "serves"), [(0, True), (14, True), (-1, False), (15, False), (None, False)]
+)
+def test_d1_legacy_fallback_is_time_boxed_in_production(offset_days, serves):
+    from datetime import UTC, datetime, timedelta
+
+    until = (
+        None
+        if offset_days is None
+        else (datetime.now(UTC).date() + timedelta(days=offset_days)).isoformat()
+    )
+    config = anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, _legacy_production_env(until))
+    assert (config is not None) is serves
+
+
+def test_d1_legacy_fallback_window_does_not_apply_outside_production():
+    env = {**_legacy_production_env(None), "NODE_ENV": "staging"}
+    assert anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, env) is not None
+
+
+def test_d1_invalid_legacy_configuration_still_fails_closed_after_the_window():
+    env = {**_legacy_production_env("2020-01-01"), "AIVO_ANTHROPIC_FALLBACK_MODEL": "gpt-4o"}
+    with pytest.raises(RuntimeError, match="priced anthropic/ model"):
+        anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, env)
+
+
+@pytest.mark.asyncio
+async def test_d1_running_pod_stops_legacy_egress_when_the_window_closes(bridge, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    today = datetime.now(UTC).date()
+    monkeypatch.setenv("NODE_ENV", "production")
+    monkeypatch.setenv(
+        "AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL", (today - timedelta(days=1)).isoformat()
+    )
+    with pytest.raises(SelfHostedUnavailable):
+        await complete(hosted_allowed=True)
+    bridge.owned.assert_awaited_once()
+    bridge.vendor.assert_not_awaited()

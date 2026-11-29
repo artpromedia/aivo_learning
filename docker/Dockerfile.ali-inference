@@ -33,11 +33,10 @@
 # NOTE: the FROM digest below is a PLACEHOLDER pin. The build fails closed
 # until an operator substitutes the digest they actually reviewed — CI
 # checks that no `latest`/floating tag appears here. The reviewed digest must
-# be a vllm/vllm-openai release >= v0.31.0 (target: v0.32.0, the tag
-# ml/runtime/vllm_config.py pins) to fix GHSA-gx7p-2j49-hfq4 (floor) and
-# GHSA-h3rc-j82p-2c3h / GHSA-6757-hggm-hp2w (v0.32.0). The runtime
-# checks also require the ADR 0024 Qwen3_5 architectures and the hardened
-# argv flags (--no-enable-log-requests).
+# be a vllm/vllm-openai release >= v0.33.0 (the tag
+# ml/runtime/vllm_config.py pins) to fix GHSA-q9v9-qpjp-fc24 and
+# GHSA-5r3c-5x4v-8gjh as well as earlier advisories. The runtime checks
+# also require the ADR 0024 Qwen3_5 architectures and hardened argv flags.
 
 # renovate: datasource=docker depName=vllm/vllm-openai
 ARG VLLM_BASE_IMAGE=vllm/vllm-openai@sha256:0000000000000000000000000000000000000000000000000000000000000000
@@ -57,8 +56,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
+        apt libapt-pkg6.0t64 libbrotli1 \
         dirmngr gnupg gnupg-utils gnupg2 gpg gpg-agent gpgconf gpgsm gpgv keyboxd \
         libssl3t64 openssl \
+    && for package in apt libapt-pkg6.0t64; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" ge 2.8.4ubuntu0.1 || exit 1; \
+    done \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libbrotli1)" ge 1.1.0-2ubuntu0.1 \
     && for package in dirmngr gnupg gnupg-utils gnupg2 gpg gpg-agent gpgconf gpgsm gpgv keyboxd; do \
         dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" ge 2.4.4-2ubuntu17.4 || exit 1; \
     done \
@@ -85,7 +89,7 @@ RUN python3 -m pip uninstall --yes opentelemetry-exporter-otlp-common \
     && python3 -c "import importlib.util; assert importlib.util.find_spec('opentelemetry.exporter.otlp.common') is None"
 
 COPY ml/runtime/image_dependencies.py /opt/aivo/ml/runtime/image_dependencies.py
-# Fixed versions for Critical/High findings in runs 40530271514/40552865851.
+# Fixed versions for Critical/High findings in prior scans and the 2026-11-29 rescan.
 # Preserve CUDA/kernel versions, including vLLM's documented NCCL override.
 RUN python3 -m pip install --no-cache-dir --only-binary=:all: --no-deps \
         Pillow==13.0.0 \
@@ -97,7 +101,8 @@ RUN python3 -m pip install --no-cache-dir --only-binary=:all: --no-deps \
         aiohttp==3.14.5 \
         urllib3==2.8.0 \
         filelock==4.2.4 \
-        dnspython==2.9.0 \
+        dnspython==2.9.2 \
+        pyasn1==0.6.5 \
     && python3 /opt/aivo/ml/runtime/image_dependencies.py
 
 RUN python3 -c "from importlib import import_module; \

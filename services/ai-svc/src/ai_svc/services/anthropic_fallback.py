@@ -21,6 +21,7 @@ from .hosted_vendor_window import (
     MAX_WINDOW_DAYS,
     UNTIL_ENV as HOSTED_VENDOR_UNTIL_ENV,
     hosted_vendors_permitted,
+    is_production,
 )
 
 #: Normalized purpose / prompt-family prefixes that are ALWAYS excluded from
@@ -68,7 +69,6 @@ def is_lesson_generation_purpose(purpose: str | None) -> bool:
 @dataclass(frozen=True)
 class AnthropicFallbackConfig:
     model: str
-    owned_timeout: float
     provider_timeout: float
     tenants: frozenset[str]
     cutover_tenants: frozenset[str] = frozenset()
@@ -105,6 +105,12 @@ def anthropic_fallback_config(
 
     No environment-name exception: operators may enable this in production.
     The existing owned-plane boot requirements remain in force.
+
+    D1 (E2E-01): in production the fallback is time-boxed like the test
+    bridge. Outside the hosted-vendor window (AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL,
+    inclusive UTC, at most MAX_WINDOW_DAYS ahead) a valid configuration is
+    inert (None): no learner text reaches Anthropic and callers see the
+    owned-plane outcome. Invalid configuration still fails closed first.
     """
     e = os.environ if env is None else env
     enabled = e.get("AIVO_ANTHROPIC_FALLBACK_ENABLED", "false").strip().lower()
@@ -129,10 +135,12 @@ def anthropic_fallback_config(
             raise RuntimeError(f"{name} must be greater than zero and at most {maximum}")
         return value
 
+    provider_timeout = timeout("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "30", 120)
+    if is_production(e) and not hosted_vendors_permitted(e):
+        return None
     return AnthropicFallbackConfig(
         model=model,
-        owned_timeout=timeout("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "5", 60),
-        provider_timeout=timeout("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "30", 120),
+        provider_timeout=provider_timeout,
         tenants=_parse_csv_set(e.get("AIVO_ANTHROPIC_FALLBACK_TENANTS", "")),
         cutover_tenants=_parse_csv_set(e.get("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", "")),
     )

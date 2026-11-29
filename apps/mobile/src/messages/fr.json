@@ -4192,5 +4192,29 @@
     },
     "getHint": "Obtenir un indice",
     "noScore": "Cette étape ne change pas ton score"
+  },
+  "homeworkHelperAvailability": {
+    "intake": {
+      "photoOff": "Les photos ne peuvent pas être lues pour le moment. Tape tes devoirs ou envoie un PDF qui contient du texte.",
+      "choosePdf": "Envoyer un PDF"
+    },
+    "chat": {
+      "askGrownUp": "L’aide par chat a d’abord besoin de l’accord d’un adulte. Un parent ou un tuteur peut autoriser l’aide de l’IA dans Confidentialité.",
+      "keepWorking": "L’aide par chat est désactivée pour le moment. Tu peux continuer à suivre les étapes.",
+      "cueLabel": "Essaie ceci"
+    },
+    "parent": {
+      "title": "Ce que l’Aide aux devoirs peut faire en ce moment",
+      "loading": "Vérification de l’Aide aux devoirs…",
+      "typedOn": "{name} peut toujours taper ses devoirs.",
+      "photoOff": "La lecture des photos est désactivée pour le moment. {name} peut taper ses devoirs ou envoyer un PDF qui contient du texte.",
+      "chatNeedsPermission": "L’aide par chat a besoin de votre autorisation. Dans Confidentialité, choisissez « Autoriser l'IA partenaire » pour {name}.",
+      "openPrivacy": "Ouvrir Confidentialité",
+      "chatOff": "L’aide par chat est désactivée pour le moment. {name} peut continuer à suivre les étapes.",
+      "chatTryAgain": "L’aide par chat a rencontré un problème. Elle peut fonctionner si {name} réessaie.",
+      "allOn": "Les devoirs tapés, la lecture des photos et l’aide par chat sont activés pour {name}.",
+      "loadFailed": "Nous n’avons pas pu vérifier l’Aide aux devoirs pour {name} pour le moment.",
+      "retry": "Réessayer"
+    }
   }
 }

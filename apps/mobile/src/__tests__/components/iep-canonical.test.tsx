@@ -334,19 +334,20 @@ describe("4. consent — equal weight, server-confirmed (no optimistic UI)", () 
 
     const grant = screen.getByLabelText(/Grant consent/);
     const decline = screen.getByLabelText(/Decline:/);
-    expect(grant).toBeTruthy();
+    expect(grant).toBe(screen.getByTestId("parent-iep-grant-consent-c-1"));
     expect(decline).toBeTruthy();
 
     fireEvent.press(grant);
     // Still pending — the mocked server call hasn't resolved yet.
     expect(screen.getByText("◑ Pending")).toBeTruthy();
-    expect(screen.queryByText("✓ Granted")).toBeNull();
+    expect(screen.queryByTestId("parent-iep-consent-c-1-granted")).toBeNull();
 
     await act(async () => {
       resolveDecide({ status: "success", data: { ...CONSENT_PENDING, state: "granted" } });
       await Promise.resolve();
     });
     await waitFor(() => expect(screen.getByText("✓ Granted")).toBeTruthy());
+    expect(screen.getByTestId("parent-iep-consent-c-1-granted")).toBeTruthy();
     expect(mockDecideConsent).toHaveBeenCalledWith("c-1", "granted");
   });
 

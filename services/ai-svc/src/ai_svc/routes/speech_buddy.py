@@ -21,6 +21,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from ..internal_secret import is_deployed_environment
+from ..services.media_gateway import MediaEgressFailed
 from ..speech_buddy import (
     AGE_BANDS,
     SKILL_TAGS,
@@ -254,6 +255,15 @@ async def run_turn(
         )
     except KeyError as err:
         raise HTTPException(status_code=404, detail="session not found") from err
+    except MediaEgressFailed as exc:
+        # Transcription may not serve (e.g. the hosted-vendor window closed):
+        # a typed answer the client can act on (send text instead).
+        reason = str(exc.last_error) if exc.last_error is not None else str(exc)
+        logger.warning("speech_buddy.stt_unavailable session=%s reason=%s", session_id, reason)
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "speech_transcription_unavailable", "reason": reason, "textInput": True},
+        ) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     import base64 as _b64
@@ -265,6 +275,7 @@ async def run_turn(
         "nextState": outcome.next_state,
         "ended": outcome.ended,
         "endedReason": outcome.ended_reason,
+        "audioUnavailableReason": outcome.audio_unavailable_reason,
         "trace": outcome.trace.as_dict(),
         "safetyFlags": [
             {

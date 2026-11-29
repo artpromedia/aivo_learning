@@ -207,8 +207,18 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       setRequestError(t("amendmentBindingRequired"));
       return;
     }
-    setBusy(true);
     const input: RequestConsentInput = { kind, consentText: consentText.trim() };
+    if (kind === "initial_services") {
+      // Activation verifies consent against the selected plan and version.
+      // Initial-services requests must name the draft the guardian will decide.
+      const draft = versions.find((version) => version.state === "draft");
+      if (!plan || !draft || plan.activeVersionId) {
+        setRequestError(t("requestFailed"));
+        return;
+      }
+      input.planId = plan.id;
+      input.versionId = draft.id;
+    }
     if (kind === "amendment") {
       input.linkedRecommendationId = boundId;
       if (picked) {
@@ -222,6 +232,7 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       // from the recommendation row itself (consents.ts L197-198). Typing them
       // here could only produce the mismatch 400.
     }
+    setBusy(true);
     const result = await requestConsent(learnerId, input);
     setBusy(false);
     if (result.status === "success") {

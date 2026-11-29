@@ -1005,6 +1005,17 @@
       "locked": "A grown-up set this for you",
       "schoolLocked": "Your school set this",
       "current": "You're using {locale}"
+    },
+    "literacy": {
+      "title": "Literacy lessons",
+      "statement": {
+        "reading_speech_writing": "Reading, writing and speech lessons are taught in {language}."
+      },
+      "settingsDetail": "This does not change with the languages you choose here. Menus, buttons and messages follow your language settings.",
+      "lessonDetail": "Menus and buttons stay in {yourLanguage}.",
+      "languageName": {
+        "en": "English"
+      }
     }
   },
   "demo": {
@@ -3262,7 +3273,14 @@
         "assisted": "Assisted practice · excluded from independent mastery",
         "subjectHomework": "{subject} homework",
         "guidedQuestions": "Questions: {count} · Guided tutor practice",
-        "runsLabel": "Tutor Lesson & Practice Runs"
+        "runsLabel": "Tutor Lesson & Practice Runs",
+        "helperTitle": "What the Homework Helper can't do right now",
+        "helperPhotoOff": "Photo reading is off for now. {name} can type homework or upload a PDF that has text.",
+        "helperChatNeedsPermission": "Homework chat needs your permission. Turn on partner AI for {name} in Privacy & data.",
+        "helperChatPrivacyLink": "Open Privacy & data",
+        "helperChatOff": "Homework chat isn't available right now. {name} can still work through the steps.",
+        "helperChatUnchecked": "We couldn't check homework chat just now. Try again later.",
+        "helperStatusUnavailable": "We couldn't check what the Homework Helper can do right now."
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
@@ -7461,7 +7479,14 @@
           "chip": "picked by you",
           "keyword": "matched from what you wrote",
           "fallback": "my best guess"
-        }
+        },
+        "photoUnavailableLine": "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
+        "photoUnavailableLineNoTyping": "Photo reading is off right now. Upload a PDF that has text, or pick the subject.",
+        "typedSend": "Send my homework",
+        "typedSending": "Getting your homework ready…",
+        "typedSendError": "That didn't send. Your words are still here, so you can try again.",
+        "typedNoQuestion": "I couldn't find a question in that. Check the words, then send it again.",
+        "typedRetry": "Try again"
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -10429,7 +10454,9 @@
       "finishError": "We couldn’t save your session just now, please try again.",
       "doneTitle": "Homework session saved!",
       "doneBody": "Great work today, everything you did here was saved.",
-      "more": "Help with more homework"
+      "more": "Help with more homework",
+      "helpAskGrownUp": "Chat help needs a grown-up's OK. A parent or guardian can allow AI help in Privacy & data. You can keep working on the steps.",
+      "helpKeepWorking": "Chat help isn't available right now. You can keep working through the steps, and your work is still here."
     },
     "workspace": {
       "questionCount": "Question {n} of {m}",
@@ -21228,8 +21255,8 @@
                 "a": "Keep learning on Aivo Free, or choose a paid plan if you want more — it is your choice. The profile keeps updating as your learner works, and you decide who else can see it."
               },
               {
-                "q": "How does AI Homework Helper handle time limits?",
-                "a": "Aivo Pro includes 120 active engaged minutes per subscription month for AI Homework Helper and pauses cleanly while preserving unfinished work if the monthly balance runs out. Regular adapted lessons remain open. Aivo Premium includes unlimited AI Homework Helper."
+                "q": "Is Homework Helper available?",
+                "a": "When the test window is open, eligible accounts with guardian consent can type a homework question. Check availability in the app. Photo and PDF reading is unavailable."
               },
               {
                 "q": "Do I have to invite my child's teacher or therapist?",
@@ -22609,16 +22636,16 @@
         "seatsParentsOnly": "{parent} parent accounts — no additional care-team seats",
         "seatsEach": "{each, plural, one {One care-team seat each} other {# care-team seats each}} for a caregiver, a teacher and a therapist",
         "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}",
-        "homeworkNotIncluded": "AI Homework Helper available on paid plans",
-        "homeworkMonthlyMinutes": "AI Homework Helper: {minutes} active minutes a month",
-        "homeworkUnlimited": "Unlimited AI Homework Helper",
+        "homeworkNotIncluded": "Homework Helper is currently unavailable",
+        "homeworkMonthlyMinutes": "Homework Helper is limited to eligible accounts. When available, the plan allows {minutes} active minutes a month.",
+        "homeworkUnlimited": "Homework Helper is limited to eligible accounts",
         "iepReportsNone": "Parent IEP progress reports included on paid plans",
         "iepReportsMonthly": "Monthly parent IEP progress report & recommendations",
         "iepReportsWeekly": "Weekly parent IEP progress report & recommendations",
         "seatsParentsAndCaregivers": "{parent} parent accounts + {caregiver} additional caregiver",
         "seatsFullTeam": "{parent} parent accounts + {caregiver} caregivers + {therapist} therapist + {teacher} optional teacher"
       },
-      "proPremiumDiffBanner": "Aivo Premium is {diff} more each month than Aivo Pro — adding unlimited AI Homework Helper, weekly parent IEP progress reports, all subjects, and therapist + optional teacher + extra caregiver seats.",
+      "proPremiumDiffBanner": "Aivo Premium is {diff} more each month than Aivo Pro — adding weekly parent IEP progress reports, all subjects, and therapist + optional teacher + extra caregiver seats.",
       "readExperiencesLink": "Read de-identified family experiences from the Aivo pilot →",
       "tryPlanFree": "Try {name} free for {days} days",
       "trialCardNote": "One learner per eligible household · No card required · Returns to Free after {days} days unless you subscribe."
@@ -24225,6 +24252,7 @@
         "switchedToPlan": "Switched to the {plan} plan.",
         "managePlan": "Manage learning plan",
         "managePlanSub": "Review each learner's plan, included subjects, and weekly time.",
+        "learnerPlanLoadFailed": "Your plan could not be loaded",
         "learnerPlanKicker": "{name}'s plan",
         "trial": "Trial",
         "trialEndFallback": "at the end of the trial period",
@@ -28935,6 +28963,10 @@
       "readAloudOff": "No thanks",
       "letsStart": "Let's start!",
       "readToMe": "Read to me",
+      "speakChoice": "Hear the answer {label}",
+      "skipWarning": "If you skip the next one too, this part ends there. That is okay.",
+      "cantAccessItem": "Can't access this item",
+      "cantAccessToast": "Skipped, not counted as wrong",
       "done": "{count} done",
       "finishLater": "Finish later",
       "togetherHint": "Together time — let's try these with a little help",
@@ -31471,6 +31503,9 @@
   "errors": {
     "offline": "You appear to be offline. Check your connection and try again.",
     "unreachable": "We couldn’t reach Aivo. Please try again in a moment.",
+    "learnerPlanSeatUnavailable": "We couldn’t verify your learner’s seat.",
+    "learnerPlanContractUnavailable": "We couldn’t verify your learner’s contract.",
+    "learnerPlanTierUnavailable": "We couldn’t verify your learner’s plan tier.",
     "unavailable": "This isn’t available right now. Your data is safe — please try again shortly.",
     "timeout": "That took too long. Please try again.",
     "invalid": "Some of the details couldn’t be accepted. Check them and try again.",
@@ -37160,7 +37195,17 @@
     "skillStrand": "Subject or skill strand",
     "approvalStands": "The original approval stays in effect.",
     "followUpResponses": "Recorded follow-up declines",
-    "recordFollowUp": "Record a follow-up decline"
+    "recordFollowUp": "Record a follow-up decline",
+    "placementInUseGrade": "Lessons use grade {level} for now.",
+    "placementInUseKindergarten": "Lessons use kindergarten level for now.",
+    "placementInUseUnknown": "Lessons stay at the current level for now.",
+    "placementProvisional": "This level is provisional. It stays in use until a parent approves or declines this placement.",
+    "placementProposedGrade": "This card proposes grade {level}.",
+    "placementProposedKindergarten": "This card proposes kindergarten level.",
+    "placementReminderOnce": "A reminder was sent on {date, date, medium}.",
+    "placementReminderTwice": "Two reminders were sent. The last one was on {date, date, medium}.",
+    "placementReminderNext": "The next reminder is due on {date, date, medium}.",
+    "placementEscalated": "On {date, date, medium} the other adults on the care team were told this is still waiting. Only a parent can decide."
   },
   "storyRetell": {
     "title": "Story scene",

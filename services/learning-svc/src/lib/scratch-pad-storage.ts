@@ -57,6 +57,46 @@ export function keyBelongsTo(key: string, tenantId: string, learnerId: string): 
   return key.startsWith(`scratch-pad/${safe(tenantId)}/${safe(learnerId)}/`);
 }
 
+/**
+ * LJ WS7 / INK-03 (service side). In production and staging the only store is
+ * the bucket. The chart mounts the root filesystem read-only and runs more
+ * than one replica, so the local-disk fallback there fails with EROFS (a raw
+ * 500) or, on a writable volume, splits a learner's work across pods.
+ *
+ * With no bucket in a production-like process nothing is written to or read
+ * from disk: writes refuse with `ScratchPadStorageUnconfiguredError`, which the
+ * routes turn into the typed 503 below, and reads answer "not stored".
+ * Development and tests (any other NODE_ENV) keep the local directory.
+ */
+export const SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE = "scratch_pad_storage_unconfigured";
+
+export type ScratchPadStorageMode = "s3" | "local" | "unconfigured";
+
+export function scratchPadStorageMode(env: NodeJS.ProcessEnv = process.env): ScratchPadStorageMode {
+  if (S3_BUCKET) return "s3";
+  const nodeEnv = env.NODE_ENV;
+  return nodeEnv === "production" || nodeEnv === "staging" ? "unconfigured" : "local";
+}
+
+export class ScratchPadStorageUnconfiguredError extends Error {
+  readonly code = SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE;
+  constructor() {
+    super("Scratch pad object storage is not configured (SCRATCH_PAD_S3_BUCKET is unset)");
+    this.name = "ScratchPadStorageUnconfiguredError";
+  }
+}
+
+/** The body every scratch pad write route answers with while storage is unconfigured. */
+export function scratchPadStorageUnconfiguredBody() {
+  return {
+    error: "Turned-in work cannot be saved right now.",
+    code: SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE,
+    // An operator has to configure the bucket; pressing Retry cannot fix it.
+    retryable: false,
+    learnerMessage: "We can't save your work right now. Your pad is still here. Please tell a grown-up.",
+  } as const;
+}
+
 let s3ClientPromise: Promise<any> | null = null;
 
 async function s3(): Promise<any> {
@@ -121,6 +161,7 @@ export async function putScratchPadObject(
     );
     return { key, byteSize: buffer.byteLength, storage: "s3" };
   }
+  if (scratchPadStorageMode() === "unconfigured") throw new ScratchPadStorageUnconfiguredError();
   const path = localPath(key);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, buffer);
@@ -148,6 +189,8 @@ export async function getScratchPadObject(key: string): Promise<StoredObject | n
       return null;
     }
   }
+  // Nothing was ever stored on this pod's disk in a production-like process.
+  if (scratchPadStorageMode() === "unconfigured") return null;
   try {
     const path = localPath(key);
     const body = await readFile(path);

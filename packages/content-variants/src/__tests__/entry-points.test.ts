@@ -33,6 +33,16 @@ describe("entry points", () => {
   });
 
   it("no entry re-exports variant data", () => {
-    expect(Object.keys(pkg.exports).sort()).toEqual([".", "./server"]);
+    expect(Object.keys(pkg.exports).sort()).toEqual([".", "./literacy", "./server"]);
+  });
+
+  it("E2E-13: the literacy entry carries only the option A policy, the one the server and data/policy.json use", async () => {
+    const literacy = await import("../literacy.js");
+    expect(Object.keys(literacy)).toEqual(["LITERACY_POLICY"]);
+    expect(root.LITERACY_POLICY).toBe(literacy.LITERACY_POLICY);
+    expect(readFileSync(join(pkgDir, "src", "literacy.ts"), "utf8")).not.toMatch(/^import /m);
+    const { DEFAULT_POLICY, loadPolicy } = await import("../server/index.js");
+    expect(DEFAULT_POLICY.literacy).toEqual(literacy.LITERACY_POLICY);
+    expect(loadPolicy().policy?.literacy).toEqual(literacy.LITERACY_POLICY);
   });
 });

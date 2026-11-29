@@ -34,6 +34,8 @@ pnpm --filter @aivo/shop start
 
 The production build uses `output: 'standalone'` and includes the checkout and webhook routes. Vercel can run this Next.js application directly. For self-hosted standalone deployment, copy `public/` and `.next/static/` into the standalone deployment as required by Next.js, then run its `server.js`.
 
+On the Node server, use `GET /health/` to check liveness and deployed build SHA. `GET /health` redirects to `/health/`, which serves the same response as `/api/health/`.
+
 ## Catalogue: review data requires replacement
 
 The user confirms products have been produced. The available assets in this conversation are earlier product renders, rather than production photography or a verified SKU export. The catalogue intentionally identifies this as a review store.

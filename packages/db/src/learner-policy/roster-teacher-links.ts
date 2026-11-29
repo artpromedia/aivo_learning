@@ -18,8 +18,8 @@
  *   'sis', 'classroom')`), never `parent_invited` links, and skip pairs still
  *   retained in another classroom (`retainedPairs`).
  */
-import { and, eq, inArray } from "drizzle-orm";
-import { learners, learnerTeachers, users } from "../schema/index.js";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { classroomCoTeachers, classroomEnrollments, classrooms, learners, learnerTeachers, users } from "../schema/index.js";
 
 const ROSTER_TEACHER_ROLES = new Set([
   "TEACHER",
@@ -32,6 +32,8 @@ const ROSTER_TEACHER_ROLES = new Set([
 ]);
 
 const ROSTER_SOURCES = ["district", "sis", "classroom"] as const;
+/** Legacy team-link sources assigned by a school/district, not by a family. */
+export const ORGANIZATION_TEAM_LINK_SOURCES: readonly string[] = [...ROSTER_SOURCES, "school"];
 export type RosterLinkSource = (typeof ROSTER_SOURCES)[number];
 
 export interface ValidatedTeacher {
@@ -77,6 +79,102 @@ export interface SyncClassroomTeacherLinksResult {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Serialize enrollment and staffing changes to the same canonical classroom. */
+export async function lockClassroomRoster(tx: any, tenantId: string, classroomId: string) {
+  const [classroom] = await tx
+    .select({ id: classrooms.id, teacherId: classrooms.teacherId })
+    .from(classrooms)
+    .where(and(eq(classrooms.tenantId, tenantId), eq(classrooms.id, classroomId)))
+    .for("update");
+  return classroom as { id: string; teacherId: string | null } | undefined;
+}
+
+type StoredRosterSync = Pick<
+  SyncClassroomTeacherLinksInput,
+  "tenantId" | "source" | "removedTeacherIds" | "removedLearnerIds"
+> & {
+  classroomId: string;
+  actorUserId?: string | null;
+  /** Restrict an enrollment-only update to the affected learner. */
+  learnerId?: string;
+};
+
+/** Reconcile a saved roster within its mutation transaction, after locking the classroom. */
+export async function syncStoredClassroomTeacherLinks(tx: any, input: StoredRosterSync) {
+  const { tenantId, classroomId } = input;
+  const [classroom] = await tx
+    .select({ teacherId: classrooms.teacherId })
+    .from(classrooms)
+    .where(and(eq(classrooms.tenantId, tenantId), eq(classrooms.id, classroomId)));
+  if (!classroom) throw new Error("classroom missing during roster link sync");
+
+  const coTeachers: Array<{ teacherId: string }> = await tx
+    .select({ teacherId: classroomCoTeachers.userId })
+    .from(classroomCoTeachers)
+    .where(and(
+      eq(classroomCoTeachers.tenantId, tenantId),
+      eq(classroomCoTeachers.classroomId, classroomId),
+      eq(classroomCoTeachers.status, "active"),
+    ));
+  const currentTeacherIds = coTeachers.map((row) => row.teacherId);
+  if (classroom.teacherId) currentTeacherIds.push(classroom.teacherId);
+  const removedTeacherIds = (input.removedTeacherIds ?? []).filter((id) => !currentTeacherIds.includes(id));
+  const removedLearnerIds = input.removedLearnerIds ?? [];
+  const actorUserId = input.actorUserId ?? currentTeacherIds[0] ?? removedTeacherIds[0];
+  if (!actorUserId) return { added: 0, reactivated: 0, revoked: 0, rejected: [] };
+
+  const enrollmentRows: Array<{ learnerId: string }> = await tx
+    .select({ learnerId: classroomEnrollments.learnerId })
+    .from(classroomEnrollments)
+    .where(and(
+      eq(classroomEnrollments.classroomId, classroomId),
+      isNull(classroomEnrollments.removedAt),
+      input.learnerId ? eq(classroomEnrollments.learnerId, input.learnerId) : undefined,
+    ));
+  const currentLearnerIds = enrollmentRows.map((row) => row.learnerId);
+
+  const retainedPairs = new Set<string>();
+  const affectedTeachers = [
+    ...removedTeacherIds,
+    ...(removedLearnerIds.length ? currentTeacherIds : []),
+  ];
+  const affectedLearners = [
+    ...removedLearnerIds,
+    ...(removedTeacherIds.length ? currentLearnerIds : []),
+  ];
+  if (affectedTeachers.length && affectedLearners.length) {
+    const otherEnrollment = and(
+      eq(classrooms.tenantId, tenantId),
+      ne(classrooms.id, classroomId),
+      inArray(classroomEnrollments.learnerId, affectedLearners),
+      isNull(classroomEnrollments.removedAt),
+    );
+    const primary: Array<{ teacherId: string | null; learnerId: string }> = await tx
+      .select({ teacherId: classrooms.teacherId, learnerId: classroomEnrollments.learnerId })
+      .from(classrooms)
+      .innerJoin(classroomEnrollments, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(otherEnrollment, inArray(classrooms.teacherId, affectedTeachers)));
+    const co: Array<{ teacherId: string; learnerId: string }> = await tx
+      .select({ teacherId: classroomCoTeachers.userId, learnerId: classroomEnrollments.learnerId })
+      .from(classrooms)
+      .innerJoin(classroomEnrollments, eq(classroomEnrollments.classroomId, classrooms.id))
+      .innerJoin(classroomCoTeachers, eq(classroomCoTeachers.classroomId, classrooms.id))
+      .where(and(
+        otherEnrollment,
+        eq(classroomCoTeachers.tenantId, tenantId),
+        eq(classroomCoTeachers.status, "active"),
+        inArray(classroomCoTeachers.userId, affectedTeachers),
+      ));
+    for (const row of [...primary, ...co]) {
+      if (row.teacherId) retainedPairs.add(`${row.teacherId}:${row.learnerId}`);
+    }
+  }
+  return syncClassroomTeacherLinks(tx, {
+    tenantId, actorUserId, currentTeacherIds, currentLearnerIds, removedTeacherIds,
+    removedLearnerIds, retainedPairs, source: input.source,
+  });
+}
 
 /**
  * Validate that a candidate teacherId exists in `tenantId`, is active, and
@@ -145,13 +243,13 @@ export async function syncClassroomTeacherLinks(
       .from(users)
       .where(and(eq(users.tenantId, input.tenantId), inArray(users.id, teacherIds)))) as Array<{
       id: string;
-      email: string;
+      email: string | null;
       role: string;
       deactivatedAt: Date | null;
     }>;
 
     const found = new Map(teacherRows.map((u) => [u.id, u]));
-    const validTeachers: Array<{ id: string; email: string; role: string }> = [];
+    const validTeachers: Array<{ id: string; email: string | null; role: string }> = [];
     for (const id of teacherIds) {
       const u = found.get(id);
       if (!u) rejected.push({ kind: "teacher", id, reason: "not_found" });
@@ -192,7 +290,8 @@ export async function syncClassroomTeacherLinks(
             inArray(learnerTeachers.teacherUserId, validTeacherIds),
             inArray(learnerTeachers.learnerId, validLearnerIds),
           ),
-        )) as Array<{
+        )
+        .orderBy(desc(learnerTeachers.updatedAt), learnerTeachers.id)) as Array<{
         id: string;
         learnerId: string;
         teacherUserId: string | null;
@@ -200,10 +299,13 @@ export async function syncClassroomTeacherLinks(
         source: string;
       }>;
 
+      const liveStatuses = new Set(["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]);
       const byPair = new Map<string, (typeof existingRows)[number]>();
       for (const row of existingRows) {
-        if (row.teacherUserId) {
-          byPair.set(`${row.teacherUserId}:${row.learnerId}`, row);
+        if (!row.teacherUserId) continue;
+        const key = `${row.teacherUserId}:${row.learnerId}`;
+        if (liveStatuses.has(row.status) || (!byPair.has(key) && row.status === "REVOKED" && ROSTER_SOURCES.includes(row.source as RosterLinkSource))) {
+          byPair.set(key, row);
         }
       }
 
@@ -213,23 +315,26 @@ export async function syncClassroomTeacherLinks(
           const key = `${teacher.id}:${learnerId}`;
           const existing = byPair.get(key);
           if (!existing) {
-            await tx.insert(learnerTeachers).values({
+            const inserted = await tx.insert(learnerTeachers).values({
               tenantId: input.tenantId,
               learnerId,
-              teacherEmail: teacher.email,
+              // School staff can have an account without an email address.
+              // This is an accepted account link, so no email invitation is sent.
+              teacherEmail: teacher.email ?? "",
               teacherUserId: teacher.id,
               invitedBy: input.actorUserId,
               status: "ACCEPTED",
               role: "teacher",
               source: input.source,
+              countsTowardPlan: false,
               acceptedAt: now,
               updatedAt: now,
-            });
-            added += 1;
-          } else if (existing.status !== "ACCEPTED" && ROSTER_SOURCES.includes(existing.source as RosterLinkSource)) {
+            }).onConflictDoNothing().returning({ id: learnerTeachers.id });
+            added += inserted.length;
+          } else if (existing.status === "REVOKED" && ROSTER_SOURCES.includes(existing.source as RosterLinkSource)) {
             await tx
               .update(learnerTeachers)
-              .set({ status: "ACCEPTED", source: input.source, acceptedAt: now, updatedAt: now })
+              .set({ status: "ACCEPTED", source: input.source, countsTowardPlan: false, acceptedAt: now, revokedAt: null, suspendedAt: null, updatedAt: now })
               .where(eq(learnerTeachers.id, existing.id));
             reactivated += 1;
           }
@@ -270,7 +375,7 @@ export async function syncClassroomTeacherLinks(
           inArray(learnerTeachers.teacherUserId, revokeTeacherIds),
           inArray(learnerTeachers.learnerId, revokeLearnerIds),
           inArray(learnerTeachers.source, [...ROSTER_SOURCES]),
-          eq(learnerTeachers.status, "ACCEPTED"),
+          inArray(learnerTeachers.status, ["ACCEPTED", "SUSPENDED"]),
         ),
       )) as Array<{ id: string; teacherUserId: string | null; learnerId: string }>;
 
@@ -279,9 +384,10 @@ export async function syncClassroomTeacherLinks(
       .map((c) => c.id);
 
     if (idsToRevoke.length > 0) {
+      const now = new Date();
       await tx
         .update(learnerTeachers)
-        .set({ status: "REVOKED", updatedAt: new Date() })
+        .set({ status: "REVOKED", revokedAt: now, updatedAt: now })
         .where(inArray(learnerTeachers.id, idsToRevoke));
       revoked = idsToRevoke.length;
     }

@@ -19,7 +19,9 @@ import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/clie
 import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
+import { LiteracyLanguageLessonNote } from "@mobile/components/LiteracyLanguageNote";
+import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/literacy/literacy-language";
 import { LEARNER_STAGE_TOKENS as STAGE } from "@aivo/design-tokens";
 import { VoiceUnavailableNotice } from "@mobile/components/VoiceUnavailableNotice";
 import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
@@ -222,6 +224,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
   const tRoot = useTranslations();
+  const { locale: appLocale } = useLocale();
   const learnerId = currentUser?.userId ?? null;
   const sizeClass = useSizeClass();
   const compact = sizeClass === "compact";
@@ -647,6 +650,12 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       promise: "",
       shell: "",
     };
+  // E2E-13: whether this lesson states the literacy language (web parity:
+  // LessonShellClient). A boolean, so the hook order above is unchanged.
+  const literacyLanguageNote = showsLiteracyLanguageInLesson({
+    tutorSlug: baseTutor.slug,
+    locale: readsAnotherLanguage(appLocale) ? appLocale : session.languageState?.requestedLocale,
+  });
   // Brain-driven render flags (design §5): high contrast swaps the tutor
   // accents for the near-black-on-white set; reduced motion reaches the
   // explainer player (the OS setting still wins inside it).
@@ -1589,7 +1598,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           ASKED for and the one it actually served. When those differ we say
           so plainly. We never label content with another language's name,
           and when the server says nothing about language, neither does this. */}
-      {inLesson && session.languageState?.fallbackApplied ? (
+      {/* E2E-13: a literacy lesson is taught in English by policy (option A),
+          not as a temporary fallback. For a learner who reads AIVO, or asked
+          for the lesson, in another language, say that instead. */}
+      {inLesson && literacyLanguageNote ? (
+        <LiteracyLanguageLessonNote yourLanguage={languageDisplayName(appLocale)} />
+      ) : null}
+      {inLesson && session.languageState?.fallbackApplied && !literacyLanguageNote ? (
         <View style={s.languageFallback} accessibilityRole="text" accessibilityLiveRegion="polite" testID="lesson-language-fallback">
           <Text style={s.languageFallbackText}>
             {t("languageFallback", { language: languageDisplayName(session.languageState.requestedLocale) })}

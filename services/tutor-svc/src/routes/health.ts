@@ -22,7 +22,7 @@ export function registerHealthRoutes(app: FastifyInstance) {
   const handler = async () => ({
     status: "ok",
     service: "tutor-svc",
-    sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || BUILD_COMMIT,
+    sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
   });
   app.get("/health", { schema: tutorHealthRootSchema }, handler);
   app.get("/api/tutors/health", { schema: getTutorsHealthSchema }, handler);

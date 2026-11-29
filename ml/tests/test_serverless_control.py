@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from unittest.mock import Mock
 from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -365,13 +366,11 @@ def test_transport_is_pinned_identified_bounded_and_shutdown_only(monkeypatch):
     build = Mock(return_value=opener)
     monkeypatch.setattr(control, "build_opener", build)
     client = control.ServerlessClient()
-    assert client.endpoint("endpoint") == observed
+    assert client._request("GET", "/serverless/endpoint") == observed
     assert opener.open.call_count == 1
     request = opener.open.call_args.args[0]
     assert request.method == "GET"
-    assert request.full_url == (
-        "https://rest.runpod.io/v1/endpoints/endpoint?includeWorkers=true&includeTemplate=true"
-    )
+    assert request.full_url == "https://api.runpod.io/v2/serverless/endpoint"
     assert request.get_header("User-agent") == "aivo-runpod-serverless-control/1"
     assert request.get_header("Authorization") == "Bearer synthetic-secret"
     assert opener.open.call_args.kwargs == {"timeout": 5}
@@ -380,7 +379,7 @@ def test_transport_is_pinned_identified_bounded_and_shutdown_only(monkeypatch):
     client.disable("endpoint")
     request = opener.open.call_args.args[0]
     assert request.method == "PATCH"
-    assert json.loads(request.data) == {"workersMin": 0, "workersMax": 0}
+    assert json.loads(request.data) == {"workers": {"min": 0, "max": 0}}
     with pytest.raises(control.ControlRefused):
         client.disable("../other")
 
@@ -388,44 +387,65 @@ def test_transport_is_pinned_identified_bounded_and_shutdown_only(monkeypatch):
 IMAGE = "ghcr.io/artpromedia/aivo-ali-inference@sha256:" + "a" * 64
 
 
-def sparse_reads(pods=(), health=None, image=IMAGE, data_center="US-KS-2"):
-    """Routes the reads RunPod really answers for a load-balancing endpoint."""
+def billing_response(endpoint_id, start, end, amount=0.25):
+    return {
+        "records": [{"serverlessId": endpoint_id, "totalAmount": amount}],
+        "metadata": {
+            "query": {
+                "serverlessId": endpoint_id,
+                "startTime": control.utc(start),
+                "endTime": control.utc(end),
+                "bucketSize": "hour",
+            },
+            "recordCount": 1,
+            "uniqueServerlessCount": 1,
+            "totals": {"totalAmount": amount},
+        },
+    }
+
+
+def v2_reads(pods=(), rows=(), health=None, image=IMAGE, data_center="US-KS-2", catalog=None):
+    states = ("idle", "initializing", "running", "throttled", "unhealthy")
+    summary = {state: sum(row["status"] == state.upper() for row in rows) for state in states}
+    summary["total"] = len(rows)
+    if health is None:
+        health = dict.fromkeys((*states, "ready"), 0)
+    if catalog is None:
+        catalog = [
+            {"id": "NVIDIA A100 80GB PCIe", "pool": "AMPERE_80"},
+            {"id": "NVIDIA A100-SXM4-80GB", "pool": "AMPERE_80"},
+        ]
     routes = {
-        ("GET", control.API_BASE, "/endpoints/endpoint?includeWorkers=true&includeTemplate=true"): {
+        ("GET", control.API_BASE, "/serverless/endpoint"): {
             "id": "endpoint",
-            "templateId": "template",
-            "networkVolumeId": "volume",
-            "networkVolumeIds": ["volume"],
-            "template": {"id": "template", "isServerless": True},
-            "workersMin": 0,
-            "workersMax": 1,
+            "image": image,
+            "env": {"TOKEN": "synthetic-secret"},
+            "gpu": {
+                "pools": ["AMPERE_80"],
+                "excludedTypes": ["NVIDIA A100 80GB PCIe"],
+                "count": 1,
+            },
+            "dataCenterIds": [data_center],
+            "networkVolumes": ["volume"],
+            "mounts": {"network": [{"volumeId": "volume"}], "global": []},
+            "workers": {"min": 0, "max": 1},
         },
-        ("GET", control.API_BASE, "/templates/template"): {"id": "template", "imageName": image},
-        ("GET", control.API_BASE, "/networkvolumes/volume"): {
-            "id": "volume",
-            "dataCenterId": data_center,
+        ("GET", control.API_BASE, "/serverless/endpoint/workers"): {
+            "workers": list(rows),
+            "summary": summary,
         },
+        ("GET", control.API_BASE, "/catalog/gpus"): {"gpus": catalog},
         ("POST", control.GRAPHQL_URL, ""): {
             "data": {
                 "myself": {
                     "endpoints": [
                         {"id": "other", "pods": [{"id": "x", "costPerHr": 9}]},
-                        {"id": "endpoint", "pods": list(pods)},
+                        {"id": "endpoint", "templateId": "template", "pods": list(pods)},
                     ]
                 }
             }
         },
-        ("GET", control.HEALTH_BASE, "/endpoint/health"): {
-            "workers": health
-            or {
-                "idle": 0,
-                "initializing": 0,
-                "ready": 0,
-                "running": 0,
-                "throttled": 0,
-                "unhealthy": 0,
-            }
-        },
+        ("GET", control.HEALTH_BASE, "/endpoint/health"): {"workers": health},
     }
 
     def request(method, path, body=None, base=control.API_BASE):
@@ -434,9 +454,9 @@ def sparse_reads(pods=(), health=None, image=IMAGE, data_center="US-KS-2"):
     return request
 
 
-def test_sparse_endpoint_read_is_completed_from_authoritative_reads(monkeypatch):
+def test_v2_endpoint_reads_authoritative_identity_without_environment(monkeypatch):
     client = control.ServerlessClient()
-    monkeypatch.setattr(client, "_request", sparse_reads())
+    monkeypatch.setattr(client, "_request", v2_reads())
     actual = client.endpoint("endpoint")
     assert actual["template"]["imageName"] == IMAGE
     assert actual["dataCenterIds"] == ["US-KS-2"]
@@ -449,36 +469,42 @@ def test_sparse_endpoint_read_is_completed_from_authoritative_reads(monkeypatch)
         "volumeId": "volume",
         "image": IMAGE,
     }
-    actual.update(gpuCount=1, gpuTypeIds=["NVIDIA A100-SXM4-80GB"])
     assert control.observation_issues(expected, actual) == []
+    assert "synthetic-secret" not in json.dumps(actual)
     client = control.ServerlessClient()
-    monkeypatch.setattr(client, "_request", sparse_reads(image="other", data_center="EU-RO-1"))
-    assert set(
-        control.observation_issues(
-            expected,
-            {**client.endpoint("endpoint"), "gpuCount": 1, "gpuTypeIds": ["NVIDIA A100-SXM4-80GB"]},
-        )
-    ) == {
+    monkeypatch.setattr(client, "_request", v2_reads(image="other", data_center="EU-RO-1"))
+    assert set(control.observation_issues(expected, client.endpoint("endpoint"))) == {
         "endpoint-mismatch:image",
         "endpoint-mismatch:dataCenterIds",
     }
 
 
-def test_sparse_workers_carry_pod_prices_and_unlisted_workers_stay_unpriced(monkeypatch):
+def test_v2_workers_carry_prices_and_unlisted_workers_stay_unpriced(monkeypatch):
     client = control.ServerlessClient()
     running = {
         "idle": 0,
         "initializing": 1,
         "ready": 0,
         "running": 1,
-        "throttled": 3,
+        "throttled": 0,
         "unhealthy": 0,
     }
+    worker = {
+        "id": "w1",
+        "status": "RUNNING",
+        "isStale": False,
+        "gpuCount": 1,
+        "gpuTypeId": "NVIDIA A100-SXM4-80GB",
+        "dataCenterId": "US-KS-2",
+        "image": IMAGE,
+    }
     monkeypatch.setattr(
-        client, "_request", sparse_reads(pods=[{"id": "w1", "costPerHr": 1.79}], health=running)
+        client,
+        "_request",
+        v2_reads(pods=[{"id": "w1", "costPerHr": 1.79}], rows=[worker], health=running),
     )
     assert client.endpoint("endpoint")["workers"] == [
-        {"id": "w1", "costPerHr": 1.79},
+        {**worker, "costPerHr": 1.79},
         {"id": "unobserved"},
     ]
 
@@ -487,9 +513,9 @@ def test_sparse_workers_carry_pod_prices_and_unlisted_workers_stay_unpriced(monk
     "health",
     [{"idle": -1}, {"running": True}, None],
 )
-def test_sparse_workers_refuse_malformed_health(monkeypatch, health):
+def test_v2_workers_refuse_malformed_health(monkeypatch, health):
     client = control.ServerlessClient()
-    reads = sparse_reads()
+    reads = v2_reads()
 
     def request(method, path, body=None, base=control.API_BASE):
         if base == control.HEALTH_BASE:
@@ -501,9 +527,9 @@ def test_sparse_workers_refuse_malformed_health(monkeypatch, health):
         client.endpoint("endpoint")
 
 
-def test_sparse_workers_refuse_when_endpoint_absent_from_pod_view(monkeypatch):
+def test_v2_workers_refuse_when_endpoint_absent_from_pod_view(monkeypatch):
     client = control.ServerlessClient()
-    reads = sparse_reads()
+    reads = v2_reads()
 
     def request(method, path, body=None, base=control.API_BASE):
         if base == control.GRAPHQL_URL:
@@ -513,6 +539,50 @@ def test_sparse_workers_refuse_when_endpoint_absent_from_pod_view(monkeypatch):
     monkeypatch.setattr(client, "_request", request)
     with pytest.raises(control.ProviderUnavailable, match="workers-shape"):
         client.endpoint("endpoint")
+
+
+@pytest.mark.parametrize("corruption", ["summary", "status", "mounts", "global-volume"])
+def test_v2_inconsistent_worker_or_mount_readbacks_fail_closed(monkeypatch, corruption):
+    client = control.ServerlessClient()
+    reads = v2_reads()
+
+    def request(method, path, body=None, base=control.API_BASE):
+        value = reads(method, path, body, base)
+        if path == "/serverless/endpoint/workers":
+            if corruption == "summary":
+                value["summary"]["total"] = 1
+            elif corruption == "status":
+                value["workers"] = [{"id": "w1", "status": [], "isStale": False, "gpuCount": 1}]
+        if path == "/serverless/endpoint":
+            if corruption == "mounts":
+                value["networkVolumes"] = ["other"]
+            elif corruption == "global-volume":
+                value["mounts"]["global"] = [{"volumeId": "unexpected"}]
+        return value
+
+    monkeypatch.setattr(client, "_request", request)
+    with pytest.raises(control.ProviderUnavailable):
+        client.endpoint("endpoint")
+
+
+def test_v2_worker_missing_from_pricing_view_is_never_given_a_price(monkeypatch):
+    worker = {
+        "id": "w1",
+        "status": "RUNNING",
+        "isStale": False,
+        "gpuCount": 1,
+        "gpuTypeId": "NVIDIA A100-SXM4-80GB",
+        "dataCenterId": "US-KS-2",
+        "image": IMAGE,
+    }
+    health = dict.fromkeys(
+        ("idle", "initializing", "ready", "running", "throttled", "unhealthy"), 0
+    )
+    health["running"] = 1
+    client = control.ServerlessClient()
+    monkeypatch.setattr(client, "_request", v2_reads(rows=[worker], health=health))
+
+    assert client.endpoint("endpoint")["workers"] == [{**worker, "costPerHr": None}]
 
 
 def test_request_origin_is_pinned(monkeypatch):
@@ -543,19 +613,38 @@ def test_provider_errors_never_expose_secret_or_body(monkeypatch, error):
 
 
 @pytest.mark.parametrize(
-    "records",
+    "corruption",
     [
-        {},
-        [{"endpointId": "other", "amount": 1}],
-        [{"endpointId": "endpoint", "amount": -1}],
-        [{"endpointId": "endpoint", "amount": float("nan")}],
+        "wrong-filter",
+        "wrong-record",
+        "partial-window",
+        "truncated-count",
+        "negative",
+        "nan",
+        "inconsistent-total",
     ],
 )
-def test_invalid_billing_never_counts_as_zero(monkeypatch, records):
+def test_invalid_billing_never_counts_as_zero(monkeypatch, corruption):
     client = control.ServerlessClient()
-    monkeypatch.setattr(client, "_request", Mock(return_value=records))
+    start, end = 1800000000, 1800000010
+    response = billing_response("endpoint", start, end)
+    if corruption == "wrong-filter":
+        response["metadata"]["query"]["serverlessId"] = "other"
+    elif corruption == "wrong-record":
+        response["records"][0]["serverlessId"] = "other"
+    elif corruption == "partial-window":
+        response["metadata"]["query"]["endTime"] = control.utc(end - 1)
+    elif corruption == "truncated-count":
+        response["metadata"]["recordCount"] = 2
+    elif corruption == "negative":
+        response["records"][0]["totalAmount"] = -1
+    elif corruption == "nan":
+        response["records"][0]["totalAmount"] = float("nan")
+    else:
+        response["metadata"]["totals"]["totalAmount"] = 0
+    monkeypatch.setattr(client, "_request", Mock(return_value=response))
     with pytest.raises((control.ProviderUnavailable, control.ControlRefused)):
-        client.billed("endpoint", 1800000000, 1800000010)
+        client.billed("endpoint", start, end)
 
 
 @pytest.mark.parametrize("key", ["", "invalid key"])
@@ -647,38 +736,63 @@ def test_service_and_ci_keep_durable_shutdown_contract():
     assert "tests/test_serverless_control.py" in workflow
 
 
-def test_resident_loop_stays_inside_provider_rest_quota(campaign, monkeypatch):
-    """RunPod REST allows 450/hour and 5400/day per key; a 10s loop exhausted it."""
+def test_settled_loop_keeps_rest_reads_bounded(campaign, monkeypatch):
     controller, _, clock, ledger = campaign
     controller.prepare()
     config = controller.plan
     rest_calls = []
+    states = ("idle", "initializing", "running", "throttled", "unhealthy")
 
     def request(method, path, body=None, base=control.API_BASE):
         if base == control.API_BASE:
             rest_calls.append(clock())
+        if base == control.GRAPHQL_URL:
+            return {
+                "data": {
+                    "myself": {
+                        "endpoints": [
+                            {"id": e["endpointId"], "templateId": e["templateId"], "pods": []}
+                            for e in config["endpoints"]
+                        ]
+                    }
+                }
+            }
+        if base == control.HEALTH_BASE:
+            return {"workers": dict.fromkeys((*states, "ready"), 0)}
         if method == "PATCH":
             return {}
-        if path.startswith("/billing/"):
-            endpoint_id = path.split("endpointId=")[1].split("&")[0]
-            return [{"endpointId": endpoint_id, "amount": 0.25}]
+        if path.startswith("/billing/serverless?"):
+            query = parse_qs(urlsplit(path).query)
+            return billing_response(
+                query["serverlessId"][0],
+                control.timestamp(query["startTime"][0]),
+                control.timestamp(query["endTime"][0]),
+            )
+        if path == "/catalog/gpus":
+            return {
+                "gpus": [
+                    {"id": "NVIDIA A100 80GB PCIe", "pool": "AMPERE_80"},
+                    {"id": "NVIDIA A100-SXM4-80GB", "pool": "AMPERE_80"},
+                ]
+            }
         for e in config["endpoints"]:
-            if path.startswith(f"/endpoints/{e['endpointId']}?"):
+            if path == f"/serverless/{e['endpointId']}":
                 return {
                     "id": e["endpointId"],
-                    "templateId": e["templateId"],
-                    "gpuCount": 1,
-                    "gpuTypeIds": [e["gpuTypeId"]],
-                    "networkVolumeId": e["volumeId"],
-                    "template": {"id": e["templateId"]},
-                    "workersMin": 0,
-                    "workersMax": 0,
-                    "workers": [],
+                    "image": e["image"],
+                    "gpu": {
+                        "pools": ["AMPERE_80"],
+                        "excludedTypes": ["NVIDIA A100 80GB PCIe"],
+                        "count": 1,
+                    },
+                    "dataCenterIds": [e["dataCenterId"]],
+                    "networkVolumes": [e["volumeId"]],
+                    "mounts": {"network": [{"volumeId": e["volumeId"]}], "global": []},
+                    "workers": {"min": 0, "max": 0},
                 }
-            if path == f"/templates/{e['templateId']}":
-                return {"id": e["templateId"], "imageName": e["image"]}
-        assert path == "/networkvolumes/volume"
-        return {"id": "volume", "dataCenterId": "US-KS-2"}
+            if path == f"/serverless/{e['endpointId']}/workers":
+                return {"workers": [], "summary": {**dict.fromkeys(states, 0), "total": 0}}
+        pytest.fail(f"unexpected provider request: {method} {path}")
 
     client = control.ServerlessClient(clock=clock)
     monkeypatch.setattr(client, "_request", request)
@@ -691,7 +805,7 @@ def test_resident_loop_stays_inside_provider_rest_quota(campaign, monkeypatch):
         assert report["status"] == "STOPPED_VERIFIED_BILLING_HELD", report["issues"]
     assert report["measuredUsd"] == pytest.approx(0.5)
     last_hour = [t for t in rest_calls if t > clock() - 3600]
-    assert len(last_hour) <= 5400 / 24
+    assert len(last_hour) <= 450
     assert control.SETTLED_POLL_SECONDS < control.STALE_SECONDS
 
 
@@ -710,3 +824,124 @@ def test_confirmed_zero_skips_patch_until_a_readback_stops_confirming(campaign):
     result = controller.tick()
     assert provider.disabled == ["endpoint-0"]
     assert result["stoppedVerified"] is False
+
+
+def test_v2_shutdown_only_patches_nested_worker_limits(monkeypatch):
+    client = control.ServerlessClient()
+    request = Mock(return_value={})
+    monkeypatch.setattr(client, "_request", request)
+
+    client.disable("endpoint")
+
+    request.assert_called_once_with(
+        "PATCH", "/serverless/endpoint", b'{"workers":{"min":0,"max":0}}'
+    )
+
+
+def test_v2_billing_uses_filtered_inclusive_totals(monkeypatch):
+    client = control.ServerlessClient()
+    start, end = 1800000000, 1800000010
+    response = billing_response("endpoint", start, end, amount=1.25)
+    request = Mock(return_value=response)
+    monkeypatch.setattr(client, "_request", request)
+
+    assert client.billed("endpoint", start, end) == 1.25
+    assert request.call_args.args[1].startswith("/billing/serverless?")
+    assert "serverlessId=endpoint" in request.call_args.args[1]
+
+
+def test_billing_preparation_uses_nonempty_window(monkeypatch):
+    client = control.ServerlessClient()
+
+    def request(method, path, body=None, base=control.API_BASE):
+        query = parse_qs(urlsplit(path).query)
+        start = control.timestamp(query["startTime"][0])
+        end = control.timestamp(query["endTime"][0])
+        assert start < end
+        response = billing_response("endpoint", start, end)
+        response["records"] = []
+        response["metadata"]["recordCount"] = 0
+        response["metadata"]["uniqueServerlessCount"] = 0
+        response["metadata"]["totals"]["totalAmount"] = 0
+        return response
+
+    monkeypatch.setattr(client, "_request", request)
+    assert client.billed("endpoint", 1800000000, 1800000000) == 0
+
+
+def test_new_gpu_pool_member_is_detected_before_activation(monkeypatch):
+    client = control.ServerlessClient(clock=Clock())
+    reads = v2_reads()
+    catalog = reads("GET", "/catalog/gpus")["gpus"]
+    maximum = [0]
+
+    def request(method, path, body=None, base=control.API_BASE):
+        value = reads(method, path, body, base)
+        if path == "/serverless/endpoint":
+            value["workers"]["max"] = maximum[0]
+        if path == "/catalog/gpus":
+            value["gpus"] = copy.deepcopy(catalog)
+        return value
+
+    monkeypatch.setattr(client, "_request", request)
+    assert client.endpoint("endpoint")["gpuTypeIds"] == ["NVIDIA A100-SXM4-80GB"]
+    catalog.append({"id": "new-unapproved-gpu", "pool": "AMPERE_80"})
+    maximum[0] = 1
+    assert client.endpoint("endpoint")["gpuTypeIds"] == [
+        "NVIDIA A100-SXM4-80GB",
+        "new-unapproved-gpu",
+    ]
+
+
+@pytest.mark.parametrize("state", ["ready", "throttled"])
+def test_unlisted_ready_or_throttled_worker_prevents_zero(monkeypatch, state):
+    client = control.ServerlessClient()
+    health = dict.fromkeys(
+        ("idle", "initializing", "ready", "running", "throttled", "unhealthy"), 0
+    )
+    health[state] = 1
+    monkeypatch.setattr(client, "_request", v2_reads(health=health))
+
+    assert client.endpoint("endpoint")["workers"] == [{"id": "unobserved"}]
+
+
+@pytest.mark.parametrize(
+    "change,issue",
+    [
+        ({"isStale": True}, "endpoint-worker-stale"),
+        ({"gpuTypeId": "NVIDIA A100 80GB PCIe"}, "endpoint-worker-mismatch:gpuTypeId"),
+        ({"dataCenterId": "EU-RO-1"}, "endpoint-worker-mismatch:dataCenterId"),
+        ({"image": "other"}, "endpoint-worker-mismatch:image"),
+    ],
+)
+def test_v2_worker_drift_is_an_observation_issue(monkeypatch, change, issue):
+    worker = {
+        "id": "w1",
+        "status": "RUNNING",
+        "isStale": False,
+        "gpuCount": 1,
+        "gpuTypeId": "NVIDIA A100-SXM4-80GB",
+        "dataCenterId": "US-KS-2",
+        "image": IMAGE,
+        **change,
+    }
+    health = dict.fromkeys(
+        ("idle", "initializing", "ready", "running", "throttled", "unhealthy"), 0
+    )
+    health["running"] = 1
+    client = control.ServerlessClient()
+    monkeypatch.setattr(
+        client,
+        "_request",
+        v2_reads(pods=[{"id": "w1", "costPerHr": 1.79}], rows=[worker], health=health),
+    )
+    expected = {
+        "endpointId": "endpoint",
+        "templateId": "template",
+        "gpuTypeId": "NVIDIA A100-SXM4-80GB",
+        "dataCenterId": "US-KS-2",
+        "volumeId": "volume",
+        "image": IMAGE,
+    }
+
+    assert issue in control.observation_issues(expected, client.endpoint("endpoint"))

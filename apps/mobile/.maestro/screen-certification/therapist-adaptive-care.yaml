@@ -1,0 +1,37 @@
+# Use therapist.primary's assigned synthetic learner. The observation form
+# must not offer submission until the therapist enters an observation.
+appId: com.aivo.mobile
+name: therapist-adaptive-care
+tags:
+  - therapist
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Therapist"
+      ROLE_ID: "auth-role-therapist"
+      EMAIL: ${MAESTRO_THERAPIST_EMAIL}
+      PASSWORD: ${MAESTRO_THERAPIST_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://therapist/clients/${MAESTRO_LEARNER_ID}/adaptive-care"
+- extendedWaitUntil:
+    visible:
+      id: "therapist-adaptive-care"
+    timeout: 30000
+- assertVisible: "Review schedule"
+- scrollUntilVisible:
+    element:
+      text: "Contribute evidence"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Share observation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Share observation"
+    enabled: false

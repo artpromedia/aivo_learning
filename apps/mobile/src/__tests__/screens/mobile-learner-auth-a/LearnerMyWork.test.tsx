@@ -53,7 +53,7 @@ test("empty rows with an unavailable source show Unavailable and retry, not empt
   expect(screen.queryByText("No work")).toBeNull();
   expect(screen.queryByText("You are all caught up")).toBeNull();
 
-  fireEvent.press(screen.getByText("Retry"));
+  fireEvent.press(screen.getByTestId("work-feed-retry"));
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
@@ -66,6 +66,7 @@ test("empty rows from healthy sources show confirmed-empty copy", () => {
 
   expect(screen.getByText("No work")).toBeTruthy();
   expect(screen.getByText("You are all caught up")).toBeTruthy();
+  expect(screen.getByTestId("work-feed-empty")).toBeTruthy();
   expect(screen.queryByText("Unavailable")).toBeNull();
 });
 
@@ -80,4 +81,29 @@ test("unconnected classwork keeps its not-connected card when other sources are 
   expect(screen.getByText("Connect a classroom to see its work")).toBeTruthy();
   expect(screen.queryByText("No work")).toBeNull();
   expect(screen.queryByText("Unavailable")).toBeNull();
+});
+
+test("a pending feed exposes the loading state without claiming it is empty", () => {
+  const screen = renderMobileScreen(
+    "../../../screens/LearnerMyWork",
+    "LearnerMyWork",
+    {},
+    { useData: () => ({ status: "loading" }) },
+  );
+  expect(screen.getByTestId("work-feed-loading")).toBeTruthy();
+  expect(screen.queryByTestId("work-feed-empty")).toBeNull();
+});
+
+test("a failed feed read offers the same retry control as a source failure", () => {
+  const reload = jest.fn();
+  const screen = renderMobileScreen(
+    "../../../screens/LearnerMyWork",
+    "LearnerMyWork",
+    {},
+    { useData: () => ({ status: "error", reload }) },
+  );
+  expect(screen.getByTestId("work-feed-unavailable")).toBeTruthy();
+  expect(screen.queryByTestId("work-feed-empty")).toBeNull();
+  fireEvent.press(screen.getByTestId("work-feed-retry"));
+  expect(reload).toHaveBeenCalledTimes(1);
 });

@@ -239,6 +239,8 @@ def _health_payload() -> dict:
     return {
         "status": "ok",
         "service": "model-serving-svc",
+        # N-10a: the running build (docker/Dockerfile.python-service sets GIT_SHA).
+        "sha": os.environ.get("GIT_SHA") or os.environ.get("GIT_COMMIT") or None,
         "registryConfigured": get_engine() is not None,
         # Both kill-switch levers (env + runtime), see kill_switch.py.
         "killSwitch": kill["engagedModels"],

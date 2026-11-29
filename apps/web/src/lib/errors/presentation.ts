@@ -71,6 +71,11 @@ const CODE_MESSAGE_KEY: Readonly<Record<string, string>> = Object.freeze({
   VERSION_CONFLICT: "versionConflict",
   SVC_429: "rateLimited",
   SVC_500: "serverError",
+  learner_plan_lookup_failed: "unavailable",
+  enterprise_seat_lookup_failed: "learnerPlanSeatUnavailable",
+  enterprise_contract_lookup_failed: "learnerPlanContractUnavailable",
+  enterprise_contract_missing: "learnerPlanContractUnavailable",
+  seat_pool_lookup_failed: "learnerPlanTierUnavailable",
 
   // Gates the product understands and can route out of.
   SUBSCRIPTION_REQUIRED: "subscriptionRequired",

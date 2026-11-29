@@ -91,16 +91,12 @@ export function buildSupportCostComparisonRows(
 
   const pro = plans.find((p) => p.id === "pro");
   if (pro) {
-    const hwLabel =
-      pro.decision.homeworkAllowance.kind === "monthly_cap"
-        ? `${pro.decision.homeworkAllowance.minutesPerMonth} active min/mo AI Homework Helper`
-        : "AI Homework Helper";
     rows.push({
       id: "aivo-pro",
       provider: pro.name,
-      category: "Adaptive learning & homework",
+      category: "Adaptive learning & family support",
       monthlyCost: `${pro.displayPrice}/learner/month`,
-      scopeSummary: `${hwLabel}, core subjects plus ${pro.decision.subjects.chooseUpTo} selected subjects, monthly parent IEP progress report, and ${pro.decision.collaboration.parent ?? 2} parent accounts + ${pro.decision.collaboration.caregiver ?? 1} caregiver.`,
+      scopeSummary: `Core subjects plus ${pro.decision.subjects.chooseUpTo} selected subjects, a monthly parent IEP progress report, and ${pro.decision.collaboration.parent ?? 2} parent accounts + ${pro.decision.collaboration.caregiver ?? 1} caregiver.`,
       citation: "Current Aivo family catalog (USD)",
       isAivo: true,
     });
@@ -113,7 +109,7 @@ export function buildSupportCostComparisonRows(
       provider: premium.name,
       category: "Full family support & care team",
       monthlyCost: `${premium.displayPrice}/learner/month`,
-      scopeSummary: `Unlimited AI Homework Helper, all subjects and released family learning features, weekly parent IEP progress reports, and ${premium.decision.collaboration.parent ?? 2} parents + ${premium.decision.collaboration.caregiver ?? 3} caregivers + ${premium.decision.collaboration.therapist ?? 1} therapist + ${premium.decision.collaboration.teacher ?? 1} optional teacher account.`,
+      scopeSummary: `All subjects and released family learning features, weekly parent IEP progress reports, and ${premium.decision.collaboration.parent ?? 2} parents + ${premium.decision.collaboration.caregiver ?? 3} caregivers + ${premium.decision.collaboration.therapist ?? 1} therapist + ${premium.decision.collaboration.teacher ?? 1} optional teacher account.`,
       citation: "Current Aivo family catalog (USD)",
       isAivo: true,
     });

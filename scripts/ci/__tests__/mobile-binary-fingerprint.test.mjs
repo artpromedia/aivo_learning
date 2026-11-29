@@ -20,10 +20,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CACHE_EPOCH, NON_INPUT_PREFIXES, WORKFLOW_PATH, environmentInputs, fingerprint, inputListing } from "../mobile-binary-fingerprint.mjs";
+import { CACHE_EPOCH, NON_INPUT_PREFIXES, WORKFLOW_PATH, environmentInputs, fingerprint, inputListing, isNonInput } from "../mobile-binary-fingerprint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const isNonInput = (file) => file !== WORKFLOW_PATH && NON_INPUT_PREFIXES.some(([prefix]) => file.startsWith(prefix));
 
 function loadWorkflow() {
   const parsed = spawnSync(
@@ -58,6 +57,7 @@ function scratchRepo() {
   write("apps/web/src/lib/shared.ts", "export const shared = 1;\n");
   write("packages/lesson-shell/src/index.ts", "export const shell = 1;\n");
   write("services/learning-svc/src/index.ts", "export const svc = 1;\n");
+  write("services/tutor-svc/src/lib/homework-contracts.ts", "export type Homework = 1;\n");
   write("docs/readme.md", "# docs\n");
   write("scripts/ci/tool.mjs", "export {};\n");
   write(".github/workflows/ci.yml", "name: CI\n");
@@ -80,6 +80,7 @@ test("the fingerprint moves with every input of the binary", () => {
       ["apps/mobile/App.tsx", "export default 2;\n", "app source"],
       ["apps/web/src/lib/shared.ts", "export const shared = 2;\n", "the web data layer the bundle imports"],
       ["packages/lesson-shell/src/index.ts", "export const shell = 2;\n", "a workspace package the bundle imports"],
+      ["services/tutor-svc/src/lib/homework-contracts.ts", "export type Homework = 2;\n", "the service contract the app imports"],
       ["apps/mobile/scripts/gradle-maven-central-mirror.init.gradle", "// mirror 2\n", "a script the Gradle build reads"],
       ["pnpm-lock.yaml", "lockfileVersion: 9\n# changed\n", "a lockfile"],
       ["package.json", "{ \"x\": 1 }\n", "a root manifest"],
@@ -99,7 +100,7 @@ test("the fingerprint moves with every input of the binary", () => {
   }
 });
 
-test("the fingerprint stays put for flows, the E2E harness, services, docs and tooling", () => {
+test("the fingerprint stays put for flows, the E2E harness, unrelated services, docs and tooling", () => {
   const repo = scratchRepo();
   try {
     const base = keyOf(repo.dir);
@@ -110,6 +111,7 @@ test("the fingerprint stays put for flows, the E2E harness, services, docs and t
       ["apps/mobile/scripts/run-maestro-flows.mjs", "export {};\n"],
       ["apps/mobile/src/__tests__/a.test.ts", "test 2\n"],
       ["services/learning-svc/src/index.ts", "export const svc = 2;\n"],
+      ["services/tutor-svc-other/src/index.ts", "export const svc = 1;\n"],
       ["docs/readme.md", "# docs 2\n"],
       ["scripts/ci/tool.mjs", "export const x = 1;\n"],
       [".github/workflows/ci.yml", "name: CI 2\n"],
@@ -211,10 +213,10 @@ test("every workspace package the app can import, directly or through another, i
 });
 
 test("no source the bundle can reach imports a file from an excluded directory", () => {
-  // The app, the web data layer it imports and every workspace package: a
+  // The app, its web data layer, the tutor service and workspace packages: a
   // relative import that lands under an excluded prefix would be bundled
   // without being fingerprinted.
-  const roots = ["apps/mobile", "apps/web/src", "packages"].map((dir) => path.join(ROOT, dir));
+  const roots = ["apps/mobile", "apps/web/src", "packages", "services/tutor-svc"].map((dir) => path.join(ROOT, dir));
   const offenders = [];
   for (const root of roots) {
     for (const file of sourceFiles(root)) {
@@ -263,7 +265,7 @@ test("the build reads no excluded file: plugins, install hooks and every build-o
   }
 });
 
-test("the listing of this repository holds the app, its packages, the web data layer and the workflow, and none of the harness", () => {
+test("the listing holds the app, its packages, the web data layer, tutor service and workflow, and none of the harness", () => {
   const files = inputListing({ repo: ROOT }).map((line) => line.slice(line.indexOf("\t") + 1));
   for (const required of [
     WORKFLOW_PATH,
@@ -273,6 +275,7 @@ test("the listing of this repository holds the app, its packages, the web data l
     "apps/mobile/metro.config.js",
     "apps/mobile/scripts/gradle-maven-central-mirror.init.gradle",
     "packages/lesson-shell/package.json",
+    "services/tutor-svc/src/lib/homework-contracts.ts",
     "pnpm-lock.yaml",
     "package.json",
   ]) assert.ok(files.includes(required), `${required} is an input`);
@@ -280,7 +283,7 @@ test("the listing of this repository holds the app, its packages, the web data l
   assert.ok(files.some((file) => file.startsWith("apps/mobile/plugins/")), "config plugins are inputs");
   for (const file of files) {
     assert.ok(file === WORKFLOW_PATH || !file.startsWith(".github/"), `${file}: only this workflow comes from .github/`);
-    assert.ok(!file.startsWith("apps/mobile/.maestro/") && !file.startsWith("services/") && !file.startsWith("docs/"), `${file} is not an input`);
+    assert.ok(!file.startsWith("apps/mobile/.maestro/") && (!file.startsWith("services/") || file.startsWith("services/tutor-svc/")) && !file.startsWith("docs/"), `${file} is not an input`);
   }
   // Every exclusion still names something real, so a renamed directory cannot leave a dead entry behind.
   const tracked = execFileSync("git", ["-C", ROOT, "ls-files"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).split("\n");

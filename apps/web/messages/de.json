@@ -953,6 +953,17 @@
       "locked": "Ein Erwachsener hat das für dich festgelegt",
       "schoolLocked": "Deine Schule hat das festgelegt",
       "current": "Du verwendest {locale}"
+    },
+    "literacy": {
+      "title": "Lese- und Schreiblektionen",
+      "statement": {
+        "reading_speech_writing": "Lektionen zu Lesen, Schreiben und Sprechen werden auf {language} unterrichtet."
+      },
+      "settingsDetail": "Das ändert sich nicht mit den Sprachen, die Sie hier wählen. Menüs, Schaltflächen und Nachrichten folgen Ihren Spracheinstellungen.",
+      "lessonDetail": "Menüs und Schaltflächen bleiben auf {yourLanguage}.",
+      "languageName": {
+        "en": "Englisch"
+      }
     }
   },
   "auth": {
@@ -3459,7 +3470,14 @@
           "chip": "von dir gewählt",
           "keyword": "aus deinem Text",
           "fallback": "meine beste Vermutung"
-        }
+        },
+        "photoUnavailableLine": "Fotos lesen ist gerade aus. Tippe deine Hausaufgabe ein oder lade ein PDF mit Text hoch.",
+        "photoUnavailableLineNoTyping": "Fotos lesen ist gerade aus. Lade ein PDF mit Text hoch oder wähle das Fach.",
+        "typedSend": "Meine Hausaufgabe senden",
+        "typedSending": "Deine Hausaufgabe wird vorbereitet…",
+        "typedSendError": "Das wurde nicht gesendet. Deine Wörter sind noch da, du kannst es noch einmal versuchen.",
+        "typedNoQuestion": "Ich konnte darin keine Frage finden. Prüfe die Wörter und sende es dann noch einmal.",
+        "typedRetry": "Noch einmal versuchen"
       },
       "a11y": {
         "progressMeter": "Fortschritt beim Können",
@@ -6808,7 +6826,14 @@
         "assisted": "Assistiertes Üben · von der selbständigen Meisterschaft ausgeschlossen",
         "subjectHomework": "{subject} Hausaufgaben",
         "guidedQuestions": "Fragen: {count} · Geführte Tutorpraxis",
-        "runsLabel": "Tutor-Unterricht und Übungsläufe"
+        "runsLabel": "Tutor-Unterricht und Übungsläufe",
+        "helperTitle": "Was der Hausaufgabenhelfer gerade nicht kann",
+        "helperPhotoOff": "Fotos lesen ist vorerst aus. {name} kann die Hausaufgabe eintippen oder ein PDF mit Text hochladen.",
+        "helperChatNeedsPermission": "Der Hausaufgaben-Chat braucht Ihre Erlaubnis. Schalten Sie Partner-KI für {name} unter Datenschutz & Daten ein.",
+        "helperChatPrivacyLink": "Datenschutz & Daten öffnen",
+        "helperChatOff": "Der Hausaufgaben-Chat ist gerade nicht verfügbar. {name} kann weiter Schritt für Schritt arbeiten.",
+        "helperChatUnchecked": "Wir konnten den Hausaufgaben-Chat gerade nicht prüfen. Versuchen Sie es später noch einmal.",
+        "helperStatusUnavailable": "Wir konnten gerade nicht prüfen, was der Hausaufgabenhelfer kann."
       },
       "iep": {
         "accommodations": "Aktive Anpassungen",
@@ -17561,16 +17586,16 @@
         "seatsParentsOnly": "{parent} Elternkonten — keine zusätzlichen Betreuungsteam-Plätze",
         "seatsEach": "{each, plural, one {Je ein Betreuungsteam-Platz} other {Je # Betreuungsteam-Plätze}} für eine betreuende Person, eine Lehrkraft und eine:n Therapeut:in",
         "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}",
-        "homeworkNotIncluded": "KI-Hausaufgabenhilfe in den kostenpflichtigen Tarifen enthalten",
-        "homeworkMonthlyMinutes": "KI-Hausaufgabenhilfe: {minutes} aktive Minuten pro Monat",
-        "homeworkUnlimited": "Unbegrenzte KI-Hausaufgabenhilfe",
+        "homeworkNotIncluded": "Die Hausaufgabenhilfe ist derzeit nicht verfügbar",
+        "homeworkMonthlyMinutes": "Die Hausaufgabenhilfe ist auf berechtigte Konten beschränkt. Bei Verfügbarkeit sind {minutes} aktive Minuten pro Monat enthalten.",
+        "homeworkUnlimited": "Die Hausaufgabenhilfe ist auf berechtigte Konten beschränkt",
         "iepReportsNone": "IEP-Fortschrittsberichte für Eltern in kostenpflichtigen Tarifen enthalten",
         "iepReportsMonthly": "Monatlicher IEP-Fortschrittsbericht & Empfehlungen für Eltern",
         "iepReportsWeekly": "Wöchentlicher IEP-Fortschrittsbericht & Empfehlungen für Eltern",
         "seatsParentsAndCaregivers": "{parent} Elternkonten + {caregiver} weitere Betreuungsperson",
         "seatsFullTeam": "{parent} Elternkonten + {caregiver} Betreuungspersonen + {therapist} Therapiefachkraft + {teacher} optionale Lehrkraft"
       },
-      "proPremiumDiffBanner": "Aivo Premium kostet {diff} mehr pro Monat als Aivo Pro — mit unbegrenzter KI-Hausaufgabenhilfe, wöchentlichen IEP-Elternberichten, allen Fächern sowie Plätzen für Therapiefachkraft, optionale Lehrkraft und weitere Betreuungspersonen.",
+      "proPremiumDiffBanner": "Aivo Premium kostet {diff} mehr pro Monat als Aivo Pro — mit wöchentlichen IEP-Elternberichten, allen Fächern sowie Plätzen für Therapiefachkraft, optionale Lehrkraft und weitere Betreuungspersonen.",
       "readExperiencesLink": "Anonymisierte Familienerfahrungen aus dem Aivo-Pilotprojekt lesen →",
       "tryPlanFree": "{name} {days} Tage kostenlos testen",
       "trialCardNote": "Ein Lernender pro berechtigtem Haushalt · Keine Karte erforderlich · Nach {days} Tagen zurück zu Free ohne Abo."
@@ -23019,6 +23044,7 @@
         "switchedToPlan": "Zum {plan}-Tarif gewechselt.",
         "managePlan": "Lernpaket verwalten",
         "managePlanSub": "Sehen Sie Paket, enthaltene Fächer und Wochenzeit je Kind.",
+        "learnerPlanLoadFailed": "Dein Tarif konnte nicht geladen werden",
         "learnerPlanKicker": "Paket von {name}",
         "trial": "Testphase",
         "trialEndFallback": "am Ende der Testphase",
@@ -25305,7 +25331,9 @@
       "finishError": "Wir konnten deine Sitzung gerade nicht speichern – bitte versuch es noch einmal.",
       "doneTitle": "Hausaufgaben-Sitzung gespeichert!",
       "doneBody": "Super Arbeit heute – alles, was du hier gemacht hast, wurde gespeichert.",
-      "more": "Bei mehr Hausaufgaben helfen"
+      "more": "Bei mehr Hausaufgaben helfen",
+      "helpAskGrownUp": "Für die Chat-Hilfe braucht es das Okay eines Erwachsenen. Ein Elternteil oder eine erziehungsberechtigte Person kann KI-Hilfe unter Datenschutz & Daten erlauben. Du kannst an den Schritten weiterarbeiten.",
+      "helpKeepWorking": "Die Chat-Hilfe ist gerade nicht verfügbar. Du kannst an den Schritten weiterarbeiten, und deine Arbeit ist noch da."
     },
     "workspace": {
       "questionCount": "Frage {n} von {m}",
@@ -31419,6 +31447,9 @@
   "errors": {
     "offline": "Sie scheinen offline zu sein. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "unreachable": "Aivo war nicht erreichbar. Bitte versuchen Sie es gleich erneut.",
+    "learnerPlanSeatUnavailable": "Der Platz deines Kindes konnte nicht überprüft werden.",
+    "learnerPlanContractUnavailable": "Der Vertrag deines Kindes konnte nicht überprüft werden.",
+    "learnerPlanTierUnavailable": "Die Tarifstufe deines Kindes konnte nicht überprüft werden.",
     "unavailable": "Das ist gerade nicht verfügbar. Ihre Daten sind sicher — bitte versuchen Sie es bald erneut.",
     "timeout": "Das hat zu lange gedauert. Bitte versuchen Sie es erneut.",
     "invalid": "Einige Angaben konnten nicht übernommen werden. Bitte prüfen Sie sie und versuchen Sie es erneut.",
@@ -37162,7 +37193,17 @@
     "skillStrand": "Fachgebiet oder Fertigkeitsstrang",
     "approvalStands": "Die ursprüngliche Genehmigung bleibt bestehen.",
     "followUpResponses": "Erfasste Folgerückgänge",
-    "recordFollowUp": "Erfassen Sie einen Folgerückgang"
+    "recordFollowUp": "Erfassen Sie einen Folgerückgang",
+    "placementInUseGrade": "Vorerst nutzen die Lektionen das Niveau von Klasse {level}.",
+    "placementInUseKindergarten": "Vorerst nutzen die Lektionen das Vorschulniveau.",
+    "placementInUseUnknown": "Vorerst bleiben die Lektionen auf dem aktuellen Niveau.",
+    "placementProvisional": "Dieses Niveau ist vorläufig. Es gilt weiter, bis ein Elternteil dieser Einstufung zustimmt oder sie ablehnt.",
+    "placementProposedGrade": "Diese Karte schlägt das Niveau von Klasse {level} vor.",
+    "placementProposedKindergarten": "Diese Karte schlägt das Vorschulniveau vor.",
+    "placementReminderOnce": "Am {date, date, medium} wurde eine Erinnerung gesendet.",
+    "placementReminderTwice": "Es wurden zwei Erinnerungen gesendet. Die letzte am {date, date, medium}.",
+    "placementReminderNext": "Die nächste Erinnerung ist für den {date, date, medium} geplant.",
+    "placementEscalated": "Am {date, date, medium} wurden die anderen Erwachsenen im Betreuungsteam informiert, dass dies noch offen ist. Nur ein Elternteil kann entscheiden."
   },
   "storyRetell": {
     "title": "Story-Szene",

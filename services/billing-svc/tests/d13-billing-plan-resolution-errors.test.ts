@@ -7,9 +7,12 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enterpriseContracts, enterpriseSeatAssignments, seatPools } from "@aivo/db";
+import { enterpriseContracts, enterpriseSeatAssignments, learners, seatPools } from "@aivo/db";
 import { LearnerPlanResolutionError } from "@aivo/entitlement-runtime";
+import { signJWT } from "@aivo/security";
+import Fastify from "fastify";
 import { loadLearnerEffectivePlan } from "../src/lib/learner-assignments";
+import { registerLearnerBillingRoutes } from "../src/routes/learner-billing.js";
 
 type Outcome = unknown[] | Error;
 
@@ -44,6 +47,39 @@ function pgError(code: string): Error {
 }
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
+const PARENT = "22222222-2222-4222-8222-222222222222";
+const TENANT = "33333333-3333-4333-8333-333333333333";
+
+test("the learner plan route sends a retryable reason without database details", async (t) => {
+  const db = fakeDb(new Map<unknown, Outcome>([
+    [learners, [{ id: LEARNER, parentId: PARENT, tenantId: TENANT }]],
+    [enterpriseSeatAssignments, pgError("57P01")],
+  ]));
+  const app = Fastify();
+  t.after(() => app.close());
+  registerLearnerBillingRoutes(app, db);
+  const authorization = `Bearer ${await signJWT({ sub: PARENT, role: "PARENT", tenantId: TENANT, email: "parent@example.test" })}`;
+
+  const response = await app.inject({
+    method: "GET",
+    url: `/api/billing/learners/${LEARNER}/plan`,
+    headers: { authorization },
+  });
+
+  assert.equal(response.statusCode, 503);
+  assert.equal(response.headers["cache-control"], "no-store");
+  assert.deepEqual(response.json(), { error: { code: "enterprise_seat_lookup_failed", retryable: true } });
+});
+
+test("an active seat with no contract throws instead of resolving Free", async () => {
+  const db = fakeDb(new Map<unknown, Outcome>([
+    [enterpriseSeatAssignments, [{ learnerId: LEARNER, contractId: "contract-1", status: "active" }]],
+  ]));
+  await assert.rejects(loadLearnerEffectivePlan(db, LEARNER, TENANT), {
+    code: "enterprise_contract_missing",
+    statusCode: 503,
+  });
+});
 
 test("D-13: a failed seat read throws a typed 503, never Free", async () => {
   const db = fakeDb(new Map<unknown, Outcome>([[enterpriseSeatAssignments, pgError("57P01")]]));

@@ -109,23 +109,23 @@ export function ProvisionLearner() {
       <ScreenTitle title={t("title")} subtitle={t("sub")} />
 
       <MobileCard>
-        <Field label={t("learnerName")} required value={name} onChangeText={setName} placeholder={t("learnerNamePlaceholder")} editable={!busy} />
-        <Field label={t("gradeOptional")} value={grade} onChangeText={setGrade} placeholder={t("gradePlaceholder")} editable={!busy} />
+        <Field testID="provision-learner-name" label={t("learnerName")} required initialValue={name} onChangeText={setName} placeholder={t("learnerNamePlaceholder")} editable={!busy} />
+        <Field label={t("gradeOptional")} initialValue={grade} onChangeText={setGrade} placeholder={t("gradePlaceholder")} editable={!busy} />
       </MobileCard>
 
       <Text style={s.section}>{t("guardian")}</Text>
       <MobileCard>
-        <Field label={t("guardianEmail")} required value={guardianEmail} onChangeText={setGuardianEmail} placeholder={t("guardianEmailPlaceholder")} editable={!busy} email />
+        <Field testID="provision-learner-guardian-email" label={t("guardianEmail")} required initialValue={guardianEmail} onChangeText={setGuardianEmail} placeholder={t("guardianEmailPlaceholder")} editable={!busy} email />
         {guardianEmail.length > 0 && !guardianValid ? <Text style={s.fieldErr}>{t("invalidEmail")}</Text> : null}
-        <Field label={t("guardianNameOptional")} value={guardianName} onChangeText={setGuardianName} placeholder={t("optionalPlaceholder")} editable={!busy} />
+        <Field label={t("guardianNameOptional")} initialValue={guardianName} onChangeText={setGuardianName} placeholder={t("optionalPlaceholder")} editable={!busy} />
         <Text style={s.hint}>{t("guardianHint")}</Text>
       </MobileCard>
 
       <Text style={s.section}>{t("locationSection")}</Text>
       <MobileCard>
-        <Field label={t("zipLabel")} value={zipCode} onChangeText={setZipCode} placeholder={t("zipPlaceholder")} editable={!busy} />
-        <Field label={t("countryLabel")} value={country} onChangeText={setCountry} placeholder="US" editable={!busy} />
-        <Field label={t("regionLabel")} value={region} onChangeText={setRegion} placeholder={t("optionalPlaceholder")} editable={!busy} />
+        <Field label={t("zipLabel")} initialValue={zipCode} onChangeText={setZipCode} placeholder={t("zipPlaceholder")} editable={!busy} />
+        <Field label={t("countryLabel")} initialValue={country} onChangeText={setCountry} placeholder="US" editable={!busy} />
+        <Field label={t("regionLabel")} initialValue={region} onChangeText={setRegion} placeholder={t("optionalPlaceholder")} editable={!busy} />
         {preview ? (
           <View style={s.preview}>
             <Text style={s.previewLabel}>{t("curriculumPreview")}</Text>
@@ -138,7 +138,7 @@ export function ProvisionLearner() {
       {error ? <View style={s.errBox}><Text style={s.errText}>{error}</Text></View> : null}
 
       <View style={{ marginTop: SPACE.md }}>
-        <MobileButton label={busy ? t("provisioning") : t("provisionLearner")} icon="students" loading={busy} disabled={!canSubmit} onPress={submit} />
+        <MobileButton testID="provision-learner-submit" label={busy ? t("provisioning") : t("provisionLearner")} icon="students" loading={busy} disabled={!canSubmit} onPress={submit} />
       </View>
     </View>
   );
@@ -154,17 +154,20 @@ function BackLink({ onPress }: { onPress: () => void }) {
 }
 
 function Field({
-  label, value, onChangeText, placeholder, editable, required, email,
+  label, initialValue, onChangeText, placeholder, editable, required, email, testID,
 }: {
-  label: string; value: string; onChangeText: (t: string) => void; placeholder?: string;
-  editable?: boolean; required?: boolean; email?: boolean;
+  label: string; initialValue: string; onChangeText: (t: string) => void; placeholder?: string;
+  editable?: boolean; required?: boolean; email?: boolean; testID?: string;
 }) {
+  // Restore state on remount without re-sending edits to the native input.
+  const [initialText] = React.useState(initialValue);
   return (
     <View style={{ marginBottom: SPACE.sm }}>
       <MobileField
+        testID={testID}
         label={required ? `${label} *` : label}
         accessibilityLabel={label}
-        value={value}
+        defaultValue={initialText}
         onChangeText={onChangeText}
         editable={editable}
         placeholder={placeholder}

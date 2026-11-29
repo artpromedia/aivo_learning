@@ -76,11 +76,25 @@ export const FLAG_GATED_TAGS = ["flag-gated"];
  */
 export const DEVICE_OWNER_EXCLUDED_TAGS = ["aivo-pad"];
 
+/**
+ * Flows that are written and in the tree but in NO planned lane yet: they
+ * have never run on a device, and the lead has not yet decided where they
+ * run. CC-1's two homework-open-session-start variants are the first: they
+ * write learner alpha's homework session (learner-work's
+ * learner.alpha.progress domain), and that unit has no room left in its
+ * lease window (main-phase target 3300 s, lease window <= 7800 s), so
+ * scheduling them needs a decision: split the learner-work domain or add a
+ * shard. Dropped on BOTH platforms. EXCLUDED, NOT DELETED: the lead runs
+ * them by file (`maestro test <flow>`) and removes the tag when they get a
+ * lane and a measured baseline.
+ */
+export const UNSCHEDULED_TAGS = ["unscheduled"];
+
 /** One --exclude-tags flag per platform: Maestro takes a single comma list,
  *  so the post-v1 / device-owner tags MERGE into each list rather than adding
  *  a second flag (a second flag silently overrides the first). */
-const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
-const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
+const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS, ...UNSCHEDULED_TAGS].join(",")}`;
+const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS, ...UNSCHEDULED_TAGS].join(",")}`;
 
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "release-critical", "persona-acceptance"]);
 export const PR_MAX_SHARDS = 2;

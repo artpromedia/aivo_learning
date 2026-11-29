@@ -274,6 +274,15 @@ jobs:
           node scripts/ci/check-assessment-svc-item-mode.mjs
           node --test scripts/ci/__tests__/check-assessment-svc-item-mode.test.mjs
 
+      # DV-1 (E2E-01): the time-boxed hosted-vendor window in production must be
+      # rolled back or extended before ai-svc refuses to boot on its own. Fails
+      # 3 days before AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL while hosted settings
+      # remain; hosted-vendor-window-reminder.yml opens an issue at 5 days.
+      - name: Hosted-vendor production window gate
+        run: |
+          node scripts/ci/check-hosted-vendor-window.mjs
+          node --test scripts/ci/__tests__/check-hosted-vendor-window.test.mjs
+
       # C10: the rendered learning-svc Deployment, run through the service's
       # own mode and certification resolvers. Shared staging and production
       # still render authored_only and boot; the generated-lesson candidate
@@ -637,6 +646,8 @@ jobs:
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
+            scripts/e2e/__tests__/release-surfaces.test.mjs \
+            scripts/e2e/__tests__/seed-candidate-audit-tenant.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
       # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
@@ -3101,7 +3112,7 @@ jobs:
             AIVO_ANTHROPIC_FALLBACK_ENABLED=true \
             AIVO_ANTHROPIC_FALLBACK_MODEL="${AGENT_EVAL_INTERIM_MODEL}" \
             AIVO_ANTHROPIC_FALLBACK_TENANTS="${AGENT_EVAL_TENANT_ID}" \
-            AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS=5 \
+            AIVO_OWNED_FIRST_TIMEOUT_SECONDS=5 \
             AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS=60 \
             SPEECH_BUDDY_STT_PROVIDER=owned \
             SPEECH_BUDDY_TTS_PROVIDER=owned \

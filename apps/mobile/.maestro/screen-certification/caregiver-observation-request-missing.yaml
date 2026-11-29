@@ -1,0 +1,38 @@
+# This reserved request UUID is absent from the test tenant. Assert only the
+# missing-request state that follows a successful read of received requests.
+appId: com.aivo.mobile
+name: caregiver-observation-request-missing
+tags:
+  - caregiver
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      ROLE_ID: "auth-role-caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 30000
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://caregiver/observations/respond/00000000-0000-4000-8000-000000000000"
+- extendedWaitUntil:
+    visible:
+      id: "caregiver-tasks-request-missing"
+    timeout: 30000
+- assertVisible:
+    id: "caregiver-tasks-scope"
+    selected: false
+- tapOn:
+    id: "caregiver-tasks-scope"
+- extendedWaitUntil:
+    visible:
+      id: "caregiver-tasks-scope"
+      selected: true
+    timeout: 30000
+- assertVisible:
+    id: "caregiver-tasks-request-missing"

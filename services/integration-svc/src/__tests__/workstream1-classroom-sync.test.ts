@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { signJWT } from "@aivo/security";
 import {
   classroomCoTeachers,
+  classroomEnrollments,
   classrooms,
   districtSettings,
   externalClassworkItems,
@@ -19,6 +20,7 @@ import {
   learnerInstructionalQueue,
   learners,
   provisionTestDatabase,
+  resolveTeacherLink,
   schools,
   tenants,
   users,
@@ -220,7 +222,8 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
     expect(updatedConn.credentials).toEqual({});
   });
 
-  it("populates classroom_teachers for synced co-teachers on mapped courses", async () => {
+  it("links and unlinks roster access for synced co-teachers on mapped courses", async () => {
+    vi.stubEnv("AIVO_FEATURE_CLASSROOM_SYNC", "true");
     const [tenant] = await db
       .insert(tenants)
       .values({ name: `WS1 CoTeachers ${RUN}`, type: "B2B_DISTRICT" })
@@ -229,6 +232,7 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
       .insert(schools)
       .values({ tenantId: tenant.id, name: "Oak Elementary" })
       .returning();
+    const [admin] = await db.insert(users).values({ tenantId: tenant.id, role: "SCHOOL_ADMIN", name: "School Admin" }).returning();
     const [primaryTeacher] = await db
       .insert(users)
       .values({
@@ -256,6 +260,12 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
         teacherId: primaryTeacher.id,
       })
       .returning();
+    const [learnerUser] = await db.insert(users).values({ tenantId: tenant.id, role: "LEARNER", name: "Synthetic Student" }).returning();
+    const [parent] = await db.insert(users).values({ tenantId: tenant.id, role: "PARENT", name: "Synthetic Parent" }).returning();
+    const [learner] = await db.insert(learners).values({
+      tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "Synthetic Student",
+    }).returning();
+    await db.insert(classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id });
     const [conn] = await db
       .insert(integrationConnections)
       .values({
@@ -287,7 +297,7 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
       schoolId: school.id,
       mappingStatus: "CONFIRMED",
     });
-    await db.insert(integrationRosterMappings).values([
+    const [, coMapping] = await db.insert(integrationRosterMappings).values([
       {
         connectionId: conn.id,
         externalId: `ext-t1-${RUN}`,
@@ -299,15 +309,16 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
         connectionId: conn.id,
         externalId: `ext-t2-${RUN}`,
         externalType: "teacher",
-        aivoId: coTeacher.id,
         aivoType: "user",
       },
-    ]);
+    ]).returning();
 
-    const result = await syncClassroomCoTeachersForConnection(db, conn, {
-      actorUserId: primaryTeacher.id,
-    });
-    expect(result.added).toBe(1);
+    const token = await signJWT({ sub: admin.id, role: "SCHOOL_ADMIN", tenantId: tenant.id });
+    const url = `/api/classroom-sync/school/people/${coMapping.id}/link`;
+    const headers = { authorization: `Bearer ${token}` };
+    const linked = await app.inject({ method: "POST", url, headers, payload: { aivoId: coTeacher.id } });
+    expect(linked.statusCode, linked.body).toBe(200);
+    expect(linked.json()).toMatchObject({ mapping: { aivoId: coTeacher.id, linked: true } });
 
     const rows = await db
       .select()
@@ -316,6 +327,13 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].userId).toBe(coTeacher.id);
     expect(rows[0].status).toBe("active");
+    const principal = { sub: coTeacher.id, tenantId: tenant.id };
+    expect(await resolveTeacherLink(db, principal, learner.id)).toMatchObject({ allow: true, relationship: "district_teacher" });
+    expect(await syncClassroomCoTeachersForConnection(db, conn, { actorUserId: primaryTeacher.id })).toMatchObject({ added: 0 });
+    const unlinked = await app.inject({ method: "DELETE", url, headers });
+    expect(unlinked.statusCode, unlinked.body).toBe(200);
+    expect(unlinked.json()).toMatchObject({ mapping: { aivoId: null, linked: false } });
+    expect(await resolveTeacherLink(db, principal, learner.id)).toMatchObject({ allow: false });
   });
 
   it("gates instructional focus per-tenant and honors AIVO_KILL_CLASSROOM_SYNC_FOCUS immediately", async () => {

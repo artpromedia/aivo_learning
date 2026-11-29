@@ -699,7 +699,8 @@ test("the parent receives the canonical goals and linked observations in force f
   const { app, db } = await bootstrap();
   sell(NEW);
   const fam = await setupFamily(db, { planId: "premium" });
-  const { spedIepPlans, spedIepVersions, spedGoals, spedGoalObservations } = await import("@aivo/db");
+  const { spedIepPlans, spedIepVersions, spedGoals, spedGoalObservations, spedProgressReports } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
   const { __setIepCutoverLoaderForTests } = await import("../src/lib/iep-cutover.js");
   __setIepCutoverLoaderForTests(async (tenantId) => ({ iepCanonicalCutover: tenantId === fam.tenantId }));
   t.after(() => __setIepCutoverLoaderForTests(null));
@@ -732,6 +733,11 @@ test("the parent receives the canonical goals and linked observations in force f
     reason: "amendment", contentHash: "draft" }).returning();
   await db.insert(spedGoals).values({ ...scope, planId: plan.id, versionId: future.id, statement: "Draft goal",
     baselineStatement: "Baseline", targetStatement: "Target", domain: "speech" });
+  const [schoolReport] = await db.insert(spedProgressReports).values({
+    ...scope, planId: plan.id, versionId: version.id, contentHash: "school-report",
+    reportingPeriodStart: "2027-02-01", reportingPeriodEnd: "2027-02-07", reportingPeriodLabel: "First week",
+    goals: [{ goalId: goal.id, status: "on_track", narrative: "Private draft narrative" }],
+  }).returning();
   await tick(db, fam.learnerId, d("2027-02-08T00:00:00Z"));
   const bundle = (await bundlesFor(db, fam.learnerId)).find((row: { periodKey: string }) => row.periodKey === "weekly:2027-02-01");
   assert.ok(bundle);
@@ -741,10 +747,26 @@ test("the parent receives the canonical goals and linked observations in force f
     [[goal.id, "Name the initial sound", 1, null]]);
   assert.equal(res.json().evidence.deliveredServiceMinutes, 45);
   assert.equal(res.json().evidence.activeMinutes, 0);
+  assert.equal(res.json().goals[0].status, null);
   const copy = await get(app, fam.token, `/api/family/learners/${fam.learnerId}/iep-reports/${bundle.id}/export`);
   assert.equal(copy.statusCode, 200);
   assert.match(copy.body, /IEP service minutes delivered during this period: 45/);
   assert.doesNotMatch(res.body + copy.body, /Draft goal|read a grade-level passage|Private provider note/);
+
+  // Late publication may update the bundle. A replacement that starts in the
+  // next period must never change the goal attached to this closed period.
+  await db.update(spedProgressReports).set({ releasedAt: d("2027-02-09T12:00Z") })
+    .where(eq(spedProgressReports.id, schoolReport.id));
+  await db.update(spedIepVersions).set({ state: "superseded", supersededAt: d("2027-02-05T10:00Z") })
+    .where(eq(spedIepVersions.id, version.id));
+  await db.update(spedIepVersions).set({ state: "active", activatedAt: d("2027-02-05T10:00Z"), effectiveStart: "2027-02-08" })
+    .where(eq(spedIepVersions.id, future.id));
+  await db.update(spedIepPlans).set({ activeVersionId: future.id }).where(eq(spedIepPlans.id, plan.id));
+  await tick(db, fam.learnerId, d("2027-02-09T12:00Z"));
+  const revised = await get(app, fam.token, `/api/family/learners/${fam.learnerId}/iep-reports/${bundle.id}`);
+  assert.equal(revised.statusCode, 200, revised.body);
+  assert.deepEqual(revised.json().goals.map((g: { goalId: string; status: string }) => [g.goalId, g.status]), [[goal.id, "on_track"]]);
+  assert.doesNotMatch(revised.body, /Draft goal|Private draft narrative/);
 });
 
 type BundleGoalView = { goalId: string; goalText: string; observationsInPeriod: number; currentProgress: number | null };

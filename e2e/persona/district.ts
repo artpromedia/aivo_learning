@@ -18,11 +18,17 @@ export async function districtRoster(browser: Browser, base: string, p: Page, di
     await expect(admin.getByRole("status").filter({ hasText: /30.*(import|creat)|(import|creat).*30/i })).toBeVisible();
   });
   await emailEntry(p, district.teacherEmail, district.teacherPassword, district.emailCode, false);
+  const rosterRead = p.waitForResponse(response =>
+    new URL(response.url()).pathname.endsWith("/api/family/teacher/students") &&
+    response.request().method() === "GET",
+  );
   await p.goto("/teacher/students");
-  for (let i = 1; i <= 30; i++) {
-    await expect(p.getByText("Synthetic Student " + String(i).padStart(2, "0"), { exact: true })).toHaveCount(1);
-  }
-  await expect(p.getByText(/^Synthetic Student \d+$/)).toHaveCount(30);
+  const rosterResponse = await rosterRead;
+  expect(rosterResponse.ok()).toBe(true);
+  const expectedNames = Array.from({ length: 30 }, (_, index) => `Synthetic Student ${String(index + 1).padStart(2, "0")}`);
+  const roster = await rosterResponse.json() as Array<{ name: string }>;
+  expect(roster.map(row => row.name).sort()).toEqual(expectedNames);
+  for (const name of expectedNames) await expect(p.getByText(name, { exact: true })).toHaveCount(1);
 
   const selection = district.assignment;
   await p.goto("/teacher/assignments");

@@ -1,0 +1,39 @@
+appId: com.aivo.mobile
+name: learner-homework-saved-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/homework
+- extendedWaitUntil:
+    visible:
+      id: homework-root
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: homework-continue-${MAESTRO_ASSIGNMENT_ID}
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: homework-continue-${MAESTRO_ASSIGNMENT_ID}
+- extendedWaitUntil:
+    visible:
+      id: homework-session-root
+      text: ${MAESTRO_ASSIGNMENT_ID}
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: homework-problem-text
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    id: homework-problem-text
+    text: ${MAESTRO_CX5_HOMEWORK_PROBLEM_PATTERN}
+- assertNotVisible:
+    id: homework-session-notfound
+- openLink: aivo://learner/homework/00000000-0000-4000-8000-000000000000
+- extendedWaitUntil:
+    visible:
+      id: homework-session-notfound
+    timeout: 30000
+- assertNotVisible:
+    id: homework-problem-text

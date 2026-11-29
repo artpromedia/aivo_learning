@@ -63,7 +63,17 @@ env:
   AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5-5"
   # Guardian third_party_ai consent lives in the web app's database.
   AIVO_CONSENT_DATABASE_NAME: "aivo_web_staging"
-  AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
+  # Owned-first timeout, one value per surface (serving plan A7, E2E-12): how
+  # long the owned model gets before the hosted backup is considered for a
+  # request that may use it. Tutoring, hints and explanations keep 5 s, the
+  # wait a learner had before. Lesson generation gets 150 s, the owned
+  # runtime deadline (AIVO_MODEL_RUNTIME_TIMEOUT_SECONDS), so a long owned
+  # generation is not cut off at 5 s. When consent or tenant listing refuses
+  # the backup, the owned call is awaited whatever this says. Replaces
+  # AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS and
+  # AIVO_TEST_BRIDGE_OWNED_TIMEOUT_SECONDS; ai-svc refuses to boot if either
+  # is still set. See docs/devops/anthropic-fallback.md.
+  AIVO_OWNED_FIRST_TIMEOUT_SECONDS: "tutoring=5,hints=5,explanations=5,lesson_generation=150,other=5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"
   # Staging testing on hosted vendors: Speech Buddy voice via OpenAI TTS and

@@ -1,0 +1,79 @@
+appId: com.aivo.mobile
+name: learner-calm-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/calm
+- extendedWaitUntil:
+    visible:
+      id: calm-tool-grid
+    timeout: 30000
+- tapOn:
+    id: calm-lowstim-chip
+- assertVisible:
+    id: calm-hub-root-lowstim
+- tapOn:
+    id: calm-lowstim-chip
+- assertVisible:
+    id: calm-hub-root
+- scrollUntilVisible:
+    element:
+      id: calm-tool-breathe
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: calm-tool-breathe
+- assertVisible:
+    id: calm-breathe
+- assertVisible:
+    id: breathe-phrase
+- tapOn:
+    id: calm-back-to-hub
+- assertVisible:
+    id: calm-tool-grid
+- tapOn:
+    id: calm-back-home
+- extendedWaitUntil:
+    visible:
+      id: '(learner-home-root|home-safe-root|home-presym-root|today-plan-root|today-tasks)'
+    timeout: 30000
+- openLink: aivo://learner/calm?tool=aac_need
+- extendedWaitUntil:
+    visible:
+      id: calm-aac-board
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: calm-need-water
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: calm-need-water
+- scrollUntilVisible:
+    element:
+      id: calm-aac-chosen
+      text: 'I need Water\.'
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: calm-need-im_okay
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: calm-need-im_okay
+- assertNotVisible:
+    id: calm-aac-chosen
+- scrollUntilVisible:
+    element:
+      id: calm-back-to-hub
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: calm-back-to-hub
+- tapOn:
+    id: calm-back-home
+- extendedWaitUntil:
+    visible:
+      id: '(learner-home-root|home-safe-root|home-presym-root|today-plan-root|today-tasks)'
+    timeout: 30000

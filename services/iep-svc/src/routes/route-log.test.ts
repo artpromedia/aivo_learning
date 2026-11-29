@@ -7,7 +7,7 @@
  * service log with ids only: no query parameter, address or token. On the
  * old code nothing reached `iepRouteLog`, so the assertions on `lines` fail.
  */
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 const before = beforeAll, after = afterAll;
 const assert = { ok: (v: unknown, m?: string) => expect(v, m).toBeTruthy(), equal: (a: unknown, b: unknown, m?: string) => expect(a, m).toBe(b), doesNotMatch: (s: string, r: RegExp, m?: string) => expect(s, m).not.toMatch(r) };
 import { createLogger, type Logger } from "@aivo/observability";
@@ -75,4 +75,25 @@ test("a failed readiness check reaches the route log with the error reduced", as
   assert.equal(line.level, "error");
   assert.equal(line.err.query, "insert into audit_events (details) values ($1)");
   assertNoParams();
+});
+
+test.each([
+  { git: "primary-commit", agent: "fallback-commit", sha: "primary-commit" },
+  { git: "", agent: "fallback-commit", sha: "fallback-commit" },
+  { git: undefined, agent: undefined, sha: null },
+])("liveness aliases serialize build SHA $sha", async ({ git, agent, sha }) => {
+  vi.stubEnv("GIT_SHA", git);
+  vi.stubEnv("AGENT_BUILD_SHA", agent);
+  const app = Fastify();
+  try {
+    registerHealthRoutes(app, failingDb);
+    for (const url of ["/health", "/api/iep/health", "/healthz"]) {
+      const response = await app.inject({ method: "GET", url });
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({ status: "ok", service: "iep-svc", sha });
+    }
+  } finally {
+    vi.unstubAllEnvs();
+    await app.close();
+  }
 });

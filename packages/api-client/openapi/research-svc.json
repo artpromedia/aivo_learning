@@ -32,6 +32,7 @@
                   "required": [
                     "status",
                     "service",
+                    "sha",
                     "timestamp"
                   ],
                   "additionalProperties": true,
@@ -41,6 +42,12 @@
                     },
                     "service": {
                       "type": "string"
+                    },
+                    "sha": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "timestamp": {
                       "type": "string",

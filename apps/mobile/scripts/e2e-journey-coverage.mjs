@@ -16,12 +16,15 @@
  *  - exceptions carry reason + compensatingEvidence + reEnable (no bare
  *    "skipped" — an exception without a path back is a deletion).
  */
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
+import { loadManifest, MANIFEST_RELPATH, PLATFORM_EVIDENCE_KEY } from "../../../scripts/ci/journey-manifest-lib.mjs";
+import { releaseBindingProblems } from "../../../scripts/ci/verify-e2e-certification.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FLOWS_DIR = join(ROOT, ".maestro", "flows");
+const JOURNEY_MANIFEST = resolve(ROOT, "..", "..", MANIFEST_RELPATH);
 
 export const MANDATORY_JOURNEYS = {
   "01-fresh-adult-email-signup": {
@@ -153,10 +156,10 @@ export const MANDATORY_JOURNEYS = {
 };
 
 /** Validation used by tests and the certification generator. */
-export function validateJourneyCoverage() {
+export function validateJourneyCoverage(definitions = MANDATORY_JOURNEYS) {
   const onDisk = new Set(readdirSync(FLOWS_DIR).filter((f) => f.endsWith(".yaml")));
   const problems = [];
-  for (const [journey, def] of Object.entries(MANDATORY_JOURNEYS)) {
+  for (const [journey, def] of Object.entries(definitions)) {
     const hasFlows = Array.isArray(def.flows) && def.flows.length > 0;
     const hasException = def.exception != null;
     if (hasFlows === hasException) {
@@ -176,6 +179,57 @@ export function validateJourneyCoverage() {
   return problems;
 }
 
+const COMMIT = /^[a-f0-9]{40}$/i;
+const RECEIPT_ID = /^[a-z0-9][a-z0-9._:@/+-]{0,159}$/i;
+
+function recordsForJourney(journey, platform, evidence, documents) {
+  if (typeof evidence !== "string") return [];
+  return documents.flatMap((record) => {
+    if (!COMMIT.test(record?.sha ?? "") || record.platform !== platform) return [];
+    if (record.schema === "aivo.e2e-closure-journey-receipt/1" &&
+        record.journeyId === journey && record.evidence === evidence) {
+      return [{
+        endedAt: Date.parse(record.finishedAt),
+        receiptId: record.receiptId,
+        outcome: record.outcome,
+        commit: record.sha,
+      }];
+    }
+    if (platform === "web" || record.e2eCertificationVersion !== 1 ||
+        record.workflow !== "mobile-e2e.yml" ||
+        !/^[a-f0-9]{64}$/i.test(record.artifact?.sha256 ?? "") ||
+        !/^\d+$/.test(record.runId) || !/^\d+$/.test(record.runAttempt) || !Array.isArray(record.flows)) return [];
+    if (releaseBindingProblems(record, { sha: record.sha }).length) return [];
+    const flows = record.flows.filter((flow) => flow?.flow === basename(evidence));
+    if (flows.length !== 1) return [];
+    const [flow] = flows;
+    return [{
+      endedAt: Date.parse(flow.finishedAt),
+      receiptId: `${record.runId}.${record.runAttempt}/${flow.flow}`,
+      outcome: flow.ledgerCheck && flow.ledgerCheck !== "passed" ? "failed" : flow.status,
+      commit: record.sha,
+    }];
+  }).filter((receipt) =>
+    Number.isFinite(receipt.endedAt) && RECEIPT_ID.test(receipt.receiptId ?? "") &&
+    ["passed", "failed", "held", "unavailable"].includes(receipt.outcome),
+  );
+}
+
+/** Latest closure receipt for each required journey/platform pair. */
+export function coverageLedger(journeys, documents = []) {
+  return journeys.map(({ id, requiredPlatforms, evidence }) => ({
+    id,
+    requiredPlatforms,
+    lastReceipts: Object.fromEntries(
+      requiredPlatforms.map((platform) => {
+        const records = recordsForJourney(id, platform, evidence[PLATFORM_EVIDENCE_KEY[platform]], documents);
+        records.sort((a, b) => b.endedAt - a.endedAt || b.receiptId.localeCompare(a.receiptId));
+        return [platform, records[0] ?? null];
+      }),
+    ),
+  }));
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const problems = validateJourneyCoverage();
@@ -183,8 +237,31 @@ if (isMain) {
     for (const p of problems) console.error(`::error title=journey coverage::${p}`);
     process.exit(1);
   }
-  const mapped = Object.values(MANDATORY_JOURNEYS).filter((d) => d.flows).length;
-  console.log(
-    `journey coverage OK: ${mapped} journeys flow-mapped, ${Object.keys(MANDATORY_JOURNEYS).length - mapped} documented exceptions`,
-  );
+  if (process.argv[2] === "--ledger") {
+    // Optional directory of lead-recorded closure receipts and mobile CI
+    // certification JSON files. See docs/e2e-closure/README.md.
+    const directory = process.argv[3];
+    const receipts = directory
+      ? readdirSync(directory).filter((name) => name.endsWith(".json"))
+        .map((name) => JSON.parse(readFileSync(join(directory, name), "utf8")))
+      : [];
+    const manifest = loadManifest(JOURNEY_MANIFEST);
+    console.log("# Journey coverage ledger\n");
+    console.log(`Manifest \`${manifest.revision}\`. Generated with \`node apps/mobile/scripts/e2e-journey-coverage.mjs --ledger [receipt-directory]\`. Each matching receipt records an outcome for one candidate and platform.\n`);
+    console.log("| Journey | Required platforms | Last candidate receipt |\n| --- | --- | --- |");
+    for (const { id, requiredPlatforms, lastReceipts } of coverageLedger(manifest.journeys, receipts)) {
+      const last = requiredPlatforms.map((platform) => {
+        const receipt = lastReceipts[platform];
+        return receipt
+          ? `${platform} \`${receipt.receiptId}\` (${receipt.outcome}, \`${receipt.commit.slice(0, 8)}\`)`
+          : `${platform} pending`;
+      }).join("<br>");
+      console.log(`| \`${id}\` | ${requiredPlatforms.join(", ")} | ${last} |`);
+    }
+  } else {
+    const mapped = Object.values(MANDATORY_JOURNEYS).filter((d) => d.flows).length;
+    console.log(
+      `journey coverage OK: ${mapped} journeys flow-mapped, ${Object.keys(MANDATORY_JOURNEYS).length - mapped} documented exceptions`,
+    );
+  }
 }

@@ -9,9 +9,17 @@
  *   question/choice correction (api.getHomeworkRecognition + correctHomeworkAssignment)
  *   → the assignment workspace at /learner/homework/[assignmentId] (or confirmed
  *   tutor stage when subject is re-routed).
- * · Typed / voice / 16-domain subject chip → persisted intake
- *   (lessonShellHomeworkIntake) → explicit confirmation (confirmHomeworkIntake)
- *   → subject tutor's shell in homework mode with confirmed intakeId.
+ * · Typed / voice → tutor-svc Homework Helper (api.uploadHomework with
+ *   `textInput`, HW-06) → the same assignment workspace an uploaded page
+ *   opens, /learner/homework/[assignmentId]. A failure keeps the words in the
+ *   box and offers a retry with the same Idempotency-Key.
+ * · 16-domain subject chip (subject only, never the typed words) → persisted
+ *   intake (lessonShellHomeworkIntake) → explicit confirmation
+ *   (confirmHomeworkIntake) → subject tutor's shell in homework mode.
+ * · LJ-D4 / E2E-02: camera and gallery are offered only when tutor-svc
+ *   capabilities say photos can be read now (api.getHomeworkCapabilities).
+ *   While that read loads, or when it fails or says no, typed entry leads,
+ *   PDFs with a text layer stay available, and one short line says why.
  */
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -131,11 +139,19 @@ export function HomeworkIntakeClient({
 
   const { resolution } = useLearnerPresentation(learnerId);
   const pres = homeworkCapturePresentation(supportProfileForMode(resolution.mode));
+  // LJ-D4: photos only on a clear "available". Loading, a failed read, or "unavailable" offer no camera.
+  const capabilities = useResult(() => api.getHomeworkCapabilities(learnerId), [learnerId]);
+  const photoOffered = capabilities.status === "success" && capabilities.data?.ocr === "available";
+  const photoUnavailableKnown = capabilities.status === "error" || (capabilities.status === "success" && !photoOffered);
 
   const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
   const [inlineError, setInlineError] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
   const [detecting, setDetecting] = React.useState(false);
+  // HW-06: typed homework goes to the Homework Helper (tutor-svc upload with textInput).
+  const [sendingTyped, setSendingTyped] = React.useState(false);
+  const [typedError, setTypedError] = React.useState<"send" | "no_question" | null>(null);
+  const typedKeyRef = React.useRef<{ text: string; key: string } | null>(null);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
   const [correcting, setCorrecting] = React.useState(false);
   const [confirmingUpload, setConfirmingUpload] = React.useState(false);
@@ -418,7 +434,7 @@ export function HomeworkIntakeClient({
     if (file) void sendFile(file);
   };
 
-  /* ---------------- typed / voice / chip → local intake ---------------- */
+  /* ---------------- typed / voice → Homework Helper; chip → local intake ---------------- */
 
   const speech = useSpeechRecognition(
     (heard) => setText((prev) => (prev ? `${prev} ${heard}` : heard)),
@@ -428,15 +444,88 @@ export function HomeworkIntakeClient({
     },
   );
 
-  const detect = async (subject?: string) => {
-    if (detecting) return;
+  /**
+   * HW-06: the typed (or dictated) homework becomes a Homework Helper
+   * assignment, exactly like an uploaded page, and opens in the same
+   * workspace. A typed source is confirmed by authorship, so its question
+   * identities ride along the way a confirmed photo's do. The words stay in
+   * the box until the assignment opens.
+   */
+  const sendTyped = async () => {
+    const value = text.trim();
+    if (!value || sendingTyped || detecting) return;
+    if (!typedKeyRef.current || typedKeyRef.current.text !== value) {
+      typedKeyRef.current = { text: value, key: makeClientKey("hw-typed") };
+    }
+    setSendingTyped(true);
+    setTypedError(null);
+    setInlineError(null);
+    setDetected(null);
+    let res: Awaited<ReturnType<typeof api.uploadHomework>> | null = null;
+    try {
+      res = await api.uploadHomework(
+        learnerId,
+        { textInput: value, confirmationContract: "homework-confirmation/1" },
+        { idempotencyKey: typedKeyRef.current.key },
+      );
+    } catch {
+      res = null;
+    }
+    setSendingTyped(false);
+    if (!res) {
+      setTypedError("send");
+      return;
+    }
+    const discovery = res.status === "error" ? discoveryFailure(res.error) : null;
+    if (discovery) {
+      discoveryRetryRef.current = () => void sendTyped();
+      setDiscoveryGate(discovery);
+      return;
+    }
+    if (res.status === "success") {
+      const assignment = res.data;
+      if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
+        // Nothing to coach on: a new send of the same words is a new request.
+        typedKeyRef.current = null;
+        setTypedError("no_question");
+        return;
+      }
+      const confirmation = assignment.confirmation;
+      if (confirmation?.contract === "homework-confirmation/1" && confirmation.items.some((item) => item.status === "unconfirmed")) {
+        // Never expected for typed text; if the server asks, the learner checks it like a photo.
+        setScreen({ kind: "review", assignment });
+        return;
+      }
+      // An unadapted assignment opens too: tutor-svc serves the recognized rows (HW-02).
+      const confirmedItems = (confirmation?.items ?? [])
+        .filter((item) => item.status === "confirmed")
+        .map((item) => ({
+          itemNumber: item.itemNumber,
+          questionIndex: item.questionIndex,
+          questionId: item.questionId,
+          questionRevision: item.questionRevision,
+        }));
+      typedKeyRef.current = null;
+      const query = new URLSearchParams();
+      if (confirmedItems.length > 0) query.set("confirmedItems", JSON.stringify(confirmedItems));
+      router.push(`/learner/homework/${encodeURIComponent(assignment.id)}${query.size ? `?${query.toString()}` : ""}`);
+      return;
+    }
+    const details = (res.error?.details ?? {}) as { locked?: boolean; detectedSubject?: string };
+    if (res.error?.code === "SUBSCRIPTION_REQUIRED" || details.locked === true) {
+      setScreen({ kind: "subLock", detectedSubject: details.detectedSubject ?? null });
+      return;
+    }
+    setTypedError("send");
+  };
+
+  /** Subject chips start the tutor's homework shell from the subject alone. */
+  const detect = async (subject: string) => {
+    if (detecting || sendingTyped) return;
     setDetecting(true);
     setInlineError(null);
-    const result = await lessonShellHomeworkIntake({
-      learnerId,
-      ...(subject ? { subject } : {}),
-      ...(text.trim() ? { text: text.trim() } : {}),
-    });
+    setTypedError(null);
+    const result = await lessonShellHomeworkIntake({ learnerId, subject });
     setDetecting(false);
     const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
     if (discovery) {
@@ -904,8 +993,13 @@ export function HomeworkIntakeClient({
 
   const openCamera = React.useCallback(() => {
     setInlineError(null);
+    // With no photo reading there is no camera to open: go back to the typed-first capture screen.
+    if (!photoOffered) {
+      goCapture();
+      return;
+    }
     cameraRef.current?.click();
-  }, []);
+  }, [photoOffered, goCapture]);
 
   /* ---------------- capture options (order is the contract's) ---------------- */
 
@@ -917,10 +1011,12 @@ export function HomeworkIntakeClient({
     onPress: () => void;
     pressed?: boolean;
   };
-  const allOptions: CaptureOption[] = [
+  const photoOptions: CaptureOption[] = [
     { id: "photo", icon: "camera" as const, label: msg("optPhoto", "Take a photo"), sub: msg("optPhotoSub", "worksheet or textbook"), onPress: () => cameraRef.current?.click() },
     { id: "gallery", icon: "image" as const, label: msg("optGallery", "From my gallery"), sub: msg("optGallerySub", "photos already taken"), onPress: () => galleryRef.current?.click() },
-    { id: "pdf", icon: "file" as const, label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() },
+  ];
+  const pdfOption: CaptureOption = { id: "pdf", icon: "file" as const, label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() };
+  const typedOptions: CaptureOption[] = [
     ...(pres.showTypedPath
       ? [{ id: "type", icon: "keyboard" as const, label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
       : []),
@@ -935,6 +1031,10 @@ export function HomeworkIntakeClient({
         }]
       : []),
   ];
+  // LJ-D4: with photo reading, the contract's order; without it, typed entry leads and PDFs stay.
+  const allOptions: CaptureOption[] = photoOffered
+    ? [...photoOptions, pdfOption, ...typedOptions]
+    : [...typedOptions, pdfOption];
   const options = allOptions.slice(0, pres.maxOptions);
 
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
@@ -951,8 +1051,12 @@ export function HomeworkIntakeClient({
 
   return (
     <div className="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6">
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} data-testid="hw-camera-input" />
-      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
+      {photoOffered && (
+        <>
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} data-testid="hw-camera-input" />
+          <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
+        </>
+      )}
       <input ref={pdfRef} type="file" accept="application/pdf" className="hidden" onChange={onPickFile} data-testid="hw-pdf-input" />
 
       <div className="rounded-lg border border-subtle bg-white p-5 sm:p-7">
@@ -1094,6 +1198,16 @@ export function HomeworkIntakeClient({
                 ? msg("captureTitleShort", "Add your homework")
                 : msg("captureTitle", "How do you want to show me your homework?")}
             </h2>
+            {photoUnavailableKnown && (
+              <p
+                className="mt-2 rounded-lg bg-[#F0FDFA] px-4 py-2.5 text-sm font-bold text-[#0F766E]"
+                data-testid="hw-photo-unavailable"
+              >
+                {pres.showTypedPath
+                  ? msg("photoUnavailableLine", "Photo reading is off right now. Type your homework, or upload a PDF that has text.")
+                  : msg("photoUnavailableLineNoTyping", "Photo reading is off right now. Upload a PDF that has text, or pick the subject.")}
+              </p>
+            )}
             <div
               className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
               role="group"
@@ -1140,7 +1254,7 @@ export function HomeworkIntakeClient({
                 <button
                   key={chip.key}
                   type="button"
-                  disabled={detecting || !online}
+                  disabled={detecting || sendingTyped || !online}
                   onClick={() => void detect(chip.key)}
                   className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border border-subtle bg-white px-3 py-3 text-center text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   style={{ borderRadius: pres.vars.radius }}
@@ -1162,12 +1276,15 @@ export function HomeworkIntakeClient({
                     ref={textRef}
                     rows={1}
                     value={text}
-                    onChange={(e) => setText(e.target.value)}
+                    onChange={(e) => {
+                      setText(e.target.value);
+                      if (typedError === "no_question") setTypedError(null);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) e.preventDefault();
                       if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && text.trim() && online) {
                         e.preventDefault();
-                        void detect();
+                        void sendTyped();
                       }
                     }}
                     placeholder={t("describePlaceholder")}
@@ -1175,9 +1292,10 @@ export function HomeworkIntakeClient({
                   />
                   <button
                     type="button"
-                    onClick={() => void detect()}
-                    disabled={detecting || !text.trim() || !online}
-                    aria-label={t("looksRight")}
+                    onClick={() => void sendTyped()}
+                    disabled={detecting || sendingTyped || !text.trim() || !online}
+                    aria-label={msg("typedSend", "Send my homework")}
+                    data-testid="hw-typed-send"
                     className={`grid size-10 place-items-center rounded-full bg-teal-600 text-white disabled:opacity-50 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   >
                     <ArrowRight className="size-[18px]" aria-hidden />
@@ -1194,6 +1312,39 @@ export function HomeworkIntakeClient({
             {detecting && (
               <div className="mt-5">
                 <Loading label={t("detecting")} />
+              </div>
+            )}
+
+            {sendingTyped && (
+              <div className="mt-5">
+                <Loading label={msg("typedSending", "Getting your homework ready…")} />
+              </div>
+            )}
+
+            {typedError && !sendingTyped && (
+              <div
+                role="status"
+                data-testid="hw-typed-error"
+                data-reason={typedError}
+                className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-4 py-3"
+              >
+                <p className="text-sm font-bold text-amber-800">
+                  {typedError === "no_question"
+                    ? msg("typedNoQuestion", "I couldn't find a question in that. Check the words, then send it again.")
+                    : msg("typedSendError", "That didn't send. Your words are still here, so you can try again.")}
+                </p>
+                {typedError === "send" && (
+                  <button
+                    type="button"
+                    data-testid="hw-typed-retry"
+                    disabled={!online}
+                    onClick={() => void sendTyped()}
+                    className={`inline-flex min-h-12 items-center rounded-input border-2 bg-white px-4 text-sm font-extrabold text-amber-800 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-amber-500`}
+                    style={{ borderColor: "#F4D9A6" }}
+                  >
+                    {msg("typedRetry", "Try again")}
+                  </button>
+                )}
               </div>
             )}
 

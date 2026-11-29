@@ -50,7 +50,9 @@ import {
   instructionalGroupMembers,
   instructionalGroups,
   lessonSessions,
+  lockClassroomRoster,
   resolveSchoolAccessContext,
+  syncStoredClassroomTeacherLinks,
   teacherLessonAssignments,
   users,
 } from "@aivo/db";
@@ -393,32 +395,42 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     }
     const userId = req.params.userId;
     if (!UUID_RE.test(userId)) return refuse(reply, 400, "invalid_user_id", "userId must be a uuid");
-    const [user] = await db.select({ id: users.id, role: users.role, tenantId: users.tenantId }).from(users).where(eq(users.id, userId));
+    const [user] = await db.select({ id: users.id, role: users.role, tenantId: users.tenantId, deactivatedAt: users.deactivatedAt }).from(users).where(eq(users.id, userId));
     if (!user || user.tenantId !== classroom.tenantId) return refuse(reply, 404, "user_not_found", "user not found");
-    if (add && user.role !== "TEACHER") return refuse(reply, 422, "co_teacher_must_be_teacher", "a co-teacher must hold the teacher role");
-    if (add && classroom.teacherId === userId) return refuse(reply, 409, "already_teacher_of_record", "this teacher already leads the class");
-    if (add) {
-      try {
-        const [row] = await db
+    if (add && (user.role !== "TEACHER" || user.deactivatedAt)) return refuse(reply, 422, "co_teacher_must_be_teacher", "a co-teacher must be an active teacher");
+    const change = await db.transaction(async (tx: any) => {
+      const locked = await lockClassroomRoster(tx, classroom.tenantId, classroom.id);
+      if (!locked) return { kind: "classroom_not_found" } as const;
+      if (add && locked.teacherId === userId) return { kind: "already_teacher_of_record" } as const;
+      const rows = add
+        ? await tx
           .insert(classroomCoTeachers)
           .values({ tenantId: classroom.tenantId, classroomId: classroom.id, userId, status: "active", addedByUserId: caller.sub })
           .onConflictDoNothing()
-          .returning();
-        await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, { change: "added", userId, replay: !row });
-        return reply.code(row ? 201 : 200).send({ contract: CONTRACT, classroomId: classroom.id, userId, status: "active", replayed: !row });
-      } catch (err) {
-        if (!isUniqueViolation(err)) throw err;
-        await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, { change: "added", userId, replay: true });
-        return { contract: CONTRACT, classroomId: classroom.id, userId, status: "active", replayed: true };
-      }
-    }
-    const removed = await db
-      .update(classroomCoTeachers)
-      .set({ status: "removed", removedAt: new Date(), removedByUserId: caller.sub })
-      .where(and(eq(classroomCoTeachers.classroomId, classroom.id), eq(classroomCoTeachers.userId, userId), eq(classroomCoTeachers.status, "active")))
-      .returning({ id: classroomCoTeachers.id });
-    await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, { change: "removed", userId, replay: removed.length === 0 });
-    return { contract: CONTRACT, classroomId: classroom.id, userId, status: "removed", replayed: removed.length === 0 };
+          .returning({ id: classroomCoTeachers.id })
+        : await tx
+          .update(classroomCoTeachers)
+          .set({ status: "removed", removedAt: new Date(), removedByUserId: caller.sub })
+          .where(and(
+            eq(classroomCoTeachers.tenantId, classroom.tenantId), eq(classroomCoTeachers.classroomId, classroom.id),
+            eq(classroomCoTeachers.userId, userId), eq(classroomCoTeachers.status, "active"),
+          ))
+          .returning({ id: classroomCoTeachers.id });
+      const { rejected } = await syncStoredClassroomTeacherLinks(tx, {
+        tenantId: classroom.tenantId, classroomId: classroom.id, actorUserId: caller.sub,
+        source: "classroom", removedTeacherIds: !add && rows.length ? [userId] : [],
+      });
+      return { kind: "saved", replayed: rows.length === 0, rejected } as const;
+    });
+    if (change.kind === "classroom_not_found") return refuse(reply, 404, change.kind, "class not found");
+    if (change.kind === "already_teacher_of_record") return refuse(reply, 409, change.kind, "this teacher already leads the class");
+    if (change.rejected.length) req.log.warn({ rejected: change.rejected }, "Some classroom members could not be linked");
+    await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, {
+      change: add ? "added" : "removed", userId, replay: change.replayed,
+    });
+    return reply.code(add && !change.replayed ? 201 : 200).send({
+      contract: CONTRACT, classroomId: classroom.id, userId, status: add ? "active" : "removed", replayed: change.replayed,
+    });
   };
   // Explicit handlers (not a bare expression arrow) so the shared, audited
   // grant/revoke path is visible from each registration.

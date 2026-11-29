@@ -65,3 +65,41 @@ for (const explainerStatus of [0, 17]) {
     }
   });
 }
+
+test("billing certification filtering stays in the outer runner", () => {
+  const dir = mkdtempSync(join(tmpdir(), "learning-test-runner-"));
+  try {
+    const manifest = JSON.parse(readFileSync("../../scripts/ci/db-certification-manifest.json", "utf8")) as {
+      services: { id: string; suites: { file: string }[] }[];
+    };
+    const learning = manifest.services.find(({ id }) => id === "learning-svc");
+    assert.ok(learning?.suites.length);
+
+    const log = join(dir, "calls");
+    const outerSuite = "tests/whole-learner-test-runner.test.ts";
+    writeFileSync(join(dir, "tsx"), `#!/bin/sh
+if [ "$*" = "--test ${outerSuite}" ]; then
+  exec bash tests/run-tests.sh tests/example.test.ts
+fi
+printf '%s\\n' "$*" >> "$CALL_LOG"
+`, { mode: 0o755 });
+    writeFileSync(join(dir, "pnpm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+
+    const result = spawnSync("bash", [
+      "tests/run-tests.sh", ...learning.suites.map(({ file }) => file), outerSuite,
+    ], {
+      env: {
+        ...process.env,
+        PATH: `${dir}${delimiter}${process.env.PATH ?? ""}`,
+        CALL_LOG: log,
+        AIVO_LEARNING_EXCLUDE_DB_CERTIFICATION: "1",
+      },
+      encoding: "utf8",
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(log, "utf8").trim(), "--test tests/example.test.ts");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

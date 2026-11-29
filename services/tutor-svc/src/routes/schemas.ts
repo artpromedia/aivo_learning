@@ -28,12 +28,12 @@ const passthroughArray = {
 
 const healthResponseSchema = {
   type: "object",
-  required: ["status", "service", "timestamp"],
+  required: ["status", "service", "sha"],
   additionalProperties: true,
   properties: {
     status: { type: "string" },
     service: { type: "string" },
-    timestamp: { type: "string", format: "date-time" },
+    sha: { type: ["string", "null"] },
   },
 } as const;
 
@@ -208,14 +208,14 @@ export const tutorHealthRootSchema = {
   tags: ["Tutor"],
   operationId: "tutorHealthRoot",
   summary: "GET /health",
-  response: { 200: passthroughObject },
+  response: { 200: healthResponseSchema },
 } as const;
 
 export const getTutorsHealthSchema = {
   tags: ["Tutor"],
   operationId: "getTutorsHealth",
   summary: "GET /api/tutors/health",
-  response: { 200: passthroughObject },
+  response: { 200: healthResponseSchema },
 } as const;
 
 export const tutorsHomeworkUploadSchema = {

@@ -2600,6 +2600,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        status: string;
+                        service: string;
+                        sha: null | string;
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -2622,6 +2626,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        status: string;
+                        service: string;
+                        sha: null | string;
+                    } & {
                         [key: string]: unknown;
                     };
                 };

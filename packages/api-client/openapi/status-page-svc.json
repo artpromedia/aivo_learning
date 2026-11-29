@@ -32,7 +32,8 @@
                   "required": [
                     "status",
                     "service",
-                    "timestamp"
+                    "timestamp",
+                    "sha"
                   ],
                   "additionalProperties": true,
                   "properties": {
@@ -45,6 +46,10 @@
                     "timestamp": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "sha": {
+                      "type": "string",
+                      "nullable": true
                     }
                   }
                 }
@@ -71,7 +76,8 @@
                   "required": [
                     "status",
                     "service",
-                    "timestamp"
+                    "timestamp",
+                    "sha"
                   ],
                   "additionalProperties": true,
                   "properties": {
@@ -84,6 +90,10 @@
                     "timestamp": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "sha": {
+                      "type": "string",
+                      "nullable": true
                     }
                   }
                 }

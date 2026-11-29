@@ -1,10 +1,9 @@
 """Check image dependencies, retaining vLLM's explicit NCCL override.
 
-Upstream docker/Dockerfile requires NCCL >=2.30.4 for DeepEPv2 (GIN backend)
-and writes the 2.30.7 pin to /etc/uv-overrides.txt — at tag v0.31.0 (lines
-913-920) and unchanged at v0.32.0 (ARG NCCL_VERSION=2.30.7, lines 31-34 /
-852-856). Downgrading to torch's metadata pin would violate that runtime
-requirement. Only the vLLM releases listed below are accepted with it.
+Upstream vLLM v0.33.0 requires NCCL >=2.30.4 for DeepEPv2 and writes the
+2.31.2 pin to /etc/uv-overrides.txt. Downgrading to torch's metadata pin
+would violate that runtime requirement. Only this verified combination is
+accepted.
 """
 
 from __future__ import annotations
@@ -16,16 +15,17 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 
-#: vLLM releases whose upstream Dockerfile documents the NCCL 2.30.7 override.
-ACCEPTED_VLLM_VERSIONS = ("0.31.0", "0.32.0")
+#: vLLM releases whose upstream Dockerfile documents the NCCL 2.31.2 override.
+ACCEPTED_VLLM_VERSIONS = ("0.33.0",)
 UPSTREAM_VERSIONS = {
     "vllm": ACCEPTED_VLLM_VERSIONS[-1],
-    "torch": "2.13.0+cu130",
-    "nvidia-nccl-cu13": "2.30.7",
+    "torch": "2.14.0+cu130",
+    "nvidia-nccl-cu13": "2.31.2",
 }
+UPSTREAM_OVERRIDE = "nvidia-nccl-cu13==2.31.2"
 UPSTREAM_CONFLICT = (
-    "torch 2.13.0+cu130 has requirement nvidia-nccl-cu13==2.29.7; "
-    'platform_system == "Linux", but you have nvidia-nccl-cu13 2.30.7.'
+    "torch 2.14.0+cu130 has requirement nvidia-nccl-cu13==2.30.7; "
+    'platform_system == "Linux", but you have nvidia-nccl-cu13 2.31.2.'
 )
 
 
@@ -34,17 +34,16 @@ def dependency_report(
     versions: Mapping[str, str],
     overrides: str,
 ) -> dict[str, object]:
+    upstream = versions == UPSTREAM_VERSIONS and overrides.strip() == UPSTREAM_OVERRIDE
     accepted = (
-        result.returncode == 1
+        upstream
+        and result.returncode == 1
         and result.stdout.strip() == UPSTREAM_CONFLICT
         and not result.stderr.strip()
-        and versions.get("vllm") in ACCEPTED_VLLM_VERSIONS
-        and {k: v for k, v in versions.items() if k != "vllm"}
-        == {k: v for k, v in UPSTREAM_VERSIONS.items() if k != "vllm"}
-        and overrides.strip() == "nvidia-nccl-cu13==2.30.7"
     )
     clean = (
-        result.returncode == 0
+        upstream
+        and result.returncode == 0
         and result.stdout.strip() == "No broken requirements found."
         and not result.stderr.strip()
     )

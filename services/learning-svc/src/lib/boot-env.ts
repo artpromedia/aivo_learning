@@ -145,6 +145,8 @@ export const bootEnvContract: BootEnvContract = {
     { name: "MASTERY_SVC_URL", kind: "url", required: false },
     { name: "RECOMMENDATION_SVC_URL", kind: "url", required: false },
     { name: "MATH_RECOGNIZER_URL", kind: "url", required: false },
+    // INK-04: the name the aivo-svc-urls ConfigMap sets; read after the one above.
+    { name: "MATH_RECOGNIZER_SVC_URL", kind: "url", required: false },
     { name: "PROBLEM_SESSION_SVC_URL", kind: "url", required: false },
     { name: "RESPONSIBLE_AI_SVC_URL", kind: "url", required: false },
     { name: "SUBJECT_BRAIN_SVC_URL", kind: "url", required: false },

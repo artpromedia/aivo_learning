@@ -4,7 +4,7 @@ import { asc, eq, and, gte, inArray, lt, desc, sql } from "drizzle-orm";
 import { rosterIepSummaries } from "../lib/roster-iep.js";
 import { learners, brainStates, iepGoals, runPrincipalScoped, learnerTherapists, therapyGoals, therapySessionNoteEntries, therapySessions } from "@aivo/db";
 import { readIdempotencyKey, runReceipted, sendReceipted, ReceiptedConflict } from "../lib/mobile-receipt.js";
-import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
+import { authenticateRequest, isUuid, runScoped, type AuthUser } from "../auth.js";
 import {
   authorizeLearnerRead,
   listCareTeamLearnerIds,
@@ -1291,12 +1291,19 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
 
-    // FIRST LINE (docs/iep-platform/DATA_MIGRATION_PLAN.md §Pipeline step 7):
-    // once this tenant has cut over, the legacy iep_goals writer below is
-    // retired in favor of authoring through the canonical iep-svc — before
-    // any authorization check or insert runs.
+    // A contributor's home tenant can differ from the learner's tenant. The
+    // learner's cutover decision owns this record, after relationship authorization.
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learner" });
+    const decision = await authorizeLearnerRead(db, claims, learnerId, IEP_GOAL_CONTRIBUTE);
+    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
+    const [learner] = await runScoped(db, claims, (tx) => tx.select({ tenantId: learners.tenantId })
+      .from(learners).where(eq(learners.id, learnerId)).limit(1));
+    if (!learner?.tenantId) {
+      return reply.code(503).send({ error: "The learner's IEP workspace could not be loaded", code: "iep_workspace_unavailable" });
+    }
+
     try {
-      await assertLegacyIepWritesAllowed(claims.tenantId, "POST /api/iep/observations");
+      await assertLegacyIepWritesAllowed(learner.tenantId, "POST /api/iep/learners/:learnerId/provider-contributions");
     } catch (err) {
       if (err instanceof IepCanonicalCutoverError) {
         return reply.status(410).send({
@@ -1307,14 +1314,6 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       }
       throw err;
     }
-
-    // Caller must hold the EXPLICIT contribution authority (IEP_GOAL_CONTRIBUTE,
-    // audit A01 / C01 fix round 3, F8): the parent-owner / co-parent, the
-    // canonical tombstone-aware teacher relationship, an active district
-    // caseload, or a therapist grant carrying the goals key — never "an
-    // ACCEPTED legacy row exists". PLATFORM_ADMIN keeps the support flow.
-    const decision = await authorizeLearnerRead(db, claims, learnerId, IEP_GOAL_CONTRIBUTE);
-    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
     const body = (request.body ?? {}) as { goalText?: string; domain?: string };
     // A contribution is what the contributor WROTE. An empty body used to be
@@ -1343,7 +1342,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       db,
       request,
       eventType: "IEP_GOAL_CONTRIBUTED",
-      tenantId: claims.tenantId || null,
+      tenantId: learner.tenantId,
       learnerId,
       resourceId: goal?.id ?? null,
       actor: { userId: claims.sub, role: claims.role },

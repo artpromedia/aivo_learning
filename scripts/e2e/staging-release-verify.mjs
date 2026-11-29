@@ -48,7 +48,8 @@
  * Exit 0 = verified. Exit 1 = at least one surface failed — the job output
  * names each surface's deployed sha and the diagnosis.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { ReleaseSurfaceRefused, resolveReleaseSurfaces } from "./release-surfaces.mjs";
 
 const BASE = (process.env.BASE || "https://staging.aivolearning.com").replace(/\/$/, "");
 const EXPECTED = (process.env.EXPECTED_SHA || "").trim();
@@ -67,8 +68,12 @@ if (MODE === "strict" && !/^[0-9a-f]{40}$/i.test(EXPECTED)) {
   process.exit(1);
 }
 
-/** Surface → health URL. Services are reached through the same public BFF
- *  passthrough the fixture controller already uses. */
+/** Surface → health URL.
+ *  Default (fixture scope, the Mobile E2E lane): web plus the four fixture
+ *  services through the public BFF passthrough the fixture controller uses.
+ *  RELEASE_MANIFEST (candidate scope, DV-4): every app and service in that
+ *  release manifest (release-surfaces.mjs; COMPONENTS_JSON, ENVIRONMENT,
+ *  SURFACE_URLS, APP_HOSTS, SERVICE_URL_TEMPLATE). Production is refused. */
 const SURFACES = [
   { name: "web", url: `${BASE}/api/health` },
   { name: "identity-svc", url: `${BASE}/api/bff/identity/health` },
@@ -76,6 +81,22 @@ const SURFACES = [
   { name: "tutor-svc", url: `${BASE}/api/bff/tutor/health` },
   { name: "learning-svc", url: `${BASE}/api/bff/learning/health` },
 ];
+let SCOPE = "fixture";
+let NOT_HTTP = [];
+if (process.env.RELEASE_MANIFEST) {
+  try {
+    const manifest = JSON.parse(readFileSync(process.env.RELEASE_MANIFEST, "utf8"));
+    const components = JSON.parse(readFileSync(process.env.COMPONENTS_JSON || new URL("../../ci/components.json", import.meta.url), "utf8"));
+    const resolved = resolveReleaseSurfaces({ manifest, components, env: process.env, base: BASE });
+    SURFACES.splice(0, SURFACES.length, ...resolved.surfaces);
+    NOT_HTTP = resolved.notHttp;
+    SCOPE = `manifest (${resolved.environment}, ${resolved.surfaces.length} surfaces)`;
+  } catch (err) {
+    const refused = err instanceof ReleaseSurfaceRefused;
+    console.error(`::error title=Release verify ${refused ? "refused" : "misconfigured"}::${err.message}`);
+    process.exit(refused ? 2 : 1);
+  }
+}
 
 async function readSha(url) {
   try {
@@ -202,7 +223,7 @@ let results = [];
 
 const reference = MODE === "strict" ? EXPECTED : results[0]?.sha ?? "";
 let failed = 0;
-console.log(`Release verification (${MODE}) against ${BASE}`);
+console.log(`Release verification (${MODE}, ${SCOPE}) against ${BASE}`);
 console.log(`expected: ${MODE === "strict" ? EXPECTED : `${reference || "(web sha unreadable)"} (web reference)`}${EXPECTED && MODE === "consistent" ? ` · intended checkout ${EXPECTED}` : ""}`);
 for (const r of results) {
   const short = (v) => (v ? v.slice(0, 12) : "—");
@@ -219,8 +240,9 @@ for (const r of results) {
     verdict = `✗ expected release not deployed (deployed ${short(r.sha)}, expected ${short(reference)})`;
     failed++;
   }
-  console.log(`  ${r.name.padEnd(13)} ${short(r.sha).padEnd(13)} ${verdict}`);
+  console.log(`  ${r.name.padEnd(22)} ${short(r.sha).padEnd(13)} ${verdict}`);
 }
+for (const n of NOT_HTTP) console.log(`  ${n.component.padEnd(22)} ${"—".padEnd(13)} – ${n.kind}: no HTTP surface (bound by manifest digest)`);
 if (MODE === "consistent" && EXPECTED && reference && reference.toLowerCase() !== EXPECTED.toLowerCase()) {
   console.log(`::warning title=Staging differs from this checkout::staging serves ${reference.slice(0, 12)} while this run checked out ${EXPECTED.slice(0, 12)} — the binary tests CURRENT staging (consistent mode), not this exact commit.`);
 }
@@ -238,7 +260,9 @@ if (process.env.RELEASE_VERIFY_OUT) {
         reference: reference ? reference.toLowerCase() : null,
         verified: failed === 0,
         observedAt: new Date().toISOString(),
+        scope: SCOPE,
         surfaces: results.map((r) => ({ name: r.name, status: r.status, sha: r.sha ? r.sha.toLowerCase() : null })),
+        notHttp: NOT_HTTP,
       },
       null,
       2,
@@ -249,4 +273,4 @@ if (failed > 0) {
   console.error(`\n✗ ${failed} surface(s) failed release verification — fixture convergence would converge the WRONG release, so this run stops before touching staging state.`);
   process.exit(1);
 }
-console.log("\n✓ every fixture surface serves the expected release.");
+console.log(`\n✓ every ${SCOPE === "fixture" ? "fixture" : "release-manifest"} surface serves the expected release.`);

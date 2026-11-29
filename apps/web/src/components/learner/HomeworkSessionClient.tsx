@@ -9,6 +9,10 @@
  * for the assignment created by the upload flow, then hands the session's own
  * adapted + raw problems, prior messages, and saved runtimeState to
  * HomeworkWorkspace.
+ *
+ * E2E-02: it also reads the learner's homework capabilities so the chat can
+ * say before the first turn when it cannot answer (a grown-up must allow AI
+ * help, or chat is off for now). A failed read claims nothing.
  */
 
 import * as React from "react";
@@ -76,6 +80,8 @@ export function HomeworkSessionClient({
     () => api.startHomeworkSession(learnerId, assignmentId, { idempotencyKey: startKeyRef.current?.key }),
     [learnerId, assignmentId],
   );
+  const capabilities = useResult(() => api.getHomeworkCapabilities(learnerId), [learnerId]);
+  const helperChat = capabilities.status === "success" ? (capabilities.data?.helperChat ?? null) : null;
   const confirmedItems = React.useMemo(() => {
     if (!confirmedItemsJson) return [];
     try {
@@ -209,6 +215,7 @@ export function HomeworkSessionClient({
           tutor={tutor}
           captureEnabled={speechCaptureEnabled}
           onSessionState={session.reload}
+          helperChat={helperChat}
         />
       )}
     </div>

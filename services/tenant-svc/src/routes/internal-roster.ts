@@ -30,11 +30,14 @@ import {
   classroomEnrollments,
   classrooms,
   learners,
+  lockClassroomRoster,
   ROSTER_ENTITY_KINDS,
   rosterEntityLinks,
   schools,
+  syncStoredClassroomTeacherLinks,
   users,
   type RosterEntityKind,
+  type SyncClassroomTeacherLinksResult,
 } from "@aivo/db";
 import { createServiceAuditClient } from "@aivo/audit-client";
 import { bodyOf, guardInternalTenant, requireServiceToken } from "../lib/internal-service-auth.js";
@@ -176,21 +179,37 @@ async function upsertLink(
 }
 
 /** Deactivate (soft) one linked entity. Shared by `/deactivate` and `status: tobedeleted`. */
-async function deactivateEntity(db: any, t: LinkTarget, effective: Date) {
+function rosterLinkRejections(reply: FastifyReply, result: SyncClassroomTeacherLinksResult) {
+  if (!result.rejected.length) return {};
+  reply.request.log.warn({ rejected: result.rejected }, "Some classroom members could not be linked");
+  return { rosterLinkRejections: result.rejected };
+}
+
+async function deactivateEntity(db: any, reply: FastifyReply, t: LinkTarget, effective: Date) {
   const link = await findLink(db, t);
   if (!link) return { ok: true, skipped: "unknown_sourced_id" };
-  await db.transaction(async (tx: any) => {
+  const result = await db.transaction(async (tx: any) => {
+    const classroom = t.kind === "enrollments" && link.classroomId
+      ? await lockClassroomRoster(tx, t.tenantId, link.classroomId)
+      : undefined;
     await tx
       .update(rosterEntityLinks)
       .set({ status: "inactive", deactivatedAt: effective, updatedAt: new Date() })
       .where(eq(rosterEntityLinks.id, link.id));
-    if (t.kind === "enrollments" && link.enrollmentId) {
-      await tx
+    if (classroom && link.enrollmentId) {
+      const [removed] = await tx
         .update(classroomEnrollments)
-        .set({ removedAt: effective })
-        .where(and(eq(classroomEnrollments.id, link.enrollmentId), isNull(classroomEnrollments.removedAt)));
+        .set({ removedAt: sql`coalesce(${classroomEnrollments.removedAt}, ${effective.toISOString()}::timestamp)` })
+        .where(and(eq(classroomEnrollments.id, link.enrollmentId), eq(classroomEnrollments.classroomId, classroom.id)))
+        .returning({ learnerId: classroomEnrollments.learnerId });
+      if (removed) {
+        return syncStoredClassroomTeacherLinks(tx, {
+          classroomId: classroom.id, tenantId: t.tenantId, source: "sis",
+          learnerId: removed.learnerId, removedLearnerIds: [removed.learnerId],
+        });
+      }
     }
-    if (t.kind === "enrollments" && link.userId && link.classroomId) {
+    if (classroom && link.userId && classroom.teacherId === link.userId) {
       // A teacher enrollment ending clears that teacher of record (only if
       // they still are); the classroom itself is never deleted.
       await tx
@@ -198,14 +217,17 @@ async function deactivateEntity(db: any, t: LinkTarget, effective: Date) {
         .set({ teacherId: null })
         .where(
           and(
-            eq(classrooms.id, link.classroomId),
+            eq(classrooms.id, classroom.id),
             eq(classrooms.tenantId, t.tenantId),
             eq(classrooms.teacherId, link.userId),
           ),
         );
+      return syncStoredClassroomTeacherLinks(tx, {
+        classroomId: classroom.id, tenantId: t.tenantId, source: "sis", removedTeacherIds: [link.userId],
+      });
     }
   });
-  return { ok: true, deactivated: true };
+  return { ok: true, deactivated: true, ...(result ? rosterLinkRejections(reply, result) : {}) };
 }
 
 async function upsertOrg(db: any, t: LinkTarget, record: Record<string, unknown>) {
@@ -377,9 +399,15 @@ async function upsertRosterEnrollment(
       : [];
     if (!learner) return { ok: true, skipped: "learner_unresolved" };
     return await db.transaction(async (tx: any) => {
+      if (!await lockClassroomRoster(tx, t.tenantId, classroomId)) {
+        return reply.status(422).send({ error: "class_unresolved" });
+      }
       const { enrollmentId } = await upsertEnrollment(tx, classroomId, learner.id);
-      await upsertLink(tx, t, { enrollmentId, classroomId }, attributes);
-      return { ok: true, enrollmentId };
+      await upsertLink(tx, t, { enrollmentId, classroomId, userId: null }, attributes);
+      const result = await syncStoredClassroomTeacherLinks(tx, {
+        classroomId, tenantId: t.tenantId, source: "sis", learnerId: learner.id,
+      });
+      return { ok: true, enrollmentId, ...rosterLinkRejections(reply, result) };
     });
   }
 
@@ -400,15 +428,19 @@ async function upsertRosterEnrollment(
       : [];
     if (!teacher) return { ok: true, skipped: "teacher_unresolved" };
     return await db.transaction(async (tx: any) => {
-      const [classroom] = await tx
-        .select({ id: classrooms.id, teacherId: classrooms.teacherId })
-        .from(classrooms)
-        .where(and(eq(classrooms.id, classroomId), eq(classrooms.tenantId, t.tenantId)))
-        .limit(1);
-      if (classroom && (record.primary !== false || !classroom.teacherId)) {
+      const classroom = await lockClassroomRoster(tx, t.tenantId, classroomId);
+      if (!classroom) return reply.status(422).send({ error: "class_unresolved" });
+      await upsertLink(tx, t, { userId: teacher.id, classroomId, enrollmentId: null }, attributes);
+      // A secondary SIS reference is metadata when a primary teacher already
+      // leads the class. Only actual classroom staff confer access.
+      if (record.primary !== false || !classroom.teacherId) {
         await tx.update(classrooms).set({ teacherId: teacher.id }).where(eq(classrooms.id, classroom.id));
+        const removedTeacherIds = classroom.teacherId && classroom.teacherId !== teacher.id ? [classroom.teacherId] : [];
+        const result = await syncStoredClassroomTeacherLinks(tx, {
+          classroomId, tenantId: t.tenantId, source: "sis", actorUserId: teacher.id, removedTeacherIds,
+        });
+        return { ok: true, userId: teacher.id, ...rosterLinkRejections(reply, result) };
       }
-      await upsertLink(tx, t, { userId: teacher.id, classroomId }, attributes);
       return { ok: true, userId: teacher.id };
     });
   }
@@ -454,7 +486,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any): voi
         const t: LinkTarget = { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: rec.sourcedId };
         // OneRoster `tobedeleted` arriving through upsert = deactivate.
         if (rec.status === "tobedeleted") {
-          const result = await deactivateEntity(db, t, new Date());
+          const result = await deactivateEntity(db, reply, t, new Date());
           emitRosterWriteAudit(req, reply, t, "deactivate");
           return result;
         }
@@ -498,7 +530,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any): voi
           effective = parsed;
         }
         const t: LinkTarget = { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: body.sourcedId };
-        const result = await deactivateEntity(db, t, effective);
+        const result = await deactivateEntity(db, reply, t, effective);
         emitRosterWriteAudit(req, reply, t, "deactivate");
         return result;
       },

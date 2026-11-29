@@ -114,11 +114,17 @@ import {
 import { loadSolutionRevealRows, registerHomeworkSolutionRoutes } from "./homework-solution.js";
 import {
   HOMEWORK_CAPABILITIES_CONTRACT,
+  HOMEWORK_HELP_AVAILABILITY_CONTRACT,
+  homeworkHelpUnavailable,
+  homeworkHelperNextStep,
+  isHomeworkHelperChatUnavailableReason,
   HOMEWORK_HELPER_REPLY_CONTRACT,
   HOMEWORK_OCR_UNAVAILABLE_REASONS,
   type HomeworkAdaptationReason,
   type HomeworkAdaptationState,
   type HomeworkCapabilities,
+  type HomeworkHelperChatState,
+  type HomeworkHelperChatUnavailableReason,
   type HomeworkHelperIntent,
   type HomeworkHelperReplyMeta,
   type HomeworkOcrUnavailableReason,
@@ -353,6 +359,8 @@ const RESPONSIBLE_AI_SVC_URL = process.env.RESPONSIBLE_AI_SVC_URL ?? "http://loc
 
 const HOMEWORK_EVALUATOR_TIMEOUT_MS = 5_000;
 const evaluatorUnavailable = createCounter("homework_safety_evaluator_unavailable_total");
+// E2E-02: every helper turn that could not be answered, by its closed reason.
+const homeworkChatUnavailable = createCounter("homework_chat_unavailable_total", ["reason", "next_step"]);
 evaluatorUnavailable.increment(0);
 
 function responsibleAiGuardrailsEnabled(): boolean {
@@ -568,29 +576,76 @@ export function homeworkAdaptationOf(
 
 const OCR_CAPABILITY_TIMEOUT_MS = 3_000;
 
+const HELPER_CHAT_CHECK_FAILED: HomeworkHelperChatState = {
+  contract: HOMEWORK_HELP_AVAILABILITY_CONTRACT,
+  state: "unavailable",
+  reason: "capability_check_failed",
+  nextStep: homeworkHelperNextStep("capability_check_failed"),
+  servedBy: null,
+};
+
+function helperChatStateOf(body: { chat?: unknown; chat_reason?: unknown; chat_served_by?: unknown } | null): HomeworkHelperChatState {
+  if (body?.chat === "available") {
+    return {
+      contract: HOMEWORK_HELP_AVAILABILITY_CONTRACT,
+      state: "available",
+      reason: null,
+      nextStep: null,
+      servedBy: body.chat_served_by === "hosted_backup" ? "hosted_backup" : "owned",
+    };
+  }
+  if (body?.chat !== "unavailable") return HELPER_CHAT_CHECK_FAILED;
+  const reason: HomeworkHelperChatUnavailableReason = isHomeworkHelperChatUnavailableReason(body.chat_reason) ? body.chat_reason : "unknown";
+  return { contract: HOMEWORK_HELP_AVAILABILITY_CONTRACT, state: "unavailable", reason, nextStep: homeworkHelperNextStep(reason), servedBy: null };
+}
+
 /**
- * LJ-D4: whether photos can be read now for this tenant, as ai-svc decides
- * it from the configuration its OCR path uses. Anything but a clear
- * "available" (an error, a timeout, an unknown answer) reads as unavailable.
+ * E2E-02: what the Homework Helper can do now for one learner, as ai-svc
+ * decides it without calling a model: photo reading (LJ-D4) and typed helper
+ * chat (owned model, or the consented hosted backup under decision D2).
+ * Anything but a clear answer reads as unavailable with
+ * `capability_check_failed`.
  */
-export async function fetchHomeworkOcrAvailability(
+export async function fetchHomeworkHelperAvailability(
   tenantId: string | null,
-): Promise<{ ocr: "available" | "unavailable"; ocrReason: HomeworkOcrUnavailableReason | null }> {
+  learnerId: string | null,
+): Promise<{ ocr: "available" | "unavailable"; ocrReason: HomeworkOcrUnavailableReason | null; helperChat: HomeworkHelperChatState }> {
   try {
-    const qs = tenantId ? `?tenant_id=${encodeURIComponent(tenantId)}` : "";
+    const params = new URLSearchParams();
+    if (tenantId) params.set("tenant_id", tenantId);
+    if (learnerId) params.set("learner_id", learnerId);
+    const qs = params.size > 0 ? `?${params.toString()}` : "";
     const res = await fetch(`${AI_SVC_URL}/api/ai/homework/capabilities${qs}`, {
       headers: { "X-Internal-Auth": INTERNAL_AI_TOKEN },
       signal: AbortSignal.timeout(OCR_CAPABILITY_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`ai-svc capabilities ${res.status}`);
-    const body = (await res.json()) as { ocr?: unknown; ocr_reason?: unknown } | null;
-    if (body?.ocr === "available") return { ocr: "available", ocrReason: null };
+    const body = (await res.json()) as { ocr?: unknown; ocr_reason?: unknown; chat?: unknown; chat_reason?: unknown; chat_served_by?: unknown } | null;
+    const helperChat = helperChatStateOf(body);
+    if (body?.ocr === "available") return { ocr: "available", ocrReason: null, helperChat };
     const reason = (HOMEWORK_OCR_UNAVAILABLE_REASONS as readonly unknown[]).includes(body?.ocr_reason)
       ? (body!.ocr_reason as HomeworkOcrUnavailableReason)
       : "capability_check_failed";
-    return { ocr: "unavailable", ocrReason: reason };
+    return { ocr: "unavailable", ocrReason: reason, helperChat };
   } catch {
-    return { ocr: "unavailable", ocrReason: "capability_check_failed" };
+    return { ocr: "unavailable", ocrReason: "capability_check_failed", helperChat: HELPER_CHAT_CHECK_FAILED };
+  }
+}
+
+/**
+ * The typed reason of an ai-svc homework chat failure. ai-svc names it in
+ * `detail.error.details.homeworkHelp.reason`; a 429 is the tenant's AI
+ * budget; anything else is `unknown`. The body is read defensively: an
+ * unreadable or untyped answer is never an error here.
+ */
+export async function readAiSvcHomeworkChatFailure(res: Response): Promise<HomeworkHelperChatUnavailableReason> {
+  if (res.status === 429) return "tenant_budget_exhausted";
+  try {
+    const body = (await res.json()) as { detail?: { error?: { details?: { homeworkHelp?: { reason?: unknown } } } } } | null;
+    const reason = body?.detail?.error?.details?.homeworkHelp?.reason;
+    return isHomeworkHelperChatUnavailableReason(reason) ? reason : "unknown";
+  } catch {
+    return "unknown";
   }
 }
 
@@ -1957,8 +2012,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // LJ-D3: the learner's reveal policy (off unless an adult turned it on).
       const [capTenant] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId));
       const capTenantId: string | null = capTenant?.tenantId ?? null;
+      // E2E-02: and whether typed helper chat can be served for this learner now.
       const [ocr, revealPolicy] = await Promise.all([
-        fetchHomeworkOcrAvailability(capTenantId),
+        fetchHomeworkHelperAvailability(capTenantId, learnerId),
         loadHomeworkRevealPolicy(db, { learnerId, tenantId: capTenantId }),
       ]);
       const forLearner = authUser.sub === learnerId || authUser.learnerId === learnerId || String(authUser.role ?? "").toUpperCase() === "LEARNER";
@@ -1967,6 +2023,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         ocr: ocr.ocr,
         ocrReason: ocr.ocrReason,
         typedEntry: true,
+        helperChat: ocr.helperChat,
         revealPolicy: homeworkRevealPolicyView(revealPolicy, solutionRevealRequirement(), { forLearner }),
         uploadSubjects: [...CANONICAL_UPLOAD_SUBJECTS],
         typedSubjects: [...CANONICAL_UPLOAD_SUBJECTS, "OTHER"],
@@ -3933,8 +3990,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const authorizedDisclosure =
         authorizedSolution && authorizedSolution.itemId === coachingContext.item_id ? { itemId: authorizedSolution.itemId } : null;
 
-      const sendUnavailable = (error: string, failure: { policyOutcome: "unavailable" } | { detail: string }) => {
+      const sendUnavailable = (
+        error: string,
+        failure: { policyOutcome: "unavailable" } | { detail: string },
+        reason: HomeworkHelperChatUnavailableReason,
+      ) => {
         recordCoachingOutcome("unavailable", "reviewed_cue");
+        // E2E-02: typed, logged and counted. `unavailable` tells the client
+        // the one thing the learner can do; `retryable` is true only when
+        // sending the same question again can succeed.
+        const unavailable = homeworkHelpUnavailable(reason);
+        homeworkChatUnavailable.increment(1, { reason: unavailable.reason, next_step: unavailable.nextStep });
+        logger.warn("homework helper turn not answered", { sessionId, reason: unavailable.reason, nextStep: unavailable.nextStep });
         // C3: the cue beside the "try again" state goes through the same
         // release decision as a served reply (it is a reviewed ladder line;
         // its worked example is dropped when it would not be released).
@@ -3945,7 +4012,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(503).send({
           error,
           code: "homework_chat_unavailable",
-          retryable: true,
+          retryable: unavailable.retryable,
+          unavailable,
           ...failure,
           // This reviewed cue can accompany the retry state without creating a hint.
           coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
@@ -4027,7 +4095,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           }),
         });
 
-        if (!res.ok) throw new Error(`ai-svc returned ${res.status}`);
+        if (!res.ok) {
+          const reason = await readAiSvcHomeworkChatFailure(res);
+          logger.error("homework chat model call failed", { err: `ai-svc returned ${res.status}`, sessionId, reason });
+          return sendUnavailable("Homework chat failed", { detail: `ai-svc returned ${res.status}` }, reason);
+        }
 
         const data: any = await res.json();
         checkReplyLanguage(logReplyLanguage, "homework_chat", responseLanguage, data?.response);
@@ -4092,7 +4164,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         });
         const policyOutcome = rai.outcome;
         if (rai.outcome === "unavailable") {
-          return sendUnavailable("Homework Helper is paused. Please try again in a moment.", { policyOutcome: rai.outcome });
+          return sendUnavailable("Homework Helper is paused. Please try again in a moment.", { policyOutcome: rai.outcome }, "safety_check_unavailable");
         }
         if (rai.outcome === "deny") {
           logger.warn("responsible-AI denied homework chat reply (enforced)", {
@@ -4308,7 +4380,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         };
       } catch (err: any) {
         logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
-        return sendUnavailable("Homework chat failed", { detail: err.message });
+        return sendUnavailable("Homework chat failed", { detail: "homework chat failed" }, "unknown");
       }
     },
   );
@@ -4722,10 +4794,21 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         // CR-F: a solution reveal is a recorded action a parent can see: for
         // which question, when, and how far the solution was checked.
         const reveals = await homeworkSolutionRevealSummaries(db, child.id, assignments.map((a: any) => a.id));
+        // E2E-02: tell the parent what the helper cannot do for this child
+        // right now and why (photo reading, typed chat), so "unavailable" is
+        // never something only the child sees.
+        const availability = await fetchHomeworkHelperAvailability(child.tenantId ?? null, child.id);
 
         results.push({
           learnerId: child.id,
           learnerName: child.displayName,
+          helper: {
+            contract: HOMEWORK_HELP_AVAILABILITY_CONTRACT,
+            typedEntry: true,
+            photoReading: availability.ocr,
+            photoReadingReason: availability.ocrReason,
+            helperChat: availability.helperChat,
+          },
           assignments: assignments.map((a: any) => ({
             id: a.id,
             subject: a.subject,

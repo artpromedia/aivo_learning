@@ -49,6 +49,7 @@ import { emitBillingAudit } from "../lib/audit.js";
 import { acquisitionOfferVersion } from "../lib/stripe.js";
 import {
   homeworkHelperUsageView,
+  isLearnerPlanResolutionError,
   readHomeworkHelperBalance,
   type HomeworkHelperUsageView,
 } from "@aivo/entitlement-runtime";
@@ -294,7 +295,14 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
         }))
       )
         return;
-      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      let eff: Awaited<ReturnType<typeof loadLearnerEffectivePlan>>;
+      try {
+        eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      } catch (err) {
+        const code = isLearnerPlanResolutionError(err) ? err.code : "learner_plan_lookup_failed";
+        log.error("learner plan resolution failed", { code, requestId: req.id });
+        return reply.header("Cache-Control", "no-store").code(503).send({ error: { code, retryable: true } });
+      }
       // The offer that governs THIS learner: the version stamped on the
       // purchase for a paid plan, the offer on sale for Free. The price and
       // terms below are that offer's, never the offer on sale for a payer.

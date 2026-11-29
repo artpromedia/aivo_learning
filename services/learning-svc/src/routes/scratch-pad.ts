@@ -72,7 +72,11 @@ import {
   getScratchPadObject,
   keyBelongsTo,
   putScratchPadObject,
+  scratchPadStorageMode,
+  scratchPadStorageUnconfiguredBody,
+  SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE,
 } from "../lib/scratch-pad-storage.js";
+import { createCounter, createLogger } from "@aivo/observability";
 import { recognizeSnapshot } from "../services/scratch-pad-recognizer.js";
 import {
   extractInterpretedValue,
@@ -185,6 +189,36 @@ async function loadSessionWithAccess(
   const access = await requireScratchPadAccess(db, request, reply, session.learnerId);
   if (!access) return null;
   return { session, access };
+}
+
+const scratchPadLog = createLogger("learning-svc:scratch-pad");
+
+/** INK-03: writes refused because no object storage is configured, by route. */
+const scratchPadStorageRefusals = createCounter("learning_svc_scratch_pad_storage_refusals_total", [
+  "route",
+  "reason",
+]);
+
+/**
+ * INK-03 (service side): a route that would store turned-in work answers a
+ * typed, non-retryable 503 while a production-like process has no bucket,
+ * BEFORE it changes any state. It is logged and counted, never a raw 500 from
+ * a read-only disk and never a write to this pod's filesystem.
+ * Returns true when it answered.
+ */
+function refuseWhenStorageUnconfigured(
+  reply: { status: (code: number) => { send: (body: unknown) => unknown } },
+  route: "submit" | "export",
+  session: { id: string; tenantId: string },
+): boolean {
+  if (scratchPadStorageMode() !== "unconfigured") return false;
+  scratchPadStorageRefusals.increment(1, { route, reason: SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE });
+  scratchPadLog.error(
+    { route, session_id: session.id, tenant_id: session.tenantId, code: SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE },
+    "scratch_pad_storage_unconfigured",
+  );
+  reply.status(503).send(scratchPadStorageUnconfiguredBody());
+  return true;
 }
 
 export function registerScratchPadRoutes(
@@ -505,6 +539,10 @@ export function registerScratchPadRoutes(
         artifactRevision: artifact?.artifactRevision ?? 1,
       };
     }
+
+    // INK-03: nothing below runs without a store. The session stays `active`
+    // with its strokes, so the same submit succeeds once storage is configured.
+    if (refuseWhenStorageUnconfigured(reply, "submit", session)) return;
 
     const [pages, links, priorArtifact] = await Promise.all([
       store.getPages(sessionId),
@@ -1238,6 +1276,9 @@ export function registerScratchPadRoutes(
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
     const { session, access } = loaded;
+
+    // INK-03: an export is a stored object too.
+    if (refuseWhenStorageUnconfigured(reply, "export", session)) return;
 
     const format = body.format === "json" ? "json" : "svg";
     const pages = await store.getPages(sessionId);

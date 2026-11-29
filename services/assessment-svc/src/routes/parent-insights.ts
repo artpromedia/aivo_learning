@@ -24,26 +24,55 @@ import {
   therapistAssessments,
   learners,
   learnerCaregivers,
+  learnerParents,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { generateParentInsightProfile } from "../services/parent-insight.js";
 import { backfillLegacyParentRow, normalizeInformants } from "../services/canonical-assessment.js";
 import { assessmentRouteLog } from "../lib/route-log.js";
 
-async function isParentOrAcceptedCaregiver(
+/**
+ * Who is reading (LJ WS2, finding B-13).
+ *
+ *   - "parent": the primary parent, or an ACCEPTED / ACTIVE co-parent seat
+ *     (learner_parents; equal standing, as in baseline-requirement-policy).
+ *     Sees the whole profile.
+ *   - "caregiver": an ACCEPTED caregiver who is not a parent. Sees the profile
+ *     WITHOUT the learner's reported diagnoses and WITHOUT anything a teacher
+ *     or therapist wrote: those rows are not read for them at all.
+ *   - null: no relationship. 403.
+ */
+export type ParentInsightViewer = "parent" | "caregiver";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function resolveInsightViewer(
   db: any,
   userId: string,
   learnerId: string,
-): Promise<boolean> {
+): Promise<ParentInsightViewer | null> {
   const [learner] = await db
     .select({ parentId: learners.parentId })
     .from(learners)
     .where(eq(learners.id, learnerId))
     .limit(1);
-  if (!learner) return false;
-  if (learner.parentId === userId) return true;
+  if (!learner) return null;
+  if (learner.parentId === userId) return "parent";
+  if (typeof userId !== "string" || !UUID_RE.test(userId)) return null;
+  const [seat] = await db
+    .select({ id: learnerParents.id })
+    .from(learnerParents)
+    .where(
+      and(
+        eq(learnerParents.learnerId, learnerId),
+        eq(learnerParents.userId, userId),
+        inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+      ),
+    )
+    .limit(1);
+  if (seat) return "parent";
   const [cg] = await db
     .select({ id: learnerCaregivers.id })
     .from(learnerCaregivers)
@@ -55,7 +84,12 @@ async function isParentOrAcceptedCaregiver(
       ),
     )
     .limit(1);
-  return !!cg;
+  return cg ? "caregiver" : null;
+}
+
+/** The canonical parent submission with the reported diagnoses removed. */
+function withoutDiagnoses<T extends { diagnoses?: string[] }>(primary: T): T {
+  return { ...primary, diagnoses: [] };
 }
 
 async function authenticate(req: any, reply: any) {
@@ -96,8 +130,13 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
         .limit(1);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
 
-      const allowed = await isParentOrAcceptedCaregiver(db, userId, learnerId);
-      if (!allowed) return reply.status(403).send({ error: "Forbidden" });
+      const viewer = await resolveInsightViewer(db, userId, learnerId);
+      if (!viewer) return reply.status(403).send({ error: "Forbidden" });
+      // B-13: a caregiver who is not a parent never receives the reported
+      // diagnoses or a teacher's / therapist's notes. Those rows are not read
+      // for them, so nothing derived from them (informant insights,
+      // cross-informant contradictions) can reach the response.
+      const limited = viewer === "caregiver";
 
       // Latest COMPLETED parent assessment is the canonical input.
       const [row] = await db
@@ -116,37 +155,45 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
         });
       }
 
-      const teacherRows = await db
-        .select({
-          submittedBy: teacherAssessments.submittedBy,
-          strengths: teacherAssessments.strengths,
-          challenges: teacherAssessments.challenges,
-          observations: teacherAssessments.observations,
-        })
-        .from(teacherAssessments)
-        .where(eq(teacherAssessments.learnerId, learnerId));
+      const teacherRows = limited
+        ? []
+        : await db
+            .select({
+              submittedBy: teacherAssessments.submittedBy,
+              strengths: teacherAssessments.strengths,
+              challenges: teacherAssessments.challenges,
+              observations: teacherAssessments.observations,
+            })
+            .from(teacherAssessments)
+            .where(eq(teacherAssessments.learnerId, learnerId));
 
-      const therapistRows = await db
-        .select({
-          submittedBy: therapistAssessments.submittedBy,
-          therapyDiscipline: therapistAssessments.therapyDiscipline,
-          strengths: therapistAssessments.strengths,
-          challenges: therapistAssessments.challenges,
-          communicationNotes: therapistAssessments.communicationNotes,
-          observations: therapistAssessments.observations,
-        })
-        .from(therapistAssessments)
-        .where(eq(therapistAssessments.learnerId, learnerId));
+      const therapistRows = limited
+        ? []
+        : await db
+            .select({
+              submittedBy: therapistAssessments.submittedBy,
+              therapyDiscipline: therapistAssessments.therapyDiscipline,
+              strengths: therapistAssessments.strengths,
+              challenges: therapistAssessments.challenges,
+              communicationNotes: therapistAssessments.communicationNotes,
+              observations: therapistAssessments.observations,
+            })
+            .from(therapistAssessments)
+            .where(eq(therapistAssessments.learnerId, learnerId));
 
       let profile;
       try {
+        const primary = backfillLegacyParentRow(row);
         profile = generateParentInsightProfile({
           learnerId,
           assessmentId: row.id,
           tenantId: learner.tenantId,
-          primary: backfillLegacyParentRow(row),
+          primary: limited ? withoutDiagnoses(primary) : primary,
           informants: normalizeInformants(teacherRows, therapistRows),
         });
+        // Defence in depth: the limited view carries no documented condition,
+        // whatever the engine derived.
+        if (limited) profile = { ...profile, documentedConditions: [] };
       } catch (err: any) {
         // A clinical-boundary violation must never ship. Fail closed.
         assessmentRouteLog.logger.error({ err_message: err?.message }, "parent_insight_generation_failed");
@@ -167,10 +214,19 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
           contradictions: profile.contradictions.length,
           referralIndicators: profile.referralIndicators.length,
           documentedConditions: profile.documentedConditions.length,
+          viewer,
+          limitedView: limited,
         },
       });
 
-      return reply.send({ profile });
+      return reply.send({
+        profile,
+        // Typed and visible (rule 3): the reader is told the view is limited
+        // and what was withheld, instead of seeing a silently shorter profile.
+        access: limited
+          ? { viewer, scope: "caregiver_limited", withheld: ["documented_conditions", "professional_notes"] }
+          : { viewer, scope: "full", withheld: [] },
+      });
     },
   );
 }

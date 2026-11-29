@@ -1,4 +1,5 @@
 import { HomeworkReviewButton, TeacherHomeworkReviews } from "@mobile/components/HomeworkOversightReview";
+import { HomeworkHelperStatus } from "@mobile/components/HomeworkHelperStatus";
 import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 import * as React from "react";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
@@ -882,7 +883,17 @@ function HomeworkHistory({ learnerId, learnerName, requestedRunId }: {
 }) {
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const uploads = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  const { role, currentUser, navigate } = useApp();
   return <>
+    {/* E2E-02: what the Homework Helper cannot do for this child right now, and what the parent can do. */}
+    {role === "parent" && currentUser ? (
+      <HomeworkHelperStatus
+        parentId={currentUser.userId}
+        learnerId={learnerId}
+        learnerName={learnerName}
+        onOpenPrivacy={() => navigate("privacy")}
+      />
+    ) : null}
     {uploads.status !== "success" && <OptionalReadPanel status={uploads.status} error={uploads.error} onRetry={uploads.reload} />}
     {runs.status !== "success" && <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />}
     {(uploads.status === "success" || runs.status === "success") &&

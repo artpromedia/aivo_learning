@@ -420,6 +420,7 @@ export interface operations {
                         service: string;
                         /** Format: date-time */
                         timestamp: string;
+                        sha: null | string;
                     } & {
                         [key: string]: unknown;
                     };
@@ -447,6 +448,7 @@ export interface operations {
                         service: string;
                         /** Format: date-time */
                         timestamp: string;
+                        sha: null | string;
                     } & {
                         [key: string]: unknown;
                     };
@@ -610,7 +612,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** CC-08: removed — the server refuses client mastery (400 CLIENT_MASTERY_REJECTED). */
+                    masteryUpdates?: {
+                        [key: string]: number;
+                    };
                     xpEarned?: number;
                     beatsCompleted?: number;
                     beatsTotal?: number;

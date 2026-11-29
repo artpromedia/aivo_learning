@@ -29,14 +29,13 @@ KIND = "aivo.serverless-control-plan/1"
 STATE_KIND = "aivo.serverless-control-state/1"
 POLL_SECONDS = 10
 STALE_SECONDS = 60
-# RunPod REST allows 450 requests/hour and 5400/day per account key, shared by
-# every tool using that key. A 10s loop issuing ~5 REST calls exhausted it and
-# turned every later readback into a 429, so verification could never complete.
+# The provider quota is shared with other tools. Avoid a tight readback loop:
+# repeated 429s prevent shutdown verification.
 ACTIVE_POLL_SECONDS = 30
 SETTLED_POLL_SECONDS = 45  # must stay below STALE_SECONDS (heartbeat-gap check)
 BILLING_REFRESH_SECONDS = 300
-TEMPLATE_REFRESH_SECONDS = 600
-API_BASE = "https://rest.runpod.io/v1"
+GPU_CATALOG_REFRESH_SECONDS = 600
+API_BASE = "https://api.runpod.io/v2"
 GRAPHQL_URL = "https://api.runpod.io/graphql"
 HEALTH_BASE = "https://api.runpod.ai/v2"
 # Serverless /health worker states that hold (and bill) a GPU; "throttled" waits for one.
@@ -177,9 +176,7 @@ class ServerlessClient:
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self.clock = clock
-        self._template_images: dict[str, tuple[float, Any]] = {}
-        # A network volume cannot move between data centers.
-        self._volume_data_centers: dict[str, Any] = {}
+        self._gpu_catalog: tuple[float, list[dict[str, Any]]] | None = None
 
     def _request(
         self, method: str, path: str, body: bytes | None = None, base: str = API_BASE
@@ -222,104 +219,233 @@ class ServerlessClient:
         return value
 
     def endpoint(self, endpoint_id: str) -> dict[str, Any]:
-        value = self._request(
-            "GET", f"/endpoints/{self._id(endpoint_id)}?includeWorkers=true&includeTemplate=true"
-        )
+        value = self._request("GET", f"/serverless/{self._id(endpoint_id)}")
         if not isinstance(value, dict) or value.get("id") != endpoint_id:
             raise ProviderUnavailable("provider-endpoint-identity")
-        # The v1 endpoint read omits the template image, the data-center pin and
-        # an empty worker list; fill each from its authoritative read so the
-        # unchanged observation_issues still compares every field.
-        template = value.get("template")
-        template_id = value.get("templateId")
+        limits = value.get("workers")
+        gpu = value.get("gpu")
+        mounts = value.get("mounts")
         if (
-            isinstance(template, dict)
-            and "imageName" not in template
-            and isinstance(template_id, str)
+            not isinstance(limits, dict)
+            or not isinstance(gpu, dict)
+            or not isinstance(mounts, dict)
         ):
-            cached = self._template_images.get(template_id)
-            if cached is None or self.clock() - cached[0] >= TEMPLATE_REFRESH_SECONDS:
-                read = self._request("GET", f"/templates/{self._id(template_id)}")
-                if isinstance(read, dict) and read.get("id") == template_id:
-                    cached = (self.clock(), read.get("imageName"))
-                    self._template_images[template_id] = cached
-                else:
-                    cached = None
-            if cached is not None:
-                value["template"] = {**template, "imageName": cached[1]}
-        volumes = value.get("networkVolumeIds")
-        if volumes is None:
-            volumes = [value.get("networkVolumeId")]
-        # A network-volume endpoint can only place workers in the volume's data center.
+            raise ProviderUnavailable("provider-endpoint-shape")
+        network = mounts.get("network")
+        global_volumes = mounts.get("global")
         if (
-            value.get("dataCenterIds") is None
-            and isinstance(volumes, list)
-            and len(volumes) == 1
-            and isinstance(volumes[0], str)
+            not isinstance(network, list)
+            or not all(
+                isinstance(item, dict)
+                and set(item) == {"volumeId"}
+                and isinstance(item["volumeId"], str)
+                for item in network
+            )
+            or global_volumes != []
         ):
-            if volumes[0] not in self._volume_data_centers:
-                read = self._request("GET", f"/networkvolumes/{self._id(volumes[0])}")
-                if isinstance(read, dict) and read.get("id") == volumes[0]:
-                    self._volume_data_centers[volumes[0]] = read.get("dataCenterId")
-            if volumes[0] in self._volume_data_centers:
-                value["dataCenterIds"] = [self._volume_data_centers[volumes[0]]]
-        if value.get("workers") is None:
-            value["workers"] = self._workers(endpoint_id)
-        return value
+            raise ProviderUnavailable("provider-endpoint-mounts")
+        volumes = [item["volumeId"] for item in network]
+        if value.get("networkVolumes") != volumes:
+            raise ProviderUnavailable("provider-endpoint-mounts")
+        template_id, workers = self._workers(endpoint_id)
+        active = limits.get("min") != 0 or limits.get("max") != 0 or bool(workers)
+        gpu_types = self._gpu_types(gpu, active=active)
+        return {
+            "id": value["id"],
+            "templateId": template_id,
+            "gpuCount": gpu.get("count"),
+            "gpuTypeIds": gpu_types,
+            "dataCenterIds": value.get("dataCenterIds"),
+            "networkVolumeIds": volumes,
+            "template": {"imageName": value.get("image")},
+            "workersMin": limits.get("min"),
+            "workersMax": limits.get("max"),
+            "workers": workers,
+        }
 
-    def _workers(self, endpoint_id: str) -> list[dict[str, Any]]:
-        query = b'{"query":"query{ myself { endpoints { id pods { id costPerHr } } } }"}'
+    def _gpu_types(self, gpu: dict[str, Any], *, active: bool) -> list[str]:
+        pools, excluded = gpu.get("pools"), gpu.get("excludedTypes", [])
+        if (
+            not isinstance(pools, list)
+            or not pools
+            or not all(isinstance(item, str) and item for item in pools)
+            or len(set(pools)) != len(pools)
+            or not isinstance(excluded, list)
+            or not all(isinstance(item, str) and item for item in excluded)
+            or len(set(excluded)) != len(excluded)
+        ):
+            raise ProviderUnavailable("provider-gpu-selection")
+        now = self.clock()
+        cached = self._gpu_catalog
+        if active or cached is None or not 0 <= now - cached[0] < GPU_CATALOG_REFRESH_SECONDS:
+            value = self._request("GET", "/catalog/gpus")
+            catalog = value.get("gpus") if isinstance(value, dict) else None
+            if not isinstance(catalog, list) or not all(
+                isinstance(item, dict)
+                and isinstance(item.get("id"), str)
+                and item["id"]
+                and (item.get("pool") is None or isinstance(item["pool"], str))
+                and "pool" in item
+                for item in catalog
+            ):
+                raise ProviderUnavailable("provider-gpu-catalog")
+            if len({item["id"] for item in catalog}) != len(catalog):
+                raise ProviderUnavailable("provider-gpu-catalog")
+            cached = (now, [{"id": item["id"], "pool": item["pool"]} for item in catalog])
+            self._gpu_catalog = cached
+        catalog = cached[1]
+        selected = {item["id"] for item in catalog if item["pool"] in pools}
+        if any(not any(item["pool"] == pool for item in catalog) for pool in pools) or not set(
+            excluded
+        ).issubset(selected):
+            raise ProviderUnavailable("provider-gpu-selection")
+        return sorted(selected.difference(excluded))
+
+    def _workers(self, endpoint_id: str) -> tuple[str, list[dict[str, Any]]]:
+        query = b'{"query":"query{ myself { endpoints { id templateId pods { id costPerHr } } } }"}'
         read = self._request("POST", "", query, base=GRAPHQL_URL)
         try:
+            if read.get("errors"):
+                raise ValueError("graphql-errors")
             endpoints = read["data"]["myself"]["endpoints"]
             (match,) = [e for e in endpoints if isinstance(e, dict) and e.get("id") == endpoint_id]
             pods = match["pods"]
-        except (KeyError, TypeError, ValueError):
+            template_id = match["templateId"]
+        except (AttributeError, KeyError, TypeError, ValueError):
             raise ProviderUnavailable("provider-workers-shape") from None
-        if not isinstance(pods, list) or not all(isinstance(p, dict) for p in pods):
+        if (
+            not isinstance(template_id, str)
+            or not re.fullmatch(r"[a-zA-Z0-9-]{1,64}", template_id)
+            or not isinstance(pods, list)
+            or not all(
+                isinstance(pod, dict) and isinstance(pod.get("id"), str) and pod["id"]
+                for pod in pods
+            )
+            or len({pod["id"] for pod in pods}) != len(pods)
+        ):
             raise ProviderUnavailable("provider-workers-shape")
-        workers = [{"id": p.get("id"), "costPerHr": p.get("costPerHr")} for p in pods]
+        prices = {pod["id"]: pod.get("costPerHr") for pod in pods}
+        read = self._request("GET", f"/serverless/{self._id(endpoint_id)}/workers")
+        rows = read.get("workers") if isinstance(read, dict) else None
+        summary = read.get("summary") if isinstance(read, dict) else None
+        states = ("idle", "initializing", "running", "throttled", "unhealthy")
+        if (
+            not isinstance(rows, list)
+            or not isinstance(summary, dict)
+            or any(
+                type(summary.get(state)) is not int or summary[state] < 0
+                for state in (*states, "total")
+            )
+        ):
+            raise ProviderUnavailable("provider-workers-shape")
+        seen: set[str] = set()
+        workers = []
+        counts = dict.fromkeys(states, 0)
+        valid_statuses = {state.upper() for state in states}
+        for row in rows:
+            if (
+                not isinstance(row, dict)
+                or not isinstance(row.get("id"), str)
+                or not row["id"]
+                or row["id"] in seen
+                or not isinstance(row.get("status"), str)
+                or row["status"] not in valid_statuses
+                or type(row.get("isStale")) is not bool
+                or type(row.get("gpuCount")) is not int
+                or row["gpuCount"] < 0
+            ):
+                raise ProviderUnavailable("provider-workers-shape")
+            seen.add(row["id"])
+            counts[row["status"].lower()] += 1
+            workers.append(
+                {
+                    "id": row["id"],
+                    "costPerHr": prices.get(row["id"]),
+                    "status": row["status"],
+                    "isStale": row["isStale"],
+                    "gpuCount": row["gpuCount"],
+                    "gpuTypeId": row.get("gpuTypeId"),
+                    "dataCenterId": row.get("dataCenterId"),
+                    "image": row.get("image"),
+                }
+            )
+        if summary["total"] != len(rows) or any(
+            summary[state] != counts[state] for state in states
+        ):
+            raise ProviderUnavailable("provider-workers-shape")
+        workers.extend(
+            {"id": pod_id, "costPerHr": price}
+            for pod_id, price in prices.items()
+            if pod_id not in seen
+        )
         health = self._request("GET", f"/{self._id(endpoint_id)}/health", base=HEALTH_BASE)
-        counts = health.get("workers") if isinstance(health, dict) else None
-        if not isinstance(counts, dict):
+        health_counts = health.get("workers") if isinstance(health, dict) else None
+        if not isinstance(health_counts, dict):
             raise ProviderUnavailable("provider-health-shape")
         billed = 0
-        for state in BILLED_WORKER_STATES:
-            count = counts.get(state, 0)
+        for state in (*BILLED_WORKER_STATES, "ready", "throttled"):
+            count = health_counts.get(state)
             if type(count) is not int or count < 0:
                 raise ProviderUnavailable("provider-health-shape")
-            billed += count
-        # Workers the health view counts but the pod list misses are unpriced,
-        # which the controller treats as a shutdown trigger.
+            if state in BILLED_WORKER_STATES:
+                billed += count
+        # "ready" can overlap "idle"; throttled workers still prevent a zero readback.
+        billed = max(billed, health_counts["ready"]) + health_counts["throttled"]
         workers.extend({"id": "unobserved"} for _ in range(billed - len(workers)))
-        return workers
+        return template_id, workers
 
     def disable(self, endpoint_id: str) -> None:
         self._request(
             "PATCH",
-            f"/endpoints/{self._id(endpoint_id)}",
-            b'{"workersMin":0,"workersMax":0}',
+            f"/serverless/{self._id(endpoint_id)}",
+            b'{"workers":{"min":0,"max":0}}',
         )
 
     def billed(self, endpoint_id: str, start: float, end: float) -> float:
+        start = number(start, "billing-start")
+        end = number(end, "billing-end")
+        if start > end:
+            raise ControlRefused("invalid-billing-window")
+        if start == end:
+            start = max(0, start - 1)
+            end = max(end, start + 1)
         query = urlencode(
             {
-                "endpointId": self._id(endpoint_id),
+                "serverlessId": self._id(endpoint_id),
                 "startTime": utc(start),
                 "endTime": utc(end),
                 "bucketSize": "hour",
-                "grouping": "endpointId",
             }
         )
-        records = self._request("GET", f"/billing/endpoints?{query}")
-        if not isinstance(records, list):
+        value = self._request("GET", f"/billing/serverless?{query}")
+        records = value.get("records") if isinstance(value, dict) else None
+        metadata = value.get("metadata") if isinstance(value, dict) else None
+        if not isinstance(records, list) or not isinstance(metadata, dict):
+            raise ProviderUnavailable("provider-billing-shape")
+        echoed = metadata.get("query")
+        totals = metadata.get("totals")
+        if (
+            not isinstance(echoed, dict)
+            or echoed.get("serverlessId") != endpoint_id
+            or echoed.get("bucketSize") != "hour"
+            or timestamp(echoed.get("startTime")) > start
+            or timestamp(echoed.get("endTime")) < end
+            or type(metadata.get("recordCount")) is not int
+            or metadata["recordCount"] != len(records)
+            or type(metadata.get("uniqueServerlessCount")) is not int
+            or metadata["uniqueServerlessCount"] != (1 if records else 0)
+            or not isinstance(totals, dict)
+        ):
             raise ProviderUnavailable("provider-billing-shape")
         total = 0.0
         for record in records:
-            if not isinstance(record, dict) or record.get("endpointId") != endpoint_id:
+            if not isinstance(record, dict) or record.get("serverlessId") != endpoint_id:
                 raise ProviderUnavailable("provider-billing-identity")
-            total += number(record.get("amount"), "provider-billing-amount")
-        return total
+            total += number(record.get("totalAmount"), "provider-billing-amount")
+        reported = number(totals.get("totalAmount"), "provider-billing-total")
+        if not math.isclose(total, reported, rel_tol=1e-8, abs_tol=0.000001):
+            raise ProviderUnavailable("provider-billing-total-mismatch")
+        return max(total, reported)
 
 
 def poll_seconds(report: dict[str, Any]) -> int:
@@ -361,6 +487,34 @@ def observation_issues(expected: dict[str, Any], actual: dict[str, Any]) -> list
         issues.append("endpoint-workers-unobserved")
     elif len(actual["workers"]) > 1:
         issues.append("endpoint-worker-count-exceeded")
+    if isinstance(actual.get("workers"), list):
+        for worker in actual["workers"]:
+            if not isinstance(worker, dict) or worker.get("status") not in (
+                "IDLE",
+                "INITIALIZING",
+                "RUNNING",
+                "THROTTLED",
+                "UNHEALTHY",
+            ):
+                issues.append("endpoint-worker-identity-unobserved")
+                continue
+            if worker.get("isStale") is not False:
+                issues.append("endpoint-worker-stale")
+            for field, expected_value in {
+                "gpuCount": 1,
+                "gpuTypeId": expected["gpuTypeId"],
+                "dataCenterId": expected["dataCenterId"],
+                "image": expected["image"],
+            }.items():
+                observed = worker.get(field)
+                if worker["status"] in ("INITIALIZING", "THROTTLED") and (
+                    observed is None or (field == "gpuCount" and observed == 0)
+                ):
+                    continue
+                if observed != expected_value or (
+                    field == "gpuCount" and type(observed) is not int
+                ):
+                    issues.append(f"endpoint-worker-mismatch:{field}")
     return issues
 
 

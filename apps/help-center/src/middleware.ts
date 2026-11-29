@@ -4,6 +4,7 @@
  * 1. Canonical host. In production all traffic is served from one host
  *    (help.aivolearning.com). Requests arriving on any other host are
  *    308-redirected to the canonical host, preserving path + query string.
+ *    Health probes can use the pod's local address on either health path.
  *    Enabled only when HELP_CANONICAL_HOST is set, so local/preview hosts work.
  *
  * 2. Locale URLs. The default locale (English) is served from unprefixed,
@@ -60,7 +61,8 @@ export function middleware(req: NextRequest): NextResponse {
   const { pathname, search } = req.nextUrl;
 
   // 1. Canonical host enforcement (production only; opt-in via env).
-  if (canonicalHost) {
+  const healthProbe = pathname === "/health" || pathname === "/api/health";
+  if (canonicalHost && !healthProbe) {
     const host = req.headers.get("host");
     if (host && host !== canonicalHost) {
       const url = req.nextUrl.clone();

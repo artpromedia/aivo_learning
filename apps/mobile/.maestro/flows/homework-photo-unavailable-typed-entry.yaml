@@ -1,0 +1,101 @@
+# homework-open-session-start, photo-unavailable variant (CC-1, finding
+# E2E-02, decision LJ-D4).
+#
+# WRITTEN, NOT RUN: no device or simulator was available when this was
+# written. The lead runs it on the candidate build.
+#
+# Where photo reading is unavailable (GET /api/tutors/homework/capabilities
+# answers ocr "unavailable", the production and staging default while
+# aivo-vision is not served), the Homework intake offers no camera or gallery
+# control, says so in one line, leads with typed entry, and a typed problem
+# goes through without any error state.
+#
+# Outcomes:
+#   • homework-photo-unavailable shown, no photo controls, typed problem
+#     detected                                      → PASS
+#   • homework-opt-photo or homework-opt-gallery shown → ENVIRONMENT (photo reading
+#     is available here, so this variant does not apply) or APPLICATION (the
+#     capabilities read was ignored)
+#   • homework-ocr-error / homework-unavailable shown  → APPLICATION
+#
+# Prerequisites: the MAESTRO_LEARNER_NAME learner (learner.alpha) uses a
+# presentation profile with a typed path (not non-verbal), in an environment
+# where photo reading is unavailable. The learner PIN reaches the flow only
+# through scripts/ci/run-maestro-with-secure-pin.mjs (MAESTRO_LEARNER_PIN_D1..D4).
+#
+# Writes: one lesson-shell homework intake, which the flow then rejects
+# ("Not this"), so no lesson starts.
+# Tagged `unscheduled` (scripts/e2e-plan.mjs UNSCHEDULED_TAGS): in no planned
+# lane yet, so the lead runs it by file.
+appId: com.aivo.mobile
+name: homework-photo-unavailable-typed-entry
+env:
+  TYPED_PROBLEM: "What is 5 + 8?"
+tags:
+  - learner
+  - homework
+  - custom-scheme
+  - unscheduled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink: "aivo://learner/homework"
+- extendedWaitUntil:
+    visible:
+      id: "homework-root"
+    timeout: 30000
+# The capabilities read has landed: the one plain line is shown.
+- scrollUntilVisible:
+    element:
+      id: "homework-photo-unavailable"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    id: "homework-photo-unavailable"
+# No camera or gallery control anywhere on the intake.
+- assertNotVisible:
+    id: "homework-opt-photo"
+- assertNotVisible:
+    id: "homework-opt-gallery"
+# Typed entry leads; a PDF upload is the other way in.
+- assertVisible:
+    id: "homework-typed-intake"
+- assertVisible:
+    id: "homework-opt-file"
+# The typed field is a controlled multiline field: typed through the helper for those.
+- runFlow:
+    file: ../helpers/replace-multiline-text.yaml
+    env:
+      MULTILINE_FIELD_ID: "homework-typed-intake"
+      TEXT: ${TYPED_PROBLEM}
+- assertVisible:
+    id: "homework-typed-intake"
+    text: ${TYPED_PROBLEM}
+- tapOn:
+    id: "homework-typed-send"
+- extendedWaitUntil:
+    visible:
+      id: "homework-detected"
+    timeout: 30000
+- assertVisible:
+    id: "homework-intake-task-text"
+# Nothing errors.
+- assertNotVisible:
+    id: "homework-ocr-error"
+- assertNotVisible:
+    id: "homework-unavailable"
+- assertNotVisible:
+    id: "homework-opt-photo"
+# Leave no lesson behind: reject the detected intake, back on the typed field.
+- tapOn:
+    id: "objective-not-this"
+- extendedWaitUntil:
+    visible:
+      id: "homework-typed-intake"
+    timeout: 10000

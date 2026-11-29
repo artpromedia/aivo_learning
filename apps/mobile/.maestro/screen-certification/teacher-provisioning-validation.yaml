@@ -1,0 +1,54 @@
+# The teacher can open the real provisioning form. Exercise its validation
+# without creating a learner or sending an invitation.
+appId: com.aivo.mobile
+name: teacher-provisioning-validation
+tags:
+  - teacher
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://teacher/learners/provision"
+- extendedWaitUntil:
+    visible:
+      id: "provision-learner-name"
+    timeout: 30000
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      FIELD_ID: "provision-learner-name"
+      TEXT: "Synthetic Learner"
+- scrollUntilVisible:
+    element:
+      id: "provision-learner-guardian-email"
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      FIELD_ID: "provision-learner-guardian-email"
+      TEXT: "invalid-email"
+- extendedWaitUntil:
+    visible: "Enter a valid email address."
+    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "provision-learner-submit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "provision-learner-submit"
+    enabled: false

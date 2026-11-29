@@ -89,6 +89,34 @@ import {
 
 const logger = createLogger("comms-svc:notifications");
 
+/**
+ * E2E-11 (LJ-D1): the placement-consent reminder recommendation-svc sends at
+ * 24 h and at 72 h. The two stages are 48 h apart, so a 20 h digest lets both
+ * through and still answers a retried or repeated send of one stage with
+ * "suppressed".
+ */
+export const PLACEMENT_REMINDER_STAGES = ["24h", "72h"] as const;
+export type PlacementReminderStage = (typeof PLACEMENT_REMINDER_STAGES)[number];
+export const PLACEMENT_REMINDER_DIGEST_MS = 20 * 60 * 60 * 1000;
+
+function parsePlacementReminder(
+  value: unknown,
+): { stage: PlacementReminderStage; servedLevel: string | null } | null {
+  if (!value || typeof value !== "object") return null;
+  const { stage, servedLevel } = value as { stage?: unknown; servedLevel?: unknown };
+  if (!(PLACEMENT_REMINDER_STAGES as readonly unknown[]).includes(stage)) return null;
+  // A grade band is "K" or a number up to 12. Anything else is not echoed to a parent.
+  const level = typeof servedLevel === "string" && /^(K|[1-9]|1[0-2])$/.test(servedLevel) ? servedLevel : null;
+  return { stage: stage as PlacementReminderStage, servedLevel: level };
+}
+
+/** What a parent is told lessons use while the placement card is unanswered. */
+export function placementInUseSentence(servedLevel: string | null): string {
+  if (servedLevel === "K") return "Lessons keep using kindergarten level until you decide.";
+  if (servedLevel) return `Lessons keep using grade ${servedLevel} until you decide.`;
+  return "Lessons keep using the current level until you decide.";
+}
+
 async function requireAuth(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -1291,15 +1319,27 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     if (!resolveCommsInternalCaller(request.headers)) {
       return reply.status(401).send({ error: "Unauthorized" });
     }
-    const { parentId, parentEmail, learnerId, learnerName, count, topTitle } =
+    const { parentId, parentEmail, learnerId, learnerName, count, topTitle, reminder } =
       (request.body as any) || {};
     if (!parentId || !learnerId || !topTitle) {
       return reply.code(400).send({ error: "parentId, learnerId and topTitle are required" });
     }
 
+    // E2E-11 (LJ-D1): a reminder for a placement card the parent has not
+    // answered. recommendation-svc sends it at 24 h and at 72 h. It is a
+    // different notification from the first announcement, so it has its own
+    // template and its own digest: the announcement's 24 h digest must not
+    // swallow the 24 h reminder, and a retried reminder must not land twice.
+    const placementReminder = parsePlacementReminder(reminder);
+    if (reminder !== undefined && reminder !== null && !placementReminder) {
+      return reply.code(400).send({ error: "reminder.stage must be 24h or 72h" });
+    }
+    const template = placementReminder ? "placement_consent_reminder" : "recommendation_pending";
+    const digestMs = placementReminder ? PLACEMENT_REMINDER_DIGEST_MS : 24 * 60 * 60 * 1000;
+
     const { parentInAppNotifications } = await import("@aivo/db");
     const { and, eq, gte } = await import("drizzle-orm");
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const since = new Date(Date.now() - digestMs);
     const recent = await db
       .select({ id: parentInAppNotifications.id })
       .from(parentInAppNotifications)
@@ -1307,30 +1347,36 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         and(
           eq(parentInAppNotifications.parentId, parentId),
           eq(parentInAppNotifications.learnerId, learnerId),
-          eq(parentInAppNotifications.template, "recommendation_pending"),
+          eq(parentInAppNotifications.template, template),
           gte(parentInAppNotifications.createdAt, since),
         ),
       )
       .limit(1);
     if (recent.length > 0) {
-      return { status: "suppressed", reason: "digest_24h" };
+      return { status: "suppressed", reason: placementReminder ? "reminder_digest" : "digest_24h" };
     }
 
     const n = Math.max(1, Number(count) || 1);
     const name = learnerName || "your learner";
     const reviewUrl = `${process.env.WEB_APP_URL || "http://localhost:3000"}/parent/learners/${learnerId}#recommendations`;
+    const inUse = placementReminder ? placementInUseSentence(placementReminder.servedLevel) : null;
     const [row] = await db
       .insert(parentInAppNotifications)
       .values({
         parentId,
         learnerId,
         category: "recommendations",
-        template: "recommendation_pending",
-        title:
-          n > 1
+        template,
+        title: placementReminder
+          ? n > 1
+            ? `Reminder: ${n} placement decisions still need your answer`
+            : `Reminder: a placement decision still needs your answer`
+          : n > 1
             ? `${n} learning recommendations await your approval`
             : `A learning recommendation awaits your approval`,
-        body: `Starting with: ${String(topTitle).slice(0, 500)}. Nothing changes until you approve it.`,
+        body: placementReminder
+          ? `Starting with: ${String(topTitle).slice(0, 500)}. ${inUse} Nothing changes until you approve it.`
+          : `Starting with: ${String(topTitle).slice(0, 500)}. Nothing changes until you approve it.`,
         link: `/parent/learners/${learnerId}#recommendations`,
       })
       .returning();
@@ -1342,6 +1388,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         count: n,
         topTitle,
         reviewUrl,
+        ...(placementReminder ? { reminder: true, inUse } : {}),
       });
       try {
         const result = await sendEmail({
@@ -1349,7 +1396,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           subject: rendered.subject,
           htmlBody: rendered.html,
           textBody: rendered.text,
-          tag: "recommendation_pending",
+          tag: template,
         });
         emailStatus = result.status;
       } catch (err: any) {
@@ -1363,7 +1410,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       eventType: "NOTIFICATION_SENT",
       tenantId: null,
       resourceId: row.id,
-      details: { channel: "in_app+email", template: "recommendation_pending", emailStatus },
+      details: {
+        channel: "in_app+email",
+        template,
+        emailStatus,
+        ...(placementReminder ? { reminderStage: placementReminder.stage } : {}),
+      },
     });
     return { status: "created", id: row.id, emailStatus };
   });

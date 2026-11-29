@@ -4192,5 +4192,29 @@
     },
     "getHint": "Pedir una pista",
     "noScore": "Este paso no cambia tu puntuación"
+  },
+  "homeworkHelperAvailability": {
+    "intake": {
+      "photoOff": "Ahora no podemos leer fotos. Escribe tu tarea o sube un PDF que tenga texto.",
+      "choosePdf": "Subir un PDF"
+    },
+    "chat": {
+      "askGrownUp": "La ayuda por chat necesita primero el permiso de un adulto. Tu madre, padre o tutor puede permitir la ayuda de IA en Privacidad.",
+      "keepWorking": "La ayuda por chat está apagada ahora. Puedes seguir trabajando con los pasos.",
+      "cueLabel": "Prueba esto"
+    },
+    "parent": {
+      "title": "Lo que Ayuda con la tarea puede hacer ahora",
+      "loading": "Comprobando Ayuda con la tarea…",
+      "typedOn": "{name} siempre puede escribir su tarea.",
+      "photoOff": "La lectura de fotos está apagada ahora. {name} puede escribir la tarea o subir un PDF que tenga texto.",
+      "chatNeedsPermission": "La ayuda por chat necesita tu permiso. En Privacidad, elige «Permitir IA de socios» para {name}.",
+      "openPrivacy": "Abrir Privacidad",
+      "chatOff": "La ayuda por chat está apagada por ahora. {name} puede seguir trabajando con los pasos.",
+      "chatTryAgain": "La ayuda por chat tuvo un problema. Puede funcionar si {name} lo intenta de nuevo.",
+      "allOn": "La tarea escrita, la lectura de fotos y la ayuda por chat están activadas para {name}.",
+      "loadFailed": "No pudimos comprobar Ayuda con la tarea para {name} en este momento.",
+      "retry": "Intentar de nuevo"
+    }
   }
 }

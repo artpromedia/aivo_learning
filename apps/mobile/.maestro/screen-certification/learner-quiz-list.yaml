@@ -1,0 +1,28 @@
+appId: com.aivo.mobile
+name: learner-quiz-list-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/quizzes
+- extendedWaitUntil:
+    visible:
+      id: quiz-list-root
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: '${MAESTRO_CX5_QUIZ_TITLE} — New'
+    direction: DOWN
+    timeout: 30000
+- tapOn: '${MAESTRO_CX5_QUIZ_TITLE} — New'
+- extendedWaitUntil:
+    visible:
+      id: quiz-take-root
+      text: ${MAESTRO_QUIZ_ID}
+    timeout: 30000
+- assertNotVisible:
+    id: quiz-list-root
+- scrollUntilVisible:
+    element:
+      id: quiz-take-submit
+    direction: DOWN
+    timeout: 30000

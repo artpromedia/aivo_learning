@@ -190,11 +190,12 @@ export const healthSchema = {
   response: {
     200: {
       type: "object",
-      required: ["status", "service", "timestamp"],
+      required: ["status", "service", "sha", "timestamp"],
       additionalProperties: true,
       properties: {
         status: { type: "string" },
         service: { type: "string" },
+        sha: { type: ["string", "null"] },
         timestamp: { type: "string", format: "date-time" },
       },
     },

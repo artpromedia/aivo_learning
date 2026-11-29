@@ -37,6 +37,8 @@ import {
   clearStaleRestartPending,
   restartNeededFor,
 } from "@mobile/components/RestartPrompt";
+import { LiteracyLanguageSettingsNote } from "@mobile/components/LiteracyLanguageNote";
+import { showsLiteracyLanguageInSettings } from "@/lib/literacy/literacy-language";
 
 /** Minimum accessible target, per WCAG 2.2 AA. Applied to every row and button below. */
 const TAP = 44;
@@ -98,6 +100,16 @@ export function LanguageSettings({
         locale: currentName,
       })
     : null;
+
+  // E2E-13: literacy lessons stay in English whatever is chosen here. Say so to anyone
+  // whose effective languages are not all English; before the account answers, the app's
+  // own language stands in.
+  const effective = account.data?.effective;
+  const showLiteracyNote = showsLiteracyLanguageInSettings(
+    effective
+      ? [effective.uiLocale, effective.notificationLocale, effective.preferredContentLocale]
+      : [activeLocale],
+  );
 
   const commitOption = async (field: UserLocaleField, option: LocaleOption) => {
     setOpenSheet(null);
@@ -221,6 +233,8 @@ export function LanguageSettings({
           </Pressable>
         </View>
       ) : null}
+
+      {showLiteracyNote ? <LiteracyLanguageSettingsNote /> : null}
 
       {/* The family learning language is its own action with its own verb — choosing what
           language a child is TAUGHT in is a different decision from choosing the language of

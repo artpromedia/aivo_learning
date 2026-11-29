@@ -41,6 +41,7 @@ a reveal.
 
 from __future__ import annotations
 
+import functools
 import logging
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -108,6 +109,7 @@ from ..services.homework_solution import (
     validate_method,
     validate_solution,
 )
+from ..services.homework_text import homework_text_completion
 from ..services.injection_guard import detect_prompt_injection
 from ..services.instructional_context import (
     receipt_view,
@@ -128,7 +130,6 @@ from ..services.responsible_ai_client import (
     responsible_ai_enabled,
 )
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
-from ..vision.homework_adapter import self_hosted_completion
 from .homework import (
     _PROFILE_NOTICE,
     ProfileState,
@@ -140,9 +141,10 @@ from .homework import (
 
 logger = logging.getLogger("ai-svc.homework-solution")
 
-# Model policy (owner, 2026-10-25): homework is served only by AIVO's own
-# models. Tests stub this module-level name.
-generate_completion = self_hosted_completion
+# Model policy (owner, 2026-10-25, amended by decision D2 on 2026-11-29): owned
+# models first; typed text may then use the consented hosted backup inside the
+# hosted window (services/homework_text.py). Tests stub this module-level name.
+generate_completion = functools.partial(homework_text_completion, surface="solution")
 
 #: The solution is a reasoning task: the reasoner is tried first.
 HOMEWORK_SOLUTION_MODEL_CHAIN: tuple[str, ...] = ("aivo-reasoner", "aivo-tutor", "aivo-educore")

@@ -28,9 +28,16 @@ export function TeacherGradebook() {
     <View>
       <ScreenTitle title={t("title")} subtitle={t("sub")} />
 
-      <View style={s.segment}>
+      <View style={s.segment} accessibilityRole="tablist">
         {(["mastery", "grades"] as const).map((k) => (
-          <Pressable key={k} onPress={() => setTab(k)} style={[s.segBtn, tab === k && s.segBtnActive]}>
+          <Pressable
+            key={k}
+            onPress={() => setTab(k)}
+            style={[s.segBtn, tab === k && s.segBtnActive]}
+            testID={`teacher-gradebook-tab-${k}`}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab === k }}
+          >
             <Text style={[s.segText, tab === k && s.segTextActive]}>{k === "mastery" ? t("tabMastery") : t("tabGrades")}</Text>
           </Pressable>
         ))}
@@ -41,7 +48,12 @@ export function TeacherGradebook() {
           {(gb) => (
             <View style={{ gap: SPACE.sm }}>
               {gb.learners.map((l) => (
-                <Pressable key={l.learnerId} onPress={() => setSel(l)} accessibilityRole="button">
+                <Pressable
+                  key={l.learnerId}
+                  onPress={() => setSel(l)}
+                  accessibilityRole="button"
+                  testID={`teacher-gradebook-mastery-${l.learnerId}`}
+                >
                   <MobileCard>
                     <View style={s.row}>
                       <View style={{ flex: 1, minWidth: 0 }}>
@@ -73,7 +85,7 @@ export function TeacherGradebook() {
           {(pg) => (
             <View style={{ gap: SPACE.sm }}>
               {pg.learners.map((l) => (
-                <MobileCard key={l.learnerId}>
+                <MobileCard key={l.learnerId} testID={`teacher-gradebook-points-${l.learnerId}`}>
                   <View style={s.row}>
                     <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{l.name}</Text>
                     {l.scoredCount > 0 ? (
@@ -91,7 +103,7 @@ export function TeacherGradebook() {
 
       <Modal visible={sel !== null} transparent animationType="slide" onRequestClose={() => setSel(null)}>
         <View style={s.backdrop}>
-          <View style={s.sheet}>
+          <View style={s.sheet} testID="teacher-gradebook-mastery-detail">
             <Text style={s.sheetTitle}>{sel?.name}</Text>
             <Text style={s.sheetSub}>
               {!sel
@@ -120,7 +132,14 @@ export function TeacherGradebook() {
                 ))
               )}
             </ScrollView>
-            <Pressable onPress={() => setSel(null)} style={s.close}><Text style={s.closeText}>{t("close")}</Text></Pressable>
+            <Pressable
+              onPress={() => setSel(null)}
+              style={s.close}
+              accessibilityRole="button"
+              testID="teacher-gradebook-close-mastery"
+            >
+              <Text style={s.closeText}>{t("close")}</Text>
+            </Pressable>
           </View>
         </View>
       </Modal>

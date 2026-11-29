@@ -1474,6 +1474,11 @@
           "minCases": 7
         },
         {
+          "file": "tests/e2e10-p4-first-lesson.integration.test.ts",
+          "shard": 1,
+          "minCases": 3
+        },
+        {
           "file": "tests/entitlement-runtime-tenant-rows.test.ts",
           "shard": 2,
           "minCases": 14
@@ -2555,6 +2560,18 @@
           "minCases": 13
         },
         {
+          "file": "test/lj-ws2-parent-insights-caregiver-view.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/lj-ws2-persona2-partner-scored-run.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/lj-ws3-access-barrier-route.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "test/n5-document-retention.test.ts",
           "minCases": 4
         },
@@ -3054,6 +3071,10 @@
         {
           "file": "src/__tests__/observation-notify.db.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "src/__tests__/placement-consent-reminders.db.test.ts",
+          "minCases": 11
         },
         {
           "file": "src/__tests__/placement-probe-consent-apply.test.ts",

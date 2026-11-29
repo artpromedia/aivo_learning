@@ -953,6 +953,17 @@
       "locked": "おとなの人が決めました",
       "schoolLocked": "学校が決めました",
       "current": "{locale}を使っています"
+    },
+    "literacy": {
+      "title": "読み書きのレッスン",
+      "statement": {
+        "reading_speech_writing": "読む・書く・話すのレッスンは{language}で行います。"
+      },
+      "settingsDetail": "ここで選ぶ言語によって変わることはありません。メニュー、ボタン、メッセージは言語設定に従います。",
+      "lessonDetail": "メニューとボタンは{yourLanguage}のままです。",
+      "languageName": {
+        "en": "英語"
+      }
     }
   },
   "auth": {
@@ -3459,7 +3470,14 @@
           "chip": "あなたがえらんだ",
           "keyword": "かきこみから",
           "fallback": "いちばんちかいおう"
-        }
+        },
+        "photoUnavailableLine": "今は写真の読み取りが使えないよ。宿題を入力するか、文字が入ったPDFをアップロードしてね。",
+        "photoUnavailableLineNoTyping": "今は写真の読み取りが使えないよ。文字が入ったPDFをアップロードするか、教科を選んでね。",
+        "typedSend": "宿題を送る",
+        "typedSending": "宿題を準備しているよ…",
+        "typedSendError": "送れなかったよ。書いた言葉はそのまま残っているから、もう一度送ってみてね。",
+        "typedNoQuestion": "その中に問題が見つからなかったよ。言葉を確かめて、もう一度送ってね。",
+        "typedRetry": "もう一度ためす"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -6808,7 +6826,14 @@
         "assisted": "支援された練習 · 独立した習得から除外される",
         "subjectHomework": "{subject}の宿題",
         "guidedQuestions": "質問: {count} · ガイド付き家庭教師の練習",
-        "runsLabel": "家庭教師のレッスンと練習走行"
+        "runsLabel": "家庭教師のレッスンと練習走行",
+        "helperTitle": "宿題ヘルパーが今できないこと",
+        "helperPhotoOff": "写真の読み取りは現在オフです。{name}さんは宿題を入力するか、文字が入ったPDFをアップロードできます。",
+        "helperChatNeedsPermission": "宿題チャットには保護者の許可が必要です。「プライバシーとデータ」で{name}さんのパートナーAIをオンにしてください。",
+        "helperChatPrivacyLink": "プライバシーとデータを開く",
+        "helperChatOff": "宿題チャットは現在ご利用いただけません。{name}さんはステップに沿って取り組みを続けられます。",
+        "helperChatUnchecked": "宿題チャットの状態を確認できませんでした。しばらくしてからもう一度お試しください。",
+        "helperStatusUnavailable": "宿題ヘルパーが今できることを確認できませんでした。"
       },
       "iep": {
         "accommodations": "有効な配慮",
@@ -17561,16 +17586,16 @@
         "seatsParentsOnly": "保護者アカウント{parent}名 — 追加ケアチーム枠なし",
         "seatsEach": "{each, plural, other {介助者・教師・セラピストにそれぞれ # 席のケアチーム席}}",
         "seatsPerRole": "ケアチーム席：{caregiver, plural, other {介助者 # 席}} · {teacher, plural, other {教師 # 席}} · {therapist, plural, other {セラピスト # 席}}",
-        "homeworkNotIncluded": "AI宿題ヘルパーは有料プランで利用可能",
-        "homeworkMonthlyMinutes": "AI宿題ヘルパー：月間{minutes}分のアクティブ利用",
-        "homeworkUnlimited": "AI宿題ヘルパー無制限",
+        "homeworkNotIncluded": "宿題ヘルパーは現在ご利用いただけません",
+        "homeworkMonthlyMinutes": "宿題ヘルパーは対象アカウントに限りご利用いただけます。利用可能な場合、プランには月 {minutes} 分の利用時間が含まれます。",
+        "homeworkUnlimited": "宿題ヘルパーは対象アカウントに限りご利用いただけます",
         "iepReportsNone": "保護者向けIEP進捗レポートは有料プランに付属",
         "iepReportsMonthly": "毎月の保護者向けIEP進捗レポートと推奨事項",
         "iepReportsWeekly": "毎週の保護者向けIEP進捗レポートと推奨事項",
         "seatsParentsAndCaregivers": "保護者アカウント{parent}名＋追加ケアギバー{caregiver}名",
         "seatsFullTeam": "保護者アカウント{parent}名＋ケアギバー{caregiver}名＋セラピスト{therapist}名＋任意の先生{teacher}名"
       },
-      "proPremiumDiffBanner": "Aivo PremiumはAivo Proより月額{diff}高く、無制限のAI宿題ヘルパー、毎週の保護者向けIEP進捗レポート、全教科、セラピスト・任意の先生・追加ケアギバーの席が含まれます。",
+      "proPremiumDiffBanner": "Aivo PremiumはAivo Proより月額{diff}高く、毎週の保護者向けIEP進捗レポート、全教科、セラピスト・任意の先生・追加ケアギバーの席が含まれます。",
       "readExperiencesLink": "Aivoパイロット参加家庭の匿名体験談を読む →",
       "tryPlanFree": "{name}を{days}日間無料で試す",
       "trialCardNote": "対象世帯につき学習者1名 · カード不要 · 別途契約しない限り{days}日後にFreeへ戻ります。"
@@ -23019,6 +23044,7 @@
         "switchedToPlan": "{plan} プランに切り替えました。",
         "managePlan": "学習プランの管理",
         "managePlanSub": "学習者ごとのプラン、含まれる教科、週あたりの時間を確認します。",
+        "learnerPlanLoadFailed": "プランを読み込めませんでした",
         "learnerPlanKicker": "{name} さんのプラン",
         "trial": "体験",
         "trialEndFallback": "体験期間の終了時",
@@ -25305,7 +25331,9 @@
       "finishError": "いまセッションを保存できなかったよ — もう一度ためしてね。",
       "doneTitle": "宿題セッションを保存したよ！",
       "doneBody": "今日はよくがんばったね — ここでやったことはぜんぶ保存されたよ。",
-      "more": "ほかの宿題も手伝って"
+      "more": "ほかの宿題も手伝って",
+      "helpAskGrownUp": "チャットのヘルプには大人のOKが必要だよ。保護者の人が「プライバシーとデータ」でAIのヘルプを許可できるよ。ステップはこのまま続けられるよ。",
+      "helpKeepWorking": "今はチャットのヘルプが使えないよ。ステップを続けて進められるし、作業もそのまま残っているよ。"
     },
     "workspace": {
       "questionCount": "問題 {n} / {m}",
@@ -31419,6 +31447,9 @@
   "errors": {
     "offline": "オフラインのようです。接続を確認してもう一度お試しください。",
     "unreachable": "Aivo に接続できませんでした。少し経ってからもう一度お試しください。",
+    "learnerPlanSeatUnavailable": "学習者の利用枠を確認できませんでした。",
+    "learnerPlanContractUnavailable": "学習者の契約を確認できませんでした。",
+    "learnerPlanTierUnavailable": "学習者のプランの種類を確認できませんでした。",
     "unavailable": "現在ご利用いただけません。データは安全です。まもなくもう一度お試しください。",
     "timeout": "時間がかかりすぎました。もう一度お試しください。",
     "invalid": "一部の内容が受け付けられませんでした。ご確認のうえ、もう一度お試しください。",
@@ -37162,7 +37193,17 @@
     "skillStrand": "主題またはスキルの要素",
     "approvalStands": "元の承認は引き続き有効です。",
     "followUpResponses": "フォローアップ拒否の記録",
-    "recordFollowUp": "フォローアップの拒否を記録する"
+    "recordFollowUp": "フォローアップの拒否を記録する",
+    "placementInUseGrade": "現在、レッスンは{level}年生レベルで行われています。",
+    "placementInUseKindergarten": "現在、レッスンは年長レベルで行われています。",
+    "placementInUseUnknown": "現在、レッスンは今のレベルのままです。",
+    "placementProvisional": "このレベルは暫定です。保護者がこのレベルの提案を承認または辞退するまで、このレベルが使われます。",
+    "placementProposedGrade": "このカードは{level}年生レベルを提案しています。",
+    "placementProposedKindergarten": "このカードは年長レベルを提案しています。",
+    "placementReminderOnce": "{date, date, medium}にリマインダーを1回送信しました。",
+    "placementReminderTwice": "リマインダーを2回送信しました。最後の送信は{date, date, medium}です。",
+    "placementReminderNext": "次のリマインダーは{date, date, medium}の予定です。",
+    "placementEscalated": "{date, date, medium}に、ケアチームのほかの大人へ「まだ回答待ちです」と伝えました。決められるのは保護者だけです。"
   },
   "storyRetell": {
     "title": "ストーリーシーン",

@@ -28,7 +28,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from ..services.media_gateway import bind_media_learner
+from ..services.media_gateway import MediaEgressFailed, bind_media_learner
 from .encryption import EncryptedTranscript, decrypt_transcript, encrypt_transcript
 from .events import EventEmitter, hash_learner_id
 from .llm_judge import get_default_async_judge
@@ -119,6 +119,9 @@ class TurnOutcome:
     ended: bool
     ended_reason: str | None = None
     terminal_flag: SafetyFlag | None = None
+    #: Set when the turn answered as text only because no speech provider may
+    #: serve (``owned_media_unavailable``, ``third_party_ai_permission_missing``).
+    audio_unavailable_reason: str | None = None
 
 
 class DefaultOrchestrator:
@@ -448,14 +451,29 @@ class DefaultOrchestrator:
             buddy_text = out_decision.routed_text
 
         # ---- TTS -----------------------------------------------------------
+        audio_unavailable_reason: str | None = None
         with trace_span("tts", correlation_id, age_band=rec.session.age_band) as span_tts:
-            tts_res: TTSResult = await self.tts.synthesize(
-                buddy_text,
-                age_band=rec.session.age_band,
-                locale=rec.session.locale,
-                slow_talk=False,
-                tenant_id=rec.session.tenant_id,
-            )
+            try:
+                tts_res: TTSResult = await self.tts.synthesize(
+                    buddy_text,
+                    age_band=rec.session.age_band,
+                    locale=rec.session.locale,
+                    slow_talk=False,
+                    tenant_id=rec.session.tenant_id,
+                )
+                buddy_audio = tts_res.audio_bytes
+            except MediaEgressFailed as exc:
+                # No speech provider may serve (e.g. the hosted-vendor window
+                # closed): the turn still answers, as text, with a typed reason.
+                audio_unavailable_reason = (
+                    str(exc.last_error) if exc.last_error is not None else str(exc)
+                )
+                buddy_audio = b""
+                logger.warning(
+                    "speech_buddy.tts_unavailable session=%s reason=%s",
+                    rec.session.id,
+                    audio_unavailable_reason,
+                )
         tts_ms = span_tts.duration_ms
 
         # ---- skill scoring + transcript update ----------------------------
@@ -548,11 +566,12 @@ class DefaultOrchestrator:
         await self.emitter.flush_events()
         return TurnOutcome(
             buddy_text=buddy_text,
-            buddy_audio=tts_res.audio_bytes,
+            buddy_audio=buddy_audio,
             next_state=rec.session.state,
             turn_event=turn_event,
             trace=trace,
             ended=False,
+            audio_unavailable_reason=audio_unavailable_reason,
         )
 
     async def end_session(

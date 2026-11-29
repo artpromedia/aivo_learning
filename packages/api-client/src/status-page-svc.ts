@@ -668,6 +668,7 @@ export interface operations {
                         service: string;
                         /** Format: date-time */
                         timestamp: string;
+                        sha: string | null;
                     } & {
                         [key: string]: unknown;
                     };
@@ -695,6 +696,7 @@ export interface operations {
                         service: string;
                         /** Format: date-time */
                         timestamp: string;
+                        sha: string | null;
                     } & {
                         [key: string]: unknown;
                     };

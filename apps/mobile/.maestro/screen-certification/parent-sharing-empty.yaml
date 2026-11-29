@@ -1,0 +1,60 @@
+# MAESTRO_CX5_EMPTY_LEARNER_ID identifies a synthetic family learner who has
+# neither shared portfolio revisions nor support requests or imported classwork.
+appId: com.aivo.mobile
+name: parent-sharing-empty
+tags:
+  - parent
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: "parent-home-learner-.*"
+    timeout: 30000
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_CX5_EMPTY_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_CX5_EMPTY_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- extendedWaitUntil:
+    visible:
+      id: "parent-home-learner-${MAESTRO_CX5_EMPTY_LEARNER_ID}"
+    timeout: 30000
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/portfolio"
+- extendedWaitUntil:
+    visible: "There’s no work shared with you yet."
+    timeout: 30000
+- assertNotVisible:
+    id: "portfolio-unavailable"
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/support-requests"
+- extendedWaitUntil:
+    visible: "No support requests to review right now."
+    timeout: 30000
+- tapOn: "Refresh"
+- extendedWaitUntil:
+    visible: "No support requests to review right now."
+    timeout: 30000
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_CX5_EMPTY_LEARNER_ID}/classwork"
+- extendedWaitUntil:
+    visible: "The service confirmed there are no records to display."
+    timeout: 30000
+- assertNotVisible:
+    id: "parent-classwork-list"

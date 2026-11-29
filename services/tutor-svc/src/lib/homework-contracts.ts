@@ -18,6 +18,12 @@
  *     another way", which never move the hint ladder. On a 503 the reviewed
  *     `cue` is the next step the client can still show.
  *
+ *   homework-help-availability/1  `helperChat` on capabilities and on the
+ *     parent list, and `unavailable` on the 503 `homework_chat_unavailable`
+ *     body: whether typed Homework Helper chat can be served for this
+ *     learner, the closed reason when it cannot, and the one thing the
+ *     person can do next (try again, ask a grown-up, or keep working).
+ *
  *   homework-reveal-policy/1  the adult setting that turns the worked
  *     solution reveal on for one learner. Off unless a parent or teacher
  *     turned it on. Storage is a migration owned by the database lane
@@ -52,6 +58,106 @@ export const HOMEWORK_OCR_UNAVAILABLE_REASONS = [
 ] as const;
 export type HomeworkOcrUnavailableReason = (typeof HOMEWORK_OCR_UNAVAILABLE_REASONS)[number];
 
+// ── helper chat availability (E2E-02, decision D2) ──────────────────────────
+
+export const HOMEWORK_HELP_AVAILABILITY_CONTRACT = "homework-help-availability/1" as const;
+
+export const HOMEWORK_HELPER_CHAT_STATES = ["available", "unavailable"] as const;
+export type HomeworkHelperChatAvailability = (typeof HOMEWORK_HELPER_CHAT_STATES)[number];
+
+/**
+ * Why typed Homework Helper chat cannot be served. The first eight are
+ * ai-svc's own reasons (`services/ai-svc/src/ai_svc/services/homework_text.py`,
+ * `REASONS`), passed through unchanged:
+ *   owned_model_unavailable    no owned model served and no hosted backup is enabled
+ *   hosted_window_closed       production is outside the hosted window
+ *   tenant_not_listed          the tenant is on neither hosted list
+ *   guardian_consent_required  a grown-up has not allowed third-party AI for this learner
+ *   backup_unavailable         the backup was permitted and could not answer
+ *   output_rejected            a model answered and the reply was not servable
+ *   ai_paused                  the global AI kill switch is engaged
+ *   internal_error             an unexpected failure inside ai-svc
+ * The rest are decided in tutor-svc:
+ *   tenant_budget_exhausted    ai-svc answered 429: the tenant's AI budget is spent
+ *   safety_check_unavailable   the reply could not be safety-checked, so it was held
+ *   capability_check_failed    ai-svc could not be asked (capabilities only)
+ *   unknown                    ai-svc failed without a typed reason
+ */
+export const HOMEWORK_HELPER_CHAT_UNAVAILABLE_REASONS = [
+  "owned_model_unavailable",
+  "hosted_window_closed",
+  "tenant_not_listed",
+  "guardian_consent_required",
+  "backup_unavailable",
+  "output_rejected",
+  "ai_paused",
+  "internal_error",
+  "tenant_budget_exhausted",
+  "safety_check_unavailable",
+  "capability_check_failed",
+  "unknown",
+] as const;
+export type HomeworkHelperChatUnavailableReason = (typeof HOMEWORK_HELPER_CHAT_UNAVAILABLE_REASONS)[number];
+
+/**
+ * The one thing the person can do. `try_again`: the same question may be
+ * answered if sent again. `ask_grown_up`: a parent or guardian has to allow
+ * third-party AI in Privacy settings; sending again will not help.
+ * `keep_working`: chat is off for now; the step plan, the learner's own work
+ * and typed entry still work, and sending again will not help.
+ */
+export const HOMEWORK_HELPER_NEXT_STEPS = ["try_again", "ask_grown_up", "keep_working"] as const;
+export type HomeworkHelperNextStep = (typeof HOMEWORK_HELPER_NEXT_STEPS)[number];
+
+const NEXT_STEP_BY_REASON: Record<HomeworkHelperChatUnavailableReason, HomeworkHelperNextStep> = {
+  owned_model_unavailable: "keep_working",
+  hosted_window_closed: "keep_working",
+  tenant_not_listed: "keep_working",
+  guardian_consent_required: "ask_grown_up",
+  backup_unavailable: "try_again",
+  output_rejected: "try_again",
+  ai_paused: "keep_working",
+  internal_error: "try_again",
+  tenant_budget_exhausted: "keep_working",
+  safety_check_unavailable: "try_again",
+  capability_check_failed: "try_again",
+  unknown: "try_again",
+};
+
+export function homeworkHelperNextStep(reason: HomeworkHelperChatUnavailableReason): HomeworkHelperNextStep {
+  return NEXT_STEP_BY_REASON[reason];
+}
+
+export function isHomeworkHelperChatUnavailableReason(value: unknown): value is HomeworkHelperChatUnavailableReason {
+  return (HOMEWORK_HELPER_CHAT_UNAVAILABLE_REASONS as readonly unknown[]).includes(value);
+}
+
+/** `unavailable` on the 503 `homework_chat_unavailable` body. */
+export interface HomeworkHelpUnavailable {
+  contract: typeof HOMEWORK_HELP_AVAILABILITY_CONTRACT;
+  reason: HomeworkHelperChatUnavailableReason;
+  nextStep: HomeworkHelperNextStep;
+  /** True only when sending the same question again can succeed (`nextStep === "try_again"`). */
+  retryable: boolean;
+}
+
+export function homeworkHelpUnavailable(reason: HomeworkHelperChatUnavailableReason): HomeworkHelpUnavailable {
+  const nextStep = homeworkHelperNextStep(reason);
+  return { contract: HOMEWORK_HELP_AVAILABILITY_CONTRACT, reason, nextStep, retryable: nextStep === "try_again" };
+}
+
+/** `helperChat` on capabilities and on each child of the parent list. */
+export interface HomeworkHelperChatState {
+  contract: typeof HOMEWORK_HELP_AVAILABILITY_CONTRACT;
+  state: HomeworkHelperChatAvailability;
+  /** Null when available. */
+  reason: HomeworkHelperChatUnavailableReason | null;
+  /** Null when available. */
+  nextStep: HomeworkHelperNextStep | null;
+  /** Which kind of model would answer: AIVO's own, or the consented hosted backup. Null when unavailable. */
+  servedBy: "owned" | "hosted_backup" | null;
+}
+
 export const HOMEWORK_REVEAL_POLICY_CONTRACT = "homework-reveal-policy/1" as const;
 
 /** How far a solution must have been checked before it is shown (the operator setting in effect). */
@@ -83,6 +189,8 @@ export interface HomeworkCapabilities {
   ocrReason: HomeworkOcrUnavailableReason | null;
   /** Typed homework always works and goes through the same tutor (upload with `textInput`). */
   typedEntry: true;
+  /** Whether typed helper chat can be served for this learner now, and why not (E2E-02). */
+  helperChat: HomeworkHelperChatState;
   revealPolicy: HomeworkRevealPolicyView;
   uploadSubjects: string[];
   typedSubjects: string[];

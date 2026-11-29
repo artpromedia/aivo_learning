@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import {
-  plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS,
+  plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS, UNSCHEDULED_TAGS,
   DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, PR_MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
   PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, LEASE_TTL_SECONDS,
   MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
@@ -41,7 +41,7 @@ import { spawnSync } from "node:child_process";
  *  flows on BOTH platforms — the shipping emulator/simulator lanes cannot run
  *  surfaces the binary hides (post-v1), flag-dark features, or a device-owner
  *  AIVO Pad's Lock Task Mode (aivo-pad). */
-const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
+const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS, ...UNSCHEDULED_TAGS].join(",")}`;
 const MOBILE_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 function yamlFilesUnder(dir) {
@@ -519,7 +519,7 @@ test("iOS excludes EXACTLY the five documented tags plus post-v1 — and never `
     // quietly restore whichever exclusion was written earlier.
     assert.deepEqual(
       excluded,
-      [...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS],
+      [...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS, ...UNSCHEDULED_TAGS],
       `iOS exclusion drifted (${event})`,
     );
     assert.equal(
@@ -555,6 +555,28 @@ test("Android also drops post-v1 flows on every first-release lane", () => {
         !excludeArm![1].split(",").includes(tag),
         `Android plan includes AND excludes "${tag}" (${event})`,
       );
+    }
+  }
+});
+
+test("unscheduled flows drop on BOTH platforms and from every suite until the lead gives them a lane", () => {
+  assert.deepEqual(UNSCHEDULED_TAGS, ["unscheduled"]);
+  for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
+    const p = plan({ event });
+    for (const tags of [p.androidTags, p.iosTags]) {
+      if (!tags) continue;
+      const excluded = /--exclude-tags (\S+)/.exec(tags)?.[1]?.split(",") ?? [];
+      assert.ok(excluded.includes("unscheduled"), `${event}: unscheduled exclusion missing from "${tags}"`);
+    }
+  }
+  // CC-1's homework-open-session-start variants are in the tree but in no
+  // planned selection on either platform.
+  for (const platform of ["android", "ios"] as const) {
+    for (const suite of ["full", "deeplink", "smoke", "release-critical", "auth"]) {
+      const flows = Object.keys(manifest({ suite, platform }).flows);
+      for (const flow of ["homework-typed-entry-guided.yaml", "homework-photo-unavailable-typed-entry.yaml"]) {
+        assert.ok(!flows.includes(flow), `${platform}/${suite} must not schedule ${flow}`);
+      }
     }
   }
 });

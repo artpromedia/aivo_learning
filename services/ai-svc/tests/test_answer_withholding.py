@@ -231,3 +231,32 @@ def test_a_one_sentence_reason_for_a_why_item_is_the_answer() -> None:
         problem_text="Why does ice float on water?",
     )
     assert aw.CODE_PROSE_ANSWER in verdict.codes
+
+
+# CC-1 / E2E-02: answer-key lines and answer-key confirmations. Both ai-svc
+# validators read the same fixture as the TypeScript twin.
+_ANSWER_KEY_CASES = json.loads((_FIXTURES / "answer-key-cases.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("module", ["homework", "generic"])
+@pytest.mark.parametrize("case", _ANSWER_KEY_CASES["cases"], ids=lambda c: c["id"])
+def test_answer_key_case(case: dict, module: str) -> None:
+    from ai_svc.services import answer_withholding as generic
+
+    check = aw.check_reply if module == "homework" else generic.check_reply
+    verdict = check(
+        case["reply"],
+        expected_answer=case.get("expected_answer"),
+        problem_text=case.get("problem_text"),
+        rung=case.get("rung"),
+        choices=case.get("choices"),
+        learner_text=case.get("learner_text"),
+    )
+    assert verdict.outcome == case["outcome"], (verdict.outcome, verdict.codes)
+    for code in case.get("codes", []):
+        assert code in verdict.codes
+
+
+def test_answer_key_fixture_version() -> None:
+    assert _ANSWER_KEY_CASES["version"] == aw.VALIDATOR_VERSION
+    assert len({c["id"] for c in _ANSWER_KEY_CASES["cases"]}) == len(_ANSWER_KEY_CASES["cases"])

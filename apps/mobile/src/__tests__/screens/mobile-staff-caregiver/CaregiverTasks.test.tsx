@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { mockAppState, mockUseData, resetTestState } from "./test-utils";
 import { CaregiverTasks } from "@mobile/screens/CaregiverTasks";
 
@@ -8,7 +8,7 @@ jest.mock("@mobile/useData", () => ({
 }));
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => require("./test-utils").mockAppState,
-  useRouteIntent: () => ({ params: {} }),
+  useRouteIntent: () => ({ params: { requestId: "missing-request" } }),
 }));
 jest.mock("@mobile/components/LearnerPicker", () => ({
   useGuardianLearners: () => require("./test-utils").mockGuardianState,
@@ -21,7 +21,7 @@ jest.mock("@mobile/i18n", () => ({
 describe("CaregiverTasks", () => {
   beforeEach(() => {
     resetTestState();
-    mockAppState.role = "parent";
+    mockAppState.role = "caregiver";
     mockUseData.mockImplementation((_loader, _deps, initialData) => ({
       status: "success",
       data: initialData,
@@ -29,7 +29,11 @@ describe("CaregiverTasks", () => {
     }));
   });
 
-  it("renders task states from the server read", () => {
-    expect(render(<CaregiverTasks />).toJSON()).toBeTruthy();
+  it("reports an absent request and toggles the task feed scope", () => {
+    render(<CaregiverTasks />);
+    expect(screen.getByTestId("caregiver-tasks-request-missing")).toBeTruthy();
+    expect(screen.getByTestId("caregiver-tasks-scope").props.accessibilityState.selected).toBe(false);
+    fireEvent.press(screen.getByTestId("caregiver-tasks-scope"));
+    expect(screen.getByTestId("caregiver-tasks-scope").props.accessibilityState.selected).toBe(true);
   });
 });

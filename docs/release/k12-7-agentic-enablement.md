@@ -98,7 +98,7 @@ client gate in the path, and states what remains owner-controlled.
   `services/ai-svc/src/ai_svc/services/llm_gateway.py`):**
   - Both `values-staging-ai-svc.yaml` and `values-production-ai-svc.yaml` enable
     `AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"`,
-    `AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"`, and
+    `AIVO_OWNED_FIRST_TIMEOUT_SECONDS` (one value per surface), and
     `AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"` (`anthropic/claude-opus-5`
     in staging, `anthropic/claude-sonnet-4-6` in production).
   - High-impact IEP tasks and lesson-script generation never enter the Anthropic fallback.
