@@ -37162,7 +37162,17 @@
     "skillStrand": "Materia o área de habilidad",
     "approvalStands": "La aprobación original sigue vigente.",
     "followUpResponses": "Rechazos posteriores registrados",
-    "recordFollowUp": "Registrar un rechazo posterior"
+    "recordFollowUp": "Registrar un rechazo posterior",
+    "placementInUseGrade": "Por ahora, las lecciones usan el nivel de grado {level}.",
+    "placementInUseKindergarten": "Por ahora, las lecciones usan el nivel de kínder.",
+    "placementInUseUnknown": "Por ahora, las lecciones siguen en el nivel actual.",
+    "placementProvisional": "Este nivel es provisional. Se sigue usando hasta que un padre, madre o tutor apruebe o rechace este nivel propuesto.",
+    "placementProposedGrade": "Esta tarjeta propone el nivel de grado {level}.",
+    "placementProposedKindergarten": "Esta tarjeta propone el nivel de kínder.",
+    "placementReminderOnce": "Se envió un recordatorio el {date, date, medium}.",
+    "placementReminderTwice": "Se enviaron dos recordatorios. El último fue el {date, date, medium}.",
+    "placementReminderNext": "El próximo recordatorio se enviará el {date, date, medium}.",
+    "placementEscalated": "El {date, date, medium} se avisó a los demás adultos del equipo de apoyo de que esto sigue pendiente. Solo un padre, madre o tutor puede decidir."
   },
   "storyRetell": {
     "title": "Escena de la historia",

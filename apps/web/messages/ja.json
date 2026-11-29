@@ -37162,7 +37162,17 @@
     "skillStrand": "主題またはスキルの要素",
     "approvalStands": "元の承認は引き続き有効です。",
     "followUpResponses": "フォローアップ拒否の記録",
-    "recordFollowUp": "フォローアップの拒否を記録する"
+    "recordFollowUp": "フォローアップの拒否を記録する",
+    "placementInUseGrade": "現在、レッスンは{level}年生レベルで行われています。",
+    "placementInUseKindergarten": "現在、レッスンは年長レベルで行われています。",
+    "placementInUseUnknown": "現在、レッスンは今のレベルのままです。",
+    "placementProvisional": "このレベルは暫定です。保護者がこのレベルの提案を承認または辞退するまで、このレベルが使われます。",
+    "placementProposedGrade": "このカードは{level}年生レベルを提案しています。",
+    "placementProposedKindergarten": "このカードは年長レベルを提案しています。",
+    "placementReminderOnce": "{date, date, medium}にリマインダーを1回送信しました。",
+    "placementReminderTwice": "リマインダーを2回送信しました。最後の送信は{date, date, medium}です。",
+    "placementReminderNext": "次のリマインダーは{date, date, medium}の予定です。",
+    "placementEscalated": "{date, date, medium}に、ケアチームのほかの大人へ「まだ回答待ちです」と伝えました。決められるのは保護者だけです。"
   },
   "storyRetell": {
     "title": "ストーリーシーン",

@@ -37162,7 +37162,17 @@
     "skillStrand": "Fachgebiet oder Fertigkeitsstrang",
     "approvalStands": "Die ursprüngliche Genehmigung bleibt bestehen.",
     "followUpResponses": "Erfasste Folgerückgänge",
-    "recordFollowUp": "Erfassen Sie einen Folgerückgang"
+    "recordFollowUp": "Erfassen Sie einen Folgerückgang",
+    "placementInUseGrade": "Vorerst nutzen die Lektionen das Niveau von Klasse {level}.",
+    "placementInUseKindergarten": "Vorerst nutzen die Lektionen das Vorschulniveau.",
+    "placementInUseUnknown": "Vorerst bleiben die Lektionen auf dem aktuellen Niveau.",
+    "placementProvisional": "Dieses Niveau ist vorläufig. Es gilt weiter, bis ein Elternteil dieser Einstufung zustimmt oder sie ablehnt.",
+    "placementProposedGrade": "Diese Karte schlägt das Niveau von Klasse {level} vor.",
+    "placementProposedKindergarten": "Diese Karte schlägt das Vorschulniveau vor.",
+    "placementReminderOnce": "Am {date, date, medium} wurde eine Erinnerung gesendet.",
+    "placementReminderTwice": "Es wurden zwei Erinnerungen gesendet. Die letzte am {date, date, medium}.",
+    "placementReminderNext": "Die nächste Erinnerung ist für den {date, date, medium} geplant.",
+    "placementEscalated": "Am {date, date, medium} wurden die anderen Erwachsenen im Betreuungsteam informiert, dass dies noch offen ist. Nur ein Elternteil kann entscheiden."
   },
   "storyRetell": {
     "title": "Story-Szene",
