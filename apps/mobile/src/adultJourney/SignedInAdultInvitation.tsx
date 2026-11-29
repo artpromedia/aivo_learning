@@ -160,7 +160,7 @@ export function SignedInAdultInvitation({
                 ? t('identityTitle')
                 : state.kind === 'retry'
                   ? t('retryTitle')
-                  : state.reason === 'verification_required'
+                  : state.kind === 'unavailable' && state.reason === 'verification_required'
                     ? tGate('verificationTitle')
                     : t('unavailableTitle')}
           </Text>
@@ -176,7 +176,7 @@ export function SignedInAdultInvitation({
                 ? t('identityBody')
                 : state.kind === 'retry'
                   ? t('retryBody')
-                  : state.reason === 'verification_required'
+                  : state.kind === 'unavailable' && state.reason === 'verification_required'
                     ? tGate('verificationBody')
                     : t('unavailableBody')}
             </Text>
