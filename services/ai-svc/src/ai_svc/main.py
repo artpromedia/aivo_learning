@@ -33,6 +33,7 @@ from .routes.tutor_agent import router as tutor_agent_router
 from .services.anthropic_fallback import assert_anthropic_fallback_boot_viable
 from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
+from .services.owned_first_timeout import assert_owned_first_timeouts_valid
 from .speech_buddy.events import (
     assert_safety_fallback_queue_writable,
     assert_safety_queue_insert_privilege,
@@ -210,6 +211,9 @@ assert_agent_tiers_self_hosted()
 # No-op while the flag is off. See docs/quality/agent-certification.md.
 verify_agentic_boot()
 assert_anthropic_fallback_boot_viable(COST_PER_1K_TOKENS)
+# Serving plan A7: the one per-surface owned-first timeout. A malformed value,
+# or either of the two knobs it replaced still being set, refuses boot.
+assert_owned_first_timeouts_valid()
 # WS3: fail fast at boot when SPEECH_BUDDY_TTS_PROVIDER=owned lacks a bound
 # aivo-tts model/gateway, or when production tries to use mock/openai TTS.
 validate_tts_startup_config()

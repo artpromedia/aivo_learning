@@ -1302,3 +1302,103 @@ describe("HomeworkWorkspace", () => {
     expect(host.textContent).not.toContain("Secret keyed choice");
   });
 });
+
+/**
+ * E2E-02 (CC-1): the chat says why a turn was not answered and offers only
+ * what can help. The error results below are what the real transport returns
+ * for tutor-svc's 503 `homework_chat_unavailable` body (the body is kept on
+ * `error.details`; see src/lib/api/homework-help.test.ts).
+ */
+describe("HomeworkWorkspace E2E-02 typed chat failures", () => {
+  const unavailable503 = (reason: string, nextStep: string, cue: string | null = "What is the question asking you to find?") =>
+    ({
+      status: "error",
+      error: {
+        code: "SVC_503",
+        message: "Homework chat failed",
+        ref: "AIVO-SVC-503",
+        details: {
+          error: "Homework chat failed",
+          code: "homework_chat_unavailable",
+          retryable: nextStep === "try_again",
+          unavailable: { contract: "homework-help-availability/1", reason, nextStep, retryable: nextStep === "try_again" },
+          ...(cue ? { cue, helper: { cue, consumesHint: false } } : {}),
+        },
+      },
+    }) as unknown as Awaited<ReturnType<typeof api.sendHomeworkMessage>>;
+  const recovery = () => host.querySelector('[data-testid="homework-chat-recovery"]');
+
+  it("keep_working: says chat is off for now, shows the reviewed cue, and offers no retry", async () => {
+    chatMock.mockResolvedValueOnce(unavailable503("tenant_not_listed", "keep_working"));
+    await render();
+    await sendChatMessage("How do I start?");
+    expect(recovery()?.getAttribute("data-next-step")).toBe("keep_working");
+    expect(recovery()?.textContent).toContain("Chat help isn't available right now. You can keep working through the steps");
+    expect(host.querySelector('[data-testid="homework-chat-cue"]')?.textContent).toBe("What is the question asking you to find?");
+    expect(host.querySelector('[data-testid="homework-chat-retry"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-chat-keep-working"]')).not.toBeNull();
+    // The question goes back in the box; no reason code reaches the learner.
+    expect((host.querySelector('[data-testid="homework-chat-panel"] input') as HTMLInputElement).value).toBe("How do I start?");
+    expect(host.textContent).not.toMatch(/tenant_not_listed|keep_working|homework_chat_unavailable|503/);
+  });
+
+  it("ask_grown_up: says a parent or guardian must allow AI help in Privacy & data, with no retry", async () => {
+    chatMock.mockResolvedValueOnce(unavailable503("guardian_consent_required", "ask_grown_up"));
+    await render();
+    await sendChatMessage();
+    expect(recovery()?.getAttribute("data-next-step")).toBe("ask_grown_up");
+    expect(recovery()?.textContent).toContain("A parent or guardian can allow AI help in Privacy & data.");
+    expect(host.querySelector('[data-testid="homework-chat-retry"]')).toBeNull();
+    expect(host.textContent).not.toMatch(/guardian_consent_required|third_party_ai/);
+  });
+
+  it("try_again: offers the retry, and the retry sends the same question again", async () => {
+    chatMock
+      .mockResolvedValueOnce(unavailable503("backup_unavailable", "try_again"))
+      .mockResolvedValueOnce({ status: "success", data: { response: "Let's read it together first.", integrityGated: false } });
+    await render();
+    await sendChatMessage("Is it 3/8?");
+    expect(recovery()?.getAttribute("data-next-step")).toBe("try_again");
+    expect(recovery()?.textContent).toContain("Help can't answer right now.");
+    await click(host.querySelector('[data-testid="homework-chat-retry"]') as HTMLElement);
+    expect(chatMock).toHaveBeenCalledTimes(2);
+    expect(chatMock.mock.calls[1][1]).toBe("Is it 3/8?");
+    expect(recovery()).toBeNull();
+    expect(host.textContent).toContain("Let's read it together first.");
+  });
+
+  it("a failure with no typed block (network error, older server) behaves as try_again", async () => {
+    chatMock.mockResolvedValueOnce({
+      status: "error",
+      error: { code: "SERVICE_UNREACHABLE", message: 'Could not reach "tutor"', ref: "AIVO-SVC-502", details: { retryable: true } },
+    } as Awaited<ReturnType<typeof api.sendHomeworkMessage>>);
+    await render();
+    await sendChatMessage();
+    expect(recovery()?.getAttribute("data-next-step")).toBe("try_again");
+    expect(host.querySelector('[data-testid="homework-chat-retry"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="homework-chat-cue"]')).toBeNull();
+  });
+
+  it("capabilities say chat needs a grown-up: the panel says so before the learner types", async () => {
+    await render({
+      helperChat: { state: "unavailable", reason: "guardian_consent_required", nextStep: "ask_grown_up", servedBy: null },
+    });
+    await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+    const note = host.querySelector('[data-testid="homework-chat-availability"]');
+    expect(note?.getAttribute("data-next-step")).toBe("ask_grown_up");
+    expect(note?.textContent).toContain("Chat help needs a grown-up's OK.");
+    expect(recovery()).toBeNull();
+    expect(chatMock).not.toHaveBeenCalled();
+  });
+
+  it("an available helper, or an unknown one, adds no up-front note", async () => {
+    await render({ helperChat: { state: "available", reason: null, nextStep: null, servedBy: "owned" } });
+    await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-chat-availability"]')).toBeNull();
+    act(() => root?.unmount());
+    host.remove();
+    await render({ helperChat: null });
+    await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-chat-availability"]')).toBeNull();
+  });
+});

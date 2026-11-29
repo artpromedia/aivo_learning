@@ -1,0 +1,51 @@
+{
+  "$comment": [
+    "Persona P4 of docs/redteam-handoff-2026-11-27.md section 3: a NON_VERBAL learner with an AAC symbol board and switch access, enrolled in a district.",
+    "Fictional data only. No real child, family, school or district is described here.",
+    "brain-svc/tests/test_p4_high_support_brain_realdb.py proves that the clone routes build `expectedBrain` from `inputs`.",
+    "learning-svc/tests/e2e10-p4-first-lesson.integration.test.ts seeds its learner from `expectedBrain` and proves the first Studio lesson uses it.",
+    "The two suites share this file so the brain-to-lesson contract cannot drift on one side only. Change both together."
+  ],
+  "persona": "P4",
+  "inputs": {
+    "tenant": { "name": "Synthetic Lakeside District", "type": "B2B_DISTRICT" },
+    "learner": { "name": "Synthetic Learner P4", "gradeLevel": "4", "functioningLevel": "NON_VERBAL" },
+    "parentAssessment": {
+      "communicationMode": "non_verbal",
+      "deviceInteraction": "switch_access",
+      "responseMethod": "switch_scan",
+      "attentionSpan": "short",
+      "diagnoses": [],
+      "responses": { "interests.interests": { "v": ["Trains", "Music"] } }
+    },
+    "interestSignals": ["trains", "space"],
+    "iepAccommodations": ["AAC symbol board", "Single-switch scanning", "Extended time"],
+    "baseline": { "theta": -1.1, "subjectThetas": { "math": -1.2, "reading": -1.0 } }
+  },
+  "expectedBrain": {
+    "functioningLevelProfile": {
+      "level": "NON_VERBAL",
+      "source": "explicit",
+      "interests": [
+        { "label": "Trains", "source": "parent_assessment" },
+        { "label": "Music", "source": "parent_assessment" },
+        { "label": "space", "source": "interest_signal" }
+      ]
+    },
+    "activeAccommodations": [
+      "switch_scanning",
+      "aac_integration",
+      "visual_supports",
+      "partner_assisted",
+      "AAC symbol board",
+      "Single-switch scanning",
+      "Extended time"
+    ],
+    "activeTutors": ["echo", "harmony", "compass"],
+    "sensoryProfile": {
+      "attentionSpan": "short",
+      "communicationMode": "non_verbal",
+      "deviceInteraction": "switch_access"
+    }
+  }
+}

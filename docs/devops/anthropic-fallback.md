@@ -1,9 +1,10 @@
 # Temporary Anthropic fallback in staging and production
 
 The production and staging ai-svc Helm overlays enable a temporary Anthropic
-bridge. Healthy owned inference stays first. Eligible text requests wait at
-most five seconds for owned inference, then make one Anthropic call with a
-30-second deadline and SDK retries disabled. Production uses
+bridge. Healthy owned inference stays first. Eligible text requests give owned
+inference the owned-first timeout of their surface (see "Owned-first timeout
+per surface" below), then make one Anthropic call with a 30-second deadline
+and SDK retries disabled. Production uses
 `anthropic/claude-sonnet-4-6` and staging uses `anthropic/claude-opus-5`,
 both priced in the existing gateway price table.
 
@@ -42,11 +43,89 @@ both priced in the existing gateway price table.
 | `AIVO_ANTHROPIC_FALLBACK_ENABLED` | Off in application defaults; explicitly on in both ai-svc Helm overlays. |
 | `AIVO_ANTHROPIC_FALLBACK_MODEL` | Required explicit `anthropic/` model with an existing price-table entry. |
 | `ANTHROPIC_API_KEY` | Required secret when enabled. |
-| `AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS` | Default 5; finite, positive, maximum 60. |
+| `AIVO_OWNED_FIRST_TIMEOUT_SECONDS` | One owned-first timeout per surface, for both hosted paths. See the next section. Replaces `AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS` and `AIVO_TEST_BRIDGE_OWNED_TIMEOUT_SECONDS`; ai-svc refuses to boot if either is still set. |
 | `AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS` | Default 30; finite, positive, maximum 120. |
-| `AIVO_ANTHROPIC_FALLBACK_TENANTS` | Optional comma-separated allowlist; empty permits all otherwise eligible tenants. |
+| `AIVO_ANTHROPIC_FALLBACK_TENANTS` | Required comma-separated allowlist, from Vault. Unset or empty permits no tenant (`anthropic_fallback.py`, `AnthropicFallbackConfig.allows`). With the fallback enabled, an empty list, no test bridge and no owned traffic binding, ai-svc refuses to boot (release blocker B1). |
 
 | `AIVO_AI_KILL_SWITCH` | Global AI kill switch (B8). Unset, empty, `0`, `false`, `off` or `no` is off (today's behaviour). `1`, `true`, `on`, `yes` or any unrecognised value engages it: ai-svc sends nothing to any model, owned or hosted (gateway text calls, the Anthropic fallback, the legacy chains, OCR, owned media, shadow fan-out). Text routes answer the existing retryable 503 `dependency-unavailable` envelope (`AiKillSwitchEngaged`, a `SelfHostedUnavailable`); OCR and media answer their own typed refusals with reason `ai_kill_switch_engaged`. Read on every call; not a boot check. |
+
+## Owned-first timeout per surface
+
+`AIVO_OWNED_FIRST_TIMEOUT_SECONDS` says how long the owned model gets before
+the hosted backup is considered, for a request that may use it. It holds one
+value per surface:
+
+```text
+AIVO_OWNED_FIRST_TIMEOUT_SECONDS="tutoring=5,hints=5,explanations=5,lesson_generation=150,other=5"
+```
+
+| Surface | Requests | Staging | Production | Why |
+| --- | --- | --- | --- | --- |
+| `tutoring` | `tutor_conversation`, `encouragement` | 5 s | 5 s | The wait a learner had before this setting existed. |
+| `hints` | `hint`, and every homework coaching call | 5 s | 5 s | Same. |
+| `explanations` | `curriculum_question`, `complex_stem`, `multi_step_reasoning`, `misconception_diagnosis`, `grade_level_rewrite`, `accessibility_adaptation`, `summarization`, `translation` | 5 s | 5 s | Same. Raise it only with measured owned latency from shadow serving: the routing policy budgets 10 to 30 s for these tasks (`routing/policy.py`, `LATENCY_BUDGET_MS`). |
+| `lesson_generation` | lesson, practice and leveling generation (by purpose, prompt family or task type) | 150 s | 150 s | The owned runtime deadline (`AIVO_MODEL_RUNTIME_TIMEOUT_SECONDS: "150"` in `values-staging-model-serving-svc.yaml`). At 5 s every owned generation for a bridge tenant was cut off and sent to Anthropic. |
+| `other` | any task not listed above | 5 s | 5 s | The previous default. |
+
+Rules, all enforced in `services/ai-svc/src/ai_svc/services/owned_first_timeout.py`
+and `llm_gateway.generate_completion`:
+
+- A bare number applies to every surface. A surface that is not named keeps
+  5 s. Values must be greater than 0 and at most 600.
+- A malformed value, an unknown surface, or either replaced knob still being
+  set refuses boot.
+- The timeout applies only when the request may use a hosted path (tenant
+  listed, purpose allowed, caller did not veto). Otherwise the owned call has
+  no clock here; its own deadlines bound it.
+- When the timeout fires, the gateway reads the learner's consent before it
+  gives up the owned call. If consent is missing, or the request carries no
+  learner reference, the owned generation is kept and awaited. Before this
+  change such a learner lost a slow owned answer and then got a refusal.
+- Every fired timeout is counted in `aivo_owned_first_timeout_total` with the
+  labels `surface` and `outcome` (`hosted_backup` or `owned_kept`). A kept
+  generation is also logged as `owned_first_wait_extended` with the surface
+  and the refusal code, and no tenant or learner identifier.
+
+Today no owned model serves a learner in either environment (staging sets
+`AIVO_SELF_HOSTED_FIRST: "off"`; production's signed ceilings cap both
+models), so the owned call is skipped or refused at once and these values
+cost nothing. They matter from the first owned traffic binding.
+
+## Checking the tenant lists and consent records
+
+The tenant lists arrive from Vault and consent lives in the web database, so
+neither can be read from the repository. Run the read-only check inside an
+ai-svc pod of the environment in question:
+
+```bash
+kubectl -n aivo-staging exec deploy/ai-svc -- python -m ai_svc.ops.hosted_tenant_consent_check --environment staging --expect-bridge-tenants '*' --expect-fallback-tenants ''
+```
+
+`deploy/ai-svc` is an assumption about the Helm release name: confirm it with
+`kubectl -n aivo-staging get deploy`. The image sets `PYTHONPATH=/app/src`
+(`docker/Dockerfile.python-service`), which is what lets `python -m ai_svc...`
+resolve; the command has been run against a local PostgreSQL, not inside a
+pod.
+
+Pass the lists you intend (`--expect-fallback-tenants`, `--expect-bridge-tenants`:
+comma-separated ids, `''` for none, `'*'` for the staging wildcard, or
+`@file`). The command reports, per listed tenant, how many learners the
+consent database holds and how many have an active guardian `third_party_ai`
+consent, using the same reading of the `scope` column as the per-request
+gate. It prints tenant ids and counts only: no learner id or name, no key,
+no connection string. It opens the database read-only and runs two `SELECT`
+statements.
+
+Exit status 0 means nothing was found. 1 means findings, listed at the end:
+a list that differs from the intended one, an enabled path with an empty
+list, `*` in production, a listed tenant with no learner (a mistyped id or
+the wrong database), learners without consent, a consent that names a
+learner missing from the directory, a closed hosted window with the bridge
+still enabled, or a replaced timeout knob. 2 means the check could not be
+completed (the named environment does not match the pod, or the database is
+not reachable). For production, the namespace is `aivo-prod` and the owner or
+an operator runs it; `--environment production` refuses to report from a pod
+whose settings are not production.
 
 There is deliberately no hard self-hosted-only boot guard while this
 temporary fallback is in use (owner decision B8, 2026-11-15); the kill

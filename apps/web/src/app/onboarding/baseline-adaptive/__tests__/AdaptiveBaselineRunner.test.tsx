@@ -274,8 +274,10 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
     });
     await flush();
     expect(respondBodies).toHaveLength(1);
-    expect(respondBodies[0]?.skipped).toBe(true);
-    expect(view.container.textContent).toContain("Skipped — not counted as wrong");
+    // LJ WS3 / C-A5: sent as an access barrier, never as the learner's own skip.
+    expect(respondBodies[0]?.skipped).toBeUndefined();
+    expect((respondBodies[0]?.accessBarrier as { kind?: string } | undefined)?.kind).toBe("input-method-unavailable");
+    expect(view.container.textContent).toContain("Skipped, not counted as wrong");
 
     // Non-proctor "Finish later" calls pauseAdaptiveBaseline(..., "finish_later") before navigating away
     await act(async () => {

@@ -161,6 +161,8 @@ jobs:
             # preserve shared branch ancestry. New subjects must remain conventional.
             "AG-0: record Codex N-10b and CX-1..CX-5 merges and local gate passes"
             "AG-0: record DV-1 PRs (#515-#517), DV-4 merge, and Codex/Claude intake"
+            "AG-0: record N-10 completion (ai-svc sha) and CC-1 surface-contract fix"
+            "AG-0: record Claude Code N-10a and CC-1..CC-4 merges and local gate passes"
             "Reflect approved hosted homework window in public copy"
             "AG-0: track Claude Code push (claude/zen-galileo-rg8mhj), Devin/Codex handoffs, and N-10 health sha gap"
             "Follow Shop checkout copy across candidate builds"

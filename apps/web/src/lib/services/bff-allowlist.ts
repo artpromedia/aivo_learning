@@ -1017,6 +1017,12 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/session/:param/message" },
     { method: "POST", pattern: "/api/tutor/session/start" },
     { method: "GET", pattern: "/api/tutors/entitlements/:param" },
+    // CC-1 / E2E-02 (tutor-svc routes/homework.ts): what the Homework Helper can do for a
+    // learner now (photo reading, typed chat and why not). tutor-svc checks learner ownership.
+    { method: "GET", pattern: "/api/tutors/homework/capabilities" },
+    // CC-1 / E2E-02: a parent's children, their homework and what the helper cannot do for
+    // each. tutor-svc serves only the parent themself (or an audited admin drilldown).
+    { method: "GET", pattern: "/api/tutors/homework/parent/:param" },
     { method: "GET", pattern: "/api/tutors/homework/learner/:param" },
     { method: "GET", pattern: "/api/tutors/homework/session/:param/state" },
     { method: "PATCH", pattern: "/api/tutors/homework/session/:param/state" },

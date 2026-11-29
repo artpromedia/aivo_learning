@@ -86,7 +86,7 @@ def ws3_bridge(monkeypatch):
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "tenant-a,tenant-b")
     monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", raising=False)
     monkeypatch.delenv("AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES", raising=False)
-    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "5")
+    monkeypatch.setenv("AIVO_OWNED_FIRST_TIMEOUT_SECONDS", "5")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "5")
     monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-tutor,aivo-reasoner")
     monkeypatch.setenv("AIVO_LESSON_GENERATION_MODEL_CHAIN", "aivo-tutor,aivo-reasoner")

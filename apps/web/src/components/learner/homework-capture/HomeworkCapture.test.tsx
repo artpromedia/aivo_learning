@@ -90,7 +90,16 @@ const listHomework = vi.fn((_learnerId?: string): Promise<HomeworkListResult> =>
 const getHomeworkRecognition = vi.fn();
 const getHomeworkArtifact = vi.fn();
 const confirmHomeworkQuestions = vi.fn();
+// E2E-02 / LJ-D4: photo capture is offered only on a clear "available".
+const photosAvailable = {
+  status: "success",
+  data: { ocr: "available", ocrReason: null, typedEntry: true, helperChat: null, pdf: { textLayer: true, scanned: false, maxPages: 10 } },
+};
+const getHomeworkCapabilities = vi.fn((_learnerId?: string): Promise<unknown> => Promise.resolve(photosAvailable));
+const startHomeworkSession = vi.fn(async (..._args: unknown[]): Promise<unknown> => ({ status: "error", error: { code: "not_mocked" } }));
 vi.mock("@/lib/api", () => ({
+  getHomeworkCapabilities: (learnerId?: string) => getHomeworkCapabilities(learnerId),
+  startHomeworkSession: (...args: unknown[]) => startHomeworkSession(...args),
   getLearner: (...args: unknown[]) => getLearner(...args),
   uploadHomework: (...args: unknown[]) => uploadHomework(...args),
   requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
@@ -230,6 +239,10 @@ beforeEach(() => {
     data: { id: "learner-1", functioningLevel: 1, gradeBand: "3-5" },
   });
   listHomework.mockResolvedValue({ status: "success", data: [] });
+  getHomeworkCapabilities.mockReset();
+  getHomeworkCapabilities.mockResolvedValue(photosAvailable);
+  startHomeworkSession.mockReset();
+  startHomeworkSession.mockResolvedValue({ status: "error", error: { code: "not_mocked" } });
   homeworkSessionResultOverride = null;
   homeworkWorkspaceRender.mockReset();
 });
@@ -842,21 +855,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(correctAssignment).not.toHaveBeenCalled();
   });
 
-  it("HW-01: typed intake echoes the persisted question; 'Fix my question' rejects it and keeps the words", async () => {
-    const question = "A farmer has 7 apples and gives away 3.\nHow many are left?";
-    intake.mockResolvedValue({
-      status: "success",
-      data: {
-        intakeId: "in-1",
-        tutorSlug: "nova",
-        detectedSubject: "Math",
-        confidence: "keyword",
-        objectiveGuess: { subject: "Math" },
-        taskText: question,
-        banner: "Math · matches Nova's shelf",
-      },
-    });
-    await render();
+  async function typeAndSend(question: string) {
     const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
     expect(input).toBeTruthy();
     await act(async () => {
@@ -866,56 +865,92 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       await flush();
     });
     await act(async () => {
-      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      (host.querySelector('[data-testid="hw-typed-send"]') as HTMLButtonElement).click();
       await flush();
     });
-    expect(intake).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", text: question }));
-    // The confirm card shows the EXACT question the server persisted.
-    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
-    expect(quoted?.textContent).toContain(question);
-    expect(quoted?.textContent).toContain("Your question");
+    return input;
+  }
 
-    await act(async () => {
-      (host.querySelector('[data-testid="homework-intake-fix-question"]') as HTMLButtonElement).click();
-      await flush();
-    });
-    expect(rejectIntake).toHaveBeenCalledWith("in-1");
-    expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
-    // The learner's words survive the correction.
-    expect((host.querySelector("#hw-text") as HTMLTextAreaElement).value).toBe(question);
-  });
-
-  it("renders a 732-character intake echo in full, including its trailing condition", async () => {
-    const trailingCondition = "Only count apples that are red.";
-    const question = `${"A farmer counts apples in a basket. ".repeat(30).slice(0, 732 - trailingCondition.length)}${trailingCondition}`;
-    expect(question).toHaveLength(732);
-    intake.mockResolvedValue({
+  it("HW-06: typed homework becomes a Homework Helper assignment and opens its workspace, never the lesson-shell intake", async () => {
+    const question = "A farmer has 7 apples and gives away 3.\nHow many are left?";
+    uploadHomework.mockResolvedValue({
       status: "success",
       data: {
-        intakeId: "in-long",
-        tutorSlug: "nova",
-        detectedSubject: "Math",
-        confidence: "keyword",
-        objectiveGuess: { subject: "Math" },
-        taskText: question,
-        banner: "Math · matches Nova's shelf",
+        id: "hw-typed",
+        subject: "math",
+        status: "READY",
+        detectedSubject: "MATH",
+        problemCount: 1,
+        adaptedCount: 1,
+        createdAt: "2026-11-29T00:00:00Z",
+        confirmation: recognitionWithConfirmation([
+          confirmationItem({ status: "confirmed", reason: null, needsConfirmation: false, coachingBlocked: false, questionId: "typed-q-1", questionRevision: 1 }),
+        ], 1).confirmation,
       },
     });
     await render();
-    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
+    await typeAndSend(question);
+    expect(uploadHomework).toHaveBeenCalledTimes(1);
+    const [learnerId, payload, opts] = uploadHomework.mock.calls[0] as [string, Record<string, unknown>, { idempotencyKey?: string }];
+    expect(learnerId).toBe("learner-1");
+    expect(payload).toEqual({ textInput: question, confirmationContract: "homework-confirmation/1" });
+    expect(opts.idempotencyKey).toMatch(/^hw-typed-/);
+    expect(intake).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith(
+      `/learner/homework/hw-typed?confirmedItems=${encodeURIComponent(JSON.stringify([{ itemNumber: "1", questionIndex: 0, questionId: "typed-q-1", questionRevision: 1 }]))}`,
+    );
+  });
+
+  it("sends a 732-character typed question whole, including its trailing condition", async () => {
+    const trailingCondition = "Only count apples that are red.";
+    const question = `${"A farmer counts apples in a basket. ".repeat(30).slice(0, 732 - trailingCondition.length)}${trailingCondition}`;
+    expect(question).toHaveLength(732);
+    uploadHomework.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "x", ref: "AIVO-SVC-503" } });
+    await render();
+    await typeAndSend(question);
+    const [, payload] = uploadHomework.mock.calls[0] as [string, { textInput?: string }];
+    expect(payload.textInput).toBe(question);
+    expect(payload.textInput?.endsWith(trailingCondition)).toBe(true);
+  });
+
+  it("a typed send that fails keeps the words in the box and retries with the same request", async () => {
+    const question = "What is 3/4 minus 1/8?";
+    uploadHomework
+      .mockResolvedValueOnce({ status: "error", error: { code: "SVC_503", message: "Homework upload failed", ref: "AIVO-SVC-503" } })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { id: "hw-typed-2", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 1, adaptedCount: 0, adaptation: { state: "unadapted", reason: "adapter_unavailable" }, createdAt: "2026-11-29T00:00:00Z" },
+      });
+    await render();
+    const input = await typeAndSend(question);
+    const error = host.querySelector('[data-testid="hw-typed-error"]');
+    expect(error?.getAttribute("data-reason")).toBe("send");
+    expect(error?.textContent).toContain("That didn't send. Your words are still here, so you can try again.");
+    expect(text()).not.toContain("SVC_503");
+    expect(input.value).toBe(question);
+    expect(push).not.toHaveBeenCalled();
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
-      setter.call(input, question);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
+      (host.querySelector('[data-testid="hw-typed-retry"]') as HTMLButtonElement).click();
       await flush();
     });
-    await act(async () => {
-      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
-      await flush();
+    expect(uploadHomework).toHaveBeenCalledTimes(2);
+    const keys = uploadHomework.mock.calls.map((c) => (c[2] as { idempotencyKey?: string }).idempotencyKey);
+    expect(keys[1]).toBe(keys[0]);
+    // An unadapted assignment still opens: tutor-svc serves the recognized rows.
+    expect(push).toHaveBeenCalledWith("/learner/homework/hw-typed-2");
+  });
+
+  it("typed text with no question in it says so and keeps the words", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-empty", subject: "other", status: "FAILED", detectedSubject: "OTHER", problemCount: 0, adaptedCount: 0, createdAt: "2026-11-29T00:00:00Z" },
     });
-    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
-    expect(quoted?.textContent).toContain(question);
-    expect(quoted?.textContent?.endsWith(trailingCondition)).toBe(true);
+    await render();
+    const input = await typeAndSend("hello there");
+    expect(host.querySelector('[data-testid="hw-typed-error"]')?.getAttribute("data-reason")).toBe("no_question");
+    expect(host.querySelector('[data-testid="hw-typed-retry"]')).toBeNull();
+    expect(input.value).toBe("hello there");
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("a subject-chip intake (no typed task) shows no question echo and no fix action", async () => {
@@ -990,8 +1025,8 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
         intakeId: "in-fail",
         tutorSlug: "nova",
         detectedSubject: "Math",
-        confidence: "keyword",
-        taskText: "Solve 3x + 5 = 20",
+        confidence: "chip",
+        taskText: null,
         banner: "Math",
       },
     });
@@ -1001,13 +1036,8 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     });
 
     await render();
-    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
-      setter.call(input, "Solve 3x + 5 = 20");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      await flush();
-      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      buttonByText("Math")!.click();
       await flush();
     });
 
@@ -1140,5 +1170,138 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(host.querySelector('[data-testid="homework-continue-error"]')).toBeNull();
     expect(text()).toContain("Continue where you left off");
     expect(text()).toContain("science · 3 problems");
+  });
+});
+
+/**
+ * LJ-D4 / E2E-02 (CC-1): photo capture is offered only when tutor-svc
+ * capabilities say photos can be read now. Otherwise typed entry leads,
+ * PDFs with a text layer stay, and one short line says why.
+ */
+describe("HomeworkIntakeClient — photo reading capability (LJ-D4)", () => {
+  const photosUnavailable = {
+    status: "success",
+    data: { ocr: "unavailable", ocrReason: "model_not_served", typedEntry: true, helperChat: null, pdf: { textLayer: true, scanned: false, maxPages: 10 } },
+  };
+  const grid = () => host.querySelector('[aria-label="Ways to add your homework"]')!;
+  const gridLabels = () => Array.from(grid().querySelectorAll("button")).map((b) => b.textContent ?? "");
+
+  it("reads capabilities for this learner", async () => {
+    await render();
+    expect(getHomeworkCapabilities).toHaveBeenCalledWith("learner-1");
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')).toBeNull();
+    expect(gridLabels()[0]).toContain("Take a photo");
+  });
+
+  it("photo reading unavailable: no camera or gallery, typed entry first, PDF kept, one truthful line", async () => {
+    getHomeworkCapabilities.mockResolvedValue(photosUnavailable);
+    await render();
+    expect(text()).not.toContain("Take a photo");
+    expect(text()).not.toContain("From my gallery");
+    expect(host.querySelector('[data-testid="hw-camera-input"]')).toBeNull();
+    expect(host.querySelector('[data-testid="hw-gallery-input"]')).toBeNull();
+    expect(host.querySelector('input[capture]')).toBeNull();
+    expect(gridLabels()[0]).toContain("Type it in");
+    expect(gridLabels().some((l) => l.includes("Upload a PDF"))).toBe(true);
+    expect(host.querySelector('[data-testid="hw-pdf-input"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')?.textContent).toBe(
+      "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
+    );
+    expect(text()).not.toMatch(/model_not_served|OCR|ocr/);
+    // The typed path really works.
+    expect(host.querySelector("#hw-text")).toBeTruthy();
+  });
+
+  it("a PDF with text still uploads while photo reading is unavailable", async () => {
+    getHomeworkCapabilities.mockResolvedValue(photosUnavailable);
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-pdf", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 2, adaptedCount: 2, createdAt: "2026-11-29T00:00:00Z" },
+    });
+    await render();
+    await pickFile("hw-pdf-input", new File(["%PDF-1.4 text"], "worksheet.pdf", { type: "application/pdf" }));
+    expect(uploadHomework).toHaveBeenCalledTimes(1);
+    expect((uploadHomework.mock.calls[0] as [string, { mimeType?: string }])[1].mimeType).toBe("application/pdf");
+  });
+
+  it("while capabilities load, no photo capture is offered and nothing claims it is off", async () => {
+    getHomeworkCapabilities.mockImplementation(() => new Promise(() => {}));
+    await render();
+    expect(text()).not.toContain("Take a photo");
+    expect(host.querySelector('[data-testid="hw-camera-input"]')).toBeNull();
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')).toBeNull();
+    expect(gridLabels()[0]).toContain("Type it in");
+  });
+
+  it("a failed capabilities read offers no photo capture and leads with typing", async () => {
+    getHomeworkCapabilities.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "x", ref: "AIVO-SVC-503" } });
+    await render();
+    expect(text()).not.toContain("Take a photo");
+    expect(host.querySelector('[data-testid="hw-gallery-input"]')).toBeNull();
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')).not.toBeNull();
+    expect(text()).not.toContain("SVC_503");
+  });
+
+  it("a profile with no typed path keeps PDF and the subject chips, with its own line", async () => {
+    getHomeworkCapabilities.mockResolvedValue(photosUnavailable);
+    presOverride = {
+      profile: "non_verbal",
+      shortTitle: true,
+      showOptionSubtitles: false,
+      maxOptions: 3,
+      showTypedPath: false,
+      vars: { radius: 20, h2: 20, ctaHeight: 60, ctaFont: 15.5 },
+    };
+    await render();
+    expect(gridLabels()).toEqual(["Upload a PDF"]);
+    expect(host.querySelector('[data-testid="hw-photo-unavailable"]')?.textContent).toBe(
+      "Photo reading is off right now. Upload a PDF that has text, or pick the subject.",
+    );
+  });
+});
+
+describe("HomeworkSessionClient — helper chat availability (E2E-02)", () => {
+  it("hands the learner's capabilities helperChat to the workspace", async () => {
+    startHomeworkSession.mockResolvedValue({
+      status: "success",
+      data: { sessionId: "sess-1", assignmentId: "hw-205", subject: "math", adaptedProblems: [{ problem_number: 1, adapted: "Add 2 and 3." }] },
+    });
+    getHomeworkCapabilities.mockResolvedValue({
+      status: "success",
+      data: {
+        ocr: "unavailable",
+        ocrReason: "model_not_served",
+        typedEntry: true,
+        helperChat: { state: "unavailable", reason: "hosted_window_closed", nextStep: "keep_working", servedBy: null },
+        pdf: { textLayer: true, scanned: false, maxPages: 10 },
+      },
+    });
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(<HomeworkSessionClient learnerId="learner-1" assignmentId="hw-205" speechCaptureEnabled={false} />);
+      await flush();
+    });
+    expect(getHomeworkCapabilities).toHaveBeenCalledWith("learner-1");
+    const props = homeworkWorkspaceRender.mock.calls.at(-1)?.[0] as { helperChat?: unknown };
+    expect(props.helperChat).toEqual({ state: "unavailable", reason: "hosted_window_closed", nextStep: "keep_working", servedBy: null });
+  });
+
+  it("a failed capabilities read claims nothing about chat", async () => {
+    startHomeworkSession.mockResolvedValue({
+      status: "success",
+      data: { sessionId: "sess-1", assignmentId: "hw-205", subject: "math", adaptedProblems: [{ problem_number: 1, adapted: "Add 2 and 3." }] },
+    });
+    getHomeworkCapabilities.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "x", ref: "AIVO-SVC-503" } });
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(<HomeworkSessionClient learnerId="learner-1" assignmentId="hw-205" speechCaptureEnabled={false} />);
+      await flush();
+    });
+    const props = homeworkWorkspaceRender.mock.calls.at(-1)?.[0] as { helperChat?: unknown };
+    expect(props.helperChat).toBeNull();
   });
 });

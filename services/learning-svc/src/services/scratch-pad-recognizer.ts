@@ -22,8 +22,26 @@ const DEFAULT_MATH_RECOGNIZER_URL = "http://localhost:3062";
 const INTERNAL_SERVICE_TOKEN =
   internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
-function resolveMathRecognizerUrl(): string {
-  return process.env.MATH_RECOGNIZER_URL ?? DEFAULT_MATH_RECOGNIZER_URL;
+/**
+ * Where math-recognizer-svc is (LJ WS7 / INK-04, service side).
+ *
+ * The cluster's `aivo-svc-urls` ConfigMap names it MATH_RECOGNIZER_SVC_URL
+ * (infra/k8s/web/base/svc-urls-configmap.yaml); this service used to read
+ * only MATH_RECOGNIZER_URL, so in a deployment that set just the ConfigMap
+ * name it called http://localhost:3062 and every math ink read came back
+ * "provider unavailable". Both names are read now: the service-specific
+ * MATH_RECOGNIZER_URL first (an explicit override, still set by the helm
+ * values), then the ConfigMap name.
+ *
+ * The localhost default is for local development only. A production-like
+ * process with neither name set has NO recognizer: `recognizeMathInk` returns
+ * null and the caller keeps the low-confidence, learner-confirmed path.
+ */
+export function resolveMathRecognizerUrl(env: NodeJS.ProcessEnv = process.env): string | null {
+  const configured = (env.MATH_RECOGNIZER_URL ?? "").trim() || (env.MATH_RECOGNIZER_SVC_URL ?? "").trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  const nodeEnv = env.NODE_ENV;
+  return nodeEnv === "production" || nodeEnv === "staging" ? null : DEFAULT_MATH_RECOGNIZER_URL;
 }
 
 export interface RecognizeSnapshotInput {

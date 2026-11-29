@@ -29,6 +29,7 @@
  */
 import * as React from "react";
 import { DifficultyDecisionForm } from "@/components/brain/DifficultyDecisionForm";
+import { PlacementInUseNotice } from "@/components/brain/PlacementInUseNotice";
 import { useTranslations } from "next-intl";
 import { Check, CloudOff, PencilLine, ShieldCheck, X } from "lucide-react";
 import type { Result } from "@/lib/contracts/types";
@@ -332,6 +333,8 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                     })}
                   </div>
                 )}
+                {/* E2E-11: a placement card states the level in use meanwhile. */}
+                <PlacementInUseNotice recommendation={r} />
 
                 {r.difficultyDecision ? (
                   <DifficultyDecisionForm recommendation={r} reload={recs.reload} />

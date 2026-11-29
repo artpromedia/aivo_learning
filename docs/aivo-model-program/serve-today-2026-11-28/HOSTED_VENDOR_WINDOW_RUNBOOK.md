@@ -22,6 +22,12 @@ opens an issue 5 days before.
 
 ## 1. Choose: roll back or extend
 
+Owner decision (2026-11-29): if self-hosted models are not ready for learner
+serving by the current deadline, extend hosted testing rather than cut over
+prematurely. The current last day remains 2026-12-05. An extension is not
+automatic: choose an end date and release a new reviewed commit before expiry,
+respecting the 14-day limit and existing consent and serving gates.
+
 - **Roll back (DV-1a):** remove the time-boxed keys from
   `values-production-ai-svc.yaml`, set `AIVO_LESSON_SCRIPT_MODE: "authored_only"`
   and remove the bridge lines from `values-production-learning-svc.yaml`. Under

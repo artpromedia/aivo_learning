@@ -4220,5 +4220,29 @@
     },
     "getHint": "Get a hint",
     "noScore": "This step does not change your score"
+  },
+  "homeworkHelperAvailability": {
+    "intake": {
+      "photoOff": "Photos can't be read right now. Type your homework, or upload a PDF that has text.",
+      "choosePdf": "Upload a PDF"
+    },
+    "chat": {
+      "askGrownUp": "Chat help needs a grown-up to say yes first. A parent or guardian can allow AI help in Privacy settings.",
+      "keepWorking": "Chat help is off right now. You can keep working through the steps.",
+      "cueLabel": "Try this next"
+    },
+    "parent": {
+      "title": "What Homework Helper can do right now",
+      "loading": "Checking Homework Helper…",
+      "typedOn": "{name} can always type homework.",
+      "photoOff": "Photo reading is off right now. {name} can type homework or upload a PDF that has text.",
+      "chatNeedsPermission": "Chat help needs your permission. In Privacy, choose “Allow partner AI” for {name}.",
+      "openPrivacy": "Open Privacy",
+      "chatOff": "Chat help is off for now. {name} can still work through the steps.",
+      "chatTryAgain": "Chat help had a problem just now. It may work if {name} tries again.",
+      "allOn": "Typed homework, photo reading and chat help are on for {name}.",
+      "loadFailed": "We couldn't check Homework Helper for {name} right now.",
+      "retry": "Try again"
+    }
   }
 }

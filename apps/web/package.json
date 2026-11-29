@@ -30,6 +30,7 @@
     "@aivo/brand": "workspace:*",
     "@aivo/case-study-kit": "workspace:*",
     "@aivo/content-pack": "workspace:*",
+    "@aivo/content-variants": "workspace:*",
     "@aivo/design-tokens": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
     "@aivo/focus-contract": "workspace:*",

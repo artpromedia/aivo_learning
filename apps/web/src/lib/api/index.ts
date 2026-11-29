@@ -103,6 +103,16 @@ export * from "./classroom-sync";
 export * from "./whole-learner-policy";
 // Discovery school proctoring policy + staff entry state (BD-2 §1.1 & §2.4).
 export * from "./school-proctoring";
+// E2E-02: what the Homework Helper can do now (capabilities, parent list, typed chat failures).
+export { getHomeworkCapabilities, listParentHomework, homeworkChatFailureOf } from "./homework-help";
+export type {
+  HomeworkCapabilities,
+  HomeworkChatFailure,
+  HomeworkHelperChatState,
+  HomeworkHelperNextStep,
+  ParentHomeworkChild,
+  ParentHomeworkHelper,
+} from "./homework-help";
 export { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "./quiz-review";
 export type {
   MeasurementDenominators,

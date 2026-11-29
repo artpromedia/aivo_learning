@@ -53,9 +53,16 @@ manifestVersion: 1
 # (the visitor is anonymous; the suite mints its own platform principal), so
 # fixtureRevision is untouched. cross-tenant-denial and
 # messages-notification-destinations record their P11 real-service lanes.
-# r2026-11-01.1: public enquiry browser evidence added.
+# r2026-11-01.1: public enquiry browser evidence added; the browser debt is
+# closed by the cross-app, real-service Playwright lane in ci.yml
+# real-service-journeys.
 # r2026-11-28.1: add CX-4 family, public storefront, staff and learner journeys.
-revision: r2026-11-28.1
+# r2026-11-29.1: CC-1 (finding E2E-02) adds two variants of
+# homework-open-session-start: homework-typed-entry-guided and
+# homework-photo-unavailable-typed-entry. Same fixture aliases, so
+# fixtureRevision is untouched. Web specs live in e2e/homework-helper/ (own
+# config, staging candidate only); written, not yet run.
+revision: r2026-11-29.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
 # r2026-08-28.1: the fixture contract gained its machine-readable `canonical:`
@@ -238,6 +245,79 @@ journeys:
       androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-homework-assignment.yaml
       # Custom-scheme twin — executes on the iOS simulator lane.
       iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-homework-assignment-scheme.yaml
+
+  # CC-1 / E2E-02 variants of homework-open-session-start (decision D2,
+  # LJ-D4). Web: npx playwright test --config homework-helper/playwright.config.ts
+  - id: homework-typed-entry-guided
+    role: learner
+    feature: homework
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /learner/homework
+    mobileScreen: Homework
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin]
+    backendReads:
+      - /api/tutors/homework/capabilities
+      - /api/tutors/homework/parent/[parentId]
+      - /api/tutors/homework/learner/[learnerId]
+    backendWrites:
+      - /api/tutors/homework/upload
+      - /api/tutors/homework/session/start
+      - /api/tutors/homework/session/[sessionId]/message
+    expectedStates:
+      success: typed homework at the intake opens its Homework Helper assignment; it gets the four-step plan and a coaching reply; asking for the answer is withheld with the kind card; the parent homework tab lists the assignment
+      empty: typed text with no question stays on the intake with the words kept and a typed message, and no fake session
+      wrongRole: a parent following the learner homework link sees the parent monitoring view, not the learner session
+      forbidden: another learner's typed assignment fails closed with no problem content leaked
+      notFound: an unknown assignment id renders not-found with a route back to the homework tab
+      offlineOrServerError: a helper turn that cannot be answered shows the typed recovery (try again only when retryable; ask a grown-up; keep working), the question goes back in the box, and no hint is spent
+    backCancelBehavior: leaving the workspace keeps the session server-side; the typed assignment stays on the learner and parent homework lists until cancelled
+    requiredAuditEvent: null
+    requiredTestIds:
+      - homework-workspace
+      - homework-teaching-studio
+      - homework-chat-panel
+      - homework-chat-answer-withheld
+      - homework-chat-recovery
+      - parent-uploaded-homework-[assignmentId]
+    evidence:
+      webPlaywrightSpec: e2e/homework-helper/typed-entry-guided.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/homework-typed-entry-guided.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/homework-typed-entry-guided.yaml
+
+  - id: homework-photo-unavailable-typed-entry
+    role: learner
+    feature: homework
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /learner/homework
+    mobileScreen: Homework
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [learner.alpha, learner.pin]
+    backendReads:
+      - /api/tutors/homework/capabilities
+    backendWrites:
+      - /api/tutors/homework/upload
+      - /api/tutors/homework/session/start
+    expectedStates:
+      success: with photo reading unavailable the intake offers no camera or gallery, leads with typed entry, keeps PDF upload, says why in one line, and typed homework opens in the Homework Helper workspace
+      empty: a learner with no homework yet sees the same typed-first intake
+      wrongRole: a parent opening the learner homework route sees the parent monitoring view
+      forbidden: capabilities for another learner are refused and the intake offers no photo capture
+      notFound: not applicable to the intake route; an unknown assignment link behaves as homework-open-session-start
+      offlineOrServerError: while capabilities load or when the read fails no photo capture is offered and typed entry still works
+    backCancelBehavior: leaving the intake discards nothing server-side; typed text is not sent until the learner submits it; a failed send keeps the words and offers a retry
+    requiredAuditEvent: null
+    requiredTestIds:
+      - hw-photo-unavailable
+      - hw-pdf-input
+    evidence:
+      webPlaywrightSpec: e2e/homework-helper/photo-unavailable-typed-entry.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/homework-photo-unavailable-typed-entry.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/homework-photo-unavailable-typed-entry.yaml
 
   # ── invitations ────────────────────────────────────────────────────────────
   - id: identity-invitation-acceptance

@@ -55,6 +55,13 @@ export interface ProfileRecommendation {
   title: string;
   /** Present on a D3 difficulty decision; derived from the viewer's verified relationship. */
   difficultyDecision?: { canDecide: boolean; canRecordFollowUp?: boolean; rule: string };
+  /**
+   * E2E-11: present on a placement card. The level lessons use while the card
+   * is unanswered, the proposed level, and where the 24 h and 72 h reminders
+   * stand. Read it with `placementConsentFacts` (lib/placement/placement-in-use),
+   * which drops anything that is not what the contract says.
+   */
+  placementConsent?: unknown;
   followUpResponses?: DifficultyFollowUp[];
   parentSummary: string;
   /** Teacher projection of the same candidate; only sent to teacher relationships. */

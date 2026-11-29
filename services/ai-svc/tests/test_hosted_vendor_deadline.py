@@ -24,7 +24,11 @@ from ai_svc.routing.errors import SelfHostedUnavailable
 from ai_svc.routing.orchestrator import RoutingContext
 from ai_svc.routing.taxonomy import RoutingSignals
 from ai_svc.services import hosted_vendor_window, llm_gateway as gateway, media_gateway
-from ai_svc.services.anthropic_fallback import assert_anthropic_fallback_boot_viable
+from ai_svc.services.anthropic_fallback import (
+    anthropic_fallback_config,
+    assert_anthropic_fallback_boot_viable,
+)
+from ai_svc.services.owned_first_timeout import assert_owned_first_timeouts_valid
 from ai_svc.speech_buddy import stt as stt_mod, tts as tts_mod
 from ai_svc.speech_buddy.orchestrator_impl import DefaultOrchestrator
 from ai_svc.speech_buddy.tts import TTSConfigurationError, validate_tts_startup_config
@@ -103,6 +107,15 @@ def test_current_values_refuse_to_boot_after_the_last_day(clock):
         assert_anthropic_fallback_boot_viable(gateway.COST_PER_1K_TOKENS, PROD)
     with pytest.raises(TTSConfigurationError, match="forbidden outside a hosted-vendor"):
         validate_tts_startup_config(PROD)
+
+
+@pytest.mark.skipif(PROD_UNTIL is None, reason="rolled back: no hosted-vendor window")
+def test_owned_first_timeouts_preserve_the_legacy_fallback_deadline(clock):
+    assert assert_owned_first_timeouts_valid(PROD)["lesson_generation"] == 150
+    clock(last_served_minute(PROD_UNTIL))
+    assert anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, PROD) is not None
+    clock(first_minute_after(PROD_UNTIL))
+    assert anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, PROD) is None
 
 
 @pytest.mark.skipif(PROD_UNTIL is not None, reason="hosted window still configured")

@@ -75,6 +75,7 @@ const PURE_HELPER_ALLOW = new Set([
   "normalizeDistrictSettings", // fills DistrictSettings wire defaults; getDistrictSettings (a real viaService method) calls it
   "iepArtifactUrl", // pure same-origin URL builder for the signed-artifact download <a href> (the GET route streams the attachment; an anchor, not a fetch)
   "adaptRecommendation", // pure brain_recommendations row → Recommendation mapper; listRecommendations (a real viaService method) maps every row through it, and it is exported only so its mapping table is unit-tested
+  "homeworkChatFailureOf", // pure reader of the typed homework-help-availability/1 block on a failed sendHomeworkMessage result (lib/api/homework-help.ts); no request of its own
   "adaptHomeworkReply", // pure homework wire → HomeworkReply mapper; sendHomeworkMessage (a real viaService method) adapts every reply through it, and it is exported only so its outcome/rung mapping is unit-tested
 ]);
 
@@ -158,24 +159,45 @@ const apiLines = apiText.split("\n");
 // A definition runs from `export const <name> = ...` (or async function) until
 // the next top-level `export ` or `// ---------- ` section banner. We slice on
 // line boundaries so each finding can carry an accurate line number.
-const apiDefs = new Map(); // name → { line, endLine, body, raw }
-{
-  const defRe = /^export\s+(?:const|async\s+function|function)\s+([A-Za-z_][A-Za-z0-9_]*)\s*[:=(]/;
-  const boundaryRe = /^(export\s+(?:const|async\s+function|function)\s+[A-Za-z_]|export\s+interface|export\s+type|\/\/\s*-{3,}|export\s*\{)/;
+const apiDefs = new Map(); // name → { line, endLine, body, raw, file }
+const defRe = /^export\s+(?:const|async\s+function|function)\s+([A-Za-z_][A-Za-z0-9_]*)\s*[:=(]/;
+const boundaryRe = /^(export\s+(?:const|async\s+function|function)\s+[A-Za-z_]|export\s+interface|export\s+type|\/\/\s*-{3,}|export\s*\{)/;
+function parseDefs(lines, file, only = null) {
   let i = 0;
-  while (i < apiLines.length) {
-    const m = apiLines[i].match(defRe);
-    if (m) {
+  while (i < lines.length) {
+    const m = lines[i].match(defRe);
+    if (m && (!only || only.has(m[1]))) {
       const name = m[1];
       const start = i;
       let j = i + 1;
-      while (j < apiLines.length && !boundaryRe.test(apiLines[j])) j += 1;
-      const slice = apiLines.slice(start, j).join("\n");
-      apiDefs.set(name, { line: start + 1, endLine: j, body: slice, raw: slice });
+      while (j < lines.length && !boundaryRe.test(lines[j])) j += 1;
+      const slice = lines.slice(start, j).join("\n");
+      apiDefs.set(name, { line: start + 1, endLine: j, body: slice, raw: slice, file });
       i = j;
     } else {
       i += 1;
     }
+  }
+}
+parseDefs(apiLines, apiIndexPath);
+// A one-line named value re-export of a sibling module
+// (`export { a, b } from "./homework-help";`) makes `api.a` callable, so its
+// definition is read from that module and judged by exactly the same rules,
+// with findings reported against the file that defines it. `export type`,
+// `export *` and multi-line lists are not followed (unchanged behaviour).
+{
+  const reexportRe = /^export\s*\{([^}]*)\}\s*from\s*["'](\.\/[\w./-]+)["']\s*;?\s*$/;
+  for (const line of apiLines) {
+    const m = line.match(reexportRe);
+    if (!m) continue;
+    const names = new Set(
+      m[1].split(",").map((part) => part.trim()).filter((part) => part && !part.startsWith("type ") && !/\sas\s/.test(part)),
+    );
+    if (names.size === 0) continue;
+    const base = path.join(path.dirname(apiIndexPath), m[2]);
+    const file = [`${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")].find((candidate) => fs.existsSync(candidate));
+    if (!file) continue;
+    parseDefs(readText(file).split("\n"), file, names);
   }
 }
 
@@ -237,14 +259,14 @@ for (const [name, def] of apiDefs) {
       const m = body.match(ind.re);
       if (m) {
         const lineOffset = body.slice(0, m.index).split("\n").length - 1;
-        add("P0", apiIndexPath, def.line + lineOffset, `api.${name}: ${ind.msg}`, m[0]);
+        add("P0", def.file ?? apiIndexPath, def.line + lineOffset, `api.${name}: ${ind.msg}`, m[0]);
         break;
       }
     }
     // Even with no indicator hit, a body with no fetch/call/viaService and no
     // explicit `unavailable<>` is a contract bug. Catch that too.
     if (!body.includes("unavailable<") && !FAKE_INDICATORS.some((i) => i.re.test(body))) {
-      add("P0", apiIndexPath, def.line, `api.${name}: definition has no fetch / call / viaService / unavailable — silent stub`, body.split("\n")[0].trim());
+      add("P0", def.file ?? apiIndexPath, def.line, `api.${name}: definition has no fetch / call / viaService / unavailable — silent stub`, body.split("\n")[0].trim());
     }
     continue;
   }
@@ -423,7 +445,7 @@ for (const [name, paths] of realByName) {
       // the actual service registers a matching route.
       const svcDir = SVC_KEY_TO_DIR[svc];
       if (!svcDir) {
-        add("P1", apiIndexPath, def.line, `api.${name}: viaService key "${svc}" is not in the service registry (apps/web/src/lib/services/registry.ts)`, p);
+        add("P1", def.file ?? apiIndexPath, def.line, `api.${name}: viaService key "${svc}" is not in the service registry (apps/web/src/lib/services/registry.ts)`, p);
         continue;
       }
       // Admin-svc accepts the route both with the /api/admin-svc prefix and the
@@ -433,13 +455,13 @@ for (const [name, paths] of realByName) {
       if (p.startsWith("/api/admin-svc/")) candidates.push(p.replace("/api/admin-svc", ""));
       const ok = candidates.some((c) => matchesServiceRoute(c, svcDir));
       if (!ok) {
-        add("P1", apiIndexPath, def.line, `api.${name}: path "${p}" is not registered by services/${svcDir}/src/routes/* (no app.<method>("${p}") found)`,
+        add("P1", def.file ?? apiIndexPath, def.line, `api.${name}: path "${p}" is not registered by services/${svcDir}/src/routes/* (no app.<method>("${p}") found)`,
           `service key "${svc}" → services/${svcDir}`);
       }
     } else {
       // call<>("/api/...") → must land on a Next route under apps/web/src/app/api.
       if (!matchesNextRoute(p)) {
-        add("P1", apiIndexPath, def.line, `api.${name}: path "${p}" has no Next route at apps/web/src/app/api/.../route.ts and no rewrite in next.config.mjs`,
+        add("P1", def.file ?? apiIndexPath, def.line, `api.${name}: path "${p}" has no Next route at apps/web/src/app/api/.../route.ts and no rewrite in next.config.mjs`,
           `looked for "/" + ${normaliseToSegments(p).join("/")}`);
       }
     }

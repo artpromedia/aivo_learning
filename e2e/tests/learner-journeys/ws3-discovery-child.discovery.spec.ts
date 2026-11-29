@@ -20,8 +20,11 @@
  *          holds it and the retry sends the same answer once.
  *   C-A10  At 390 px the answer button is visible without scrolling.
  *
- * GATED: these fail on today's runner by design (Codex WS3 items 1, 5, 6, 9,
- * 11; Devin WS3 items 2 and 3). They run only with AIVO_LJ_ACCEPTANCE=1:
+ * GATED: C-A8 (Codex WS3 item 9), C-A10 (item 11) and read-aloud on by
+ * default for K to 2 (item 1) still fail on today's runner by design. C-A1
+ * choice speech, C-A4 and C-A5 were built in CC-4 part A; the barrier kind
+ * the runner sends is "input-method-unavailable" (ACCESS_BARRIER_KINDS).
+ * They run only with AIVO_LJ_ACCEPTANCE=1:
  *   AIVO_LJ_ACCEPTANCE=1 DISCOVERY_UI_PLAYWRIGHT_CONFIG=playwright.lj-discovery.config.ts \
  *   DISCOVERY_UI_MIN_PASSED=1 pnpm e2e:discovery-ui
  *
@@ -252,7 +255,7 @@ test.describe("LJ WS3 discovery a child would enjoy @lj-acceptance", () => {
         await expect(cant).toBeEnabled();
         const [req] = await Promise.all([page.waitForRequest(isRunWrite("respond")), cant.click()]);
         const sent = req.postDataJSON() as { accessBarrier?: { kind?: string }; skipped?: boolean };
-        expect(sent.accessBarrier?.kind, `C-A5: barrier ${nth} is sent as an access barrier`).toBe("cannot_access");
+        expect(sent.accessBarrier?.kind, `C-A5: barrier ${nth} is sent as an access barrier`).toBe("input-method-unavailable");
         const res = await req.response();
         expect(res?.ok(), `barrier ${nth} respond HTTP ${res?.status()}`).toBe(true);
         const body = (await res!.json()) as RunResult;

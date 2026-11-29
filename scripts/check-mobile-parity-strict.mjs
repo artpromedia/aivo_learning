@@ -153,6 +153,13 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // links to /parent/privacy/consent, whose AiProcessingConsentControl reads the
   // same status; the checker neither follows that route nor the Control suffix.
   "Privacy:api.getConsentStatus",
+  // (C) Same read through a mobile hook (CC-1, E2E-02). Web /learner/homework and
+  // /learner/homework/[assignmentId] call api.getHomeworkCapabilities; the mobile
+  // Homework and HomeworkSession screens read the SAME tutor-svc route
+  // (GET /api/tutors/homework/capabilities) through useHomeworkCapabilities in
+  // apps/mobile/src/lib/homeworkHelper.ts, whose adapter fails closed for mobile.
+  "Homework:api.getHomeworkCapabilities",
+  "HomeworkSession:api.getHomeworkCapabilities",
   // (B) The web Main Brain pages (/parent/learners/[id]/brain, /teacher/
   // students/[id]/adaptive, /therapist/clients/[id]/adaptive) perform these
   // exact reads through FindingsFeed / SkillEvidenceTable / TaskCenterCard —

@@ -363,6 +363,18 @@ export function loadBaseline(path = BASELINE_PATH) {
  * a component missing on the platform still throws (fail-closed).
  */
 export const COMPOSED_FLOW_BOUNDS = {
+  "homework-typed-entry-guided": {
+    of: ["login-learner", "deeplink-homework-assignment-scheme", "offline-resume"],
+    why:
+      "the measured learner PIN sign-in and the measured open of the homework.ready session by link, " +
+      "plus an offline-resume-sized allowance for opening the chat and two helper round trips",
+  },
+  "homework-photo-unavailable-typed-entry": {
+    of: ["login-learner", "deeplink-homework-assignment-scheme"],
+    why:
+      "the measured learner PIN sign-in, plus a link-open-sized allowance for opening the intake by link, " +
+      "typing one problem and the detection round trip",
+  },
   "persona-s8-reserve": {
     of: ["login-learner", "offline-resume", "offline-resume", "offline-resume"],
     why: "learner sign-in plus three opens after airplane mode and a cold app resume",

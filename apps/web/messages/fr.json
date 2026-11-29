@@ -953,6 +953,17 @@
       "locked": "Un adulte l'a choisie pour toi",
       "schoolLocked": "Ton école l'a définie",
       "current": "Tu utilises {locale}"
+    },
+    "literacy": {
+      "title": "Leçons de lecture et d'écriture",
+      "statement": {
+        "reading_speech_writing": "Les leçons de lecture, d'écriture et d'expression orale sont données en {language}."
+      },
+      "settingsDetail": "Cela ne change pas selon les langues que vous choisissez ici. Les menus, les boutons et les messages suivent vos paramètres de langue.",
+      "lessonDetail": "Les menus et les boutons restent en {yourLanguage}.",
+      "languageName": {
+        "en": "anglais"
+      }
     }
   },
   "auth": {
@@ -3459,7 +3470,14 @@
           "chip": "choisi par toi",
           "keyword": "d’après ton texte",
           "fallback": "ma meilleure estimation"
-        }
+        },
+        "photoUnavailableLine": "La lecture des photos est désactivée pour le moment. Écris tes devoirs, ou envoie un PDF qui contient du texte.",
+        "photoUnavailableLineNoTyping": "La lecture des photos est désactivée pour le moment. Envoie un PDF qui contient du texte, ou choisis la matière.",
+        "typedSend": "Envoyer mes devoirs",
+        "typedSending": "Je prépare tes devoirs…",
+        "typedSendError": "Ça n’a pas été envoyé. Tes mots sont toujours là, tu peux réessayer.",
+        "typedNoQuestion": "Je n’ai pas trouvé de question là-dedans. Vérifie les mots, puis renvoie-le.",
+        "typedRetry": "Réessayer"
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",
@@ -6808,7 +6826,14 @@
         "assisted": "Pratique assistée · exclus de la maîtrise indépendante",
         "subjectHomework": "Devoirs {subject}",
         "guidedQuestions": "Questions : {count} · Pratique guidée du tuteur",
-        "runsLabel": "Cours de tuteur et courses pratiques"
+        "runsLabel": "Cours de tuteur et courses pratiques",
+        "helperTitle": "Ce que l’Aide aux devoirs ne peut pas faire pour le moment",
+        "helperPhotoOff": "La lecture des photos est désactivée pour le moment. {name} peut taper ses devoirs ou envoyer un PDF qui contient du texte.",
+        "helperChatNeedsPermission": "Le chat des devoirs a besoin de votre autorisation. Activez l’IA partenaire pour {name} dans Confidentialité et données.",
+        "helperChatPrivacyLink": "Ouvrir Confidentialité et données",
+        "helperChatOff": "Le chat des devoirs n’est pas disponible pour le moment. {name} peut continuer à avancer dans les étapes.",
+        "helperChatUnchecked": "Nous n’avons pas pu vérifier le chat des devoirs. Réessayez plus tard.",
+        "helperStatusUnavailable": "Nous n’avons pas pu vérifier ce que l’Aide aux devoirs peut faire pour le moment."
       },
       "iep": {
         "accommodations": "Aménagements actifs",
@@ -25306,7 +25331,9 @@
       "finishError": "Impossible d’enregistrer ta session pour l’instant — réessaie.",
       "doneTitle": "Session de devoirs enregistrée !",
       "doneBody": "Bravo pour aujourd’hui — tout ce que tu as fait ici est enregistré.",
-      "more": "Aider avec d’autres devoirs"
+      "more": "Aider avec d’autres devoirs",
+      "helpAskGrownUp": "L’aide par chat a besoin de l’accord d’un adulte. Un parent ou un tuteur peut autoriser l’aide de l’IA dans Confidentialité et données. Tu peux continuer à travailler sur les étapes.",
+      "helpKeepWorking": "L’aide par chat n’est pas disponible pour le moment. Tu peux continuer à travailler sur les étapes, et ton travail est toujours là."
     },
     "workspace": {
       "questionCount": "Question {n} sur {m}",
@@ -37166,7 +37193,17 @@
     "skillStrand": "Sujet ou volet de compétence",
     "approvalStands": "L'approbation initiale reste en vigueur.",
     "followUpResponses": "Refus de suivi enregistrés",
-    "recordFollowUp": "Enregistrer un refus de suivi"
+    "recordFollowUp": "Enregistrer un refus de suivi",
+    "placementInUseGrade": "Pour l’instant, les leçons utilisent le niveau de classe {level}.",
+    "placementInUseKindergarten": "Pour l’instant, les leçons utilisent le niveau de grande section.",
+    "placementInUseUnknown": "Pour l’instant, les leçons restent au niveau actuel.",
+    "placementProvisional": "Ce niveau est provisoire. Il reste utilisé jusqu’à ce qu’un parent approuve ou refuse ce niveau proposé.",
+    "placementProposedGrade": "Cette fiche propose le niveau de classe {level}.",
+    "placementProposedKindergarten": "Cette fiche propose le niveau de grande section.",
+    "placementReminderOnce": "Un rappel a été envoyé le {date, date, medium}.",
+    "placementReminderTwice": "Deux rappels ont été envoyés. Le dernier date du {date, date, medium}.",
+    "placementReminderNext": "Le prochain rappel est prévu le {date, date, medium}.",
+    "placementEscalated": "Le {date, date, medium}, les autres adultes de l’équipe d’accompagnement ont été informés que cette décision est toujours en attente. Seul un parent peut décider."
   },
   "storyRetell": {
     "title": "Scène de l'histoire",

@@ -29,4 +29,30 @@ For LS5, supply `LS5_FIXTURES_JSON` or a local `LS5_FIXTURES_FILE` matching `Ass
 
 The timed S1/S4 case uses a separate fresh Free family in `timedOnboarding`. Supply its signup `email`, `password`, `emailCode` and ordered `actions` for the deployed curriculum, starting at the plan screen and covering consent, any required review and the learner handoff. Signup and child creation are fixed steps in the test. Each action selects a visible control by `label`, `button`, `link`, or `testId` and performs `click`, `fill`, `select`, or `check`. For example, a PIN field can be recorded as `{"by":"label","name":"Learner PIN","action":"fill","value":"2468"}`. The case times signup through the newly created child's live lesson and attaches elapsed milliseconds. A baseline, a preview, or a seeded learner session cannot satisfy the final check.
 
+## P4 discovery (E2E-10)
+
+The seeded P4 learner already has a brain, so S12 and S13 cannot show discovery or brain finalization for a high-support learner. The case "E2E-10 P4 discovery, brain finalization and first lesson" does. It is written and has not been run. It runs only with `AIVO_P4_DISCOVERY_ACCEPTANCE=1`; without it the case is collected and skipped.
+
+```bash
+AIVO_P4_DISCOVERY_ACCEPTANCE=1 E2E_BASE_URL=https://staging.aivolearning.com \
+  E2E_PERSONA_FIXTURES_JSON="$(cat persona-fixtures.json)" \
+  npx playwright test --config playwright.adaptive-persona.config.ts --grep @p4-discovery
+```
+
+It needs a second, fresh P4-shaped learner, which the seed scripts do not create yet. Seed it by hand in the P2 district tenant with synthetic data only:
+
+- a learner with a guardian on record, guardian consent, and a completed parent assessment that says non-verbal communication, switch access, an AAC symbol board and at least one interest;
+- `learners.functioning_level` set to `NON_VERBAL` by that assessment;
+- no baseline session and no brain;
+- one published Today studio task for the learner: a one-step compose task that accepts a symbol-board phrase.
+
+Then add to the fixtures file:
+
+- `actors.p4DiscoveryGuardian` and `actors.p4DiscoveryLearner`: Playwright storage state from each synthetic user's UI sign-in;
+- `p4Discovery` (type `P4Discovery` in `fixtures.ts`): `learnerId`; `profileFacts` and `brainFacts`, the text the learning-profile and brain pages must show, as case-insensitive regular-expression sources (for example `"non.?verbal"`, `"symbol board|AAC"`, `"switch"`, `"trains"`); `discovery`, the prompt and single choice for each item the staging bank serves; `firstLesson`, the Today name of the task; `scanSequence`, the accessible names to select by switch; and `firstLessonTheme` when the task is a generated one.
+
+The learner answers discovery in the "Switch access" response mode with the keyboard only. The web baseline sends that mode as the keyboard response mode and has no scan highlight, so a learner with one switch cannot answer discovery without a partner. The spec records that as a `fixme` case. The first lesson is completed with one switch, as in S13.
+
+`apps/mobile/.maestro/pending-fixture/e2e10-p4-first-lesson-after-discovery.yaml` repeats the first-lesson step on a phone for the same learner, after this journey has run.
+
 LJ WS1 Persona 1 (grade 7, math at grade 5; seed key `p1LjMathAtGrade5`) runs only with `AIVO_LJ_ACCEPTANCE=1`. Build its fixtures with `--lj` added to step 3. The seed fills `p1Lj.learnerId` and signs in the `p1LjLearner` actor. The content file supplies `p1Lj.discovery` (baseline answers that place math at grade 5 and ELA at grade 7), `p1Lj.mathLesson` (the Today name of the first math lesson) and `p1Lj.mathLoadBand` (the grade-5 row of the content-pack math-load band table: `deliveryLevel`, `maxOperand`, `allowedDenominators`, `maxDecimalPlaces`). Set `p1Lj.preConsented` to `true` when the parent gave the onboarding placement consent, so no approval card is expected. The test checks the served contract (`targetObjective`, `bridgeSkills`, `deliveryLevel`, `placementStatus`, `levelNotice`), measures the Flesch-Kincaid grade and the numbers of the served steps itself, and reads the parent's learner page.

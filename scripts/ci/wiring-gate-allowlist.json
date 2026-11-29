@@ -180,6 +180,156 @@
       "file": "services/tutor-svc/src/routes/homework.ts",
       "symbol": "fetchHomeworkOcrAvailability",
       "reason": "LJ WS5 helper invoked inside homework.ts route handlers to query ai-svc OCR capabilities and verified by unit tests."
+    },
+    {
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "symbol": "PLACEMENT_REMINDER_DIGEST_MS",
+      "reason": "E2E-11 reminder digest window used by the recommendation-pending route handler in notifications.ts; the route test imports it to prove both reminder stages land."
+    },
+    {
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "symbol": "placementInUseSentence",
+      "reason": "E2E-11 helper invoked inside the recommendation-pending route handler in notifications.ts to say which level lessons use; verified by the route test."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "PLACEMENT_ESCALATION_KIND",
+      "reason": "E2E-11 notification kind used inside placement-consent-reminders.ts by the reminder job and the card reader; the Postgres route test imports it to find the escalation tasks."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "placementInUseFor",
+      "reason": "E2E-11 helper invoked inside placement-consent-reminders.ts by loadPlacementConsentCards (recommendation read routes) and the reminder job; verified by unit and Postgres tests."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "placementReminderStateFor",
+      "reason": "E2E-11 helper invoked inside placement-consent-reminders.ts by loadPlacementConsentCards (recommendation read routes); verified by unit tests."
+    },
+    {
+      "file": "services/recommendation-svc/src/services/placement-consent-reminders.ts",
+      "symbol": "dueReminderStage",
+      "reason": "E2E-11 helper invoked inside placement-consent-reminders.ts by sendPlacementConsentRemindersOnce (the server.ts cron); verified by unit tests."
+    },
+    {
+      "file": "packages/db/src/seed-candidate-facilitator.ts",
+      "symbol": "CANDIDATE_FACILITATOR",
+      "reason": "DV-4 standalone staging candidate seeder CLI constant (invoked via pnpm --filter @aivo/db run seed:candidate-facilitator from scripts/e2e/seed-candidate-audit-tenant.mjs) and verified by unit tests."
+    },
+    {
+      "file": "packages/db/src/seed-candidate-facilitator.ts",
+      "symbol": "assertFacilitatorSeedAllowed",
+      "reason": "DV-4 fail-closed production guard called inside seed-candidate-facilitator.ts CLI entrypoint and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "TenantList",
+      "reason": "CC-2 read-only operator CLI dataclass used inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "TenantCoverage",
+      "reason": "CC-2 read-only operator CLI dataclass used inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "without_consent",
+      "reason": "CC-2 read-only operator CLI helper invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "exit_status",
+      "reason": "CC-2 read-only operator CLI exit-code helper invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "read_fallback_list",
+      "reason": "CC-2 read-only operator CLI env parser invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "read_bridge_list",
+      "reason": "CC-2 read-only operator CLI env parser invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "describe_window",
+      "reason": "CC-2 read-only operator CLI window summary helper invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "parse_expected",
+      "reason": "CC-2 read-only operator CLI argument parser helper invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "build_report",
+      "reason": "CC-2 read-only operator CLI report builder invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "render_text",
+      "reason": "CC-2 read-only operator CLI text formatter invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "render_json",
+      "reason": "CC-2 read-only operator CLI JSON formatter invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/ops/hosted_tenant_consent_check.py",
+      "symbol": "sql_reader",
+      "reason": "CC-2 read-only operator CLI PostgreSQL reader invoked inside python -m ai_svc.ops.hosted_tenant_consent_check and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_text.py",
+      "symbol": "HostedTextPolicy",
+      "reason": "CC-1 policy dataclass used internally by homework_text.py (wired into routes/homework.py and routes/homework_solution.py) and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/homework_text.py",
+      "symbol": "hosted_text_policy",
+      "reason": "CC-1 policy evaluator called internally by homework_text.py (wired into routes/homework.py and routes/homework_solution.py) and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/llm_gateway.py",
+      "symbol": "hosted_denial",
+      "reason": "CC-2 consent/window denial helper called internally by llm_gateway.py owned-first timeout path and verified by unit tests."
+    },
+    {
+      "file": "services/ai-svc/src/ai_svc/services/owned_first_timeout.py",
+      "symbol": "resolve_surface",
+      "reason": "CC-2 per-surface timeout mapping helper called internally by owned_first_timeout.py (wired into llm_gateway.py) and verified by unit tests."
+    },
+    {
+      "file": "services/learning-svc/src/lib/scratch-pad-storage.ts",
+      "symbol": "ScratchPadStorageUnconfiguredError",
+      "reason": "CC-4a typed error thrown inside scratch-pad-storage.ts and handled by routes/scratch-pad.ts; verified by route tests."
+    },
+    {
+      "file": "services/learning-svc/src/services/scratch-pad-recognizer.ts",
+      "symbol": "resolveMathRecognizerUrl",
+      "reason": "CC-4a URL resolver helper called internally by scratch-pad-recognizer.ts (wired into routes/scratch-pad.ts) and verified by unit tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_HELPER_CHAT_STATES",
+      "reason": "CC-1 shared contract enum used in homework-contracts.ts schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/lib/homework-contracts.ts",
+      "symbol": "HOMEWORK_HELPER_CHAT_UNAVAILABLE_REASONS",
+      "reason": "CC-1 shared contract enum used in homework-contracts.ts schemas and verified by contract tests."
+    },
+    {
+      "file": "services/tutor-svc/src/routes/homework.ts",
+      "symbol": "fetchHomeworkHelperAvailability",
+      "reason": "CC-1 route helper called internally by tutor-svc homework capability and parent list route handlers and verified by route tests."
+    },
+    {
+      "file": "services/tutor-svc/src/routes/homework.ts",
+      "symbol": "readAiSvcHomeworkChatFailure",
+      "reason": "CC-1 route helper called internally by tutor-svc homework chat route handler to decode typed ai-svc 503 envelopes and verified by route tests."
     }
   ]
 }

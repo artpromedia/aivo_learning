@@ -53,7 +53,7 @@ def bridge(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-secret")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "demo")
     monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", raising=False)
-    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "0.02")
+    monkeypatch.setenv("AIVO_OWNED_FIRST_TIMEOUT_SECONDS", "0.02")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0.1")
     owned_plane = AsyncMock(return_value=None)  # the plane's HTTP leg
     vendor = AsyncMock(return_value=_reply())

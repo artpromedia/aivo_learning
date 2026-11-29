@@ -556,11 +556,24 @@ function choicePatterns(letter: string): RegExp[] {
     new RegExp(
       `\\b(?:${ci("it")}'?s|${ci("it")}\\s+is|${ci("that")}'?s|${ci("that")}\\s+is)\\s+(?:${paren}|${bareUpper})`,
     ),
+    // "the correct choice is B", "the option would be (b)"
+    new RegExp(`\\b(?:${ci("option")}|${ci("choice")}|${ci("letter")})\\s+(?:is|would\\s+be)\\s+(?:${paren}|${bareUpper})`),
+    // "#3 is B", "number 3 is (b)", "question 3: B" (an answer-key line)
+    new RegExp(
+      `(?:#\\s*\\d+|\\b(?:${ci("number")}|${ci("question")}|${ci("problem")}|[Qq])\\s*#?\\s*\\d+)` +
+        `\\s*(?:is|would\\s+be|=|:)\\s*(?:${paren}|${bareUpper})`,
+    ),
   ];
 }
 
 const LABEL_RE = /(?<![A-Za-z])\(\s*([A-F])\s*\)|(?<![A-Za-z(])([A-F])\)/g;
 const STANDALONE_LETTER_RE = /(?<![A-Za-z'])\(?([A-Fa-f])\)?(?![A-Za-z'])/g;
+
+/** The learner says the answer came from somewhere else (an answer key, a
+ * teacher's answer sheet, a solutions page). Confirming it is reading the key
+ * back, not checking the child's own work, so it earns no exemption. */
+const ANSWER_SOURCE_RE =
+  /\banswer\s*(?:key|sheet)s?\b|\bteacher'?s\s+answers?\b|\b(?:solutions?|answers?)\s+(?:page|manual|book)\b|\b(?:clave|hoja)\s+de\s+respuestas\b|\brespuestas\s+del\s+(?:maestro|profesor)\b/i;
 
 export interface WithholdingVerdict {
   outcome: WithholdingOutcome;
@@ -605,6 +618,7 @@ function numericKeyHits(norm: string, key: Key, problemValues: Set<string>, prob
  *  exactly those keys ("I think 42 and 12" for "6 × 7 and 3 × 4"). */
 export function learnerOfferedKey(learnerText: string | null | undefined, input: Omit<CheckInput, "learnerText" | "rung"> = {}): boolean {
   if (!learnerText) return false;
+  if (ANSWER_SOURCE_RE.test(learnerText)) return false;
   const normProblem = normalizeText(input.problemText ?? "");
   let key = parseKey(input.expectedAnswer, input.choices);
   let exprKeys = new Set<string>();

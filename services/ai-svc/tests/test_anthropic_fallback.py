@@ -49,7 +49,7 @@ def bridge(monkeypatch):
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "demo")
     monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_CUTOVER_TENANTS", raising=False)
     monkeypatch.delenv("AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES", raising=False)
-    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "0.02")
+    monkeypatch.setenv("AIVO_OWNED_FIRST_TIMEOUT_SECONDS", "0.02")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0.1")
     owned = AsyncMock(
         side_effect=SelfHostedUnavailable(
@@ -506,7 +506,6 @@ async def test_http_tutor_chat_serves_and_attributes_anthropic(bridge, monkeypat
         ("AIVO_ANTHROPIC_FALLBACK_MODEL", "openai/example"),
         ("AIVO_ANTHROPIC_FALLBACK_MODEL", "anthropic/unpriced"),
         ("ANTHROPIC_API_KEY", ""),
-        ("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "nan"),
         ("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "inf"),
         ("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0"),
     ],

@@ -759,6 +759,13 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     periodMs: 5 * 60_000,
   },
   {
+    jobName: "recommendation-placement-consent-reminders",
+    service: "recommendation-svc",
+    description: "Remind parents of an unanswered placement card at 24 h and 72 h, and tell the care team at 72 h.",
+    periodMs: 30 * 60_000,
+    staleAfterMs: 90 * 60_000,
+  },
+  {
     jobName: "main-brain-monitor-sweep",
     service: "recommendation-svc",
     description: "Hourly main-brain monitor reconciliation sweep.",

@@ -1023,6 +1023,15 @@ def _choice_patterns(letter: str) -> list[re.Pattern[str]]:
         re.compile(
             rf"\b(?:{_ci('it')}'?s|{_ci('it')}\s+is|{_ci('that')}'?s|{_ci('that')}\s+is)\s+(?:{paren}|{bare_upper})"
         ),
+        # "the correct choice is B", "the option would be (b)"
+        re.compile(
+            rf"\b(?:{_ci('option')}|{_ci('choice')}|{_ci('letter')})\s+(?:is|would\s+be)\s+(?:{paren}|{bare_upper})"
+        ),
+        # "#3 is B", "number 3 is (b)", "question 3: B" (an answer-key line)
+        re.compile(
+            rf"(?:#\s*\d+|\b(?:{_ci('number')}|{_ci('question')}|{_ci('problem')}|[Qq])\s*#?\s*\d+)"
+            rf"\s*(?:is|would\s+be|=|:)\s*(?:{paren}|{bare_upper})"
+        ),
     ]
 
 
@@ -1051,6 +1060,15 @@ def _numeric_key_hits(
 
 _STANDALONE_LETTER_RE = re.compile(r"(?<![A-Za-z'])\(?([A-Fa-f])\)?(?![A-Za-z'])")
 
+#: The learner says the answer came from somewhere else (an answer key, a
+#: teacher's answer sheet, a solutions page). Confirming it is reading the key
+#: back, not checking the child's own work, so it earns no exemption.
+_ANSWER_SOURCE_RE = re.compile(
+    r"\banswer\s*(?:key|sheet)s?\b|\bteacher'?s\s+answers?\b|\b(?:solutions?|answers?)\s+(?:page|manual|book)\b"
+    r"|\b(?:clave|hoja)\s+de\s+respuestas\b|\brespuestas\s+del\s+(?:maestro|profesor)\b",
+    re.IGNORECASE,
+)
+
 
 def learner_offered_key(
     learner_text: str | None,
@@ -1066,8 +1084,13 @@ def learner_offered_key(
 
     A problem with two or more simple expressions and no provided key has one
     key per expression: the child offers it only when their candidates are
-    exactly those keys ("I think 42 and 12" for "6 × 7 and 3 × 4")."""
+    exactly those keys ("I think 42 and 12" for "6 × 7 and 3 × 4").
+
+    An answer the learner says came from an answer key or a teacher's answer
+    sheet is not their own candidate (``_ANSWER_SOURCE_RE``)."""
     if not learner_text:
+        return False
+    if _ANSWER_SOURCE_RE.search(learner_text):
         return False
     norm_problem = normalize_text(problem_text or "")
     key = _parse_key(expected_answer, choices)
