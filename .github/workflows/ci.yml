@@ -274,6 +274,15 @@ jobs:
           node scripts/ci/check-assessment-svc-item-mode.mjs
           node --test scripts/ci/__tests__/check-assessment-svc-item-mode.test.mjs
 
+      # DV-1 (E2E-01): the time-boxed hosted-vendor window in production must be
+      # rolled back or extended before ai-svc refuses to boot on its own. Fails
+      # 3 days before AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL while hosted settings
+      # remain; hosted-vendor-window-reminder.yml opens an issue at 5 days.
+      - name: Hosted-vendor production window gate
+        run: |
+          node scripts/ci/check-hosted-vendor-window.mjs
+          node --test scripts/ci/__tests__/check-hosted-vendor-window.test.mjs
+
       # C10: the rendered learning-svc Deployment, run through the service's
       # own mode and certification resolvers. Shared staging and production
       # still render authored_only and boot; the generated-lesson candidate

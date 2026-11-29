@@ -292,7 +292,7 @@ let db: any;
 let closeDb: any;
 let dbmod: any;
 let aiServer: Server | null = null;
-let aiMode: "ok" | "fail" = "ok";
+let aiMode: "ok" | "fail" | "bridge_closed" = "ok";
 let aiCalls = 0;
 /** C9: the generate request bodies the double received. */
 const aiBodies: Array<Record<string, any>> = [];
@@ -308,6 +308,16 @@ async function boot() {
       if (aiMode === "fail") {
         res.statusCode = 503;
         res.end("ai-svc unavailable (test)");
+        return;
+      }
+      if (aiMode === "bridge_closed") {
+        // What ai-svc answers once the hosted-vendor window has closed: the
+        // bridge refuses, no owned model is bound, so the route's typed 503.
+        res.statusCode = 503;
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({
+          detail: { error: { code: "self_hosted_unavailable", attempted: [{ model: "aivo-tutor", outcome: "self_hosted_fell_back" }] } },
+        }));
         return;
       }
       aiBodies.push(JSON.parse(body || "{}"));
@@ -544,6 +554,54 @@ test("llm_required + generation failure → typed 503 preparing state, NO sessio
 
   assert.equal((await sessionRowsFor(fam.learnerId)).length, 0, "blocked prepare creates no session");
   assert.equal((await sourceEventsFor(fam.learnerId)).length, 0);
+});
+
+test("DV-1: llm_test_bridge after the hosted-vendor window closes → bridge tenant opens an authored_fallback lesson with a typed reason; a retry opens again", { skip: SKIP }, async () => {
+  const saved = {
+    mode: process.env[LESSON_SCRIPT_MODE_ENV],
+    enabled: process.env.AIVO_TEST_BRIDGE_ENABLED,
+    tenants: process.env.AIVO_TEST_BRIDGE_TENANTS,
+  };
+  try {
+    process.env[LESSON_SCRIPT_MODE_ENV] = "llm_test_bridge";
+    process.env.AIVO_TEST_BRIDGE_ENABLED = "true";
+    aiMode = "bridge_closed";
+    const fam = await seedFamily("7");
+    process.env.AIVO_TEST_BRIDGE_TENANTS = fam.tenantId;
+    await clearNovaCells("7");
+    const callsBefore = aiCalls;
+
+    const first = await prepare(fam);
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(first.body.status, "ready", JSON.stringify(first.body));
+    assert.ok(aiCalls > callsBefore, "generation was attempted through ai-svc");
+
+    const [row] = await sessionRowsFor(fam.learnerId);
+    assert.equal(row.contentSource, "authored_fallback");
+    assert.equal(row.generationMode, "llm_test_bridge");
+    assert.equal(row.fallbackReason, "ai_unreachable");
+    assert.equal(row.generatedScriptId, null);
+
+    const events = await sourceEventsFor(fam.learnerId);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].payload.sourceMode, "authored_fallback");
+    assert.equal(events[0].payload.fallbackReason, "ai_unreachable");
+
+    // The learner's retry is not stuck in a "preparing" loop.
+    const retry = await prepare(fam);
+    assert.equal(retry.status, 200, JSON.stringify(retry.body));
+    assert.equal(retry.body.status, "ready", JSON.stringify(retry.body));
+  } finally {
+    aiMode = "ok";
+    for (const [key, value] of [
+      [LESSON_SCRIPT_MODE_ENV, saved.mode],
+      ["AIVO_TEST_BRIDGE_ENABLED", saved.enabled],
+      ["AIVO_TEST_BRIDGE_TENANTS", saved.tenants],
+    ] as const) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 });
 
 test("generated serve persists full provenance + source event; second learner hits the cross-learner cache", { skip: SKIP }, async () => {

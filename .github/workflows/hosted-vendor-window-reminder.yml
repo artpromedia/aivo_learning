@@ -1,0 +1,69 @@
+name: hosted-vendor-window-reminder
+
+# DV-1 (E2E-01): opens one issue 5 days before the production hosted-vendor
+# window (AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL) closes while hosted settings
+# remain in infra/helm/aivo-service/values-production*.yaml. ci.yml fails the
+# same check at 3 days. The fix is a reviewed rollback or a single extension of
+# at most 14 days: docs/aivo-model-program/serve-today-2026-11-28/
+# HOSTED_VENDOR_WINDOW_RUNBOOK.md. Read-only on code; writes issues only.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 13 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-vendor-window-reminder
+  cancel-in-progress: true
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check window (5-day reminder threshold)
+        id: window
+        run: |
+          set +e
+          node scripts/ci/check-hosted-vendor-window.mjs --warn-days 5 > window.txt
+          status=$?
+          set -e
+          cat window.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "closing=$([ "$status" -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Open reminder issue (once)
+        if: steps.window.outputs.closing == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="Hosted-vendor production window closes within 5 days: roll back or extend"
+          existing="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length')"
+          if [ "$existing" != "0" ]; then
+            echo "An open reminder issue already exists."
+            exit 0
+          fi
+          {
+            echo "The production hosted-vendor window is closing. After it closes, ai-svc refuses to boot with the test bridge on and running pods stop hosted egress."
+            echo
+            echo '```'
+            cat window.txt
+            echo '```'
+            echo
+            echo "Pick one reviewed change (decision D1) and deploy it before the date:"
+            echo "- roll back: delete the time-boxed keys and set AIVO_LESSON_SCRIPT_MODE=authored_only"
+            echo "- extend once: move AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL forward by at most 14 days"
+            echo
+            echo "Runbook: docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md"
+          } > body.md
+          gh issue create --title "$title" --body-file body.md
