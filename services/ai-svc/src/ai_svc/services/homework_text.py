@@ -42,10 +42,19 @@ from ..routing.errors import (
     SelfHostedUnavailable,
     ThirdPartyTransferNotPermitted,
 )
-from ..vision.homework_adapter import self_hosted_completion
+from ..vision.homework_adapter import HOMEWORK_CHAT_MODEL_CHAIN, self_hosted_completion
+from .ai_kill_switch import ai_kill_switch_engaged
 from .anthropic_fallback import anthropic_fallback_config
 from .anthropic_test_bridge import test_bridge_config
 from .hosted_vendor_window import hosted_vendors_permitted
+from .self_hosted_route import (
+    default_self_hosted_model,
+    gateway_url,
+    self_hosted_enabled,
+    self_hosted_models,
+    tenant_eligible,
+)
+from .serving_ceiling_preflight import chain_refused_by_ceiling
 
 logger = logging.getLogger("ai-svc.homework_text")
 
@@ -279,6 +288,60 @@ def _record_unavailable(outcome: HomeworkHelpUnavailable, surface: str) -> None:
     )
 
 
+def _owned_text_ready(tenant_id: str | None) -> bool:
+    """Whether an owned model could be asked for this tenant's homework text
+    now, from the same settings the owned route reads (the served model list,
+    the gateway, the tenant rollout, the signed serving ceilings). Calls
+    nothing, so it cannot tell a healthy deployment from a failing one; a
+    failure at call time is still answered with a typed reason."""
+    from ..routing import flags as routing_flags
+
+    if not self_hosted_enabled() or not gateway_url():
+        return False
+    served = self_hosted_models()
+    default = default_self_hosted_model()
+    candidates = [
+        model
+        for model in HOMEWORK_CHAT_MODEL_CHAIN
+        if (model in served or model == default) and tenant_eligible(model, tenant_id)
+    ]
+    if not candidates:
+        return False
+    refused = chain_refused_by_ceiling(
+        candidates, traffic_data_class="real_learner", stage=routing_flags.rollout_stage()
+    )
+    return refused is None
+
+
+async def chat_availability(tenant_id: str | None, learner_id: str | None) -> dict[str, Any]:
+    """Whether typed Homework Helper chat can be served now for this learner.
+
+    Read from configuration and the guardian consent record; no model is
+    called. ``chat`` is ``available`` or ``unavailable``; ``chat_reason`` is
+    one of ``REASONS`` when unavailable; ``chat_served_by`` says whether an
+    owned model or the consented hosted backup would answer. Clients use it
+    to say up front what works, and parents to see what is switched off and
+    why, instead of finding out from a failed turn.
+    """
+    from .third_party_ai_permission import has_third_party_ai_permission
+
+    def unavailable(reason: str) -> dict[str, Any]:
+        return {"chat": "unavailable", "chat_reason": reason, "chat_served_by": None}
+
+    if ai_kill_switch_engaged():
+        return unavailable(REASON_AI_PAUSED)
+    if _owned_text_ready(tenant_id):
+        return {"chat": "available", "chat_reason": None, "chat_served_by": "owned"}
+    # ``routing`` only has to be present: a chat turn always carries one.
+    policy = hosted_text_policy(tenant_id, "", routing=True)
+    if not policy.permitted:
+        return unavailable(policy.reason or REASON_OWNED_MODEL_UNAVAILABLE)
+    learner = (learner_id or "").strip()
+    if not tenant_id or not learner or not await has_third_party_ai_permission(tenant_id, learner):
+        return unavailable(REASON_GUARDIAN_CONSENT_REQUIRED)
+    return {"chat": "available", "chat_reason": None, "chat_served_by": "hosted_backup"}
+
+
 def typed_unavailable(
     exc: SelfHostedUnavailable,
     *,
@@ -395,6 +458,7 @@ __all__ = [
     "UNAVAILABLE_METRIC",
     "HomeworkHelpUnavailable",
     "HostedTextPolicy",
+    "chat_availability",
     "classify",
     "classify_unexpected",
     "homework_text_completion",

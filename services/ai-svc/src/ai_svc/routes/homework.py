@@ -76,6 +76,7 @@ from ..services.homework_release import (
     cumulative_codes,
 )
 from ..services.homework_text import (
+    chat_availability,
     classify_unexpected,
     homework_text_completion,
     typed_unavailable,
@@ -745,10 +746,16 @@ async def adapt_homework_route(body: AdaptRequest):
 
 
 @router.get("/capabilities")
-async def homework_capabilities(tenant_id: str | None = None):
+async def homework_capabilities(tenant_id: str | None = None, learner_id: str | None = None):
     """LJ-D4: whether photo homework can be read now for this tenant (the
     owned ``aivo-vision`` model only, from the configuration the OCR path
-    itself uses), and what typed and PDF intake take. Calls no model."""
+    itself uses), and what typed and PDF intake take.
+
+    E2E-02: also whether typed Homework Helper chat can be served now for
+    this learner, and why not when it cannot (``chat``, ``chat_reason``,
+    ``chat_served_by``; see ``services.homework_text.chat_availability``).
+    Typed entry of the problem itself always works; it needs no model.
+    Calls no model."""
     ocr, reason = ocr_availability(tenant_id)
     return {
         "ocr": ocr,
@@ -756,6 +763,7 @@ async def homework_capabilities(tenant_id: str | None = None):
         "ocr_model": OCR_MODEL_ID,
         "typed_entry": True,
         "pdf": {"text_layer": True, "scanned": False, "max_pages": PDF_MAX_PAGES},
+        **(await chat_availability(tenant_id, learner_id)),
     }
 
 

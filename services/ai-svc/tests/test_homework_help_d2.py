@@ -462,3 +462,80 @@ def test_capabilities_report_typed_entry_and_no_photo_reading_for_a_listed_tenan
 
     assert body["ocr"] == "unavailable" and body["typed_entry"] is True
     assert body["ocr_reason"]
+
+
+# ── chat availability, said up front (no model is called) ─────────────────
+
+
+def capabilities(plane, tenant: str, learner: str | None = LEARNER) -> dict:
+    params = {"tenant_id": tenant, **({"learner_id": learner} if learner else {})}
+    response = plane.client.get("/api/ai/homework/capabilities", params=params)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+@pytest.mark.parametrize("tenant", [BRIDGE_TENANT, FALLBACK_TENANT])
+def test_capabilities_say_the_backup_will_serve_a_consented_listed_learner(plane, tenant):
+    body = capabilities(plane, tenant)
+
+    assert (body["chat"], body["chat_reason"], body["chat_served_by"]) == (
+        "available",
+        None,
+        "hosted_backup",
+    )
+    plane.owned.assert_not_awaited()
+    assert plane.vendor.calls == []
+
+
+def test_capabilities_say_a_grown_up_must_give_permission(plane):
+    plane.consent.return_value = False
+
+    body = capabilities(plane, BRIDGE_TENANT)
+
+    assert (body["chat"], body["chat_reason"]) == ("unavailable", "guardian_consent_required")
+    assert body["typed_entry"] is True
+
+
+def test_capabilities_without_a_learner_cannot_claim_consent(plane):
+    body = capabilities(plane, BRIDGE_TENANT, learner=None)
+
+    assert (body["chat"], body["chat_reason"]) == ("unavailable", "guardian_consent_required")
+    plane.consent.assert_not_awaited()
+
+
+def test_capabilities_report_the_closed_window_and_the_unlisted_tenant(plane, monkeypatch):
+    assert capabilities(plane, UNLISTED_TENANT)["chat_reason"] == "tenant_not_listed"
+
+    monkeypatch.setenv("AIVO_ENV", "production")
+    monkeypatch.setenv("AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL", _day(-1))
+
+    assert capabilities(plane, FALLBACK_TENANT)["chat_reason"] == "hosted_window_closed"
+    plane.consent.assert_not_awaited()
+
+
+def test_capabilities_report_the_kill_switch(plane, monkeypatch):
+    monkeypatch.setenv("AIVO_AI_KILL_SWITCH", "1")
+
+    assert capabilities(plane, BRIDGE_TENANT)["chat_reason"] == "ai_paused"
+
+
+def test_capabilities_say_an_owned_model_will_serve_when_one_is_configured(plane, monkeypatch):
+    from ai_svc.services import serving_ceiling_preflight
+
+    monkeypatch.setenv("AIVO_SELF_HOSTED_FIRST", "on")
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.test")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-tutor")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_TENANTS", "*")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_ROLLOUT_PERCENT", "100")
+    plane.consent.return_value = False
+
+    # Today's signed ceiling caps aivo-tutor at shadow with synthetic traffic,
+    # so a real learner is not served by it and the answer stays truthful.
+    assert capabilities(plane, UNLISTED_TENANT)["chat"] == "unavailable"
+
+    monkeypatch.setattr(homework_text, "chain_refused_by_ceiling", lambda *a, **k: None)
+    assert serving_ceiling_preflight.ceiling_for("aivo-tutor") is not None
+    body = capabilities(plane, UNLISTED_TENANT)
+
+    assert (body["chat"], body["chat_served_by"]) == ("available", "owned")
+    plane.consent.assert_not_awaited()

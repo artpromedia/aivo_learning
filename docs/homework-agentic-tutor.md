@@ -40,6 +40,41 @@ Each unavailable decision increments `homework_safety_evaluator_unavailable_tota
 
 On resume or replay, an older chat turn explicitly marked `policyOutcome: unavailable` displays a reviewed cue. The saved transcript remains available for audit.
 
+## Which model answers, and what happens when none can
+
+Recorded 2026-11-29 (owner decision D2, option A; finding E2E-02).
+
+Homework Helper text, meaning the coaching chat and the adult-enabled worked solution, is answered by AIVO's own models first. When no owned model can serve the turn, ai-svc may use the Anthropic backup, and only when all of the following hold:
+
+- the hosted window is open (in production, `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL` has not passed);
+- the tenant is in `AIVO_TEST_BRIDGE_TENANTS` or `AIVO_ANTHROPIC_FALLBACK_TENANTS` and is not cut over;
+- the learner has an active guardian `third_party_ai` consent;
+- the request is plain text.
+
+`services/ai-svc/src/ai_svc/services/homework_text.py` (`homework_text_completion`) is the only entry point that decides this. Photos, scans and handwriting never reach a hosted model. Homework adaptation stays on owned models through the strict `self_hosted_completion`.
+
+When a turn cannot be answered, nothing is stored and no hint is spent. ai-svc answers 503 with a closed reason in `detail.error.details.homeworkHelp.reason`, and tutor-svc turns it into the `unavailable` block of its 503 `homework_chat_unavailable` body (`homework-help-availability/1` in `services/tutor-svc/src/lib/homework-contracts.ts`):
+
+| Reason | What it means | `nextStep` |
+| --- | --- | --- |
+| `owned_model_unavailable` | No owned model served and no hosted backup is enabled | `keep_working` |
+| `hosted_window_closed` | Production is outside the hosted window | `keep_working` |
+| `tenant_not_listed` | The tenant is on neither hosted list | `keep_working` |
+| `guardian_consent_required` | A grown-up has not allowed third-party AI for this learner | `ask_grown_up` |
+| `backup_unavailable` | The backup was permitted and could not answer | `try_again` |
+| `output_rejected` | A model answered and the reply was not servable | `try_again` |
+| `ai_paused` | The global AI kill switch is engaged | `keep_working` |
+| `internal_error` | An unexpected failure inside ai-svc | `try_again` |
+| `tenant_budget_exhausted` | ai-svc answered 429: the tenant's AI budget is spent | `keep_working` |
+| `safety_check_unavailable` | The reply could not be safety-checked and was held | `try_again` |
+| `unknown` | ai-svc failed without a typed reason, or could not be reached | `try_again` |
+
+`retryable` is true only for `try_again`. A client offers "Try again" only then. For `ask_grown_up` it says that a parent or guardian has to allow AI help in Privacy settings. For `keep_working` it says chat is off for now and keeps the step plan, the learner's own work and typed entry in use. The reviewed `cue` is shown in all three.
+
+The same facts are available before a turn fails. `GET /api/tutors/homework/capabilities?learnerId=` carries `helperChat` (`state`, `reason`, `nextStep`, `servedBy`) beside the photo-reading fields, read from ai-svc `GET /api/ai/homework/capabilities?tenant_id=&learner_id=`, which checks configuration and the consent record and calls no model. `GET /api/tutors/homework/parent/:parentId` carries a `helper` block per child (`photoReading`, `photoReadingReason`, `helperChat`), so a parent sees what is switched off for the child and why.
+
+Counters: ai-svc `aivo_homework_help_unavailable_total{surface,reason,hosted_text}` and `aivo_homework_help_served_total{surface,served_by}`; tutor-svc `homework_chat_unavailable_total{reason,next_step}`. None carries a tenant, a learner or content.
+
 ## Completion → dashboards
 
 Completing a homework session produces the standard `SessionSummary` (minutes, hints, supports used, `homeworkTie`) consumed by the parent/teacher/caregiver/therapist surfaces, and updates usage metering like any tutor session.
