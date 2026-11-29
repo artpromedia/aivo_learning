@@ -32,7 +32,33 @@ describe("ProvisionLearner", () => {
     expect(screen.getByTestId("provision-learner-submit").props.accessibilityState.disabled).toBe(true);
     fireEvent.changeText(screen.getByTestId("provision-learner-guardian-email"), "parent@example.test");
     expect(screen.getByTestId("provision-learner-submit").props.accessibilityState.disabled).toBe(false);
+    for (const id of ["provision-learner-name", "provision-learner-guardian-email"]) {
+      expect(screen.getByTestId(id).props.value).toBeUndefined();
+      expect(screen.getByTestId(id).props.defaultValue).toBe("");
+    }
     fireEvent.press(screen.getByTestId("provision-learner-submit"));
     await waitFor(() => expect(screen.getByText("mobile.pages.provisionLearner.provisionFailed")).toBeTruthy());
+    expect(mockApi.provisionLearner).toHaveBeenCalledWith(expect.objectContaining({
+      name: "Maya Chen",
+      guardianEmail: "parent@example.test",
+    }));
+  });
+
+  it("remounts empty native inputs when adding another learner", async () => {
+    mockApi.provisionLearner.mockResolvedValue({
+      status: "success",
+      data: { learner: { id: "synthetic-learner", name: "Maya Chen" } },
+    });
+    render(<ProvisionLearner />);
+    fireEvent.changeText(screen.getByTestId("provision-learner-name"), "Maya Chen");
+    fireEvent.changeText(screen.getByTestId("provision-learner-guardian-email"), "parent@example.test");
+    fireEvent.press(screen.getByTestId("provision-learner-submit"));
+    await waitFor(() => expect(screen.getByText("mobile.pages.provisionLearner.addAnother")).toBeTruthy());
+    fireEvent.press(screen.getByText("mobile.pages.provisionLearner.addAnother"));
+    for (const id of ["provision-learner-name", "provision-learner-guardian-email"]) {
+      expect(screen.getByTestId(id).props.value).toBeUndefined();
+      expect(screen.getByTestId(id).props.defaultValue).toBe("");
+    }
+    expect(screen.getByTestId("provision-learner-submit").props.accessibilityState.disabled).toBe(true);
   });
 });

@@ -80,6 +80,7 @@ _None recorded yet (`E2E-M01`+ will be added when `AG-2` runs)._
 - The owner chose to preserve the existing hosted-vendor configuration through 2026-12-05 for this candidate.
 - The DV-1 guard is applied. The rollback and extension branches are recorded as ancestors using `ours` merges, but neither branch's production configuration is applied. A later rollback or extension requires a new commit; merging those branches again will not apply it.
 - Inclusion of the RunPod controller and inference-image changes does not constitute a live shutdown drill, image qualification, or model-serving approval.
+- PR #518 remediation preserves published commit ancestry using exact legacy-subject entries in the existing commitlint policy. Provisioning fields capture their initial native text once per mount, retaining validation and resetting when adding another learner.
 
 ### 2026-11-29 (Session 1 — DV-1 hotfix PRs, DV-4 & Codex CX-1..CX-5 + N-10b merges)
 
