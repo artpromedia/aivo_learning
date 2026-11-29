@@ -8,6 +8,7 @@
  * Design: docs/i18n/kt1-content-variants-design.md.
  */
 export * from "./types.js";
+export { LITERACY_POLICY, type LiteracyPolicy } from "./literacy.js";
 export { calibrationLabel, initialPlacementState } from "./placement.js";
 export {
   fieldPathPattern,
