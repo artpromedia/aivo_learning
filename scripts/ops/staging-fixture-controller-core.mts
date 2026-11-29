@@ -972,6 +972,18 @@ export interface ControllerApi {
      * `required_guardian_consent` without it.
      */
     grantGuardianConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
+    /**
+     * GET /api/compliance/consent?learnerId= — reads whether guardian
+     * third_party_ai consent is active so test-bridge lesson generation is
+     * permitted for the fixture learner.
+     */
+    thirdPartyAiConsentActive?(session: Session, learnerId: string): Promise<boolean>;
+    /**
+     * POST /api/compliance/consent {action:"set_ai_processing", allowed:true}
+     * — ordinary parent opt-in for third-party AI lesson generation (ensuring
+     * base COPPA guardian consent first when absent).
+     */
+    grantThirdPartyAiConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
     /** PATCH /api/assessments/:learnerId/:section — ordinary parent assessment write. */
     saveAssessmentSection?(
       session: Session,
@@ -5096,6 +5108,28 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const focus = entries.get("focus.entitlement");
   if (verb === "converge" && opts.platform === "web" && session && alphaId && focus?.verification.status === "verified") {
     diagAlias("focus.entitlement");
+    if (api.family.thirdPartyAiConsentActive && api.family.grantThirdPartyAiConsent) {
+      let thirdPartyAi = false;
+      let consentDetail = "third_party_ai consent check unavailable";
+      try {
+        thirdPartyAi = await api.family.thirdPartyAiConsentActive(session, alphaId);
+        if (!thirdPartyAi) {
+          await api.family.grantThirdPartyAiConsent(
+            session,
+            alphaId,
+            `staging-fixture-controller:${opts.namespace}:focus-generated-lessons`,
+          );
+          thirdPartyAi = await api.family.thirdPartyAiConsentActive(session, alphaId);
+        }
+        consentDetail = thirdPartyAi
+          ? "third_party_ai consent active for learner.alpha"
+          : "third_party_ai consent remained inactive after opt-in";
+      } catch (err) {
+        consentDetail = `third_party_ai consent convergence failed: ${err instanceof Error ? err.message : String(err)}`;
+      }
+      focus.expectedState.thirdPartyAiConsent = thirdPartyAi;
+      postcondition("focus.third-party-ai-consent", thirdPartyAi ? true : "warn", consentDetail);
+    }
     const readiness = await api.lessonShell?.tutorReadiness(session, alphaId, "nova").catch(() => ({
       ready: false,
       detail: "state=unreachable",

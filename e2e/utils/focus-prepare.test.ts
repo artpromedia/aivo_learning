@@ -126,9 +126,43 @@ test("a typed refusal fails promptly with a sanitized attachment and no mirror w
     reason: "gate_refused",
     retryable: true,
     failedGates: ["answer-key-arithmetic"],
+    contentSource: null,
+    generationMode: null,
+    serveState: null,
+    fallbackReason: null,
     correlationId: "fixture-request",
     hasSessionId: false,
   }]);
+});
+
+test("a ready prepare records generated-lesson provenance without session ids or content", async () => {
+  const { page, testInfo, attachments } = fakePrepare(prepareResponse(BFF_PATH, 200, {
+    status: "ready",
+    sessionId: "secret-session-id",
+    contentSource: "generated",
+    generationMode: "llm_test_bridge",
+    serveState: "fresh",
+    fallbackReason: null,
+    lesson: { title: "discard me" },
+  }));
+  const observed = await waitForPrepare(page, testInfo, "setup");
+  assert.equal(observed.status, "ready");
+  assert.deepEqual(attachments, [{
+    authority: "learning-svc",
+    httpStatus: 200,
+    code: null,
+    state: "ready",
+    reason: null,
+    retryable: null,
+    failedGates: [],
+    contentSource: "generated",
+    generationMode: "llm_test_bridge",
+    serveState: "fresh",
+    fallbackReason: null,
+    correlationId: "fixture-request",
+    hasSessionId: true,
+  }]);
+  assert.doesNotMatch(JSON.stringify(attachments), /secret-session-id|discard me/);
 });
 
 for (const fastMirror of [false, true]) {

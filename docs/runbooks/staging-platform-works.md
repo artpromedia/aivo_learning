@@ -71,6 +71,39 @@ After the ExternalSecret is `Ready` and the Kubernetes Secret exists, retry
 the failed Deploy — Staging run for the same candidate SHA. Use the run ID
 from the Actions URL with `gh run rerun <run-id> --failed`.
 
+### Enabling agent-generated lessons for the Focus fixture tenant
+
+The product direction is 100% agent-generated lessons, so the Focus staging
+journey (`learner.alpha` / `nova`) should exercise generated lessons via the
+interim Anthropic test bridge rather than falling back to authored lessons.
+During web fixture convergence, `staging-fixture-controller` ensures guardian
+`third_party_ai` consent is active for `learner.alpha` through the ordinary
+parent route (`POST /api/compliance/consent` with `action: "set_ai_processing"`).
+
+To route the fixture family's tenant through `llm_test_bridge`, an authorized
+staging Vault operator must include the fixture family's `tenantId` (or `"*"`
+to admit every staging tenant, since per-learner `third_party_ai` consent is
+still enforced on every call) in `AIVO_TEST_BRIDGE_TENANTS` in **both** Vault
+documents, then sync ExternalSecrets and roll `ai-svc` and `learning-svc`:
+
+```bash
+# 1. Read the current allow-lists (do not print secret keys):
+vault kv get -field=AIVO_TEST_BRIDGE_TENANTS secret/aivo-staging/ai
+vault kv get -field=AIVO_TEST_BRIDGE_TENANTS secret/aivo-staging/test-bridge
+
+# 2. Patch both paths to include the fixture tenant UUID (or "*"):
+vault kv patch secret/aivo-staging/ai AIVO_TEST_BRIDGE_TENANTS="<existing-csv>,<fixture-tenant-id>"
+vault kv patch secret/aivo-staging/test-bridge AIVO_TEST_BRIDGE_TENANTS="<existing-csv>,<fixture-tenant-id>"
+
+# 3. Verify the test-bridge document and roll consumers after ExternalSecret sync:
+bash scripts/ops/vault-seed-paths.sh staging --test-bridge-only --check
+kubectl -n aivo-staging rollout restart deployment/ai-svc deployment/learning-svc
+```
+
+Verify from the `lesson-shell-prepare-setup` attachment in the fixture lane
+evidence report that `contentSource` is `"generated"` and `generationMode` is
+`"llm_test_bridge"` (with `fallbackReason: null`).
+
 ---
 
 ## 2. Deploying Staging from `release/completeness`

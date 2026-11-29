@@ -2572,6 +2572,34 @@ test("Focus lesson readiness records the Nova prerequisite after web fixture con
   assert.equal(reads.length, 1, "shared and device convergence do not need the web Focus prerequisite");
 });
 
+test("Focus web convergence grants third_party_ai consent idempotently for learner.alpha", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  let thirdPartyActive = false;
+  const grants = [];
+  api.family.thirdPartyAiConsentActive = async () => thirdPartyActive;
+  api.family.grantThirdPartyAiConsent = async (_session, learnerId, evidenceRef) => {
+    grants.push({ learnerId, evidenceRef });
+    thirdPartyActive = true;
+  };
+  api.lessonShell.tutorReadiness = async () => ({ ready: true, detail: "HTTP 200 state=ready lessonServing=active" });
+
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const only = ["parent.primary", "learner.alpha", "billing.pro_upgrade_subject", "focus.entitlement"];
+
+  const first = await runController(...opts("converge", api, { env, only, platform: "web", namespace: "web-777-1" }));
+  const learnerId = entryOf(first.manifest, "learner.alpha").resolvedIds.learnerId;
+  assert.equal(grants.length, 1);
+  assert.equal(grants[0].learnerId, learnerId);
+  assert.match(grants[0].evidenceRef, /focus-generated-lessons/);
+  assert.equal(entryOf(first.manifest, "focus.entitlement").expectedState.thirdPartyAiConsent, true);
+  assert.equal(pcOf(first, "focus.third-party-ai-consent").status, "pass");
+
+  // Re-running when already active must not stack another consent write.
+  const second = await runController(...opts("converge", api, { env, only, platform: "web", namespace: "web-777-2" }));
+  assert.equal(grants.length, 1);
+  assert.equal(entryOf(second.manifest, "focus.entitlement").expectedState.thirdPartyAiConsent, true);
+});
+
 test("Focus lesson readiness reads the parent-authenticated learning BFF and retains typed decisions only", async () => {
   const seen = [];
   const ready = { readiness: { nova: {
