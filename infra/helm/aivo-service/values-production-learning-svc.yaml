@@ -40,7 +40,7 @@ envFrom:
 env:
   NODE_OPTIONS: "--max-old-space-size=1024"
   # TIME-BOXED hosted-vendor test window (owner decision 2026-11-28, extended
-  # once by DV-1b, revert by 2026-12-12): lessons generate through ai-svc's Anthropic test bridge for
+  # once by DV-1b, revert by 2026-12-17): lessons generate through ai-svc's Anthropic test bridge for
   # AIVO_TEST_BRIDGE_TENANTS (Vault aivo-prod/ai; "*" = every tenant), each
   # call gated on guardian third_party_ai consent. ai-svc stops bridge egress
   # after AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL. Revert: set AIVO_LESSON_SCRIPT_MODE
