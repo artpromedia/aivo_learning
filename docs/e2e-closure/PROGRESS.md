@@ -31,28 +31,28 @@
 | Package | Wave | Agent | WIP / Target Branch | Status | Finding IDs | Last Receipt |
 |---|---|---|---|---|---|---|
 | AG-0 | 0 | Antigravity | `release/e2e-closure` | Active (branch & ruleset live; watching Devin/Codex/Claude; ledger & `.env.e2e.local` pending) | all, N-05 | — |
-| AG-3 | 0+ | Antigravity | `release/e2e-closure` | Ready to dispatch once `ci.yml` green (strict verify blocked on `N-10` 27 health `sha` routes & `.env.e2e.local`) | E2E-03, N-10 | — |
-| AG-2 | 1–2 | Antigravity | `release/e2e-closure` | Blocked on AG-3 & CX-5 merge (will run via CI/EAS Maestro `mobile-e2e.yml`) | E2E-03 (mobile rows) | — |
+| AG-3 | 0+ | Antigravity | `release/e2e-closure` | Ready to dispatch once `ci.yml` green (strict verify blocked on `N-10a` Claude health `sha` routes & `.env.e2e.local`) | E2E-03, N-10 | — |
+| AG-2 | 1–2 | Antigravity | `release/e2e-closure` | Blocked on AG-3 (will run via CI/EAS Maestro `mobile-e2e.yml`; CX-5 merged) | E2E-03 (mobile rows) | — |
 | AG-1 | 3+ | Antigravity | `release/e2e-closure` | Not started (runs after every merge & final wave) | E2E-03, all | — |
 | DV-1 | 0 (hotfix) | Devin | `wip/devin/dv-1-guard`, `wip/devin/dv-1a-rollback`, `wip/devin/dv-1b-extension` -> `hotfix/dv-1-*` | PRs open against `main`: #515 (`dv-1-guard`), #516 (`dv-1a-rollback`), #517 Draft (`dv-1b-extension`, DO NOT MERGE BEFORE 2026-12-03 UTC); CI running | E2E-01, N-01, N-04 | Local 23/23 + window gate OK |
-| DV-4 | 0 | Devin | `wip/devin/dv-4-candidate-tooling` (`132c8eda`) | Merged `--no-ff` into `release/e2e-closure`; `ci.yml` dispatched | E2E-03, N-10 | Local 15/15 passed |
+| DV-4 | 0 | Devin | `wip/devin/dv-4-candidate-tooling` (`132c8eda`) | Merged `--no-ff` into `release/e2e-closure` (`a9d36269`) | E2E-03, N-10 | Local 15/15 passed |
 | DV-2 | 1 | Devin | `wip/devin/dv-2` | Blocked on Cloudflare+ admin access & staging Vault access (D3 = Cloudflare+) | E2E-04 | — |
 | DV-3 | 1–3 | Devin | `wip/devin/dv-3` | Blocked on RunPod API key + human gates | E2E-01 (long term), N-06 | — |
 | CC-1 | 1 | Claude Code | `claude/zen-galileo-rg8mhj` (`5bf92b1b`) | Pushed (backend + web UI + Playwright + screenshots + handoff); queued for lead review & merge | E2E-02 | — |
 | CC-2 | 1 | Claude Code | `claude/zen-galileo-rg8mhj` (`dd11283a`) | Pushed with handoff (`cc-2-claude-code.md`); queued for lead review & merge | E2E-12 | — |
 | CC-3 | 1–2 | Claude Code | `claude/zen-galileo-rg8mhj` (`1b499211`) | Phase 1 triage pushed with handoff (`cc-3-phase1-claude-code.md`); queued for lead review & merge | E2E-06 | — |
 | CC-4 | 2 | Claude Code | `claude/zen-galileo-rg8mhj` (`be55f1d2`) | Part A pushed with handoff (`cc-4a-claude-code.md`); queued for lead review & merge | E2E-07, E2E-10, E2E-11, E2E-13 | — |
-| CX-1 | 1 | Codex | `wip/codex/cx-1` (`fd4dffef`) | Pushed on `origin`; queued for lead review & merge | E2E-08, E2E-09, N-02, N-03 | — |
-| CX-2 | 2 | Codex | `wip/codex/cx-2` (`d060e7a0`) | Pushed on `origin` (36 canonical-boundary findings open); queued for lead review & merge | E2E-05 | — |
-| CX-3 | 1 | Codex | `wip/codex/cx-3` (`279ed8c7`) | Pushed on `origin` (updated for D1/D2); queued for lead review & merge | E2E-16 | — |
-| CX-4 | 2 | Codex | `wip/codex/cx-4` (`d05b1064`) | Pushed on `origin` (52 journeys, 21 gaps recorded); queued for lead review & merge | E2E-14, E2E-15, N-09 | — |
-| CX-5 | 1 | Codex | `wip/codex/cx-5` (`71a404d0`) | Pushed on `origin` (39 flows, 97/119 screens mapped); queued for lead review & merge | E2E-03 (mobile rows) | — |
+| CX-1 | 1 | Codex | `wip/codex/cx-1` (`fd4dffef`) | Merged `--no-ff` into `release/e2e-closure` (`73e7f1a6`) | E2E-08, E2E-09, N-02, N-03 | Codex PG tests passed; CI dispatched |
+| CX-2 | 2 | Codex | `wip/codex/cx-2` (`d060e7a0`) | Merged `--no-ff` into `release/e2e-closure` (`3ca09bb2`); 36 canonical-boundary findings remain open for follow-up | E2E-05 | Codex unit/S12 tests passed; CI dispatched |
+| CX-3 | 1 | Codex | `wip/codex/cx-3` (`279ed8c7`) | Merged `--no-ff` into `release/e2e-closure` (`b65cc5c7`); note: align doc date `Dec 19` -> `Dec 17` once DV-1b merges Dec 3 | E2E-16 | Local claims gate 0 findings (357 files) + store copy lint PASS |
+| CX-4 | 2 | Codex | `wip/codex/cx-4` (`d05b1064`) | Merged `--no-ff` into `release/e2e-closure` (`b81504d3`) | E2E-14, E2E-15, N-09 | Local 52 journeys validated + `e2e-journey-coverage.test.ts` 3/3 PASS |
+| CX-5 | 1 | Codex | `wip/codex/cx-5` (`71a404d0`) | Merged `--no-ff` into `release/e2e-closure` (`505f6e8c`); 97/119 screens mapped (22 remaining) | E2E-03 (mobile rows) | Local `e2e-plan.test.ts` 60/60 + `audit-maestro-flows.mjs` PASS |
 
 ## New Findings Opened During Integration
 
 | ID | Severity | Finding | Owner | Status |
 |---|---|---|---|---|
-| N-10 | P1 (blocks AG-3 strict verify) | 27 of 37 HTTP apps/services omit `sha` from their `/health` response (flagged by Devin in DV-4). Also `apps/shop/Dockerfile` and `apps/help-center/Dockerfile` do not export `ENV GIT_SHA=${GIT_COMMIT}`, and `docker/Dockerfile.python-service` exports `GIT_COMMIT` rather than `GIT_SHA`. | Claude Code (`N-10a`: Python services + backend Node services + `Dockerfile.python-service`) & Codex (`N-10b`: `apps/help-center`, `apps/shop`, `apps/platform-admin` if missing + connecting Node services `iep-svc`, `integration-svc`, etc.) | Assigned |
+| N-10 | P1 (blocks AG-3 strict verify) | 27 of 37 HTTP apps/services omit `sha` from their `/health` response (flagged by Devin in DV-4). Also `apps/shop/Dockerfile` and `apps/help-center/Dockerfile` lacked `ENV GIT_SHA=${GIT_COMMIT}`, and `docker/Dockerfile.python-service` exports `GIT_COMMIT` rather than `GIT_SHA`. | **N-10b (Codex):** Merged `--no-ff` (`55c46692`, 17 apps/services + Help Center & Shop Dockerfiles). **N-10a (Claude Code):** Pending (Python services + backend Node services + `Dockerfile.python-service`). | Partial (`N-10b` merged; `N-10a` pending) |
 
 ## Hotfix Lane (`DV-1` -> `main`)
 
@@ -74,18 +74,19 @@ _None recorded yet (`E2E-M01`+ will be added when `AG-2` runs)._
 
 ## Session Audit Log (Pushes, Merges & Actions Governance)
 
-### 2026-11-29 (Session 1 — DV-1 hotfix PRs, DV-4 merge, & agent intake)
+### 2026-11-29 (Session 1 — DV-1 hotfix PRs, DV-4 & Codex CX-1..CX-5 + N-10b merges)
 
 - **Base `main`:** `68fca8b291460ddaf8af3df1c08a73e24b4d7a3a` (unchanged since bootstrap).
 - **Hotfix PRs opened against `main` (Step 6):**
   - `#515` (`hotfix/dv-1-guard` <- `wip/devin/dv-1-guard` `e3fc1d4d`)
   - `#516` (`hotfix/dv-1a-rollback` <- `wip/devin/dv-1a-rollback` `86affb9e`)
   - `#517` Draft (`hotfix/dv-1b-extension` <- `wip/devin/dv-1b-extension` `624ef7e9`, window `2026-12-17`, hold until `2026-12-03 UTC`)
-- **Integrated into `release/e2e-closure` (Step 5):**
-  - `DV-4` (`wip/devin/dv-4-candidate-tooling` `132c8eda`) merged `--no-ff`; local tests 15/15 passed; `ci.yml` dispatched on `release/e2e-closure`.
-- **Newly pushed agent branches queued for review & integration:**
-  - **Codex:** `wip/codex/cx-1` (`fd4dffef`), `cx-2` (`d060e7a0`), `cx-3` (`279ed8c7`), `cx-4` (`d05b1064`), `cx-5` (`71a404d0`).
-  - **Claude Code:** `claude/zen-galileo-rg8mhj` (`5bf92b1b`, includes CC-2, CC-1, CC-3 Phase 1, CC-4 Part A).
+- **Integrated into `release/e2e-closure` via `--no-ff` (Step 5):**
+  - `DV-4` (`a9d36269`), `N-10b` (`55c46692`), `CX-1` (`73e7f1a6`), `CX-3` (`b65cc5c7`), `CX-5` (`505f6e8c`), `CX-2` (`3ca09bb2`), `CX-4` (`b81504d3`).
+  - Local gates verified on combined tree: `check-public-claims.mjs` (357 files, 0 findings), `lint-store-copy.mjs` (PASS), `check-journey-manifest.mjs` (52 journeys validated), `e2e-journey-coverage.test.ts` (3/3 PASS), `e2e-journey-coverage.mjs` (PASS), `e2e-plan.test.ts` (60/60 PASS), `audit-maestro-flows.mjs` (PASS, 310 strings).
+  - `ci.yml` dispatched on `release/e2e-closure` after push.
+- **Queued next for review & integration:**
+  - **Claude Code:** `claude/zen-galileo-rg8mhj` (`5bf92b1b`, includes CC-2, CC-1, CC-3 Phase 1, CC-4 Part A) + pending `N-10a`.
 - **Governance / Step 9 watch alert (outside Antigravity):**
   - No unauthorized commits on `release/e2e-closure`, `hotfix/*`, or `main`.
   - Three external PRs opened under `artpromedia` against `main` outside this session: `#512` (`fix/runpod-serverless-v2-shutdown`), `#513` (`codex/billing-test-filter-scope`), `#514` (`fix/inference-image-vllm-033-security`), plus `workflow_dispatch` of `model-serving-image-supply-chain` (`run 46214050728`) on `fix/inference-image-vllm-033-security`. Flagged to owner.
