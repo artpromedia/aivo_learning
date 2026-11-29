@@ -140,10 +140,34 @@ function validActorIds(actor: AuthUser): boolean {
   return isUuid(actor.sub) && isUuid(actor.tenantId);
 }
 
+type VerifiedAccount = { id: string; email: string; name: string; role: string; tenantId: string };
+
+/**
+ * Why an account cannot act in an adult journey. Each reason has its own
+ * code so a client can show the right next step:
+ *   email_unverified     the account has an email that is not verified yet
+ *                        (403 policy.denied_email_unverified, "verify first");
+ *   account_unavailable  no visible account row, no email or no tenant, or an
+ *                        actor whose ids are not UUIDs (403
+ *                        account_unavailable). Verifying an email cannot fix
+ *                        these, so they must not share the verification code.
+ */
+type AccountRefusal = { refused: 'email_unverified' | 'account_unavailable' };
+
+function isAccountRefusal(account: VerifiedAccount | AccountRefusal): account is AccountRefusal {
+  return 'refused' in account;
+}
+
+function refuseAccount(refusal: AccountRefusal): AuthorityError {
+  return refusal.refused === 'email_unverified'
+    ? fail(403, 'policy.denied_email_unverified', 'Verify your email address first.')
+    : fail(403, 'account_unavailable', 'This account cannot use this workspace. Sign in again or contact support.');
+}
+
 async function loadVerifiedAccount(
   tx: TenantTransaction,
   userId: string,
-): Promise<{ id: string; email: string; name: string; role: string; tenantId: string } | null> {
+): Promise<VerifiedAccount | AccountRefusal> {
   const [row] = await tx
     .select({
       id: users.id,
@@ -156,7 +180,8 @@ async function loadVerifiedAccount(
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
-  if (!row || row.emailVerified !== true || !row.email || !row.tenantId) return null;
+  if (!row || !row.email || !row.tenantId) return { refused: 'account_unavailable' };
+  if (row.emailVerified !== true) return { refused: 'email_unverified' };
   return {
     id: row.id,
     email: normalizeEmail(row.email),
@@ -169,8 +194,8 @@ async function loadVerifiedAccount(
 async function loadVerifiedAccountDirect(
   db: Database,
   actor: AuthUser,
-): Promise<{ id: string; email: string; name: string; role: string; tenantId: string } | null> {
-  if (!validActorIds(actor)) return null;
+): Promise<VerifiedAccount | AccountRefusal> {
+  if (!validActorIds(actor)) return { refused: 'account_unavailable' };
   return withTenantContext(db, actor.tenantId, (tx) => loadVerifiedAccount(tx, actor.sub), {
     userId: actor.sub,
   });
@@ -280,8 +305,8 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) {
-        return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) {
+        return refuseAccount(account);
       }
 
       const parentRows = await tx
@@ -405,7 +430,9 @@ export async function getFamilyOnboarding(db: Database, actor: AuthUser) {
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) {
+      // Read-only status view: both refusals keep today's 200
+      // verification-pending answer; writes below refuse with distinct codes.
+      if (isAccountRefusal(account)) {
         return ok({
           state: 'verification-pending' as const,
           message: 'Verify your email address before creating a family learner profile.',
@@ -459,8 +486,8 @@ export async function requestFamilyOnboarding(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) {
-        return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) {
+        return refuseAccount(account);
       }
 
       // Create an independent family learner user + learner profile + verified_parent_memberships row.
@@ -661,8 +688,8 @@ export async function readLearnerFamilyTeam(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) {
-        return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) {
+        return refuseAccount(account);
       }
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, learnerId, source);
       if (!parentAuth) {
@@ -912,8 +939,8 @@ export async function issueFamilyInvitation(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) {
-        return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) {
+        return refuseAccount(account);
       }
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, learnerId, source);
       if (!parentAuth) {
@@ -1005,7 +1032,7 @@ export async function readInvitationActivity(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
 
       const [inv] = await tx
         .select()
@@ -1159,7 +1186,7 @@ export async function resendFamilyInvitation(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
 
       const [inv] = await tx
         .select()
@@ -1245,7 +1272,7 @@ export async function withdrawFamilyInvitation(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
 
       const [inv] = await tx
         .select()
@@ -1308,7 +1335,7 @@ export async function updateTeamMembership(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, learnerId, source);
       if (!parentAuth) return fail(403, 'verified_parent_required', 'Verified parent access is required.');
 
@@ -1374,7 +1401,7 @@ export async function removeTeamMembership(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, learnerId, source);
       if (!parentAuth) return fail(403, 'verified_parent_required', 'Verified parent access is required.');
 
@@ -1553,7 +1580,7 @@ export async function promoteSecondParentAuthority(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, learnerId, source);
       if (!parentAuth) return fail(403, 'verified_parent_required', 'An active verified parent is required.');
 
@@ -1590,8 +1617,10 @@ export async function promoteSecondParentAuthority(
 
       // Confirm independent verified parent authority — recipient account must also have verified email!
       const nomineeAccount = await loadVerifiedAccount(tx, member.userId);
-      if (!nomineeAccount) {
-        return fail(409, 'nominee_email_unverified', 'The second parent must verify their email address first.');
+      if (isAccountRefusal(nomineeAccount)) {
+        return nomineeAccount.refused === 'email_unverified'
+          ? fail(409, 'nominee_email_unverified', 'The second parent must verify their email address first.')
+          : fail(409, 'nominee_account_unavailable', "The second parent's account cannot be used for this step.");
       }
 
       const [existingVerified] = await tx
@@ -1669,7 +1698,7 @@ export async function resolveAdultInvitation(
   input: { token?: string; recordId?: string },
 ) {
   const account = await loadVerifiedAccountDirect(db, actor);
-  if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+  if (isAccountRefusal(account)) return refuseAccount(account);
 
   const token = input.token?.trim();
   const recordId = input.recordId?.trim();
@@ -1869,7 +1898,7 @@ export async function acceptAdultInvitation(
     return fail(400, 'invalid_parameters', 'Valid invitation ID and revision are required.');
   }
   const account = await loadVerifiedAccountDirect(db, actor);
-  if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+  if (isAccountRefusal(account)) return refuseAccount(account);
 
   // Lookup invitation tenant first, then execute commit inside that tenant's locked transaction.
   const [probe] = await db
@@ -2003,7 +2032,7 @@ export async function declineAdultInvitation(
     return fail(400, 'invalid_parameters', 'Valid invitation ID and revision are required.');
   }
   const account = await loadVerifiedAccountDirect(db, actor);
-  if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+  if (isAccountRefusal(account)) return refuseAccount(account);
 
   const [invProbe] = await db
     .select({ id: adultJourneyInvitations.id, tenantId: adultJourneyInvitations.tenantId })
@@ -2096,7 +2125,7 @@ export async function requestInvitationReplacement(
     return fail(400, 'invalid_parameters', 'Valid invitation ID and revision are required.');
   }
   const account = await loadVerifiedAccountDirect(db, actor);
-  if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+  if (isAccountRefusal(account)) return refuseAccount(account);
 
   const [invProbe] = await db
     .select({ id: adultJourneyInvitations.id, tenantId: adultJourneyInvitations.tenantId })
@@ -2441,7 +2470,7 @@ export async function decideGuardianNominee(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, learnerId, 'district');
       if (!parentAuth) {
         return fail(403, 'verified_parent_required', 'An active verified district parent must approve additional guardians.');
@@ -2598,7 +2627,7 @@ export async function confirmDistrictGuardianRequest(
     return fail(400, 'invalid_parameters', 'Valid request ID and revision are required.');
   }
   const account = await loadVerifiedAccountDirect(db, actor);
-  if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+  if (isAccountRefusal(account)) return refuseAccount(account);
 
   const [probe] = await db
     .select({ id: adultGuardianContactRequests.id, tenantId: adultGuardianContactRequests.tenantId })
@@ -2827,7 +2856,7 @@ export async function readHouseholdOwnershipState(db: Database, actor: AuthUser)
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
 
       const { affectedLearnerIds, successors } = await computeFamilyLearnersAndSuccessors(
         tx,
@@ -2886,7 +2915,7 @@ export async function createHouseholdOwnershipCase(
     actor.tenantId,
     async (tx) => {
       const account = await loadVerifiedAccount(tx, actor.sub);
-      if (!account) return fail(403, 'policy.denied_email_unverified', 'Verify your email address first.');
+      if (isAccountRefusal(account)) return refuseAccount(account);
 
       const { affectedLearnerIds, successors } = await computeFamilyLearnersAndSuccessors(
         tx,
