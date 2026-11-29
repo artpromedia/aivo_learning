@@ -3526,7 +3526,12 @@
           "fallback": "mi mejor suposición"
         },
         "photoUnavailableLine": "La lectura de fotos está desactivada por ahora. Escribe tu tarea o sube un PDF que tenga texto.",
-        "photoUnavailableLineNoTyping": "La lectura de fotos está desactivada por ahora. Sube un PDF que tenga texto o elige la materia."
+        "photoUnavailableLineNoTyping": "La lectura de fotos está desactivada por ahora. Sube un PDF que tenga texto o elige la materia.",
+        "typedSend": "Enviar mi tarea",
+        "typedSending": "Preparando tu tarea…",
+        "typedSendError": "No se pudo enviar. Tus palabras siguen aquí, así que puedes intentarlo de nuevo.",
+        "typedNoQuestion": "No encontré una pregunta en eso. Revisa las palabras y vuelve a enviarlo.",
+        "typedRetry": "Intentar de nuevo"
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",
@@ -25380,7 +25385,7 @@
       "doneTitle": "¡Sesión de tarea guardada!",
       "doneBody": "Gran trabajo hoy: todo lo que hiciste aquí quedó guardado.",
       "more": "Ayuda con más tarea",
-      "helpAskGrownUp": "La ayuda del chat necesita el permiso de un adulto. Tu mamá, tu papá o quien te cuida puede permitir la ayuda de IA en la configuración de Privacidad. Puedes seguir trabajando en los pasos.",
+      "helpAskGrownUp": "La ayuda del chat necesita el permiso de un adulto. Tu mamá, tu papá o quien te cuida puede permitir la ayuda de IA en Privacidad y datos. Puedes seguir trabajando en los pasos.",
       "helpKeepWorking": "La ayuda del chat no está disponible ahora. Puedes seguir trabajando en los pasos, y tu trabajo sigue aquí."
     },
     "workspace": {

@@ -855,21 +855,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(correctAssignment).not.toHaveBeenCalled();
   });
 
-  it("HW-01: typed intake echoes the persisted question; 'Fix my question' rejects it and keeps the words", async () => {
-    const question = "A farmer has 7 apples and gives away 3.\nHow many are left?";
-    intake.mockResolvedValue({
-      status: "success",
-      data: {
-        intakeId: "in-1",
-        tutorSlug: "nova",
-        detectedSubject: "Math",
-        confidence: "keyword",
-        objectiveGuess: { subject: "Math" },
-        taskText: question,
-        banner: "Math · matches Nova's shelf",
-      },
-    });
-    await render();
+  async function typeAndSend(question: string) {
     const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
     expect(input).toBeTruthy();
     await act(async () => {
@@ -879,56 +865,92 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       await flush();
     });
     await act(async () => {
-      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      (host.querySelector('[data-testid="hw-typed-send"]') as HTMLButtonElement).click();
       await flush();
     });
-    expect(intake).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", text: question }));
-    // The confirm card shows the EXACT question the server persisted.
-    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
-    expect(quoted?.textContent).toContain(question);
-    expect(quoted?.textContent).toContain("Your question");
+    return input;
+  }
 
-    await act(async () => {
-      (host.querySelector('[data-testid="homework-intake-fix-question"]') as HTMLButtonElement).click();
-      await flush();
-    });
-    expect(rejectIntake).toHaveBeenCalledWith("in-1");
-    expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
-    // The learner's words survive the correction.
-    expect((host.querySelector("#hw-text") as HTMLTextAreaElement).value).toBe(question);
-  });
-
-  it("renders a 732-character intake echo in full, including its trailing condition", async () => {
-    const trailingCondition = "Only count apples that are red.";
-    const question = `${"A farmer counts apples in a basket. ".repeat(30).slice(0, 732 - trailingCondition.length)}${trailingCondition}`;
-    expect(question).toHaveLength(732);
-    intake.mockResolvedValue({
+  it("HW-06: typed homework becomes a Homework Helper assignment and opens its workspace, never the lesson-shell intake", async () => {
+    const question = "A farmer has 7 apples and gives away 3.\nHow many are left?";
+    uploadHomework.mockResolvedValue({
       status: "success",
       data: {
-        intakeId: "in-long",
-        tutorSlug: "nova",
-        detectedSubject: "Math",
-        confidence: "keyword",
-        objectiveGuess: { subject: "Math" },
-        taskText: question,
-        banner: "Math · matches Nova's shelf",
+        id: "hw-typed",
+        subject: "math",
+        status: "READY",
+        detectedSubject: "MATH",
+        problemCount: 1,
+        adaptedCount: 1,
+        createdAt: "2026-11-29T00:00:00Z",
+        confirmation: recognitionWithConfirmation([
+          confirmationItem({ status: "confirmed", reason: null, needsConfirmation: false, coachingBlocked: false, questionId: "typed-q-1", questionRevision: 1 }),
+        ], 1).confirmation,
       },
     });
     await render();
-    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
+    await typeAndSend(question);
+    expect(uploadHomework).toHaveBeenCalledTimes(1);
+    const [learnerId, payload, opts] = uploadHomework.mock.calls[0] as [string, Record<string, unknown>, { idempotencyKey?: string }];
+    expect(learnerId).toBe("learner-1");
+    expect(payload).toEqual({ textInput: question, confirmationContract: "homework-confirmation/1" });
+    expect(opts.idempotencyKey).toMatch(/^hw-typed-/);
+    expect(intake).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith(
+      `/learner/homework/hw-typed?confirmedItems=${encodeURIComponent(JSON.stringify([{ itemNumber: "1", questionIndex: 0, questionId: "typed-q-1", questionRevision: 1 }]))}`,
+    );
+  });
+
+  it("sends a 732-character typed question whole, including its trailing condition", async () => {
+    const trailingCondition = "Only count apples that are red.";
+    const question = `${"A farmer counts apples in a basket. ".repeat(30).slice(0, 732 - trailingCondition.length)}${trailingCondition}`;
+    expect(question).toHaveLength(732);
+    uploadHomework.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "x", ref: "AIVO-SVC-503" } });
+    await render();
+    await typeAndSend(question);
+    const [, payload] = uploadHomework.mock.calls[0] as [string, { textInput?: string }];
+    expect(payload.textInput).toBe(question);
+    expect(payload.textInput?.endsWith(trailingCondition)).toBe(true);
+  });
+
+  it("a typed send that fails keeps the words in the box and retries with the same request", async () => {
+    const question = "What is 3/4 minus 1/8?";
+    uploadHomework
+      .mockResolvedValueOnce({ status: "error", error: { code: "SVC_503", message: "Homework upload failed", ref: "AIVO-SVC-503" } })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { id: "hw-typed-2", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 1, adaptedCount: 0, adaptation: { state: "unadapted", reason: "adapter_unavailable" }, createdAt: "2026-11-29T00:00:00Z" },
+      });
+    await render();
+    const input = await typeAndSend(question);
+    const error = host.querySelector('[data-testid="hw-typed-error"]');
+    expect(error?.getAttribute("data-reason")).toBe("send");
+    expect(error?.textContent).toContain("That didn't send. Your words are still here, so you can try again.");
+    expect(text()).not.toContain("SVC_503");
+    expect(input.value).toBe(question);
+    expect(push).not.toHaveBeenCalled();
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
-      setter.call(input, question);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
+      (host.querySelector('[data-testid="hw-typed-retry"]') as HTMLButtonElement).click();
       await flush();
     });
-    await act(async () => {
-      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
-      await flush();
+    expect(uploadHomework).toHaveBeenCalledTimes(2);
+    const keys = uploadHomework.mock.calls.map((c) => (c[2] as { idempotencyKey?: string }).idempotencyKey);
+    expect(keys[1]).toBe(keys[0]);
+    // An unadapted assignment still opens: tutor-svc serves the recognized rows.
+    expect(push).toHaveBeenCalledWith("/learner/homework/hw-typed-2");
+  });
+
+  it("typed text with no question in it says so and keeps the words", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-empty", subject: "other", status: "FAILED", detectedSubject: "OTHER", problemCount: 0, adaptedCount: 0, createdAt: "2026-11-29T00:00:00Z" },
     });
-    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
-    expect(quoted?.textContent).toContain(question);
-    expect(quoted?.textContent?.endsWith(trailingCondition)).toBe(true);
+    await render();
+    const input = await typeAndSend("hello there");
+    expect(host.querySelector('[data-testid="hw-typed-error"]')?.getAttribute("data-reason")).toBe("no_question");
+    expect(host.querySelector('[data-testid="hw-typed-retry"]')).toBeNull();
+    expect(input.value).toBe("hello there");
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("a subject-chip intake (no typed task) shows no question echo and no fix action", async () => {
@@ -1003,8 +1025,8 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
         intakeId: "in-fail",
         tutorSlug: "nova",
         detectedSubject: "Math",
-        confidence: "keyword",
-        taskText: "Solve 3x + 5 = 20",
+        confidence: "chip",
+        taskText: null,
         banner: "Math",
       },
     });
@@ -1014,13 +1036,8 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     });
 
     await render();
-    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
-      setter.call(input, "Solve 3x + 5 = 20");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      await flush();
-      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      buttonByText("Math")!.click();
       await flush();
     });
 

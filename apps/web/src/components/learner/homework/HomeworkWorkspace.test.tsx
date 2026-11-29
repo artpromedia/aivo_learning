@@ -1342,12 +1342,12 @@ describe("HomeworkWorkspace E2E-02 typed chat failures", () => {
     expect(host.textContent).not.toMatch(/tenant_not_listed|keep_working|homework_chat_unavailable|503/);
   });
 
-  it("ask_grown_up: says a parent or guardian must allow AI help in Privacy settings, with no retry", async () => {
+  it("ask_grown_up: says a parent or guardian must allow AI help in Privacy & data, with no retry", async () => {
     chatMock.mockResolvedValueOnce(unavailable503("guardian_consent_required", "ask_grown_up"));
     await render();
     await sendChatMessage();
     expect(recovery()?.getAttribute("data-next-step")).toBe("ask_grown_up");
-    expect(recovery()?.textContent).toContain("A parent or guardian can allow AI help in Privacy settings.");
+    expect(recovery()?.textContent).toContain("A parent or guardian can allow AI help in Privacy & data.");
     expect(host.querySelector('[data-testid="homework-chat-retry"]')).toBeNull();
     expect(host.textContent).not.toMatch(/guardian_consent_required|third_party_ai/);
   });

@@ -23,6 +23,10 @@ export function capabilitiesResponse(page: Page) {
   return page.waitForResponse((r) => r.request().method() === "GET" && path(r).endsWith("/api/tutors/homework/capabilities"));
 }
 
+export function uploadResponse(page: Page) {
+  return page.waitForResponse((r) => r.request().method() === "POST" && path(r).endsWith("/api/tutors/homework/upload"));
+}
+
 export function sessionStartResponse(page: Page) {
   return page.waitForResponse((r) => r.request().method() === "POST" && path(r).endsWith("/api/tutors/homework/session/start"));
 }
