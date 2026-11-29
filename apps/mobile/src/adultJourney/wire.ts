@@ -22,6 +22,20 @@ type WireRequest = {
   body?: unknown;
   signal?: AbortSignal;
 };
+async function readErrorCode(response: Response): Promise<string | undefined> {
+  if (typeof response.json !== 'function') return undefined;
+  const body: unknown = await response.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return undefined;
+  const record = body as Record<string, unknown>;
+  if (typeof record.code === 'string' && record.code.trim().length > 0) return record.code;
+  const nested = record.error;
+  if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+    const nestedCode = (nested as Record<string, unknown>).code;
+    if (typeof nestedCode === 'string' && nestedCode.trim().length > 0) return nestedCode;
+  }
+  return undefined;
+}
+
 export async function readWorkspaceWire(
   path: string,
   init: WireRequest = { method: 'GET' },
@@ -49,8 +63,9 @@ export async function readWorkspaceWire(
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
   if (!response.ok) {
+    const code = await readErrorCode(response);
     const error = new Error('Workspace service unavailable.');
-    throw Object.assign(error, { status: response.status });
+    throw Object.assign(error, { status: response.status, ...(code ? { code } : {}) });
   }
   if (response.status === 204) return null;
   return response.json();

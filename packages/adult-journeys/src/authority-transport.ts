@@ -311,9 +311,14 @@ function readAuthorityInvitation(
   });
 }
 
-type InvitationEntry =
+export type InvitationEntry =
   | { kind: 'workspace'; id: string; revision: string }
-  | { kind: 'unavailable'; reason: 'unresolved' | 'superseded' | 'consumed' | 'expired' | 'declined' | 'withdrawn' };
+  | { kind: 'deferred'; code: string }
+  | {
+      kind: 'unavailable';
+      reason: 'unresolved' | 'superseded' | 'consumed' | 'expired' | 'declined' | 'withdrawn';
+      code?: string;
+    };
 
 /** Bind a private link to the signed-in recipient before mounting its workspace. */
 export async function resolveAuthorityInvitationEntry(
@@ -329,7 +334,13 @@ export async function resolveAuthorityInvitationEntry(
   } catch (cause) {
     const status = obj(cause)?.status;
     if (status === 404) return null;
-    if (status === 403) return { kind: 'unavailable', reason: 'unresolved' };
+    if (status === 403) {
+      const code = str(obj(cause)?.code);
+      if (code === 'policy.denied_email_unverified') {
+        return { kind: 'deferred', code };
+      }
+      return { kind: 'unavailable', reason: 'unresolved', ...(code ? { code } : {}) };
+    }
     throw cause;
   }
   if (
