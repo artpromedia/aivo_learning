@@ -687,6 +687,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Install Chromium
+        id: journey_chromium
         working-directory: e2e
         run: npx playwright install --with-deps chromium
 
@@ -715,9 +716,10 @@ jobs:
 
       - name: Deployed capability preflight (every replica, same resolver as /signin)
         id: capability_preflight
-        # Collection must not hide the other lanes' evidence, so this step
-        # records its verdict and the final "Enforce deployed capability
-        # preflight" step fails the job on it. Run 38675319380 is why: the
+        # The browser lanes collect evidence independently of this step's
+        # verdict. A failed preflight still blocks certification and the
+        # final enforcement step explains the remedy after upload.
+        # Run 38675319380 is why: the
         # provider gate was green while the pod resolved every optional method
         # stale_certification, and J3/J12 spent their budgets on hidden controls.
         if: ${{ !cancelled() }}
@@ -732,6 +734,7 @@ jobs:
             --out capability-preflight.staging.json
 
       - name: Run exact-SHA journeys against staging
+        if: ${{ !cancelled() && steps.journey_chromium.outcome == 'success' }}
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
@@ -781,6 +784,8 @@ jobs:
       # step converges through the staging fixture controller. Invitation
       # tokens are leased per test by the specs themselves (never here).
       - name: Converge the journey fixture manifest (web lane)
+        id: journey_fixture
+        if: ${{ !cancelled() && steps.journey_chromium.outcome == 'success' }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
@@ -807,6 +812,7 @@ jobs:
           rm -f "$RUNNER_TEMP/journey-fixture-secrets.env"
 
       - name: Run the fixture-manifest journeys against staging
+        if: ${{ !cancelled() && steps.journey_fixture.outcome == 'success' }}
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
