@@ -96,6 +96,10 @@ const FLAG_GATED = new Set(["flag-gated"]);
 // emulator nor the iOS simulator can enroll one, so they are dropped on
 // EVERY platform (kept in-tree for the physical device lab).
 const DEVICE_OWNER_EXCLUDED = new Set(["aivo-pad"]);
+// Mirror of e2e-plan.mjs UNSCHEDULED_TAGS — written flows in no planned lane
+// yet (never run on a device, no lane decided); dropped on EVERY platform and
+// run by file by the lead.
+const UNSCHEDULED = new Set(["unscheduled"]);
 function inSuite(tags, suite) {
   // Comma-joined suites union their members (push runs auth,deeplink).
   if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
@@ -118,6 +122,7 @@ function onPlatform(tags, platform) {
   // Device-owner flows drop on BOTH platforms — no emulator/simulator can
   // enroll a device owner or engage real Lock Task Mode.
   if (tags.some((t) => DEVICE_OWNER_EXCLUDED.has(t))) return false;
+  if (tags.some((t) => UNSCHEDULED.has(t))) return false;
   if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
   return true; // android runs everything else today
 }

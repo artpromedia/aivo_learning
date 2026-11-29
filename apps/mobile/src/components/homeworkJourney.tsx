@@ -336,6 +336,7 @@ export function HomeworkChatSheet({
               <View
                 key={i}
                 style={[s.bubble, m.role === "user" ? s.bubbleLearner : s.bubbleTutor]}
+                testID={m.role === "assistant" ? "homework-chat-reply" : "homework-chat-question"}
               >
                 {m.role === "assistant" && m.problemNumber != null && m.problemNumber !== questionNumber ? (
                   <Text style={s.messageContext} testID="homework-chat-message-context">
@@ -424,6 +425,7 @@ export function HomeworkChatSheet({
               placeholder={t("placeholder", { n: questionNumber })}
               placeholderTextColor={C.warmInkFaint}
               accessibilityLabel={t("placeholder", { n: questionNumber })}
+              testID="homework-chat-input"
               style={s.composerInput}
               multiline
             />
