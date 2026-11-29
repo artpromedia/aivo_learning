@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 function fixture(name: string): string {
   const value = process.env[name];
@@ -6,9 +7,38 @@ function fixture(name: string): string {
   return value;
 }
 
-test("S15: a billing parent can review cancellation and withdraw a request for one child", async ({ page }) => {
-  fixture("E2E_BASE_URL");
+test.beforeEach(() => {
+  const target = new URL(fixture("E2E_BASE_URL"));
+  if (!["staging.aivolearning.com", "localhost", "127.0.0.1", "[::1]"].includes(target.hostname)) {
+    throw new Error("S15 privacy journeys require the synthetic staging or loopback fixture.");
+  }
   fixture("E2E_PARENT_STORAGE_STATE");
+});
+
+test("S15: a parent exports the selected learner's data as JSON", async ({ page }) => {
+  const learner = fixture("E2E_STAGING_LEARNER_ID");
+  const sibling = fixture("E2E_S15_SIBLING_ID");
+  expect(sibling).not.toBe(learner);
+  await page.goto("/parent/privacy");
+  await page.locator('main a[href="/parent/privacy/export"]').click();
+  await expect(page).toHaveURL(/\/parent\/privacy\/export$/, { timeout: 30_000 });
+  await expect(page.getByTestId(`privacy-export-${sibling}`)).toBeVisible({ timeout: 20_000 });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId(`privacy-export-${learner}`).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/-data-export\.json$/);
+  const path = await download.path();
+  if (!path) throw new Error("The browser did not save the learner export.");
+  const bundle = JSON.parse(await readFile(path, "utf8"));
+  expect(bundle.learner?.id === learner, "the export belongs to the selected synthetic learner").toBe(true);
+  expect(typeof bundle.generatedAt).toBe("string");
+  expect(typeof bundle.progress).toBe("object");
+  expect(typeof bundle.consent).toBe("object");
+  await download.delete();
+});
+
+test("S15: a billing parent can review cancellation and withdraw a request for one child", async ({ page }) => {
   const learner = fixture("E2E_STAGING_LEARNER_ID");
   const sibling = fixture("E2E_S15_SIBLING_ID");
   expect(sibling).not.toBe(learner);
