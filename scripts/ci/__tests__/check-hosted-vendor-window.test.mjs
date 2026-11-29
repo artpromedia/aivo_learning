@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   MAX_WINDOW_DAYS,
   UNTIL_KEY,
+  activeAiSvcHostedWindowEnv,
   checkHostedVendorWindow,
   loadProductionLayers,
 } from "../check-hosted-vendor-window.mjs";
@@ -16,7 +17,7 @@ const rules = (r) => r.findings.map((f) => f.rule);
 
 function aiSvc(until, extra = []) {
   return {
-    file: "values-production-ai-svc.yaml",
+    file: "infra/helm/aivo-service/values-production-ai-svc.yaml",
     text: [
       "env:",
       '  AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"',
@@ -80,6 +81,34 @@ test("malformed, split and missing windows fail", () => {
   const other = { file: "values-production.yaml", text: `env:\n  ${UNTIL_KEY}: "2026-12-06"\n` };
   assert.ok(rules(checkHostedVendorWindow([aiSvc("2026-12-05"), other], { today: "2026-11-29" })).includes("HOSTED-WINDOW-SPLIT"));
   assert.deepEqual(rules(checkHostedVendorWindow([aiSvc(null), learningSvc()], { today: "2026-11-29" })), ["HOSTED-WINDOW-UNSET"]);
+});
+
+test("the ai-svc build env includes the last served day and the maximum allowed window", () => {
+  for (const [today, until] of [
+    ["2026-12-05", "2026-12-05"],
+    ["2026-11-29", "2026-12-13"],
+  ]) {
+    assert.equal(
+      activeAiSvcHostedWindowEnv([aiSvc(until), learningSvc()], { today }),
+      `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL=${until}`,
+    );
+  }
+});
+
+test("the ai-svc build env omits invalid windows and dates owned by another file", () => {
+  const other = { file: "infra/helm/aivo-service/values-production.yaml", text: `env:\n  ${UNTIL_KEY}: "2026-12-06"\n` };
+  const misplaced = { ...aiSvc("2026-12-05"), file: "values-production-ai-svc.yaml" };
+  for (const [label, layers] of [
+    ["missing", [aiSvc(null)]],
+    ["expired", [aiSvc("2026-11-28")]],
+    ["malformed", [aiSvc("2026-11-31")]],
+    ["too far", [aiSvc("2026-12-14")]],
+    ["split", [aiSvc("2026-12-05"), other]],
+    ["date only in another layer", [aiSvc(null), other]],
+    ["ai-svc values outside the canonical path", [misplaced]],
+  ]) {
+    assert.equal(activeAiSvcHostedWindowEnv(layers, { today: "2026-11-29" }), "", label);
+  }
 });
 
 test("rolled back production (no time-boxed keys) passes on any day", () => {

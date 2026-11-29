@@ -317,6 +317,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           set -euo pipefail
+          hosted_window_env=""
           case "${AIVO_CERTIFICATION_SERVING}" in
             owned)
               serving_provider=aivo
@@ -325,12 +326,17 @@ jobs:
             anthropic-interim|auto)
               [[ "$AIVO_CERTIFICATION_INTERIM_MODEL" == anthropic/?* && "$AIVO_CERTIFICATION_INTERIM_MODEL" != *[[:space:]]* ]] || { echo "::error::AIVO_CERTIFICATION_INTERIM_MODEL must be an anthropic/ model id"; exit 1; }
               test -n "${ANTHROPIC_API_KEY}" || { echo "::error::${AIVO_CERTIFICATION_SERVING} certification requires the ANTHROPIC_API_KEY secret"; exit 1; }
+              hosted_window_env="$(node scripts/ci/check-hosted-vendor-window.mjs --active-ai-svc-env)"
               if [ "${AIVO_CERTIFICATION_SERVING}" = auto ]; then
                 # Provisional owned pin; the smoke step re-pins to whichever
                 # model actually served.
                 serving_provider=aivo
                 serving_model="${AIVO_SELF_HOSTED_DEFAULT_MODEL}"
+                if [ -z "${hosted_window_env}" ]; then
+                  echo "::warning title=Hosted certification fallback unavailable::Auto certification will use only owned serving outside the committed ai-svc hosted-vendor window."
+                fi
               else
+                test -n "${hosted_window_env}" || { echo "::error::anthropic-interim certification requires an active committed ai-svc hosted-vendor window"; exit 1; }
                 echo "::warning title=Interim Anthropic certification::owned models are tried first, but this release is certified on '${AIVO_CERTIFICATION_INTERIM_MODEL}' via the runtime Anthropic fallback. Unset AIVO_CERTIFICATION_SERVING once owned GPU serving is restored."
                 serving_provider=anthropic
                 serving_model="${AIVO_CERTIFICATION_INTERIM_MODEL}"
@@ -341,7 +347,7 @@ jobs:
               exit 1
               ;;
           esac
-          printf 'CERT_SERVING_PROVIDER=%s\nCERT_SERVING_MODEL=%s\n' "$serving_provider" "$serving_model" >> "$GITHUB_ENV"
+          printf 'CERT_SERVING_PROVIDER=%s\nCERT_SERVING_MODEL=%s\nCERT_HOSTED_WINDOW_ENV=%s\n' "$serving_provider" "$serving_model" "$hosted_window_env" >> "$GITHUB_ENV"
 
       # ----------------------------------------------------------------- (b)
       # THE CERTIFICATION ENVIRONMENT: exact digests, hermetic, throwaway.
@@ -380,14 +386,15 @@ jobs:
           docker run -d --name cert-nats --network "${CERT_NETWORK}" \
             nats:2.10-alpine
 
-          # Interim/auto modes only: enable the image's runtime Anthropic fallback,
-          # restricted to the synthetic eval tenant. DATABASE_URL points at
+          # Interim/auto with an active window: enable runtime Anthropic fallback
+          # for the synthetic eval tenant. DATABASE_URL points at
           # the throwaway postgres so the fallback's third_party_ai consent
           # check reads the seeded synthetic consent (fleet budget table is
           # absent there, so the per-replica ledger is used).
           interim_env=()
-          if [ "${AIVO_CERTIFICATION_SERVING:-owned}" != "owned" ]; then
+          if [ "${AIVO_CERTIFICATION_SERVING:-owned}" != "owned" ] && [ -n "${CERT_HOSTED_WINDOW_ENV:-}" ]; then
             interim_env=(
+              -e "${CERT_HOSTED_WINDOW_ENV}"
               -e DATABASE_URL="postgresql://certify:certify@cert-postgres:5432/certify"
               -e AI_SVC_FLEET_BUDGET=off
               -e AIVO_ANTHROPIC_FALLBACK_ENABLED=true
@@ -486,7 +493,7 @@ jobs:
           wait_healthy "tutor-svc" "${TUTOR_SVC_URL}"
 
       - name: Seed the synthetic eval consent (anthropic-interim/auto only)
-        if: ${{ env.AIVO_CERTIFICATION_SERVING != 'owned' }}
+        if: ${{ env.CERT_HOSTED_WINDOW_ENV != '' }}
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do

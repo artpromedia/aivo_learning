@@ -263,45 +263,74 @@ test("scorecard and verifier pin the resolved serving model rather than the vend
 });
 
 const serving = step("Resolve the certification serving mode (owned unless disclosed interim)");
+const hostedWindowEnd = "2099-01-01";
+const activeHostedWindow = `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL=${hostedWindowEnd}`;
+
+function runWithHostedWindow(script, env, hostedWindow = activeHostedWindow) {
+  return run(`
+node() {
+  if [[ "$#" != 2 || "$1" != scripts/ci/check-hosted-vendor-window.mjs || "$2" != --active-ai-svc-env ]]; then
+    echo 'unexpected node invocation' >&2
+    return 1
+  fi
+  printf '%s\n' "$TEST_HOSTED_WINDOW"
+}
+${script}
+`, { ...env, TEST_HOSTED_WINDOW: hostedWindow });
+}
+
+function resolveServing(env, hostedWindow) {
+  return runWithHostedWindow(serving.run, env, hostedWindow);
+}
 
 test("serving mode defaults to owned and resolves the owned pin", (t) => {
   assert.equal(workflow.env.AIVO_CERTIFICATION_SERVING, "${{ vars.AIVO_CERTIFICATION_SERVING || 'owned' }}");
   assert.ok(steps.indexOf(config) < steps.indexOf(serving));
   assert.ok(steps.indexOf(serving) < steps.indexOf(start));
   const f = fixture(t);
-  const result = run(serving.run, { ...f.env, AIVO_CERTIFICATION_SERVING: "owned", ANTHROPIC_API_KEY: "" });
+  const result = run(`node() { echo 'owned mode must not resolve the hosted window' >&2; return 1; }\n${serving.run}`, {
+    ...f.env, AIVO_CERTIFICATION_SERVING: "owned", ANTHROPIC_API_KEY: "",
+  });
   assert.equal(result.status, 0, result.stderr);
   const exported = exportedEnv(f.envFile);
   assert.equal(exported.CERT_SERVING_PROVIDER, "aivo");
   assert.equal(exported.CERT_SERVING_MODEL, "aivo-tutor");
+  assert.equal(exported.CERT_HOSTED_WINDOW_ENV, "");
 });
 
-test("anthropic-interim is disclosed, needs the key and an anthropic/ model", (t) => {
+test("anthropic-interim requires an active hosted window, a key and an anthropic/ model", (t) => {
   const f = fixture(t);
   const base = { ...f.env, AIVO_CERTIFICATION_SERVING: "anthropic-interim", AIVO_CERTIFICATION_INTERIM_MODEL: "anthropic/claude-opus-5" };
-  const ok = run(serving.run, { ...base, ANTHROPIC_API_KEY: "k" });
+  const ok = resolveServing({ ...base, ANTHROPIC_API_KEY: "k" });
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /::warning title=Interim Anthropic certification::/);
   const exported = exportedEnv(f.envFile);
   assert.equal(exported.CERT_SERVING_PROVIDER, "anthropic");
   assert.equal(exported.CERT_SERVING_MODEL, "anthropic/claude-opus-5");
-  assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "" }).status, 0);
+  assert.equal(exported.CERT_HOSTED_WINDOW_ENV, activeHostedWindow);
+  writeFileSync(f.envFile, "");
+  const closed = resolveServing({ ...base, ANTHROPIC_API_KEY: "k" }, "");
+  assert.notEqual(closed.status, 0);
+  assert.match(closed.stdout, /anthropic-interim certification requires an active committed ai-svc hosted-vendor window/);
+  assert.equal(readFileSync(f.envFile, "utf8"), "");
+  assert.notEqual(resolveServing({ ...base, ANTHROPIC_API_KEY: "" }).status, 0);
   for (const model of ["gemini/gemini-3", "anthropic/", "aivo-tutor"]) {
-    assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "k", AIVO_CERTIFICATION_INTERIM_MODEL: model }).status, 0, model);
+    assert.notEqual(resolveServing({ ...base, ANTHROPIC_API_KEY: "k", AIVO_CERTIFICATION_INTERIM_MODEL: model }).status, 0, model);
   }
-  assert.notEqual(run(serving.run, { ...f.env, AIVO_CERTIFICATION_SERVING: "hosted", ANTHROPIC_API_KEY: "k" }).status, 0);
+  assert.notEqual(resolveServing({ ...f.env, AIVO_CERTIFICATION_SERVING: "hosted", ANTHROPIC_API_KEY: "k" }).status, 0);
 });
 
-test("anthropic-interim keeps the owned chain and adds only the tenant-scoped fallback", (t) => {
+test("startup forwards the hosted window and tenant-scoped fallback only in active non-owned modes", (t) => {
   const f = fixture(t);
   assert.equal(run(config.run, f.env).status, 0);
   const exported = exportedEnv(f.envFile);
-  const startEnv = (mode) => {
+  const startEnv = (mode, hostedWindow) => {
     writeFileSync(f.calls, "");
     const result = run(start.run, {
       ...f.env, ...exported,
       AIVO_CERTIFICATION_SERVING: mode,
       CERT_SERVING_MODEL: mode === "anthropic-interim" ? "anthropic/claude-opus-5" : "aivo-tutor",
+      CERT_HOSTED_WINDOW_ENV: hostedWindow,
       AIVO_CERTIFICATION_INTERIM_MODEL: "anthropic/claude-opus-5",
       CERT_NETWORK: "test-certification",
       AI_SVC_IMAGE: "test-ai-svc", AI_SVC_DIGEST: `sha256:${"a".repeat(64)}`,
@@ -318,38 +347,95 @@ test("anthropic-interim keeps the owned chain and adds only the tenant-scoped fa
       return [[arg.slice(0, separator), arg.slice(separator + 1)]];
     }));
   };
-  const owned = startEnv("owned");
-  assert.equal(owned.AIVO_ANTHROPIC_FALLBACK_ENABLED, undefined);
-  assert.equal(owned.DATABASE_URL, undefined);
-  const interim = startEnv("anthropic-interim");
+  for (const unhosted of [startEnv("owned", activeHostedWindow), startEnv("auto", "")]) {
+    assert.equal(unhosted.AIVO_ANTHROPIC_FALLBACK_ENABLED, undefined);
+    assert.equal(unhosted.AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL, undefined);
+    assert.equal(unhosted.DATABASE_URL, undefined);
+    assert.equal(unhosted.AIVO_SELF_HOSTED_DEFAULT_MODEL, "aivo-tutor");
+  }
+  const interim = startEnv("anthropic-interim", activeHostedWindow);
   assert.equal(interim.AIVO_ANTHROPIC_FALLBACK_ENABLED, "true");
   assert.equal(interim.AIVO_ANTHROPIC_FALLBACK_MODEL, "anthropic/claude-opus-5");
   assert.equal(interim.AIVO_ANTHROPIC_FALLBACK_TENANTS, "t_eval");
+  assert.equal(interim.AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL, hostedWindowEnd);
   assert.equal(interim.AI_SVC_FLEET_BUDGET, "off");
   assert.match(interim.DATABASE_URL, /@cert-postgres:5432\/certify$/);
   assert.equal(interim.AIVO_SELF_HOSTED_DEFAULT_MODEL, "aivo-tutor");
   assert.equal(interim.AIVO_SELF_HOSTED_FIRST, "on");
   assert.equal(interim.AIVO_AGENT_MODELS_DECISION, "aivo-tutor");
-  const auto = startEnv("auto");
+  const auto = startEnv("auto", activeHostedWindow);
   assert.equal(auto.AIVO_ANTHROPIC_FALLBACK_ENABLED, "true");
   assert.equal(auto.AIVO_ANTHROPIC_FALLBACK_MODEL, "anthropic/claude-opus-5");
+  assert.equal(auto.AIVO_ANTHROPIC_FALLBACK_TENANTS, "t_eval");
+  assert.equal(auto.AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL, hostedWindowEnd);
   assert.equal(auto.AIVO_SELF_HOSTED_DEFAULT_MODEL, "aivo-tutor");
   const seed = step("Seed the synthetic eval consent (anthropic-interim/auto only)");
-  assert.equal(seed.if, "${{ env.AIVO_CERTIFICATION_SERVING != 'owned' }}");
+  assert.equal(seed.if, "${{ env.CERT_HOSTED_WINDOW_ENV != '' }}");
   assert.match(seed.run, /'t_eval', 'lrn_eval', 'third_party_ai', 'active'/);
 });
 
-test("auto provisionally pins owned, needs the key and an anthropic/ fallback", (t) => {
+test("auto pins owned and only enables fallback with an active hosted window", (t) => {
   const f = fixture(t);
   const base = { ...f.env, AIVO_CERTIFICATION_SERVING: "auto", AIVO_CERTIFICATION_INTERIM_MODEL: "anthropic/claude-opus-5" };
-  const ok = run(serving.run, { ...base, ANTHROPIC_API_KEY: "k" });
+  const ok = resolveServing({ ...base, ANTHROPIC_API_KEY: "k" });
   assert.equal(ok.status, 0, ok.stderr);
   assert.doesNotMatch(ok.stdout, /::warning/);
   const exported = exportedEnv(f.envFile);
   assert.equal(exported.CERT_SERVING_PROVIDER, "aivo");
   assert.equal(exported.CERT_SERVING_MODEL, "aivo-tutor");
-  assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "" }).status, 0);
-  assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "k", AIVO_CERTIFICATION_INTERIM_MODEL: "aivo-tutor" }).status, 0);
+  assert.equal(exported.CERT_HOSTED_WINDOW_ENV, activeHostedWindow);
+  assert.notEqual(resolveServing({ ...base, ANTHROPIC_API_KEY: "" }).status, 0);
+  assert.notEqual(resolveServing({ ...base, ANTHROPIC_API_KEY: "k", AIVO_CERTIFICATION_INTERIM_MODEL: "aivo-tutor" }).status, 0);
+
+  writeFileSync(f.envFile, "");
+  const closed = resolveServing({ ...base, ANTHROPIC_API_KEY: "k" }, "");
+  assert.equal(closed.status, 0, closed.stderr);
+  assert.match(closed.stdout, /::warning[^\n]*hosted-vendor window/i);
+  assert.deepEqual(exportedEnv(f.envFile), {
+    CERT_SERVING_PROVIDER: "aivo",
+    CERT_SERVING_MODEL: "aivo-tutor",
+    CERT_HOSTED_WINDOW_ENV: "",
+  });
+});
+
+test("branch agent-eval forwards the same hosted window and refuses to boot without it", (t) => {
+  const parsedCi = spawnSync("python3", ["-c", `
+import json, sys, yaml
+print(json.dumps(yaml.safe_load(open(sys.argv[1]))["jobs"]["agent-eval"]["steps"]))
+`, join(root, ".github/workflows/ci.yml")], { encoding: "utf8" });
+  assert.equal(parsedCi.status, 0, parsedCi.stderr);
+  const boot = JSON.parse(parsedCi.stdout).find(({ name }) => name === "Boot the branch ai-svc (production mode, interim Anthropic fallback)");
+  assert.ok(boot);
+  const bootScript = `
+nohup() { printf '%s\n' "$@" > "$NOHUP_CALL"; }
+${boot.run}
+wait
+`;
+  const bootEnv = {
+    AGENT_EVAL_INTERIM_MODEL: "anthropic/claude-opus-5",
+    AGENT_EVAL_DATABASE_URL: "postgresql://test:test@localhost/test",
+    AGENT_EVAL_TENANT_ID: "branch-eval-tenant",
+    ANTHROPIC_API_KEY: "test-anthropic-key",
+    GITHUB_SHA: "c".repeat(40),
+  };
+
+  const open = fixture(t);
+  const openCall = join(open.dir, "nohup-call");
+  const started = runWithHostedWindow(bootScript, { ...open.env, ...bootEnv, NOHUP_CALL: openCall });
+  assert.equal(started.status, 0, started.stderr);
+  const args = readFileSync(openCall, "utf8").trim().split("\n");
+  assert.equal(args[0], "env");
+  assert.ok(args.includes(activeHostedWindow));
+  assert.ok(args.includes("NODE_ENV=production"));
+  assert.ok(args.includes("AIVO_ANTHROPIC_FALLBACK_TENANTS=branch-eval-tenant"));
+
+  const closed = fixture(t);
+  const closedCall = join(closed.dir, "nohup-call");
+  const refused = runWithHostedWindow(bootScript, { ...closed.env, ...bootEnv, NOHUP_CALL: closedCall }, "");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout, /live agent eval requires an active committed ai-svc hosted-vendor window/);
+  assert.throws(() => statSync(closedCall), { code: "ENOENT" });
+  assert.equal(readFileSync(closed.envFile, "utf8"), "");
 });
 
 test("smoke step re-pins the suite to the model that actually served", (t) => {
